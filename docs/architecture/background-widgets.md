@@ -17,7 +17,7 @@ Gotchas that caused this design, all verified via MatusLogger traces:
 
 `gridCanvas` exposes `isWidgetCanvas: true` plus `setDragging(active)` / `setCenterActive(xActive, yActive)`. Wrappers find it by walking up parents (`findCanvas`), report drag state (drives grid-line visibility) and center-snap proximity (drives the guide highlight). Position persistence flows through `positionCommitted` → `MatusConfig.backgroundWidgets.clock.x/y` — end4's `leastBusy`/placementStrategy wallpaper-analysis machinery is intentionally not ported.
 
-Lock state is **runtime-only** on the canvas (`gridCanvas.locked`, default unlocked; right-click a widget toggles it for all widgets) — deliberately not in config or the Hub; grid snapping is hardcoded to 24px in the wrapper and `WidgetGridLines`. Config keeps only per-widget settings that exist (`clock.enabled/x/y` + cookie styling).
+Lock state is **runtime-only** on the canvas (`gridCanvas.locked`, default unlocked; right-click a widget toggles it for all widgets) — deliberately not in config or the Hub; grid snapping is hardcoded to 24px in the wrapper and `WidgetGridLines`. Config keeps only per-widget settings that exist (`clock.enabled/x/y` + cookie styling). Cookie rotation is runtime-only the same way: disabling continuous rotation settles the cookie back to upright, so no separate reset action exists.
 
 ## Input — no mask, ever
 

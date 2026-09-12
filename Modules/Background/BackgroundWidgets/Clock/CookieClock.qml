@@ -49,6 +49,20 @@ Item {
         // Ambient spin accumulator, kept in [0, 360); unwinds back to upright on disable
         property real ambientRotation: 0
 
+        // Settle back to the default orientation — fresh revolution from upright
+        // while continuous rotation is on, animated unwind otherwise. Shared by
+        // the config toggle and the Hub's Reset rotation action.
+        function settleRotation() {
+            ambientSpin.stop();
+            if (MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate) {
+                ambientReset.stop();  // snaps any mid-unwind value back to 0
+                ambientSpin.start();
+            } else if (ambientRotation > 0.5) {
+                ambientReset.to = ambientRotation > 180 ? 360 : 0;
+                ambientReset.restart();
+            }
+        }
+
         Component.onCompleted: {
             if (MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate)
                 ambientSpin.start();
@@ -83,16 +97,7 @@ Item {
 
         Connections {
             function onConstantlyRotateChanged() {
-                if (MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate) {
-                    ambientReset.stop();  // snaps any mid-unwind value back to 0
-                    ambientSpin.start();
-                } else {
-                    ambientSpin.stop();
-                    if (cookieContainer.ambientRotation > 0.5) {
-                        ambientReset.to = cookieContainer.ambientRotation > 180 ? 360 : 0;
-                        ambientReset.restart();
-                    }
-                }
+                cookieContainer.settleRotation();
             }
 
             target: MatusConfig.backgroundWidgets.clock.cookie
