@@ -210,6 +210,28 @@ HubPageBase {
         }
     ]
 
+    readonly property var hourFormatModel: [
+        {
+            "text": "24-hour",
+            "value": false
+        },
+        {
+            "text": "12-hour",
+            "value": true
+        }
+    ]
+
+    readonly property var pixelFontModel: [
+        {
+            "text": "Google Sans Flex",
+            "value": "gsans"
+        },
+        {
+            "text": "Titan One",
+            "value": "titan"
+        }
+    ]
+
     readonly property var dateStyleModel: [
         {
             "text": "Bubble",
@@ -267,6 +289,24 @@ HubPageBase {
         var s = MatusConfig.backgroundWidgets.clock.pixel.orientation;
         for (let i = 0; i < orientationModel.length; i++) {
             if (orientationModel[i].value === s)
+                return i;
+        }
+        return 0;
+    }
+
+    function hourFormatIndex() {
+        var s = MatusConfig.backgroundWidgets.clock.pixel.hour12;
+        for (let i = 0; i < hourFormatModel.length; i++) {
+            if (hourFormatModel[i].value === s)
+                return i;
+        }
+        return 0;
+    }
+
+    function pixelFontIndex() {
+        var s = MatusConfig.backgroundWidgets.clock.pixel.font;
+        for (let i = 0; i < pixelFontModel.length; i++) {
+            if (pixelFontModel[i].value === s)
                 return i;
         }
         return 0;
@@ -538,7 +578,7 @@ HubPageBase {
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "pixel"
         first: false
-        last: true
+        last: false
         interactive: false
         iconName: "swap_vert"
         title: "Digit layout"
@@ -552,6 +592,65 @@ HubPageBase {
                 onSelected: function (index) {
                     MatusConfig.backgroundWidgets.clock.pixel.orientation = root.orientationModel[index].value;
                     MatusLogger.log("Set", "Pixel clock orientation: " + root.orientationModel[index].value);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "pixel"
+        first: false
+        last: false
+        interactive: false
+        iconName: "schedule"
+        title: "Hour format"
+        subtitle: "24-hour or 12-hour clock digits"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.hourFormatModel
+                currentIndex: root.hourFormatIndex()
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.clock.pixel.hour12 = root.hourFormatModel[index].value;
+                    MatusLogger.log("Set", "Pixel clock hour format: " + (root.hourFormatModel[index].value ? "12-hour" : "24-hour"));
+                }
+            }
+        ]
+    }
+
+    MatusToggleRow {
+        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "pixel"
+        first: false
+        last: false
+        iconName: "invert_colors"
+        title: "Inverse color"
+        subtitle: "Bold digits use surface instead of inverse surface"
+        active: MatusConfig.backgroundWidgets.clock.pixel.inverseColor
+        checked: MatusConfig.backgroundWidgets.clock.pixel.inverseColor
+        onToggled: {
+            MatusConfig.backgroundWidgets.clock.pixel.inverseColor = !MatusConfig.backgroundWidgets.clock.pixel.inverseColor;
+            MatusLogger.log("Set", "Pixel clock inverse color: " + MatusConfig.backgroundWidgets.clock.pixel.inverseColor);
+        }
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "pixel"
+        first: false
+        last: true
+        interactive: false
+        iconName: "font_download"
+        title: "Digit font"
+        subtitle: "Ultra-black variable Flex or display Titan One"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.pixelFontModel
+                currentIndex: root.pixelFontIndex()
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.clock.pixel.font = root.pixelFontModel[index].value;
+                    MatusLogger.log("Set", "Pixel clock font: " + root.pixelFontModel[index].value);
                 }
             }
         ]

@@ -253,6 +253,9 @@ Item {
                     property real y: 144
                     property JsonObject pixel: JsonObject {
                         property string orientation: "vertical"
+                        property bool hour12: false
+                        property bool inverseColor: false
+                        property string font: "gsans"
                     }
                     property JsonObject cookie: JsonObject {
                         property string shape: "Cookie7Sided"

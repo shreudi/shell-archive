@@ -12,12 +12,13 @@ Item {
 
     // --- Layout State ---
     readonly property bool isVertical: MatusConfig.backgroundWidgets.clock.pixel.orientation === "vertical"
-    readonly property bool is12Hour: MatusConfig.bar.clock.format.toLowerCase().indexOf("ap") !== -1
+    readonly property bool is12Hour: MatusConfig.backgroundWidgets.clock.pixel.hour12
 
     // --- Clock Digits ---
     readonly property int hour24: clock.date.getHours()
     readonly property string hourStr: ((root.is12Hour ? (root.hour24 % 12 === 0 ? 12 : root.hour24 % 12) : root.hour24)).toString().padStart(2, "0")
     readonly property string minuteStr: ("0" + clock.date.getMinutes()).slice(-2)
+    readonly property string meridian: root.hour24 >= 12 ? "PM" : "AM"
     readonly property string glyphTopLeft: root.hourStr.charAt(0)
     readonly property string glyphTopRight: root.hourStr.charAt(1)
     readonly property string glyphBottomLeft: root.minuteStr.charAt(0)
@@ -25,7 +26,8 @@ Item {
 
     // --- Colors & Geometry ---
     readonly property color tintSoft: Theming.primary
-    readonly property color tintBold: Theming.inverseSurface
+    readonly property color tintBold: MatusConfig.backgroundWidgets.clock.pixel.inverseColor ? Theming.surface : Theming.inverseSurface
+    readonly property bool useTitan: MatusConfig.backgroundWidgets.clock.pixel.font === "titan"
     readonly property real fringeSize: root.isVertical ? root.width * 0.026 : root.height * 0.03
     readonly property real tileW: root.isVertical ? root.width * 0.66 : root.width * 0.30
     readonly property real tileH: root.isVertical ? root.height * 0.66 : root.height * 0.9
@@ -267,27 +269,36 @@ Item {
                 color: root.tintBold
                 anchors.horizontalCenter: parent.horizontalCenter
             }
+        }
 
-            Rectangle {
-                width: root.colonDotSize
-                height: root.colonDotSize
-                radius: width / 2
-                color: root.tintBold
-                anchors.horizontalCenter: parent.horizontalCenter
-            }
+        // Meridian tag — 12h only
+        // hangs right of the minute digits (horizontal)
+        // or sits centered below the grid (vertical)
+        Text {
+            visible: root.is12Hour
+            // Vertical: left edge lands at the bold digit's right ink edge (~0.75 of its tile)
+            x: root.isVertical ? root.pos2X + root.tileW * 0.75 : root.pos3X + root.tileW - 6
+            y: root.isVertical ? parent.height : root.pos3Y + root.tileH - height - root.height * 0.05
+            text: root.meridian
+            color: root.tintSoft
+            font.family: Theming.fontFamilyDisplay
+            font.pixelSize: root.isVertical ? Math.round(root.width * 0.20) : Math.round(root.height * 0.50)
+            renderType: Text.NativeRendering
+            z: 4
         }
     }
 
     // --- Inline Component Definitions ---
 
-    // Single digit cell: ultra-black Google Sans Flex, centered in its tile
+    // Single digit cell: ultra-black Google Sans Flex or Titan One, centered in its tile
     component GlyphTile: Text {
         width: root.tileW
         height: root.tileH
         font {
-            family: Theming.fontFamily
+            family: root.useTitan ? Theming.fontFamilyDisplay : Theming.fontFamily
             pixelSize: root.glyphSize
-            variableAxes: ({
+            // Titan One is natively ultra-black; only Flex needs the wght axis
+            variableAxes: root.useTitan ? ({}) : ({
                     "wght": 1000
                 })
         }
