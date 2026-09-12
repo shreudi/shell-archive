@@ -43,7 +43,7 @@ Singleton {
 
                 // id: 4
                 Component {
-                    BackgroundVisualiserSettings {}
+                    BackgroundWidgetsSettings {}
                 }
             }
         },

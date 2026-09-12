@@ -24,6 +24,7 @@ Item {
     property JsonObject animation: adapter.animation
     property JsonObject wallpaper: adapter.wallpaper
     property JsonObject visualiser: adapter.visualiser
+    property JsonObject backgroundWidgets: adapter.backgroundWidgets
     property JsonObject services: adapter.services
 
     signal configReloadedExternally
@@ -46,6 +47,7 @@ Item {
         visLua += " });";
         luaScript += visLua;
         luaScript += "hl.layer_rule({ name = 'matushell-snip', match = { namespace = '^matushell:snip$' }, blur = false });";
+        luaScript += "hl.layer_rule({ name = 'matushell-bgwidgets', match = { namespace = '^matushell:bgwidgets$' }, blur = false });";
         Quickshell.execDetached(["hyprctl", "eval", luaScript]);
     }
 
@@ -258,6 +260,25 @@ Item {
                 property bool pillEnabled: true
                 property int pillWidth: 104
                 property real pillGain: 2.0
+            }
+
+            property JsonObject backgroundWidgets: JsonObject {
+                property JsonObject clock: JsonObject {
+                    property bool enabled: true
+                    property real x: 194
+                    property real y: 144
+                    property JsonObject cookie: JsonObject {
+                        property string shape: "Cookie7Sided"
+                        property int sides: 7
+                        property string dialNumberStyle: "numbers"
+                        property string hourHandStyle: "classic"
+                        property string minuteHandStyle: "classic"
+                        property string secondHandStyle: "classic"
+                        property string dateStyle: "bubble"
+                        property bool timeIndicators: false
+                        property bool constantlyRotate: false
+                    }
+                }
             }
 
             property JsonObject services: JsonObject {

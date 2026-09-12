@@ -1,0 +1,127 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import qs.Core
+import qs.Components.Animations
+
+// End4 AbstractWidget-style draggable wrapper. The MouseArea drags its parent holder and
+// position is imperative (applied from config once, snapped and committed on release) —
+// no declarative x/y for the loader stretch or drag writes to clobber. Clamping and the
+// grid/center-snap guides go through the host canvas (isWidgetCanvas), found by walking up.
+Item {
+    id: root
+
+    default property alias content: contentSlot.data
+
+    // --- Public API ---
+    readonly property int gridSize: 24
+    property bool locked: root.canvas ? root.canvas.locked : true
+    property real initialX: 100
+    property real initialY: 100
+    readonly property bool dragging: dragArea.drag.active
+    // Resolved once at completion by walking up to the host canvas
+    property var canvas: null
+
+    signal positionCommitted(real newX, real newY)
+
+    // --- Canvas & Coordinate Math ---
+
+    function findCanvas(item) {
+        var p = item;
+        while (p) {
+            if (p.isWidgetCanvas === true)
+                return p;
+            p = p.parent;
+        }
+        return null;
+    }
+
+    function snap(value) {
+        return Math.round(value / root.gridSize) * root.gridSize;
+    }
+
+    function clampX(value) {
+        var maxX = root.canvas ? Math.max(0, root.canvas.width - root.width) : 0;
+        return Math.max(0, Math.min(maxX, snap(value)));
+    }
+
+    function clampY(value) {
+        var maxY = root.canvas ? Math.max(0, root.canvas.height - root.height) : 0;
+        return Math.max(0, Math.min(maxY, snap(value)));
+    }
+
+    function applyConfigPosition() {
+        root.x = root.clampX(root.initialX);
+        root.y = root.clampY(root.initialY);
+    }
+
+    function updateCenterHighlight() {
+        if (!root.canvas)
+            return;
+        var nearX = Math.abs(root.x + root.width / 2 - root.canvas.width / 2) < root.gridSize;
+        var nearY = Math.abs(root.y + root.height / 2 - root.canvas.height / 2) < root.gridSize;
+        root.canvas.setCenterActive(nearX, nearY);
+    }
+
+    implicitWidth: contentSlot.children.length > 0 ? contentSlot.children[0].implicitWidth : 0
+    implicitHeight: contentSlot.children.length > 0 ? contentSlot.children[0].implicitHeight : 0
+    width: implicitWidth
+    height: implicitHeight
+    scale: root.dragging ? 1.04 : 1.0
+
+    Component.onCompleted: {
+        root.canvas = root.findCanvas(root);
+        root.applyConfigPosition();
+    }
+
+    onXChanged: if (root.dragging)
+        root.updateCenterHighlight()
+    onYChanged: if (root.dragging)
+        root.updateCenterHighlight()
+
+    onDraggingChanged: {
+        if (root.canvas)
+            root.canvas.setDragging(root.dragging);
+        if (root.dragging) {
+            return;
+        }
+        // Snap to grid on release, clear guides, then persist.
+        root.x = root.clampX(root.x);
+        root.y = root.clampY(root.y);
+        if (root.canvas)
+            root.canvas.setCenterActive(false, false);
+        root.positionCommitted(root.x, root.y);
+    }
+
+    // Drag interaction surface
+    MouseArea {
+        id: dragArea
+
+        anchors.fill: parent
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        drag.target: root.locked ? undefined : root
+        drag.minimumX: 0
+        drag.minimumY: 0
+        drag.maximumX: root.canvas ? Math.max(0, root.canvas.width - root.width) : 0
+        drag.maximumY: root.canvas ? Math.max(0, root.canvas.height - root.height) : 0
+        cursorShape: root.locked ? Qt.ArrowCursor : (root.dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor)
+
+        onClicked: mouse => {
+            if (mouse.button === Qt.RightButton && root.canvas)
+                root.canvas.locked = !root.canvas.locked;
+        }
+
+        // Content slot
+        Item {
+            id: contentSlot
+
+            anchors.fill: parent
+        }
+    }
+
+    Behavior on scale {
+        MatusAnim {
+            type: MatusAnim.FastSpatial
+        }
+    }
+}

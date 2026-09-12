@@ -1,5 +1,5 @@
 # UI Motion & Dynamic Shapes
-`Keywords: animation, spatial, effects, spring, overshoot, duration, easing, curves, height animation, swipe buffer, hugging shape, PathCubic, detail expand, drawers, dock, launcher, reveal, animateHeight, asymmetric, close-only, ClippingRectangle, RoundCorner, MultiEffect, masking, shadow, wallpaper, parallax, latched pan, settle, overscan`
+`Keywords: animation, spatial, effects, spring, overshoot, duration, easing, curves, height animation, swipe buffer, hugging shape, PathCubic, detail expand, drawers, dock, launcher, reveal, animateHeight, asymmetric, close-only, ClippingRectangle, RoundCorner, MultiEffect, masking, shadow, wallpaper, parallax, latched pan, settle, overscan, cookie clock, FadeLoader, crossfade, morph, settings morph`
 
 This document details the unified spring animation token system, layout height transition patterns, Wayland window sizing, and edge-hugging shape mathematics.
 
@@ -241,3 +241,18 @@ The `BarPopout` supports a `connectedMode` where the panel visually merges with 
 *   `MatusOverlays.activeOverlay` and `drawersContent` are global singletons, but the unified shell hosts popouts and the launcher **only on the bar screen**. The nudge terms are therefore gated by `parallaxIsBarScreen: MatusOverlays.barContent?.screen === modelData` — without this gate, opening a popout nudges every monitor's wallpaper.
 *   **Engagement timing:** the nudge follows the overlay's *logical* open state (`activeOverlay.isOpen`), not the registry slot's lifetime. The slot survives until `finishSlide()` because the popout background still needs it through the close animation — keying the nudge off the slot would delay the wallpaper settle until the panel has fully disappeared, while opening engages the nudge instantly. `isOpen` flips at close-start, so the settle runs concurrently with the panel sliding away (the launcher path already works this way: `launcherActive` reads `launcherLoader.item.isOpen` directly).
 *   Overlay nudges are one *half workspace-step* (`1 / (parallaxChunkSize - 1) / 2` in fraction space), computed zoom-independently; direction follows the depth rule (wallpaper shifts opposite to the panel's entry edge, from the centered 0.5 Y baseline).
+
+---
+
+## 9. Cookie Clock Setting Morphs
+
+The cookie clock (`Modules/Background/BackgroundWidgets/Clock/CookieClock.qml`) morphs every setting change end4-style: **purely declarative Behaviors, zero config-change handlers**. A config write re-evaluates bindings; Behaviors do the rest. Studied from pctrade/end4-pC (`ShapeCanvas` + `FadeLoader` + geometry `Behavior`s).
+
+### 9.1 The Three Mechanisms (and when to use each)
+*   **Shape morph** — comes free from the M3Shapes plugin's built-in 350ms M3 morph (`MaterialShape.shape` write). end4 hand-rolls the same spec (Canvas + JS polygon `Morph`, 350ms fast-spatial); do NOT port it.
+*   **Show/hide → opacity fade.** The `FadeGroup` inline component is the end4 `FadeLoader` pattern: `opacity: shown ? 1 : 0`, `visible: opacity > 0`, `MatusAnim.DefaultEffects` (200ms — identical bezier to end4's `elementMoveFast`). Used for hands (`shown: hand.style !== "hide"`), date indicator, and crossfading dial-mark/date style groups (constant `model:`s — never `model: active ? N : 0`, that destroys items before they can fade).
+*   **Style switch → geometry morph.** Hand rects animate `x`/`height`/`width`/`scale` with the `MorphAnim` inline component (300ms `curveEmphasized` — end4's `elementResize`). Hour fill↔hollow is **not** a crossfade: one border-always rect (border color = hand color, so it's invisible when filled) whose fill alpha (`fillColorAlpha`) fades 0↔1. Classic minute hand is end4's flat bar: width 5, `radius: height / 2`, x shifted −15 so the tail extends past the pivot.
+
+### 9.2 Gotchas
+*   Centered floating content (`TimeColumn`) can't sit inside a zero-size `FadeGroup` (`anchors.centerIn` collapses); apply the fade triple inline on the item itself and drive the end4 zoom-settle off opacity: `scale: 1.4 - 0.4 * opacity` (grow away on fade-out, shrink in on fade-in).
+*   Convention linter: plain bindings (e.g. `rotation:`) must be declared before `Behavior` blocks (child objects) — see section-order rule in the refactor-readability skill.
