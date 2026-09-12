@@ -633,21 +633,6 @@ HubPageBase {
         }
     }
 
-    MatusToggleRow {
-        visible: MatusConfig.visualiser.enabled
-        first: false
-        last: false
-        iconName: "blur_on"
-        title: "Background blur"
-        subtitle: "Blur the desktop background behind the visualiser"
-        active: MatusConfig.visualiser.blur
-        checked: MatusConfig.visualiser.blur
-        onToggled: {
-            MatusConfig.visualiser.blur = !MatusConfig.visualiser.blur;
-            MatusLogger.log("Set", "Visualiser blur: " + MatusConfig.visualiser.blur);
-        }
-    }
-
     MatusConnectedRow {
         visible: MatusConfig.visualiser.enabled
         first: false
