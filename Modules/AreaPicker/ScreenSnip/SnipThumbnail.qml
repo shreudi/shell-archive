@@ -7,6 +7,8 @@ import Quickshell
 import Quickshell.Wayland
 import qs.Core
 import qs.Components.Animations
+import qs.Components.Buttons
+import qs.Components.Shapes
 import qs.Components.Visual
 
 // Bottom-left post-snip preview
@@ -21,7 +23,7 @@ PanelWindow {
     // --- Local State ---
     property bool isHiding: false
     readonly property bool active: root.previewOpen || root.isHiding
-    readonly property bool isHovered: cardHoverSink.containsMouse || saveMa.containsMouse || editMa.containsMouse || dismissMa.containsMouse
+    readonly property bool isHovered: cardHoverSink.containsMouse || saveMa.containsMouse || editBtn.hovered || dismissMa.containsMouse
 
     // --- Layout & Geometry ---
     readonly property int edgeMargin: Theming.spacingLg + (MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0)
@@ -36,6 +38,7 @@ PanelWindow {
     readonly property int previewW: Math.round(Math.min(maxPreviewWidth, maxPreviewHeight * previewAspect))
     readonly property int previewH: Math.round(previewW / previewAspect)
 
+    readonly property int editBtnSize: Math.round(54 * Theming.paddingMultiplier)
     readonly property int toolbarBtnHeight: Math.round(44 * Theming.paddingMultiplier)
     readonly property int toolbarPadding: Math.round(6 * Theming.paddingMultiplier)
     readonly property int toolbarSpacing: Math.round(8 * Theming.spacingMultiplier)
@@ -98,7 +101,7 @@ PanelWindow {
 
         width: implicitWidth
         height: implicitHeight
-        implicitWidth: Math.max(root.previewW + root.borderWidth * 2, toolbarContainer.Layout.preferredWidth)
+        implicitWidth: Math.max(root.previewW + root.borderWidth * 2, toolbarContainer.Layout.preferredWidth + root.editBtnSize + Math.round(8 * Theming.paddingMultiplier))
         implicitHeight: root.previewH + root.borderWidth * 2 + root.cardSpacing + root.toolbarH
 
         x: root.previewOpen && thumbImage.status === Image.Ready ? root.edgeMargin : -width - Theming.spacingLg
@@ -262,32 +265,6 @@ PanelWindow {
                         }
                     }
 
-                    // Edit button (opens swappy)
-                    Rectangle {
-                        id: editBtn
-
-                        Layout.preferredWidth: root.toolbarBtnHeight
-                        Layout.preferredHeight: root.toolbarBtnHeight
-                        radius: root.toolbarBtnHeight / 2
-                        color: editMa.pressed ? Theming.mix(Theming.surfaceContainerHigh, Theming.surfaceOn, 0.75) : (editMa.containsMouse ? Theming.withAlpha(Theming.primary, Theming.opacityHover) : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency))
-
-                        MatusIcon {
-                            anchors.centerIn: parent
-                            text: "edit"
-                            font.pixelSize: Theming.iconSize
-                            color: Theming.surfaceOn
-                        }
-
-                        MouseArea {
-                            id: editMa
-
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.editRequested()
-                        }
-                    }
-
                     // Dismiss button
                     Rectangle {
                         id: dismissBtn
@@ -313,6 +290,27 @@ PanelWindow {
                             onClicked: root.dismissRequested()
                         }
                     }
+                }
+
+                // Edit button (opens swappy)
+                MatusIconButton {
+                    id: editBtn
+
+                    anchors.left: toolbarContainer.right
+                    anchors.leftMargin: Math.round(8 * Theming.paddingMultiplier)
+                    anchors.verticalCenter: toolbarContainer.verticalCenter
+                    onClicked: root.editRequested()
+
+                    // Matches fab menu
+                    buttonSize: root.editBtnSize
+                    iconName: "edit"
+                    restShape: MaterialShape.Shape.Circle
+                    morphShape: MaterialShape.Shape.Square
+                    engage: MatusIconButton.Engage.Morph
+                    customBgColor: hovered ? Theming.primary : Theming.primaryContainer
+                    customHover: hovered ? Theming.mix(Theming.primaryOn, Theming.primary, Theming.opacityHover) : Theming.mix(Theming.primaryContainerOn, Theming.primaryContainer, Theming.opacityHover)
+                    iconColor: hovered ? Theming.primaryOn : Theming.primary
+                    customRipple: hovered ? Theming.primaryOn : Theming.primary
                 }
             }
         }
