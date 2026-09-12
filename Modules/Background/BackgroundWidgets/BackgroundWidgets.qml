@@ -41,13 +41,9 @@ Variants {
             right: true
         }
 
-        // No input mask on purpose (matches end4/notchshell): the fullscreen surface takes
-        // input and each widget's MouseArea handles presses. The earlier Region-based mask
-        // never delivered a pointer event to this surface (widget sat inert at 0,0). Windows
-        // above this layer get clicks first; empty-desktop clicks are harmless.
+        // No input mask on purpose
 
-        // Snapping grid lines, created only while a widget is being dragged (the
-        // full grid is ~125-250 Rectangles — too much to keep alive permanently)
+        // Snapping grid lines, created only while a widget is being dragged
         Loader {
             anchors.fill: parent
             active: canvasWindow.isPrimary && gridCanvas.dragging
@@ -66,9 +62,7 @@ Variants {
                 right: parent.right
                 bottom: parent.bottom
             }
-            // Destroyed in fullscreen like the old standalone window: the Loader's
-            // onDestruction releases MatusCavaService, shedding the cava process and
-            // per-frame painting while a fullscreen app covers the desktop.
+            // Destroyed in fullscreen
             active: MatusConfig.configLoaded && MatusConfig.visualiser.enabled && MatusCavaService.enabled && !canvasWindow.fullscreen
             sourceComponent: BackgroundVisualiser {}
         }
@@ -97,12 +91,7 @@ Variants {
             anchors.fill: parent
             visible: canvasWindow.isPrimary
 
-            // Clock widget — NOT anchored: an anchored Loader force-stretches its loaded
-            // root (width -> 1920) and clobbers the wrapper's bindings; unanchored, the
-            // Loader sizes to the widget and the wrapper's coords equal canvas coords.
-            // Creation is gated on shellReady (like the bar) and primary-only (single shared
-            // position config): nothing loads mid-boot, and the clock pops in via PopAnim
-            // once the shell is up.
+            // Clock widget — NOT anchored
             Loader {
                 id: clockWidget
 

@@ -188,6 +188,28 @@ HubPageBase {
         }
     ]
 
+    readonly property var clockStyleModel: [
+        {
+            "text": "Cookie",
+            "value": "cookie"
+        },
+        {
+            "text": "Pixel",
+            "value": "pixel"
+        }
+    ]
+
+    readonly property var orientationModel: [
+        {
+            "text": "Vertical",
+            "value": "vertical"
+        },
+        {
+            "text": "Horizontal",
+            "value": "horizontal"
+        }
+    ]
+
     readonly property var dateStyleModel: [
         {
             "text": "Bubble",
@@ -230,6 +252,24 @@ HubPageBase {
                 return i;
         }
         return 2;
+    }
+
+    function clockStyleIndex() {
+        var s = MatusConfig.backgroundWidgets.clock.style;
+        for (let i = 0; i < clockStyleModel.length; i++) {
+            if (clockStyleModel[i].value === s)
+                return i;
+        }
+        return 0;
+    }
+
+    function orientationIndex() {
+        var s = MatusConfig.backgroundWidgets.clock.pixel.orientation;
+        for (let i = 0; i < orientationModel.length; i++) {
+            if (orientationModel[i].value === s)
+                return i;
+        }
+        return 0;
     }
 
     function shapeIndex() {
@@ -289,18 +329,18 @@ HubPageBase {
     title: "Background Widget Settings"
     isSubPage: true
 
-    // --- Cookie Clock Section ---
+    // --- Clock Section ---
     HubSectionHeader {
         first: true
-        text: "Cookie Clock"
+        text: "Clock"
     }
 
     MatusToggleRow {
         first: true
         last: !MatusConfig.backgroundWidgets.clock.enabled
         iconName: "schedule"
-        title: "Cookie clock"
-        subtitle: "Morphing M3 cookie analog clock on desktop"
+        title: "Background clock"
+        subtitle: "Draggable clock widget on the desktop"
         active: MatusConfig.backgroundWidgets.clock.enabled
         checked: MatusConfig.backgroundWidgets.clock.enabled
         onToggled: {
@@ -311,6 +351,28 @@ HubPageBase {
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.clock.enabled
+        first: false
+        last: false
+        interactive: false
+        iconName: "category"
+        title: "Clock style"
+        subtitle: "Cookie analog dial or giant pixel digits"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.clockStyleModel
+                currentIndex: root.clockStyleIndex()
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.clock.style = root.clockStyleModel[index].value;
+                    MatusLogger.log("Set", "Background clock style: " + root.clockStyleModel[index].value);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "cookie"
         first: false
         last: false
         interactive: false
@@ -333,7 +395,7 @@ HubPageBase {
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.clock.enabled
+        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "cookie"
         first: false
         last: false
         interactive: false
@@ -355,7 +417,7 @@ HubPageBase {
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.clock.enabled
+        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "cookie"
         first: false
         last: false
         interactive: false
@@ -377,7 +439,7 @@ HubPageBase {
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.clock.enabled
+        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "cookie"
         first: false
         last: false
         interactive: false
@@ -400,7 +462,7 @@ HubPageBase {
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.clock.enabled
+        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "cookie"
         first: false
         last: false
         interactive: false
@@ -422,7 +484,7 @@ HubPageBase {
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.clock.enabled
+        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "cookie"
         first: false
         last: false
         interactive: false
@@ -444,7 +506,7 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        visible: MatusConfig.backgroundWidgets.clock.enabled
+        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "cookie"
         first: false
         last: false
         iconName: "pin"
@@ -459,9 +521,9 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        visible: MatusConfig.backgroundWidgets.clock.enabled
+        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "cookie"
         first: false
-        last: true
+        last: MatusConfig.backgroundWidgets.clock.style !== "pixel"
         iconName: "rotate_right"
         title: "Continuous rotation"
         subtitle: "Subtle continuous ambient rotation of the cookie background"
@@ -471,6 +533,28 @@ HubPageBase {
             MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate = !MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate;
             MatusLogger.log("Set", "Clock constantly rotate: " + MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate);
         }
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "pixel"
+        first: false
+        last: true
+        interactive: false
+        iconName: "swap_vert"
+        title: "Digit layout"
+        subtitle: "Stacked 2x2 grid or single horizontal row"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.orientationModel
+                currentIndex: root.orientationIndex()
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.clock.pixel.orientation = root.orientationModel[index].value;
+                    MatusLogger.log("Set", "Pixel clock orientation: " + root.orientationModel[index].value);
+                }
+            }
+        ]
     }
 
     // --- Audio Visualiser Section ---

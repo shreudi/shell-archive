@@ -248,8 +248,12 @@ Item {
             property JsonObject backgroundWidgets: JsonObject {
                 property JsonObject clock: JsonObject {
                     property bool enabled: true
+                    property string style: "cookie"
                     property real x: 194
                     property real y: 144
+                    property JsonObject pixel: JsonObject {
+                        property string orientation: "vertical"
+                    }
                     property JsonObject cookie: JsonObject {
                         property string shape: "Cookie7Sided"
                         property string dialNumberStyle: "numbers"
