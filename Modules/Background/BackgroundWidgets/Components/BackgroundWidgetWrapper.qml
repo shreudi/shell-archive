@@ -93,6 +93,24 @@ Item {
         root.positionCommitted(root.x, root.y);
     }
 
+    // Re-apply the config position when the canvas resizes (resolution or scaling
+    // changes) — x/y are imperative, so nothing else clamps them back on-screen and
+    // the widget would otherwise sit off-surface, ungrabbable, with a persisted
+    // out-of-bounds position.
+    Connections {
+        target: root.canvas
+
+        function onWidthChanged() {
+            if (!root.dragging)
+                root.applyConfigPosition();
+        }
+
+        function onHeightChanged() {
+            if (!root.dragging)
+                root.applyConfigPosition();
+        }
+    }
+
     // Drag interaction surface
     MouseArea {
         id: dragArea
