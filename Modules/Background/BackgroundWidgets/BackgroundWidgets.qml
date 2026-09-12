@@ -46,12 +46,15 @@ Variants {
         // never delivered a pointer event to this surface (widget sat inert at 0,0). Windows
         // above this layer get clicks first; empty-desktop clicks are harmless.
 
-        // Snapping grid lines, visible only while a widget is being dragged
-        WidgetGridLines {
+        // Snapping grid lines, created only while a widget is being dragged (the
+        // full grid is ~125-250 Rectangles — too much to keep alive permanently)
+        Loader {
             anchors.fill: parent
-            centerXActive: gridCanvas.centerXActive
-            centerYActive: gridCanvas.centerYActive
-            visible: canvasWindow.isPrimary && gridCanvas.dragging
+            active: canvasWindow.isPrimary && gridCanvas.dragging
+            sourceComponent: WidgetGridLines {
+                centerXActive: gridCanvas.centerXActive
+                centerYActive: gridCanvas.centerYActive
+            }
         }
 
         // Bottom audio frequency visualiser
