@@ -34,13 +34,14 @@ PanelWindow {
     // immediately instead of holding a dead gap
     readonly property int exitDuration: MatusMotion.durationSlowEffects + 100
     readonly property var allPopups: MatusNotificationService.popups || []
-    readonly property var livePopups: allPopups.slice(0, root.maxVisible)
     property var exitQueue: []
     property var prevAll: []
 
     // Combined list of live and smoothly exiting popups, sorted newest-first
     readonly property var visiblePopups: {
-        var out = root.livePopups.slice();
+        var out = [];
+        for (let i = 0; i < root.allPopups.length && out.length < root.maxVisible; i++)
+            out.push(root.allPopups[i]);
         for (let i = 0; i < root.exitQueue.length; i++) {
             const it = root.exitQueue[i].item;
             if (out.indexOf(it) < 0)

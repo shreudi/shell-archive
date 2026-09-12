@@ -19,7 +19,8 @@ Item {
     // Deck cap shared with the popup UI: popups beyond this index have no
     // card, so their expiry must be handled here instead of by the card
     readonly property int maxPopupCount: 3
-    property int notificationCount: 0
+    // Closed notifications are always spliced out of the list, so the active count is the list length
+    readonly property int notificationCount: notifications.length
     readonly property int unreadCount: notificationCount
     readonly property alias dndEnabled: _internal.dndEnabled
     readonly property bool fullscreenActive: Hyprland.focusedWorkspace?.hasFullscreen ?? false
@@ -77,7 +78,6 @@ Item {
                 toRemove[i].dismiss();
         }
         notifications = [];
-        notificationCount = 0;
         _dismissAllPopups();
     }
 
@@ -253,18 +253,8 @@ Item {
             newList.splice(idx, 1);
             notifications = newList;
             notificationRemoved(notifData);
-            _recalcCount();
         }
         _removeFromPopups(notifData);
-    }
-
-    function _recalcCount() {
-        var count = 0;
-        for (var i = 0; i < notifications.length; i++) {
-            if (!notifications[i].closed)
-                count++;
-        }
-        notificationCount = count;
     }
 
     function _historySnapshot(notifData) {
@@ -464,7 +454,6 @@ Item {
 
             notifications = [notifData].concat(notifications);
             notificationAdded(notifData);
-            _recalcCount();
 
             // History records regardless of DND/popup gating — only transients skip
             if (!notifData.isTransient)
