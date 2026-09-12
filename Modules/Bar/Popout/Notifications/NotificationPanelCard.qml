@@ -373,6 +373,7 @@ Item {
 
         width: parent ? parent.width : 0
         height: isHidden ? 0 : innerCard.implicitHeight
+        visible: height > 0
         clip: true
         opacity: isHidden ? 0 : isDimmed ? 0.65 : 1.0
 

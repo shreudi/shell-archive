@@ -125,7 +125,12 @@ PanelWindow {
             MatusNotificationService.setPopupsPaused(false);
     }
 
-    onStackTopYChanged: maskSettleTimer.restart()
+    onStackTopYChanged: {
+        if (root.expanded || root.fanProgress > 0)
+            root.settledStackTopY = root.stackTopY;
+        else
+            maskSettleTimer.restart();
+    }
 
     mask: Region {
         x: popupListView.dragActive ? 0 : root.leftSwipeBuffer
