@@ -22,6 +22,10 @@ Item {
     // Resolved once at completion by walking up to the host canvas
     property var canvas: null
 
+    // --- Local State ---
+    property bool pulsing: false
+    property bool lockPulseArmed: false
+
     signal positionCommitted(real newX, real newY)
 
     // --- Canvas & Coordinate Math ---
@@ -67,17 +71,25 @@ Item {
     implicitHeight: contentSlot.children.length > 0 ? contentSlot.children[0].implicitHeight : 0
     width: implicitWidth
     height: implicitHeight
-    scale: root.dragging ? 1.04 : 1.0
+    scale: root.dragging || root.pulsing ? 1.04 : 1.0
 
     Component.onCompleted: {
         root.canvas = root.findCanvas(root);
         root.applyConfigPosition();
+        root.lockPulseArmed = true;
     }
 
     onXChanged: if (root.dragging)
         root.updateCenterHighlight()
     onYChanged: if (root.dragging)
         root.updateCenterHighlight()
+
+    onLockedChanged: {
+        if (!root.lockPulseArmed)
+            return;
+        root.pulsing = true;
+        pulseTimer.restart();
+    }
 
     onDraggingChanged: {
         if (root.canvas)
@@ -137,6 +149,14 @@ Item {
 
             anchors.fill: parent
         }
+    }
+
+    // Play pulse anim on lock toggle
+    Timer {
+        id: pulseTimer
+
+        interval: MatusMotion.durationShort2
+        onTriggered: root.pulsing = false
     }
 
     Behavior on scale {
