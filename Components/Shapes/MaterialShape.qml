@@ -54,6 +54,11 @@ M3.MaterialShape {
         return shapeMap[str] !== undefined ? shapeMap[str] : M3.MaterialShape.Shape.Circle;
     }
 
+    Component.onCompleted: {
+        if (shapeString)
+            shape = getShape(shapeString);
+    }
+
     onShapeStringChanged: {
         if (!shapeString)
             return;

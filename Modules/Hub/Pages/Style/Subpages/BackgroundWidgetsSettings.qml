@@ -1,0 +1,716 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import Quickshell.Services.Pipewire
+import qs.Core
+import qs.Services
+import qs.Components.Buttons
+import qs.Components.Rows
+import qs.Modules.Hub.Components
+
+HubPageBase {
+    id: root
+
+    // --- Models & Indexes ---
+
+    // Build device model from PipeWire sinks. "auto" follows the default sink
+    readonly property var deviceModel: {
+        var auto = [
+            {
+                text: "Auto (default)",
+                value: "auto"
+            }
+        ];
+        var nodes = Pipewire.nodes.values.filter(function (n) {
+            return n.audio !== null && n.isSink === true && !n.isStream;
+        });
+        for (let i = 0; i < nodes.length; i++) {
+            auto.push({
+                text: nodes[i].description || nodes[i].name,
+                value: nodes[i].name
+            });
+        }
+        return auto;
+    }
+
+    readonly property var styleModel: [
+        {
+            "text": "Pure Wave",
+            "value": "wave"
+        },
+        {
+            "text": "Wave Outlined",
+            "value": "wave_outlined"
+        },
+        {
+            "text": "Bars",
+            "value": "bars"
+        }
+    ]
+
+    readonly property var fpsModel: [
+        {
+            "text": "15 fps",
+            "value": 15
+        },
+        {
+            "text": "30 fps",
+            "value": 30
+        },
+        {
+            "text": "60 fps",
+            "value": 60
+        },
+        {
+            "text": "90 fps",
+            "value": 90
+        },
+        {
+            "text": "120 fps",
+            "value": 120
+        }
+    ]
+
+    readonly property var colorModel: Theming.visualiserPalettes
+
+    readonly property var shapeModel: [
+        {
+            "text": "3 Sides",
+            "value": "Gem"
+        },
+        {
+            "text": "4 Sides",
+            "value": "Cookie4Sided"
+        },
+        {
+            "text": "5 Sides",
+            "value": "Pentagon"
+        },
+        {
+            "text": "7 Sides",
+            "value": "Cookie7Sided"
+        },
+        {
+            "text": "9 Sides",
+            "value": "Cookie9Sided"
+        },
+        {
+            "text": "12 Sides",
+            "value": "Cookie12Sided"
+        },
+        {
+            "text": "Sunny",
+            "value": "Sunny"
+        },
+        {
+            "text": "Circle",
+            "value": "Circle"
+        }
+    ]
+
+    readonly property var dialModel: [
+        {
+            "text": "Full",
+            "value": "full"
+        },
+        {
+            "text": "Dots",
+            "value": "dots"
+        },
+        {
+            "text": "Numbers",
+            "value": "numbers"
+        },
+        {
+            "text": "None",
+            "value": "none"
+        }
+    ]
+
+    readonly property var hourHandModel: [
+        {
+            "text": "Fill",
+            "value": "fill"
+        },
+        {
+            "text": "Hollow",
+            "value": "hollow"
+        },
+        {
+            "text": "Classic",
+            "value": "classic"
+        },
+        {
+            "text": "Hide",
+            "value": "hide"
+        }
+    ]
+
+    readonly property var minuteHandModel: [
+        {
+            "text": "Medium",
+            "value": "medium"
+        },
+        {
+            "text": "Bold",
+            "value": "bold"
+        },
+        {
+            "text": "Thin",
+            "value": "thin"
+        },
+        {
+            "text": "Classic",
+            "value": "classic"
+        },
+        {
+            "text": "Hide",
+            "value": "hide"
+        }
+    ]
+
+    readonly property var secondHandModel: [
+        {
+            "text": "Dot",
+            "value": "dot"
+        },
+        {
+            "text": "Line",
+            "value": "line"
+        },
+        {
+            "text": "Classic",
+            "value": "classic"
+        },
+        {
+            "text": "Hide",
+            "value": "hide"
+        }
+    ]
+
+    readonly property var dateStyleModel: [
+        {
+            "text": "Bubble",
+            "value": "bubble"
+        },
+        {
+            "text": "Rect",
+            "value": "rect"
+        },
+        {
+            "text": "Border",
+            "value": "border"
+        },
+        {
+            "text": "Hide",
+            "value": "hide"
+        }
+    ]
+
+    function sourceIndex() {
+        var src = MatusConfig.visualiser.source;
+        for (let i = 0; i < deviceModel.length; i++) {
+            if (deviceModel[i].value === src)
+                return i;
+        }
+        return 0;
+    }
+
+    function styleIndex() {
+        for (let i = 0; i < styleModel.length; i++) {
+            if (styleModel[i].value === MatusConfig.visualiser.style)
+                return i;
+        }
+        return 0;
+    }
+
+    function fpsIndex() {
+        for (let i = 0; i < fpsModel.length; i++) {
+            if (fpsModel[i].value === MatusConfig.visualiser.fps)
+                return i;
+        }
+        return 2;
+    }
+
+    function shapeIndex() {
+        var s = MatusConfig.backgroundWidgets.clock.cookie.shape;
+        for (let i = 0; i < shapeModel.length; i++) {
+            if (shapeModel[i].value === s)
+                return i;
+        }
+        return 0;
+    }
+
+    function dialIndex() {
+        var s = MatusConfig.backgroundWidgets.clock.cookie.dialNumberStyle;
+        for (let i = 0; i < dialModel.length; i++) {
+            if (dialModel[i].value === s)
+                return i;
+        }
+        return 0;
+    }
+
+    function hourHandIndex() {
+        var s = MatusConfig.backgroundWidgets.clock.cookie.hourHandStyle;
+        for (let i = 0; i < hourHandModel.length; i++) {
+            if (hourHandModel[i].value === s)
+                return i;
+        }
+        return 0;
+    }
+
+    function minuteHandIndex() {
+        var s = MatusConfig.backgroundWidgets.clock.cookie.minuteHandStyle;
+        for (let i = 0; i < minuteHandModel.length; i++) {
+            if (minuteHandModel[i].value === s)
+                return i;
+        }
+        return 0;
+    }
+
+    function secondHandIndex() {
+        var s = MatusConfig.backgroundWidgets.clock.cookie.secondHandStyle;
+        for (let i = 0; i < secondHandModel.length; i++) {
+            if (secondHandModel[i].value === s)
+                return i;
+        }
+        return 0;
+    }
+
+    function dateStyleIndex() {
+        var s = MatusConfig.backgroundWidgets.clock.cookie.dateStyle;
+        for (let i = 0; i < dateStyleModel.length; i++) {
+            if (dateStyleModel[i].value === s)
+                return i;
+        }
+        return 0;
+    }
+
+    title: "Background Widget Settings"
+    isSubPage: true
+
+    // --- Cookie Clock Section ---
+    HubSectionHeader {
+        first: true
+        text: "Cookie Clock"
+    }
+
+    MatusToggleRow {
+        first: true
+        last: !MatusConfig.backgroundWidgets.clock.enabled
+        iconName: "schedule"
+        title: "Cookie clock"
+        subtitle: "Morphing M3 cookie analog clock on desktop"
+        active: MatusConfig.backgroundWidgets.clock.enabled
+        checked: MatusConfig.backgroundWidgets.clock.enabled
+        onToggled: {
+            MatusConfig.backgroundWidgets.clock.enabled = !MatusConfig.backgroundWidgets.clock.enabled;
+            MatusLogger.log("Set", "Background clock enabled: " + MatusConfig.backgroundWidgets.clock.enabled);
+        }
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.clock.enabled
+        first: false
+        last: false
+        interactive: false
+        iconName: "shapes"
+        title: "Cookie shape"
+        subtitle: "M3 Expressive morphing cookie lobe count"
+        active: true
+
+        rightChildren: [
+            MatusSplitButton {
+                mode: MatusSplitButton.Mode.TextOnly
+                model: root.shapeModel
+                currentIndex: root.shapeIndex()
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.clock.cookie.shape = root.shapeModel[index].value;
+                    MatusLogger.log("Set", "Clock shape: " + root.shapeModel[index].value);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.clock.enabled
+        first: false
+        last: false
+        interactive: false
+        iconName: "pin"
+        title: "Dial markings"
+        subtitle: "Minute and hour markers on the dial face"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.dialModel
+                currentIndex: root.dialIndex()
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.clock.cookie.dialNumberStyle = root.dialModel[index].value;
+                    MatusLogger.log("Set", "Clock dial style: " + root.dialModel[index].value);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.clock.enabled
+        first: false
+        last: false
+        interactive: false
+        iconName: "crop_portrait"
+        title: "Hour hand"
+        subtitle: "Style of the hour hand"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.hourHandModel
+                currentIndex: root.hourHandIndex()
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.clock.cookie.hourHandStyle = root.hourHandModel[index].value;
+                    MatusLogger.log("Set", "Clock hour hand: " + root.hourHandModel[index].value);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.clock.enabled
+        first: false
+        last: false
+        interactive: false
+        iconName: "straighten"
+        title: "Minute hand"
+        subtitle: "Thickness and style of the minute hand"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: root.minuteHandModel
+                currentIndex: root.minuteHandIndex()
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.clock.cookie.minuteHandStyle = root.minuteHandModel[index].value;
+                    MatusLogger.log("Set", "Clock minute hand: " + root.minuteHandModel[index].value);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.clock.enabled
+        first: false
+        last: false
+        interactive: false
+        iconName: "timer"
+        title: "Second hand"
+        subtitle: "Style of the second hand indicator"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.secondHandModel
+                currentIndex: root.secondHandIndex()
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.clock.cookie.secondHandStyle = root.secondHandModel[index].value;
+                    MatusLogger.log("Set", "Clock second hand: " + root.secondHandModel[index].value);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.clock.enabled
+        first: false
+        last: false
+        interactive: false
+        iconName: "calendar_today"
+        title: "Date indicator"
+        subtitle: "Display current date tag on the clock"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.dateStyleModel
+                currentIndex: root.dateStyleIndex()
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.clock.cookie.dateStyle = root.dateStyleModel[index].value;
+                    MatusLogger.log("Set", "Clock date style: " + root.dateStyleModel[index].value);
+                }
+            }
+        ]
+    }
+
+    MatusToggleRow {
+        visible: MatusConfig.backgroundWidgets.clock.enabled
+        first: false
+        last: false
+        iconName: "pin"
+        title: "Digital time indicators"
+        subtitle: "Show digital hour and minute digits in center"
+        active: MatusConfig.backgroundWidgets.clock.cookie.timeIndicators
+        checked: MatusConfig.backgroundWidgets.clock.cookie.timeIndicators
+        onToggled: {
+            MatusConfig.backgroundWidgets.clock.cookie.timeIndicators = !MatusConfig.backgroundWidgets.clock.cookie.timeIndicators;
+            MatusLogger.log("Set", "Clock time indicators: " + MatusConfig.backgroundWidgets.clock.cookie.timeIndicators);
+        }
+    }
+
+    MatusToggleRow {
+        visible: MatusConfig.backgroundWidgets.clock.enabled
+        first: false
+        last: true
+        iconName: "rotate_right"
+        title: "Continuous rotation"
+        subtitle: "Subtle continuous ambient rotation of the cookie background"
+        active: MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate
+        checked: MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate
+        onToggled: {
+            MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate = !MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate;
+            MatusLogger.log("Set", "Clock constantly rotate: " + MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate);
+        }
+    }
+
+    // --- Audio Visualiser Section ---
+    HubSectionHeader {
+        first: false
+        text: "Audio Visualiser"
+    }
+
+    MatusToggleRow {
+        first: true
+        last: !MatusConfig.visualiser.enabled
+        iconName: "graphic_eq"
+        title: "Audio visualiser"
+        subtitle: !enabled ? "Unavailable while Game Mode disables CAVA" : "Mountain-wave behind the desktop"
+        enabled: !MatusGamemodeService.isLocked("cava")
+        active: MatusConfig.visualiser.enabled
+        checked: MatusConfig.visualiser.enabled
+        onToggled: {
+            MatusConfig.visualiser.enabled = !MatusConfig.visualiser.enabled;
+            MatusLogger.log("Set", "Visualiser enabled: " + MatusConfig.visualiser.enabled);
+        }
+    }
+
+    MatusToggleRow {
+        visible: MatusConfig.visualiser.enabled
+        first: false
+        last: false
+        iconName: "layers_clear"
+        title: "Auto-hide dock"
+        subtitle: "Hide the dock while the visualiser is active"
+        active: MatusConfig.visualiser.autoHideDock
+        checked: MatusConfig.visualiser.autoHideDock
+        onToggled: {
+            MatusConfig.visualiser.autoHideDock = !MatusConfig.visualiser.autoHideDock;
+            MatusLogger.log("Set", "Visualiser auto-hide dock: " + MatusConfig.visualiser.autoHideDock);
+        }
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.visualiser.enabled
+        first: false
+        last: false
+        interactive: false
+        iconName: "cadence"
+        title: "Style"
+        subtitle: "Smooth wave or discrete frequency bars"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.styleModel
+                currentIndex: root.styleIndex()
+                onSelected: function (index) {
+                    MatusConfig.visualiser.style = root.styleModel[index].value;
+                    MatusLogger.log("Set", "Visualiser style: " + root.styleModel[index].value);
+                }
+            }
+        ]
+    }
+
+    MatusStepperRow {
+        visible: MatusConfig.visualiser.enabled && MatusConfig.visualiser.style === "bars"
+        first: false
+        last: false
+        title: "Corner rounding"
+        subtitle: "Rounding of bar top corners"
+        iconName: "rounded_corner"
+        suffix: "px"
+        value: MatusConfig.visualiser.rounding
+        from: 0
+        to: 24
+        stepSize: 1
+        onValueModified: function (newValue) {
+            var val = Math.max(0, Math.min(24, Math.round(newValue)));
+            MatusConfig.visualiser.rounding = val;
+            MatusLogger.log("Set", "Visualiser rounding: " + val + "px");
+        }
+    }
+
+    MatusStepperRow {
+        visible: MatusConfig.visualiser.enabled && MatusConfig.visualiser.style === "bars"
+        first: false
+        last: false
+        title: "Bar spacing"
+        subtitle: "Gap between individual frequency bars"
+        iconName: "space_bar"
+        suffix: "px"
+        value: MatusConfig.visualiser.spacing
+        from: 0
+        to: 20
+        stepSize: 1
+        onValueModified: function (newValue) {
+            var val = Math.max(0, Math.min(20, Math.round(newValue)));
+            MatusConfig.visualiser.spacing = val;
+            MatusLogger.log("Set", "Visualiser spacing: " + val + "px");
+        }
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.visualiser.enabled
+        first: false
+        last: false
+        interactive: false
+        iconName: "palette"
+        title: "Color palette"
+        subtitle: "Theme color palette for the visualiser"
+        active: true
+    }
+
+    MatusConnectedRect {
+        visible: MatusConfig.visualiser.enabled
+        implicitWidth: parent.width
+        implicitHeight: Math.round(110 * Theming.paddingMultiplier)
+        first: false
+        last: false
+
+        Row {
+            id: colorRow
+
+            anchors.fill: parent
+            anchors.margins: 10 * Theming.paddingMultiplier
+            spacing: 8 * Theming.spacingMultiplier
+
+            Repeater {
+                model: root.colorModel
+
+                delegate: GridTile {
+                    id: colorTile
+
+                    required property var modelData
+
+                    width: (colorRow.width - 4 * colorRow.spacing) / 5
+                    height: colorRow.height
+                    active: MatusConfig.visualiser.color === modelData.key
+                    onClicked: {
+                        MatusConfig.visualiser.color = modelData.key;
+                        MatusLogger.log("Set", "Visualiser color: " + modelData.key);
+                    }
+
+                    Column {
+                        anchors.centerIn: parent
+                        spacing: Theming.spacingSm
+
+                        ColorSwatch {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            colors: [colorTile.modelData.main, colorTile.modelData.alt]
+                        }
+
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: colorTile.modelData.label
+                            color: colorTile.active ? Theming.secondaryContainerOn : Theming.surfaceOn
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSizeSmallest
+                            font.variableAxes: Theming.fontAxesMedium
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.visualiser.enabled
+        first: false
+        last: false
+        interactive: false
+        iconName: "speed"
+        title: "Frame rate"
+        subtitle: "Higher is smoother and costs more CPU"
+        active: true
+
+        rightChildren: [
+            MatusSplitButton {
+                mode: MatusSplitButton.Mode.TextOnly
+                model: root.fpsModel
+                currentIndex: root.fpsIndex()
+                onSelected: function (index) {
+                    MatusConfig.visualiser.fps = root.fpsModel[index].value;
+                    MatusLogger.log("Set", "Visualiser fps: " + root.fpsModel[index].value);
+                }
+            }
+        ]
+    }
+
+    MatusStepperRow {
+        visible: MatusConfig.visualiser.enabled
+        first: false
+        last: false
+        title: "Frequency bars"
+        subtitle: "Number of FFT bars sent by cava"
+        iconName: "bar_chart"
+        value: MatusConfig.visualiser.bars
+        from: 20
+        to: 120
+        stepSize: 10
+        onValueModified: function (newValue) {
+            var val = Math.max(20, Math.min(120, Math.round(newValue / 10) * 10));
+            MatusConfig.visualiser.bars = val;
+            MatusLogger.log("Set", "Visualiser bars: " + val);
+        }
+    }
+
+    MatusStepperRow {
+        visible: MatusConfig.visualiser.enabled
+        first: false
+        last: false
+        title: "Gain"
+        subtitle: "Amplitude gain of the visualiser"
+        iconName: "bar_chart"
+        value: MatusConfig.visualiser.gain
+        from: 0.0
+        to: 2.0
+        stepSize: 0.10
+        onValueModified: function (newValue) {
+            MatusConfig.visualiser.gain = Math.max(0.0, Math.min(2.0, newValue));
+            MatusLogger.log("Set", "Visualiser gain: " + newValue);
+        }
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.visualiser.enabled
+        first: false
+        last: true
+        interactive: false
+        iconName: "speaker"
+        title: "Input device"
+        subtitle: "Audio source for the visualiser"
+        active: true
+
+        rightChildren: [
+            MatusSplitButton {
+                mode: MatusSplitButton.Mode.TextOnly
+                model: root.deviceModel
+                currentIndex: root.sourceIndex()
+                onSelected: function (index) {
+                    MatusConfig.visualiser.source = root.deviceModel[index].value;
+                    MatusLogger.log("Set", "Visualiser source: " + root.deviceModel[index].value);
+                }
+            }
+        ]
+    }
+}

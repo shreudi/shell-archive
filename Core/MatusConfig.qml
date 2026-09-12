@@ -24,6 +24,7 @@ Item {
     property JsonObject animation: adapter.animation
     property JsonObject wallpaper: adapter.wallpaper
     property JsonObject visualiser: adapter.visualiser
+    property JsonObject backgroundWidgets: adapter.backgroundWidgets
     property JsonObject services: adapter.services
 
     signal configReloadedExternally
@@ -38,14 +39,8 @@ Item {
             luaScript += "hl.layer_rule({ name = 'matushell-ignore-alpha', match = { namespace = '^matushell:.*' }, ignore_alpha = " + ignoreVal + " }); ";
         }
         luaScript += "hl.layer_rule({ name = 'matushell-screencorners', match = { namespace = '^matushell:screencorners$' }, blur = false });";
-        var visBlur = appearance.blurEnabled && visualiser.blur;
-        var visLua = "hl.layer_rule({ name = 'matushell-visualiser', match = { namespace = '^matushell:visualiser$' }, blur = " + (visBlur ? "true" : "false");
-        if (visBlur) {
-            visLua += ", ignore_alpha = 0.5";
-        }
-        visLua += " });";
-        luaScript += visLua;
         luaScript += "hl.layer_rule({ name = 'matushell-snip', match = { namespace = '^matushell:snip$' }, blur = false });";
+        luaScript += "hl.layer_rule({ name = 'matushell-bgwidgets', match = { namespace = '^matushell:bgwidgets$' }, blur = false });";
         Quickshell.execDetached(["hyprctl", "eval", luaScript]);
     }
 
@@ -73,15 +68,6 @@ Item {
         }
 
         target: adapter.appearance
-    }
-
-    Connections {
-        function onBlurChanged() {
-            if (root.configLoaded)
-                root.updateHyprlandIgnoreAlpha();
-        }
-
-        target: adapter.visualiser
     }
 
     // --- Persistence & File Synchronization ---
@@ -253,11 +239,28 @@ Item {
                 property string color: "primary"
                 property int rounding: 6
                 property int spacing: 4
-                property bool blur: false
                 property bool opensMediaPlayer: false
                 property bool pillEnabled: true
                 property int pillWidth: 104
                 property real pillGain: 2.0
+            }
+
+            property JsonObject backgroundWidgets: JsonObject {
+                property JsonObject clock: JsonObject {
+                    property bool enabled: true
+                    property real x: 194
+                    property real y: 144
+                    property JsonObject cookie: JsonObject {
+                        property string shape: "Cookie7Sided"
+                        property string dialNumberStyle: "numbers"
+                        property string hourHandStyle: "classic"
+                        property string minuteHandStyle: "classic"
+                        property string secondHandStyle: "classic"
+                        property string dateStyle: "bubble"
+                        property bool timeIndicators: false
+                        property bool constantlyRotate: false
+                    }
+                }
             }
 
             property JsonObject services: JsonObject {

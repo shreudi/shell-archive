@@ -131,7 +131,7 @@ Matushell/
 ├── Modules/
 │   ├── Background/     # Background surfaces (bottom layers, separate windows)
 │   │   ├── Wallpaper/          # Wallpaper manager (Wallpaper host + WallpaperContent)
-│   │   └── BackgroundWidgets/  # BackgroundWidgets host + BackgroundVisualiser
+│   │   └── BackgroundWidgets/  # BackgroundWidgets canvas (host + Components/ + Visualiser/ + Clock/)
 │   ├── Bar/            # Status bar
 │   │   ├── BarContent.qml      # Bar host: widgets, sections, auto-hide (z2 in unified shell)
 │   │   ├── BarAutoHideEvents.qml # Hyprland event handlers for the bar (smart auto-hide debounce)
@@ -276,7 +276,7 @@ All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLaye
 | Screen Corners | `matushell:screencorners` |
 | Screen Snipper (picker overlay, mode picker, preview thumbnail) | `matushell:snip`, `matushell:snippicker`, `matushell:snippreview` |
 | Wallpaper | `matushell:wallpaper` |
-| Visualiser | `matushell:visualiser` |
+| Background Widgets & Visualiser | `matushell:bgwidgets` |
 
 > Control Center, Media Player, Notification Panel, Power Profile, and System Tray are no longer separate `PanelWindow` surfaces — they render as `Item` children inside the unified `matushell:shell` surface via `BarPopout` (`Modules/Bar/Popout/`). Only `MatusCenteredModal` (Confirm popup, Power Menu) still creates its own `PanelWindow` and consumes a `windowNamespace`. Hub is a regular toplevel window matched by Hyprland window rules (class + title), not a layer surface.
 
