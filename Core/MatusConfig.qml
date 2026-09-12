@@ -252,7 +252,6 @@ Item {
                     property real y: 144
                     property JsonObject cookie: JsonObject {
                         property string shape: "Cookie7Sided"
-                        property int sides: 7
                         property string dialNumberStyle: "numbers"
                         property string hourHandStyle: "classic"
                         property string minuteHandStyle: "classic"

@@ -112,26 +112,7 @@ Item {
 
             anchors.fill: parent
             color: root.colBackground
-            shapeString: {
-                var s = MatusConfig.backgroundWidgets.clock.cookie.shape;
-                if (s && s !== "")
-                    return s;
-
-                var sides = MatusConfig.backgroundWidgets.clock.cookie.sides;
-                if (sides === 0)
-                    return "Circle";
-                if (sides === 4)
-                    return "Cookie4Sided";
-                if (sides === 6)
-                    return "Cookie6Sided";
-                if (sides === 7)
-                    return "Cookie7Sided";
-                if (sides === 9)
-                    return "Cookie9Sided";
-                if (sides === 12)
-                    return "Cookie12Sided";
-                return "Sunny";
-            }
+            shapeString: MatusConfig.backgroundWidgets.clock.cookie.shape
         }
     }
 

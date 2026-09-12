@@ -98,8 +98,6 @@ Item {
     // the widget would otherwise sit off-surface, ungrabbable, with a persisted
     // out-of-bounds position.
     Connections {
-        target: root.canvas
-
         function onWidthChanged() {
             if (!root.dragging)
                 root.applyConfigPosition();
@@ -109,6 +107,8 @@ Item {
             if (!root.dragging)
                 root.applyConfigPosition();
         }
+
+        target: root.canvas
     }
 
     // Drag interaction surface

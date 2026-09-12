@@ -29,7 +29,6 @@ Item {
     }
 
     implicitHeight: root.sleeping ? 0 : 450
-    visible: opacity > 0
 
     Component.onCompleted: {
         MatusCavaService.retain();
