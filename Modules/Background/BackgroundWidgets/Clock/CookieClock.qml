@@ -88,8 +88,8 @@ Item {
                     ambientSpin.start();
                 } else {
                     ambientSpin.stop();
-                    if (ambientRotation > 0.5) {
-                        ambientReset.to = ambientRotation > 180 ? 360 : 0;
+                    if (cookieContainer.ambientRotation > 0.5) {
+                        ambientReset.to = cookieContainer.ambientRotation > 180 ? 360 : 0;
                         ambientReset.restart();
                     }
                 }
