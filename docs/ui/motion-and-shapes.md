@@ -246,7 +246,7 @@ The `BarPopout` supports a `connectedMode` where the panel visually merges with 
 
 ## 9. Cookie Clock Setting Morphs
 
-The cookie clock (`Modules/Background/BackgroundWidgets/Clock/CookieClock.qml`) morphs every setting change end4-style: **purely declarative Behaviors, zero config-change handlers**. A config write re-evaluates bindings; Behaviors do the rest. Studied from pctrade/end4-pC (`ShapeCanvas` + `FadeLoader` + geometry `Behavior`s).
+The cookie clock (`Modules/Background/BackgroundWidgets/Clock/CookieClock.qml`) morphs every setting change end4-style: **purely declarative Behaviors for geometry, shape, and fades** — the ambient-rotation toggle is the one deliberate imperative config-change handler (it owns the spin/settle animation control). All other config writes re-evaluate bindings; Behaviors do the rest. Studied from pctrade/end4-pC (`ShapeCanvas` + `FadeLoader` + geometry `Behavior`s).
 
 ### 9.1 The Three Mechanisms (and when to use each)
 *   **Shape morph** — comes free from the M3Shapes plugin's built-in 350ms M3 morph (`MaterialShape.shape` write). end4 hand-rolls the same spec (Canvas + JS polygon `Morph`, 350ms fast-spatial); do NOT port it.

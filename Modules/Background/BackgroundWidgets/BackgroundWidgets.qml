@@ -100,12 +100,13 @@ Variants {
             // Clock widget — NOT anchored: an anchored Loader force-stretches its loaded
             // root (width -> 1920) and clobbers the wrapper's bindings; unanchored, the
             // Loader sizes to the widget and the wrapper's coords equal canvas coords.
-            // Creation is gated on shellReady (like the bar): nothing loads mid-boot,
-            // and the clock pops in via PopAnim once the shell is up.
+            // Creation is gated on shellReady (like the bar) and primary-only (single shared
+            // position config): nothing loads mid-boot, and the clock pops in via PopAnim
+            // once the shell is up.
             Loader {
                 id: clockWidget
 
-                active: MatusOverlays.shellReady && MatusConfig.backgroundWidgets.clock.enabled
+                active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.clock.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
                     initialX: MatusConfig.backgroundWidgets.clock.x > 0 ? MatusConfig.backgroundWidgets.clock.x : Math.round((canvasWindow.width - 230) / 2)

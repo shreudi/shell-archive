@@ -8,14 +8,15 @@ import qs.Components.Animations
 import qs.Components.Shapes
 
 // Cookie clock widget — M3 Expressive morphing cookie clock with configurable dial, hands, and date.
-// Setting changes morph declaratively: Behaviors on geometry, M3Shapes' built-in shape morph,
-// and FadeGroup opacity crossfades. Layout geometry is intentionally unscaled (raw px) to
-// preserve the designed look; fonts and colors still follow Theming tokens.
+// ALOT OF THE STUFF HERE ARE UNSCALED TO PRESERVE LOOK
 Item {
     id: root
 
     // --- Public API ---
-    readonly property real implicitSize: Math.round(230 * Theming.paddingMultiplier)
+    readonly property real implicitSize: 230
+
+    // --- Surface Visibility ---
+    readonly property bool surfaceHidden: QsWindow.window ? !QsWindow.window.visible : false
 
     // --- Colors & Styling ---
     readonly property color colBackground: Theming.withAlpha(Theming.primaryContainer, 0.95)
@@ -50,10 +51,12 @@ Item {
         property real ambientRotation: 0
 
         // Settle back to the default orientation — fresh revolution from upright
-        // while continuous rotation is on, animated unwind otherwise. Shared by
-        // the config toggle and the Hub's Reset rotation action.
+        // while continuous rotation is on, animated unwind otherwise. Called on
+        // the config toggle and on surface hide/reveal (spin pauses while covered).
         function settleRotation() {
             ambientSpin.stop();
+            if (root.surfaceHidden)
+                return;
             if (MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate) {
                 ambientReset.stop();  // snaps any mid-unwind value back to 0
                 ambientSpin.start();
@@ -64,7 +67,7 @@ Item {
         }
 
         Component.onCompleted: {
-            if (MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate)
+            if (MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate && !root.surfaceHidden)
                 ambientSpin.start();
         }
 
@@ -103,12 +106,21 @@ Item {
             target: MatusConfig.backgroundWidgets.clock.cookie
         }
 
+        // Resume the spin (or finish the unwind) once the surface is visible again
+        Connections {
+            function onSurfaceHiddenChanged() {
+                cookieContainer.settleRotation();
+            }
+
+            target: root
+        }
+
         // Drop shadow behind cookie shape
         MultiEffect {
             anchors.fill: parent
             source: cookieShape
             shadowEnabled: true
-            shadowColor: Theming.withAlpha("#000000", 0.3)
+            shadowColor: Theming.withAlpha(Theming.shadow, 0.3)
             shadowBlur: 0.6
         }
 

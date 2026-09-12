@@ -10,7 +10,7 @@ Gotchas that caused this design, all verified via MatusLogger traces:
 
 - **An anchored `Loader` force-stretches its loaded root item** (`anchors.fill` on the Loader wrote the wrapper's width to the full canvas, sometimes sticking, destroying declarative bindings). The widget Loader must stay unanchored — it sizes to the widget's implicit size, so wrapper coords equal canvas coords.
 - Clamping uses the host canvas, not `parent` (a proxied parent can't be trusted for bounds).
-+- Positions are imperative, so they are only clamped at creation and drag end — the wrapper re-runs `applyConfigPosition()` on canvas width/height changes, or a resolution shrink leaves the widget permanently off-screen and ungrabbable.
+- Positions are imperative, so they are only clamped at creation and drag end — the wrapper re-runs `applyConfigPosition()` on canvas width/height changes, or a resolution shrink leaves the widget permanently off-screen and ungrabbable.
 - Never divide a `Theming.*Multiplier` token by the raw config scale — the multipliers are already normalized to ~1.0 at default (`0.6 + scale * 0.08`). The first CookieClock port rendered at 46px instead of 230px this way.
 
 ## Canvas protocol (end4 WidgetCanvas-lite)
