@@ -8,8 +8,9 @@ import qs.Components.Animations
 import qs.Components.Shapes
 
 // Cookie clock widget — M3 Expressive morphing cookie clock with configurable dial, hands, and date.
-// Setting changes morphs and cookie changes morph from material shape built in morph
-// ALOT OF THE VALUE HERE ARE UNSCALED ON PURPOSE TO PRESERVE LOOK
+// Setting changes morph declaratively: Behaviors on geometry, M3Shapes' built-in shape morph,
+// and FadeGroup opacity crossfades. Layout geometry is intentionally unscaled (raw px) to
+// preserve the designed look; fonts and colors still follow Theming tokens.
 Item {
     id: root
 
@@ -61,6 +62,7 @@ Item {
             id: ambientSpin
 
             running: false
+            // 30s full revolution — deliberate raw value, no motion-ladder token for ambient loops
             duration: 30000
             from: 0
             to: 360
@@ -521,7 +523,7 @@ Item {
         Behavior on rotation {
             RotationAnimation {
                 direction: RotationAnimation.Clockwise
-                duration: 250
+                duration: MatusMotion.durationMedium1
                 easing.type: Easing.OutQuad
             }
         }
