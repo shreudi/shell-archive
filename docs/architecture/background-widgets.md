@@ -23,11 +23,11 @@ Lock state is **runtime-only** on the canvas (`gridCanvas.locked`, default unloc
 
 The window is fullscreen on `WlrLayer.Bottom` with **no input mask**. The first port invented a `Region`-tree mask (passthrough everywhere except the active widget) — it never delivered a single pointer event to the surface (widget completely inert: no drag, no right-click unlock), while logging zero errors. end4 and notchshell both ship the same layer with fullscreen input and no mask; windows above this layer get clicks first, so the only swallowed clicks are on the empty desktop, which has no handler in Hyprland anyway.
 
-Grid lines are visible only mid-drag (`activeDragCount > 0`), never as a persistent "edit mode" — a permanent grid overlay reads as a broken desktop.
+Grid lines are visible only mid-drag (`gridCanvas.dragging`), never as a persistent "edit mode" — a permanent grid overlay reads as a broken desktop.
 
 ## Widget position sentinel
 
-`MatusConfig.backgroundWidgets.clock.x/y` defaults to `-1` = "unset" → host centers the widget (`clock.x > 0` check treats 0 and -1 as unset, so it also self-heals stale 0,0 garbage from earlier commits). Known quirk: parking a widget at exactly snapped (0,0) re-centers it on reload — accepted, not worth config surgery.
+`MatusConfig.backgroundWidgets.clock.x/y` defaults to a fixed top-left placement (`194`/`144`). The host's `clock.x > 0` check treats 0/negative as "unset" and centers instead — a self-heal path for stale garbage values, never hit by the default config. Known quirk: parking a widget at exactly snapped (0,0) re-centers it on reload — accepted, not worth config surgery.
 
 ## Port gotcha — double-scaled sizes
 

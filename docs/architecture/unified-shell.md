@@ -76,7 +76,7 @@ The two communicate through `MatusOverlays.activeOverlay` plus the geometry cont
 | Notification toasts | `matushell:notifpopup` | Popup-level surface; the *service* wiring lives inside `ShellOverlays`. |
 | Centered modals | `matushell:cc:popup`, `matushell:powermenu` | `MatusCenteredModal` windows. |
 | Screen corners | `matushell:screencorners` | Independent overlay above everything. |
-| Wallpaper / visualiser | `matushell:wallpaper`, `matushell:visualiser` | Background/bottom layers. |
+| Wallpaper / background widgets | `matushell:wallpaper`, `matushell:bgwidgets` | Background/bottom layers. |
 | Lockscreen | `WlSessionLock` | Session lock protocol, not a layer surface. |
 | Hub, Polkit | xdg toplevel | Regular windows matched by Hyprland window rules. |
 
