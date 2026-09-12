@@ -125,8 +125,10 @@ Item {
         cursorShape: root.locked ? Qt.ArrowCursor : (root.dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor)
 
         onClicked: mouse => {
-            if (mouse.button === Qt.RightButton && root.canvas)
+            if (mouse.button === Qt.RightButton && root.canvas) {
                 root.canvas.locked = !root.canvas.locked;
+                MatusLogger.log("BgW", "Widgets locked: " + root.canvas.locked);
+            }
         }
 
         // Content slot

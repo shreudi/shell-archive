@@ -112,6 +112,7 @@ Variants {
                     onPositionCommitted: (newX, newY) => {
                         MatusConfig.backgroundWidgets.clock.x = newX;
                         MatusConfig.backgroundWidgets.clock.y = newY;
+                        MatusLogger.log("BgW", "Clock position committed: " + newX + ", " + newY);
                     }
 
                     BackgroundClock {}
