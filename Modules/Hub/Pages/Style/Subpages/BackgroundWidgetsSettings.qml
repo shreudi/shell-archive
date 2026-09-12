@@ -388,7 +388,7 @@ HubPageBase {
 
         rightChildren: [
             MatusConnectedButton {
-                mode: MatusSplitButton.Mode.TextOnly
+                mode: MatusConnectedButton.Mode.TextOnly
                 model: root.minuteHandModel
                 currentIndex: root.minuteHandIndex()
                 onSelected: function (index) {
