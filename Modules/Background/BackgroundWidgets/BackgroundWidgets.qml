@@ -63,7 +63,10 @@ Variants {
                 right: parent.right
                 bottom: parent.bottom
             }
-            active: MatusConfig.configLoaded && MatusConfig.visualiser.enabled && MatusCavaService.enabled
+            // Destroyed in fullscreen like the old standalone window: the Loader's
+            // onDestruction releases MatusCavaService, shedding the cava process and
+            // per-frame painting while a fullscreen app covers the desktop.
+            active: MatusConfig.configLoaded && MatusConfig.visualiser.enabled && MatusCavaService.enabled && !canvasWindow.fullscreen
             sourceComponent: BackgroundVisualiser {}
         }
 
