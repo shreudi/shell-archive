@@ -25,18 +25,17 @@ input_path = "~/.config/matugen/templates/term-colors.json"
 output_path = "~/.cache/matugen/term-colors.json"
 post_hook = "python ~/.config/matugen/scripts/generate-term-colors.py ~/.cache/matugen/term-colors.json --strength 0.95"
 
-# Neopywal
-[templates.neopywal]
-input_path = '~/.config/matugen/templates/term-colors.json'
-output_path = '~/.cache/matugen/neopywal-colors.json'
-post_hook = 'python ~/.config/matugen/scripts/generate-neopywal-colors.py ~/.cache/matugen/neopywal-colors.json'
+# Neovim
+[templates.neovim]
+input_path = '~/.config/matugen/templates/nvim-plugin.lua'
+output_path = '~/.config/nvim/lua/plugins/matugen.lua'
+
+[templates.neovim-colors]
+input_path = '~/.config/matugen/templates/nvim-colors.lua'
+output_path = '~/.config/nvim/colors/matugen.lua'
 
 # VS Code Matugen Theme extension
-[templates.vscode-raw]
-input_path = '~/.config/matugen/templates/vscode-colors'
-output_path = '~/.cache/matugen/vscode-colors'
-
-[templates.vscode-json]
+[templates.vscode]
 input_path = '~/.config/matugen/templates/vscode-colors.json'
 output_path = '~/.cache/matugen/vscode-colors.json'
 
@@ -44,12 +43,6 @@ output_path = '~/.cache/matugen/vscode-colors.json'
 [templates.zed]
 input_path = '~/.config/matugen/templates/zed-colors.json'
 output_path = '~/.config/zed/themes/matugen.json'
-
-# Pywalfox
-# [templates.pywalfox]
-# input_path = '~/.config/matugen/templates/pywalfox-colors.json'
-# output_path = '~/.cache/wal/colors.json'
-# post_hook = 'pywalfox update'
 
 # Matugens colors
 [templates.colors-json]
@@ -65,6 +58,7 @@ output_path = '~/.cache/matugen/colors'
 input_path = '~/.config/matugen/templates/obsidian.css'
 output_path = '~/.cache/matugen/obsidian.css'
 
+# Cava
 [templates.cava]
 input_path = '~/.config/matugen/templates/cava'
 output_path = '~/.config/cava/config'
@@ -78,13 +72,12 @@ output_path = '~/.config/vesktop/themes/discord-midnight.theme.css'
 input_path = '~/.config/matugen/templates/discord-material.css'
 output_path = '~/.config/vesktop/themes/discord-material.theme.css'
 
-# Spicetify Matte
+# Spicetify
 [templates.spicetify-matte]
 input_path = '~/.config/matugen/templates/spicetify-matte.ini'
 output_path = '~/.config/spicetify/Themes/matugen-matte/color.ini'
 pre_hook = 'cp -r ~/.config/matugen/spicetify/Matte/* ~/.config/spicetify/Themes/matugen-matte/'
 
-# Spicetify Material
 [templates.spicetify-material]
 input_path = '~/.config/matugen/templates/spicetify-material.ini'
 output_path = '~/.config/spicetify/Themes/matugen-material/color.ini'
@@ -121,6 +114,7 @@ compare_to = "{{ colors.primary.default.hex }}"
 post_hook = 'nohup sudo -n papirus-folders -C {{ closest_color }} -u > /dev/null 2>&1 &'
 index = 1
 
+# Zen
 [templates.zen]
 input_path = '~/.config/matugen/templates/zen-browser.css'
 output_path = '~/.cache/matugen/zen-browser.css'
@@ -143,9 +137,7 @@ output_path = '~/.config/qtengine/matushell.colors'
 [templates.qtengine-config]
 input_path = '~/.config/matugen/templates/qtengine.json'
 output_path = '~/.config/qtengine/config.json'
-#post_hook = 'bash ~/.config/matugen/scripts/apply-kde.sh'
 
 [templates.steam-material]
 input_path = '~/.config/matugen/templates/steam-material.css'
 output_path = '~/.steam/steam/millennium/themes/Material-Theme/css/main/colors/matugen.css'
-
