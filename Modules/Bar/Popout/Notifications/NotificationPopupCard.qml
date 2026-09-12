@@ -10,7 +10,7 @@ import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Bar.Popout.Notifications.Components
 
-// Notification popup toast card supporting deck-stack, peeking, smooth body & action expansion,
+// Notification popup toast card supporting deck-stack peeking, smooth body & action expansion,
 // rich markdown preview, inline actions, and swipe-to-dismiss.
 Item {
     id: root
@@ -95,8 +95,8 @@ Item {
     z: 100 - root.depth
     clip: false
     implicitWidth: cardWidth + leftSwipeBuffer + rightSwipeBuffer
-    // Slot height only ever steps at model events; the ListView displaced
-    // transition animates the reflow, so it must never be animated here
+    // Slot height animates only via fanProgress; removal reflow belongs to the
+    // ListView displaced transition, so it must never be animated here
     implicitHeight: root.baseSlotHeight
 
     onDepthChanged: {

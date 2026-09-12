@@ -39,7 +39,7 @@ PanelWindow {
 
     // Combined list of live and smoothly exiting popups, sorted newest-first
     readonly property var visiblePopups: {
-        var out = [];
+        const out = [];
         for (let i = 0; i < root.allPopups.length && out.length < root.maxVisible; i++)
             out.push(root.allPopups[i]);
         for (let i = 0; i < root.exitQueue.length; i++) {
@@ -48,7 +48,7 @@ PanelWindow {
                 out.push(it);
         }
         out.sort(function (a, b) {
-            var diff = (b.createdAt || 0) - (a.createdAt || 0);
+            const diff = (b.createdAt || 0) - (a.createdAt || 0);
             if (diff !== 0)
                 return diff;
             return (b.notifId || 0) - (a.notifId || 0);
@@ -85,9 +85,9 @@ PanelWindow {
     implicitHeight: screen ? Math.round(screen.height - root.baseBottomMargin) : 800
 
     onAllPopupsChanged: {
-        var all = root.allPopups;
-        var now = Date.now();
-        var add = [];
+        const all = root.allPopups;
+        const now = Date.now();
+        const add = [];
         for (let i = 0; i < root.prevAll.length; i++) {
             const it = root.prevAll[i];
             if (all.indexOf(it) < 0 && !root.exitQueue.some(function (e) {
@@ -108,7 +108,7 @@ PanelWindow {
             root.lastInteractionWasDrag = false;
             MatusNotificationService.setPopupsPaused(true);
         } else if (!root.lastInteractionWasDrag) {
-            // if only hovered dont set timer
+            // Hover-only leave: no hold wait, countdown resumes right away
             MatusNotificationService.setPopupsPaused(false);
         }
         fanHoldTimer.restart();
@@ -188,7 +188,7 @@ PanelWindow {
 
     Connections {
         function onPopupAdded(notifData) {
-            // Pause during fan AND during collapse the collapse landing frame resumes
+            // Pause during fan AND during collapse; the collapse landing frame resumes
             if ((root.expanded || root.fanProgress > 0) && notifData)
                 notifData.pauseTimer();
         }
