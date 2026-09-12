@@ -30,22 +30,25 @@ PanelWindow {
     readonly property real baseRightMargin: Theming.barPadding + ((bar && bar.frameInset > 0 && !bar.fullscreen) ? bar.frameInset : 0) + (MatusConfig.appearance.screenCornerRadius > 0 ? Math.round(MatusConfig.appearance.screenCornerRadius / 2) : 0)
 
     // --- Live & Exit Queue Management ---
-    readonly property int exitDuration: MatusMotion.durationDefaultEffects + MatusMotion.durationFastEffects + 100
+    // Removal lands right after the slide-out finishes so the stack reflows
+    // immediately instead of holding a dead gap
+    readonly property int exitDuration: MatusMotion.durationSlowEffects + 100
     readonly property var allPopups: MatusNotificationService.popups || []
-    readonly property var livePopups: allPopups.slice(0, root.maxVisible)
     property var exitQueue: []
     property var prevAll: []
 
     // Combined list of live and smoothly exiting popups, sorted newest-first
     readonly property var visiblePopups: {
-        var out = root.livePopups.slice();
-        for (var i = 0; i < root.exitQueue.length; i++) {
-            var it = root.exitQueue[i].item;
+        const out = [];
+        for (let i = 0; i < root.allPopups.length && out.length < root.maxVisible; i++)
+            out.push(root.allPopups[i]);
+        for (let i = 0; i < root.exitQueue.length; i++) {
+            const it = root.exitQueue[i].item;
             if (out.indexOf(it) < 0)
                 out.push(it);
         }
         out.sort(function (a, b) {
-            var diff = (b.createdAt || 0) - (a.createdAt || 0);
+            const diff = (b.createdAt || 0) - (a.createdAt || 0);
             if (diff !== 0)
                 return diff;
             return (b.notifId || 0) - (a.notifId || 0);
@@ -55,6 +58,7 @@ PanelWindow {
 
     readonly property bool hasPopups: root.visiblePopups.length > 0 || root.allPopups.length > 0
     readonly property real stackTopY: Math.max(0, root.height - root.bottomSwipeBuffer - popupListView.contentHeight)
+    property real settledStackTopY: root.stackTopY
 
     // --- Fan & Hover State ---
     readonly property bool interacted: (hoverArea.containsMouse || popupListView.cardsHovered || popupListView.dragActive) && root.hasPopups
@@ -81,11 +85,11 @@ PanelWindow {
     implicitHeight: screen ? Math.round(screen.height - root.baseBottomMargin) : 800
 
     onAllPopupsChanged: {
-        var all = root.allPopups;
-        var now = Date.now();
-        var add = [];
-        for (var i = 0; i < root.prevAll.length; i++) {
-            var it = root.prevAll[i];
+        const all = root.allPopups;
+        const now = Date.now();
+        const add = [];
+        for (let i = 0; i < root.prevAll.length; i++) {
+            const it = root.prevAll[i];
             if (all.indexOf(it) < 0 && !root.exitQueue.some(function (e) {
                 return e.item === it;
             }))
@@ -121,11 +125,18 @@ PanelWindow {
             MatusNotificationService.setPopupsPaused(false);
     }
 
+    onStackTopYChanged: {
+        if (root.expanded || root.fanProgress > 0)
+            root.settledStackTopY = root.stackTopY;
+        else
+            maskSettleTimer.restart();
+    }
+
     mask: Region {
         x: popupListView.dragActive ? 0 : root.leftSwipeBuffer
-        y: Math.round(root.stackTopY)
+        y: Math.round(root.settledStackTopY)
         width: popupListView.dragActive ? root.width : root.popupWidth
-        height: Math.round(Math.max(0, root.height - root.bottomSwipeBuffer - root.stackTopY))
+        height: Math.round(Math.max(0, root.height - root.bottomSwipeBuffer - root.settledStackTopY))
     }
 
     anchors {
@@ -157,13 +168,21 @@ PanelWindow {
     Timer {
         id: fanHoldTimer
 
-        interval: 400
+        interval: 1000
     }
 
-    // Single motion driver for card deck expansion
+    // Debounces input-mask updates until stack geometry stops changing
+    Timer {
+        id: maskSettleTimer
+
+        interval: 150
+        onTriggered: root.settledStackTopY = root.stackTopY
+    }
+
+    // Animation driver for card deck expansion
     Behavior on fanProgress {
         MatusAnim {
-            type: MatusAnim.Emphasized
+            type: MatusAnim.EmphasizedLarge
         }
     }
 
@@ -177,9 +196,6 @@ PanelWindow {
         target: MatusNotificationService
     }
 
-    // Empty-space hover over the popup stack (cards cover it and take priority;
-    // card + button hover is aggregated separately via cardsHovered, since a
-    // hover-enabled MouseArea leaf blocks all other hover delivery)
     MouseArea {
         id: hoverArea
 
@@ -226,6 +242,18 @@ PanelWindow {
             clip: false
             interactive: false
             currentIndex: -1
+
+            // Remaining notifications glide when a card enters/leaves the model (exit-queue
+            // removal, new arrival) instead of jumping to their re-indexed slot.
+            // Effects curve: repositioning never uses spatial (no overshoot)
+            displaced: Transition {
+                NumberAnimation {
+                    property: "y"
+                    duration: MatusMotion.durationSlowEffects
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: MatusMotion.curveSlowEffects
+                }
+            }
 
             model: ScriptModel {
                 objectProp: "notifId"

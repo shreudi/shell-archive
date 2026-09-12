@@ -19,7 +19,9 @@ Item {
     // Deck cap shared with the popup UI: popups beyond this index have no
     // card, so their expiry must be handled here instead of by the card
     readonly property int maxPopupCount: 3
-    property int notificationCount: 0
+    readonly property int maxActiveCount: historyMaxEntries
+    // Closed notifications are always spliced out of the list, so the active count is the list length
+    readonly property int notificationCount: notifications.length
     readonly property int unreadCount: notificationCount
     readonly property alias dndEnabled: _internal.dndEnabled
     readonly property bool fullscreenActive: Hyprland.focusedWorkspace?.hasFullscreen ?? false
@@ -77,7 +79,6 @@ Item {
                 toRemove[i].dismiss();
         }
         notifications = [];
-        notificationCount = 0;
         _dismissAllPopups();
     }
 
@@ -246,6 +247,21 @@ Item {
             dismissPopup(toDismiss[i]);
     }
 
+    function _enforceActiveCap() {
+        if (notifications.length <= maxActiveCount)
+            return;
+        // Oldest first, never a live popup; dismiss() closes server-side and
+        // closeRequested splices the entry out synchronously
+        for (var i = notifications.length - 1; i >= 0; i--) {
+            var candidate = notifications[i];
+            if (candidate && !candidate.popup && !candidate.closed) {
+                MatusLogger.log("Notif", "Active cap hit, dismissing oldest from: " + candidate.displayAppName);
+                candidate.dismiss();
+                return;
+            }
+        }
+    }
+
     function _removeFromList(notifData) {
         var idx = notifications.indexOf(notifData);
         if (idx !== -1) {
@@ -253,18 +269,8 @@ Item {
             newList.splice(idx, 1);
             notifications = newList;
             notificationRemoved(notifData);
-            _recalcCount();
         }
         _removeFromPopups(notifData);
-    }
-
-    function _recalcCount() {
-        var count = 0;
-        for (var i = 0; i < notifications.length; i++) {
-            if (!notifications[i].closed)
-                count++;
-        }
-        notificationCount = count;
     }
 
     function _historySnapshot(notifData) {
@@ -463,8 +469,8 @@ Item {
             });
 
             notifications = [notifData].concat(notifications);
+            _enforceActiveCap();
             notificationAdded(notifData);
-            _recalcCount();
 
             // History records regardless of DND/popup gating — only transients skip
             if (!notifData.isTransient)

@@ -184,7 +184,7 @@ Item {
 
         interval: 100
         repeat: true
-        running: root.popup && !root.closed && root.effectiveTimeout > 0 && root.remainingTime > 0 && !root.timerPaused
+        running: root.popup && !root.closed && root.effectiveTimeout > 0 && !root.timerPaused
         onTriggered: {
             var now = Date.now();
             var delta = root._lastTick > 0 ? now - root._lastTick : interval;
@@ -198,54 +198,11 @@ Item {
         }
     }
 
+    // Property mirroring is handled by the bindings above; only handlers with
+    // side effects live here
     Connections {
-        function onSummaryChanged() {
-            root.summary = target.summary;
-        }
-
-        function onBodyChanged() {
-            root.body = target.body;
-        }
-
-        function onAppNameChanged() {
-            root.appName = target.appName;
-        }
-
         function onAppIconChanged() {
-            root.appIcon = target.appIcon;
             root.cacheNotificationImage();
-        }
-
-        function onImageChanged() {
-            root.image = target.image;
-        }
-
-        function onUrgencyChanged() {
-            root.urgency = target.urgency;
-        }
-
-        function onExpireTimeoutChanged() {
-            root.expireTimeout = target.expireTimeout;
-        }
-
-        function onActionsChanged() {
-            root.actions = target.actions;
-        }
-
-        function onHasActionIconsChanged() {
-            root.hasActionIcons = target.hasActionIcons;
-        }
-
-        function onResidentChanged() {
-            root.resident = target.resident;
-        }
-
-        function onTransientChanged() {
-            root.isTransient = target.transient;
-        }
-
-        function onHintsChanged() {
-            root.hints = target.hints;
         }
 
         function onClosed() {

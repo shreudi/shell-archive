@@ -10,7 +10,7 @@ import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Bar.Popout.Notifications.Components
 
-// Squircle-styled popup toast card supporting deck-stack peeking, smooth body & action expansion,
+// Notification popup toast card supporting deck-stack peeking, smooth body & action expansion,
 // rich markdown preview, inline actions, and swipe-to-dismiss.
 Item {
     id: root
@@ -23,7 +23,6 @@ Item {
     readonly property color contentColor: root.isCritical ? Theming.errorContainerOn : Theming.surfaceOn
     readonly property int cardWidth: 380
     readonly property real swipeThreshold: cardWidth * 0.35
-    // Cursor is anywhere interactive on the card: body fill, chevron, or action buttons
     readonly property bool hovered: hoverArea.containsMouse || chevronBtn.hovered || (root.expanded && notifActions.hovered)
 
     // --- Expand & Body Sizing State ---
@@ -46,9 +45,6 @@ Item {
     readonly property int depth: (root.removing || root.dragActive) ? root.lastDepth : root.index
     readonly property bool front: root.depth === 0
     readonly property bool isInteractive: root.front || root.fanProgress > 0.3
-    readonly property bool shouldCollapseSlotOnExit: !root.front || root.fanProgress > 0.3
-
-    property real collapseFactor: 1.0
 
     // --- Visual Config & Heights ---
     readonly property bool showProgressBar: root.notifData && root.notifData.effectiveTimeout > 0 && root.notifData.remainingTime > 0
@@ -97,12 +93,11 @@ Item {
     }
 
     z: 100 - root.depth
-
     clip: false
-
     implicitWidth: cardWidth + leftSwipeBuffer + rightSwipeBuffer
-
-    implicitHeight: root.baseSlotHeight * root.collapseFactor
+    // Slot height animates only via fanProgress; removal reflow belongs to the
+    // ListView displaced transition, so it must never be animated here
+    implicitHeight: root.baseSlotHeight
 
     onDepthChanged: {
         if (!root.removing)
@@ -180,37 +175,24 @@ Item {
         }
     }
 
-    // Exit and slot repositioning uses effects curves (no overshoot)
+    // Exit is slide+fade only; the slot closes at model removal and the
+    // ListView displaced transition animates the stack reflow (effects curve)
     ParallelAnimation {
         id: exitAnim
 
-        property bool leftExit: root.dragX <= 0
-
+        // Purposely always move to the right so doesnt look weird and overlap with drawer
         MatusAnim {
             target: contentItem
             property: "x"
-            to: exitAnim.leftExit ? (-root.cardWidth - root.leftSwipeBuffer) : (root.cardWidth * 2 + root.leftSwipeBuffer + root.rightSwipeBuffer)
-            type: MatusAnim.DefaultEffects
+            to: root.cardWidth * 2 + root.leftSwipeBuffer + root.rightSwipeBuffer
+            type: MatusAnim.SlowEffects
         }
 
         MatusAnim {
             target: contentCard
             property: "opacity"
             to: 0
-            type: MatusAnim.DefaultEffects
-        }
-
-        SequentialAnimation {
-            PauseAnimation {
-                duration: MatusMotion.durationFastEffects
-            }
-
-            MatusAnim {
-                target: root
-                property: "collapseFactor"
-                to: root.shouldCollapseSlotOnExit ? 0.0 : 1.0
-                type: MatusAnim.DefaultEffects
-            }
+            type: MatusAnim.SlowEffects
         }
     }
 
@@ -255,7 +237,6 @@ Item {
         width: root.cardWidth + root.leftSwipeBuffer + root.rightSwipeBuffer
         height: contentCard.height
 
-        // Card background rectangle with elevation, and interaction handlers
         Rectangle {
             id: contentCard
 
@@ -266,8 +247,7 @@ Item {
             color: Theming.surfaceContainer
             opacity: 1.0 - 0.15 * root.depth * (1.0 - root.fanProgress)
 
-            // Mouse interaction: body hover (deepest-wins lets buttons keep their own),
-            // right-click toggles expand, middle-click dismisses
+            // Mouse interaction: body hover, right-click toggles expand, middle-click dismisses
             MouseArea {
                 id: hoverArea
 
@@ -315,7 +295,6 @@ Item {
                         Layout.fillWidth: true
                         spacing: 2
 
-                        // Meta row: App Name in primary color, relative timestamp on the right
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: Theming.spacing

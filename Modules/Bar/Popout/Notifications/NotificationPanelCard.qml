@@ -3,8 +3,10 @@ pragma ComponentBehavior: Bound
 import "MarkdownDetect.js" as MarkdownDetect
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.Core
 import qs.Components.Animations
+import qs.Components.Rows
 import qs.Components.Visual
 import qs.Modules.Bar.Popout.Notifications.Components
 
@@ -32,7 +34,7 @@ Item {
     // --- Group Swipe State ---
     property real groupSwipeX: 0
     readonly property real groupSwipeThreshold: width * 0.35
-    readonly property var visibleNotifications: (expanded || notificationCount <= 2) ? notifications : notifications.slice(0, 2)
+    readonly property int visibleCount: expanded || notificationCount <= 2 ? notificationCount : 2
 
     signal dismissGroupClicked(var notifications)
     signal dismissNotificationClicked(var notifData)
@@ -85,17 +87,13 @@ Item {
         height: groupColumn.implicitHeight + Theming.panelPaddingSm * 2
         radius: Theming.radiusLg
         color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
-        //border.width: root.isCritical ? 1 : 0
-        //border.color: Theming.withAlpha(Theming.error, 0.3)
 
         Behavior on height {
-            // Directional curve split — collapse must never overshoot
             MatusAnim {
-                type: root.expanded ? MatusAnim.FastSpatial : MatusAnim.FastEffects
+                type: MatusAnim.FastEffects
             }
         }
 
-        // Lowest-z hover sink to prevent stationary cursor velocity poisoning
         MouseArea {
             anchors.fill: parent
             hoverEnabled: true
@@ -110,7 +108,17 @@ Item {
             anchors.margins: Theming.panelPaddingSm
             spacing: Theming.spacingSm
 
-            // --- Group Header (matches NotificationPopupCard header) ---
+            // Keep the footer pill glued to the list while it reflows
+            move: Transition {
+                NumberAnimation {
+                    property: "y"
+                    duration: MatusMotion.durationMedium2
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: MatusMotion.curveStandard
+                }
+            }
+
+            // --- Group Header  ---
             Item {
                 id: groupHeader
 
@@ -219,8 +227,23 @@ Item {
                 width: parent.width
                 spacing: Theming.spacingSm
 
+                // Slide remaining cards into place when a sibling leaves
+                move: Transition {
+                    NumberAnimation {
+                        property: "y"
+                        duration: MatusMotion.durationMedium2
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: MatusMotion.curveStandard
+                    }
+                }
+
                 Repeater {
-                    model: root.visibleNotifications
+                    // ScriptModel diffs by notifId so removals emit granular row
+                    // changes instead of resetting, letting the move transition run
+                    model: ScriptModel {
+                        objectProp: "notifId"
+                        values: root.notifications
+                    }
 
                     delegate: NotificationItemDelegate {
                         required property var modelData
@@ -230,7 +253,7 @@ Item {
                         notifData: modelData
                         itemIndex: index
                         isSingle: root.notificationCount === 1
-                        isLast: index === root.visibleNotifications.length - 1
+                        isLast: index === root.visibleCount - 1
                         isDimmed: !root.expanded && index === 1 && root.notificationCount > 2
                         contentColor: root.contentColor
                         timeTick: root.timeTick
@@ -251,6 +274,7 @@ Item {
 
                 NotificationGroupButton {
                     anchors.centerIn: parent
+                    implicitWidth: parent.width
                     text: root.expanded ? "Show less" : ("+ " + (root.notificationCount - 2) + " more")
                     iconName: "expand_more"
                     rotated: root.expanded
@@ -328,6 +352,7 @@ Item {
         // --- Local State ---
         property real itemSwipeX: 0
         readonly property real itemSwipeThreshold: width * 0.35
+        readonly property bool isHidden: !root.expanded && itemIndex >= root.visibleCount
 
         signal dismissClicked(var data)
         signal actionInvoked
@@ -347,9 +372,16 @@ Item {
         }
 
         width: parent ? parent.width : 0
-        implicitHeight: innerCard.implicitHeight
+        height: isHidden ? 0 : innerCard.implicitHeight
+        visible: height > 0
         clip: true
-        opacity: isDimmed ? 0.65 : 1.0
+        opacity: isHidden ? 0 : isDimmed ? 0.65 : 1.0
+
+        Behavior on height {
+            MatusAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
 
         Behavior on opacity {
             NumberAnimation {
@@ -409,17 +441,17 @@ Item {
             }
         }
 
-        // Inner Rectangle card
-        Rectangle {
+        // Inner card Connected-group segment
+        MatusConnectedRect {
             id: innerCard
 
             x: itemRoot.itemSwipeX
             width: itemRoot.width
             implicitHeight: itemColumn.implicitHeight + Theming.panelPaddingSm * 2
-            radius: Theming.radiusMd
+            first: itemRoot.itemIndex === 0
+            last: itemRoot.isLast
+            connected: !itemRoot.isSingle
             color: itemRoot.isCritical ? Theming.withAlpha(Theming.errorContainer, MatusConfig.appearance.layerTransparency + 0.15) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency + 0.35)
-            //border.width: itemRoot.isCritical ? 1 : 0
-            //border.color: Theming.withAlpha(Theming.error, 0.35)
 
             ColumnLayout {
                 id: itemColumn
