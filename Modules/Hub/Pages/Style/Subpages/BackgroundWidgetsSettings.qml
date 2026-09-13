@@ -849,6 +849,7 @@ HubPageBase {
         visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "stacked"
         first: false
         last: false
+        connected: true
         title: "Time size"
         subtitle: "Pixel size of the time digits"
         iconName: "format_size"
@@ -877,6 +878,7 @@ HubPageBase {
         visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "stacked"
         first: false
         last: true
+        connected: true
         title: "Label size"
         subtitle: "Pixel size of date and meridian text"
         iconName: "format_size"
