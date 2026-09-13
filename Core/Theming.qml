@@ -522,6 +522,7 @@ Item {
             return surface;
         if (key === "inverseSurface")
             return inverseSurface;
+        MatusLogger.warn("Theme", "Unknown role color key: " + key + ", falling back to primary");
         return primary;
     }
 
