@@ -966,6 +966,21 @@ HubPageBase {
         }
     }
 
+    MatusToggleRow {
+        visible: MatusConfig.backgroundWidgets.atAGlance.enabled
+        first: false
+        last: false
+        iconName: "partly_cloudy_day"
+        title: "Weather line"
+        subtitle: "Temperature and conditions, Pixel-style ambient line"
+        active: MatusConfig.backgroundWidgets.atAGlance.showWeather
+        checked: MatusConfig.backgroundWidgets.atAGlance.showWeather
+        onToggled: {
+            MatusConfig.backgroundWidgets.atAGlance.showWeather = !MatusConfig.backgroundWidgets.atAGlance.showWeather;
+            MatusLogger.log("Set", "At a glance weather: " + MatusConfig.backgroundWidgets.atAGlance.showWeather);
+        }
+    }
+
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.atAGlance.enabled
         first: false

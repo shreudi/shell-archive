@@ -288,6 +288,7 @@ Item {
                     property bool showGreeting: true
                     property bool showDate: true
                     property bool showQuote: true
+                    property bool showWeather: true
                     property real customWidth: 0
                     property string alignment: "left"
                     property int fontSize: 24

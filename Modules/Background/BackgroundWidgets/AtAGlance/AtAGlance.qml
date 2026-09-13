@@ -49,6 +49,10 @@ Item {
 
     // Bluetooth battery line + swap-fade state; binding re-evaluates on
     // device model dataChanged (connect/disconnect/battery) and adapter swap
+    // Content line priority (Pixel At a Glance): weather is the ambient
+    // default, Bluetooth battery overrides it transiently, quote is idle fill
+    readonly property bool weatherReady: !MatusWeatherService.loading && MatusWeatherService.temperature !== "--" && MatusWeatherService.condition !== ""
+    readonly property string weatherText: MatusWeatherService.temperature + " " + MatusWeatherService.condition
     readonly property var batteryDevices: {
         const devices = MatusBluetoothService.devices;
         const values = devices ? devices.values : [];
@@ -264,18 +268,42 @@ Item {
             horizontalAlignment: root.textAlignment()
         }
 
-        // Rotating content: Bluetooth battery or quote (nandoroid stacks them
-        // at the same spot; 400px caps the hugging width so lines wrap sanely)
+        // Rotating content: weather, Bluetooth battery or quote (stacked at
+        // the same spot; 400px caps the hugging width so lines wrap sanely)
         Item {
             id: contentStack
 
-            readonly property bool bluetoothVisible: root.cfg.showQuote && root.displayedBluetooth !== ""
-            readonly property bool quoteVisible: root.cfg.showQuote && root.displayedBluetooth === "" && root.displayedQuote !== ""
+            readonly property bool weatherVisible: root.cfg.showWeather && root.weatherReady
+            readonly property bool bluetoothVisible: root.cfg.showQuote && !contentStack.weatherVisible && root.displayedBluetooth !== ""
+            readonly property bool quoteVisible: root.cfg.showQuote && !contentStack.weatherVisible && root.displayedBluetooth === "" && root.displayedQuote !== ""
 
-            implicitWidth: Math.min(Math.max(btLine.visible ? btLine.implicitWidth : 0, quoteLine.visible ? quoteLine.implicitWidth : 0), 400)
-            implicitHeight: Math.max(btLine.visible ? btLine.height : 0, quoteLine.visible ? quoteLine.height : 0)
+            implicitWidth: Math.min(Math.max(Math.max(weatherLine.visible ? weatherLine.implicitWidth : 0, btLine.visible ? btLine.implicitWidth : 0), quoteLine.visible ? quoteLine.implicitWidth : 0), 400)
+            implicitHeight: Math.max(Math.max(weatherLine.visible ? weatherLine.height : 0, btLine.visible ? btLine.height : 0), quoteLine.visible ? quoteLine.height : 0)
             Layout.fillWidth: root.cfg.customWidth > 0
             Layout.alignment: root.layoutAlignment()
+
+            Text {
+                id: weatherLine
+
+                width: parent.width
+                text: root.weatherText
+                opacity: parent.weatherVisible ? 1.0 : 0.0
+                visible: opacity > 0.0
+                color: root.contentColor
+                renderType: Text.NativeRendering
+                font.family: Theming.fontFamily
+                font.pixelSize: root.cfg.fontSize * 0.8
+                font.variableAxes: Theming.fontAxesRegular
+                wrapMode: Text.WordWrap
+                horizontalAlignment: root.textAlignment()
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: MatusMotion.durationShort4
+                        easing.bezierCurve: MatusMotion.curveDefaultEffects
+                    }
+                }
+            }
 
             Text {
                 id: btLine
