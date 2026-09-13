@@ -49,6 +49,14 @@ Item {
 
     // Bluetooth battery line + swap-fade state; binding re-evaluates on
     // device model dataChanged (connect/disconnect/battery) and adapter swap
+    // Media mode (Pixel Now Playing): while a player is active the greeting
+    // becomes "Now Playing", the date line becomes the title and the content
+    // line becomes "By artist"; reverting as soon as playback stops
+    readonly property bool mediaActive: MatusMprisService.activePlayer && MatusMprisService.activePlayer.isPlaying
+    readonly property bool mediaMode: root.cfg.showMedia && root.mediaActive
+    readonly property string mediaTitle: root.mediaActive ? (MatusMprisService.activePlayer.trackTitle || "Unknown Track") : ""
+    readonly property string mediaArtist: root.mediaActive ? (MatusMprisService.activePlayer.trackArtist || "Unknown Artist") : ""
+
     // Content line priority (Pixel At a Glance): weather is the ambient
     // default, Bluetooth battery overrides it transiently, quote is idle fill
     readonly property bool weatherReady: !MatusWeatherService.loading && MatusWeatherService.temperature !== "--" && MatusWeatherService.condition !== ""
@@ -241,7 +249,7 @@ Item {
         // Greeting line
         Text {
             visible: root.cfg.showGreeting
-            text: root.greeting + "."
+            text: root.mediaMode ? "Now Playing" : root.greeting + "."
             color: root.greetingColor
             renderType: Text.NativeRendering
             font.family: Theming.fontFamily
@@ -256,7 +264,7 @@ Item {
         // Date line
         Text {
             visible: root.cfg.showDate
-            text: "It's " + root.dateString
+            text: root.mediaMode ? root.mediaTitle : "It's " + root.dateString
             color: root.dateColor
             renderType: Text.NativeRendering
             font.family: Theming.fontFamily
@@ -268,19 +276,61 @@ Item {
             horizontalAlignment: root.textAlignment()
         }
 
-        // Rotating content: weather, Bluetooth battery or quote (stacked at
-        // the same spot; 400px caps the hugging width so lines wrap sanely)
+        // Rotating content: Now Playing artist, weather, Bluetooth battery or
+        // quote (stacked at the same spot; 400px caps the hugging width so
+        // lines wrap sanely)
         Item {
             id: contentStack
 
-            readonly property bool weatherVisible: root.cfg.showWeather && root.weatherReady
-            readonly property bool bluetoothVisible: root.cfg.showQuote && !contentStack.weatherVisible && root.displayedBluetooth !== ""
-            readonly property bool quoteVisible: root.cfg.showQuote && !contentStack.weatherVisible && root.displayedBluetooth === "" && root.displayedQuote !== ""
+            readonly property bool mediaVisible: root.mediaMode
+            readonly property bool weatherVisible: !contentStack.mediaVisible && root.cfg.showWeather && root.weatherReady
+            readonly property bool bluetoothVisible: root.cfg.showQuote && !contentStack.mediaVisible && !contentStack.weatherVisible && root.displayedBluetooth !== ""
+            readonly property bool quoteVisible: root.cfg.showQuote && !contentStack.mediaVisible && !contentStack.weatherVisible && root.displayedBluetooth === "" && root.displayedQuote !== ""
 
-            implicitWidth: Math.min(Math.max(Math.max(weatherLine.visible ? weatherLine.implicitWidth : 0, btLine.visible ? btLine.implicitWidth : 0), quoteLine.visible ? quoteLine.implicitWidth : 0), 400)
-            implicitHeight: Math.max(Math.max(weatherLine.visible ? weatherLine.height : 0, btLine.visible ? btLine.height : 0), quoteLine.visible ? quoteLine.height : 0)
+            // Exactly one line shows at a time; measure whichever it is
+            implicitWidth: {
+                let extent = 0;
+                for (let i = 0; i < children.length; i++) {
+                    const line = children[i];
+                    if (line.visible)
+                        extent = Math.max(extent, line.implicitWidth);
+                }
+                return Math.min(extent, 400);
+            }
+            implicitHeight: {
+                let extent = 0;
+                for (let i = 0; i < children.length; i++) {
+                    const line = children[i];
+                    if (line.visible)
+                        extent = Math.max(extent, line.height);
+                }
+                return extent;
+            }
             Layout.fillWidth: root.cfg.customWidth > 0
             Layout.alignment: root.layoutAlignment()
+
+            Text {
+                id: mediaLine
+
+                width: parent.width
+                text: root.mediaMode ? "By " + root.mediaArtist : ""
+                opacity: parent.mediaVisible ? 1.0 : 0.0
+                visible: opacity > 0.0
+                color: root.contentColor
+                renderType: Text.NativeRendering
+                font.family: Theming.fontFamily
+                font.pixelSize: root.cfg.fontSize * 0.8
+                font.variableAxes: Theming.fontAxesRegular
+                wrapMode: Text.WordWrap
+                horizontalAlignment: root.textAlignment()
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: MatusMotion.durationShort4
+                        easing.bezierCurve: MatusMotion.curveDefaultEffects
+                    }
+                }
+            }
 
             Text {
                 id: weatherLine

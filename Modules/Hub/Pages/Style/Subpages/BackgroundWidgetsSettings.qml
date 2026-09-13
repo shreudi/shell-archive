@@ -981,6 +981,21 @@ HubPageBase {
         }
     }
 
+    MatusToggleRow {
+        visible: MatusConfig.backgroundWidgets.atAGlance.enabled
+        first: false
+        last: false
+        iconName: "music_note"
+        title: "Now Playing"
+        subtitle: "Swap to song title and artist while media plays"
+        active: MatusConfig.backgroundWidgets.atAGlance.showMedia
+        checked: MatusConfig.backgroundWidgets.atAGlance.showMedia
+        onToggled: {
+            MatusConfig.backgroundWidgets.atAGlance.showMedia = !MatusConfig.backgroundWidgets.atAGlance.showMedia;
+            MatusLogger.log("Set", "At a glance now playing: " + MatusConfig.backgroundWidgets.atAGlance.showMedia);
+        }
+    }
+
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.atAGlance.enabled
         first: false
