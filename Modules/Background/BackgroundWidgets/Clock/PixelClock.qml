@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Qt5Compat.GraphicalEffects
+import QtQuick.Effects
 import Quickshell
 import qs.Core
 
@@ -83,6 +83,7 @@ Item {
 
             anchors.fill: parent
             visible: false
+            layer.enabled: true
 
             GlyphTile {
                 x: root.pos0X
@@ -97,6 +98,7 @@ Item {
 
             anchors.fill: parent
             visible: false
+            layer.enabled: true
 
             Repeater {
                 model: root.fringeSamples
@@ -132,11 +134,14 @@ Item {
             }
         }
 
-        OpacityMask {
+        MultiEffect {
             anchors.fill: parent
             source: tileAFace
             maskSource: tileAPunch
-            invert: true
+            maskEnabled: true
+            maskInverted: true
+            maskThresholdMin: 0.4
+            maskSpreadAtMin: 1.0
             z: 0
         }
 
@@ -146,6 +151,7 @@ Item {
 
             anchors.fill: parent
             visible: false
+            layer.enabled: true
 
             GlyphTile {
                 x: root.pos1X
@@ -160,6 +166,7 @@ Item {
 
             anchors.fill: parent
             visible: false
+            layer.enabled: true
 
             Repeater {
                 model: root.fringeSamples
@@ -188,11 +195,14 @@ Item {
             }
         }
 
-        OpacityMask {
+        MultiEffect {
             anchors.fill: parent
             source: tileBFace
             maskSource: tileBPunch
-            invert: true
+            maskEnabled: true
+            maskInverted: true
+            maskThresholdMin: 0.4
+            maskSpreadAtMin: 1.0
             z: 1
         }
 
@@ -202,6 +212,7 @@ Item {
 
             anchors.fill: parent
             visible: false
+            layer.enabled: true
 
             GlyphTile {
                 x: root.pos2X
@@ -216,6 +227,7 @@ Item {
 
             anchors.fill: parent
             visible: false
+            layer.enabled: true
 
             Repeater {
                 model: root.fringeSamples
@@ -237,11 +249,14 @@ Item {
             }
         }
 
-        OpacityMask {
+        MultiEffect {
             anchors.fill: parent
             source: tileCFace
             maskSource: tileCPunch
-            invert: true
+            maskEnabled: true
+            maskInverted: true
+            maskThresholdMin: 0.5
+            maskSpreadAtMin: 1.0
             z: 2
         }
 
