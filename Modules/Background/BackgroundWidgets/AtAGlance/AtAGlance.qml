@@ -162,6 +162,11 @@ Item {
     // Fixed-width mode: customWidth > 0 pins the width, else the layout hugs content
     implicitWidth: root.cfg.customWidth > 0 ? root.cfg.customWidth : content.implicitWidth
     implicitHeight: content.implicitHeight
+    // Self-size the root — the wrapper reads implicit* only and nothing else
+    // pushes size down, so an unsized root leaves the resize-handle anchors
+    // and hover on a 0x0 rect (BackgroundClock pattern)
+    width: implicitWidth
+    height: implicitHeight
 
     // Pre-entrance state — PopAnim.start() animates to final values (BackgroundClock pattern)
     opacity: 0.0
