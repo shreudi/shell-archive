@@ -6,6 +6,7 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Core
 import qs.Services
+import qs.Modules.Background.BackgroundWidgets.AtAGlance as AtAGlanceWidgets
 import qs.Modules.Background.BackgroundWidgets.Clock
 import qs.Modules.Background.BackgroundWidgets.Components
 import qs.Modules.Background.BackgroundWidgets.Visualiser
@@ -42,6 +43,16 @@ Variants {
         }
 
         // No input mask on purpose
+
+        // Pure hover sink (gotchas §14) — keeps the delivery agent's
+        // hoveredLeafItemFound true so hover-enabled items materializing under
+        // a stationary cursor (At a Glance resize handle) never trigger the
+        // hover-synthesis epoch-timestamp poison. NoButton: hover only, no clicks.
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.NoButton
+            hoverEnabled: true
+        }
 
         // Snapping grid lines, created only while a widget is being dragged
         Loader {
@@ -108,6 +119,26 @@ Variants {
                     }
 
                     BackgroundClock {}
+                }
+            }
+
+            // At a glance widget — NOT anchored
+            Loader {
+                id: atAGlanceWidget
+
+                active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.atAGlance.enabled
+
+                sourceComponent: BackgroundWidgetWrapper {
+                    initialX: MatusConfig.backgroundWidgets.atAGlance.x
+                    initialY: MatusConfig.backgroundWidgets.atAGlance.y
+
+                    onPositionCommitted: (newX, newY) => {
+                        MatusConfig.backgroundWidgets.atAGlance.x = newX;
+                        MatusConfig.backgroundWidgets.atAGlance.y = newY;
+                        MatusLogger.log("BgW", "At a Glance position committed: " + newX + ", " + newY);
+                    }
+
+                    AtAGlanceWidgets.AtAGlance {}
                 }
             }
         }

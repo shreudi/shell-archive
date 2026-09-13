@@ -510,6 +510,8 @@ Item {
 
     // Matugen color role by config key
     function roleColor(key) {
+        if (key === "primary")
+            return primary;
         if (key === "primaryContainer")
             return primaryContainer;
         if (key === "secondary")
