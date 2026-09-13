@@ -441,7 +441,7 @@ HubPageBase {
         interactive: false
         iconName: "category"
         title: "Clock style"
-        subtitle: "Cookie analog dial or giant pixel digits"
+        subtitle: "Cookie analog dial, giant pixel digits, or stacked date and time"
         active: true
 
         rightChildren: [
@@ -851,7 +851,7 @@ HubPageBase {
         last: false
         connected: true
         title: "Time size"
-        subtitle: "Pixel size of the time digits"
+        subtitle: "Pixel size of the time and day number"
         iconName: "format_size"
         sliderVariant: MatusSlider.Variant.XXS
         value: MatusConfig.backgroundWidgets.clock.stacked.fontSize
@@ -880,7 +880,7 @@ HubPageBase {
         last: true
         connected: true
         title: "Label size"
-        subtitle: "Pixel size of date and meridian text"
+        subtitle: "Pixel size of the weekday and meridian text"
         iconName: "format_size"
         sliderVariant: MatusSlider.Variant.XXS
         value: MatusConfig.backgroundWidgets.clock.stacked.labelFontSize
