@@ -329,9 +329,18 @@ Item {
         id: widgetHover
     }
 
-    // Width resize handle — horizontal drag writes customWidth (>0 pins width)
+    // Width resize handle — horizontal drag writes customWidth (>0 pins width).
+    // Reveal is opacity-only and `visible` never flips (gotchas §14): a
+    // visibility flip of this hover-enabled MouseArea under a stationary
+    // cursor takes the hover-synthesis path and poisons the velocity tracker,
+    // and `visible: containsMouse` is a binding loop (hover clears on hide).
     Rectangle {
-        visible: !root.canvasLocked && (widgetHover.hovered || resizeArea.containsMouse)
+        id: resizeHandle
+
+        readonly property bool revealed: widgetHover.hovered || resizeArea.containsMouse
+
+        visible: true
+        opacity: resizeHandle.revealed ? 1.0 : 0.0
         width: 24
         height: 24
         anchors.right: parent.right
@@ -349,6 +358,7 @@ Item {
 
             anchors.fill: parent
             hoverEnabled: true
+            enabled: !root.canvasLocked
             cursorShape: Qt.SizeHorCursor
             onPressed: mouse => {
                 const global = mapToItem(null, mouse.x, mouse.y);

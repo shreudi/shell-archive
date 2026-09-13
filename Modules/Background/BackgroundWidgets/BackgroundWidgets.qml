@@ -44,6 +44,16 @@ Variants {
 
         // No input mask on purpose
 
+        // Pure hover sink (gotchas §14) — keeps the delivery agent's
+        // hoveredLeafItemFound true so hover-enabled items materializing under
+        // a stationary cursor (At a Glance resize handle) never trigger the
+        // hover-synthesis epoch-timestamp poison. NoButton: hover only, no clicks.
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.NoButton
+            hoverEnabled: true
+        }
+
         // Snapping grid lines, created only while a widget is being dragged
         Loader {
             anchors.fill: parent
