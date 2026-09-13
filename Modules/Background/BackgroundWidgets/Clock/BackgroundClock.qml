@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import qs.Core
 import qs.Components.Animations
 
 // Background clock widget container hosting the active clock style.
@@ -10,8 +11,8 @@ import qs.Components.Animations
 Item {
     id: root
 
-    implicitWidth: cookieClock.implicitWidth
-    implicitHeight: cookieClock.implicitHeight
+    implicitWidth: styleLoader.item ? styleLoader.item.implicitWidth : 0
+    implicitHeight: styleLoader.item ? styleLoader.item.implicitHeight : 0
     width: implicitWidth
     height: implicitHeight
 
@@ -27,9 +28,30 @@ Item {
         target: root
     }
 
-    CookieClock {
-        id: cookieClock
+    // Only the active style is instantiated; a warm swap on style change would
+    // clobber the wrapper's implicit size mid-drag for no benefit.
+    Loader {
+        id: styleLoader
 
         anchors.centerIn: parent
+        sourceComponent: MatusConfig.backgroundWidgets.clock.style === "pixel" ? pixelClock : MatusConfig.backgroundWidgets.clock.style === "stacked" ? stackedClock : cookieClock
+    }
+
+    Component {
+        id: cookieClock
+
+        CookieClock {}
+    }
+
+    Component {
+        id: pixelClock
+
+        PixelClock {}
+    }
+
+    Component {
+        id: stackedClock
+
+        StackedClock {}
     }
 }

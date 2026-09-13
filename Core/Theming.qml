@@ -232,40 +232,62 @@ Item {
     readonly property real shellShadowOpacity: 0.7
     readonly property int shellShadowBlurMax: 20
 
-    // --- Public API: Visualiser Palettes ---
+    // --- Public API: Pickable Role Colors ---
 
-    readonly property var visualiserPalettes: [
+    // One registry of user-pickable role-color
+    readonly property var pickableRoles: [
+        // Singles — clock digit/label colors
         {
-            "key": "primary",
-            "label": "Primary",
-            "main": primary,
-            "alt": inversePrimary
+            "text": "Primary",
+            "value": "primary",
+            "colors": [primary]
         },
         {
-            "key": "secondary",
-            "label": "Secondary",
-            "main": secondary,
-            "alt": primary
+            "text": "Primary Container",
+            "value": "primaryContainer",
+            "colors": [primaryContainer]
         },
         {
-            "key": "tertiary",
-            "label": "Tertiary",
-            "main": tertiary,
-            "alt": secondary
+            "text": "Surface",
+            "value": "surface",
+            "colors": [surface]
         },
         {
-            "key": "warm",
-            "label": "Warm",
-            "main": error,
-            "alt": tertiary
+            "text": "Inverse Surface",
+            "value": "inverseSurface",
+            "colors": [inverseSurface]
+        },
+        // Pairs — visualiser gradients
+        {
+            "text": "Primary",
+            "value": "primary",
+            "colors": [primary, inversePrimary]
         },
         {
-            "key": "inverse",
-            "label": "Inverse",
-            "main": primaryContainer,
-            "alt": primary
+            "text": "Secondary",
+            "value": "secondary",
+            "colors": [secondary, primary]
+        },
+        {
+            "text": "Tertiary",
+            "value": "tertiary",
+            "colors": [tertiary, secondary]
+        },
+        {
+            "text": "Warm",
+            "value": "warm",
+            "colors": [error, tertiary]
+        },
+        {
+            "text": "Inverse",
+            "value": "inverse",
+            "colors": [primaryContainer, primary]
         }
     ]
+
+    // Registry slices by swatch count (a trio slice)
+    readonly property var singleRoles: pickableRoles.filter(r => r.colors.length === 1)
+    readonly property var pairRoles: pickableRoles.filter(r => r.colors.length === 2)
 
     // --- Local State ---
 
@@ -475,15 +497,33 @@ Item {
         return Qt.rgba(ratio * a.r + (1 - ratio) * b.r, ratio * a.g + (1 - ratio) * b.g, ratio * a.b + (1 - ratio) * b.b, ratio * a.a + (1 - ratio) * b.a);
     }
 
-    // Palette preset for a MatusConfig.visualiser.color key — unknown/stale
-    // persisted values fall back to the default primary preset.
+    // Registry entry for a MatusConfig.visualiser.color key — pair-role
+    // lookup; unknown/stale persisted values fall back to the first pair.
     function visualiserPalette(key) {
-        for (let i = 0; i < visualiserPalettes.length; i++) {
-            if (visualiserPalettes[i].key === key)
-                return visualiserPalettes[i];
+        for (let i = 0; i < pairRoles.length; i++) {
+            if (pairRoles[i].value === key)
+                return pairRoles[i];
         }
 
-        return visualiserPalettes[0];
+        return pairRoles[0];
+    }
+
+    // Matugen color role by config key
+    function roleColor(key) {
+        if (key === "primaryContainer")
+            return primaryContainer;
+        if (key === "secondary")
+            return secondary;
+        if (key === "tertiary")
+            return tertiary;
+        if (key === "error")
+            return error;
+        if (key === "surface")
+            return surface;
+        if (key === "inverseSurface")
+            return inverseSurface;
+        MatusLogger.warn("Theme", "Unknown role color key: " + key + ", falling back to primary");
+        return primary;
     }
 
     // --- Internal Functions ---

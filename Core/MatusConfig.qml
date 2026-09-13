@@ -248,8 +248,16 @@ Item {
             property JsonObject backgroundWidgets: JsonObject {
                 property JsonObject clock: JsonObject {
                     property bool enabled: true
+                    property string style: "cookie"
                     property real x: 194
                     property real y: 144
+                    property JsonObject pixel: JsonObject {
+                        property string orientation: "vertical"
+                        property bool hour12: false
+                        property string softColor: "primary"
+                        property string boldColor: "inverseSurface"
+                        property string font: "gsans"
+                    }
                     property JsonObject cookie: JsonObject {
                         property string shape: "Cookie7Sided"
                         property string dialNumberStyle: "numbers"
@@ -259,6 +267,17 @@ Item {
                         property string dateStyle: "bubble"
                         property bool timeIndicators: false
                         property bool constantlyRotate: false
+                    }
+                    property JsonObject stacked: JsonObject {
+                        property bool hour12: false
+                        property bool showDate: true
+                        property string timeColor: "primary"
+                        property string labelColor: "surface"
+                        property string alignment: "left"
+                        property string fontWeight: "medium"
+                        property string labelFontWeight: "light"
+                        property int fontSize: 84
+                        property int labelFontSize: 42
                     }
                 }
             }

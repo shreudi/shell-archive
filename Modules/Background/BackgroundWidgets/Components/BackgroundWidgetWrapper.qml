@@ -84,6 +84,15 @@ Item {
     onYChanged: if (root.dragging)
         root.updateCenterHighlight()
 
+    // Re-clamp when the hosted content's size changes (clock style swap, live
+    // font sliders) — same imperative-position problem as the canvas resize
+    // handler below: nothing else pulls an overhanging widget back on-surface.
+    onImplicitWidthChanged: if (root.canvas && !root.dragging)
+        root.applyConfigPosition()
+
+    onImplicitHeightChanged: if (root.canvas && !root.dragging)
+        root.applyConfigPosition()
+
     onLockedChanged: {
         if (!root.lockPulseArmed)
             return;

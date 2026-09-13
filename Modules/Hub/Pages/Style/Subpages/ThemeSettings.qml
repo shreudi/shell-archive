@@ -20,60 +20,70 @@ HubPageBase {
     readonly property var schemeTypes: [
         {
             "value": "scheme-tonal-spot",
-            "label": "Tonal spot",
+            "text": "Tonal spot",
             "colors": ["#A8C8FF", "#0B57D0", "#1D2024"]
         },
         {
             "value": "scheme-content",
-            "label": "Content",
+            "text": "Content",
             "colors": ["#FFB59A", "#8F4C38", "#221A17"]
         },
         {
             "value": "scheme-expressive",
-            "label": "Expressive",
+            "text": "Expressive",
             "colors": ["#FFB1C0", "#8E4957", "#231920"]
         },
         {
             "value": "scheme-fidelity",
-            "label": "Fidelity",
+            "text": "Fidelity",
             "colors": ["#AFC9FF", "#3A6EA5", "#1A2028"]
         },
         {
             "value": "scheme-fruit-salad",
-            "label": "Fruit salad",
+            "text": "Fruit salad",
             "colors": ["#FFC0AE", "#98402F", "#241A16"]
         },
         {
             "value": "scheme-monochrome",
-            "label": "Monochrome",
+            "text": "Monochrome",
             "colors": ["#E2E2E5", "#5A5B5E", "#1E2021"]
         },
         {
             "value": "scheme-neutral",
-            "label": "Neutral",
+            "text": "Neutral",
             "colors": ["#BCC8DC", "#5B5E67", "#1B2025"]
         },
         {
             "value": "scheme-rainbow",
-            "label": "Rainbow",
+            "text": "Rainbow",
             "colors": ["#FFB4AB", "#633B48", "#211518"]
         },
         {
             "value": "scheme-vibrant",
-            "label": "Vibrant",
+            "text": "Vibrant",
             "colors": ["#CFBCFF", "#4F378B", "#201B2E"]
         },
         {
             "value": "scheme-smart",
-            "label": "Smart",
+            "text": "Smart",
             "colors": ["#4285F4", "#174EA6", "#1D2024"]
         }
     ]
 
+    // ColorPaletteGrid model, live dry-run trio once the matugen shcme batch
+    readonly property var schemeModel: schemeTypes.map(function (t) {
+        var s = MatusMatugenService.schemeSwatchFor(t.value);
+        return {
+            "text": t.text,
+            "value": t.value,
+            "colors": s.length === 3 ? s : t.colors
+        };
+    })
+
     function typeLabel(value) {
         for (var i = 0; i < schemeTypes.length; i++) {
             if (schemeTypes[i].value === value)
-                return schemeTypes[i].label;
+                return schemeTypes[i].text;
         }
         return value;
     }
@@ -244,85 +254,22 @@ HubPageBase {
         }
     }
 
-    MatusConnectedRow {
+    // Scheme Type Preview
+    ColorPaletteGrid {
         enabled: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
-        active: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
-        first: false
-        last: false
-        interactive: false
         iconName: "invert_colors"
         title: "Scheme type"
         subtitle: root.typeLabel(MatusConfig.wallpaper.matugenType)
-    }
-
-    // Scheme Type Preview
-    MatusConnectedRect {
-        implicitWidth: parent.width
-        implicitHeight: Math.round(250 * Theming.paddingMultiplier)
-        enabled: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
-        first: false
-        last: false
+        columns: 5
+        model: root.schemeModel
+        currentKey: MatusConfig.wallpaper.matugenType
+        onPicked: function (value) {
+            MatusConfig.wallpaper.matugenType = value;
+            MatusLogger.log("Set", "Scheme type: " + value);
+            Theming.recolorRequested();
+        }
 
         Component.onCompleted: MatusMatugenService.ensureSchemePreviews()
-
-        GridLayout {
-            anchors.fill: parent
-            anchors.margins: 12 * Theming.paddingMultiplier
-            columns: 5
-            rowSpacing: 8 * Theming.spacingMultiplier
-            columnSpacing: 8 * Theming.spacingMultiplier
-
-            Repeater {
-                model: root.schemeTypes
-
-                GridTile {
-                    id: typeTile
-
-                    required property var modelData
-
-                    // Live dry-run trio once ready, hardcoded fallback until then.
-                    readonly property var swatch: {
-                        var s = MatusMatugenService.schemeSwatchFor(modelData.value);
-                        return s.length === 3 ? s : modelData.colors;
-                    }
-
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    active: MatusConfig.wallpaper.matugenType === modelData.value
-                    onClicked: {
-                        MatusConfig.wallpaper.matugenType = modelData.value;
-                        MatusLogger.log("Set", "Scheme type: " + modelData.value);
-                        Theming.recolorRequested();
-                    }
-
-                    // Swatch circle + label
-                    Column {
-                        anchors.centerIn: parent
-                        spacing: Theming.spacingSm
-
-                        ColorSwatch {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            colors: typeTile.swatch
-                        }
-
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: typeTile.modelData.label
-                            color: typeTile.active ? Theming.secondaryContainerOn : Theming.surfaceOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmaller
-                            font.variableAxes: Theming.fontAxesMedium
-
-                            Behavior on color {
-                                MatusColorAnim {
-                                    type: MatusAnim.FastEffects
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
     }
 
     MatusToggleRow {
