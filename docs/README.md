@@ -13,8 +13,8 @@ This directory contains the developer documentation and design constraints for M
   - _Keywords:_ services, API, Pipewire, Bluetooth, UPower, Battery, Network, nmcli, Process, FileView, polling, rate-limiting, optimistic updates, IPC, wallpaper, matugen, yad, thumbnail cache, symlinks.
   - _Focus:_ Guidelines for interacting with system resources and external processes.
 - **[background-widgets.md](architecture/background-widgets.md)**
-  - _Keywords:_ background widgets, desktop widgets, canvas, drag, grid snap, cookie clock, wrapper, visualiser, WlrLayer.Bottom, bgwidgets, input mask.
-  - _Focus:_ The interactive bottom-layer widget canvas: imperative drag/snap/persist protocol, runtime-only lock, cookie clock widget, and embedded audio visualiser.
+  - _Keywords:_ background widgets, desktop widgets, canvas, drag, grid snap, cookie clock, pixel clock, stacked clock, wrapper, visualiser, pickableRoles, roleColor, WlrLayer.Bottom, bgwidgets, input mask.
+  - _Focus:_ The interactive bottom-layer widget canvas: imperative drag/snap/persist protocol, runtime-only lock, cookie/pixel/stacked clock styles, and embedded audio visualiser.
 - **[bar-panels.md](architecture/bar-panels.md)**
   - _Keywords:_ bar, hugging mode, flat mode, PanelWindow, dynamic widgets, widgets, layout, anchoring, panel position, system tray.
   - _Focus:_ Status bar layout dynamics, widget loading, and window positioning rules.
