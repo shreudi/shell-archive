@@ -269,6 +269,14 @@ Item {
                 color: root.tintBold
                 anchors.horizontalCenter: parent.horizontalCenter
             }
+
+            Rectangle {
+                width: root.colonDotSize
+                height: root.colonDotSize
+                radius: width / 2
+                color: root.tintBold
+                anchors.horizontalCenter: parent.horizontalCenter
+            }
         }
 
         // Meridian tag — 12h only
