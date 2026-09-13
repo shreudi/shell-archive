@@ -957,7 +957,7 @@ HubPageBase {
         last: false
         iconName: "format_quote"
         title: "Rotating content"
-        subtitle: "Bluetooth battery when connected, else a time-of-day quote"
+        subtitle: "Bluetooth battery or a time-of-day quote, shown when weather isn't"
         active: MatusConfig.backgroundWidgets.atAGlance.showQuote
         checked: MatusConfig.backgroundWidgets.atAGlance.showQuote
         onToggled: {

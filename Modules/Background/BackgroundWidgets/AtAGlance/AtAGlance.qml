@@ -58,7 +58,8 @@ Item {
     readonly property string mediaArtist: root.mediaActive ? (MatusMprisService.activePlayer.trackArtist || "Unknown Artist") : ""
 
     // Content line priority (Pixel At a Glance): weather is the ambient
-    // default, Bluetooth battery overrides it transiently, quote is idle fill
+    // default while ready, Bluetooth battery steps in only when weather is
+    // toggled off or unavailable, quote is idle fill
     readonly property bool weatherReady: !MatusWeatherService.loading && MatusWeatherService.temperature !== "--" && MatusWeatherService.condition !== ""
     readonly property string weatherText: MatusWeatherService.temperature + " " + MatusWeatherService.condition
     readonly property var batteryDevices: {
@@ -138,6 +139,12 @@ Item {
             root.bluetoothTextOpacity = 0.0;
             bluetoothFadeTimer.restart();
         } else {
+            // Disarm an in-flight fade on disconnect — an armed timer would
+            // replay stale battery text for a device that just went away
+            if (text === "") {
+                root.pendingBluetooth = "";
+                bluetoothFadeTimer.stop();
+            }
             root.displayedBluetooth = text;
             root.bluetoothTextOpacity = text !== "" ? 1.0 : 0.0;
         }
