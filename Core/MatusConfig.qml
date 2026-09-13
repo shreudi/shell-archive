@@ -280,6 +280,21 @@ Item {
                         property int labelFontSize: 42
                     }
                 }
+
+                property JsonObject atAGlance: JsonObject {
+                    property bool enabled: false
+                    property real x: 64
+                    property real y: 64
+                    property bool showGreeting: true
+                    property bool showDate: true
+                    property bool showQuote: true
+                    property real customWidth: 0
+                    property string alignment: "left"
+                    property int fontSize: 24
+                    property string greetingColor: "primary"
+                    property string dateColor: "surface"
+                    property string contentColor: "surface"
+                }
             }
 
             property JsonObject services: JsonObject {
