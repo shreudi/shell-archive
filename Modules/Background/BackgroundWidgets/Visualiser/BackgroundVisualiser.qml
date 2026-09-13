@@ -157,8 +157,8 @@ Item {
                 property real amplitudeScale: 0.8
                 property real rounding: MatusConfig.visualiser.rounding * Theming.radiusMultiplier
                 property real spacing: MatusConfig.visualiser.spacing * Theming.spacingMultiplier
-                property color colorMain: Theming.withAlpha(root.palette.main, 0.7)
-                property color colorAlt: Theming.withAlpha(root.palette.alt, 0.7)
+                property color colorMain: Theming.withAlpha(root.palette.colors[0], 0.7)
+                property color colorAlt: Theming.withAlpha(root.palette.colors[1], 0.7)
 
                 anchors.fill: parent
                 blending: true

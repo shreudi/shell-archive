@@ -25,8 +25,8 @@ Item {
     readonly property string glyphBottomRight: root.minuteStr.charAt(1)
 
     // --- Colors & Geometry ---
-    readonly property color tintSoft: Theming.primary
-    readonly property color tintBold: MatusConfig.backgroundWidgets.clock.pixel.inverseColor ? Theming.surface : Theming.inverseSurface
+    readonly property color tintSoft: Theming.roleColor(MatusConfig.backgroundWidgets.clock.pixel.softColor)
+    readonly property color tintBold: Theming.roleColor(MatusConfig.backgroundWidgets.clock.pixel.boldColor)
     readonly property bool useTitan: MatusConfig.backgroundWidgets.clock.pixel.font === "titan"
     readonly property real fringeSize: root.isVertical ? root.width * 0.026 : root.height * 0.03
     readonly property real tileW: root.isVertical ? root.width * 0.66 : root.width * 0.30

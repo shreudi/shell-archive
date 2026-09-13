@@ -55,6 +55,11 @@ This directory contains the developer documentation and design constraints for M
     *   *Keywords:* gotchas, IdleMonitor, seat grab, dpms, session lock, FileView, JsonAdapter, Region, ScriptModel, binding loop.
     *   *Focus:* Silent failures, race conditions, and Wayland compositor limitations with their corresponding workarounds.
 
+### 4. Plans
+*   **[color-palette-grid.md](plans/color-palette-grid.md)**
+    *   *Keywords:* ColorPaletteGrid, ColorSwatch, GridTile, pickableRoles, roleColor, palette, picker, swatch, Theming, Hub.
+    *   *Focus:* Done — the three hand-copied palette pickers (visualiser, stacked clock time/label) plus the new pixel clock soft/bold pickers share one Hub component (`ColorPaletteGrid`) and the `Theming.pickableRoles` registry.
+
 ---
 
 ## AI Agent Navigation Guide

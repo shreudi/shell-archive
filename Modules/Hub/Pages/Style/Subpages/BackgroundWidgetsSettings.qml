@@ -72,8 +72,6 @@ HubPageBase {
         }
     ]
 
-    readonly property var colorModel: Theming.visualiserPalettes
-
     readonly property var shapeModel: [
         {
             "text": "3 Sides",
@@ -234,25 +232,6 @@ HubPageBase {
         {
             "text": "Titan One",
             "value": "titan"
-        }
-    ]
-
-    readonly property var stackedColorModel: [
-        {
-            "text": "Primary",
-            "value": "primary"
-        },
-        {
-            "text": "Primary Container",
-            "value": "primaryContainer"
-        },
-        {
-            "text": "Surface",
-            "value": "surface"
-        },
-        {
-            "text": "Inverse Surface",
-            "value": "inverseSurface"
         }
     ]
 
@@ -685,18 +664,29 @@ HubPageBase {
         ]
     }
 
-    MatusToggleRow {
+    ColorPaletteGrid {
         visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "pixel"
-        first: false
-        last: false
-        iconName: "invert_colors"
-        title: "Inverse color"
-        subtitle: "Bold digits use surface instead of inverse surface"
-        active: MatusConfig.backgroundWidgets.clock.pixel.inverseColor
-        checked: MatusConfig.backgroundWidgets.clock.pixel.inverseColor
-        onToggled: {
-            MatusConfig.backgroundWidgets.clock.pixel.inverseColor = !MatusConfig.backgroundWidgets.clock.pixel.inverseColor;
-            MatusLogger.log("Set", "Pixel clock inverse color: " + MatusConfig.backgroundWidgets.clock.pixel.inverseColor);
+        iconName: "palette"
+        title: "Soft color"
+        subtitle: "Matugen role for the soft digits"
+        model: Theming.singleRoles
+        currentKey: MatusConfig.backgroundWidgets.clock.pixel.softColor
+        onPicked: function (value) {
+            MatusConfig.backgroundWidgets.clock.pixel.softColor = value;
+            MatusLogger.log("Set", "Pixel clock soft color: " + value);
+        }
+    }
+
+    ColorPaletteGrid {
+        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "pixel"
+        iconName: "palette"
+        title: "Bold color"
+        subtitle: "Matugen role for the bold digits"
+        model: Theming.singleRoles
+        currentKey: MatusConfig.backgroundWidgets.clock.pixel.boldColor
+        onPicked: function (value) {
+            MatusConfig.backgroundWidgets.clock.pixel.boldColor = value;
+            MatusLogger.log("Set", "Pixel clock bold color: " + value);
         }
     }
 
@@ -761,131 +751,29 @@ HubPageBase {
         }
     }
 
-    MatusConnectedRow {
+    ColorPaletteGrid {
         visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "stacked"
-        first: false
-        last: false
-        interactive: false
         iconName: "palette"
         title: "Time color"
         subtitle: "Matugen role for the time line"
-        active: true
-    }
-
-    MatusConnectedRect {
-        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "stacked"
-        implicitWidth: parent.width
-        implicitHeight: Math.round(110 * Theming.paddingMultiplier)
-        first: false
-        last: false
-
-        Row {
-            id: timeColorRow
-
-            anchors.fill: parent
-            anchors.margins: 10 * Theming.paddingMultiplier
-            spacing: 8 * Theming.spacingMultiplier
-
-            Repeater {
-                model: root.stackedColorModel
-
-                delegate: GridTile {
-                    id: timeColorTile
-
-                    required property var modelData
-
-                    width: (timeColorRow.width - 3 * timeColorRow.spacing) / 4
-                    height: timeColorRow.height
-                    active: MatusConfig.backgroundWidgets.clock.stacked.timeColor === modelData.value
-                    onClicked: {
-                        MatusConfig.backgroundWidgets.clock.stacked.timeColor = modelData.value;
-                        MatusLogger.log("Set", "Stacked clock time color: " + modelData.value);
-                    }
-
-                    Column {
-                        anchors.centerIn: parent
-                        spacing: Theming.spacingSm
-
-                        ColorSwatch {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            colors: [Theming.roleColor(timeColorTile.modelData.value)]
-                        }
-
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: timeColorTile.modelData.text
-                            color: timeColorTile.active ? Theming.secondaryContainerOn : Theming.surfaceOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmallest
-                            font.variableAxes: Theming.fontAxesMedium
-                        }
-                    }
-                }
-            }
+        model: Theming.singleRoles
+        currentKey: MatusConfig.backgroundWidgets.clock.stacked.timeColor
+        onPicked: function (value) {
+            MatusConfig.backgroundWidgets.clock.stacked.timeColor = value;
+            MatusLogger.log("Set", "Stacked clock time color: " + value);
         }
     }
 
-    MatusConnectedRow {
+    ColorPaletteGrid {
         visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "stacked"
-        first: false
-        last: false
-        interactive: false
         iconName: "palette"
         title: "Label color"
         subtitle: "Matugen role for date and meridian text"
-        active: true
-    }
-
-    MatusConnectedRect {
-        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "stacked"
-        implicitWidth: parent.width
-        implicitHeight: Math.round(110 * Theming.paddingMultiplier)
-        first: false
-        last: false
-
-        Row {
-            id: labelColorRow
-
-            anchors.fill: parent
-            anchors.margins: 10 * Theming.paddingMultiplier
-            spacing: 8 * Theming.spacingMultiplier
-
-            Repeater {
-                model: root.stackedColorModel
-
-                delegate: GridTile {
-                    id: labelColorTile
-
-                    required property var modelData
-
-                    width: (labelColorRow.width - 3 * labelColorRow.spacing) / 4
-                    height: labelColorRow.height
-                    active: MatusConfig.backgroundWidgets.clock.stacked.labelColor === modelData.value
-                    onClicked: {
-                        MatusConfig.backgroundWidgets.clock.stacked.labelColor = modelData.value;
-                        MatusLogger.log("Set", "Stacked clock label color: " + modelData.value);
-                    }
-
-                    Column {
-                        anchors.centerIn: parent
-                        spacing: Theming.spacingSm
-
-                        ColorSwatch {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            colors: [Theming.roleColor(labelColorTile.modelData.value)]
-                        }
-
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: labelColorTile.modelData.text
-                            color: labelColorTile.active ? Theming.secondaryContainerOn : Theming.surfaceOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmallest
-                            font.variableAxes: Theming.fontAxesMedium
-                        }
-                    }
-                }
-            }
+        model: Theming.singleRoles
+        currentKey: MatusConfig.backgroundWidgets.clock.stacked.labelColor
+        onPicked: function (value) {
+            MatusConfig.backgroundWidgets.clock.stacked.labelColor = value;
+            MatusLogger.log("Set", "Stacked clock label color: " + value);
         }
     }
 
@@ -1107,67 +995,16 @@ HubPageBase {
         }
     }
 
-    MatusConnectedRow {
+    ColorPaletteGrid {
         visible: MatusConfig.visualiser.enabled
-        first: false
-        last: false
-        interactive: false
         iconName: "palette"
         title: "Color palette"
         subtitle: "Theme color palette for the visualiser"
-        active: true
-    }
-
-    MatusConnectedRect {
-        visible: MatusConfig.visualiser.enabled
-        implicitWidth: parent.width
-        implicitHeight: Math.round(110 * Theming.paddingMultiplier)
-        first: false
-        last: false
-
-        Row {
-            id: colorRow
-
-            anchors.fill: parent
-            anchors.margins: 10 * Theming.paddingMultiplier
-            spacing: 8 * Theming.spacingMultiplier
-
-            Repeater {
-                model: root.colorModel
-
-                delegate: GridTile {
-                    id: colorTile
-
-                    required property var modelData
-
-                    width: (colorRow.width - 4 * colorRow.spacing) / 5
-                    height: colorRow.height
-                    active: MatusConfig.visualiser.color === modelData.key
-                    onClicked: {
-                        MatusConfig.visualiser.color = modelData.key;
-                        MatusLogger.log("Set", "Visualiser color: " + modelData.key);
-                    }
-
-                    Column {
-                        anchors.centerIn: parent
-                        spacing: Theming.spacingSm
-
-                        ColorSwatch {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            colors: [colorTile.modelData.main, colorTile.modelData.alt]
-                        }
-
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: colorTile.modelData.label
-                            color: colorTile.active ? Theming.secondaryContainerOn : Theming.surfaceOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmallest
-                            font.variableAxes: Theming.fontAxesMedium
-                        }
-                    }
-                }
-            }
+        model: Theming.pairRoles
+        currentKey: MatusConfig.visualiser.color
+        onPicked: function (value) {
+            MatusConfig.visualiser.color = value;
+            MatusLogger.log("Set", "Visualiser color: " + value);
         }
     }
 

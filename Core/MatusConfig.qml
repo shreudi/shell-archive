@@ -254,7 +254,8 @@ Item {
                     property JsonObject pixel: JsonObject {
                         property string orientation: "vertical"
                         property bool hour12: false
-                        property bool inverseColor: false
+                        property string softColor: "primary"
+                        property string boldColor: "inverseSurface"
                         property string font: "gsans"
                     }
                     property JsonObject cookie: JsonObject {
