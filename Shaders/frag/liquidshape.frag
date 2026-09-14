@@ -1,5 +1,9 @@
 #version 450
 
+// Liquid level inside an M3 expressive shape (SystemMonitor's LiquidShape):
+// backdrop tint + animated wave surface, clipped by the shape silhouette
+// uploaded as a mask texture. QML color uniforms arrive premultiplied.
+
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
 

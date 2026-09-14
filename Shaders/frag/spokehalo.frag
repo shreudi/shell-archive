@@ -1,5 +1,8 @@
 #version 450
 
+// Radial audio halo (DashboardVisualiser): capsule spokes around the disc,
+// lengths driven by a 1-pixel level texture with left/right mirror mapping.
+
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
 

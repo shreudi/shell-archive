@@ -1,5 +1,9 @@
 #version 450
 
+// Battery wave fill (PowerProfile's WaveBatteryGauge): translucent wave level
+// clipped to a procedural rounded rect. Pure SDF, no textures. QML color
+// uniforms arrive premultiplied.
+
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
 

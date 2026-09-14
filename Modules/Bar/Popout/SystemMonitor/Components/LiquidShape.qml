@@ -93,7 +93,7 @@ Item {
 
         anchors.fill: parent
         blending: true
-        fragmentShader: Qt.resolvedUrl("../../../../../Shaders/qsb/liquidwave.frag.qsb")
+        fragmentShader: Qt.resolvedUrl("../../../../../Shaders/qsb/liquidshape.frag.qsb")
 
         onStatusChanged: {
             if (status === ShaderEffect.Error)

@@ -1,5 +1,8 @@
 #version 450
 
+// Album art circle crop (DashboardVisualiser): samples the art texture and
+// clips it with an analytic circle SDF, anti-aliased at output resolution.
+
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
 

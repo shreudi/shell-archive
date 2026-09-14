@@ -83,7 +83,7 @@ Item {
             anchors.fill: parent
             anchors.margins: 2
             blending: true
-            fragmentShader: Qt.resolvedUrl("../../../../../Shaders/qsb/wavefill.frag.qsb")
+            fragmentShader: Qt.resolvedUrl("../../../../../Shaders/qsb/wavegauge.frag.qsb")
 
             onStatusChanged: {
                 if (status === ShaderEffect.Error)
