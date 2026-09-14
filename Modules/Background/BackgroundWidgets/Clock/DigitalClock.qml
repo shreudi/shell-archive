@@ -4,10 +4,11 @@ import QtQuick
 import qs.Core
 import qs.Components.Animations
 
-// Background clock widget container hosting the active clock style.
-// Stays at its pre-entrance state (invisible) until started — hosts gate
-// creation on MatusOverlays.shellReady so the widget never shows mid-boot,
-// then it pops in once (DashboardClock warm-entrance pattern).
+// Digital background clock widget container hosting the active digital style
+// (giant pixel digits or stacked date and time text). Stays at its
+// pre-entrance state (invisible) until started — hosts gate creation on
+// MatusOverlays.shellReady so the widget never shows mid-boot, then it pops
+// in once (DashboardClock warm-entrance pattern).
 Item {
     id: root
 
@@ -34,13 +35,7 @@ Item {
         id: styleLoader
 
         anchors.centerIn: parent
-        sourceComponent: MatusConfig.backgroundWidgets.clock.style === "pixel" ? pixelClock : MatusConfig.backgroundWidgets.clock.style === "stacked" ? stackedClock : cookieClock
-    }
-
-    Component {
-        id: cookieClock
-
-        CookieClock {}
+        sourceComponent: MatusConfig.backgroundWidgets.clock.digital.style === "stacked" ? stackedClock : pixelClock
     }
 
     Component {

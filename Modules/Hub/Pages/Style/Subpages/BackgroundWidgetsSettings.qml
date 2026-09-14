@@ -322,7 +322,7 @@ HubPageBase {
     }
 
     function clockStyleIndex() {
-        var s = MatusConfig.backgroundWidgets.clock.style;
+        var s = MatusConfig.backgroundWidgets.clock.digital.style;
         for (let i = 0; i < clockStyleModel.length; i++) {
             if (clockStyleModel[i].value === s)
                 return i;
@@ -331,7 +331,7 @@ HubPageBase {
     }
 
     function orientationIndex() {
-        var s = MatusConfig.backgroundWidgets.clock.pixel.orientation;
+        var s = MatusConfig.backgroundWidgets.clock.digital.pixel.orientation;
         for (let i = 0; i < orientationModel.length; i++) {
             if (orientationModel[i].value === s)
                 return i;
@@ -340,7 +340,7 @@ HubPageBase {
     }
 
     function hourFormatIndex() {
-        var s = MatusConfig.backgroundWidgets.clock.pixel.hour12;
+        var s = MatusConfig.backgroundWidgets.clock.digital.pixel.hour12;
         for (let i = 0; i < hourFormatModel.length; i++) {
             if (hourFormatModel[i].value === s)
                 return i;
@@ -349,7 +349,7 @@ HubPageBase {
     }
 
     function pixelFontIndex() {
-        var s = MatusConfig.backgroundWidgets.clock.pixel.font;
+        var s = MatusConfig.backgroundWidgets.clock.digital.pixel.font;
         for (let i = 0; i < pixelFontModel.length; i++) {
             if (pixelFontModel[i].value === s)
                 return i;
@@ -358,7 +358,7 @@ HubPageBase {
     }
 
     function shapeIndex() {
-        var s = MatusConfig.backgroundWidgets.clock.cookie.shape;
+        var s = MatusConfig.backgroundWidgets.clock.analog.cookie.shape;
         for (let i = 0; i < shapeModel.length; i++) {
             if (shapeModel[i].value === s)
                 return i;
@@ -367,7 +367,7 @@ HubPageBase {
     }
 
     function dialIndex() {
-        var s = MatusConfig.backgroundWidgets.clock.cookie.dialNumberStyle;
+        var s = MatusConfig.backgroundWidgets.clock.analog.cookie.dialNumberStyle;
         for (let i = 0; i < dialModel.length; i++) {
             if (dialModel[i].value === s)
                 return i;
@@ -376,7 +376,7 @@ HubPageBase {
     }
 
     function hourHandIndex() {
-        var s = MatusConfig.backgroundWidgets.clock.cookie.hourHandStyle;
+        var s = MatusConfig.backgroundWidgets.clock.analog.cookie.hourHandStyle;
         for (let i = 0; i < hourHandModel.length; i++) {
             if (hourHandModel[i].value === s)
                 return i;
@@ -385,7 +385,7 @@ HubPageBase {
     }
 
     function minuteHandIndex() {
-        var s = MatusConfig.backgroundWidgets.clock.cookie.minuteHandStyle;
+        var s = MatusConfig.backgroundWidgets.clock.analog.cookie.minuteHandStyle;
         for (let i = 0; i < minuteHandModel.length; i++) {
             if (minuteHandModel[i].value === s)
                 return i;
@@ -394,7 +394,7 @@ HubPageBase {
     }
 
     function secondHandIndex() {
-        var s = MatusConfig.backgroundWidgets.clock.cookie.secondHandStyle;
+        var s = MatusConfig.backgroundWidgets.clock.analog.cookie.secondHandStyle;
         for (let i = 0; i < secondHandModel.length; i++) {
             if (secondHandModel[i].value === s)
                 return i;
@@ -403,7 +403,7 @@ HubPageBase {
     }
 
     function dateStyleIndex() {
-        var s = MatusConfig.backgroundWidgets.clock.cookie.dateStyle;
+        var s = MatusConfig.backgroundWidgets.clock.analog.cookie.dateStyle;
         for (let i = 0; i < dateStyleModel.length; i++) {
             if (dateStyleModel[i].value === s)
                 return i;
@@ -417,31 +417,50 @@ HubPageBase {
     // --- Clock Section ---
     HubSectionHeader {
         first: true
-        text: "Clock"
+        text: "Analog Clock"
     }
 
     MatusToggleRow {
         first: true
-        last: !MatusConfig.backgroundWidgets.clock.enabled
+        last: !MatusConfig.backgroundWidgets.clock.analog.enabled
         iconName: "schedule"
-        title: "Background clock"
-        subtitle: "Draggable clock widget on the desktop"
-        active: MatusConfig.backgroundWidgets.clock.enabled
-        checked: MatusConfig.backgroundWidgets.clock.enabled
+        title: "Analog clock"
+        subtitle: "Cookie dial widget on the desktop"
+        active: MatusConfig.backgroundWidgets.clock.analog.enabled
+        checked: MatusConfig.backgroundWidgets.clock.analog.enabled
         onToggled: {
-            MatusConfig.backgroundWidgets.clock.enabled = !MatusConfig.backgroundWidgets.clock.enabled;
-            MatusLogger.log("Set", "Background clock enabled: " + MatusConfig.backgroundWidgets.clock.enabled);
+            MatusConfig.backgroundWidgets.clock.analog.enabled = !MatusConfig.backgroundWidgets.clock.analog.enabled;
+            MatusLogger.log("Set", "Analog clock enabled: " + MatusConfig.backgroundWidgets.clock.analog.enabled);
+        }
+    }
+
+    HubSectionHeader {
+        first: false
+        text: "Digital Clock"
+    }
+
+    MatusToggleRow {
+        first: true
+        last: !MatusConfig.backgroundWidgets.clock.digital.enabled
+        iconName: "schedule"
+        title: "Digital clock"
+        subtitle: "Pixel digits or stacked date and time widget on the desktop"
+        active: MatusConfig.backgroundWidgets.clock.digital.enabled
+        checked: MatusConfig.backgroundWidgets.clock.digital.enabled
+        onToggled: {
+            MatusConfig.backgroundWidgets.clock.digital.enabled = !MatusConfig.backgroundWidgets.clock.digital.enabled;
+            MatusLogger.log("Set", "Digital clock enabled: " + MatusConfig.backgroundWidgets.clock.digital.enabled);
         }
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.clock.enabled
+        visible: MatusConfig.backgroundWidgets.clock.digital.enabled
         first: false
         last: false
         interactive: false
         iconName: "category"
-        title: "Clock style"
-        subtitle: "Cookie analog dial, giant pixel digits, or stacked date and time"
+        title: "Style"
+        subtitle: "Giant pixel digits or stacked date and time"
         active: true
 
         rightChildren: [
@@ -449,15 +468,15 @@ HubPageBase {
                 model: root.clockStyleModel
                 currentIndex: root.clockStyleIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.style = root.clockStyleModel[index].value;
-                    MatusLogger.log("Set", "Background clock style: " + root.clockStyleModel[index].value);
+                    MatusConfig.backgroundWidgets.clock.digital.style = root.clockStyleModel[index].value;
+                    MatusLogger.log("Set", "Digital clock style: " + root.clockStyleModel[index].value);
                 }
             }
         ]
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "cookie"
+        visible: MatusConfig.backgroundWidgets.clock.analog.enabled
         first: false
         last: false
         interactive: false
@@ -472,7 +491,7 @@ HubPageBase {
                 model: root.shapeModel
                 currentIndex: root.shapeIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.cookie.shape = root.shapeModel[index].value;
+                    MatusConfig.backgroundWidgets.clock.analog.cookie.shape = root.shapeModel[index].value;
                     MatusLogger.log("Set", "Clock shape: " + root.shapeModel[index].value);
                 }
             }
@@ -480,7 +499,7 @@ HubPageBase {
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "cookie"
+        visible: MatusConfig.backgroundWidgets.clock.analog.enabled
         first: false
         last: false
         interactive: false
@@ -494,7 +513,7 @@ HubPageBase {
                 model: root.dialModel
                 currentIndex: root.dialIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.cookie.dialNumberStyle = root.dialModel[index].value;
+                    MatusConfig.backgroundWidgets.clock.analog.cookie.dialNumberStyle = root.dialModel[index].value;
                     MatusLogger.log("Set", "Clock dial style: " + root.dialModel[index].value);
                 }
             }
@@ -502,7 +521,7 @@ HubPageBase {
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "cookie"
+        visible: MatusConfig.backgroundWidgets.clock.analog.enabled
         first: false
         last: false
         interactive: false
@@ -516,7 +535,7 @@ HubPageBase {
                 model: root.hourHandModel
                 currentIndex: root.hourHandIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.cookie.hourHandStyle = root.hourHandModel[index].value;
+                    MatusConfig.backgroundWidgets.clock.analog.cookie.hourHandStyle = root.hourHandModel[index].value;
                     MatusLogger.log("Set", "Clock hour hand: " + root.hourHandModel[index].value);
                 }
             }
@@ -524,7 +543,7 @@ HubPageBase {
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "cookie"
+        visible: MatusConfig.backgroundWidgets.clock.analog.enabled
         first: false
         last: false
         interactive: false
@@ -539,7 +558,7 @@ HubPageBase {
                 model: root.minuteHandModel
                 currentIndex: root.minuteHandIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.cookie.minuteHandStyle = root.minuteHandModel[index].value;
+                    MatusConfig.backgroundWidgets.clock.analog.cookie.minuteHandStyle = root.minuteHandModel[index].value;
                     MatusLogger.log("Set", "Clock minute hand: " + root.minuteHandModel[index].value);
                 }
             }
@@ -547,7 +566,7 @@ HubPageBase {
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "cookie"
+        visible: MatusConfig.backgroundWidgets.clock.analog.enabled
         first: false
         last: false
         interactive: false
@@ -561,7 +580,7 @@ HubPageBase {
                 model: root.secondHandModel
                 currentIndex: root.secondHandIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.cookie.secondHandStyle = root.secondHandModel[index].value;
+                    MatusConfig.backgroundWidgets.clock.analog.cookie.secondHandStyle = root.secondHandModel[index].value;
                     MatusLogger.log("Set", "Clock second hand: " + root.secondHandModel[index].value);
                 }
             }
@@ -569,7 +588,7 @@ HubPageBase {
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "cookie"
+        visible: MatusConfig.backgroundWidgets.clock.analog.enabled
         first: false
         last: false
         interactive: false
@@ -583,7 +602,7 @@ HubPageBase {
                 model: root.dateStyleModel
                 currentIndex: root.dateStyleIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.cookie.dateStyle = root.dateStyleModel[index].value;
+                    MatusConfig.backgroundWidgets.clock.analog.cookie.dateStyle = root.dateStyleModel[index].value;
                     MatusLogger.log("Set", "Clock date style: " + root.dateStyleModel[index].value);
                 }
             }
@@ -591,37 +610,37 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "cookie"
+        visible: MatusConfig.backgroundWidgets.clock.analog.enabled
         first: false
         last: false
         iconName: "pin"
         title: "Digital time indicators"
         subtitle: "Show digital hour and minute digits in center"
-        active: MatusConfig.backgroundWidgets.clock.cookie.timeIndicators
-        checked: MatusConfig.backgroundWidgets.clock.cookie.timeIndicators
+        active: MatusConfig.backgroundWidgets.clock.analog.cookie.timeIndicators
+        checked: MatusConfig.backgroundWidgets.clock.analog.cookie.timeIndicators
         onToggled: {
-            MatusConfig.backgroundWidgets.clock.cookie.timeIndicators = !MatusConfig.backgroundWidgets.clock.cookie.timeIndicators;
-            MatusLogger.log("Set", "Clock time indicators: " + MatusConfig.backgroundWidgets.clock.cookie.timeIndicators);
+            MatusConfig.backgroundWidgets.clock.analog.cookie.timeIndicators = !MatusConfig.backgroundWidgets.clock.analog.cookie.timeIndicators;
+            MatusLogger.log("Set", "Clock time indicators: " + MatusConfig.backgroundWidgets.clock.analog.cookie.timeIndicators);
         }
     }
 
     MatusToggleRow {
-        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "cookie"
+        visible: MatusConfig.backgroundWidgets.clock.analog.enabled
         first: false
-        last: MatusConfig.backgroundWidgets.clock.style !== "pixel"
+        last: true
         iconName: "rotate_right"
         title: "Continuous rotation"
         subtitle: "Subtle continuous ambient rotation of the cookie background"
-        active: MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate
-        checked: MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate
+        active: MatusConfig.backgroundWidgets.clock.analog.cookie.constantlyRotate
+        checked: MatusConfig.backgroundWidgets.clock.analog.cookie.constantlyRotate
         onToggled: {
-            MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate = !MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate;
-            MatusLogger.log("Set", "Clock constantly rotate: " + MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate);
+            MatusConfig.backgroundWidgets.clock.analog.cookie.constantlyRotate = !MatusConfig.backgroundWidgets.clock.analog.cookie.constantlyRotate;
+            MatusLogger.log("Set", "Clock constantly rotate: " + MatusConfig.backgroundWidgets.clock.analog.cookie.constantlyRotate);
         }
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "pixel"
+        visible: MatusConfig.backgroundWidgets.clock.digital.enabled && MatusConfig.backgroundWidgets.clock.digital.style === "pixel"
         first: false
         last: false
         interactive: false
@@ -635,7 +654,7 @@ HubPageBase {
                 model: root.orientationModel
                 currentIndex: root.orientationIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.pixel.orientation = root.orientationModel[index].value;
+                    MatusConfig.backgroundWidgets.clock.digital.pixel.orientation = root.orientationModel[index].value;
                     MatusLogger.log("Set", "Pixel clock orientation: " + root.orientationModel[index].value);
                 }
             }
@@ -643,7 +662,7 @@ HubPageBase {
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "pixel"
+        visible: MatusConfig.backgroundWidgets.clock.digital.enabled && MatusConfig.backgroundWidgets.clock.digital.style === "pixel"
         first: false
         last: false
         interactive: false
@@ -657,7 +676,7 @@ HubPageBase {
                 model: root.hourFormatModel
                 currentIndex: root.hourFormatIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.pixel.hour12 = root.hourFormatModel[index].value;
+                    MatusConfig.backgroundWidgets.clock.digital.pixel.hour12 = root.hourFormatModel[index].value;
                     MatusLogger.log("Set", "Pixel clock hour format: " + (root.hourFormatModel[index].value ? "12-hour" : "24-hour"));
                 }
             }
@@ -665,35 +684,35 @@ HubPageBase {
     }
 
     ColorPaletteGrid {
-        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "pixel"
+        visible: MatusConfig.backgroundWidgets.clock.digital.enabled && MatusConfig.backgroundWidgets.clock.digital.style === "pixel"
         iconName: "palette"
         title: "Soft color"
         subtitle: "Matugen role for the soft digits"
         model: Theming.singleRoles
-        currentKey: MatusConfig.backgroundWidgets.clock.pixel.softColor
+        currentKey: MatusConfig.backgroundWidgets.clock.digital.pixel.softColor
         onPicked: function (value) {
-            MatusConfig.backgroundWidgets.clock.pixel.softColor = value;
+            MatusConfig.backgroundWidgets.clock.digital.pixel.softColor = value;
             MatusLogger.log("Set", "Pixel clock soft color: " + value);
         }
     }
 
     ColorPaletteGrid {
-        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "pixel"
+        visible: MatusConfig.backgroundWidgets.clock.digital.enabled && MatusConfig.backgroundWidgets.clock.digital.style === "pixel"
         iconName: "palette"
         title: "Bold color"
         subtitle: "Matugen role for the bold digits"
         model: Theming.singleRoles
-        currentKey: MatusConfig.backgroundWidgets.clock.pixel.boldColor
+        currentKey: MatusConfig.backgroundWidgets.clock.digital.pixel.boldColor
         onPicked: function (value) {
-            MatusConfig.backgroundWidgets.clock.pixel.boldColor = value;
+            MatusConfig.backgroundWidgets.clock.digital.pixel.boldColor = value;
             MatusLogger.log("Set", "Pixel clock bold color: " + value);
         }
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "pixel"
+        visible: MatusConfig.backgroundWidgets.clock.digital.enabled && MatusConfig.backgroundWidgets.clock.digital.style === "pixel"
         first: false
-        last: true
+        last: MatusConfig.backgroundWidgets.clock.digital.style === "pixel"
         interactive: false
         iconName: "font_download"
         title: "Digit font"
@@ -705,7 +724,7 @@ HubPageBase {
                 model: root.pixelFontModel
                 currentIndex: root.pixelFontIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.pixel.font = root.pixelFontModel[index].value;
+                    MatusConfig.backgroundWidgets.clock.digital.pixel.font = root.pixelFontModel[index].value;
                     MatusLogger.log("Set", "Pixel clock font: " + root.pixelFontModel[index].value);
                 }
             }
@@ -715,7 +734,7 @@ HubPageBase {
     // --- Stacked Clock Section ---
 
     MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "stacked"
+        visible: MatusConfig.backgroundWidgets.clock.digital.enabled && MatusConfig.backgroundWidgets.clock.digital.style === "stacked"
         first: false
         last: false
         interactive: false
@@ -727,9 +746,9 @@ HubPageBase {
         rightChildren: [
             MatusConnectedButton {
                 model: root.hourFormatModel
-                currentIndex: root.keyIndex(root.hourFormatModel, MatusConfig.backgroundWidgets.clock.stacked.hour12)
+                currentIndex: root.keyIndex(root.hourFormatModel, MatusConfig.backgroundWidgets.clock.digital.stacked.hour12)
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.stacked.hour12 = root.hourFormatModel[index].value;
+                    MatusConfig.backgroundWidgets.clock.digital.stacked.hour12 = root.hourFormatModel[index].value;
                     MatusLogger.log("Set", "Stacked clock hour format: " + (root.hourFormatModel[index].value ? "12-hour" : "24-hour"));
                 }
             }
@@ -737,48 +756,48 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "stacked"
+        visible: MatusConfig.backgroundWidgets.clock.digital.enabled && MatusConfig.backgroundWidgets.clock.digital.style === "stacked"
         first: false
         last: false
         iconName: "calendar_today"
         title: "Date stack"
         subtitle: "Weekday and ordinal day above the time"
-        active: MatusConfig.backgroundWidgets.clock.stacked.showDate
-        checked: MatusConfig.backgroundWidgets.clock.stacked.showDate
+        active: MatusConfig.backgroundWidgets.clock.digital.stacked.showDate
+        checked: MatusConfig.backgroundWidgets.clock.digital.stacked.showDate
         onToggled: {
-            MatusConfig.backgroundWidgets.clock.stacked.showDate = !MatusConfig.backgroundWidgets.clock.stacked.showDate;
-            MatusLogger.log("Set", "Stacked clock show date: " + MatusConfig.backgroundWidgets.clock.stacked.showDate);
+            MatusConfig.backgroundWidgets.clock.digital.stacked.showDate = !MatusConfig.backgroundWidgets.clock.digital.stacked.showDate;
+            MatusLogger.log("Set", "Stacked clock show date: " + MatusConfig.backgroundWidgets.clock.digital.stacked.showDate);
         }
     }
 
     ColorPaletteGrid {
-        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "stacked"
+        visible: MatusConfig.backgroundWidgets.clock.digital.enabled && MatusConfig.backgroundWidgets.clock.digital.style === "stacked"
         iconName: "palette"
         title: "Time color"
         subtitle: "Matugen role for the time line"
         model: Theming.singleRoles
-        currentKey: MatusConfig.backgroundWidgets.clock.stacked.timeColor
+        currentKey: MatusConfig.backgroundWidgets.clock.digital.stacked.timeColor
         onPicked: function (value) {
-            MatusConfig.backgroundWidgets.clock.stacked.timeColor = value;
+            MatusConfig.backgroundWidgets.clock.digital.stacked.timeColor = value;
             MatusLogger.log("Set", "Stacked clock time color: " + value);
         }
     }
 
     ColorPaletteGrid {
-        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "stacked"
+        visible: MatusConfig.backgroundWidgets.clock.digital.enabled && MatusConfig.backgroundWidgets.clock.digital.style === "stacked"
         iconName: "palette"
         title: "Label color"
         subtitle: "Matugen role for date and meridian text"
         model: Theming.singleRoles
-        currentKey: MatusConfig.backgroundWidgets.clock.stacked.labelColor
+        currentKey: MatusConfig.backgroundWidgets.clock.digital.stacked.labelColor
         onPicked: function (value) {
-            MatusConfig.backgroundWidgets.clock.stacked.labelColor = value;
+            MatusConfig.backgroundWidgets.clock.digital.stacked.labelColor = value;
             MatusLogger.log("Set", "Stacked clock label color: " + value);
         }
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "stacked"
+        visible: MatusConfig.backgroundWidgets.clock.digital.enabled && MatusConfig.backgroundWidgets.clock.digital.style === "stacked"
         first: false
         last: false
         interactive: false
@@ -790,9 +809,9 @@ HubPageBase {
         rightChildren: [
             MatusConnectedButton {
                 model: root.stackedAlignModel
-                currentIndex: root.keyIndex(root.stackedAlignModel, MatusConfig.backgroundWidgets.clock.stacked.alignment)
+                currentIndex: root.keyIndex(root.stackedAlignModel, MatusConfig.backgroundWidgets.clock.digital.stacked.alignment)
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.stacked.alignment = root.stackedAlignModel[index].value;
+                    MatusConfig.backgroundWidgets.clock.digital.stacked.alignment = root.stackedAlignModel[index].value;
                     MatusLogger.log("Set", "Stacked clock alignment: " + root.stackedAlignModel[index].value);
                 }
             }
@@ -800,7 +819,7 @@ HubPageBase {
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "stacked"
+        visible: MatusConfig.backgroundWidgets.clock.digital.enabled && MatusConfig.backgroundWidgets.clock.digital.style === "stacked"
         first: false
         last: false
         interactive: false
@@ -812,9 +831,9 @@ HubPageBase {
         rightChildren: [
             MatusConnectedButton {
                 model: root.stackedWeightModel
-                currentIndex: root.keyIndex(root.stackedWeightModel, MatusConfig.backgroundWidgets.clock.stacked.fontWeight)
+                currentIndex: root.keyIndex(root.stackedWeightModel, MatusConfig.backgroundWidgets.clock.digital.stacked.fontWeight)
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.stacked.fontWeight = root.stackedWeightModel[index].value;
+                    MatusConfig.backgroundWidgets.clock.digital.stacked.fontWeight = root.stackedWeightModel[index].value;
                     MatusLogger.log("Set", "Stacked clock time weight: " + root.stackedWeightModel[index].value);
                 }
             }
@@ -822,7 +841,7 @@ HubPageBase {
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "stacked"
+        visible: MatusConfig.backgroundWidgets.clock.digital.enabled && MatusConfig.backgroundWidgets.clock.digital.style === "stacked"
         first: false
         last: false
         interactive: false
@@ -834,9 +853,9 @@ HubPageBase {
         rightChildren: [
             MatusConnectedButton {
                 model: root.stackedWeightModel
-                currentIndex: root.keyIndex(root.stackedWeightModel, MatusConfig.backgroundWidgets.clock.stacked.labelFontWeight)
+                currentIndex: root.keyIndex(root.stackedWeightModel, MatusConfig.backgroundWidgets.clock.digital.stacked.labelFontWeight)
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.stacked.labelFontWeight = root.stackedWeightModel[index].value;
+                    MatusConfig.backgroundWidgets.clock.digital.stacked.labelFontWeight = root.stackedWeightModel[index].value;
                     MatusLogger.log("Set", "Stacked clock label weight: " + root.stackedWeightModel[index].value);
                 }
             }
@@ -846,7 +865,7 @@ HubPageBase {
     MatusSliderRow {
         id: timeSizeSlider
 
-        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "stacked"
+        visible: MatusConfig.backgroundWidgets.clock.digital.enabled && MatusConfig.backgroundWidgets.clock.digital.style === "stacked"
         first: false
         last: false
         connected: true
@@ -854,19 +873,19 @@ HubPageBase {
         subtitle: "Pixel size of the time and day number"
         iconName: "format_size"
         sliderVariant: MatusSlider.Variant.XXS
-        value: MatusConfig.backgroundWidgets.clock.stacked.fontSize
+        value: MatusConfig.backgroundWidgets.clock.digital.stacked.fontSize
         minValue: 40
         maxValue: 200
         unit: " px"
         defaultValue: 84
         onSliderValueChanged: function (newValue) {
-            MatusConfig.backgroundWidgets.clock.stacked.fontSize = newValue;
+            MatusConfig.backgroundWidgets.clock.digital.stacked.fontSize = newValue;
             MatusLogger.log("Set", "Stacked clock time size: " + newValue + "px");
         }
         onResetClicked: {
-            MatusConfig.backgroundWidgets.clock.stacked.fontSize = 84;
+            MatusConfig.backgroundWidgets.clock.digital.stacked.fontSize = 84;
             timeSizeSlider.value = Qt.binding(function () {
-                return MatusConfig.backgroundWidgets.clock.stacked.fontSize;
+                return MatusConfig.backgroundWidgets.clock.digital.stacked.fontSize;
             });
             MatusLogger.log("Set", "Stacked clock time size reset to 84px");
         }
@@ -875,27 +894,27 @@ HubPageBase {
     MatusSliderRow {
         id: labelSizeSlider
 
-        visible: MatusConfig.backgroundWidgets.clock.enabled && MatusConfig.backgroundWidgets.clock.style === "stacked"
+        visible: MatusConfig.backgroundWidgets.clock.digital.enabled && MatusConfig.backgroundWidgets.clock.digital.style === "stacked"
         first: false
-        last: true
+        last: MatusConfig.backgroundWidgets.clock.digital.style === "stacked"
         connected: true
         title: "Label size"
         subtitle: "Pixel size of the weekday and meridian text"
         iconName: "format_size"
         sliderVariant: MatusSlider.Variant.XXS
-        value: MatusConfig.backgroundWidgets.clock.stacked.labelFontSize
+        value: MatusConfig.backgroundWidgets.clock.digital.stacked.labelFontSize
         minValue: 20
         maxValue: 100
         unit: " px"
         defaultValue: 42
         onSliderValueChanged: function (newValue) {
-            MatusConfig.backgroundWidgets.clock.stacked.labelFontSize = newValue;
+            MatusConfig.backgroundWidgets.clock.digital.stacked.labelFontSize = newValue;
             MatusLogger.log("Set", "Stacked clock label size: " + newValue + "px");
         }
         onResetClicked: {
-            MatusConfig.backgroundWidgets.clock.stacked.labelFontSize = 42;
+            MatusConfig.backgroundWidgets.clock.digital.stacked.labelFontSize = 42;
             labelSizeSlider.value = Qt.binding(function () {
-                return MatusConfig.backgroundWidgets.clock.stacked.labelFontSize;
+                return MatusConfig.backgroundWidgets.clock.digital.stacked.labelFontSize;
             });
             MatusLogger.log("Set", "Stacked clock label size reset to 42px");
         }

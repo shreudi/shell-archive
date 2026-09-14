@@ -11,8 +11,8 @@ Item {
     id: root
 
     // --- Layout State ---
-    readonly property bool isVertical: MatusConfig.backgroundWidgets.clock.pixel.orientation === "vertical"
-    readonly property bool is12Hour: MatusConfig.backgroundWidgets.clock.pixel.hour12
+    readonly property bool isVertical: MatusConfig.backgroundWidgets.clock.digital.pixel.orientation === "vertical"
+    readonly property bool is12Hour: MatusConfig.backgroundWidgets.clock.digital.pixel.hour12
 
     // --- Clock Digits ---
     readonly property int hour24: clock.date.getHours()
@@ -25,9 +25,9 @@ Item {
     readonly property string glyphBottomRight: root.minuteStr.charAt(1)
 
     // --- Colors & Geometry ---
-    readonly property color tintSoft: Theming.roleColor(MatusConfig.backgroundWidgets.clock.pixel.softColor)
-    readonly property color tintBold: Theming.roleColor(MatusConfig.backgroundWidgets.clock.pixel.boldColor)
-    readonly property bool useTitan: MatusConfig.backgroundWidgets.clock.pixel.font === "titan"
+    readonly property color tintSoft: Theming.roleColor(MatusConfig.backgroundWidgets.clock.digital.pixel.softColor)
+    readonly property color tintBold: Theming.roleColor(MatusConfig.backgroundWidgets.clock.digital.pixel.boldColor)
+    readonly property bool useTitan: MatusConfig.backgroundWidgets.clock.digital.pixel.font === "titan"
     readonly property real fringeSize: root.isVertical ? root.width * 0.026 : root.height * 0.03
     readonly property real tileW: root.isVertical ? root.width * 0.66 : root.width * 0.30
     readonly property real tileH: root.isVertical ? root.height * 0.66 : root.height * 0.9

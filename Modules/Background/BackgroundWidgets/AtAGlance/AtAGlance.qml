@@ -155,11 +155,11 @@ Item {
     implicitHeight: content.implicitHeight
     // Self-size the root — the wrapper reads implicit* only and nothing else
     // pushes size down, so an unsized root leaves the resize-handle anchors
-    // and hover on a 0x0 rect (BackgroundClock pattern)
+    // and hover on a 0x0 rect (AnalogClock pattern)
     width: implicitWidth
     height: implicitHeight
 
-    // Pre-entrance state — PopAnim.start() animates to final values (BackgroundClock pattern)
+    // Pre-entrance state — PopAnim.start() animates to final values (AnalogClock pattern)
     opacity: 0.0
     scale: 0.9
 
