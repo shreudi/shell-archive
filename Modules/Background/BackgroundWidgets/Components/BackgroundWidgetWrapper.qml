@@ -14,7 +14,6 @@ Item {
     default property alias content: contentSlot.data
 
     // --- Public API ---
-    readonly property int gridSize: 24
     property bool locked: root.canvas ? root.canvas.locked : true
     property real initialX: 100
     property real initialY: 100
@@ -25,6 +24,10 @@ Item {
     // --- Local State ---
     property bool pulsing: false
     property bool lockPulseArmed: false
+
+    // Grid size lives on the host canvas so wrapper snapping and the grid
+    // overlay can never disagree
+    readonly property int gridSize: root.canvas ? root.canvas.gridSize : 24
 
     signal positionCommitted(real newX, real newY)
 
@@ -71,7 +74,11 @@ Item {
     implicitHeight: contentSlot.children.length > 0 ? contentSlot.children[0].implicitHeight : 0
     width: implicitWidth
     height: implicitHeight
-    scale: root.dragging || root.pulsing ? 1.04 : 1.0
+
+    // No lift scale while dragging (nebula WidgetHost): a scaled widget's
+    // footprint disagrees with where it will land, which fights grid
+    // alignment — the footprint outline below marks the drag instead
+    scale: root.pulsing ? 1.04 : 1.0
 
     Component.onCompleted: {
         root.canvas = root.findCanvas(root);
@@ -158,6 +165,17 @@ Item {
 
             anchors.fill: parent
         }
+    }
+
+    // Footprint outline while arranging — drawn inside the bounds (nebula
+    // WidgetHost) so it never shifts placement, and over the content so the
+    // true footprint stays visible on transparent widgets
+    Rectangle {
+        anchors.fill: parent
+        visible: root.dragging
+        color: Theming.withAlpha(Theming.primary, 0.10)
+        border.width: 2
+        border.color: Theming.primary
     }
 
     // Play pulse anim on lock toggle

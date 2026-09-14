@@ -59,6 +59,7 @@ Variants {
             anchors.fill: parent
             active: canvasWindow.isPrimary && gridCanvas.dragging
             sourceComponent: WidgetGridLines {
+                gridSize: gridCanvas.gridSize
                 centerXActive: gridCanvas.centerXActive
                 centerYActive: gridCanvas.centerYActive
             }
@@ -84,6 +85,9 @@ Variants {
             id: gridCanvas
 
             readonly property bool isWidgetCanvas: true
+            // Single source of truth for the arrange grid; the wrapper snaps
+            // to it and the overlay renders it
+            readonly property int gridSize: 24
             property bool dragging: false
             // Runtime-only lock (right-click a widget to toggle); not persisted
             property bool locked: false
