@@ -1,17 +1,14 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
-import QtQuick.Shapes
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// liquid level inside an M3 expressive shape: a tinted
-// backdrop plus a live wave surface, masked by the shape silhouette via
-// MultiEffect (same mask stack as MediaShapeButton). While `active` the
-// surface undulates with an opening splash decay (WaveBatteryGauge pattern);
+// liquid level inside an M3 expressive shape: backdrop + live wave surface
+// rendered in a single fragment shader pass, clipped by the shape silhouette
+// texture. While `active` the surface undulates with an opening splash decay;
 // idle renders a static level. The glyph is dual-toned like the battery
 // percentage text: the submerged portion uses the fill's on-color, with the
 // split tracking the live liquid level.
@@ -36,38 +33,21 @@ Item {
     readonly property real baseAmplitude: Theming.paddingMultiplier
     readonly property real currentAmplitude: baseAmplitude + splashAmplitude
 
-    function updateWave() {
-        var w = width;
-        var h = height;
-        var yMid = h * (1 - root.clampedFill);
-        var amp = root.currentAmplitude;
-        var ph = root.phase;
-        var d = "M 0 " + h;
-        d += " L 0 " + (yMid + amp * Math.sin(ph));
-        var segments = 16;
-        for (let i = 1; i <= segments; i++) {
-            let x = (i / segments) * w;
-            let angle = (x / w) * 2 * Math.PI + ph;
-            d += " L " + x + " " + (yMid + amp * Math.sin(angle));
-        }
-        d += " L " + w + " " + h;
-        d += " Z";
-        waveSvgPath.path = d;
-    }
-
     width: implicitSize
     height: implicitSize
+
+    onShapeChanged: maskSource.scheduleUpdate()
+    onImplicitSizeChanged: maskSource.scheduleUpdate()
 
     onActiveChanged: if (active)
         splashAnim.restart()
 
-    onFillLevelChanged: updateWave()
+    Component.onCompleted: maskSource.scheduleUpdate()
 
-    onWidthChanged: updateWave()
-
-    onHeightChanged: updateWave()
-
-    Component.onCompleted: updateWave()
+    FrameAnimation {
+        running: root.active
+        onTriggered: root.phase += 0.05 * frameTime * 60
+    }
 
     NumberAnimation {
         id: splashAnim
@@ -78,14 +58,6 @@ Item {
         to: 0
         duration: 1500
         easing.type: Easing.OutQuad
-    }
-
-    FrameAnimation {
-        running: root.active
-        onTriggered: {
-            root.phase += 0.05 * frameTime * 60;
-            root.updateWave();
-        }
     }
 
     // Shape silhouette rendered offscreen as the mask texture.
@@ -99,43 +71,33 @@ Item {
         implicitSize: root.implicitSize
     }
 
-    // Tinted backdrop + live wave, clipped to the shape by the mask effect.
-    Item {
+    // Static grab of the silhouette; only re-grabbed on shape/size change.
+    ShaderEffectSource {
+        id: maskSource
+
+        sourceItem: shapeMask
+        smooth: true
+        live: false
+    }
+
+    // Single GPU pass: shape mask × (backdrop + wave fill).
+    ShaderEffect {
+        property variant maskTex: maskSource
+        property real itemWidth: width
+        property real itemHeight: height
+        property real fill: root.clampedFill
+        property real phase: root.phase
+        property real amplitude: root.currentAmplitude
+        property color colorWave: root.waveColor
+        property color colorBackdrop: root.backdropColor
+
         anchors.fill: parent
-        clip: true
-        layer.enabled: true
-        layer.smooth: true
-        layer.effect: MultiEffect {
-            maskEnabled: true
-            maskSource: shapeMask
-            maskSpreadAtMin: 1
-            maskThresholdMin: 0.5
-        }
+        blending: true
+        fragmentShader: Qt.resolvedUrl("../../../../../Shaders/qsb/liquidwave.frag.qsb")
 
-        Rectangle {
-            anchors.fill: parent
-            color: root.backdropColor
-        }
-
-        // Undulating liquid surface, filled down to the bottom edge.
-        Shape {
-            anchors.fill: parent
-            antialiasing: true
-            preferredRendererType: Shape.CurveRenderer
-            layer.enabled: true
-            layer.smooth: true
-
-            ShapePath {
-                strokeWidth: 0
-                strokeColor: "transparent"
-                fillColor: root.waveColor
-
-                PathSvg {
-                    id: waveSvgPath
-
-                    path: "M 0 " + root.height + " L " + root.width + " " + root.height + " Z"
-                }
-            }
+        onStatusChanged: {
+            if (status === ShaderEffect.Error)
+                MatusLogger.error("Mon", "LiquidShape shader error: " + log);
         }
     }
 
