@@ -16,7 +16,7 @@ Item {
     id: root
 
     // --- Local State ---
-    readonly property var cfg: MatusConfig.backgroundWidgets.weather
+    readonly property var cfg: MatusConfig.backgroundWidgets.weather.card
     readonly property var wx: MatusWeatherService
 
     // Card geometry — end4-pC port constants, unscaled
