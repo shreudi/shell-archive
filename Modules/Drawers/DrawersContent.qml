@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell.Hyprland
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Overlays
@@ -33,7 +34,7 @@ Item {
     readonly property real previewBgHeight: dockPreview.height
 
     // --- Keyboard & Space Reservation ---
-    property bool needsKeyboardFocus: launcherActive || pendingOpen
+    property bool needsKeyboardFocus: launcherActive
     readonly property int dockReservationZone: launcherActive ? -1 : (dockInstance.exclusiveZoneHeight > 0 ? dockInstance.exclusiveZoneHeight : -1)
 
     // --- Layout & Reveal State ---
@@ -58,7 +59,6 @@ Item {
     readonly property int targetHeight: launcherActive ? (launcherLoader.item ? launcherLoader.item.implicitHeight : 400) : Theming.dockHeight
 
     // --- Local State ---
-    property bool pendingOpen: false
     readonly property bool dockHovered: bottomEdgeZone.hovered || contentHoverZone.hovered || topBufferZone.hovered || dockPreview.hovered
 
     // --- Functions ---
@@ -72,18 +72,6 @@ Item {
     }
 
     // --- Event Handlers & Connections ---
-    onLauncherActiveChanged: {
-        if (launcherActive) {
-            pendingOpen = true;
-            MatusFocusGrab.register(shellPanel);
-            Qt.callLater(function () {
-                root.pendingOpen = false;
-            });
-        } else {
-            MatusFocusGrab.unregister(shellPanel);
-        }
-    }
-
     onRevealChanged: {
         revealProgress = reveal ? 1 : 0;
     }
@@ -95,16 +83,6 @@ Item {
     anchors.fill: parent
     z: 3
 
-    Connections {
-        function onDismissed() {
-            if (root.launcherActive && launcherLoader.item) {
-                launcherLoader.item.close();
-            }
-        }
-
-        target: MatusFocusGrab
-    }
-
     // Full-screen click catcher, active only while the launcher is open.
     MouseArea {
         id: outsideClickCatcher
@@ -113,6 +91,16 @@ Item {
         visible: root.launcherActive
         onClicked: {
             if (launcherLoader.item)
+                launcherLoader.item.close();
+        }
+    }
+
+    // Input focus grabber: routes compositor keyboard focus to the launcher on open
+    HyprlandFocusGrab {
+        active: root.launcherActive
+        windows: root.shellPanel ? [root.shellPanel] : []
+        onCleared: {
+            if (root.launcherActive && launcherLoader.item)
                 launcherLoader.item.close();
         }
     }
