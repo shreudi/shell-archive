@@ -275,6 +275,7 @@ Item {
             id: settingsArea
 
             anchors.fill: parent
+            hoverEnabled: true
             enabled: !root.locked
             cursorShape: root.locked ? Qt.ArrowCursor : Qt.PointingHandCursor
             onClicked: {

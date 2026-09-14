@@ -61,9 +61,9 @@ MatusFloatingWindow {
         }
     }
 
-    // Deep link from the background-widget settings handle: Style tab,
-    // Background Widget Settings sub-page. Closes if already there (toggle
-    // semantics, mirroring toggleWallpaperPicker).
+    // Deep link from the background-widget settings handle: Style tab (index 0),
+    // Background Widget Settings sub-page (index 4 in PageCompRegistry). Closes if
+    // already there (toggle semantics, mirroring toggleWallpaperPicker).
     function toggleWidgetSettings() {
         const stack = hubState.subPageIdxStack;
         const onWidgetSettings = hubState.currentPageIdx === 0 && stack.length > 0 && stack[stack.length - 1] === 4;
