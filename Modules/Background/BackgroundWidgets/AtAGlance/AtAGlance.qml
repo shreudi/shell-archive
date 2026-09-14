@@ -7,7 +7,6 @@ import Quickshell.Io
 import qs.Core
 import qs.Services
 import qs.Components.Animations
-import qs.Components.Visual
 
 // "At a glance" desktop widget — greeting, date line and a rotating content
 // line (Bluetooth battery when a device reports it, else a time-of-day quote),
@@ -34,11 +33,6 @@ Item {
         return "midnight";
     }
     readonly property string dateString: root.now.toLocaleDateString(Qt.locale(), "dddd, MMMM d")
-
-    // Canvas lock found by walking up (children complete before the wrapper,
-    // so the wrapper cannot inject it) — handle hides while widgets are locked
-    property var canvas: null
-    readonly property bool canvasLocked: root.canvas ? root.canvas.locked : true
 
     // Quotes content (quotes.json) + swap-fade state for the quote line
     property var quotesData: null
@@ -77,16 +71,6 @@ Item {
     readonly property color contentColor: Theming.roleColor(root.cfg.contentColor)
 
     // --- Functions ---
-
-    function findCanvas(item) {
-        let p = item;
-        while (p) {
-            if (p.isWidgetCanvas === true)
-                return p;
-            p = p.parent;
-        }
-        return null;
-    }
 
     function pickGreeting() {
         const greetings = root.quotesData && root.quotesData.greetings ? root.quotesData.greetings[root.timePeriod] : null;
@@ -180,7 +164,6 @@ Item {
     scale: 0.9
 
     Component.onCompleted: {
-        root.canvas = root.findCanvas(root);
         root.pickGreeting();
         root.pickQuote();
         root.updateBluetoothText();
@@ -411,63 +394,6 @@ Item {
                         easing.bezierCurve: MatusMotion.curveDefaultEffects
                     }
                 }
-            }
-        }
-    }
-
-    HoverHandler {
-        id: widgetHover
-    }
-
-    // Width resize handle — horizontal drag writes customWidth (>0 pins width).
-    // Reveal is opacity-only and `visible` never flips (gotchas §14): a
-    // visibility flip of this hover-enabled MouseArea under a stationary
-    // cursor takes the hover-synthesis path and poisons the velocity tracker,
-    // and `visible: containsMouse` is a binding loop (hover clears on hide).
-    // Edit-mode gated: hidden whenever widgets are locked.
-    Rectangle {
-        id: resizeHandle
-
-        readonly property bool revealed: widgetHover.hovered || resizeArea.containsMouse
-
-        visible: true
-        opacity: root.canvasLocked || !resizeHandle.revealed ? 0.0 : 1.0
-        width: 24
-        height: 24
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        anchors.margins: -8
-        radius: 8
-        color: Theming.primaryContainer
-
-        MouseArea {
-            id: resizeArea
-
-            // --- Local State ---
-            property real startGlobalX: 0
-            property real startWidth: 0
-
-            anchors.fill: parent
-            hoverEnabled: true
-            enabled: !root.canvasLocked
-            cursorShape: root.canvasLocked ? Qt.ArrowCursor : Qt.SizeHorCursor
-            onPressed: mouse => {
-                const global = mapToItem(null, mouse.x, mouse.y);
-                startGlobalX = global.x;
-                startWidth = root.width;
-            }
-            onPositionChanged: mouse => {
-                if (!pressed)
-                    return;
-                const global = mapToItem(null, mouse.x, mouse.y);
-                MatusConfig.backgroundWidgets.atAGlance.customWidth = Math.max(100, startWidth + (global.x - startGlobalX));
-            }
-
-            MatusIcon {
-                anchors.centerIn: parent
-                text: "swap_horiz"
-                font.pixelSize: 15
-                color: Theming.primaryContainerOn
             }
         }
     }

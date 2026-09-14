@@ -204,6 +204,10 @@ Item {
             hubLoader.toggleAs("toggleWallpaperPicker");
         }
 
+        function onToggleWidgetSettings() {
+            hubLoader.toggleAs("toggleWidgetSettings");
+        }
+
         function onToggleSystemTray(anchorWidget, trayItemData) {
             systemTrayLoader.toggleWithArgs(anchorWidget, trayItemData);
         }

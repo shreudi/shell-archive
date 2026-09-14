@@ -135,11 +135,16 @@ Variants {
                 sourceComponent: BackgroundWidgetWrapper {
                     initialX: MatusConfig.backgroundWidgets.atAGlance.x
                     initialY: MatusConfig.backgroundWidgets.atAGlance.y
+                    resizable: true
 
                     onPositionCommitted: (newX, newY) => {
                         MatusConfig.backgroundWidgets.atAGlance.x = newX;
                         MatusConfig.backgroundWidgets.atAGlance.y = newY;
                         MatusLogger.log("BgW", "At a Glance position committed: " + newX + ", " + newY);
+                    }
+
+                    onWidthResized: newWidth => {
+                        MatusConfig.backgroundWidgets.atAGlance.customWidth = newWidth;
                     }
 
                     AtAGlanceWidgets.AtAGlance {}
