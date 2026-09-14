@@ -23,11 +23,6 @@ MatusFloatingWindow {
     property string windowAddress: ""
 
     // --- Functions ---
-    function open() {
-        isFloating = true;
-        visible = true;
-    }
-
     function toggleWallpaperPicker() {
         const stack = hubState.subPageIdxStack;
         const onWallpaperPicker = hubState.currentPageIdx === 0 && stack.length > 0 && stack[stack.length - 1] === 1;
@@ -74,6 +69,11 @@ MatusFloatingWindow {
     implicitHeight: 740
     enableShadow: false
     minimumSize: Qt.size(960, 640)
+
+    onVisibleChanged: {
+        if (visible)
+            isFloating = true;
+    }
 
     onCloseFinished: {
         // Drill through the HubStackPage (StackView) to reach the active sub-page,

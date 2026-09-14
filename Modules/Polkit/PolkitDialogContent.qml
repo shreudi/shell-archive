@@ -73,7 +73,7 @@ Item {
                     if (f) {
                         f.cancelAuthenticationRequest();
                     }
-                    authWindow.visible = false;
+                    authWindow.close();
                     event.accepted = true;
                 }
             }

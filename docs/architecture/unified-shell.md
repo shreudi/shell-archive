@@ -86,4 +86,4 @@ The two communicate through `MatusOverlays.activeOverlay` plus the geometry cont
 widget `onClicked` → `MatusOverlays.toggle<X>()` → `ShellOverlays` Connections → loader `.toggle()` → panel's `BarPopout.open()` → `activePopups++`, position from bar sections/anchor widget → content at z3, background at z1 via `activeOverlay` → mask drops to `null` (full-surface input) → close on scrim/Esc → `closeFinished` → `activePopups--`.
 
 **Shortcut → launcher:**
-`GlobalShortcut` → `MatusOverlays.toggleLauncher()` → `DrawersContent` → launcher Loader toggle → drawer reveal animation + `MatusFocusGrab` + `keyboardFocus: OnDemand`.
+`GlobalShortcut` → `MatusOverlays.toggleLauncher()` → `DrawersContent` → launcher Loader toggle → drawer reveal animation + `keyboardFocus: OnDemand`.

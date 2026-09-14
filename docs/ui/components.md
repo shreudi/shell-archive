@@ -1,5 +1,5 @@
 # Shared Components API Reference
-`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusFabMenu, MatusResetButton, MatusConnectedRow, ControlRow, QuickActionButton, ColorPaletteGrid, ColorSwatch, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusConnectedRect, MatusToggleRow, MatusStepperRow, MatusStepper, MatusWaveSlider, StyledTextInput, MatusSpinner, MaterialLoadingIndicator, MatusLoadingIndicator, MatusProgressIndicator, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusDestroyableLoader, BarPopout, BarPopoutBackground, MatusCenteredModal, MatusFloatingWindow, RoundCorner, MatusRipple, MatusMaskedImage, MatusCircularProgress, MatusOverlays, MatusFocusGrab, MaterialShape, MaterialWatermark, M3Shapes, qt6-m3shapes-git, M3 shapes, shape morph, PopAnim, SlideAnim, ShapeSettleAnim, FadeAnim, entrance animation, stagger, entrance preset, spacing jump, positioner slot drop, zero-height child, anti-snap floor, trailing slack, API`
+`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusFabMenu, MatusResetButton, MatusConnectedRow, ControlRow, QuickActionButton, ColorPaletteGrid, ColorSwatch, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusConnectedRect, MatusToggleRow, MatusStepperRow, MatusStepper, MatusWaveSlider, StyledTextInput, MatusSpinner, MaterialLoadingIndicator, MatusLoadingIndicator, MatusProgressIndicator, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusDestroyableLoader, BarPopout, BarPopoutBackground, MatusCenteredModal, MatusFloatingWindow, RoundCorner, MatusRipple, MatusMaskedImage, MatusCircularProgress, MatusOverlays, MaterialShape, MaterialWatermark, M3Shapes, qt6-m3shapes-git, M3 shapes, shape morph, PopAnim, SlideAnim, ShapeSettleAnim, FadeAnim, entrance animation, stagger, entrance preset, spacing jump, positioner slot drop, zero-height child, anti-snap floor, trailing slack, API`
 
 All shared components live under `Components/` and are imported via their subfolder module (e.g. `import qs.Components.Buttons`, `import qs.Components.Sliders`). They are organized into functional subfolders (`Animations/`, `Buttons/`, `Inputs/`, `Sliders/`, `Rows/`, `Overlays/`, `Osd/`, `Shapes/`, `Visual/`), each forming its own `qs.Components.<Subfolder>` module — no qmldir files, Quickshell synthesizes module names from directory paths. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
 
@@ -290,7 +290,6 @@ Bar popout host that centralizes anchor-widget/section-aware positioning, oversh
 *   **Connected mode:** When `connectedMode` is active the panel's top edge glues to `bar.barBottomY`; instead of scaling/translating, it animates its height (the "sliding curtain") while the content slides inside a clipped viewport. Floating bars force concave rounded corners on both sides (double rounded corners) since the connection point is inset past the bar's rounded corners. The full animation geometry is documented in [motion-and-shapes.md section 6](motion-and-shapes.md).
 *   **Overshoot handling:** When `MatusConfig.animation.overshootEnabled`, the content viewport is inflated by `overshootBuffer * 2` to absorb bounce without clipping. The buffer is sourced from `MatusMotion.panelOvershootBuffer`.
 *   **Mutual exclusion:** Opening a popout closes any other open popout via `MatusOverlays.activeOverlay` (the outgoing overlay animates closed concurrently).
-*   **Pre-registration:** Pre-registers its content items at boot so the first user toggle is lag-free. Deferred until `MatusOverlays.shellReady` via `preRegister()` (guarded by `isPreRegistered`), with a `Connections` fallback for overlays constructed before readiness — see [startup-and-boot.md section 7](../architecture/startup-and-boot.md).
 
 ### 5.2 `MatusCenteredModal`
 Shared screen-centered modal overlay. Unlike `BarPopout` (which anchors to a bar section edge inside the unified shell), this creates its **own `PanelWindow`** (`windowNamespace`) and centers a single card on screen with a full-screen scrim. Used by `MatusConfirmPopup` and the Power Menu.
@@ -396,9 +395,9 @@ Styled xdg toplevel window (`Components/Overlays/MatusFloatingWindow.qml`) used 
     *   `closeFinished()`: Emitted when the window finishes unmapping (after the 50ms IPC delay). Callers like `MatusDestroyableLoader` hook this to reclaim the instance.
 *   **Functions:**
     *   `open()`: Cancels any pending close and sets `visible = true`.
-    *   `close()`: Anchors the active workspace/toplevel via `restoreFocus()`, then sets `visible = false` and emits `closeFinished()` after a 50ms delay (`closeTimer`) so the Hyprland IPC arrives before the Wayland surface unmaps.
+    *   `close()`: Anchors the active regular workspace via `ws.activate()`, then sets `visible = false` and emits `closeFinished()` after a 50ms delay (`closeTimer`) so the Hyprland IPC arrives before the Wayland surface unmaps.
     *   `toggle()`: Toggles between open and close based on `isOpen`.
-*   **Focus Restoration (gotcha #12):** Snapshots `Hyprland.focusedWorkspace` and `Hyprland.activeToplevel` on open, strictly filtering to toplevels on the active regular workspace (never special workspaces). On close, calls `ws.activate()` before unmap to prevent Hyprland from falling back to MRU (which would re-open a just-closed special workspace on an empty workspace). Matched by Hyprland window rules (class + title), not a layer surface.
+*   **Workspace Anchoring (gotcha #12):** On close, calls `ws.activate()` for the active regular workspace before unmap to prevent Hyprland from falling back to MRU (which would re-open a just-closed special workspace on an empty workspace). Matched by Hyprland window rules (class + title), not a layer surface.
 
 ---
 
@@ -561,22 +560,3 @@ Inter-module signal hub (`qs.Core`, file `Core/MatusOverlays.qml`) that decouple
 *   **Properties:** `barContent` (`var`), `drawersContent` (`var`) — registry slots filled by each module's `Component.onCompleted`; `activePopups` (`int`) — open-panel counter driving bar auto-reveal. `shellReady` (`readonly bool`) — composite readiness gate (`configLoaded && barContent && drawersContent`) that visible shell surfaces gate their reveal on. See [startup-and-boot.md](../architecture/startup-and-boot.md).
 *   **Signals:** `toggleControlCenter()`, `togglePowerMenu()`, `toggleNotifPanel()`, `toggleMediaPlayer()`, `togglePowerProfile()`, `toggleSystemMonitor()`, `toggleLauncher()`, `toggleWallpaperPicker()` (back-compat — routes through `Hub.toggleWallpaperPicker()`), `toggleHub()`, `pickColor()`, `showTextOsd(string icon, string text)`.
 *   **Pattern:** Bar widgets call `MatusOverlays.toggleControlCenter()` in `onClicked`. The shell root has a `Connections { target: MatusOverlays }` that routes each signal to the corresponding panel instance. This avoids tight coupling between widget Loaders and panel singletons.
-
----
-
-## 10. Related: `MatusFocusGrab` (Core Singleton)
-
-Shared input focus grabber (`qs.Core`, file `Core/MatusFocusGrab.qml`) managing compositor-side focus grabs via the `hyprland_focus_grab_v1` Wayland protocol (Quickshell's `HyprlandFocusGrab` type). Used only by centered modals (`MatusCenteredModal`) and the launcher (`DrawersContent`) for click-outside dismissal and keyboard typing.
-
-> **Note on Unified Shell Popouts:** Bar popouts (Control Center, Notification Panel, Media Player, System Tray, Power Profile, System Monitor, Dashboard) are hosted inside the single persistent `matushell:shell` window and do not create separate `PanelWindow` surfaces. They do not use `MatusFocusGrab`.
-
-*   **Properties:**
-    *   `dismissable` (`var`, Default: `[]`): List of whitelisted QML `PanelWindow`s that receive input normally during the grab.
-*   **Signals:**
-    *   `dismissed()`: Emitted when the compositor clears the grab (e.g. click outside the whitelist). Registered panels listen to this signal to trigger their close paths.
-*   **Functions:**
-    *   `register(panelWindow)`: Adds a window to the `dismissable` list and activates the grab. Captures `Hyprland.focusedWorkspace` and the active toplevel (strictly on the regular active workspace, never special workspaces) for focus restoration.
-    *   `unregister(panelWindow)`: Removes a window. If the whitelist is now empty, anchors the workspace immediately via `ws.activate()` and starts a 50ms timer before deactivating the grab.
-    *   `dismiss()`: Clears the `dismissable` list and emits `dismissed()`.
-*   **Timing Guard (Back-to-back toggle):** When switching overlays instantly, if a new panel registers while the 50ms release timer is active, `grab.active` is forced to `false` and reactivated on the next tick (`Qt.callLater`). This forces Hyprland to see a clean deactivation and registration cycle instead of immediately clearing the grab.
-*   **Toplevel Restore Guard:** On release, re-activates the snapshotted toplevel, but skips restoration if the workspace changed while the overlay was open, or if the toplevel was on a special workspace.

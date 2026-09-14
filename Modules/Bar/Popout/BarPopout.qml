@@ -47,7 +47,6 @@ Item {
 
     // --- Local State ---
     property bool isPendingBarReveal: false
-    property bool isPreRegistered: false
 
     // --- Background Geometry (exposed for unified shellBackground) ---
     // Connected mode applies the 1px tuck: bg slides under the bar's bottom edge
@@ -145,20 +144,6 @@ Item {
         });
     }
 
-    function preRegister() {
-        if (isPreRegistered || !bar)
-            return;
-
-        isPreRegistered = true;
-        clickScrim.visible = true;
-        popoutHost.visible = true;
-
-        Qt.callLater(() => {
-            clickScrim.visible = false;
-            popoutHost.visible = false;
-        });
-    }
-
     function close() {
         if (isPendingBarReveal) {
             isPendingBarReveal = false;
@@ -192,11 +177,6 @@ Item {
     }
 
     anchors.fill: parent
-
-    Component.onCompleted: {
-        if (MatusOverlays.shellReady)
-            preRegister();
-    }
 
     onPopupWidthChanged: {
         // Dynamic-width popouts: re-anchor x on every frame of the resize
@@ -232,15 +212,6 @@ Item {
 
         target: root.bar
         ignoreUnknownSignals: true
-    }
-
-    Connections {
-        function onShellReadyChanged() {
-            if (MatusOverlays.shellReady)
-                root.preRegister();
-        }
-
-        target: MatusOverlays
     }
 
     // --- Child Objects ---

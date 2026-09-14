@@ -78,7 +78,7 @@ Local documentation (`docs/`) encodes design decisions and findings specific to 
 
 ```
 Matushell/
-├── Core/               # Global singletons (Theming, MatusConfig, MatusMotion, MatusState, MatusLogger, MatusDebounce, MatusOverlays, MatusFocusGrab) — qs.Core
+├── Core/               # Global singletons (Theming, MatusConfig, MatusMotion, MatusState, MatusLogger, MatusDebounce, MatusOverlays) — qs.Core
 ├── Services/           # System service singletons (Audio, Network, Polkit, etc.) + MatusStartService boot anchor — qs.Services
 ├── Components/         # Shared reusable UI building blocks — qs.Components.* (per-subfolder modules)
 │   ├── Animations/           # Entrance animation presets (unprefixed) + MatusAnim/MatusColorAnim primitives

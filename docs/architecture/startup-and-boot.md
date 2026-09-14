@@ -62,30 +62,13 @@ Used by all 4 `ReservationWindows` (`ReservationWindows.qml:45,66,87,105`).
 
 ---
 
-## 4. Deferred Pre-Registration
-
-`BarPopout` pre-registers its content items at boot for a lag-free first toggle. Defer it until `shellReady` with an `isPreRegistered` guard and a `Connections` fallback so it fires whether the overlay constructs before or after readiness:
-```qml
-Component.onCompleted: if (MatusOverlays.shellReady)
-    preRegister()
-Connections {
-    function onShellReadyChanged() {
-        if (MatusOverlays.shellReady)
-            root.preRegister();
-    }
-    target: MatusOverlays
-}
-```
-
----
-
-## 5. Black Boot Backdrop
+## 4. Black Boot Backdrop
 
 The `Wallpaper` PanelWindow uses `color: "black"` (`WallpaperContent.qml:81`) for a true black first frame. The in-card `baseColor` Rectangle (`Theming.surface`) handles normal crossfade fallback only.
 
 ---
 
-## 6. Service Boot Anchoring
+## 5. Service Boot Anchoring
 
 Services are `pragma Singleton`, instantiated on first reference. Most are pulled in naturally by always-loaded modules (Audio/Display via `Osd.qml`, Weather/CPU/Memory via bar widgets, NightLight via `ThemeToggle.qml`). The rest — services whose only hosting panels are destroy-on-close (Network, Bluetooth, Mpris, Battery, PowerProfile, Idle) — are force-referenced in one place: `Services/MatusStartService.qml`, instantiated from `shell.qml:21`. Without it they'd load only on first panel open, too late for idle inhibition, battery polling, or mpris state. Add new boot-critical services there, not as scattered property bindings on `ShellRoot`.
 
