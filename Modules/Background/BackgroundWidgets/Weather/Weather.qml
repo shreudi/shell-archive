@@ -19,6 +19,12 @@ Item {
     readonly property var cfg: MatusConfig.backgroundWidgets.weather.card
     readonly property var wx: MatusWeatherService
 
+    // Colors (matugen roles picked by config; on-colors follow the M3 pairing)
+    readonly property color bgColor: Theming.roleColor(root.cfg.backgroundColor)
+    readonly property color bgColorOn: Theming.roleOnColor(root.cfg.backgroundColor)
+    readonly property color accentColor: Theming.roleColor(root.cfg.accentColor)
+    readonly property color accentColorOn: Theming.roleOnColor(root.cfg.accentColor)
+
     // Card geometry — end4-pC port constants, unscaled
     readonly property real cardSpacing: 12
     readonly property real singleWidth: 132
@@ -67,7 +73,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: 30
-        color: Theming.primaryContainer
+        color: root.bgColor
 
         CompactContent {
             anchors.fill: parent
@@ -100,7 +106,7 @@ Item {
         Text {
             Layout.alignment: Qt.AlignTop
             text: root.wx.temperature
-            color: Theming.primary
+            color: root.accentColor
             renderType: Text.NativeRendering
             font.family: Theming.fontFamily
             font.pixelSize: 40
@@ -116,7 +122,7 @@ Item {
                 Layout.fillWidth: true
                 text: root.wx.description
                 elide: Text.ElideRight
-                color: Theming.primaryContainerOn
+                color: root.bgColorOn
                 renderType: Text.NativeRendering
                 font.family: Theming.fontFamily
                 font.pixelSize: 13
@@ -128,7 +134,7 @@ Item {
                 text: root.wx.location
                 opacity: 0.6
                 elide: Text.ElideRight
-                color: Theming.primaryContainerOn
+                color: root.bgColorOn
                 renderType: Text.NativeRendering
                 font.family: Theming.fontFamily
                 font.pixelSize: 11
@@ -163,7 +169,7 @@ Item {
 
         Text {
             text: root.wx.temperature
-            color: Theming.primaryContainerOn
+            color: root.bgColorOn
             renderType: Text.NativeRendering
             font.family: Theming.fontFamily
             font.pixelSize: 32
@@ -175,24 +181,24 @@ Item {
             text: root.wx.location
             opacity: 0.6
             elide: Text.ElideRight
-            color: Theming.primaryContainerOn
+            color: root.bgColorOn
             renderType: Text.NativeRendering
             font.family: Theming.fontFamily
             font.pixelSize: 11
         }
     }
 
-    // 1x2 — primary condition panel + city/description and a humidity/wind row
+    // 1x2 — accent condition panel + city/description and a humidity/wind row
     component PanelContent: RowLayout {
         anchors.fill: parent
         spacing: 0
 
-        // Condition panel — primary slab with a squared-off inner edge
+        // Condition panel — accent slab with a squared-off inner edge
         Rectangle {
             Layout.fillHeight: true
             Layout.preferredWidth: 120
             radius: 30
-            color: Theming.primary
+            color: root.accentColor
 
             Rectangle {
                 width: parent.radius
@@ -209,7 +215,7 @@ Item {
                     Layout.alignment: Qt.AlignHCenter
                     text: root.wx.iconName
                     fill: 1
-                    color: Theming.primaryOn
+                    color: root.accentColorOn
                     font.pixelSize: 42
                 }
 
@@ -217,7 +223,7 @@ Item {
                     Layout.alignment: Qt.AlignHCenter
                     text: root.wx.temperature
                     opacity: 0.7
-                    color: Theming.primaryOn
+                    color: root.accentColorOn
                     renderType: Text.NativeRendering
                     font.family: Theming.fontFamily
                     font.pixelSize: 15
@@ -237,7 +243,7 @@ Item {
                 Layout.fillWidth: true
                 text: root.wx.location
                 elide: Text.ElideRight
-                color: Theming.primaryContainerOn
+                color: root.bgColorOn
                 renderType: Text.NativeRendering
                 font.family: Theming.fontFamily
                 font.pixelSize: 13
@@ -249,7 +255,7 @@ Item {
                 text: root.wx.description
                 opacity: 0.6
                 elide: Text.ElideRight
-                color: Theming.primaryContainerOn
+                color: root.bgColorOn
                 renderType: Text.NativeRendering
                 font.family: Theming.fontFamily
                 font.pixelSize: 11
@@ -369,11 +375,11 @@ Item {
                     }
                     GradientStop {
                         position: 0.2
-                        color: Theming.primaryContainerOn
+                        color: root.bgColorOn
                     }
                     GradientStop {
                         position: 0.8
-                        color: Theming.primaryContainerOn
+                        color: root.bgColorOn
                     }
                     GradientStop {
                         position: 1.0
@@ -394,60 +400,60 @@ Item {
                 icon: "humidity_mid"
                 value: root.wx.humidity
                 label: "Humidity"
-                tileColor: Theming.withAlpha(Theming.primary, 0.3)
+                tileColor: Theming.withAlpha(root.accentColor, 0.3)
             }
 
             MetricTile {
                 icon: "air"
                 value: root.wx.windSpeed
                 label: "Wind"
-                tileColor: Theming.withAlpha(Theming.surface, 0.1)
+                tileColor: Theming.withAlpha(root.bgColor, 0.1)
             }
 
             MetricTile {
                 icon: "cloud"
                 value: root.wx.cloudCover
                 label: "Cloud cover"
-                tileColor: Theming.withAlpha(Theming.secondary, 0.3)
+                tileColor: Theming.withAlpha(root.accentColor, 0.3)
             }
 
             MetricTile {
                 icon: "thermostat"
                 value: root.wx.feelsLike
                 label: "Feels like"
-                tileColor: Theming.withAlpha(Theming.surface, 0.1)
+                tileColor: Theming.withAlpha(root.bgColor, 0.1)
             }
 
             MetricTile {
                 icon: "rainy"
                 value: root.wx.precipitation
                 label: "Precipitation"
-                tileColor: Theming.withAlpha(Theming.tertiary, 0.3)
+                tileColor: Theming.withAlpha(root.accentColor, 0.3)
             }
 
             MetricTile {
                 icon: "speed"
                 value: root.wx.pressure
                 label: "Pressure"
-                tileColor: Theming.withAlpha(Theming.surface, 0.1)
+                tileColor: Theming.withAlpha(root.bgColor, 0.1)
             }
         }
     }
 
-    // Cookie12-sided condition glyph in a primary disc
+    // Cookie12-sided condition glyph in an accent disc
     component CookieIcon: MaterialShape {
         id: cookie
 
         property real glyphSize: 24
 
         shape: MaterialShape.Shape.Cookie12Sided
-        color: Theming.primary
+        color: root.accentColor
 
         MatusIcon {
             anchors.centerIn: parent
             text: root.wx.iconName
             fill: 1
-            color: Theming.primaryOn
+            color: root.accentColorOn
             font.pixelSize: cookie.glyphSize
         }
     }
@@ -463,7 +469,7 @@ Item {
 
         MatusIcon {
             text: chip.icon
-            color: Theming.primaryContainerOn
+            color: root.bgColorOn
             opacity: 0.6
             font.pixelSize: 11
         }
@@ -471,7 +477,7 @@ Item {
         Text {
             text: chip.value
             opacity: 0.6
-            color: Theming.primaryContainerOn
+            color: root.bgColorOn
             renderType: Text.NativeRendering
             font.family: Theming.fontFamily
             font.pixelSize: 11
@@ -499,14 +505,14 @@ Item {
             MatusIcon {
                 Layout.alignment: Qt.AlignHCenter
                 text: tile.icon
-                color: Theming.secondaryContainerOn
+                color: root.bgColorOn
                 font.pixelSize: 20
             }
 
             Text {
                 Layout.alignment: Qt.AlignHCenter
                 text: tile.value
-                color: Theming.secondaryContainerOn
+                color: root.bgColorOn
                 renderType: Text.NativeRendering
                 font.family: Theming.fontFamily
                 font.pixelSize: 12
@@ -517,7 +523,7 @@ Item {
                 Layout.alignment: Qt.AlignHCenter
                 text: tile.label
                 opacity: 0.6
-                color: Theming.secondaryContainerOn
+                color: root.bgColorOn
                 renderType: Text.NativeRendering
                 font.family: Theming.fontFamily
                 font.pixelSize: 11

@@ -10,6 +10,14 @@ import qs.Components.Visual
 Item {
     id: root
 
+    // --- Local State ---
+    readonly property var cfg: MatusConfig.backgroundWidgets.weather.pill
+
+    // Colors (matugen roles picked by config; on-colors follow the M3 pairing)
+    readonly property color bgColor: Theming.roleColor(root.cfg.backgroundColor)
+    readonly property color accentColor: Theming.roleColor(root.cfg.accentColor)
+    readonly property color accentColorOn: Theming.roleOnColor(root.cfg.accentColor)
+
     implicitWidth: 240
     implicitHeight: 240
     width: implicitWidth
@@ -32,7 +40,7 @@ Item {
     MaterialShape {
         anchors.fill: parent
         shape: MaterialShape.Shape.Pill
-        color: Theming.surfaceContainer
+        color: root.bgColor
     }
 
     // Temperature Text
@@ -42,7 +50,7 @@ Item {
         anchors.rightMargin: 36
         anchors.topMargin: 42
         text: MatusWeatherService.temperature.replace("°C", "°").replace("°F", "°")
-        color: Theming.primary
+        color: root.accentColor
         renderType: Text.NativeRendering
         font.family: Theming.fontFamily
         font.pixelSize: 76
@@ -69,13 +77,13 @@ Item {
         MaterialShape {
             anchors.fill: parent
             shape: MaterialShape.Shape.Circle
-            color: Theming.primary
+            color: root.accentColor
 
             MatusIcon {
                 anchors.centerIn: parent
                 text: MatusWeatherService.iconName
                 fill: 1
-                color: Theming.primaryContainer
+                color: root.accentColorOn
                 font.pixelSize: 100
             }
         }
