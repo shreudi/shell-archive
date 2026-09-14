@@ -1,5 +1,9 @@
 #version 450
 
+// Audio frequency visualiser (BackgroundVisualiser): three render styles —
+// rounded bars (0), outlined wave (1), pure wave (2). Bar levels arrive as a
+// 1-pixel-high data texture, one texel per bar; curves are splined on GPU.
+
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
 

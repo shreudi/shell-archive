@@ -1,13 +1,13 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
-import QtQuick.Shapes
 import qs.Core
 import qs.Components.Visual
 
 // Expressive wave-fill battery gauge: liquid wave level, splash on
-// activation, bolt overlay while charging. Pure prop-driven — no services.
+// activation, bolt overlay while charging. The fill is a single fragment
+// shader pass with a procedural rounded-rect clip. Pure prop-driven — no
+// services.
 Item {
     id: root
 
@@ -23,33 +23,16 @@ Item {
     readonly property real baseAmplitude: root.isCharging ? 3 * Theming.paddingMultiplier : Theming.paddingMultiplier
     readonly property real currentAmplitude: baseAmplitude + splashAmplitude
 
-    function updatePath() {
-        var w = width;
-        var h = height - Math.round(6 * Theming.paddingMultiplier); // Exclude nipple height
-        var pct = root.percentage / 100;
-        var yMid = h * (1 - pct);
-        var amp = currentAmplitude;
-        var wavelength = w;
-        var ph = phase;
-        var d = "M 0 " + h;
-        d += " L 0 " + (yMid + amp * Math.sin(ph));
-        var segments = 16;
-        for (let i = 1; i <= segments; i++) {
-            let x = (i / segments) * w;
-            let angle = (x / wavelength) * 2 * Math.PI + ph;
-            let y = yMid + amp * Math.sin(angle);
-            d += " L " + x + " " + y;
-        }
-        d += " L " + w + " " + h;
-        d += " Z";
-        waveSvgPath.path = d;
-    }
-
     implicitWidth: Math.round(46 * Theming.paddingMultiplier)
     implicitHeight: Math.round(76 * Theming.paddingMultiplier)
 
     onActiveChanged: if (active)
         splashAnim.restart()
+
+    FrameAnimation {
+        running: root.active
+        onTriggered: root.phase += 0.05 * frameTime * 60
+    }
 
     NumberAnimation {
         id: splashAnim
@@ -60,14 +43,6 @@ Item {
         to: 0
         duration: 1500
         easing.type: Easing.OutQuad
-    }
-
-    FrameAnimation {
-        running: root.active
-        onTriggered: {
-            root.phase += 0.05 * frameTime * 60;
-            root.updatePath();
-        }
     }
 
     // Battery nipple (cap) on top
@@ -95,47 +70,24 @@ Item {
         border.color: root.gaugeColor
         border.width: 2
 
-        Rectangle {
-            id: waveMask
+        // GPU wave fill clipped to the body interior's rounded rect
+        ShaderEffect {
+            property real itemWidth: width
+            property real itemHeight: height
+            property real fill: root.percentage / 100
+            property real phase: root.phase
+            property real amplitude: root.currentAmplitude
+            property real radius: Math.max(0, Theming.radius - 2)
+            property color colorWave: Theming.withAlpha(root.gaugeColor, 0.35)
 
-            width: batteryBody.width - 4
-            height: batteryBody.height - 4
-            radius: Math.max(0, Theming.radius - 2)
-            visible: false
-            layer.enabled: true
-            layer.smooth: true
-        }
-
-        // Masked wave fill
-        Item {
             anchors.fill: parent
             anchors.margins: 2
-            clip: true
-            layer.enabled: true
-            layer.smooth: true
-            layer.effect: MultiEffect {
-                maskEnabled: true
-                maskSource: waveMask
-                maskSpreadAtMin: 1
-                maskThresholdMin: 0.5
-            }
+            blending: true
+            fragmentShader: Qt.resolvedUrl("../../../../../Shaders/qsb/wavegauge.frag.qsb")
 
-            Shape {
-                anchors.fill: parent
-                antialiasing: true
-                preferredRendererType: Shape.CurveRenderer
-
-                ShapePath {
-                    strokeWidth: 0
-                    strokeColor: "transparent"
-                    fillColor: Theming.withAlpha(root.gaugeColor, 0.35)
-
-                    PathSvg {
-                        id: waveSvgPath
-
-                        path: "M 0 0 Z"
-                    }
-                }
+            onStatusChanged: {
+                if (status === ShaderEffect.Error)
+                    MatusLogger.error("Pow", "WaveBatteryGauge shader error: " + log);
             }
         }
 

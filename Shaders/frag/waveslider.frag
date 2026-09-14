@@ -1,5 +1,8 @@
 #version 450
 
+// Media seek track (MatusWaveSlider): a wave-shaped band from the playhead
+// cap to the end cap with an exact rounded forward edge. Pure SDF, no textures.
+
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
 

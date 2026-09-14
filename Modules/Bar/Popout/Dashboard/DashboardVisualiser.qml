@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import qs.Core
 import qs.Services
 import qs.Components.Animations
@@ -20,7 +19,6 @@ Item {
     readonly property var player: MatusMprisService.activePlayer
     readonly property bool hasArt: player ? player.trackArtUrl.length > 0 : false
     readonly property bool isPlaying: player ? player.isPlaying : false
-    property var levels: []
 
     // --- Layout & Geometry ---
     readonly property int discSize: Math.round(126 * Theming.paddingMultiplier)
@@ -32,6 +30,7 @@ Item {
     readonly property real rootRadius: discSize / 2 + ringGap
     readonly property real maxMagnitude: Math.max(0, Math.min(width, height) / 2 - rootRadius - Math.round(4 * Theming.paddingMultiplier))
     readonly property int spokeCount: 56
+    readonly property int binCount: spokeCount / 2
     readonly property int barWidth: Math.max(2, Math.round(3 * Theming.paddingMultiplier))
     readonly property int stubLength: Math.max(2, Math.round(3 * Theming.paddingMultiplier))
 
@@ -41,29 +40,6 @@ Item {
     readonly property int axleSize: Math.round(10 * Theming.paddingMultiplier)
 
     // --- Functions ---
-    function updateLevels() {
-        const src = MatusCavaService.cavaData;
-        if (src.length === 0) {
-            levels = [];
-            return;
-        }
-        const unique = spokeCount / 2;
-        const out = [];
-        for (let i = 0; i < unique; i++) {
-            const start = Math.floor(i * src.length / unique);
-            if (start >= src.length) {
-                out.push(0);
-                continue;
-            }
-            const end = Math.min(src.length, Math.max(start + 1, Math.floor((i + 1) * src.length / unique)));
-            let sum = 0;
-            for (let j = start; j < end; j++)
-                sum += src[j];
-            out.push(sum / (end - start));
-        }
-        levels = out;
-    }
-
     function resetEntrance() {
         reelAnim.reset();
         haloAnim.reset();
@@ -77,7 +53,7 @@ Item {
     onIsOpenChanged: {
         if (isOpen) {
             MatusCavaService.retain();
-            updateLevels();
+            dataCanvas.requestPaint();
             resetEntrance();
             Qt.callLater(startEntrance);
         } else {
@@ -88,7 +64,7 @@ Item {
     Component.onCompleted: {
         if (isOpen) {
             MatusCavaService.retain();
-            updateLevels();
+            dataCanvas.requestPaint();
             Qt.callLater(startEntrance);
         }
     }
@@ -101,13 +77,13 @@ Item {
     Connections {
         function onCavaDataChanged() {
             if (root.isOpen)
-                root.updateLevels();
+                dataCanvas.requestPaint();
         }
 
         target: MatusCavaService
     }
 
-    // Radial halo
+    // Radial halo: spoke lengths rendered on GPU from a 1-pixel level texture
     Item {
         id: halo
 
@@ -120,31 +96,80 @@ Item {
             delayBase: 300
         }
 
-        Repeater {
-            model: root.spokeCount
+        Canvas {
+            id: dataCanvas
 
-            delegate: Item {
-                id: spoke
-
-                required property int index
-
-                // Mirror mapping folds each spoke onto its left/right twin's bin
-                readonly property real value: root.levels.length > 0 ? root.levels[Math.min(spoke.index, root.spokeCount - 1 - spoke.index)] || 0 : 0
-
-                anchors.fill: parent
-                rotation: spoke.index * 360 / root.spokeCount
-
-                Rectangle {
-                    id: spokeBar
-
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    y: parent.height / 2 - root.rootRadius - height
-                    width: root.barWidth
-                    height: root.stubLength + spoke.value * root.maxMagnitude
-                    radius: width / 2
-                    color: Theming.primary
-                    antialiasing: true
+            // Pre-allocated grey table avoids color allocations in onPaint
+            readonly property var greys: {
+                const g = new Array(256);
+                for (let i = 0; i < 256; i++) {
+                    const f = i / 255;
+                    g[i] = Qt.rgba(f, f, f, 1);
                 }
+                return g;
+            }
+
+            width: root.binCount
+            height: 1
+            visible: false
+            renderTarget: Canvas.FramebufferObject
+            renderStrategy: Canvas.Cooperative
+
+            onPaint: {
+                const ctx = getContext("2d");
+                const g = dataCanvas.greys;
+                const src = root.isOpen ? MatusCavaService.cavaData : [];
+                const n = src.length;
+                if (n === 0) {
+                    ctx.fillStyle = g[0];
+                    ctx.fillRect(0, 0, width, 1);
+                } else {
+                    // Downsample cava bins into the halo's mirror-mapped bins
+                    for (let i = 0; i < root.binCount; i++) {
+                        const start = Math.floor(i * n / root.binCount);
+                        const end = Math.min(n, Math.max(start + 1, Math.floor((i + 1) * n / root.binCount)));
+                        let sum = 0;
+                        for (let j = start; j < end; j++)
+                            sum += src[j];
+                        const level = Math.max(0, Math.min(1, sum / (end - start)));
+                        ctx.fillStyle = g[(level * 255) | 0];
+                        ctx.fillRect(i, 0, 1, 1);
+                    }
+                }
+                dataTexSource.scheduleUpdate();
+            }
+
+            Component.onCompleted: requestPaint()
+        }
+
+        ShaderEffectSource {
+            id: dataTexSource
+
+            sourceItem: dataCanvas
+            hideSource: true
+            smooth: false
+            live: false
+        }
+
+        ShaderEffect {
+            property variant dataTex: dataTexSource
+            property real itemWidth: width
+            property real itemHeight: height
+            property real innerRadius: root.rootRadius
+            property real barWidth: root.barWidth
+            property real stubLength: root.stubLength
+            property real maxMagnitude: root.maxMagnitude
+            property int spokeCount: root.spokeCount
+            property int binCount: root.binCount
+            property color spokeColor: Theming.primary
+
+            anchors.fill: parent
+            blending: true
+            fragmentShader: Qt.resolvedUrl("../../../../Shaders/qsb/spokehalo.frag.qsb")
+
+            onStatusChanged: {
+                if (status === ShaderEffect.Error)
+                    MatusLogger.error("Dash", "Halo shader error: " + log);
             }
         }
     }
@@ -182,37 +207,50 @@ Item {
             color: Theming.secondaryContainer
         }
 
-        // Full-size mask for the album art
-        MaterialShape {
-            id: discMask
+        // Full-disc cover art, circularly masked in a single shader pass
+        Image {
+            id: artImage
 
             anchors.fill: parent
             visible: false
-            layer.enabled: true
-            shape: MaterialShape.Shape.Circle
-            color: "white"
+            source: root.player ? root.player.trackArtUrl : ""
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            smooth: true
+            sourceSize.height: 256
         }
 
-        // Full-disc cover art
-        Item {
-            id: artLayer
+        // Static grab; re-grabbed whenever the art (re)loads
+        ShaderEffectSource {
+            id: artTexSource
+
+            sourceItem: artImage
+            smooth: true
+            live: false
+        }
+
+        Connections {
+            function onStatusChanged() {
+                if (artImage.status === Image.Ready)
+                    artTexSource.scheduleUpdate();
+            }
+
+            target: artImage
+        }
+
+        ShaderEffect {
+            property variant artTex: artTexSource
+            property real itemWidth: width
+            property real itemHeight: height
 
             anchors.fill: parent
             visible: root.hasArt
-            layer.enabled: root.hasArt
-            layer.effect: MultiEffect {
-                maskEnabled: true
-                maskSource: discMask
-                maskThresholdMin: 0.5
-                maskSpreadAtMin: 1.0
-            }
+            blending: true
+            fragmentShader: Qt.resolvedUrl("../../../../Shaders/qsb/discart.frag.qsb")
 
-            Image {
-                anchors.fill: parent
-                source: root.player ? root.player.trackArtUrl : ""
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-                sourceSize.height: 256
+            onStatusChanged: {
+                if (status === ShaderEffect.Error)
+                    MatusLogger.error("Dash", "Disc art shader error: " + log);
             }
         }
 

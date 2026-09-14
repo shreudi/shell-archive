@@ -1,5 +1,8 @@
 #version 450
 
+// Press ripple (MatusRipple): an expanding circle clipped to the host item's
+// per-corner rounded rect, fading as it grows. Pure SDF, no textures.
+
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
 
