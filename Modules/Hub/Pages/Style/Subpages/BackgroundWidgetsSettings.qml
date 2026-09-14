@@ -52,7 +52,7 @@ HubPageBase {
         keyIndex: root.keyIndex
     }
 
-    WeatherSettings {}
+    BackgroundWeatherSettings {}
 
     VisualiserSettings {}
 }
