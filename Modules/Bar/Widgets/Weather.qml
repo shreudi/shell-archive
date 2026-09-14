@@ -16,9 +16,9 @@ MatusBarWidget {
     // (reads as a cloud) for cloud/fog, neutral circle for precipitation
     readonly property int hoverShape: {
         const icon = MatusWeatherService.iconName;
-        if (icon === "wb_sunny")
+        if (icon === "clear_day")
             return MaterialShape.Shape.Sunny;
-        if (icon === "wb_cloudy" || icon === "cloud" || icon === "foggy")
+        if (icon === "partly_cloudy_day" || icon === "cloud" || icon === "foggy")
             return MaterialShape.Shape.Ghostish;
         return MaterialShape.Shape.Circle;
     }
