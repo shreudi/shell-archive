@@ -389,7 +389,16 @@ Reusable panel loader with two modes, selected by `retainOnClose`. Extends `Load
     *   **Detail hosts:** `MatusDetailHost` (§5.4) embeds this type with `retainOnClose: true` as the warm-loader standard for detail content — but drives `active` via binding on its internal `warm` flag instead of `toggle()`/`flush()`, so a detail flushes on holder close rather than panel `closeFinished`.
 
 ### 5.6 `MatusFloatingWindow`
-Styled xdg toplevel window (`Components/Overlays/MatusFloatingWindow.qml`) used by the Hub — rounded card, optional shadow, themed surface color, with built-in focus-restore handling: snapshots the focused workspace/toplevel on open and re-anchors the workspace before unmap to bypass Hyprland's MRU fallback on empty workspaces (gotcha #12). Matched by Hyprland window rules (class + title), not a layer surface.
+Styled xdg toplevel window (`Components/Overlays/MatusFloatingWindow.qml`) used by the Hub and Polkit dialog — rounded card, optional shadow, themed surface color, with built-in focus-restore and lifecycle handling:
+*   **Properties & Signals:**
+    *   `isOpen` (`readonly bool`): `true` when the window is visible and not in its 50ms close sequence.
+    *   `closeRequested()`: Emitted when a close is requested (e.g. from titlebar close buttons). Defaults to calling `close()`.
+    *   `closeFinished()`: Emitted when the window finishes unmapping (after the 50ms IPC delay). Callers like `MatusDestroyableLoader` hook this to reclaim the instance.
+*   **Functions:**
+    *   `open()`: Cancels any pending close and sets `visible = true`.
+    *   `close()`: Anchors the active workspace/toplevel via `restoreFocus()`, then sets `visible = false` and emits `closeFinished()` after a 50ms delay (`closeTimer`) so the Hyprland IPC arrives before the Wayland surface unmaps.
+    *   `toggle()`: Toggles between open and close based on `isOpen`.
+*   **Focus Restoration (gotcha #12):** Snapshots `Hyprland.focusedWorkspace` and `Hyprland.activeToplevel` on open, strictly filtering to toplevels on the active regular workspace (never special workspaces). On close, calls `ws.activate()` before unmap to prevent Hyprland from falling back to MRU (which would re-open a just-closed special workspace on an empty workspace). Matched by Hyprland window rules (class + title), not a layer surface.
 
 ---
 
@@ -557,14 +566,17 @@ Inter-module signal hub (`qs.Core`, file `Core/MatusOverlays.qml`) that decouple
 
 ## 10. Related: `MatusFocusGrab` (Core Singleton)
 
-Shared input focus grabber (`qs.Core`, file `Core/MatusFocusGrab.qml`) managing compositor-side focus grabs via the `hyprland_focus_grab_v1` Wayland protocol (Quickshell's `HyprlandFocusGrab` type). Centralizes overlay panel click-outside dismissal and handles active toplevel focus snapshot/restore to bypass Hyprland's MRU fallback bug.
+Shared input focus grabber (`qs.Core`, file `Core/MatusFocusGrab.qml`) managing compositor-side focus grabs via the `hyprland_focus_grab_v1` Wayland protocol (Quickshell's `HyprlandFocusGrab` type). Used only by centered modals (`MatusCenteredModal`) and the launcher (`DrawersContent`) for click-outside dismissal and keyboard typing.
+
+> **Note on Unified Shell Popouts:** Bar popouts (Control Center, Notification Panel, Media Player, System Tray, Power Profile, System Monitor, Dashboard) are hosted inside the single persistent `matushell:shell` window and do not create separate `PanelWindow` surfaces. They do not use `MatusFocusGrab`.
+
 *   **Properties:**
     *   `dismissable` (`var`, Default: `[]`): List of whitelisted QML `PanelWindow`s that receive input normally during the grab.
 *   **Signals:**
     *   `dismissed()`: Emitted when the compositor clears the grab (e.g. click outside the whitelist). Registered panels listen to this signal to trigger their close paths.
 *   **Functions:**
-    *   `register(panelWindow)`: Adds a window to the `dismissable` list and activates the grab. Captures `ToplevelManager.activeToplevel` and `Hyprland.focusedWorkspace.id` for focus restoration.
-    *   `unregister(panelWindow)`: Removes a window. If the whitelist is now empty, starts a 50ms timer before deactivating the grab to ensure the panel's keyboard focus has time to drop to `None`.
+    *   `register(panelWindow)`: Adds a window to the `dismissable` list and activates the grab. Captures `Hyprland.focusedWorkspace` and the active toplevel (strictly on the regular active workspace, never special workspaces) for focus restoration.
+    *   `unregister(panelWindow)`: Removes a window. If the whitelist is now empty, anchors the workspace immediately via `ws.activate()` and starts a 50ms timer before deactivating the grab.
     *   `dismiss()`: Clears the `dismissable` list and emits `dismissed()`.
-*   **Timing Guard (Back-to-back toggle):** When switching overlays instantly (e.g., opening the Hub from the Control Center), if a new panel registers while the 50ms release timer is active, `grab.active` is forced to `false` and reactivated on the next tick (`Qt.callLater`). This forces Hyprland to see a clean deactivation and registration cycle instead of immediately clearing the grab.
-*   **Toplevel Restore Guard:** On release, re-activates the snapshotted toplevel, but skips restoration if the workspace changed while the overlay was open (preventing the user from being dragged back if they switched workspaces).
+*   **Timing Guard (Back-to-back toggle):** When switching overlays instantly, if a new panel registers while the 50ms release timer is active, `grab.active` is forced to `false` and reactivated on the next tick (`Qt.callLater`). This forces Hyprland to see a clean deactivation and registration cycle instead of immediately clearing the grab.
+*   **Toplevel Restore Guard:** On release, re-activates the snapshotted toplevel, but skips restoration if the workspace changed while the overlay was open, or if the toplevel was on a special workspace.

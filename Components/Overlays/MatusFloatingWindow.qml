@@ -16,6 +16,7 @@ FloatingWindow {
     property color surfaceColor: Theming.surface
     property real cornerRadius: Theming.radiusLg
     property bool enableShadow: true
+    readonly property bool isOpen: visible && !closeTimer.running
 
     // --- Focus Restore (gotcha #12) ---
     // FloatingWindow is a regular xdg toplevel with no layer-shell grab, so Hyprland's
@@ -26,32 +27,95 @@ FloatingWindow {
     property var restoreToplevel: null
     property int restoreWorkspaceId: -1
 
+    // --- Signals ---
+    signal closeRequested
+    signal closeFinished
+
+    // --- Functions ---
+    function open() {
+        closeTimer.stop();
+        visible = true;
+    }
+
+    function close() {
+        if (!visible || closeTimer.running)
+            return;
+
+        restoreFocus();
+        closeTimer.restart();
+    }
+
+    function toggle() {
+        isOpen ? close() : open();
+    }
+
+    function restoreFocus() {
+        const ws = restoreWorkspace;
+        const topl = restoreToplevel;
+        const snapWsId = restoreWorkspaceId;
+        restoreWorkspace = null;
+        restoreToplevel = null;
+        restoreWorkspaceId = -1;
+
+        const curWsId = Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : -1;
+        const workspaceChanged = curWsId !== snapWsId;
+
+        // Anchor workspace before the unmap commits so Hyprland doesn't fall back to MRU.
+        if (!workspaceChanged && ws)
+            ws.activate();
+
+        if (!workspaceChanged && topl) {
+            Qt.callLater(function () {
+                // Toplevel is deleted on close — a stale snapshot ref TypeErrors on
+                // activate(), so verify it's still in the live toplevel set first.
+                if (ToplevelManager.toplevels.values.indexOf(topl) >= 0)
+                    topl.activate();
+            });
+        }
+    }
+
+    // --- Bindings ---
     color: "transparent"
     surfaceFormat.opaque: false
 
+    onCloseRequested: close()
+    onClosed: {
+        closeTimer.stop();
+        restoreFocus();
+        visible = false;
+        closeFinished();
+    }
+
     onVisibleChanged: {
         if (visible) {
+            closeTimer.stop();
             restoreWorkspace = Hyprland.focusedWorkspace;
             restoreWorkspaceId = Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : -1;
-            restoreToplevel = ToplevelManager.activeToplevel;
+
+            // Only snapshot toplevel if on the same regular workspace (never special/foreign).
+            const hyprTopl = Hyprland.activeToplevel;
+            const toplWs = hyprTopl?.workspace;
+            if (hyprTopl && toplWs && toplWs.id === restoreWorkspaceId && toplWs.id > 0 && !toplWs.name.startsWith("special:"))
+                restoreToplevel = hyprTopl.wayland;
+            else
+                restoreToplevel = null;
         } else {
-            const ws = restoreWorkspace;
-            const topl = restoreToplevel;
-            const snapWsId = restoreWorkspaceId;
-            restoreWorkspace = null;
-            restoreToplevel = null;
-            const workspaceChanged = (Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : -1) !== snapWsId;
-            // Anchor workspace before the unmap commits so Hyprland doesn't fall back to MRU.
-            if (!workspaceChanged && ws)
-                ws.activate();
-            if (!workspaceChanged && topl) {
-                Qt.callLater(function () {
-                    // Toplevel is deleted on close — a stale snapshot ref TypeErrors on
-                    // activate(), so verify it's still in the live toplevel set first.
-                    if (ToplevelManager.toplevels.values.indexOf(topl) >= 0)
-                        topl.activate();
-                });
-            }
+            // Safety fallback if visible was set directly to false without close()
+            if (restoreWorkspace !== null || restoreToplevel !== null)
+                restoreFocus();
+        }
+    }
+
+    // --- Child Objects ---
+    // Delay unmap so the async Hyprland IPC (ws.activate) connects and commits
+    // before the Wayland surface unmaps.
+    Timer {
+        id: closeTimer
+
+        interval: 50
+        onTriggered: {
+            root.visible = false;
+            root.closeFinished();
         }
     }
 

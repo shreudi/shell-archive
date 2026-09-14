@@ -13,7 +13,6 @@ MatusFloatingWindow {
     id: root
 
     // --- Public API ---
-    property bool isOpen: visible
     property bool isFloating: true
 
     // --- Local State ---
@@ -23,22 +22,10 @@ MatusFloatingWindow {
     // Used to match changefloatingmode events so external keybinds update the icon.
     property string windowAddress: ""
 
-    signal closeRequested
-    signal closeFinished
-
     // --- Functions ---
     function open() {
         isFloating = true;
         visible = true;
-    }
-
-    function close() {
-        visible = false;
-        closeFinished();
-    }
-
-    function toggle() {
-        visible ? close() : open();
     }
 
     function toggleWallpaperPicker() {
@@ -88,8 +75,6 @@ MatusFloatingWindow {
     enableShadow: false
     minimumSize: Qt.size(960, 640)
 
-    onCloseRequested: close()
-    onClosed: close()
     onCloseFinished: {
         // Drill through the HubStackPage (StackView) to reach the active sub-page,
         // then call resetDropdowns() if available (only BarSubView exposes this).

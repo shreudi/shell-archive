@@ -157,7 +157,7 @@ Item {
                         if (f) {
                             f.cancelAuthenticationRequest();
                         }
-                        authWindow.visible = false;
+                        authWindow.close();
                     }
                 }
 
@@ -182,7 +182,7 @@ Item {
     Connections {
         function onIsActiveChanged() {
             if (!MatusPolkitService.isActive) {
-                authWindow.visible = false;
+                authWindow.close();
             }
         }
 
