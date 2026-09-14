@@ -3,41 +3,29 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 
-// Background grid lines and center alignment guides shown during widget drag / edit mode.
+// Nebula WidgetScreen-style arrange grid: GPU dot grid with brighter major
+// guide lines every 5 cells, plus center guides that solidify when a dragged
+// widget's center crosses the canvas center. Hosted only while dragging.
 Item {
     id: root
 
     // --- Public API ---
-    readonly property int gridSize: 24
+    property int gridSize: 24
     property bool centerXActive: false
     property bool centerYActive: false
 
-    // Vertical grid lines
-    Repeater {
-        model: Math.ceil(root.width / root.gridSize)
+    // Dot + major-guide grid — shader, not Canvas (screen-wide 2D Canvas is
+    // banned, performance §11); cell size and colors arrive as uniforms
+    ShaderEffect {
+        property real widthPx: root.width
+        property real heightPx: root.height
+        property real gridSize: root.gridSize
+        property vector4d lineCol: Qt.vector4d(Theming.outlineVariant.r, Theming.outlineVariant.g, Theming.outlineVariant.b, 0.25)
+        property vector4d dotCol: Qt.vector4d(Theming.primary.r, Theming.primary.g, Theming.primary.b, 0.55)
 
-        Rectangle {
-            required property int index
-
-            x: index * root.gridSize
-            width: 1
-            height: root.height
-            color: Theming.withAlpha(Theming.outlineVariant, 0.2)
-        }
-    }
-
-    // Horizontal grid lines
-    Repeater {
-        model: Math.ceil(root.height / root.gridSize)
-
-        Rectangle {
-            required property int index
-
-            y: index * root.gridSize
-            width: root.width
-            height: 1
-            color: Theming.withAlpha(Theming.outlineVariant, 0.2)
-        }
+        anchors.fill: parent
+        fragmentShader: Qt.resolvedUrl("../../../../Shaders/qsb/grid.frag.qsb")
+        blending: true
     }
 
     // Vertical center alignment guide

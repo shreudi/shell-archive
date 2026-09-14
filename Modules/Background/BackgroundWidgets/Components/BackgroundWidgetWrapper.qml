@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 import qs.Components.Animations
+import qs.Components.Visual
 
 // End4 AbstractWidget-style draggable wrapper. The MouseArea drags its parent holder and
 // position is imperative (applied from config once, snapped and committed on release) —
@@ -14,10 +15,11 @@ Item {
     default property alias content: contentSlot.data
 
     // --- Public API ---
-    readonly property int gridSize: 24
     property bool locked: root.canvas ? root.canvas.locked : true
     property real initialX: 100
     property real initialY: 100
+    // Width resize handle enabled; the host wires widthResized to config
+    property bool resizable: false
     readonly property bool dragging: dragArea.drag.active
     // Resolved once at completion by walking up to the host canvas
     property var canvas: null
@@ -26,7 +28,13 @@ Item {
     property bool pulsing: false
     property bool lockPulseArmed: false
 
+    // Grid size lives on the host canvas so wrapper snapping and the grid
+    // overlay can never disagree
+    readonly property int gridSize: root.canvas ? root.canvas.gridSize : 24
+
     signal positionCommitted(real newX, real newY)
+    // Live width updates while the resize handle is dragged
+    signal widthResized(real newWidth)
 
     // --- Canvas & Coordinate Math ---
 
@@ -71,7 +79,11 @@ Item {
     implicitHeight: contentSlot.children.length > 0 ? contentSlot.children[0].implicitHeight : 0
     width: implicitWidth
     height: implicitHeight
-    scale: root.dragging || root.pulsing ? 1.04 : 1.0
+
+    // No lift scale while dragging (nebula WidgetHost): a scaled widget's
+    // footprint disagrees with where it will land, which fights grid
+    // alignment — the footprint outline below marks the drag instead
+    scale: root.pulsing ? 1.04 : 1.0
 
     Component.onCompleted: {
         root.canvas = root.findCanvas(root);
@@ -157,6 +169,126 @@ Item {
             id: contentSlot
 
             anchors.fill: parent
+        }
+    }
+
+    // Footprint outline while arranging — drawn inside the bounds (nebula
+    // WidgetHost) so it never shifts placement, and over the content so the
+    // true footprint stays visible on transparent widgets
+    Rectangle {
+        anchors.fill: parent
+        visible: root.dragging
+        color: Theming.withAlpha(Theming.primary, 0.10)
+        border.width: 2
+        border.color: Theming.primary
+    }
+
+    HoverHandler {
+        id: wrapperHover
+    }
+
+    // Bottom-right handle cluster: width resize (when the host enables it) at
+    // the corner, settings gear beside it. Opacity-only reveal, `visible`
+    // never flips (gotchas §14); hidden while locked, and cursors stay
+    // conditional since Qt keeps advertising a disabled area's hover cursor.
+    Rectangle {
+        id: resizeHandle
+
+        readonly property bool revealed: wrapperHover.hovered || resizeArea.containsMouse
+
+        visible: root.resizable
+        opacity: root.locked || !resizeHandle.revealed ? 0.0 : 1.0
+        width: 24
+        height: 24
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.margins: -8
+        radius: 8
+        color: Theming.primaryContainer
+
+        Behavior on opacity {
+            NumberAnimation {
+                duration: MatusMotion.durationShort4
+                easing.bezierCurve: MatusMotion.curveDefaultEffects
+            }
+        }
+
+        MouseArea {
+            id: resizeArea
+
+            // --- Local State ---
+            property real startGlobalX: 0
+            property real startWidth: 0
+
+            anchors.fill: parent
+            hoverEnabled: true
+            enabled: !root.locked
+            cursorShape: root.locked ? Qt.ArrowCursor : Qt.SizeHorCursor
+            onPressed: mouse => {
+                const global = mapToItem(null, mouse.x, mouse.y);
+                startGlobalX = global.x;
+                startWidth = root.width;
+            }
+            onPositionChanged: mouse => {
+                if (!pressed)
+                    return;
+                const global = mapToItem(null, mouse.x, mouse.y);
+                root.widthResized(Math.max(100, startWidth + (global.x - startGlobalX)));
+            }
+
+            MatusIcon {
+                anchors.centerIn: parent
+                text: "swap_horiz"
+                font.pixelSize: 15
+                color: Theming.primaryContainerOn
+            }
+        }
+    }
+
+    // Settings handle — deep links to the Background Widgets settings page
+    // (Hub). Sits next to the resize handle when one exists, hugging the
+    // corner alone otherwise.
+    Rectangle {
+        id: settingsHandle
+
+        readonly property bool revealed: wrapperHover.hovered || settingsArea.containsMouse
+
+        visible: true
+        opacity: root.locked || !settingsHandle.revealed ? 0.0 : 1.0
+        width: 24
+        height: 24
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: -8
+        anchors.right: root.resizable ? resizeHandle.left : parent.right
+        anchors.rightMargin: root.resizable ? 8 : -8
+        radius: 8
+        color: Theming.primaryContainer
+
+        Behavior on opacity {
+            NumberAnimation {
+                duration: MatusMotion.durationShort4
+                easing.bezierCurve: MatusMotion.curveDefaultEffects
+            }
+        }
+
+        MouseArea {
+            id: settingsArea
+
+            anchors.fill: parent
+            hoverEnabled: true
+            enabled: !root.locked
+            cursorShape: root.locked ? Qt.ArrowCursor : Qt.PointingHandCursor
+            onClicked: {
+                MatusOverlays.toggleWidgetSettings();
+                MatusLogger.log("BgW", "Widget settings requested");
+            }
+
+            MatusIcon {
+                anchors.centerIn: parent
+                text: "settings"
+                font.pixelSize: 15
+                color: Theming.primaryContainerOn
+            }
         }
     }
 

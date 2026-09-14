@@ -28,6 +28,7 @@ Column {
     signal picked(string value)
 
     Layout.fillWidth: true
+    width: parent ? parent.width : implicitWidth
 
     spacing: Math.round(2 * Theming.spacingMultiplier)
 

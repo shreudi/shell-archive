@@ -15,9 +15,9 @@ Gotchas that caused this design, all verified via MatusLogger traces:
 
 ## Canvas protocol (end4 WidgetCanvas-lite)
 
-`gridCanvas` exposes `isWidgetCanvas: true` plus `setDragging(active)` / `setCenterActive(xActive, yActive)`. Wrappers find it by walking up parents (`findCanvas`), report drag state (drives grid-line visibility) and center-snap proximity (drives the guide highlight). Position persistence flows through `positionCommitted` → `MatusConfig.backgroundWidgets.clock.x/y` — end4's `leastBusy`/placementStrategy wallpaper-analysis machinery is intentionally not ported.
+`gridCanvas` exposes `isWidgetCanvas: true` plus `setDragging(active)` / `setCenterActive(xActive, yActive)`. Wrappers find it by walking up parents (`findCanvas`), report drag state (drives grid-line visibility) and center-snap proximity (drives the guide highlight). Position persistence flows through `positionCommitted` → `MatusConfig.backgroundWidgets.clock.analog.x/y`, `clock.digital.x/y`, or `atAGlance.x/y` — end4's `leastBusy`/placementStrategy wallpaper-analysis machinery is intentionally not ported.
 
-Lock state is **runtime-only** on the canvas (`gridCanvas.locked`, default unlocked; right-click a widget toggles it for all widgets) — deliberately not in config or the Hub; grid snapping is hardcoded to 24px in the wrapper and `WidgetGridLines`. Config keeps only per-widget settings that exist (`clock.enabled/x/y` + per-style styling objects: cookie, pixel, stacked). Cookie rotation is runtime-only the same way: disabling continuous rotation settles the cookie back to upright, so no separate reset action exists.
+Lock state is **runtime-only** on the canvas (`gridCanvas.locked`, default unlocked; right-click a widget toggles it for all widgets) — deliberately not in config; grid snapping size is single-sourced on `gridCanvas.gridSize` (default 24px) and consumed by both `BackgroundWidgetWrapper` and `WidgetGridLines`. Widget configuration and styling are managed via the Hub's Style subpages (`AnalogClockSettings`, `DigitalClockSettings`, `AtAGlanceSettings`, `VisualiserSettings`). Cookie rotation is runtime-only: disabling continuous rotation settles the cookie back to upright, so no separate reset action exists.
 
 ## Input — no mask, ever
 
@@ -27,7 +27,7 @@ Grid lines are visible only mid-drag (`gridCanvas.dragging`), never as a persist
 
 ## Widget position sentinel
 
-`MatusConfig.backgroundWidgets.clock.x/y` defaults to a fixed top-left placement (`194`/`144`). The host's `clock.x > 0` check treats 0/negative as "unset" and centers instead — a self-heal path for stale garbage values, never hit by the default config. Known quirk: parking a widget at exactly snapped (0,0) re-centers it on reload — accepted, not worth config surgery.
+`MatusConfig.backgroundWidgets.clock.analog.x/y` defaults to a fixed top-left placement (`194`/`144`), while `clock.digital.x/y` defaults to `0`/`0`. The host's `x > 0` check treats 0/negative as "unset" and centers instead — a self-heal path for stale garbage values or unpositioned widgets. Known quirk: parking a widget at exactly snapped (0,0) re-centers it on reload — accepted, not worth config surgery.
 
 ## Port gotcha — double-scaled sizes
 

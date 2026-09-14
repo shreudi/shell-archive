@@ -59,6 +59,7 @@ Variants {
             anchors.fill: parent
             active: canvasWindow.isPrimary && gridCanvas.dragging
             sourceComponent: WidgetGridLines {
+                gridSize: gridCanvas.gridSize
                 centerXActive: gridCanvas.centerXActive
                 centerYActive: gridCanvas.centerYActive
             }
@@ -84,6 +85,9 @@ Variants {
             id: gridCanvas
 
             readonly property bool isWidgetCanvas: true
+            // Single source of truth for the arrange grid; the wrapper snaps
+            // to it and the overlay renders it
+            readonly property int gridSize: 24
             property bool dragging: false
             // Runtime-only lock (right-click a widget to toggle); not persisted
             property bool locked: false
@@ -102,23 +106,43 @@ Variants {
             anchors.fill: parent
             visible: canvasWindow.isPrimary
 
-            // Clock widget — NOT anchored
+            // Analog clock widget — NOT anchored
             Loader {
-                id: clockWidget
+                id: analogClockWidget
 
-                active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.clock.enabled
+                active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.clock.analog.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    initialX: MatusConfig.backgroundWidgets.clock.x > 0 ? MatusConfig.backgroundWidgets.clock.x : Math.round((canvasWindow.width - 230) / 2)
-                    initialY: MatusConfig.backgroundWidgets.clock.y > 0 ? MatusConfig.backgroundWidgets.clock.y : Math.round((canvasWindow.height - 230) / 2)
+                    initialX: MatusConfig.backgroundWidgets.clock.analog.x > 0 ? MatusConfig.backgroundWidgets.clock.analog.x : Math.round((canvasWindow.width - 230) / 2)
+                    initialY: MatusConfig.backgroundWidgets.clock.analog.y > 0 ? MatusConfig.backgroundWidgets.clock.analog.y : Math.round((canvasWindow.height - 230) / 2)
 
                     onPositionCommitted: (newX, newY) => {
-                        MatusConfig.backgroundWidgets.clock.x = newX;
-                        MatusConfig.backgroundWidgets.clock.y = newY;
-                        MatusLogger.log("BgW", "Clock position committed: " + newX + ", " + newY);
+                        MatusConfig.backgroundWidgets.clock.analog.x = newX;
+                        MatusConfig.backgroundWidgets.clock.analog.y = newY;
+                        MatusLogger.log("BgW", "Analog clock position committed: " + newX + ", " + newY);
                     }
 
-                    BackgroundClock {}
+                    AnalogClock {}
+                }
+            }
+
+            // Digital clock widget — NOT anchored
+            Loader {
+                id: digitalClockWidget
+
+                active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.clock.digital.enabled
+
+                sourceComponent: BackgroundWidgetWrapper {
+                    initialX: MatusConfig.backgroundWidgets.clock.digital.x > 0 ? MatusConfig.backgroundWidgets.clock.digital.x : Math.round((canvasWindow.width - 230) / 2)
+                    initialY: MatusConfig.backgroundWidgets.clock.digital.y > 0 ? MatusConfig.backgroundWidgets.clock.digital.y : Math.round((canvasWindow.height - 230) / 2)
+
+                    onPositionCommitted: (newX, newY) => {
+                        MatusConfig.backgroundWidgets.clock.digital.x = newX;
+                        MatusConfig.backgroundWidgets.clock.digital.y = newY;
+                        MatusLogger.log("BgW", "Digital clock position committed: " + newX + ", " + newY);
+                    }
+
+                    DigitalClock {}
                 }
             }
 
@@ -131,11 +155,16 @@ Variants {
                 sourceComponent: BackgroundWidgetWrapper {
                     initialX: MatusConfig.backgroundWidgets.atAGlance.x
                     initialY: MatusConfig.backgroundWidgets.atAGlance.y
+                    resizable: true
 
                     onPositionCommitted: (newX, newY) => {
                         MatusConfig.backgroundWidgets.atAGlance.x = newX;
                         MatusConfig.backgroundWidgets.atAGlance.y = newY;
                         MatusLogger.log("BgW", "At a Glance position committed: " + newX + ", " + newY);
+                    }
+
+                    onWidthResized: newWidth => {
+                        MatusConfig.backgroundWidgets.atAGlance.customWidth = newWidth;
                     }
 
                     AtAGlanceWidgets.AtAGlance {}

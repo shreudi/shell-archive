@@ -61,6 +61,25 @@ MatusFloatingWindow {
         }
     }
 
+    // Deep link from the background-widget settings handle: Style tab (index 0),
+    // Background Widget Settings sub-page (index 4 in PageCompRegistry). Closes if
+    // already there (toggle semantics, mirroring toggleWallpaperPicker).
+    function toggleWidgetSettings() {
+        const stack = hubState.subPageIdxStack;
+        const onWidgetSettings = hubState.currentPageIdx === 0 && stack.length > 0 && stack[stack.length - 1] === 4;
+        if (isOpen && onWidgetSettings) {
+            close();
+        } else {
+            if (hubState.currentPageIdx === 0)
+                hubState.resetSubPages();
+            else
+                hubState.currentPageIdx = 0;
+            hubState.openSubPage(4);
+            if (!isOpen)
+                open();
+        }
+    }
+
     // --- Bindings ---
     title: "matushell:hub"
     visible: false

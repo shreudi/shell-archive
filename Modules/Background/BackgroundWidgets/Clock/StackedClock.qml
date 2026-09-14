@@ -12,7 +12,7 @@ ColumnLayout {
     id: root
 
     // --- Local State ---
-    readonly property var cfg: MatusConfig.backgroundWidgets.clock.stacked
+    readonly property var cfg: MatusConfig.backgroundWidgets.clock.digital.stacked
 
     // --- Clock Time & Date ---
     readonly property date now: clock.date
