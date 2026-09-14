@@ -55,7 +55,7 @@ Item {
         font.family: Theming.fontFamily
         font.pixelSize: 76
         font.variableAxes: ({
-                "wght": 500,
+                "wght": 700,
                 "wdth": 100
             })
         z: 1
@@ -65,8 +65,8 @@ Item {
     Item {
         id: iconSlot
 
-        width: 112
-        height: 112
+        width: 110
+        height: 110
 
         anchors {
             left: parent.left
@@ -76,7 +76,7 @@ Item {
 
         MaterialShape {
             anchors.fill: parent
-            shape: MaterialShape.Shape.Circle
+            shape: MaterialShape.Shape.Cookie9Sided
             color: root.accentColor
 
             MatusIcon {
@@ -84,7 +84,7 @@ Item {
                 text: MatusWeatherService.iconName
                 fill: 1
                 color: root.accentColorOn
-                font.pixelSize: 100
+                font.pixelSize: 50
             }
         }
     }
