@@ -5,9 +5,14 @@ import QtQuick
 import Quickshell.Io
 import qs.Core
 
+// Open-Meteo weather service (caelestia-style): configured city names are
+// geocoded via the Open-Meteo geocoding API, raw "lat,lon" passes through,
+// and an empty location auto-detects via ip-api.com. Only the `current`
+// block is requested — no forecast UI consumes hourly/daily yet.
 Item {
     id: root
 
+    // --- Public API ---
     property bool loading: true
     property string temperature: "--"
     property string location: ""
@@ -20,34 +25,106 @@ Item {
     property string lastFetchedLocation: ""
     property bool initialFetchPending: true
 
+    // --- Functions ---
+    // WMO weather code → Material Symbol (caelestia Icons.weatherIcons)
+    function getIcon(code) {
+        const icons = {
+            "0": "clear_day",
+            "1": "clear_day",
+            "2": "partly_cloudy_day",
+            "3": "cloud",
+            "45": "foggy",
+            "48": "foggy",
+            "51": "rainy",
+            "53": "rainy",
+            "55": "rainy",
+            "56": "rainy",
+            "57": "rainy",
+            "61": "rainy",
+            "63": "rainy",
+            "65": "rainy",
+            "66": "rainy",
+            "67": "rainy",
+            "71": "cloudy_snowing",
+            "73": "cloudy_snowing",
+            "75": "snowing_heavy",
+            "77": "cloudy_snowing",
+            "80": "rainy",
+            "81": "rainy",
+            "82": "rainy",
+            "85": "cloudy_snowing",
+            "86": "snowing_heavy",
+            "95": "thunderstorm",
+            "96": "thunderstorm",
+            "99": "thunderstorm"
+        };
+        return icons[code] ?? "air";
+    }
+
+    // WMO weather code → condition text (caelestia getWeatherCondition)
+    function getCondition(code) {
+        const conditions = {
+            "0": "Clear",
+            "1": "Clear",
+            "2": "Partly cloudy",
+            "3": "Overcast",
+            "45": "Fog",
+            "48": "Fog",
+            "51": "Drizzle",
+            "53": "Drizzle",
+            "55": "Drizzle",
+            "56": "Freezing drizzle",
+            "57": "Freezing drizzle",
+            "61": "Light rain",
+            "63": "Rain",
+            "65": "Heavy rain",
+            "66": "Light rain",
+            "67": "Heavy rain",
+            "71": "Light snow",
+            "73": "Snow",
+            "75": "Heavy snow",
+            "77": "Snow",
+            "80": "Light rain",
+            "81": "Rain",
+            "82": "Heavy rain",
+            "85": "Light snow showers",
+            "86": "Heavy snow showers",
+            "95": "Thunderstorm",
+            "96": "Thunderstorm with hail",
+            "99": "Thunderstorm with hail"
+        };
+        return conditions[code] || "Unknown";
+    }
+
     function fetchWeather() {
         root.loading = true;
         var loc = MatusConfig.services.weather.location.trim();
-        var url = loc.length > 0 ? "https://wttr.in/" + encodeURIComponent(loc) + "?format=j1" : "https://wttr.in/?format=j1";
         root.lastFetchedLocation = loc;
-        weatherProc.command = ["sh", "-c", "curl -s '" + url + "' | python3 -c \"import sys,json; d=json.load(sys.stdin); c=d['current_condition'][0]; a=d['nearest_area'][0]; print(a['areaName'][0]['value']+'|'+c['temp_C']+'|'+c['weatherCode']+'|'+c['humidity']+'|'+c['windspeedKmph']+'|'+c['FeelsLikeC']+'|'+c['weatherDesc'][0]['value'])\""];
+        // Raw "lat,lon" config skips geocoding (caelestia coords shortcut)
+        var comma = loc.indexOf(",");
+        if (comma > 0 && !isNaN(parseFloat(loc.substring(0, comma)))) {
+            root.location = loc;
+            root.fetchForecast(loc);
+            return;
+        }
+        if (loc.length > 0) {
+            geocodeProc.command = ["curl", "-s", "--max-time", "15", "-G", "https://geocoding-api.open-meteo.com/v1/search", "--data-urlencode", "name=" + loc, "--data-urlencode", "count=1", "--data-urlencode", "format=json"];
+            geocodeProc.running = true;
+            return;
+        }
+        root.startIpDetect();
+    }
+
+    function fetchForecast(coords) {
+        var parts = coords.split(",");
+        // ponytail: current-only request; add hourly/daily params when a forecast UI lands
+        weatherProc.command = ["curl", "-s", "--max-time", "15", "https://api.open-meteo.com/v1/forecast" + "?latitude=" + encodeURIComponent(parts[0].trim()) + "&longitude=" + encodeURIComponent(parts[1].trim()) + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m" + "&timezone=auto"];
         weatherProc.running = true;
     }
 
-    function getIcon(code) {
-        var c = parseInt(code);
-        if (c === 113)
-            return "wb_sunny";
-        if (c === 116)
-            return "wb_cloudy";
-        if (c === 119 || c === 122)
-            return "cloud";
-        if (c === 143 || c === 248 || c === 260)
-            return "foggy";
-        if (c === 176 || c === 263 || c === 266 || c === 293 || c === 296)
-            return "water_drop";
-        if (c === 200 || c === 386 || c === 389)
-            return "flash_on";
-        if (c === 227 || c === 230 || c === 320 || c === 323 || c === 326 || c === 329 || c === 332 || c === 335 || c === 338 || c === 350 || c === 362 || c === 365 || c === 368 || c === 371 || c === 374 || c === 377)
-            return "ac_unit";
-        if (c === 299 || c === 302 || c === 305 || c === 308 || c === 311 || c === 314 || c === 317 || c === 353 || c === 356 || c === 359)
-            return "umbrella";
-        return "cloud";
+    function startIpDetect() {
+        ipProc.command = ["curl", "-s", "--max-time", "15", "http://ip-api.com/json?fields=status,message,city,lat,lon"];
+        ipProc.running = true;
     }
 
     Component.onCompleted: initialFetchTimer.start()
@@ -82,28 +159,81 @@ Item {
         }
     }
 
+    // City name → "lat,lon" via Open-Meteo geocoding
+    Process {
+        id: geocodeProc
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var result = null;
+                try {
+                    var json = JSON.parse(this.text.trim());
+                    result = json.results && json.results.length > 0 ? json.results[0] : null;
+                } catch (e) {
+                    MatusLogger.error("Wx", "Geocoding parse failed: " + e);
+                }
+                if (!result) {
+                    // Unknown city name — fall through to IP auto-detect (caelestia behavior)
+                    MatusLogger.warn("Wx", "No geocoding result, falling back to IP detect");
+                    root.startIpDetect();
+                    return;
+                }
+                root.location = result.name;
+                root.fetchForecast(result.latitude + "," + result.longitude);
+            }
+        }
+    }
+
+    // Empty config location → IP-based auto-detect (caelestia fallback)
+    Process {
+        id: ipProc
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var r = null;
+                try {
+                    r = JSON.parse(this.text.trim());
+                } catch (e) {
+                    MatusLogger.error("Wx", "IP detect parse failed: " + e);
+                }
+                if (!r || r.status !== "success" || isNaN(parseFloat(r.lat)) || isNaN(parseFloat(r.lon))) {
+                    MatusLogger.warn("Wx", "IP auto-detect failed");
+                    root.loading = false;
+                    return;
+                }
+                // Config changed while the request was in flight — drop the stale response
+                if (MatusConfig.services.weather.location.trim() !== "")
+                    return;
+                root.location = r.city || "";
+                root.fetchForecast(r.lat + "," + r.lon);
+            }
+        }
+    }
+
     Process {
         id: weatherProc
 
         stdout: StdioCollector {
             onStreamFinished: {
-                var raw = this.text.trim();
-                if (raw.length === 0) {
+                var current = null;
+                try {
+                    current = JSON.parse(this.text.trim()).current;
+                } catch (e) {
+                    MatusLogger.error("Wx", "Weather parse failed: " + e);
+                }
+                if (!current) {
+                    MatusLogger.warn("Wx", "Weather fetch failed");
                     root.loading = false;
                     return;
                 }
-                var parts = raw.split('|');
-                if (parts.length >= 7) {
-                    root.location = parts[0];
-                    root.temperature = parts[1] + "°C";
-                    root.iconName = root.getIcon(parts[2]);
-                    root.humidity = parts[3] + "%";
-                    root.windSpeed = parts[4] + " km/h";
-                    root.feelsLike = parts[5] + "°C";
-                    root.description = parts[6];
-                    root.condition = parts[6];
-                    MatusLogger.log("Wx", "Updated: " + root.temperature + " " + root.description + " @ " + root.location);
-                }
+                root.temperature = Math.round(current.temperature_2m) + "°C";
+                root.iconName = root.getIcon(current.weather_code);
+                root.humidity = current.relative_humidity_2m + "%";
+                root.windSpeed = Math.round(current.wind_speed_10m) + " km/h";
+                root.feelsLike = Math.round(current.apparent_temperature) + "°C";
+                root.description = root.getCondition(current.weather_code);
+                root.condition = root.description;
+                MatusLogger.log("Wx", "Updated: " + root.temperature + " " + root.description + " @ " + root.location);
                 root.loading = false;
             }
         }
