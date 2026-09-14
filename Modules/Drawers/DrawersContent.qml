@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell.Hyprland
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Overlays
@@ -90,6 +91,16 @@ Item {
         visible: root.launcherActive
         onClicked: {
             if (launcherLoader.item)
+                launcherLoader.item.close();
+        }
+    }
+
+    // Input focus grabber: routes compositor keyboard focus to the launcher on open
+    HyprlandFocusGrab {
+        active: root.launcherActive
+        windows: root.shellPanel ? [root.shellPanel] : []
+        onCleared: {
+            if (root.launcherActive && launcherLoader.item)
                 launcherLoader.item.close();
         }
     }
