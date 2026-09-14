@@ -424,13 +424,14 @@ Item {
     // visibility flip of this hover-enabled MouseArea under a stationary
     // cursor takes the hover-synthesis path and poisons the velocity tracker,
     // and `visible: containsMouse` is a binding loop (hover clears on hide).
+    // Edit-mode gated: hidden whenever widgets are locked.
     Rectangle {
         id: resizeHandle
 
         readonly property bool revealed: widgetHover.hovered || resizeArea.containsMouse
 
         visible: true
-        opacity: resizeHandle.revealed ? 1.0 : 0.0
+        opacity: root.canvasLocked || !resizeHandle.revealed ? 0.0 : 1.0
         width: 24
         height: 24
         anchors.right: parent.right
@@ -449,7 +450,7 @@ Item {
             anchors.fill: parent
             hoverEnabled: true
             enabled: !root.canvasLocked
-            cursorShape: Qt.SizeHorCursor
+            cursorShape: root.canvasLocked ? Qt.ArrowCursor : Qt.SizeHorCursor
             onPressed: mouse => {
                 const global = mapToItem(null, mouse.x, mouse.y);
                 startGlobalX = global.x;
