@@ -10,6 +10,7 @@ import qs.Modules.Background.BackgroundWidgets.AtAGlance as AtAGlanceWidgets
 import qs.Modules.Background.BackgroundWidgets.Clock
 import qs.Modules.Background.BackgroundWidgets.Components
 import qs.Modules.Background.BackgroundWidgets.Visualiser
+import qs.Modules.Background.BackgroundWidgets.Weather as WeatherWidgets
 
 // BackgroundWidgets — unified canvas for interactive desktop widgets and visualiser on WlrLayer.Bottom.
 Variants {
@@ -168,6 +169,32 @@ Variants {
                     }
 
                     AtAGlanceWidgets.AtAGlance {}
+                }
+            }
+
+            // Weather card widget — NOT anchored
+            Loader {
+                id: weatherWidget
+
+                active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.weather.enabled
+
+                sourceComponent: BackgroundWidgetWrapper {
+                    initialX: MatusConfig.backgroundWidgets.weather.x > 0 ? MatusConfig.backgroundWidgets.weather.x : Math.round((canvasWindow.width - 420) / 2)
+                    initialY: MatusConfig.backgroundWidgets.weather.y > 0 ? MatusConfig.backgroundWidgets.weather.y : 144
+                    resizable: true
+
+                    onPositionCommitted: (newX, newY) => {
+                        MatusConfig.backgroundWidgets.weather.x = newX;
+                        MatusConfig.backgroundWidgets.weather.y = newY;
+                        MatusLogger.log("BgW", "Weather position committed: " + newX + ", " + newY);
+                    }
+
+                    onWidthResized: newWidth => {
+                        // Snap drag width to nearest card mode (132/276/420 + 12 gaps → midpoints 204/348)
+                        MatusConfig.backgroundWidgets.weather.sizeMode = newWidth < 204 ? "1x1" : (newWidth < 348 ? "1x2" : "1x3");
+                    }
+
+                    WeatherWidgets.Weather {}
                 }
             }
         }

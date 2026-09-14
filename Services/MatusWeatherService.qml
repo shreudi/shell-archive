@@ -21,6 +21,12 @@ Item {
     property string humidity: ""
     property string windSpeed: ""
     property string feelsLike: ""
+    property string precipitation: ""
+    property string cloudCover: ""
+    property string pressure: ""
+    property string sunrise: ""
+    property string sunset: ""
+    property bool isDay: true
     property string description: ""
     property string lastFetchedLocation: ""
     property bool initialFetchPending: true
@@ -115,10 +121,15 @@ Item {
         root.startIpDetect();
     }
 
+    // Open-Meteo ISO timestamp → "HH:mm"
+    function isoTime(iso) {
+        return iso && iso.length >= 16 ? iso.substring(11, 16) : "--";
+    }
+
     function fetchForecast(coords) {
         var parts = coords.split(",");
         // ponytail: current-only request; add hourly/daily params when a forecast UI lands
-        weatherProc.command = ["curl", "-s", "--max-time", "15", "https://api.open-meteo.com/v1/forecast" + "?latitude=" + encodeURIComponent(parts[0].trim()) + "&longitude=" + encodeURIComponent(parts[1].trim()) + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m" + "&timezone=auto"];
+        weatherProc.command = ["curl", "-s", "--max-time", "15", "https://api.open-meteo.com/v1/forecast" + "?latitude=" + encodeURIComponent(parts[0].trim()) + "&longitude=" + encodeURIComponent(parts[1].trim()) + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day,precipitation,cloud_cover,surface_pressure" + "&daily=sunrise,sunset&timezone=auto"];
         weatherProc.running = true;
     }
 
@@ -215,9 +226,11 @@ Item {
 
         stdout: StdioCollector {
             onStreamFinished: {
+                var json = null;
                 var current = null;
                 try {
-                    current = JSON.parse(this.text.trim()).current;
+                    json = JSON.parse(this.text.trim());
+                    current = json.current;
                 } catch (e) {
                     MatusLogger.error("Wx", "Weather parse failed: " + e);
                 }
@@ -227,10 +240,24 @@ Item {
                     return;
                 }
                 root.temperature = Math.round(current.temperature_2m) + "°C";
-                root.iconName = root.getIcon(current.weather_code);
+                // Day/night glyph variants (end4-style clear_day/clear_night split)
+                root.isDay = current.is_day === 1;
+                var icon = root.getIcon(current.weather_code);
+                if (!root.isDay) {
+                    if (icon === "clear_day")
+                        icon = "clear_night";
+                    else if (icon === "partly_cloudy_day")
+                        icon = "partly_cloudy_night";
+                }
+                root.iconName = icon;
                 root.humidity = current.relative_humidity_2m + "%";
                 root.windSpeed = Math.round(current.wind_speed_10m) + " km/h";
                 root.feelsLike = Math.round(current.apparent_temperature) + "°C";
+                root.precipitation = (current.precipitation ?? 0).toFixed(1) + " mm";
+                root.cloudCover = Math.round(current.cloud_cover ?? 0) + "%";
+                root.pressure = Math.round(current.surface_pressure ?? 0) + " hPa";
+                root.sunrise = root.isoTime(json.daily && json.daily.sunrise ? json.daily.sunrise[0] : "");
+                root.sunset = root.isoTime(json.daily && json.daily.sunset ? json.daily.sunset[0] : "");
                 root.description = root.getCondition(current.weather_code);
                 root.condition = root.description;
                 MatusLogger.log("Wx", "Updated: " + root.temperature + " " + root.description + " @ " + root.location);

@@ -305,6 +305,14 @@ Item {
                     property string dateColor: "surface"
                     property string contentColor: "surface"
                 }
+
+                property JsonObject weather: JsonObject {
+                    property bool enabled: false
+                    property real x: 0
+                    property real y: 0
+                    property string sizeMode: "1x3"
+                    property bool expanded: false
+                }
             }
 
             property JsonObject services: JsonObject {

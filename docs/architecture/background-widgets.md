@@ -32,3 +32,12 @@ Grid lines are visible only mid-drag (`gridCanvas.dragging`), never as a persist
 ## Port gotcha — double-scaled sizes
 
 `Theming.*Multiplier` tokens are **normalized to ~1.0 at default** (`0.6 + scale * 0.08`, config scale default 5). The first CookieClock port divided by the raw scale again (`230 * Theming.paddingMultiplier / 5` → 46px instead of 230px, `/ 5` on every font size). Correct form is always `base * Theming.multiplier` with no normalization division.
+
+## Weather card (end4-pC port)
+
+`Weather/Weather.qml` ports end4-pC's `modules/ii/background/widgets/weather/WeatherWidget.qml`: a primary-container card with size modes 1x1/1x2/1x3 (widths 132/276/420, 12px gap, 120px card height) plus an expanded 2x3 six-tile metric grid on 1x3 (`weather.expanded`). Port decisions:
+
+- **Data**: end4 reads OpenWeather via a hardcoded-key service; here everything comes from the shared `MatusWeatherService` (Open-Meteo), extended with `is_day,precipitation,cloud_cover,surface_pressure` + `daily=sunrise,sunset` (all additive — bar widget/AtAGlance unaffected). The service also swaps `clear_day`/`partly_cloudy_day` to their `_night` variants at night (end4-style day/night glyphs).
+- **Visibility metric dropped**: Open-Meteo only exposes `visibility` in the hourly block, not `current`; the 1x3 metric row uses cloud cover + pressure instead, and the 2x3 grid's sixth tile is cloud cover (keeps the 3x2 grid even).
+- **Resize**: the wrapper's horizontal handle emits `widthResized`; the host snaps the width to the nearest mode at midpoints 204/348. end4's vertical drag-to-expand gesture needs dy tracking the wrapper doesn't provide, so expand lives in the Hub settings row (`WeatherSettings`) instead.
+- **Geometry/typography unscaled** like the other desktop widgets (port constants preserved: radius 30 card / 20 tiles, 40px header temp).
