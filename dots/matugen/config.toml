@@ -14,10 +14,9 @@ caching = true
 input_path = '~/.config/matugen/templates/hyprland-scheme.lua'
 output_path = '~/.config/hypr/scheme/current.lua'
 
-# quickshell
-[templates.quickshell]
-input_path = "~/.config/matugen/templates/matushell.json"
-output_path = "~/.cache/matugen/quickshell.json"
+# NOTE: the quickshell/matushell palette is NOT a matugen template anymore —
+# MatusMatugenService generates and writes it internally (matushell docs,
+# system-services.md §2.11).
 
 # Universal Terminal
 [templates.term-colors]

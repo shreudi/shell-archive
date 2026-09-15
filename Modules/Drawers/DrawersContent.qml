@@ -55,7 +55,15 @@ Item {
     readonly property bool reveal: launcherActive || showDock
     property real revealProgress: 0
     readonly property real targetRevealProgress: reveal ? 1 : 0
-    readonly property int targetWidth: launcherActive ? Theming.dockPanelWidth : dockInstance.desiredWidth
+    // Launcher views may declare implicitWidth (wallpaper carousel); clamp to
+    // the screen so wide views can't overflow the monitor.
+    readonly property int targetWidth: {
+        if (!launcherActive)
+            return dockInstance.desiredWidth;
+        const desired = launcherLoader.item ? launcherLoader.item.implicitWidth : Theming.dockPanelWidth;
+        const maxW = screen ? screen.width - 2 * (frameInset + Theming.spacingXl) : 0;
+        return maxW > 0 ? Math.min(desired, maxW) : desired;
+    }
     readonly property int targetHeight: launcherActive ? (launcherLoader.item ? launcherLoader.item.implicitHeight : 400) : Theming.dockHeight
 
     // --- Local State ---

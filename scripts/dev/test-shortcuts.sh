@@ -57,6 +57,13 @@ dispatch "emoji"
 sleep 0.5
 
 echo ""
+echo "--- Wallpaper carousel toggle ---"
+dispatch "wallpaperCarousel"
+sleep 1.5
+dispatch "wallpaperCarousel"
+sleep 0.5
+
+echo ""
 echo "--- Power menu toggle ---"
 dispatch "powerMenu"
 sleep 1.5

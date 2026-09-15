@@ -49,13 +49,13 @@ Used by all 4 `ReservationWindows` (`ReservationWindows.qml:45,66,87,105`).
 
 ## 3. Baked Theming Defaults
 
-`Theming.config` starts pre-populated with the bundled dark/light M3 palettes from `matushell.json` (`Theming.qml:20`) so every color token resolves from frame 1, before the matugen cache loads. `_parseColors()` overwrites it on `colorFile` load (dark→dark delta, imperceptible). On parse failure, `config` retains the baked defaults — the shell stays styled.
+`Theming` starts pre-populated with a baked-in dark/light M3 fallback palette (`fallbackPalette` in `Theming.qml`) so every color token resolves from frame 1, before the internal palette file loads. `parseColors()` overwrites it on `colorFile` load (dark→dark delta, imperceptible). On parse failure, the baked defaults remain — the shell stays styled.
 
 ### 3.1 Wallpaper manager disable (`wallpaper.enabled`)
 
 `MatusConfig.wallpaper.enabled` (default `true`) is the master switch for the wallpaper manager. When `false`:
 - `Wallpaper {}` is instantiated unconditionally in `shell.qml` (`shell.qml:24`). A `LazyLoader` gated by `activeAsync: MatusConfig.configLoaded && MatusConfig.wallpaper.enabled` lives inside `Modules/Background/Wallpaper/Wallpaper.qml:10` — so no `matushell:wallpaper` surfaces register and `MatusWallpaperService` is never force-instantiated when disabled (its boot anchor, `wpServiceAnchor`, lives in `WallpaperContent.qml:17`). Setting `wallpaper.enabled` to `false` at runtime destroys the loaded component and reclaims its RAM.
-- `MatusWallpaperService.maybeStartupMatugen()` / `recolor()` / `runMatugen()` early-return — Matushell never spawns `matugen image`.
+- `MatusMatugenService.maybeStartupRecolor()` / `recolor()` / `runRecolor()` early-return — Matushell never spawns `matugen image`.
 - The bar widget (`isWidgetVisible` case in `BarContent.qml`), the picker `GlobalShortcut` (Loader-gated), and dependent `ThemeSettings` rows are hidden.
 
 **Color pipeline stays decoupled.** `Theming.colorFile` (the `FileView` watching `~/.cache/matugen/quickshell.json`) is independent of the service — it picks up cache writes from *any* external matugen/swww/hyprpaper run. `setThemeMode()`/`toggleTheme()` skip `recolorRequested()` when disabled and rely on the already-set `currentTheme` to flip palettes from the baked defaults or cached output.

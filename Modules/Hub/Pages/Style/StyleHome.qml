@@ -236,7 +236,7 @@ HubPageBase {
                             clickEnabled: swatch.length > 0
                             onClicked: MatusMatugenService.setSourceIndex(index)
 
-                            ColorSwatch {
+                            MatusColorSwatch {
                                 anchors.centerIn: parent
                                 colors: srcTile.swatch
                             }

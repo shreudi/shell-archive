@@ -16,7 +16,8 @@ import qs.Modules.Drawers.Widgets.Launcher.Views
 //   - emit `closeRequested` when an entry is activated
 //   - implement `refresh()` (re-filter from the current filterText); when
 //     list-based, also `selectUp()`/`selectDown()`/`activateCurrent()`
-//   - optionally implement `deleteCurrent()` and emit `commandActivated(cmd)`
+//   - optionally implement `deleteCurrent()`, `cycleSourceIndex(delta)` (←/→
+//     source-colour cycling, wallpaper carousel) and emit `commandActivated(cmd)`
 Item {
     id: root
 
@@ -126,29 +127,24 @@ Item {
         return false;
     }
 
-    Keys.onDownPressed: function (event) {
-        if (commandLoader.item && commandLoader.item.selectDown) {
-            commandLoader.item.selectDown();
-        }
-        event.accepted = true;
-    }
-
-    Keys.onUpPressed: function (event) {
-        if (commandLoader.item && commandLoader.item.selectUp) {
-            commandLoader.item.selectUp();
-        }
-        event.accepted = true;
-    }
-
-    Keys.onEscapePressed: function (event) {
-        if (activeCommand || mode === "commands") {
-            switchToAppsMode();
-            event.accepted = true;
-        }
+    // Asks the active view to revert its live wallpaper preview (launcher
+    // closing without a selection; view swap is covered by onDestruction).
+    function stopPreview() {
+        if (commandLoader.item && commandLoader.item.stopPreview)
+            commandLoader.item.stopPreview();
     }
 
     Component.onDestruction: {
         Quickshell.execDetached(["sh", "-c", "rm -rf /tmp/matushell/cliphist-image/"]);
+    }
+
+    // Wide views (e.g. the wallpaper carousel) widen the drawer past the
+    // dock-panel default; views without implicitWidth keep the current width.
+    implicitWidth: {
+        let w = Theming.dockPanelWidth - 2 * Theming.panelPaddingLg;
+        if (commandLoader.active && commandLoader.item && commandLoader.item.implicitWidth > w)
+            w = commandLoader.item.implicitWidth;
+        return w;
     }
 
     implicitHeight: {
@@ -174,8 +170,14 @@ Item {
         }
 
         KeyHint {
+            visible: root.mode === "wallpaper"
+            key: "←→"
+            label: "Colour"
+        }
+
+        KeyHint {
             key: "Enter"
-            label: root.activeCommand ? "Copy" : (root.mode === "commands" ? "Select" : "Open")
+            label: root.activeCommand ? (root.mode === "wallpaper" ? "Apply" : "Copy") : (root.mode === "commands" ? "Select" : "Open")
         }
 
         KeyHint {
@@ -252,6 +254,33 @@ Item {
             }
         }
 
+        // --- Unified Keyboard Routing ---
+
+        // For wallpaper carousel cycle
+        Keys.onUpPressed: function (event) {
+            if (commandLoader.item && commandLoader.item.selectUp)
+                commandLoader.item.selectUp();
+            event.accepted = true;
+        }
+
+        Keys.onDownPressed: function (event) {
+            if (commandLoader.item && commandLoader.item.selectDown)
+                commandLoader.item.selectDown();
+            event.accepted = true;
+        }
+
+        // For wallpaper carousel source cycling (←/→) — only when search is empty, otherwise let the cursor move.
+        Keys.onLeftPressed: function (event) {
+            if (event.modifiers === Qt.NoModifier && searchField.text.length === 0 && commandLoader.item && commandLoader.item.cycleSourceIndex)
+                event.accepted = commandLoader.item.cycleSourceIndex(-1);
+        }
+
+        Keys.onRightPressed: function (event) {
+            if (event.modifiers === Qt.NoModifier && searchField.text.length === 0 && commandLoader.item && commandLoader.item.cycleSourceIndex)
+                event.accepted = commandLoader.item.cycleSourceIndex(1);
+        }
+
+        // Cycle through mode (views app, clipboard, wallpaper)
         Keys.onTabPressed: function (event) {
             root.cycleMode(true);
             event.accepted = true;
@@ -265,17 +294,14 @@ Item {
         Keys.onEscapePressed: function (event) {
             if (root.mode === "apps") {
                 root.closeRequested();
-                event.accepted = true;
             } else {
-                event.accepted = false;
+                root.switchToAppsMode();
             }
+            event.accepted = true;
         }
 
-        // Delete/Right: remove the selected entry
+        // Delete the currently selected entry (for clipboard).
         Keys.onDeletePressed: function (event) {
-            event.accepted = root.deleteCurrentEntry();
-        }
-        Keys.onRightPressed: function (event) {
             event.accepted = root.deleteCurrentEntry();
         }
 

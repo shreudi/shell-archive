@@ -5,9 +5,13 @@ import QtQuick
 import Quickshell.Io
 import qs.Core
 
-// Everything matugen: the real recolor run plus the two background dry-run
-// batches (scheme-type previews and source-color candidates + trios), each
-// with its per-wallpaper cache under ~/.cache/matushell/ (see docs).
+// Everything color generation: the internal palette write (matugen run emits
+// the JSON dump on stdout, the service transforms + persists it — no matugen
+// template), the live wallpaper color preview for the launcher carousel, and
+// the two background dry-run batches (scheme-type previews and source-color
+// candidates + trios), the batches with their per-wallpaper caches under
+// ~/.cache/matushell/ (see docs). All image runs resolve to the 400px
+// thumbnail when available — see cachedMatugenCommand for the policy.
 //
 // Trio roles differ by design: source tiles = [source, primaryContainer,
 // surfaceContainer], scheme tiles = [primary, primaryContainer,
@@ -23,10 +27,7 @@ Item {
     property var sourceColors: []
 
     // Chosen source index for the current wallpaper; 0 = matugen default.
-    readonly property int sourceIndex: {
-        var idx = root.indexes[root.wallpaperKey];
-        return typeof idx === "number" ? Math.max(0, Math.min(idx, 4)) : 0;
-    }
+    readonly property int sourceIndex: root.indexFor(root.wallpaperKey)
 
     property bool indexesSettled: false
     property bool sourceColorsSettled: false
@@ -43,6 +44,47 @@ Item {
     readonly property string trioKey: MatusConfig.wallpaper.matugenType
     readonly property string quickshellColorsPath: MatusWallpaperService.cacheBase + "/matugen/quickshell.json"
 
+    // Live color-preview contract for the launcher carousel: non-empty while
+    // a foreign wallpaper is previewed, or while a live source-colour dry run
+    // (previewSourceIndex) is active on the applied wallpaper. Every drift
+    // source (path, mode, scheme type, per-wallpaper source index, gating)
+    // funnels into this binding — a change re-runs the preview generation, an
+    // empty key reverts to the applied palette.
+    readonly property string previewKey: {
+        if (!MatusConfig.wallpaper.enabled || MatusConfig.wallpaper.useCustomGenerator)
+            return "";
+        var resolved = MatusWallpaperService.resolvedPath();
+        var wp = MatusWallpaperService.previewPath;
+        var clean = wp.length > 0 ? MatusWallpaperService.cleanPath(wp) : "";
+        if (clean.length === 0 || clean === resolved) {
+            // Applied wallpaper on display — the palette comes from the applied
+            // run; a live source-colour dry run (carousel ←/→) overrides it
+            // while it points at a different index.
+            if (root.previewSourceIndex < 0 || root.previewSourceIndex === root.sourceIndex)
+                return "";
+            return resolved + "|" + Theming.effectiveMode + "|" + MatusConfig.wallpaper.matugenType + "|" + root.previewSourceIndex;
+        }
+        return clean + "|" + Theming.effectiveMode + "|" + MatusConfig.wallpaper.matugenType + "|" + root.indexFor(MatusWallpaperService.hashPath(clean));
+    }
+
+    // Live source-colour dry-run override for the APPLIED wallpaper (launcher
+    // carousel ←/→). -1 = none; never persisted. previewKey folds it in, so
+    // setting it drives a preview generation and resetting reverts to the
+    // applied palette. Cleared on any carousel move (previewPath change) or
+    // applied-wallpaper change — it only survives while the carousel sits
+    // still on the applied card.
+    property int previewSourceIndex: -1
+
+    // Key whose palette is currently live on Theming (skip redundant runs).
+    property string previewDoneKey: ""
+
+    // Set by applyWallpaper (holdPreview): keeps the preview palette on the
+    // shell while the apply recolor runs, so the shell never flashes through
+    // the OLD applied colors while waiting for the new palette (post-hooks
+    // can stretch the run well past the handoff). Released when the new
+    // applied palette lands, or by previewHoldTimer if it never does.
+    property bool previewHold: false
+
     property bool schemeCacheSettled: false
     property bool schemeEnsurePending: false
     property bool sourceEnsurePending: false
@@ -58,6 +100,12 @@ Item {
     property string sourceTriosType: ""
 
     // --- Public Functions ---
+
+    // Chosen source index for a wallpaper cache key; 0 = matugen default.
+    function indexFor(key) {
+        var idx = root.indexes[key];
+        return typeof idx === "number" ? Math.max(0, Math.min(idx, 4)) : 0;
+    }
 
     // Idempotent kick; safe to call on every page open / recolor success.
     function ensureSchemePreviews() {
@@ -166,7 +214,7 @@ Item {
     // the cache-clearing wrapper — see cachedMatugenCommand for why.
     function dryRunCommand(type, index) {
         var wp = MatusWallpaperService.resolvedPath();
-        return cachedMatugenCommand(wp, "matugen --dry-run -t " + type + " -m " + Theming.effectiveMode + " image " + MatusWallpaperService.shq(wp) + " --source-color-index " + index + " -j hex --old-json-output -q");
+        return cachedMatugenCommand(wp, "matugen --dry-run -t " + type + " -m " + Theming.effectiveMode + " image $image --source-color-index " + index + " -j hex --old-json-output -q");
     }
 
     // Merge one scheme dry run's JSON; failures keep the tile fallback.
@@ -361,34 +409,139 @@ Item {
             matugenProc.running = true;
     }
 
-    // Substitutes $wallpaper, $mode, $output into the user template; defaults to matugen.
+    // Substitutes $wallpaper, $mode, $output into the user template; defaults
+    // to matugen, which additionally prints the palette JSON dump on stdout
+    // (parsed + persisted internally in onExited).
     function buildGeneratorCommand() {
         var custom = MatusConfig.wallpaper.useCustomGenerator;
         var gen = MatusConfig.wallpaper.generator;
         if (!custom || gen.length === 0)
-            return cachedMatugenCommand(matugenProc.imagePath, "matugen image " + MatusWallpaperService.shq(matugenProc.imagePath) + " --source-color-index " + String(root.sourceIndex) + " -m " + Theming.effectiveMode + " -t " + MatusConfig.wallpaper.matugenType);
+            return cachedMatugenCommand(matugenProc.imagePath, "matugen image $image --source-color-index " + String(root.sourceIndex) + " -m " + Theming.effectiveMode + " -t " + MatusConfig.wallpaper.matugenType + " -j hex --old-json-output -q");
         var cmd = gen.replace(/\$wallpaper/g, MatusWallpaperService.shq(matugenProc.imagePath)).replace(/\$mode/g, Theming.effectiveMode).replace(/\$output/g, MatusWallpaperService.shq(root.quickshellColorsPath));
         return ["sh", "-c", cmd];
     }
 
-    // Wraps a matugen invocation so the image's cache entries are removed
-    // first. matugen's image cache (~/.cache/matugen/images, user config
-    // `caching = true`) keys on image + scheme type only — the source color
-    // index is NOT part of the key, so a cache hit skips generation and makes
-    // --source-color-index a silent no-op. Clear + run in one shell (no race);
-    // exec hands the PID over so exit codes propagate. args is a fully
-    // quoted shell string starting with "matugen".
-    // ponytail: always clearing forfeits matugen's cache for shell-driven runs
-    // (~1s regen per recolor); tracking the cached index per image would
-    // avoid it if the latency ever matters.
+    // Wraps a matugen image invocation with the two shared image policies:
+    // 1. Cache clearing — matugen's image cache (~/.cache/matugen/images,
+    //    user config `caching = true`) keys on image path + scheme type but
+    //    NOT the source color index, so a stale hit makes
+    //    --source-color-index a silent no-op. Entries for BOTH path names
+    //    (original + thumbnail) are cleared since the image arg is dynamic.
+    // 2. Thumb resolution — $image in args becomes the 400px thumbnail when
+    //    it exists, else the original path. matugen resizes every input to
+    //    ≤128px internally (112px quantizer grid, 128px smart-scheme thumb),
+    //    so the thumbnail yields the same palette while skipping the full
+    //    res decode (~10x faster); routing EVERY run through one resolution
+    //    is what keeps preview, swatches and apply producing identical
+    //    palettes (caelestia derives its scheme from a 128px thumb too).
+    // ponytail: always clearing forfeits matugen's image cache for repeated
+    // runs of the same wallpaper; tracking the cached index per image would
+    // avoid it if the latency ever matters (thumb runs are ~40ms).
     function cachedMatugenCommand(wp, args) {
-        var name = wp.substring(wp.lastIndexOf("/") + 1);
-        return ["sh", "-c", "rm -f " + MatusWallpaperService.shq(MatusWallpaperService.cacheBase + "/matugen/images/" + name + ".") + "*.json && exec " + args];
+        var thumb = MatusWallpaperService.thumbPath(wp);
+        var shq = MatusWallpaperService.shq;
+        var images = MatusWallpaperService.cacheBase + "/matugen/images/";
+        var clear = "rm -f " + shq(images + baseName(wp) + ".") + "*.json " + shq(images + baseName(thumb) + ".") + "*.json";
+        var pick = "\"$( [ -f " + shq(thumb) + " ] && printf %s " + shq(thumb) + " || printf %s " + shq(wp) + " )\"";
+        return ["sh", "-c", clear + " && exec " + args.replace(/\$image/g, () => pick)];
     }
+
+    function baseName(p) {
+        return p.substring(p.lastIndexOf("/") + 1);
+    }
+
+    // Transforms one matugen JSON dump (colors.<role>.<mode>) into the
+    // internal palette shape (colors.<mode>.<role> + resolved-mode current,
+    // the dump's `default` entry). Returns null on malformed/incomplete
+    // dumps — callers keep their previous state.
+    function paletteFromDump(text) {
+        var parsed;
+        try {
+            parsed = JSON.parse(text);
+            if (!parsed || typeof parsed !== "object")
+                return null;
+        } catch (e) {
+            MatusLogger.warn("Mat", "malformed color dump");
+            return null;
+        }
+        var c = parsed.colors || {};
+        if (!c.background || !c.background.default || !c.background.dark || !c.background.light) {
+            MatusLogger.warn("Mat", "incomplete color dump");
+            return null;
+        }
+        var out = {
+            "current": c.background.default,
+            "colors": {
+                "dark": {},
+                "light": {}
+            }
+        };
+        for (var role in c) {
+            if (!c[role] || !c[role].dark || !c[role].light)
+                continue;
+            out.colors.dark[role] = c[role].dark;
+            out.colors.light[role] = c[role].light;
+        }
+        return out;
+    }
+
+    // Preview generation for the live previewKey target. Same thumb-resolved
+    // image as every other run — the preview palette is exactly what applying
+    // would produce: the previewed foreign wallpaper at its own source-index
+    // override, or the applied wallpaper at the live source-colour override.
+    function buildPreviewCommand() {
+        var resolved = MatusWallpaperService.resolvedPath();
+        var wp = MatusWallpaperService.cleanPath(MatusWallpaperService.previewPath);
+        var onApplied = wp.length === 0 || wp === resolved;
+        var path = onApplied ? resolved : wp;
+        var idx = onApplied ? root.previewSourceIndex : root.indexFor(MatusWallpaperService.hashPath(wp));
+        return cachedMatugenCommand(path, "matugen --dry-run -t " + MatusConfig.wallpaper.matugenType + " -m " + Theming.effectiveMode + " image $image --source-color-index " + idx + " -j hex --old-json-output -q");
+    }
+
+    // Keeps Theming's preview palette in sync with previewKey: empty key
+    // reverts to the applied palette (deferred while previewHold is active),
+    // the already-live key is skipped, and anything else (re)runs the
+    // generation — a running process re-runs from onExited (last wins), so
+    // carousel snaps never pile up.
+    function updatePreviewRun() {
+        if (root.previewKey === "") {
+            if (root.previewHold)
+                return;
+            root.previewDoneKey = "";
+            Theming.setPreviewPalette(null);
+            return;
+        }
+        if (root.previewKey === root.previewDoneKey)
+            return;
+        if (!previewProc.running)
+            previewProc.running = true;
+    }
+
+    // Apply-time palette continuity: called by applyWallpaper before it
+    // clears previewPath. No-op when no preview palette is live.
+    function holdPreview() {
+        if (Theming.previewPalette === null)
+            return;
+        root.previewHold = true;
+        previewHoldTimer.restart();
+    }
+
+    // Drops the hold; the preview palette reverts unless a fresh preview took
+    // over (updatePreviewRun re-evaluates the current key).
+    function releasePreviewHold() {
+        if (!root.previewHold)
+            return;
+        root.previewHold = false;
+        previewHoldTimer.stop();
+        root.updatePreviewRun();
+    }
+
+    onPreviewKeyChanged: root.updatePreviewRun()
 
     // Wallpaper change: reset both domains. Source re-ensures itself; scheme
     // previews wait for the recolor the switch triggers.
     onWallpaperKeyChanged: {
+        root.previewSourceIndex = -1;
         root.sourceColors = [];
         root.sourceTrios = ({});
         root.sourceTriosType = "";
@@ -487,7 +640,7 @@ Item {
 
         tag: "Src"
         liveKey: root.wallpaperKey + "|" + root.trioKey
-        buildCommand: item => item === "-1" ? ["matugen", "image", MatusWallpaperService.resolvedPath(), "--show-source-colors", "-q"] : root.dryRunCommand(MatusConfig.wallpaper.matugenType, item)
+        buildCommand: item => item === "-1" ? root.cachedMatugenCommand(MatusWallpaperService.resolvedPath(), "matugen image $image --show-source-colors -q") : root.dryRunCommand(MatusConfig.wallpaper.matugenType, item)
         onResult: (item, stdoutText) => {
             if (item === "-1") {
                 root.applySourceColors(stdoutText);
@@ -507,7 +660,11 @@ Item {
         }
     }
 
-    // Real recolor process. Captures stderr so failures surface in the log.
+    // Real recolor process — one run applies the user's external matugen
+    // templates (hyprland, gtk, …) AND prints the palette JSON dump on
+    // stdout, which the service transforms + persists itself (the internal
+    // palette is no longer a matugen template). Captures stderr so failures
+    // surface in the log.
     Process {
         id: matugenProc
 
@@ -519,12 +676,7 @@ Item {
         running: false
         command: root.buildGeneratorCommand()
 
-        stdout: SplitParser {
-            onRead: line => {
-                if (MatusLogger.debug)
-                    MatusLogger.log("Mat", (MatusConfig.wallpaper.useCustomGenerator && MatusConfig.wallpaper.generator.length > 0 ? "custom: " : "matugen: ") + line.trim());
-            }
-        }
+        stdout: StdioCollector {}
 
         stderr: StdioCollector {
             onStreamFinished: matugenProc.stderrText = this.text.trim()
@@ -535,7 +687,19 @@ Item {
         }
         onExited: function (exitCode) {
             if (exitCode === 0) {
-                MatusLogger.log("Mat", "recolor done: " + processedPath);
+                if (MatusConfig.wallpaper.useCustomGenerator) {
+                    // Custom generators own their output — they write the
+                    // palette file themselves via $output.
+                    MatusLogger.log("Mat", "recolor done (custom generator): " + processedPath);
+                } else {
+                    var palette = root.paletteFromDump(matugenProc.stdout.text);
+                    if (palette) {
+                        quickshellColorsFile.setText(JSON.stringify(palette));
+                        MatusLogger.log("Mat", "recolor done: " + processedPath);
+                    } else {
+                        MatusLogger.warn("Mat", "recolor produced no usable palette: " + processedPath);
+                    }
+                }
                 // Warm scheme previews + source colors for this wallpaper in
                 // the background so the Theming/Style pages always open with
                 // live data ready.
@@ -557,6 +721,66 @@ Item {
         }
     }
 
+    // Live preview palette generation (launcher carousel). Serializes via the
+    // same last-wins pattern as matugenProc: the snapshot comparison in
+    // onExited re-runs once with the fresh command when the key drifted
+    // mid-run, and failed/malformed runs keep the previously shown palette.
+    Process {
+        id: previewProc
+
+        property string processedKey
+        property string stderrText
+
+        running: false
+        command: root.buildPreviewCommand()
+
+        stdout: StdioCollector {}
+
+        stderr: StdioCollector {
+            onStreamFinished: previewProc.stderrText = this.text.trim()
+        }
+        onRunningChanged: if (running)
+            previewProc.processedKey = root.previewKey
+        onExited: function (exitCode) {
+            if (root.previewKey === "")
+                return;
+            if (previewProc.processedKey !== root.previewKey) {
+                previewProc.running = true;
+                return;
+            }
+            if (exitCode !== 0) {
+                MatusLogger.warn("Mat", "preview colors failed: " + previewProc.stderrText);
+                return;
+            }
+            var palette = root.paletteFromDump(previewProc.stdout.text);
+            if (palette) {
+                Theming.setPreviewPalette(palette);
+                root.previewDoneKey = root.previewKey;
+            }
+        }
+    }
+
+    // Internally-written palette file. Same path the old matugen template
+    // used, so nvim's colorscheme directory-watcher and existing custom
+    // generators ($output) keep working. Theming.qml watches this file.
+    FileView {
+        id: quickshellColorsFile
+
+        path: root.quickshellColorsPath
+        printErrors: false
+        onSaveFailed: error => MatusLogger.warn("Mat", "palette write failed: " + FileViewError.toString(error))
+    }
+
+    // Carousel move / preview stop / apply: a source-index dry run only
+    // survives while the carousel sits still on the applied wallpaper.
+    Connections {
+        function onPreviewPathChanged() {
+            root.previewSourceIndex = -1;
+        }
+
+        target: MatusWallpaperService
+    }
+
     // Reload-safe: if config finishes loading after the service is constructed.
     Connections {
         function onConfigLoadedChanged() {
@@ -566,13 +790,30 @@ Item {
         target: MatusConfig
     }
 
-    // Theme toggle / settings mode change → recolor in the new mode.
+    // Theme toggle / settings mode change → recolor in the new mode. An
+    // applied palette landing also releases a pending preview hold — that is
+    // the moment the new colors are actually live and the held preview may
+    // hand over without a flash.
     Connections {
         function onRecolorRequested() {
             root.recolor();
         }
 
+        function onAppliedPaletteChanged() {
+            root.releasePreviewHold();
+        }
+
         target: Theming
+    }
+
+    // Failure backstop for the preview hold (recolor failed twice, palette
+    // write failed, custom generator never wrote): show the real (old)
+    // colors again rather than holding stale preview colors forever.
+    Timer {
+        id: previewHoldTimer
+
+        interval: 5000
+        onTriggered: root.releasePreviewHold()
     }
 
     // Shared dry-run batch runner — queue + staleness + drain on one reused

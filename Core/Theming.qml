@@ -13,8 +13,9 @@ Item {
 
     // --- Public API: Theme Mode ---
 
-    // Active mode ("dark"/"light"), re-derived from matugen's `current` output
-    // so external `matugen -m <mode>` runs stay in sync (see updateAutoTheme).
+    // Active mode ("dark"/"light"), re-derived from the palette's `current`
+    // entry on every palette swap — recolors and wallpaper previews alike
+    // (see updateAutoTheme).
     property string currentTheme: "dark"
 
     // The mode matugen actually runs with: session override if active, else
@@ -22,8 +23,8 @@ Item {
     readonly property string effectiveMode: overrideMode.length > 0 ? overrideMode : MatusConfig.wallpaper.colorScheme
 
     // --- Public API: Color Roles ---
-    // 1:1 mapping of the matugen palette JSON (matushell.json) to M3 roles.
-    // Keep the mapping complete — do not consume Theming.colors.* directly.
+    // 1:1 mapping of the internal palette JSON (M3 roles per mode) to Theming
+    // tokens. Keep the mapping complete — do not consume Theming.colors.* directly.
 
     readonly property color primary: colors.primary
     readonly property color primaryOn: colors.on_primary
@@ -297,9 +298,19 @@ Item {
     // and by setThemeMode() (Settings selection takes precedence).
     property string overrideMode: ""
 
-    // Parsed matugen palette; falls back to the baked-in scheme below until
-    // the first successful parse.
-    property var paletteData: fallbackPalette
+    // Applied palette, written internally by MatusMatugenService after each
+    // recolor; falls back to the baked-in scheme below until the first
+    // successful parse.
+    property var appliedPalette: fallbackPalette
+
+    // Live wallpaper-preview palette (launcher carousel). Set by
+    // MatusMatugenService from a dry-run generation for the previewed
+    // wallpaper; never persisted. Null when not previewing.
+    property var previewPalette: null
+
+    // Single read point for all color consumers — a preview palette fully
+    // replaces the applied one while active (caelestia-style flag swap).
+    readonly property var paletteData: root.previewPalette !== null ? root.previewPalette : root.appliedPalette
 
     readonly property var darkColors: paletteData.colors ? paletteData.colors.dark : ({})
     readonly property var lightColors: paletteData.colors ? paletteData.colors.light : ({})
@@ -308,8 +319,9 @@ Item {
     // matugen's `current` output — the source of truth for theme detection.
     readonly property color currentColor: paletteData.current
 
-    // Baked-in fallback scheme used until the first matugen parse (and on
-    // parse failure) — same shape as the matugen quickshell.json output.
+    // Baked-in fallback scheme used until the first palette parse (and on
+    // parse failure) — same shape as the internal palette file the service
+    // writes (~/.cache/matugen/quickshell.json).
     readonly property var fallbackPalette: ({
             "current": "#1a1110",
             "colors": {
@@ -444,10 +456,21 @@ Item {
         var detected = Qt.colorEqual(currentColor, lightColors.background) ? "light" : "dark";
         if (currentTheme !== detected) {
             currentTheme = detected;
-            MatusLogger.log("Theme", "Synced to " + detected + " (from matugen output)");
+            MatusLogger.log("Theme", "Synced to " + detected + " (from palette output)");
         }
-        if (MatusConfig.wallpaper.colorScheme !== "smart" && MatusConfig.wallpaper.colorScheme !== detected)
+        // A preview palette describes the previewed wallpaper, not the applied
+        // one — never rewrite the persisted preference from it. The sync
+        // happens naturally when the preview ends and the applied palette
+        // (whose current always matches its generation mode) re-binds.
+        if (previewPalette === null && MatusConfig.wallpaper.colorScheme !== "smart" && MatusConfig.wallpaper.colorScheme !== detected)
             MatusConfig.wallpaper.colorScheme = detected;
+    }
+
+    // Swaps the live preview palette (null clears). Input is a fully
+    // validated palette from MatusMatugenService — same shape as the
+    // persisted palette file.
+    function setPreviewPalette(palette) {
+        root.previewPalette = palette;
     }
 
     // User-requested mode change: persist + flip currentTheme immediately + trigger a
@@ -574,7 +597,7 @@ Item {
         try {
             var text = colorFile.text();
             if (text)
-                root.paletteData = JSON.parse(text);
+                root.appliedPalette = JSON.parse(text);
         } catch (e) {
             MatusLogger.error("Theme", "Failed to parse color file: " + e);
         }
@@ -600,10 +623,13 @@ Item {
     FileView {
         id: colorFile
 
+        // Written by MatusMatugenService (or a custom generator via $output).
+        // Path kept at the old matugen-template location so nvim's directory
+        // watcher and existing custom generators keep working.
         path: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation) + "/matugen/quickshell.json"
         blockLoading: true
         watchChanges: true
-        // ponytail: debounce to avoid reading half-written matugen JSON
+        // ponytail: debounce to avoid reading half-written palette JSON
         onFileChanged: colorReloadTimer.restart()
         onLoaded: {
             parseColors();

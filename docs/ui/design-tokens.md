@@ -92,7 +92,6 @@ User configuration adjusts four dynamic layout multipliers stored in `MatusConfi
 
 ### 3.4 Dock Dimensions (Scaled by `paddingMultiplier`)
 *   `dockIconSize` (35px): App icon size in the dock.
- *   `dockHeight` (58px float / `58 - max(0, connectedFrameThickness - 4)` connected): Full dock bar height (reserved by exclusive zone). The dock's top edge stays at float height for any ring thickness; at the default 10px ring this is 52px.
 *   `dockHeight` (58px float / `58 - connectedFrameThickness + dockDotStripBase` connected): Full dock bar height (reserved by exclusive zone). The dock's top edge stays at float height for any ring thickness; at the default 10px ring this is 52px.
 *   `dockPanelWidth` (520px): Launcher panel width when open.
 *   `dockMinWidth` (160px): Minimum dock pill width when collapsed.
@@ -103,9 +102,9 @@ User configuration adjusts four dynamic layout multipliers stored in `MatusConfi
 
 ## 4. Color & Transparency
 
-Colors are generated dynamically from the desktop wallpaper using `matugen` and mapped in `Theming.qml` to M3 color roles (e.g., `primary`, `surfaceContainer`, `outlineVariant`).
+Colors are generated dynamically from the desktop wallpaper: `MatusMatugenService` runs `matugen`, transforms its JSON dump internally, and writes the palette file that `Theming.qml` watches — mapped to M3 color roles (e.g., `primary`, `surfaceContainer`, `outlineVariant`). While the launcher carousel previews a wallpaper, `Theming` swaps in a live preview palette for the whole shell.
 
-All raw JSON color keys from `matushell.json` are exposed as `Theming.*` properties — no color should be accessed via `Theming.colors.*` directly. The full token list:
+All raw JSON color keys from the internal palette file are exposed as `Theming.*` properties — no color should be accessed via `Theming.colors.*` directly. The full token list:
 
 **Primary group:**
 *   `primary`, `primaryOn`, `primaryContainer`, `primaryContainerOn`

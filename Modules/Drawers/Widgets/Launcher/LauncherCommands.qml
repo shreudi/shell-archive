@@ -15,6 +15,7 @@ QtObject {
     property Component clipboardView: ClipboardView {}
     property Component emojiView: EmojiView {}
     property Component calculatorView: CalculatorView {}
+    property Component wallpaperView: WallpaperView {}
 
     // For Plugins:
     // In the future action could be an exec detached instead
@@ -46,6 +47,15 @@ QtObject {
             "placeholder": "Type a math expression...",
             "shorthands": ["calc", "calculator"],
             "view": calculatorView
+        },
+        {
+            "name": "wallpaper",
+            "description": "Browse and apply wallpapers",
+            "icon": "wallpaper",
+            "shape": MaterialShape.Shape.Cookie4Sided,
+            "placeholder": "Search wallpapers...",
+            "shorthands": ["wallpaper", "wp"],
+            "view": wallpaperView
         },
         {
             "name": "settings",

@@ -17,7 +17,7 @@ The content surface operates as an invisible full-screen-width container docked 
 The drawer shifts between three primary logical states:
 *   **Hidden:** Clipped below the screen (the content translates below the bottom edge of the static-height clip viewport).
 *   **Dock Mode (`showDock`):** Triggered by edge-hover or pinned via `MatusConfig.dock.pinned`. The drawer morphs to `dockWidget.desiredWidth` and `Theming.dockHeight`.
-*   **Launcher Mode (`launcherActive`):** Triggered by global shortcuts or clicking the dock's app-grid button. The drawer morphs to `Theming.dockPanelWidth` and the height of the active command view (e.g., `AppView`, `ClipboardView`).
+*   **Launcher Mode (`launcherActive`):** Triggered by global shortcuts or clicking the dock's app-grid button. The drawer morphs to the width of the active command view (default `Theming.dockPanelWidth`; a view may declare `implicitWidth` to widen it — e.g. the wallpaper carousel, clamped to the screen in `DrawersContent.targetWidth`) and the height of the active view (`AppView`, `ClipboardView`, ...).
 
 ---
 
@@ -99,12 +99,13 @@ One of:
 A command view must (documented in the `LauncherContent.qml` header):
 
 *   declare `filterText` (bound to the search text by `commandLoader.onLoaded`) and `implicitHeight`;
+*   optionally declare `implicitWidth` to widen the drawer past `Theming.dockPanelWidth` (height-only views skip it — the drawer stays at the dock-panel width);
 *   emit `closeRequested` when an entry is activated;
-*   implement `refresh()` (re-filter from current `filterText`) — the single contract entry point; `selectUp()`/`selectDown()`/`activateCurrent()` when list-based; optionally `deleteCurrent()` and a `commandActivated(cmd)` signal;
+*   implement `refresh()` (re-filter from current `filterText`) — the single contract entry point; `selectUp()`/`selectDown()`/`activateCurrent()` when list-based; optionally `deleteCurrent()`, `cycleSourceIndex(delta)` (←/→ source-colour cycling — WallpaperView's live dry-run index preview), a `commandActivated(cmd)` signal, and `stopPreview()` (live-preview cleanup — invoked on launcher close since retained views survive it; view swap is covered by the view's own `Component.onDestruction`);
 *   optionally declare `launcherContent` to receive the shared `LauncherContent` back-reference (ClipboardView uses it for the persistent `decodedImages` image cache).
 
 `LauncherContent.handleCommandActivated(cmd)` is the single decision point: `cmd.action` → run + close, otherwise → `switchToCommandMode`.
 
 ### 5.3 Deep-link toggles
 
-`Launcher.toggleCommand(name)` (validated against the registry) is the deep-link entry, invoked via `MatusDestroyableLoader.toggleAs("toggleCommand", [name])`. The chain is `ShellShortcuts` → `DrawersContent.toggleCommand(name)` → `Launcher.toggleCommand`. GlobalShortcut names (`launcher`, `clipboard`, `calculator`, `emoji`) are unchanged. Tab cycling only traverses view commands — action commands have no view to switch into.
+`Launcher.toggleCommand(name)` (validated against the registry) is the deep-link entry, invoked via `MatusDestroyableLoader.toggleAs("toggleCommand", [name])`. The chain is `ShellShortcuts` → `DrawersContent.toggleCommand(name)` → `Launcher.toggleCommand`. GlobalShortcut names (`launcher`, `clipboard`, `calculator`, `emoji`, `wallpaperCarousel`) are unchanged. Tab cycling only traverses view commands — action commands have no view to switch into.
