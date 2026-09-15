@@ -21,29 +21,26 @@ Item {
     readonly property real cellSpacing: Math.round(8 * root.s)
     readonly property int pillPad: Math.round(4 * root.s)
     readonly property real activeShapeScale: 2 / 3
-    readonly property real occupiedShapeScale: 1 / 3
+    readonly property real occupiedShapeScale: 2 / 5
     readonly property real emptyShapeScale: 1 / 4
 
     // --- Constants ---
     readonly property var funShapes: [MaterialShape.Shape.Slanted, MaterialShape.Shape.Arch, MaterialShape.Shape.Oval, MaterialShape.Shape.Pill, MaterialShape.Shape.Triangle, MaterialShape.Shape.Arrow, MaterialShape.Shape.Diamond, MaterialShape.Shape.Pentagon, MaterialShape.Shape.Gem, MaterialShape.Shape.VerySunny, MaterialShape.Shape.Sunny, MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.Cookie7Sided, MaterialShape.Shape.Cookie9Sided, MaterialShape.Shape.Cookie12Sided, MaterialShape.Shape.Clover4Leaf, MaterialShape.Shape.Clover8Leaf, MaterialShape.Shape.SoftBurst, MaterialShape.Shape.Ghostish]
 
     // --- Workspace State ---
-    // Workspaces are keyed by name — Hyprland's canonical identifier.
+    // Workspaces are keyed by name
     readonly property string activeWsName: Hyprland.focusedWorkspace?.name ?? ""
-    // 0 when the focused workspace is named rather than numbered — page
-    // geometry only holds for numbered workspaces.
+    // 0 when the focused workspace is named
     readonly property int activeWsNumber: {
         const n = parseInt(root.activeWsName, 10);
         return isNaN(n) ? 0 : n;
     }
     readonly property int activeWsIndex: root.activeWsNumber - root.groupOffset - 1
 
-    // Sticky pager base: latched while a numbered workspace is focused, so
-    // focusing a named workspace keeps the current page instead of collapsing
-    // it to a negative offset.
+    // Sticky pager base
     property int groupOffset: 0
 
-    // Displayed names: the pager window groupOffset+1 .. groupOffset+shownCount.
+    // Displayed names the pager window groupOffset+1 .. groupOffset+shownCount.
     readonly property var wsNames: {
         const names = [];
         for (let i = 0; i < root.shownCount; i++)
@@ -58,16 +55,12 @@ Item {
     readonly property real hoverTargetIndex: root.hoveredIndex >= 0 ? root.hoveredIndex : root.activeWsIndex
 
     // Dual-speed animated trailing indices:
-    // the lead races ahead while the follow lags behind, so a pill
-    // anchored between the two stretches across the gap and contracts onto
-    // the target cell.
+    // the lead races ahead while the follow lags behind
     property real activeLead: root.activeWsIndex
     property real activeFollow: root.activeWsIndex
     property real hoverLead: root.hoverTargetIndex
     property real hoverFollow: root.hoverTargetIndex
 
-    // Pill geometry from a trailing index pair: x pins to the trailing edge,
-    // width spans exactly from the first cell's start to the last cell's end.
     function pillX(lead, follow) {
         return row.x + Math.min(lead, follow) * (root.cellSize + root.cellSpacing);
     }
@@ -76,15 +69,14 @@ Item {
         return Math.abs(lead - follow) * (root.cellSize + root.cellSpacing) + root.cellSize;
     }
 
-    // Nearest-cell mapping for the root hover area: gap-free
-    // index lookup, clamped so the pill padding still targets the edge cells.
+    // Nearest-cell mapping for the root hover area
     function cellIndexAt(mx) {
         const pitch = root.cellSize + root.cellSpacing;
         const idx = Math.round((mx - row.x - root.cellSize / 2) / pitch);
         return Math.max(0, Math.min(root.shownCount - 1, idx));
     }
 
-    // Focus a workspace by name; the name is Lua-quoted inside the dispatch expression.
+    // Focus a workspace by name, the name is Lua-quoted inside the dispatch expression.
     function focusWorkspace(wsName) {
         const quoted = wsName.replace(/\\/g, "\\\\").replace(/"/g, "\\\"");
         MatusLogger.log("Ws", "Clicked: " + wsName);
@@ -103,9 +95,8 @@ Item {
     Component.onCompleted: updateGroupOffset()
     onActiveWsNumberChanged: updateGroupOffset()
 
-    // Trailing index glides, follow lags, both
-    // stay frozen until the bar reveal animation finishes.
-    // These uses custom anim not in tokens
+    // Trailing glides
+    // These uses CUSTOM anim not in tokens
     Behavior on activeLead {
         enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
 
@@ -149,9 +140,7 @@ Item {
         color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
     }
 
-    // Hover affordance pill: trails the pointer
-    // between cells carrying a subtle primary state-layer tint; collapses
-    // back onto the active cell when the pointer leaves the row.
+    // Hover pill trails while hovering
     Rectangle {
         id: hoverPill
 
@@ -161,12 +150,8 @@ Item {
         height: root.cellSize
         radius: height / 2
         color: "transparent"
-        // Page math only holds for numbered workspaces
         visible: root.activeWsNumber >= 1 && root.activeWsIndex >= 0 && root.activeWsIndex < root.shownCount
 
-        // The tint is the pill's whole fill (no separate card beneath), so it
-        // runs ~2x the standard M3 hover layer to actually read on the
-        // container background.
         Rectangle {
             anchors.fill: parent
             radius: parent.radius
@@ -194,13 +179,10 @@ Item {
         height: root.cellSize
         radius: height / 2
         color: Theming.primary
-        // Page math only holds for numbered workspaces
         visible: root.activeWsNumber >= 1 && root.activeWsIndex >= 0 && root.activeWsIndex < root.shownCount
     }
 
-    // Horizontal lazy list of workspace cells — the trailing pills assume
-    // uniform cell width and fixed spacing, so the pager model stays fixed-size
-    // and only the names inside it change.
+    // Horizontal lazy list of workspace cells
     ListView {
         id: row
 
@@ -220,10 +202,7 @@ Item {
         delegate: WorkspaceCell {}
     }
 
-    // Pointer tracking surface: spans the whole
-    // widget so the hand cursor shows and hover tracking works everywhere —
-    // no dead zones between cells from hit-area rounding. NoButton keeps
-    // clicks with the cell areas and wheel with the outer scroll handler.
+    // Mouse area for hover tracking
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.NoButton
@@ -257,20 +236,17 @@ Item {
         height: root.cellSize
 
         onIsActiveChanged: applyShape()
-        // Page flips swap names under cells, so occupancy can change without an active flip
         onIsOccupiedChanged: applyShape()
         Component.onCompleted: applyShape()
 
-        // Morphing shape glyph — fun shape when active, square when occupied,
-        // circle when empty. The shape draws centered inside its box and the
-        // scale transform origins from the item center, so every state is
-        // concentric with the cell.
+        // Morphing shape , use the fun shape when active, square when occupied,
+        // circle when empty.
         MaterialShape {
             anchors.centerIn: parent
             implicitSize: cell.width
             scale: cell.shapeScale
             shape: cell.currentShape
-            color: cell.isActive ? Theming.primaryOn : cell.isOccupied ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint) : Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
+            color: cell.isActive ? Theming.primaryOn : cell.isOccupied ? Theming.withAlpha(Theming.surfaceVariantOn) : Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
 
             Behavior on color {
                 MatusBarColorAnimation {}
@@ -285,8 +261,7 @@ Item {
             }
         }
 
-        // Click hit area (oversized for easier targeting) — hover is
-        // owned by the root pointer area, which tracks it gap-free
+        // Click hit area (slightly oversized)
         MouseArea {
             anchors.fill: parent
             anchors.margins: -Math.round(4 * root.s)
