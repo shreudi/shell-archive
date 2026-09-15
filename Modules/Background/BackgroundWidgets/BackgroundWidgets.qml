@@ -43,12 +43,7 @@ Variants {
             right: true
         }
 
-        // No input mask on purpose
-
-        // Pure hover sink (gotchas §14) — keeps the delivery agent's
-        // hoveredLeafItemFound true so hover-enabled items materializing under
-        // a stationary cursor (At a Glance resize handle) never trigger the
-        // hover-synthesis epoch-timestamp poison. NoButton: hover only, no clicks.
+        // Pure hover sink
         MouseArea {
             anchors.fill: parent
             acceptedButtons: Qt.NoButton
@@ -80,18 +75,14 @@ Variants {
             sourceComponent: BackgroundVisualiser {}
         }
 
-        // Movable desktop widgets canvas (end4 WidgetCanvas-style: widgets report drag
-        // state and center-snap proximity here via findCanvas)
+        // Movable desktop widgets canvas (anchored not dragable)
         Item {
             id: gridCanvas
 
             readonly property bool isWidgetCanvas: true
-            // Single source of truth for the arrange grid; the wrapper snaps
-            // to it and the overlay renders it
             readonly property int gridSize: 24
             property bool dragging: false
-            // Runtime-only lock (right-click a widget to toggle); not persisted
-            property bool locked: false
+            property bool locked: true
             property bool centerXActive: false
             property bool centerYActive: false
 
@@ -107,7 +98,7 @@ Variants {
             anchors.fill: parent
             visible: canvasWindow.isPrimary
 
-            // Analog clock widget — NOT anchored
+            // Analog clock widget (dragable)
             Loader {
                 id: analogClockWidget
 
@@ -127,7 +118,7 @@ Variants {
                 }
             }
 
-            // Digital clock widget — NOT anchored
+            // Digital clock widget (dragable)
             Loader {
                 id: digitalClockWidget
 
@@ -147,7 +138,7 @@ Variants {
                 }
             }
 
-            // At a glance widget — NOT anchored
+            // At a glance widget (dragable)
             Loader {
                 id: atAGlanceWidget
 
@@ -172,7 +163,7 @@ Variants {
                 }
             }
 
-            // Weather card widget — NOT anchored
+            // Weather card widget (dragable)
             Loader {
                 id: weatherWidget
 
@@ -198,7 +189,7 @@ Variants {
                 }
             }
 
-            // Weather pill widget — NOT anchored
+            // Weather pill widget (dragable)
             Loader {
                 id: weatherPillWidget
 
