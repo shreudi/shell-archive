@@ -194,4 +194,11 @@ Item {
         description: "Toggle emoji picker"
         onPressed: toggleDrawers(drawers => drawers.toggleCommand("emoji"))
     }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "wallpaperCarousel"
+        description: "Toggle wallpaper carousel"
+        onPressed: toggleDrawers(drawers => drawers.toggleCommand("wallpaper"))
+    }
 }

@@ -151,6 +151,15 @@ Item {
         Quickshell.execDetached(["sh", "-c", "rm -rf /tmp/matushell/cliphist-image/"]);
     }
 
+    // Wide views (e.g. the wallpaper carousel) widen the drawer past the
+    // dock-panel default; views without implicitWidth keep the current width.
+    implicitWidth: {
+        let w = Theming.dockPanelWidth - 2 * Theming.panelPaddingLg;
+        if (commandLoader.active && commandLoader.item && commandLoader.item.implicitWidth > w)
+            w = commandLoader.item.implicitWidth;
+        return w;
+    }
+
     implicitHeight: {
         let contentH = 0;
         if (commandLoader.active && commandLoader.item)
@@ -175,7 +184,7 @@ Item {
 
         KeyHint {
             key: "Enter"
-            label: root.activeCommand ? "Copy" : (root.mode === "commands" ? "Select" : "Open")
+            label: root.activeCommand ? (root.mode === "wallpaper" ? "Apply" : "Copy") : (root.mode === "commands" ? "Select" : "Open")
         }
 
         KeyHint {

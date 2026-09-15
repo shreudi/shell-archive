@@ -1,0 +1,311 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Effects
+import Qt.labs.folderlistmodel
+import qs.Core
+import qs.Services
+import qs.Components.Animations
+import qs.Components.Shapes
+import qs.Components.Visual
+
+// Wallpaper carousel — horizontal center-snap carousel of thumbnails from the
+// active wallpaper directory (caelestia-style). ↑↓/wheel browse, Enter or
+// click on the centered item applies it. First launcher view with its own
+// implicitWidth — the whole drawer widens to fit the carousel row.
+Item {
+    id: root
+
+    // --- Public API ---
+    property string filterText: ""
+
+    // --- Local State ---
+    property string searchQuery: ""
+    // Seeds the selection to the applied wallpaper once, on the first listing.
+    property bool indexSeeded: false
+    readonly property int thumbWidth: Math.round(300 * Theming.paddingMultiplier)
+    readonly property int thumbHeight: Math.round(thumbWidth * 9 / 16)
+    // Odd count so there is always a centered item (center + 2 peeks per side).
+    readonly property int visibleCount: 5
+    readonly property int edgePad: Math.max(0, Math.round((carousel.width - root.thumbWidth) / 2) - carousel.spacing)
+
+    signal closeRequested
+
+    // --- View Contract ---
+    function refresh() {
+        searchDebounce.stop();
+        searchQuery = filterText.trim();
+    }
+
+    function selectUp() {
+        carousel.decrementCurrentIndex();
+    }
+
+    function selectDown() {
+        carousel.incrementCurrentIndex();
+    }
+
+    function activateCurrent() {
+        if (carousel.count === 0)
+            return;
+        MatusWallpaperService.applyWallpaper(wallModel.get(carousel.currentIndex, "fileUrl"));
+        MatusLogger.log("Launcher", "Applied wallpaper from carousel");
+        closeRequested();
+    }
+
+    onFilterTextChanged: searchDebounce.schedule()
+
+    implicitWidth: visibleCount * thumbWidth + (visibleCount - 1) * Theming.spacingMd
+    implicitHeight: thumbHeight
+
+    // Debounces keystrokes before re-filtering (same pattern as the Hub picker).
+    MatusDebounce {
+        id: searchDebounce
+
+        interval: 150
+        onTriggered: root.searchQuery = root.filterText.trim()
+    }
+
+    // Center-snapping thumbnail carousel.
+    ListView {
+        id: carousel
+
+        anchors.fill: parent
+        clip: true
+        orientation: ListView.Horizontal
+        spacing: Theming.spacingMd
+        boundsBehavior: Flickable.StopAtBounds
+        snapMode: ListView.SnapToItem
+        highlightRangeMode: ListView.StrictlyEnforceRange
+        highlightMoveDuration: 150
+        preferredHighlightBegin: (width - root.thumbWidth) / 2
+        preferredHighlightEnd: preferredHighlightBegin
+        model: FolderListModel {
+            id: wallModel
+
+            folder: MatusWallpaperService.effectiveDirectory
+            nameFilters: {
+                const exts = ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.avif"];
+                const q = root.searchQuery;
+                if (q === "")
+                    return exts;
+                return exts.map(e => "*" + q + "*" + e);
+            }
+            showDirs: false
+            showDotAndDotDot: false
+            caseSensitive: false
+            sortCaseSensitive: false
+            onCountChanged: {
+                if (root.indexSeeded || count === 0)
+                    return;
+                root.indexSeeded = true;
+                const idx = indexOf(MatusWallpaperService.currentPath);
+                carousel.currentIndex = idx >= 0 ? idx : 0;
+            }
+        }
+
+        delegate: Item {
+            id: wpCard
+
+            required property url fileUrl
+            required property string fileName
+            required property int index
+
+            readonly property bool isCurrent: ListView.isCurrentItem
+
+            width: root.thumbWidth
+            height: root.thumbHeight
+            z: isCurrent ? 2 : 1
+            scale: isCurrent ? 1.0 : 0.8
+
+            Behavior on scale {
+                MatusAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+
+            // Thumbnail card — check chip marks the applied wallpaper. Image is
+            // rounded via the MultiEffect mask (Hub picker pattern).
+            Rectangle {
+                id: thumb
+
+                anchors.top: parent.top
+                width: parent.width
+                height: root.thumbHeight
+                radius: Theming.radiusMd
+                color: Theming.surfaceContainerHigh
+
+                Rectangle {
+                    id: thumbMask
+
+                    anchors.fill: parent
+                    radius: thumb.radius
+                    visible: false
+                    layer.enabled: true
+                }
+
+                Item {
+                    id: thumbImageLayer
+
+                    anchors.fill: parent
+                    layer.enabled: true
+                    layer.effect: MultiEffect {
+                        maskEnabled: true
+                        maskSource: thumbMask
+                        maskThresholdMin: 0.5
+                        maskSpreadAtMin: 1.0
+                    }
+
+                    Image {
+                        id: thumbImage
+
+                        anchors.fill: parent
+                        source: MatusWallpaperService.thumbUrl(wpCard.fileUrl)
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        sourceSize.width: 400
+                        sourceSize.height: 400
+                        onStatusChanged: if (status === Image.Error) {
+                            source = wpCard.fileUrl;
+                            MatusWallpaperService.ensureThumb(wpCard.fileUrl);
+                        }
+                    }
+                }
+
+                MaterialLoadingIndicator {
+                    anchors.centerIn: parent
+                    implicitSize: Math.min(thumb.width, thumb.height) - Theming.spacingMd
+                    loading: thumbImage.status === Image.Loading
+                    visible: loading
+                }
+
+                Rectangle {
+                    anchors.top: parent.top
+                    anchors.right: parent.right
+                    anchors.margins: Theming.spacingSm
+                    width: Math.round(Theming.iconCircleSize * 0.75)
+                    height: width
+                    radius: width / 2
+                    color: Theming.primaryContainer
+                    visible: wpCard.isCurrent
+
+                    MatusIcon {
+                        anchors.centerIn: parent
+                        text: "check"
+                        color: Theming.primaryContainerOn
+                        font.pixelSize: Theming.iconSizeSm
+                    }
+                }
+
+                // Filename pill (top-left) on the current wallpaper — Hub-picker style.
+                Rectangle {
+                    id: namePill
+
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.margins: Theming.spacingSm
+                    width: Math.min(nameText.implicitWidth + 2 * Theming.spacing, wpCard.width - 2 * Theming.spacing)
+                    implicitHeight: nameText.implicitHeight + 2 * Theming.spacingSm
+                    radius: height / 2
+                    color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
+                    opacity: wpCard.isCurrent ? 1.0 : 0.0
+                    visible: opacity > 0.01
+
+                    Behavior on opacity {
+                        MatusAnim {
+                            type: MatusAnim.FastEffects
+                        }
+                    }
+
+                    Text {
+                        id: nameText
+
+                        anchors.fill: parent
+                        anchors.leftMargin: Theming.spacing
+                        anchors.rightMargin: Theming.spacing
+                        verticalAlignment: Text.AlignVCenter
+                        text: wpCard.fileName
+                        elide: Text.ElideMiddle
+                        color: Theming.surfaceOn
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeSmaller
+                    }
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        if (wpCard.isCurrent) {
+                            root.activateCurrent();
+                        } else {
+                            carousel.currentIndex = wpCard.index;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Leading/trailing spacers so first/last results center like the rest.
+        header: Item {
+            width: root.edgePad
+            height: 1
+        }
+
+        footer: Item {
+            width: root.edgePad
+            height: 1
+        }
+
+        // Horizontal Flickable ignores the vertical mouse wheel (gotchas.md §16).
+        WheelHandler {
+            id: wheel
+
+            property real accum: 0
+
+            onWheel: event => {
+                wheel.accum += event.angleDelta.y + event.angleDelta.x;
+                while (wheel.accum <= -120) {
+                    carousel.incrementCurrentIndex();
+                    wheel.accum += 120;
+                }
+                while (wheel.accum >= 120) {
+                    carousel.decrementCurrentIndex();
+                    wheel.accum -= 120;
+                }
+                event.accepted = true;
+            }
+        }
+    }
+
+    // Empty state — manager disabled, empty directory, or no search matches.
+    Column {
+        id: emptyState
+
+        anchors.centerIn: parent
+        spacing: Theming.spacingSm
+        visible: carousel.count === 0
+
+        MatusIcon {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: root.searchQuery !== "" ? "search_off" : "wallpaper"
+            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+            font.pixelSize: Theming.iconSizeXXl
+        }
+
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: {
+                if (!MatusConfig.wallpaper.enabled)
+                    return "Wallpaper manager is disabled";
+                if (root.searchQuery !== "")
+                    return "No wallpapers match \"" + root.searchQuery + "\"";
+                return "No wallpapers found in\n" + MatusWallpaperService.effectiveDirectory;
+            }
+            horizontalAlignment: Text.AlignHCenter
+            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+            font.family: Theming.fontFamily
+            font.pixelSize: Theming.fontSizeSmall
+        }
+    }
+}

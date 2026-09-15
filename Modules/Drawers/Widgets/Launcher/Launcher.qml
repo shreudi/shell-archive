@@ -55,6 +55,7 @@ Item {
     }
 
     implicitHeight: launcherContent.implicitHeight + topMargin + bottomMargin
+    implicitWidth: launcherContent.implicitWidth + 2 * Theming.panelPaddingLg
     focus: true
 
     // Launcher UI content — search field, results list, and command views.
