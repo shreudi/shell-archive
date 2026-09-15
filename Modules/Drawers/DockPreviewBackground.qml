@@ -39,9 +39,9 @@ Item {
 
         layer.enabled: true
         layer.smooth: true
-        x: Math.round(root.contentX - root.cornerRadius + 1)
+        x: Math.round(root.contentX - root.cornerRadius)
         y: Math.round(root.contentY + 1)
-        width: root.contentWidth + 2 * root.cornerRadius - 2
+        width: root.contentWidth + 2 * root.cornerRadius
         height: root.contentHeight + 1
 
         // Connected-mode card (single Clipping Rect body + RoundCorners sdf)
@@ -58,13 +58,13 @@ Item {
                     "x": 0,
                     "y": parent.height - root.cornerRadius,
                     "size": root.cornerRadius,
-                    "corner": RoundCorner.CornerEnum.BottomRight
+                    "corner": MatusConcavedCard.CornerEnum.BottomRight
                 },
                 {
                     "x": parent.width - root.cornerRadius,
                     "y": parent.height - root.cornerRadius,
                     "size": root.cornerRadius,
-                    "corner": RoundCorner.CornerEnum.BottomLeft
+                    "corner": MatusConcavedCard.CornerEnum.BottomLeft
                 }
             ]
         }

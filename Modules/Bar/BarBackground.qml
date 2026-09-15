@@ -97,13 +97,13 @@ Item {
                         "x": 0,
                         "y": root.topThickness - 1,
                         "size": Theming.bulgeSizeSm,
-                        "corner": RoundCorner.CornerEnum.TopRight
+                        "corner": MatusConcavedCard.CornerEnum.TopRight
                     },
                     {
                         "x": width - Theming.bulgeSizeSm,
                         "y": root.topThickness - 1,
                         "size": Theming.bulgeSizeSm,
-                        "corner": RoundCorner.CornerEnum.TopLeft
+                        "corner": MatusConcavedCard.CornerEnum.TopLeft
                     }
                 ]
             }

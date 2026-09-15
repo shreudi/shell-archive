@@ -77,13 +77,13 @@ Item {
                         "x": 0,
                         "y": parent.height - root.roundedCornerRadius,
                         "size": root.roundedCornerRadius,
-                        "corner": RoundCorner.CornerEnum.BottomRight
+                        "corner": MatusConcavedCard.CornerEnum.BottomRight
                     },
                     {
                         "x": parent.width - root.roundedCornerRadius,
                         "y": parent.height - root.roundedCornerRadius,
                         "size": root.roundedCornerRadius,
-                        "corner": RoundCorner.CornerEnum.BottomLeft
+                        "corner": MatusConcavedCard.CornerEnum.BottomLeft
                     }
                 ]
             }

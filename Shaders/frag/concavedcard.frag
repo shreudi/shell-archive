@@ -14,7 +14,7 @@ layout(std140, binding = 0) uniform buf {
     vec4 bodyRadii; // tl, tr, br, bl
     vec4 fillCol; // straight (non-premultiplied) rgba
     vec4 filBox0; // fillet box x0, y0, x1, y1 (wall side pre-extended by QML)
-    vec4 filArc0; // arc center x/y, radius; radius < 0 = fillet off
+    vec4 filArc0; // arc center x/y, radius; radius <= 0 = fillet off
     vec4 filBox1;
     vec4 filArc1;
     vec4 filBox2;
@@ -42,7 +42,7 @@ float bodyCov(vec2 p) {
 
 // Concave fillet
 float filletCov(vec2 p, vec4 box, vec4 arc) {
-    if (arc.z < 0.0)
+    if (arc.z <= 0.0)
         return 0.0;
     vec2 dB = max(box.xy - p, p - box.zw);
     float boxD = length(max(dB, vec2(0.0))) + min(max(dB.x, dB.y), 0.0);

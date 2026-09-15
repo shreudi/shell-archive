@@ -69,29 +69,29 @@ Item {
                         "x": 0,
                         "y": 0,
                         "size": r,
-                        "corner": RoundCorner.CornerEnum.TopRight
+                        "corner": MatusConcavedCard.CornerEnum.TopRight
                     });
                 if (connectedBg.flareRight)
                     fs.push({
                         "x": width - r,
                         "y": 0,
                         "size": r,
-                        "corner": RoundCorner.CornerEnum.TopLeft
+                        "corner": MatusConcavedCard.CornerEnum.TopLeft
                     });
                 // In Hugging mode add one extra RoundCorner below the popout
                 if (p.isRight && p.isBarHugging)
                     fs.push({
                         "x": width - r,
-                        "y": parent.height - connectedBg.bottomInset - 2,
+                        "y": parent.height - connectedBg.bottomInset,
                         "size": r,
-                        "corner": RoundCorner.CornerEnum.TopRight
+                        "corner": MatusConcavedCard.CornerEnum.TopRight
                     });
                 if (p.isLeft && p.isBarHugging)
                     fs.push({
                         "x": 0,
-                        "y": parent.height - connectedBg.bottomInset - 2,
+                        "y": parent.height - connectedBg.bottomInset,
                         "size": r,
-                        "corner": RoundCorner.CornerEnum.TopLeft
+                        "corner": MatusConcavedCard.CornerEnum.TopLeft
                     });
                 return fs;
             }
