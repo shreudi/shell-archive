@@ -8,8 +8,9 @@ import qs.Core
 import qs.Services
 
 // Per-screen wallpaper renderer on the bottommost Wayland layer.
-// Dual-Image cross-fade with random transition modes,
-// hosted on an oversized plane that pans with workspaces/panels for parallax.
+// Each wallpaper change layers a fresh Image on top that fades in once decoded
+// (caelestia-style create-on-top), hosted on an oversized plane that pans with
+// workspaces/panels for parallax.
 // Recolor is triggered separately by MatusWallpaperService.applyWallpaper.
 Variants {
     id: root
@@ -29,16 +30,23 @@ Variants {
 
         // Empty until config loads so the bundled default isn't shown when a saved
         // path exists (avoids default→saved wallpaper flash at boot).
+        // Live carousel preview (MatusWallpaperService.previewPath) overrides the
+        // applied wallpaper; clearing it crossfades back with no matugen run.
         property string currentPath: {
             if (!MatusConfig.configLoaded)
                 return "";
+            if (MatusWallpaperService.previewPath.length > 0)
+                return MatusWallpaperService.previewPath;
             if (MatusConfig.wallpaper.path.length > 0)
                 return MatusConfig.wallpaper.path;
             return defaultWallpaper;
         }
         readonly property url defaultWallpaper: Qt.resolvedUrl("../../assets/wallpaper/matushell.png")
-        property string currentTransitionMode: "fade"
         readonly property var transitionModes: ["fade", "zoomIn", "zoomOut"]
+        // Newest wallpaper layer. Older layers self-destruct once a newer one is
+        // Ready — a fresh Image per change means its Ready can never be mistaken
+        // for a previous source's (the race the old dual-layer swap had).
+        property var currentLayer: null
 
         // --- Parallax State ---
 
@@ -108,22 +116,20 @@ Variants {
             return mode === "zoomIn" ? 0.9 : mode === "zoomOut" ? 1.1 : 1.0;
         }
 
-        // Swap to the hidden image layer: set source, then crossfade once decoded
-        // (immediately if cached, otherwise after statusChanged fires Ready).
-        function crossfadeTo(image) {
-            const anim = image === wallpaper1 ? transAnim1 : transAnim2;
-            image.source = currentPath;
-            if (image.status === Image.Ready) {
-                anim.restart();
+        // Layer the current wallpaper on a fresh Image; it fades in on top once
+        // its own decode fires Ready, and superseded layers self-destruct.
+        function showCurrent() {
+            if (currentPath === "" || currentPath === undefined)
                 return;
-            }
-            const conn = status => {
-                if (image.status === Image.Ready) {
-                    anim.restart();
-                    image.statusChanged.disconnect(conn);
-                }
-            };
-            image.statusChanged.connect(conn);
+            // Carousel previews always fade — zoom transitions on every scroll
+            // step are nauseating; the user's configured transition only applies
+            // to real wallpaper changes.
+            const mode = MatusWallpaperService.previewPath.length > 0 ? "fade" : resolveTransitionMode();
+            currentLayer = wallpaperLayerComp.createObject(staticWallpaperContainer, {
+                "source": currentPath,
+                "fallbackSource": defaultWallpaper,
+                "startScale": scaleForMode(mode)
+            });
         }
 
         // Recompute-and-latch handlers: classify first (nudge release -> slow
@@ -157,20 +163,14 @@ Variants {
             right: true
         }
         Component.onCompleted: {
-            wallpaper1.source = currentPath;
+            showCurrent();
             // Seed the release classifiers: a window spawned mid-popout (hotplug)
             // must not misclassify its first close as a non-settle.
             parallaxPrevNudgeX = parallaxNudgeX;
             parallaxPrevNudgeY = parallaxNudgeY;
         }
 
-        onCurrentPathChanged: {
-            if (currentPath === "" || currentPath === undefined)
-                return;
-
-            currentTransitionMode = resolveTransitionMode();
-            crossfadeTo(wallpaper1.visible ? wallpaper2 : wallpaper1);
-        }
+        onCurrentPathChanged: showCurrent()
 
         // Fallback behind the wallpaper (loading, decode error, no image picked yet).
         Rectangle {
@@ -181,8 +181,8 @@ Variants {
             z: -1
         }
 
-        // Dual image layers on an oversized, pannable plane: x/y pans across the
-        // overscan slack while crossfades compose on the images inside. Curves must
+        // Wallpaper layers on an oversized, pannable plane: x/y pans across the
+        // overscan slack while entrance fades compose on the images inside. Curves must
         // be non-overshoot (overshoot reveals wallpaper edges), and Behaviors only
         // run while parallax is active so toggling the feature snaps, not animates.
         Item {
@@ -245,96 +245,77 @@ Variants {
                 }
             }
 
-            WallpaperImage {
-                id: wallpaper1
-
-                fallbackSource: bgRoot.defaultWallpaper
-                visible: true
-                opacity: 1
-            }
-
-            WallpaperImage {
-                id: wallpaper2
-
-                fallbackSource: bgRoot.defaultWallpaper
-                visible: false
-                opacity: 0
-            }
+            // Created wallpaper layers stack here in creation order — the
+            // newest paints on top while its entrance runs.
         }
 
-        CrossfadeAnimation {
-            id: transAnim1
+        // Component wrapper so showCurrent() can instantiate the layer
+        // dynamically. Lives inside bgRoot — a direct Variants child would be
+        // re-templated per screen (with modelData injected) instead of hosted.
+        Component {
+            id: wallpaperLayerComp
 
-            incoming: wallpaper1
-            outgoing: wallpaper2
-            startScale: bgRoot.scaleForMode(bgRoot.currentTransitionMode)
-        }
-
-        CrossfadeAnimation {
-            id: transAnim2
-
-            incoming: wallpaper2
-            outgoing: wallpaper1
-            startScale: bgRoot.scaleForMode(bgRoot.currentTransitionMode)
+            WallpaperLayer {}
         }
     }
 
-    // Wallpaper layer with built-in fallback to the bundled default on decode error.
-    component WallpaperImage: Image {
-        id: wallpaperImage
+    // One fresh Image per wallpaper change: fades in on top once decoded, with an
+    // optional zoom entrance; superseded layers self-destruct shortly after the
+    // newest one is Ready (studied from caelestia's Wallpaper.qml — a fresh Image
+    // per change means its Ready can never be mistaken for an older source,
+    // unlike swapping sources on shared layers). Fallback to the bundled default
+    // on decode error.
+    component WallpaperLayer: Image {
+        id: wpLayer
 
+        // --- Public API ---
         required property url fallbackSource
+        // Zoom entrance start: 0.9 zoomIn / 1.1 zoomOut / 1.0 plain fade.
+        required property real startScale
 
         anchors.fill: parent
         fillMode: Image.PreserveAspectCrop
-        z: 1
-        scale: 1.0
-        onStatusChanged: if (status === Image.Error && source !== wallpaperImage.fallbackSource)
-            source = wallpaperImage.fallbackSource
-    }
-
-    // Hardcoded transition timings (500ms opacity OutCubic, 700ms spatial OutExpo).
-    // Intentionally not tokenized — unique to wallpaper crossfade, only appears here.
-    // Raises `incoming` above `outgoing`, animates opacity + zoom scale, resets `outgoing`.
-    component CrossfadeAnimation: SequentialAnimation {
-        id: crossfade
-
-        required property Item incoming
-        required property Item outgoing
-        // Zoom start scale: 0.9 zoomIn / 1.1 zoomOut / 1.0 plain fade.
-        required property real startScale
-
-        ScriptAction {
-            script: {
-                crossfade.incoming.visible = true;
-                crossfade.incoming.z = 2;
-                crossfade.outgoing.z = 1;
-            }
+        // Async decode is mandatory — layers swap on every carousel step, and a
+        // synchronous full-res decode stalls the whole QML thread.
+        asynchronous: true
+        opacity: 0
+        onStatusChanged: {
+            if (status === Image.Error && source !== fallbackSource)
+                source = fallbackSource;
+            else if (status === Image.Ready)
+                enterAnim.restart();
         }
+
+        // Hardcoded entrance timings (500ms opacity OutCubic, 700ms zoom OutExpo)
+        // — unique to the wallpaper crossfade, intentionally not tokenized.
         ParallelAnimation {
+            id: enterAnim
+
             NumberAnimation {
-                target: crossfade.incoming
+                target: wpLayer
                 property: "opacity"
                 from: 0
                 to: 1
                 duration: 500
                 easing.type: Easing.OutCubic
             }
+
             NumberAnimation {
-                target: crossfade.incoming
+                target: wpLayer
                 property: "scale"
-                from: crossfade.startScale
+                from: wpLayer.startScale
                 to: 1.0
                 duration: 700
                 easing.type: Easing.OutExpo
             }
         }
-        ScriptAction {
-            script: {
-                crossfade.outgoing.visible = false;
-                crossfade.outgoing.opacity = 0;
-                crossfade.outgoing.scale = 1.0;
-            }
+
+        // Superseded layer: linger only until the newest layer is Ready, then
+        // clear out after its entrance has visibly completed.
+        Timer {
+            running: bgRoot.currentLayer !== null && bgRoot.currentLayer !== wpLayer && bgRoot.currentLayer.status === Image.Ready
+            interval: 750
+            onTriggered: wpLayer.destroy()
         }
     }
 }

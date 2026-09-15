@@ -126,6 +126,13 @@ Item {
         return false;
     }
 
+    // Asks the active view to revert its live wallpaper preview (launcher
+    // closing without a selection; view swap is covered by onDestruction).
+    function stopPreview() {
+        if (commandLoader.item && commandLoader.item.stopPreview)
+            commandLoader.item.stopPreview();
+    }
+
     Keys.onDownPressed: function (event) {
         if (commandLoader.item && commandLoader.item.selectDown) {
             commandLoader.item.selectDown();

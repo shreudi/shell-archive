@@ -101,7 +101,7 @@ A command view must (documented in the `LauncherContent.qml` header):
 *   declare `filterText` (bound to the search text by `commandLoader.onLoaded`) and `implicitHeight`;
 *   optionally declare `implicitWidth` to widen the drawer past `Theming.dockPanelWidth` (height-only views skip it — the drawer stays at the dock-panel width);
 *   emit `closeRequested` when an entry is activated;
-*   implement `refresh()` (re-filter from current `filterText`) — the single contract entry point; `selectUp()`/`selectDown()`/`activateCurrent()` when list-based; optionally `deleteCurrent()` and a `commandActivated(cmd)` signal;
+*   implement `refresh()` (re-filter from current `filterText`) — the single contract entry point; `selectUp()`/`selectDown()`/`activateCurrent()` when list-based; optionally `deleteCurrent()`, a `commandActivated(cmd)` signal, and `stopPreview()` (live-preview cleanup — invoked on launcher close since retained views survive it; view swap is covered by the view's own `Component.onDestruction`);
 *   optionally declare `launcherContent` to receive the shared `LauncherContent` back-reference (ClipboardView uses it for the persistent `decodedImages` image cache).
 
 `LauncherContent.handleCommandActivated(cmd)` is the single decision point: `cmd.action` → run + close, otherwise → `switchToCommandMode`.

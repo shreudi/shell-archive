@@ -14,6 +14,10 @@ Item {
     // Service-level enable toggle. Set false by WallpaperIpc or Game Mode to unload wallpaper surfaces.
     property bool enabled: true
 
+    // Live carousel preview: WallpaperContent shows this instead of the applied
+    // wallpaper while set. Never persisted, never triggers a matugen run.
+    property string previewPath: ""
+
     // file:// URL, or "" when unset.
     readonly property string currentPath: MatusConfig.wallpaper.path
 
@@ -116,11 +120,37 @@ Item {
             return;
         }
         MatusConfig.wallpaper.path = "file://" + clean;
+        // Clear before the recolor so the background transitions preview → applied in one step.
+        previewPath = "";
         MatusMatugenService.startupRecolorDone = true; // an apply counts as the startup recolor
         Theming.clearModeOverride(); // clear session override so persisted preference applies
         updateCurrentLink(clean);
         MatusLogger.log("Wp", "Running color generator on \"" + clean + "\"");
         MatusMatugenService.recolor();
+    }
+
+    // Shows a wallpaper on the background without persisting or recoloring.
+    // Same-path calls are skipped so re-seeding never re-crossfades — compared
+    // against what's DISPLAYED (preview target, else applied), not the applied
+    // path, otherwise scrolling back to the applied card couldn't revert the
+    // active preview to it.
+    function startPreview(path) {
+        var clean = cleanPath(path);
+        if (!clean || clean.length === 0)
+            return;
+        var displayed = previewPath.length > 0 ? cleanPath(previewPath) : cleanPath(currentPath);
+        if (clean === displayed)
+            return;
+        previewPath = clean;
+        MatusLogger.log("Wp", "Previewing wallpaper: " + clean);
+    }
+
+    // Reverts the background to the applied wallpaper (Escape / launcher close).
+    function stopPreview() {
+        if (previewPath.length === 0)
+            return;
+        previewPath = "";
+        MatusLogger.log("Wp", "Stopped wallpaper preview");
     }
 
     // Case-insensitive, protocol-agnostic.

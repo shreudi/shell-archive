@@ -45,6 +45,21 @@ Item {
         carousel.incrementCurrentIndex();
     }
 
+    // Live-previews the centered wallpaper on the background (no matugen run).
+    function updatePreview() {
+        // Ignore index churn before the first listing seeds the selection — the
+        // ListView auto-selects index 0 mid-population, and previewing that
+        // transient would knock the background off the applied wallpaper.
+        if (!root.indexSeeded || carousel.count === 0)
+            return;
+        MatusWallpaperService.startPreview(wallModel.get(carousel.currentIndex, "fileUrl"));
+    }
+
+    // Launcher close path (view stays retained) — see LauncherContent.stopPreview.
+    function stopPreview() {
+        MatusWallpaperService.stopPreview();
+    }
+
     function activateCurrent() {
         if (carousel.count === 0)
             return;
@@ -54,6 +69,9 @@ Item {
     }
 
     onFilterTextChanged: searchDebounce.schedule()
+
+    // Mode switch / view swap destroys the instance — revert any preview.
+    Component.onDestruction: MatusWallpaperService.stopPreview()
 
     implicitWidth: visibleCount * thumbWidth + (visibleCount - 1) * Theming.spacingMd
     implicitHeight: thumbHeight
@@ -80,6 +98,7 @@ Item {
         highlightMoveDuration: 150
         preferredHighlightBegin: (width - root.thumbWidth) / 2
         preferredHighlightEnd: preferredHighlightBegin
+        onCurrentIndexChanged: root.updatePreview()
         model: FolderListModel {
             id: wallModel
 
@@ -101,6 +120,8 @@ Item {
                 root.indexSeeded = true;
                 const idx = indexOf(MatusWallpaperService.currentPath);
                 carousel.currentIndex = idx >= 0 ? idx : 0;
+                // No change event when the seed matches the auto-selected 0.
+                root.updatePreview();
             }
         }
 

@@ -17,6 +17,7 @@ Item {
 
     function close() {
         isOpen = false;
+        launcherContent.stopPreview();
         MatusLogger.log("Launcher", "Closed");
     }
 
