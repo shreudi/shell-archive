@@ -45,7 +45,7 @@ Item {
         height: root.contentHeight + 1
 
         // Connected-mode card (single Clipping Rect body + RoundCorners sdf)
-        MatusHugCard {
+        MatusConcavedCard {
             anchors.fill: parent
             color: Theming.surface
             connectBottom: true

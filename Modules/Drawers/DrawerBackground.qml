@@ -64,7 +64,7 @@ Item {
             anchors.bottom: parent.bottom
 
             // One SDF silhouette (SDF version of Clipping Rect + Two Rounded Rectangles)
-            MatusHugCard {
+            MatusConcavedCard {
                 anchors.fill: parent
                 color: Theming.surface
                 connectBottom: true

@@ -1,6 +1,6 @@
 #version 450
 
-// Hugging card (MatusHugCard): Basically a clipping rectangle with RoundedRect SDF concave next to the edges
+// Concaved card (MatusConcavedCard): Basically a clipping rectangle with RoundedRect SDF concave next to the edges
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;

@@ -48,7 +48,7 @@ Item {
         visible: root.hasOverlay && root.activeOverlay.isConnected
         anchors.fill: parent
 
-        MatusHugCard {
+        MatusConcavedCard {
             anchors.fill: parent
             color: Theming.surface
             connectTop: true

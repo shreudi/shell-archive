@@ -114,7 +114,7 @@ Behavior on height {
 
 Used for launcher drawers and panels that curve into the screen edge rather than using straight borders.
 
-> **Consumer note:** For full hugging silhouettes (body + concave flare fillets — bar waterdrop, drawer, dock preview, connected popouts) use `MatusHugCard` (`Components/Visual/MatusHugCard.qml`): one SDF shader draws the whole card, so no `ClippingRectangle`/`RoundCorner` pairing and no 1px seam overlaps are needed. `RoundCorner` remains for standalone concave corners (e.g. `ScreenCorners`). The raw path math below describes what the old `RoundCorner` pairing did internally.
+> **Consumer note:** For full concaved silhouettes (body + concave flare fillets — bar waterdrop, drawer, dock preview, connected popouts) use `MatusConcavedCard` (`Components/Visual/MatusConcavedCard.qml`): one SDF shader draws the whole card, so no `ClippingRectangle`/`RoundCorner` pairing and no 1px seam overlaps are needed. `RoundCorner` remains for standalone concave corners (e.g. `ScreenCorners`). The raw path math below describes what the old `RoundCorner` pairing did internally.
 
 ### 4.1 Path Structure (9 Segments Clockwise)
 1.  **Floor Start:** `PathMove` starting at `x = nomX - bulge`, `y = h` (extends below screen floor).

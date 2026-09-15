@@ -1,7 +1,7 @@
 import QtQuick
 import qs.Core
 
-// Single-silhouette hugging card: body + concave rounded corner using sdf
+// Single-silhouette concaved card: body + concave rounded corner using sdf
 // Corner semantics reuse RoundCorner.CornerEnum (0=TL 1=TR 2=BL 3=BR).
 
 Item {
@@ -60,6 +60,6 @@ Item {
 
         anchors.fill: parent
         blending: true
-        fragmentShader: Qt.resolvedUrl("../../Shaders/qsb/hugcard.frag.qsb")
+        fragmentShader: Qt.resolvedUrl("../../Shaders/qsb/concavedcard.frag.qsb")
     }
 }

@@ -81,9 +81,9 @@ Item {
             // same as drawer use clipping to hide it
             clip: true
 
-            // Full-height hug card pinned at the top of the animated clip —
+            // Full-height concaved card pinned at the top of the animated clip —
             // the shape never moves. The clipping hides it when hiding.
-            MatusHugCard {
+            MatusConcavedCard {
                 width: parent.width
                 height: root.barContentHeight
                 color: root.barColor
