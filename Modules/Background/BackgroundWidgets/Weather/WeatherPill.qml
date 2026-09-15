@@ -61,12 +61,10 @@ Item {
         z: 1
     }
 
-    // Icon slot
-    Item {
-        id: iconSlot
-
-        width: 110
-        height: 110
+    // Condition icon — Cookie9 disc, bottom-left
+    MaterialShape {
+        width: 100
+        height: 100
 
         anchors {
             left: parent.left
@@ -74,18 +72,15 @@ Item {
             margins: 24
         }
 
-        MaterialShape {
-            anchors.fill: parent
-            shape: MaterialShape.Shape.Cookie9Sided
-            color: root.accentColor
+        shape: MaterialShape.Shape.Cookie9Sided
+        color: root.accentColor
 
-            MatusIcon {
-                anchors.centerIn: parent
-                text: MatusWeatherService.iconName
-                fill: 1
-                color: root.accentColorOn
-                font.pixelSize: 50
-            }
+        MatusIcon {
+            anchors.centerIn: parent
+            text: MatusWeatherService.iconName
+            fill: 1
+            color: root.accentColorOn
+            font.pixelSize: 50
         }
     }
 }
