@@ -465,6 +465,8 @@ Item {
             // are pure JSON) — keep only the JSON object between the braces.
             var start = text.indexOf("{");
             var end = text.lastIndexOf("}");
+            if (start === -1 || end < start)
+                return null;
             parsed = JSON.parse(text.substring(start, end + 1));
             if (!parsed || typeof parsed !== "object")
                 return null;
@@ -698,7 +700,9 @@ Item {
                 if (MatusLogger.debug) {
                     // Matugen's real run stdout
                     var text = matugenProc.stdout.text;
-                    var chatter = (text.substring(0, text.indexOf("{")) + text.substring(text.lastIndexOf("}") + 1)).trim();
+                    var start = text.indexOf("{");
+                    var end = text.lastIndexOf("}");
+                    var chatter = (start !== -1 && end >= start ? text.substring(0, start) + text.substring(end + 1) : text).trim();
                     if (chatter.length > 0)
                         MatusLogger.log("Mat", chatter);
                 }
