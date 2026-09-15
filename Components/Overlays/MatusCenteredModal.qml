@@ -104,10 +104,16 @@ Item {
             right: true
         }
 
-        // Fullscreen click-outside catcher
-        MouseArea {
+        // Fullscreen dark scrim + click-outside catcher.
+        Rectangle {
             anchors.fill: parent
-            onClicked: root.closeRequested()
+            color: Theming.withAlpha(Theming.scrim, Theming.opacityScrim * root.openProgress)
+            visible: opacity > 0
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: root.closeRequested()
+            }
         }
 
         Item {
