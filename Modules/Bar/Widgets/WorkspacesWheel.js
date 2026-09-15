@@ -1,53 +1,46 @@
-// Returns the next workspace to activate based on scroll direction,
-// or null if no switch should occur. Filters to visible (active/occupied)
-// workspaces, finds the currently focused one, and wraps around.
-function nextVisibleWorkspace(allWorkspaces, delta) {
-    let visible = [];
-    for (let i = 0; i < allWorkspaces.length; ++i) {
-        let ws = allWorkspaces[i];
-        if (ws.id > -1 && (ws.active || (ws.toplevels?.values?.length ?? 0) > 0))
-            visible.push(ws);
-    }
-    if (visible.length === 0)
-        return null;
-
-    visible.sort((a, b) => a.id - b.id);
-
-    let idx = -1;
-    for (let i = 0; i < visible.length; ++i) {
-        if (visible[i].focused) {
-            idx = i;
-            break;
-        }
-    }
-    if (idx === -1)
-        return null;
-
-    let nextIdx;
-    if (delta > 0)
-        nextIdx = (idx - 1 + visible.length) % visible.length;
-    else if (delta < 0)
-        nextIdx = (idx + 1) % visible.length;
-    else
-        return null;
-
-    return visible[nextIdx];
+// Numeric value of a workspace name, NaN for named (non-numeric) workspaces.
+// Workspace name is Hyprland's canonical identifier — ids are stale after
+// renames and negative for named workspaces, so everything keys off names.
+function wsNumber(wsName) {
+  return parseInt(wsName, 10);
 }
 
-// Returns the workspace id adjacent to the focused one in scroll direction,
-// or null if no switch should occur. Unbounded upward — the widget wraps
-// display positions via its pager offset, not by clamping navigation.
-function nextSequentialWorkspaceId(allWorkspaces, delta) {
-    let focused = -1;
-    for (let i = 0; i < allWorkspaces.length; ++i) {
-        let ws = allWorkspaces[i];
-        if (ws.focused && ws.id > -1) {
-            focused = ws.id;
-            break;
-        }
-    }
-    if (focused === -1)
-        return null;
+// Returns the next visible workspace to activate based on scroll direction,
+// or null if no switch should occur. Visible = numbered workspace that is
+// active or occupied; ordered by number, wraps around.
+function nextVisibleWorkspace(allWorkspaces, delta) {
+  const visible = [];
+  for (let i = 0; i < allWorkspaces.length; ++i) {
+    const ws = allWorkspaces[i];
+    if (
+      !isNaN(wsNumber(ws.name)) &&
+      (ws.active || (ws.toplevels?.values?.length ?? 0) > 0)
+    )
+      visible.push(ws);
+  }
+  if (visible.length === 0) return null;
 
-    return Math.max(1, focused + (delta < 0 ? 1 : -1));
+  visible.sort((a, b) => wsNumber(a.name) - wsNumber(b.name));
+
+  const idx = visible.findIndex((ws) => ws.focused);
+  if (idx === -1) return null;
+
+  const nextIdx =
+    delta > 0
+      ? (idx - 1 + visible.length) % visible.length
+      : (idx + 1) % visible.length;
+  return visible[nextIdx];
+}
+
+// Returns the numbered workspace name adjacent to the focused one in scroll
+// direction, or null if the focused workspace is not numbered. Unbounded
+// upward — the widget wraps display positions via its pager offset.
+function nextSequentialWorkspaceName(allWorkspaces, delta) {
+  const focused = allWorkspaces.find((ws) => ws.focused);
+  if (!focused) return null;
+
+  const number = wsNumber(focused.name);
+  if (isNaN(number)) return null;
+
+  return String(Math.max(1, number + (delta < 0 ? 1 : -1)));
 }

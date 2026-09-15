@@ -19,27 +19,35 @@ Item {
     readonly property int pillPadV: Math.round(8 * s)
 
     // --- Workspace Data ---
-    // ponytail: map rebuilt on values change, O(N) total instead of O(M*N) per-dot scan
+    // Workspaces are keyed by name
     property var wsMap: {
         const map = {};
         const all = Hyprland.workspaces.values;
         for (let i = 0; i < all.length; i++)
-            map[all[i].id] = all[i];
+            map[all[i].name] = all[i];
         return map;
     }
 
-    property int maxWorkspaceId: {
-        let maxId = 0;
+    // Highest numbered workspace
+    property int maxWorkspaceNumber: {
+        let maxNumber = 0;
         const all = Hyprland.workspaces.values;
-        for (let i = 0; i < all.length; i++)
-            if (all[i].id > maxId)
-                maxId = all[i].id;
-        return maxId;
+        for (let i = 0; i < all.length; i++) {
+            const n = parseInt(all[i].name, 10);
+            if (!isNaN(n) && n > maxNumber)
+                maxNumber = n;
+        }
+        return maxNumber;
     }
 
-    // Material pager slots: never below wsMinCount, grows with real workspaces, hard-capped at 6.
-    // Min (always-visible floor) and max (pager wrap width) stay independent concerns.
-    readonly property int wsShownCount: Math.min(6, Math.max(MatusConfig.appearance.wsMinCount, root.maxWorkspaceId))
+    // Material mode always show a fixed number 6 workspace slots
+    readonly property int wsShownCount: Math.min(6, Math.max(MatusConfig.appearance.wsMinCount, root.maxWorkspaceNumber))
+
+    function focusWorkspace(wsName) {
+        const quoted = wsName.replace(/\\/g, "\\\\").replace(/"/g, "\\\"");
+        MatusLogger.log("Ws", "Focus: " + wsName);
+        Hyprland.dispatch("hl.dsp.focus({ workspace = \"" + quoted + "\" })");
+    }
 
     implicitWidth: MatusConfig.appearance.wsStyle === "material" ? materialView.implicitWidth : gnomeView.implicitWidth
     implicitHeight: MatusConfig.appearance.wsStyle === "material" ? materialView.implicitHeight : gnomeView.implicitHeight
@@ -69,23 +77,22 @@ Item {
             spacing: Math.round(6 * root.s)
 
             Repeater {
-                // Only create dots when this view is active — avoids keeping a
-                // second full set of reactive items alive on the bar hot path.
-                model: gnomeView.visible ? Math.max(MatusConfig.appearance.wsMinCount, root.maxWorkspaceId) : 0
+                // Only create this style when in gnome mode
+                model: gnomeView.visible ? Math.max(MatusConfig.appearance.wsMinCount, root.maxWorkspaceNumber) : 0
 
                 Rectangle {
                     id: wsDot
 
                     required property int index
-                    property int wsId: index + 1
+                    property string wsName: String(wsDot.index + 1)
 
-                    property var ws: root.wsMap[wsDot.wsId] || null
+                    property var ws: root.wsMap[wsDot.wsName] || null
 
-                    property bool isRelevant: ws ? (ws.id > -1 && (ws.active || (ws.toplevels && ws.toplevels.values && ws.toplevels.values.length > 0))) : false
+                    property bool isRelevant: ws ? (ws.active || (ws.toplevels && ws.toplevels.values && ws.toplevels.values.length > 0)) : false
                     property bool isActive: ws ? ws.active : false
                     property bool isOccupied: ws ? (!ws.active && ws.toplevels?.values?.length > 0) : false
 
-                    visible: wsId <= MatusConfig.appearance.wsMinCount || isRelevant
+                    visible: wsDot.index + 1 <= MatusConfig.appearance.wsMinCount || isRelevant
                     Layout.preferredWidth: visible ? (isActive ? Math.round(38 * root.s) : Math.round(8 * root.s)) : 0
                     Layout.preferredHeight: visible ? Math.round(8 * root.fs) : 0
                     Layout.alignment: Qt.AlignVCenter
@@ -110,10 +117,7 @@ Item {
                         anchors.margins: -Math.round(8 * root.s)
                         z: 2
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            MatusLogger.log("Ws", "Clicked: " + wsDot.wsId);
-                            Hyprland.dispatch("hl.dsp.focus({ workspace = " + wsDot.wsId + " })");
-                        }
+                        onClicked: root.focusWorkspace(wsDot.wsName)
                     }
 
                     Connections {
@@ -130,7 +134,7 @@ Item {
         }
     }
 
-    // Material-style workspace shapes view
+    // Material-style workspace shapes
     BarWidgets.MaterialWorkspaces {
         id: materialView
 
@@ -141,9 +145,7 @@ Item {
     }
 
     // Scroll-to-cycle workspaces (delegates the filtering/sort/wrap logic to WorkspacesWheel.js)
-    // Also carries the hand cursor: it sits topmost (z:1) over the widget, and
-    // every MouseArea registers an explicit cursor (Arrow by default) — so
-    // without a cursor here it would shadow the cursors of everything below.
+    // Also add cursor shape pointing hand
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.NoButton
@@ -151,14 +153,12 @@ Item {
         cursorShape: Qt.PointingHandCursor
 
         onWheel: wheel => {
-            // Material mode walks workspaces sequentially; display positions wrap via the pager offset
             if (MatusConfig.appearance.wsStyle === "material") {
-                const target = WheelHelper.nextSequentialWorkspaceId(Hyprland.workspaces.values, wheel.angleDelta.y);
-                if (!target)
+                const targetName = WheelHelper.nextSequentialWorkspaceName(Hyprland.workspaces.values, wheel.angleDelta.y);
+                if (!targetName)
                     return;
 
-                MatusLogger.log("Ws", "Scroll: " + target);
-                Hyprland.dispatch("hl.dsp.focus({ workspace = " + target + " })");
+                root.focusWorkspace(targetName);
                 return;
             }
 
