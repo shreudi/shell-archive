@@ -9,6 +9,7 @@ import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Components.Shapes
+import qs.Components.Sliders
 import qs.Components.Visual
 import qs.Modules.Hub.Components
 
@@ -302,6 +303,37 @@ HubPageBase {
         onToggled: {
             MatusConfig.wallpaper.parallaxEnabled = !MatusConfig.wallpaper.parallaxEnabled;
             MatusLogger.log("Set", "Wallpaper parallax: " + MatusConfig.wallpaper.parallaxEnabled);
+        }
+    }
+
+    MatusSliderRow {
+        enabled: MatusConfig.wallpaper.enabled
+        visible: MatusConfig.wallpaper.parallaxEnabled
+        first: false
+        last: false
+        connected: true
+        width: parent.width
+        iconName: "zoom_in"
+        title: "Parallax zoom"
+        subtitle: "Overall wallpaper overscan and zoom depth"
+        sliderVariant: MatusSlider.Variant.XXS
+        value: Math.round((MatusConfig.wallpaper.parallaxZoom - 1.0) * 100)
+        minValue: 0
+        maxValue: 10
+        unit: "%"
+        defaultValue: 7
+
+        onSliderValueChanged: newValue => {
+            let calculatedZoom = 1.0 + (newValue / 100.0);
+            if (Math.abs(MatusConfig.wallpaper.parallaxZoom - calculatedZoom) > 0.001) {
+                MatusConfig.wallpaper.parallaxZoom = calculatedZoom;
+                MatusLogger.log("Set", "Wallpaper parallax zoom: " + newValue + "%");
+            }
+        }
+
+        onResetClicked: () => {
+            MatusConfig.wallpaper.parallaxZoom = 1.07;
+            MatusLogger.log("Set", "Wallpaper parallax zoom reset to 7%");
         }
     }
 
