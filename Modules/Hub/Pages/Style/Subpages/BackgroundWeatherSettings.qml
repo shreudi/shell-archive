@@ -1,0 +1,153 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Layouts
+import qs.Core
+import qs.Components.Buttons
+import qs.Components.Rows
+import qs.Modules.Hub.Components
+
+// Weather settings — enable toggle, style switch (pill/card) and per-mode color rows. Inline section of BackgroundWidgetsSettings (not a sub-page).
+Column {
+    id: root
+
+    // --- Models ---
+    readonly property var weatherStyleModel: [
+        {
+            "text": "Pill",
+            "value": "pill"
+        },
+        {
+            "text": "Card",
+            "value": "card"
+        }
+    ]
+    readonly property bool cardMode: MatusConfig.backgroundWidgets.weather.enabled && MatusConfig.backgroundWidgets.weather.style === "card"
+    readonly property bool pillMode: MatusConfig.backgroundWidgets.weather.enabled && MatusConfig.backgroundWidgets.weather.style === "pill"
+    readonly property bool showExpandedToggle: root.cardMode && MatusConfig.backgroundWidgets.weather.card.sizeMode === "1x3"
+
+    // --- Index helpers ---
+    function weatherStyleIndex() {
+        var s = MatusConfig.backgroundWidgets.weather.style;
+        for (let i = 0; i < root.weatherStyleModel.length; i++) {
+            if (root.weatherStyleModel[i].value === s)
+                return i;
+        }
+        return 0;
+    }
+
+    // --- Bindings ---
+    Layout.fillWidth: true
+    spacing: Math.round(2 * Theming.spacingMultiplier)
+
+    // --- Rows ---
+    HubSectionHeader {
+        first: false
+        text: "Weather"
+    }
+
+    MatusToggleRow {
+        first: true
+        last: !MatusConfig.backgroundWidgets.weather.enabled
+        iconName: "partly_cloudy_day"
+        title: "Weather"
+        subtitle: "Desktop weather widget"
+        active: MatusConfig.backgroundWidgets.weather.enabled
+        checked: MatusConfig.backgroundWidgets.weather.enabled
+        onToggled: {
+            MatusConfig.backgroundWidgets.weather.enabled = !MatusConfig.backgroundWidgets.weather.enabled;
+            MatusLogger.log("Set", "Weather widget enabled: " + MatusConfig.backgroundWidgets.weather.enabled);
+        }
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.weather.enabled
+        first: false
+        last: false
+        interactive: false
+        iconName: "category"
+        title: "Style"
+        subtitle: "Compact pill or detailed card layout"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.weatherStyleModel
+                currentIndex: root.weatherStyleIndex()
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.weather.style = root.weatherStyleModel[index].value;
+                    MatusLogger.log("Set", "Weather widget style: " + root.weatherStyleModel[index].value);
+                }
+            }
+        ]
+    }
+
+    ColorPaletteGrid {
+        visible: root.cardMode
+        iconName: "palette"
+        title: "Card background"
+        subtitle: "Matugen role for the card surface"
+        model: Theming.singleRoles
+        currentKey: MatusConfig.backgroundWidgets.weather.card.backgroundColor
+        onPicked: function (value) {
+            MatusConfig.backgroundWidgets.weather.card.backgroundColor = value;
+            MatusLogger.log("Set", "Weather card background: " + value);
+        }
+    }
+
+    ColorPaletteGrid {
+        visible: root.cardMode
+        last: !root.showExpandedToggle
+        iconName: "palette"
+        title: "Card accent"
+        subtitle: "Matugen role for temperature, icons and highlights"
+        model: Theming.singleRoles
+        currentKey: MatusConfig.backgroundWidgets.weather.card.accentColor
+        onPicked: function (value) {
+            MatusConfig.backgroundWidgets.weather.card.accentColor = value;
+            MatusLogger.log("Set", "Weather card accent: " + value);
+        }
+    }
+
+    ColorPaletteGrid {
+        visible: root.pillMode
+        iconName: "palette"
+        title: "Pill background"
+        subtitle: "Matugen role for the pill surface"
+        model: Theming.singleRoles
+        currentKey: MatusConfig.backgroundWidgets.weather.pill.backgroundColor
+        onPicked: function (value) {
+            MatusConfig.backgroundWidgets.weather.pill.backgroundColor = value;
+            MatusLogger.log("Set", "Weather pill background: " + value);
+        }
+    }
+
+    ColorPaletteGrid {
+        visible: root.pillMode
+        last: true
+        iconName: "palette"
+        title: "Pill accent"
+        subtitle: "Matugen role for temperature and the condition icon"
+        model: Theming.singleRoles
+        currentKey: MatusConfig.backgroundWidgets.weather.pill.accentColor
+        onPicked: function (value) {
+            MatusConfig.backgroundWidgets.weather.pill.accentColor = value;
+            MatusLogger.log("Set", "Weather pill accent: " + value);
+        }
+    }
+
+    MatusToggleRow {
+        visible: root.showExpandedToggle
+        first: false
+        last: true
+        iconName: "open_in_full"
+        title: "Expanded metric grid"
+        subtitle: "Grow the card into a 2x3 six-tile grid"
+        active: MatusConfig.backgroundWidgets.weather.card.expanded
+        checked: MatusConfig.backgroundWidgets.weather.card.expanded
+        onToggled: {
+            MatusConfig.backgroundWidgets.weather.card.expanded = !MatusConfig.backgroundWidgets.weather.card.expanded;
+            MatusLogger.log("Set", "Weather card expanded: " + MatusConfig.backgroundWidgets.weather.card.expanded);
+        }
+    }
+}

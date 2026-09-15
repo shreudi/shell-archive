@@ -528,6 +528,24 @@ Item {
         return primary;
     }
 
+    // Readable on-color counterpart for a pickable background role (M3 pairing)
+    function roleOnColor(key) {
+        if (key === "primary")
+            return primaryOn;
+        if (key === "primaryContainer")
+            return primaryContainerOn;
+        if (key === "secondary")
+            return secondaryOn;
+        if (key === "tertiary")
+            return tertiaryOn;
+        if (key === "surface")
+            return surfaceOn;
+        if (key === "inverseSurface")
+            return inverseOnSurface;
+        MatusLogger.warn("Theme", "Unknown role on-color key: " + key + ", falling back to surfaceOn");
+        return surfaceOn;
+    }
+
     // --- Internal Functions ---
 
     // Scales RGB channels uniformly to darken/saturate container colors in light theme

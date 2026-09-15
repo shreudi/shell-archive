@@ -103,7 +103,7 @@ Singleton {
 
                 // id: 7
                 Component {
-                    WeatherSettings {}
+                    BarWeatherSettings {}
                 }
 
                 // id: 8

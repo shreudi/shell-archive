@@ -10,6 +10,7 @@ import qs.Modules.Background.BackgroundWidgets.AtAGlance as AtAGlanceWidgets
 import qs.Modules.Background.BackgroundWidgets.Clock
 import qs.Modules.Background.BackgroundWidgets.Components
 import qs.Modules.Background.BackgroundWidgets.Visualiser
+import qs.Modules.Background.BackgroundWidgets.Weather as WeatherWidgets
 
 // BackgroundWidgets — unified canvas for interactive desktop widgets and visualiser on WlrLayer.Bottom.
 Variants {
@@ -168,6 +169,52 @@ Variants {
                     }
 
                     AtAGlanceWidgets.AtAGlance {}
+                }
+            }
+
+            // Weather card widget — NOT anchored
+            Loader {
+                id: weatherWidget
+
+                active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.weather.enabled && MatusConfig.backgroundWidgets.weather.style === "card"
+
+                sourceComponent: BackgroundWidgetWrapper {
+                    initialX: MatusConfig.backgroundWidgets.weather.card.x > 0 ? MatusConfig.backgroundWidgets.weather.card.x : Math.round((canvasWindow.width - 420) / 2)
+                    initialY: MatusConfig.backgroundWidgets.weather.card.y > 0 ? MatusConfig.backgroundWidgets.weather.card.y : 144
+                    resizable: true
+
+                    onPositionCommitted: (newX, newY) => {
+                        MatusConfig.backgroundWidgets.weather.card.x = newX;
+                        MatusConfig.backgroundWidgets.weather.card.y = newY;
+                        MatusLogger.log("BgW", "Weather position committed: " + newX + ", " + newY);
+                    }
+
+                    onWidthResized: newWidth => {
+                        // Snap drag width to nearest card mode (132/276/420 + 12 gaps → midpoints 204/348)
+                        MatusConfig.backgroundWidgets.weather.card.sizeMode = newWidth < 204 ? "1x1" : (newWidth < 348 ? "1x2" : "1x3");
+                    }
+
+                    WeatherWidgets.Weather {}
+                }
+            }
+
+            // Weather pill widget — NOT anchored
+            Loader {
+                id: weatherPillWidget
+
+                active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.weather.enabled && MatusConfig.backgroundWidgets.weather.style === "pill"
+
+                sourceComponent: BackgroundWidgetWrapper {
+                    initialX: MatusConfig.backgroundWidgets.weather.pill.x > 0 ? MatusConfig.backgroundWidgets.weather.pill.x : Math.round((canvasWindow.width - 240) / 2)
+                    initialY: MatusConfig.backgroundWidgets.weather.pill.y > 0 ? MatusConfig.backgroundWidgets.weather.pill.y : 144
+
+                    onPositionCommitted: (newX, newY) => {
+                        MatusConfig.backgroundWidgets.weather.pill.x = newX;
+                        MatusConfig.backgroundWidgets.weather.pill.y = newY;
+                        MatusLogger.log("BgW", "Weather pill position committed: " + newX + ", " + newY);
+                    }
+
+                    WeatherWidgets.WeatherPill {}
                 }
             }
         }

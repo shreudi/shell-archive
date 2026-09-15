@@ -8,6 +8,7 @@ Text {
     property real fill: 0
     property int grad: Theming.fontIconGrad
 
+    renderType: Text.NativeRendering
     font.family: Theming.fontFamilyIcon
     font.hintingPreference: Font.PreferNoHinting
     font.variableAxes: ({

@@ -305,6 +305,26 @@ Item {
                     property string dateColor: "surface"
                     property string contentColor: "surface"
                 }
+
+                property JsonObject weather: JsonObject {
+                    property bool enabled: false
+                    property string style: "pill"
+                    property JsonObject card: JsonObject {
+                        property real x: 0
+                        property real y: 0
+                        property string sizeMode: "1x3"
+                        property bool expanded: false
+                        property string backgroundColor: "primaryContainer"
+                        property string accentColor: "primary"
+                    }
+
+                    property JsonObject pill: JsonObject {
+                        property real x: 0
+                        property real y: 0
+                        property string backgroundColor: "surface"
+                        property string accentColor: "primary"
+                    }
+                }
             }
 
             property JsonObject services: JsonObject {
