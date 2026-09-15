@@ -72,7 +72,7 @@ Variants {
         // Extra zoom (optional) when the launcher is opened.
         // Applied as a Scale transform, not width/height — animating size would
         // re-derive x/y every frame and make the pan Behaviors chase the zoom.
-        readonly property real parallaxExtraZoom: (MatusConfig.wallpaper.parallaxExtraZoom && parallaxIsBarScreen && MatusOverlays.drawersContent?.launcherActive === true) ? MatusConfig.wallpaper.parallaxExtraZoomAmount : 1.0
+        readonly property real parallaxExtraZoom: (parallaxActive && MatusConfig.wallpaper.parallaxExtraZoom && parallaxIsBarScreen && MatusOverlays.drawersContent?.launcherActive === true) ? MatusConfig.wallpaper.parallaxExtraZoomAmount : 1.0
 
         // Latched pan fractions: seeded by a binding, then written ONLY by the
         // recompute handlers below so the settle decision always precedes the pan.
