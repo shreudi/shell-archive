@@ -53,8 +53,7 @@ Item {
         anchors.bottomMargin: root.frameInset - 1
         anchors.horizontalCenter: parent.horizontalCenter
 
-        // standard hardware clipping handles the slicing smoothly
-        // without integer-snapping jitter from layer textures
+        // use clipping to hide
         clip: true
 
         Item {
@@ -64,8 +63,7 @@ Item {
             height: root.drawerShapeHeight
             anchors.bottom: parent.bottom
 
-            // One SDF silhouette: rounded-top body flaring into the screen
-            // bottom edge via bottom concave fillets — no seam overlaps.
+            // One SDF silhouette (SDF version of Clipping Rect + Two Rounded Rectangles)
             MatusHugCard {
                 anchors.fill: parent
                 color: Theming.surface

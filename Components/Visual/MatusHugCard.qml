@@ -1,9 +1,7 @@
 import QtQuick
 import qs.Core
 
-// Single-silhouette hugging card: rounded body + concave fillet flares drawn
-// by one SDF shader (Shaders/frag/hugcard.frag). Replaces the body +
-// RoundCorner fillet composition — one coverage pass, so no 1px seam overlaps.
+// Single-silhouette hugging card: body + concave rounded corner using sdf
 // Corner semantics reuse RoundCorner.CornerEnum (0=TL 1=TR 2=BL 3=BR).
 
 Item {
@@ -15,24 +13,17 @@ Item {
     property real topRightRadius: 0
     property real bottomLeftRadius: 0
     property real bottomRightRadius: 0
-    // Body rect inside this item; defaults to the full item bounds.
     property real bodyX: 0
     property real bodyY: 0
     property real bodyWidth: width
     property real bodyHeight: height
-    // Concave fillets: [{ x, y, size, corner }] — fillet box top-left, side
-    // length, RoundCorner.CornerEnum. Max 4; extras are dropped.
     property var fillets: []
-    // Edges sitting flush against another surface (bar, frame ring, screen
-    // floor). The body overruns 2px past them so the connection row renders
-    // fully opaque — no AA fade line where the old rectangles were hard-cut.
+    // to tuck them in depending on where it connects
     property bool connectTop: false
     property bool connectBottom: false
 
     // --- Uniform Mapping ---
-    // Bury the fillet's wall-side edge inside the body fill: two abutting AA
-    // edges would otherwise dip to 50% coverage — the seam the old 1px
-    // overlaps existed to prevent. 2px is enough to clear the ~1px AA band.
+    // Bury the fillet's wall-side edge inside the body fill: 2px is enough to clear the ~1px AA band.
     readonly property real _bodyCenterX: bodyX + bodyWidth / 2
 
     function filletVecs(i) {
@@ -41,8 +32,6 @@ Item {
         const f = fillets[i];
         const top = f.corner === RoundCorner.CornerEnum.TopLeft || f.corner === RoundCorner.CornerEnum.TopRight;
         const left = f.corner === RoundCorner.CornerEnum.TopLeft || f.corner === RoundCorner.CornerEnum.BottomLeft;
-        // Arc center mirrors the RoundCorner path: the box corner opposite
-        // to the fillet's own corner (TL fillet -> center at box bottom-right, etc).
         const cx = left ? f.x + f.size : f.x;
         const cy = top ? f.y + f.size : f.y;
         let bx0 = f.x;

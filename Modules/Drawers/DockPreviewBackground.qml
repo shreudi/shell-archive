@@ -44,8 +44,7 @@ Item {
         width: root.contentWidth + 2 * root.cornerRadius - 2
         height: root.contentHeight + 1
 
-        // One SDF silhouette: rounded-top body flaring into the dock via
-        // bottom concave fillets.
+        // Connected-mode card (single Clipping Rect body + RoundCorners sdf)
         MatusHugCard {
             anchors.fill: parent
             color: Theming.surface

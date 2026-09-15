@@ -39,7 +39,6 @@ Item {
         // --- Derived Overlay Geometry ---
         readonly property var popout: root.activeOverlay
         readonly property real filletSize: popout ? popout.roundedCornerRadius : 0
-        // Height eaten by the hugging-mode outer bottom corner as it grows in
         readonly property real bottomInset: popout ? popout.bottomCornerSize * popout.contentSpatialProgress : 0
         readonly property bool flareLeft: !!popout && (popout.isRight || popout.doubleRoundedCorners)
         readonly property bool flareRight: !!popout && (popout.isLeft || popout.doubleRoundedCorners)
@@ -59,6 +58,7 @@ Item {
             bottomLeftRadius: (connectedBg.popout && connectedBg.popout.isLeft && connectedBg.popout.isBarHugging) ? 0 : Theming.radiusLg
             bottomRightRadius: (connectedBg.popout && connectedBg.popout.isRight && connectedBg.popout.isBarHugging) ? 0 : Theming.radiusLg
             fillets: {
+                // In Normal connected popout two RoundCorner left and right
                 const p = connectedBg.popout;
                 if (!p)
                     return [];
@@ -78,7 +78,7 @@ Item {
                         "size": r,
                         "corner": RoundCorner.CornerEnum.TopLeft
                     });
-                // Extra concave fillets for hugging mode below the popout
+                // In Hugging mode add one extra RoundCorner below the popout
                 if (p.isRight && p.isBarHugging)
                     fs.push({
                         "x": width - r,

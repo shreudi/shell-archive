@@ -78,17 +78,11 @@ Item {
             height: (root.barContentHeight + Theming.bulgeSizeSm) * root.barRevealProgress
             x: (parent.width - width) / 2
             y: 0
-            // standard hardware clipping handles the slicing smoothly
-            // without integer-snapping jitter from layer textures
+            // same as drawer use clipping to hide it
             clip: true
 
             // Full-height hug card pinned at the top of the animated clip —
-            // the shape never moves. The traveling clip edge is the only
-            // animated geometry: it flattens the pill first and slices the
-            // bottom rounding only in the final stretch (jelly flattening).
-            // Flat top (flush with screen edge / hidden behind frame ring),
-            // rounded bottom forms the drop; flare wings connect to the ring
-            // inner edge.
+            // the shape never moves. The clipping hides it when hiding.
             MatusHugCard {
                 width: parent.width
                 height: root.barContentHeight
