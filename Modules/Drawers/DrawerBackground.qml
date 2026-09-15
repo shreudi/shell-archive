@@ -69,6 +69,7 @@ Item {
             MatusHugCard {
                 anchors.fill: parent
                 color: Theming.surface
+                connectBottom: true
                 bodyX: root.roundedCornerRadius
                 bodyWidth: width - 2 * root.roundedCornerRadius
                 topLeftRadius: root.drawerRadius

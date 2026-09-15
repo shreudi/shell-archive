@@ -23,6 +23,11 @@ Item {
     // Concave fillets: [{ x, y, size, corner }] — fillet box top-left, side
     // length, RoundCorner.CornerEnum. Max 4; extras are dropped.
     property var fillets: []
+    // Edges sitting flush against another surface (bar, frame ring, screen
+    // floor). The body overruns 2px past them so the connection row renders
+    // fully opaque — no AA fade line where the old rectangles were hard-cut.
+    property bool connectTop: false
+    property bool connectBottom: false
 
     // --- Uniform Mapping ---
     // Bury the fillet's wall-side edge inside the body fill: two abutting AA
@@ -53,7 +58,7 @@ Item {
         property real widthPx: width
         property real heightPx: height
         property vector4d fillCol: Qt.vector4d(root.color.r, root.color.g, root.color.b, root.color.a)
-        property vector4d bodyRect: Qt.vector4d(root.bodyX, root.bodyY, root.bodyWidth, root.bodyHeight)
+        property vector4d bodyRect: Qt.vector4d(root.bodyX, root.bodyY - (root.connectTop ? 2 : 0), root.bodyWidth, root.bodyHeight + (root.connectTop ? 2 : 0) + (root.connectBottom ? 2 : 0))
         property vector4d bodyRadii: Qt.vector4d(root.topLeftRadius, root.topRightRadius, root.bottomRightRadius, root.bottomLeftRadius)
         property vector4d filBox0: root.filletVecs(0)[0]
         property vector4d filArc0: root.filletVecs(0)[1]

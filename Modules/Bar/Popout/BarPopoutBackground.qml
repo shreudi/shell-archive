@@ -52,6 +52,7 @@ Item {
         MatusHugCard {
             anchors.fill: parent
             color: Theming.surface
+            connectTop: true
             bodyX: connectedBg.bodyX
             bodyWidth: parent.width - connectedBg.bodyX - (connectedBg.flareRight ? connectedBg.filletSize : 0)
             bodyHeight: parent.height - connectedBg.bottomInset

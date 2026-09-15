@@ -93,6 +93,7 @@ Item {
                 width: parent.width
                 height: root.barContentHeight
                 color: root.barColor
+                connectTop: true
                 bodyX: Theming.bulgeSizeSm
                 bodyWidth: width - 2 * Theming.bulgeSizeSm
                 bottomLeftRadius: root.barContentHeight / 2
