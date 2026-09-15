@@ -42,7 +42,11 @@ Item {
 
     // Trios are tied to the scheme type (invalidated on change).
     readonly property string trioKey: MatusConfig.wallpaper.matugenType
-    readonly property string quickshellColorsPath: MatusWallpaperService.cacheBase + "/matugen/quickshell.json"
+
+    // Internal palette file (Theming.qml watches it; custom generators get
+    // the same path via $output). Nothing external should read this — nvim
+    // consumes its own matugen template output instead (dots/matugen).
+    readonly property string palettePath: MatusWallpaperService.cacheDir + "/colors.json"
 
     // Live color-preview contract for the launcher carousel: non-empty while
     // a foreign wallpaper is previewed, or while a live source-colour dry run
@@ -417,7 +421,7 @@ Item {
         var gen = MatusConfig.wallpaper.generator;
         if (!custom || gen.length === 0)
             return cachedMatugenCommand(matugenProc.imagePath, "matugen image $image --source-color-index " + String(root.sourceIndex) + " -m " + Theming.effectiveMode + " -t " + MatusConfig.wallpaper.matugenType + " -j hex --old-json-output -q");
-        var cmd = gen.replace(/\$wallpaper/g, MatusWallpaperService.shq(matugenProc.imagePath)).replace(/\$mode/g, Theming.effectiveMode).replace(/\$output/g, MatusWallpaperService.shq(root.quickshellColorsPath));
+        var cmd = gen.replace(/\$wallpaper/g, MatusWallpaperService.shq(matugenProc.imagePath)).replace(/\$mode/g, Theming.effectiveMode).replace(/\$output/g, MatusWallpaperService.shq(root.palettePath));
         return ["sh", "-c", cmd];
     }
 
@@ -698,7 +702,7 @@ Item {
                 } else {
                     var palette = root.paletteFromDump(matugenProc.stdout.text);
                     if (palette) {
-                        quickshellColorsFile.setText(JSON.stringify(palette));
+                        paletteFile.setText(JSON.stringify(palette));
                         MatusLogger.log("Mat", "recolor done: " + processedPath);
                     } else {
                         MatusLogger.warn("Mat", "recolor produced no usable palette: " + processedPath);
@@ -764,13 +768,11 @@ Item {
         }
     }
 
-    // Internally-written palette file. Same path the old matugen template
-    // used, so nvim's colorscheme directory-watcher and existing custom
-    // generators ($output) keep working. Theming.qml watches this file.
+    // Internally-written palette file; Theming.qml watches it.
     FileView {
-        id: quickshellColorsFile
+        id: paletteFile
 
-        path: root.quickshellColorsPath
+        path: root.palettePath
         printErrors: false
         onSaveFailed: error => MatusLogger.warn("Mat", "palette write failed: " + FileViewError.toString(error))
     }
