@@ -78,19 +78,18 @@ Item {
                         "size": r,
                         "corner": RoundCorner.CornerEnum.TopLeft
                     });
-                // Extra concave fillets for hugging mode, flaring the outer
-                // bottom corner into the frame ring as it grows in.
+                // Extra concave fillets for hugging mode below the popout
                 if (p.isRight && p.isBarHugging)
                     fs.push({
                         "x": width - r,
-                        "y": parent.height - connectedBg.bottomInset,
+                        "y": parent.height - connectedBg.bottomInset - 2,
                         "size": r,
                         "corner": RoundCorner.CornerEnum.TopRight
                     });
                 if (p.isLeft && p.isBarHugging)
                     fs.push({
                         "x": 0,
-                        "y": parent.height - connectedBg.bottomInset,
+                        "y": parent.height - connectedBg.bottomInset - 2,
                         "size": r,
                         "corner": RoundCorner.CornerEnum.TopLeft
                     });
