@@ -457,7 +457,11 @@ Item {
     function paletteFromDump(text) {
         var parsed;
         try {
-            parsed = JSON.parse(text);
+            // A real run shares stdout with template/post-hook chatter (dry runs
+            // are pure JSON) — keep only the JSON object between the braces.
+            var start = text.indexOf("{");
+            var end = text.lastIndexOf("}");
+            parsed = JSON.parse(text.substring(start, end + 1));
             if (!parsed || typeof parsed !== "object")
                 return null;
         } catch (e) {
