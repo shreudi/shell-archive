@@ -8,7 +8,7 @@ import qs.Core
 // Stacked clock widget — day name + ordinal date stacked above a large time
 // line, meridian tag below in 12h mode.
 // ALOT OF THE STUFF HERE ARE UNSCALED TO PRESERVE LOOK
-ColumnLayout {
+Item {
     id: root
 
     // --- Local State ---
@@ -56,7 +56,10 @@ ColumnLayout {
         return n.toString().padStart(2, "0") + (s[(v - 20) % 10] || s[v] || s[0]);
     }
 
-    spacing: 0
+    implicitWidth: content.implicitWidth
+    implicitHeight: content.implicitHeight
+    width: implicitWidth
+    height: implicitHeight
 
     SystemClock {
         id: clock
@@ -64,55 +67,65 @@ ColumnLayout {
         precision: SystemClock.Minutes
     }
 
-    // Day name ("mon")
-    Text {
-        visible: root.cfg.showDate
-        text: root.dayName
-        color: root.labelColor
-        opacity: 0.8
-        renderType: Text.NativeRendering
-        font.family: Theming.fontFamily
-        font.pixelSize: root.cfg.labelFontSize
-        font.variableAxes: root.weightAxes(root.cfg.labelFontWeight)
-        Layout.alignment: root.layoutAlignment()
-    }
+    ColumnLayout {
+        id: content
 
-    // Ordinal day number ("08th") — pulled up into the day name
-    Text {
-        visible: root.cfg.showDate
-        text: root.dayNumber
-        color: root.labelColor
-        renderType: Text.NativeRendering
-        font.family: Theming.fontFamily
-        font.pixelSize: root.cfg.fontSize
-        font.variableAxes: root.weightAxes(root.cfg.labelFontWeight)
-        Layout.alignment: root.layoutAlignment()
-        Layout.topMargin: -(root.cfg.fontSize * 0.2)
-    }
+        width: content.implicitWidth
+        spacing: 0
 
-    // Time line
-    Text {
-        text: root.displayHours + ":" + root.displayMinutes
-        color: root.timeColor
-        renderType: Text.NativeRendering
-        font.family: Theming.fontFamily
-        font.pixelSize: root.cfg.fontSize
-        font.variableAxes: root.weightAxes(root.cfg.fontWeight)
-        Layout.alignment: root.layoutAlignment()
-        Layout.topMargin: -(root.cfg.fontSize * 0.2)
-    }
+        // Day name ("mon")
+        Text {
+            visible: root.cfg.showDate
+            text: root.dayName
+            color: root.labelColor
+            opacity: 0.8
+            renderType: Text.NativeRendering
+            font.family: Theming.fontFamily
+            font.pixelSize: root.cfg.labelFontSize
+            font.variableAxes: root.weightAxes(root.cfg.labelFontWeight)
+            Layout.alignment: root.layoutAlignment()
+            Layout.topMargin: -(root.cfg.labelFontSize * 0.22)
+        }
 
-    // Meridian tag — 12h only
-    Text {
-        visible: root.cfg.hour12
-        text: root.meridian
-        color: root.labelColor
-        opacity: 0.8
-        renderType: Text.NativeRendering
-        font.family: Theming.fontFamily
-        font.pixelSize: root.cfg.labelFontSize + 6
-        font.variableAxes: root.weightAxes(root.cfg.labelFontWeight)
-        Layout.alignment: root.layoutAlignment()
-        Layout.topMargin: -(root.cfg.labelFontSize * 0.3)
+        // Ordinal day number ("08th") — pulled up into the day name
+        Text {
+            visible: root.cfg.showDate
+            text: root.dayNumber
+            color: root.labelColor
+            renderType: Text.NativeRendering
+            font.family: Theming.fontFamily
+            font.pixelSize: root.cfg.fontSize
+            font.variableAxes: root.weightAxes(root.cfg.labelFontWeight)
+            Layout.alignment: root.layoutAlignment()
+            Layout.topMargin: -(root.cfg.fontSize * 0.2)
+        }
+
+        // Time line
+        Text {
+            text: root.displayHours + ":" + root.displayMinutes
+            color: root.timeColor
+            renderType: Text.NativeRendering
+            font.family: Theming.fontFamily
+            font.pixelSize: root.cfg.fontSize
+            font.variableAxes: root.weightAxes(root.cfg.fontWeight)
+            Layout.alignment: root.layoutAlignment()
+            Layout.topMargin: -(root.cfg.fontSize * 0.22)
+            Layout.bottomMargin: root.cfg.hour12 ? 0 : -(root.cfg.fontSize * 0.15)
+        }
+
+        // Meridian tag — 12h only
+        Text {
+            visible: root.cfg.hour12
+            text: root.meridian
+            color: root.labelColor
+            opacity: 0.8
+            renderType: Text.NativeRendering
+            font.family: Theming.fontFamily
+            font.pixelSize: root.cfg.labelFontSize + 6
+            font.variableAxes: root.weightAxes(root.cfg.labelFontWeight)
+            Layout.alignment: root.layoutAlignment()
+            Layout.topMargin: -(root.cfg.labelFontSize * 0.3)
+            Layout.bottomMargin: -(root.cfg.labelFontSize * 0.15)
+        }
     }
 }
