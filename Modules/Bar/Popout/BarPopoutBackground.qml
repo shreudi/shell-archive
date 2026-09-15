@@ -73,7 +73,7 @@ Item {
                     });
                 if (connectedBg.flareRight)
                     fs.push({
-                        "x": width - r,
+                        "x": parent.width - r,
                         "y": 0,
                         "size": r,
                         "corner": MatusConcavedCard.CornerEnum.TopLeft
@@ -81,7 +81,7 @@ Item {
                 // In Hugging mode add one extra RoundCorner below the popout
                 if (p.isRight && p.isBarHugging)
                     fs.push({
-                        "x": width - r,
+                        "x": parent.width - r,
                         "y": parent.height - connectedBg.bottomInset,
                         "size": r,
                         "corner": MatusConcavedCard.CornerEnum.TopRight

@@ -22,6 +22,8 @@ Item {
     property real bodyY: 0
     property real bodyWidth: width
     property real bodyHeight: height
+    // Array of fillet objects: [{ x: real, y: real, size: real, corner: MatusConcavedCard.CornerEnum }]
+    // Supports up to 4 fillets (matching shader uniform capacity).
     property var fillets: []
     property bool connectTop: false
     property bool connectBottom: false
@@ -70,6 +72,11 @@ Item {
         const cy = isTopCorner ? f.y + f.size : f.y;
 
         return Qt.vector4d(cx, cy, f.size, 0);
+    }
+
+    onFilletsChanged: {
+        if (fillets && fillets.length > 4)
+            MatusLogger.warn("ConcavedCard", "fillets array exceeds maximum shader capacity of 4; extra fillets will be ignored");
     }
 
     // Concaved card fragment shader: renders body rounded-rect unioned with up to 4 concave fillet arcs

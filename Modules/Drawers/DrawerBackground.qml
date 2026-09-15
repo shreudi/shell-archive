@@ -69,7 +69,7 @@ Item {
                 color: Theming.surface
                 connectBottom: true
                 bodyX: root.roundedCornerRadius
-                bodyWidth: width - 2 * root.roundedCornerRadius
+                bodyWidth: parent.width - 2 * root.roundedCornerRadius
                 topLeftRadius: root.drawerRadius
                 topRightRadius: root.drawerRadius
                 fillets: [
