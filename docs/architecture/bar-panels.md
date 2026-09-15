@@ -1,5 +1,5 @@
 # Status Bar & Panels Architecture
-`Keywords: bar, hugging mode, flat mode, waterdrop mode, PanelWindow, dynamic widgets, widgets, layout, anchoring, panel position, system tray, auto-hide, smart auto-hide, hover zone, reveal, activePopups`
+`Keywords: bar, hugging mode, flat mode, waterdrop mode, PanelWindow, dynamic widgets, widgets, layout, anchoring, panel position, system tray, auto-hide, smart auto-hide, hover zone, reveal, activePopups, workspaces, workspace name, pager, material workspaces, lazy list view`
 
 The Status Bar is not a window of its own — its interactive content (widgets, hover areas) renders on the unified shell surface (`matushell:shell`, see section 6.1), hosted by `Modules/Bar/BarContent.qml`. It governs screen layouts, dynamic widget positioning, and dictates the layout positioning and animations of secondary sub-panels.
 
@@ -49,6 +49,14 @@ Widgets that require specific hardware are conditionally bypassed using `isWidge
 
 ### 2.3 Widget Decoupling via `MatusOverlays`
 Bar widgets do not hold direct references to panels or services. Instead, toggle widgets call signals on the `MatusOverlays` singleton (e.g. `MatusOverlays.toggleControlCenter()`), and the `ShellOverlays` component routes each signal to the corresponding panel instance via `Connections`. See [components.md §9](../ui/components.md) for the full signal list.
+
+### 2.4 Workspaces Widget (`Widgets/Workspaces.qml` + `Widgets/MaterialWorkspaces.qml`)
+Two styles behind `wsStyle` (`"gnome"` dots / `"material"` shapes) sharing one data layer in `Workspaces.qml`:
+
+*   **Workspace name is the canonical identifier.** Everything (the `wsMap`, dispatches, scroll helpers in `WorkspacesWheel.js`) keys off `workspace.name`, never `id` — quickshell's Hyprland IPC resolves workspaces by name, ids are frozen at creation (stale after `renameworkspace`) and named workspaces carry negative ids. Numeric state is derived via `parseInt(name)` (`activeWsNumber`, `maxWorkspaceNumber`); named (non-numeric) workspaces yield 0/NaN and never enter the numbered pager. Focus dispatches quote the name into the Lua expression: `hl.dsp.focus({ workspace = "<name>" })`.
+*   **Fixed-size pager model, lazily rendered.** The material view shows `wsShownCount` name slots (`max(wsMinCount, maxWorkspaceNumber)`, capped 6) as a horizontal `ListView` + `ScriptModel` (lazy delegates, value-diffed model). `groupOffset` (page base) is **latched**: it only updates while a numbered workspace is focused, so focusing a named workspace keeps the current page instead of collapsing to a negative offset. The trailing active/hover pills assume uniform cell width + fixed spacing, which is why the model stays fixed-size and only the names inside it change.
+*   **Mathematically centered shapes.** Cell base is 24 (`cellSize`), pill height 34 (= cell + 2×5 symmetric inset), and the shape scales are exact divisors of the cell — active `2/3`, occupied `1/3`, empty `1/4` → 16/8/6px at the default scale. The cell row is anchor-centered (`anchors.verticalCenter`), never `Math.round`-positioned: rounding `(34−25)/2` = 4.5 → 5 was the old 1px off-center defect. `MaterialShape` draws its polygon centered in its own box (verified in m3shapes `buildPath`: `cX + (px − 0.5) * size`), so `anchors.centerIn` + centered `scale` origin keeps every state concentric.
+*   **Scroll helpers** (`WorkspacesWheel.js`) are pure name-based functions: gnome style wraps through *visible* (active/occupied) numbered workspaces and calls `ws.activate()`; material style steps `focused ± 1` unbounded (Hyprland creates the target on dispatch), returning null when the focused workspace is not numbered.
 
 ---
 
