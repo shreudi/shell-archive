@@ -321,7 +321,7 @@ Item {
 
     // Baked-in fallback scheme used until the first palette parse (and on
     // parse failure) — same shape as the internal palette file the service
-    // writes (~/.cache/matugen/quickshell.json).
+    // writes (~/.cache/matushell/colors.json).
     readonly property var fallbackPalette: ({
             "current": "#1a1110",
             "colors": {
@@ -624,9 +624,9 @@ Item {
         id: colorFile
 
         // Written by MatusMatugenService (or a custom generator via $output).
-        // Path kept at the old matugen-template location so nvim's directory
-        // watcher and existing custom generators keep working.
-        path: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation) + "/matugen/quickshell.json"
+        // Internal to matushell — external consumers (nvim) read their own
+        // matugen template output under ~/.cache/matugen/ instead.
+        path: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation) + "/matushell/colors.json"
         blockLoading: true
         watchChanges: true
         // ponytail: debounce to avoid reading half-written palette JSON

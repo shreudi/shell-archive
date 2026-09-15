@@ -14,9 +14,7 @@ caching = true
 input_path = '~/.config/matugen/templates/hyprland-scheme.lua'
 output_path = '~/.config/hypr/scheme/current.lua'
 
-# NOTE: the quickshell/matushell palette is NOT a matugen template anymore —
-# MatusMatugenService generates and writes it internally (matushell docs,
-# system-services.md §2.11).
+
 
 # Universal Terminal
 [templates.term-colors]
@@ -25,10 +23,17 @@ output_path = "~/.cache/matugen/term-colors.json"
 post_hook = "python ~/.config/matugen/scripts/generate-term-colors.py ~/.cache/matugen/term-colors.json --strength 0.95"
 
 # Neovim
+# the actual colorscheme generated
 [templates.neovim]
+input_path = "~/.config/matugen/templates/nvim.json"
+output_path = "~/.cache/matugen/nvim.json"
+
+# the plugin loader
+[templates.neovim-plugin]
 input_path = '~/.config/matugen/templates/nvim-plugin.lua'
 output_path = '~/.config/nvim/lua/plugins/matugen.lua'
 
+# the colorscheme mapper that reads nvim.json
 [templates.neovim-colors]
 input_path = '~/.config/matugen/templates/nvim-colors.lua'
 output_path = '~/.config/nvim/colors/matugen.lua'

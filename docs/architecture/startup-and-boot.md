@@ -58,7 +58,7 @@ Used by all 4 `ReservationWindows` (`ReservationWindows.qml:45,66,87,105`).
 - `MatusMatugenService.maybeStartupRecolor()` / `recolor()` / `runRecolor()` early-return — Matushell never spawns `matugen image`.
 - The bar widget (`isWidgetVisible` case in `BarContent.qml`), the picker `GlobalShortcut` (Loader-gated), and dependent `ThemeSettings` rows are hidden.
 
-**Color pipeline stays decoupled.** `Theming.colorFile` (the `FileView` watching `~/.cache/matugen/quickshell.json`) is independent of the service — it picks up cache writes from *any* external matugen/swww/hyprpaper run. `setThemeMode()`/`toggleTheme()` skip `recolorRequested()` when disabled and rely on the already-set `currentTheme` to flip palettes from the baked defaults or cached output.
+**Color pipeline stays decoupled.** `Theming.colorFile` (the `FileView` watching `~/.cache/matushell/colors.json`) is independent of the service — it picks up palette writes from any matushell-initiated recolor (or a custom generator via `$output`). `setThemeMode()`/`toggleTheme()` skip `recolorRequested()` when disabled and rely on the already-set `currentTheme` to flip palettes from the baked defaults or cached output.
 
 ---
 

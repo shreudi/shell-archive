@@ -42,7 +42,11 @@ Item {
 
     // Trios are tied to the scheme type (invalidated on change).
     readonly property string trioKey: MatusConfig.wallpaper.matugenType
-    readonly property string quickshellColorsPath: MatusWallpaperService.cacheBase + "/matugen/quickshell.json"
+
+    // Internal palette file (Theming.qml watches it; custom generators get
+    // the same path via $output). Nothing external should read this — nvim
+    // consumes its own matugen template output instead (dots/matugen).
+    readonly property string palettePath: MatusWallpaperService.cacheDir + "/colors.json"
 
     // Live color-preview contract for the launcher carousel: non-empty while
     // a foreign wallpaper is previewed, or while a live source-colour dry run
@@ -417,7 +421,7 @@ Item {
         var gen = MatusConfig.wallpaper.generator;
         if (!custom || gen.length === 0)
             return cachedMatugenCommand(matugenProc.imagePath, "matugen image $image --source-color-index " + String(root.sourceIndex) + " -m " + Theming.effectiveMode + " -t " + MatusConfig.wallpaper.matugenType + " -j hex --old-json-output -q");
-        var cmd = gen.replace(/\$wallpaper/g, MatusWallpaperService.shq(matugenProc.imagePath)).replace(/\$mode/g, Theming.effectiveMode).replace(/\$output/g, MatusWallpaperService.shq(root.quickshellColorsPath));
+        var cmd = gen.replace(/\$wallpaper/g, MatusWallpaperService.shq(matugenProc.imagePath)).replace(/\$mode/g, Theming.effectiveMode).replace(/\$output/g, MatusWallpaperService.shq(root.palettePath));
         return ["sh", "-c", cmd];
     }
 
@@ -457,7 +461,13 @@ Item {
     function paletteFromDump(text) {
         var parsed;
         try {
-            parsed = JSON.parse(text);
+            // A real run shares stdout with template/post-hook chatter (dry runs
+            // are pure JSON) — keep only the JSON object between the braces.
+            var start = text.indexOf("{");
+            var end = text.lastIndexOf("}");
+            if (start === -1 || end < start)
+                return null;
+            parsed = JSON.parse(text.substring(start, end + 1));
             if (!parsed || typeof parsed !== "object")
                 return null;
         } catch (e) {
@@ -687,6 +697,15 @@ Item {
         }
         onExited: function (exitCode) {
             if (exitCode === 0) {
+                if (MatusLogger.debug) {
+                    // Matugen's real run stdout
+                    var text = matugenProc.stdout.text;
+                    var start = text.indexOf("{");
+                    var end = text.lastIndexOf("}");
+                    var chatter = (start !== -1 && end >= start ? text.substring(0, start) + text.substring(end + 1) : text).trim();
+                    if (chatter.length > 0)
+                        MatusLogger.log("Mat", chatter);
+                }
                 if (MatusConfig.wallpaper.useCustomGenerator) {
                     // Custom generators own their output — they write the
                     // palette file themselves via $output.
@@ -694,7 +713,7 @@ Item {
                 } else {
                     var palette = root.paletteFromDump(matugenProc.stdout.text);
                     if (palette) {
-                        quickshellColorsFile.setText(JSON.stringify(palette));
+                        paletteFile.setText(JSON.stringify(palette));
                         MatusLogger.log("Mat", "recolor done: " + processedPath);
                     } else {
                         MatusLogger.warn("Mat", "recolor produced no usable palette: " + processedPath);
@@ -760,13 +779,11 @@ Item {
         }
     }
 
-    // Internally-written palette file. Same path the old matugen template
-    // used, so nvim's colorscheme directory-watcher and existing custom
-    // generators ($output) keep working. Theming.qml watches this file.
+    // Internally-written palette file; Theming.qml watches it.
     FileView {
-        id: quickshellColorsFile
+        id: paletteFile
 
-        path: root.quickshellColorsPath
+        path: root.palettePath
         printErrors: false
         onSaveFailed: error => MatusLogger.warn("Mat", "palette write failed: " + FileViewError.toString(error))
     }
