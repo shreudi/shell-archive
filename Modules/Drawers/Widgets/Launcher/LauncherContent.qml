@@ -134,39 +134,6 @@ Item {
             commandLoader.item.stopPreview();
     }
 
-    Keys.onDownPressed: function (event) {
-        if (commandLoader.item && commandLoader.item.selectDown) {
-            commandLoader.item.selectDown();
-        }
-        event.accepted = true;
-    }
-
-    Keys.onUpPressed: function (event) {
-        if (commandLoader.item && commandLoader.item.selectUp) {
-            commandLoader.item.selectUp();
-        }
-        event.accepted = true;
-    }
-
-    Keys.onEscapePressed: function (event) {
-        if (activeCommand || mode === "commands") {
-            switchToAppsMode();
-            event.accepted = true;
-        }
-    }
-
-    // ←/→: source-colour cycling in views that support it (wallpaper
-    // carousel); only active when search input is empty and no modifiers held.
-    Keys.onLeftPressed: function (event) {
-        if (event.modifiers === Qt.NoModifier && searchField.text.length === 0 && commandLoader.item && commandLoader.item.cycleSourceIndex)
-            event.accepted = commandLoader.item.cycleSourceIndex(-1);
-    }
-
-    Keys.onRightPressed: function (event) {
-        if (event.modifiers === Qt.NoModifier && searchField.text.length === 0 && commandLoader.item && commandLoader.item.cycleSourceIndex)
-            event.accepted = commandLoader.item.cycleSourceIndex(1);
-    }
-
     Component.onDestruction: {
         Quickshell.execDetached(["sh", "-c", "rm -rf /tmp/matushell/cliphist-image/"]);
     }
@@ -287,6 +254,33 @@ Item {
             }
         }
 
+        // --- Unified Keyboard Routing ---
+
+        // For wallpaper carousel cycle
+        Keys.onUpPressed: function (event) {
+            if (commandLoader.item && commandLoader.item.selectUp)
+                commandLoader.item.selectUp();
+            event.accepted = true;
+        }
+
+        Keys.onDownPressed: function (event) {
+            if (commandLoader.item && commandLoader.item.selectDown)
+                commandLoader.item.selectDown();
+            event.accepted = true;
+        }
+
+        // For wallpaper carousel source cycling (←/→) — only when search is empty, otherwise let the cursor move.
+        Keys.onLeftPressed: function (event) {
+            if (event.modifiers === Qt.NoModifier && searchField.text.length === 0 && commandLoader.item && commandLoader.item.cycleSourceIndex)
+                event.accepted = commandLoader.item.cycleSourceIndex(-1);
+        }
+
+        Keys.onRightPressed: function (event) {
+            if (event.modifiers === Qt.NoModifier && searchField.text.length === 0 && commandLoader.item && commandLoader.item.cycleSourceIndex)
+                event.accepted = commandLoader.item.cycleSourceIndex(1);
+        }
+
+        // Cycle through mode (views app, clipboard, wallpaper)
         Keys.onTabPressed: function (event) {
             root.cycleMode(true);
             event.accepted = true;
@@ -300,17 +294,14 @@ Item {
         Keys.onEscapePressed: function (event) {
             if (root.mode === "apps") {
                 root.closeRequested();
-                event.accepted = true;
             } else {
-                event.accepted = false;
+                root.switchToAppsMode();
             }
+            event.accepted = true;
         }
 
-        // Delete/Right: remove the selected entry
+        // Delete the currently selected entry (for clipboard).
         Keys.onDeletePressed: function (event) {
-            event.accepted = root.deleteCurrentEntry();
-        }
-        Keys.onRightPressed: function (event) {
             event.accepted = root.deleteCurrentEntry();
         }
 
