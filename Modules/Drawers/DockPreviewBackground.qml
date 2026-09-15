@@ -37,8 +37,6 @@ Item {
     Item {
         id: previewShapes
 
-        layer.enabled: true
-        layer.smooth: true
         x: Math.round(root.contentX - root.cornerRadius)
         y: Math.round(root.contentY + 1)
         width: root.contentWidth + 2 * root.cornerRadius
