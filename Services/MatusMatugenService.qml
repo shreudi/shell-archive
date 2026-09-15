@@ -695,6 +695,13 @@ Item {
         }
         onExited: function (exitCode) {
             if (exitCode === 0) {
+                if (MatusLogger.debug) {
+                    // Matugen's real run stdout
+                    var text = matugenProc.stdout.text;
+                    var chatter = (text.substring(0, text.indexOf("{")) + text.substring(text.lastIndexOf("}") + 1)).trim();
+                    if (chatter.length > 0)
+                        MatusLogger.log("Mat", chatter);
+                }
                 if (MatusConfig.wallpaper.useCustomGenerator) {
                     // Custom generators own their output — they write the
                     // palette file themselves via $output.
