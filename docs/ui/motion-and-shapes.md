@@ -242,6 +242,10 @@ The `BarPopout` supports a `connectedMode` where the panel visually merges with 
 *   **Engagement timing:** the nudge follows the overlay's *logical* open state (`activeOverlay.isOpen`), not the registry slot's lifetime. The slot survives until `finishSlide()` because the popout background still needs it through the close animation — keying the nudge off the slot would delay the wallpaper settle until the panel has fully disappeared, while opening engages the nudge instantly. `isOpen` flips at close-start, so the settle runs concurrently with the panel sliding away (the launcher path already works this way: `launcherActive` reads `launcherLoader.item.isOpen` directly).
 *   Overlay nudges are one *half workspace-step* (`1 / (parallaxChunkSize - 1) / 2` in fraction space), computed zoom-independently; direction follows the depth rule (wallpaper shifts opposite to the panel's entry edge, from the centered 0.5 Y baseline).
 
+### 8.6 Extra Zoom Option
+*   `MatusConfig.wallpaper.parallaxExtraZoom` scales the wallpaper container (center origin) while the **launcher** is open (bar screen only), zooming in on top of the pan nudge (studied from pedro's launcher wallpaper zoom). Amount comes from `parallaxExtraZoomAmount` (default 1.05, Hub slider 1–10%). The middle popout was deliberately excluded — zooming there felt odd with the centered modal layout.
+*   It animates the single `scale` property, never `width`/`height`: a size animation re-derives `x`/`y` every frame, restarting the pan Behaviors continuously so the pan visibly chases the zoom (staggered instead of seamless). It lives entirely under `parallaxActive` — no parallax, no animated zoom.
+
 ---
 
 ## 9. Cookie Clock Setting Morphs

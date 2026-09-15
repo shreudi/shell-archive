@@ -222,6 +222,8 @@ Item {
                 property string transition: "random"
                 property bool parallaxEnabled: true
                 property real parallaxZoom: 1.07
+                property bool parallaxExtraZoom: false
+                property real parallaxExtraZoomAmount: 1.05
                 property string generator: ""
                 property bool useCustomGenerator: false
                 property string colorScheme: "smart"

@@ -69,6 +69,11 @@ Variants {
         readonly property real parallaxNudgeX: (parallaxOverlayEngaged && MatusOverlays.activeOverlay.isRight ? parallaxNudge : 0) - (parallaxOverlayEngaged && MatusOverlays.activeOverlay.isLeft ? parallaxNudge : 0)
         readonly property real parallaxNudgeY: (parallaxOverlayEngaged && MatusOverlays.activeOverlay.isMiddle ? parallaxNudge : 0) - (MatusOverlays.drawersContent?.launcherActive ? parallaxNudge : 0)
 
+        // Extra zoom (optional) when the launcher is opened.
+        // Applied as a Scale transform, not width/height — animating size would
+        // re-derive x/y every frame and make the pan Behaviors chase the zoom.
+        readonly property real parallaxExtraZoom: (MatusConfig.wallpaper.parallaxExtraZoom && parallaxIsBarScreen && MatusOverlays.drawersContent?.launcherActive === true) ? MatusConfig.wallpaper.parallaxExtraZoomAmount : 1.0
+
         // Latched pan fractions: seeded by a binding, then written ONLY by the
         // recompute handlers below so the settle decision always precedes the pan.
         property real parallaxFractionX: clamp01(parallaxWorkspaceFraction + parallaxNudgeX)
@@ -185,6 +190,7 @@ Variants {
 
             width: parent.width * bgRoot.parallaxZoom
             height: parent.height * bgRoot.parallaxZoom
+            scale: bgRoot.parallaxExtraZoom
             x: -(width - parent.width) * bgRoot.parallaxFractionX
             y: -(height - parent.height) * bgRoot.parallaxFractionY
             z: 1
@@ -210,6 +216,16 @@ Variants {
             }
 
             Behavior on width {
+                enabled: bgRoot.parallaxActive
+
+                NumberAnimation {
+                    duration: MatusMotion.durationLong4
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: MatusMotion.curveStandardDecel
+                }
+            }
+
+            Behavior on scale {
                 enabled: bgRoot.parallaxActive
 
                 NumberAnimation {
