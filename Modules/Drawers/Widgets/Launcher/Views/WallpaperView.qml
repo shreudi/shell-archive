@@ -77,6 +77,7 @@ Item {
     // Launcher close path (view stays retained) — see LauncherContent.stopPreview.
     function stopPreview() {
         previewDebounce.stop();
+        MatusMatugenService.previewSourceIndex = -1;
         MatusWallpaperService.stopPreview();
     }
 
@@ -104,6 +105,7 @@ Item {
     // Mode switch / view swap destroys the instance — revert any preview.
     Component.onDestruction: {
         previewDebounce.stop();
+        MatusMatugenService.previewSourceIndex = -1;
         MatusWallpaperService.stopPreview();
     }
 
@@ -398,7 +400,7 @@ Item {
             property real accum: 0
 
             onWheel: event => {
-                wheel.accum += event.angleDelta.y + event.angleDelta.x;
+                wheel.accum += event.angleDelta.y - event.angleDelta.x;
                 while (wheel.accum <= -120) {
                     carousel.incrementCurrentIndex();
                     wheel.accum += 120;
