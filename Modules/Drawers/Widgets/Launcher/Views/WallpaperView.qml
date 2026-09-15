@@ -306,8 +306,8 @@ Item {
                     anchors.bottom: parent.bottom
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.margins: Theming.spacingSm
-                    implicitWidth: swatchRow.implicitWidth + 2 * Theming.spacingSm
-                    implicitHeight: swatchRow.implicitHeight + 2 * Theming.spacingSm
+                    implicitWidth: swatchRow.implicitWidth + 2 * Theming.spacing
+                    implicitHeight: swatchRow.implicitHeight + 2 * Theming.spacing
                     radius: height / 2
                     color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
                     opacity: shown ? 1.0 : 0.0
@@ -323,7 +323,7 @@ Item {
                         id: swatchRow
 
                         anchors.centerIn: parent
-                        spacing: Theming.spacingSm
+                        spacing: Theming.spacing
 
                         Repeater {
                             model: MatusMatugenService.sourceColors.length
@@ -337,7 +337,7 @@ Item {
                                 readonly property bool active: (MatusMatugenService.previewSourceIndex >= 0 ? MatusMatugenService.previewSourceIndex : MatusMatugenService.sourceIndex) === swatchSlot.index
                                 readonly property var colors: MatusMatugenService.sourceSwatchFor(swatchSlot.index)
 
-                                width: Math.round(22 * Theming.paddingMultiplier)
+                                width: Math.round(30 * Theming.paddingMultiplier)
                                 height: width
 
                                 ColorSwatch {
