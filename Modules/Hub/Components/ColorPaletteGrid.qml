@@ -76,7 +76,7 @@ Column {
                         anchors.centerIn: parent
                         spacing: Theming.spacingSm
 
-                        ColorSwatch {
+                        MatusColorSwatch {
                             anchors.horizontalCenter: parent.horizontalCenter
                             colors: swatchTile.modelData.colors
                         }

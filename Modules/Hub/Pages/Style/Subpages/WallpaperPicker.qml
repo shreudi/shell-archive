@@ -495,7 +495,7 @@ HubPageBase {
                                                     width: Math.round(30 * Theming.paddingMultiplier)
                                                     height: width
 
-                                                    ColorSwatch {
+                                                    MatusColorSwatch {
                                                         anchors.fill: parent
                                                         colors: swatchSlot.colors
                                                         opacity: swatchSlot.active || swatchMa.containsMouse ? 1.0 : Theming.opacityHint

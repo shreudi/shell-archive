@@ -144,20 +144,8 @@ Item {
         model: FolderListModel {
             id: wallModel
 
-            folder: MatusWallpaperService.effectiveDirectory
-            nameFilters: {
-                const exts = ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.avif"];
-                const q = root.searchQuery;
-                if (q === "")
-                    return exts;
-                return exts.map(e => "*" + q + "*" + e);
-            }
-            showDirs: false
-            showDotAndDotDot: false
-            caseSensitive: false
-            sortCaseSensitive: false
-            onCountChanged: {
-                if (root.indexSeeded || count === 0)
+            function seedCurrentIndex() {
+                if (root.indexSeeded || status !== FolderListModel.Ready || count === 0)
                     return;
                 root.indexSeeded = true;
                 const idx = indexOf(MatusWallpaperService.currentPath);
@@ -165,6 +153,21 @@ Item {
                 // No change event when the seed matches the auto-selected 0.
                 root.updatePreview();
             }
+
+            folder: MatusWallpaperService.effectiveDirectory
+            nameFilters: {
+                const exts = ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.avif"];
+                const q = root.searchQuery;
+                if (q === "")
+                    return exts;
+                return exts.map(e => "*" + q + "*" + e.substring(1));
+            }
+            showDirs: false
+            showDotAndDotDot: false
+            caseSensitive: false
+            sortCaseSensitive: false
+            onStatusChanged: seedCurrentIndex()
+            onCountChanged: seedCurrentIndex()
         }
 
         delegate: Item {
@@ -204,14 +207,14 @@ Item {
                     anchors.fill: parent
                     radius: thumb.radius
                     visible: false
-                    layer.enabled: true
+                    layer.enabled: wpCard.visible && thumbImage.status === Image.Ready
                 }
 
                 Item {
                     id: thumbImageLayer
 
                     anchors.fill: parent
-                    layer.enabled: true
+                    layer.enabled: wpCard.visible && thumbImage.status === Image.Ready
                     layer.effect: MultiEffect {
                         maskEnabled: true
                         maskSource: thumbMask
@@ -352,7 +355,7 @@ Item {
                                 width: Math.round(30 * Theming.paddingMultiplier)
                                 height: width
 
-                                ColorSwatch {
+                                MatusColorSwatch {
                                     anchors.fill: parent
                                     colors: swatchSlot.colors
                                     opacity: swatchSlot.active ? 1.0 : Theming.opacityHint

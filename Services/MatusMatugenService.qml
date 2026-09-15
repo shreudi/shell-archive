@@ -458,6 +458,8 @@ Item {
         var parsed;
         try {
             parsed = JSON.parse(text);
+            if (!parsed || typeof parsed !== "object")
+                return null;
         } catch (e) {
             MatusLogger.warn("Mat", "malformed color dump");
             return null;
@@ -475,7 +477,7 @@ Item {
             }
         };
         for (var role in c) {
-            if (!c[role].dark || !c[role].light)
+            if (!c[role] || !c[role].dark || !c[role].light)
                 continue;
             out.colors.dark[role] = c[role].dark;
             out.colors.light[role] = c[role].light;
