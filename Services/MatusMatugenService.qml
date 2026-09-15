@@ -410,8 +410,12 @@ Item {
     // (~1s regen per recolor); tracking the cached index per image would
     // avoid it if the latency ever matters.
     function cachedMatugenCommand(wp, args) {
-        var name = wp.substring(wp.lastIndexOf("/") + 1);
+        var name = baseName(wp);
         return ["sh", "-c", "rm -f " + MatusWallpaperService.shq(MatusWallpaperService.cacheBase + "/matugen/images/" + name + ".") + "*.json && exec " + args];
+    }
+
+    function baseName(p) {
+        return p.substring(p.lastIndexOf("/") + 1);
     }
 
     // Transforms one matugen JSON dump (colors.<role>.<mode>) into the
@@ -447,14 +451,23 @@ Item {
         return out;
     }
 
-    // Preview generation command for the live previewKey target (built from
-    // the same reactive state as the key). One dry-run JSON dump for the
-    // previewed wallpaper at its own source-index override — no template
-    // writes, no file writes.
+    // Preview generation for the live previewKey target (built from the
+    // same reactive state as the key). Runs against the 400px thumbnail when
+    // it exists — matugen resizes every input to ≤128px internally (112px
+    // quantizer grid, 128px smart-scheme thumb), so the palette is the same
+    // while skipping the full-res decode (~10x faster per carousel snap).
+    // Falls back to the full image until the async thumb materializes.
     function buildPreviewCommand() {
         var wp = MatusWallpaperService.cleanPath(MatusWallpaperService.previewPath);
         var idx = root.indexFor(MatusWallpaperService.hashPath(wp));
-        return root.cachedMatugenCommand(wp, "matugen --dry-run -t " + MatusConfig.wallpaper.matugenType + " -m " + Theming.effectiveMode + " image " + MatusWallpaperService.shq(wp) + " --source-color-index " + idx + " -j hex --old-json-output -q");
+        var thumb = MatusWallpaperService.thumbPath(wp);
+        var shq = MatusWallpaperService.shq;
+        // Clear matugen's image cache for BOTH names (key = path + type, no
+        // index — see cachedMatugenCommand) since the image arg is dynamic.
+        var images = MatusWallpaperService.cacheBase + "/matugen/images/";
+        var clear = "rm -f " + shq(images + baseName(wp) + ".") + "*.json " + shq(images + baseName(thumb) + ".") + "*.json";
+        var pick = "\"$( [ -f " + shq(thumb) + " ] && printf %s " + shq(thumb) + " || printf %s " + shq(wp) + " )\"";
+        return ["sh", "-c", clear + " && exec matugen --dry-run -t " + MatusConfig.wallpaper.matugenType + " -m " + Theming.effectiveMode + " image " + pick + " --source-color-index " + idx + " -j hex --old-json-output -q"];
     }
 
     // Keeps Theming's preview palette in sync with previewKey: empty key
