@@ -16,7 +16,8 @@ import qs.Modules.Drawers.Widgets.Launcher.Views
 //   - emit `closeRequested` when an entry is activated
 //   - implement `refresh()` (re-filter from the current filterText); when
 //     list-based, also `selectUp()`/`selectDown()`/`activateCurrent()`
-//   - optionally implement `deleteCurrent()` and emit `commandActivated(cmd)`
+//   - optionally implement `deleteCurrent()`, `cycleSourceIndex(delta)` (←/→
+//     source-colour cycling, wallpaper carousel) and emit `commandActivated(cmd)`
 Item {
     id: root
 
@@ -154,6 +155,18 @@ Item {
         }
     }
 
+    // ←/→: source-colour cycling in views that support it (wallpaper
+    // carousel); no-op elsewhere — Right still deletes via searchField first.
+    Keys.onLeftPressed: function (event) {
+        if (commandLoader.item && commandLoader.item.cycleSourceIndex)
+            event.accepted = commandLoader.item.cycleSourceIndex(-1);
+    }
+
+    Keys.onRightPressed: function (event) {
+        if (commandLoader.item && commandLoader.item.cycleSourceIndex)
+            event.accepted = commandLoader.item.cycleSourceIndex(1);
+    }
+
     Component.onDestruction: {
         Quickshell.execDetached(["sh", "-c", "rm -rf /tmp/matushell/cliphist-image/"]);
     }
@@ -187,6 +200,12 @@ Item {
         KeyHint {
             key: "↑↓"
             label: "Navigate"
+        }
+
+        KeyHint {
+            visible: root.mode === "wallpaper"
+            key: "←→"
+            label: "Colour"
         }
 
         KeyHint {

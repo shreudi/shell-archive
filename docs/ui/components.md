@@ -130,8 +130,8 @@ quick-action button tile for the CC quick-actions grid: a 56px tile whose radius
 *   **Signals:** `clicked()`.
 *   **Feedback:** hover/press scrim (MatusButton's `stateOpacity` pattern) + `MatusRipple` (`primaryOn` ripple on active tiles).
 
-### 2.9 `ColorSwatch` (Hub-local — `Modules/Hub/Components/`)
-3-segment color swatch circle shared by the Style page's color pickers: top = first color, bottom-left = second, bottom-right = third (scheme tiles: primary / primaryContainer / surfaceContainer; source-color tiles: raw source / primaryContainer / surfaceContainer for that index). While the trio is still generating (background dry runs) it falls back to a full circle of the first color; an empty array paints nothing.
+### 2.9 `ColorSwatch` (shared — `Components/Visual/`)
+3-segment color swatch circle: top = first color, bottom-left = second, bottom-right = third (scheme tiles: primary / primaryContainer / surfaceContainer; source-color tiles: raw source / primaryContainer / surfaceContainer for that index). While the trio is still generating (background dry runs) it falls back to a full circle of the first color; an empty array paints nothing. Promoted out of Hub when the launcher wallpaper carousel started using it for its source-colour dock.
 *   **Properties:** `colors` (`var`, hex color array — `[]` paints nothing, `<3` entries render a full circle of the first entry, `3` entries render the segments).
 *   **Size:** `56 * paddingMultiplier` square by default; override `width` at the use site.
 *   **Tile chrome:** provided by `GridTile` (§2.10) — consumers inject the swatch as content.

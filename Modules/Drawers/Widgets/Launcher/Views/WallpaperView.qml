@@ -11,8 +11,10 @@ import qs.Components.Visual
 
 // Wallpaper carousel — horizontal center-snap carousel of thumbnails from the
 // active wallpaper directory (caelestia-style). ↑↓/wheel browse, Enter or
-// click on the centered item applies it. First launcher view with its own
-// implicitWidth — the whole drawer widens to fit the carousel row.
+// click on the centered item applies it. When the centered item is the applied
+// wallpaper, a source-colour dock shows on it: ←→ (or click) select an index
+// as a live dry-run palette, Enter commits it. First launcher view with its
+// own implicitWidth — the whole drawer widens to fit the carousel row.
 Item {
     id: root
 
@@ -28,6 +30,12 @@ Item {
     // Odd count so there is always a centered item (center + 2 peeks per side).
     readonly property int visibleCount: 5
     readonly property int edgePad: Math.max(0, Math.round((carousel.width - root.thumbWidth) / 2) - carousel.spacing)
+    // Source-colour chooser gate — same gating as the Hub picker (manager on,
+    // matugen-driven, colours loaded) plus: listing seeded and the centered
+    // card is the applied wallpaper.
+    readonly property bool sourceChooserActive: root.indexSeeded && MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator && MatusMatugenService.sourceColors.length > 0 && MatusWallpaperService.isCurrentWallpaper(wallModel.get(carousel.currentIndex, "fileUrl"))
+    // True while a source-colour dry run is live on the centered applied card.
+    readonly property bool sourcePreviewActive: root.sourceChooserActive && MatusMatugenService.previewSourceIndex >= 0
 
     signal closeRequested
 
@@ -43,6 +51,17 @@ Item {
 
     function selectDown() {
         carousel.incrementCurrentIndex();
+    }
+
+    // ←/→ (view contract): cycle the source-colour dry-run preview. Returns
+    // false when the chooser isn't live so the key press falls through.
+    function cycleSourceIndex(delta) {
+        if (!root.sourceChooserActive)
+            return false;
+        const count = MatusMatugenService.sourceColors.length;
+        const current = MatusMatugenService.previewSourceIndex >= 0 ? MatusMatugenService.previewSourceIndex : MatusMatugenService.sourceIndex;
+        MatusMatugenService.previewSourceIndex = (current + delta + count) % count;
+        return true;
     }
 
     // Live-previews the centered wallpaper on the background (no matugen run).
@@ -63,6 +82,17 @@ Item {
     function activateCurrent() {
         if (carousel.count === 0)
             return;
+        // A live source-colour preview commits the index instead of re-applying
+        // the same wallpaper (which would recolor at the OLD persisted index).
+        // holdPreview keeps the dry-run palette on while the real recolor runs.
+        if (root.sourcePreviewActive) {
+            MatusMatugenService.holdPreview();
+            MatusMatugenService.setSourceIndex(MatusMatugenService.previewSourceIndex);
+            MatusMatugenService.previewSourceIndex = -1;
+            MatusLogger.log("Launcher", "Applied source colour index " + MatusMatugenService.sourceIndex);
+            closeRequested();
+            return;
+        }
         MatusWallpaperService.applyWallpaper(wallModel.get(carousel.currentIndex, "fileUrl"));
         MatusLogger.log("Launcher", "Applied wallpaper from carousel");
         closeRequested();
@@ -261,6 +291,74 @@ Item {
                             root.activateCurrent();
                         } else {
                             carousel.currentIndex = wpCard.index;
+                        }
+                    }
+                }
+
+                // Source-colour dock (Hub-picker pattern) — dry-run index
+                // chooser for the applied wallpaper only. Click selects for
+                // preview; Enter/activate commits (see activateCurrent).
+                Rectangle {
+                    id: swatchDock
+
+                    readonly property bool shown: wpCard.isCurrent && root.sourceChooserActive
+
+                    anchors.bottom: parent.bottom
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.margins: Theming.spacingSm
+                    implicitWidth: swatchRow.implicitWidth + 2 * Theming.spacingSm
+                    implicitHeight: swatchRow.implicitHeight + 2 * Theming.spacingSm
+                    radius: height / 2
+                    color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
+                    opacity: shown ? 1.0 : 0.0
+                    visible: opacity > 0.01
+
+                    Behavior on opacity {
+                        MatusAnim {
+                            type: MatusAnim.FastEffects
+                        }
+                    }
+
+                    Row {
+                        id: swatchRow
+
+                        anchors.centerIn: parent
+                        spacing: Theming.spacingSm
+
+                        Repeater {
+                            model: MatusMatugenService.sourceColors.length
+
+                            delegate: Item {
+                                id: swatchSlot
+
+                                required property int index
+
+                                // Highlight follows the dry-run index while one is live.
+                                readonly property bool active: (MatusMatugenService.previewSourceIndex >= 0 ? MatusMatugenService.previewSourceIndex : MatusMatugenService.sourceIndex) === swatchSlot.index
+                                readonly property var colors: MatusMatugenService.sourceSwatchFor(swatchSlot.index)
+
+                                width: Math.round(22 * Theming.paddingMultiplier)
+                                height: width
+
+                                ColorSwatch {
+                                    anchors.fill: parent
+                                    colors: swatchSlot.colors
+                                    opacity: swatchSlot.active ? 1.0 : Theming.opacityHint
+                                    scale: swatchSlot.active ? 1.15 : 1.0
+
+                                    Behavior on scale {
+                                        MatusAnim {
+                                            type: MatusAnim.FastEffects
+                                        }
+                                    }
+                                }
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: MatusMatugenService.previewSourceIndex = swatchSlot.index
+                                }
+                            }
                         }
                     }
                 }

@@ -45,21 +45,35 @@ Item {
     readonly property string quickshellColorsPath: MatusWallpaperService.cacheBase + "/matugen/quickshell.json"
 
     // Live color-preview contract for the launcher carousel: non-empty while
-    // a foreign wallpaper is previewed with internal generation available.
-    // Every drift source (path, mode, scheme type, per-wallpaper source
-    // index, gating) funnels into this binding — a change re-runs the
-    // preview generation, an empty key reverts to the applied palette.
+    // a foreign wallpaper is previewed, or while a live source-colour dry run
+    // (previewSourceIndex) is active on the applied wallpaper. Every drift
+    // source (path, mode, scheme type, per-wallpaper source index, gating)
+    // funnels into this binding — a change re-runs the preview generation, an
+    // empty key reverts to the applied palette.
     readonly property string previewKey: {
         if (!MatusConfig.wallpaper.enabled || MatusConfig.wallpaper.useCustomGenerator)
             return "";
+        var resolved = MatusWallpaperService.resolvedPath();
         var wp = MatusWallpaperService.previewPath;
-        if (wp.length === 0)
-            return "";
-        var clean = MatusWallpaperService.cleanPath(wp);
-        if (clean === MatusWallpaperService.resolvedPath())
-            return "";
+        var clean = wp.length > 0 ? MatusWallpaperService.cleanPath(wp) : "";
+        if (clean.length === 0 || clean === resolved) {
+            // Applied wallpaper on display — the palette comes from the applied
+            // run; a live source-colour dry run (carousel ←/→) overrides it
+            // while it points at a different index.
+            if (root.previewSourceIndex < 0 || root.previewSourceIndex === root.sourceIndex)
+                return "";
+            return resolved + "|" + Theming.effectiveMode + "|" + MatusConfig.wallpaper.matugenType + "|" + root.previewSourceIndex;
+        }
         return clean + "|" + Theming.effectiveMode + "|" + MatusConfig.wallpaper.matugenType + "|" + root.indexFor(MatusWallpaperService.hashPath(clean));
     }
+
+    // Live source-colour dry-run override for the APPLIED wallpaper (launcher
+    // carousel ←/→). -1 = none; never persisted. previewKey folds it in, so
+    // setting it drives a preview generation and resetting reverts to the
+    // applied palette. Cleared on any carousel move (previewPath change) or
+    // applied-wallpaper change — it only survives while the carousel sits
+    // still on the applied card.
+    property int previewSourceIndex: -1
 
     // Key whose palette is currently live on Theming (skip redundant runs).
     property string previewDoneKey: ""
@@ -471,11 +485,15 @@ Item {
 
     // Preview generation for the live previewKey target. Same thumb-resolved
     // image as every other run — the preview palette is exactly what applying
-    // the wallpaper would produce.
+    // would produce: the previewed foreign wallpaper at its own source-index
+    // override, or the applied wallpaper at the live source-colour override.
     function buildPreviewCommand() {
+        var resolved = MatusWallpaperService.resolvedPath();
         var wp = MatusWallpaperService.cleanPath(MatusWallpaperService.previewPath);
-        var idx = root.indexFor(MatusWallpaperService.hashPath(wp));
-        return cachedMatugenCommand(wp, "matugen --dry-run -t " + MatusConfig.wallpaper.matugenType + " -m " + Theming.effectiveMode + " image $image --source-color-index " + idx + " -j hex --old-json-output -q");
+        var onApplied = wp.length === 0 || wp === resolved;
+        var path = onApplied ? resolved : wp;
+        var idx = onApplied ? root.previewSourceIndex : root.indexFor(MatusWallpaperService.hashPath(wp));
+        return cachedMatugenCommand(path, "matugen --dry-run -t " + MatusConfig.wallpaper.matugenType + " -m " + Theming.effectiveMode + " image $image --source-color-index " + idx + " -j hex --old-json-output -q");
     }
 
     // Keeps Theming's preview palette in sync with previewKey: empty key
@@ -521,6 +539,7 @@ Item {
     // Wallpaper change: reset both domains. Source re-ensures itself; scheme
     // previews wait for the recolor the switch triggers.
     onWallpaperKeyChanged: {
+        root.previewSourceIndex = -1;
         root.sourceColors = [];
         root.sourceTrios = ({});
         root.sourceTriosType = "";
@@ -748,6 +767,16 @@ Item {
         path: root.quickshellColorsPath
         printErrors: false
         onSaveFailed: error => MatusLogger.warn("Mat", "palette write failed: " + FileViewError.toString(error))
+    }
+
+    // Carousel move / preview stop / apply: a source-index dry run only
+    // survives while the carousel sits still on the applied wallpaper.
+    Connections {
+        function onPreviewPathChanged() {
+            root.previewSourceIndex = -1;
+        }
+
+        target: MatusWallpaperService
     }
 
     // Reload-safe: if config finishes loading after the service is constructed.
