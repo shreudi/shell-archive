@@ -35,10 +35,9 @@ Variants {
         property string currentPath: {
             if (!MatusConfig.configLoaded)
                 return "";
-            if (MatusWallpaperService.previewPath.length > 0)
-                return MatusWallpaperService.previewPath;
-            if (MatusConfig.wallpaper.path.length > 0)
-                return MatusConfig.wallpaper.path;
+            var p = MatusWallpaperService.previewPath.length > 0 ? MatusWallpaperService.previewPath : MatusConfig.wallpaper.path;
+            if (p && p.length > 0)
+                return "file://" + MatusWallpaperService.cleanPath(p);
             return defaultWallpaper;
         }
         readonly property url defaultWallpaper: Qt.resolvedUrl("../../assets/wallpaper/matushell.png")
@@ -121,11 +120,14 @@ Variants {
         function showCurrent() {
             if (currentPath === "" || currentPath === undefined)
                 return;
+            if (currentLayer && MatusWallpaperService.cleanPath(currentLayer.source) === MatusWallpaperService.cleanPath(currentPath))
+                return;
             // Carousel previews always fade — zoom transitions on every scroll
             // step are nauseating; the user's configured transition only applies
             // to real wallpaper changes.
             const mode = MatusWallpaperService.previewPath.length > 0 ? "fade" : resolveTransitionMode();
             currentLayer = wallpaperLayerComp.createObject(staticWallpaperContainer, {
+                "host": bgRoot,
                 "source": currentPath,
                 "fallbackSource": defaultWallpaper,
                 "startScale": scaleForMode(mode)
@@ -269,6 +271,7 @@ Variants {
         id: wpLayer
 
         // --- Public API ---
+        required property var host
         required property url fallbackSource
         // Zoom entrance start: 0.9 zoomIn / 1.1 zoomOut / 1.0 plain fade.
         required property real startScale
@@ -313,7 +316,7 @@ Variants {
         // Superseded layer: linger only until the newest layer is Ready, then
         // clear out after its entrance has visibly completed.
         Timer {
-            running: bgRoot.currentLayer !== null && bgRoot.currentLayer !== wpLayer && bgRoot.currentLayer.status === Image.Ready
+            running: host.currentLayer !== null && host.currentLayer !== wpLayer && host.currentLayer.status === Image.Ready
             interval: 750
             onTriggered: wpLayer.destroy()
         }

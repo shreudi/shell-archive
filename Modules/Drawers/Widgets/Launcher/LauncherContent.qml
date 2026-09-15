@@ -156,14 +156,14 @@ Item {
     }
 
     // ←/→: source-colour cycling in views that support it (wallpaper
-    // carousel); no-op elsewhere — Right still deletes via searchField first.
+    // carousel); only active when search input is empty and no modifiers held.
     Keys.onLeftPressed: function (event) {
-        if (commandLoader.item && commandLoader.item.cycleSourceIndex)
+        if (event.modifiers === Qt.NoModifier && searchField.text.length === 0 && commandLoader.item && commandLoader.item.cycleSourceIndex)
             event.accepted = commandLoader.item.cycleSourceIndex(-1);
     }
 
     Keys.onRightPressed: function (event) {
-        if (commandLoader.item && commandLoader.item.cycleSourceIndex)
+        if (event.modifiers === Qt.NoModifier && searchField.text.length === 0 && commandLoader.item && commandLoader.item.cycleSourceIndex)
             event.accepted = commandLoader.item.cycleSourceIndex(1);
     }
 

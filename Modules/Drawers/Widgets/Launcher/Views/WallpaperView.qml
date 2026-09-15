@@ -76,6 +76,7 @@ Item {
 
     // Launcher close path (view stays retained) — see LauncherContent.stopPreview.
     function stopPreview() {
+        previewDebounce.stop();
         MatusWallpaperService.stopPreview();
     }
 
@@ -101,7 +102,10 @@ Item {
     onFilterTextChanged: searchDebounce.schedule()
 
     // Mode switch / view swap destroys the instance — revert any preview.
-    Component.onDestruction: MatusWallpaperService.stopPreview()
+    Component.onDestruction: {
+        previewDebounce.stop();
+        MatusWallpaperService.stopPreview();
+    }
 
     implicitWidth: visibleCount * thumbWidth + (visibleCount - 1) * Theming.spacingMd
     implicitHeight: thumbHeight
@@ -112,6 +116,14 @@ Item {
 
         interval: 150
         onTriggered: root.searchQuery = root.filterText.trim()
+    }
+
+    // Debounces rapid scrolling before updating the background preview.
+    MatusDebounce {
+        id: previewDebounce
+
+        interval: 120
+        onTriggered: root.updatePreview()
     }
 
     // Center-snapping thumbnail carousel.
@@ -128,7 +140,7 @@ Item {
         highlightMoveDuration: 150
         preferredHighlightBegin: (width - root.thumbWidth) / 2
         preferredHighlightEnd: preferredHighlightBegin
-        onCurrentIndexChanged: root.updatePreview()
+        onCurrentIndexChanged: previewDebounce.schedule()
         model: FolderListModel {
             id: wallModel
 
@@ -238,7 +250,7 @@ Item {
                     height: width
                     radius: width / 2
                     color: Theming.primaryContainer
-                    visible: wpCard.isCurrent
+                    visible: MatusWallpaperService.isCurrentWallpaper(wpCard.fileUrl)
 
                     MatusIcon {
                         anchors.centerIn: parent
