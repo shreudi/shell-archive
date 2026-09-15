@@ -10,7 +10,8 @@ import qs.Core
 // template), the live wallpaper color preview for the launcher carousel, and
 // the two background dry-run batches (scheme-type previews and source-color
 // candidates + trios), the batches with their per-wallpaper caches under
-// ~/.cache/matushell/ (see docs).
+// ~/.cache/matushell/ (see docs). All image runs resolve to the 400px
+// thumbnail when available — see cachedMatugenCommand for the policy.
 //
 // Trio roles differ by design: source tiles = [source, primaryContainer,
 // surfaceContainer], scheme tiles = [primary, primaryContainer,
@@ -192,7 +193,7 @@ Item {
     // the cache-clearing wrapper — see cachedMatugenCommand for why.
     function dryRunCommand(type, index) {
         var wp = MatusWallpaperService.resolvedPath();
-        return cachedMatugenCommand(wp, "matugen --dry-run -t " + type + " -m " + Theming.effectiveMode + " image " + MatusWallpaperService.shq(wp) + " --source-color-index " + index + " -j hex --old-json-output -q");
+        return cachedMatugenCommand(wp, "matugen --dry-run -t " + type + " -m " + Theming.effectiveMode + " image $image --source-color-index " + index + " -j hex --old-json-output -q");
     }
 
     // Merge one scheme dry run's JSON; failures keep the tile fallback.
@@ -394,24 +395,34 @@ Item {
         var custom = MatusConfig.wallpaper.useCustomGenerator;
         var gen = MatusConfig.wallpaper.generator;
         if (!custom || gen.length === 0)
-            return cachedMatugenCommand(matugenProc.imagePath, "matugen image " + MatusWallpaperService.shq(matugenProc.imagePath) + " --source-color-index " + String(root.sourceIndex) + " -m " + Theming.effectiveMode + " -t " + MatusConfig.wallpaper.matugenType + " -j hex --old-json-output -q");
+            return cachedMatugenCommand(matugenProc.imagePath, "matugen image $image --source-color-index " + String(root.sourceIndex) + " -m " + Theming.effectiveMode + " -t " + MatusConfig.wallpaper.matugenType + " -j hex --old-json-output -q");
         var cmd = gen.replace(/\$wallpaper/g, MatusWallpaperService.shq(matugenProc.imagePath)).replace(/\$mode/g, Theming.effectiveMode).replace(/\$output/g, MatusWallpaperService.shq(root.quickshellColorsPath));
         return ["sh", "-c", cmd];
     }
 
-    // Wraps a matugen invocation so the image's cache entries are removed
-    // first. matugen's image cache (~/.cache/matugen/images, user config
-    // `caching = true`) keys on image + scheme type only — the source color
-    // index is NOT part of the key, so a cache hit skips generation and makes
-    // --source-color-index a silent no-op. Clear + run in one shell (no race);
-    // exec hands the PID over so exit codes propagate. args is a fully
-    // quoted shell string starting with "matugen".
-    // ponytail: always clearing forfeits matugen's cache for shell-driven runs
-    // (~1s regen per recolor); tracking the cached index per image would
-    // avoid it if the latency ever matters.
+    // Wraps a matugen image invocation with the two shared image policies:
+    // 1. Cache clearing — matugen's image cache (~/.cache/matugen/images,
+    //    user config `caching = true`) keys on image path + scheme type but
+    //    NOT the source color index, so a stale hit makes
+    //    --source-color-index a silent no-op. Entries for BOTH path names
+    //    (original + thumbnail) are cleared since the image arg is dynamic.
+    // 2. Thumb resolution — $image in args becomes the 400px thumbnail when
+    //    it exists, else the original path. matugen resizes every input to
+    //    ≤128px internally (112px quantizer grid, 128px smart-scheme thumb),
+    //    so the thumbnail yields the same palette while skipping the full
+    //    res decode (~10x faster); routing EVERY run through one resolution
+    //    is what keeps preview, swatches and apply producing identical
+    //    palettes (caelestia derives its scheme from a 128px thumb too).
+    // ponytail: always clearing forfeits matugen's image cache for repeated
+    // runs of the same wallpaper; tracking the cached index per image would
+    // avoid it if the latency ever matters (thumb runs are ~40ms).
     function cachedMatugenCommand(wp, args) {
-        var name = baseName(wp);
-        return ["sh", "-c", "rm -f " + MatusWallpaperService.shq(MatusWallpaperService.cacheBase + "/matugen/images/" + name + ".") + "*.json && exec " + args];
+        var thumb = MatusWallpaperService.thumbPath(wp);
+        var shq = MatusWallpaperService.shq;
+        var images = MatusWallpaperService.cacheBase + "/matugen/images/";
+        var clear = "rm -f " + shq(images + baseName(wp) + ".") + "*.json " + shq(images + baseName(thumb) + ".") + "*.json";
+        var pick = "\"$( [ -f " + shq(thumb) + " ] && printf %s " + shq(thumb) + " || printf %s " + shq(wp) + " )\"";
+        return ["sh", "-c", clear + " && exec " + args.replace(/\$image/g, () => pick)];
     }
 
     function baseName(p) {
@@ -451,23 +462,13 @@ Item {
         return out;
     }
 
-    // Preview generation for the live previewKey target (built from the
-    // same reactive state as the key). Runs against the 400px thumbnail when
-    // it exists — matugen resizes every input to ≤128px internally (112px
-    // quantizer grid, 128px smart-scheme thumb), so the palette is the same
-    // while skipping the full-res decode (~10x faster per carousel snap).
-    // Falls back to the full image until the async thumb materializes.
+    // Preview generation for the live previewKey target. Same thumb-resolved
+    // image as every other run — the preview palette is exactly what applying
+    // the wallpaper would produce.
     function buildPreviewCommand() {
         var wp = MatusWallpaperService.cleanPath(MatusWallpaperService.previewPath);
         var idx = root.indexFor(MatusWallpaperService.hashPath(wp));
-        var thumb = MatusWallpaperService.thumbPath(wp);
-        var shq = MatusWallpaperService.shq;
-        // Clear matugen's image cache for BOTH names (key = path + type, no
-        // index — see cachedMatugenCommand) since the image arg is dynamic.
-        var images = MatusWallpaperService.cacheBase + "/matugen/images/";
-        var clear = "rm -f " + shq(images + baseName(wp) + ".") + "*.json " + shq(images + baseName(thumb) + ".") + "*.json";
-        var pick = "\"$( [ -f " + shq(thumb) + " ] && printf %s " + shq(thumb) + " || printf %s " + shq(wp) + " )\"";
-        return ["sh", "-c", clear + " && exec matugen --dry-run -t " + MatusConfig.wallpaper.matugenType + " -m " + Theming.effectiveMode + " image " + pick + " --source-color-index " + idx + " -j hex --old-json-output -q"];
+        return cachedMatugenCommand(wp, "matugen --dry-run -t " + MatusConfig.wallpaper.matugenType + " -m " + Theming.effectiveMode + " image $image --source-color-index " + idx + " -j hex --old-json-output -q");
     }
 
     // Keeps Theming's preview palette in sync with previewKey: empty key
@@ -589,7 +590,7 @@ Item {
 
         tag: "Src"
         liveKey: root.wallpaperKey + "|" + root.trioKey
-        buildCommand: item => item === "-1" ? ["matugen", "image", MatusWallpaperService.resolvedPath(), "--show-source-colors", "-q"] : root.dryRunCommand(MatusConfig.wallpaper.matugenType, item)
+        buildCommand: item => item === "-1" ? root.cachedMatugenCommand(MatusWallpaperService.resolvedPath(), "matugen image $image --show-source-colors -q") : root.dryRunCommand(MatusConfig.wallpaper.matugenType, item)
         onResult: (item, stdoutText) => {
             if (item === "-1") {
                 root.applySourceColors(stdoutText);
