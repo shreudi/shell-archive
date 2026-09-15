@@ -64,6 +64,13 @@ Item {
     // Key whose palette is currently live on Theming (skip redundant runs).
     property string previewDoneKey: ""
 
+    // Set by applyWallpaper (holdPreview): keeps the preview palette on the
+    // shell while the apply recolor runs, so the shell never flashes through
+    // the OLD applied colors while waiting for the new palette (post-hooks
+    // can stretch the run well past the handoff). Released when the new
+    // applied palette lands, or by previewHoldTimer if it never does.
+    property bool previewHold: false
+
     property bool schemeCacheSettled: false
     property bool schemeEnsurePending: false
     property bool sourceEnsurePending: false
@@ -472,11 +479,14 @@ Item {
     }
 
     // Keeps Theming's preview palette in sync with previewKey: empty key
-    // reverts to the applied palette, the already-live key is skipped, and
-    // anything else (re)runs the generation — a running process re-runs from
-    // onExited (last wins), so carousel snaps never pile up.
+    // reverts to the applied palette (deferred while previewHold is active),
+    // the already-live key is skipped, and anything else (re)runs the
+    // generation — a running process re-runs from onExited (last wins), so
+    // carousel snaps never pile up.
     function updatePreviewRun() {
         if (root.previewKey === "") {
+            if (root.previewHold)
+                return;
             root.previewDoneKey = "";
             Theming.setPreviewPalette(null);
             return;
@@ -485,6 +495,25 @@ Item {
             return;
         if (!previewProc.running)
             previewProc.running = true;
+    }
+
+    // Apply-time palette continuity: called by applyWallpaper before it
+    // clears previewPath. No-op when no preview palette is live.
+    function holdPreview() {
+        if (Theming.previewPalette === null)
+            return;
+        root.previewHold = true;
+        previewHoldTimer.restart();
+    }
+
+    // Drops the hold; the preview palette reverts unless a fresh preview took
+    // over (updatePreviewRun re-evaluates the current key).
+    function releasePreviewHold() {
+        if (!root.previewHold)
+            return;
+        root.previewHold = false;
+        previewHoldTimer.stop();
+        root.updatePreviewRun();
     }
 
     onPreviewKeyChanged: root.updatePreviewRun()
@@ -730,13 +759,30 @@ Item {
         target: MatusConfig
     }
 
-    // Theme toggle / settings mode change → recolor in the new mode.
+    // Theme toggle / settings mode change → recolor in the new mode. An
+    // applied palette landing also releases a pending preview hold — that is
+    // the moment the new colors are actually live and the held preview may
+    // hand over without a flash.
     Connections {
         function onRecolorRequested() {
             root.recolor();
         }
 
+        function onAppliedPaletteChanged() {
+            root.releasePreviewHold();
+        }
+
         target: Theming
+    }
+
+    // Failure backstop for the preview hold (recolor failed twice, palette
+    // write failed, custom generator never wrote): show the real (old)
+    // colors again rather than holding stale preview colors forever.
+    Timer {
+        id: previewHoldTimer
+
+        interval: 5000
+        onTriggered: root.releasePreviewHold()
     }
 
     // Shared dry-run batch runner — queue + staleness + drain on one reused

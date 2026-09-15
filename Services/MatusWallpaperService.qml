@@ -121,6 +121,11 @@ Item {
             MatusLogger.warn("Wp", "applyWallpaper called with empty path");
             return;
         }
+        // Hold the live preview palette first — clearing previewPath below
+        // would otherwise flash the shell back to the old applied colors for
+        // the whole recolor (post-hooks included); the hold releases when the
+        // new palette lands.
+        MatusMatugenService.holdPreview();
         MatusConfig.wallpaper.path = "file://" + clean;
         // Clear before the recolor so the background transitions preview → applied in one step.
         previewPath = "";
