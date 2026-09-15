@@ -103,9 +103,9 @@ User configuration adjusts four dynamic layout multipliers stored in `MatusConfi
 
 ## 4. Color & Transparency
 
-Colors are generated dynamically from the desktop wallpaper using `matugen` and mapped in `Theming.qml` to M3 color roles (e.g., `primary`, `surfaceContainer`, `outlineVariant`).
+Colors are generated dynamically from the desktop wallpaper: `MatusMatugenService` runs `matugen`, transforms its JSON dump internally, and writes the palette file that `Theming.qml` watches — mapped to M3 color roles (e.g., `primary`, `surfaceContainer`, `outlineVariant`). While the launcher carousel previews a wallpaper, `Theming` swaps in a live preview palette for the whole shell.
 
-All raw JSON color keys from `matushell.json` are exposed as `Theming.*` properties — no color should be accessed via `Theming.colors.*` directly. The full token list:
+All raw JSON color keys from the internal palette file are exposed as `Theming.*` properties — no color should be accessed via `Theming.colors.*` directly. The full token list:
 
 **Primary group:**
 *   `primary`, `primaryOn`, `primaryContainer`, `primaryContainerOn`

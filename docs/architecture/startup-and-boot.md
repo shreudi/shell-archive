@@ -49,7 +49,7 @@ Used by all 4 `ReservationWindows` (`ReservationWindows.qml:45,66,87,105`).
 
 ## 3. Baked Theming Defaults
 
-`Theming.config` starts pre-populated with the bundled dark/light M3 palettes from `matushell.json` (`Theming.qml:20`) so every color token resolves from frame 1, before the matugen cache loads. `_parseColors()` overwrites it on `colorFile` load (dark→dark delta, imperceptible). On parse failure, `config` retains the baked defaults — the shell stays styled.
+`Theming` starts pre-populated with a baked-in dark/light M3 fallback palette (`fallbackPalette` in `Theming.qml`) so every color token resolves from frame 1, before the internal palette file loads. `parseColors()` overwrites it on `colorFile` load (dark→dark delta, imperceptible). On parse failure, the baked defaults remain — the shell stays styled.
 
 ### 3.1 Wallpaper manager disable (`wallpaper.enabled`)
 

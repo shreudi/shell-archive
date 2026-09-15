@@ -15,7 +15,9 @@ Item {
     property bool enabled: true
 
     // Live carousel preview: WallpaperContent shows this instead of the applied
-    // wallpaper while set. Never persisted, never triggers a matugen run.
+    // wallpaper while set. Never persisted; the previewed path also drives the
+    // live color preview in MatusMatugenService (dry-run palette for
+    // Theming, no file writes).
     property string previewPath: ""
 
     // file:// URL, or "" when unset.
@@ -111,8 +113,8 @@ Item {
     }
 
     // Persists path, refreshes the current-wallpaper symlink, and regenerates
-    // the matugen scheme (delegated to MatusMatugenService — matugen writes
-    // quickshell.json which Theming.qml watches, closing the recolor loop).
+    // the color scheme (delegated to MatusMatugenService — it writes the
+    // palette file which Theming.qml watches, closing the recolor loop).
     function applyWallpaper(path) {
         var clean = cleanPath(path);
         if (!clean || clean.length === 0) {
