@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell.Widgets
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
@@ -45,35 +44,29 @@ Item {
         width: root.contentWidth + 2 * root.cornerRadius - 2
         height: root.contentHeight + 1
 
-        // Body similar shape to bat popout
-        ClippingRectangle {
-            x: root.cornerRadius - 1
-            width: parent.width - 2 * root.cornerRadius + 2
-            height: parent.height
-            antialiasing: true
+        // One SDF silhouette: rounded-top body flaring into the dock via
+        // bottom concave fillets.
+        MatusHugCard {
+            anchors.fill: parent
             color: Theming.surface
+            bodyX: root.cornerRadius
+            bodyWidth: width - 2 * root.cornerRadius
             topLeftRadius: Theming.radiusLg
             topRightRadius: Theming.radiusLg
-            bottomLeftRadius: 0
-            bottomRightRadius: 0
-        }
-
-        // Left concave corner connecting to the dock
-        RoundCorner {
-            anchors.left: parent.left
-            anchors.bottom: parent.bottom
-            implicitSize: root.cornerRadius
-            corner: RoundCorner.CornerEnum.BottomRight
-            color: Theming.surface
-        }
-
-        // Right concave corner connecting to the dock
-        RoundCorner {
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            implicitSize: root.cornerRadius
-            corner: RoundCorner.CornerEnum.BottomLeft
-            color: Theming.surface
+            fillets: [
+                {
+                    "x": 0,
+                    "y": parent.height - root.cornerRadius,
+                    "size": root.cornerRadius,
+                    "corner": RoundCorner.CornerEnum.BottomRight
+                },
+                {
+                    "x": parent.width - root.cornerRadius,
+                    "y": parent.height - root.cornerRadius,
+                    "size": root.cornerRadius,
+                    "corner": RoundCorner.CornerEnum.BottomLeft
+                }
+            ]
         }
     }
 }

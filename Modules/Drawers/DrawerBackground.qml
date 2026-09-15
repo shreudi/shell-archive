@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell.Widgets
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
@@ -65,61 +64,29 @@ Item {
             height: root.drawerShapeHeight
             anchors.bottom: parent.bottom
 
-            // Left concave fillet (pinned to native left anchor)
-            Item {
-                id: leftFillet
-
-                anchors.left: parent.left
-                width: root.roundedCornerRadius
-                height: root.roundedCornerRadius
-                anchors.bottom: parent.bottom
-                clip: true
-
-                RoundCorner {
-                    corner: RoundCorner.CornerEnum.BottomRight
-                    implicitSize: root.roundedCornerRadius
-                    color: Theming.surface
-                    anchors.bottom: parent.bottom
-                }
-            }
-
-            // Right concave fillet (pinned natively to the moving right edge!)
-            Item {
-                id: rightFillet
-
-                anchors.right: parent.right
-                width: root.roundedCornerRadius
-                height: root.roundedCornerRadius
-                anchors.bottom: parent.bottom
-                clip: true
-
-                RoundCorner {
-                    corner: RoundCorner.CornerEnum.BottomLeft
-                    implicitSize: root.roundedCornerRadius
-                    color: Theming.surface
-                    anchors.bottom: parent.bottom
-                }
-            }
-
-            // Main body (stretches implicitly between the two fillets)
-            ClippingRectangle {
-                id: drawerBody
-
-                // This replaces the manual `x` and `width` calculations.
-                // The -1 margins maintain your 1px overlap to prevent rendering seams.
-                anchors.left: leftFillet.right
-                anchors.leftMargin: -1
-                anchors.right: rightFillet.left
-                anchors.rightMargin: -1
-
-                height: parent.height
-                anchors.bottom: parent.bottom
-                antialiasing: true
+            // One SDF silhouette: rounded-top body flaring into the screen
+            // bottom edge via bottom concave fillets — no seam overlaps.
+            MatusHugCard {
+                anchors.fill: parent
                 color: Theming.surface
+                bodyX: root.roundedCornerRadius
+                bodyWidth: width - 2 * root.roundedCornerRadius
                 topLeftRadius: root.drawerRadius
                 topRightRadius: root.drawerRadius
-                bottomLeftRadius: 0
-                bottomRightRadius: 0
+                fillets: [
+                    {
+                        "x": 0,
+                        "y": parent.height - root.roundedCornerRadius,
+                        "size": root.roundedCornerRadius,
+                        "corner": RoundCorner.CornerEnum.BottomRight
+                    },
+                    {
+                        "x": parent.width - root.roundedCornerRadius,
+                        "y": parent.height - root.roundedCornerRadius,
+                        "size": root.roundedCornerRadius,
+                        "corner": RoundCorner.CornerEnum.BottomLeft
+                    }
+                ]
             }
         }
     }
