@@ -257,8 +257,9 @@ Item {
                         source: MatusWallpaperService.thumbUrl(wpCard.fileUrl)
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
-                        sourceSize.width: 480
-                        sourceSize.height: 480
+                        // Matches the wallthumb cache size — no decode upscale.
+                        sourceSize.width: 400
+                        sourceSize.height: 400
                         onStatusChanged: if (status === Image.Error) {
                             source = wpCard.fileUrl;
                             MatusWallpaperService.ensureThumb(wpCard.fileUrl);
