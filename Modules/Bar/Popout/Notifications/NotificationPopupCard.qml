@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Buttons
+import qs.Components.Rows
 import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Bar.Popout.Notifications.Components
@@ -38,6 +39,12 @@ Item {
     readonly property real fanProgress: ListView.view ? ListView.view.fanProgress : 0.0
     readonly property int peek: ListView.view ? ListView.view.peek : 12
     readonly property int fanGap: ListView.view ? ListView.view.fanGap : 8
+    // Connected group rounding only applies while the deck is fanned out with
+    // 2+ cards; a lone (or stacked) toast keeps even radiusLg corners
+    readonly property bool fanConnected: root.fanProgress > 0 && (ListView.view ? ListView.view.count > 1 : false)
+    // Fanned group ends (BottomToTop: index 0 is lowest, count-1 is topmost)
+    readonly property bool fanFirst: root.fanConnected && root.index === ListView.view.count - 1
+    readonly property bool fanLast: root.fanConnected && root.index === 0
     readonly property bool dragActive: swipeHandler.active
 
     property bool removing: false
@@ -47,9 +54,7 @@ Item {
     readonly property bool isInteractive: root.front || root.fanProgress > 0.3
 
     // --- Visual Config & Heights ---
-    readonly property bool showProgressBar: root.notifData && root.notifData.effectiveTimeout > 0 && root.notifData.remainingTime > 0
-    readonly property bool hasTimeout: root.notifData && root.notifData.effectiveTimeout > 0
-    readonly property real targetCardHeight: Math.max(70, layout.implicitHeight + Theming.panelPadding * 2 + (root.hasTimeout ? Theming.spacingLg : 0))
+    readonly property real targetCardHeight: Math.max(70, layout.implicitHeight + Theming.panelPaddingSm * 2)
 
     readonly property real collapsedSlotHeight: root.front ? root.targetCardHeight : root.peek
     readonly property real fannedSlotHeight: root.targetCardHeight + (root.front ? 0 : root.fanGap)
@@ -237,15 +242,18 @@ Item {
         width: root.cardWidth + root.leftSwipeBuffer + root.rightSwipeBuffer
         height: contentCard.height
 
-        Rectangle {
+        MatusConnectedRect {
             id: contentCard
 
             x: root.leftSwipeBuffer
             width: root.cardWidth
             height: root.targetCardHeight
-            radius: Theming.radiusLg
+            standaloneRadius: Theming.radiusLg
             color: Theming.surfaceContainer
             opacity: 1.0 - 0.15 * root.depth * (1.0 - root.fanProgress)
+            connected: root.fanConnected
+            first: root.fanFirst
+            last: root.fanLast
 
             // Mouse interaction: body hover, right-click toggles expand, middle-click dismisses
             MouseArea {
@@ -273,7 +281,7 @@ Item {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
-                anchors.margins: Theming.panelPadding
+                anchors.margins: Theming.panelPaddingSm
                 spacing: Theming.spacingSm
 
                 // Header row: icon, metadata/summary column, and expand chevron
@@ -414,19 +422,21 @@ Item {
                 }
             }
 
-            // Timeout progress indicator: shrinks as remaining time counts down
-            MatusProgressIndicator {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                anchors.leftMargin: Theming.panelPadding
-                anchors.rightMargin: Theming.panelPadding
-                anchors.bottomMargin: Theming.spacingLg
-                progress: root.notifData ? root.notifData.timeoutProgress : 1.0
-                progressColor: root.isCritical ? Theming.error : Theming.primary
-                trackColor: root.isCritical ? Theming.withAlpha(progressColor, Theming.opacityDisabled) : Theming.secondaryContainer
-                visible: root.showProgressBar && (root.front || root.fanProgress > 0.3)
-            }
+            // Timeout progress indicator: shrinks as remaining time counts down.
+            // Disabled for now — restoring it also needs the hasTimeout/showProgressBar
+            // properties back and the spacingLg allowance in targetCardHeight
+            // MatusProgressIndicator {
+            //     anchors.left: parent.left
+            //     anchors.right: parent.right
+            //     anchors.bottom: parent.bottom
+            //     anchors.leftMargin: Theming.panelPadding
+            //     anchors.rightMargin: Theming.panelPadding
+            //     anchors.bottomMargin: Theming.spacingLg
+            //     progress: root.notifData ? root.notifData.timeoutProgress : 1.0
+            //     progressColor: root.isCritical ? Theming.error : Theming.primary
+            //     trackColor: root.isCritical ? Theming.withAlpha(progressColor, Theming.opacityDisabled) : Theming.secondaryContainer
+            //     visible: root.showProgressBar && (root.front || root.fanProgress > 0.3)
+            // }
         }
     }
 }

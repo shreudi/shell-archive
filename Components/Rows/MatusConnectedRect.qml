@@ -11,6 +11,7 @@ Rectangle {
     // Standalone (non-group) rows keep the plain card radius instead of
     // group rounding.
     property bool connected: true
+    property real standaloneRadius: Theming.radius
 
     // --- Local State ---
     readonly property real effectiveRadius: root.first && root.last ? root.height / 2 : Theming.radiusLg
@@ -20,10 +21,10 @@ Rectangle {
     // as one unit; embedded controls must not add their own opacity dimming
     // or it compounds.
     opacity: root.enabled ? 1.0 : Theming.opacityDisabled
-    topLeftRadius: root.connected ? (root.first ? root.effectiveRadius : Theming.radiusTrack) : Theming.radius
-    topRightRadius: root.connected ? (root.first ? root.effectiveRadius : Theming.radiusTrack) : Theming.radius
-    bottomLeftRadius: root.connected ? (root.last ? root.effectiveRadius : Theming.radiusTrack) : Theming.radius
-    bottomRightRadius: root.connected ? (root.last ? root.effectiveRadius : Theming.radiusTrack) : Theming.radius
+    topLeftRadius: root.connected ? (root.first ? root.effectiveRadius : Theming.radiusTrack) : root.standaloneRadius
+    topRightRadius: root.connected ? (root.first ? root.effectiveRadius : Theming.radiusTrack) : root.standaloneRadius
+    bottomLeftRadius: root.connected ? (root.last ? root.effectiveRadius : Theming.radiusTrack) : root.standaloneRadius
+    bottomRightRadius: root.connected ? (root.last ? root.effectiveRadius : Theming.radiusTrack) : root.standaloneRadius
     color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)
 
     Behavior on topLeftRadius {
