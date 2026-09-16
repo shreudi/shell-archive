@@ -6,24 +6,37 @@ import QtQuick.Layouts
 import Quickshell
 import qs.Core
 import qs.Components.Animations
+import qs.Components.Shapes
+import qs.Components.Visual
 
-// Dashboard clock card content, ported from pedro's ClockHeaderCard: an
-// oversized primary circle with 90 rotating ticks and a tertiary hand bleeding
-// off the left edge, with time / weekday / date on the right. Every element
-// enters with a staggered animation each time the dashboard opens; the
-// reference's frosted corner blur is intentionally omitted.
+// Dashboard clock card content:
+// Oversized 9-sided M3 cookie analog clock with continuous ambient rotation,
+// full dial markings, classic hour & minute hands, and a line second hand on the
+// left, paired with an M3 Expressive digital time, weekday badge, and date column.
+// Elements enter with staggered animations each time the dashboard opens.
 Item {
     id: root
 
     // --- Public API ---
     property bool isOpen: false
 
+    // --- Colors & Styling ---
+    readonly property color colCookie: Theming.primary
+    readonly property color colOnCookie: Theming.primaryOn
+    readonly property color colHourHand: Theming.primaryContainer
+    readonly property color colHourHandBorder: Theming.primaryOn
+    readonly property color colMinuteHand: Theming.primaryOn
+    readonly property color colSecondHand: Theming.tertiaryContainer
+    readonly property color colPivot: Theming.primaryOn
+
     // --- Layout & Geometry ---
-    // Time digits are width-bound like the reference, capped by a font-scaled max
-    readonly property real timeSize: Math.min(Math.round(72 * Theming.fontMultiplier), Math.round(width * 0.13))
-    readonly property real smallTextSize: Math.round(timeSize * 0.3)
+    readonly property real timeSize: Math.min(Math.round(44 * Theming.fontMultiplier), Math.round(width * 0.12))
 
     // --- Local State ---
+    readonly property int clockHour: systemClock.date.getHours() % 12
+    readonly property int clockMinute: systemClock.date.getMinutes()
+    readonly property int clockSecond: systemClock.date.getSeconds()
+
     // Meridian split out of the formatted time, bar-clock style
     readonly property string timeString: Qt.formatTime(systemClock.date, MatusConfig.bar.clock.format)
     readonly property var timeParts: timeString.split(/[: ]/)
@@ -39,20 +52,20 @@ Item {
     // Reset every element to its pre-entrance state — the warm loader keeps
     // this content alive between opens, so each open must restart cleanly
     function resetEntrance() {
-        circleAnim.reset();
-        handAnim.reset();
+        clockAnim.reset();
+        handsAnim.reset();
+        dayAnim.reset();
         timeAnim.reset();
         ampmAnim.reset();
-        dayAnim.reset();
         dateAnim.reset();
     }
 
     function startEntrance() {
-        circleAnim.start();
-        handAnim.start();
+        clockAnim.start();
+        handsAnim.start();
+        dayAnim.start();
         timeAnim.start();
         ampmAnim.start();
-        dayAnim.start();
         dateAnim.start();
     }
 
@@ -73,12 +86,10 @@ Item {
     SystemClock {
         id: systemClock
 
-        precision: SystemClock.Minutes
+        precision: SystemClock.Seconds
     }
 
-    // Circle artwork, flattened through a rounded-rect mask: the oversized
-    // circle reaches into the card's corner region, so a square clip would
-    // leak color outside the rounded corners
+    // Artwork layer, masked to the card's rounded corners
     Item {
         id: artwork
 
@@ -92,8 +103,7 @@ Item {
             maskSpreadAtMin: 1.0
         }
 
-        // Invisible rounded-rect mask source; the layer flattens it to the
-        // texture MultiEffect requires of a maskSource
+        // Invisible rounded-rect mask source
         Rectangle {
             id: artMask
 
@@ -104,121 +114,298 @@ Item {
             layer.smooth: true
         }
 
-        // Oversized circle bleeding off the left edge (over half off-card)
+        // M3 cookie clock bleeding 1/3 off the left edge
         Item {
-            id: clockCircle
+            id: clockContainer
 
-            width: root.height * 1.53
+            readonly property real scaleFactor: width / 230.0
+            readonly property real hourHandLength: Math.round(74 * scaleFactor)
+            readonly property real hourHandWidth: Math.max(4, Math.round(10 * scaleFactor))
+            readonly property real minuteHandLength: Math.round(95 * scaleFactor)
+            readonly property real minuteHandWidth: Math.max(3, Math.round(5 * scaleFactor))
+            readonly property real minuteTail: Math.round(15 * scaleFactor)
+            readonly property real secondHandLength: Math.round(95 * scaleFactor)
+            readonly property real secondHandWidth: Math.max(1.5, Math.round(2 * scaleFactor))
+
+            width: Math.round(root.height * 1.55)
             height: width
             opacity: 0.0
 
             anchors {
                 left: parent.left
-                leftMargin: -width * 0.52
+                leftMargin: -Math.round(width / 3)
                 verticalCenter: parent.verticalCenter
             }
 
             transform: Translate {
-                id: circleTranslate
+                id: clockTranslate
 
-                x: -Math.round(50 * Theming.paddingMultiplier)
+                x: -Math.round(40 * Theming.paddingMultiplier)
             }
 
-            // Solid face
-            Rectangle {
-                anchors.fill: parent
-                radius: width / 2
-                color: Theming.primary
-            }
-
-            // Tick ring, one revolution per minute (decorative, not time-synced)
+            // Continuously rotating 9-sided cookie shape background
             Item {
-                id: ticks
+                id: cookieContainer
+
+                property real ambientRotation: 0
 
                 anchors.fill: parent
+                rotation: ambientRotation
 
-                RotationAnimation on rotation {
+                RotationAnimation on ambientRotation {
+                    id: ambientSpin
+
+                    running: root.isOpen
+                    duration: 30000
                     from: 0
                     to: 360
-                    duration: 60000
                     loops: Animation.Infinite
-                    running: root.isOpen
                 }
 
-                Repeater {
-                    model: 90
+                MaterialShape {
+                    id: cookieShape
 
-                    delegate: Rectangle {
-                        id: tick
+                    anchors.fill: parent
+                    shape: MaterialShape.Shape.Cookie9Sided
+                    color: root.colCookie
+                }
+            }
 
-                        required property int index
+            // Dial markings and hands layer (static orientation)
+            Item {
+                id: clockFace
 
-                        width: Math.max(1, ticks.width * 0.01)
-                        height: ticks.width / 2 * 0.17
-                        color: Qt.rgba(1, 1, 1, 0.45)
-                        antialiasing: true
+                anchors.fill: parent
 
-                        x: ticks.width / 2 - width / 2
-                        y: ticks.height / 2 - ticks.height / 2 * 0.95
+                // Dial markings: 12 hour lines and 60 minute ticks
+                Item {
+                    id: dialMarks
 
-                        transform: Rotation {
-                            origin.x: tick.width / 2
-                            origin.y: ticks.height / 2 * 0.95
-                            angle: tick.index * 4
+                    anchors.fill: parent
+
+                    // 12 hour lines
+                    Repeater {
+                        model: 12
+
+                        delegate: Item {
+                            required property int index
+
+                            anchors.fill: parent
+                            rotation: (360 / 12) * index
+
+                            Rectangle {
+                                anchors.left: parent.left
+                                anchors.leftMargin: Math.round(12 * clockContainer.scaleFactor)
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: Math.round(12 * clockContainer.scaleFactor)
+                                height: Math.max(2, Math.round(3 * clockContainer.scaleFactor))
+                                radius: height / 2
+                                color: Theming.withAlpha(root.colOnCookie, 0.6)
+                                antialiasing: true
+                            }
+                        }
+                    }
+
+                    // 60 minute ticks (skipping hour line positions)
+                    Repeater {
+                        model: 60
+
+                        delegate: Item {
+                            required property int index
+
+                            visible: index % 5 !== 0
+                            anchors.fill: parent
+                            rotation: (360 / 60) * index
+
+                            Rectangle {
+                                anchors.left: parent.left
+                                anchors.leftMargin: Math.round(12 * clockContainer.scaleFactor)
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: Math.round(5 * clockContainer.scaleFactor)
+                                height: Math.max(1, Math.round(1.5 * clockContainer.scaleFactor))
+                                radius: height / 2
+                                color: Theming.withAlpha(root.colOnCookie, 0.3)
+                                antialiasing: true
+                            }
                         }
                     }
                 }
-            }
 
-            // Fixed tertiary hand riding the circle's horizontal center
-            Rectangle {
-                id: clockHand
+                // Classic hour hand
+                Item {
+                    id: hourHand
 
-                width: clockCircle.width * 0.183
-                height: Math.max(2, Math.round(4 * Theming.paddingMultiplier))
-                radius: height / 2
-                color: Theming.tertiary
-                opacity: 0.0
+                    anchors.fill: parent
+                    rotation: -90 + (360 / 12) * (root.clockHour + root.clockMinute / 60 + root.clockSecond / 3600)
 
-                x: clockCircle.width - width + clockCircle.width * 0.06
-                y: clockCircle.height / 2 - height / 2
+                    Behavior on rotation {
+                        RotationAnimation {
+                            direction: RotationAnimation.Clockwise
+                            duration: MatusMotion.durationMedium2
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: MatusMotion.curveEmphasized
+                        }
+                    }
+
+                    Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: Math.round(parent.width / 2 - clockContainer.hourHandWidth / 2)
+                        width: clockContainer.hourHandLength
+                        height: clockContainer.hourHandWidth
+                        radius: height / 2
+                        color: root.colHourHand
+                        border.color: root.colHourHandBorder
+                        border.width: Math.max(2, Math.round(3 * clockContainer.scaleFactor))
+                        antialiasing: true
+                    }
+                }
+
+                // Classic minute hand
+                Item {
+                    id: minuteHand
+
+                    anchors.fill: parent
+                    rotation: -90 + (360 / 60) * (root.clockMinute + root.clockSecond / 60)
+
+                    Behavior on rotation {
+                        RotationAnimation {
+                            direction: RotationAnimation.Clockwise
+                            duration: MatusMotion.durationMedium2
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: MatusMotion.curveEmphasized
+                        }
+                    }
+
+                    Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: Math.round(parent.width / 2 - clockContainer.minuteHandWidth / 2) - clockContainer.minuteTail
+                        width: clockContainer.minuteHandLength
+                        height: clockContainer.minuteHandWidth
+                        radius: height / 2
+                        color: root.colMinuteHand
+                        antialiasing: true
+                    }
+                }
+
+                // Line second hand
+                Item {
+                    id: secondHand
+
+                    anchors.fill: parent
+                    rotation: -90 + (360 / 60) * root.clockSecond
+
+                    Behavior on rotation {
+                        RotationAnimation {
+                            direction: RotationAnimation.Clockwise
+                            duration: MatusMotion.durationMedium1
+                            easing.type: Easing.OutQuad
+                        }
+                    }
+
+                    Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: Math.round(parent.width / 2 - 1)
+                        width: clockContainer.secondHandLength
+                        height: clockContainer.secondHandWidth
+                        radius: height / 2
+                        color: root.colSecondHand
+                        antialiasing: true
+                    }
+                }
+
+                // Center pivot dot
+                Rectangle {
+                    z: 10
+                    anchors.centerIn: parent
+                    width: Math.round(10 * clockContainer.scaleFactor)
+                    height: width
+                    radius: width / 2
+                    color: root.colPivot
+                    antialiasing: true
+                }
             }
 
             SlideAnim {
-                id: circleAnim
+                id: clockAnim
 
-                target: clockCircle
-                slide: circleTranslate
-                offset: -Math.round(50 * Theming.paddingMultiplier)
+                target: clockContainer
+                slide: clockTranslate
+                offset: -Math.round(40 * Theming.paddingMultiplier)
                 delayBase: 80
             }
 
             FadeAnim {
-                id: handAnim
+                id: handsAnim
 
-                target: clockHand
+                target: clockFace
                 delayBase: 200
             }
         }
     }
 
-    // Time and date block, clear of the circle artwork
+    // Time and date block, clear of the cookie clock artwork
     ColumnLayout {
         anchors {
             left: parent.left
-            leftMargin: clockCircle.width + clockCircle.anchors.leftMargin + Math.round(24 * Theming.paddingMultiplier)
+            leftMargin: clockContainer.width + clockContainer.anchors.leftMargin + Math.round(18 * Theming.paddingMultiplier)
             right: parent.right
-            rightMargin: Math.round(20 * Theming.paddingMultiplier)
+            rightMargin: Math.round(16 * Theming.paddingMultiplier)
             verticalCenter: parent.verticalCenter
         }
 
-        spacing: Math.round(-10 * Theming.fontMultiplier)
+        spacing: Math.round(4 * Theming.paddingMultiplier)
 
-        // Time digits with the meridian split into a small suffix
+        // Weekday pill
+        Rectangle {
+            id: dayPill
+
+            implicitWidth: dayRow.implicitWidth + Math.round(16 * Theming.paddingMultiplier)
+            implicitHeight: Math.round(24 * Theming.paddingMultiplier)
+            radius: Theming.radiusPill
+            color: Theming.withAlpha(Theming.primaryContainerOn, 0.12)
+            opacity: 0.0
+
+            transform: Translate {
+                id: dayTranslate
+
+                x: Math.round(20 * Theming.paddingMultiplier)
+            }
+
+            SlideAnim {
+                id: dayAnim
+
+                target: dayPill
+                slide: dayTranslate
+                offset: Math.round(20 * Theming.paddingMultiplier)
+                delayBase: 120
+            }
+
+            RowLayout {
+                id: dayRow
+
+                anchors.centerIn: parent
+                spacing: Math.round(4 * Theming.fontMultiplier)
+
+                MatusIcon {
+                    text: "calendar_today"
+                    color: Theming.primaryContainerOn
+                    font.pixelSize: Math.round(12 * Theming.fontMultiplier)
+                    opacity: 0.85
+                }
+
+                Text {
+                    text: Qt.formatDate(systemClock.date, "dddd")
+                    color: Theming.primaryContainerOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSmallest
+                    font.variableAxes: Theming.fontAxesBold
+                }
+            }
+        }
+
+        // Digital time digits + optional AM/PM badge
         RowLayout {
-            Layout.alignment: Qt.AlignHCenter
-
-            spacing: Math.round(4 * Theming.fontMultiplier)
+            spacing: Math.round(6 * Theming.fontMultiplier)
 
             Text {
                 id: timeText
@@ -227,7 +414,6 @@ Item {
                 color: Theming.primaryContainerOn
                 font.family: Theming.fontFamily
                 font.pixelSize: root.timeSize
-                // wght 800 — the reference's maximum-bold digits (house Bold token is 700)
                 font.variableAxes: ({
                         "wght": 800,
                         "wdth": 100
@@ -239,89 +425,73 @@ Item {
                     id: timeAnim
 
                     target: timeText
-                    delayBase: 160
+                    delayBase: 180
                 }
             }
 
-            Text {
-                id: ampmText
+            Rectangle {
+                id: ampmPill
 
-                text: root.meridian
-                visible: text !== ""
-                color: Theming.primaryContainerOn
-                font.family: Theming.fontFamily
-                font.pixelSize: root.smallTextSize
-                font.variableAxes: Theming.fontAxesRegular
-                Layout.alignment: Qt.AlignBottom
-                Layout.bottomMargin: Math.round(root.timeSize * 0.2)
+                visible: root.meridian !== ""
+                implicitWidth: ampmText.implicitWidth + Math.round(10 * Theming.paddingMultiplier)
+                implicitHeight: Math.round(20 * Theming.paddingMultiplier)
+                radius: Theming.radiusPill
+                color: Theming.withAlpha(Theming.primaryContainerOn, 0.15)
+                Layout.alignment: Qt.AlignVCenter
                 opacity: 0.0
                 scale: 0.9
 
                 PopAnim {
                     id: ampmAnim
 
-                    target: ampmText
-                    delayBase: 220
+                    target: ampmPill
+                    delayBase: 240
+                }
+
+                Text {
+                    id: ampmText
+
+                    anchors.centerIn: parent
+                    text: root.meridian.toUpperCase()
+                    color: Theming.primaryContainerOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSmallest
+                    font.variableAxes: Theming.fontAxesBold
                 }
             }
         }
 
-        // Weekday + date row
+        // Date row with calendar icon
         RowLayout {
-            Layout.alignment: Qt.AlignHCenter
+            id: dateRow
 
-            spacing: Math.round(6 * Theming.fontMultiplier)
+            spacing: Math.round(5 * Theming.fontMultiplier)
+            opacity: 0.0
 
-            Text {
-                id: dayText
+            transform: Translate {
+                id: dateTranslate
 
-                text: Qt.formatDate(systemClock.date, "dddd")
-                color: Theming.primaryContainerOn
-                font.family: Theming.fontFamily
-                font.pixelSize: root.smallTextSize
-                font.variableAxes: Theming.fontAxesRegular
-                opacity: 0.0
+                x: Math.round(20 * Theming.paddingMultiplier)
+            }
 
-                transform: Translate {
-                    id: dayTranslate
+            SlideAnim {
+                id: dateAnim
 
-                    x: Math.round(20 * Theming.fontMultiplier)
-                }
-
-                SlideAnim {
-                    id: dayAnim
-
-                    target: dayText
-                    slide: dayTranslate
-                    offset: Math.round(20 * Theming.fontMultiplier)
-                    delayBase: 280
-                }
+                target: dateRow
+                slide: dateTranslate
+                offset: Math.round(20 * Theming.paddingMultiplier)
+                delayBase: 300
             }
 
             Text {
                 id: dateText
 
-                text: Qt.formatDate(systemClock.date, "dd MMMM")
+                text: Qt.formatDate(systemClock.date, "dd MMMM yyyy")
                 color: Theming.primaryContainerOn
+                opacity: 0.85
                 font.family: Theming.fontFamily
-                font.pixelSize: root.smallTextSize
-                font.variableAxes: Theming.fontAxesRegular
-                opacity: 0.0
-
-                transform: Translate {
-                    id: dateTranslate
-
-                    x: Math.round(20 * Theming.fontMultiplier)
-                }
-
-                SlideAnim {
-                    id: dateAnim
-
-                    target: dateText
-                    slide: dateTranslate
-                    offset: Math.round(20 * Theming.fontMultiplier)
-                    delayBase: 320
-                }
+                font.pixelSize: Theming.fontSizeSmaller
+                font.variableAxes: Theming.fontAxesMedium
             }
         }
     }
