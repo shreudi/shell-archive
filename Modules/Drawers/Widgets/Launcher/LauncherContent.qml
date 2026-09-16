@@ -43,7 +43,10 @@ Item {
     }
 
     function switchToAppsMode(isOpening) {
-        playViewAnims();
+        // Only the close path (reset(false)) skips entrance anims — the drawer
+        // is retracting. Open and while-open view swaps still animate.
+        if (isOpening !== false)
+            playViewAnims();
         modeSwitching = true;
         mode = "apps";
         searchField.text = "";

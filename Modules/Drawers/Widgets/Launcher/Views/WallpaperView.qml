@@ -86,6 +86,11 @@ Item {
         // transient would knock the background off the applied wallpaper.
         if (!root.indexSeeded || carousel.count === 0)
             return;
+        // Carousel moved — drop any live source-colour dry run so it only
+        // survives while the carousel sits still on the applied card
+        // (MatusMatugenService contract); re-entering the card must not
+        // silently resurrect a stale palette for activateCurrent to commit.
+        MatusMatugenService.previewSourceIndex = -1;
         MatusWallpaperService.startPreview(wallModel.get(carousel.currentIndex, "fileUrl"));
     }
 
