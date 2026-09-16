@@ -17,7 +17,11 @@ Item {
 
     function close() {
         isOpen = false;
-        launcherContent.stopPreview();
+        // Same view swap as the Esc path: destroys the retained command view,
+        // whose onDestruction reverts any live preview. A one-shot stop isn't
+        // enough — a hidden retained carousel keeps churning its index during
+        // the drawer's close width animation and restarts previews forever.
+        launcherContent.reset(false);
         MatusLogger.log("Launcher", "Closed");
     }
 

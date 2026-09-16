@@ -89,13 +89,6 @@ Item {
         MatusWallpaperService.startPreview(wallModel.get(carousel.currentIndex, "fileUrl"));
     }
 
-    // Launcher close path (view stays retained) — see LauncherContent.stopPreview.
-    function stopPreview() {
-        previewDebounce.stop();
-        MatusMatugenService.previewSourceIndex = -1;
-        MatusWallpaperService.stopPreview();
-    }
-
     function activateCurrent() {
         if (carousel.count === 0)
             return;
@@ -117,7 +110,8 @@ Item {
 
     onFilterTextChanged: searchDebounce.schedule()
 
-    // Mode switch / view swap destroys the instance — revert any preview.
+    // Mode switch / view swap / launcher close destroys the instance — revert
+    // any live preview.
     Component.onDestruction: {
         previewDebounce.stop();
         MatusMatugenService.previewSourceIndex = -1;

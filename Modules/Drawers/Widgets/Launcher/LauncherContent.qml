@@ -127,13 +127,6 @@ Item {
         return false;
     }
 
-    // Asks the active view to revert its live wallpaper preview (launcher
-    // closing without a selection; view swap is covered by onDestruction).
-    function stopPreview() {
-        if (commandLoader.item && commandLoader.item.stopPreview)
-            commandLoader.item.stopPreview();
-    }
-
     Component.onDestruction: {
         Quickshell.execDetached(["sh", "-c", "rm -rf /tmp/matushell/cliphist-image/"]);
     }
