@@ -9,12 +9,17 @@ import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Wallpaper carousel — horizontal center-snap carousel of thumbnails from the
-// active wallpaper directory (caelestia-style). ↑↓/wheel browse, Enter or
-// click on the centered item applies it. When the centered item is the applied
-// wallpaper, a source-colour dock shows on it: ←→ (or click) select an index
-// as a live dry-run palette, Enter commits it. First launcher view with its
-// own implicitWidth — the whole drawer widens to fit the carousel row.
+// Wallpaper carousel — M3-expressive center-snap carousel of thumbnails from
+// the active wallpaper directory. The spec's 5-up multi-browse row: a 16:9
+// landscape focus flanked by 1:1 neighbours and 9:16 side pills, morphing
+// between tiers on navigation via a spring (end4-Carousel pattern: discrete index-based widths
+// + Behavior — a width binding that reads the card's view position registers
+// as a layout binding loop). Each card's image is oversized and crops
+// parallax-style — the photo lags behind its frame — for depth while browsing.
+// ↑↓/wheel browse, Enter or click on the centered
+// item applies it. When the centered item is the applied wallpaper, a
+// source-colour dock shows on it: ←→ (or click) select an index as a live
+// dry-run palette, Enter commits it.
 Item {
     id: root
 
@@ -25,11 +30,21 @@ Item {
     property string searchQuery: ""
     // Seeds the selection to the applied wallpaper once, on the first listing.
     property bool indexSeeded: false
-    readonly property int thumbWidth: Math.round(300 * Theming.paddingMultiplier)
-    readonly property int thumbHeight: Math.round(thumbWidth * 9 / 16)
-    // Odd count so there is always a centered item (center + 2 peeks per side).
-    readonly property int visibleCount: 5
-    readonly property int edgePad: Math.max(0, Math.round((carousel.width - root.thumbWidth) / 2) - carousel.spacing)
+    // --- Carousel Geometry ---
+    // Spec multi-browse tiers, all on one shared row height: 16:9 landscape
+    // focus (wallpapers are natively 16:9, so the focus shows uncropped),
+    // 1:1 neighbours, 9:16 side pills.
+    readonly property int cardHeight: Math.round(200 * Theming.paddingMultiplier)
+    readonly property int cardWidthMax: Math.round(cardHeight * 16 / 9)
+    readonly property int midWidth: cardHeight
+    readonly property int pillWidth: Math.round(cardHeight * 9 / 16)
+    // Overscan on each side of the card image for the parallax crop slide.
+    readonly property int parallaxPad: Math.round(cardWidthMax * 0.2)
+    readonly property int carouselSpacing: Theming.spacing
+    // Resting centre distance of the 1:1 neighbours — normalises the parallax
+    // offset so neighbour crops sit deep in the ±pad range.
+    readonly property real focusFalloff: cardWidthMax / 2 + carouselSpacing + cardHeight / 2
+    readonly property int edgePad: Math.max(0, Math.round((carousel.width - root.cardWidthMax) / 2) - root.carouselSpacing)
     // Source-colour chooser gate — same gating as the Hub picker (manager on,
     // matugen-driven, colours loaded) plus: listing seeded and the centered
     // card is the applied wallpaper.
@@ -109,8 +124,10 @@ Item {
         MatusWallpaperService.stopPreview();
     }
 
-    implicitWidth: visibleCount * thumbWidth + (visibleCount - 1) * Theming.spacingMd
-    implicitHeight: thumbHeight
+    // The spec's 5-up row: 16:9 focus, 1:1 and 9:16 flanks — the drawer
+    // widens to fit it (LauncherContent takes the max implicitWidth).
+    implicitWidth: cardWidthMax + 2 * (carouselSpacing + midWidth) + 2 * (carouselSpacing + pillWidth)
+    implicitHeight: cardHeight
 
     // Debounces keystrokes before re-filtering (same pattern as the Hub picker).
     MatusDebounce {
@@ -135,12 +152,12 @@ Item {
         anchors.fill: parent
         clip: true
         orientation: ListView.Horizontal
-        spacing: Theming.spacingMd
+        spacing: root.carouselSpacing
         boundsBehavior: Flickable.StopAtBounds
         snapMode: ListView.SnapToItem
         highlightRangeMode: ListView.StrictlyEnforceRange
-        highlightMoveDuration: 150
-        preferredHighlightBegin: (width - root.thumbWidth) / 2
+        highlightMoveDuration: MatusMotion.durationSlowEffects
+        preferredHighlightBegin: (width - root.cardWidthMax) / 2
         preferredHighlightEnd: preferredHighlightBegin
         onCurrentIndexChanged: previewDebounce.schedule()
         model: FolderListModel {
@@ -181,14 +198,20 @@ Item {
 
             readonly property bool isCurrent: ListView.isCurrentItem
 
-            width: root.thumbWidth
-            height: root.thumbHeight
-            z: isCurrent ? 2 : 1
-            scale: isCurrent ? 1.0 : 0.8
+            // True centre offset from the carousel centre, normalised over the
+            // focus falloff — parallax crop only. Width must NEVER read this:
+            // width(position) + position(layout of widths) is a layout binding
+            // loop, so the morph is discrete-by-index with a spring instead.
+            readonly property real centerNorm: (wpCard.x - carousel.contentX + wpCard.width / 2 - carousel.width / 2) / root.focusFalloff
+            readonly property int indexOffset: wpCard.index - carousel.currentIndex
 
-            Behavior on scale {
+            width: wpCard.indexOffset === 0 ? root.cardWidthMax : Math.abs(wpCard.indexOffset) === 1 ? root.midWidth : root.pillWidth
+            height: root.cardHeight
+            z: isCurrent ? 2 : 1
+
+            Behavior on width {
                 MatusAnim {
-                    type: MatusAnim.FastEffects
+                    type: MatusAnim.StandardLarge
                 }
             }
 
@@ -197,10 +220,8 @@ Item {
             Rectangle {
                 id: thumb
 
-                anchors.top: parent.top
-                width: parent.width
-                height: root.thumbHeight
-                radius: Theming.radiusMd
+                anchors.fill: parent
+                radius: Theming.radiusLg
                 color: Theming.surfaceContainerHigh
 
                 Rectangle {
@@ -227,12 +248,18 @@ Item {
                     Image {
                         id: thumbImage
 
-                        anchors.fill: parent
+                        readonly property real parallaxNorm: Math.max(-1, Math.min(1, wpCard.centerNorm))
+
+                        // Oversized vs the card so the crop can slide inside the
+                        // mask; x lags the card's travel for the parallax depth.
+                        x: -root.parallaxPad - parallaxNorm * root.parallaxPad
+                        width: root.cardWidthMax + 2 * root.parallaxPad
+                        height: parent.height
                         source: MatusWallpaperService.thumbUrl(wpCard.fileUrl)
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
-                        sourceSize.width: 400
-                        sourceSize.height: 400
+                        sourceSize.width: 480
+                        sourceSize.height: 480
                         onStatusChanged: if (status === Image.Error) {
                             source = wpCard.fileUrl;
                             MatusWallpaperService.ensureThumb(wpCard.fileUrl);
