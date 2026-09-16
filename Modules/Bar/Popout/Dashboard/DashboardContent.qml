@@ -6,6 +6,7 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Overlays
 import qs.Modules.Bar.Popout.Dashboard.Home
+import qs.Modules.Bar.Popout.Dashboard.Weather
 
 // Dashboard content shell: navigation rail on the left, active view to its
 // right. Home stays warm as direct content; the remaining views lazy-load
@@ -85,11 +86,8 @@ RowLayout {
             opacity: root.activeIndex === 1 ? 1 : 0
             visible: opacity > 0.01
 
-            sourceComponent: DashboardPlaceholder {
-                icon: "event"
-                title: "Events"
-                baseWidth: 340
-                baseHeight: 280
+            sourceComponent: DashboardWeather {
+                isOpen: root.isOpen && root.activeIndex === 1
             }
 
             Behavior on opacity {

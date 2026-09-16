@@ -7,8 +7,8 @@ import qs.Core
 
 // Open-Meteo weather service (caelestia-style): configured city names are
 // geocoded via the Open-Meteo geocoding API, raw "lat,lon" passes through,
-// and an empty location auto-detects via ip-api.com. Only the `current`
-// block is requested — no forecast UI consumes hourly/daily yet.
+// and an empty location auto-detects via ip-api.com. Fetches current +
+// hourly (next 24 h) + daily (7 days) blocks for the full weather dashboard.
 Item {
     id: root
 
@@ -24,12 +24,19 @@ Item {
     property string precipitation: ""
     property string cloudCover: ""
     property string pressure: ""
+    property string uvIndex: ""
     property string sunrise: ""
     property string sunset: ""
     property bool isDay: true
     property string description: ""
     property string lastFetchedLocation: ""
     property bool initialFetchPending: true
+    // hourlyForecast: array of { time, temp, weatherCode, icon, isDay, precipProb }
+    // for the next ~24 hours; icon accounts for day/night via hourly is_day
+    property var hourlyForecast: []
+    // dailyForecast: array of { date, label, high, low, weatherCode, icon }
+    // for the next 7 days
+    property var dailyForecast: []
 
     // --- Functions ---
     // WMO weather code → Material Symbol (caelestia Icons.weatherIcons)
@@ -128,8 +135,7 @@ Item {
 
     function fetchForecast(coords) {
         var parts = coords.split(",");
-        // ponytail: current-only request; add hourly/daily params when a forecast UI lands
-        weatherProc.command = ["curl", "-s", "--max-time", "15", "https://api.open-meteo.com/v1/forecast" + "?latitude=" + encodeURIComponent(parts[0].trim()) + "&longitude=" + encodeURIComponent(parts[1].trim()) + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day,precipitation,cloud_cover,surface_pressure" + "&daily=sunrise,sunset&timezone=auto"];
+        weatherProc.command = ["curl", "-s", "--max-time", "15", "https://api.open-meteo.com/v1/forecast" + "?latitude=" + encodeURIComponent(parts[0].trim()) + "&longitude=" + encodeURIComponent(parts[1].trim()) + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day,precipitation,cloud_cover,surface_pressure,uv_index" + "&hourly=temperature_2m,weather_code,precipitation_probability,is_day&forecast_hours=24" + "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max&forecast_days=7&timezone=auto"];
         weatherProc.running = true;
     }
 
@@ -256,10 +262,64 @@ Item {
                 root.precipitation = (current.precipitation ?? 0).toFixed(1) + " mm";
                 root.cloudCover = Math.round(current.cloud_cover ?? 0) + "%";
                 root.pressure = Math.round(current.surface_pressure ?? 0) + " hPa";
+                root.uvIndex = (current.uv_index ?? 0).toFixed(1);
                 root.sunrise = root.isoTime(json.daily && json.daily.sunrise ? json.daily.sunrise[0] : "");
                 root.sunset = root.isoTime(json.daily && json.daily.sunset ? json.daily.sunset[0] : "");
                 root.description = root.getCondition(current.weather_code);
                 root.condition = root.description;
+                // Parse hourly forecast (next 24 h)
+                var hourly = [];
+                if (json.hourly && json.hourly.time) {
+                    var nowIso = json.current.time ? json.current.time.substring(0, 13) : "";
+                    var startIdx = 0;
+                    for (var hi = 0; hi < json.hourly.time.length; hi++) {
+                        if (json.hourly.time[hi].substring(0, 13) >= nowIso) {
+                            startIdx = hi;
+                            break;
+                        }
+                    }
+                    var limit = Math.min(startIdx + 24, json.hourly.time.length);
+                    for (var hi2 = startIdx; hi2 < limit; hi2++) {
+                        var hCode = json.hourly.weather_code[hi2];
+                        var hIsDay = json.hourly.is_day ? json.hourly.is_day[hi2] === 1 : true;
+                        var hIcon = root.getIcon(hCode);
+                        // Day/night icon variants per hour
+                        if (!hIsDay) {
+                            if (hIcon === "clear_day")
+                                hIcon = "clear_night";
+                            else if (hIcon === "partly_cloudy_day")
+                                hIcon = "partly_cloudy_night";
+                        }
+                        hourly.push({
+                            time: root.isoTime(json.hourly.time[hi2]),
+                            temp: Math.round(json.hourly.temperature_2m[hi2]) + "°",
+                            weatherCode: hCode,
+                            icon: hIcon,
+                            isDay: hIsDay,
+                            precipProb: (json.hourly.precipitation_probability ? json.hourly.precipitation_probability[hi2] : 0) + "%"
+                        });
+                    }
+                }
+                root.hourlyForecast = hourly;
+                // Parse 7-day daily forecast
+                var daily = [];
+                var dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+                if (json.daily && json.daily.time) {
+                    for (var di = 0; di < json.daily.time.length; di++) {
+                        var dCode = json.daily.weather_code[di];
+                        var d = new Date(json.daily.time[di] + "T12:00:00");
+                        daily.push({
+                            date: json.daily.time[di],
+                            label: di === 0 ? "Today" : dayNames[d.getDay()],
+                            high: Math.round(json.daily.temperature_2m_max[di]) + "°",
+                            low: Math.round(json.daily.temperature_2m_min[di]) + "°",
+                            weatherCode: dCode,
+                            icon: root.getIcon(dCode),
+                            precipProb: (json.daily.precipitation_probability_max ? json.daily.precipitation_probability_max[di] : 0) + "%"
+                        });
+                    }
+                }
+                root.dailyForecast = daily;
                 MatusLogger.log("Wx", "Updated: " + root.temperature + " " + root.description + " @ " + root.location);
                 root.loading = false;
             }

@@ -17,7 +17,7 @@ Rectangle {
     // --- Layout & Geometry ---
     readonly property int itemSize: Math.round(40 * Theming.paddingMultiplier)
     // One icon per dashboard view, top to bottom
-    readonly property var icons: ["calendar_month", "event", "edit_note", "menu_book", "translate"]
+    readonly property var icons: ["home", "cloud", "edit_note", "menu_book", "translate"]
 
     signal navigate(int index)
 
