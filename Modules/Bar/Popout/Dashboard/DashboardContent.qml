@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Overlays
+import qs.Modules.Bar.Popout.Dashboard.Home
 
 // Dashboard content shell: navigation rail on the left, active view to its
 // right. Home stays warm as direct content; the remaining views lazy-load
