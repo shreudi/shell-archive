@@ -52,7 +52,7 @@ RowLayout {
     DashboardNav {
         activeIndex: root.activeIndex
         onNavigate: index => root.selectView(index)
-        Layout.preferredHeight: Math.round(272 * Theming.paddingMultiplier)
+        Layout.alignment: Qt.AlignVCenter
     }
 
     // Active view slot — sizes to the active view's footprint

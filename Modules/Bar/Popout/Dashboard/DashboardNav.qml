@@ -3,84 +3,259 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 import qs.Components.Animations
+import qs.Components.Shapes
 import qs.Components.Visual
 
-// Vertical navigation rail for the dashboard: single-select icon list with a
-// rounded-square highlight on the active destination. Emits navigate(index);
-// the parent view owns the active-index state.
+// Vertical navigation rail for the dashboard: pill-shaped container with
+// dual-speed trailing active/hover morph indicators, wheel scrolling, and M3 fun-shaped icon backdrops.
+// Emits navigate(index); the parent view owns the active-index state.
 Rectangle {
     id: root
 
     // --- Public API ---
     property int activeIndex: 0
 
-    // --- Layout & Geometry ---
-    readonly property int itemSize: Math.round(40 * Theming.paddingMultiplier)
-    // One icon per dashboard view, top to bottom
-    readonly property var icons: ["home", "cloud", "edit_note", "menu_book", "translate"]
+    // --- Hover & Trailing State ---
+    property int hoveredIndex: -1
+    readonly property real hoverTargetIndex: root.hoveredIndex >= 0 ? root.hoveredIndex : root.activeIndex
 
+    // Dual-speed animated trailing indices (lead: 100ms, follow: 300ms)
+    property real activeLead: root.activeIndex
+    property real activeFollow: root.activeIndex
+    property real hoverLead: root.hoverTargetIndex
+    property real hoverFollow: root.hoverTargetIndex
+
+    // --- Layout & Geometry ---
+    readonly property int itemSize: Math.round(44 * Theming.paddingMultiplier)
+    readonly property int itemSpacing: Math.round(6 * Theming.spacingMultiplier)
+    readonly property int pillPadding: Math.round(5 * Theming.paddingMultiplier)
+
+    // Destination metadata: icon and corresponding fun Material shape
+    readonly property var navItems: [
+        {
+            icon: "home",
+            shape: MaterialShape.Shape.Cookie4Sided
+        },
+        {
+            icon: "cloud",
+            shape: MaterialShape.Shape.VerySunny
+        },
+        {
+            icon: "edit_note",
+            shape: MaterialShape.Shape.Arch
+        },
+        {
+            icon: "menu_book",
+            shape: MaterialShape.Shape.Gem
+        },
+        {
+            icon: "translate",
+            shape: MaterialShape.Shape.Flower
+        }
+    ]
+
+    // --- Signals ---
     signal navigate(int index)
 
-    implicitWidth: itemSize + Math.round(12 * Theming.paddingMultiplier) * 2
-    implicitHeight: icons.length * itemSize + (icons.length - 1) * Theming.spacingMd
-    radius: Theming.radiusLg
+    // --- Functions ---
+    function pillY(lead, follow) {
+        return root.pillPadding + Math.min(lead, follow) * (root.itemSize + root.itemSpacing);
+    }
+
+    function pillHeight(lead, follow) {
+        return Math.abs(lead - follow) * (root.itemSize + root.itemSpacing) + root.itemSize;
+    }
+
+    // Nearest-item index mapping for continuous root hover tracking
+    function itemIndexAt(my) {
+        const pitch = root.itemSize + root.itemSpacing;
+        const idx = Math.round((my - root.pillPadding - root.itemSize / 2) / pitch);
+        return Math.max(0, Math.min(root.navItems.length - 1, idx));
+    }
+
+    implicitWidth: pillPadding * 2 + itemSize
+    implicitHeight: pillPadding * 2 + navItems.length * itemSize + (navItems.length - 1) * itemSpacing
+    radius: Theming.radiusPill
     color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
 
-    // Destination icons
+    onActiveIndexChanged: {
+        activeLead = root.activeIndex;
+        activeFollow = root.activeIndex;
+    }
+
+    onHoverTargetIndexChanged: {
+        hoverLead = root.hoverTargetIndex;
+        hoverFollow = root.hoverTargetIndex;
+    }
+
+    Behavior on activeLead {
+        NumberAnimation {
+            duration: 100
+            easing.type: Easing.OutSine
+        }
+    }
+
+    Behavior on activeFollow {
+        NumberAnimation {
+            duration: 300
+            easing.type: Easing.OutSine
+        }
+    }
+
+    Behavior on hoverLead {
+        NumberAnimation {
+            duration: 100
+            easing.type: Easing.OutSine
+        }
+    }
+
+    Behavior on hoverFollow {
+        NumberAnimation {
+            duration: 300
+            easing.type: Easing.OutSine
+        }
+    }
+
+    // Hover trail indicator
+    Rectangle {
+        id: hoverPill
+
+        x: root.pillPadding
+        y: Math.round(root.pillY(root.hoverLead, root.hoverFollow))
+        width: root.itemSize
+        height: Math.round(root.pillHeight(root.hoverLead, root.hoverFollow))
+        radius: height / 2
+        color: "transparent"
+
+        Rectangle {
+            anchors.fill: parent
+            radius: parent.radius
+            color: Theming.withAlpha(Theming.primary, 0.18)
+            opacity: root.hoveredIndex >= 0 ? 1 : 0
+
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+        }
+    }
+
+    // Active trail indicator
+    Rectangle {
+        id: activePill
+
+        x: root.pillPadding
+        y: Math.round(root.pillY(root.activeLead, root.activeFollow))
+        width: root.itemSize
+        height: Math.round(root.pillHeight(root.activeLead, root.activeFollow))
+        radius: height / 2
+        color: Theming.primaryContainer
+    }
+
+    // Nav item column
     Column {
-        anchors.centerIn: parent
-        spacing: Theming.spacingMd
+        x: root.pillPadding
+        y: root.pillPadding
+        spacing: root.itemSpacing
 
         Repeater {
-            model: root.icons
+            model: root.navItems
 
-            delegate: Item {
-                id: navItem
-
+            delegate: NavItem {
                 required property int index
-                required property string modelData
+                required property var modelData
 
-                readonly property bool isActive: root.activeIndex === index
-                readonly property real stateOpacity: itemMa.containsPress ? Theming.opacityPress : itemMa.containsMouse ? Theming.opacityHover : 0
+                itemIndex: index
+                iconName: modelData.icon
+                shapePreset: modelData.shape
+                active: root.activeIndex === index
+            }
+        }
+    }
 
-                width: root.itemSize
-                height: root.itemSize
+    // Root mouse & wheel controller for continuous hover, click, and wheel cycling
+    MouseArea {
+        id: rootMa
 
-                // Selection / hover highlight
-                Rectangle {
-                    anchors.fill: parent
-                    radius: Theming.radiusMd
-                    color: navItem.isActive ? Theming.primaryContainer : Theming.withAlpha(Theming.surfaceOn, navItem.stateOpacity)
+        property real wheelAccum: 0
 
-                    Behavior on color {
-                        MatusColorAnim {
-                            type: MatusAnim.FastEffects
-                        }
-                    }
+        anchors.fill: parent
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+
+        onPositionChanged: mouse => root.hoveredIndex = root.itemIndexAt(mouse.y)
+        onContainsMouseChanged: {
+            if (!containsMouse)
+                root.hoveredIndex = -1;
+        }
+        onClicked: mouse => {
+            const idx = root.itemIndexAt(mouse.y);
+            root.navigate(idx);
+        }
+        onWheel: wheel => {
+            rootMa.wheelAccum += wheel.angleDelta.y;
+            while (rootMa.wheelAccum <= -120) {
+                const nextIdx = Math.min(root.navItems.length - 1, root.activeIndex + 1);
+                if (nextIdx !== root.activeIndex)
+                    root.navigate(nextIdx);
+                rootMa.wheelAccum += 120;
+            }
+            while (rootMa.wheelAccum >= 120) {
+                const prevIdx = Math.max(0, root.activeIndex - 1);
+                if (prevIdx !== root.activeIndex)
+                    root.navigate(prevIdx);
+                rootMa.wheelAccum -= 120;
+            }
+            rootMa.wheelAccum = Math.max(-120, Math.min(120, rootMa.wheelAccum));
+        }
+    }
+
+    // --- Components ---
+    component NavItem: Item {
+        id: navItem
+
+        property int itemIndex: 0
+        property string iconName: ""
+        property int shapePreset: MaterialShape.Shape.Circle
+        property bool active: false
+        readonly property bool isHovered: root.hoveredIndex === navItem.itemIndex
+
+        width: root.itemSize
+        height: root.itemSize
+
+        // Fun-shaped badge behind the icon
+        MaterialShape {
+            anchors.centerIn: parent
+            implicitSize: Math.round(28 * Theming.paddingMultiplier)
+            shape: navItem.shapePreset
+            scale: navItem.active ? 1.0 : (navItem.isHovered ? 0.75 : 0.0)
+            color: navItem.active ? Theming.primaryContainerOn : Theming.surfaceOn
+            opacity: navItem.active ? 0.18 : (navItem.isHovered ? 0.08 : 0.0)
+
+            Behavior on scale {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
                 }
+            }
 
-                MatusIcon {
-                    anchors.fill: parent
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                    text: navItem.modelData
-                    color: navItem.isActive ? Theming.primaryContainerOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                    font.pixelSize: Theming.iconSizeLg
-
-                    Behavior on color {
-                        MatusColorAnim {
-                            type: MatusAnim.FastEffects
-                        }
-                    }
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.FastEffects
                 }
+            }
+        }
 
-                MouseArea {
-                    id: itemMa
+        // Destination icon
+        MatusIcon {
+            anchors.centerIn: parent
+            text: navItem.iconName
+            color: navItem.active ? Theming.primaryContainerOn : (navItem.isHovered ? Theming.surfaceOn : Theming.surfaceVariantOn)
+            font.pixelSize: Theming.iconSizeLg
 
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.navigate(navItem.index)
+            Behavior on color {
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
                 }
             }
         }
