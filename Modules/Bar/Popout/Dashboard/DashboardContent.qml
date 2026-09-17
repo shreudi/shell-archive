@@ -66,7 +66,7 @@ RowLayout {
         DashboardHome {
             id: homeView
 
-            isOpen: root.isOpen
+            isOpen: root.isOpen && root.activeIndex === 0
             width: implicitWidth
             height: implicitHeight
             opacity: root.activeIndex === 0 ? 1 : 0
