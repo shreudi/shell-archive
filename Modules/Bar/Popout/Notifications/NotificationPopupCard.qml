@@ -6,7 +6,6 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Buttons
-import qs.Components.Rows
 import qs.Components.Shapes
 import qs.Modules.Bar.Popout.Notifications.Components
 
@@ -38,12 +37,21 @@ Item {
     readonly property real fanProgress: ListView.view ? ListView.view.fanProgress : 0.0
     readonly property int peek: ListView.view ? ListView.view.peek : Math.round(6 * Theming.paddingMultiplier)
     readonly property int fanGap: ListView.view ? ListView.view.fanGap : Theming.spacingXs
-    // Connected group rounding only applies while the deck is fanned out with
-    // 2+ cards; a lone (or stacked) toast keeps even radiusLg corners
-    readonly property bool fanConnected: root.fanProgress > 0 && (ListView.view ? ListView.view.count > 1 : false)
-    // Fanned group ends (BottomToTop: index 0 is lowest, count-1 is topmost)
-    readonly property bool fanFirst: root.fanConnected && root.index === ListView.view.count - 1
-    readonly property bool fanLast: root.fanConnected && root.index === 0
+    // Dynamic connected rounding (Android-style): each edge's corners morph
+    // between radiusTrack (sharing an edge with a neighbor) and radiusLg
+    // (free edge) based on how far cards have actually slid. Departure is
+    // measured from contentItem.x so entry, drag, snap-back and exit all
+    // track continuously instead of flipping at model reflow
+    readonly property real depart: Math.min(1, Math.abs(contentItem.x) / root.swipeThreshold)
+    // Group participation: only while the deck is fanned out with 2+ cards
+    readonly property real groupAmount: ListView.view && ListView.view.count > 1 ? Math.min(1, root.fanProgress) : 0
+    // Edge presence: 1 = neighbor card shares this edge (BottomToTop: above
+    // is index+1, below is index-1), 0 = deck end or departing neighbor
+    readonly property real topEdgePresence: ListView.view && root.index < ListView.view.count - 1 ? 1 - root.neighborDepart(root.index + 1) : 0
+    readonly property real bottomEdgePresence: ListView.view && root.index > 0 ? 1 - root.neighborDepart(root.index - 1) : 0
+    // Corner freedom: how far this edge's corners morph toward radiusLg
+    readonly property real topFree: Math.max(root.depart, 1 - root.groupAmount * root.topEdgePresence)
+    readonly property real bottomFree: Math.max(root.depart, 1 - root.groupAmount * root.bottomEdgePresence)
     readonly property bool dragActive: swipeHandler.active
 
     property bool removing: false
@@ -94,6 +102,11 @@ Item {
         if (root.notifData)
             root.notifData.pauseTimer();
         exitAnim.start();
+    }
+
+    function neighborDepart(idx) {
+        var n = ListView.view ? ListView.view.itemAtIndex(idx) : null;
+        return n ? n.depart : 1;
     }
 
     z: 100 - root.depth
@@ -241,18 +254,18 @@ Item {
         width: root.cardWidth + root.leftSwipeBuffer + root.rightSwipeBuffer
         height: contentCard.height
 
-        MatusConnectedRect {
+        Rectangle {
             id: contentCard
 
             x: root.leftSwipeBuffer
             width: root.cardWidth
             height: root.targetCardHeight
-            standaloneRadius: Theming.radiusLg
             color: Theming.surfaceContainer
             opacity: 1.0 - root.depth * 0.15 * (1.0 - root.fanProgress)
-            connected: root.fanConnected
-            first: root.fanFirst
-            last: root.fanLast
+            topLeftRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * root.topFree
+            topRightRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * root.topFree
+            bottomLeftRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * root.bottomFree
+            bottomRightRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * root.bottomFree
 
             // Mouse interaction: body hover, right-click toggles expand, middle-click dismisses
             MouseArea {
