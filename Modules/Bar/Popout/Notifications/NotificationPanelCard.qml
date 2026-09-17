@@ -6,7 +6,6 @@ import QtQuick.Layouts
 import Quickshell
 import qs.Core
 import qs.Components.Animations
-import qs.Components.Rows
 import qs.Components.Visual
 import qs.Modules.Bar.Popout.Notifications.Components
 
@@ -62,6 +61,13 @@ Item {
             left = groupSwipeX < 0;
         groupExitAnim.leftExit = left;
         groupExitAnim.start();
+    }
+
+    // Presence of an inner card as an edge neighbor: 1 = firmly sharing an
+    // edge, 0 = gone or still growing in after a removal reflow
+    function itemPresence(idx) {
+        var n = itemsColumn.children[idx];
+        return n && n.presence !== undefined ? n.presence : 0;
     }
 
     width: parent ? parent.width : 0
@@ -253,7 +259,6 @@ Item {
                         notifData: modelData
                         itemIndex: index
                         isSingle: root.notificationCount === 1
-                        isLast: index === root.visibleCount - 1 && root.notificationCount <= 2
                         isDimmed: !root.expanded && index === 1 && root.notificationCount > 2
                         contentColor: root.contentColor
                         timeTick: root.timeTick
@@ -267,15 +272,33 @@ Item {
             }
 
             // --- Expand / Collapse Footer Segment (when 3+ notifications exist), last connected segment ---
-            MatusConnectedRect {
+            Rectangle {
                 id: footerSegment
+
+                // Top corners stay connected to the last visible card, morphing
+                // free as it slides away; the footer is always the bottom end
+                readonly property real topFree: root.visibleCount > 0 ? 1 - root.itemPresence(root.visibleCount - 1) : 1
 
                 width: parent.width
                 implicitHeight: Math.round(28 * Theming.paddingMultiplier)
                 visible: root.notificationCount > 2
-                connected: true
-                last: true
+                topLeftRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * topFree
+                topRightRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * topFree
+                bottomLeftRadius: Theming.radiusLg
+                bottomRightRadius: Theming.radiusLg
                 color: root.isCritical ? Theming.withAlpha(Theming.errorContainer, MatusConfig.appearance.layerTransparency + 0.15) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency + 0.35)
+
+                Behavior on topLeftRadius {
+                    MatusAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
+
+                Behavior on topRightRadius {
+                    MatusAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
 
                 // Hover/press state layer, corners track the connected segment
                 Rectangle {
@@ -377,7 +400,6 @@ Item {
         required property var notifData
         required property int itemIndex
         property bool isSingle: false
-        property bool isLast: false
         property bool isDimmed: false
         property color contentColor: Theming.surfaceOn
         property real timeTick: 0
@@ -401,6 +423,16 @@ Item {
         property real itemSwipeX: 0
         readonly property real itemSwipeThreshold: width * 0.35
         readonly property bool isHidden: !root.expanded && itemIndex >= root.visibleCount
+        // Dynamic connected rounding (same scheme as the toast deck): shared
+        // edges hold radiusTrack corners, free or departing edges morph toward
+        // radiusLg. Presence folds in the neighbor's height fraction so a card
+        // growing in after a removal re-attaches its edges smoothly
+        readonly property real depart: itemSwipeThreshold > 0 ? Math.min(1, Math.abs(itemSwipeX) / itemSwipeThreshold) : 0
+        readonly property real presence: (1 - depart) * (innerCard.implicitHeight > 0 ? Math.min(1, height / innerCard.implicitHeight) : 0)
+        readonly property real topEdgePresence: itemIndex > 0 ? root.itemPresence(itemIndex - 1) : 0
+        readonly property real bottomEdgePresence: itemIndex + 1 < root.visibleCount ? root.itemPresence(itemIndex + 1) : root.notificationCount > 2 ? 1 : 0
+        readonly property real topFree: Math.max(depart, 1 - topEdgePresence)
+        readonly property real bottomFree: Math.max(depart, 1 - bottomEdgePresence)
 
         signal dismissClicked(var data)
         signal actionInvoked
@@ -490,17 +522,41 @@ Item {
         }
 
         // Inner card Connected-group segment
-        MatusConnectedRect {
+        Rectangle {
             id: innerCard
 
             x: itemRoot.itemSwipeX
             width: itemRoot.width
             implicitHeight: itemColumn.implicitHeight + Theming.panelPaddingSm * 2
-            standaloneRadius: Theming.radiusLg
-            first: itemRoot.itemIndex === 0
-            last: itemRoot.isLast
-            connected: !itemRoot.isSingle
+            topLeftRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * itemRoot.topFree
+            topRightRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * itemRoot.topFree
+            bottomLeftRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * itemRoot.bottomFree
+            bottomRightRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * itemRoot.bottomFree
             color: itemRoot.isCritical ? Theming.withAlpha(Theming.errorContainer, MatusConfig.appearance.layerTransparency + 0.15) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency + 0.35)
+
+            Behavior on topLeftRadius {
+                MatusAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+
+            Behavior on topRightRadius {
+                MatusAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+
+            Behavior on bottomLeftRadius {
+                MatusAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+
+            Behavior on bottomRightRadius {
+                MatusAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
 
             ColumnLayout {
                 id: itemColumn
