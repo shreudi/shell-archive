@@ -27,22 +27,22 @@ RowLayout {
 
         model: root.notifData && root.notifData.actions ? root.notifData.actions : null
 
-        Rectangle {
+        Item {
             id: actionChip
 
             required property var modelData
 
-            // Android-style: chips share the row width equally and ellipsize
-            // when the labels are too long to fit
-            Layout.fillWidth: true
-            implicitWidth: actionLabel.implicitWidth + Theming.spacingMd * 2
+            // Pure-text Android action: feedback is a slight press-scale and
+            // color dim, no pill background; the trailing filler keeps chips
+            // left-aligned and over-long labels elide at the cap
+            Layout.maximumWidth: root.width - Theming.spacingSm
+            implicitWidth: actionLabel.implicitWidth + Theming.spacingMd
             implicitHeight: actionLabel.implicitHeight + Theming.spacingSm * 2
-            radius: height / 2
-            color: actionArea.containsPress ? Theming.withAlpha(root.actionColor, Theming.opacityPress) : actionArea.containsMouse ? Theming.withAlpha(root.actionColor, Theming.opacityHover) : "transparent"
+            scale: actionArea.containsPress ? 0.94 : 1.0
 
-            Behavior on color {
-                MatusColorAnim {
-                    type: MatusAnim.FastEffects
+            Behavior on scale {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
                 }
             }
 
@@ -52,15 +52,18 @@ RowLayout {
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
                 anchors.right: parent.right
-                anchors.leftMargin: Theming.spacingMd
-                anchors.rightMargin: Theming.spacingMd
-                horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
                 text: actionChip.modelData ? actionChip.modelData.text : ""
-                color: root.actionColor
+                color: actionArea.containsPress ? Theming.withAlpha(root.actionColor, Theming.opacitySecondary) : actionArea.containsMouse ? Theming.withAlpha(root.actionColor, Theming.opacityNearFull) : root.actionColor
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeSmall
                 font.variableAxes: Theming.fontAxesDemiBold
+
+                Behavior on color {
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
             }
 
             MouseArea {
@@ -77,5 +80,10 @@ RowLayout {
                 }
             }
         }
+    }
+
+    // Trailing spacer: keeps chips left-aligned within the full-width row
+    Item {
+        Layout.fillWidth: true
     }
 }
