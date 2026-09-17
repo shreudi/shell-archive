@@ -36,8 +36,8 @@ Item {
 
     // --- Stack Geometry & State ---
     readonly property real fanProgress: ListView.view ? ListView.view.fanProgress : 0.0
-    readonly property int peek: ListView.view ? ListView.view.peek : 12
-    readonly property int fanGap: ListView.view ? ListView.view.fanGap : 8
+    readonly property int peek: ListView.view ? ListView.view.peek : Math.round(6 * Theming.paddingMultiplier)
+    readonly property int fanGap: ListView.view ? ListView.view.fanGap : Theming.spacingXs
     // Connected group rounding only applies while the deck is fanned out with
     // 2+ cards; a lone (or stacked) toast keeps even radiusLg corners
     readonly property bool fanConnected: root.fanProgress > 0 && (ListView.view ? ListView.view.count > 1 : false)
