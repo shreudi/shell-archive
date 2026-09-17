@@ -10,9 +10,9 @@ import qs.Components.Visual
 
 // Dashboard home weather card content (Material 3 Expressive / Pixel Weather
 // design): hero temperature, condition badge, location + feels-like chips, and
-// ambient metric capsules. The dynamic atmospheric background (sky gradient,
-// stars, clouds, rain, snow, lightning) now lives in DashboardWeather — this
-// card is content-only, relying on its parent Rectangle's primaryContainer bg.
+// ambient metric capsules. The atmospheric particle artwork lives in the
+// Weather view's WeatherHero — this card is content-only, relying on its
+// parent Rectangle's primaryContainer bg.
 Item {
     id: root
 
@@ -59,21 +59,7 @@ Item {
         case HomeWeather.TestMode.Fog:
             return "fog";
         default:
-            const icon = (MatusWeatherService.iconName || "").toLowerCase();
-            const desc = (MatusWeatherService.description || "").toLowerCase();
-            if (icon.includes("thunder") || desc.includes("thunder"))
-                return "thunderstorm";
-            if (icon.includes("snow") || desc.includes("snow"))
-                return "snow";
-            if (icon.includes("rain") || desc.includes("rain") || desc.includes("drizzle"))
-                return "rain";
-            if (icon.includes("fog") || desc.includes("fog"))
-                return "fog";
-            if (icon.includes("cloud") || desc.includes("cloud") || desc.includes("overcast"))
-                return "clouds";
-            if (icon.includes("clear") || desc.includes("clear"))
-                return "clear";
-            return "clear";
+            return MatusWeatherService.weatherEffect;
         }
     }
     readonly property string activeIconName: {
@@ -198,7 +184,7 @@ Item {
     // this content alive between opens, so each open must restart cleanly
     function resetEntrance() {
         shapeAnim.reset();
-        lockTextAnim.reset();
+        locTextAnim.reset();
         statusPillAnim.reset();
         tempAnim.reset();
         descAnim.reset();
@@ -207,7 +193,7 @@ Item {
 
     function startEntrance() {
         shapeAnim.start();
-        lockTextAnim.start();
+        locTextAnim.start();
         statusPillAnim.start();
         tempAnim.start();
         descAnim.start();
@@ -226,6 +212,8 @@ Item {
     Component.onCompleted: {
         if (isOpen)
             Qt.callLater(startEntrance);
+        if (testMode !== HomeWeather.TestMode.Off)
+            MatusLogger.warn("Wx", "Test mode active — weather data is fake");
     }
 
     // Content: top header row + hero body row
@@ -239,7 +227,7 @@ Item {
 
             // Location pill
             Text {
-                id: lockText
+                id: locText
 
                 text: root.activeLocation
                 color: Theming.primaryContainerOn
@@ -256,9 +244,9 @@ Item {
                 }
 
                 SlideAnim {
-                    id: lockTextAnim
+                    id: locTextAnim
 
-                    target: lockText
+                    target: locText
                     slide: locTranslate
                     offset: -Math.round(24 * Theming.paddingMultiplier)
                     delayBase: 60

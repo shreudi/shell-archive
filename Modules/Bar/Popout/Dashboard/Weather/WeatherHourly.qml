@@ -5,7 +5,6 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Services
 import qs.Components.Animations
-import qs.Components.Shapes
 import qs.Components.Visual
 
 // Hourly forecast strip: horizontally flickable cards with day/night-aware
@@ -48,6 +47,15 @@ ColumnLayout {
         delayBase: 240
     }
 
+    // Empty-state hint while no forecast data has arrived
+    Text {
+        visible: MatusWeatherService.hourlyForecast.length === 0
+        text: MatusWeatherService.loading ? "Loading forecast…" : "Forecast unavailable"
+        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+        font.family: Theming.fontFamily
+        font.pixelSize: Theming.fontSizeSmall
+    }
+
     MatusFadeFlickable {
         Layout.fillWidth: true
         implicitHeight: hourlyRow.implicitHeight
@@ -76,19 +84,9 @@ ColumnLayout {
                     implicitHeight: Math.round(104 * Theming.paddingMultiplier)
                     radius: Theming.radiusMd
                     color: hourCell.isNow ? Theming.primaryContainer : hourCell.hourIsNight ? Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency * 0.8) : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
-                    opacity: 0.0
-
-                    Component.onCompleted: {
-                        if (root.isOpen) {
-                            cardAnim.reset();
-                            Qt.callLater(cardAnim.start);
-                        }
-                    }
 
                     transform: Translate {
                         id: cardTranslate
-
-                        x: Math.round(12 * Theming.paddingMultiplier)
                     }
 
                     SlideAnim {
@@ -140,26 +138,6 @@ ColumnLayout {
                             font.pixelSize: Theming.fontSizeSmall
                             font.variableAxes: Theming.fontAxesDemiBold
                         }
-
-                        // RowLayout {
-                        //     Layout.alignment: Qt.AlignHCenter
-                        //     spacing: Math.round(2 * Theming.spacingMultiplier)
-                        //     visible: hourCell.modelData.precipProb !== "0%"
-
-                        //     MatusIcon {
-                        //         text: "water_drop"
-                        //         color: Theming.withAlpha(Theming.primary, 0.7)
-                        //         font.pixelSize: Theming.fontSizeSmaller
-                        //     }
-
-                        //     Text {
-                        //         text: hourCell.modelData.precipProb
-                        //         color: Theming.withAlpha(Theming.primary, 0.75)
-                        //         font.family: Theming.fontFamily
-                        //         font.pixelSize: Theming.fontSizeSmaller
-                        //         font.variableAxes: Theming.fontAxesMedium
-                        //     }
-                        // }
                     }
                 }
             }

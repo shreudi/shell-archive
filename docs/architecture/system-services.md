@@ -30,7 +30,7 @@ Matushell integrates with system services using a strict priority ladder. Native
 *   **Backend:** `Quickshell.Services.UPower`.
 *   **Properties:** Access `UPower.displayDevice` for percentage and state. Access per-device health via `UPower.devices`.
 *   **Rule:** Do not parse `/sys/class/power_supply/` manually; use the native UPower API.
-*   **Test Mode:** `TestMode` enum (`Off`, `Low`, `Normal`, `Charging`) toggled by flipping the single `property int testMode` line — mirrors the `MatusLogger.debug` pattern. While active, every public property serves static fixtures (percentage, charging, status, time remaining, health, presence) so the bar pill and PowerProfile popout can be styled on battery-less machines. The battery OSD ignores the service while active, and a startup warning logs when the mode is left on.
+*   **Test Mode:** `TestMode` enum (`Off`, `Low`, `Normal`, `Charging`) toggled by flipping the single `property int testMode` line — mirrors the `MatusLogger.debug` pattern. While active, every public property serves static fixtures (percentage, charging, status, time remaining, health, presence) so the bar pill and PowerProfile popout can be styled on battery-less machines. The battery OSD ignores the service while active, and a startup warning logs when the mode is left on. The dashboard's `HomeWeather` card mirrors this fixture pattern (`TestMode` enum driving static condition/temperature fixtures, same startup warning) for styling the weather UI without live data.
 
 ### 2.3 Display Brightness (`MatusDisplayService`)
 *   **Backend:** Sequential 3-tier hardware detection at startup:

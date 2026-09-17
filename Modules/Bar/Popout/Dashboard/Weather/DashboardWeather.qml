@@ -10,8 +10,7 @@ import qs.Components.Shapes
 //    middle, M3 shape cluster right, plus the atmospheric particle artwork
 // 2. WeatherHourly — scrolling cards with day/night-aware icons
 // 3. WeatherDaily — compact 7-day forecast cards
-// Each tier self-triggers its entrance animations from `isOpen`; the hero
-// publishes its shape preset so the section accents morph with the weather.
+// Each tier self-triggers its entrance animations from `isOpen`.
 Item {
     id: root
 

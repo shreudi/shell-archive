@@ -21,10 +21,12 @@ Rectangle {
     // --- Public API ---
     property bool isOpen: false
 
-    // Shape preset driving the hero cluster — also feeds the section
-    // header accents in WeatherHourly / WeatherDaily
+    // --- Local State ---
+    readonly property bool isNight: !MatusWeatherService.isDay
+
+    // M3 shape preset mapped to the weather condition (hero cluster)
     readonly property var heroShapePreset: {
-        switch (root.weatherEffect) {
+        switch (MatusWeatherService.weatherEffect) {
         case "clear":
             return root.isNight ? MaterialShape.Shape.Cookie9Sided : MaterialShape.Shape.Cookie12Sided;
         case "clouds":
@@ -42,27 +44,9 @@ Rectangle {
         }
     }
 
-    // --- Local State ---
-    readonly property bool isNight: !MatusWeatherService.isDay
-    readonly property string weatherEffect: {
-        const icon = (MatusWeatherService.iconName || "").toLowerCase();
-        const desc = (MatusWeatherService.description || "").toLowerCase();
-        if (icon.includes("thunder") || desc.includes("thunder"))
-            return "thunderstorm";
-        if (icon.includes("snow") || desc.includes("snow"))
-            return "snow";
-        if (icon.includes("rain") || desc.includes("rain") || desc.includes("drizzle"))
-            return "rain";
-        if (icon.includes("fog") || desc.includes("fog"))
-            return "fog";
-        if (icon.includes("cloud") || desc.includes("cloud") || desc.includes("overcast"))
-            return "clouds";
-        return "clear";
-    }
-
     // Accent shapes flanking the hero cluster
     readonly property var accentShape1: {
-        switch (root.weatherEffect) {
+        switch (MatusWeatherService.weatherEffect) {
         case "clear":
             return root.isNight ? MaterialShape.Shape.Flower : MaterialShape.Shape.Sunny;
         case "clouds":
@@ -80,7 +64,7 @@ Rectangle {
         }
     }
     readonly property var accentShape2: {
-        switch (root.weatherEffect) {
+        switch (MatusWeatherService.weatherEffect) {
         case "clear":
             return root.isNight ? MaterialShape.Shape.Diamond : MaterialShape.Shape.VerySunny;
         case "clouds":
@@ -137,11 +121,11 @@ Rectangle {
     readonly property string precipText: MatusWeatherService.precipitation !== "" ? MatusWeatherService.precipitation : "--"
 
     readonly property real tintOpacity: {
-        if (root.weatherEffect === "thunderstorm")
+        if (MatusWeatherService.weatherEffect === "thunderstorm")
             return 0.12;
         if (root.isNight)
             return 0.08;
-        if (root.weatherEffect === "rain" || root.weatherEffect === "snow")
+        if (MatusWeatherService.weatherEffect === "rain" || MatusWeatherService.weatherEffect === "snow")
             return 0.07;
         return 0.04;
     }
@@ -235,8 +219,8 @@ Rectangle {
             id: starsLayer
 
             anchors.fill: parent
-            visible: root.isNight && (root.weatherEffect === "clear" || root.weatherEffect === "clouds" || root.weatherEffect === "fog")
-            opacity: root.weatherEffect === "clear" ? 1.0 : 0.45
+            visible: root.isNight && (MatusWeatherService.weatherEffect === "clear" || MatusWeatherService.weatherEffect === "clouds" || MatusWeatherService.weatherEffect === "fog")
+            opacity: MatusWeatherService.weatherEffect === "clear" ? 1.0 : 0.45
 
             Repeater {
                 model: 28
@@ -264,13 +248,13 @@ Rectangle {
 
                         NumberAnimation {
                             to: 0.08
-                            duration: 1200 + (star.index * 230) % 1800
+                            duration: MatusMotion.scaledMs(1200) + (star.index * 230) % MatusMotion.scaledMs(1800)
                             easing.type: Easing.InOutSine
                         }
 
                         NumberAnimation {
                             to: 0.8
-                            duration: 1000 + (star.index * 310) % 1600
+                            duration: MatusMotion.scaledMs(1000) + (star.index * 310) % MatusMotion.scaledMs(1600)
                             easing.type: Easing.InOutSine
                         }
                     }
@@ -283,7 +267,7 @@ Rectangle {
             id: cloudsLayer
 
             anchors.fill: parent
-            visible: ["clouds", "rain", "snow", "thunderstorm", "fog"].includes(root.weatherEffect)
+            visible: ["clouds", "rain", "snow", "thunderstorm", "fog"].includes(MatusWeatherService.weatherEffect)
 
             Repeater {
                 model: 3
@@ -306,7 +290,7 @@ Rectangle {
                     NumberAnimation on x {
                         from: bgCloud.fromRight ? parent.width + 50 * Theming.paddingMultiplier : -bgCloud.cloudWidth - 50 * Theming.paddingMultiplier
                         to: bgCloud.fromRight ? -bgCloud.cloudWidth - 50 * Theming.paddingMultiplier : parent.width + 50 * Theming.paddingMultiplier
-                        duration: 36000 + bgCloud.index * 8000
+                        duration: MatusMotion.scaledMs(36000) + bgCloud.index * MatusMotion.scaledMs(8000)
                         loops: Animation.Infinite
                         running: root.isOpen && cloudsLayer.visible
                     }
@@ -334,7 +318,7 @@ Rectangle {
                     NumberAnimation on x {
                         from: fgCloud.fromRight ? parent.width + 40 * Theming.paddingMultiplier : -fgCloud.cloudWidth - 40 * Theming.paddingMultiplier
                         to: fgCloud.fromRight ? -fgCloud.cloudWidth - 40 * Theming.paddingMultiplier : parent.width + 40 * Theming.paddingMultiplier
-                        duration: 24000 + fgCloud.index * 5000
+                        duration: MatusMotion.scaledMs(24000) + fgCloud.index * MatusMotion.scaledMs(5000)
                         loops: Animation.Infinite
                         running: root.isOpen && cloudsLayer.visible
                     }
@@ -347,7 +331,7 @@ Rectangle {
             id: rainLayer
 
             anchors.fill: parent
-            visible: root.weatherEffect === "rain" || root.weatherEffect === "thunderstorm"
+            visible: MatusWeatherService.weatherEffect === "rain" || MatusWeatherService.weatherEffect === "thunderstorm"
 
             Repeater {
                 model: 32
@@ -358,8 +342,8 @@ Rectangle {
                     required property int index
 
                     property real fracX: ((index * 41 + 19) % 100) / 100.0
-                    property real fallSpeed: 460 + (index * 37) % 220
-                    property int delay: (index * 67) % 900
+                    property real fallSpeed: MatusMotion.scaledMs(460) + (index * 37) % MatusMotion.scaledMs(220)
+                    property int delay: (index * 67) % MatusMotion.scaledMs(900)
 
                     x: fracX * rainLayer.width
                     y: -Math.round(20 * Theming.paddingMultiplier)
@@ -401,7 +385,7 @@ Rectangle {
             id: snowLayer
 
             anchors.fill: parent
-            visible: root.weatherEffect === "snow"
+            visible: MatusWeatherService.weatherEffect === "snow"
 
             Repeater {
                 model: 24
@@ -412,7 +396,7 @@ Rectangle {
                     required property int index
 
                     property real fracX: ((index * 59 + 11) % 100) / 100.0
-                    property real fallSpeed: 4500 + (index * 190) % 2200
+                    property real fallSpeed: MatusMotion.scaledMs(4500) + (index * 190) % MatusMotion.scaledMs(2200)
                     property real flakeSize: Math.max(2, (2.5 + (index % 3) * 1.2) * Theming.paddingMultiplier)
 
                     x: fracX * snowLayer.width
@@ -466,46 +450,46 @@ Rectangle {
             anchors.fill: parent
             color: Theming.primaryContainerOn
             opacity: 0.0
-            visible: root.weatherEffect === "thunderstorm"
+            visible: MatusWeatherService.weatherEffect === "thunderstorm"
 
             SequentialAnimation {
                 loops: Animation.Infinite
                 running: root.isOpen && lightningFlash.visible
 
                 PauseAnimation {
-                    duration: 4500
+                    duration: MatusMotion.scaledMs(4500)
                 }
 
                 NumberAnimation {
                     target: lightningFlash
                     property: "opacity"
                     to: 0.18
-                    duration: 50
+                    duration: MatusMotion.scaledMs(50)
                 }
 
                 NumberAnimation {
                     target: lightningFlash
                     property: "opacity"
                     to: 0.0
-                    duration: 70
+                    duration: MatusMotion.scaledMs(70)
                 }
 
                 NumberAnimation {
                     target: lightningFlash
                     property: "opacity"
                     to: 0.28
-                    duration: 60
+                    duration: MatusMotion.scaledMs(60)
                 }
 
                 NumberAnimation {
                     target: lightningFlash
                     property: "opacity"
                     to: 0.0
-                    duration: 250
+                    duration: MatusMotion.scaledMs(250)
                 }
 
                 PauseAnimation {
-                    duration: 3000
+                    duration: MatusMotion.scaledMs(3000)
                 }
             }
         }

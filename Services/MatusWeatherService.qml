@@ -24,7 +24,6 @@ Item {
     property string precipitation: ""
     property string cloudCover: ""
     property string pressure: ""
-    property string uvIndex: ""
     property string sunrise: ""
     property string sunset: ""
     property bool isDay: true
@@ -37,6 +36,23 @@ Item {
     // dailyForecast: array of { date, label, high, low, weatherCode, icon }
     // for the next 7 days
     property var dailyForecast: []
+    // Coarse condition class driving themed artwork: "clear", "clouds",
+    // "rain", "snow", "thunderstorm", or "fog" (icon/description keywords)
+    readonly property string weatherEffect: {
+        const icon = (iconName || "").toLowerCase();
+        const desc = (description || "").toLowerCase();
+        if (icon.includes("thunder") || desc.includes("thunder"))
+            return "thunderstorm";
+        if (icon.includes("snow") || desc.includes("snow"))
+            return "snow";
+        if (icon.includes("rain") || desc.includes("rain") || desc.includes("drizzle"))
+            return "rain";
+        if (icon.includes("fog") || desc.includes("fog"))
+            return "fog";
+        if (icon.includes("cloud") || desc.includes("cloud") || desc.includes("overcast"))
+            return "clouds";
+        return "clear";
+    }
 
     // --- Functions ---
     // WMO weather code → Material Symbol (caelestia Icons.weatherIcons)
@@ -135,7 +151,7 @@ Item {
 
     function fetchForecast(coords) {
         var parts = coords.split(",");
-        weatherProc.command = ["curl", "-s", "--max-time", "15", "https://api.open-meteo.com/v1/forecast" + "?latitude=" + encodeURIComponent(parts[0].trim()) + "&longitude=" + encodeURIComponent(parts[1].trim()) + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day,precipitation,cloud_cover,surface_pressure,uv_index" + "&hourly=temperature_2m,weather_code,precipitation_probability,is_day&forecast_hours=24" + "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max&forecast_days=7&timezone=auto"];
+        weatherProc.command = ["curl", "-s", "--max-time", "15", "https://api.open-meteo.com/v1/forecast" + "?latitude=" + encodeURIComponent(parts[0].trim()) + "&longitude=" + encodeURIComponent(parts[1].trim()) + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day,precipitation,cloud_cover,surface_pressure" + "&hourly=temperature_2m,weather_code,precipitation_probability,is_day&forecast_hours=24" + "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max&forecast_days=7&timezone=auto"];
         weatherProc.running = true;
     }
 
@@ -262,7 +278,6 @@ Item {
                 root.precipitation = (current.precipitation ?? 0).toFixed(1) + " mm";
                 root.cloudCover = Math.round(current.cloud_cover ?? 0) + "%";
                 root.pressure = Math.round(current.surface_pressure ?? 0) + " hPa";
-                root.uvIndex = (current.uv_index ?? 0).toFixed(1);
                 root.sunrise = root.isoTime(json.daily && json.daily.sunrise ? json.daily.sunrise[0] : "");
                 root.sunset = root.isoTime(json.daily && json.daily.sunset ? json.daily.sunset[0] : "");
                 root.description = root.getCondition(current.weather_code);
@@ -296,26 +311,25 @@ Item {
                             weatherCode: hCode,
                             icon: hIcon,
                             isDay: hIsDay,
-                            precipProb: (json.hourly.precipitation_probability ? json.hourly.precipitation_probability[hi2] : 0) + "%"
+                            precipProb: (json.hourly.precipitation_probability ? (json.hourly.precipitation_probability[hi2] ?? 0) : 0) + "%"
                         });
                     }
                 }
                 root.hourlyForecast = hourly;
                 // Parse 7-day daily forecast
                 var daily = [];
-                var dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
                 if (json.daily && json.daily.time) {
                     for (var di = 0; di < json.daily.time.length; di++) {
                         var dCode = json.daily.weather_code[di];
                         var d = new Date(json.daily.time[di] + "T12:00:00");
                         daily.push({
                             date: json.daily.time[di],
-                            label: di === 0 ? "Today" : dayNames[d.getDay()],
+                            label: di === 0 ? "Today" : Qt.formatDate(d, "ddd"),
                             high: Math.round(json.daily.temperature_2m_max[di]) + "°",
                             low: Math.round(json.daily.temperature_2m_min[di]) + "°",
                             weatherCode: dCode,
                             icon: root.getIcon(dCode),
-                            precipProb: (json.daily.precipitation_probability_max ? json.daily.precipitation_probability_max[di] : 0) + "%"
+                            precipProb: (json.daily.precipitation_probability_max ? (json.daily.precipitation_probability_max[di] ?? 0) : 0) + "%"
                         });
                     }
                 }

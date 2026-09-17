@@ -5,7 +5,6 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Services
 import qs.Components.Animations
-import qs.Components.Shapes
 import qs.Components.Visual
 
 // Weekly forecast: 7 equal-width day cards. The "Today" card reads as an M3 pill highlight.
@@ -47,6 +46,15 @@ ColumnLayout {
         delayBase: 280
     }
 
+    // Empty-state hint while no forecast data has arrived
+    Text {
+        visible: MatusWeatherService.dailyForecast.length === 0
+        text: MatusWeatherService.loading ? "Loading forecast…" : "Forecast unavailable"
+        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+        font.family: Theming.fontFamily
+        font.pixelSize: Theming.fontSizeSmall
+    }
+
     RowLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: Math.round(100 * Theming.paddingMultiplier)
@@ -67,19 +75,9 @@ ColumnLayout {
                 Layout.fillHeight: true
                 radius: Theming.radiusMd
                 color: dayCard.isToday ? Theming.primaryContainer : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
-                opacity: 0.0
-
-                Component.onCompleted: {
-                    if (root.isOpen) {
-                        cardAnim.reset();
-                        Qt.callLater(cardAnim.start);
-                    }
-                }
 
                 transform: Translate {
                     id: cardTranslate
-
-                    x: Math.round(14 * Theming.paddingMultiplier)
                 }
 
                 SlideAnim {

@@ -37,16 +37,17 @@ Item {
     readonly property int clockMinute: systemClock.date.getMinutes()
     readonly property int clockSecond: systemClock.date.getSeconds()
 
-    // Meridian split out of the formatted time, bar-clock style
     readonly property string timeString: Qt.formatTime(systemClock.date, MatusConfig.bar.clock.format)
-    readonly property var timeParts: timeString.split(/[: ]/)
+    // Meridian split out of the formatted time, bar-clock style
     readonly property string meridian: {
-        for (const part of timeParts)
+        for (const part of timeString.split(/[: ]/))
             if (/^(am|pm)$/i.test(part))
                 return part;
         return "";
     }
-    readonly property string displayTime: timeParts.filter(part => !/^(am|pm)$/i.test(part)).join(":")
+    // Strip only the meridian token — formats without ":" separators must
+    // reach the label verbatim
+    readonly property string displayTime: root.meridian !== "" ? timeString.split(root.meridian).join("").trim() : timeString
 
     // --- Functions ---
     // Reset every element to its pre-entrance state — the warm loader keeps
@@ -155,8 +156,10 @@ Item {
                 RotationAnimation on ambientRotation {
                     id: ambientSpin
 
-                    running: root.isOpen
-                    duration: 30000
+                    // Pause (not stop) so reopening resumes the spin instead of
+                    // snapping back to `from: 0`
+                    paused: !root.isOpen
+                    duration: MatusMotion.scaledMs(30000)
                     from: 0
                     to: 360
                     loops: Animation.Infinite
@@ -345,7 +348,6 @@ Item {
 
     // Time and date block, clear of the cookie clock artwork
     ColumnLayout {
-
         anchors {
             left: parent.left
             leftMargin: clockContainer.width + clockContainer.anchors.leftMargin + Math.round(14 * Theming.paddingMultiplier)
@@ -384,8 +386,8 @@ Item {
 
             RowLayout {
                 id: dayRow
+
                 anchors.centerIn: parent
-                Layout.alignment: Qt.AlignHCenter
 
                 Text {
                     text: Qt.formatDate(systemClock.date, "dddd")
