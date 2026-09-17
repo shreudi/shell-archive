@@ -27,7 +27,6 @@ Item {
     // Bumped by the panel every 30s so relative timestamps re-render
     property real timeTick: 0
     property bool panelOpen: true
-    property bool isHistory: false
     property bool expanded: false
 
     // --- Group Swipe State ---
@@ -271,33 +270,17 @@ Item {
             }
 
             // --- Expand / Collapse Footer Segment (when 3+ notifications exist), last connected segment ---
-            Rectangle {
+            NotificationConnectedCard {
                 id: footerSegment
-
-                // Top corners stay connected to the last visible card, morphing
-                // free as it slides away; the footer is always the bottom end
-                readonly property real topFree: root.visibleCount > 0 ? 1 - root.itemPresence(root.visibleCount - 1) : 1
 
                 width: parent.width
                 implicitHeight: Math.round(28 * Theming.paddingMultiplier)
                 visible: root.notificationCount > 2
-                topLeftRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * topFree
-                topRightRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * topFree
-                bottomLeftRadius: Theming.radiusLg
-                bottomRightRadius: Theming.radiusLg
-                color: root.isCritical ? Theming.withAlpha(Theming.errorContainer, MatusConfig.appearance.layerTransparency + 0.15) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency + 0.35)
-
-                Behavior on topLeftRadius {
-                    MatusAnim {
-                        type: MatusAnim.FastEffects
-                    }
-                }
-
-                Behavior on topRightRadius {
-                    MatusAnim {
-                        type: MatusAnim.FastEffects
-                    }
-                }
+                // Top corners stay connected to the last visible card, morphing
+                // free as it slides away; the footer is always the bottom end
+                topFree: root.visibleCount > 0 ? 1 - root.itemPresence(root.visibleCount - 1) : 1
+                bottomFree: 1.0
+                isCritical: root.isCritical
 
                 // Hover/press state layer, corners track the connected segment
                 Rectangle {
@@ -520,41 +503,15 @@ Item {
         }
 
         // Inner card Connected-group segment
-        Rectangle {
+        NotificationConnectedCard {
             id: innerCard
 
             x: itemRoot.itemSwipeX
             width: itemRoot.width
             implicitHeight: itemColumn.implicitHeight + Theming.panelPaddingSm * 2
-            topLeftRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * itemRoot.topFree
-            topRightRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * itemRoot.topFree
-            bottomLeftRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * itemRoot.bottomFree
-            bottomRightRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * itemRoot.bottomFree
-            color: itemRoot.isCritical ? Theming.withAlpha(Theming.errorContainer, MatusConfig.appearance.layerTransparency + 0.15) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency + 0.35)
-
-            Behavior on topLeftRadius {
-                MatusAnim {
-                    type: MatusAnim.FastEffects
-                }
-            }
-
-            Behavior on topRightRadius {
-                MatusAnim {
-                    type: MatusAnim.FastEffects
-                }
-            }
-
-            Behavior on bottomLeftRadius {
-                MatusAnim {
-                    type: MatusAnim.FastEffects
-                }
-            }
-
-            Behavior on bottomRightRadius {
-                MatusAnim {
-                    type: MatusAnim.FastEffects
-                }
-            }
+            topFree: itemRoot.topFree
+            bottomFree: itemRoot.bottomFree
+            isCritical: itemRoot.isCritical
 
             ColumnLayout {
                 id: itemColumn

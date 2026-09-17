@@ -35,7 +35,7 @@ RowLayout {
             // Pure-text Android action: feedback is a slight press-scale and
             // color dim, no pill background; the trailing filler keeps chips
             // left-aligned and over-long labels elide at the cap
-            Layout.maximumWidth: root.width - Theming.spacingSm
+            Layout.maximumWidth: root.parent ? Math.max(0, root.parent.width - Theming.spacingSm) : 0
             implicitWidth: actionLabel.implicitWidth + Theming.spacingMd
             implicitHeight: actionLabel.implicitHeight + Theming.spacingSm * 2
             scale: actionArea.containsPress ? 0.94 : 1.0

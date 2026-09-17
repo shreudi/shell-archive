@@ -254,18 +254,18 @@ Item {
         width: root.cardWidth + root.leftSwipeBuffer + root.rightSwipeBuffer
         height: contentCard.height
 
-        Rectangle {
+        NotificationConnectedCard {
             id: contentCard
 
             x: root.leftSwipeBuffer
             width: root.cardWidth
             height: root.targetCardHeight
+            topFree: root.topFree
+            bottomFree: root.bottomFree
+            isCritical: root.isCritical
+            animateCorners: false
             color: Theming.surfaceContainer
             opacity: 1.0 - root.depth * 0.15 * (1.0 - root.fanProgress)
-            topLeftRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * root.topFree
-            topRightRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * root.topFree
-            bottomLeftRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * root.bottomFree
-            bottomRightRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * root.bottomFree
 
             // Mouse interaction: body hover, right-click toggles expand, middle-click dismisses
             MouseArea {
@@ -427,6 +427,7 @@ Item {
                             visible: root.hasActions && root.isInteractive && root.expanded
                             notifData: root.notifData
                             enabled: root.isInteractive && root.expanded
+                            onInvoked: root.dismissRequested()
                         }
                     }
                 }
