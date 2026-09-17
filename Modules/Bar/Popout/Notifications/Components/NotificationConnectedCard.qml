@@ -21,7 +21,7 @@ Rectangle {
     topRightRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * root.topFree
     bottomLeftRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * root.bottomFree
     bottomRightRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * root.bottomFree
-    color: root.customColor.a > 0 ? root.customColor : root.isCritical ? Theming.withAlpha(Theming.errorContainer, MatusConfig.appearance.layerTransparency + 0.15) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency + 0.35)
+    color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency + 0.35)
 
     Behavior on topLeftRadius {
         enabled: root.animateCorners

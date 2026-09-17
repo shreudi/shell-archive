@@ -39,19 +39,15 @@ Item {
     readonly property int fanGap: ListView.view ? ListView.view.fanGap : Theming.spacingXs
     // Dynamic connected rounding (Android-style): each edge's corners morph
     // between radiusTrack (sharing an edge with a neighbor) and radiusLg
-    // (free edge) based on how far cards have actually slid. Departure is
-    // measured from contentItem.x so entry, drag, snap-back and exit all
-    // track continuously instead of flipping at model reflow
-    readonly property real depart: Math.min(1, Math.abs(contentItem.x) / root.swipeThreshold)
+    // (free edge) based on deck fan-out and individual card swipe departure.
+    readonly property bool isBottom: root.index === 0
+    readonly property bool isTop: ListView.view ? (root.index >= ListView.view.count - 1) : true
+    readonly property real depart: (root.dragActive || root.removing || root.snapping) && root.swipeThreshold > 0 ? Math.min(1, Math.abs(contentItem.x) / root.swipeThreshold) : 0
     // Group participation: only while the deck is fanned out with 2+ cards
     readonly property real groupAmount: ListView.view && ListView.view.count > 1 ? Math.min(1, root.fanProgress) : 0
-    // Edge presence: 1 = neighbor card shares this edge (BottomToTop: above
-    // is index+1, below is index-1), 0 = deck end or departing neighbor
-    readonly property real topEdgePresence: ListView.view && root.index < ListView.view.count - 1 ? 1 - root.neighborDepart(root.index + 1) : 0
-    readonly property real bottomEdgePresence: ListView.view && root.index > 0 ? 1 - root.neighborDepart(root.index - 1) : 0
     // Corner freedom: how far this edge's corners morph toward radiusLg
-    readonly property real topFree: Math.max(root.depart, 1 - root.groupAmount * root.topEdgePresence)
-    readonly property real bottomFree: Math.max(root.depart, 1 - root.groupAmount * root.bottomEdgePresence)
+    readonly property real topFree: Math.max(root.depart, root.isTop ? 1.0 : (1.0 - root.groupAmount))
+    readonly property real bottomFree: Math.max(root.depart, root.isBottom ? 1.0 : (1.0 - root.groupAmount))
     readonly property bool dragActive: swipeHandler.active
 
     property bool removing: false
@@ -102,11 +98,6 @@ Item {
         if (root.notifData)
             root.notifData.pauseTimer();
         exitAnim.start();
-    }
-
-    function neighborDepart(idx) {
-        var n = ListView.view ? ListView.view.itemAtIndex(idx) : null;
-        return n ? n.depart : 1;
     }
 
     z: 100 - root.depth
@@ -263,8 +254,7 @@ Item {
             topFree: root.topFree
             bottomFree: root.bottomFree
             isCritical: root.isCritical
-            animateCorners: false
-            color: Theming.surfaceContainer
+            color: Theming.surfaceContainer // purposely not transparent
             opacity: 1.0 - root.depth * 0.15 * (1.0 - root.fanProgress)
 
             // Mouse interaction: body hover, right-click toggles expand, middle-click dismisses
