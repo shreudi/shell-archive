@@ -249,7 +249,7 @@ Item {
             height: root.targetCardHeight
             standaloneRadius: Theming.radiusLg
             color: Theming.surfaceContainer
-            opacity: 1.0 - root.depth * (0.15 - 0.075 * root.fanProgress)
+            opacity: 1.0 - root.depth * 0.15 * (1.0 - root.fanProgress)
             connected: root.fanConnected
             first: root.fanFirst
             last: root.fanLast
