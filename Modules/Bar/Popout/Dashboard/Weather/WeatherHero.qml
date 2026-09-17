@@ -131,9 +131,9 @@ Rectangle {
     }
 
     // --- Layout & Geometry ---
-    readonly property int heroPadding: Math.round(20 * Theming.paddingMultiplier)
+    readonly property int heroPadding: Math.round(18 * Theming.paddingMultiplier)
     readonly property int heroIconSize: Math.round(92 * Theming.paddingMultiplier)
-    readonly property int statRingSize: Math.round(54 * Theming.paddingMultiplier)
+    readonly property int statRingSize: Math.round(62 * Theming.paddingMultiplier)
 
     // --- Functions ---
     // Reset every element to its pre-entrance state — the warm loader keeps
@@ -506,7 +506,7 @@ Rectangle {
             id: statsRow
 
             anchors.centerIn: parent
-            spacing: Theming.spacingLg
+            spacing: Theming.spacingMd
             opacity: 0.0
 
             FadeAnim {
@@ -549,7 +549,7 @@ Rectangle {
 
                     required property var modelData
 
-                    spacing: Theming.spacingSm
+                    spacing: Theming.spacingXs
 
                     MatusCircularProgress {
                         Layout.alignment: Qt.AlignHCenter
@@ -557,7 +557,7 @@ Rectangle {
                         revealActive: root.isOpen
                         revealDelay: 280
                         size: root.statRingSize
-                        thickness: Math.max(5, Math.round(4 * Theming.paddingMultiplier))
+                        thickness: Math.max(5, Math.round(5 * Theming.paddingMultiplier))
                         indicatorColor: Theming.primaryContainerOn
                         trackColor: Theming.withAlpha(Theming.primaryContainerOn, 0.18)
                         showStopIndicator: false
@@ -571,8 +571,8 @@ Rectangle {
                         text: statRing.modelData.text
                         color: Theming.primaryContainerOn
                         font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmall
-                        font.variableAxes: Theming.fontAxesDemiBold
+                        font.pixelSize: Theming.fontSizeLarge
+                        font.variableAxes: Theming.fontAxesBold
                     }
 
                     Text {
@@ -580,8 +580,8 @@ Rectangle {
                         text: statRing.modelData.label
                         color: Theming.withAlpha(Theming.primaryContainerOn, 0.75)
                         font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmallie
-                        font.variableAxes: Theming.fontAxesRegular
+                        font.pixelSize: Theming.fontSizeSmall
+                        font.variableAxes: Theming.fontAxesMedium
                     }
                 }
             }
