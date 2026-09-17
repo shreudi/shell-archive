@@ -8,7 +8,6 @@ import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Components.Shapes
-import qs.Components.Visual
 import qs.Modules.Bar.Popout.Notifications.Components
 
 // Notification popup toast card supporting deck-stack peeking, smooth body & action expansion,
@@ -422,9 +421,7 @@ Item {
                 }
             }
 
-            // Timeout progress indicator: shrinks as remaining time counts down.
-            // Disabled for now — restoring it also needs the hasTimeout/showProgressBar
-            // properties back and the spacingLg allowance in targetCardHeight
+            // Timeout progress indicator (Disabled for now)
             // MatusProgressIndicator {
             //     anchors.left: parent.left
             //     anchors.right: parent.right

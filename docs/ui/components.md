@@ -248,7 +248,7 @@ Value stepper input control: `[−] value [+]` pill.
 
 ### 4.6 `MatusConnectedRect` (`Components/Rows/`)
 Base `Rectangle` for list-card row elements that dynamically adjusts its corner radii based on its position in a list.
-*   **Properties:** `first`/`last` (`bool`), `connected` (`bool`, Default: `true`). When `connected` is false the row keeps the plain card radius (`Theming.radius`) instead of group rounding — `MatusSliderRow` derives it as `first || last` so standalone rows stay plain cards.
+*   **Properties:** `first`/`last` (`bool`), `connected` (`bool`, Default: `true`), `standaloneRadius` (`real`, Default: `Theming.radius`). When `connected` is false the row keeps `standaloneRadius` instead of group rounding — `MatusSliderRow` derives standalone rows from `first || last` to stay plain cards; `NotificationPopupCard`/`NotificationPanelCard` override it to `Theming.radiusLg` for notification-card-sized standalone surfaces.
 *   **Radii:** When both are true (single row), renders as a pill (`radius: height/2`). When `first` is true, top corners get `Theming.radiusLg`, bottom corners get `Theming.radiusTrack`. When `last` is true, bottom corners get `Theming.radiusLg`, top corners get `Theming.radiusTrack`. Otherwise (middle elements), all corners get `Theming.radiusTrack`. All corner transitions are animated.
 *   **Disabled standard:** The whole row family dims via `opacity: enabled ? 1 : Theming.opacityDisabled` set here — disabled rows dim as one unit. Embedded controls must not add their own enabled-based opacity dimming (opacities compound: 0.38 × 0.38 ≈ 0.14). Use color-alpha dimming instead when a control needs its own disabled state (see `MatusSplitButton._disabledFg`).
 
@@ -438,7 +438,7 @@ Linear **indeterminate** loading indicator — the Material Android "disjoint" l
 *   **Implementation:** A single `NumberAnimation` drives `_progress` 0→1 (1800ms, linear, looping). Each of the four segment edges (seg1 left/right, seg2 left/right) is computed per-frame from `_progress` via a JS cubic-bezier solver (WebKit `UnitBezier` Newton-Raphson) using the exact MDC constants — durations `[533, 567, 850, 750]`, delays `[1267, 1000, 333, 0]`, curves `[(0.2,0,0.8,1), (0.4,0,1,1), (0.0,0,0.65,1), (0.1,0,0.45,1)]`. This is a pure-QML port (no native plugin). Set `Layout.fillWidth: true` at the use site.
 
 ### 6.5 `MatusProgressIndicator`
-Determinate M3 linear progress indicator (MDC `LinearProgressIndicator` with `gapSize` + stop indicator): active capsule left, `gapSize` gap, remaining track capsule, second gap, and a round stop dot pinned at the right end. As `progress` grows, the active capsule consumes the track — both gaps and the dot collapse naturally near 1.0 with no special-casing. Used by the notification popup timeout bar.
+Determinate M3 linear progress indicator (MDC `LinearProgressIndicator` with `gapSize` + stop indicator): active capsule left, `gapSize` gap, remaining track capsule, second gap, and a round stop dot pinned at the right end. As `progress` grows, the active capsule consumes the track — both gaps and the dot collapse naturally near 1.0 with no special-casing. Currently unused (the notification popup timeout bar that consumed it is disabled); kept as a library primitive.
 *   **Properties:**
     *   `progress` (`real`, Default: `0.0`): 0–1 fill level.
     *   `progressColor` (`color`, Default: `Theming.primary`): Active capsule + stop dot.

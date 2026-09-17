@@ -496,6 +496,7 @@ Item {
             x: itemRoot.itemSwipeX
             width: itemRoot.width
             implicitHeight: itemColumn.implicitHeight + Theming.panelPaddingSm * 2
+            standaloneRadius: Theming.radiusLg
             first: itemRoot.itemIndex === 0
             last: itemRoot.isLast
             connected: !itemRoot.isSingle
