@@ -253,7 +253,7 @@ Item {
                         notifData: modelData
                         itemIndex: index
                         isSingle: root.notificationCount === 1
-                        isLast: index === root.visibleCount - 1
+                        isLast: index === root.visibleCount - 1 && root.notificationCount <= 2
                         isDimmed: !root.expanded && index === 1 && root.notificationCount > 2
                         contentColor: root.contentColor
                         timeTick: root.timeTick
@@ -266,19 +266,67 @@ Item {
                 }
             }
 
-            // --- Expand / Collapse Footer Pill (when 3+ notifications exist) ---
-            Item {
-                width: parent.width
-                height: Math.round(28 * Theming.paddingMultiplier)
-                visible: root.notificationCount > 2
+            // --- Expand / Collapse Footer Segment (when 3+ notifications exist), last connected segment ---
+            MatusConnectedRect {
+                id: footerSegment
 
-                NotificationGroupButton {
+                width: parent.width
+                implicitHeight: Math.round(28 * Theming.paddingMultiplier)
+                visible: root.notificationCount > 2
+                connected: true
+                last: true
+                color: root.isCritical ? Theming.withAlpha(Theming.errorContainer, MatusConfig.appearance.layerTransparency + 0.15) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency + 0.35)
+
+                // Hover/press state layer, corners track the connected segment
+                Rectangle {
+                    anchors.fill: parent
+                    topLeftRadius: footerSegment.topLeftRadius
+                    topRightRadius: footerSegment.topRightRadius
+                    bottomLeftRadius: footerSegment.bottomLeftRadius
+                    bottomRightRadius: footerSegment.bottomRightRadius
+                    color: Theming.withAlpha(root.contentColor, footerArea.containsPress ? Theming.opacityPress : footerArea.containsMouse ? Theming.opacityHover : 0)
+
+                    Behavior on color {
+                        MatusColorAnim {
+                            type: MatusAnim.FastEffects
+                        }
+                    }
+                }
+
+                Row {
                     anchors.centerIn: parent
-                    implicitWidth: parent.width
-                    text: root.expanded ? "Show less" : ("+ " + (root.notificationCount - 2) + " more")
-                    iconName: "expand_more"
-                    rotated: root.expanded
-                    contentColor: root.contentColor
+                    spacing: Theming.spacingSm
+
+                    MatusIcon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "expand_more"
+                        font.pixelSize: Theming.iconSizeSm
+                        color: Theming.withAlpha(root.contentColor, Theming.opacitySecondary)
+                        rotation: root.expanded ? 180 : 0
+
+                        Behavior on rotation {
+                            MatusAnim {
+                                type: MatusAnim.FastSpatial
+                            }
+                        }
+                    }
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.expanded ? "Show less" : ("+ " + (root.notificationCount - 2) + " more")
+                        color: Theming.withAlpha(root.contentColor, Theming.opacitySecondary)
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeSmaller
+                        font.variableAxes: Theming.fontAxesMedium
+                    }
+                }
+
+                MouseArea {
+                    id: footerArea
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
                     onClicked: root.expanded = !root.expanded
                 }
             }
