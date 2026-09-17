@@ -578,10 +578,10 @@ Rectangle {
                     Text {
                         Layout.alignment: Qt.AlignHCenter
                         text: statRing.modelData.label
-                        color: Theming.withAlpha(Theming.primaryContainerOn, 0.55)
+                        color: Theming.withAlpha(Theming.primaryContainerOn, 0.75)
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeSmallie
-                        font.variableAxes: Theming.fontAxesMedium
+                        font.variableAxes: Theming.fontAxesRegular
                     }
                 }
             }
@@ -602,7 +602,7 @@ Rectangle {
                 text: root.greeting
                 color: Theming.withAlpha(Theming.primaryContainerOn, 0.65)
                 font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeNormal
+                font.pixelSize: Theming.fontSizeLarger
                 font.variableAxes: Theming.fontAxesBold
                 opacity: 0.0
 
@@ -679,10 +679,10 @@ Rectangle {
                 id: feelsText
 
                 text: (MatusWeatherService.description || "").toLowerCase() + " · feels " + (MatusWeatherService.feelsLike !== "" ? MatusWeatherService.feelsLike : "--")
-                color: Theming.withAlpha(Theming.primaryContainerOn, 0.6)
+                color: Theming.primaryContainerOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeSmall
-                font.variableAxes: Theming.fontAxesMedium
+                font.variableAxes: Theming.fontAxesDemiBold
                 elide: Text.ElideRight
                 Layout.fillWidth: true
                 opacity: 0.0

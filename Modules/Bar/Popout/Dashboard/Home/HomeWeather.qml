@@ -232,8 +232,8 @@ Item {
                 text: root.activeLocation
                 color: Theming.primaryContainerOn
                 font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeHugeass
-                font.variableAxes: Theming.fontAxesBold
+                font.pixelSize: Theming.fontSizeLarger
+                font.variableAxes: Theming.fontAxesDemiBold
                 elide: Text.ElideRight
                 Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)
 
