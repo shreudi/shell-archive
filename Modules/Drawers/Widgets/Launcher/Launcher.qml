@@ -7,7 +7,7 @@ Item {
     id: root
 
     property bool isOpen: false
-    // Clipboard and calculator views have their own title rows — tighter top margin.
+    // Clipboard and calculator views have their own title rows so tighter top margin.
     readonly property int topMargin: (launcherContent.mode === "clipboard" || launcherContent.mode === "calculator") ? Theming.spacingMd : Theming.panelPaddingLg
     readonly property int bottomMargin: Theming.spacing
 
@@ -17,7 +17,7 @@ Item {
 
     function close() {
         isOpen = false;
-        launcherContent.stopPreview();
+        launcherContent.reset(false);
         MatusLogger.log("Launcher", "Closed");
     }
 
@@ -25,7 +25,6 @@ Item {
         isOpen ? close() : open();
     }
 
-    // Deep-link toggle into a registered command's view (e.g. "clipboard").
     function toggleCommand(commandName) {
         const cmd = LauncherCommands.byName(commandName);
         if (!cmd) {
@@ -42,8 +41,6 @@ Item {
             present(commandName, "");
     }
 
-    // Shared open path: mark open, prepare content instantly (avoids repopulate
-    // delay), then focus the search field once layout settles.
     function present(commandName, initialText) {
         isOpen = true;
         launcherContent.reset(true);

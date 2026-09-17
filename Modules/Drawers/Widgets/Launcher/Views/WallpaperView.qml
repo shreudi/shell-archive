@@ -9,12 +9,9 @@ import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Wallpaper carousel — horizontal center-snap carousel of thumbnails from the
-// active wallpaper directory (caelestia-style). ↑↓/wheel browse, Enter or
-// click on the centered item applies it. When the centered item is the applied
-// wallpaper, a source-colour dock shows on it: ←→ (or click) select an index
-// as a live dry-run palette, Enter commits it. First launcher view with its
-// own implicitWidth — the whole drawer widens to fit the carousel row.
+// Wallpaper carousel — M3-expressive center-snap carousel of wallpaper thumbnails
+// ↑↓ wheel browse
+// ←→ source-colour select an index as a live
 Item {
     id: root
 
@@ -23,18 +20,20 @@ Item {
 
     // --- Local State ---
     property string searchQuery: ""
-    // Seeds the selection to the applied wallpaper once, on the first listing.
     property bool indexSeeded: false
-    readonly property int thumbWidth: Math.round(300 * Theming.paddingMultiplier)
-    readonly property int thumbHeight: Math.round(thumbWidth * 9 / 16)
-    // Odd count so there is always a centered item (center + 2 peeks per side).
-    readonly property int visibleCount: 5
-    readonly property int edgePad: Math.max(0, Math.round((carousel.width - root.thumbWidth) / 2) - carousel.spacing)
-    // Source-colour chooser gate — same gating as the Hub picker (manager on,
-    // matugen-driven, colours loaded) plus: listing seeded and the centered
-    // card is the applied wallpaper.
+
+    // --- Carousel Geometry ---
+    readonly property int cardHeight: Math.round(200 * Theming.paddingMultiplier)
+    readonly property int cardWidthMax: Math.round(cardHeight * 16 / 9)
+    readonly property int midWidth: cardHeight
+    readonly property int pillWidth: Math.round(cardHeight * 9 / 16)
+    readonly property int parallaxPad: Math.round(cardWidthMax * 0.2)
+    readonly property int carouselSpacing: Theming.spacing
+    readonly property real focusFalloff: cardWidthMax / 2 + carouselSpacing + cardHeight / 2
+    readonly property int edgePad: Math.max(0, Math.round((carousel.width - root.cardWidthMax) / 2) - root.carouselSpacing)
+
+    // Source-colour chooser gate
     readonly property bool sourceChooserActive: root.indexSeeded && MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator && MatusMatugenService.sourceColors.length > 0 && MatusWallpaperService.isCurrentWallpaper(wallModel.get(carousel.currentIndex, "fileUrl"))
-    // True while a source-colour dry run is live on the centered applied card.
     readonly property bool sourcePreviewActive: root.sourceChooserActive && MatusMatugenService.previewSourceIndex >= 0
 
     signal closeRequested
@@ -53,8 +52,7 @@ Item {
         carousel.incrementCurrentIndex();
     }
 
-    // ←/→ (view contract): cycle the source-colour dry-run preview. Returns
-    // false when the chooser isn't live so the key press falls through.
+    // ←/→ (view contract): cycle the source-colour dry-run preview
     function cycleSourceIndex(delta) {
         if (!root.sourceChooserActive)
             return false;
@@ -64,29 +62,21 @@ Item {
         return true;
     }
 
-    // Live-previews the centered wallpaper on the background (no matugen run).
+    // Live-previews the centered wallpaper on the background (no matugen run so its fast)
     function updatePreview() {
-        // Ignore index churn before the first listing seeds the selection — the
-        // ListView auto-selects index 0 mid-population, and previewing that
-        // transient would knock the background off the applied wallpaper.
         if (!root.indexSeeded || carousel.count === 0)
             return;
-        MatusWallpaperService.startPreview(wallModel.get(carousel.currentIndex, "fileUrl"));
-    }
-
-    // Launcher close path (view stays retained) — see LauncherContent.stopPreview.
-    function stopPreview() {
-        previewDebounce.stop();
+        // If carousel moved drop any live source-colour dry run
         MatusMatugenService.previewSourceIndex = -1;
-        MatusWallpaperService.stopPreview();
+        MatusWallpaperService.startPreview(wallModel.get(carousel.currentIndex, "fileUrl"));
     }
 
     function activateCurrent() {
         if (carousel.count === 0)
             return;
-        // A live source-colour preview commits the index instead of re-applying
-        // the same wallpaper (which would recolor at the OLD persisted index).
-        // holdPreview keeps the dry-run palette on while the real recolor runs.
+        // After choosing wallpaper hold the preview colour for abit before using colour
+        // from applyWallpaper (as matugen can take some time doing user's posthook)
+        // so colour doesnt flicker briefly to previous.
         if (root.sourcePreviewActive) {
             MatusMatugenService.holdPreview();
             MatusMatugenService.setSourceIndex(MatusMatugenService.previewSourceIndex);
@@ -102,17 +92,19 @@ Item {
 
     onFilterTextChanged: searchDebounce.schedule()
 
-    // Mode switch / view swap destroys the instance — revert any preview.
+    // Mode switch / view swap / launcher close destroys the instance and revert
+    // any live preview.
     Component.onDestruction: {
         previewDebounce.stop();
         MatusMatugenService.previewSourceIndex = -1;
         MatusWallpaperService.stopPreview();
     }
 
-    implicitWidth: visibleCount * thumbWidth + (visibleCount - 1) * Theming.spacingMd
-    implicitHeight: thumbHeight
+    // The card row: 16:9 main focus, 1:1 side and 9:16 flanks
+    implicitWidth: cardWidthMax + 2 * (carouselSpacing + midWidth) + 2 * (carouselSpacing + pillWidth)
+    implicitHeight: cardHeight
 
-    // Debounces keystrokes before re-filtering (same pattern as the Hub picker).
+    // Debounces keystrokes before re-filtering
     MatusDebounce {
         id: searchDebounce
 
@@ -120,7 +112,7 @@ Item {
         onTriggered: root.searchQuery = root.filterText.trim()
     }
 
-    // Debounces rapid scrolling before updating the background preview.
+    // Debounces rapid scrolling before updating the background preview
     MatusDebounce {
         id: previewDebounce
 
@@ -128,19 +120,19 @@ Item {
         onTriggered: root.updatePreview()
     }
 
-    // Center-snapping thumbnail carousel.
+    // Center-snapping thumbnail carousel
     ListView {
         id: carousel
 
         anchors.fill: parent
         clip: true
         orientation: ListView.Horizontal
-        spacing: Theming.spacingMd
+        spacing: root.carouselSpacing
         boundsBehavior: Flickable.StopAtBounds
         snapMode: ListView.SnapToItem
         highlightRangeMode: ListView.StrictlyEnforceRange
-        highlightMoveDuration: 150
-        preferredHighlightBegin: (width - root.thumbWidth) / 2
+        highlightMoveDuration: MatusMotion.durationLarge
+        preferredHighlightBegin: (width - root.cardWidthMax) / 2
         preferredHighlightEnd: preferredHighlightBegin
         onCurrentIndexChanged: previewDebounce.schedule()
         model: FolderListModel {
@@ -152,7 +144,6 @@ Item {
                 root.indexSeeded = true;
                 const idx = indexOf(MatusWallpaperService.currentPath);
                 carousel.currentIndex = idx >= 0 ? idx : 0;
-                // No change event when the seed matches the auto-selected 0.
                 root.updatePreview();
             }
 
@@ -180,27 +171,25 @@ Item {
             required property int index
 
             readonly property bool isCurrent: ListView.isCurrentItem
+            readonly property real centerNorm: (wpCard.x - carousel.contentX + wpCard.width / 2 - carousel.width / 2) / root.focusFalloff
+            readonly property int indexOffset: wpCard.index - carousel.currentIndex
 
-            width: root.thumbWidth
-            height: root.thumbHeight
+            width: wpCard.indexOffset === 0 ? root.cardWidthMax : Math.abs(wpCard.indexOffset) === 1 ? root.midWidth : root.pillWidth
+            height: root.cardHeight
             z: isCurrent ? 2 : 1
-            scale: isCurrent ? 1.0 : 0.8
 
-            Behavior on scale {
+            Behavior on width {
                 MatusAnim {
-                    type: MatusAnim.FastEffects
+                    type: MatusAnim.StandardLarge
                 }
             }
 
-            // Thumbnail card — check chip marks the applied wallpaper. Image is
-            // rounded via the MultiEffect mask (Hub picker pattern).
+            // Thumbnail card
             Rectangle {
                 id: thumb
 
-                anchors.top: parent.top
-                width: parent.width
-                height: root.thumbHeight
-                radius: Theming.radiusMd
+                anchors.fill: parent
+                radius: Theming.radiusLg
                 color: Theming.surfaceContainerHigh
 
                 Rectangle {
@@ -227,10 +216,15 @@ Item {
                     Image {
                         id: thumbImage
 
-                        anchors.fill: parent
+                        readonly property real parallaxNorm: Math.max(-1, Math.min(1, wpCard.centerNorm))
+
+                        x: -root.parallaxPad - parallaxNorm * root.parallaxPad
+                        width: root.cardWidthMax + 2 * root.parallaxPad
+                        height: parent.height
                         source: MatusWallpaperService.thumbUrl(wpCard.fileUrl)
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
+                        // Matches the wallthumb cache size so no decode upscale
                         sourceSize.width: 400
                         sourceSize.height: 400
                         onStatusChanged: if (status === Image.Error) {
@@ -265,7 +259,7 @@ Item {
                     }
                 }
 
-                // Filename pill (top-left) on the current wallpaper — Hub-picker style.
+                // Filename pill (top-left) on the current wallpaper
                 Rectangle {
                     id: namePill
 
@@ -312,9 +306,7 @@ Item {
                     }
                 }
 
-                // Source-colour dock (Hub-picker pattern) — dry-run index
-                // chooser for the applied wallpaper only. Click selects for
-                // preview; Enter/activate commits (see activateCurrent).
+                // Source-colour dock
                 Rectangle {
                     id: swatchDock
 
@@ -349,8 +341,6 @@ Item {
                                 id: swatchSlot
 
                                 required property int index
-
-                                // Highlight follows the dry-run index while one is live.
                                 readonly property bool active: (MatusMatugenService.previewSourceIndex >= 0 ? MatusMatugenService.previewSourceIndex : MatusMatugenService.sourceIndex) === swatchSlot.index
                                 readonly property var colors: MatusMatugenService.sourceSwatchFor(swatchSlot.index)
 
@@ -382,7 +372,7 @@ Item {
             }
         }
 
-        // Leading/trailing spacers so first/last results center like the rest.
+        // Leading/trailing spacers so first/last results center like the rest
         header: Item {
             width: root.edgePad
             height: 1
@@ -393,7 +383,7 @@ Item {
             height: 1
         }
 
-        // Horizontal Flickable ignores the vertical mouse wheel (gotchas.md §16).
+        // Horizontal Flickable ignores the vertical mouse wheel.
         WheelHandler {
             id: wheel
 
@@ -414,7 +404,7 @@ Item {
         }
     }
 
-    // Empty state — manager disabled, empty directory, or no search matches.
+    // Empty state, manager disabled, empty directory, or no search matches.
     Column {
         id: emptyState
 
