@@ -14,44 +14,10 @@ Rectangle {
     property real bottomFree: 1.0
     property bool isCritical: false
     property color customColor: Qt.rgba(0, 0, 0, 0)
-    property bool animateCorners: true
 
     // --- Bindings ---
     topLeftRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * root.topFree
     topRightRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * root.topFree
     bottomLeftRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * root.bottomFree
     bottomRightRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * root.bottomFree
-    color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency + 0.35)
-
-    Behavior on topLeftRadius {
-        enabled: root.animateCorners
-
-        MatusAnim {
-            type: MatusAnim.FastEffects
-        }
-    }
-
-    Behavior on topRightRadius {
-        enabled: root.animateCorners
-
-        MatusAnim {
-            type: MatusAnim.FastEffects
-        }
-    }
-
-    Behavior on bottomLeftRadius {
-        enabled: root.animateCorners
-
-        MatusAnim {
-            type: MatusAnim.FastEffects
-        }
-    }
-
-    Behavior on bottomRightRadius {
-        enabled: root.animateCorners
-
-        MatusAnim {
-            type: MatusAnim.FastEffects
-        }
-    }
 }
