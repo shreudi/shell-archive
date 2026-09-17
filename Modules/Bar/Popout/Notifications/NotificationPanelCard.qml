@@ -259,7 +259,6 @@ Item {
                         notifData: modelData
                         itemIndex: index
                         isSingle: root.notificationCount === 1
-                        isDimmed: !root.expanded && index === 1 && root.notificationCount > 2
                         contentColor: root.contentColor
                         timeTick: root.timeTick
                         onDismissClicked: function (data) {
@@ -400,7 +399,6 @@ Item {
         required property var notifData
         required property int itemIndex
         property bool isSingle: false
-        property bool isDimmed: false
         property color contentColor: Theming.surfaceOn
         property real timeTick: 0
 
@@ -455,7 +453,7 @@ Item {
         height: isHidden ? 0 : innerCard.implicitHeight
         visible: height > 0
         clip: true
-        opacity: isHidden ? 0 : isDimmed ? 0.65 : 1.0
+        opacity: isHidden ? 0 : 1.0
 
         Behavior on height {
             MatusAnim {
