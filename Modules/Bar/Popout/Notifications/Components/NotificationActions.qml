@@ -3,9 +3,10 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Buttons
 
-// Action button row built from notification actions array with integrated dismiss button
+// Notification action row: Pixel-style emphasized text links with a ghost dismiss button
 RowLayout {
     id: root
 
@@ -16,8 +17,7 @@ RowLayout {
 
     // !!: history snapshots carry no isCritical (undefined must not hit the bool property)
     readonly property bool isCritical: !!(root.notifData && root.notifData.isCritical)
-    readonly property color btnColor: isCritical ? Theming.withAlpha(Theming.errorContainer, MatusConfig.appearance.layerTransparency + 0.2) : Theming.withAlpha(Theming.secondaryContainer, MatusConfig.appearance.layerTransparency + 0.2)
-    readonly property color labelColor: isCritical ? Theming.errorContainerOn : Theming.secondaryContainerOn
+    readonly property color actionColor: root.isCritical ? Theming.error : Theming.primary
 
     signal invoked
     signal dismissRequested
@@ -29,32 +29,56 @@ RowLayout {
         id: actionHoverHandler
     }
 
-    // Action buttons, one per notification action, dynamic width based on text content
+    // Emphasized text actions
     Repeater {
         id: actionRepeater
 
         model: root.notifData && root.notifData.actions ? root.notifData.actions : null
 
-        MatusButton {
+        Rectangle {
+            id: actionChip
+
             required property var modelData
 
-            Layout.fillWidth: true
-            size: MatusButton.Size.XXS
-            showIcon: false
-            text: modelData ? modelData.text : ""
-            textAlignment: Text.AlignHCenter
-            customColor: root.btnColor
-            customTextColor: root.labelColor
-            onClicked: {
-                if (modelData) {
-                    modelData.invoke();
-                    root.invoked();
+            implicitWidth: actionLabel.implicitWidth + Theming.spacingMd * 2
+            implicitHeight: actionLabel.implicitHeight + Theming.spacingSm * 2
+            radius: height / 2
+            color: actionArea.containsPress ? Theming.withAlpha(root.actionColor, Theming.opacityPress) : actionArea.containsMouse ? Theming.withAlpha(root.actionColor, Theming.opacityHover) : "transparent"
+
+            Behavior on color {
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+
+            Text {
+                id: actionLabel
+
+                anchors.centerIn: parent
+                text: actionChip.modelData ? actionChip.modelData.text : ""
+                color: root.actionColor
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSmall
+                font.variableAxes: Theming.fontAxesDemiBold
+            }
+
+            MouseArea {
+                id: actionArea
+
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    if (actionChip.modelData) {
+                        actionChip.modelData.invoke();
+                        root.invoked();
+                    }
                 }
             }
         }
     }
 
-    // Dismiss button, always full width
+    // Dismiss button, ghost style (hover/press tint only)
     MatusButton {
         id: dismissButton
 
@@ -63,8 +87,8 @@ RowLayout {
         size: MatusButton.Size.XXS
         showText: false
         iconName: "close"
-        customColor: root.btnColor
-        customTextColor: root.labelColor
+        customColor: "transparent"
+        customTextColor: Theming.surfaceVariantOn
         onClicked: root.dismissRequested()
     }
 }

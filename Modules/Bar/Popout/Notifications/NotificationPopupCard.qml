@@ -407,14 +407,14 @@ Item {
                             }
                         }
 
-                        // Notification action buttons + integrated dismiss button
+                        // Notification action buttons
                         NotificationActions {
                             id: notifActions
 
                             width: parent.width
                             visible: root.hasActions && root.isInteractive && root.expanded
-                            showDismiss: true
                             notifData: root.notifData
+                            showDismiss: false
                             enabled: root.isInteractive && root.expanded
                             onDismissRequested: root.dismissRequested()
                         }
