@@ -4,7 +4,7 @@ import QtQuick
 import qs.Core
 import qs.Components.Animations
 
-// Dynamic connected rectangle for notification cards (panel inner cards, toast popup deck items, footer segment).
+// Dynamic connected rectangle for notification cards
 // Corner radii smoothly interpolate between radiusTrack and radiusLg based on topFree and bottomFree edge freedom.
 Rectangle {
     id: root

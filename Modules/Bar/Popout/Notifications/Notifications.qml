@@ -245,7 +245,6 @@ PanelWindow {
 
             // Remaining notifications glide when a card enters/leaves the model (exit-queue
             // removal, new arrival) instead of jumping to their re-indexed slot.
-            // Effects curve: repositioning never uses spatial (no overshoot)
             displaced: Transition {
                 NumberAnimation {
                     property: "y"

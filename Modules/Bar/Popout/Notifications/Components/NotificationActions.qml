@@ -5,7 +5,7 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Components.Animations
 
-// Notification action row: Pixel-style emphasized text links
+// Notification action buttons row Google Android style
 RowLayout {
     id: root
 
@@ -32,9 +32,6 @@ RowLayout {
 
             required property var modelData
 
-            // Pure-text Android action: feedback is a slight press-scale and
-            // color dim, no pill background; the trailing filler keeps chips
-            // left-aligned and over-long labels elide at the cap
             Layout.maximumWidth: root.parent ? Math.max(0, root.parent.width - Theming.spacingSm) : 0
             implicitWidth: actionLabel.implicitWidth + Theming.spacingMd
             implicitHeight: actionLabel.implicitHeight + Theming.spacingSm * 2

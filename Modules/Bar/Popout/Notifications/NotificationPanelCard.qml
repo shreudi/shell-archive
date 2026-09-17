@@ -9,8 +9,7 @@ import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Bar.Popout.Notifications.Components
 
-// Grouped notification card: hosts one or more notifications for a single app,
-// supporting group-level clear/swipe and individual card actions/swipe.
+// Grouped notification card: hosts one or more notifications for a single app
 Item {
     id: root
 
@@ -83,7 +82,7 @@ Item {
         contentCard.opacity = 1.0;
     }
 
-    // Group background card — slides on group swipe, fades on exit
+    // Group background card slides on group swipe, fades on exit
     Rectangle {
         id: contentCard
 
@@ -243,8 +242,6 @@ Item {
                 }
 
                 Repeater {
-                    // ScriptModel diffs by notifId so removals emit granular row
-                    // changes instead of resetting, letting the move transition run
                     model: ScriptModel {
                         objectProp: "notifId"
                         values: root.notifications
@@ -277,7 +274,7 @@ Item {
                 implicitHeight: Math.round(28 * Theming.paddingMultiplier)
                 visible: root.notificationCount > 2
                 // Top corners stay connected to the last visible card, morphing
-                // free as it slides away; the footer is always the bottom end
+                // free as it slides away while the footer is always the bottom end
                 topFree: root.visibleCount > 0 ? 1 - root.itemPresence(root.visibleCount - 1) : 1
                 bottomFree: 1.0
                 isCritical: root.isCritical
@@ -404,10 +401,6 @@ Item {
         property real itemSwipeX: 0
         readonly property real itemSwipeThreshold: width * 0.35
         readonly property bool isHidden: !root.expanded && itemIndex >= root.visibleCount
-        // Dynamic connected rounding (same scheme as the toast deck): shared
-        // edges hold radiusTrack corners, free or departing edges morph toward
-        // radiusLg. Presence folds in the neighbor's height fraction so a card
-        // growing in after a removal re-attaches its edges smoothly
         readonly property real depart: itemSwipeThreshold > 0 ? Math.min(1, Math.abs(itemSwipeX) / itemSwipeThreshold) : 0
         readonly property real presence: (1 - depart) * (innerCard.implicitHeight > 0 ? Math.min(1, height / innerCard.implicitHeight) : 0)
         readonly property real topEdgePresence: itemIndex > 0 ? root.itemPresence(itemIndex - 1) : 0

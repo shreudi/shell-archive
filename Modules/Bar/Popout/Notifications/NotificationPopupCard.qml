@@ -37,15 +37,10 @@ Item {
     readonly property real fanProgress: ListView.view ? ListView.view.fanProgress : 0.0
     readonly property int peek: ListView.view ? ListView.view.peek : Math.round(6 * Theming.paddingMultiplier)
     readonly property int fanGap: ListView.view ? ListView.view.fanGap : Theming.spacingXs
-    // Dynamic connected rounding (Android-style): each edge's corners morph
-    // between radiusTrack (sharing an edge with a neighbor) and radiusLg
-    // (free edge) based on deck fan-out and individual card swipe departure.
     readonly property bool isBottom: root.index === 0
     readonly property bool isTop: ListView.view ? (root.index >= ListView.view.count - 1) : true
     readonly property real depart: (root.dragActive || root.removing || root.snapping) && root.swipeThreshold > 0 ? Math.min(1, Math.abs(contentItem.x) / root.swipeThreshold) : 0
-    // Group participation: only while the deck is fanned out with 2+ cards
     readonly property real groupAmount: ListView.view && ListView.view.count > 1 ? Math.min(1, root.fanProgress) : 0
-    // Corner freedom: how far this edge's corners morph toward radiusLg
     readonly property real topFree: Math.max(root.depart, root.isTop ? 1.0 : (1.0 - root.groupAmount))
     readonly property real bottomFree: Math.max(root.depart, root.isBottom ? 1.0 : (1.0 - root.groupAmount))
     readonly property bool dragActive: swipeHandler.active
@@ -103,8 +98,6 @@ Item {
     z: 100 - root.depth
     clip: false
     implicitWidth: cardWidth + leftSwipeBuffer + rightSwipeBuffer
-    // Slot height animates only via fanProgress; removal reflow belongs to the
-    // ListView displaced transition, so it must never be animated here
     implicitHeight: root.baseSlotHeight
 
     onDepthChanged: {
