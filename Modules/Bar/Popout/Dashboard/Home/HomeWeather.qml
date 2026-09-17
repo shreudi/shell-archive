@@ -198,7 +198,7 @@ Item {
     // this content alive between opens, so each open must restart cleanly
     function resetEntrance() {
         shapeAnim.reset();
-        locPillAnim.reset();
+        lockTextAnim.reset();
         statusPillAnim.reset();
         tempAnim.reset();
         descAnim.reset();
@@ -207,7 +207,7 @@ Item {
 
     function startEntrance() {
         shapeAnim.start();
-        locPillAnim.start();
+        lockTextAnim.start();
         statusPillAnim.start();
         tempAnim.start();
         descAnim.start();
@@ -232,22 +232,22 @@ Item {
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: root.cardMargin
-        spacing: Math.round(8 * Theming.paddingMultiplier)
 
         // Top bar: Location chip (left) + Feels-like status capsule (right)
         RowLayout {
             Layout.fillWidth: true
-            spacing: Math.round(8 * Theming.paddingMultiplier)
 
             // Location pill
-            Rectangle {
-                id: locPill
+            Text {
+                id: lockText
 
-                implicitWidth: locRow.implicitWidth + Math.round(16 * Theming.paddingMultiplier)
-                implicitHeight: Math.round(26 * Theming.paddingMultiplier)
-                radius: Theming.radiusPill
-                color: Theming.withAlpha(Theming.primaryContainerOn, 0.12)
-                opacity: 0.0
+                text: root.activeLocation
+                color: Theming.primaryContainerOn
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeHugeass
+                font.variableAxes: Theming.fontAxesBold
+                elide: Text.ElideRight
+                Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)
 
                 transform: Translate {
                     id: locTranslate
@@ -256,35 +256,12 @@ Item {
                 }
 
                 SlideAnim {
-                    id: locPillAnim
+                    id: lockTextAnim
 
-                    target: locPill
+                    target: lockText
                     slide: locTranslate
                     offset: -Math.round(24 * Theming.paddingMultiplier)
                     delayBase: 60
-                }
-
-                RowLayout {
-                    id: locRow
-
-                    anchors.centerIn: parent
-                    spacing: Math.round(4 * Theming.fontMultiplier)
-
-                    MatusIcon {
-                        text: "location_on"
-                        color: Theming.primaryContainerOn
-                        font.pixelSize: Math.round(14 * Theming.fontMultiplier)
-                    }
-
-                    Text {
-                        text: root.activeLocation
-                        color: Theming.primaryContainerOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmallest
-                        font.variableAxes: Theming.fontAxesBold
-                        elide: Text.ElideRight
-                        Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)
-                    }
                 }
             }
 
@@ -300,7 +277,6 @@ Item {
                 implicitHeight: Math.round(26 * Theming.paddingMultiplier)
                 radius: Theming.radiusPill
                 color: Theming.withAlpha(Theming.primaryContainerOn, 0.1)
-                opacity: 0.0
 
                 transform: Translate {
                     id: statusTranslate
@@ -326,7 +302,7 @@ Item {
                     MatusIcon {
                         text: "thermostat"
                         color: Theming.primaryContainerOn
-                        font.pixelSize: Math.round(14 * Theming.fontMultiplier)
+                        font.pixelSize: Theming.iconSizeSm
                         opacity: 0.8
                     }
 
@@ -334,7 +310,7 @@ Item {
                         text: "Feels " + root.activeFeelsLike
                         color: Theming.primaryContainerOn
                         font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmallest
+                        font.pixelSize: Theming.fontSizeSmallie
                         font.variableAxes: Theming.fontAxesDemiBold
                     }
                 }
@@ -435,15 +411,15 @@ Item {
                             color: Theming.primaryContainerOn
                             opacity: 0.75
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmallest
+                            font.pixelSize: Theming.fontSizeSmallie
                             font.variableAxes: Theming.fontAxesRegular
                         }
                     }
 
                     // Divider dot
                     Rectangle {
-                        width: Math.round(3 * Theming.paddingMultiplier)
-                        height: width
+                        implicitWidth: Math.round(3 * Theming.paddingMultiplier)
+                        implicitHeight: width
                         radius: width / 2
                         color: Theming.primaryContainerOn
                         opacity: 0.4
@@ -465,7 +441,7 @@ Item {
                             color: Theming.primaryContainerOn
                             opacity: 0.75
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmallest
+                            font.pixelSize: Theming.fontSizeSmallie
                             font.variableAxes: Theming.fontAxesRegular
                         }
                     }

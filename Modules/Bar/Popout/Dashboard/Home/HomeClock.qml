@@ -345,12 +345,14 @@ Item {
 
     // Time and date block, clear of the cookie clock artwork
     ColumnLayout {
+
         anchors {
             left: parent.left
-            leftMargin: clockContainer.width + clockContainer.anchors.leftMargin + Math.round(18 * Theming.paddingMultiplier)
+            leftMargin: clockContainer.width + clockContainer.anchors.leftMargin + Math.round(14 * Theming.paddingMultiplier)
             right: parent.right
             rightMargin: Math.round(16 * Theming.paddingMultiplier)
             verticalCenter: parent.verticalCenter
+            verticalCenterOffset: Math.round(-4 * Theming.paddingMultiplier)
         }
 
         spacing: Math.round(4 * Theming.paddingMultiplier)
@@ -359,8 +361,8 @@ Item {
         Rectangle {
             id: dayPill
 
-            implicitWidth: dayRow.implicitWidth + Math.round(16 * Theming.paddingMultiplier)
-            implicitHeight: Math.round(24 * Theming.paddingMultiplier)
+            implicitWidth: dayRow.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
+            implicitHeight: Math.round(28 * Theming.paddingMultiplier)
             radius: Theming.radiusPill
             color: Theming.withAlpha(Theming.primaryContainerOn, 0.12)
             opacity: 0.0
@@ -382,22 +384,14 @@ Item {
 
             RowLayout {
                 id: dayRow
-
                 anchors.centerIn: parent
-                spacing: Math.round(4 * Theming.fontMultiplier)
-
-                MatusIcon {
-                    text: "calendar_today"
-                    color: Theming.primaryContainerOn
-                    font.pixelSize: Math.round(12 * Theming.fontMultiplier)
-                    opacity: 0.85
-                }
+                Layout.alignment: Qt.AlignHCenter
 
                 Text {
                     text: Qt.formatDate(systemClock.date, "dddd")
                     color: Theming.primaryContainerOn
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallest
+                    font.pixelSize: Theming.fontSizeSmallie
                     font.variableAxes: Theming.fontAxesBold
                 }
             }
