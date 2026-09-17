@@ -43,8 +43,6 @@ Item {
     }
 
     function switchToAppsMode(isOpening) {
-        // Only the close path (reset(false)) skips entrance anims — the drawer
-        // is retracting. Open and while-open view swaps still animate.
         if (isOpening !== false)
             playViewAnims();
         modeSwitching = true;
@@ -80,8 +78,8 @@ Item {
         MatusLogger.log("Launcher", "Activated command: " + cmd.name);
     }
 
-    // Command chosen from the ">suggestion" list — action commands run and
-    // close the launcher; view commands switch into their view.
+    // Command chosen from the ">suggestion" list, "action" commands run and
+    // close the launcher, "view" commands switch into their view.
     function handleCommandActivated(cmd) {
         if (cmd.action) {
             cmd.action();
@@ -107,7 +105,6 @@ Item {
     }
 
     function cycleMode(forward) {
-        // Only view commands are cycle-able modes — action commands have no view.
         const modes = ["apps"].concat(LauncherCommands.commands.filter(c => c.view).map(c => c.name));
         let currentIdx = modes.indexOf(activeCommand ? activeCommand.name : (mode === "commands" ? "apps" : mode));
         if (currentIdx === -1)
@@ -121,7 +118,6 @@ Item {
             openCommand(nextMode, "");
     }
 
-    // Deletes the currently selected entry (delegated to the active view).
     function deleteCurrentEntry() {
         if (activeCommand && commandLoader.item && commandLoader.item.deleteCurrent) {
             commandLoader.item.deleteCurrent();
@@ -135,7 +131,7 @@ Item {
     }
 
     // Wide views (e.g. the wallpaper carousel) widen the drawer past the
-    // dock-panel default; views without implicitWidth keep the current width.
+    // dock-panel default, views without implicitWidth keep the current width.
     implicitWidth: {
         let w = Theming.dockPanelWidth - 2 * Theming.panelPaddingLg;
         if (commandLoader.active && commandLoader.item && commandLoader.item.implicitWidth > w)
@@ -157,7 +153,7 @@ Item {
 
         anchors.bottom: parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter
-        height: Theming.fontSizeHuge // hint chips scale with font size, not spacing
+        height: 22 * Theming.spacingMultiplier
         spacing: Theming.spacingLg
 
         KeyHint {
