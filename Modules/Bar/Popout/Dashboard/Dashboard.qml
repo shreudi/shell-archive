@@ -30,17 +30,39 @@ Item {
     }
 
     function toggle() {
-        overlay.toggle();
+        toggleWithView("home", null);
+    }
+
+    function toggleWithView(viewIndexOrName, anchorWidget) {
+        const targetView = viewIndexOrName || "home";
+        const idx = typeof targetView === "number" ? targetView : (targetView === "weather" ? 1 : 0);
+
+        if (anchorWidget && bar) {
+            overlay.anchorSection = bar.getSectionForWidgetItem(anchorWidget);
+        } else if (bar) {
+            const widgetId = idx === 1 ? "weather" : "clock";
+            overlay.anchorSection = bar.getSectionForWidget(widgetId);
+        }
+
+        if (overlay.isOpen) {
+            if (content.activeIndex === idx) {
+                overlay.close();
+            } else {
+                content.selectView(idx);
+            }
+        } else {
+            content.selectView(idx);
+            overlay.open();
+        }
     }
 
     anchors.fill: parent
 
-    // Panel overlay anchored to the clock widget's bar section
+    // Panel overlay anchored to the triggering bar section
     BarPopout {
         id: overlay
 
         bar: root.bar
-        toggleWidgetId: "clock"
         // Outer size follows the active view's footprint (implicit sizes stay
         // live under anchors.fill) — height is floored at the nav rail height
         // by DashboardContent's RowLayout and capped at maxHeight

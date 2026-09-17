@@ -23,6 +23,8 @@ MatusBarWidget {
         return MaterialShape.Shape.Circle;
     }
 
+    onClicked: MatusOverlays.toggleDashboard("weather", root)
+
     // Whole-widget background pill. Asymmetric padding:
     // the icon side has less padding than the text side
     Item {
