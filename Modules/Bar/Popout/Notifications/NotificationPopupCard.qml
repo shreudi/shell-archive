@@ -249,7 +249,7 @@ Item {
             height: root.targetCardHeight
             standaloneRadius: Theming.radiusLg
             color: Theming.surfaceContainer
-            opacity: 1.0 - 0.15 * root.depth * (1.0 - root.fanProgress)
+            opacity: 1.0 - root.depth * (0.15 - 0.075 * root.fanProgress)
             connected: root.fanConnected
             first: root.fanFirst
             last: root.fanLast
@@ -413,9 +413,7 @@ Item {
                             width: parent.width
                             visible: root.hasActions && root.isInteractive && root.expanded
                             notifData: root.notifData
-                            showDismiss: false
                             enabled: root.isInteractive && root.expanded
-                            onDismissRequested: root.dismissRequested()
                         }
                     }
                 }

@@ -597,10 +597,8 @@ Item {
                 NotificationActions {
                     Layout.fillWidth: true
                     visible: itemRoot.hasActions
-                    showDismiss: false
                     notifData: itemRoot.notifData
                     onInvoked: itemRoot.actionInvoked()
-                    onDismissRequested: itemRoot.startItemExit()
                 }
             }
         }
