@@ -160,6 +160,7 @@ Item {
 
     // --- Public API: Spacing Tokens (scaled by spacingMultiplier) ---
 
+    readonly property int spacingXs: Math.round(2 * spacingMultiplier)
     readonly property int spacingSm: Math.round(4 * spacingMultiplier)
     readonly property int spacing: Math.round(8 * spacingMultiplier)
     readonly property int spacingMd: Math.round(12 * spacingMultiplier)

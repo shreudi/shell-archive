@@ -3,68 +3,84 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
-import qs.Components.Buttons
+import qs.Components.Animations
 
-// Action button row built from notification actions array with integrated dismiss button
+// Notification action buttons row Google Android style
 RowLayout {
     id: root
 
     // --- Public API ---
     property var notifData: null
-    property bool showDismiss: false
-    readonly property bool hovered: actionHoverHandler.hovered || dismissButton.hovered
 
     // !!: history snapshots carry no isCritical (undefined must not hit the bool property)
     readonly property bool isCritical: !!(root.notifData && root.notifData.isCritical)
-    readonly property color btnColor: isCritical ? Theming.withAlpha(Theming.errorContainer, MatusConfig.appearance.layerTransparency + 0.2) : Theming.withAlpha(Theming.secondaryContainer, MatusConfig.appearance.layerTransparency + 0.2)
-    readonly property color labelColor: isCritical ? Theming.errorContainerOn : Theming.secondaryContainerOn
+    readonly property color actionColor: root.isCritical ? Theming.error : Theming.primary
 
     signal invoked
-    signal dismissRequested
 
-    visible: (notifData && notifData.actions && notifData.actions.length > 0) || showDismiss
+    visible: notifData && notifData.actions && notifData.actions.length > 0
     spacing: Theming.spacingSm
 
-    HoverHandler {
-        id: actionHoverHandler
-    }
-
-    // Action buttons, one per notification action, dynamic width based on text content
+    // Emphasized text actions
     Repeater {
         id: actionRepeater
 
         model: root.notifData && root.notifData.actions ? root.notifData.actions : null
 
-        MatusButton {
+        Item {
+            id: actionChip
+
             required property var modelData
 
-            Layout.fillWidth: true
-            size: MatusButton.Size.XXS
-            showIcon: false
-            text: modelData ? modelData.text : ""
-            textAlignment: Text.AlignHCenter
-            customColor: root.btnColor
-            customTextColor: root.labelColor
-            onClicked: {
-                if (modelData) {
-                    modelData.invoke();
-                    root.invoked();
+            Layout.maximumWidth: root.parent ? Math.max(0, root.parent.width - Theming.spacingSm) : 0
+            implicitWidth: actionLabel.implicitWidth + Theming.spacingMd
+            implicitHeight: actionLabel.implicitHeight + Theming.spacingSm * 2
+            scale: actionArea.containsPress ? 0.94 : 1.0
+
+            Behavior on scale {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
+            }
+
+            Text {
+                id: actionLabel
+
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.left: parent.left
+                anchors.right: parent.right
+                elide: Text.ElideRight
+                text: actionChip.modelData ? actionChip.modelData.text : ""
+                color: actionArea.containsPress ? Theming.withAlpha(root.actionColor, Theming.opacitySecondary) : actionArea.containsMouse ? Theming.withAlpha(root.actionColor, Theming.opacityNearFull) : root.actionColor
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSmall
+                font.variableAxes: Theming.fontAxesDemiBold
+
+                Behavior on color {
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
+            }
+
+            MouseArea {
+                id: actionArea
+
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    if (actionChip.modelData) {
+                        actionChip.modelData.invoke();
+                        root.invoked();
+                    }
                 }
             }
         }
     }
 
-    // Dismiss button, always full width
-    MatusButton {
-        id: dismissButton
-
-        visible: root.showDismiss
-        Layout.preferredWidth: implicitWidth
-        size: MatusButton.Size.XXS
-        showText: false
-        iconName: "close"
-        customColor: root.btnColor
-        customTextColor: root.labelColor
-        onClicked: root.dismissRequested()
+    // Trailing spacer: keeps chips left-aligned within the full-width row
+    Item {
+        Layout.fillWidth: true
     }
 }

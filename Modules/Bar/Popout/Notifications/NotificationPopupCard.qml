@@ -7,7 +7,6 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Shapes
-import qs.Components.Visual
 import qs.Modules.Bar.Popout.Notifications.Components
 
 // Notification popup toast card supporting deck-stack peeking, smooth body & action expansion,
@@ -23,7 +22,7 @@ Item {
     readonly property color contentColor: root.isCritical ? Theming.errorContainerOn : Theming.surfaceOn
     readonly property int cardWidth: 380
     readonly property real swipeThreshold: cardWidth * 0.35
-    readonly property bool hovered: hoverArea.containsMouse || chevronBtn.hovered || (root.expanded && notifActions.hovered)
+    readonly property bool hovered: hoverArea.containsMouse || chevronBtn.hovered
 
     // --- Expand & Body Sizing State ---
     property bool expanded: false
@@ -36,8 +35,14 @@ Item {
 
     // --- Stack Geometry & State ---
     readonly property real fanProgress: ListView.view ? ListView.view.fanProgress : 0.0
-    readonly property int peek: ListView.view ? ListView.view.peek : 12
-    readonly property int fanGap: ListView.view ? ListView.view.fanGap : 8
+    readonly property int peek: ListView.view ? ListView.view.peek : Math.round(6 * Theming.paddingMultiplier)
+    readonly property int fanGap: ListView.view ? ListView.view.fanGap : Theming.spacingXs
+    readonly property bool isBottom: root.index === 0
+    readonly property bool isTop: ListView.view ? (root.index >= ListView.view.count - 1) : true
+    readonly property real depart: (root.dragActive || root.removing || root.snapping) && root.swipeThreshold > 0 ? Math.min(1, Math.abs(contentItem.x) / root.swipeThreshold) : 0
+    readonly property real groupAmount: ListView.view && ListView.view.count > 1 ? Math.min(1, root.fanProgress) : 0
+    readonly property real topFree: Math.max(root.depart, root.isTop ? 1.0 : (1.0 - root.groupAmount))
+    readonly property real bottomFree: Math.max(root.depart, root.isBottom ? 1.0 : (1.0 - root.groupAmount))
     readonly property bool dragActive: swipeHandler.active
 
     property bool removing: false
@@ -47,9 +52,7 @@ Item {
     readonly property bool isInteractive: root.front || root.fanProgress > 0.3
 
     // --- Visual Config & Heights ---
-    readonly property bool showProgressBar: root.notifData && root.notifData.effectiveTimeout > 0 && root.notifData.remainingTime > 0
-    readonly property bool hasTimeout: root.notifData && root.notifData.effectiveTimeout > 0
-    readonly property real targetCardHeight: Math.max(70, layout.implicitHeight + Theming.panelPadding * 2 + (root.hasTimeout ? Theming.spacingLg : 0))
+    readonly property real targetCardHeight: Math.max(70, layout.implicitHeight + Theming.panelPaddingSm * 2)
 
     readonly property real collapsedSlotHeight: root.front ? root.targetCardHeight : root.peek
     readonly property real fannedSlotHeight: root.targetCardHeight + (root.front ? 0 : root.fanGap)
@@ -95,8 +98,6 @@ Item {
     z: 100 - root.depth
     clip: false
     implicitWidth: cardWidth + leftSwipeBuffer + rightSwipeBuffer
-    // Slot height animates only via fanProgress; removal reflow belongs to the
-    // ListView displaced transition, so it must never be animated here
     implicitHeight: root.baseSlotHeight
 
     onDepthChanged: {
@@ -237,15 +238,17 @@ Item {
         width: root.cardWidth + root.leftSwipeBuffer + root.rightSwipeBuffer
         height: contentCard.height
 
-        Rectangle {
+        NotificationConnectedCard {
             id: contentCard
 
             x: root.leftSwipeBuffer
             width: root.cardWidth
             height: root.targetCardHeight
-            radius: Theming.radiusLg
-            color: Theming.surfaceContainer
-            opacity: 1.0 - 0.15 * root.depth * (1.0 - root.fanProgress)
+            topFree: root.topFree
+            bottomFree: root.bottomFree
+            isCritical: root.isCritical
+            color: Theming.surfaceContainer // purposely not transparent
+            opacity: 1.0 - root.depth * 0.15 * (1.0 - root.fanProgress)
 
             // Mouse interaction: body hover, right-click toggles expand, middle-click dismisses
             MouseArea {
@@ -273,7 +276,7 @@ Item {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
-                anchors.margins: Theming.panelPadding
+                anchors.margins: Theming.panelPaddingSm
                 spacing: Theming.spacingSm
 
                 // Header row: icon, metadata/summary column, and expand chevron
@@ -399,33 +402,18 @@ Item {
                             }
                         }
 
-                        // Notification action buttons + integrated dismiss button
+                        // Notification action buttons
                         NotificationActions {
                             id: notifActions
 
                             width: parent.width
                             visible: root.hasActions && root.isInteractive && root.expanded
-                            showDismiss: true
                             notifData: root.notifData
                             enabled: root.isInteractive && root.expanded
-                            onDismissRequested: root.dismissRequested()
+                            onInvoked: root.dismissRequested()
                         }
                     }
                 }
-            }
-
-            // Timeout progress indicator: shrinks as remaining time counts down
-            MatusProgressIndicator {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                anchors.leftMargin: Theming.panelPadding
-                anchors.rightMargin: Theming.panelPadding
-                anchors.bottomMargin: Theming.spacingLg
-                progress: root.notifData ? root.notifData.timeoutProgress : 1.0
-                progressColor: root.isCritical ? Theming.error : Theming.primary
-                trackColor: root.isCritical ? Theming.withAlpha(progressColor, Theming.opacityDisabled) : Theming.secondaryContainer
-                visible: root.showProgressBar && (root.front || root.fanProgress > 0.3)
             }
         }
     }

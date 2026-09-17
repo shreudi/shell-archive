@@ -6,12 +6,10 @@ import QtQuick.Layouts
 import Quickshell
 import qs.Core
 import qs.Components.Animations
-import qs.Components.Rows
 import qs.Components.Visual
 import qs.Modules.Bar.Popout.Notifications.Components
 
-// Grouped notification card: hosts one or more notifications for a single app,
-// supporting group-level clear/swipe and individual card actions/swipe.
+// Grouped notification card: hosts one or more notifications for a single app
 Item {
     id: root
 
@@ -28,7 +26,6 @@ Item {
     // Bumped by the panel every 30s so relative timestamps re-render
     property real timeTick: 0
     property bool panelOpen: true
-    property bool isHistory: false
     property bool expanded: false
 
     // --- Group Swipe State ---
@@ -64,6 +61,13 @@ Item {
         groupExitAnim.start();
     }
 
+    // Presence of an inner card as an edge neighbor: 1 = firmly sharing an
+    // edge, 0 = gone or still growing in after a removal reflow
+    function itemPresence(idx) {
+        var n = itemsColumn.children[idx];
+        return n && n.presence !== undefined ? n.presence : 0;
+    }
+
     width: parent ? parent.width : 0
     height: contentCard.height
     clip: true
@@ -78,7 +82,7 @@ Item {
         contentCard.opacity = 1.0;
     }
 
-    // Group background card — slides on group swipe, fades on exit
+    // Group background card slides on group swipe, fades on exit
     Rectangle {
         id: contentCard
 
@@ -238,8 +242,6 @@ Item {
                 }
 
                 Repeater {
-                    // ScriptModel diffs by notifId so removals emit granular row
-                    // changes instead of resetting, letting the move transition run
                     model: ScriptModel {
                         objectProp: "notifId"
                         values: root.notifications
@@ -253,8 +255,6 @@ Item {
                         notifData: modelData
                         itemIndex: index
                         isSingle: root.notificationCount === 1
-                        isLast: index === root.visibleCount - 1
-                        isDimmed: !root.expanded && index === 1 && root.notificationCount > 2
                         contentColor: root.contentColor
                         timeTick: root.timeTick
                         onDismissClicked: function (data) {
@@ -266,19 +266,69 @@ Item {
                 }
             }
 
-            // --- Expand / Collapse Footer Pill (when 3+ notifications exist) ---
-            Item {
-                width: parent.width
-                height: Math.round(28 * Theming.paddingMultiplier)
-                visible: root.notificationCount > 2
+            // --- Expand / Collapse Footer Segment (when 3+ notifications exist), last connected segment ---
+            NotificationConnectedCard {
+                id: footerSegment
 
-                NotificationGroupButton {
+                width: parent.width
+                implicitHeight: Math.round(28 * Theming.paddingMultiplier)
+                visible: root.notificationCount > 2
+                // Top corners stay connected to the last visible card, morphing
+                // free as it slides away while the footer is always the bottom end
+                topFree: root.visibleCount > 0 ? 1 - root.itemPresence(root.visibleCount - 1) : 1
+                bottomFree: 1.0
+                isCritical: root.isCritical
+
+                // Hover/press state layer, corners track the connected segment
+                Rectangle {
+                    anchors.fill: parent
+                    topLeftRadius: footerSegment.topLeftRadius
+                    topRightRadius: footerSegment.topRightRadius
+                    bottomLeftRadius: footerSegment.bottomLeftRadius
+                    bottomRightRadius: footerSegment.bottomRightRadius
+                    color: Theming.withAlpha(root.contentColor, footerArea.containsPress ? Theming.opacityPress : footerArea.containsMouse ? Theming.opacityHover : 0)
+
+                    Behavior on color {
+                        MatusColorAnim {
+                            type: MatusAnim.FastEffects
+                        }
+                    }
+                }
+
+                Row {
                     anchors.centerIn: parent
-                    implicitWidth: parent.width
-                    text: root.expanded ? "Show less" : ("+ " + (root.notificationCount - 2) + " more")
-                    iconName: "expand_more"
-                    rotated: root.expanded
-                    contentColor: root.contentColor
+                    spacing: Theming.spacingSm
+
+                    MatusIcon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "expand_more"
+                        font.pixelSize: Theming.iconSizeSm
+                        color: Theming.withAlpha(root.contentColor, Theming.opacitySecondary)
+                        rotation: root.expanded ? 180 : 0
+
+                        Behavior on rotation {
+                            MatusAnim {
+                                type: MatusAnim.FastSpatial
+                            }
+                        }
+                    }
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.expanded ? "Show less" : ("+ " + (root.notificationCount - 2) + " more")
+                        color: Theming.withAlpha(root.contentColor, Theming.opacitySecondary)
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeSmaller
+                        font.variableAxes: Theming.fontAxesMedium
+                    }
+                }
+
+                MouseArea {
+                    id: footerArea
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
                     onClicked: root.expanded = !root.expanded
                 }
             }
@@ -329,8 +379,6 @@ Item {
         required property var notifData
         required property int itemIndex
         property bool isSingle: false
-        property bool isLast: false
-        property bool isDimmed: false
         property color contentColor: Theming.surfaceOn
         property real timeTick: 0
 
@@ -353,6 +401,12 @@ Item {
         property real itemSwipeX: 0
         readonly property real itemSwipeThreshold: width * 0.35
         readonly property bool isHidden: !root.expanded && itemIndex >= root.visibleCount
+        readonly property real depart: itemSwipeThreshold > 0 ? Math.min(1, Math.abs(itemSwipeX) / itemSwipeThreshold) : 0
+        readonly property real presence: (1 - depart) * (innerCard.implicitHeight > 0 ? Math.min(1, height / innerCard.implicitHeight) : 0)
+        readonly property real topEdgePresence: itemIndex > 0 ? root.itemPresence(itemIndex - 1) : 0
+        readonly property real bottomEdgePresence: itemIndex + 1 < root.visibleCount ? root.itemPresence(itemIndex + 1) : root.notificationCount > 2 ? 1 : 0
+        readonly property real topFree: Math.max(depart, 1 - topEdgePresence)
+        readonly property real bottomFree: Math.max(depart, 1 - bottomEdgePresence)
 
         signal dismissClicked(var data)
         signal actionInvoked
@@ -375,7 +429,7 @@ Item {
         height: isHidden ? 0 : innerCard.implicitHeight
         visible: height > 0
         clip: true
-        opacity: isHidden ? 0 : isDimmed ? 0.65 : 1.0
+        opacity: isHidden ? 0 : 1.0
 
         Behavior on height {
             MatusAnim {
@@ -442,16 +496,15 @@ Item {
         }
 
         // Inner card Connected-group segment
-        MatusConnectedRect {
+        NotificationConnectedCard {
             id: innerCard
 
             x: itemRoot.itemSwipeX
             width: itemRoot.width
             implicitHeight: itemColumn.implicitHeight + Theming.panelPaddingSm * 2
-            first: itemRoot.itemIndex === 0
-            last: itemRoot.isLast
-            connected: !itemRoot.isSingle
-            color: itemRoot.isCritical ? Theming.withAlpha(Theming.errorContainer, MatusConfig.appearance.layerTransparency + 0.15) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency + 0.35)
+            topFree: itemRoot.topFree
+            bottomFree: itemRoot.bottomFree
+            isCritical: itemRoot.isCritical
 
             ColumnLayout {
                 id: itemColumn
@@ -548,10 +601,8 @@ Item {
                 NotificationActions {
                     Layout.fillWidth: true
                     visible: itemRoot.hasActions
-                    showDismiss: false
                     notifData: itemRoot.notifData
                     onInvoked: itemRoot.actionInvoked()
-                    onDismissRequested: itemRoot.startItemExit()
                 }
             }
         }

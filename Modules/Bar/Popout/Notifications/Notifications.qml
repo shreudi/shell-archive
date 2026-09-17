@@ -16,7 +16,7 @@ PanelWindow {
     readonly property int popupWidth: 380
     readonly property int maxVisible: MatusNotificationService.maxPopupCount
     readonly property int peek: Math.round(6 * Theming.paddingMultiplier)
-    readonly property int fanGap: Theming.spacing
+    readonly property int fanGap: Theming.spacingXs
 
     // --- Swipe & Headroom Geometry ---
     readonly property int overshootBuffer: MatusConfig.animation.overshootEnabled ? MatusMotion.panelOvershootBuffer : 0
@@ -182,7 +182,7 @@ PanelWindow {
     // Animation driver for card deck expansion
     Behavior on fanProgress {
         MatusAnim {
-            type: MatusAnim.EmphasizedLarge
+            type: MatusAnim.Emphasized
         }
     }
 
@@ -245,7 +245,6 @@ PanelWindow {
 
             // Remaining notifications glide when a card enters/leaves the model (exit-queue
             // removal, new arrival) instead of jumping to their re-indexed slot.
-            // Effects curve: repositioning never uses spatial (no overshoot)
             displaced: Transition {
                 NumberAnimation {
                     property: "y"

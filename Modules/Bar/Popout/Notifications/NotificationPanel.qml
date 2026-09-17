@@ -492,7 +492,6 @@ Item {
                     width: ListView.view.width
                     panelOpen: tab.panelOpen
                     timeTick: tab.timeTick
-                    isHistory: tab.isHistory
                     onDismissGroupClicked: function (notifs) {
                         if (tab.isHistory) {
                             var ids = [];

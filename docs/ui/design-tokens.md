@@ -63,6 +63,7 @@ User configuration adjusts four dynamic layout multipliers stored in `MatusConfi
 ## 3. Layout Dimensions
 
 ### 3.1 Spacing & Padding (Scaled by `spacingMultiplier`)
+*   `spacingXs` (2px): Micro-gaps — fanned toast deck gap, tight inline clusters.
 *   `spacingSm` (4px): Inner widget details, label margins.
 *   `spacing` (8px): Standard row gap.
 *   `spacingMd` (12px): Section padding.
