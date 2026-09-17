@@ -23,7 +23,7 @@ Item {
     readonly property color contentColor: root.isCritical ? Theming.errorContainerOn : Theming.surfaceOn
     readonly property int cardWidth: 380
     readonly property real swipeThreshold: cardWidth * 0.35
-    readonly property bool hovered: hoverArea.containsMouse || chevronBtn.hovered || (root.expanded && notifActions.hovered)
+    readonly property bool hovered: hoverArea.containsMouse || chevronBtn.hovered
 
     // --- Expand & Body Sizing State ---
     property bool expanded: false
@@ -418,20 +418,6 @@ Item {
                     }
                 }
             }
-
-            // Timeout progress indicator (Disabled for now)
-            // MatusProgressIndicator {
-            //     anchors.left: parent.left
-            //     anchors.right: parent.right
-            //     anchors.bottom: parent.bottom
-            //     anchors.leftMargin: Theming.panelPadding
-            //     anchors.rightMargin: Theming.panelPadding
-            //     anchors.bottomMargin: Theming.spacingLg
-            //     progress: root.notifData ? root.notifData.timeoutProgress : 1.0
-            //     progressColor: root.isCritical ? Theming.error : Theming.primary
-            //     trackColor: root.isCritical ? Theming.withAlpha(progressColor, Theming.opacityDisabled) : Theming.secondaryContainer
-            //     visible: root.showProgressBar && (root.front || root.fanProgress > 0.3)
-            // }
         }
     }
 }

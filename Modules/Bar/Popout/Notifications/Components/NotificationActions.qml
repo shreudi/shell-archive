@@ -11,7 +11,6 @@ RowLayout {
 
     // --- Public API ---
     property var notifData: null
-    readonly property bool hovered: actionHoverHandler.hovered
 
     // !!: history snapshots carry no isCritical (undefined must not hit the bool property)
     readonly property bool isCritical: !!(root.notifData && root.notifData.isCritical)
@@ -21,10 +20,6 @@ RowLayout {
 
     visible: notifData && notifData.actions && notifData.actions.length > 0
     spacing: Theming.spacingSm
-
-    HoverHandler {
-        id: actionHoverHandler
-    }
 
     // Emphasized text actions
     Repeater {
@@ -37,6 +32,9 @@ RowLayout {
 
             required property var modelData
 
+            // Android-style: chips share the row width equally and ellipsize
+            // when the labels are too long to fit
+            Layout.fillWidth: true
             implicitWidth: actionLabel.implicitWidth + Theming.spacingMd * 2
             implicitHeight: actionLabel.implicitHeight + Theming.spacingSm * 2
             radius: height / 2
@@ -51,7 +49,13 @@ RowLayout {
             Text {
                 id: actionLabel
 
-                anchors.centerIn: parent
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.leftMargin: Theming.spacingMd
+                anchors.rightMargin: Theming.spacingMd
+                horizontalAlignment: Text.AlignHCenter
+                elide: Text.ElideRight
                 text: actionChip.modelData ? actionChip.modelData.text : ""
                 color: root.actionColor
                 font.family: Theming.fontFamily
