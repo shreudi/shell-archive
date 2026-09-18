@@ -63,6 +63,24 @@ HubPageBase {
         }
     }
 
+    MatusStepperRow {
+        visible: MatusConfig.dock.enabled
+        first: false
+        last: false
+        title: "Icon size"
+        subtitle: "Size of the application icons"
+        iconName: "photo_size_select_large"
+        value: MatusConfig.dock.iconSize
+        from: 20
+        to: 60
+        stepSize: 1
+        suffix: " px"
+        onValueModified: function (newValue) {
+            MatusConfig.dock.iconSize = newValue;
+            MatusLogger.log("Set", "Dock icon size: " + newValue + "px");
+        }
+    }
+
     MatusConnectedRow {
         visible: MatusConfig.dock.enabled
         first: false
