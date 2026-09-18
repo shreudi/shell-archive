@@ -184,6 +184,9 @@ Item {
                 property bool showPinButton: true
                 property bool showLauncherButton: true
                 property bool previewEnabled: true
+                // "connected": merges into the bottom screen edge; "float": rounded capsule lifted by floatBottomMargin
+                property string mode: "connected"
+                property int floatBottomMargin: 10
             }
 
             property JsonObject appearance: JsonObject {

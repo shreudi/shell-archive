@@ -35,13 +35,17 @@ Item {
 
     // --- Keyboard & Space Reservation ---
     property bool needsKeyboardFocus: launcherActive
-    readonly property int dockReservationZone: launcherActive ? -1 : (dockInstance.exclusiveZoneHeight > 0 ? dockInstance.exclusiveZoneHeight : -1)
+    readonly property int dockReservationZone: launcherActive ? -1 : (dockInstance.exclusiveZoneHeight > 0 ? dockInstance.exclusiveZoneHeight + (MatusConfig.dock.mode === "float" ? MatusConfig.dock.floatBottomMargin : 0) : -1)
 
     // --- Layout & Reveal State ---
-    // Lifts the drawer off the screen edge in connected mode so it clears the frame ring.
-    readonly property int frameInset: MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0
+    // Lifts the drawer off the screen edge: frame-ring clearance in connected
+    // mode, float bottom margin in float mode.
+    readonly property int frameInset: (MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0) + (MatusConfig.dock.mode === "float" ? MatusConfig.dock.floatBottomMargin : 0)
     // Hidden travel below the visible drawer so overshoot animations never clip.
     readonly property int overshootBuffer: MatusConfig.animation.overshootEnabled ? MatusMotion.panelOvershootBuffer : 0
+    readonly property bool isFloat: MatusConfig.dock.mode === "float"
+    // Float mode reveal: rigid slide below the screen edge (mirrors bar float revealTranslateY)
+    readonly property real floatTranslateY: (1 - Math.min(1, revealProgress)) * (targetHeight + frameInset + Math.round(10 * Theming.paddingMultiplier))
     // Bottom paint headroom so connected-mode running dots can overhang the
     // dock's bottom edge without being clipped by the viewport.
     readonly property int dotOverhangBuffer: Theming.dockConnectedYOffset
@@ -129,17 +133,23 @@ Item {
         }
     }
 
-    // Clipped drawer viewport — hosts dock + launcher, slides content by revealProgress.
+    // Clipped drawer viewport — hosts dock + launcher. Connected mode reveals via a
+    // height curtain (content slides inside the clip); float mode slides the whole
+    // viewport rigidly off the screen edge with no clipping.
     Item {
         id: drawerViewport
 
         width: root.targetWidth
-        height: drawerContent.height + root.overshootBuffer + root.dotOverhangBuffer
+        height: drawerContent.height + (root.isFloat ? 0 : root.overshootBuffer + root.dotOverhangBuffer)
         anchors.bottom: parent.bottom
         anchors.bottomMargin: root.frameInset - root.dotOverhangBuffer
         anchors.horizontalCenter: parent.horizontalCenter
-        clip: true
+        clip: !root.isFloat
         focus: true
+
+        transform: Translate {
+            y: root.isFloat ? root.floatTranslateY : 0
+        }
 
         HoverHandler {
             id: contentHoverZone
@@ -154,7 +164,7 @@ Item {
             id: drawerContent
 
             x: 0
-            y: root.overshootBuffer + (drawerContent.height + root.dotOverhangBuffer) * (1 - root.revealProgress)
+            y: root.isFloat ? 0 : root.overshootBuffer + (drawerContent.height + root.dotOverhangBuffer) * (1 - root.revealProgress)
             width: parent.width
             height: root.targetHeight
 
@@ -230,7 +240,7 @@ Item {
         id: dockPreview
 
         z: 10001
-        y: drawerViewport.y + drawerContent.y - height
+        y: drawerViewport.y + drawerContent.y + (root.isFloat ? root.floatTranslateY : 0) - height
         x: {
             const margin = Theming.spacing + Theming.bulgeSizeSm;
             const desired = drawerViewport.x + dockInstance.previewAnchorX - width / 2;
