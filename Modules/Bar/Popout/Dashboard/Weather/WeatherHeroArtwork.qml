@@ -20,16 +20,6 @@ Item {
     // --- Local State ---
     readonly property bool isNight: !MatusWeatherService.isDay
 
-    readonly property real tintOpacity: {
-        if (MatusWeatherService.weatherEffect === "thunderstorm")
-            return 0.12;
-        if (root.isNight)
-            return 0.08;
-        if (MatusWeatherService.weatherEffect === "rain" || MatusWeatherService.weatherEffect === "snow")
-            return 0.07;
-        return 0.04;
-    }
-
     layer.enabled: root.isOpen && root.opacity > 0.01
     layer.smooth: true
     layer.effect: MultiEffect {
@@ -70,7 +60,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theming.withAlpha(Theming.primary, root.tintOpacity)
+        color: "transparent"
     }
 
     // Night stars
