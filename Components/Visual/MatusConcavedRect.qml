@@ -54,8 +54,6 @@ Item {
 
             x: modelData.x ?? 0
             y: modelData.y ?? 0
-            width: modelData.size ?? implicitSize
-            height: modelData.size ?? implicitSize
             implicitSize: modelData.size ?? 0
             color: root.color
             corner: modelData.corner ?? MatusConcavedRect.CornerEnum.TopLeft
