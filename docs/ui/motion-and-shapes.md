@@ -173,7 +173,7 @@ The Drawers content (`Modules/Drawers/DrawersContent.qml`) is a bottom-anchored 
 
 ### 5.5 Synchronous Initial Open Population
 > **RULE:** The open height transition from dock to launcher is animated smoothly by the always-enabled height `Behavior`, bypassing the repopulate delay.
-*   **Pattern:** When the launcher opens, the content is populated immediately (`isOpening = true` passed to resets, view search entries updated synchronously). This sets the `targetHeight` to the full launcher size from the very first frame.
+*   **Pattern:** When the launcher opens, the content is populated immediately (`present()` → `launcherContent.reset()` runs synchronously in the same event-frame as `isOpen = true`, view search entries updated via the forced `refresh()`). This sets the `targetHeight` to the full launcher size from the very first frame.
 *   **Result:** The `Behavior on height` animates a single, continuous, smooth expansion from dock height (52px) to full launcher height (~400px) with effects easing, avoiding any layout discontinuities or double height jumps.
 
 ### 5.7 Standalone Close = Dock Close (no height retention)

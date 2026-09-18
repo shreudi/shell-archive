@@ -1,5 +1,5 @@
 # Drawers Architecture
-`Keywords: drawers, dock, launcher, unified shell, matushell:shell, DrawersContent, DrawerBackground, ShellBackgrounds, input mask, Region, exclusive zone, ReservationWindows, keyboard focus, animation curves, ClippingRectangle, RoundCorner, MultiEffect, shellBackground, masking, shadow, LauncherCommands, command registry, plugin, >settings, action command, view contract`
+`Keywords: drawers, dock, launcher, unified shell, matushell:shell, DrawersContent, DrawerBackground, ShellBackgrounds, input mask, Region, exclusive zone, ReservationWindows, keyboard focus, animation curves, ClippingRectangle, RoundCorner, MultiEffect, shellBackground, masking, shadow, LauncherCommands, command registry, plugin, >settings, action command, view contract, warm loader, retainOnClose, closeFinished, dismiss, flush, close lifecycle, AppView flash`
 
 The drawer is Matushell's bottom-anchored dock/launcher container. The dock and the app launcher share one continuous content surface so width and height can morph fluidly between the compact dock and the full launcher without Wayland surface-creation stutter.
 
@@ -101,7 +101,7 @@ A command view must (documented in the `LauncherContent.qml` header):
 *   declare `filterText` (bound to the search text by `commandLoader.onLoaded`) and `implicitHeight`;
 *   optionally declare `implicitWidth` to widen the drawer past `Theming.dockPanelWidth` (height-only views skip it — the drawer stays at the dock-panel width);
 *   emit `closeRequested` when an entry is activated;
-*   implement `refresh()` (re-filter from current `filterText`) — the single contract entry point; `selectUp()`/`selectDown()`/`activateCurrent()` when list-based; optionally `deleteCurrent()`, `cycleSourceIndex(delta)` (←/→ source-colour cycling — WallpaperView's live dry-run index preview), and a `commandActivated(cmd)` signal. Lifecycle cleanup (e.g. reverting live background previews) is handled via `Component.onDestruction`, as launcher close resets and destroys the active command view;
+*   implement `refresh()` (re-filter from current `filterText`) — the single contract entry point; `selectUp()`/`selectDown()`/`activateCurrent()` when list-based; optionally `deleteCurrent()`, `dismiss()` (launcher closed — pause live side effects, see §6.2; only WallpaperView implements it), `cycleSourceIndex(delta)` (←/→ source-colour cycling — WallpaperView's live dry-run index preview), and a `commandActivated(cmd)` signal. `Component.onDestruction` remains the cleanup for *destruction* (mode-switch view swaps, loader flush), while `dismiss()` covers the *close-without-destruction* path (§6.1);
 *   optionally declare `launcherContent` to receive the shared `LauncherContent` back-reference (ClipboardView uses it for the persistent `decodedImages` image cache).
 
 `LauncherContent.handleCommandActivated(cmd)` is the single decision point: `cmd.action` → run + close, otherwise → `switchToCommandMode`.
@@ -109,3 +109,33 @@ A command view must (documented in the `LauncherContent.qml` header):
 ### 5.3 Deep-link toggles
 
 `Launcher.toggleCommand(name)` (validated against the registry) is the deep-link entry, invoked via `MatusDestroyableLoader.toggleAs("toggleCommand", [name])`. The chain is `ShellShortcuts` → `DrawersContent.toggleCommand(name)` → `Launcher.toggleCommand`. GlobalShortcut names (`launcher`, `clipboard`, `calculator`, `emoji`, `wallpaperCarousel`) are unchanged. Tab cycling only traverses view commands — action commands have no view to switch into.
+
+---
+
+## 6. Warm Loading & Close Lifecycle
+
+The launcher rides a warm `MatusDestroyableLoader { retainOnClose: true, asynchronous: true }` in `DrawersContent` (same tier as ControlCenter/MediaPlayer): instantiated on first toggle, retained across closes, flushed on sleep/screen-off. This section records why the lifecycle is shaped the way it is — each rule below was learned by breaking it.
+
+### 6.1 Close must not touch content (the AppView flash)
+
+`Launcher.close()` only flips `isOpen` and calls `launcherContent.notifyClosed()` — it deliberately does **not** reset the active view. An earlier version called `launcherContent.reset(false)` on close, which synchronously swapped `commandLoader.sourceComponent` back to `AppView` (and cleared the search filter) **while the close fade was still on screen** — closing from clipboard/wallpaper mode visibly flashed the unfiltered AppView over the fading view.
+
+The reset isn't lost, it moved: `present()` already calls `launcherContent.reset()` synchronously on open, in the same event-frame as `isOpen = true`, so the swap-to-apps is never painted (the first rendered frame of the open animation is already the clean AppView). State is therefore cleaned at *open*, not at close — and the retained view stays visually stable through the fade-out.
+
+### 6.2 Why destroy-on-close is not the answer (and `dismiss()` is)
+
+The retained view keeps executing after close, so views with **live side effects** need a pause hook. WallpaperView is the motivating case: scrolling the carousel live-previews the centered wallpaper on the real desktop (`onCurrentIndexChanged` → `previewDebounce` → `MatusWallpaperService.startPreview`), and it used to rely on close-time destruction to stop/revert. Once close stopped destroying (§6.1), a flick + immediate close left the hidden carousel snapping and previewing wallpapers to an empty screen.
+
+Hence the optional `dismiss()` contract: `Launcher.close()` → `LauncherContent.notifyClosed()` → `item.dismiss()` if implemented. WallpaperView's `dismiss()` stops the debounce, reverts `MatusMatugenService.previewSourceIndex`, calls `stopPreview()`, and raises its `suspended` flag — `updatePreview()` early-returns while suspended, because the hidden ListView's snap animation keeps settling indexes for a few hundred ms and each settle would otherwise re-trigger the preview. `refresh()` (called on every open) clears the flag.
+
+Why not just switch the loader to `retainOnClose: false` and let destruction do all cleanup?
+
+*   **Nothing would be destroyed.** `Launcher` emits no `closeFinished`, so `MatusDestroyableLoader`'s `onCloseFinished → active = false` never fires — the instance stays loaded anyway, but `flush()` becomes a no-op (it early-returns unless `retainOnClose`), silently losing the sleep/screen-off memory flush. Strictly worse.
+*   **Emitting `closeFinished` correctly is impossible from `Launcher`.** It doesn't own its close animation — the fade is the loader's `opacity` Behavior plus the `revealProgress` slide, both in `DrawersContent`. A timed `Timer` in `close()` couples to `MatusMotion` durations and breaks silently when animation config changes (too early = the original flash returns as content vanishing mid-fade). The panels that legitimately use destroy-on-close (PowerMenu, `MatusConfirmPopup`) *own* their close animation and emit `closeFinished` from it.
+*   **Every open would pay full incubation.** With `asynchronous: true` and a cold loader, each open re-incubates Launcher + AppView mid-reveal: content pops in late and `DrawersContent.targetHeight` animates dock-height → `400` fallback → real height (the height-jump class of bugs the warm loader exists to prevent). The launcher is the most frequently toggled panel — cold opens are the wrong trade.
+
+### 6.3 Residency cost (why warm is not a RAM problem)
+
+What stays resident while closed: Launcher + AppView (sub-MB), plus the last command view if it was clipboard/wallpaper (a few MB of decoded 400px thumbnails worst case). Static — nothing grows while it sits. CPU/GPU is ~zero: the loader is `visible: opacity > 0.01`, so closed = no paint, and the views' only timers are debounces. The one transient (WallpaperView's post-close snap) runs a few hundred ms then stops, gated by `suspended`.
+
+The bounds are already wired: `MatusDestroyableLoader.flush()` frees the whole tree on sleep/screen-off, which is exactly when RAM matters. If a future view becomes a genuine hog, the lever is `launcherLoader.flush()` — not switching the loader to cold.
