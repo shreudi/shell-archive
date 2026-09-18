@@ -7,6 +7,7 @@ import Quickshell
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Shapes
+import qs.Components.Visual
 
 // Dashboard clock card content:
 // Oversized 9-sided M3 cookie analog clock with continuous ambient rotation,
@@ -364,11 +365,11 @@ Item {
 
         spacing: Math.round(4 * Theming.paddingMultiplier)
 
-        // Weekday pill
+        // Weekday pill — small calendar icon balances the label
         Rectangle {
             id: dayPill
 
-            implicitWidth: dayRow.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
+            implicitWidth: dayRow.implicitWidth + Math.round(16 * Theming.paddingMultiplier)
             implicitHeight: Math.round(28 * Theming.paddingMultiplier)
             radius: Theming.radiusPill
             color: Theming.withAlpha(Theming.primaryContainerOn, 0.12)
@@ -393,6 +394,14 @@ Item {
                 id: dayRow
 
                 anchors.centerIn: parent
+                spacing: Theming.spacingSm
+
+                MatusIcon {
+                    text: "calendar_today"
+                    color: Theming.primaryContainerOn
+                    font.pixelSize: Theming.fontSizeSmallie
+                    Layout.alignment: Qt.AlignVCenter
+                }
 
                 Text {
                     text: Qt.formatDate(systemClock.date, "dddd")
