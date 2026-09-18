@@ -112,41 +112,14 @@ Behavior on height {
 
 ## 4. Edge-Hugging Shapes
 
-Used for launcher drawers and panels that curve into the screen edge rather than using straight borders.
+Used for launcher drawers, popouts, and panels that curve into the screen edge rather than using straight borders.
 
-> **Consumer note:** For full concaved silhouettes (body + concave flare fillets — bar waterdrop, drawer, dock preview, connected popouts) use `MatusConcavedRect` (`Components/Visual/MatusConcavedRect.qml`). `RoundCorner` remains for standalone concave corners (e.g. `ScreenCorners`).
+> **Consumer note:** For full concaved silhouettes (body + concave flare fillets — bar waterdrop, drawer, dock preview, connected popouts) use `MatusConcavedRect` (`Components/Visual/MatusConcavedRect.qml`). `RoundCorner` (`Components/Visual/RoundCorner.qml`) remains for standalone concave corners (e.g. `ScreenCorners`, hugging popout extra corners).
 
-### 4.1 Path Structure (9 Segments Clockwise)
-1.  **Floor Start:** `PathMove` starting at `x = nomX - bulge`, `y = h` (extends below screen floor).
-2.  **Left Jelly Drop:** `PathCubic` curving from floor up to the left wall.
-3.  **Left Wall:** `PathLine` to top corner.
-4.  **Top-Left Corner:** `PathArc` with standard radius.
-5.  **Top Wall:** `PathLine` across.
-6.  **Top-Right Corner:** `PathArc` with standard radius.
-7.  **Right Wall:** `PathLine` down.
-8.  **Right Jelly Drop:** `PathCubic` curving from right wall down to screen floor.
-9.  **Floor Close:** `PathLine` closing the loop at `y = h`.
-
-### 4.2 Sizing and Offscreen Clipping Avoidance
-*   **Container Width:** Must be set to `contentWidth + bulgeStrength * 2` to prevent offscreen rendering clip.
-*   **Bulge Offset:** The nominal content starts at `x = bulgeStrength`.
-*   **Bounce Offset Compensation:** When a hugging panel has overshoot enabled and lifts off the floor, a gap appears at the bottom. Compensate by adding the overshoot offset to the shape's height:
-```qml
-readonly property real _bounceOffset: MatusConfig.animation.overshootEnabled
-    ? overshoot * MatusMotion.panelOvershootOffset : 0
-Shape {
-    property real h: container.height + container._bounceOffset
-}
-```
-
-### 4.3 Jelly Drop Bezier Coordinates
-Control points for the left curves are defined as:
-*   Start Point: `(nomX - bulge, h)`
-*   End Point: `(nomX, h - bulge * 0.8)`
-*   `control1X`: `nomX - (bulge * 0.5)` (Pulls horizontal entry)
-*   `control1Y`: `h`
-*   `control2X`: `nomX` (Locks curve flush with wall)
-*   `control2Y`: `h - (bulge * 0.2)`
+### 4.1 Silhouette Assembly via `MatusConcavedRect`
+*   **Body & Bleeds:** A central `ClippingRectangle` provides the main surface with outer rounded radii (`topLeftRadius`, `topRightRadius`, etc.). `connectLeft`/`connectRight` (1px) and `connectTop`/`connectBottom` (2px) extend the body into adjacent fillets and screen bezels to eliminate subpixel FBO antialiasing seams.
+*   **Flare Fillets:** Inverse quarter-circle fillets (`RoundCorner` delegates using `Shape.CurveRenderer`) sit at designated offsets to transition the panel into the screen border or parent bar.
+*   **Shared Layer Masking:** All shell background shapes render within the single unified `shellBackground` Item in `ShellBackgrounds.qml`, sharing one blur/drop-shadow pass without multi-layer FBO seams.
 
 ---
 
