@@ -117,6 +117,7 @@ Matushell/
 │   │   └── MaterialWatermark     # Decorative empty-state shape cluster
 │   └── Visual/               # Decorators & indicators
 │       ├── MatusCircularProgress   # M3-style circular progress indicator
+│       ├── MatusConcavedCard       # Single-silhouette concaved card (body + SDF concave fillets)
 │       ├── MatusDivider            # Thin visual divider line
 │       ├── MatusIcon               # Material Symbols icon text with variable-font axes
 │       ├── MatusLoadingIndicator   # Indeterminate M3 disjoint linear loading

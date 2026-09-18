@@ -1,5 +1,5 @@
 # Shared Components API Reference
-`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusFabMenu, MatusResetButton, MatusConnectedRow, ControlRow, QuickActionButton, ColorPaletteGrid, MatusColorSwatch, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusConnectedRect, MatusToggleRow, MatusStepperRow, MatusStepper, MatusWaveSlider, StyledTextInput, MatusSpinner, MaterialLoadingIndicator, MatusLoadingIndicator, MatusProgressIndicator, MatusDivider, MatusWavyDivider, MatusDetailHost, MatusConfirmPopup, MatusDestroyableLoader, BarPopout, BarPopoutBackground, MatusCenteredModal, MatusFloatingWindow, RoundCorner, MatusRipple, MatusMaskedImage, MatusCircularProgress, MatusOverlays, MaterialShape, MaterialWatermark, M3Shapes, qt6-m3shapes-git, M3 shapes, shape morph, PopAnim, SlideAnim, ShapeSettleAnim, FadeAnim, entrance animation, stagger, entrance preset, spacing jump, positioner slot drop, zero-height child, anti-snap floor, trailing slack, API`
+`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusFabMenu, MatusResetButton, MatusConnectedRow, ControlRow, QuickActionButton, ColorPaletteGrid, MatusColorSwatch, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusConnectedRect, MatusToggleRow, MatusStepperRow, MatusStepper, MatusWaveSlider, StyledTextInput, MatusSpinner, MaterialLoadingIndicator, MatusLoadingIndicator, MatusProgressIndicator, MatusDivider, MatusWavyDivider, MatusDetailHost, MatusConfirmPopup, MatusDestroyableLoader, BarPopout, BarPopoutBackground, MatusCenteredModal, MatusFloatingWindow, MatusConcavedCard, RoundCorner, MatusRipple, MatusMaskedImage, MatusCircularProgress, MatusOverlays, MaterialShape, MaterialWatermark, M3Shapes, qt6-m3shapes-git, M3 shapes, shape morph, PopAnim, SlideAnim, ShapeSettleAnim, FadeAnim, entrance animation, stagger, entrance preset, spacing jump, positioner slot drop, zero-height child, anti-snap floor, trailing slack, API`
 
 All shared components live under `Components/` and are imported via their subfolder module (e.g. `import qs.Components.Buttons`, `import qs.Components.Sliders`). They are organized into functional subfolders (`Animations/`, `Buttons/`, `Inputs/`, `Sliders/`, `Rows/`, `Overlays/`, `Osd/`, `Shapes/`, `Visual/`), each forming its own `qs.Components.<Subfolder>` module — no qmldir files, Quickshell synthesizes module names from directory paths. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
 
@@ -10,535 +10,639 @@ Bar-widget shells (`MatusBarWidget` family) and the bar popout host (`BarPopout`
 ## 1. Bar Widget Shells (`Modules/Bar/Components/`)
 
 ### 1.1 `MatusBarWidget`
+
 Base `MouseArea` for info-display bar widgets (Clock, Weather, SystemMonitor). Provides built-in hover handling and click forwarding. For pill-shaped widgets use `MatusBarPillWidget`, for icon-only widgets use `MatusBarIconWidget`.
 
 ### 1.2 `MatusBarPillWidget`
+
 Pill-shaped base container for status bar widgets (e.g., ControlCenterToggle, MediaPlayer, PowerProfileToggle).
-*   **Features:** Vertically centers items within `Theming.barPillHeight`, adding hover/click overlays and standard margins.
-*   **Naming family:** `MatusBarWidget` (base) → `MatusBarPillWidget` (pill variant) → `MatusBarIconWidget` (icon variant)
+
+- **Features:** Vertically centers items within `Theming.barPillHeight`, adding hover/click overlays and standard margins.
+- **Naming family:** `MatusBarWidget` (base) → `MatusBarPillWidget` (pill variant) → `MatusBarIconWidget` (icon variant)
 
 ### 1.3 `MatusBarIconWidget`
+
 Icon-only bar widget extending `MatusIconButton` with preset bar icon dimensions (`buttonSize: iconCircleSize * 0.82`, `iconSize: fontSizeNormal`). Used by SettingsToggle, ThemeToggle, IdleToggle, etc. No additional properties beyond `MatusIconButton`.
 
 ### 1.4 `MatusBarColorAnimation`
+
 Preset `ColorAnimation` root (fast-effects duration + curve) for the standard icon/color state transition used across bar widgets. Usage: `Behavior on color { MatusBarColorAnimation {} }`.
 
 ### 1.5 `MatusBarSection`
+
 `Repeater`-based bar section that dynamically loads widgets from a layout model array. The caller sets anchors (left/right/horizontalCenter) and `verticalCenter`.
-*   **Properties:**
-    *   `bar` (`var`): Must provide `isWidgetVisible(widgetId)` and `getWidgetUrl(widgetId)`.
-    *   `layout` (`var`, Default: `[]`): Array of widget ID strings (e.g., `["clock", "weather"]`).
-*   **Pattern:** Each entry is loaded via a `Loader` whose `active` property is gated by `bar.isWidgetVisible()` for hardware guards (e.g., hiding `powerProfileToggle` on desktops).
+
+- **Properties:**
+  - `bar` (`var`): Must provide `isWidgetVisible(widgetId)` and `getWidgetUrl(widgetId)`.
+  - `layout` (`var`, Default: `[]`): Array of widget ID strings (e.g., `["clock", "weather"]`).
+- **Pattern:** Each entry is loaded via a `Loader` whose `active` property is gated by `bar.isWidgetVisible()` for hardware guards (e.g., hiding `powerProfileToggle` on desktops).
 
 ### 1.6 `OsIcon` (bar widget)
+
 Bar widget that displays the OS/distro logo and fires the Launcher toggle. Lives in `Modules/Bar/Widgets/OsIcon.qml` (a bar widget, not a `Modules/Bar/Components/` primitive) and extends `MatusBarWidget`.
-*   **Modes:** Driven by `MatusConfig.osIconMode`:
-    *   `"auto"` — uses `MatusSystemService.osLogo`, which resolves from the `/etc/os-release` `LOGO=` field (space-separated list per spec; first token present in the icon theme wins, checked via `Quickshell.hasThemeIcon()`) at service-load time. The icon is tinted via `MultiEffect.colorization: 1` to `Theming.primary`.
-    *   `"custom"` — renders an image from `MatusConfig.osIconPath` (`~` expanded to `$HOME`). Full-color by default; enable `MatusConfig.osIconTint` to apply the same colorization pipeline as auto mode.
-    *   Fallback — Material Symbol `dvr` glyph (color `Theming.primary`) if no icon resolves in auto mode, or when custom mode has an empty path.
-*   **Config:** `MatusConfig.osIconMode` (`"auto"` default | `"custom"`), `MatusConfig.osIconPath` (path for custom mode; `""` default), `MatusConfig.osIconTint` (`false` default; applies theme colorization to custom icons).
-*   **Action:** Fires `MatusOverlays.toggleLauncher()` on click (see [§9 MatusOverlays](#9-related-matusoverlays-core-singleton)).
+
+- **Modes:** Driven by `MatusConfig.osIconMode`:
+  - `"auto"` — uses `MatusSystemService.osLogo`, which resolves from the `/etc/os-release` `LOGO=` field (space-separated list per spec; first token present in the icon theme wins, checked via `Quickshell.hasThemeIcon()`) at service-load time. The icon is tinted via `MultiEffect.colorization: 1` to `Theming.primary`.
+  - `"custom"` — renders an image from `MatusConfig.osIconPath` (`~` expanded to `$HOME`). Full-color by default; enable `MatusConfig.osIconTint` to apply the same colorization pipeline as auto mode.
+  - Fallback — Material Symbol `dvr` glyph (color `Theming.primary`) if no icon resolves in auto mode, or when custom mode has an empty path.
+- **Config:** `MatusConfig.osIconMode` (`"auto"` default | `"custom"`), `MatusConfig.osIconPath` (path for custom mode; `""` default), `MatusConfig.osIconTint` (`false` default; applies theme colorization to custom icons).
+- **Action:** Fires `MatusOverlays.toggleLauncher()` on click (see [§9 MatusOverlays](#9-related-matusoverlays-core-singleton)).
 
 ---
 
 ## 2. Buttons (`Components/Buttons/`)
 
 ### 2.1 `MatusButton`
+
 General-purpose action button that handles and animates its width dynamically.
-*   **Properties:**
-    *   `iconName` (`string`, Default: `""`): Material Symbols icon identifier.
-    *   `text` (`string`, Default: `""`): Label text.
-    *   `active` (`bool`, Default: `false`): Uses `primaryContainer` styling when active.
-    *   `showIcon` / `showText` (`bool`, Default: `true`): Visibility flags.
-    *   `textAlignment` (`int`, Default: `Text.AlignLeft`): Text layout alignment.
-    *   `buttonHeight` (`real`, Default: `40`): Component height.
-    *   `customColor` / `customTextColor` (`color`, Default: `null`): Custom overrides.
-*   **Signals:**
-    *   `clicked()`: Click event.
-*   **Layout Tip:** When distributing width evenly in a `RowLayout`, set `Layout.fillWidth: true` and `Layout.preferredWidth: 1` on each button.
+
+- **Properties:**
+  - `iconName` (`string`, Default: `""`): Material Symbols icon identifier.
+  - `text` (`string`, Default: `""`): Label text.
+  - `active` (`bool`, Default: `false`): Uses `primaryContainer` styling when active.
+  - `showIcon` / `showText` (`bool`, Default: `true`): Visibility flags.
+  - `textAlignment` (`int`, Default: `Text.AlignLeft`): Text layout alignment.
+  - `buttonHeight` (`real`, Default: `40`): Component height.
+  - `customColor` / `customTextColor` (`color`, Default: `null`): Custom overrides.
+- **Signals:**
+  - `clicked()`: Click event.
+- **Layout Tip:** When distributing width evenly in a `RowLayout`, set `Layout.fillWidth: true` and `Layout.preferredWidth: 1` on each button.
 
 ### 2.2 `MatusIconButton`
+
 Compact, icon-only circle button. Inherits standard hover overlays and ripple effects.
-*   **Properties:**
-    *   `iconName` (`string`, Default: `""`): Material Symbols icon identifier.
-    *   `active` (`bool`, Default: `false`): Toggles between active (`primaryContainer` background) and inactive styling.
-    *   `restShape` (`enum`, Default: `MaterialShape.Shape.Circle`): Shape at rest.
-    *   `morphShape` (`enum`, Default: `MaterialShape.Shape.Cookie9Sided`): Shape shown when hover/active (`showCookie`). Behavior is derived from the pair: differing shapes play the plugin's shape morph + spring leap on engage; equal shapes keep one steady shape and spring-leap on every `showCookie` engage (e.g. hover while inactive). Any of the 35 `MaterialShape.Shape` values composes freely (e.g. `Sunny`, `Clover8Leaf`).
-    *   `engage` (`enum`, Default: `MatusIconButton.Engage.Leap`): `Leap` plays the spring-leap rotation on every showCookie engage; `Morph` skips the rotation and keeps only the plugin's 350ms shape morph — for surfaces where the spin reads as noise (FAB menus).
-    *   `leapOnActiveHover` (`bool`, Default: `false`): Active buttons never see a `showCookie` edge on hover, so hovering them is silent by default (rows, CC). Opt in to replay the spring leap on hover-enter while active (bar icon widgets).
-    *   Leap coalescing: `triggerLeap()` is a no-op while a previous leap is still settling (~550ms) — backend properties that bounce their enabled-state (NM's rfkill-coupled `wifiEnabled`, see [gotchas §15](../constraints/gotchas.md)) produce echo rising edges that must not double-spin the button. The shape morph itself still plays independently (plugin-driven), so state stays honest.
-    *   `buttonSize` (`int`, Default: `Theming.iconCircleSize`): Circle background diameter.
-    *   `iconSize` (`int`, Default: `Theming.iconSizeSm`): Size of the inner icon.
-    *   `iconColor` (`color`, Default: `root.active ? Theming.primaryContainerOn : Theming.primary`): Dynamic color for the inner icon when not filled. Can be overridden (e.g., inside `MatusBarIconWidget` to bind to bar config).
-    *   `spinning` (`bool`, Default: `false`): Rotates the icon infinitely when active.
-*   **Signals:**
-    *   `clicked()`: Click event.
+
+- **Properties:**
+  - `iconName` (`string`, Default: `""`): Material Symbols icon identifier.
+  - `active` (`bool`, Default: `false`): Toggles between active (`primaryContainer` background) and inactive styling.
+  - `restShape` (`enum`, Default: `MaterialShape.Shape.Circle`): Shape at rest.
+  - `morphShape` (`enum`, Default: `MaterialShape.Shape.Cookie9Sided`): Shape shown when hover/active (`showCookie`). Behavior is derived from the pair: differing shapes play the plugin's shape morph + spring leap on engage; equal shapes keep one steady shape and spring-leap on every `showCookie` engage (e.g. hover while inactive). Any of the 35 `MaterialShape.Shape` values composes freely (e.g. `Sunny`, `Clover8Leaf`).
+  - `engage` (`enum`, Default: `MatusIconButton.Engage.Leap`): `Leap` plays the spring-leap rotation on every showCookie engage; `Morph` skips the rotation and keeps only the plugin's 350ms shape morph — for surfaces where the spin reads as noise (FAB menus).
+  - `leapOnActiveHover` (`bool`, Default: `false`): Active buttons never see a `showCookie` edge on hover, so hovering them is silent by default (rows, CC). Opt in to replay the spring leap on hover-enter while active (bar icon widgets).
+  - Leap coalescing: `triggerLeap()` is a no-op while a previous leap is still settling (~550ms) — backend properties that bounce their enabled-state (NM's rfkill-coupled `wifiEnabled`, see [gotchas §15](../constraints/gotchas.md)) produce echo rising edges that must not double-spin the button. The shape morph itself still plays independently (plugin-driven), so state stays honest.
+  - `buttonSize` (`int`, Default: `Theming.iconCircleSize`): Circle background diameter.
+  - `iconSize` (`int`, Default: `Theming.iconSizeSm`): Size of the inner icon.
+  - `iconColor` (`color`, Default: `root.active ? Theming.primaryContainerOn : Theming.primary`): Dynamic color for the inner icon when not filled. Can be overridden (e.g., inside `MatusBarIconWidget` to bind to bar config).
+  - `spinning` (`bool`, Default: `false`): Rotates the icon infinitely when active.
+- **Signals:**
+  - `clicked()`: Click event.
 
 ### 2.3 `MatusResetButton`
+
 Reset-to-default circular button. Typically rendered alongside sliders or config fields. Size is `iconCircleSize * 0.75`. Extends `MatusIconButton`. Shows only when `isModified` is true, dims when not hovered.
 
 ### 2.4 `MatusConnectedButton`
+
 M3 connected segmented button group. Used for mutually exclusive mode selections (e.g., Float vs. Connected).
-*   **Properties:**
-    *   `model` (`var`, Default: `[]`): Array of strings or objects.
-    *   `currentIndex` (`int`, Default: `0`): Selected segment index.
-*   **Signals:**
-    *   `selected(int index)`: Emitted on selection.
-*   **Pattern:** Segments are separated by color tiering, and selected states ripple and alter their radius dynamically to form pill ends.
+
+- **Properties:**
+  - `model` (`var`, Default: `[]`): Array of strings or objects.
+  - `currentIndex` (`int`, Default: `0`): Selected segment index.
+- **Signals:**
+  - `selected(int index)`: Emitted on selection.
+- **Pattern:** Segments are separated by color tiering, and selected states ripple and alter their radius dynamically to form pill ends.
 
 ### 2.5 `MatusToggleSwitch`
+
 Animated M3 switch. Used for boolean states inside rows.
 
 ### 2.6 `MatusSplitButton`
+
 M3 split button — a pill segmented into a left "action/active display" half and a right chevron half that toggles a flyout menu. Used by the Hub wallpaper picker (folder selector, scheme-type selector) and anywhere a dropdown needs to also show the current value inline.
-*   **Properties:**
-    *   `model` (`var`, Default: `[]`): Array of strings or `{text, icon, value, activeText, activeIcon}` objects. `activeText`/`activeIcon` override what the left half shows when that item is selected (useful for shortening long labels in the compact display).
-    *   `currentIndex` (`int`, Default: `0`): Selected entry.
-    *   `type` (`enum`, Default: `MatusSplitButton.Type.Filled`): `Filled` (`primary` background) or `Tonal` (`secondaryContainer`).
-    *   `mode` (`enum`, Default: `MatusSplitButton.Mode.TextAndIcon`): `TextAndIcon`, `TextOnly`, `IconOnly` — gates whether icon, text, or both show in the left half.
-    *   `menuOnTop` (`bool`, Default: `false`): When `true`, the flyout opens above the button instead of below.
-    *   `leftOpensMenu` (`bool`, Default: `true`): When `true`, clicking the left half also toggles the menu (pure dropdown behavior). When `false`, the left half only emits `actionClicked()` and the chevron is the sole way to open the menu (true split semantics).
-    *   `menuWidth` (`real`, Default: `0`): `0` = auto-size to the widest menu item (with a 200px floor). Caller can override for wider/clamped content.
-    *   `customWidth` (`real`, Default: `0`): When `> 0`, the whole button adopts this width (left half fills remaining space, text elides); `0` = auto-size to content.
-    *   `buttonHeight` / `fontSize` / `iconSize` (`real`): Sizing knobs.
-    *   `expanded` (`bool`, Default: `false`): Flyout open state (two-way).
-*   **Signals:**
-    *   `selected(int index)`: Emitted on menu item click; `expanded` is reset to `false` automatically.
-    *   `actionClicked()`: Emitted on left-half click (only meaningful when `leftOpensMenu: false`).
-*   **Flyout architecture:** The menu is gated by a `Loader { active: expanded }` and reparents to `rightHalf.QsWindow.contentItem` on construction. Two reasons: (1) the parent binding must not fire during the host `PanelWindow`'s tree-walk — reparenting mid-walk triggers a recursive `refWindow` segfault; loading only after `expanded` flips guarantees the window is fully constructed. (2) Reparenting escapes inner clip (e.g. when the button lives inside a `Flickable`, the menu must overlay the scrollable area). A `TransformWatcher` (`rightHalf.QsWindow.contentItem` ↔ `rightHalf`) re-evaluates the menu's `x`/`y` bindings on scroll, layout reflow, and window resize, keeping it pinned to the chevron. Full-screen dismiss `MouseArea` closes on any click.
-*   **Auto-width:** A hidden `Text` (the "widest measurer") scans `model` once and contributes `_measuredContentWidth`; the effective card width is `max(implicitWidth, _measuredContentWidth, 200)`. This avoids a per-item hidden Repeater (a deliberate v1 simplification — proper text-metric measurement would need one; switch if the floor becomes limiting).
-*   **Morph:** Chevron rotates 180° on expand (`MatusMotion.durationDefaultSpatial`); the right half's inner corners morph from `radiusTrack` to full pill (`MatusMotion.durationShort3`, `MatusMotion.curveStandardDecel`) for the connected Caelestia detail.
+
+- **Properties:**
+  - `model` (`var`, Default: `[]`): Array of strings or `{text, icon, value, activeText, activeIcon}` objects. `activeText`/`activeIcon` override what the left half shows when that item is selected (useful for shortening long labels in the compact display).
+  - `currentIndex` (`int`, Default: `0`): Selected entry.
+  - `type` (`enum`, Default: `MatusSplitButton.Type.Filled`): `Filled` (`primary` background) or `Tonal` (`secondaryContainer`).
+  - `mode` (`enum`, Default: `MatusSplitButton.Mode.TextAndIcon`): `TextAndIcon`, `TextOnly`, `IconOnly` — gates whether icon, text, or both show in the left half.
+  - `menuOnTop` (`bool`, Default: `false`): When `true`, the flyout opens above the button instead of below.
+  - `leftOpensMenu` (`bool`, Default: `true`): When `true`, clicking the left half also toggles the menu (pure dropdown behavior). When `false`, the left half only emits `actionClicked()` and the chevron is the sole way to open the menu (true split semantics).
+  - `menuWidth` (`real`, Default: `0`): `0` = auto-size to the widest menu item (with a 200px floor). Caller can override for wider/clamped content.
+  - `customWidth` (`real`, Default: `0`): When `> 0`, the whole button adopts this width (left half fills remaining space, text elides); `0` = auto-size to content.
+  - `buttonHeight` / `fontSize` / `iconSize` (`real`): Sizing knobs.
+  - `expanded` (`bool`, Default: `false`): Flyout open state (two-way).
+- **Signals:**
+  - `selected(int index)`: Emitted on menu item click; `expanded` is reset to `false` automatically.
+  - `actionClicked()`: Emitted on left-half click (only meaningful when `leftOpensMenu: false`).
+- **Flyout architecture:** The menu is gated by a `Loader { active: expanded }` and reparents to `rightHalf.QsWindow.contentItem` on construction. Two reasons: (1) the parent binding must not fire during the host `PanelWindow`'s tree-walk — reparenting mid-walk triggers a recursive `refWindow` segfault; loading only after `expanded` flips guarantees the window is fully constructed. (2) Reparenting escapes inner clip (e.g. when the button lives inside a `Flickable`, the menu must overlay the scrollable area). A `TransformWatcher` (`rightHalf.QsWindow.contentItem` ↔ `rightHalf`) re-evaluates the menu's `x`/`y` bindings on scroll, layout reflow, and window resize, keeping it pinned to the chevron. Full-screen dismiss `MouseArea` closes on any click.
+- **Auto-width:** A hidden `Text` (the "widest measurer") scans `model` once and contributes `_measuredContentWidth`; the effective card width is `max(implicitWidth, _measuredContentWidth, 200)`. This avoids a per-item hidden Repeater (a deliberate v1 simplification — proper text-metric measurement would need one; switch if the floor becomes limiting).
+- **Morph:** Chevron rotates 180° on expand (`MatusMotion.durationDefaultSpatial`); the right half's inner corners morph from `radiusTrack` to full pill (`MatusMotion.durationShort3`, `MatusMotion.curveStandardDecel`) for the connected Caelestia detail.
 
 ### 2.7 `MatusFabMenu`
+
 Circular FAB that expands a vertical stack of pill action items above it (M3 speed dial). The component's footprint stays **fab-sized** — the menu floats as an overlay pinned to the FAB's right edge (items grow leftward), so consumers embedding it in sized surfaces (e.g. a masked `PanelWindow`) must reserve `menuWidth`/`menuHeight` space themselves. The FAB itself is a `MatusIconButton` (`Engage.Morph`, Circle→Square shape morph, M3 state-layer hover).
-*   **Properties:**
-    *   `model` (`var`, Default: `[]`): Array of `{ icon, label }` objects.
-    *   `expanded` (`bool`, Default: `false`): Open state (two-way) — the FAB toggles it; hosts write `false` to force-close (e.g. when a panel hides).
-    *   `fabSize` (`int`, Default: `48 * paddingMultiplier`): FAB circle diameter.
-    *   `itemHeight` (`int`, Default: `38 * paddingMultiplier`): Menu pill height.
-    *   `buttonSize` (`enum`, Default: `MatusButton.Size.M`): Item `MatusButton` size preset.
-    *   `restShape` / `morphShape` (`enum`, Default: `Circle` / `Square`): FAB shape at rest and its morph target while engaged/expanded.
-    *   `menuWidth` / `menuHeight` (`real`, readonly): Menu overlay extents for consumer-side reservation.
-*   **Signals:**
-    *   `selected(int index)`: Emitted on item click; `expanded` resets to `false` automatically.
-*   **Items:** Each entry is a `MatusButton` (filled: `primary` / `primaryOn`, content-hugging, right-pinned within the column) with the standard state-layer hover/press and ripple feedback. Staggered fade + slide plays on expand/collapse.
-*   **Menu gating:** The menu column is opacity/translate-gated with `enabled: expanded` for input — never `visible`-gated. Positioners/Layouts drop invisible children, which would collapse the reserved height mid-animation.
+
+- **Properties:**
+  - `model` (`var`, Default: `[]`): Array of `{ icon, label }` objects.
+  - `expanded` (`bool`, Default: `false`): Open state (two-way) — the FAB toggles it; hosts write `false` to force-close (e.g. when a panel hides).
+  - `fabSize` (`int`, Default: `48 * paddingMultiplier`): FAB circle diameter.
+  - `itemHeight` (`int`, Default: `38 * paddingMultiplier`): Menu pill height.
+  - `buttonSize` (`enum`, Default: `MatusButton.Size.M`): Item `MatusButton` size preset.
+  - `restShape` / `morphShape` (`enum`, Default: `Circle` / `Square`): FAB shape at rest and its morph target while engaged/expanded.
+  - `menuWidth` / `menuHeight` (`real`, readonly): Menu overlay extents for consumer-side reservation.
+- **Signals:**
+  - `selected(int index)`: Emitted on item click; `expanded` resets to `false` automatically.
+- **Items:** Each entry is a `MatusButton` (filled: `primary` / `primaryOn`, content-hugging, right-pinned within the column) with the standard state-layer hover/press and ripple feedback. Staggered fade + slide plays on expand/collapse.
+- **Menu gating:** The menu column is opacity/translate-gated with `enabled: expanded` for input — never `visible`-gated. Positioners/Layouts drop invisible children, which would collapse the reserved height mid-animation.
 
 ### 2.8 `QuickActionButton` (CC-local — `Modules/Bar/Popout/ControlCenter/Components/`)
+
 quick-action button tile for the CC quick-actions grid: a 56px tile whose radius morphs pill → squarish (`16 * radiusMultiplier`) on active → tighter on press (fast-spatial curve), paired with a `MatusIcon` FILL-axis flip — filled glyph on the `primary` tile when active, outlined glyph on the neutral `surfaceContainerHigh` tile when off. Icon is `anchors.centerIn` anchored (no `MatusButton` reuse — that component's icon container hugs the left when text is hidden).
-*   **Properties:** `iconName` (`string`, active-state glyph), `offIconName` (`string`, Default: `""` — distinct inactive glyph like `volume_off`; falls back to `iconName` so single-glyph toggles like `coffee` flip fill only), `active` (`bool`), `buttonHeight` (`real`, Default: `56 * paddingMultiplier`), `iconSize` (`real`, Default: `Theming.iconSizeXl`).
-*   **Signals:** `clicked()`.
-*   **Feedback:** hover/press scrim (MatusButton's `stateOpacity` pattern) + `MatusRipple` (`primaryOn` ripple on active tiles).
+
+- **Properties:** `iconName` (`string`, active-state glyph), `offIconName` (`string`, Default: `""` — distinct inactive glyph like `volume_off`; falls back to `iconName` so single-glyph toggles like `coffee` flip fill only), `active` (`bool`), `buttonHeight` (`real`, Default: `56 * paddingMultiplier`), `iconSize` (`real`, Default: `Theming.iconSizeXl`).
+- **Signals:** `clicked()`.
+- **Feedback:** hover/press scrim (MatusButton's `stateOpacity` pattern) + `MatusRipple` (`primaryOn` ripple on active tiles).
 
 ### 2.9 `MatusColorSwatch` (shared — `Components/Visual/`)
+
 3-segment color swatch circle: top = first color, bottom-left = second, bottom-right = third (scheme tiles: primary / primaryContainer / surfaceContainer; source-color tiles: raw source / primaryContainer / surfaceContainer for that index). While the trio is still generating (background dry runs) it falls back to a full circle of the first color; an empty array paints nothing. Promoted out of Hub when the launcher wallpaper carousel started using it for its source-colour dock.
-*   **Properties:** `colors` (`var`, hex color array — `[]` paints nothing, `<3` entries render a full circle of the first entry, `3` entries render the segments).
-*   **Size:** `56 * paddingMultiplier` square by default; override `width` at the use site.
-*   **Tile chrome:** provided by `GridTile` (§2.10) — consumers inject the swatch as content.
+
+- **Properties:** `colors` (`var`, hex color array — `[]` paints nothing, `<3` entries render a full circle of the first entry, `3` entries render the segments).
+- **Size:** `56 * paddingMultiplier` square by default; override `width` at the use site.
+- **Tile chrome:** provided by `GridTile` (§2.10) — consumers inject the swatch as content.
 
 ### 2.10 `GridTile` (Hub-local — `Modules/Hub/Components/`)
+
 Clickable tile chrome shared by the Style page pickers (theme-mode tiles, scheme-type tiles, source-color tiles): press radius morph to `8 * radiusMultiplier`, hover 1.02 scale lift, state scrim over the active/inactive tile color, `MatusRipple`, hover cursor. Content renders above the scrim/ripple, below click handling.
-*   **Properties:** `active` (switches tile to `primary`/`primaryOn`), `clickEnabled` (source-color tiles disable while `swatchFor(index)` is still empty — loading/failed run).
-*   **Content:** default property aliased into a full-bleed content `Item`; consumers lay out their own content (`anchors.centerIn: parent` targets the content item). Emit `clicked()` on tap.
+
+- **Properties:** `active` (switches tile to `primary`/`primaryOn`), `clickEnabled` (source-color tiles disable while `swatchFor(index)` is still empty — loading/failed run).
+- **Content:** default property aliased into a full-bleed content `Item`; consumers lay out their own content (`anchors.centerIn: parent` targets the content item). Emit `clicked()` on tap.
 
 ### 2.11 `ColorPaletteGrid` (Hub-local — `Modules/Hub/Components/`)
+
 Shared swatch-palette picker: optional header row (`MatusConnectedRow`) + `MatusConnectedRect` holding one `Grid` of `GridTile`+`MatusColorSwatch` tiles. Collapses the per-site tile-width math (`(grid.width - (n-1) * spacing) / n` from `model.length`). Consumers bind `model` + `currentKey` and handle `picked`; used by the visualiser palette grid and the pixel/stacked clock role pickers in BackgroundWidgetsSettings, plus the matugen scheme-type grid (columns: 5, live dry-run trios) in ThemeSettings.
-*   **Model contract:** entries of `{ text, value, colors }` — `colors` is 1–3 role colors; `MatusColorSwatch` renders the shape (single circle, split pair, trio). Bind `Theming.singleRoles` (clock digit/label colors) or `Theming.pairRoles` (visualiser gradients) — both slices of the one `Theming.pickableRoles` registry, rebuilt live on recolors. A trio slice slots in the same way for future flat-row consumers (matugen's scheme/source pickers stay on their own runtime-trio grid layouts).
-*   **Properties:** `model` (`var`), `currentKey` (`string` — drives tile `active`), `columns` (`int`, Default: `0` — all tiles on one row; otherwise the grid wraps every N tiles, each extra row adding a fixed tile-row height), `first`/`last` (`bool`, forwarded to the connected-group edges; the header consumes `first` when present), `iconName`/`title`/`subtitle` (`string` — header row; omitted/empty `title` renders swatches only), `enabled` inherits down so whole grids dim as one unit.
-*   **Signals:** `picked(string value)`.
+
+- **Model contract:** entries of `{ text, value, colors }` — `colors` is 1–3 role colors; `MatusColorSwatch` renders the shape (single circle, split pair, trio). Bind `Theming.singleRoles` (clock digit/label colors) or `Theming.pairRoles` (visualiser gradients) — both slices of the one `Theming.pickableRoles` registry, rebuilt live on recolors. A trio slice slots in the same way for future flat-row consumers (matugen's scheme/source pickers stay on their own runtime-trio grid layouts).
+- **Properties:** `model` (`var`), `currentKey` (`string` — drives tile `active`), `columns` (`int`, Default: `0` — all tiles on one row; otherwise the grid wraps every N tiles, each extra row adding a fixed tile-row height), `first`/`last` (`bool`, forwarded to the connected-group edges; the header consumes `first` when present), `iconName`/`title`/`subtitle` (`string` — header row; omitted/empty `title` renders swatches only), `enabled` inherits down so whole grids dim as one unit.
+- **Signals:** `picked(string value)`.
 
 ---
 
 ## 3. Sliders (`Components/Sliders/`)
 
 ### 3.1 `MatusSlider`
+
 Material 3 Android-style slider component.
-*   **Properties:**
-    *   `variant` (`enum`, Options: `XXS`, `XS`, `S`, `M`): Controls track height and handle size.
-    *   `active` (`bool`, Default: `true`): Inactive switches to `outlineVariant` styling.
-    *   `icon` (`string`, Default: `""`): Icon identifier.
-    *   `iconMode` (`enum`, Options: `None`, `Inset`): `Inset` pins the icon inside the track start.
-    *   `iconClickable` (`bool`, Default: `false`): Toggles click detection on the track icon.
-    *   `from` / `to` / `value` / `stepSize` (`real`): Slider bounds.
-    *   `updateOnRelease` (`bool`, Default: `false`): If true, `sliderValueChanged` signal fires ONLY on mouse release. Continuous updates still occur visually during drag.
-*   **Signals:**
-    *   `sliderValueChanged(int newValue)`: Value update event.
-    *   `iconClicked()`: Emitted when the track icon is clicked.
+
+- **Properties:**
+  - `variant` (`enum`, Options: `XXS`, `XS`, `S`, `M`): Controls track height and handle size.
+  - `active` (`bool`, Default: `true`): Inactive switches to `outlineVariant` styling.
+  - `icon` (`string`, Default: `""`): Icon identifier.
+  - `iconMode` (`enum`, Options: `None`, `Inset`): `Inset` pins the icon inside the track start.
+  - `iconClickable` (`bool`, Default: `false`): Toggles click detection on the track icon.
+  - `from` / `to` / `value` / `stepSize` (`real`): Slider bounds.
+  - `updateOnRelease` (`bool`, Default: `false`): If true, `sliderValueChanged` signal fires ONLY on mouse release. Continuous updates still occur visually during drag.
+- **Signals:**
+  - `sliderValueChanged(int newValue)`: Value update event.
+  - `iconClicked()`: Emitted when the track icon is clicked.
 
 ### 3.2 `MatusSliderRow` (`Components/Rows/`)
+
 Hub settings row bundling an icon, title/subtitle, live value label, and reset button around a `MatusSlider`. Owns its background via `MatusConnectedRect` grouping (`first`/`last`/`connected`).
-*   **Layout Heights:**
-    *   `Title` mode: Hardcoded to `Theming.rowHeightSliderTall` (60px).
-    *   `TitleSubtitle` mode: Hardcoded to `Theming.rowHeightSliderXtall` (82px).
-*   **Properties:** Inherits core `MatusSlider` parameters, adding `title`, `subtitle`, `mode`, `unit` (e.g., `"%"`), `defaultValue` (shows reset button when customized), `updateOnRelease`, and `sliderVariant` (default XXS).
-*   **CC note:** The Control Center uses its own module-local `SliderRow` (`Modules/Bar/Popout/ControlCenter/Components/`) — compact height, inset track icon, fixed 0–100% range, and an expandable warm detail viewport. The global row deliberately carries none of that; keep Hub-only features here and CC-only features there.
+
+- **Layout Heights:**
+  - `Title` mode: Hardcoded to `Theming.rowHeightSliderTall` (60px).
+  - `TitleSubtitle` mode: Hardcoded to `Theming.rowHeightSliderXtall` (82px).
+- **Properties:** Inherits core `MatusSlider` parameters, adding `title`, `subtitle`, `mode`, `unit` (e.g., `"%"`), `defaultValue` (shows reset button when customized), `updateOnRelease`, and `sliderVariant` (default XXS).
+- **CC note:** The Control Center uses its own module-local `SliderRow` (`Modules/Bar/Popout/ControlCenter/Components/`) — compact height, inset track icon, fixed 0–100% range, and an expandable warm detail viewport. The global row deliberately carries none of that; keep Hub-only features here and CC-only features there.
 
 ### 3.3 `MatusWaveSlider`
+
 Specialized media player seek bar inspired by Caelestia's `StyledSlider`: `[filled wave | handle pill | tapered remaining track | end cap dot]`. The wave is the filled portion (left of the handle); the track is a separate tapered `Rectangle` to the right of the handle that thins to a point as it shrinks, with a fading end-cap dot at the far right.
-*   **Rendering:** Uses `Canvas` (QML 2D context, CPU-rasterized). The sine wave stroke, left outer-radius cap, and right inner-radius cap are all drawn in a **single `onPaint` pass** — no inter-element boundaries, no clip mismatches, no y-sample discrepancies between the stroke end and the cap. `requestPaint()` is called on each animated property change (`_waveProgress`, `_filledWidth`, `currentAmp`, `activeLineWidth`, `fillColor`); when paused the animation stops and zero per-frame repaints occur. `canvasSize` is set to physical pixels (`width*dpr × height*dpr`) with a `scale(dpr,dpr)` transform so HiDPI rendering matches the `snap()` convention used throughout the component. Note: the prior design intent was `Shape`+`PathSvg`+`CurveRenderer` with a build-once/slide-via-_waveOffsetX approach, but the implementation had regressed to a per-frame path rebuild (`on_WaveProgressChanged: buildDynamicWave()`), causing visible CurveRenderer re-tessellation jitter (the "wave shake"). Canvas was chosen instead because it renders both caps in one paint context (eliminating the seam between the stroke and the separate trailing-cap Rectangle), and per-frame Canvas rasterization at this region size is negligible.
-*   **Caelestia design port:** Amplitude is relative to `lineWidth` (`amplitude = lineWidth * amplitudeMultiplier`, default 0.5 — wave height equals stroke width). Wavelength is derived from `frequency` (cycles across full slider width) so the wave count stays consistent regardless of slider width. A trailing cap dot at the fill boundary simulates Caelestia's `QPainter` RoundCap leading edge.
-*   **Core Feature:** Decouples mouse dragging from backend writes. The local `_pos` drives the visual 1:1 during drag (spring disabled); `seekRequested` fires only on release, then the spring re-enables so the handle settles if the player snaps to a different position.
-*   **Pause behavior:** Flattens on pause — `currentAmp` animates to `0` via `OutCubic` Behavior, the wave gracefully collapses to a flat line. Phase `NumberAnimation` also stops (`running` gated on `isPlaying`). Note: original Caelestia `StyledSlider` freezes the wave shape instead; the flatten approach was chosen as the current Matushell behaviour.
-*   **Properties:**
-    *   `value` / `from` / `to` (`real`, Defaults: `0` / `0` / `100`): Absolute seek range (kept caller-compatible; normalized internally).
-    *   `isPlaying` (`bool`): Drives the phase animation and flatten-on-pause behavior.
-    *   `seekEnabled` (`bool`, Default: `true`): Gates the drag interaction.
-    *   `frequency` (`int`, Default: `7`): Number of complete wave cycles across the slider width. Drives `wavelength` derivation.
-    *   `amplitudeMultiplier` (`real`, Default: `0.35`): Amplitude as a fraction of `lineWidth` (Caelestia convention). `amplitude = lineWidth * amplitudeMultiplier`.
-    *   `lineWidth` (`real`, Default: `16 * Theming.paddingMultiplier`): Wave stroke + track thickness. Overridable; `amplitude`/`activeLineWidth` derive from it.
-    *   `trackColor` / `fillColor` / `playheadColor` / `stopColor` (`color`): Defaults `secondaryContainerHighest` (with `layerTransparency + 0.1`), `primary`, `primary`, `primary`.
-*   **Geometry** (fixed Figma-spec values × `Theming` multipliers — no variant system):
-    *   Track: `lineWidth` 16, `_trackHeight` 16 (× `paddingMultiplier`); radii `_trackOuterRadius` 8 / `_trackInnerRadius` 2 (× `paddingMultiplier`, asymmetric).
-    *   Handle: `_handleWidth` 4 (× `paddingMultiplier`); heights `_handleBaseHeight` 44 / `_handleHoverHeight` 48 / `_handlePressHeight` 52 (× `paddingMultiplier`).
-    *   Gap: `_handleGap` 6 (× `spacingMultiplier`).
-*   **Derived math:** `amplitude = lineWidth * amplitudeMultiplier`; `wavelength = effectiveWidth / frequency` (adapts to slider width); `currentAmp = isPlaying ? amplitude : 0` (flattens on pause); `activeLineWidth = isPlaying ? lineWidth * 0.6 : lineWidth` (wave stroke renders thinner than track while waving, matches when paused).
-*   **Signals:**
-    *   `seekRequested(real position)`: Fires on drag release with the absolute position (`from + fraction * (to - from)`).
-*   **Handle:** Pill that grows on press (44→48 hover→52 px base heights, × `paddingMultiplier`). Positioned after the filled wave + gap (stays in-bounds at edges).
+
+- **Rendering:** Uses `Canvas` (QML 2D context, CPU-rasterized). The sine wave stroke, left outer-radius cap, and right inner-radius cap are all drawn in a **single `onPaint` pass** — no inter-element boundaries, no clip mismatches, no y-sample discrepancies between the stroke end and the cap. `requestPaint()` is called on each animated property change (`_waveProgress`, `_filledWidth`, `currentAmp`, `activeLineWidth`, `fillColor`); when paused the animation stops and zero per-frame repaints occur. `canvasSize` is set to physical pixels (`width*dpr × height*dpr`) with a `scale(dpr,dpr)` transform so HiDPI rendering matches the `snap()` convention used throughout the component. Note: the prior design intent was `Shape`+`PathSvg`+`CurveRenderer` with a build-once/slide-via-_waveOffsetX approach, but the implementation had regressed to a per-frame path rebuild (`on_WaveProgressChanged: buildDynamicWave()`), causing visible CurveRenderer re-tessellation jitter (the "wave shake"). Canvas was chosen instead because it renders both caps in one paint context (eliminating the seam between the stroke and the separate trailing-cap Rectangle), and per-frame Canvas rasterization at this region size is negligible.
+- **Caelestia design port:** Amplitude is relative to `lineWidth` (`amplitude = lineWidth * amplitudeMultiplier`, default 0.5 — wave height equals stroke width). Wavelength is derived from `frequency` (cycles across full slider width) so the wave count stays consistent regardless of slider width. A trailing cap dot at the fill boundary simulates Caelestia's `QPainter` RoundCap leading edge.
+- **Core Feature:** Decouples mouse dragging from backend writes. The local `_pos` drives the visual 1:1 during drag (spring disabled); `seekRequested` fires only on release, then the spring re-enables so the handle settles if the player snaps to a different position.
+- **Pause behavior:** Flattens on pause — `currentAmp` animates to `0` via `OutCubic` Behavior, the wave gracefully collapses to a flat line. Phase `NumberAnimation` also stops (`running` gated on `isPlaying`). Note: original Caelestia `StyledSlider` freezes the wave shape instead; the flatten approach was chosen as the current Matushell behaviour.
+- **Properties:**
+  - `value` / `from` / `to` (`real`, Defaults: `0` / `0` / `100`): Absolute seek range (kept caller-compatible; normalized internally).
+  - `isPlaying` (`bool`): Drives the phase animation and flatten-on-pause behavior.
+  - `seekEnabled` (`bool`, Default: `true`): Gates the drag interaction.
+  - `frequency` (`int`, Default: `7`): Number of complete wave cycles across the slider width. Drives `wavelength` derivation.
+  - `amplitudeMultiplier` (`real`, Default: `0.35`): Amplitude as a fraction of `lineWidth` (Caelestia convention). `amplitude = lineWidth * amplitudeMultiplier`.
+  - `lineWidth` (`real`, Default: `16 * Theming.paddingMultiplier`): Wave stroke + track thickness. Overridable; `amplitude`/`activeLineWidth` derive from it.
+  - `trackColor` / `fillColor` / `playheadColor` / `stopColor` (`color`): Defaults `secondaryContainerHighest` (with `layerTransparency + 0.1`), `primary`, `primary`, `primary`.
+- **Geometry** (fixed Figma-spec values × `Theming` multipliers — no variant system):
+  - Track: `lineWidth` 16, `_trackHeight` 16 (× `paddingMultiplier`); radii `_trackOuterRadius` 8 / `_trackInnerRadius` 2 (× `paddingMultiplier`, asymmetric).
+  - Handle: `_handleWidth` 4 (× `paddingMultiplier`); heights `_handleBaseHeight` 44 / `_handleHoverHeight` 48 / `_handlePressHeight` 52 (× `paddingMultiplier`).
+  - Gap: `_handleGap` 6 (× `spacingMultiplier`).
+- **Derived math:** `amplitude = lineWidth * amplitudeMultiplier`; `wavelength = effectiveWidth / frequency` (adapts to slider width); `currentAmp = isPlaying ? amplitude : 0` (flattens on pause); `activeLineWidth = isPlaying ? lineWidth * 0.6 : lineWidth` (wave stroke renders thinner than track while waving, matches when paused).
+- **Signals:**
+  - `seekRequested(real position)`: Fires on drag release with the absolute position (`from + fraction * (to - from)`).
+- **Handle:** Pill that grows on press (44→48 hover→52 px base heights, × `paddingMultiplier`). Positioned after the filled wave + gap (stays in-bounds at edges).
 
 ---
 
 ## 4. Rows (`Components/Rows/`)
 
 ### 4.1 `MatusRowLayout`
+
 Shared `RowLayout` primitive providing an icon circle (with active/inactive styling) + title/subtitle column + optional middle and right content slots. Used as the structural base by the whole row family (`MatusConnectedRow`, `MatusTextInputRow`) and CC's `ControlRow`.
-*   **Properties:**
-    *   `title` / `subtitle` (`string`): Left-side labels.
-    *   `iconName` / `iconActiveName` (`string`): Material Symbols icon identifiers; `iconActiveName` shown when `active`.
-    *   `active` (`bool`): Switches icon circle between `primaryContainer` and `surfaceContainerHighest`.
-    *   `showIconCircle` (`bool`, Default: `true`): When `false`, renders the icon as a bare `Text` without the circle background.
-    *   `iconClickable` (`bool`, Default: `false`): Enables click detection on the icon.
-    *   `iconShape` (`enum`, Default: `MaterialShape.Shape.Cookie4Sided`): Icon circle morph shape, forwarded to the internal `MatusIconButton`'s `morphShape`. Inherited by every row type built on this layout (`MatusConnectedRow` family).
-    *   `activeIconBgColor` / `activeIconTextColor` / `inactiveIconBgColor` / `inactiveIconTextColor` (`color`): Override the icon circle palette.
-*   **Slots:**
-    *   `middleChildren` (default alias): Content placed below the title/subtitle column.
-    *   `rightChildren`: Content placed at the far right (toggles, expand chevrons, etc.).
-*   **Signals:**
-    *   `iconClicked()`: Fired when the icon area is clicked (only if `iconClickable`).
+
+- **Properties:**
+  - `title` / `subtitle` (`string`): Left-side labels.
+  - `iconName` / `iconActiveName` (`string`): Material Symbols icon identifiers; `iconActiveName` shown when `active`.
+  - `active` (`bool`): Switches icon circle between `primaryContainer` and `surfaceContainerHighest`.
+  - `showIconCircle` (`bool`, Default: `true`): When `false`, renders the icon as a bare `Text` without the circle background.
+  - `iconClickable` (`bool`, Default: `false`): Enables click detection on the icon.
+  - `iconShape` (`enum`, Default: `MaterialShape.Shape.Cookie4Sided`): Icon circle morph shape, forwarded to the internal `MatusIconButton`'s `morphShape`. Inherited by every row type built on this layout (`MatusConnectedRow` family).
+  - `activeIconBgColor` / `activeIconTextColor` / `inactiveIconBgColor` / `inactiveIconTextColor` (`color`): Override the icon circle palette.
+- **Slots:**
+  - `middleChildren` (default alias): Content placed below the title/subtitle column.
+  - `rightChildren`: Content placed at the far right (toggles, expand chevrons, etc.).
+- **Signals:**
+  - `iconClicked()`: Fired when the icon area is clicked (only if `iconClickable`).
 
 ### 4.2 `MatusTextInputRow`
+
 Settings row extending `MatusConnectedRow` in non-interactive mode (`interactive: false`, fixed `rowHeightTall`): icon + title/subtitle with a styled text input box and optional reset button in the right slot. The input has border-on-focus styling and supports validation.
-*   **Properties:**
-    *   `inputText` (`string`): Bound text value (re-established on reset).
-    *   `inputWidth` (`int`, Default: `80`): Input box width.
-    *   `inputEnabled` (`bool`, Default: `true`): Disables the input field.
-    *   `inputValidator` (`var`, Default: `null`): Optional `QValidator` for input validation.
-    *   `commitOnFocusLoss` (`bool`, Default: `false`): If `true`, submits text when focus is lost; otherwise invalid input is reverted on blur.
-    *   `isModified` (`bool`): Drives reset button visibility state.
-    *   `showReset` (`bool`, Default: `true`): Shows/hides the reset button.
-    *   `textInput` (alias): Direct access to the inner `TextInput` for advanced focus management.
-*   **Signals:** `textSubmitted(string text)`, `resetClicked()`.
-*   **Submit behavior:** `onAccepted` (Enter/Return) commits the value and releases focus so the focus border clears. Only fires `textSubmitted` when input passes `inputValidator` (if set).
-*   **Click-to-Blur Gotcha:** `TextInput` does not lose focus automatically when clicking non-interactive areas inside a `Flickable` — the Flickable's exclusive pointer grab blocks ancestor handlers from seeing the press. The host panel must place a `MouseArea` **inside** the Flickable content (behind the content column, `preventStealing` defaults to `false` so scrolling still works) that calls `forceActiveFocus()` on click. See `Modules/Hub/Components/HubPageBase.qml` for the reference pattern. Non-Flickable overlays (e.g. `MatusConfirmPopup`) handle this via `MatusCenteredModal`'s consume-clicks `MouseArea`.
+
+- **Properties:**
+  - `inputText` (`string`): Bound text value (re-established on reset).
+  - `inputWidth` (`int`, Default: `80`): Input box width.
+  - `inputEnabled` (`bool`, Default: `true`): Disables the input field.
+  - `inputValidator` (`var`, Default: `null`): Optional `QValidator` for input validation.
+  - `commitOnFocusLoss` (`bool`, Default: `false`): If `true`, submits text when focus is lost; otherwise invalid input is reverted on blur.
+  - `isModified` (`bool`): Drives reset button visibility state.
+  - `showReset` (`bool`, Default: `true`): Shows/hides the reset button.
+  - `textInput` (alias): Direct access to the inner `TextInput` for advanced focus management.
+- **Signals:** `textSubmitted(string text)`, `resetClicked()`.
+- **Submit behavior:** `onAccepted` (Enter/Return) commits the value and releases focus so the focus border clears. Only fires `textSubmitted` when input passes `inputValidator` (if set).
+- **Click-to-Blur Gotcha:** `TextInput` does not lose focus automatically when clicking non-interactive areas inside a `Flickable` — the Flickable's exclusive pointer grab blocks ancestor handlers from seeing the press. The host panel must place a `MouseArea` **inside** the Flickable content (behind the content column, `preventStealing` defaults to `false` so scrolling still works) that calls `forceActiveFocus()` on click. See `Modules/Hub/Components/HubPageBase.qml` for the reference pattern. Non-Flickable overlays (e.g. `MatusConfirmPopup`) handle this via `MatusCenteredModal`'s consume-clicks `MouseArea`.
 
 ### 4.3 `ControlRow` (CC-local — `Modules/Bar/Popout/ControlCenter/Components/`)
+
 Toggle + expandable detail row used by the Control Center for the network/bluetooth sections. Module-local by design — the CC is its only consumer. Owns its background and, when `expandable`, an embedded warm detail viewport delegating to `MatusDetailHost` (§5.4) — no outer `Rectangle`/`Column` bubble needed (the card stretches seamlessly via the inner `Column.implicitHeight`).
-*   **Expandable detail:** Mirrors CC's `SliderRow` (§3.2 CC note): `innerContentHeight` (`real`, Default: `300`) controls the detail area height, `innerContent` (alias → host `sourceComponent`) holds the detail content (e.g. `innerContent: CCDetails.NetworkDetail { bar: root.bar }`), `holderOpen` (`bool`, Default: `true`) forwards the hosting panel's open state so the warm content flushes on holder close. `expandable`/`expanded` gate the chevron + viewport; `expandClicked()` wires to the parent's single-active-section state.
-*   **Text entrance anims:** The header is deliberately deconstructed from `MatusRowLayout` (the row is inlined: icon circle + texts + right slot) so the title/subtitle `Text`s are owned by the row and can carry entrance anims directly — `PopAnim` on the title, `Translate` + `SlideAnim` on the subtitle (same 160/220ms delays as `UserSection`). `holderOpen` also drives the replay: every panel open resets and restarts the anims (the warm-loader restart pattern). The shared `MatusRowLayout` stays animation-free — do not re-wrap the header or the anim targets are lost.
-*   **Signals:** `toggleClicked()`, `iconClicked()`, `expandClicked()`, `mainClicked()` (fired on header click when not `expandable`).
+
+- **Expandable detail:** Mirrors CC's `SliderRow` (§3.2 CC note): `innerContentHeight` (`real`, Default: `300`) controls the detail area height, `innerContent` (alias → host `sourceComponent`) holds the detail content (e.g. `innerContent: CCDetails.NetworkDetail { bar: root.bar }`), `holderOpen` (`bool`, Default: `true`) forwards the hosting panel's open state so the warm content flushes on holder close. `expandable`/`expanded` gate the chevron + viewport; `expandClicked()` wires to the parent's single-active-section state.
+- **Text entrance anims:** The header is deliberately deconstructed from `MatusRowLayout` (the row is inlined: icon circle + texts + right slot) so the title/subtitle `Text`s are owned by the row and can carry entrance anims directly — `PopAnim` on the title, `Translate` + `SlideAnim` on the subtitle (same 160/220ms delays as `UserSection`). `holderOpen` also drives the replay: every panel open resets and restarts the anims (the warm-loader restart pattern). The shared `MatusRowLayout` stays animation-free — do not re-wrap the header or the anim targets are lost.
+- **Signals:** `toggleClicked()`, `iconClicked()`, `expandClicked()`, `mainClicked()` (fired on header click when not `expandable`).
 
 ### 4.4 `StyledTextInput` (`Components/Inputs/`)
+
 Standalone styled text input with border-on-focus styling — the input primitive used by `MatusTextInputRow` and `MatusConfirmPopup`.
 
 ### 4.5 `MatusStepper` (`Components/Inputs/`)
+
 Value stepper input control: `[−] value [+]` pill.
-*   **Properties:** `value`/`from`/`to`/`stepSize` (`real`), `suffix` (`string`), `enabled` (`bool`).
-*   **Signals:** `valueModified(real newValue)`.
-*   **Visual:** RowLayout in a `secondaryContainer` pill. Decrement and increment are `MatusIconButton`s, value is elidable text. Disabled automatically at bounds (`from`/`to`).
+
+- **Properties:** `value`/`from`/`to`/`stepSize` (`real`), `suffix` (`string`), `enabled` (`bool`).
+- **Signals:** `valueModified(real newValue)`.
+- **Visual:** RowLayout in a `secondaryContainer` pill. Decrement and increment are `MatusIconButton`s, value is elidable text. Disabled automatically at bounds (`from`/`to`).
 
 ### 4.6 `MatusConnectedRect` (`Components/Rows/`)
+
 Base `Rectangle` for list-card row elements that dynamically adjusts its corner radii based on its position in a list.
-*   **Properties:** `first`/`last` (`bool`), `connected` (`bool`, Default: `true`), `standaloneRadius` (`real`, Default: `Theming.radius`). When `connected` is false the row keeps `standaloneRadius` instead of group rounding — `MatusSliderRow` derives connectedness from `first || last`, so middle rows stay standalone plain cards. The notification stacks (`NotificationPopupCard` toast deck, `NotificationPanelCard` inner cards + footer segment) use `NotificationConnectedCard` (`Modules/Bar/Popout/Notifications/Components/NotificationConnectedCard.qml`) with continuous swipe-tracked corner interpolation (`topFree`/`bottomFree` per edge) so shared edges morph dynamically while cards slide or fan.
-*   **Radii:** When both are true (single row), renders as a pill (`radius: height/2`). When `first` is true, top corners get `Theming.radiusLg`, bottom corners get `Theming.radiusTrack`. When `last` is true, bottom corners get `Theming.radiusLg`, top corners get `Theming.radiusTrack`. Otherwise (middle elements), all corners get `Theming.radiusTrack`. All corner transitions are animated.
-*   **Disabled standard:** The whole row family dims via `opacity: enabled ? 1 : Theming.opacityDisabled` set here — disabled rows dim as one unit. Embedded controls must not add their own enabled-based opacity dimming (opacities compound: 0.38 × 0.38 ≈ 0.14). Use color-alpha dimming instead when a control needs its own disabled state (see `MatusSplitButton._disabledFg`).
+
+- **Properties:** `first`/`last` (`bool`), `connected` (`bool`, Default: `true`), `standaloneRadius` (`real`, Default: `Theming.radius`). When `connected` is false the row keeps `standaloneRadius` instead of group rounding — `MatusSliderRow` derives connectedness from `first || last`, so middle rows stay standalone plain cards. The notification stacks (`NotificationPopupCard` toast deck, `NotificationPanelCard` inner cards + footer segment) use `NotificationConnectedCard` (`Modules/Bar/Popout/Notifications/Components/NotificationConnectedCard.qml`) with continuous swipe-tracked corner interpolation (`topFree`/`bottomFree` per edge) so shared edges morph dynamically while cards slide or fan.
+- **Radii:** When both are true (single row), renders as a pill (`radius: height/2`). When `first` is true, top corners get `Theming.radiusLg`, bottom corners get `Theming.radiusTrack`. When `last` is true, bottom corners get `Theming.radiusLg`, top corners get `Theming.radiusTrack`. Otherwise (middle elements), all corners get `Theming.radiusTrack`. All corner transitions are animated.
+- **Disabled standard:** The whole row family dims via `opacity: enabled ? 1 : Theming.opacityDisabled` set here — disabled rows dim as one unit. Embedded controls must not add their own enabled-based opacity dimming (opacities compound: 0.38 × 0.38 ≈ 0.14). Use color-alpha dimming instead when a control needs its own disabled state (see `MatusSplitButton._disabledFg`).
 
 ### 4.7 `MatusConnectedRow` (`Components/Rows/`)
+
 Basic connected card row button wrapping `MatusConnectedRect` and `MatusRowLayout`. Base of the interactive row variants (`MatusToggleRow`, `MatusStepperRow`) and `MatusTextInputRow` (non-interactive).
-*   **Properties:** `title`/`subtitle`/`iconName`/`iconActiveName`/`active`/`showIconCircle`, `interactive` (`bool`, Default: `true`).
-*   **Visual:** Normal interactive row button. Click is forwarded via `clicked` signal with a radial ripple overlay and hover opacity scrim. Setting `interactive: false` turns off the mouse interaction (acting as a static info row).
+
+- **Properties:** `title`/`subtitle`/`iconName`/`iconActiveName`/`active`/`showIconCircle`, `interactive` (`bool`, Default: `true`).
+- **Visual:** Normal interactive row button. Click is forwarded via `clicked` signal with a radial ripple overlay and hover opacity scrim. Setting `interactive: false` turns off the mouse interaction (acting as a static info row).
 
 ### 4.8 `MatusToggleRow` (`Components/Rows/`)
+
 Connected list card row containing a toggle switch. Clicking anywhere on the row toggles the switch.
-*   **Properties:** `checked` (`bool`).
-*   **Signals:** `toggled`.
-*   **Visual:** Extends `MatusConnectedRow`, embedding a `MatusToggleSwitch` in the `rightChildren` slot.
+
+- **Properties:** `checked` (`bool`).
+- **Signals:** `toggled`.
+- **Visual:** Extends `MatusConnectedRow`, embedding a `MatusToggleSwitch` in the `rightChildren` slot.
 
 ### 4.9 `MatusStepperRow` (`Components/Rows/`)
+
 Connected list card row containing a value stepper.
-*   **Properties:** Stepper properties are forwarded to the internal `MatusStepper` (`value`/`from`/`to`/`stepSize`/`suffix`).
-*   **Signals:** `valueModified(real newValue)`.
-*   **Visual:** Extends `MatusConnectedRow` (non-interactive row body), embedding a `MatusStepper` in the `rightChildren` slot.
+
+- **Properties:** Stepper properties are forwarded to the internal `MatusStepper` (`value`/`from`/`to`/`stepSize`/`suffix`).
+- **Signals:** `valueModified(real newValue)`.
+- **Visual:** Extends `MatusConnectedRow` (non-interactive row body), embedding a `MatusStepper` in the `rightChildren` slot.
 
 ---
 
 ## 5. Overlays (`Components/Overlays/`)
 
 ### 5.1 `BarPopout` (`Modules/Bar/Popout/`)
+
 Bar popout host that centralizes anchor-widget/section-aware positioning, overshoot buffers, and the connected-mode sliding-curtain animation. Renders as a plain `Item` inside the unified shell surface (z3) — no `PanelWindow` of its own. Its connected-mode background (`BarPopoutBackground`, same directory) is rendered inside `ShellBackgrounds` at z1 (two-part render contract — see [unified-shell.md §4](../architecture/unified-shell.md)). Used by Control Center, NotificationPanel, MediaPlayer, PowerProfile, SystemMonitor, SystemTrayPopup, and the multi-view Dashboard.
-*   **Properties:**
-    *   `bar` (`var`, Default: `MatusOverlays.barContent`): Reference to the bar content (provides `screen`, `getSectionForWidget()`, `getSectionAnchorX()`, `barBottomY`).
-    *   `anchorWidget` (`Item`): When set, the popout centers on this widget (via `QsWindow.mapFromItem`) instead of its section.
-    *   `toggleWidgetId` (`string`): Widget ID used to determine which bar section ("left"/"middle"/"right") the panel anchors to (fallback when no `anchorWidget`).
-    *   `isOpen` (`bool`): Open state.
-    *   `popupWidth` / `popupHeight` / `contentHeight` (`int`): Content dimensions; `contentHeight` drives the visible card height, `popupHeight` the clip viewport. `popupWidth`/`popupHeight` may be rebound while open (see **Dynamic size** below); `contentHeight` must not be host-animated (see [motion-and-shapes.md §3.1](motion-and-shapes.md)).
-    *   `connectedMode` (`bool`, Default: `MatusConfig.popoutMode === "connected"`): When true, the panel visually merges with the bar edge (concave rounded-corner bridges) instead of floating with a drop shadow. Drives the sliding-curtain open animation — see [motion-and-shapes.md section 6](motion-and-shapes.md).
-    *   `fastOpen` (`bool`, Default: `false`): Uses the fast spatial duration for small panels (tray popup, power profile).
-    *   `contentRect` (alias): Direct access to the inner content `Item` for advanced cases.
-*   **Default property:** `contentData` — place your panel's root layout directly inside the `BarPopout {}` block.
-*   **Signals:** `closeRequested()`, `closeFinished()`.
-*   **Dynamic size:** `popupWidth`/`popupHeight` carry spring `Behavior`s (fast spatial, gated `enabled: isOpen`) — a popout may rebind them while open (e.g. the Dashboard switching views) and the whole geometry chain (host, wrapper, clip, slot, `BarPopoutBackground`) morphs around the new size. When `popupWidth` changes while open, the host re-runs its anchor math (`computeTargetX()`) every frame so the anchor edge stays aligned and clamped to the screen — `x` is normally computed once in `performOpen`, so this re-anchoring is the load-bearing part of the contract. `contentHeight` is deliberately NOT animated: consumers with dynamic content height (CC detail viewport) animate from *inside* and the values bubble up through plain bindings — one animation source per chain. The old per-popout `PanelWindow` sizing rule (pre-size to a session max, motion doc §2.1) no longer applies to the outer size: popouts are plain `Item`s in the unified surface, so no Wayland resize is involved.
-*   **Connected mode:** When `connectedMode` is active the panel's top edge glues to `bar.barBottomY`; instead of scaling/translating, it animates its height (the "sliding curtain") while the content slides inside a clipped viewport. Floating bars force concave rounded corners on both sides (double rounded corners) since the connection point is inset past the bar's rounded corners. The full animation geometry is documented in [motion-and-shapes.md section 6](motion-and-shapes.md).
-*   **Overshoot handling:** When `MatusConfig.animation.overshootEnabled`, the content viewport is inflated by `overshootBuffer * 2` to absorb bounce without clipping. The buffer is sourced from `MatusMotion.panelOvershootBuffer`.
-*   **Mutual exclusion:** Opening a popout closes any other open popout via `MatusOverlays.activeOverlay` (the outgoing overlay animates closed concurrently).
+
+- **Properties:**
+  - `bar` (`var`, Default: `MatusOverlays.barContent`): Reference to the bar content (provides `screen`, `getSectionForWidget()`, `getSectionAnchorX()`, `barBottomY`).
+  - `anchorWidget` (`Item`): When set, the popout centers on this widget (via `QsWindow.mapFromItem`) instead of its section.
+  - `toggleWidgetId` (`string`): Widget ID used to determine which bar section ("left"/"middle"/"right") the panel anchors to (fallback when no `anchorWidget`).
+  - `isOpen` (`bool`): Open state.
+  - `popupWidth` / `popupHeight` / `contentHeight` (`int`): Content dimensions; `contentHeight` drives the visible card height, `popupHeight` the clip viewport. `popupWidth`/`popupHeight` may be rebound while open (see **Dynamic size** below); `contentHeight` must not be host-animated (see [motion-and-shapes.md §3.1](motion-and-shapes.md)).
+  - `connectedMode` (`bool`, Default: `MatusConfig.popoutMode === "connected"`): When true, the panel visually merges with the bar edge (concave rounded-corner bridges) instead of floating with a drop shadow. Drives the sliding-curtain open animation — see [motion-and-shapes.md section 6](motion-and-shapes.md).
+  - `fastOpen` (`bool`, Default: `false`): Uses the fast spatial duration for small panels (tray popup, power profile).
+  - `contentRect` (alias): Direct access to the inner content `Item` for advanced cases.
+- **Default property:** `contentData` — place your panel's root layout directly inside the `BarPopout {}` block.
+- **Signals:** `closeRequested()`, `closeFinished()`.
+- **Dynamic size:** `popupWidth`/`popupHeight` carry spring `Behavior`s (fast spatial, gated `enabled: isOpen`) — a popout may rebind them while open (e.g. the Dashboard switching views) and the whole geometry chain (host, wrapper, clip, slot, `BarPopoutBackground`) morphs around the new size. When `popupWidth` changes while open, the host re-runs its anchor math (`computeTargetX()`) every frame so the anchor edge stays aligned and clamped to the screen — `x` is normally computed once in `performOpen`, so this re-anchoring is the load-bearing part of the contract. `contentHeight` is deliberately NOT animated: consumers with dynamic content height (CC detail viewport) animate from _inside_ and the values bubble up through plain bindings — one animation source per chain. The old per-popout `PanelWindow` sizing rule (pre-size to a session max, motion doc §2.1) no longer applies to the outer size: popouts are plain `Item`s in the unified surface, so no Wayland resize is involved.
+- **Connected mode:** When `connectedMode` is active the panel's top edge glues to `bar.barBottomY`; instead of scaling/translating, it animates its height (the "sliding curtain") while the content slides inside a clipped viewport. Floating bars force concave rounded corners on both sides (double rounded corners) since the connection point is inset past the bar's rounded corners. The full animation geometry is documented in [motion-and-shapes.md section 6](motion-and-shapes.md).
+- **Overshoot handling:** When `MatusConfig.animation.overshootEnabled`, the content viewport is inflated by `overshootBuffer * 2` to absorb bounce without clipping. The buffer is sourced from `MatusMotion.panelOvershootBuffer`.
+- **Mutual exclusion:** Opening a popout closes any other open popout via `MatusOverlays.activeOverlay` (the outgoing overlay animates closed concurrently).
 
 ### 5.2 `MatusCenteredModal`
+
 Shared screen-centered modal overlay. Unlike `BarPopout` (which anchors to a bar section edge inside the unified shell), this creates its **own `PanelWindow`** (`windowNamespace`) and centers a single card on screen with a full-screen scrim. Used by `MatusConfirmPopup` and the Power Menu.
-*   **Properties:**
-    *   `bar` (`var`): Provides the `screen` reference.
-    *   `isOpen` (`bool`): Open state (two-way; animated via `openProgress`).
-    *   `modalWidth` / `modalHeight` (`int`, Default: `400`): Card dimensions.
-    *   `windowNamespace` (`string`): Wayland namespace for the panel window.
-    *   `animationType` (`string`, Default: `"scale"`): `"scale"` or `"slide"` entrance.
-*   **Default property:** `contentData` — place your modal content directly inside.
-*   **Signals:** `closeRequested()`, `closeFinished()`.
-*   **Wayland Anchoring:** Explicitly uses `exclusionMode: ExclusionMode.Ignore` instead of `exclusiveZone: 0`. This tells the compositor to ignore the bar's reserved space, guaranteeing `anchors.centerIn: parent` places the modal in the absolute physical center of the monitor.
+
+- **Properties:**
+  - `bar` (`var`): Provides the `screen` reference.
+  - `isOpen` (`bool`): Open state (two-way; animated via `openProgress`).
+  - `modalWidth` / `modalHeight` (`int`, Default: `400`): Card dimensions.
+  - `windowNamespace` (`string`): Wayland namespace for the panel window.
+  - `animationType` (`string`, Default: `"scale"`): `"scale"` or `"slide"` entrance.
+- **Default property:** `contentData` — place your modal content directly inside.
+- **Signals:** `closeRequested()`, `closeFinished()`.
+- **Wayland Anchoring:** Explicitly uses `exclusionMode: ExclusionMode.Ignore` instead of `exclusiveZone: 0`. This tells the compositor to ignore the bar's reserved space, guaranteeing `anchors.centerIn: parent` places the modal in the absolute physical center of the monitor.
 
 ### 5.3 `MatusConfirmPopup`
+
 Self-contained modal dialog built on `MatusCenteredModal`. Handles text entries, password visibility toggles, credentials mode, loading state locks, error displays, and centers elements cleanly on the active screen.
-*   **Modes:** `MatusConfirmPopup.Mode.Default` (plain confirm), `.Password` (single password input), `.Credentials` (identity + password inputs).
-*   **Properties:** `bar`, `isOpen` (readonly), `title`, `subtitle`, `description`, `confirmLabel`, `cancelLabel`, `confirmEnabled`, `mode`, `modalWidth`, `closeOnConfirm`, `errorText`, plus mode-derived input state (`inputText`, `identityText`).
-*   **Signals:** `confirmed()`, `cancelled()`.
-*   **Lazy body:** The dialog body lives in an internal `Loader` activated by `show(title, subtitle, description, btnLabel)` and destroyed after the close animation — always drive it through `show()`, never `isOpen`, and keep consumer state on the root, not inside the popup's children.
+
+- **Modes:** `MatusConfirmPopup.Mode.Default` (plain confirm), `.Password` (single password input), `.Credentials` (identity + password inputs).
+- **Properties:** `bar`, `isOpen` (readonly), `title`, `subtitle`, `description`, `confirmLabel`, `cancelLabel`, `confirmEnabled`, `mode`, `modalWidth`, `closeOnConfirm`, `errorText`, plus mode-derived input state (`inputText`, `identityText`).
+- **Signals:** `confirmed()`, `cancelled()`.
+- **Lazy body:** The dialog body lives in an internal `Loader` activated by `show(title, subtitle, description, btnLabel)` and destroyed after the close animation — always drive it through `show()`, never `isOpen`, and keep consumer state on the root, not inside the popup's children.
 
 ### 5.4 `MatusDetailHost`
-Warm detail viewport: animates its height open/closed and manages the detail content's lifecycle as a **warm loader** — an embedded `MatusDestroyableLoader { retainOnClose: true }` whose `active` is binding-driven by an internal `warm` flag (the toggle/pending pattern stays unused). The single implementation behind every expandable detail in the shell: embedded in CC's `ControlRow`/`SliderRow` (row details), and standalone (MediaPlayer lyrics via `source`, Hub `BarWidgetPicker` dropdown via `source` + auto-height).
-*   **Warm lifecycle:** First expand loads the content; collapse keeps it instantiated so re-expands are instant. Warmth also keeps content visible through the collapse animation (no blank flash mid-animation).
-*   **Holder flush:** Wire the hosting panel's open state to `holderOpen` (e.g. `holderOpen: root.isOpen` from a `BarPopout`). When it flips false, the host flushes itself after a delay sized to cover the holder's close plus a detail collapse animation (`MatusMotion.durationFastSpatial + MatusMotion.durationShort4`) — reopening before the timer fires keeps the content warm, and reopening while still `expanded` (e.g. persisted lyrics) re-warms it automatically. `flush()` forces an immediate release. Holders that are destroyed on close (Hub subpages) get an implicit flush via destruction — no wiring needed.
-*   **Properties:**
-    *   `expanded` (`bool`): Open state. Callers own single-active-section coordination (e.g. `expanded: root.expandedSection === "network"`).
-    *   `detailHeight` (`real`, Default: `300`): Fixed viewport height, or `-1` to auto-track the loaded item's `implicitHeight` (used by `BarWidgetPicker`; item must derive its implicitHeight from width only, no height loops).
-    *   `holderOpen` (`bool`, Default: `true`): Hosting panel's open state — the self-flush trigger.
-    *   `source` (`url`) / `sourceComponent` (`Component`): Content to load; set exactly one.
-    *   `item` (readonly alias): The loaded item, for `Connections`-based signal forwarding (see `BarWidgetPicker`).
-*   **Expansion hook:** loaded content may define an optional `detailExpanded()` function — the host invokes it on *every* expand (cold and warm). Use it to re-run open-time visuals (e.g. the CC network/bluetooth scan progress bars) that `Component.onCompleted` can't cover once content stays warm; the dispatch is `typeof`-guarded, so content without the hook is unaffected.
-*   **Timing Pattern:** Expand uses the **spatial** curve (overshoots), collapse the **effects** curve (settles to zero without clamping dead zones).
-*   **Quickshell Caveat:** Prefer `source: "file.qml"` over `sourceComponent:` — component scopes break bindings inside delegate repeaters in Quickshell. `sourceComponent` is safe for self-contained detail files (own `id: root`, singletons, `required property` delegates — the CC row details) and for content with no delegate-repeater bindings into outer scope. When inline content references outer state through a Repeater (e.g. widget pill grids), extract it to a self-contained file loaded via `source` (see `AvailableWidgetFlow.qml`). Source-loaded content gets **no outer-scope bindings**: forward data in with `Binding { target: host.item; property: ...; value: ... }` (null-target safe while unloaded) and events out with `Connections { target: host.item }`.
-*   **Spacing Jump Gotcha (positioner slot drop):**
-    QML positioners skip children that are `visible: false` **or `height: 0`** — the child *and* its spacing slot vanish from the parent Column's layout and `implicitHeight` in a single frame (verified on Qt 6.11: a Column animating a child 56→0 with `spacing: 12` measures 160px before, 114px mid-animation, then **92px the frame the child reaches 0**). Since `MatusDetailHost` always ends its collapse at exactly 0, any placement where the host (or its zero-height wrapper) sits directly in a `spacing > 0` Column snaps the panel height by one spacing unit at the very end of every collapse — and again on the first frame of expand, when the slot and spacing instantly reappear. Whether this bites depends on the host's context; pick the matching fix:
-    *   **Safe by construction — card-embedded hosts (`ControlRow`, `SliderRow`):** the host sits inside the card's internal `Column { spacing: 0 }`, where dropping a zero-height child costs nothing, and the card itself never shrinks to 0 — so the outer Column never re-layouts. This is what the persisted row buys for free.
-    *   **Pattern A — Outer Rectangle Bubble (custom expandable rows):** Replace the wrapper `Column` with a single `Rectangle` whose `height` tracks the inner `Column`'s `implicitHeight`. This gives one seamless rounded card that stretches as the detail animates. Set `color: "transparent"` on the row and detail content. (Rows embedding the host internally — CC's `ControlRow`/`SliderRow` — already provide this; use Pattern A only when composing custom rows.)
-        ```qml
-        Rectangle {
-            width: parent.width
-            height: pairCol.implicitHeight
-            radius: Theming.radius
-            color: Theming.surfaceContainerHigh
-            Column {
-                id: pairCol
-                width: parent.width
-                spacing: 0
-                ControlRow { color: "transparent"; ... }
-                MatusDetailHost { ... }
-            }
-        }
-        ```
-    *   **Pattern B — Item Wrapper with `childrenRect.height` (for card-embedded hosts):** When the detail host lives inside a card that already has its own outer background, wrap the always-visible sibling and the detail host together in an `Item` with `height` and `implicitHeight` set to `childrenRect.height`. A `Column { spacing: 0 }` sits inside to do the actual layout:
-        ```qml
-        Item {
-            width: parent.width
-            height: childrenRect.height
-            implicitHeight: childrenRect.height
-            Column {
-                width: parent.width
-                spacing: 0
-                Item { ... } // always-visible sibling
-                Item { height: Theming.spacing } // permanent spacer
-                MatusDetailHost { ... }
-            }
-        }
-        ```
-    *   **Pattern C — 1px floor + eased trailing slack (bare trailing host with zero collapsed footprint):** When the host is a direct Column child that must occupy *zero* net space when collapsed (no persisted row above it — a permanent spacer would leave a permanent gap), keep the wrapper's slot alive with a 1px floor and subtract the parked dead space from the binding that feeds the panel height, eased against the host's animated height:
-        ```qml
-        // Panel root — subtracted wherever the panel height is computed:
-        // MediaPlayer subtracts from its root implicitHeight, ControlCenter
-        // from its BarPopout.contentHeight binding.
-        readonly property real trailingSlack: 1 + Theming.spacingMd * (1 - detailHost.height / Math.max(1, detailHost.effectiveDetailHeight))
 
-        Item { // wrapper: the +1px floor keeps the Column slot (and its spacing) alive
+Warm detail viewport: animates its height open/closed and manages the detail content's lifecycle as a **warm loader** — an embedded `MatusDestroyableLoader { retainOnClose: true }` whose `active` is binding-driven by an internal `warm` flag (the toggle/pending pattern stays unused). The single implementation behind every expandable detail in the shell: embedded in CC's `ControlRow`/`SliderRow` (row details), and standalone (MediaPlayer lyrics via `source`, Hub `BarWidgetPicker` dropdown via `source` + auto-height).
+
+- **Warm lifecycle:** First expand loads the content; collapse keeps it instantiated so re-expands are instant. Warmth also keeps content visible through the collapse animation (no blank flash mid-animation).
+- **Holder flush:** Wire the hosting panel's open state to `holderOpen` (e.g. `holderOpen: root.isOpen` from a `BarPopout`). When it flips false, the host flushes itself after a delay sized to cover the holder's close plus a detail collapse animation (`MatusMotion.durationFastSpatial + MatusMotion.durationShort4`) — reopening before the timer fires keeps the content warm, and reopening while still `expanded` (e.g. persisted lyrics) re-warms it automatically. `flush()` forces an immediate release. Holders that are destroyed on close (Hub subpages) get an implicit flush via destruction — no wiring needed.
+- **Properties:**
+  - `expanded` (`bool`): Open state. Callers own single-active-section coordination (e.g. `expanded: root.expandedSection === "network"`).
+  - `detailHeight` (`real`, Default: `300`): Fixed viewport height, or `-1` to auto-track the loaded item's `implicitHeight` (used by `BarWidgetPicker`; item must derive its implicitHeight from width only, no height loops).
+  - `holderOpen` (`bool`, Default: `true`): Hosting panel's open state — the self-flush trigger.
+  - `source` (`url`) / `sourceComponent` (`Component`): Content to load; set exactly one.
+  - `item` (readonly alias): The loaded item, for `Connections`-based signal forwarding (see `BarWidgetPicker`).
+- **Expansion hook:** loaded content may define an optional `detailExpanded()` function — the host invokes it on _every_ expand (cold and warm). Use it to re-run open-time visuals (e.g. the CC network/bluetooth scan progress bars) that `Component.onCompleted` can't cover once content stays warm; the dispatch is `typeof`-guarded, so content without the hook is unaffected.
+- **Timing Pattern:** Expand uses the **spatial** curve (overshoots), collapse the **effects** curve (settles to zero without clamping dead zones).
+- **Quickshell Caveat:** Prefer `source: "file.qml"` over `sourceComponent:` — component scopes break bindings inside delegate repeaters in Quickshell. `sourceComponent` is safe for self-contained detail files (own `id: root`, singletons, `required property` delegates — the CC row details) and for content with no delegate-repeater bindings into outer scope. When inline content references outer state through a Repeater (e.g. widget pill grids), extract it to a self-contained file loaded via `source` (see `AvailableWidgetFlow.qml`). Source-loaded content gets **no outer-scope bindings**: forward data in with `Binding { target: host.item; property: ...; value: ... }` (null-target safe while unloaded) and events out with `Connections { target: host.item }`.
+- **Spacing Jump Gotcha (positioner slot drop):**
+  QML positioners skip children that are `visible: false` **or `height: 0`** — the child _and_ its spacing slot vanish from the parent Column's layout and `implicitHeight` in a single frame (verified on Qt 6.11: a Column animating a child 56→0 with `spacing: 12` measures 160px before, 114px mid-animation, then **92px the frame the child reaches 0**). Since `MatusDetailHost` always ends its collapse at exactly 0, any placement where the host (or its zero-height wrapper) sits directly in a `spacing > 0` Column snaps the panel height by one spacing unit at the very end of every collapse — and again on the first frame of expand, when the slot and spacing instantly reappear. Whether this bites depends on the host's context; pick the matching fix:
+  - **Safe by construction — card-embedded hosts (`ControlRow`, `SliderRow`):** the host sits inside the card's internal `Column { spacing: 0 }`, where dropping a zero-height child costs nothing, and the card itself never shrinks to 0 — so the outer Column never re-layouts. This is what the persisted row buys for free.
+  - **Pattern A — Outer Rectangle Bubble (custom expandable rows):** Replace the wrapper `Column` with a single `Rectangle` whose `height` tracks the inner `Column`'s `implicitHeight`. This gives one seamless rounded card that stretches as the detail animates. Set `color: "transparent"` on the row and detail content. (Rows embedding the host internally — CC's `ControlRow`/`SliderRow` — already provide this; use Pattern A only when composing custom rows.)
+    ```qml
+    Rectangle {
+        width: parent.width
+        height: pairCol.implicitHeight
+        radius: Theming.radius
+        color: Theming.surfaceContainerHigh
+        Column {
+            id: pairCol
             width: parent.width
-            height: detailCol.implicitHeight + 1
-            Column {
-                id: detailCol
-                spacing: 0
-                MatusDetailHost { id: detailHost; ... }
-            }
+            spacing: 0
+            ControlRow { color: "transparent"; ... }
+            MatusDetailHost { ... }
         }
-        ```
-        Collapsed, floor + spacing are exactly cancelled by the slack, so resting heights are identical to a host-free layout; mid-animation the eased subtraction glides with the host's `Behavior on height` — no discontinuity anywhere. `MediaPlayerContent` (lyrics, via a 1px spacer Item inside the wrapper Column + root-level `trailingSlack`) is the original; `ControlCenter`'s recording row (via `+1` on the wrapper height + `recordingTrailingSlack` in the `contentHeight` binding) is the transplanted version.
+    }
+    ```
+  - **Pattern B — Item Wrapper with `childrenRect.height` (for card-embedded hosts):** When the detail host lives inside a card that already has its own outer background, wrap the always-visible sibling and the detail host together in an `Item` with `height` and `implicitHeight` set to `childrenRect.height`. A `Column { spacing: 0 }` sits inside to do the actual layout:
+    ```qml
+    Item {
+        width: parent.width
+        height: childrenRect.height
+        implicitHeight: childrenRect.height
+        Column {
+            width: parent.width
+            spacing: 0
+            Item { ... } // always-visible sibling
+            Item { height: Theming.spacing } // permanent spacer
+            MatusDetailHost { ... }
+        }
+    }
+    ```
+  - **Pattern C — 1px floor + eased trailing slack (bare trailing host with zero collapsed footprint):** When the host is a direct Column child that must occupy _zero_ net space when collapsed (no persisted row above it — a permanent spacer would leave a permanent gap), keep the wrapper's slot alive with a 1px floor and subtract the parked dead space from the binding that feeds the panel height, eased against the host's animated height:
+    ```qml
+    // Panel root — subtracted wherever the panel height is computed:
+    // MediaPlayer subtracts from its root implicitHeight, ControlCenter
+    // from its BarPopout.contentHeight binding.
+    readonly property real trailingSlack: 1 + Theming.spacingMd * (1 - detailHost.height / Math.max(1, detailHost.effectiveDetailHeight))
+
+    Item { // wrapper: the +1px floor keeps the Column slot (and its spacing) alive
+        width: parent.width
+        height: detailCol.implicitHeight + 1
+        Column {
+            id: detailCol
+            spacing: 0
+            MatusDetailHost { id: detailHost; ... }
+        }
+    }
+    ```
+    Collapsed, floor + spacing are exactly cancelled by the slack, so resting heights are identical to a host-free layout; mid-animation the eased subtraction glides with the host's `Behavior on height` — no discontinuity anywhere. `MediaPlayerContent` (lyrics, via a 1px spacer Item inside the wrapper Column + root-level `trailingSlack`) is the original; `ControlCenter`'s recording row (via `+1` on the wrapper height + `recordingTrailingSlack` in the `contentHeight` binding) is the transplanted version.
 
 ### 5.5 `MatusDestroyableLoader`
+
 Reusable panel loader with two modes, selected by `retainOnClose`. Extends `Loader` with the toggle/pending/timer pattern so callers don't duplicate it.
-*   **Usage:** `MatusDestroyableLoader { id: foo; sourceComponent: SomePanel { bar: root } }`
-*   **API:**
-    *   `toggle()` — open/close. On first call, sets `pendingToggle`, activates the loader, and fires the panel's `toggle()` via `initTimer` (default 0ms, configurable via `initInterval`) once loaded. Subsequent calls delegate directly to `item.toggle()`.
-    *   `toggleAs(methodName)` — **deep-link entry** for panels exposing non-default open methods (e.g. `Hub.toggleWallpaperPicker()` opens the Hub pre-navigated to the Wallpaper tab's picker subview, instead of the default tab). Tracks `pendingMethod` (default `"toggle"`) and invokes `item[pendingMethod]()` on the same timer, then resets to `"toggle"` so subsequent plain `toggle()` calls work. The `initTimer.stop()` is also called on the synchronous path (already-loaded case) — this prevents a stale default-toggle timer from firing if a `toggleAs` call races with a still-pending load.
-    *   **Dynamic dispatch caveat:** `item[methodName]()` resolves at call time; a typo'd method name fails silently with `undefined is not a function`. Internal component with one current caller, so no schema validation — add a `MatusLogger` trace if more `toggleAs` callers appear.
-    *   `retainOnClose: false` (default) — **destroy-on-close.** The instance is freed when it emits `closeFinished`. For rarely-accessed panels (PowerMenu, Hub). Hub uses this so each open is a fresh `FloatingWindow` — a destroyed surface can't accumulate user-resize state, so the Hub always reopens at default dimensions (mirrors caelestia nexus `WindowFactory.qml`). Don't apply destroy-on-close to panels whose state should persist across toggles.
-    *   `retainOnClose: true` — **warm-cache.** The instance survives `closeFinished` so re-opens are instant. For frequently-accessed panels (ControlCenter, NotificationPanel, MediaPlayer, PowerProfile). The caller frees it via `flush()`, which sets `active = false` only if the panel is not currently open (`!item.isOpen`). `flush()` is hooked to `MatusIdleService` (`onSleepRequested`, `onScreenIsOffChanged`) so warm panels are reclaimed on suspend/screen-off.
-    *   **Detail hosts:** `MatusDetailHost` (§5.4) embeds this type with `retainOnClose: true` as the warm-loader standard for detail content — but drives `active` via binding on its internal `warm` flag instead of `toggle()`/`flush()`, so a detail flushes on holder close rather than panel `closeFinished`.
+
+- **Usage:** `MatusDestroyableLoader { id: foo; sourceComponent: SomePanel { bar: root } }`
+- **API:**
+  - `toggle()` — open/close. On first call, sets `pendingToggle`, activates the loader, and fires the panel's `toggle()` via `initTimer` (default 0ms, configurable via `initInterval`) once loaded. Subsequent calls delegate directly to `item.toggle()`.
+  - `toggleAs(methodName)` — **deep-link entry** for panels exposing non-default open methods (e.g. `Hub.toggleWallpaperPicker()` opens the Hub pre-navigated to the Wallpaper tab's picker subview, instead of the default tab). Tracks `pendingMethod` (default `"toggle"`) and invokes `item[pendingMethod]()` on the same timer, then resets to `"toggle"` so subsequent plain `toggle()` calls work. The `initTimer.stop()` is also called on the synchronous path (already-loaded case) — this prevents a stale default-toggle timer from firing if a `toggleAs` call races with a still-pending load.
+  - **Dynamic dispatch caveat:** `item[methodName]()` resolves at call time; a typo'd method name fails silently with `undefined is not a function`. Internal component with one current caller, so no schema validation — add a `MatusLogger` trace if more `toggleAs` callers appear.
+  - `retainOnClose: false` (default) — **destroy-on-close.** The instance is freed when it emits `closeFinished`. For rarely-accessed panels (PowerMenu, Hub). Hub uses this so each open is a fresh `FloatingWindow` — a destroyed surface can't accumulate user-resize state, so the Hub always reopens at default dimensions (mirrors caelestia nexus `WindowFactory.qml`). Don't apply destroy-on-close to panels whose state should persist across toggles.
+  - `retainOnClose: true` — **warm-cache.** The instance survives `closeFinished` so re-opens are instant. For frequently-accessed panels (ControlCenter, NotificationPanel, MediaPlayer, PowerProfile). The caller frees it via `flush()`, which sets `active = false` only if the panel is not currently open (`!item.isOpen`). `flush()` is hooked to `MatusIdleService` (`onSleepRequested`, `onScreenIsOffChanged`) so warm panels are reclaimed on suspend/screen-off.
+  - **Detail hosts:** `MatusDetailHost` (§5.4) embeds this type with `retainOnClose: true` as the warm-loader standard for detail content — but drives `active` via binding on its internal `warm` flag instead of `toggle()`/`flush()`, so a detail flushes on holder close rather than panel `closeFinished`.
 
 ### 5.6 `MatusFloatingWindow`
+
 Styled xdg toplevel window (`Components/Overlays/MatusFloatingWindow.qml`) used by the Hub and Polkit dialog — rounded card, optional shadow, themed surface color, with built-in focus-restore and lifecycle handling:
-*   **Properties & Signals:**
-    *   `isOpen` (`readonly bool`): `true` when the window is visible and not in its 50ms close sequence.
-    *   `closeRequested()`: Emitted when a close is requested (e.g. from titlebar close buttons). Defaults to calling `close()`.
-    *   `closeFinished()`: Emitted when the window finishes unmapping (after the 50ms IPC delay). Callers like `MatusDestroyableLoader` hook this to reclaim the instance.
-*   **Functions:**
-    *   `open()`: Cancels any pending close and sets `visible = true`.
-    *   `close()`: Anchors the active regular workspace via `ws.activate()`, then sets `visible = false` and emits `closeFinished()` after a 50ms delay (`closeTimer`) so the Hyprland IPC arrives before the Wayland surface unmaps.
-    *   `toggle()`: Toggles between open and close based on `isOpen`.
-*   **Workspace Anchoring (gotcha #12):** On close, calls `ws.activate()` for the active regular workspace before unmap to prevent Hyprland from falling back to MRU (which would re-open a just-closed special workspace on an empty workspace). Matched by Hyprland window rules (class + title), not a layer surface.
+
+- **Properties & Signals:**
+  - `isOpen` (`readonly bool`): `true` when the window is visible and not in its 50ms close sequence.
+  - `closeRequested()`: Emitted when a close is requested (e.g. from titlebar close buttons). Defaults to calling `close()`.
+  - `closeFinished()`: Emitted when the window finishes unmapping (after the 50ms IPC delay). Callers like `MatusDestroyableLoader` hook this to reclaim the instance.
+- **Functions:**
+  - `open()`: Cancels any pending close and sets `visible = true`.
+  - `close()`: Anchors the active regular workspace via `ws.activate()`, then sets `visible = false` and emits `closeFinished()` after a 50ms delay (`closeTimer`) so the Hyprland IPC arrives before the Wayland surface unmaps.
+  - `toggle()`: Toggles between open and close based on `isOpen`.
+- **Workspace Anchoring (gotcha #12):** On close, calls `ws.activate()` for the active regular workspace before unmap to prevent Hyprland from falling back to MRU (which would re-open a just-closed special workspace on an empty workspace). Matched by Hyprland window rules (class + title), not a layer surface.
 
 ---
 
 ## 6. Visual (`Components/Visual/`)
 
 ### 6.0 `MatusIcon`
+
 Material Symbols icon text element with variable-font axes. Extends `Text`. All icons must use `MatusIcon` instead of bare `Text` — see [font-rendering.md](font-rendering.md).
-*   **Properties:**
-    *   `fill` (`real`, Default: `0`): 0 = outlined, 1 = filled icon variant.
-    *   `grad` (`int`, Default: `Theming.fontIconGrad`): Theme-aware grade (-25 dark / 0 light).
-*   **Built-in:** Sets `font.family: Theming.fontFamilyIcon`, `font.hintingPreference: Font.PreferNoHinting`, and `font.variableAxes` with `FILL`/`GRAD`/`opsz`/`wght` (opsz tracks pixel size, wght mirrors inherited weight).
-*   **Usage:** Override `text`, `color`, `font.pixelSize`, `Layout.*` as needed. Use `fill: 1` for filled icons.
 
-### 6.1 `RoundCorner`
-Shape that renders a precise 90-degree quarter circle. Used for hugging panels.
-*   **Properties:**
-    *   `corner` (`enum`, Options: `TopLeft`, `TopRight`, `BottomLeft`, `BottomRight`).
-    *   `implicitSize` (`int`): Corner radius.
-    *   `color` (`color`): Fill color.
-*   **Rule:** Always uses `Shape.CurveRenderer` for anti-aliasing. Do not use `layer.enabled` to clip corners.
+- **Properties:**
+  - `fill` (`real`, Default: `0`): 0 = outlined, 1 = filled icon variant.
+  - `grad` (`int`, Default: `Theming.fontIconGrad`): Theme-aware grade (-25 dark / 0 light).
+- **Built-in:** Sets `font.family: Theming.fontFamilyIcon`, `font.hintingPreference: Font.PreferNoHinting`, and `font.variableAxes` with `FILL`/`GRAD`/`opsz`/`wght` (opsz tracks pixel size, wght mirrors inherited weight).
+- **Usage:** Override `text`, `color`, `font.pixelSize`, `Layout.*` as needed. Use `fill: 1` for filled icons.
 
-### 6.2 `MatusRipple`
+### 6.1 `MatusConcavedCard`
+
+Single-silhouette concaved card component driven by a custom fragment shader (`concavedcard.frag`). Evaluates a rounded-box SDF unioned with up to 4 concave fillet flares in a single GPU pass with analytic `fwidth` anti-aliasing. Replaces multi-item `ClippingRectangle` + `RoundCorner` assemblies for seamless, seam-free transparency and drop shadows.
+
+- **Properties:**
+  - `color` (`color`, Default: `Theming.surface`): Card surface fill.
+  - `topLeftRadius`, `topRightRadius`, `bottomLeftRadius`, `bottomRightRadius` (`real`, Default: `0`): Body corner radii.
+  - `bodyX`, `bodyY`, `bodyWidth`, `bodyHeight` (`real`): Body rectangle layout.
+  - `connectTop`, `connectBottom` (`bool`, Default: `false`): 2px edge extensions to tuck under screen borders or frame rings.
+  - `fillets` (`var`, Default: `[]`): Array of fillet objects `[{ x, y, size, corner }]` where `corner` uses `MatusConcavedCard.CornerEnum` (`TopLeft`, `TopRight`, `BottomLeft`, `BottomRight`). Supports up to 4 fillets.
+
+### 6.2 `RoundCorner`
+
+Shape that renders a precise 90-degree quarter circle using `Shape.CurveRenderer`. Used for standalone concave decorations (e.g. `ScreenCorners`). For full card silhouettes (body + concave flares), use `MatusConcavedCard` instead.
+
+- **Properties:**
+  - `corner` (`enum`, Options: `TopLeft`, `TopRight`, `BottomLeft`, `BottomRight`).
+  - `implicitSize` (`int`): Corner radius.
+  - `color` (`color`): Fill color.
+- **Rule:** Always uses `Shape.CurveRenderer` for anti-aliasing. Do not use `layer.enabled` to clip corners.
+
+### 6.3 `MatusRipple`
+
 Shader-driven circular ink ripple overlay.
-*   **Pattern:** Attach as `anchors.fill: parent`, call `triggerRipple(mouse.x, mouse.y)` on click. Uses `Shaders/qsb/ripple.frag.qsb`.
 
-### 6.3 `MatusCircularProgress`
+- **Pattern:** Attach as `anchors.fill: parent`, call `triggerRipple(mouse.x, mouse.y)` on click. Uses `Shaders/qsb/ripple.frag.qsb`.
+
+### 6.4 `MatusCircularProgress`
+
 Determinate or indeterminate circular progress indicator.
-*   **Features:** Uses anti-aliased SVG arc parsing. Indeterminate mode uses infinite spinning loop. Center slot customizable via `contentItem` alias (or the lighter built-in `iconName` Material Symbol).
-*   **Wavy mode (`type: Type.Wavy`):** Replaces the `Shape` arcs with a GPU procedural fragment shader (`wavyprogress.frag`, SDF arc with a sine-modulated radius — see `Shaders/README.md`). Extra properties: `frequency` (wave count around the ring), `amplitudeMultiplier` (wave depth relative to `thickness`), `phase` (static phase offset), `animated` (gates the looping phase flow). The `revealActive`/`revealDelay` reveal gate plays the wavy sweep the same way. No consumer yet — kept as a library primitive like `MatusProgressIndicator`.
-*   **Open reveal (`revealActive`, Default: `true`):** Slider-style reveal gate — while `false` the sweep holds at 0; flipping `true` sweeps the arc to its value with the fast spatial spring (`Behavior on _sweepAngle`, overshoots in the Expressive scheme), the same reveal `MatusSlider` plays via `revealActive` when its holder popout opens. Pass the holder's `isOpen` to replay the sweep on every open (used by the SystemMonitor rings). **`revealDelay` (`int`, Default: `0`):** ms (scaled by `MatusConfig.animation.speedScale`) the gate waits after `revealActive` flips true before the sweep plays — set it past the hosting popout's open duration so the panel is visibly on screen first (SystemMonitor cards use `200`); `0` gates instantly. Also handles construction-while-open (delayed hosts kick the timer from `Component.onCompleted`).
 
-### 6.4 `MatusLoadingIndicator`
+- **Features:** Uses anti-aliased SVG arc parsing. Indeterminate mode uses infinite spinning loop. Center slot customizable via `contentItem` alias (or the lighter built-in `iconName` Material Symbol).
+- **Wavy mode (`type: Type.Wavy`):** Replaces the `Shape` arcs with a GPU procedural fragment shader (`wavyprogress.frag`, SDF arc with a sine-modulated radius — see `Shaders/README.md`). Extra properties: `frequency` (wave count around the ring), `amplitudeMultiplier` (wave depth relative to `thickness`), `phase` (static phase offset), `animated` (gates the looping phase flow). The `revealActive`/`revealDelay` reveal gate plays the wavy sweep the same way. No consumer yet — kept as a library primitive like `MatusProgressIndicator`.
+- **Open reveal (`revealActive`, Default: `true`):** Slider-style reveal gate — while `false` the sweep holds at 0; flipping `true` sweeps the arc to its value with the fast spatial spring (`Behavior on _sweepAngle`, overshoots in the Expressive scheme), the same reveal `MatusSlider` plays via `revealActive` when its holder popout opens. Pass the holder's `isOpen` to replay the sweep on every open (used by the SystemMonitor rings). **`revealDelay` (`int`, Default: `0`):** ms (scaled by `MatusConfig.animation.speedScale`) the gate waits after `revealActive` flips true before the sweep plays — set it past the hosting popout's open duration so the panel is visibly on screen first (SystemMonitor cards use `200`); `0` gates instantly. Also handles construction-while-open (delayed hosts kick the timer from `Component.onCompleted`).
+
+### 6.5 `MatusLoadingIndicator`
+
 Linear **indeterminate** loading indicator — the Material Android "disjoint" linear progress (matching MDC-Android's `LinearIndeterminateDisjointAnimatorDelegate`, the same look Caelestia's nexus Wi-Fi page uses). Two `primary` segments sweep left→right with staggered timing over an 1800ms cycle on a `secondaryContainer` track. Used for the Control Center Wi-Fi/Bluetooth scanning state.
-*   **Properties:**
-    *   `running` (`bool`, Default: `false`): Gates the master 0→1 progress animation and fades the content out when `false`. Height is a constant `barHeight` slot (the surrounding layout never shifts when scanning starts/stops).
-    *   `trackColor` (`color`, Default: `Theming.secondaryContainer`): Full-width rounded background track.
-    *   `indicatorColor` (`color`, Default: `Theming.primary`): The two sweeping segments.
-    *   `barHeight` (`real`, Default: `Theming.spacingSm` = 4px): Track/segment height.
-*   **Implementation:** A single `NumberAnimation` drives `_progress` 0→1 (1800ms, linear, looping). Each of the four segment edges (seg1 left/right, seg2 left/right) is computed per-frame from `_progress` via a JS cubic-bezier solver (WebKit `UnitBezier` Newton-Raphson) using the exact MDC constants — durations `[533, 567, 850, 750]`, delays `[1267, 1000, 333, 0]`, curves `[(0.2,0,0.8,1), (0.4,0,1,1), (0.0,0,0.65,1), (0.1,0,0.45,1)]`. This is a pure-QML port (no native plugin). Set `Layout.fillWidth: true` at the use site.
+
+- **Properties:**
+  - `running` (`bool`, Default: `false`): Gates the master 0→1 progress animation and fades the content out when `false`. Height is a constant `barHeight` slot (the surrounding layout never shifts when scanning starts/stops).
+  - `trackColor` (`color`, Default: `Theming.secondaryContainer`): Full-width rounded background track.
+  - `indicatorColor` (`color`, Default: `Theming.primary`): The two sweeping segments.
+  - `barHeight` (`real`, Default: `Theming.spacingSm` = 4px): Track/segment height.
+- **Implementation:** A single `NumberAnimation` drives `_progress` 0→1 (1800ms, linear, looping). Each of the four segment edges (seg1 left/right, seg2 left/right) is computed per-frame from `_progress` via a JS cubic-bezier solver (WebKit `UnitBezier` Newton-Raphson) using the exact MDC constants — durations `[533, 567, 850, 750]`, delays `[1267, 1000, 333, 0]`, curves `[(0.2,0,0.8,1), (0.4,0,1,1), (0.0,0,0.65,1), (0.1,0,0.45,1)]`. This is a pure-QML port (no native plugin). Set `Layout.fillWidth: true` at the use site.
 
 ### 6.5 `MatusProgressIndicator`
+
 Determinate M3 linear progress indicator (MDC `LinearProgressIndicator` with `gapSize` + stop indicator): active capsule left, `gapSize` gap, remaining track capsule, second gap, and a round stop dot pinned at the right end. As `progress` grows, the active capsule consumes the track — both gaps and the dot collapse naturally near 1.0 with no special-casing. Currently unused (the notification popup timeout bar that consumed it is disabled); kept as a library primitive.
-*   **Properties:**
-    *   `progress` (`real`, Default: `0.0`): 0–1 fill level.
-    *   `progressColor` (`color`, Default: `Theming.primary`): Active capsule + stop dot.
-    *   `trackColor` (`color`, Default: `Theming.withAlpha(progressColor, 0.2)`): Derives from `progressColor` unless overridden.
-    *   `thickness` (`real`, Default: `Theming.spacingSm`): Capsule height; bar is vertically centered within the item's `height`.
-    *   `showStopIndicator` (`bool`, Default: `true`): Right-end stop dot.
-    *   `gapSize` (`real`, Default: `4`): Gap between active/track and track/dot.
-    *   `dotSize` (`real`, Default: `thickness`): Stop dot diameter.
-    *   `animate` (`bool`, Default: `true`) / `animationDuration` (`int`, Default: `100`): Linear `Behavior on _progress` smoothing discrete progress steps (e.g. `NotifData`'s 100ms countdown ticks interpolate into a continuous sweep). Set `animate: false` for instant jumps.
 
-### 6.6 `MatusSpinner`
+- **Properties:**
+  - `progress` (`real`, Default: `0.0`): 0–1 fill level.
+  - `progressColor` (`color`, Default: `Theming.primary`): Active capsule + stop dot.
+  - `trackColor` (`color`, Default: `Theming.withAlpha(progressColor, 0.2)`): Derives from `progressColor` unless overridden.
+  - `thickness` (`real`, Default: `Theming.spacingSm`): Capsule height; bar is vertically centered within the item's `height`.
+  - `showStopIndicator` (`bool`, Default: `true`): Right-end stop dot.
+  - `gapSize` (`real`, Default: `4`): Gap between active/track and track/dot.
+  - `dotSize` (`real`, Default: `thickness`): Stop dot diameter.
+  - `animate` (`bool`, Default: `true`) / `animationDuration` (`int`, Default: `100`): Linear `Behavior on _progress` smoothing discrete progress steps (e.g. `NotifData`'s 100ms countdown ticks interpolate into a continuous sweep). Set `animate: false` for instant jumps.
+
+### 6.7 `MatusSpinner`
+
 Rotating "sync" icon for loading/scanning states. Inherits from `Text`, so `color`, `font.pixelSize`, `opacity`, and `Layout.*` properties can be overridden directly.
-*   **Properties:**
-    *   `running` (`bool`, Default: `true`): Starts/stops the rotation animation.
-    *   `speed` (`int`, Default: `1500`): Full rotation duration in ms.
 
-### 6.7 `MatusDivider`
+- **Properties:**
+  - `running` (`bool`, Default: `true`): Starts/stops the rotation animation.
+  - `speed` (`int`, Default: `1500`): Full rotation duration in ms.
+
+### 6.8 `MatusDivider`
+
 Thin visual divider line. A `Rectangle` at `1px` height using `Theming.outlineVariant`. Override `width` or `visible` for special cases. Used between sections in the Control Center and Hub.
 
 ### 6.8 `MatusWavyDivider`
+
 Sinusoidal flowing divider line rendered by a GPU SDF shader (`wavydivider.frag`): the phase loops continuously so the wave appears to flow along the line (2200 ms cycle, speed-scale aware). Sole consumer: the dashboard weather hero.
-*   **Properties:**
-    *   `running` (`bool`, Default: `true`): Gates the phase flow animation.
-    *   `horizontal` (`bool`, Default: `false`): Lay the wave along the width instead of the height.
-    *   `lineColor` (`color`, Default: `Theming.primaryContainerOn`): Wave stroke color.
-    *   `thickness` / `amplitude` (Defaults: `2` / `5` × `Theming.paddingMultiplier`): Stroke width and wave height.
-    *   `frequency` (`real`, Default: `3.5`): Wave cycles along the line.
+
+- **Properties:**
+  - `running` (`bool`, Default: `true`): Gates the phase flow animation.
+  - `horizontal` (`bool`, Default: `false`): Lay the wave along the width instead of the height.
+  - `lineColor` (`color`, Default: `Theming.primaryContainerOn`): Wave stroke color.
+  - `thickness` / `amplitude` (Defaults: `2` / `5` × `Theming.paddingMultiplier`): Stroke width and wave height.
+  - `frequency` (`real`, Default: `3.5`): Wave cycles along the line.
 
 ### 6.9 `MatusMaskedImage`
-Image clipped to a rounded shape via a `MultiEffect` mask (invisible `Rectangle` mask source + masked layer wrapper). Exists because `Rectangle.clip` ignores `radius` — aspect-**crop** images bleed past rounded/circular container corners. Use for any cropped image inside a shaped container (notification previews, avatars, thumbnails). Aspect-*fit* images never bleed and don't need it.
-*   **Properties:**
-    *   `source` / `sourceSize` (aliases to the inner `Image`).
-    *   `margins` (`int`, Default: `0`): Inset between the shape bounds and the image content.
-    *   `radius` (`real`, Default: `0`): Mask corner radius (bind to the host container's radius, e.g. `width / 2` for circles).
-*   **Behavior:** Always `PreserveAspectCrop`, `asynchronous`, `smooth`. Fill and anchor like a plain `Image`.
+
+Image clipped to a rounded shape via a `MultiEffect` mask (invisible `Rectangle` mask source + masked layer wrapper). Exists because `Rectangle.clip` ignores `radius` — aspect-**crop** images bleed past rounded/circular container corners. Use for any cropped image inside a shaped container (notification previews, avatars, thumbnails). Aspect-_fit_ images never bleed and don't need it.
+
+- **Properties:**
+  - `source` / `sourceSize` (aliases to the inner `Image`).
+  - `margins` (`int`, Default: `0`): Inset between the shape bounds and the image content.
+  - `radius` (`real`, Default: `0`): Mask corner radius (bind to the host container's radius, e.g. `width / 2` for circles).
+- **Behavior:** Always `PreserveAspectCrop`, `asynchronous`, `smooth`. Fill and anchor like a plain `Image`.
 
 ---
 
 ## 7. Shapes (`Components/Shapes/`)
 
 ### 7.1 `MaterialShape`
-Thin wrapper around the [`M3Shapes`](https://github.com/soramanew/m3shapes) Qt QML plugin (AUR: `qt6-m3shapes-git`), exposing all 35 M3 Expressive shape presets. **No `Matus` prefix** — deliberate, since the wrapper is literally a Material shape. The plugin type is a GPU scene-graph item (`QQuickItem` with analytic-antialiased shaders), imported as `import M3Shapes as M3` inside the wrapper only — consumers keep using `import qs.Components.Shapes`.
-*   **Renderer note:** GPU scene-graph with analytic antialiasing (custom `.qsb` shaders) — safe for frequently-animating shapes; no supersampling/multisampling needed (the canvas-era workarounds have been removed). One caveat: when a shape feeds a `MultiEffect` as `maskSource` (e.g. button ripples), Qt requires the mask item to be a flattened texture — keep `layer.enabled: true` (+ `layer.smooth: true`) on the shape for that purpose only.
-*   **Morph animation:** the plugin automatically morphs between shapes over 350ms (spring-like default easing) when `shape`/`shapeString` changes. Tunable via inherited `animationDuration`/`animationEasing`; manual morph control via `fromShape`/`toShape`/`morphProgress`.
-*   **Properties:**
-    *   `shape` (`Shape` enum): One of the 35 `MaterialShape.Shape.<Name>` enum values (plus plugin-only `Custom` for `customShape` polygons). The enum is inherited from the plugin's C++ type — always reference values symbolically, never as ints (`Custom = -1` shifts the numbering).
-    *   `shapeString` (`string`): Set shape by name (e.g. `"Pill"`, `"Ghostish"`). Mapped via the wrapper's `shapeMap`; falls back to `Circle` for unknown strings.
-    *   *Inherited from the plugin*: `color` (default black — always set it explicitly), `implicitSize` (sets both `implicitWidth` and `implicitHeight`), `strokeColor`, `strokeWidth`, `animationDuration`, `animationEasing`, `fromShape`, `toShape`, `morphProgress`.
-*   **Usage:**
-    ```qml
-    import qs.Components.Shapes
 
-    MaterialShape {
-        shapeString: "Clover4Leaf"
-        color: Theming.primaryContainer
-        implicitSize: 48
-    }
-    ```
-*   **35 available shapes** (enum value / shapeString): `Circle`, `Square`, `Slanted`, `Arch`, `Fan`, `Arrow`, `SemiCircle`, `Oval`, `Pill`, `Triangle`, `Diamond`, `ClamShell`, `Pentagon`, `Gem`, `Sunny`, `VerySunny`, `Cookie4Sided`, `Cookie6Sided`, `Cookie7Sided`, `Cookie9Sided`, `Cookie12Sided`, `Ghostish`, `Clover4Leaf`, `Clover8Leaf`, `Burst`, `SoftBurst`, `Boom`, `SoftBoom`, `Flower`, `Puffy`, `PuffyDiamond`, `PixelCircle`, `PixelTriangle`, `Bun`, `Heart`.
+Thin wrapper around the [`M3Shapes`](https://github.com/soramanew/m3shapes) Qt QML plugin (AUR: `qt6-m3shapes-git`), exposing all 35 M3 Expressive shape presets. **No `Matus` prefix** — deliberate, since the wrapper is literally a Material shape. The plugin type is a GPU scene-graph item (`QQuickItem` with analytic-antialiased shaders), imported as `import M3Shapes as M3` inside the wrapper only — consumers keep using `import qs.Components.Shapes`.
+
+- **Renderer note:** GPU scene-graph with analytic antialiasing (custom `.qsb` shaders) — safe for frequently-animating shapes; no supersampling/multisampling needed (the canvas-era workarounds have been removed). One caveat: when a shape feeds a `MultiEffect` as `maskSource` (e.g. button ripples), Qt requires the mask item to be a flattened texture — keep `layer.enabled: true` (+ `layer.smooth: true`) on the shape for that purpose only.
+- **Morph animation:** the plugin automatically morphs between shapes over 350ms (spring-like default easing) when `shape`/`shapeString` changes. Tunable via inherited `animationDuration`/`animationEasing`; manual morph control via `fromShape`/`toShape`/`morphProgress`.
+- **Properties:**
+  - `shape` (`Shape` enum): One of the 35 `MaterialShape.Shape.<Name>` enum values (plus plugin-only `Custom` for `customShape` polygons). The enum is inherited from the plugin's C++ type — always reference values symbolically, never as ints (`Custom = -1` shifts the numbering).
+  - `shapeString` (`string`): Set shape by name (e.g. `"Pill"`, `"Ghostish"`). Mapped via the wrapper's `shapeMap`; falls back to `Circle` for unknown strings.
+  - _Inherited from the plugin_: `color` (default black — always set it explicitly), `implicitSize` (sets both `implicitWidth` and `implicitHeight`), `strokeColor`, `strokeWidth`, `animationDuration`, `animationEasing`, `fromShape`, `toShape`, `morphProgress`.
+- **Usage:**
+  ```qml
+  import qs.Components.Shapes
+
+  MaterialShape {
+      shapeString: "Clover4Leaf"
+      color: Theming.primaryContainer
+      implicitSize: 48
+  }
+  ```
+- **35 available shapes** (enum value / shapeString): `Circle`, `Square`, `Slanted`, `Arch`, `Fan`, `Arrow`, `SemiCircle`, `Oval`, `Pill`, `Triangle`, `Diamond`, `ClamShell`, `Pentagon`, `Gem`, `Sunny`, `VerySunny`, `Cookie4Sided`, `Cookie6Sided`, `Cookie7Sided`, `Cookie9Sided`, `Cookie12Sided`, `Ghostish`, `Clover4Leaf`, `Clover8Leaf`, `Burst`, `SoftBurst`, `Boom`, `SoftBoom`, `Flower`, `Puffy`, `PuffyDiamond`, `PixelCircle`, `PixelTriangle`, `Bun`, `Heart`.
 
 ### 7.2 `MaterialWatermark`
-The M3 "nothing" empty-state watermark — a static cluster of three `MaterialShape`s (Arrow top-center, SoftBurst bottom-left, mirrored and slightly rotated Slanted bottom-right). Used as a decorative placeholder above empty-state text (e.g. disabled wallpaper preview in StyleHome and WallpaperPicker). **No `Matus` prefix** — matches the `MaterialShape` family naming.
-*   **Properties:**
-    *   `color` (`color`): Cluster tint. Defaults to `Theming.withAlpha(Theming.surfaceVariantOn, 0.08)` — keep low-contrast against the host surface.
-*   **Geometry:** Implicit size `120 × 96` scaled by `Theming.paddingMultiplier`; individual shapes scale with the same multiplier.
-*   **Usage:**
-    ```qml
-    import qs.Components.Shapes
 
-    MaterialWatermark {
-        Layout.alignment: Qt.AlignHCenter
-    }
-    ```
+The M3 "nothing" empty-state watermark — a static cluster of three `MaterialShape`s (Arrow top-center, SoftBurst bottom-left, mirrored and slightly rotated Slanted bottom-right). Used as a decorative placeholder above empty-state text (e.g. disabled wallpaper preview in StyleHome and WallpaperPicker). **No `Matus` prefix** — matches the `MaterialShape` family naming.
+
+- **Properties:**
+  - `color` (`color`): Cluster tint. Defaults to `Theming.withAlpha(Theming.surfaceVariantOn, 0.08)` — keep low-contrast against the host surface.
+- **Geometry:** Implicit size `120 × 96` scaled by `Theming.paddingMultiplier`; individual shapes scale with the same multiplier.
+- **Usage:**
+  ```qml
+  import qs.Components.Shapes
+
+  MaterialWatermark {
+      Layout.alignment: Qt.AlignHCenter
+  }
+  ```
 
 ### 7.3 `MaterialStateCookie`
+
 Big state-morphing cookie shape with centered icon/text content — the empty/disabled-state visual for Control Center details (Network, Bluetooth) and the notification panel. Root type is `MaterialShape`; the `ShapePreset` enum maps to shape values internally. **No `Matus` prefix** — part of the `MaterialShape` family.
-*   **Properties:**
-    *   `iconName` (`string`, Default: `""`), `labelText` (`string`, Default: `""`): Centered content; visibility gated by `contentMode`.
-    *   `shapePreset` (`ShapePreset` enum, Default: `Cookie9Sided`): `Cookie4Sided`, `Cookie6Sided`, `Cookie7Sided`, `Cookie9Sided`, `Cookie12Sided`, `Sunny`.
-    *   `contentMode` (`ContentMode` enum, Default: `IconAndText`): `IconOnly`, `TextOnly`, `IconAndText`.
-    *   `containerColor` / `iconColor` / `textColor` (`color`): Defaults follow `Theming.primaryContainer`(+On).
-    *   `size` (`real`, Default: `150 * Theming.paddingMultiplier`): Sets `implicitSize`.
-    *   `verticalCenterOffset` (`real`), `spacing` (`real`).
-*   **Leap animation:** `triggerLeap()` rotates the shape from −35° back to 0 via an underdamped spring (stiffness=180, ζ=0.99); the inner content counter-rotates to stay upright.
+
+- **Properties:**
+  - `iconName` (`string`, Default: `""`), `labelText` (`string`, Default: `""`): Centered content; visibility gated by `contentMode`.
+  - `shapePreset` (`ShapePreset` enum, Default: `Cookie9Sided`): `Cookie4Sided`, `Cookie6Sided`, `Cookie7Sided`, `Cookie9Sided`, `Cookie12Sided`, `Sunny`.
+  - `contentMode` (`ContentMode` enum, Default: `IconAndText`): `IconOnly`, `TextOnly`, `IconAndText`.
+  - `containerColor` / `iconColor` / `textColor` (`color`): Defaults follow `Theming.primaryContainer`(+On).
+  - `size` (`real`, Default: `150 * Theming.paddingMultiplier`): Sets `implicitSize`.
+  - `verticalCenterOffset` (`real`), `spacing` (`real`).
+- **Leap animation:** `triggerLeap()` rotates the shape from −35° back to 0 via an underdamped spring (stiffness=180, ζ=0.99); the inner content counter-rotates to stay upright.
 
 ### 7.4 `MaterialLoadingIndicator`
+
 Circular loading indicator with a morphing M3 shape inside. Cycles through 6 M3 Expressive shapes (`SoftBurst → Cookie9Sided → Pill → Sunny → Cookie4Sided → Oval`) every 650ms. Pentagon is excluded — its centroid is off-center (AABB-centered ≠ centroid-centered), causing wobble during rotation (Caelestia drops it for the same reason in icon contexts). The shape morph uses the M3Shapes plugin's built-in auto-morph (350ms spring-like easing). A continuous linear base rotation (0→360 over 4666ms) plus a per-leap underdamped spring (stiffness=180, ζ=0.99) drive the twist (`pos * 60°`) and scale pulse (`1 + vel * 0.14 / v_max`) concurrently (Caelestia approach). Uses `MaterialShape` internally. **No `Matus` prefix** — deliberate exception matching the upstream component name (same convention as `MaterialShape` itself). Heavier than `MatusSpinner`; prefer the spinner for compact/list-row contexts and this one for larger placeholder areas (thumbnail grids, media art loading, full-panel loading states).
-*   **Properties:**
-    *   `loading` (`bool`, Default: `true`): Gates all animations. Set to `false` to stop spin/leap.
-    *   `implicitSize` (`real`, Default: `48`): Sets both `implicitWidth` and `implicitHeight`. Inner shape auto-scales to 0.7× this value, pulsing up to ±14% during each leap.
-    *   `containerColor` (`color`, Default: `Theming.primaryContainer`): Background circle fill.
-    *   `shapeColor` (`color`, Default: `Theming.primary`): Inner morphing shape fill.
-*   **Pattern:** Always pair with `visible: loading` so the component both stops animating and unhooks from the render tree when idle — animations stay running otherwise (see `Modules/Hub/Pages/Style/Subpages/WallpaperPicker.qml` delegate grid for the reference wiring inside a thumbnail loader).
+
+- **Properties:**
+  - `loading` (`bool`, Default: `true`): Gates all animations. Set to `false` to stop spin/leap.
+  - `implicitSize` (`real`, Default: `48`): Sets both `implicitWidth` and `implicitHeight`. Inner shape auto-scales to 0.7× this value, pulsing up to ±14% during each leap.
+  - `containerColor` (`color`, Default: `Theming.primaryContainer`): Background circle fill.
+  - `shapeColor` (`color`, Default: `Theming.primary`): Inner morphing shape fill.
+- **Pattern:** Always pair with `visible: loading` so the component both stops animating and unhooks from the render tree when idle — animations stay running otherwise (see `Modules/Hub/Pages/Style/Subpages/WallpaperPicker.qml` delegate grid for the reference wiring inside a thumbnail loader).
 
 ### 7.5 Shape plugin dependency (`qt6-m3shapes-git`)
+
 Shape rendering is provided by the external [`M3Shapes`](https://github.com/soramanew/m3shapes) Qt QML plugin, installed from the AUR as `qt6-m3shapes-git` (Apache 2.0; listed in `install.sh`). It installs to `/usr/lib/qt6/qml/M3Shapes/` with a real `qmldir` + `m3shapes.qmltypes`, so both the QML engine and qmlls resolve `import M3Shapes` through the default system import path — no scanner involvement (Quickshell's scanner only tracks `qs.*` and quoted imports; bare module imports are left to the engine).
-*   **Import only inside the wrapper:** `MaterialShape.qml` imports it as `import M3Shapes as M3` — the alias avoids colliding with the wrapper's own type name. Consumers must keep importing `qs.Components.Shapes` instead.
-*   **Custom shapes:** the plugin exposes polygon factories directly on the item (`polygon()`, `regularPolygon()`, `star()`, `rectangle()`, `squircle()`, `point()`) for use with the `Custom` enum value and `customShape`/`customFromShape`/`customToShape` properties.
-*   **History:** previously vendored as `end-4/rounded-polygon-qmljs` (JS/Canvas port) under `Components/Shapes/vendor/`; replaced by the C++ GPU plugin. The `*/vendor/*` lint exclusions in `scripts/dev/check.sh` + `scripts/dev/qml-lint-conventions.py` remain as the precedent for any future vendored library.
+
+- **Import only inside the wrapper:** `MaterialShape.qml` imports it as `import M3Shapes as M3` — the alias avoids colliding with the wrapper's own type name. Consumers must keep importing `qs.Components.Shapes` instead.
+- **Custom shapes:** the plugin exposes polygon factories directly on the item (`polygon()`, `regularPolygon()`, `star()`, `rectangle()`, `squircle()`, `point()`) for use with the `Custom` enum value and `customShape`/`customFromShape`/`customToShape` properties.
+- **History:** previously vendored as `end-4/rounded-polygon-qmljs` (JS/Canvas port) under `Components/Shapes/vendor/`; replaced by the C++ GPU plugin. The `*/vendor/*` lint exclusions in `scripts/dev/check.sh` + `scripts/dev/qml-lint-conventions.py` remain as the precedent for any future vendored library.
 
 ---
 
@@ -547,26 +651,35 @@ Shape rendering is provided by the external [`M3Shapes`](https://github.com/sora
 Staggered entrance animation presets for panel content. Each is a standalone `SequentialAnimation` taking an unscaled `delayBase` (ms, scaled by `MatusConfig.animation.speedScale` via `MatusMotion.scaledMs()`) plus a `reset()` that stops the animation and restores the target's pre-entrance state. Hosts keep the warm-loader restart pattern: call `reset()` on every element, then `start()` — typically via `Qt.callLater` on open (see `HomeClock`, `WeatherHero`, and the SystemMonitor cards for reference wiring). **No `Matus` prefix on the presets** — short verb-noun names read best at animation call sites. (The folder also hosts the `MatusAnim`/`MatusColorAnim` primitives — preconfigured `NumberAnimation`/`ColorAnimation` types wired to `MatusMotion` token pairs — which keep the standard prefix.)
 
 ### 8.1 `PopAnim`
+
 Text pop-in: opacity fade (slow effects) paired with a springy scale settle (fast spatial).
-*   **Properties:** `target` (`Item`), `delayBase` (`int`, Default: `0`), `fromScale` (`real`, Default: `0.9`).
+
+- **Properties:** `target` (`Item`), `delayBase` (`int`, Default: `0`), `fromScale` (`real`, Default: `0.9`).
 
 ### 8.2 `SlideAnim`
+
 Slide-in: opacity fade paired with a horizontal `Translate` settle (fast spatial, decel). The offset sign sets the entry direction — negative slides in from the left, positive from the right.
-*   **Properties:** `target` (`Item`, the opacity target), `slide` (`Translate`, the x target), `offset` (`real`, Default: `0` — pre-entrance x), `delayBase` (`int`, Default: `0`).
+
+- **Properties:** `target` (`Item`, the opacity target), `slide` (`Translate`, the x target), `offset` (`real`, Default: `0` — pre-entrance x), `delayBase` (`int`, Default: `0`).
 
 ### 8.3 `ShapeSettleAnim`
+
 M3 shape settle: a long expressive scale spring paired with a rotation decel (~1120ms base — longer than any house motion token, so it stays a raw scaled value).
-*   **Properties:** `target` (`Item`), `delayBase` (`int`, Default: `80`), `settleBase` (`int`, Default: `1120`), `fromScale` (`real`, Default: `0.8`), `fromRotation` (`real`, Default: `-15`), `rotating` (`bool`, Default: `true`) — set `false` for scale-only hosts; the rotation leg collapses to zero duration.
+
+- **Properties:** `target` (`Item`), `delayBase` (`int`, Default: `80`), `settleBase` (`int`, Default: `1120`), `fromScale` (`real`, Default: `0.8`), `fromRotation` (`real`, Default: `-15`), `rotating` (`bool`, Default: `true`) — set `false` for scale-only hosts; the rotation leg collapses to zero duration.
 
 ### 8.4 `FadeAnim`
+
 Opacity-only fade-in (slow effects) — the lightest entrance, for secondary text.
-*   **Properties:** `target` (`Item`), `delayBase` (`int`, Default: `0`).
+
+- **Properties:** `target` (`Item`), `delayBase` (`int`, Default: `0`).
 
 ---
 
 ## 9. Related: `MatusOverlays` (Core Singleton)
 
 Inter-module signal hub (`qs.Core`, file `Core/MatusOverlays.qml`) that decouples bar toggle widgets from their target panels. Instead of injecting panel references into widgets, widgets emit signals via `MatusOverlays` and the shell root wires them to the appropriate panel's `toggle()`.
-*   **Properties:** `barContent` (`var`), `drawersContent` (`var`) — registry slots filled by each module's `Component.onCompleted`; `activePopups` (`int`) — open-panel counter driving bar auto-reveal. `shellReady` (`readonly bool`) — composite readiness gate (`configLoaded && barContent && drawersContent`) that visible shell surfaces gate their reveal on. See [startup-and-boot.md](../architecture/startup-and-boot.md).
-*   **Signals:** `toggleControlCenter()`, `togglePowerMenu()`, `toggleNotifPanel()`, `toggleMediaPlayer()`, `togglePowerProfile()`, `toggleSystemMonitor()`, `toggleLauncher()`, `toggleWallpaperPicker()` (back-compat — routes through `Hub.toggleWallpaperPicker()`), `toggleHub()`, `pickColor()`, `showTextOsd(string icon, string text)`.
-*   **Pattern:** Bar widgets call `MatusOverlays.toggleControlCenter()` in `onClicked`. The shell root has a `Connections { target: MatusOverlays }` that routes each signal to the corresponding panel instance. This avoids tight coupling between widget Loaders and panel singletons.
+
+- **Properties:** `barContent` (`var`), `drawersContent` (`var`) — registry slots filled by each module's `Component.onCompleted`; `activePopups` (`int`) — open-panel counter driving bar auto-reveal. `shellReady` (`readonly bool`) — composite readiness gate (`configLoaded && barContent && drawersContent`) that visible shell surfaces gate their reveal on. See [startup-and-boot.md](../architecture/startup-and-boot.md).
+- **Signals:** `toggleControlCenter()`, `togglePowerMenu()`, `toggleNotifPanel()`, `toggleMediaPlayer()`, `togglePowerProfile()`, `toggleSystemMonitor()`, `toggleLauncher()`, `toggleWallpaperPicker()` (back-compat — routes through `Hub.toggleWallpaperPicker()`), `toggleHub()`, `pickColor()`, `showTextOsd(string icon, string text)`.
+- **Pattern:** Bar widgets call `MatusOverlays.toggleControlCenter()` in `onClicked`. The shell root has a `Connections { target: MatusOverlays }` that routes each signal to the corresponding panel instance. This avoids tight coupling between widget Loaders and panel singletons.

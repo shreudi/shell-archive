@@ -38,9 +38,9 @@ Item {
         shadowOpacity: Theming.shellShadowOpacity
     }
 
-    // Opaque shapes only — the frame ring fill, bar backgrounds, dock body, RoundCorner swoops.
+    // Opaque shapes only — the frame ring fill, bar backgrounds, dock body, MatusConcavedCard shapes, RoundCorner swoops.
     Rectangle { color: Theming.surfaceContainer; /* ... */ }
-    RoundCorner { color: Theming.surface; /* ... */ }
+    MatusConcavedCard { color: Theming.surface; /* ... */ }
 }
 ```
 
