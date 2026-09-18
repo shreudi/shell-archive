@@ -143,7 +143,7 @@ Item {
         boundsBehavior: Flickable.StopAtBounds
         snapMode: ListView.SnapToItem
         highlightRangeMode: ListView.StrictlyEnforceRange
-        highlightMoveDuration: MatusMotion.durationLarge
+        highlightMoveDuration: MatusMotion.durationSlowEffects
         preferredHighlightBegin: (width - root.cardWidthMax) / 2
         preferredHighlightEnd: preferredHighlightBegin
         onCurrentIndexChanged: previewDebounce.schedule()
