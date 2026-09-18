@@ -5,31 +5,122 @@ import QtQuick
 import Quickshell.Io
 import qs.Core
 
-// Open-Meteo weather service (caelestia-style): configured city names are
+// Open-Meteo weather service: configured city names are
 // geocoded via the Open-Meteo geocoding API, raw "lat,lon" passes through,
 // and an empty location auto-detects via ip-api.com. Fetches current +
 // hourly (next 24 h) + daily (7 days) blocks for the full weather dashboard.
 Item {
     id: root
 
+    // --- Test Mode ---
+    enum TestMode {
+        Off,
+        ClearDay,
+        ClearNight,
+        Clouds,
+        Rain,
+        Snow,
+        Thunderstorm,
+        Fog
+    }
+    property int testMode: MatusWeatherService.TestMode.Off
+
+    readonly property bool testActive: testMode !== MatusWeatherService.TestMode.Off
+
+    // Per-mode fixtures; `night: null` falls through to the live value.
+    // Index 0 (Off) is null — no fixtures.
+    readonly property var testFixtures: [null,
+        {
+            temp: "26°C",
+            feels: "28°C",
+            icon: "clear_day",
+            desc: "Clear",
+            night: false
+        },
+        {
+            temp: "17°C",
+            feels: "16°C",
+            icon: "clear_night",
+            desc: "Clear",
+            night: true
+        },
+        {
+            temp: "20°C",
+            feels: "19°C",
+            icon: "cloud",
+            desc: "Overcast",
+            night: null
+        },
+        {
+            temp: "16°C",
+            feels: "15°C",
+            icon: "rainy",
+            desc: "Rainy",
+            night: null
+        },
+        {
+            temp: "-2°C",
+            feels: "-5°C",
+            icon: "cloudy_snowing",
+            desc: "Snowing",
+            night: null
+        },
+        {
+            temp: "19°C",
+            feels: "18°C",
+            icon: "thunderstorm",
+            desc: "Thunderstorm",
+            night: null
+        },
+        {
+            temp: "14°C",
+            feels: "13°C",
+            icon: "foggy",
+            desc: "Foggy",
+            night: null
+        }
+    ]
+    readonly property var testFixture: testActive ? testFixtures[testMode] : null
+
     // --- Public API ---
     property bool loading: true
-    property string temperature: "--"
-    property string location: ""
-    property string condition: ""
-    property string iconName: "cloud"
-    property string humidity: ""
-    property string windSpeed: ""
-    property string feelsLike: ""
-    property string precipitation: ""
-    property string cloudCover: ""
-    property string pressure: ""
+    property string temperature: testFixture ? testFixture.temp : liveTemperature
+    property string location: testActive ? "Tokyo" : liveLocation
+    property string condition: testFixture ? testFixture.desc : liveCondition
+    property string iconName: testFixture ? testFixture.icon : liveIconName
+    property string humidity: testActive ? "62%" : liveHumidity
+    property string windSpeed: testActive ? "14 km/h" : liveWindSpeed
+    property string feelsLike: testFixture ? testFixture.feels : liveFeelsLike
+    property string precipitation: testActive ? "1.2 mm" : livePrecipitation
+    property string cloudCover: testActive ? "64%" : liveCloudCover
+    property string pressure: testActive ? "1013 hPa" : livePressure
     property string sunrise: ""
     property string sunset: ""
-    property bool isDay: true
-    property string description: ""
+    // Day/night: the clear-sky fixtures force it, the rest fall through live
+    property bool isDay: {
+        if (testFixture && testFixture.night !== null)
+            return !testFixture.night;
+        return liveIsDay;
+    }
+    property string description: testFixture ? testFixture.desc : liveDescription
     property string lastFetchedLocation: ""
     property bool initialFetchPending: true
+
+    // --- Live Storage ---
+    // Parser targets; the public properties above serve fixtures over them
+    property string liveTemperature: "--"
+    property string liveLocation: ""
+    property string liveCondition: ""
+    property string liveIconName: "cloud"
+    property string liveHumidity: ""
+    property string liveWindSpeed: ""
+    property string liveFeelsLike: ""
+    property string livePrecipitation: ""
+    property string liveCloudCover: ""
+    property string livePressure: ""
+    property bool liveIsDay: true
+    property string liveDescription: ""
+
     // hourlyForecast: array of { time, temp, weatherCode, icon, isDay, precipProb }
     // for the next ~24 hours; icon accounts for day/night via hourly is_day
     property var hourlyForecast: []
@@ -160,7 +251,12 @@ Item {
         ipProc.running = true;
     }
 
-    Component.onCompleted: initialFetchTimer.start()
+    Component.onCompleted: {
+        initialFetchTimer.start();
+        // Startup warning so a test mode left on is obvious
+        if (testActive)
+            MatusLogger.warn("Wx", "Test mode active — weather data is fake");
+    }
 
     Connections {
         function onLocationChanged() {
@@ -211,7 +307,7 @@ Item {
                     root.startIpDetect();
                     return;
                 }
-                root.location = result.name;
+                root.liveLocation = result.name;
                 root.fetchForecast(result.latitude + "," + result.longitude);
             }
         }
@@ -237,7 +333,7 @@ Item {
                 // Config changed while the request was in flight — drop the stale response
                 if (MatusConfig.services.weather.location.trim() !== "")
                     return;
-                root.location = r.city || "";
+                root.liveLocation = r.city || "";
                 root.fetchForecast(r.lat + "," + r.lon);
             }
         }
@@ -261,27 +357,27 @@ Item {
                     root.loading = false;
                     return;
                 }
-                root.temperature = Math.round(current.temperature_2m) + "°C";
+                root.liveTemperature = Math.round(current.temperature_2m) + "°C";
                 // Day/night glyph variants (end4-style clear_day/clear_night split)
-                root.isDay = current.is_day === 1;
+                root.liveIsDay = current.is_day === 1;
                 var icon = root.getIcon(current.weather_code);
-                if (!root.isDay) {
+                if (!root.liveIsDay) {
                     if (icon === "clear_day")
                         icon = "clear_night";
                     else if (icon === "partly_cloudy_day")
                         icon = "partly_cloudy_night";
                 }
-                root.iconName = icon;
-                root.humidity = current.relative_humidity_2m + "%";
-                root.windSpeed = Math.round(current.wind_speed_10m) + " km/h";
-                root.feelsLike = Math.round(current.apparent_temperature) + "°C";
-                root.precipitation = (current.precipitation ?? 0).toFixed(1) + " mm";
-                root.cloudCover = Math.round(current.cloud_cover ?? 0) + "%";
-                root.pressure = Math.round(current.surface_pressure ?? 0) + " hPa";
+                root.liveIconName = icon;
+                root.liveHumidity = current.relative_humidity_2m + "%";
+                root.liveWindSpeed = Math.round(current.wind_speed_10m) + " km/h";
+                root.liveFeelsLike = Math.round(current.apparent_temperature) + "°C";
+                root.livePrecipitation = (current.precipitation ?? 0).toFixed(1) + " mm";
+                root.liveCloudCover = Math.round(current.cloud_cover ?? 0) + "%";
+                root.livePressure = Math.round(current.surface_pressure ?? 0) + " hPa";
                 root.sunrise = root.isoTime(json.daily && json.daily.sunrise ? json.daily.sunrise[0] : "");
                 root.sunset = root.isoTime(json.daily && json.daily.sunset ? json.daily.sunset[0] : "");
-                root.description = root.getCondition(current.weather_code);
-                root.condition = root.description;
+                root.liveDescription = root.getCondition(current.weather_code);
+                root.liveCondition = root.liveDescription;
                 // Parse hourly forecast (next 24 h)
                 var hourly = [];
                 if (json.hourly && json.hourly.time) {
@@ -334,7 +430,7 @@ Item {
                     }
                 }
                 root.dailyForecast = daily;
-                MatusLogger.log("Wx", "Updated: " + root.temperature + " " + root.description + " @ " + root.location);
+                MatusLogger.log("Wx", "Updated: " + root.liveTemperature + " " + root.liveDescription + " @ " + root.liveLocation);
                 root.loading = false;
             }
         }

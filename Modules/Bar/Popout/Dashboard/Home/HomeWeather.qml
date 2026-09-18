@@ -17,153 +17,17 @@ Item {
     id: root
 
     // --- Public API ---
-    enum TestMode {
-        Off,
-        ClearDay,
-        ClearNight,
-        Clouds,
-        Rain,
-        Snow,
-        Thunderstorm,
-        Fog
-    }
-
     property bool isOpen: false
-    property int testMode: HomeWeather.TestMode.Off
 
     // --- Layout & Geometry ---
     readonly property int cardMargin: Math.round(14 * Theming.paddingMultiplier)
     readonly property int heroIconSize: Math.round(76 * Theming.paddingMultiplier)
 
-    // --- Local State ---
-    readonly property bool isNight: {
-        if (root.testMode === HomeWeather.TestMode.ClearNight)
-            return true;
-        if (root.testMode === HomeWeather.TestMode.ClearDay)
-            return false;
-        return !MatusWeatherService.isDay;
-    }
-    readonly property string weatherEffect: {
-        switch (root.testMode) {
-        case HomeWeather.TestMode.ClearDay:
-        case HomeWeather.TestMode.ClearNight:
-            return "clear";
-        case HomeWeather.TestMode.Clouds:
-            return "clouds";
-        case HomeWeather.TestMode.Rain:
-            return "rain";
-        case HomeWeather.TestMode.Snow:
-            return "snow";
-        case HomeWeather.TestMode.Thunderstorm:
-            return "thunderstorm";
-        case HomeWeather.TestMode.Fog:
-            return "fog";
-        default:
-            return MatusWeatherService.weatherEffect;
-        }
-    }
-    readonly property string activeIconName: {
-        switch (root.testMode) {
-        case HomeWeather.TestMode.ClearDay:
-            return "clear_day";
-        case HomeWeather.TestMode.ClearNight:
-            return "clear_night";
-        case HomeWeather.TestMode.Clouds:
-            return "cloud";
-        case HomeWeather.TestMode.Rain:
-            return "rainy";
-        case HomeWeather.TestMode.Snow:
-            return "cloudy_snowing";
-        case HomeWeather.TestMode.Thunderstorm:
-            return "thunderstorm";
-        case HomeWeather.TestMode.Fog:
-            return "foggy";
-        default:
-            return MatusWeatherService.iconName;
-        }
-    }
-    readonly property string activeDescription: {
-        switch (root.testMode) {
-        case HomeWeather.TestMode.ClearDay:
-        case HomeWeather.TestMode.ClearNight:
-            return "Clear";
-        case HomeWeather.TestMode.Clouds:
-            return "Overcast";
-        case HomeWeather.TestMode.Rain:
-            return "Rainy";
-        case HomeWeather.TestMode.Snow:
-            return "Snowing";
-        case HomeWeather.TestMode.Thunderstorm:
-            return "Thunderstorm";
-        case HomeWeather.TestMode.Fog:
-            return "Foggy";
-        default:
-            return MatusWeatherService.description;
-        }
-    }
-    readonly property string activeTemperature: {
-        if (root.testMode !== HomeWeather.TestMode.Off) {
-            switch (root.testMode) {
-            case HomeWeather.TestMode.ClearDay:
-                return "26°";
-            case HomeWeather.TestMode.ClearNight:
-                return "17°";
-            case HomeWeather.TestMode.Clouds:
-                return "20°";
-            case HomeWeather.TestMode.Rain:
-                return "16°";
-            case HomeWeather.TestMode.Snow:
-                return "-2°";
-            case HomeWeather.TestMode.Thunderstorm:
-                return "19°";
-            case HomeWeather.TestMode.Fog:
-                return "14°";
-            }
-        }
-        return MatusWeatherService.loading ? "--" : MatusWeatherService.temperature;
-    }
-    readonly property string activeLocation: {
-        if (root.testMode !== HomeWeather.TestMode.Off)
-            return "Tokyo";
-        return MatusWeatherService.location !== "" ? MatusWeatherService.location : "Local";
-    }
-    readonly property string activeFeelsLike: {
-        if (root.testMode !== HomeWeather.TestMode.Off) {
-            switch (root.testMode) {
-            case HomeWeather.TestMode.ClearDay:
-                return "28°";
-            case HomeWeather.TestMode.ClearNight:
-                return "16°";
-            case HomeWeather.TestMode.Clouds:
-                return "19°";
-            case HomeWeather.TestMode.Rain:
-                return "15°";
-            case HomeWeather.TestMode.Snow:
-                return "-5°";
-            case HomeWeather.TestMode.Thunderstorm:
-                return "18°";
-            case HomeWeather.TestMode.Fog:
-                return "13°";
-            }
-        }
-        return MatusWeatherService.feelsLike !== "" ? MatusWeatherService.feelsLike : root.activeTemperature;
-    }
-    readonly property string activeWindSpeed: {
-        if (root.testMode !== HomeWeather.TestMode.Off)
-            return "14 km/h";
-        return MatusWeatherService.windSpeed !== "" ? MatusWeatherService.windSpeed : "--";
-    }
-    readonly property string activeHumidity: {
-        if (root.testMode !== HomeWeather.TestMode.Off)
-            return "62%";
-        return MatusWeatherService.humidity !== "" ? MatusWeatherService.humidity : "--";
-    }
-
     // Material 3 Expressive shape preset mapped to weather condition
     readonly property var heroShapePreset: {
-        switch (root.weatherEffect) {
+        switch (MatusWeatherService.weatherEffect) {
         case "clear":
-            return root.isNight ? MaterialShape.Shape.Cookie9Sided : MaterialShape.Shape.Cookie12Sided;
+            return MatusWeatherService.isDay ? MaterialShape.Shape.Cookie12Sided : MaterialShape.Shape.Cookie9Sided;
         case "clouds":
             return MaterialShape.Shape.Cookie9Sided;
         case "rain":
@@ -212,8 +76,6 @@ Item {
     Component.onCompleted: {
         if (isOpen)
             Qt.callLater(startEntrance);
-        if (testMode !== HomeWeather.TestMode.Off)
-            MatusLogger.warn("Wx", "Test mode active — weather data is fake");
     }
 
     // Content: top header row + hero body row
@@ -229,7 +91,7 @@ Item {
             Text {
                 id: locText
 
-                text: root.activeLocation
+                text: MatusWeatherService.location !== "" ? MatusWeatherService.location : "Local"
                 color: Theming.primaryContainerOn
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeLarger
@@ -295,7 +157,7 @@ Item {
                     }
 
                     Text {
-                        text: "Feels " + root.activeFeelsLike
+                        text: "Feels " + (MatusWeatherService.feelsLike !== "" ? MatusWeatherService.feelsLike : MatusWeatherService.temperature)
                         color: Theming.primaryContainerOn
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeSmallie
@@ -322,7 +184,7 @@ Item {
                 Text {
                     id: titleText
 
-                    text: root.activeTemperature
+                    text: MatusWeatherService.loading ? "--" : MatusWeatherService.temperature
                     color: Theming.primaryContainerOn
                     font.family: Theming.fontFamily
                     font.pixelSize: Math.round(44 * Theming.fontMultiplier)
@@ -348,7 +210,7 @@ Item {
                 Text {
                     id: subtitleText
 
-                    text: root.activeDescription
+                    text: MatusWeatherService.description
                     color: Theming.primaryContainerOn
                     font.family: Theming.fontFamily
                     font.pixelSize: Math.round(15 * Theming.fontMultiplier)
@@ -395,7 +257,7 @@ Item {
                         }
 
                         Text {
-                            text: root.activeWindSpeed
+                            text: MatusWeatherService.windSpeed !== "" ? MatusWeatherService.windSpeed : "--"
                             color: Theming.primaryContainerOn
                             opacity: 0.75
                             font.family: Theming.fontFamily
@@ -425,7 +287,7 @@ Item {
                         }
 
                         Text {
-                            text: root.activeHumidity
+                            text: MatusWeatherService.humidity !== "" ? MatusWeatherService.humidity : "--"
                             color: Theming.primaryContainerOn
                             opacity: 0.75
                             font.family: Theming.fontFamily
@@ -463,7 +325,7 @@ Item {
 
                 MatusIcon {
                     anchors.centerIn: parent
-                    text: root.activeIconName
+                    text: MatusWeatherService.iconName
                     fill: 1
                     color: Theming.primaryOn
                     font.pixelSize: Math.round(root.heroIconSize * 0.46)
