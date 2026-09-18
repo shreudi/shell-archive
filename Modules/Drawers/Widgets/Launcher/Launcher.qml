@@ -15,9 +15,13 @@ Item {
         present("", "");
     }
 
+    // No content reset here — swapping the loader back to AppView mid-close
+    // would flash it over the fading view; present() resets synchronously on
+    // next open (same frame as isOpen = true), so the swap is never visible.
+    // notifyClosed() lets the active view pause live effects instead.
     function close() {
         isOpen = false;
-        launcherContent.reset(false);
+        launcherContent.notifyClosed();
         MatusLogger.log("Launcher", "Closed");
     }
 
@@ -43,7 +47,7 @@ Item {
 
     function present(commandName, initialText) {
         isOpen = true;
-        launcherContent.reset(true);
+        launcherContent.reset();
         if (commandName !== "")
             launcherContent.openCommand(commandName, initialText || "", true);
         Qt.callLater(function () {

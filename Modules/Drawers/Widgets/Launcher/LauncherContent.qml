@@ -16,7 +16,9 @@ import qs.Modules.Drawers.Widgets.Launcher.Views
 //   - emit `closeRequested` when an entry is activated
 //   - implement `refresh()` (re-filter from the current filterText); when
 //     list-based, also `selectUp()`/`selectDown()`/`activateCurrent()`
-//   - optionally implement `deleteCurrent()`, `cycleSourceIndex(delta)` (←/→
+//   - optionally implement `deleteCurrent()`, `dismiss()` (launcher closed —
+//     the instance survives the close in the retained loader, so views with
+//     live side effects pause them here), `cycleSourceIndex(delta)` (←/→
 //     source-colour cycling, wallpaper carousel) and emit `commandActivated(cmd)`
 Item {
     id: root
@@ -42,9 +44,8 @@ Item {
         listAnim.start();
     }
 
-    function switchToAppsMode(isOpening) {
-        if (isOpening !== false)
-            playViewAnims();
+    function switchToAppsMode() {
+        playViewAnims();
         modeSwitching = true;
         mode = "apps";
         searchField.text = "";
@@ -54,7 +55,7 @@ Item {
         activeCommand = null;
         commandFilterText = "";
         modeSwitching = false;
-        if (isOpening && commandLoader.item && commandLoader.item.refresh) {
+        if (commandLoader.item && commandLoader.item.refresh) {
             // Force an instant refresh so a reused AppView doesn't height-jump on open.
             commandLoader.item.refresh();
         }
@@ -89,6 +90,13 @@ Item {
         switchToCommandMode(cmd, "");
     }
 
+    // Called by Launcher.close() — lets the active view pause live effects
+    // while it sits retained-but-hidden until the next open.
+    function notifyClosed() {
+        if (commandLoader.item && commandLoader.item.dismiss)
+            commandLoader.item.dismiss();
+    }
+
     // --- Public Entry Points ---
     function openCommand(commandName, initialText, isOpening) {
         const cmd = LauncherCommands.byName(commandName);
@@ -96,8 +104,8 @@ Item {
             switchToCommandMode(cmd, initialText || "", isOpening);
     }
 
-    function reset(isOpening) {
-        switchToAppsMode(isOpening);
+    function reset() {
+        switchToAppsMode();
     }
 
     function forceSearchFocus() {

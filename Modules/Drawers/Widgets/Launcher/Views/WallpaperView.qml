@@ -21,6 +21,7 @@ Item {
     // --- Local State ---
     property string searchQuery: ""
     property bool indexSeeded: false
+    property bool suspended: false
 
     // --- Carousel Geometry ---
     readonly property int cardHeight: Math.round(200 * Theming.paddingMultiplier)
@@ -40,8 +41,19 @@ Item {
 
     // --- View Contract ---
     function refresh() {
+        suspended = false;
         searchDebounce.stop();
         searchQuery = filterText.trim();
+    }
+
+    // Launcher closed mid-flick: stop/revert the live preview now and block
+    // further ones, if not will keep running while hidden, and each
+    // settled index would otherwise preview on the real desktop.
+    function dismiss() {
+        suspended = true;
+        previewDebounce.stop();
+        MatusMatugenService.previewSourceIndex = -1;
+        MatusWallpaperService.stopPreview();
     }
 
     function selectUp() {
@@ -64,7 +76,7 @@ Item {
 
     // Live-previews the centered wallpaper on the background (no matugen run so its fast)
     function updatePreview() {
-        if (!root.indexSeeded || carousel.count === 0)
+        if (root.suspended || !root.indexSeeded || carousel.count === 0)
             return;
         // If carousel moved drop any live source-colour dry run
         MatusMatugenService.previewSourceIndex = -1;
