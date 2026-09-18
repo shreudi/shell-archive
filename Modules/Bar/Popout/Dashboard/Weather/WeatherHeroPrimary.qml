@@ -18,45 +18,28 @@ RowLayout {
     property bool isOpen: false
 
     // --- Local State ---
-    readonly property bool isNight: !MatusWeatherService.isDay
-
-    // Accent shapes flanking the hero cluster
-    readonly property var accentShape1: {
+    // Hero shape mapped to the weather condition (same preset table as HomeWeather)
+    readonly property var heroShapePreset: {
         switch (MatusWeatherService.weatherEffect) {
         case "clear":
-            return root.isNight ? MaterialShape.Shape.Flower : MaterialShape.Shape.Sunny;
+            return MatusWeatherService.isDay ? MaterialShape.Shape.Sunny : MaterialShape.Shape.Cookie9Sided;
         case "clouds":
             return MaterialShape.Shape.Puffy;
         case "rain":
-            return MaterialShape.Shape.ClamShell;
+            return MaterialShape.Shape.Pentagon;
         case "snow":
-            return MaterialShape.Shape.Clover4Leaf;
+            return MaterialShape.Shape.Cookie6Sided;
         case "thunderstorm":
-            return MaterialShape.Shape.SoftBoom;
+            return MaterialShape.Shape.Boom;
         case "fog":
-            return MaterialShape.Shape.Bun;
+            return MaterialShape.Shape.Puffy;
         default:
-            return MaterialShape.Shape.Flower;
+            return MaterialShape.Shape.Cookie9Sided;
         }
     }
-    readonly property var accentShape2: {
-        switch (MatusWeatherService.weatherEffect) {
-        case "clear":
-            return root.isNight ? MaterialShape.Shape.Diamond : MaterialShape.Shape.VerySunny;
-        case "clouds":
-            return MaterialShape.Shape.PuffyDiamond;
-        case "rain":
-            return MaterialShape.Shape.Gem;
-        case "snow":
-            return MaterialShape.Shape.Ghostish;
-        case "thunderstorm":
-            return MaterialShape.Shape.Burst;
-        case "fog":
-            return MaterialShape.Shape.Pill;
-        default:
-            return MaterialShape.Shape.Diamond;
-        }
-    }
+
+    // Accent shapes are drawn randomly from this pool, re-rolled each open
+    readonly property var accentPool: [MaterialShape.Shape.Flower, MaterialShape.Shape.Sunny, MaterialShape.Shape.VerySunny, MaterialShape.Shape.Puffy, MaterialShape.Shape.PuffyDiamond, MaterialShape.Shape.ClamShell, MaterialShape.Shape.Clover4Leaf, MaterialShape.Shape.Bun, MaterialShape.Shape.Gem, MaterialShape.Shape.Ghostish, MaterialShape.Shape.Burst]
 
     // Time-of-day greeting (mirrors AtAGlance timePeriod)
     readonly property string greeting: {
@@ -98,9 +81,16 @@ RowLayout {
         heroIconAnim.start();
     }
 
+    // Fresh random accent presets each open — the shapes morph via their settle anims
+    function rerollAccents() {
+        accentTop.shape = accentPool[Math.floor(Math.random() * accentPool.length)];
+        accentBottom.shape = accentPool[Math.floor(Math.random() * accentPool.length)];
+    }
+
     onIsOpenChanged: {
         if (!isOpen)
             return;
+        rerollAccents();
         resetEntrance();
         Qt.callLater(startEntrance);
     }
@@ -225,7 +215,7 @@ RowLayout {
                     anchors.top: parent.top
                     anchors.right: parent.right
                     implicitSize: Math.round(14 * Theming.paddingMultiplier)
-                    shape: root.accentShape1
+                    shape: MaterialShape.Shape.Flower
                     color: Theming.withAlpha(Theming.primaryContainerOn, 0.10)
                     rotation: 20
 
@@ -245,7 +235,7 @@ RowLayout {
                     anchors.bottom: parent.bottom
                     anchors.left: parent.left
                     implicitSize: Math.round(12 * Theming.paddingMultiplier)
-                    shape: root.accentShape2
+                    shape: MaterialShape.Shape.Diamond
                     color: Theming.withAlpha(Theming.primaryContainerOn, 0.08)
                     rotation: -10
 
@@ -264,7 +254,7 @@ RowLayout {
 
                     anchors.centerIn: parent
                     implicitSize: root.heroIconSize
-                    shape: MaterialShape.Shape.Pill
+                    shape: root.heroShapePreset
                     color: Theming.primary
                     scale: 0.8
                     rotation: -15

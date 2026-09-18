@@ -27,17 +27,17 @@ Item {
     readonly property var heroShapePreset: {
         switch (MatusWeatherService.weatherEffect) {
         case "clear":
-            return MatusWeatherService.isDay ? MaterialShape.Shape.Cookie12Sided : MaterialShape.Shape.Cookie9Sided;
+            return MatusWeatherService.isDay ? MaterialShape.Shape.Sunny : MaterialShape.Shape.Pill;
         case "clouds":
-            return MaterialShape.Shape.Cookie9Sided;
+            return MaterialShape.Shape.Puffy;
         case "rain":
             return MaterialShape.Shape.Pentagon;
         case "snow":
-            return MaterialShape.Shape.SoftBurst;
+            return MaterialShape.Shape.Cookie6Sided;
         case "thunderstorm":
             return MaterialShape.Shape.Boom;
         case "fog":
-            return MaterialShape.Shape.Oval;
+            return MaterialShape.Shape.Puffy;
         default:
             return MaterialShape.Shape.Cookie9Sided;
         }
