@@ -20,7 +20,7 @@ In connected mode the bar merges into the screen frame ring (see section 6.1). `
 #### 1.2.1 Waterdrop (`barConnectedShape = "waterdrop"`)
 *   **Aesthetic:** Centered pill flush with the top bezel, with concave bridging corners that blend into the screen edge.
 *   **Dimensions:** Same centered-percentage width as float mode (`barWidth`). The pill's bottom corners are rounded at half its height; a flat top connects seamlessly to the top bezel through the frame ring.
-*   **Corner Swoops:** Two `RoundCorner` shapes (`TopRight` on the left, `TopLeft` on the right) sit outside the pill edges to create concave swoops where it emerges beneath the frame ring.
+*   **Corner Swoops:** Two concave flare fillets (`TopRight` on the left, `TopLeft` on the right) are unioned into the pill body via `MatusConcavedRect` to create seamless swoops where it emerges beneath the frame ring.
 *   **Layout:** Treated as non-hugging (`!isHugging`) — widget content and panel anchoring are shared with float mode.
 
 #### 1.2.2 Hugging (`barConnectedShape = "hugging"`) *(Default shape)*
@@ -105,7 +105,7 @@ All bar modes (float, connected/waterdrop, connected/hugging) cast a `MultiEffec
 **Bar backgrounds are rendered on the unified shell surface** (see section 6.1), not on a dedicated Bar `PanelWindow`. The Bar surface contains only interactive content (widgets, hover areas). The shadow and shape rendering described here lives in `Modules/Bar/BarBackground.qml`, hosted inside the `shellBackground` Item of `Modules/UnifiedShell/ShellBackgrounds.qml` (the per-mode background items `floatBarBg` / `waterdropBarBgContainer` / `huggingBarBg`).
 
 *   **Float mode:** the `floatBarBg` rectangle carries its own shadow via the shared `shellBackground` MultiEffect.
-*   **Waterdrop mode:** the `waterdropBarBgContainer` holds an FBO-backed `waterdropBarClip` item whose height tracks `barRevealProgress` (enables height-clipping retract-on-hide). Inside, a `ClippingRectangle` pill body + two `RoundCorner` swoops are composited under the same `shellBackground` layer so the shadow wraps the whole silhouette.
+*   **Waterdrop mode:** the `waterdropBarBgContainer` holds a `waterdropBarClip` item whose height tracks `barRevealProgress` (enables height-clipping retract-on-hide). Inside, a `MatusConcavedRect` pill body + two concave flare fillets are rendered under the shared `shellBackground` layer so the shadow wraps the whole shape without FBO multi-item seams.
 *   **Hugging mode:** when a frame ring is active the bar IS the frame's top edge (rendered through the frame mask); when there is no frame, `huggingBarBg` draws the standalone bar rectangle, again shadowed by `shellBackground`.
 *   **Input mask:** the click-through `mask: Region` on the unified shell panel is a union of interactive hitboxes (see section 6.1); everything outside those hitboxes passes through to windows below.
 
