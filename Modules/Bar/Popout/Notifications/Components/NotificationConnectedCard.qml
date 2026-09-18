@@ -16,6 +16,8 @@ Rectangle {
     property color customColor: Qt.rgba(0, 0, 0, 0)
 
     // --- Bindings ---
+    color: customColor.a > 0 ? customColor : (isCritical ? Theming.errorContainer : Theming.surfaceContainerHigh)
+
     topLeftRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * root.topFree
     topRightRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * root.topFree
     bottomLeftRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * root.bottomFree
