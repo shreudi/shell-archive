@@ -54,6 +54,8 @@ Item {
             anchors.fill: parent
             color: Theming.surface
             connectTop: true
+            connectLeft: connectedBg.flareLeft
+            connectRight: connectedBg.flareRight
             bodyX: connectedBg.bodyX
             bodyWidth: parent.width - connectedBg.bodyX - (connectedBg.flareRight ? connectedBg.filletSize : 0)
             bodyHeight: connectedBg.popout ? (connectedBg.popout.contentHeight + 1) : 0

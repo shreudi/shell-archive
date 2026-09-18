@@ -29,12 +29,14 @@ Item {
     property var fillets: []
     property bool connectTop: false
     property bool connectBottom: false
+    property bool connectLeft: false
+    property bool connectRight: false
 
-    // Main body rectangle
+    // Main body rectangle (2px vertical bleed for frame/edge connection, 1px horizontal bleed for fillet AA overlap)
     ClippingRectangle {
-        x: root.bodyX
+        x: root.bodyX - (root.connectLeft ? 1 : 0)
         y: root.bodyY - (root.connectTop ? 2 : 0)
-        width: root.bodyWidth
+        width: root.bodyWidth + (root.connectLeft ? 1 : 0) + (root.connectRight ? 1 : 0)
         height: root.bodyHeight + (root.connectTop ? 2 : 0) + (root.connectBottom ? 2 : 0)
         color: root.color
         topLeftRadius: root.topLeftRadius
@@ -56,7 +58,7 @@ Item {
             height: modelData.size ?? implicitSize
             implicitSize: modelData.size ?? 0
             color: root.color
-            corner: modelData.corner ?? RoundCorner.CornerEnum.TopLeft
+            corner: modelData.corner ?? MatusConcavedRect.CornerEnum.TopLeft
         }
     }
 }

@@ -47,6 +47,8 @@ Item {
             anchors.fill: parent
             color: Theming.surface
             connectBottom: true
+            connectLeft: true
+            connectRight: true
             bodyX: root.cornerRadius
             bodyWidth: width - 2 * root.cornerRadius
             topLeftRadius: Theming.radiusLg
@@ -54,13 +56,13 @@ Item {
             fillets: [
                 {
                     "x": 0,
-                    "y": parent.height - root.cornerRadius,
+                    "y": height - root.cornerRadius,
                     "size": root.cornerRadius,
                     "corner": MatusConcavedRect.CornerEnum.BottomRight
                 },
                 {
-                    "x": parent.width - root.cornerRadius,
-                    "y": parent.height - root.cornerRadius,
+                    "x": width - root.cornerRadius,
+                    "y": height - root.cornerRadius,
                     "size": root.cornerRadius,
                     "corner": MatusConcavedRect.CornerEnum.BottomLeft
                 }

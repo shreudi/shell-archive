@@ -68,6 +68,8 @@ Item {
                 anchors.fill: parent
                 color: Theming.surface
                 connectBottom: true
+                connectLeft: true
+                connectRight: true
                 bodyX: root.roundedCornerRadius
                 bodyWidth: parent.width - 2 * root.roundedCornerRadius
                 topLeftRadius: root.drawerRadius

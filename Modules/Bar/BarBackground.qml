@@ -88,6 +88,8 @@ Item {
                 height: root.barContentHeight
                 color: root.barColor
                 connectTop: true
+                connectLeft: true
+                connectRight: true
                 bodyX: Theming.bulgeSizeSm
                 bodyWidth: width - 2 * Theming.bulgeSizeSm
                 bottomLeftRadius: root.barContentHeight / 2
