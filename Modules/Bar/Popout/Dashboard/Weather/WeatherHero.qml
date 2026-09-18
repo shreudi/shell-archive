@@ -33,7 +33,7 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             radius: Theming.radiusLg
-            color: Theming.surfaceContainer
+            color: Theming.surfaceContainerLow
         }
     }
 
