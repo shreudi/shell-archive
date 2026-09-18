@@ -223,7 +223,7 @@ Item {
         // Raw "lat,lon" config skips geocoding (caelestia coords shortcut)
         var comma = loc.indexOf(",");
         if (comma > 0 && !isNaN(parseFloat(loc.substring(0, comma)))) {
-            root.location = loc;
+            root.liveLocation = loc;
             root.fetchForecast(loc);
             return;
         }
@@ -380,8 +380,8 @@ Item {
                 root.liveCondition = root.liveDescription;
                 // Parse hourly forecast (next 24 h)
                 var hourly = [];
-                if (json.hourly && json.hourly.time) {
-                    var nowIso = json.current.time ? json.current.time.substring(0, 13) : "";
+                if (json.hourly && Array.isArray(json.hourly.time)) {
+                    var nowIso = json.current && json.current.time ? json.current.time.substring(0, 13) : "";
                     var startIdx = 0;
                     for (var hi = 0; hi < json.hourly.time.length; hi++) {
                         if (json.hourly.time[hi].substring(0, 13) >= nowIso) {
@@ -391,7 +391,7 @@ Item {
                     }
                     var limit = Math.min(startIdx + 24, json.hourly.time.length);
                     for (var hi2 = startIdx; hi2 < limit; hi2++) {
-                        var hCode = json.hourly.weather_code[hi2];
+                        var hCode = json.hourly.weather_code ? (json.hourly.weather_code[hi2] ?? 0) : 0;
                         var hIsDay = json.hourly.is_day ? json.hourly.is_day[hi2] === 1 : true;
                         var hIcon = root.getIcon(hCode);
                         // Day/night icon variants per hour
@@ -401,9 +401,10 @@ Item {
                             else if (hIcon === "partly_cloudy_day")
                                 hIcon = "partly_cloudy_night";
                         }
+                        var hTemp = json.hourly.temperature_2m ? (json.hourly.temperature_2m[hi2] ?? 0) : 0;
                         hourly.push({
                             time: root.isoTime(json.hourly.time[hi2]),
-                            temp: Math.round(json.hourly.temperature_2m[hi2]) + "°",
+                            temp: Math.round(hTemp) + "°",
                             weatherCode: hCode,
                             icon: hIcon,
                             isDay: hIsDay,
@@ -414,15 +415,17 @@ Item {
                 root.hourlyForecast = hourly;
                 // Parse 7-day daily forecast
                 var daily = [];
-                if (json.daily && json.daily.time) {
+                if (json.daily && Array.isArray(json.daily.time)) {
                     for (var di = 0; di < json.daily.time.length; di++) {
-                        var dCode = json.daily.weather_code[di];
+                        var dCode = json.daily.weather_code ? (json.daily.weather_code[di] ?? 0) : 0;
+                        var dMax = json.daily.temperature_2m_max ? (json.daily.temperature_2m_max[di] ?? 0) : 0;
+                        var dMin = json.daily.temperature_2m_min ? (json.daily.temperature_2m_min[di] ?? 0) : 0;
                         var d = new Date(json.daily.time[di] + "T12:00:00");
                         daily.push({
                             date: json.daily.time[di],
                             label: di === 0 ? "Today" : Qt.formatDate(d, "ddd"),
-                            high: Math.round(json.daily.temperature_2m_max[di]) + "°",
-                            low: Math.round(json.daily.temperature_2m_min[di]) + "°",
+                            high: Math.round(dMax) + "°",
+                            low: Math.round(dMin) + "°",
                             weatherCode: dCode,
                             icon: root.getIcon(dCode),
                             precipProb: (json.daily.precipitation_probability_max ? (json.daily.precipitation_probability_max[di] ?? 0) : 0) + "%"

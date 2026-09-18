@@ -35,7 +35,14 @@ Item {
 
     function toggleWithView(viewIndexOrName, anchorWidget) {
         const targetView = viewIndexOrName || "home";
-        const idx = typeof targetView === "number" ? targetView : (targetView === "weather" ? 1 : 0);
+        const viewMap = {
+            "home": 0,
+            "weather": 1,
+            "notes": 2,
+            "reader": 3,
+            "translate": 4
+        };
+        const idx = typeof targetView === "number" ? targetView : (viewMap[targetView] ?? 0);
 
         if (anchorWidget && bar) {
             overlay.anchorSection = bar.getSectionForWidgetItem(anchorWidget);

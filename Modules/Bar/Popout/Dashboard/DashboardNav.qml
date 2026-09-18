@@ -195,18 +195,17 @@ Rectangle {
         }
         onWheel: wheel => {
             rootMa.wheelAccum += wheel.angleDelta.y;
-            while (rootMa.wheelAccum <= -120) {
-                const nextIdx = Math.min(root.navItems.length - 1, root.activeIndex + 1);
-                if (nextIdx !== root.activeIndex)
-                    root.navigate(nextIdx);
+            let targetIdx = root.activeIndex;
+            while (rootMa.wheelAccum <= -120 && targetIdx < root.navItems.length - 1) {
+                targetIdx++;
                 rootMa.wheelAccum += 120;
             }
-            while (rootMa.wheelAccum >= 120) {
-                const prevIdx = Math.max(0, root.activeIndex - 1);
-                if (prevIdx !== root.activeIndex)
-                    root.navigate(prevIdx);
+            while (rootMa.wheelAccum >= 120 && targetIdx > 0) {
+                targetIdx--;
                 rootMa.wheelAccum -= 120;
             }
+            if (targetIdx !== root.activeIndex)
+                root.navigate(targetIdx);
             rootMa.wheelAccum = Math.max(-120, Math.min(120, rootMa.wheelAccum));
         }
     }
