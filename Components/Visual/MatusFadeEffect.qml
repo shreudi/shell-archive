@@ -19,13 +19,18 @@ MultiEffect {
     required property var view
 
     property real fadeAmount: 0.15
+    property int orientation: Qt.Vertical
     property bool fadeTop: true
     property bool fadeBottom: true
+    property bool fadeLeft: true
+    property bool fadeRight: true
 
     // --- Local State ---
+    readonly property bool isHoriz: orientation === Qt.Horizontal
+
     // Not readonly so Behavior can animate between binding updates.
-    property real topFadeOpacity: fadeTop && view.visibleArea.yPosition > 0.0 ? 0.0 : 1.0
-    property real bottomFadeOpacity: fadeBottom && (view.visibleArea.yPosition + view.visibleArea.heightRatio) < 1.0 ? 0.0 : 1.0
+    property real startFadeOpacity: (isHoriz ? fadeLeft && view.visibleArea.xPosition > 0.0 : fadeTop && view.visibleArea.yPosition > 0.0) ? 0.0 : 1.0
+    property real endFadeOpacity: (isHoriz ? fadeRight && (view.visibleArea.xPosition + view.visibleArea.widthRatio) < 0.999 : fadeBottom && (view.visibleArea.yPosition + view.visibleArea.heightRatio) < 0.999) ? 0.0 : 1.0
 
     // --- Bindings ---
     maskEnabled: true
@@ -41,11 +46,11 @@ MultiEffect {
         visible: false
         layer.enabled: true
         gradient: Gradient {
-            orientation: Gradient.Vertical
+            orientation: root.isHoriz ? Gradient.Horizontal : Gradient.Vertical
 
             GradientStop {
                 position: 0.0
-                color: Qt.rgba(0.0, 0.0, 0.0, root.topFadeOpacity)
+                color: Qt.rgba(0.0, 0.0, 0.0, root.startFadeOpacity)
             }
 
             GradientStop {
@@ -60,18 +65,18 @@ MultiEffect {
 
             GradientStop {
                 position: 1.0
-                color: Qt.rgba(0.0, 0.0, 0.0, root.bottomFadeOpacity)
+                color: Qt.rgba(0.0, 0.0, 0.0, root.endFadeOpacity)
             }
         }
     }
 
-    Behavior on topFadeOpacity {
+    Behavior on startFadeOpacity {
         MatusAnim {
             type: MatusAnim.SlowEffects
         }
     }
 
-    Behavior on bottomFadeOpacity {
+    Behavior on endFadeOpacity {
         MatusAnim {
             type: MatusAnim.SlowEffects
         }

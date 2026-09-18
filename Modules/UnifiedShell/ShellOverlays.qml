@@ -184,8 +184,8 @@ Item {
                 mediaPlayerLoader.toggle();
         }
 
-        function onToggleDashboard() {
-            dashboardLoader.toggle();
+        function onToggleDashboard(view, anchorWidget) {
+            dashboardLoader.toggleAs("toggleWithView", [view || "home", anchorWidget || null]);
         }
 
         function onTogglePowerProfile() {

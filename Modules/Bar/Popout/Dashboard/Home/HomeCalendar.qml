@@ -200,7 +200,7 @@ Item {
                     Repeater {
                         model: 7
 
-                        delegate: DashboardCalendarDay {
+                        delegate: HomeCalendarDay {
                             required property int index
 
                             readonly property var cell: root.calendarLayout[weekRow.weekIndex][index]

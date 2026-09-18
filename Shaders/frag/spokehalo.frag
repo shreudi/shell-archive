@@ -1,6 +1,6 @@
 #version 450
 
-// Radial audio halo (DashboardVisualiser): capsule spokes around the disc,
+// Radial audio halo (HomeVisualiser): capsule spokes around the disc,
 // lengths driven by a 1-pixel level texture with left/right mirror mapping.
 
 layout(location = 0) in vec2 qt_TexCoord0;
@@ -65,6 +65,6 @@ void main() {
         return;
     }
 
-    float alpha = ubuf.spokeColor.a * mask * ubuf.qt_Opacity;
-    fragColor = vec4(ubuf.spokeColor.rgb * alpha, alpha);
+    // spokeColor arrives premultiplied — scale the whole vec4, never .rgb by .a again
+    fragColor = ubuf.spokeColor * (mask * ubuf.qt_Opacity);
 }

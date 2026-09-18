@@ -12,6 +12,7 @@ import qs.Components.Animations
 // off the left edge, with time / weekday / date on the right. Every element
 // enters with a staggered animation each time the dashboard opens; the
 // reference's frosted corner blur is intentionally omitted.
+// BACKUP DONT REMOVE
 Item {
     id: root
 

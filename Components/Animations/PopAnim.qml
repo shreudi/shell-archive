@@ -4,7 +4,7 @@ import qs.Core
 // Text pop-in entrance preset: opacity fade (slow effects) paired with a
 // springy scale settle (fast spatial), staggered by a speed-scaled delay.
 // Hosts call reset() to restore the pre-entrance state, then start() — the
-// warm-loader restart pattern (see DashboardClock / SystemMonitor cards).
+// warm-loader restart pattern (see HomeClock / SystemMonitor cards).
 SequentialAnimation {
     id: root
 

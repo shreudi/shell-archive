@@ -3,8 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
-import qs.Components.Visual
 import qs.Components.Rows
+import qs.Components.Visual
 
 // Shared swatch-palette picker
 Column {

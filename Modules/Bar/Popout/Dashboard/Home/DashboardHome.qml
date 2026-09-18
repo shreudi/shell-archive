@@ -46,7 +46,7 @@ RowLayout {
                 color: Theming.primaryContainer
 
                 // Clock hero content
-                DashboardClock {
+                HomeClock {
                     isOpen: root.isOpen
 
                     anchors.fill: parent
@@ -61,7 +61,7 @@ RowLayout {
                 color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
 
                 // Profile avatar content
-                DashboardProfile {
+                HomeProfile {
                     isOpen: root.isOpen
 
                     anchors.fill: parent
@@ -84,7 +84,7 @@ RowLayout {
                 color: Theming.primaryContainer
 
                 // Cassette reel visualiser with radial audio halo
-                DashboardVisualiser {
+                HomeVisualiser {
                     isOpen: root.isOpen
 
                     anchors.fill: parent
@@ -100,7 +100,7 @@ RowLayout {
                 color: Theming.primaryContainer
 
                 // Weather hero content
-                DashboardWeather {
+                HomeWeather {
                     isOpen: root.isOpen
 
                     anchors.fill: parent
@@ -117,7 +117,7 @@ RowLayout {
         color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
 
         // Month calendar content
-        DashboardCalendar {
+        HomeCalendar {
             id: calendar
 
             isOpen: root.isOpen

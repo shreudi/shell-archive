@@ -12,16 +12,18 @@ import qs.Modules.Bar.Components
 MatusBarWidget {
     id: root
 
-    // Hover burst follows the conditions — sun for clear, flipped ghost
-    // (reads as a cloud) for cloud/fog, neutral circle for precipitation
+    // Hover burst follows the conditions — sun for clear, 6-sided cookie
+    // for cloud/fog, neutral circle for precipitation
     readonly property int hoverShape: {
         const icon = MatusWeatherService.iconName;
         if (icon === "clear_day")
             return MaterialShape.Shape.Sunny;
         if (icon === "partly_cloudy_day" || icon === "cloud" || icon === "foggy")
-            return MaterialShape.Shape.Ghostish;
+            return MaterialShape.Shape.Cookie6Sided;
         return MaterialShape.Shape.Circle;
     }
+
+    onClicked: MatusOverlays.toggleDashboard("weather", root)
 
     // Whole-widget background pill. Asymmetric padding:
     // the icon side has less padding than the text side
@@ -72,17 +74,9 @@ MatusBarWidget {
                 shape: root.containsMouse ? root.hoverShape : MaterialShape.Shape.Pill
                 color: Theming.primary
                 animationDuration: MatusMotion.durationSlowEffects
-                // Ghost flips 180° so its scalloped edge reads as cloud bumps
-                rotation: root.containsMouse && root.hoverShape === MaterialShape.Shape.Ghostish ? 180 : 0
                 scale: root.containsMouse ? 1.06 : 1
 
                 Behavior on scale {
-                    MatusAnim {
-                        type: MatusAnim.SlowEffects
-                    }
-                }
-
-                Behavior on rotation {
                     MatusAnim {
                         type: MatusAnim.SlowEffects
                     }
@@ -96,9 +90,6 @@ MatusBarWidget {
                     text: MatusWeatherService.iconName
                     color: Theming.primaryOn
                     font.pixelSize: Theming.fontSizeSmall
-                    // Counter-rotates so the pill's cloud flip never turns
-                    // the glyph upside-down
-                    rotation: -parent.rotation
                 }
             }
 

@@ -328,9 +328,9 @@ Item {
         enabled: root.isOpen || root.contentSpatialProgress > 0
 
         NumberAnimation {
-            duration: MatusMotion.durationDefaultSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveSlowSpatial
+            easing.bezierCurve: MatusMotion.curveStandard
         }
     }
 
@@ -338,9 +338,9 @@ Item {
         enabled: root.isOpen || root.contentSpatialProgress > 0
 
         NumberAnimation {
-            duration: MatusMotion.durationDefaultSpatial
+            duration: MatusMotion.durationFastSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveSlowSpatial
+            easing.bezierCurve: MatusMotion.curveStandard
         }
     }
 
