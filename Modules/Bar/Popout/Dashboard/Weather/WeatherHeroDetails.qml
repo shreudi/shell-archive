@@ -80,8 +80,8 @@ ColumnLayout {
         text: {
             const forecast = MatusWeatherService.dailyForecast;
             if (!forecast || forecast.length === 0)
-                return "High: -- | Low: --";
-            return "High: " + forecast[0].high + " | Low: " + forecast[0].low;
+                return "Low: -- | High: --";
+            return "Low: " + forecast[0].low + " | High: " + forecast[0].high;
         }
         color: Theming.withAlpha(Theming.surfaceOn, 0.85)
         slideDelay: 200
