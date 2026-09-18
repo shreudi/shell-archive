@@ -240,7 +240,11 @@ Item {
         id: dockPreview
 
         z: 10001
-        y: drawerViewport.y + drawerContent.y + (root.isFloat ? root.floatTranslateY : 0) - height
+        // Float preview mode lifts the card off the dock top edge by one spacing
+        y: {
+            const gap = MatusConfig.dock.previewMode === "float" ? Theming.spacing : 0;
+            return drawerViewport.y + drawerContent.y + (root.isFloat ? root.floatTranslateY : 0) - height - gap;
+        }
         x: {
             const margin = Theming.spacing + Theming.bulgeSizeSm;
             const desired = drawerViewport.x + dockInstance.previewAnchorX - width / 2;

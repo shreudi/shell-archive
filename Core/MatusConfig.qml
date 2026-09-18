@@ -190,6 +190,8 @@ Item {
                 property string mode: "connected"
                 property int floatBottomMargin: 10
                 property int floatRadius: 20
+                // Hover preview: "connected" merges into the dock top edge; "float" is a detached rounded card
+                property string previewMode: "connected"
             }
 
             property JsonObject appearance: JsonObject {

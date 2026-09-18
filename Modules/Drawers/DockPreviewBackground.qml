@@ -14,6 +14,7 @@ Item {
 
     readonly property bool previewVisible: drawers ? drawers.previewBgVisible : false
     readonly property real cornerRadius: Theming.bulgeSizeSm
+    readonly property bool isFloat: MatusConfig.dock.previewMode === "float"
 
     // --- Contract Mappings ---
     readonly property real contentX: drawers ? drawers.previewBgX : 0
@@ -31,12 +32,28 @@ Item {
         }
     }
 
-    // Silhouette wrapper: content rect widened by one corner radius per side
+    // Floating card: plain rounded rectangle at the exact content rect
+    Item {
+        visible: root.isFloat
+        x: Math.round(root.contentX)
+        y: Math.round(root.contentY)
+        width: root.contentWidth
+        height: root.contentHeight
+
+        Rectangle {
+            anchors.fill: parent
+            radius: MatusConfig.dock.floatRadius
+            color: Theming.surface
+        }
+    }
+
+    // Connected silhouette: content rect widened by one corner radius per side
     // and extended 1px down to tuck under so they look properly connected.
     // The dock's AA softening is 1px.
     Item {
         id: previewShapes
 
+        visible: !root.isFloat
         x: Math.round(root.contentX - root.cornerRadius)
         y: Math.round(root.contentY + 1)
         width: root.contentWidth + 2 * root.cornerRadius
