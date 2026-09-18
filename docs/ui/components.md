@@ -1,5 +1,5 @@
 # Shared Components API Reference
-`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusFabMenu, MatusResetButton, MatusConnectedRow, ControlRow, QuickActionButton, ColorPaletteGrid, MatusColorSwatch, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusConnectedRect, MatusToggleRow, MatusStepperRow, MatusStepper, MatusWaveSlider, StyledTextInput, MatusSpinner, MaterialLoadingIndicator, MatusLoadingIndicator, MatusProgressIndicator, MatusDivider, MatusWavyDivider, MatusDetailHost, MatusConfirmPopup, MatusDestroyableLoader, BarPopout, BarPopoutBackground, MatusCenteredModal, MatusFloatingWindow, RoundCorner, MatusRipple, MatusMaskedImage, MatusCircularProgress, MatusOverlays, MaterialShape, MaterialWatermark, M3Shapes, qt6-m3shapes-git, M3 shapes, shape morph, PopAnim, SlideAnim, ShapeSettleAnim, FadeAnim, entrance animation, stagger, entrance preset, spacing jump, positioner slot drop, zero-height child, anti-snap floor, trailing slack, API`
+`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusFabMenu, MatusResetButton, MatusConnectedRow, ControlRow, QuickActionButton, ColorPaletteGrid, MatusColorSwatch, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusConnectedRect, MatusToggleRow, MatusStepperRow, MatusStepper, MatusWaveSlider, StyledTextInput, MatusSpinner, MaterialLoadingIndicator, MatusLoadingIndicator, MatusProgressIndicator, MatusDivider, MatusWavyDivider, MatusMaskedImage, MatusConcavedRect, MatusDetailHost, MatusConfirmPopup, MatusDestroyableLoader, BarPopout, BarPopoutBackground, MatusCenteredModal, MatusFloatingWindow, RoundCorner, MatusRipple, MatusCircularProgress, MatusOverlays, MaterialShape, MaterialWatermark, M3Shapes, qt6-m3shapes-git, M3 shapes, shape morph, PopAnim, SlideAnim, ShapeSettleAnim, FadeAnim, entrance animation, stagger, entrance preset, spacing jump, positioner slot drop, zero-height child, anti-snap floor, trailing slack, API`
 
 All shared components live under `Components/` and are imported via their subfolder module (e.g. `import qs.Components.Buttons`, `import qs.Components.Sliders`). They are organized into functional subfolders (`Animations/`, `Buttons/`, `Inputs/`, `Sliders/`, `Rows/`, `Overlays/`, `Osd/`, `Shapes/`, `Visual/`), each forming its own `qs.Components.<Subfolder>` module — no qmldir files, Quickshell synthesizes module names from directory paths. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
 
@@ -475,6 +475,47 @@ Image clipped to a rounded shape via a `MultiEffect` mask (invisible `Rectangle`
     *   `margins` (`int`, Default: `0`): Inset between the shape bounds and the image content.
     *   `radius` (`real`, Default: `0`): Mask corner radius (bind to the host container's radius, e.g. `width / 2` for circles).
 *   **Behavior:** Always `PreserveAspectCrop`, `asynchronous`, `smooth`. Fill and anchor like a plain `Image`.
+
+### 6.10 `MatusConcavedRect`
+Single-silhouette concaved card primitive combining a `ClippingRectangle` main body with concave `RoundCorner` flare fillets. Used across shell backgrounds (`BarBackground` waterdrop mode, `BarPopoutBackground` connected/hugging popouts, `DockPreviewBackground`, and `DrawerBackground`).
+*   **Properties:**
+    *   `color` (`color`, Default: `Theming.surface`): Fill color for both body and fillets.
+    *   `topLeftRadius` / `topRightRadius` / `bottomLeftRadius` / `bottomRightRadius` (`real`, Default: `0`): Outer convex corner radii for the body rectangle.
+    *   `bodyX` / `bodyY` (`real`, Default: `0`), `bodyWidth` / `bodyHeight` (`real`, Defaults: `width` / `height`): Explicit body placement and size within the container.
+    *   `connectTop` / `connectBottom` (`bool`, Default: `false`): Extends body 2px vertically to overlap screen bezels, frame rings, or dock floors.
+    *   `connectLeft` / `connectRight` (`bool`, Default: `false`): Extends body 1px horizontally to overlap adjacent concave fillet edges and eliminate subpixel FBO anti-aliasing seams.
+    *   `fillets` (`var`, Default: `[]`): Array of fillet descriptor objects: `[{ x: real, y: real, size: real, corner: MatusConcavedRect.CornerEnum }]`.
+    *   `CornerEnum` (`enum`): `TopLeft`, `TopRight`, `BottomLeft`, `BottomRight`.
+*   **Usage:**
+    ```qml
+    import qs.Components.Visual
+
+    MatusConcavedRect {
+        anchors.fill: parent
+        color: Theming.surface
+        connectBottom: true
+        connectLeft: true
+        connectRight: true
+        bodyX: root.cornerRadius
+        bodyWidth: width - 2 * root.cornerRadius
+        topLeftRadius: Theming.radiusLg
+        topRightRadius: Theming.radiusLg
+        fillets: [
+            {
+                "x": 0,
+                "y": height - root.cornerRadius,
+                "size": root.cornerRadius,
+                "corner": MatusConcavedRect.CornerEnum.BottomRight
+            },
+            {
+                "x": width - root.cornerRadius,
+                "y": height - root.cornerRadius,
+                "size": root.cornerRadius,
+                "corner": MatusConcavedRect.CornerEnum.BottomLeft
+            }
+        ]
+    }
+    ```
 
 ---
 

@@ -112,41 +112,14 @@ Behavior on height {
 
 ## 4. Edge-Hugging Shapes
 
-Used for launcher drawers and panels that curve into the screen edge rather than using straight borders.
+Used for launcher drawers, popouts, and panels that curve into the screen edge rather than using straight borders.
 
-> **Consumer note:** Do not wire `PathCubic` / `Shape` paths manually. The `RoundCorner` component (`Components/Visual/RoundCorner.qml`) encapsulates the inverse-corner path using `Shape.CurveRenderer` internally. Pair it with `ClippingRectangle` (from `Quickshell.Widgets`) for the main body. For transparent panels with drop shadows, follow the self-masking pattern in `docs/ui/advanced-masking.md` — the raw path math below describes what `RoundCorner` does internally.
+> **Consumer note:** For full concaved silhouettes (body + concave flare fillets — bar waterdrop, drawer, dock preview, connected popouts) use `MatusConcavedRect` (`Components/Visual/MatusConcavedRect.qml`). `RoundCorner` (`Components/Visual/RoundCorner.qml`) remains for standalone concave corners (e.g. `ScreenCorners`, hugging popout extra corners).
 
-### 4.1 Path Structure (9 Segments Clockwise)
-1.  **Floor Start:** `PathMove` starting at `x = nomX - bulge`, `y = h` (extends below screen floor).
-2.  **Left Jelly Drop:** `PathCubic` curving from floor up to the left wall.
-3.  **Left Wall:** `PathLine` to top corner.
-4.  **Top-Left Corner:** `PathArc` with standard radius.
-5.  **Top Wall:** `PathLine` across.
-6.  **Top-Right Corner:** `PathArc` with standard radius.
-7.  **Right Wall:** `PathLine` down.
-8.  **Right Jelly Drop:** `PathCubic` curving from right wall down to screen floor.
-9.  **Floor Close:** `PathLine` closing the loop at `y = h`.
-
-### 4.2 Sizing and Offscreen Clipping Avoidance
-*   **Container Width:** Must be set to `contentWidth + bulgeStrength * 2` to prevent offscreen rendering clip.
-*   **Bulge Offset:** The nominal content starts at `x = bulgeStrength`.
-*   **Bounce Offset Compensation:** When a hugging panel has overshoot enabled and lifts off the floor, a gap appears at the bottom. Compensate by adding the overshoot offset to the shape's height:
-```qml
-readonly property real _bounceOffset: MatusConfig.animation.overshootEnabled
-    ? overshoot * MatusMotion.panelOvershootOffset : 0
-Shape {
-    property real h: container.height + container._bounceOffset
-}
-```
-
-### 4.3 Jelly Drop Bezier Coordinates
-Control points for the left curves are defined as:
-*   Start Point: `(nomX - bulge, h)`
-*   End Point: `(nomX, h - bulge * 0.8)`
-*   `control1X`: `nomX - (bulge * 0.5)` (Pulls horizontal entry)
-*   `control1Y`: `h`
-*   `control2X`: `nomX` (Locks curve flush with wall)
-*   `control2Y`: `h - (bulge * 0.2)`
+### 4.1 Silhouette Assembly via `MatusConcavedRect`
+*   **Body & Bleeds:** A central `ClippingRectangle` provides the main surface with outer rounded radii (`topLeftRadius`, `topRightRadius`, etc.). `connectLeft`/`connectRight` (1px) and `connectTop`/`connectBottom` (2px) extend the body into adjacent fillets and screen bezels to eliminate subpixel FBO antialiasing seams.
+*   **Flare Fillets:** Inverse quarter-circle fillets (`RoundCorner` delegates using `Shape.CurveRenderer`) sit at designated offsets to transition the panel into the screen border or parent bar.
+*   **Shared Layer Masking:** All shell background shapes render within the single unified `shellBackground` Item in `ShellBackgrounds.qml`, sharing one blur/drop-shadow pass without multi-layer FBO seams.
 
 ---
 
@@ -179,7 +152,7 @@ The Drawers content (`Modules/Drawers/DrawersContent.qml`) is a bottom-anchored 
 ### 5.7 Standalone Close = Dock Close (no height retention)
 *   **History:** An earlier `closingLauncher` retention flag froze `targetHeight` at the launcher's open height during a standalone close (dock absent/inactive), so the hide rode only the background's flat clip retract — the launcher's rounded top was instantly replaced by a flat horizontal cut that slid down. The dock-enabled close looked completely different because it morphs the real height with its rounding intact.
 *   **Rule:** Standalone close must take the same path as the dock close: `targetHeight` drops to `Theming.dockHeight` immediately and the height Behavior animates the real geometry down while `revealProgress` tucks the remaining sliver under. No Y-glitch: the slide offset consumes the *animated* `drawerContent.height`, which stays continuous.
-*   **Shape-pinned retract (jelly flattening):** Where a retracting clip is used (dock smart-hide, reveal tails, waterdrop bar), pin the shape at full height inside the clip (`height: shapeHeight`, anchored to the screen edge) — shapes never move (see `DrawerBackground.drawerShapes`, `BarBackground.waterdropBarContent`). The traveling clip edge is the only animated geometry: it flattens the body first and slices the far-end rounding only in the final stretch, giving a jelly-flattening look instead of the old sheet-dismiss ride (where `Math.min(shapeHeight, clipHeight)` glued the rounding to the moving edge). The concave bridge fillets (`RoundCorner`) stay full-size and immobile — each sits in its own tiny clip window whose height is the clip edge's distance past the fillet's own anchor offset: `max(0, min(size, edgeDistance − offset))` (bar fillet offset = `topThickness − 1`; drawer fillet offset = `0`). No slack tuning — strict mask clipping. Never fade or shrink them — the cut must read as clipping.
+*   **Shape-pinned retract (jelly flattening):** Where a retracting clip is used (dock smart-hide, reveal tails, waterdrop bar), pin the shape at full height inside the clip (`height: shapeHeight`, anchored to the screen edge) — shapes never move (see `DrawerBackground.drawerShapes`, `BarBackground.waterdropBarClip`). The traveling clip edge is the only animated geometry: it flattens the body first and slices the far-end rounding only in the final stretch, giving a jelly-flattening look instead of the old sheet-dismiss ride (where `Math.min(shapeHeight, clipHeight)` glued the rounding to the moving edge). The concave bridge fillets (`RoundCorner`) stay full-size and immobile — each sits in its own tiny clip window whose height is the clip edge's distance past the fillet's own anchor offset: `max(0, min(size, edgeDistance − offset))` (bar fillet offset = `topThickness − 1`; drawer fillet offset = `0`). No slack tuning — strict mask clipping. Never fade or shrink them — the cut must read as clipping.
 
 ---
 

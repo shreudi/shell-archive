@@ -30,6 +30,8 @@ Item {
 
     implicitWidth: implicitSize
     implicitHeight: implicitSize
+    width: implicitWidth
+    height: implicitHeight
 
     Shape {
         preferredRendererType: Shape.CurveRenderer
