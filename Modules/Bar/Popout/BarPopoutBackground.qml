@@ -43,12 +43,12 @@ Item {
         readonly property bool flareRight: !!popout && (popout.isLeft || popout.doubleRoundedCorners)
         // Body x: inset one fillet radius when the left side connects with a concave corner
         readonly property real bodyX: connectedBg.flareLeft ? connectedBg.filletSize : 0
+        // Height eaten by the hugging-mode outer bottom corner as it grows in
+        readonly property real bottomInset: popout ? popout.bottomCornerSize * popout.contentSpatialProgress : 0
+        readonly property real bodyHeight: Math.max(0, connectedBg.height - connectedBg.bottomInset)
 
         visible: root.hasOverlay && root.activeOverlay.isConnected
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.right: parent.right
-        height: popout ? (popout.contentHeight + (popout.hasBottomCorner ? popout.bottomCornerSize : 0) + 1) : 0
+        anchors.fill: parent
 
         MatusConcavedRect {
             anchors.fill: parent
@@ -58,11 +58,11 @@ Item {
             connectRight: connectedBg.flareRight
             bodyX: connectedBg.bodyX
             bodyWidth: parent.width - connectedBg.bodyX - (connectedBg.flareRight ? connectedBg.filletSize : 0)
-            bodyHeight: connectedBg.popout ? (connectedBg.popout.contentHeight + 1) : 0
+            bodyHeight: connectedBg.bodyHeight
             bottomLeftRadius: (connectedBg.popout && connectedBg.popout.isLeft && connectedBg.popout.isBarHugging) ? 0 : Theming.radiusLg
             bottomRightRadius: (connectedBg.popout && connectedBg.popout.isRight && connectedBg.popout.isBarHugging) ? 0 : Theming.radiusLg
             fillets: {
-                // In Normal connected popout two RoundCorner left and right
+                // Top concave corners connecting to the bar (static positions)
                 const p = connectedBg.popout;
                 if (!p)
                     return [];
@@ -82,23 +82,32 @@ Item {
                         "size": r,
                         "corner": MatusConcavedRect.CornerEnum.TopLeft
                     });
-                // In Hugging mode add one extra RoundCorner below the popout
-                if (p.isRight && p.isBarHugging)
-                    fs.push({
-                        "x": parent.width - r,
-                        "y": p.contentHeight + 1,
-                        "size": r,
-                        "corner": MatusConcavedRect.CornerEnum.TopRight
-                    });
-                if (p.isLeft && p.isBarHugging)
-                    fs.push({
-                        "x": 0,
-                        "y": p.contentHeight + 1,
-                        "size": r,
-                        "corner": MatusConcavedRect.CornerEnum.TopLeft
-                    });
                 return fs;
             }
+        }
+
+        // Extra concave corner for Hugging mode: bottom-left corner when anchored to left section
+        RoundCorner {
+            visible: !!connectedBg.popout && connectedBg.popout.isLeft && connectedBg.popout.isBarHugging
+            x: 0
+            y: connectedBg.bodyHeight
+            width: connectedBg.filletSize
+            height: connectedBg.filletSize
+            implicitSize: connectedBg.filletSize
+            corner: RoundCorner.CornerEnum.TopLeft
+            color: Theming.surface
+        }
+
+        // Extra concave corner for Hugging mode: bottom-right corner when anchored to right section
+        RoundCorner {
+            visible: !!connectedBg.popout && connectedBg.popout.isRight && connectedBg.popout.isBarHugging
+            x: connectedBg.width - connectedBg.filletSize
+            y: connectedBg.bodyHeight
+            width: connectedBg.filletSize
+            height: connectedBg.filletSize
+            implicitSize: connectedBg.filletSize
+            corner: RoundCorner.CornerEnum.TopRight
+            color: Theming.surface
         }
     }
 }
