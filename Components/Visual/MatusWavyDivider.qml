@@ -16,8 +16,9 @@ Item {
     property real amplitude: Math.round(5 * Theming.paddingMultiplier)
     property real frequency: 3.5
 
-    implicitWidth: horizontal ? Math.round(120 * Theming.paddingMultiplier) : Math.round((root.amplitude * 2 + root.thickness + 4) * Theming.paddingMultiplier)
-    implicitHeight: horizontal ? Math.round((root.amplitude * 2 + root.thickness + 4) * Theming.paddingMultiplier) : Math.round(120 * Theming.paddingMultiplier)
+    // amplitude/thickness are already scaled — only the 4px gutter scales here
+    implicitWidth: horizontal ? Math.round(120 * Theming.paddingMultiplier) : Math.round(root.amplitude * 2 + root.thickness + 4 * Theming.paddingMultiplier)
+    implicitHeight: horizontal ? Math.round(root.amplitude * 2 + root.thickness + 4 * Theming.paddingMultiplier) : Math.round(120 * Theming.paddingMultiplier)
 
     ShaderEffect {
         property real itemWidth: width
@@ -39,7 +40,7 @@ Item {
             running: root.running
             from: 0
             to: 1
-            duration: 2200
+            duration: MatusMotion.scaledMs(2200)
             easing.type: Easing.Linear
             loops: Animation.Infinite
         }

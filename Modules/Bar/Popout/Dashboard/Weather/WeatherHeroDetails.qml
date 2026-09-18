@@ -19,23 +19,23 @@ ColumnLayout {
     // Reset every element to its pre-entrance state — the warm loader keeps
     // this content alive between opens, so each open must restart cleanly
     function resetEntrance() {
-        condAnim.reset();
-        feelsAnim.reset();
-        highLowAnim.reset();
-        precipAnim.reset();
-        humidityAnim.reset();
-        cloudsAnim.reset();
-        windAnim.reset();
+        condText.resetSlide();
+        feelsText.resetSlide();
+        highLowText.resetSlide();
+        precipText.resetSlide();
+        humidityText.resetSlide();
+        cloudsText.resetSlide();
+        windText.resetSlide();
     }
 
     function startEntrance() {
-        condAnim.start();
-        feelsAnim.start();
-        highLowAnim.start();
-        precipAnim.start();
-        humidityAnim.start();
-        cloudsAnim.start();
-        windAnim.start();
+        condText.startSlide();
+        feelsText.startSlide();
+        highLowText.startSlide();
+        precipText.startSlide();
+        humidityText.startSlide();
+        cloudsText.startSlide();
+        windText.startSlide();
     }
 
     onIsOpenChanged: {
@@ -55,71 +55,27 @@ ColumnLayout {
     spacing: Theming.spacing
 
     // Condition
-    Text {
+    DetailText {
         id: condText
-
-        Layout.preferredHeight: Theming.iconSizeMd
-        verticalAlignment: Text.AlignVCenter
 
         text: (MatusWeatherService.description || "").toLowerCase()
         color: Theming.surfaceOn
-        font.family: Theming.fontFamily
         font.pixelSize: Theming.fontSizeLarger
-        font.variableAxes: Theming.fontAxesMedium
-        opacity: 0.0
-
-        transform: Translate {
-            id: condTranslate
-
-            x: Math.round(16 * Theming.paddingMultiplier)
-        }
-
-        SlideAnim {
-            id: condAnim
-
-            target: condText
-            slide: condTranslate
-            offset: Math.round(16 * Theming.paddingMultiplier)
-            delayBase: 160
-        }
+        slideDelay: 160
     }
 
     // Feels like
-    Text {
+    DetailText {
         id: feelsText
-
-        Layout.preferredHeight: Theming.iconSizeMd
-        verticalAlignment: Text.AlignVCenter
 
         text: "Feels like " + (MatusWeatherService.feelsLike !== "" ? MatusWeatherService.feelsLike : "--")
         color: Theming.withAlpha(Theming.surfaceOn, 0.95)
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeNormal
-        font.variableAxes: Theming.fontAxesMedium
-        opacity: 0.0
-
-        transform: Translate {
-            id: feelsTranslate
-
-            x: Math.round(16 * Theming.paddingMultiplier)
-        }
-
-        SlideAnim {
-            id: feelsAnim
-
-            target: feelsText
-            slide: feelsTranslate
-            offset: Math.round(16 * Theming.paddingMultiplier)
-            delayBase: 180
-        }
+        slideDelay: 180
     }
 
     // High / Low
-    Text {
+    DetailText {
         id: highLowText
-
-        Layout.preferredHeight: Theming.iconSizeMd
-        verticalAlignment: Text.AlignVCenter
 
         text: {
             const forecast = MatusWeatherService.dailyForecast;
@@ -128,125 +84,59 @@ ColumnLayout {
             return "High: " + forecast[0].high + " | Low: " + forecast[0].low;
         }
         color: Theming.withAlpha(Theming.surfaceOn, 0.85)
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeNormal
-        font.variableAxes: Theming.fontAxesMedium
-        opacity: 0.0
-
-        transform: Translate {
-            id: highLowTranslate
-
-            x: Math.round(16 * Theming.paddingMultiplier)
-        }
-
-        SlideAnim {
-            id: highLowAnim
-
-            target: highLowText
-            slide: highLowTranslate
-            offset: Math.round(16 * Theming.paddingMultiplier)
-            delayBase: 200
-        }
+        slideDelay: 200
     }
 
     // Precipitation
-    Text {
-        id: precipDetailText
-
-        Layout.preferredHeight: Theming.iconSizeMd
-        verticalAlignment: Text.AlignVCenter
+    DetailText {
+        id: precipText
 
         text: "Precipitation: " + (MatusWeatherService.precipitation !== "" ? MatusWeatherService.precipitation : "--")
-        color: Theming.withAlpha(Theming.surfaceOn, 0.75)
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeNormal
-        font.variableAxes: Theming.fontAxesMedium
-        opacity: 0.0
-
-        transform: Translate {
-            id: precipTranslate
-
-            x: Math.round(16 * Theming.paddingMultiplier)
-        }
-
-        SlideAnim {
-            id: precipAnim
-
-            target: precipDetailText
-            slide: precipTranslate
-            offset: Math.round(16 * Theming.paddingMultiplier)
-            delayBase: 220
-        }
+        slideDelay: 220
     }
 
     // Humidity
-    Text {
-        id: humidityDetailText
-
-        Layout.preferredHeight: Theming.iconSizeMd
-        verticalAlignment: Text.AlignVCenter
+    DetailText {
+        id: humidityText
 
         text: "Humidity: " + (MatusWeatherService.humidity !== "" ? MatusWeatherService.humidity : "--")
-        color: Theming.withAlpha(Theming.surfaceOn, 0.75)
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeNormal
-        font.variableAxes: Theming.fontAxesMedium
-        opacity: 0.0
-
-        transform: Translate {
-            id: humidityTranslate
-
-            x: Math.round(16 * Theming.paddingMultiplier)
-        }
-
-        SlideAnim {
-            id: humidityAnim
-
-            target: humidityDetailText
-            slide: humidityTranslate
-            offset: Math.round(16 * Theming.paddingMultiplier)
-            delayBase: 240
-        }
+        slideDelay: 240
     }
 
     // Cloud cover
-    Text {
-        id: cloudsDetailText
-
-        Layout.preferredHeight: Theming.iconSizeMd
-        verticalAlignment: Text.AlignVCenter
+    DetailText {
+        id: cloudsText
 
         text: "Clouds: " + (MatusWeatherService.cloudCover !== "" ? MatusWeatherService.cloudCover : "--")
-        color: Theming.withAlpha(Theming.surfaceOn, 0.75)
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeNormal
-        font.variableAxes: Theming.fontAxesMedium
-        opacity: 0.0
-
-        transform: Translate {
-            id: cloudsTranslate
-
-            x: Math.round(16 * Theming.paddingMultiplier)
-        }
-
-        SlideAnim {
-            id: cloudsAnim
-
-            target: cloudsDetailText
-            slide: cloudsTranslate
-            offset: Math.round(16 * Theming.paddingMultiplier)
-            delayBase: 260
-        }
+        slideDelay: 260
     }
 
     // Wind
-    Text {
-        id: windDetailText
+    DetailText {
+        id: windText
+
+        text: "Wind: " + (MatusWeatherService.windSpeed !== "" ? MatusWeatherService.windSpeed : "--")
+        slideDelay: 280
+    }
+
+    // Shared detail line: icon-size row with a staggered slide-in entrance.
+    // Default styling is the dimmed metric tier; the condition line overrides
+    // color and font size.
+    component DetailText: Text {
+        id: detail
+
+        property int slideDelay: 0
+
+        function resetSlide() {
+            detailAnim.reset();
+        }
+
+        function startSlide() {
+            detailAnim.start();
+        }
 
         Layout.preferredHeight: Theming.iconSizeMd
         verticalAlignment: Text.AlignVCenter
-
-        text: "Wind: " + (MatusWeatherService.windSpeed !== "" ? MatusWeatherService.windSpeed : "--")
         color: Theming.withAlpha(Theming.surfaceOn, 0.75)
         font.family: Theming.fontFamily
         font.pixelSize: Theming.fontSizeNormal
@@ -254,18 +144,18 @@ ColumnLayout {
         opacity: 0.0
 
         transform: Translate {
-            id: windTranslate
+            id: detailTranslate
 
             x: Math.round(16 * Theming.paddingMultiplier)
         }
 
         SlideAnim {
-            id: windAnim
+            id: detailAnim
 
-            target: windDetailText
-            slide: windTranslate
+            target: detail
+            slide: detailTranslate
             offset: Math.round(16 * Theming.paddingMultiplier)
-            delayBase: 280
+            delayBase: detail.slideDelay
         }
     }
 }

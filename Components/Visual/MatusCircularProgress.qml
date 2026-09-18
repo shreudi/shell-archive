@@ -57,8 +57,8 @@ Item {
     property real _sweepAngle: _targetSweep
     property alias contentItem: centerLoader.sourceComponent
 
-    property real _currentPhase: phase + _waveProgress * 2 * Math.PI
-    property real _waveProgress: 0
+    property real currentPhase: phase + waveProgress * 2 * Math.PI
+    property real waveProgress: 0
 
     // --- Functions ---
     function startReveal() {
@@ -185,7 +185,7 @@ Item {
         property real gapAngle: (root.gapAngle * Math.PI) / 180
         property real amplitude: root.amplitude
         property real frequency: root.frequency
-        property real phase: root._currentPhase
+        property real phase: root.currentPhase
         property real showTrack: (!root.indeterminate && (360 - root._sweepAngle) > (root.gapAngle * 2)) ? 1.0 : 0.0
         property real showStop: root.showStopIndicator && !root.indeterminate ? 1.0 : 0.0
         property real pad0: 0.0
@@ -235,11 +235,11 @@ Item {
         onTriggered: root.revealed = true
     }
 
-    NumberAnimation on _waveProgress {
+    NumberAnimation on waveProgress {
         running: root.revealActive && (root.type === MatusCircularProgress.Type.Wavy ? root.animated : root.indeterminate)
         from: 0
         to: 1
-        duration: 2500
+        duration: MatusMotion.scaledMs(2500)
         easing.type: Easing.Linear
         loops: Animation.Infinite
     }

@@ -20,9 +20,6 @@ RowLayout {
     // --- Local State ---
     readonly property bool isNight: !MatusWeatherService.isDay
 
-    // M3 shape preset mapped to the weather condition (hero cluster)
-    readonly property var heroShape: MaterialShape.Shape.Pill
-
     // Accent shapes flanking the hero cluster
     readonly property var accentShape1: {
         switch (MatusWeatherService.weatherEffect) {
@@ -267,7 +264,7 @@ RowLayout {
 
                     anchors.centerIn: parent
                     implicitSize: root.heroIconSize
-                    shape: root.heroShape
+                    shape: MaterialShape.Shape.Pill
                     color: Theming.primary
                     scale: 0.8
                     rotation: -15

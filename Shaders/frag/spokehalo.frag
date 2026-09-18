@@ -65,6 +65,6 @@ void main() {
         return;
     }
 
-    float alpha = ubuf.spokeColor.a * mask * ubuf.qt_Opacity;
-    fragColor = vec4(ubuf.spokeColor.rgb * alpha, alpha);
+    // spokeColor arrives premultiplied — scale the whole vec4, never .rgb by .a again
+    fragColor = ubuf.spokeColor * (mask * ubuf.qt_Opacity);
 }

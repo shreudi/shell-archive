@@ -1,5 +1,5 @@
 # Shared Components API Reference
-`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusFabMenu, MatusResetButton, MatusConnectedRow, ControlRow, QuickActionButton, ColorPaletteGrid, MatusColorSwatch, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusConnectedRect, MatusToggleRow, MatusStepperRow, MatusStepper, MatusWaveSlider, StyledTextInput, MatusSpinner, MaterialLoadingIndicator, MatusLoadingIndicator, MatusProgressIndicator, MatusDivider, MatusDetailHost, MatusConfirmPopup, MatusDestroyableLoader, BarPopout, BarPopoutBackground, MatusCenteredModal, MatusFloatingWindow, RoundCorner, MatusRipple, MatusMaskedImage, MatusCircularProgress, MatusOverlays, MaterialShape, MaterialWatermark, M3Shapes, qt6-m3shapes-git, M3 shapes, shape morph, PopAnim, SlideAnim, ShapeSettleAnim, FadeAnim, entrance animation, stagger, entrance preset, spacing jump, positioner slot drop, zero-height child, anti-snap floor, trailing slack, API`
+`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusFabMenu, MatusResetButton, MatusConnectedRow, ControlRow, QuickActionButton, ColorPaletteGrid, MatusColorSwatch, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusConnectedRect, MatusToggleRow, MatusStepperRow, MatusStepper, MatusWaveSlider, StyledTextInput, MatusSpinner, MaterialLoadingIndicator, MatusLoadingIndicator, MatusProgressIndicator, MatusDivider, MatusWavyDivider, MatusDetailHost, MatusConfirmPopup, MatusDestroyableLoader, BarPopout, BarPopoutBackground, MatusCenteredModal, MatusFloatingWindow, RoundCorner, MatusRipple, MatusMaskedImage, MatusCircularProgress, MatusOverlays, MaterialShape, MaterialWatermark, M3Shapes, qt6-m3shapes-git, M3 shapes, shape morph, PopAnim, SlideAnim, ShapeSettleAnim, FadeAnim, entrance animation, stagger, entrance preset, spacing jump, positioner slot drop, zero-height child, anti-snap floor, trailing slack, API`
 
 All shared components live under `Components/` and are imported via their subfolder module (e.g. `import qs.Components.Buttons`, `import qs.Components.Sliders`). They are organized into functional subfolders (`Animations/`, `Buttons/`, `Inputs/`, `Sliders/`, `Rows/`, `Overlays/`, `Osd/`, `Shapes/`, `Visual/`), each forming its own `qs.Components.<Subfolder>` module — no qmldir files, Quickshell synthesizes module names from directory paths. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
 
@@ -425,7 +425,8 @@ Shader-driven circular ink ripple overlay.
 
 ### 6.3 `MatusCircularProgress`
 Determinate or indeterminate circular progress indicator.
-*   **Features:** Uses anti-aliased SVG arc parsing. Indeterminate mode uses infinite spinning loop. Center slot customizable via `contentItem` alias.
+*   **Features:** Uses anti-aliased SVG arc parsing. Indeterminate mode uses infinite spinning loop. Center slot customizable via `contentItem` alias (or the lighter built-in `iconName` Material Symbol).
+*   **Wavy mode (`type: Type.Wavy`):** Replaces the `Shape` arcs with a GPU procedural fragment shader (`wavyprogress.frag`, SDF arc with a sine-modulated radius — see `Shaders/README.md`). Extra properties: `frequency` (wave count around the ring), `amplitudeMultiplier` (wave depth relative to `thickness`), `phase` (static phase offset), `animated` (gates the looping phase flow). The `revealActive`/`revealDelay` reveal gate plays the wavy sweep the same way. No consumer yet — kept as a library primitive like `MatusProgressIndicator`.
 *   **Open reveal (`revealActive`, Default: `true`):** Slider-style reveal gate — while `false` the sweep holds at 0; flipping `true` sweeps the arc to its value with the fast spatial spring (`Behavior on _sweepAngle`, overshoots in the Expressive scheme), the same reveal `MatusSlider` plays via `revealActive` when its holder popout opens. Pass the holder's `isOpen` to replay the sweep on every open (used by the SystemMonitor rings). **`revealDelay` (`int`, Default: `0`):** ms (scaled by `MatusConfig.animation.speedScale`) the gate waits after `revealActive` flips true before the sweep plays — set it past the hosting popout's open duration so the panel is visibly on screen first (SystemMonitor cards use `200`); `0` gates instantly. Also handles construction-while-open (delayed hosts kick the timer from `Component.onCompleted`).
 
 ### 6.4 `MatusLoadingIndicator`
@@ -458,7 +459,16 @@ Rotating "sync" icon for loading/scanning states. Inherits from `Text`, so `colo
 ### 6.7 `MatusDivider`
 Thin visual divider line. A `Rectangle` at `1px` height using `Theming.outlineVariant`. Override `width` or `visible` for special cases. Used between sections in the Control Center and Hub.
 
-### 6.8 `MatusMaskedImage`
+### 6.8 `MatusWavyDivider`
+Sinusoidal flowing divider line rendered by a GPU SDF shader (`wavydivider.frag`): the phase loops continuously so the wave appears to flow along the line (2200 ms cycle, speed-scale aware). Sole consumer: the dashboard weather hero.
+*   **Properties:**
+    *   `running` (`bool`, Default: `true`): Gates the phase flow animation.
+    *   `horizontal` (`bool`, Default: `false`): Lay the wave along the width instead of the height.
+    *   `lineColor` (`color`, Default: `Theming.primaryContainerOn`): Wave stroke color.
+    *   `thickness` / `amplitude` (Defaults: `2` / `5` × `Theming.paddingMultiplier`): Stroke width and wave height.
+    *   `frequency` (`real`, Default: `3.5`): Wave cycles along the line.
+
+### 6.9 `MatusMaskedImage`
 Image clipped to a rounded shape via a `MultiEffect` mask (invisible `Rectangle` mask source + masked layer wrapper). Exists because `Rectangle.clip` ignores `radius` — aspect-**crop** images bleed past rounded/circular container corners. Use for any cropped image inside a shaped container (notification previews, avatars, thumbnails). Aspect-*fit* images never bleed and don't need it.
 *   **Properties:**
     *   `source` / `sourceSize` (aliases to the inner `Image`).

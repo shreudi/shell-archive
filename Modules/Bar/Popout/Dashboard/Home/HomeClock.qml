@@ -7,7 +7,6 @@ import Quickshell
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Shapes
-import qs.Components.Visual
 
 // Dashboard clock card content:
 // Oversized 9-sided M3 cookie analog clock with continuous ambient rotation,
@@ -242,6 +241,8 @@ Item {
                     rotation: -90 + (360 / 12) * (root.clockHour + root.clockMinute / 60 + root.clockSecond / 3600)
 
                     Behavior on rotation {
+                        enabled: root.isOpen
+
                         RotationAnimation {
                             direction: RotationAnimation.Clockwise
                             duration: MatusMotion.durationMedium2
@@ -271,6 +272,8 @@ Item {
                     rotation: -90 + (360 / 60) * (root.clockMinute + root.clockSecond / 60)
 
                     Behavior on rotation {
+                        enabled: root.isOpen
+
                         RotationAnimation {
                             direction: RotationAnimation.Clockwise
                             duration: MatusMotion.durationMedium2
@@ -298,6 +301,8 @@ Item {
                     rotation: -90 + (360 / 60) * root.clockSecond
 
                     Behavior on rotation {
+                        enabled: root.isOpen
+
                         RotationAnimation {
                             direction: RotationAnimation.Clockwise
                             duration: MatusMotion.durationMedium1
@@ -457,7 +462,7 @@ Item {
             }
         }
 
-        // Date row with calendar icon
+        // Date row
         RowLayout {
             id: dateRow
 
