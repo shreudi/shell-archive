@@ -39,14 +39,16 @@ Item {
         // --- Derived Overlay Geometry ---
         readonly property var popout: root.activeOverlay
         readonly property real filletSize: popout ? popout.roundedCornerRadius : 0
-        readonly property real bottomInset: popout ? popout.bottomCornerSize * popout.contentSpatialProgress : 0
         readonly property bool flareLeft: !!popout && (popout.isRight || popout.doubleRoundedCorners)
         readonly property bool flareRight: !!popout && (popout.isLeft || popout.doubleRoundedCorners)
         // Body x: inset one fillet radius when the left side connects with a concave corner
         readonly property real bodyX: connectedBg.flareLeft ? connectedBg.filletSize : 0
 
         visible: root.hasOverlay && root.activeOverlay.isConnected
-        anchors.fill: parent
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: popout ? (popout.contentHeight + (popout.hasBottomCorner ? popout.bottomCornerSize : 0) + 1) : 0
 
         MatusConcavedRect {
             anchors.fill: parent
@@ -54,7 +56,7 @@ Item {
             connectTop: true
             bodyX: connectedBg.bodyX
             bodyWidth: parent.width - connectedBg.bodyX - (connectedBg.flareRight ? connectedBg.filletSize : 0)
-            bodyHeight: parent.height - connectedBg.bottomInset
+            bodyHeight: connectedBg.popout ? (connectedBg.popout.contentHeight + 1) : 0
             bottomLeftRadius: (connectedBg.popout && connectedBg.popout.isLeft && connectedBg.popout.isBarHugging) ? 0 : Theming.radiusLg
             bottomRightRadius: (connectedBg.popout && connectedBg.popout.isRight && connectedBg.popout.isBarHugging) ? 0 : Theming.radiusLg
             fillets: {
@@ -82,14 +84,14 @@ Item {
                 if (p.isRight && p.isBarHugging)
                     fs.push({
                         "x": parent.width - r,
-                        "y": parent.height - connectedBg.bottomInset,
+                        "y": p.contentHeight + 1,
                         "size": r,
                         "corner": MatusConcavedRect.CornerEnum.TopRight
                     });
                 if (p.isLeft && p.isBarHugging)
                     fs.push({
                         "x": 0,
-                        "y": parent.height - connectedBg.bottomInset,
+                        "y": p.contentHeight + 1,
                         "size": r,
                         "corner": MatusConcavedRect.CornerEnum.TopLeft
                     });
