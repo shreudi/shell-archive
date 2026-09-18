@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Io
 import qs.Core
+import qs.Services
 
 Item {
     id: root
@@ -59,6 +60,8 @@ Item {
         if (!root.nightLightEnabled)
             return;
 
+        // Re-evaluate mode so schedule flips (auto <-> manual) apply immediately
+        root.currentMode = _determineMode();
         var targetTemp = _getTargetTemp();
         if (targetTemp !== root.currentTemp) {
             root._pendingTemp = targetTemp;
@@ -66,13 +69,24 @@ Item {
         }
     }
 
+    // "HH:mm" → minutes since midnight, NaN when absent/invalid
+    function _parseTime(str) {
+        var parts = str.split(":");
+        return parts.length === 2 ? parseInt(parts[0]) * 60 + parseInt(parts[1]) : NaN;
+    }
+
     function _determineMode() {
         var now = new Date();
         var nowMins = now.getHours() * 60 + now.getMinutes();
-        var nightParts = MatusConfig.services.nightLight.nightTime.split(":");
-        var nightMins = parseInt(nightParts[0]) * 60 + parseInt(nightParts[1]);
-        var dayParts = MatusConfig.services.nightLight.dayTime.split(":");
-        var dayMins = parseInt(dayParts[0]) * 60 + parseInt(dayParts[1]);
+        var auto = MatusConfig.services.nightLight.autoSchedule;
+        var nightMins = _parseTime(auto ? MatusWeatherService.sunset : MatusConfig.services.nightLight.nightTime);
+        var dayMins = _parseTime(auto ? MatusWeatherService.sunrise : MatusConfig.services.nightLight.dayTime);
+
+        // Fixed fallback while weather is unavailable
+        if (isNaN(nightMins))
+            nightMins = 18 * 60;
+        if (isNaN(dayMins))
+            dayMins = 6 * 60;
 
         if (nightMins >= dayMins)
             return (nowMins >= nightMins || nowMins < dayMins) ? "night" : "day";

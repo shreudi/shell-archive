@@ -70,12 +70,50 @@ HubPageBase {
         }
     }
 
-    MatusTextInputRow {
+    MatusToggleRow {
         first: false
         last: false
-        connected: true
+        iconName: "wb_twilight"
+        title: "Automatic Schedule"
+        subtitle: MatusConfig.services.nightLight.autoSchedule ? "Sunset & sunrise from weather" : "Manual times below"
+        active: MatusConfig.services.nightLight.autoSchedule
+        checked: MatusConfig.services.nightLight.autoSchedule
+        onToggled: {
+            MatusConfig.services.nightLight.autoSchedule = !MatusConfig.services.nightLight.autoSchedule;
+            MatusNightLightService.applySettings();
+        }
+    }
+
+    // Auto mode: read-only info rows showing the live weather times
+    MatusConnectedRow {
+        visible: MatusConfig.services.nightLight.autoSchedule
+        active: true
+        first: false
+        last: false
+        interactive: false
         title: "Night Starts At"
-        showIconCircle: false
+        subtitle: "Sunset · " + (MatusWeatherService.sunset || "--:--")
+        iconName: "bedtime"
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.services.nightLight.autoSchedule
+        active: true
+        first: false
+        last: true
+        interactive: false
+        title: "Day Starts At"
+        subtitle: "Sunrise · " + (MatusWeatherService.sunrise || "--:--")
+        iconName: "light_mode"
+    }
+
+    MatusTextInputRow {
+        visible: !MatusConfig.services.nightLight.autoSchedule
+        active: isModified
+        first: false
+        last: false
+        title: "Night Starts At"
+        iconName: "bedtime"
         enabled: MatusNightLightService.nightLightEnabled
         inputText: MatusConfig.services.nightLight.nightTime
         inputEnabled: MatusNightLightService.nightLightEnabled
@@ -96,10 +134,12 @@ HubPageBase {
     }
 
     MatusTextInputRow {
+        visible: !MatusConfig.services.nightLight.autoSchedule
+        active: isModified
         first: false
         last: true
         title: "Day Starts At"
-        showIconCircle: false
+        iconName: "light_mode"
         enabled: MatusNightLightService.nightLightEnabled
         inputText: MatusConfig.services.nightLight.dayTime
         inputEnabled: MatusNightLightService.nightLightEnabled

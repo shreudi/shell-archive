@@ -342,6 +342,7 @@ Item {
 
                 property JsonObject nightLight: JsonObject {
                     property bool enabled: false
+                    property bool autoSchedule: true
                     property int nightTemp: 4500
                     property int dayTemp: 6500
                     property string nightTime: "18:00"
