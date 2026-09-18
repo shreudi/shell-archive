@@ -1,12 +1,22 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Shapes
 import qs.Core
 import qs.Components.Animations
 
+// Circular progress indicator supporting both classic Material 3 smooth arcs
+// and GPU-accelerated expressive wavy rings (Type.Wavy).
 Item {
     id: root
 
+    enum Type {
+        Normal = 0,
+        Wavy
+    }
+
     // --- Public API ---
+    property int type: MatusCircularProgress.Type.Normal
     property real value: 0
     property bool indeterminate: false
     property bool revealActive: true
@@ -22,8 +32,15 @@ Item {
     property real gapAngle: 360 / 36
     property real startAngle: -90
 
+    // --- Wavy Properties ---
+    property int frequency: 8
+    property real amplitudeMultiplier: 0.30
+    readonly property real amplitude: Math.max(1.0, thickness * amplitudeMultiplier)
+    property real phase: 0
+    property bool animated: true
+
     // --- Geometry & Calculations ---
-    readonly property real _radius: (size - thickness) / 2
+    readonly property real _radius: (type === MatusCircularProgress.Type.Wavy) ? (size - thickness) / 2 - amplitude : (size - thickness) / 2
     readonly property real _cx: size / 2
     readonly property real _cy: size / 2
     // Delayed reveal gate — true once revealActive has been held for revealDelay
@@ -40,6 +57,10 @@ Item {
     property real _sweepAngle: _targetSweep
     property alias contentItem: centerLoader.sourceComponent
 
+    property real _currentPhase: phase + _waveProgress * 2 * Math.PI
+    property real _waveProgress: 0
+
+    // --- Functions ---
     function startReveal() {
         if (revealDelay > 0)
             revealTimer.restart();
@@ -73,9 +94,11 @@ Item {
             startReveal();
     }
 
+    // Normal mode: QtQuick.Shapes CurveRenderer
     Shape {
         id: progressShape
 
+        visible: root.type === MatusCircularProgress.Type.Normal
         anchors.fill: parent
         asynchronous: true
         vendorExtensionsEnabled: true
@@ -126,7 +149,6 @@ Item {
 
             PathAngleArc {
                 centerX: {
-                    // Align perfectly with the very end of the empty track path
                     var angle = (root.startAngle - root.gapAngle) * Math.PI / 180;
                     return root._cx + root._radius * Math.cos(angle);
                 }
@@ -142,12 +164,40 @@ Item {
         }
 
         RotationAnimator on rotation {
-            running: root.indeterminate
+            running: root.type === MatusCircularProgress.Type.Normal && root.indeterminate
             from: 0
             to: 360
             duration: MatusMotion.durationExtraLong2
             loops: Animation.Infinite
         }
+    }
+
+    // Wavy mode: GPU procedural fragment shader (SDF)
+    ShaderEffect {
+        id: wavyShader
+
+        property real itemWidth: width
+        property real itemHeight: height
+        property real thickness: root.thickness
+        property real radius: root._radius
+        property real startAngle: (root.startAngle * Math.PI) / 180
+        property real sweepAngle: (root._sweepAngle * Math.PI) / 180
+        property real gapAngle: (root.gapAngle * Math.PI) / 180
+        property real amplitude: root.amplitude
+        property real frequency: root.frequency
+        property real phase: root._currentPhase
+        property real showTrack: (!root.indeterminate && (360 - root._sweepAngle) > (root.gapAngle * 2)) ? 1.0 : 0.0
+        property real showStop: root.showStopIndicator && !root.indeterminate ? 1.0 : 0.0
+        property real pad0: 0.0
+        property real pad1: 0.0
+        property color indicatorColor: root.indicatorColor
+        property color trackColor: root.trackColor
+        property color stopColor: root.stopColor
+
+        visible: root.type === MatusCircularProgress.Type.Wavy
+        anchors.fill: parent
+        blending: true
+        fragmentShader: Qt.resolvedUrl("../../Shaders/qsb/wavyprogress.frag.qsb")
     }
 
     MatusIcon {
@@ -183,5 +233,14 @@ Item {
 
         interval: MatusMotion.scaledMs(root.revealDelay)
         onTriggered: root.revealed = true
+    }
+
+    NumberAnimation on _waveProgress {
+        running: root.revealActive && (root.type === MatusCircularProgress.Type.Wavy ? root.animated : root.indeterminate)
+        from: 0
+        to: 1
+        duration: 2500
+        easing.type: Easing.Linear
+        loops: Animation.Infinite
     }
 }

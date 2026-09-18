@@ -3,44 +3,39 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
-import qs.Components.Shapes
 
-// Full weather dashboard — compact landscape with 3 tiers, one file each:
-// 1. WeatherHero — hero card: big typography left, circular stat rings
-//    middle, M3 shape cluster right, plus the atmospheric particle artwork
-// 2. WeatherHourly — scrolling cards with day/night-aware icons
-// 3. WeatherDaily — compact 7-day forecast cards
-// Each tier self-triggers its entrance animations from `isOpen`.
+// Full weather dashboard: hero card (condition, details, 7-day forecast)
+// on top, hourly forecast strip below. Plain Item root — the view's
+// footprint must stay declarable (layouts would recompute it from children
+// whose widths are fill-only). Height derives from real content so the
+// hourly strip is never squeezed.
 Item {
     id: root
 
     // --- Public API ---
     property bool isOpen: false
 
-    implicitWidth: Math.round(640 * Theming.paddingMultiplier)
-    implicitHeight: Math.round(400 * Theming.paddingMultiplier)
+    // --- Layout & Geometry ---
+    readonly property int heroHeight: Math.round(240 * Theming.paddingMultiplier)
+
+    implicitWidth: Math.round(700 * Theming.paddingMultiplier)
+    implicitHeight: heroHeight + Theming.spacingMd + hourly.implicitHeight
 
     ColumnLayout {
         anchors.fill: parent
         spacing: Theming.spacingMd
 
-        // Hero card: big text left / stat rings middle / shapes right
+        // Hero card: big typography / condition shapes / 7-day forecast list
         WeatherHero {
-            id: hero
-
             Layout.fillWidth: true
-            Layout.preferredHeight: Math.round(170 * Theming.paddingMultiplier)
+            Layout.preferredHeight: root.heroHeight
             isOpen: root.isOpen
         }
 
         // Hourly forecast strip
         WeatherHourly {
-            Layout.fillWidth: true
-            isOpen: root.isOpen
-        }
+            id: hourly
 
-        // Weekly forecast cards
-        WeatherDaily {
             Layout.fillWidth: true
             isOpen: root.isOpen
         }
