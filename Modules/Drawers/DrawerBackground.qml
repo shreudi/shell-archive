@@ -15,6 +15,8 @@ Item {
     readonly property int frameInset: drawers ? drawers.frameInset : 0
     readonly property real roundedCornerRadius: drawers ? drawers.roundedCornerRadius : Theming.bulgeSizeSm
     readonly property real drawerRadius: Theming.radiusLg
+    // Float capsule corner radius — raw px like bar.floatRadius; connected mode always uses drawerRadius
+    readonly property real floatRadius: MatusConfig.dock.floatRadius
     readonly property bool isFloat: MatusConfig.dock.mode === "float"
     readonly property real drawerShapeHeight: Math.max(drawerRadius + roundedCornerRadius, drawerHeight)
     property real drawerWidth: drawers ? drawers.targetWidth : 0
@@ -77,7 +79,7 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: root.drawerWidth
                 height: root.drawerHeight
-                radius: root.drawerRadius
+                radius: root.floatRadius
                 color: Theming.surface
             }
 

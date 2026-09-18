@@ -49,6 +49,24 @@ HubPageBase {
         visible: MatusConfig.dock.enabled && MatusConfig.dock.mode === "float"
         first: false
         last: false
+        title: "Corner radius"
+        subtitle: "Rounding size of the dock corners"
+        iconName: "rounded_corner"
+        value: MatusConfig.dock.floatRadius
+        from: 0
+        to: 30
+        stepSize: 2
+        suffix: " px"
+        onValueModified: function (newValue) {
+            MatusConfig.dock.floatRadius = newValue;
+            MatusLogger.log("Set", "Dock float corner radius: " + newValue + "px");
+        }
+    }
+
+    MatusStepperRow {
+        visible: MatusConfig.dock.enabled && MatusConfig.dock.mode === "float"
+        first: false
+        last: false
         title: "Bottom margin"
         subtitle: "Gap between the dock and the screen edge"
         iconName: "vertical_align_bottom"

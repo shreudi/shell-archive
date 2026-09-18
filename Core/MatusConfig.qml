@@ -189,6 +189,7 @@ Item {
                 // "connected": merges into the bottom screen edge; "float": rounded capsule lifted by floatBottomMargin
                 property string mode: "connected"
                 property int floatBottomMargin: 10
+                property int floatRadius: 20
             }
 
             property JsonObject appearance: JsonObject {
