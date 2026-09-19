@@ -54,6 +54,9 @@ Item {
     function dismiss() {
         suspended = true;
         previewDebounce.stop();
+        glideResetTimer.stop();
+        carouselGliding = false;
+        lastCarouselMove = 0;
         MatusMatugenService.previewSourceIndex = -1;
         MatusWallpaperService.stopPreview();
     }
@@ -110,6 +113,7 @@ Item {
     // any live preview.
     Component.onDestruction: {
         previewDebounce.stop();
+        glideResetTimer.stop();
         MatusMatugenService.previewSourceIndex = -1;
         MatusWallpaperService.stopPreview();
     }
@@ -132,6 +136,14 @@ Item {
 
         interval: 120
         onTriggered: root.updatePreview()
+    }
+
+    Timer {
+        id: glideResetTimer
+
+        interval: MatusMotion.durationFastSpatial
+        repeat: false
+        onTriggered: root.carouselGliding = false
     }
 
     // Center-snapping thumbnail carousel
@@ -157,8 +169,11 @@ Item {
                 const now = Date.now();
                 root.carouselGliding = now - root.lastCarouselMove < MatusMotion.durationFastSpatial;
                 root.lastCarouselMove = now;
+                glideResetTimer.restart();
             } else {
                 root.lastCarouselMove = 0;
+                root.carouselGliding = false;
+                glideResetTimer.stop();
             }
             previewDebounce.schedule();
         }
