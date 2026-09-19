@@ -138,9 +138,11 @@ Item {
         }
     }
 
-    // Clipped drawer viewport — hosts dock + launcher. Connected mode reveals via a
-    // height curtain (content slides inside the clip); float mode slides the whole
-    // viewport rigidly off the screen edge with no clipping.
+    // Clipped drawer viewport — hosts dock + launcher. The clip rect is the animated
+    // background silhouette: content squeezed/overflowing during height morphs (the
+    // launcher's bottom-anchored stack) is cut at the card edge in both modes. Connected
+    // mode reveals via a height curtain (content slides inside the clip); float mode
+    // slides the whole clipped viewport rigidly off the screen edge (BarPopout contentClip pattern).
     Item {
         id: drawerViewport
 
@@ -149,7 +151,7 @@ Item {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: root.frameInset - root.dotOverhangBuffer
         anchors.horizontalCenter: parent.horizontalCenter
-        clip: !root.isFloat
+        clip: true
         focus: true
 
         transform: Translate {
