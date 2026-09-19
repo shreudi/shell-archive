@@ -14,9 +14,8 @@ Item {
 
     readonly property bool previewVisible: drawers ? drawers.previewBgVisible : false
     readonly property real cornerRadius: Theming.bulgeSizeSm
-    // Float card when styled as float, or whenever the dock is a detached capsule the
-    // connected silhouette (widened skirt + 1px tuck) can't fuse with
-    readonly property bool isFloat: MatusConfig.dock.previewMode === "float" || MatusConfig.dock.mode === "float"
+    // Float card when styled as float, or connected concaved card when styled as connected
+    readonly property bool isFloat: MatusConfig.dock.previewMode === "float"
 
     // --- Contract Mappings ---
     readonly property real contentX: drawers ? drawers.previewBgX : 0
@@ -57,7 +56,7 @@ Item {
 
         visible: !root.isFloat
         x: Math.round(root.contentX - root.cornerRadius)
-        y: Math.round(root.contentY + 1)
+        y: Math.round(root.contentY)
         width: root.contentWidth + 2 * root.cornerRadius
         height: root.contentHeight + 1
 

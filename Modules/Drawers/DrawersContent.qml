@@ -37,7 +37,7 @@ Item {
     property bool needsKeyboardFocus: launcherActive
     // Float mode reserves frameInset (margin + frame-ring thickness), not just the margin, so
     // tiled windows never overlap the lifted dock's top strip in bar-connected x dock-float.
-    readonly property int dockReservationZone: launcherActive ? -1 : (dockInstance.exclusiveZoneHeight > 0 ? dockInstance.exclusiveZoneHeight + (root.isFloat ? root.frameInset : 0) : -1)
+    readonly property int dockReservationZone: launcherActive ? -1 : (dockInstance.exclusiveZoneHeight > 0 ? dockInstance.exclusiveZoneHeight + root.frameInset : -1)
 
     // --- Layout & Reveal State ---
     // Lifts the drawer off the screen edge: frame-ring clearance in connected
@@ -151,7 +151,7 @@ Item {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: root.frameInset - root.dotOverhangBuffer
         anchors.horizontalCenter: parent.horizontalCenter
-        clip: true
+        clip: true // always clip so content doesnt overflow the bg morph changes
         focus: true
 
         transform: Translate {
