@@ -22,6 +22,8 @@ Item {
     property string searchQuery: ""
     property bool indexSeeded: false
     property bool suspended: false
+    property bool carouselGliding: false
+    property real lastCarouselMove: 0
 
     // --- Carousel Geometry ---
     readonly property int cardHeight: Math.round(200 * Theming.paddingMultiplier)
@@ -143,10 +145,17 @@ Item {
         boundsBehavior: Flickable.StopAtBounds
         snapMode: ListView.SnapToItem
         highlightRangeMode: ListView.StrictlyEnforceRange
-        highlightMoveDuration: MatusMotion.durationSlowEffects
+        // Single step = FastSpatial snap
+        // held key / wheel spool = Large glide
+        highlightMoveDuration: root.carouselGliding ? MatusMotion.durationLarge : MatusMotion.durationFastSpatial
         preferredHighlightBegin: (width - root.cardWidthMax) / 2
         preferredHighlightEnd: preferredHighlightBegin
-        onCurrentIndexChanged: previewDebounce.schedule()
+        onCurrentIndexChanged: {
+            const now = Date.now();
+            root.carouselGliding = now - root.lastCarouselMove < MatusMotion.durationFastSpatial;
+            root.lastCarouselMove = now;
+            previewDebounce.schedule();
+        }
         model: FolderListModel {
             id: wallModel
 
