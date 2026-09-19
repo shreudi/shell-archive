@@ -253,7 +253,7 @@ Item {
             return drawerViewport.y + drawerContent.y + (root.isFloat ? root.floatTranslateY : 0) - height - gap;
         }
         x: {
-            const margin = Theming.spacing + Theming.bulgeSizeSm;
+            const margin = Math.max(Theming.radiusLg, MatusConfig.dock.floatRadius) + Theming.bulgeSizeSm + Theming.spacingSm;
             const desired = drawerViewport.x + dockInstance.previewAnchorX - width / 2;
             const minX = drawerViewport.x + margin;
             const maxX = drawerViewport.x + drawerViewport.width - width - margin;
@@ -265,7 +265,7 @@ Item {
         // exactly). Position is the x clamp's job, the hovered icon's
         // offset only slides the card, it must not shrink it.
         maxWidth: {
-            const m = Theming.spacing + Theming.bulgeSizeSm;
+            const m = Math.max(Theming.radiusLg, MatusConfig.dock.floatRadius) + Theming.bulgeSizeSm + Theming.spacingSm;
             const room = drawerViewport.width - 2 * m;
             const p = dockPreview.cardPadding;
             const t = dockPreview.thumbWidth;
