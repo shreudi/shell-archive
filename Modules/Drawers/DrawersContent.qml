@@ -253,23 +253,30 @@ Item {
             return drawerViewport.y + drawerContent.y + (root.isFloat ? root.floatTranslateY : 0) - height - gap;
         }
         x: {
-            const margin = Math.max(Theming.radiusLg, MatusConfig.dock.floatRadius) + Theming.bulgeSizeSm + Theming.spacingSm;
+            const isFloatPreview = MatusConfig.dock.previewMode === "float";
             const desired = drawerViewport.x + dockInstance.previewAnchorX - width / 2;
+            if (isFloatPreview) {
+                const margin = Theming.spacing;
+                const minX = screen ? screen.x + margin : margin;
+                const maxX = screen ? screen.x + screen.width - width - margin : drawerViewport.width - width - margin;
+                return Math.max(minX, Math.min(desired, Math.max(minX, maxX)));
+            }
+            const margin = Math.max(Theming.radiusLg, MatusConfig.dock.floatRadius) + Theming.bulgeSizeSm + Theming.spacingSm;
             const minX = drawerViewport.x + margin;
             const maxX = drawerViewport.x + drawerViewport.width - width - margin;
             return Math.max(minX, Math.min(desired, Math.max(minX, maxX)));
         }
         app: root.reveal ? dockInstance.previewApp : null
-        // Width cap: largest whole-card count that fits the dock width (so
-        // the card is never wider than the dock, and a fitting row centers
-        // exactly). Position is the x clamp's job, the hovered icon's
-        // offset only slides the card, it must not shrink it.
+        // Width cap: largest whole-card count (capped at 3) that fits the dock width (or screen width in float preview) so
+        // the card is never wider than the bounds, and a fitting row centers exactly.
         maxWidth: {
-            const m = Math.max(Theming.radiusLg, MatusConfig.dock.floatRadius) + Theming.bulgeSizeSm + Theming.spacingSm;
-            const room = drawerViewport.width - 2 * m;
+            const isFloatPreview = MatusConfig.dock.previewMode === "float";
+            const m = isFloatPreview ? (Theming.spacingXl * 2) : (Math.max(Theming.radiusLg, MatusConfig.dock.floatRadius) + Theming.bulgeSizeSm + Theming.spacingSm);
+            const availableWidth = isFloatPreview ? (screen ? screen.width : drawerViewport.width) : drawerViewport.width;
+            const room = availableWidth - 2 * m;
             const p = dockPreview.cardPadding;
             const t = dockPreview.thumbWidth;
-            const n = Math.max(1, Math.floor((room - p) / (t + p)));
+            const n = Math.max(1, Math.min(3, Math.floor((room - p) / (t + p))));
             return n * t + (n + 1) * p;
         }
     }
