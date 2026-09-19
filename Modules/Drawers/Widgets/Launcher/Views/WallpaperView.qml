@@ -151,9 +151,15 @@ Item {
         preferredHighlightBegin: (width - root.cardWidthMax) / 2
         preferredHighlightEnd: preferredHighlightBegin
         onCurrentIndexChanged: {
-            const now = Date.now();
-            root.carouselGliding = now - root.lastCarouselMove < MatusMotion.durationFastSpatial;
-            root.lastCarouselMove = now;
+            // Index churn during a model reset (search filter change) is not user
+            // navigation: re-baseline so the settle can never latch a glide.
+            if (wallModel.status === FolderListModel.Ready) {
+                const now = Date.now();
+                root.carouselGliding = now - root.lastCarouselMove < MatusMotion.durationFastSpatial;
+                root.lastCarouselMove = now;
+            } else {
+                root.lastCarouselMove = 0;
+            }
             previewDebounce.schedule();
         }
         model: FolderListModel {

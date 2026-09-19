@@ -192,6 +192,31 @@ Item {
                 property int floatRadius: 20
                 // Hover preview: "connected" merges into the dock top edge; "float" is a detached rounded card
                 property string previewMode: "connected"
+
+                // Clamp hand-edited values to the Hub stepper ranges with logging if out of range
+                onIconSizeChanged: {
+                    const clamped = Math.max(20, Math.min(60, iconSize));
+                    if (clamped !== iconSize) {
+                        MatusLogger.error("Cfg", "dock.iconSize " + iconSize + " out of range (20-60), clamped to " + clamped);
+                        iconSize = clamped;
+                    }
+                }
+
+                onFloatBottomMarginChanged: {
+                    const clamped = Math.max(0, Math.min(30, floatBottomMargin));
+                    if (clamped !== floatBottomMargin) {
+                        MatusLogger.error("Cfg", "dock.floatBottomMargin " + floatBottomMargin + " out of range (0-30), clamped to " + clamped);
+                        floatBottomMargin = clamped;
+                    }
+                }
+
+                onFloatRadiusChanged: {
+                    const clamped = Math.max(0, Math.min(30, floatRadius));
+                    if (clamped !== floatRadius) {
+                        MatusLogger.error("Cfg", "dock.floatRadius " + floatRadius + " out of range (0-30), clamped to " + clamped);
+                        floatRadius = clamped;
+                    }
+                }
             }
 
             property JsonObject appearance: JsonObject {

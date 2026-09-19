@@ -35,7 +35,9 @@ Item {
 
     // --- Keyboard & Space Reservation ---
     property bool needsKeyboardFocus: launcherActive
-    readonly property int dockReservationZone: launcherActive ? -1 : (dockInstance.exclusiveZoneHeight > 0 ? dockInstance.exclusiveZoneHeight + (MatusConfig.dock.mode === "float" ? MatusConfig.dock.floatBottomMargin : 0) : -1)
+    // Float mode reserves frameInset (margin + frame-ring thickness), not just the margin, so
+    // tiled windows never overlap the lifted dock's top strip in bar-connected x dock-float.
+    readonly property int dockReservationZone: launcherActive ? -1 : (dockInstance.exclusiveZoneHeight > 0 ? dockInstance.exclusiveZoneHeight + (root.isFloat ? root.frameInset : 0) : -1)
 
     // --- Layout & Reveal State ---
     // Lifts the drawer off the screen edge: frame-ring clearance in connected
@@ -44,8 +46,11 @@ Item {
     // Hidden travel below the visible drawer so overshoot animations never clip.
     readonly property int overshootBuffer: MatusConfig.animation.overshootEnabled ? MatusMotion.panelOvershootBuffer : 0
     readonly property bool isFloat: MatusConfig.dock.mode === "float"
-    // Float mode reveal: rigid slide below the screen edge (mirrors bar float revealTranslateY)
-    readonly property real floatTranslateY: (1 - Math.min(1, revealProgress)) * (targetHeight + frameInset + Math.round(10 * Theming.paddingMultiplier))
+    // Float mode reveal: rigid slide below the screen edge (mirrors bar float revealTranslateY).
+    // Consumes the animated drawerContent.height (not instant targetHeight) so content and the
+    // background capsule — which translates by the identically-animated drawerHeight — stay glued
+    // during launcher open/close height transitions.
+    readonly property real floatTranslateY: (1 - Math.min(1, revealProgress)) * (drawerContent.height + frameInset + Math.round(10 * Theming.paddingMultiplier))
     // Bottom paint headroom so connected-mode running dots can overhang the
     // dock's bottom edge without being clipped by the viewport.
     readonly property int dotOverhangBuffer: Theming.dockConnectedYOffset

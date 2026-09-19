@@ -92,12 +92,14 @@ User configuration adjusts four dynamic layout multipliers stored in `MatusConfi
 *   `panelPadding` (14px): standard panel margins.
 
 ### 3.4 Dock Dimensions (Scaled by `paddingMultiplier`)
-*   `dockIconSize` (35px): App icon size in the dock.
-*   `dockHeight` (58px float / `58 - connectedFrameThickness + dockDotStripBase` connected): Full dock bar height (reserved by exclusive zone). The dock's top edge stays at float height for any ring thickness; at the default 10px ring this is 52px.
+*   `dockIconSize` (`MatusConfig.dock.iconSize * paddingMultiplier`, default 35px): App icon size in the dock. User-configurable (20–60 via Hub steppers, clamped on config load).
+*   `dockBaseHeight` (`max(58, iconSize + 22)`, unscaled base): Input to `dockHeight` — grows past the 58px default so icons above ~36px never clip.
+*   `dockHeight` (`dockBaseHeight` float / `dockBaseHeight - connectedFrameThickness + dockDotStripBase` connected, × `paddingMultiplier`): Full dock bar height (reserved by exclusive zone). At the defaults this is 58px float / 52px connected.
+*   `dockConnected` (`bar.mode === "connected" && dock.mode === "connected"`, unscaled): Gate for the ring-strip/dot-overhang math — false in float dock mode, zeroing `dockDotStripBase` and `dockConnectedYOffset`.
 *   `dockPanelWidth` (520px): Launcher panel width when open.
 *   `dockMinWidth` (160px): Minimum dock pill width when collapsed.
-*   `dockDotStripBase` (unscaled, connected only): Visible ring strip below the dock where the running dots sit; `round(connectedFrameThickness / 4 + 1)`, so 4px at the default 10px ring. Drives both height and offset math.
-*   `dockConnectedYOffset` (`dockDotStripBase * paddingMultiplier`, 0 when not connected): Downward glyph shift in connected mode so the icon+dot composite centers; doubles as the dot overhang headroom below the dock (see `DrawersContent.dotOverhangBuffer`). Applied by dock entries and end-cap buttons.
+*   `dockDotStripBase` (unscaled, `dockConnected` only): Visible ring strip below the dock where the running dots sit; `round(connectedFrameThickness / 4 + 1)`, so 4px at the default 10px ring. Drives both height and offset math.
+*   `dockConnectedYOffset` (`dockDotStripBase * paddingMultiplier`, 0 unless `dockConnected`): Downward glyph shift in connected mode so the icon+dot composite centers; doubles as the dot overhang headroom below the dock (see `DrawersContent.dotOverhangBuffer`). Applied by dock entries and end-cap buttons.
 
 ---
 
