@@ -19,10 +19,11 @@ MouseArea {
 
     // Same content breathing room the old base shell provided
     readonly property int padH: Math.round(Theming.spacingSm * Theming.paddingMultiplier)
+    readonly property bool isPillMode: MatusConfig.bar.groupStyle === "pills"
 
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
-    implicitWidth: root.iconSize + root.padH * 2
+    implicitWidth: isPillMode ? Theming.barPillHeight : root.iconSize + root.padH * 2
     implicitHeight: Theming.barPillHeight
     width: implicitWidth
     height: implicitHeight
@@ -30,10 +31,9 @@ MouseArea {
     onClicked: MatusOverlays.toggleLauncher()
 
     Item {
-        x: root.padH
         width: root.iconSize
         height: root.iconSize
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.centerIn: parent
 
         // Auto mode: distro icon tinted to theme color.
         Item {
