@@ -541,6 +541,8 @@ Item {
                 property JsonObject weather: JsonObject {
                     property string location: ""
                     property string iconSide: "left"
+                    // Bar widget form: "material" (icon pill + temp) or "text" (glyph • temp)
+                    property string style: "material"
                 }
 
                 property JsonObject gamemode: JsonObject {

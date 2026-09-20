@@ -34,6 +34,29 @@ HubPageBase {
 
     MatusConnectedRow {
         first: false
+        last: false
+        interactive: false
+        iconName: "style"
+        title: "Style"
+        active: MatusConfig.services.weather.style !== "material"
+        subtitle: MatusConfig.services.weather.style === "text" ? "Plain glyph • temperature, clock text styling" : "Primary icon pill + temperature"
+
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["Material", "Text"]
+                currentIndex: MatusConfig.services.weather.style === "text" ? 1 : 0
+                onSelected: function (index) {
+                    const style = index === 1 ? "text" : "material";
+                    MatusConfig.services.weather.style = style;
+                    MatusLogger.log("Set", "Weather style: " + style);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        first: false
         last: true
         interactive: false
         iconName: "swap_horiz"
