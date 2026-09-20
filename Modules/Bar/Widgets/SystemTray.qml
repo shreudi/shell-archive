@@ -6,6 +6,7 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
+import qs.Modules.Bar.Components
 import qs.Modules.Bar.Popout.SystemTray
 
 Item {
@@ -45,20 +46,20 @@ Item {
         if (SystemTray.items.values.length === 0)
             return 0;
 
-        if (!MatusConfig.bar.trayCompact)
+        if (!MatusConfig.bar.widgets.tray.compact)
             return itemsWidth + padH * 2;
 
         const arrowWidth = Theming.barPillHeight;
         return expanded ? (arrowWidth + itemSpacing + itemsWidth + compactPad * 2) : Theming.barPillHeight;
     }
     property real currentLeftMargin: {
-        if (!MatusConfig.bar.trayCompact)
+        if (!MatusConfig.bar.widgets.tray.compact)
             return padH;
 
         return expanded ? compactPad : 0;
     }
     property real arrowContainerWidth: {
-        if (!MatusConfig.bar.trayCompact)
+        if (!MatusConfig.bar.widgets.tray.compact)
             return Theming.iconSizeSm;
 
         return Theming.barPillHeight;
@@ -84,14 +85,16 @@ Item {
 
     implicitWidth: targetWidth
     implicitHeight: Theming.barPillHeight
+    width: implicitWidth
+    height: implicitHeight
     visible: SystemTray.items.values.length > 0
     onContainsMouseChanged: {
         if (containsMouse) {
             collapseTimer.stop();
-            if (MatusConfig.bar.trayCompact && !MatusConfig.bar.trayClickExpand)
+            if (MatusConfig.bar.widgets.tray.compact && !MatusConfig.bar.widgets.tray.clickExpand)
                 root.expanded = true;
         } else {
-            if (!MatusConfig.bar.trayClickExpand)
+            if (!MatusConfig.bar.widgets.tray.clickExpand)
                 collapseTimer.start();
         }
     }
@@ -126,15 +129,6 @@ Item {
         target: SystemTray.items
     }
 
-    // Pill background fill
-    Rectangle {
-        id: bg
-
-        anchors.fill: parent
-        radius: Theming.radiusPill
-        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
-    }
-
     HoverHandler {
         id: hoverHandler
     }
@@ -153,7 +147,7 @@ Item {
         Item {
             id: expandArrowContainer
 
-            visible: MatusConfig.bar.trayCompact
+            visible: MatusConfig.bar.widgets.tray.compact
             width: root.arrowContainerWidth
             height: parent.height
 
@@ -221,13 +215,13 @@ Item {
             height: parent.height
             clip: true
             width: {
-                if (!MatusConfig.bar.trayCompact)
+                if (!MatusConfig.bar.widgets.tray.compact)
                     return root.itemsWidth;
 
                 return root.expanded ? root.itemsWidth : 0;
             }
             opacity: {
-                if (!MatusConfig.bar.trayCompact)
+                if (!MatusConfig.bar.widgets.tray.compact)
                     return 1;
 
                 return root.expanded ? 1 : 0;

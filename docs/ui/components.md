@@ -1,5 +1,5 @@
 # Shared Components API Reference
-`Keywords: MatusBarWidget, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusFabMenu, MatusResetButton, MatusConnectedRow, ControlRow, QuickActionButton, ColorPaletteGrid, MatusColorSwatch, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusConnectedRect, MatusToggleRow, MatusStepperRow, MatusStepper, MatusWaveSlider, StyledTextInput, MatusSpinner, MaterialLoadingIndicator, MatusLoadingIndicator, MatusProgressIndicator, MatusDivider, MatusWavyDivider, MatusMaskedImage, MatusConcavedRect, MatusDetailHost, MatusConfirmPopup, MatusDestroyableLoader, BarPopout, BarPopoutBackground, MatusCenteredModal, MatusFloatingWindow, RoundCorner, MatusRipple, MatusCircularProgress, MatusOverlays, MaterialShape, MaterialWatermark, M3Shapes, qt6-m3shapes-git, M3 shapes, shape morph, PopAnim, SlideAnim, ShapeSettleAnim, FadeAnim, entrance animation, stagger, entrance preset, spacing jump, positioner slot drop, zero-height child, anti-snap floor, trailing slack, API`
+`Keywords: MatusBarChrome, MatusBarGroup, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusFabMenu, MatusResetButton, MatusConnectedRow, ControlRow, QuickActionButton, ColorPaletteGrid, MatusColorSwatch, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusConnectedRect, MatusToggleRow, MatusStepperRow, MatusStepper, MatusWaveSlider, StyledTextInput, MatusSpinner, MaterialLoadingIndicator, MatusLoadingIndicator, MatusProgressIndicator, MatusDivider, MatusWavyDivider, MatusMaskedImage, MatusConcavedRect, MatusDetailHost, MatusConfirmPopup, MatusDestroyableLoader, BarPopout, BarPopoutBackground, MatusCenteredModal, MatusFloatingWindow, RoundCorner, MatusRipple, MatusCircularProgress, MatusOverlays, MaterialShape, MaterialWatermark, M3Shapes, qt6-m3shapes-git, M3 shapes, shape morph, PopAnim, SlideAnim, ShapeSettleAnim, FadeAnim, entrance animation, stagger, entrance preset, spacing jump, positioner slot drop, zero-height child, anti-snap floor, trailing slack, API`
 
 All shared components live under `Components/` and are imported via their subfolder module (e.g. `import qs.Components.Buttons`, `import qs.Components.Sliders`). They are organized into functional subfolders (`Animations/`, `Buttons/`, `Inputs/`, `Sliders/`, `Rows/`, `Overlays/`, `Osd/`, `Shapes/`, `Visual/`), each forming its own `qs.Components.<Subfolder>` module — no qmldir files, Quickshell synthesizes module names from directory paths. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
 
@@ -9,28 +9,36 @@ Bar-widget shells (`MatusBarWidget` family) and the bar popout host (`BarPopout`
 
 ## 1. Bar Widget Shells (`Modules/Bar/Components/`)
 
-### 1.1 `MatusBarWidget`
-Base `MouseArea` for info-display bar widgets (Clock, Weather, SystemMonitor). Provides built-in hover handling and click forwarding. For pill-shaped widgets use `MatusBarPillWidget`, for icon-only widgets use `MatusBarIconWidget`.
+### 1.1 `MatusBarChrome`
+Shared dumb-visuals bar chrome: background rectangle, hover/press state layer (`MatusBarColorAnimation`-animated, `surfaceOn` × `opacityHover`/`opacityPress`), and `MatusRipple`. Never handles input — the owner (group container, composite widget) feeds `hovered`/`pressed` from its own HoverHandler/MouseArea and calls `triggerRipple(x, y)`. Per-corner radius overrides (`topLeftRadius` etc., defaulting to the uniform `radius`) exist for group seams; `rippleEnabled: false` for chrome without ripple (group containers). Default `bgColor` = `Theming.barGroupColor` (the `bar.groupColor` role).
 
-### 1.2 `MatusBarPillWidget`
-Pill-shaped base container for status bar widgets (e.g., ControlCenterToggle, MediaPlayer, PowerProfileToggle).
-*   **Features:** Vertically centers items within `Theming.barPillHeight`, adding hover/click overlays and standard margins.
-*   **Naming family:** `MatusBarWidget` (base) → `MatusBarPillWidget` (pill variant) → `MatusBarIconWidget` (icon variant)
+### 1.2 `MatusBarGroup`
+Group container wrapping **every** bar widget slot — end4 `BarGroup` port. Owns **all** slot chrome, derived entirely from `MatusConfig.bar.groupStyle`; widgets are content-only and never paint their own pill (the group is not a MouseArea).
+*   **Modes** (`bar.groupStyle`):
+    *   `"pills"` (default) — every slot is its own full-radius floating pill.
+    *   `"segmented"` — ChromeOS-style fusion: slots sit near-touching; a seam side facing a neighbour flattens to `midRadius`, free outer corners keep the full pill radius.
+    *   `"none"` — zero chrome, zero backgrounds.
+*   **Seam algorithm:** `fullRadius = height / 2`; inner edges of merged runs collapse to `midRadius`, outer edges keep full; unmerged modes are all-full. Inputs: `positionIndex`/`positionCount`.
+*   **Hover tint:** internal low-z `HoverHandler` feeds the chrome state layer (never shadows widget MouseAreas, gotchas §10); press feedback stays with widget ripples.
+*   Default property `content` hosts the widget (sized pass-through — zero geometry overhead in the default mode).
 
-### 1.3 `MatusBarIconWidget`
-Icon-only bar widget extending `MatusIconButton` with preset bar icon dimensions (`buttonSize: iconCircleSize * 0.82`, `iconSize: fontSizeNormal`). Used by SettingsToggle, ThemeToggle, IdleToggle, etc. No additional properties beyond `MatusIconButton`.
+### 1.3 `MatusBarPillWidget`
+Pill-shaped input shell for bar widgets: inner `RowLayout` (children land here via `contentData`, vertically centred) + MouseArea (`clicked`, `pressed(mouseX, mouseY)`) + press ripple. Background/hover are the wrapping group's job (end4 model). `padH` is public — the visualiser slot math reads it. Height fixed to `Theming.barPillHeight` so all pills stay uniformly sized.
 
-### 1.4 `MatusBarColorAnimation`
-Preset `ColorAnimation` root (fast-effects duration + curve) for the standard icon/color state transition used across bar widgets. Usage: `Behavior on color { MatusBarColorAnimation {} }`.
+### 1.4 `MatusBarIconWidget`
+Icon-only bar widget extending `MatusIconButton` with preset bar icon dimensions (`buttonSize: iconCircleSize * 0.82`, `iconSize: fontSizeNormal`, Cookie9Sided rest/morph, primary-tinted colors). Used by ThemeToggle, IdleToggle, WallpaperToggle, PowerMenuToggle, ColorPicker, and (since the group refactor) SettingsToggle + NotificationToggle — they set `active`/`leapOnActiveHover` at the use site; NotificationToggle's count badge is a child item. No additional properties beyond `MatusIconButton`.
 
-### 1.5 `MatusBarSection`
+### 1.5 `MatusBarColorAnimation`
+Preset `ColorAnimation` root (fast-effects duration + curve) for the standard icon/color state transition used across bar widgets. Usage: `Behavior on color { MatusBarColorAnimation {} }`. Also drives `MatusBarChrome`'s internal state layer.
+
+### 1.6 `MatusBarSection`
 `Repeater`-based bar section that dynamically loads widgets from a layout model array. The caller sets anchors (left/right/horizontalCenter) and `verticalCenter`.
 *   **Properties:**
     *   `bar` (`var`): Must provide `isWidgetVisible(widgetId)` and `getWidgetUrl(widgetId)`.
     *   `layout` (`var`, Default: `[]`): Array of widget ID strings (e.g., `["clock", "weather"]`).
-*   **Pattern:** Each entry is loaded via a `Loader` whose `active` property is gated by `bar.isWidgetVisible()` for hardware guards (e.g., hiding `powerProfileToggle` on desktops).
+*   **Pattern:** Each entry is loaded via a `Loader` whose `active` property is gated by `bar.isWidgetVisible()` for hardware guards (e.g., hiding `powerProfileToggle` on desktops). Every slot is wrapped in a `MatusBarGroup` (position-aware); inter-group spacing follows `MatusConfig.bar.groupStyle` via `groupSpacing` (today's pill gap / near-touching merged / −1px segmented overlap). After load the delegate duck-types the widget's root `widgetStyle` property (default `"auto"`) into its group.
 
-### 1.6 `OsIcon` (bar widget)
+### 1.7 `OsIcon` (bar widget)
 Bar widget that displays the OS/distro logo and fires the Launcher toggle. Lives in `Modules/Bar/Widgets/OsIcon.qml` (a bar widget, not a `Modules/Bar/Components/` primitive) and extends `MatusBarWidget`.
 *   **Modes:** Driven by `MatusConfig.osIconMode`:
     *   `"auto"` — uses `MatusSystemService.osLogo`, which resolves from the `/etc/os-release` `LOGO=` field (space-separated list per spec; first token present in the icon theme wins, checked via `Quickshell.hasThemeIcon()`) at service-load time. The icon is tinted via `MultiEffect.colorization: 1` to `Theming.primary`.

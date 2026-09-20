@@ -4,6 +4,9 @@ import qs.Core
 // Repeater-based bar section that loads widgets from a layout model.
 // The caller sets anchors (left/right/horizontalCenter) and verticalCenter.
 // bar must provide isWidgetVisible(widgetId) and getWidgetUrl(widgetId).
+// Each slot is wrapped in a MatusBarGroup; inter-group spacing follows
+// MatusConfig.bar.groupStyle (positive pill gap, or near-touching for the
+// fused "segmented" and bare "none" modes).
 Item {
     id: section
 
@@ -16,17 +19,32 @@ Item {
     property bool pinCenterWidget: false
 
     // --- Layout State ---
-    readonly property int midIndex: Math.floor(layout.length / 2)
-    readonly property bool centerPinned: pinCenterWidget && layout.length % 2 === 1 && layout.length > 0
-    readonly property var leftHalf: centerPinned ? layout.slice(0, midIndex) : []
-    readonly property var rightHalf: centerPinned ? layout.slice(midIndex + 1) : []
+    readonly property string groupStyle: MatusConfig.bar.groupStyle
+    // Inter-group spacing: configured pill gap, none spacing, or near-touching for segmented.
+    readonly property real groupSpacing: {
+        if (groupStyle === "pills")
+            return Math.round(MatusConfig.bar.groupPillSpacing * Theming.spacingMultiplier);
+        if (groupStyle === "none")
+            return Math.round(MatusConfig.bar.groupNoneSpacing * Theming.spacingMultiplier);
+        return Math.round(2 * Theming.spacingMultiplier);
+    }
+    readonly property var visibleLayout: {
+        const list = layout || [];
+        if (!section.bar)
+            return list;
+        return list.filter(id => section.bar.isWidgetVisible(id));
+    }
+    readonly property int midIndex: Math.floor(visibleLayout.length / 2)
+    readonly property bool centerPinned: pinCenterWidget && visibleLayout.length % 2 === 1 && visibleLayout.length > 0
+    readonly property var leftHalf: centerPinned ? visibleLayout.slice(0, midIndex) : []
+    readonly property var rightHalf: centerPinned ? visibleLayout.slice(midIndex + 1) : []
 
     // --- Geometry ---
     // In pinned mode the section collapses to zero width so its horizontal
     // center (where the caller anchors) coincides with the middle widget; the
     // halves extend past the section edges and need no width declared here.
     implicitWidth: centerPinned ? 0 : normalRow.implicitWidth
-    implicitHeight: centerPinned ? Math.max(middleLoader.implicitHeight, leftRow.implicitHeight, rightRow.implicitHeight) : normalRow.implicitHeight
+    implicitHeight: centerPinned ? Math.max(middleGroup.implicitHeight, leftRow.implicitHeight, rightRow.implicitHeight) : normalRow.implicitHeight
     width: implicitWidth
     height: implicitHeight
 
@@ -35,11 +53,15 @@ Item {
         id: normalRow
 
         visible: !section.centerPinned
-        spacing: Theming.spacing
+        spacing: section.groupSpacing
 
         Repeater {
-            model: section.centerPinned ? [] : section.layout
-            delegate: WidgetLoader {}
+            id: normalRepeater
+
+            model: section.centerPinned ? [] : section.visibleLayout
+            delegate: GroupSlot {
+                runCount: normalRepeater.count
+            }
         }
     }
 
@@ -48,26 +70,39 @@ Item {
         id: leftRow
 
         visible: section.centerPinned
-        spacing: Theming.spacing
+        spacing: section.groupSpacing
         anchors.verticalCenter: parent.verticalCenter
-        anchors.right: middleLoader.left
-        anchors.rightMargin: Theming.spacing
+        anchors.right: middleGroup.left
+        anchors.rightMargin: section.groupSpacing
 
         Repeater {
+            id: leftRepeater
+
             model: section.leftHalf
-            delegate: WidgetLoader {}
+            delegate: GroupSlot {
+                runCount: leftRepeater.count
+            }
         }
     }
 
     // The centered widget itself
-    Loader {
-        id: middleLoader
+    MatusBarGroup {
+        id: middleGroup
 
         visible: section.centerPinned
-        active: section.centerPinned
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter
-        source: section.centerPinned && section.bar ? section.bar.getWidgetUrl(section.layout[section.midIndex]) : ""
+
+        Loader {
+            id: middleLoader
+
+            active: section.centerPinned
+            source: section.centerPinned && section.bar && section.visibleLayout.length > section.midIndex ? section.bar.getWidgetUrl(section.visibleLayout[section.midIndex]) : ""
+            onLoaded: {
+                middleGroup.selfChrome = item && ("selfChrome" in item) ? item.selfChrome : false;
+                middleGroup.noChrome = item && ("noChrome" in item) ? item.noChrome : false;
+            }
+        }
     }
 
     // Right half — anchored to the middle widget's right edge
@@ -75,24 +110,43 @@ Item {
         id: rightRow
 
         visible: section.centerPinned
-        spacing: Theming.spacing
+        spacing: section.groupSpacing
         anchors.verticalCenter: parent.verticalCenter
-        anchors.left: middleLoader.right
-        anchors.leftMargin: Theming.spacing
+        anchors.left: middleGroup.right
+        anchors.leftMargin: section.groupSpacing
 
         Repeater {
+            id: rightRepeater
+
             model: section.rightHalf
-            delegate: WidgetLoader {}
+            delegate: GroupSlot {
+                runCount: rightRepeater.count
+            }
         }
     }
 
-    // Shared loader delegate. `parent` resolves to the containing Row, so the
-    // same vertical-centering math works for every Repeater.
-    component WidgetLoader: Loader {
-        required property string modelData
+    // One group-wrapped widget slot. runCount comes from the containing
+    // Repeater (parent.children would count the Repeater itself and break the
+    // last slot's seam test) so the same delegate serves every Repeater.
+    component GroupSlot: MatusBarGroup {
+        id: slot
 
-        active: section.bar ? section.bar.isWidgetVisible(modelData) : true
+        required property string modelData
+        required property int index
+        // Slot count of the containing run — drives the seam radii
+        property int runCount: 1
+
+        positionIndex: slot.index
+        positionCount: slot.runCount
         y: (parent.height - height) / 2
-        source: section.bar ? section.bar.getWidgetUrl(modelData) : ""
+
+        Loader {
+            active: section.bar ? section.bar.isWidgetVisible(slot.modelData) : true
+            source: section.bar ? section.bar.getWidgetUrl(slot.modelData) : ""
+            onLoaded: {
+                slot.selfChrome = item && ("selfChrome" in item) ? item.selfChrome : false;
+                slot.noChrome = item && ("noChrome" in item) ? item.noChrome : false;
+            }
+        }
     }
 }

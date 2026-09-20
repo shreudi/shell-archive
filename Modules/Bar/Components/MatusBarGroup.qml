@@ -1,0 +1,68 @@
+import QtQuick
+import qs.Core
+
+// Group container wrapping every bar widget slot. Owns the slot's group chrome,
+// derived entirely from bar.groupStyle — widgets are content-only and never
+// paint their own pill (the group is equally input-free, end4 BarGroup port):
+//   "pills"   — every slot renders as its own full-radius floating pill
+//   "segmented" — ChromeOS-style fusion: inner seam corners flatten toward the
+//               neighbour, outer corners keep the full pill radius (height/2)
+//   "none"    — zero chrome, zero backgrounds
+Item {
+    id: root
+
+    // --- Public API ---
+    // Duck-typed by MatusBarSection off the loaded widget: true when the widget
+    // paints its own chrome (icon-widget cookies) and should only receive the
+    // group pill in the fused "segmented" mode.
+    property bool selfChrome: false
+    // True when the widget should never receive any group chrome (e.g. spacers/dots).
+    property bool noChrome: false
+    // Slot position within its row — drives the seam radius algorithm.
+    property int positionIndex: 0
+    property int positionCount: 1
+    // The widget lands here via the content alias.
+    default property alias content: contentHost.data
+
+    // --- Local State ---
+    readonly property string groupStyle: MatusConfig.bar.groupStyle
+    readonly property bool merged: groupStyle === "segmented"
+    // Self-chrome widgets (standalone cookies) only take the group pill when fused.
+    readonly property bool chromeActive: !root.noChrome && (root.selfChrome ? root.merged : root.groupStyle !== "none")
+
+    // Seam algorithm: outer edges keep the full pill radius (height/2), inner
+    // seams collapse to midRadius; unmerged modes are all-full.
+    readonly property real fullRadius: height / 2
+    readonly property real midRadius: Theming.radiusSm
+    readonly property real startRadius: !merged || positionCount <= 1 || positionIndex === 0 ? fullRadius : midRadius
+    readonly property real endRadius: !merged || positionCount <= 1 || positionIndex === positionCount - 1 ? fullRadius : midRadius
+
+    implicitWidth: contentHost.childrenRect.width
+    implicitHeight: contentHost.childrenRect.height
+    width: implicitWidth
+    height: implicitHeight
+
+    MatusBarChrome {
+        anchors.fill: parent
+        visible: root.chromeActive
+        hovered: slotHover.hovered
+        rippleEnabled: false
+        topLeftRadius: root.startRadius
+        bottomLeftRadius: root.startRadius
+        topRightRadius: root.endRadius
+        bottomRightRadius: root.endRadius
+    }
+
+    // Slot hover tint — lives on the low-z chrome, so it never shadows the
+    // widget's own MouseAreas (gotchas §10); press feedback stays with widgets.
+    HoverHandler {
+        id: slotHover
+    }
+
+    // Widget content host — children land here via the content alias
+    Item {
+        id: contentHost
+
+        anchors.fill: parent
+    }
+}

@@ -19,7 +19,8 @@ Item {
     readonly property real s: Theming.paddingMultiplier
     readonly property real cellSize: 24 * root.s
     readonly property real cellSpacing: Math.round(8 * root.s)
-    readonly property int pillPad: Math.round(4 * root.s)
+    // Content breathing room — the slot pill is painted by the group chrome
+    readonly property real pad: Math.round(4 * root.s)
     readonly property real activeShapeScale: 2 / 3
     readonly property real occupiedShapeScale: 2 / 5
     readonly property real emptyShapeScale: 1 / 4
@@ -89,8 +90,10 @@ Item {
         root.groupOffset = Math.floor((root.activeWsNumber - 1) / root.shownCount) * root.shownCount;
     }
 
-    implicitWidth: row.contentWidth + root.pillPad * 2
-    implicitHeight: Math.round(34 * root.s)
+    implicitWidth: row.contentWidth + root.pad * 2
+    implicitHeight: Theming.barPillHeight
+    width: implicitWidth
+    height: implicitHeight
 
     Component.onCompleted: updateGroupOffset()
     onActiveWsNumberChanged: updateGroupOffset()
@@ -131,13 +134,6 @@ Item {
             duration: 300
             easing.type: Easing.OutSine
         }
-    }
-
-    // Pill background fill
-    Rectangle {
-        anchors.fill: parent
-        radius: Theming.radiusPill
-        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
     }
 
     // Hover pill trails while hovering
@@ -186,7 +182,7 @@ Item {
     ListView {
         id: row
 
-        x: root.pillPad
+        x: root.pad
         width: contentWidth
         height: root.cellSize
         anchors.verticalCenter: parent.verticalCenter

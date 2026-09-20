@@ -114,6 +114,42 @@ Column {
     // --- Internal State ---
     property string expandedSection: ""
 
+    // Color roles offered for bar widget-group chrome (Theming.barGroupColor)
+    readonly property var groupColorRoles: [
+        {
+            "text": "Surface",
+            "value": "surfaceContainer"
+        },
+        {
+            "text": "Surface low",
+            "value": "surfaceContainerLow"
+        },
+        {
+            "text": "Surface high",
+            "value": "surfaceContainerHigh"
+        },
+        {
+            "text": "Surface highest",
+            "value": "surfaceContainerHighest"
+        },
+        {
+            "text": "Surface variant",
+            "value": "surfaceVariant"
+        },
+        {
+            "text": "Primary",
+            "value": "primaryContainer"
+        },
+        {
+            "text": "Secondary",
+            "value": "secondaryContainer"
+        },
+        {
+            "text": "Tertiary",
+            "value": "tertiaryContainer"
+        }
+    ]
+
     readonly property bool barHeightStepperLast: !barWidthStepper.visible && !barTopMarginStepper.visible && !barBottomMarginStepper.visible && !barFloatRadiusStepper.visible
     readonly property bool barWidthStepperLast: !barTopMarginStepper.visible && !barBottomMarginStepper.visible && !barFloatRadiusStepper.visible
 
@@ -375,6 +411,132 @@ Column {
                 }
             }
         ]
+    }
+
+    MatusConnectedRow {
+        first: false
+        last: false
+        interactive: false
+        iconName: "workspaces"
+        title: "Widget grouping"
+        active: MatusConfig.bar.groupStyle !== "pills"
+        subtitle: MatusConfig.bar.groupStyle === "segmented" ? "Neighbouring widgets fuse, ChromeOS style" : MatusConfig.bar.groupStyle === "none" ? "No widget backgrounds at all" : "Each widget is its own floating pill"
+
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["Pills", "Segmented", "None"]
+                currentIndex: MatusConfig.bar.groupStyle === "segmented" ? 1 : MatusConfig.bar.groupStyle === "none" ? 2 : 0
+                onSelected: function (index) {
+                    const style = index === 1 ? "segmented" : index === 2 ? "none" : "pills";
+                    MatusConfig.bar.groupStyle = style;
+                    MatusLogger.log("Set", "Bar group style: " + style);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        first: false
+        last: false
+        interactive: false
+        iconName: "palette"
+        title: "Group color"
+        active: MatusConfig.bar.groupColor !== "surfaceContainer"
+        subtitle: "Color role behind widget group pills"
+
+        rightChildren: [
+            MatusSplitButton {
+                mode: MatusSplitButton.Mode.TextOnly
+                model: root.groupColorRoles
+                currentIndex: {
+                    const idx = root.groupColorRoles.findIndex(role => role.value === MatusConfig.bar.groupColor);
+                    return idx >= 0 ? idx : 0;
+                }
+                onSelected: function (index) {
+                    MatusConfig.bar.groupColor = root.groupColorRoles[index].value;
+                    MatusLogger.log("Set", "Bar group color: " + MatusConfig.bar.groupColor);
+                }
+            }
+        ]
+    }
+
+    MatusStepperRow {
+        id: pillHeightStepper
+
+        first: false
+        last: false
+        title: "Pill height"
+        subtitle: "Inner height of widget pills"
+        iconName: "height"
+        value: MatusConfig.bar.pillHeight
+        from: 20
+        to: 45
+        stepSize: 1
+        suffix: " px"
+        onValueModified: function (newValue) {
+            MatusConfig.bar.pillHeight = newValue;
+            MatusLogger.log("Set", "Bar pill height: " + newValue + "px");
+        }
+    }
+
+    MatusStepperRow {
+        id: iconButtonSizeStepper
+
+        first: false
+        last: false
+        title: "Icon button size"
+        subtitle: "Diameter of standalone bar icon buttons"
+        iconName: "circle"
+        value: MatusConfig.bar.iconButtonSize
+        from: 20
+        to: 45
+        stepSize: 1
+        suffix: " px"
+        onValueModified: function (newValue) {
+            MatusConfig.bar.iconButtonSize = newValue;
+            MatusLogger.log("Set", "Bar icon button size: " + newValue + "px");
+        }
+    }
+
+    MatusStepperRow {
+        id: groupPillSpacingStepper
+
+        visible: MatusConfig.bar.groupStyle === "pills"
+        first: false
+        last: false
+        title: "Pill spacing"
+        subtitle: "Gap between widget pills"
+        iconName: "space_bar"
+        value: MatusConfig.bar.groupPillSpacing
+        from: 0
+        to: 20
+        stepSize: 1
+        suffix: " px"
+        onValueModified: function (newValue) {
+            MatusConfig.bar.groupPillSpacing = newValue;
+            MatusLogger.log("Set", "Bar pill spacing: " + newValue + "px");
+        }
+    }
+
+    MatusStepperRow {
+        id: groupNoneSpacingStepper
+
+        visible: MatusConfig.bar.groupStyle === "none"
+        first: false
+        last: false
+        title: "Widget spacing"
+        subtitle: "Gap between unstyled widgets"
+        iconName: "space_bar"
+        value: MatusConfig.bar.groupNoneSpacing
+        from: 0
+        to: 20
+        stepSize: 1
+        suffix: " px"
+        onValueModified: function (newValue) {
+            MatusConfig.bar.groupNoneSpacing = newValue;
+            MatusLogger.log("Set", "Bar none spacing: " + newValue + "px");
+        }
     }
 
     MatusConnectedRow {

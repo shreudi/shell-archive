@@ -16,7 +16,7 @@ Item {
         Normal,
         Charging
     }
-    property int testMode: MatusBatteryService.TestMode.Off
+    property int testMode: MatusBatteryService.TestMode.Charging
 
     // Fixture readings served while test mode is active; percentages chosen to
     // exercise specific UI branches (icon bars, error color, bolt overlay).

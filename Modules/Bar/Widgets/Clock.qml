@@ -4,16 +4,16 @@ import QtQuick.Layouts
 import Quickshell
 import qs.Core
 import qs.Components.Animations
-import qs.Modules.Bar.Components
+import qs.Components.Visual
 
 // Unified clock widget — time (12/24h per clockFormat) with optional date, in
 // plain text form, material pill form, or Google pixel form
-MatusBarWidget {
+MouseArea {
     id: root
 
     // Fixed display formats — intentionally not user-configurable; only the
     // clockFormat preset (hh:mm / h:mm ap / h:mm AP) is selectable.
-    readonly property string timeString: Qt.formatTime(systemClock.date, MatusConfig.bar.clock.format)
+    readonly property string timeString: Qt.formatTime(systemClock.date, MatusConfig.bar.widgets.clock.format)
     readonly property string dateString: Qt.formatDate(systemClock.date, "ddd, MMM d")
 
     // Material form splits the meridian out of the formatted string so the
@@ -29,7 +29,7 @@ MatusBarWidget {
 
     // Pixel form: leading-zero digit pairs from the hour/minute, honoring the
     // clockFormat preset (12h converts the hour)
-    readonly property bool is12Hour: MatusConfig.bar.clock.format.toLowerCase().indexOf("ap") !== -1
+    readonly property bool is12Hour: MatusConfig.bar.widgets.clock.format.toLowerCase().indexOf("ap") !== -1
     readonly property string hourDigits: {
         let h = systemClock.date.getHours();
         if (is12Hour) {
@@ -41,7 +41,24 @@ MatusBarWidget {
     }
     readonly property string minuteDigits: ("0" + systemClock.date.getMinutes()).slice(-2)
 
+    hoverEnabled: true
+    cursorShape: Qt.PointingHandCursor
+    implicitWidth: loader.implicitWidth
+    implicitHeight: loader.implicitHeight
+    width: implicitWidth
+    height: implicitHeight
+
+    onPressed: function (mouse) {
+        ripple.triggerRipple(mouse.x, mouse.y);
+    }
     onClicked: MatusOverlays.toggleDashboard("home", root)
+
+    MatusRipple {
+        id: ripple
+
+        anchors.fill: parent
+        cornerRadius: height / 2
+    }
 
     SystemClock {
         id: systemClock
@@ -51,74 +68,91 @@ MatusBarWidget {
 
     // Only the active form is instantiated
     Loader {
-        sourceComponent: MatusConfig.bar.clock.style === "material" ? materialForm : MatusConfig.bar.clock.style === "pixel" ? pixelForm : textForm
+        id: loader
+
+        sourceComponent: MatusConfig.bar.widgets.clock.style === "material" ? materialForm : MatusConfig.bar.widgets.clock.style === "pixel" ? pixelForm : textForm
     }
 
     // Plain text form: [date] • [time]
     Component {
         id: textForm
 
-        RowLayout {
-            spacing: Theming.spacingSm
+        Item {
+            // Horizontal breathing room inside the group pill
+            readonly property int hPad: Math.round(8 * Theming.paddingMultiplier)
 
-            Text {
-                id: dateText
+            implicitWidth: textRow.implicitWidth + hPad * 2
+            implicitHeight: Theming.barPillHeight
+            width: implicitWidth
+            height: implicitHeight
 
-                visible: MatusConfig.bar.clock.showDate
+            RowLayout {
+                id: textRow
 
-                text: root.dateString
-                color: Theming.primary
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeNormal
-                font.variableAxes: Theming.fontAxesMedium
-            }
+                x: parent.hPad
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: Math.round(1.2 * Theming.fontMultiplier)
+                spacing: Theming.spacingSm
 
-            Text {
-                id: dateDot
+                Text {
+                    id: dateText
 
-                visible: MatusConfig.bar.clock.showDate
+                    visible: MatusConfig.bar.widgets.clock.showDate
 
-                text: "•"
-                color: Theming.primary
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeNormal
-                font.variableAxes: Theming.fontAxesMedium
-            }
+                    text: root.dateString
+                    color: Theming.primary
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeNormal
+                    font.variableAxes: Theming.fontAxesMedium
+                }
 
-            Text {
-                id: timeText
+                Text {
+                    id: dateDot
 
-                text: root.timeString
-                color: Theming.primary
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeNormal
-                font.variableAxes: Theming.fontAxesMedium
-            }
+                    visible: MatusConfig.bar.widgets.clock.showDate
 
-            // Hover pop — staggered cascade across date → dot → time on the
-            // shared preset
-            PopAnim {
-                id: datePop
+                    text: "•"
+                    color: Theming.primary
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeNormal
+                    font.variableAxes: Theming.fontAxesMedium
+                }
 
-                target: dateText
-            }
+                Text {
+                    id: timeText
 
-            PopAnim {
-                id: dotPop
+                    text: root.timeString
+                    color: Theming.primary
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeNormal
+                    font.variableAxes: Theming.fontAxesMedium
+                }
 
-                delayBase: 40
-                target: dateDot
-            }
+                // Hover pop — staggered cascade across date → dot → time on the
+                // shared preset
+                PopAnim {
+                    id: datePop
 
-            PopAnim {
-                id: timePop
+                    target: dateText
+                }
 
-                delayBase: 80
-                target: timeText
-            }
+                PopAnim {
+                    id: dotPop
 
-            HoverCascade {
-                pops: [datePop, dotPop, timePop]
+                    delayBase: 40
+                    target: dateDot
+                }
+
+                PopAnim {
+                    id: timePop
+
+                    delayBase: 80
+                    target: timeText
+                }
+
+                HoverCascade {
+                    pops: [datePop, dotPop, timePop]
+                }
             }
         }
     }
@@ -130,34 +164,29 @@ MatusBarWidget {
         id: materialForm
 
         Item {
-            // Whole-widget background pill padding
-            readonly property bool pillLeft: MatusConfig.bar.clock.pillSide === "left"
-            readonly property int padLeft: Math.round((MatusConfig.bar.clock.showDate && !pillLeft ? 10 : 4) * Theming.paddingMultiplier)
-            readonly property int padRight: Math.round((MatusConfig.bar.clock.showDate && pillLeft ? 10 : 4) * Theming.paddingMultiplier)
+            // Time-pill side relative to the date
+            readonly property bool timeFirst: MatusConfig.bar.widgets.clock.pillSide === "left"
+            // Asymmetric wrap padding: more room on the date side, tighter on the time pill
+            readonly property int padLeft: Math.round((MatusConfig.bar.widgets.clock.showDate && !timeFirst ? 10 : 4) * Theming.paddingMultiplier)
+            readonly property int padRight: Math.round((MatusConfig.bar.widgets.clock.showDate && timeFirst ? 10 : 4) * Theming.paddingMultiplier)
 
-            implicitWidth: materialRow.implicitWidth + (MatusConfig.bar.clock.pillBackground ? padLeft + padRight : 0)
-            implicitHeight: 34 * Theming.paddingMultiplier // slightly larger than bar pill
-
-            Rectangle {
-                visible: MatusConfig.bar.clock.pillBackground
-
-                anchors.fill: parent
-                radius: Theming.radiusPill
-                color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
-            }
+            implicitWidth: materialRow.implicitWidth + padLeft + padRight
+            implicitHeight: Theming.barPillHeight
+            width: implicitWidth
+            height: implicitHeight
 
             RowLayout {
                 id: materialRow
 
+                x: parent.padLeft
                 anchors.verticalCenter: parent.verticalCenter
-                x: MatusConfig.bar.clock.pillBackground ? padLeft : 0
                 spacing: Theming.spacingSm
-                layoutDirection: parent.pillLeft ? Qt.RightToLeft : Qt.LeftToRight
+                layoutDirection: parent.timeFirst ? Qt.RightToLeft : Qt.LeftToRight
 
                 Text {
                     id: dateText
 
-                    visible: MatusConfig.bar.clock.showDate
+                    visible: MatusConfig.bar.widgets.clock.showDate
 
                     Layout.alignment: Qt.AlignVCenter
                     text: root.dateString
@@ -250,11 +279,18 @@ MatusBarWidget {
         id: pixelForm
 
         Item {
-            implicitWidth: pixelRow.implicitWidth
-            implicitHeight: Math.round(34 * Theming.paddingMultiplier)
+            // Wide horizontal breathing room — the large Titan digits need it
+            readonly property int hPad: Math.round(8 * Theming.paddingMultiplier)
+
+            implicitWidth: pixelRow.implicitWidth + hPad * 2
+            implicitHeight: Theming.barPillHeight
+            width: implicitWidth
+            height: implicitHeight
 
             RowLayout {
                 id: pixelRow
+
+                x: parent.hPad
 
                 // Optical lift — Titan One digits read slightly low at dead center
                 anchors.verticalCenter: parent.verticalCenter

@@ -5,9 +5,8 @@ import Quickshell.Widgets
 import qs.Core
 import qs.Services
 import qs.Components.Visual
-import qs.Modules.Bar.Components
 
-MatusBarWidget {
+MouseArea {
     id: root
 
     // --- Icon Resolution ---
@@ -18,11 +17,33 @@ MatusBarWidget {
         return p.startsWith("~") ? Quickshell.env("HOME") + p.substring(1) : p;
     }
 
+    // Same content breathing room the old base shell provided
+    readonly property int padH: Math.round(4 * Theming.paddingMultiplier)
+    readonly property bool isPillMode: MatusConfig.bar.groupStyle === "pills"
+
+    hoverEnabled: true
+    cursorShape: Qt.PointingHandCursor
+    implicitWidth: isPillMode ? Theming.barPillHeight : root.iconSize + root.padH * 2
+    implicitHeight: Theming.barPillHeight
+    width: implicitWidth
+    height: implicitHeight
+
+    onPressed: function (mouse) {
+        ripple.triggerRipple(mouse.x, mouse.y);
+    }
     onClicked: MatusOverlays.toggleLauncher()
+
+    MatusRipple {
+        id: ripple
+
+        anchors.fill: parent
+        cornerRadius: height / 2
+    }
 
     Item {
         width: root.iconSize
         height: root.iconSize
+        anchors.centerIn: parent
 
         // Auto mode: distro icon tinted to theme color.
         Item {

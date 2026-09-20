@@ -76,15 +76,15 @@ MouseArea {
         height: Theming.iconSizeSm
         source: root.trayItemData ? root.trayItemData.icon : ""
         asynchronous: true
-        layer.enabled: MatusConfig.bar.trayIconStyle !== 0
+        layer.enabled: MatusConfig.bar.widgets.tray.iconStyle !== 0
 
         // Colorization effect for monochrome or tinted icons
         layer.effect: MultiEffect {
             colorization: 0.9
             colorizationColor: Theming.primary
-            saturation: MatusConfig.bar.trayIconStyle === 2 ? -1 : 0
-            contrast: MatusConfig.bar.trayIconStyle === 2 ? 0.25 : 0
-            brightness: MatusConfig.bar.trayIconStyle === 2 ? -0.25 : 0.15
+            saturation: MatusConfig.bar.widgets.tray.iconStyle === 2 ? -1 : 0
+            contrast: MatusConfig.bar.widgets.tray.iconStyle === 2 ? 0.25 : 0
+            brightness: MatusConfig.bar.widgets.tray.iconStyle === 2 ? -0.25 : 0.15
         }
     }
 }

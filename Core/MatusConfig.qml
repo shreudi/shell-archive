@@ -125,45 +125,60 @@ Item {
             id: adapter
 
             property JsonObject bar: JsonObject {
-                property int height: 38
-                property string mode: "connected"
+                property int height: 40
+                property int pillHeight: 32
+                property int iconButtonSize: 30
+                property int groupPillSpacing: 6
+                property int groupNoneSpacing: 4
+                property string mode: "float"
                 property string connectedShape: "hugging"
-                property int connectedFrameThickness: 10
-                property string autoHide: "off"
-                property int width: 80
-                property int floatTopMargin: 0
-                property int floatRadius: 0
+                property int connectedFrameThickness: 2
+                property string autoHide: "smart"
+                property string groupStyle: "pills"
+                property string groupColor: "primaryContainer"
+                property int width: 88
+                property int floatTopMargin: 16
+                property int floatRadius: 16
                 property int floatBottomMargin: 0
-                property bool trayCompact: true
-                property bool trayClickExpand: false
-                property int trayIconStyle: 0
-                property var leftLayout: ["osIcon", "workspaces", "verticalSpacer", "mediaPlayer", "settingsToggle", "wallpaperToggle", "colorPicker"]
-                property var middleLayout: ["audioVisualiser", "clock", "audioVisualiser"]
-                property var rightLayout: ["systemTray", "dotSpacer", "systemMonitor", "dotSpacer", "controlCenterToggle", "powerProfileToggle", "notificationToggle"]
+                property var leftLayout: ["osIcon", "workspaces", "mediaPlayer", "wallpaperToggle", "colorPicker", "powerMenuToggle"]
+                property var middleLayout: ["audioVisualiser", "clock", "weather", "audioVisualiser"]
+                property var rightLayout: ["systemTray", "settingsToggle", "systemMonitor", "controlCenterToggle", "powerProfileToggle", "notificationToggle"]
 
-                property JsonObject clock: JsonObject {
-                    property string format: "hh:mm"
-                    property bool showDate: true
-                    property string style: "text"
-                    property bool pillBackground: false
-                    property string pillSide: "right"
-                }
+                // Structured per-widget config map; Hub writes only these.
+                property JsonObject widgets: JsonObject {
+                    property JsonObject clock: JsonObject {
+                        property string format: "hh:mm"
+                        property bool showDate: true
+                        property string style: "material"
+                        property string pillSide: "left"
+                    }
 
-                property JsonObject monitors: JsonObject {
-                    property bool showCpu: true
-                    property bool showMemory: true
-                    property bool showTemp: false
-                    property bool showGpu: true
-                    property bool showGpuTemp: true
-                    property int gpuSelection: 0
-                    property bool showValue: false
-                    property string ringStyle: "filled"
-                    property bool pill: false
-                    property int cpuWarningThreshold: 90
-                    property int memoryWarningThreshold: 95
-                    property int tempWarningThreshold: 80
-                    property int gpuWarningThreshold: 90
-                    property int gpuTempWarningThreshold: 80
+                    property JsonObject monitors: JsonObject {
+                        property bool showCpu: true
+                        property bool showMemory: false
+                        property bool showTemp: true
+                        property bool showGpu: true
+                        property bool showGpuTemp: true
+                        property int gpuSelection: 0
+                        property bool showValue: false
+                        property string ringStyle: "outline"
+                        property int cpuWarningThreshold: 90
+                        property int memoryWarningThreshold: 95
+                        property int tempWarningThreshold: 80
+                        property int gpuWarningThreshold: 90
+                        property int gpuTempWarningThreshold: 80
+                    }
+
+                    property JsonObject tray: JsonObject {
+                        property bool compact: true
+                        property bool clickExpand: false
+                        property int iconStyle: 0
+                    }
+
+                    property JsonObject audioVisualiser: JsonObject {
+                        property int pillWidth: 104
+                        property real pillGain: 2.0
+                    }
                 }
 
                 // Gate connected frame thickness to (2-10) range with logging if out of range
@@ -185,13 +200,13 @@ Item {
                 property bool showLauncherButton: true
                 property bool previewEnabled: true
                 // Base icon size in px before paddingMultiplier
-                property int iconSize: 35
+                property int iconSize: 38
                 // "connected": merges into the bottom screen edge; "float": rounded capsule lifted by floatBottomMargin
-                property string mode: "connected"
-                property int floatBottomMargin: 10
+                property string mode: "float"
+                property int floatBottomMargin: 16
                 property int floatRadius: 20
                 // Hover preview: "connected" merges into the dock top edge; "float" is a detached rounded card
-                property string previewMode: "connected"
+                property string previewMode: "float"
 
                 // Clamp hand-edited values to the Hub stepper ranges with logging if out of range
                 onIconSizeChanged: {
@@ -275,9 +290,6 @@ Item {
                 property int rounding: 6
                 property int spacing: 4
                 property bool opensMediaPlayer: false
-                property bool pillEnabled: true
-                property int pillWidth: 104
-                property real pillGain: 2.0
             }
 
             property JsonObject backgroundWidgets: JsonObject {
@@ -391,7 +403,9 @@ Item {
 
                 property JsonObject weather: JsonObject {
                     property string location: ""
-                    property string iconSide: "left"
+                    property string iconSide: "right"
+                    // Bar widget form: "material" (icon pill + temp) or "text" (glyph • temp)
+                    property string style: "material"
                 }
 
                 property JsonObject gamemode: JsonObject {

@@ -77,7 +77,7 @@ Rectangle {
                         revealDelay: 160
                         size: Math.round(52 * Theming.paddingMultiplier)
                         thickness: Math.max(3, Math.round(4 * Theming.paddingMultiplier))
-                        indicatorColor: (MatusResourceService.memUsage >= MatusConfig.bar.monitors.memoryWarningThreshold) ? Theming.error : Theming.primary
+                        indicatorColor: (MatusResourceService.memUsage >= MatusConfig.bar.widgets.monitors.memoryWarningThreshold) ? Theming.error : Theming.primary
                         trackColor: Theming.withAlpha(Theming.primaryContainer, 0.75)
                         showStopIndicator: true
                         iconName: "memory_alt"
