@@ -6,13 +6,12 @@ import QtQuick.Layouts
 import QtQuick.Shapes
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Bar.Components
 
-// Battery gauge + power profile icon in one content row. The slot pill is
-// painted by the group chrome; the whole widget toggles the power profile
-// popout. The gauge only renders when a battery is present, the profile icon
-// only when a profile is available.
+// Battery gauge + power profile icon housed in an expressive segmented pill.
+// Sized with fatter Android-style battery capsule geometry.
 Item {
     id: root
 
@@ -30,6 +29,8 @@ Item {
 
         return "airwave";
     }
+    readonly property color profileIconColor: MatusPowerProfileService.available ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+    readonly property color profileChipBg: MatusPowerProfileService.available ? Theming.withAlpha(Theming.primary, 0.14) : "transparent"
     readonly property color batteryIconColor: {
         if (!MatusBatteryService.isPresent)
             return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint);
@@ -39,14 +40,14 @@ Item {
 
         return Theming.primary;
     }
-    readonly property color profileIconColor: MatusPowerProfileService.available ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
 
     // At high charge the bolt overlaps a full primary fill — use the fill's
     // on-color there so it doesn't melt into it.
     readonly property color boltColor: MatusBatteryService.percentage > 90 ? Theming.inversePrimary : root.batteryIconColor
 
-    // --- Layout & Geometry ---
-    readonly property real batteryBodyWidth: Math.round(28 * Theming.paddingMultiplier)
+    // --- Layout & Geometry (Android-style fatter capsule) ---
+    readonly property real batteryBodyWidth: Math.round(34 * Theming.paddingMultiplier)
+    readonly property real batteryBodyHeight: Math.round(20 * Theming.paddingMultiplier)
     readonly property bool hasBattery: MatusBatteryService.isPresent
     readonly property bool hasProfile: root.profileIcon !== ""
     readonly property real pad: Math.round(Theming.spacingMd * Theming.paddingMultiplier)
@@ -54,16 +55,16 @@ Item {
     implicitWidth: pillRow.implicitWidth + pad * 2
     implicitHeight: Theming.barPillHeight
 
-    // Battery gauge + power profile icon
+    // Battery gauge + power profile chip
     RowLayout {
         id: pillRow
 
         anchors.left: parent.left
         anchors.leftMargin: root.pad
         anchors.verticalCenter: parent.verticalCenter
-        spacing: Math.round(Theming.spacingSm * Theming.paddingMultiplier)
+        spacing: Math.round(6 * Theming.spacingMultiplier)
 
-        // Custom battery gauge — rounded body, fill, bolt and dual-color percentage
+        // Custom Android-style fatter battery gauge
         Item {
             id: batteryGauge
 
@@ -71,21 +72,21 @@ Item {
 
             visible: root.hasBattery
             Layout.preferredWidth: gaugeWidth
-            Layout.preferredHeight: Math.round(16 * Theming.paddingMultiplier)
+            Layout.preferredHeight: root.batteryBodyHeight
 
-            // Mask shape — clips fill track to rounded body only.
+            // Mask shape — clips fill track to rounded capsule only.
             Item {
                 id: batteryBodyMask
 
                 width: root.batteryBodyWidth
-                height: batteryGauge.height
+                height: root.batteryBodyHeight
                 visible: false
                 layer.enabled: true
 
                 Rectangle {
                     width: root.batteryBodyWidth
-                    height: batteryGauge.height
-                    radius: Theming.radiusTrack
+                    height: root.batteryBodyHeight
+                    radius: Theming.radiusSm
                 }
             }
 
@@ -93,7 +94,7 @@ Item {
                 id: roundedBattery
 
                 width: root.batteryBodyWidth
-                height: batteryGauge.height
+                height: root.batteryBodyHeight
                 layer.enabled: true
                 layer.effect: MultiEffect {
                     maskEnabled: true
@@ -105,8 +106,8 @@ Item {
                 // Background track (unfilled portion)
                 Rectangle {
                     width: root.batteryBodyWidth
-                    height: batteryGauge.height
-                    color: Theming.withAlpha(Theming.surfaceVariant, 0.8)
+                    height: root.batteryBodyHeight
+                    color: Theming.withAlpha(Theming.surfaceVariant, 0.75)
                 }
 
                 // Battery fill
@@ -123,7 +124,7 @@ Item {
                 }
             }
 
-            // Battery tip (nipple) — standalone, not part of the fill.
+            // Battery tip (nipple) — standalone rounded cap on the right edge
             Rectangle {
                 id: batteryNipple
 
@@ -131,8 +132,8 @@ Item {
                 anchors.leftMargin: Math.round(1 * Theming.paddingMultiplier)
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.round(2 * Theming.paddingMultiplier)
-                height: Math.round(6 * Theming.paddingMultiplier)
-                color: Theming.withAlpha(Theming.outline, 0.5)
+                height: Math.round(8 * Theming.paddingMultiplier)
+                color: Theming.withAlpha(Theming.outline, 0.4)
                 radius: 1
                 visible: !MatusBatteryService.isCharging
             }
@@ -143,10 +144,10 @@ Item {
 
                 visible: MatusBatteryService.isCharging
                 anchors.left: roundedBattery.right
-                anchors.leftMargin: Math.round(-4 * Theming.paddingMultiplier)
+                anchors.leftMargin: Math.round(-6 * Theming.paddingMultiplier)
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.round(10 * Theming.paddingMultiplier)
-                height: Math.round(8 * Theming.paddingMultiplier)
+                height: Math.round(10 * Theming.paddingMultiplier)
                 antialiasing: true
                 preferredRendererType: Shape.CurveRenderer
 
@@ -204,8 +205,11 @@ Item {
                     text: MatusBatteryService.percentage
                     color: Theming.surfaceVariantOn
                     font.family: Theming.fontFamily
-                    font.pixelSize: Math.round(12 * Theming.fontMultiplier)
+                    font.pixelSize: Math.round(11 * Theming.fontMultiplier)
                     font.variableAxes: Theming.fontAxesBold
+                    font.features: {
+                        "tnum": 1
+                    }
 
                     Behavior on color {
                         MatusBarColorAnimation {}
@@ -226,8 +230,11 @@ Item {
                         text: percentageLabel.text
                         color: Qt.colorEqual(root.batteryIconColor, Theming.error) ? Theming.errorOn : Theming.primaryOn
                         font.family: Theming.fontFamily
-                        font.pixelSize: Math.round(12 * Theming.fontMultiplier)
+                        font.pixelSize: Math.round(11 * Theming.fontMultiplier)
                         font.variableAxes: Theming.fontAxesBold
+                        font.features: {
+                            "tnum": 1
+                        }
 
                         Behavior on color {
                             MatusBarColorAnimation {}
@@ -237,21 +244,38 @@ Item {
             }
         }
 
-        // Power profile icon — visible when a profile is available
-        MatusIcon {
+        // Expressive power profile chip — tonal circular container reacting to active profile
+        Rectangle {
+            id: profileChip
+
             visible: root.hasProfile
             Layout.alignment: Qt.AlignVCenter
-            font.pixelSize: Theming.fontSizeNormal
-            text: root.profileIcon
-            color: root.profileIconColor
+            implicitWidth: Math.round(24 * Theming.paddingMultiplier)
+            implicitHeight: Math.round(24 * Theming.paddingMultiplier)
+            radius: Theming.radiusPill
+            color: root.profileChipBg
+            scale: mouseArea.containsMouse ? 1.06 : 1
 
             Behavior on color {
                 MatusBarColorAnimation {}
+            }
+
+            MatusIcon {
+                anchors.centerIn: parent
+                font.pixelSize: Theming.iconSizeSm
+                text: root.profileIcon
+                color: root.profileIconColor
+
+                Behavior on color {
+                    MatusBarColorAnimation {}
+                }
             }
         }
     }
 
     MouseArea {
+        id: mouseArea
+
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
