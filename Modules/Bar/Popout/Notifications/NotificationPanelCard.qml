@@ -502,6 +502,7 @@ Item {
             x: itemRoot.itemSwipeX
             width: itemRoot.width
             implicitHeight: itemColumn.implicitHeight + Theming.panelPaddingSm * 2
+            customColor: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
             topFree: itemRoot.topFree
             bottomFree: itemRoot.bottomFree
             isCritical: itemRoot.isCritical
