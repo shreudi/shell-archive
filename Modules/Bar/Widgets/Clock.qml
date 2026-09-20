@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import Quickshell
 import qs.Core
 import qs.Components.Animations
+import qs.Components.Visual
 
 // Unified clock widget — time (12/24h per clockFormat) with optional date, in
 // plain text form, material pill form, or Google pixel form
@@ -47,7 +48,17 @@ MouseArea {
     width: implicitWidth
     height: implicitHeight
 
+    onPressed: function (mouse) {
+        ripple.triggerRipple(mouse.x, mouse.y);
+    }
     onClicked: MatusOverlays.toggleDashboard("home", root)
+
+    MatusRipple {
+        id: ripple
+
+        anchors.fill: parent
+        cornerRadius: height / 2
+    }
 
     SystemClock {
         id: systemClock

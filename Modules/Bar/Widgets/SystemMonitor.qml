@@ -34,7 +34,17 @@ MouseArea {
     width: implicitWidth
     height: implicitHeight
 
+    onPressed: function (mouse) {
+        ripple.triggerRipple(mouse.x, mouse.y);
+    }
     onClicked: MatusOverlays.toggleSystemMonitor()
+
+    MatusRipple {
+        id: ripple
+
+        anchors.fill: parent
+        cornerRadius: height / 2
+    }
 
     // Resource monitor slots — rings plus optional percentage readouts.
     // The disk ring was retired when GPU metrics landed; MatusResourceService

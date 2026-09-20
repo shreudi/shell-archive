@@ -273,12 +273,22 @@ Item {
         }
     }
 
+    MatusRipple {
+        id: ripple
+
+        anchors.fill: parent
+        cornerRadius: height / 2
+    }
+
     MouseArea {
         id: mouseArea
 
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
+        onPressed: function (mouse) {
+            ripple.triggerRipple(mouse.x, mouse.y);
+        }
         onClicked: MatusOverlays.togglePowerProfile()
     }
 }

@@ -28,7 +28,17 @@ MouseArea {
     width: implicitWidth
     height: implicitHeight
 
+    onPressed: function (mouse) {
+        ripple.triggerRipple(mouse.x, mouse.y);
+    }
     onClicked: MatusOverlays.toggleLauncher()
+
+    MatusRipple {
+        id: ripple
+
+        anchors.fill: parent
+        cornerRadius: height / 2
+    }
 
     Item {
         width: root.iconSize

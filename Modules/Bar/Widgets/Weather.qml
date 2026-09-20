@@ -19,7 +19,17 @@ MouseArea {
     width: implicitWidth
     height: implicitHeight
 
+    onPressed: function (mouse) {
+        ripple.triggerRipple(mouse.x, mouse.y);
+    }
     onClicked: MatusOverlays.toggleDashboard("weather", root)
+
+    MatusRipple {
+        id: ripple
+
+        anchors.fill: parent
+        cornerRadius: height / 2
+    }
 
     Loader {
         id: loader
