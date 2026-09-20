@@ -100,7 +100,7 @@ MouseArea {
                     text: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature
                     color: Theming.primary
                     font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeNormal
+                    font.pixelSize: Theming.fontSizeSmall
                     font.variableAxes: Theming.fontAxesMedium
                 }
             }
