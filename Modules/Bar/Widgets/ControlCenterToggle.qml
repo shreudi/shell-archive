@@ -38,13 +38,15 @@ Item {
     readonly property string bluetoothIcon: MatusBluetoothService.connected ? "bluetooth_connected" : MatusBluetoothService.btEnabled ? "bluetooth" : "bluetooth_disabled"
 
     // --- Layout & Geometry ---
-    readonly property real pad: Math.round(Theming.spacingMd * Theming.paddingMultiplier)
+    readonly property real pad: Math.round(12 * Theming.paddingMultiplier)
     readonly property int actionGap: Math.round(6 * Theming.spacingMultiplier)
     readonly property bool isRecording: MatusRecorderService.isRecording
     readonly property bool hasActiveActions: isRecording || MatusNightLightService.nightLightEnabled || MatusIdleService.idleInhibited || MatusNotificationService.dndEnabled
 
     implicitWidth: pillRow.implicitWidth + pad * 2
     implicitHeight: Theming.barPillHeight
+    width: implicitWidth
+    height: implicitHeight
 
     // Status icons + quick-action indicators
     RowLayout {

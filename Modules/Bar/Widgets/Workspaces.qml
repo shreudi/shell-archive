@@ -51,6 +51,8 @@ Item {
 
     implicitWidth: MatusConfig.appearance.wsStyle === "material" ? materialView.implicitWidth : gnomeView.implicitWidth
     implicitHeight: MatusConfig.appearance.wsStyle === "material" ? materialView.implicitHeight : gnomeView.implicitHeight
+    width: implicitWidth
+    height: implicitHeight
 
     // GNOME-style workspace dots view
     Item {

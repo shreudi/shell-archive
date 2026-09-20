@@ -13,7 +13,7 @@ MatusIconButton {
     // --- Mode State ---
     readonly property bool grouped: MatusConfig.bar.groupStyle === "segmented"
     readonly property bool ungrouped: MatusConfig.bar.groupStyle === "none"
-    readonly property int padH: MatusConfig.bar.groupStyle === "none" ? Math.round(Theming.spacingSm * Theming.paddingMultiplier) : 0
+    readonly property int padH: MatusConfig.bar.groupStyle === "none" ? Math.round(4 * Theming.paddingMultiplier) : 0
     readonly property bool selfChrome: true
 
     buttonSize: Math.round(MatusConfig.bar.iconButtonSize * Theming.paddingMultiplier)

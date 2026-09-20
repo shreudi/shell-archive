@@ -50,10 +50,12 @@ Item {
     readonly property real batteryBodyHeight: Math.round(20 * Theming.paddingMultiplier)
     readonly property bool hasBattery: MatusBatteryService.isPresent
     readonly property bool hasProfile: root.profileIcon !== ""
-    readonly property real pad: Math.round(Theming.spacingMd * Theming.paddingMultiplier)
+    readonly property real pad: Math.round(12 * Theming.paddingMultiplier)
 
     implicitWidth: pillRow.implicitWidth + pad * 2
     implicitHeight: Theming.barPillHeight
+    width: implicitWidth
+    height: implicitHeight
 
     // Battery gauge + power profile chip
     RowLayout {

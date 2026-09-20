@@ -92,6 +92,8 @@ Item {
 
     implicitWidth: row.contentWidth + root.pad * 2
     implicitHeight: Theming.barPillHeight
+    width: implicitWidth
+    height: implicitHeight
 
     Component.onCompleted: updateGroupOffset()
     onActiveWsNumberChanged: updateGroupOffset()

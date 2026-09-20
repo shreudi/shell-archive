@@ -140,7 +140,7 @@ Rectangle {
         width: parent.width
         height: parent.height
         text: root.iconName
-        color: root.flat ? (root.active ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)) : root.active ? Theming.primaryOn : (root.showCookie ? (root.customIcon !== null ? root.customIcon : (root.customBgColor === null && root.customHover === null ? Theming.primaryContainerOn : root.iconColor)) : root.iconColor)
+        color: root.flat ? (root.active ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)) : root.active ? Theming.primaryOn : (root.showCookie ? (root.customIcon !== null ? root.customIcon : (root.customBgColor === null && root.customHover === null ? Theming.primaryContainerOn : root.iconColor)) : root.iconColor)
         font.pixelSize: root.iconSize
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter

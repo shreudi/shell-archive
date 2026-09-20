@@ -81,17 +81,17 @@ MouseArea {
             // Horizontal breathing room inside the group pill
             readonly property int hPad: Math.round(8 * Theming.paddingMultiplier)
 
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: Math.round(1.2 * Theming.fontMultiplier)
-
             implicitWidth: textRow.implicitWidth + hPad * 2
             implicitHeight: Theming.barPillHeight
+            width: implicitWidth
+            height: implicitHeight
 
             RowLayout {
                 id: textRow
 
                 x: parent.hPad
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: Math.round(1.2 * Theming.fontMultiplier)
                 spacing: Theming.spacingSm
 
                 Text {
@@ -172,6 +172,8 @@ MouseArea {
 
             implicitWidth: materialRow.implicitWidth + padLeft + padRight
             implicitHeight: Theming.barPillHeight
+            width: implicitWidth
+            height: implicitHeight
 
             RowLayout {
                 id: materialRow
@@ -282,6 +284,8 @@ MouseArea {
 
             implicitWidth: pixelRow.implicitWidth + hPad * 2
             implicitHeight: Theming.barPillHeight
+            width: implicitWidth
+            height: implicitHeight
 
             RowLayout {
                 id: pixelRow

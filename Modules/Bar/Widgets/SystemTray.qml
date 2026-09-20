@@ -85,6 +85,8 @@ Item {
 
     implicitWidth: targetWidth
     implicitHeight: Theming.barPillHeight
+    width: implicitWidth
+    height: implicitHeight
     visible: SystemTray.items.values.length > 0
     onContainsMouseChanged: {
         if (containsMouse) {

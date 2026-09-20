@@ -14,7 +14,7 @@ Item {
 
     // --- Layout ---
     // Horizontal breathing room; the visualiser slot math reads this.
-    readonly property int padH: Math.round(Theming.spacingMd * Theming.paddingMultiplier)
+    readonly property int padH: Math.round(12 * Theming.paddingMultiplier)
 
     signal clicked
     signal pressed(real mouseX, real mouseY)
@@ -23,6 +23,8 @@ Item {
     // in the bar stay uniformly sized regardless of child font sizes.
     implicitWidth: rowLayout.implicitWidth + padH * 2
     implicitHeight: Theming.barPillHeight
+    width: implicitWidth
+    height: implicitHeight
     Layout.alignment: Qt.AlignVCenter
 
     // Inner layout — children land here via contentData alias
@@ -30,7 +32,7 @@ Item {
         id: rowLayout
 
         anchors.centerIn: parent
-        spacing: Math.round(Theming.spacingSm * Theming.paddingMultiplier)
+        spacing: Theming.spacingSm
         z: 1
     }
 

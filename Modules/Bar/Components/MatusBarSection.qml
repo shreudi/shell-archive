@@ -98,7 +98,10 @@ Item {
 
             active: section.centerPinned
             source: section.centerPinned && section.bar && section.visibleLayout.length > section.midIndex ? section.bar.getWidgetUrl(section.visibleLayout[section.midIndex]) : ""
-            onLoaded: middleGroup.selfChrome = item && ("selfChrome" in item) ? item.selfChrome : false
+            onLoaded: {
+                middleGroup.selfChrome = item && ("selfChrome" in item) ? item.selfChrome : false;
+                middleGroup.noChrome = item && ("noChrome" in item) ? item.noChrome : false;
+            }
         }
     }
 
@@ -140,7 +143,10 @@ Item {
         Loader {
             active: section.bar ? section.bar.isWidgetVisible(slot.modelData) : true
             source: section.bar ? section.bar.getWidgetUrl(slot.modelData) : ""
-            onLoaded: slot.selfChrome = item && ("selfChrome" in item) ? item.selfChrome : false
+            onLoaded: {
+                slot.selfChrome = item && ("selfChrome" in item) ? item.selfChrome : false;
+                slot.noChrome = item && ("noChrome" in item) ? item.noChrome : false;
+            }
         }
     }
 }

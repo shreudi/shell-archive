@@ -16,6 +16,8 @@ Item {
     // paints its own chrome (icon-widget cookies) and should only receive the
     // group pill in the fused "segmented" mode.
     property bool selfChrome: false
+    // True when the widget should never receive any group chrome (e.g. spacers/dots).
+    property bool noChrome: false
     // Slot position within its row — drives the seam radius algorithm.
     property int positionIndex: 0
     property int positionCount: 1
@@ -26,12 +28,12 @@ Item {
     readonly property string groupStyle: MatusConfig.bar.groupStyle
     readonly property bool merged: groupStyle === "segmented"
     // Self-chrome widgets (standalone cookies) only take the group pill when fused.
-    readonly property bool chromeActive: root.selfChrome ? root.merged : root.groupStyle !== "none"
+    readonly property bool chromeActive: !root.noChrome && (root.selfChrome ? root.merged : root.groupStyle !== "none")
 
     // Seam algorithm: outer edges keep the full pill radius (height/2), inner
     // seams collapse to midRadius; unmerged modes are all-full.
     readonly property real fullRadius: height / 2
-    readonly property real midRadius: Math.round(Theming.radiusSm * Theming.radiusMultiplier)
+    readonly property real midRadius: Theming.radiusSm
     readonly property real startRadius: !merged || positionCount <= 1 || positionIndex === 0 ? fullRadius : midRadius
     readonly property real endRadius: !merged || positionCount <= 1 || positionIndex === positionCount - 1 ? fullRadius : midRadius
 

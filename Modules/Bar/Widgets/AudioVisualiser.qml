@@ -20,7 +20,7 @@ MatusBarPillWidget {
     // (which is tuned for the wide background visualiser). Cava data is downsampled below.
     readonly property int barCount: 12
     // Matches the pill shell's inner RowLayout spacing so slot math fills the pill exactly.
-    readonly property int barSpacing: Math.round(Theming.spacingSm * Theming.paddingMultiplier)
+    readonly property int barSpacing: Theming.spacingSm
     // Slots share the pill's inner width so bars spread when the pill widens;
     // clamped to dotSize so the layout never collapses below the auto width.
     readonly property real slotWidth: Math.max(dotSize, (width - padH * 2 - (barCount - 1) * barSpacing) / barCount)
@@ -75,6 +75,7 @@ MatusBarPillWidget {
                 }
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: Math.round(1.2 * Theming.fontMultiplier)
                 radius: root.dotSize / 2
                 color: Theming.primary
                 opacity: root.isSilent ? 0.3 : 0.85

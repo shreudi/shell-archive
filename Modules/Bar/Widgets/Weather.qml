@@ -61,6 +61,8 @@ MouseArea {
 
             implicitWidth: weatherRow.implicitWidth + padLeft + padRight
             implicitHeight: Theming.barPillHeight
+            width: implicitWidth
+            height: implicitHeight
 
             RowLayout {
                 id: weatherRow
@@ -143,6 +145,8 @@ MouseArea {
 
             implicitWidth: textRow.implicitWidth + hPad * 2
             implicitHeight: Theming.barPillHeight
+            width: implicitWidth
+            height: implicitHeight
 
             RowLayout {
                 id: textRow

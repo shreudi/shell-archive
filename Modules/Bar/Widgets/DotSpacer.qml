@@ -3,8 +3,8 @@ import qs.Core
 
 // Small circular dot separator for visual grouping in the bar.
 Rectangle {
-    // No standalone pill in pills mode; joins the fused run in segmented mode.
-    readonly property bool selfChrome: true
+    // Pure separator — never draws background group chrome in any bar mode.
+    readonly property bool noChrome: true
 
     readonly property real size: Math.round(6 * Theming.paddingMultiplier)
 

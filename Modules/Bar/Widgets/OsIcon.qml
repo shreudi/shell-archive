@@ -18,7 +18,7 @@ MouseArea {
     }
 
     // Same content breathing room the old base shell provided
-    readonly property int padH: Math.round(Theming.spacingSm * Theming.paddingMultiplier)
+    readonly property int padH: Math.round(4 * Theming.paddingMultiplier)
     readonly property bool isPillMode: MatusConfig.bar.groupStyle === "pills"
 
     hoverEnabled: true

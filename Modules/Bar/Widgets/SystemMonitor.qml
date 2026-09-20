@@ -25,7 +25,7 @@ MouseArea {
     readonly property color gpuTempAccent: gpuTempWarning ? Theming.error : Theming.primary
 
     // Content breathing room — the slot pill is painted by the group chrome
-    readonly property int padH: Math.round(Theming.spacingSm * Theming.paddingMultiplier)
+    readonly property int padH: Math.round(4 * Theming.paddingMultiplier)
 
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
