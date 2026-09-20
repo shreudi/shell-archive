@@ -12,19 +12,23 @@ MatusIconButton {
 
     // --- Mode State ---
     readonly property bool grouped: MatusConfig.bar.groupStyle === "grouped"
-    // Duck-typed by MatusBarSection: the group paints this slot's chrome in
-    // grouped mode only — pills/none keep the standalone cookie.
+    readonly property bool ungrouped: MatusConfig.bar.groupStyle === "none"
+    readonly property int padH: MatusConfig.bar.groupStyle === "none" ? Math.round(Theming.spacingSm * Theming.paddingMultiplier) : 0
     readonly property bool selfChrome: true
 
-    buttonSize: Math.round(Theming.iconCircleSize * 0.82)
+    // size is slightly smaller when ungrouped
+    buttonSize: root.ungrouped ? Math.round(Theming.iconCircleSize * 0.82) : Math.round(Theming.iconCircleSize * 0.88)
     iconSize: Theming.fontSizeNormal
     restShape: MaterialShape.Shape.Cookie9Sided
     morphShape: MaterialShape.Shape.Cookie9Sided
+
+    // in grouped mode no background cookie drawn
     flat: root.grouped
     customBgColor: Theming.withAlpha(Theming.primary, 0.15)
     customHover: Theming.primary
     customIcon: Theming.primaryOn
     customRipple: Theming.primaryOn
-    // Uniform slot height in grouped mode; standalone cookie sizing otherwise
+    width: buttonSize + root.padH * 2
+    implicitWidth: width
     height: root.grouped ? Theming.barPillHeight : buttonSize
 }
