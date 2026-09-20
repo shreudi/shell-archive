@@ -219,6 +219,8 @@ MouseArea {
         readonly property real arcRadius: ringSize / 2 - lineWidth / 2 - 0.5
         readonly property real center: ringSize / 2
         readonly property color fillColor: Theming.withAlpha(ring.accent, 0.3)
+        // Optical center adjustment for asymmetrical Material Symbol glyphs (memory, device_thermostat)
+        readonly property real iconHOffset: ring.iconName === "memory" || ring.iconName === "device_thermostat" ? -Math.round(1 * Theming.paddingMultiplier) : 0
 
         implicitWidth: ringSize
         implicitHeight: ringSize
@@ -265,7 +267,8 @@ MouseArea {
             fill: ring.hovered ? 1 : 0
             color: ring.accent
             font.pixelSize: Theming.fontSizeLarge
-            anchors.fill: parent
+            anchors.centerIn: parent
+            anchors.horizontalCenterOffset: ring.iconHOffset
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
 
@@ -295,6 +298,8 @@ MouseArea {
         readonly property real arcRadius: ringSize / 2 - lineWidth / 2 - 0.5
         readonly property real center: ringSize / 2
         readonly property real gapAngle: 10
+        // Optical center adjustment for asymmetrical Material Symbol glyphs (memory, device_thermostat)
+        readonly property real iconHOffset: outline.iconName === "memory" || outline.iconName === "device_thermostat" ? -Math.round(1 * Theming.paddingMultiplier) : 0
 
         implicitWidth: ringSize
         implicitHeight: ringSize
@@ -344,7 +349,8 @@ MouseArea {
             fill: outline.hovered ? 1 : 0
             color: outline.accent
             font.pixelSize: Theming.fontSizeLarge
-            anchors.fill: parent
+            anchors.centerIn: parent
+            anchors.horizontalCenterOffset: outline.iconHOffset
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
 
