@@ -63,7 +63,7 @@ Every widget slot in a `MatusBarSection` is wrapped in a position-aware `MatusBa
 
 *   **`bar.groupStyle`** selects the mode:
     *   `"pills"` (default) — every widget slot renders as its own full-radius floating pill (`height/2`), separated by a positive gap.
-    *   `"grouped"` — ChromeOS-style fusion: slots sit near-touching (~2px); a seam side that faces a neighbour flattens to `midRadius` (`radiusSm`-scaled) while free outer corners keep the full pill radius.
+    *   `"segmented"` — ChromeOS-style fusion: slots sit near-touching (~2px); a seam side that faces a neighbour flattens to `midRadius` (`radiusSm`-scaled) while free outer corners keep the full pill radius.
     *   `"none"` — zero chrome, zero backgrounds; spacing stays near-touching.
 *   **Chrome ownership (end4 model):** the group paints every slot's background and hover tint; widgets keep press ripples / their own hover effects. `Theming.barGroupColor` (from `bar.groupColor`, default `surfaceContainer` × layer transparency) colors all group chrome.
 *   **Widgets hold no chrome of their own.** Former self-painting widgets (Workspaces dots, MaterialWorkspaces, AudioVisualiser, SystemMonitor, SystemTray, ControlCenterToggle, PowerProfileToggle) render bare content and receive the derived pill from their group — the old per-widget `widgetStyle` contract (`auto`/`pill`/`none`) and the per-widget pill configs (`clock.pillBackground`, `monitors.pill`, `audioVisualiser.pillEnabled`) were removed with it.

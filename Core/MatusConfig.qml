@@ -150,9 +150,9 @@ Item {
     onConfigLoadedChanged: if (configLoaded) {
         updateHyprlandIgnoreAlpha();
         migrateLegacyBarWidgets();
-        // Retired mode coerces silently: "segmented" merged into "grouped".
-        if (bar.groupStyle === "segmented")
-            bar.groupStyle = "grouped";
+        // Retired mode coerces silently: "grouped" renamed to "segmented".
+        if (bar.groupStyle === "grouped")
+            bar.groupStyle = "segmented";
     }
 
     Connections {
@@ -238,10 +238,7 @@ Item {
                 property string connectedShape: "hugging"
                 property int connectedFrameThickness: 10
                 property string autoHide: "off"
-                // Widget group mode: "pills" (each widget its own floating pill),
-                // "grouped" (ChromeOS-style: neighbours fuse, seams flatten), "none" (bare)
                 property string groupStyle: "pills"
-                // Color role behind widget-group chrome (Theming.barGroupColor)
                 property string groupColor: "surfaceContainer"
                 property int width: 80
                 property int floatTopMargin: 0

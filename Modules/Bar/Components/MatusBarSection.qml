@@ -6,7 +6,7 @@ import qs.Core
 // bar must provide isWidgetVisible(widgetId) and getWidgetUrl(widgetId).
 // Each slot is wrapped in a MatusBarGroup; inter-group spacing follows
 // MatusConfig.bar.groupStyle (positive pill gap, or near-touching for the
-// fused "grouped" and bare "none" modes).
+// fused "segmented" and bare "none" modes).
 Item {
     id: section
 
@@ -20,7 +20,7 @@ Item {
 
     // --- Layout State ---
     readonly property string groupStyle: MatusConfig.bar.groupStyle
-    // Inter-group spacing: today's pill gap, or near-touching so grouped
+    // Inter-group spacing: today's pill gap, or near-touching so segmented
     // slots fuse into one ChromeOS-style pill.
     readonly property real groupSpacing: groupStyle === "pills" ? Theming.spacing : Math.round(2 * Theming.spacingMultiplier)
     readonly property int midIndex: Math.floor(layout.length / 2)

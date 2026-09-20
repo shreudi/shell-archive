@@ -5,7 +5,7 @@ import qs.Core
 // derived entirely from bar.groupStyle — widgets are content-only and never
 // paint their own pill (the group is equally input-free, end4 BarGroup port):
 //   "pills"   — every slot renders as its own full-radius floating pill
-//   "grouped" — ChromeOS-style fusion: inner seam corners flatten toward the
+//   "segmented" — ChromeOS-style fusion: inner seam corners flatten toward the
 //               neighbour, outer corners keep the full pill radius (height/2)
 //   "none"    — zero chrome, zero backgrounds
 Item {
@@ -14,7 +14,7 @@ Item {
     // --- Public API ---
     // Duck-typed by MatusBarSection off the loaded widget: true when the widget
     // paints its own chrome (icon-widget cookies) and should only receive the
-    // group pill in the fused "grouped" mode.
+    // group pill in the fused "segmented" mode.
     property bool selfChrome: false
     // Slot position within its row — drives the seam radius algorithm.
     property int positionIndex: 0
@@ -24,7 +24,7 @@ Item {
 
     // --- Local State ---
     readonly property string groupStyle: MatusConfig.bar.groupStyle
-    readonly property bool merged: groupStyle === "grouped"
+    readonly property bool merged: groupStyle === "segmented"
     // Self-chrome widgets (standalone cookies) only take the group pill when fused.
     readonly property bool chromeActive: root.selfChrome ? root.merged : root.groupStyle !== "none"
 

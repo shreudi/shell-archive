@@ -53,7 +53,7 @@ MouseArea {
             readonly property int padRight: Math.round((iconRight ? 4 : 8) * Theming.paddingMultiplier)
 
             implicitWidth: weatherRow.implicitWidth + padLeft + padRight
-            // Slightly larger than the bar pill in pill mode only grouped/none stay uniform
+            // Slightly larger than the bar pill in pill mode only segmented/none stay uniform
             implicitHeight: MatusConfig.bar.groupStyle === "pills" ? Math.round(34 * Theming.paddingMultiplier) : Theming.barPillHeight
 
             RowLayout {

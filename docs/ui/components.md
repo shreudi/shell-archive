@@ -16,7 +16,7 @@ Shared dumb-visuals bar chrome: background rectangle, hover/press state layer (`
 Group container wrapping **every** bar widget slot — end4 `BarGroup` port. Owns **all** slot chrome, derived entirely from `MatusConfig.bar.groupStyle`; widgets are content-only and never paint their own pill (the group is not a MouseArea).
 *   **Modes** (`bar.groupStyle`):
     *   `"pills"` (default) — every slot is its own full-radius floating pill.
-    *   `"grouped"` — ChromeOS-style fusion: slots sit near-touching; a seam side facing a neighbour flattens to `midRadius`, free outer corners keep the full pill radius.
+    *   `"segmented"` — ChromeOS-style fusion: slots sit near-touching; a seam side facing a neighbour flattens to `midRadius`, free outer corners keep the full pill radius.
     *   `"none"` — zero chrome, zero backgrounds.
 *   **Seam algorithm:** `fullRadius = height / 2`; inner edges of merged runs collapse to `midRadius`, outer edges keep full; unmerged modes are all-full. Inputs: `positionIndex`/`positionCount`.
 *   **Hover tint:** internal low-z `HoverHandler` feeds the chrome state layer (never shadows widget MouseAreas, gotchas §10); press feedback stays with widget ripples.

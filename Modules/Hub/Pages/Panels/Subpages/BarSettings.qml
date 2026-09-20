@@ -420,15 +420,15 @@ Column {
         iconName: "workspaces"
         title: "Widget grouping"
         active: MatusConfig.bar.groupStyle !== "pills"
-        subtitle: MatusConfig.bar.groupStyle === "grouped" ? "Neighbouring widgets fuse, ChromeOS style" : MatusConfig.bar.groupStyle === "none" ? "No widget backgrounds at all" : "Each widget is its own floating pill"
+        subtitle: MatusConfig.bar.groupStyle === "segmented" ? "Neighbouring widgets fuse, ChromeOS style" : MatusConfig.bar.groupStyle === "none" ? "No widget backgrounds at all" : "Each widget is its own floating pill"
 
         rightChildren: [
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Pills", "Grouped", "None"]
-                currentIndex: MatusConfig.bar.groupStyle === "grouped" ? 1 : MatusConfig.bar.groupStyle === "none" ? 2 : 0
+                model: ["Pills", "Segmented", "None"]
+                currentIndex: MatusConfig.bar.groupStyle === "segmented" ? 1 : MatusConfig.bar.groupStyle === "none" ? 2 : 0
                 onSelected: function (index) {
-                    const style = index === 1 ? "grouped" : index === 2 ? "none" : "pills";
+                    const style = index === 1 ? "segmented" : index === 2 ? "none" : "pills";
                     MatusConfig.bar.groupStyle = style;
                     MatusLogger.log("Set", "Bar group style: " + style);
                 }

@@ -29,7 +29,7 @@ Rectangle {
     property alias hovered: ma.containsMouse
     readonly property bool showCookie: (root.clickable && ma.containsMouse) || root.active
     // Flat mode: no own background — the wrapping group pill paints the slot
-    // (grouped bar mode); active state reads through the icon color instead.
+    // (segmented bar mode); active state reads through the icon color instead.
     property bool flat: false
     property color iconColor: root.active && !root.flat ? Theming.primaryOn : Theming.primary
     property var customBgColor: null
