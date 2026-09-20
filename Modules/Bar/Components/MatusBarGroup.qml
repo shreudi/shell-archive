@@ -42,7 +42,7 @@ Item {
 
     MatusBarChrome {
         anchors.fill: parent
-        visible: root.groupStyle !== "none"
+        visible: root.chromeActive
         hovered: slotHover.hovered
         rippleEnabled: false
         topLeftRadius: root.startRadius

@@ -344,6 +344,6 @@ Item {
             MatusLogger.log("Gpu", "Monitored GPU switched to: " + root.gpuName);
         }
 
-        target: MatusConfig.bar.monitors
+        target: MatusConfig.bar.widgets.monitors
     }
 }
