@@ -22,7 +22,7 @@ MouseArea {
 
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
-    implicitWidth: childrenRect.width + padH * 2
+    implicitWidth: root.iconSize + root.padH * 2
     implicitHeight: Theming.barPillHeight
     width: implicitWidth
     height: implicitHeight

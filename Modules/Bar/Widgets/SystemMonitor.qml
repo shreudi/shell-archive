@@ -29,70 +29,63 @@ MouseArea {
 
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
-    implicitWidth: childrenRect.width + padH * 2
+    implicitWidth: slotsRow.implicitWidth + padH * 2
     implicitHeight: Theming.barPillHeight
     width: implicitWidth
     height: implicitHeight
 
     onClicked: MatusOverlays.toggleSystemMonitor()
 
-    Item {
+    // Resource monitor slots — rings plus optional percentage readouts.
+    // The disk ring was retired when GPU metrics landed; MatusResourceService
+    // still tracks diskUsage/diskHistory for a future revival.
+    RowLayout {
+        id: slotsRow
+
         x: root.padH
         anchors.verticalCenter: parent.verticalCenter
+        spacing: Math.round(6 * Theming.spacingMultiplier)
 
-        implicitWidth: slotsRow.implicitWidth
-        implicitHeight: slotsRow.implicitHeight
+        MonitorSlot {
+            slotIndex: 0
+            shown: MatusConfig.bar.widgets.monitors.showCpu
+            value: MatusResourceService.cpuUsage / 100
+            iconName: "memory"
+            accent: root.cpuAccent
+        }
 
-        // Resource monitor slots — rings plus optional percentage readouts.
-        // The disk ring was retired when GPU metrics landed; MatusResourceService
-        // still tracks diskUsage/diskHistory for a future revival.
-        RowLayout {
-            id: slotsRow
+        MonitorSlot {
+            slotIndex: 1
+            shown: MatusConfig.bar.widgets.monitors.showMemory
+            value: MatusResourceService.memUsage / 100
+            iconName: "memory_alt"
+            accent: root.memoryAccent
+        }
 
-            anchors.centerIn: parent
-            spacing: Math.round(6 * Theming.spacingMultiplier)
+        MonitorSlot {
+            slotIndex: 2
+            shown: MatusConfig.bar.widgets.monitors.showTemp
+            value: MatusResourceService.cpuTemp / 100
+            iconName: "thermostat"
+            accent: root.tempAccent
+            labelSuffix: "°"
+        }
 
-            MonitorSlot {
-                slotIndex: 0
-                shown: MatusConfig.bar.widgets.monitors.showCpu
-                value: MatusResourceService.cpuUsage / 100
-                iconName: "memory"
-                accent: root.cpuAccent
-            }
+        MonitorSlot {
+            slotIndex: 3
+            shown: MatusConfig.bar.widgets.monitors.showGpu
+            value: MatusGpuService.gpuUsage / 100
+            iconName: "developer_board"
+            accent: root.gpuAccent
+        }
 
-            MonitorSlot {
-                slotIndex: 1
-                shown: MatusConfig.bar.widgets.monitors.showMemory
-                value: MatusResourceService.memUsage / 100
-                iconName: "memory_alt"
-                accent: root.memoryAccent
-            }
-
-            MonitorSlot {
-                slotIndex: 2
-                shown: MatusConfig.bar.widgets.monitors.showTemp
-                value: MatusResourceService.cpuTemp / 100
-                iconName: "thermostat"
-                accent: root.tempAccent
-                labelSuffix: "°"
-            }
-
-            MonitorSlot {
-                slotIndex: 3
-                shown: MatusConfig.bar.widgets.monitors.showGpu
-                value: MatusGpuService.gpuUsage / 100
-                iconName: "developer_board"
-                accent: root.gpuAccent
-            }
-
-            MonitorSlot {
-                slotIndex: 4
-                shown: MatusConfig.bar.widgets.monitors.showGpuTemp
-                value: MatusGpuService.gpuTemp / 100
-                iconName: "device_thermostat"
-                accent: root.gpuTempAccent
-                labelSuffix: "°"
-            }
+        MonitorSlot {
+            slotIndex: 4
+            shown: MatusConfig.bar.widgets.monitors.showGpuTemp
+            value: MatusGpuService.gpuTemp / 100
+            iconName: "device_thermostat"
+            accent: root.gpuTempAccent
+            labelSuffix: "°"
         }
     }
 

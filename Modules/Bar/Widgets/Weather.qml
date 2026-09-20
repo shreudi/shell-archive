@@ -12,20 +12,17 @@ import qs.Modules.Bar.Components
 MouseArea {
     id: root
 
-    // Same content breathing room the old base shell provided
-    readonly property int padH: Math.round(Theming.spacingSm * Theming.paddingMultiplier)
-
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
-    implicitWidth: childrenRect.width + padH * 2
-    implicitHeight: childrenRect.height
+    implicitWidth: loader.implicitWidth
+    implicitHeight: loader.implicitHeight
     width: implicitWidth
     height: implicitHeight
 
     onClicked: MatusOverlays.toggleDashboard("weather", root)
 
     Loader {
-        x: root.padH
+        id: loader
 
         sourceComponent: MatusConfig.services.weather.style === "text" ? textForm : materialForm
     }

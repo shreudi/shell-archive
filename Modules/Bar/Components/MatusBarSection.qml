@@ -23,10 +23,16 @@ Item {
     // Inter-group spacing: today's pill gap, or near-touching so segmented
     // slots fuse into one ChromeOS-style pill.
     readonly property real groupSpacing: groupStyle === "pills" ? Theming.spacing : Math.round(2 * Theming.spacingMultiplier)
-    readonly property int midIndex: Math.floor(layout.length / 2)
-    readonly property bool centerPinned: pinCenterWidget && layout.length % 2 === 1 && layout.length > 0
-    readonly property var leftHalf: centerPinned ? layout.slice(0, midIndex) : []
-    readonly property var rightHalf: centerPinned ? layout.slice(midIndex + 1) : []
+    readonly property var visibleLayout: {
+        const list = layout || [];
+        if (!section.bar)
+            return list;
+        return list.filter(id => section.bar.isWidgetVisible(id));
+    }
+    readonly property int midIndex: Math.floor(visibleLayout.length / 2)
+    readonly property bool centerPinned: pinCenterWidget && visibleLayout.length % 2 === 1 && visibleLayout.length > 0
+    readonly property var leftHalf: centerPinned ? visibleLayout.slice(0, midIndex) : []
+    readonly property var rightHalf: centerPinned ? visibleLayout.slice(midIndex + 1) : []
 
     // --- Geometry ---
     // In pinned mode the section collapses to zero width so its horizontal
@@ -47,7 +53,7 @@ Item {
         Repeater {
             id: normalRepeater
 
-            model: section.centerPinned ? [] : section.layout
+            model: section.centerPinned ? [] : section.visibleLayout
             delegate: GroupSlot {
                 runCount: normalRepeater.count
             }
@@ -86,8 +92,8 @@ Item {
             id: middleLoader
 
             active: section.centerPinned
-            source: section.centerPinned && section.bar ? section.bar.getWidgetUrl(section.layout[section.midIndex]) : ""
-            onLoaded: middleGroup.selfChrome = item && item.hasOwnProperty("selfChrome") ? item.selfChrome : false
+            source: section.centerPinned && section.bar && section.visibleLayout.length > section.midIndex ? section.bar.getWidgetUrl(section.visibleLayout[section.midIndex]) : ""
+            onLoaded: middleGroup.selfChrome = item && ("selfChrome" in item) ? item.selfChrome : false
         }
     }
 
@@ -129,7 +135,7 @@ Item {
         Loader {
             active: section.bar ? section.bar.isWidgetVisible(slot.modelData) : true
             source: section.bar ? section.bar.getWidgetUrl(slot.modelData) : ""
-            onLoaded: slot.selfChrome = item && item.hasOwnProperty("selfChrome") ? item.selfChrome : false
+            onLoaded: slot.selfChrome = item && ("selfChrome" in item) ? item.selfChrome : false
         }
     }
 }
