@@ -199,9 +199,7 @@ Item {
                 property bool showPinButton: true
                 property bool showLauncherButton: true
                 property bool previewEnabled: true
-                // Base icon size in px before paddingMultiplier
                 property int iconSize: 38
-                // "connected": merges into the bottom screen edge; "float": rounded capsule lifted by floatBottomMargin
                 property string mode: "float"
                 property int floatBottomMargin: 16
                 property int floatRadius: 20
@@ -240,7 +238,7 @@ Item {
                 property int spacingScale: 5
                 property int radiusScale: 5
                 property bool dndEnabled: false
-                property bool blurEnabled: true
+                property bool blurEnabled: false
                 property bool shadowsEnabled: true
                 property bool notifFullscreenPopups: false
                 property bool showCriticalAlways: true
@@ -404,7 +402,6 @@ Item {
                 property JsonObject weather: JsonObject {
                     property string location: ""
                     property string iconSide: "right"
-                    // Bar widget form: "material" (icon pill + temp) or "text" (glyph • temp)
                     property string style: "material"
                 }
 
