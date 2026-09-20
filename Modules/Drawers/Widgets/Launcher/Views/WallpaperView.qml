@@ -22,6 +22,8 @@ Item {
     property string searchQuery: ""
     property bool indexSeeded: false
     property bool suspended: false
+    property bool carouselGliding: false
+    property real lastCarouselMove: 0
 
     // --- Carousel Geometry ---
     readonly property int cardHeight: Math.round(200 * Theming.paddingMultiplier)
@@ -52,6 +54,9 @@ Item {
     function dismiss() {
         suspended = true;
         previewDebounce.stop();
+        glideResetTimer.stop();
+        carouselGliding = false;
+        lastCarouselMove = 0;
         MatusMatugenService.previewSourceIndex = -1;
         MatusWallpaperService.stopPreview();
     }
@@ -108,6 +113,7 @@ Item {
     // any live preview.
     Component.onDestruction: {
         previewDebounce.stop();
+        glideResetTimer.stop();
         MatusMatugenService.previewSourceIndex = -1;
         MatusWallpaperService.stopPreview();
     }
@@ -132,6 +138,14 @@ Item {
         onTriggered: root.updatePreview()
     }
 
+    Timer {
+        id: glideResetTimer
+
+        interval: MatusMotion.durationFastSpatial
+        repeat: false
+        onTriggered: root.carouselGliding = false
+    }
+
     // Center-snapping thumbnail carousel
     ListView {
         id: carousel
@@ -143,10 +157,26 @@ Item {
         boundsBehavior: Flickable.StopAtBounds
         snapMode: ListView.SnapToItem
         highlightRangeMode: ListView.StrictlyEnforceRange
-        highlightMoveDuration: MatusMotion.durationSlowEffects
+        // Single step = FastSpatial snap
+        // held key / wheel spool = Large glide
+        highlightMoveDuration: root.carouselGliding ? MatusMotion.durationLarge : MatusMotion.durationFastSpatial
         preferredHighlightBegin: (width - root.cardWidthMax) / 2
         preferredHighlightEnd: preferredHighlightBegin
-        onCurrentIndexChanged: previewDebounce.schedule()
+        onCurrentIndexChanged: {
+            // Index churn during a model reset (search filter change) is not user
+            // navigation: re-baseline so the settle can never latch a glide.
+            if (wallModel.status === FolderListModel.Ready) {
+                const now = Date.now();
+                root.carouselGliding = now - root.lastCarouselMove < MatusMotion.durationFastSpatial;
+                root.lastCarouselMove = now;
+                glideResetTimer.restart();
+            } else {
+                root.lastCarouselMove = 0;
+                root.carouselGliding = false;
+                glideResetTimer.stop();
+            }
+            previewDebounce.schedule();
+        }
         model: FolderListModel {
             id: wallModel
 

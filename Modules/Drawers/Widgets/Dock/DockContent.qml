@@ -18,8 +18,7 @@ Button {
 
     // --- Local State ---
     property int lastFocused: -1
-    property real countDotWidth: 10
-    property real countDotHeight: 4
+    property real dotSize: Math.round(5 * Theming.paddingMultiplier)
 
     // --- Derived Entry State ---
     readonly property bool isSeparator: appToplevel?.appId === "SEPARATOR"
@@ -27,7 +26,6 @@ Button {
     readonly property bool appIsActive: !isSeparator && (appToplevel?.toplevels?.some(t => t.activated === true) || false)
     readonly property bool appIsRunning: !isSeparator && (appToplevel?.toplevelCount ?? 0) > 0
     readonly property bool showIndicators: !isSeparator && appIsRunning
-    readonly property int instanceCount: (isSeparator || !appToplevel) ? 0 : appToplevel.toplevelCount
     readonly property string iconSource: {
         if (root.desktopEntry && root.desktopEntry.icon)
             return Quickshell.iconPath(root.desktopEntry.icon, true);
@@ -114,32 +112,20 @@ Button {
                 }
             }
 
-            // Running instance dots, up to 3, collapses to pill on overflow.
-            Row {
-                id: instanceDots
-
+            // macOS-style running dot — primary when active, dimmed when merely running
+            Rectangle {
                 visible: root.showIndicators
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: -Theming.dockConnectedYOffset
                 anchors.horizontalCenter: parent.horizontalCenter
-                spacing: 3
+                width: root.dotSize
+                height: root.dotSize
+                radius: height / 2
+                color: root.appIsActive ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.4)
 
-                Repeater {
-                    model: Math.min(root.instanceCount, 3)
-
-                    delegate: Rectangle {
-                        required property int index
-
-                        width: root.instanceCount <= 3 ? root.countDotWidth : root.countDotHeight
-                        height: root.countDotHeight
-                        radius: height / 2
-                        color: root.appIsActive ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.4)
-
-                        Behavior on color {
-                            MatusColorAnim {
-                                type: MatusAnim.FastEffects
-                            }
-                        }
+                Behavior on color {
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
                     }
                 }
             }

@@ -15,6 +15,9 @@ Item {
     readonly property int frameInset: drawers ? drawers.frameInset : 0
     readonly property real roundedCornerRadius: drawers ? drawers.roundedCornerRadius : Theming.bulgeSizeSm
     readonly property real drawerRadius: Theming.radiusLg
+    // Float capsule corner radius — raw px like bar.floatRadius; connected mode always uses drawerRadius
+    readonly property real floatRadius: MatusConfig.dock.floatRadius
+    readonly property bool isFloat: MatusConfig.dock.mode === "float"
     readonly property real drawerShapeHeight: Math.max(drawerRadius + roundedCornerRadius, drawerHeight)
     property real drawerWidth: drawers ? drawers.targetWidth : 0
     property real drawerHeight: drawers ? drawers.targetHeight : 0
@@ -48,13 +51,19 @@ Item {
         readonly property real pillWidth: root.drawerWidth + 2
 
         width: pillWidth + 2 * Theming.bulgeSizeSm
-        height: (root.drawerShapeHeight + Theming.bulgeSizeSm) * root.drawerRevealProgress
+        // Float mode keeps full height and slides rigidly; connected mode grows a clip curtain.
+        height: root.isFloat ? root.drawerShapeHeight : (root.drawerShapeHeight + Theming.bulgeSizeSm) * root.drawerRevealProgress
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: root.frameInset - 1
+        // 1px overlap only in connected mode to fuse with the frame ring/edge
+        anchors.bottomMargin: root.isFloat ? root.frameInset : root.frameInset - 1
         anchors.horizontalCenter: parent.horizontalCenter
 
-        // use clipping to hide
-        clip: true
+        // use clipping to hide (connected curtain only — float hides by translating off-screen)
+        clip: !root.isFloat
+
+        transform: Translate {
+            y: root.isFloat ? (1 - root.drawerRevealProgress) * (root.drawerHeight + root.frameInset + Math.round(10 * Theming.paddingMultiplier)) : 0
+        }
 
         Item {
             id: drawerShapes
@@ -63,8 +72,20 @@ Item {
             height: root.drawerShapeHeight
             anchors.bottom: parent.bottom
 
-            // Single silhouette concaved rectangle (ClippingRectangle + RoundCorners)
+            // Float mode: plain rounded capsule, detached from the screen edge
+            Rectangle {
+                visible: root.isFloat
+                anchors.bottom: parent.bottom
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: root.drawerWidth
+                height: root.drawerHeight
+                radius: root.floatRadius
+                color: Theming.surface
+            }
+
+            // Connected mode: single silhouette concaved rectangle fused to the edge
             MatusConcavedRect {
+                visible: !root.isFloat
                 anchors.fill: parent
                 color: Theming.surface
                 connectBottom: true

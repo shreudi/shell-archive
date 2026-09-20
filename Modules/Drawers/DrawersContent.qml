@@ -35,13 +35,22 @@ Item {
 
     // --- Keyboard & Space Reservation ---
     property bool needsKeyboardFocus: launcherActive
-    readonly property int dockReservationZone: launcherActive ? -1 : (dockInstance.exclusiveZoneHeight > 0 ? dockInstance.exclusiveZoneHeight : -1)
+    // Float mode reserves frameInset (margin + frame-ring thickness), not just the margin, so
+    // tiled windows never overlap the lifted dock's top strip in bar-connected x dock-float.
+    readonly property int dockReservationZone: launcherActive ? -1 : (dockInstance.exclusiveZoneHeight > 0 ? dockInstance.exclusiveZoneHeight + root.frameInset : -1)
 
     // --- Layout & Reveal State ---
-    // Lifts the drawer off the screen edge in connected mode so it clears the frame ring.
-    readonly property int frameInset: MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0
+    // Lifts the drawer off the screen edge: frame-ring clearance in connected
+    // mode, float bottom margin in float mode.
+    readonly property int frameInset: (MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0) + (MatusConfig.dock.mode === "float" ? MatusConfig.dock.floatBottomMargin : 0)
     // Hidden travel below the visible drawer so overshoot animations never clip.
     readonly property int overshootBuffer: MatusConfig.animation.overshootEnabled ? MatusMotion.panelOvershootBuffer : 0
+    readonly property bool isFloat: MatusConfig.dock.mode === "float"
+    // Float mode reveal: rigid slide below the screen edge (mirrors bar float revealTranslateY).
+    // Consumes the animated drawerContent.height (not instant targetHeight) so content and the
+    // background capsule — which translates by the identically-animated drawerHeight — stay glued
+    // during launcher open/close height transitions.
+    readonly property real floatTranslateY: (1 - Math.min(1, revealProgress)) * (drawerContent.height + frameInset + Math.round(10 * Theming.paddingMultiplier))
     // Bottom paint headroom so connected-mode running dots can overhang the
     // dock's bottom edge without being clipped by the viewport.
     readonly property int dotOverhangBuffer: Theming.dockConnectedYOffset
@@ -129,17 +138,25 @@ Item {
         }
     }
 
-    // Clipped drawer viewport — hosts dock + launcher, slides content by revealProgress.
+    // Clipped drawer viewport — hosts dock + launcher. The clip rect is the animated
+    // background silhouette: content squeezed/overflowing during height morphs (the
+    // launcher's bottom-anchored stack) is cut at the card edge in both modes. Connected
+    // mode reveals via a height curtain (content slides inside the clip); float mode
+    // slides the whole clipped viewport rigidly off the screen edge (BarPopout contentClip pattern).
     Item {
         id: drawerViewport
 
         width: root.targetWidth
-        height: drawerContent.height + root.overshootBuffer + root.dotOverhangBuffer
+        height: drawerContent.height + (root.isFloat ? 0 : root.overshootBuffer + root.dotOverhangBuffer)
         anchors.bottom: parent.bottom
         anchors.bottomMargin: root.frameInset - root.dotOverhangBuffer
         anchors.horizontalCenter: parent.horizontalCenter
-        clip: true
+        clip: true // always clip so content doesnt overflow the bg morph changes
         focus: true
+
+        transform: Translate {
+            y: root.isFloat ? root.floatTranslateY : 0
+        }
 
         HoverHandler {
             id: contentHoverZone
@@ -154,7 +171,7 @@ Item {
             id: drawerContent
 
             x: 0
-            y: root.overshootBuffer + (drawerContent.height + root.dotOverhangBuffer) * (1 - root.revealProgress)
+            y: root.isFloat ? 0 : root.overshootBuffer + (drawerContent.height + root.dotOverhangBuffer) * (1 - root.revealProgress)
             width: parent.width
             height: root.targetHeight
 
@@ -230,25 +247,36 @@ Item {
         id: dockPreview
 
         z: 10001
-        y: drawerViewport.y + drawerContent.y - height
+        // Float preview mode lifts the card off the dock top edge by one spacing
+        y: {
+            const gap = MatusConfig.dock.previewMode === "float" ? Theming.spacing : 0;
+            return drawerViewport.y + drawerContent.y + (root.isFloat ? root.floatTranslateY : 0) - height - gap;
+        }
         x: {
-            const margin = Theming.spacing + Theming.bulgeSizeSm;
+            const isFloatPreview = MatusConfig.dock.previewMode === "float";
             const desired = drawerViewport.x + dockInstance.previewAnchorX - width / 2;
+            if (isFloatPreview) {
+                const margin = Theming.spacing;
+                const minX = screen ? screen.x + margin : margin;
+                const maxX = screen ? screen.x + screen.width - width - margin : drawerViewport.width - width - margin;
+                return Math.max(minX, Math.min(desired, Math.max(minX, maxX)));
+            }
+            const margin = Math.max(Theming.radiusLg, MatusConfig.dock.floatRadius) + Theming.bulgeSizeSm + Theming.spacingSm;
             const minX = drawerViewport.x + margin;
             const maxX = drawerViewport.x + drawerViewport.width - width - margin;
             return Math.max(minX, Math.min(desired, Math.max(minX, maxX)));
         }
         app: root.reveal ? dockInstance.previewApp : null
-        // Width cap: largest whole-card count that fits the dock width (so
-        // the card is never wider than the dock, and a fitting row centers
-        // exactly). Position is the x clamp's job, the hovered icon's
-        // offset only slides the card, it must not shrink it.
+        // Width cap: largest whole-card count (capped at 3) that fits the dock width (or screen width in float preview) so
+        // the card is never wider than the bounds, and a fitting row centers exactly.
         maxWidth: {
-            const m = Theming.spacing + Theming.bulgeSizeSm;
-            const room = drawerViewport.width - 2 * m;
+            const isFloatPreview = MatusConfig.dock.previewMode === "float";
+            const m = isFloatPreview ? (Theming.spacingXl * 2) : (Math.max(Theming.radiusLg, MatusConfig.dock.floatRadius) + Theming.bulgeSizeSm + Theming.spacingSm);
+            const availableWidth = isFloatPreview ? (screen ? screen.width : drawerViewport.width) : drawerViewport.width;
+            const room = availableWidth - 2 * m;
             const p = dockPreview.cardPadding;
             const t = dockPreview.thumbWidth;
-            const n = Math.max(1, Math.floor((room - p) / (t + p)));
+            const n = Math.max(1, Math.min(3, Math.floor((room - p) / (t + p))));
             return n * t + (n + 1) * p;
         }
     }

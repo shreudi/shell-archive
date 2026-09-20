@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell.Wayland
+import Quickshell.Widgets
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
@@ -62,148 +63,162 @@ Item {
         id: previewHover
     }
 
-    // uses flickable for each of the cards
-    // so can scroll through the cards if there are more than 1
-    Flickable {
-        id: cardsFlickable
+    // Clips scrolling cards to the rounded card silhouette
+    ClippingRectangle {
+        id: clipContainer
+
+        readonly property bool isFloat: MatusConfig.dock.previewMode === "float"
 
         anchors.fill: parent
-        clip: true
-        contentWidth: cardsRow.width
-        contentHeight: height
-        flickableDirection: Flickable.HorizontalFlick
-        boundsBehavior: Flickable.StopAtBounds
+        color: "transparent"
+        topLeftRadius: isFloat ? MatusConfig.dock.floatRadius : Theming.radiusLg
+        topRightRadius: isFloat ? MatusConfig.dock.floatRadius : Theming.radiusLg
+        bottomLeftRadius: isFloat ? MatusConfig.dock.floatRadius : 0
+        bottomRightRadius: isFloat ? MatusConfig.dock.floatRadius : 0
 
-        // Maps vertical wheel/trackpad scrolling to the horizontal axis
-        WheelHandler {
-            onWheel: event => {
-                const max = cardsFlickable.contentWidth - cardsFlickable.width;
-                cardsFlickable.contentX = Math.max(0, Math.min(cardsFlickable.contentX - (event.angleDelta.y + event.angleDelta.x), max));
-                event.accepted = true;
+        // uses flickable for each of the cards
+        // so can scroll through the cards if there are more than 1
+        Flickable {
+            id: cardsFlickable
+
+            anchors.fill: parent
+            clip: false
+            contentWidth: cardsRow.width
+            contentHeight: height
+            flickableDirection: Flickable.HorizontalFlick
+            boundsBehavior: Flickable.StopAtBounds
+
+            // Maps vertical wheel/trackpad scrolling to the horizontal axis
+            WheelHandler {
+                onWheel: event => {
+                    const max = cardsFlickable.contentWidth - cardsFlickable.width;
+                    cardsFlickable.contentX = Math.max(0, Math.min(cardsFlickable.contentX - (event.angleDelta.y + event.angleDelta.x), max));
+                    event.accepted = true;
+                }
             }
-        }
 
-        Row {
-            id: cardsRow
+            Row {
+                id: cardsRow
 
-            // Centered when it fits, left-aligned when it overflows
-            // (scrollable). Explicit x/y — anchoring Flickable children
-            // fights content management.
-            x: Math.max(0, (cardsFlickable.width - width) / 2)
-            y: Math.max(0, (cardsFlickable.height - height) / 2)
-            spacing: root.cardPadding
+                // Centered when it fits, left-aligned when it overflows
+                // (scrollable). Explicit x/y — anchoring Flickable children
+                // fights content management.
+                x: Math.max(0, (cardsFlickable.width - width) / 2)
+                y: Math.max(0, (cardsFlickable.height - height) / 2)
+                spacing: root.cardPadding
 
-            Repeater {
-                // only torn down the preview delegate once its fully closed
-                model: root.displayApp && root.visible ? root.displayApp.toplevelCount : 0
+                Repeater {
+                    // only torn down the preview delegate once its fully closed
+                    model: root.displayApp && root.visible ? root.displayApp.toplevelCount : 0
 
-                delegate: Item {
-                    id: card
+                    delegate: Item {
+                        id: card
 
-                    required property int index
+                        required property int index
 
-                    readonly property var toplevel: root.displayApp ? root.displayApp.toplevels[index] : null
-                    readonly property bool cardHovered: cardHover.containsMouse
-                    // Inside the scrolled viewport — off-screen cards stop
-                    // their live capture streams (null source = shutdown path).
-                    readonly property bool cardOnScreen: card.x + card.width > cardsFlickable.contentX && card.x < cardsFlickable.contentX + cardsFlickable.width
+                        readonly property var toplevel: root.displayApp ? root.displayApp.toplevels[index] : null
+                        readonly property bool cardHovered: cardHover.containsMouse
+                        // Inside the scrolled viewport — off-screen cards stop
+                        // their live capture streams (null source = shutdown path).
+                        readonly property bool cardOnScreen: card.x + card.width > cardsFlickable.contentX && card.x < cardsFlickable.contentX + cardsFlickable.width
 
-                    width: root.thumbWidth
-                    height: cardColumn.implicitHeight
+                        width: root.thumbWidth
+                        height: cardColumn.implicitHeight
 
-                    // hover effect
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: Theming.radiusMd
-                        color: card.cardHovered ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent"
-
-                        Behavior on color {
-                            MatusColorAnim {
-                                type: MatusAnim.FastEffects
-                            }
-                        }
-                    }
-
-                    // Activate the window; the close button consumes its own clicks first.
-                    MouseArea {
-                        id: cardHover
-
-                        anchors.fill: parent
-                        hoverEnabled: true
-
-                        onClicked: {
-                            if (card.toplevel)
-                                card.toplevel.activate();
-                        }
-                    }
-
-                    Column {
-                        id: cardColumn
-
-                        anchors.top: parent.top
-                        width: parent.width
-                        spacing: root.cardPadding
-
-                        Item {
-                            width: parent.width
-                            height: Math.max(titleText.implicitHeight, closeButton.height)
-
-                            // Title
-                            Text {
-                                id: titleText
-
-                                anchors.left: parent.left
-                                anchors.right: closeButton.left
-                                anchors.leftMargin: Theming.spacingMd
-                                anchors.rightMargin: Theming.spacingMd
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: card.toplevel?.title ?? ""
-                                elide: Text.ElideRight
-                                font.pixelSize: Theming.fontSizeSmall
-                                color: Theming.surfaceOn
-                            }
-
-                            // Close button
-                            MouseArea {
-                                id: closeButton
-
-                                anchors.right: parent.right
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: Theming.iconSizeLg
-                                height: Theming.iconSizeLg
-                                hoverEnabled: true
-
-                                onClicked: {
-                                    if (card.toplevel)
-                                        card.toplevel.close();
-                                }
-
-                                MatusIcon {
-                                    anchors.centerIn: parent
-                                    text: "close"
-                                    font.pixelSize: Theming.fontSizeLarge
-                                    color: closeButton.containsMouse ? Theming.error : Theming.surfaceOn
-                                }
-                            }
-                        }
-
-                        // Thumbnail holder: fixed frame, capture aspect-fits inside.
-                        // Capture runs only while the card is visible and inside
-                        // the scroll viewport
+                        // hover effect
                         Rectangle {
-                            width: parent.width
-                            height: root.thumbHeight
-                            radius: Theming.radiusSm
-                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)
-                            clip: true
+                            anchors.fill: parent
+                            radius: Theming.radiusMd
+                            color: card.cardHovered ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent"
 
-                            ScreencopyView {
-                                anchors.centerIn: parent
-                                visible: card.toplevel !== null
-                                captureSource: root.visible && card.cardOnScreen && card.toplevel ? card.toplevel : null
-                                live: true
-                                paintCursor: true
-                                constraintSize: Qt.size(root.thumbWidth, root.thumbHeight)
+                            Behavior on color {
+                                MatusColorAnim {
+                                    type: MatusAnim.FastEffects
+                                }
+                            }
+                        }
+
+                        // Activate the window; the close button consumes its own clicks first.
+                        MouseArea {
+                            id: cardHover
+
+                            anchors.fill: parent
+                            hoverEnabled: true
+
+                            onClicked: {
+                                if (card.toplevel)
+                                    card.toplevel.activate();
+                            }
+                        }
+
+                        Column {
+                            id: cardColumn
+
+                            anchors.top: parent.top
+                            width: parent.width
+                            spacing: root.cardPadding
+
+                            Item {
+                                width: parent.width
+                                height: Math.max(titleText.implicitHeight, closeButton.height)
+
+                                // Title
+                                Text {
+                                    id: titleText
+
+                                    anchors.left: parent.left
+                                    anchors.right: closeButton.left
+                                    anchors.leftMargin: Theming.spacingMd
+                                    anchors.rightMargin: Theming.spacingMd
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: card.toplevel?.title ?? ""
+                                    elide: Text.ElideRight
+                                    font.pixelSize: Theming.fontSizeSmall
+                                    color: Theming.surfaceOn
+                                }
+
+                                // Close button
+                                MouseArea {
+                                    id: closeButton
+
+                                    anchors.right: parent.right
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: Theming.iconSizeLg
+                                    height: Theming.iconSizeLg
+                                    hoverEnabled: true
+
+                                    onClicked: {
+                                        if (card.toplevel)
+                                            card.toplevel.close();
+                                    }
+
+                                    MatusIcon {
+                                        anchors.centerIn: parent
+                                        text: "close"
+                                        font.pixelSize: Theming.fontSizeLarge
+                                        color: closeButton.containsMouse ? Theming.error : Theming.surfaceOn
+                                    }
+                                }
+                            }
+
+                            // Thumbnail holder: fixed frame, capture aspect-fits inside.
+                            // Capture runs only while the card is visible and inside
+                            // the scroll viewport
+                            Rectangle {
+                                width: parent.width
+                                height: root.thumbHeight
+                                radius: Theming.radiusSm
+                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)
+                                clip: true
+
+                                ScreencopyView {
+                                    anchors.centerIn: parent
+                                    visible: card.toplevel !== null
+                                    captureSource: root.visible && card.cardOnScreen && card.toplevel ? card.toplevel : null
+                                    live: true
+                                    paintCursor: true
+                                    constraintSize: Qt.size(root.thumbWidth, root.thumbHeight)
+                                }
                             }
                         }
                     }

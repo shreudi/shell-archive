@@ -27,6 +27,83 @@ HubPageBase {
         first: false
         last: false
         interactive: false
+        iconName: "waves"
+        title: "Dock Mode"
+        active: true
+        subtitle: MatusConfig.dock.mode === "float" ? "Float above the screen edge with rounded corners" : "Merge into the bottom screen edge"
+
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["Connected", "Float"]
+                currentIndex: MatusConfig.dock.mode === "float" ? 1 : 0
+                onSelected: function (index) {
+                    MatusConfig.dock.mode = index === 1 ? "float" : "connected";
+                    MatusLogger.log("Set", "Dock mode: " + MatusConfig.dock.mode);
+                }
+            }
+        ]
+    }
+
+    MatusStepperRow {
+        visible: MatusConfig.dock.enabled && MatusConfig.dock.mode === "float"
+        first: false
+        last: false
+        title: "Corner radius"
+        subtitle: "Rounding size of the dock corners"
+        iconName: "rounded_corner"
+        value: MatusConfig.dock.floatRadius
+        from: 0
+        to: 30
+        stepSize: 2
+        suffix: " px"
+        onValueModified: function (newValue) {
+            MatusConfig.dock.floatRadius = newValue;
+            MatusLogger.log("Set", "Dock float corner radius: " + newValue + "px");
+        }
+    }
+
+    MatusStepperRow {
+        visible: MatusConfig.dock.enabled && MatusConfig.dock.mode === "float"
+        first: false
+        last: false
+        title: "Bottom margin"
+        subtitle: "Gap between the dock and the screen edge"
+        iconName: "vertical_align_bottom"
+        value: MatusConfig.dock.floatBottomMargin
+        from: 0
+        to: 30
+        stepSize: 2
+        suffix: " px"
+        onValueModified: function (newValue) {
+            MatusConfig.dock.floatBottomMargin = newValue;
+            MatusLogger.log("Set", "Dock bottom margin: " + newValue + "px");
+        }
+    }
+
+    MatusStepperRow {
+        visible: MatusConfig.dock.enabled
+        first: false
+        last: false
+        title: "Icon size"
+        subtitle: "Size of the application icons"
+        iconName: "photo_size_select_large"
+        value: MatusConfig.dock.iconSize
+        from: 20
+        to: 60
+        stepSize: 1
+        suffix: " px"
+        onValueModified: function (newValue) {
+            MatusConfig.dock.iconSize = newValue;
+            MatusLogger.log("Set", "Dock icon size: " + newValue + "px");
+        }
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.dock.enabled
+        first: false
+        last: false
+        interactive: false
         iconName: "palette"
         title: "Dock Icon Style"
         active: true
@@ -111,6 +188,29 @@ HubPageBase {
             MatusConfig.dock.previewEnabled = !MatusConfig.dock.previewEnabled;
             MatusLogger.log("Set", "Dock previews: " + MatusConfig.dock.previewEnabled);
         }
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.dock.enabled && MatusConfig.dock.previewEnabled
+        first: false
+        last: false
+        interactive: false
+        iconName: "picture_in_picture"
+        title: "Preview Style"
+        active: true
+        subtitle: MatusConfig.dock.previewMode === "float" ? "Detached rounded card above the dock" : "Card merges into the dock top edge"
+
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["Connected", "Float"]
+                currentIndex: MatusConfig.dock.previewMode === "float" ? 1 : 0
+                onSelected: function (index) {
+                    MatusConfig.dock.previewMode = index === 1 ? "float" : "connected";
+                    MatusLogger.log("Set", "Dock preview mode: " + MatusConfig.dock.previewMode);
+                }
+            }
+        ]
     }
 
     MatusTextInputRow {
