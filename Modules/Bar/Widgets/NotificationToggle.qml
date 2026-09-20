@@ -1,18 +1,13 @@
 import QtQuick
 import qs.Core
 import qs.Services
-import qs.Components.Buttons
-import qs.Components.Shapes
+import qs.Modules.Bar.Components
 
-MatusIconButton {
+MatusBarIconWidget {
     id: root
 
-    buttonSize: Math.round(28 * Theming.paddingMultiplier)
-    iconSize: Theming.iconSize
-    restShape: MaterialShape.Shape.Cookie9Sided
     active: true // always active
     leapOnActiveHover: true
-    customRipple: Theming.primaryOn
     iconName: MatusNotificationService.dndEnabled ? "notifications_paused" : "notifications"
     onClicked: MatusOverlays.toggleNotifPanel()
 

@@ -32,6 +32,8 @@ MatusBarPillWidget {
     readonly property int minPillWidth: barCount * dotSize + (barCount - 1) * barSpacing + padH * 2
     // Silent when no data or service reports silence — bars rest at dotSize floor, opacity dims.
     readonly property bool isSilent: MatusCavaService.isSilent
+    // Pill mode owns its chrome; bare mode can merge with bar group modes
+    property string widgetStyle: pillEnabled ? "none" : "auto"
 
     // Configurable pill width (Hub: Visualiser Settings); clamped so bars never overflow.
     // Bar sections host widgets in a plain Row — width binding, not Layout attached props.

@@ -9,7 +9,7 @@ import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Bar.Components
 
-MatusBarWidget {
+MouseArea {
     id: root
 
     // --- Local State ---
@@ -28,18 +28,32 @@ MatusBarWidget {
     readonly property int pillPadH: Math.round(10 * Theming.paddingMultiplier)
     readonly property int pillPadV: Math.round(5 * Theming.paddingMultiplier)
 
+    // Draws its own optional config pill — never merge
+    property string widgetStyle: "none"
+
+    // Same content breathing room the old base shell provided
+    readonly property int padH: Math.round(Theming.spacingSm * Theming.paddingMultiplier)
+
+    hoverEnabled: true
+    cursorShape: Qt.PointingHandCursor
+    implicitWidth: childrenRect.width + padH * 2
+    implicitHeight: childrenRect.height
+    width: implicitWidth
+    height: implicitHeight
+
     onClicked: MatusOverlays.toggleSystemMonitor()
 
     // Pill frame (only visible if pill mode is enabled)
     Item {
+        x: root.padH
+
         implicitWidth: slotsRow.implicitWidth + (root.pill ? root.pillPadH * 2 : 0)
         implicitHeight: slotsRow.implicitHeight + (root.pill ? root.pillPadV * 2 : 0)
 
-        Rectangle {
+        MatusBarChrome {
             anchors.fill: parent
             visible: root.pill
-            radius: Theming.radiusPill
-            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+            rippleEnabled: false
         }
 
         // Resource monitor slots — rings plus optional percentage readouts.

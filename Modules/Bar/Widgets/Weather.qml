@@ -9,7 +9,7 @@ import qs.Modules.Bar.Components
 
 // Weather widget, clock material-form styling: gray outer pill with
 // asymmetric padding wrapping a primary icon pill + temperature text.
-MatusBarWidget {
+MouseArea {
     id: root
 
     // Hover burst follows the conditions — sun for clear, 6-sided cookie
@@ -23,6 +23,19 @@ MatusBarWidget {
         return MaterialShape.Shape.Circle;
     }
 
+    // Owns its whole-widget background pill — never merge
+    property string widgetStyle: "none"
+
+    // Same content breathing room the old base shell provided
+    readonly property int padH: Math.round(Theming.spacingSm * Theming.paddingMultiplier)
+
+    hoverEnabled: true
+    cursorShape: Qt.PointingHandCursor
+    implicitWidth: childrenRect.width + padH * 2
+    implicitHeight: childrenRect.height
+    width: implicitWidth
+    height: implicitHeight
+
     onClicked: MatusOverlays.toggleDashboard("weather", root)
 
     // Whole-widget background pill. Asymmetric padding:
@@ -32,26 +45,18 @@ MatusBarWidget {
         readonly property int padLeft: Math.round((iconRight ? 8 : 4) * Theming.paddingMultiplier)
         readonly property int padRight: Math.round((iconRight ? 4 : 8) * Theming.paddingMultiplier)
 
+        x: root.padH
         width: implicitWidth
         height: implicitHeight
         implicitWidth: weatherRow.implicitWidth + padLeft + padRight
         implicitHeight: 32 * Theming.paddingMultiplier // slightly larger than bar pill
 
-        Rectangle {
+        // Shared chrome — background pill + hover/press state layer (no ripple)
+        MatusBarChrome {
             anchors.fill: parent
-            radius: Theming.radiusPill
-            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
-        }
-
-        // Hover / press state layer — same tint pattern as the pill widget family
-        Rectangle {
-            anchors.fill: parent
-            radius: Theming.radiusPill
-            color: Theming.withAlpha(Theming.surfaceOn, root.containsPress ? Theming.opacityPress : root.containsMouse ? Theming.opacityHover : 0)
-
-            Behavior on color {
-                MatusBarColorAnimation {}
-            }
+            hovered: root.containsMouse
+            pressed: root.containsPress
+            rippleEnabled: false
         }
 
         RowLayout {

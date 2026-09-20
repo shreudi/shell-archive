@@ -5,9 +5,8 @@ import Quickshell.Widgets
 import qs.Core
 import qs.Services
 import qs.Components.Visual
-import qs.Modules.Bar.Components
 
-MatusBarWidget {
+MouseArea {
     id: root
 
     // --- Icon Resolution ---
@@ -18,9 +17,20 @@ MatusBarWidget {
         return p.startsWith("~") ? Quickshell.env("HOME") + p.substring(1) : p;
     }
 
+    // Same content breathing room the old base shell provided
+    readonly property int padH: Math.round(Theming.spacingSm * Theming.paddingMultiplier)
+
+    hoverEnabled: true
+    cursorShape: Qt.PointingHandCursor
+    implicitWidth: childrenRect.width + padH * 2
+    implicitHeight: childrenRect.height
+    width: implicitWidth
+    height: implicitHeight
+
     onClicked: MatusOverlays.toggleLauncher()
 
     Item {
+        x: root.padH
         width: root.iconSize
         height: root.iconSize
 

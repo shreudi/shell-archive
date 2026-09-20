@@ -4,11 +4,10 @@ import QtQuick.Layouts
 import Quickshell
 import qs.Core
 import qs.Components.Animations
-import qs.Modules.Bar.Components
 
 // Unified clock widget — time (12/24h per clockFormat) with optional date, in
 // plain text form, material pill form, or Google pixel form
-MatusBarWidget {
+MouseArea {
     id: root
 
     // Fixed display formats — intentionally not user-configurable; only the
@@ -41,6 +40,19 @@ MatusBarWidget {
     }
     readonly property string minuteDigits: ("0" + systemClock.date.getMinutes()).slice(-2)
 
+    // Material form draws its own optional pill background — never merge
+    property string widgetStyle: "none"
+
+    // Same content breathing room the old base shell provided
+    readonly property int padH: Math.round(Theming.spacingSm * Theming.paddingMultiplier)
+
+    hoverEnabled: true
+    cursorShape: Qt.PointingHandCursor
+    implicitWidth: childrenRect.width + padH * 2
+    implicitHeight: childrenRect.height
+    width: implicitWidth
+    height: implicitHeight
+
     onClicked: MatusOverlays.toggleDashboard("home", root)
 
     SystemClock {
@@ -49,8 +61,10 @@ MatusBarWidget {
         precision: SystemClock.Minutes
     }
 
-    // Only the active form is instantiated
+    // Only the active form is instantiated; padH keeps it clear of the hit-area edge
     Loader {
+        x: root.padH
+
         sourceComponent: MatusConfig.bar.clock.style === "material" ? materialForm : MatusConfig.bar.clock.style === "pixel" ? pixelForm : textForm
     }
 

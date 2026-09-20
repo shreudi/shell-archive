@@ -130,6 +130,9 @@ Item {
                 property string connectedShape: "hugging"
                 property int connectedFrameThickness: 10
                 property string autoHide: "off"
+                // Widget group mode: "pills" (today's floating pills), "grouped"
+                // (seam-merged), "segmented" (boxed + 1px border), "none" (bare)
+                property string groupStyle: "pills"
                 property int width: 80
                 property int floatTopMargin: 0
                 property int floatRadius: 0

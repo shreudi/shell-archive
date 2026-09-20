@@ -83,6 +83,9 @@ Item {
     readonly property real padOuter: Math.round(Theming.spacingMd * Theming.paddingMultiplier)
     readonly property real padInner: Math.round(6 * Theming.paddingMultiplier)
 
+    // Owns its two-pill composition — never merge
+    property string widgetStyle: "none"
+
     implicitWidth: pillRow.implicitWidth
     implicitHeight: Theming.barPillHeight
     Layout.alignment: Qt.AlignVCenter
@@ -323,7 +326,8 @@ Item {
         }
     }
 
-    // Reusable pill background with per-corner radii, hover/press overlay, ripple, and click.
+    // Reusable pill half: shared chrome (background, hover/press state layer,
+    // ripple) + click input. Per-corner radii come from the call sites.
     component SubPill: Item {
         id: pill
 
@@ -337,40 +341,19 @@ Item {
         property bool externalPressed: false
         // Exposed so the root can check which pills are hovered when clearing shared state.
         readonly property alias containsMouse: pillMa.containsMouse
-        readonly property real stateOpacity: (pillMa.containsPress || externalPressed) ? Theming.opacityPress : (pillMa.containsMouse || externalHovered) ? Theming.opacityHover : 0
 
         signal clicked
 
-        // Background
-        Rectangle {
+        MatusBarChrome {
+            id: pillChrome
+
             anchors.fill: parent
             topLeftRadius: pill.topLeftRadius
             topRightRadius: pill.topRightRadius
             bottomLeftRadius: pill.bottomLeftRadius
             bottomRightRadius: pill.bottomRightRadius
-            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
-        }
-
-        // Hover / press colour overlay
-        Rectangle {
-            anchors.fill: parent
-            topLeftRadius: pill.topLeftRadius
-            topRightRadius: pill.topRightRadius
-            bottomLeftRadius: pill.bottomLeftRadius
-            bottomRightRadius: pill.bottomRightRadius
-            color: Theming.withAlpha(Theming.surfaceOn, pill.stateOpacity)
-
-            Behavior on color {
-                MatusBarColorAnimation {}
-            }
-        }
-
-        MatusRipple {
-            anchors.fill: parent
-            topLeftRadius: pill.topLeftRadius
-            topRightRadius: pill.topRightRadius
-            bottomLeftRadius: pill.bottomLeftRadius
-            bottomRightRadius: pill.bottomRightRadius
+            hovered: pillMa.containsMouse || pill.externalHovered
+            pressed: pillMa.containsPress || pill.externalPressed
         }
 
         MouseArea {
@@ -383,14 +366,7 @@ Item {
             onExited: root.pillHovered = batteryPillWidget.containsMouse || powerPillWidget.containsMouse
             onPressed: function (mouse) {
                 root.pillPressed = true;
-                // Walk siblings to find the MatusRipple and trigger it.
-                for (let i = 0; i < pill.children.length; i++) {
-                    const c = pill.children[i];
-                    if (typeof c.triggerRipple === "function") {
-                        c.triggerRipple(mouse.x, mouse.y);
-                        break;
-                    }
-                }
+                pillChrome.triggerRipple(mouse.x, mouse.y);
             }
             onReleased: root.pillPressed = false
             onClicked: pill.clicked()
