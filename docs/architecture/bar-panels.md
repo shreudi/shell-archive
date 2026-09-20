@@ -59,17 +59,18 @@ Two styles behind `wsStyle` (`"gnome"` dots / `"material"` shapes) sharing one d
 *   **Scroll helpers** (`WorkspacesWheel.js`) are pure name-based functions: gnome style wraps through *visible* (active/occupied) numbered workspaces and calls `ws.activate()`; material style steps `focused ± 1` unbounded (Hyprland creates the target on dispatch), returning null when the focused workspace is not numbered.
 
 ### 2.5 Widget Group Container (`Modules/Bar/Components/MatusBarGroup.qml`)
-Every widget slot in a `MatusBarSection` is wrapped in a position-aware `MatusBarGroup` — a port of end4's `BarGroup` (fetched via opensrc from `pctrade/end4-pC`). The group owns the slot's *group* chrome; widgets keep their own input (the group is not a MouseArea).
+Every widget slot in a `MatusBarSection` is wrapped in a position-aware `MatusBarGroup` — a port of end4's `BarGroup` (fetched via opensrc from `pctrade/end4-pC`). The group owns **all** slot chrome, derived entirely from `bar.groupStyle`; widgets are content-only and never paint their own pill (the group is not a MouseArea).
 
-*   **`bar.groupStyle`** selects the mode (end4's `borderless`, renamed):
-    *   `"pills"` (default) — each slot renders exactly as pre-refactor: group chrome hidden, standard section spacing.
-    *   `"grouped"` — adjacent slots merge into one pill: inner seam corners collapse to `midRadius` (`radiusSm`-scaled), spacing drops to ~2px.
-    *   `"segmented"` — boxed segments: seam radius 0, a 1px `outlineVariant` border, and −1px spacing so borders fuse into one.
-    *   `"none"` — no group chrome, tight ~2px spacing.
-*   **Seam algorithm:** `fullRadius = height / 2`; a run's inner edges take `midRadius` (0 when segmented), outer edges keep full; `positionIndex`/`positionCount` (derived from the hosting Row's child count) decide which edges are inner.
-*   **Per-widget `widgetStyle` contract:** widget files may declare a root `property string widgetStyle` — `"auto"` (default; bare widgets merge in grouped/segmented modes), `"none"` (bespoke-chrome owners — Clock, Weather, SystemMonitor, MediaPlayer, SystemTray, ControlCenterToggle, PowerProfileToggle, pill-mode AudioVisualiser — never merge and keep their own visuals), `"pill"` (chrome handed to the group). `MatusBarSection` duck-types the property off the loaded item.
-*   **Zero overhead in the default mode:** the group is a sized pass-through (`childrenRect`), so `pills` geometry and popout anchor math (`MatusOverlays.toggleX(anchorWidget, …)`) are unchanged.
-*   **Inter-group spacing** lives in `MatusBarSection.groupSpacing`, keyed off `bar.groupStyle` (end4's positive-gap / near-touching / negative-overlap ladder, rescaled to matushell spacing tokens).
+*   **`bar.groupStyle`** selects the mode:
+    *   `"pills"` (default) — every widget slot renders as its own full-radius floating pill (`height/2`), separated by a positive gap.
+    *   `"grouped"` — ChromeOS-style fusion: slots sit near-touching (~2px); a seam side that faces a neighbour flattens to `midRadius` (`radiusSm`-scaled) while free outer corners keep the full pill radius.
+    *   `"none"` — zero chrome, zero backgrounds; spacing stays near-touching.
+*   **Chrome ownership (end4 model):** the group paints every slot's background and hover tint; widgets keep press ripples / their own hover effects. `Theming.barGroupColor` (from `bar.groupColor`, default `surfaceContainer` × layer transparency) colors all group chrome.
+*   **Widgets hold no chrome of their own.** Former self-painting widgets (Workspaces dots, MaterialWorkspaces, AudioVisualiser, SystemMonitor, SystemTray, ControlCenterToggle, PowerProfileToggle) render bare content and receive the derived pill from their group — the old per-widget `widgetStyle` contract (`auto`/`pill`/`none`) and the per-widget pill configs (`clock.pillBackground`, `monitors.pill`, `audioVisualiser.pillEnabled`) were removed with it.
+*   **Icon-widget exception (`MatusBarIconWidget`):** the cookie icon toggles duck-type a `selfChrome: true` flag that the section feeds to their group — in `pills`/`none` they keep the standalone cookie (no group pill behind it); in `grouped` the button goes `flat` (no own bg, active state via icon color) and the slot snaps to `barPillHeight` so the fused run stays uniform.
+*   **Hover tint:** a low-z `HoverHandler` on the group drives the chrome's state layer, so it never shadows widget MouseAreas (gotchas §10); press feedback stays with the widgets' ripples.
+*   **Zero overhead in the default mode:** the group is a sized pass-through (`childrenRect`), so popout anchor math (`MatusOverlays.toggleX(anchorWidget, …)`) is unchanged.
+*   **Inter-group spacing** lives in `MatusBarSection.groupSpacing`: positive pill gap in `"pills"`, near-touching in `"grouped"`/`"none"`.
 
 ---
 
@@ -255,19 +256,18 @@ The hover hitboxes add `activePopups === 0` so that when a popup (tray menu, Con
 | `barFloatTopMargin` | `int` | `0` | Float | Outer top margin |
 | `barFloatBottomMargin`| `int` | `0` | Float | Gap between bar and windows |
 | `barFloatRadius` | `int` | `0` | Float | Corner rounding radius |
-| `barGroupStyle` | `string` | `"pills"` | — | Widget group mode (`"pills"` = floating pills, `"grouped"` = seam-merged, `"segmented"` = boxed + 1px border, `"none"` = bare) — see §2.5 |
+| `barGroupStyle` | `string` | `"pills"` | — | Widget group mode (`"pills"` = each widget its own floating pill, `"grouped"` = ChromeOS-style fusion with flattened seams, `"none"` = bare) — see §2.5 |
+| `barGroupColor` | `string` | `"surfaceContainer"` | — | Color role behind widget-group chrome (`surfaceContainer*` tiers, `surfaceVariant`, `primaryContainer`, `secondaryContainer`, `tertiaryContainer`) |
 | `wsStyle` | `string` | `"material"` | — | Workspace indicator style (`"gnome"` / `"material"`) |
 | `widgets.clock.format` | `string` | `"hh:mm"` | — | Clock time format preset (`"hh:mm"` = 24h, `"h:mm ap"` = 12h am/pm, `"h:mm AP"` = 12h AM/PM). Legacy `bar.clock.format` is read-through migrated |
 | `widgets.clock.showDate` | `bool` | `true` | — | Show the date string before the time in the clock widget |
 | `widgets.clock.style` | `string` | `"text"` | — | Clock widget form (`"text"` = plain, `"material"` = end4-style pill form, `"pixel"` = Google Pixel style overlapping Titan One digits) |
-| `widgets.clock.pillBackground` | `bool` | `false` | Material | Wrap the whole date + time content in a background pill |
 | `widgets.clock.pillSide` | `string` | `"right"` | Material | Side of the time pill relative to the date (`"left"`/`"right"`) |
-| `widgets.monitors.*` | `—` | — | — | System monitor options (`showCpu`, `showMemory`, `showTemp`, `showGpu`, `showGpuTemp`, `gpuSelection`, `showValue`, `ringStyle`, `pill`, `*WarningThreshold`) — same semantics as the legacy `bar.monitors.*` keys, which are read-through migrated |
+| `widgets.monitors.*` | `—` | — | — | System monitor options (`showCpu`, `showMemory`, `showTemp`, `showGpu`, `showGpuTemp`, `gpuSelection`, `showValue`, `ringStyle`, `*WarningThreshold`) — same semantics as the legacy `bar.monitors.*` keys, which are read-through migrated |
 | `widgets.tray.compact` | `bool` | `true` | — | Hide tray icons behind toggle arrow (legacy `bar.trayCompact`) |
 | `widgets.tray.clickExpand` | `bool` | `false` | — | Expand tray on click instead of hover, compact mode only (legacy `bar.trayClickExpand`) |
 | `widgets.tray.iconStyle` | `int` | `0` | — | Tray icon style (0=Normal, 1=Tint, 2=Monochrome) (legacy `bar.trayIconStyle`) |
-| `widgets.audioVisualiser.pillEnabled` | `bool` | `true` | — | Wrap the bar visualiser in a pill (legacy `visualiser.pillEnabled`) |
-| `widgets.audioVisualiser.pillWidth` | `int` | `104` | — | Visualiser pill width (legacy `visualiser.pillWidth`) |
+| `widgets.audioVisualiser.pillWidth` | `int` | `104` | — | Visualiser slot width (legacy `visualiser.pillWidth`) |
 | `widgets.audioVisualiser.pillGain` | `real` | `2.0` | — | Visualiser pill bar gain (legacy `visualiser.pillGain`) |
 | `screenCornerMode`    | `int`  | `2`     | — | Bezel rounding mode (0=Off, 1=Always, 2=Auto) |
 | `screenCornerRadius`  | `int`  | `23`    | — | Bezel curve radius |

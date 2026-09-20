@@ -28,7 +28,10 @@ Rectangle {
     property bool leapOnActiveHover: false
     property alias hovered: ma.containsMouse
     readonly property bool showCookie: (root.clickable && ma.containsMouse) || root.active
-    property color iconColor: root.active ? Theming.primaryOn : Theming.primary
+    // Flat mode: no own background — the wrapping group pill paints the slot
+    // (grouped bar mode); active state reads through the icon color instead.
+    property bool flat: false
+    property color iconColor: root.active && !root.flat ? Theming.primaryOn : Theming.primary
     property var customBgColor: null
     property var customHover: null
     property var customIcon: null
@@ -87,8 +90,10 @@ Rectangle {
         property real leapRotation: 0
         property bool springSettled: true
 
-        anchors.fill: parent
-        visible: true
+        anchors.centerIn: parent
+        width: Math.min(parent.width, parent.height)
+        height: width
+        visible: !root.flat
         shape: root.showCookie ? root.morphShape : root.restShape
         color: root.active ? Theming.primary : (root.showCookie ? (root.customHover !== null ? root.customHover : (root.customBgColor !== null ? root.customBgColor : Theming.primaryContainer)) : (root.customBgColor !== null ? root.customBgColor : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)))
         transformOrigin: Item.Center
@@ -135,7 +140,7 @@ Rectangle {
         width: parent.width
         height: parent.height
         text: root.iconName
-        color: root.active ? Theming.primaryOn : (root.showCookie ? (root.customIcon !== null ? root.customIcon : (root.customBgColor === null && root.customHover === null ? Theming.primaryContainerOn : root.iconColor)) : root.iconColor)
+        color: root.flat ? (root.active ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)) : root.active ? Theming.primaryOn : (root.showCookie ? (root.customIcon !== null ? root.customIcon : (root.customBgColor === null && root.customHover === null ? Theming.primaryContainerOn : root.iconColor)) : root.iconColor)
         font.pixelSize: root.iconSize
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter

@@ -11,7 +11,7 @@ Item {
     id: root
 
     // --- Public API ---
-    property color bgColor: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+    property color bgColor: Theming.barGroupColor
     property bool hovered: false
     property bool pressed: false
     property real radius: Theming.radiusPill
@@ -21,9 +21,6 @@ Item {
     property real bottomRightRadius: radius
     // Widgets that draw no ripple today (weather, monitor) opt out entirely.
     property bool rippleEnabled: true
-    // 1px separator used by the segmented group mode
-    property color borderColor: "transparent"
-    property int borderWidth: 0
 
     // Hover / press tint — the standard pill-family state layer
     readonly property color stateColor: Theming.withAlpha(Theming.surfaceOn, root.pressed ? Theming.opacityPress : root.hovered ? Theming.opacityHover : 0)
@@ -52,17 +49,6 @@ Item {
         Behavior on color {
             MatusBarColorAnimation {}
         }
-    }
-
-    Rectangle {
-        anchors.fill: parent
-        color: "transparent"
-        border.width: root.borderWidth
-        border.color: root.borderColor
-        topLeftRadius: root.topLeftRadius
-        topRightRadius: root.topRightRadius
-        bottomLeftRadius: root.bottomLeftRadius
-        bottomRightRadius: root.bottomRightRadius
     }
 
     MatusRipple {

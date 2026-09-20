@@ -12,9 +12,6 @@ MatusBarPillWidget {
     readonly property bool hasPlayer: root.player !== null
     readonly property bool hasTrack: root.hasPlayer && (root.player.trackTitle || root.player.trackArtist)
 
-    // Owns its pill chrome — never merge
-    property string widgetStyle: "none"
-
     onClicked: MatusOverlays.toggleMediaPlayer(root)
 
     MatusIcon {

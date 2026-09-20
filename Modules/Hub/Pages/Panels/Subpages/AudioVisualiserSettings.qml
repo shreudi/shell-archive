@@ -7,23 +7,8 @@ HubPageBase {
     title: "Visualiser Settings"
     isSubPage: true
 
-    MatusToggleRow {
-        first: true
-        last: false
-        iconName: "crop_square"
-        title: "Pill background"
-        subtitle: "Show the rounded pill behind the bars (off: taller bare bars)"
-        active: MatusConfig.bar.widgets.audioVisualiser.pillEnabled
-        checked: MatusConfig.bar.widgets.audioVisualiser.pillEnabled
-        onToggled: {
-            MatusConfig.bar.widgets.audioVisualiser.pillEnabled = !MatusConfig.bar.widgets.audioVisualiser.pillEnabled;
-            MatusLogger.log("Set", "Visualiser pill: " + MatusConfig.bar.widgets.audioVisualiser.pillEnabled);
-        }
-    }
-
     MatusStepperRow {
-        visible: MatusConfig.bar.widgets.audioVisualiser.pillEnabled
-        first: false
+        first: true
         last: false
         iconName: "width"
         title: "Pill width"

@@ -69,23 +69,6 @@ HubPageBase {
         }
     }
 
-    MatusToggleRow {
-        id: pillBackgroundRow
-
-        visible: MatusConfig.bar.widgets.clock.style === "material"
-        first: false
-        last: false
-        iconName: "calendar_month"
-        title: "Pill background"
-        active: MatusConfig.bar.widgets.clock.pillBackground
-        subtitle: MatusConfig.bar.widgets.clock.pillBackground ? "Date and time wrapped in a pill" : "Content floats freely"
-        checked: MatusConfig.bar.widgets.clock.pillBackground
-        onToggled: {
-            MatusConfig.bar.widgets.clock.pillBackground = !MatusConfig.bar.widgets.clock.pillBackground;
-            MatusLogger.log("Set", "Clock pill background: " + MatusConfig.bar.widgets.clock.pillBackground);
-        }
-    }
-
     MatusConnectedRow {
         id: pillSideRow
 

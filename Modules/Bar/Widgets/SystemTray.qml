@@ -71,9 +71,6 @@ Item {
     property bool expanded: false
     readonly property bool containsMouse: hoverHandler.hovered
 
-    // Owns its pill background — never merge
-    property string widgetStyle: "none"
-
     function isAnyMenuOpen() {
         for (let i = 0; i < itemsRepeater.count; i++) {
             const widget = itemsRepeater.itemAt(i);
@@ -128,14 +125,6 @@ Item {
         }
 
         target: SystemTray.items
-    }
-
-    // Pill background fill — shared chrome (no hover overlay; items handle their own)
-    MatusBarChrome {
-        id: bg
-
-        anchors.fill: parent
-        rippleEnabled: false
     }
 
     HoverHandler {

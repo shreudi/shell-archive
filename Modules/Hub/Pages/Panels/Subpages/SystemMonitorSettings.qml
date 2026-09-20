@@ -39,20 +39,6 @@ HubPageBase {
 
     MatusToggleRow {
         first: false
-        last: false
-        iconName: "pill"
-        title: "Pill background"
-        active: MatusConfig.bar.widgets.monitors.pill
-        subtitle: MatusConfig.bar.widgets.monitors.pill ? "Wrap the monitor in a compact pill" : "Show the monitor without a background"
-        checked: MatusConfig.bar.widgets.monitors.pill
-        onToggled: {
-            MatusConfig.bar.widgets.monitors.pill = !MatusConfig.bar.widgets.monitors.pill;
-            MatusLogger.log("Set", "Monitor pill background: " + MatusConfig.bar.widgets.monitors.pill);
-        }
-    }
-
-    MatusToggleRow {
-        first: false
         last: true
         iconName: "percent"
         title: "Show percentage"

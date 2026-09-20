@@ -23,22 +23,19 @@ MouseArea {
         return MaterialShape.Shape.Circle;
     }
 
-    // Owns its whole-widget background pill — never merge
-    property string widgetStyle: "none"
-
     // Same content breathing room the old base shell provided
     readonly property int padH: Math.round(Theming.spacingSm * Theming.paddingMultiplier)
 
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     implicitWidth: childrenRect.width + padH * 2
-    implicitHeight: childrenRect.height
+    implicitHeight: Theming.barPillHeight
     width: implicitWidth
     height: implicitHeight
 
     onClicked: MatusOverlays.toggleDashboard("weather", root)
 
-    // Whole-widget background pill. Asymmetric padding:
+    // Icon pill + temperature text. Asymmetric padding:
     // the icon side has less padding than the text side
     Item {
         readonly property bool iconRight: MatusConfig.services.weather.iconSide === "right"
@@ -47,17 +44,8 @@ MouseArea {
 
         x: root.padH
         width: implicitWidth
-        height: implicitHeight
+        height: parent.height
         implicitWidth: weatherRow.implicitWidth + padLeft + padRight
-        implicitHeight: 32 * Theming.paddingMultiplier // slightly larger than bar pill
-
-        // Shared chrome — background pill + hover/press state layer (no ripple)
-        MatusBarChrome {
-            anchors.fill: parent
-            hovered: root.containsMouse
-            pressed: root.containsPress
-            rippleEnabled: false
-        }
 
         RowLayout {
             id: weatherRow

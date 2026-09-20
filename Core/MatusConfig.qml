@@ -50,10 +50,6 @@ Item {
             w.clock.style = c.style;
             moved = true;
         }
-        if (w.clock.pillBackground === false && c.pillBackground !== false) {
-            w.clock.pillBackground = c.pillBackground;
-            moved = true;
-        }
         if (w.clock.pillSide === "right" && c.pillSide !== "right") {
             w.clock.pillSide = c.pillSide;
             moved = true;
@@ -91,10 +87,6 @@ Item {
             w.monitors.ringStyle = m.ringStyle;
             moved = true;
         }
-        if (w.monitors.pill === false && m.pill !== false) {
-            w.monitors.pill = m.pill;
-            moved = true;
-        }
         if (w.monitors.cpuWarningThreshold === 90 && m.cpuWarningThreshold !== 90) {
             w.monitors.cpuWarningThreshold = m.cpuWarningThreshold;
             moved = true;
@@ -128,10 +120,6 @@ Item {
             moved = true;
         }
         const v = visualiser;
-        if (w.audioVisualiser.pillEnabled === true && v.pillEnabled !== true) {
-            w.audioVisualiser.pillEnabled = v.pillEnabled;
-            moved = true;
-        }
         if (w.audioVisualiser.pillWidth === 104 && v.pillWidth !== 104) {
             w.audioVisualiser.pillWidth = v.pillWidth;
             moved = true;
@@ -162,6 +150,9 @@ Item {
     onConfigLoadedChanged: if (configLoaded) {
         updateHyprlandIgnoreAlpha();
         migrateLegacyBarWidgets();
+        // Retired mode coerces silently: "segmented" merged into "grouped".
+        if (bar.groupStyle === "segmented")
+            bar.groupStyle = "grouped";
     }
 
     Connections {
@@ -247,9 +238,11 @@ Item {
                 property string connectedShape: "hugging"
                 property int connectedFrameThickness: 10
                 property string autoHide: "off"
-                // Widget group mode: "pills" (today's floating pills), "grouped"
-                // (seam-merged), "segmented" (boxed + 1px border), "none" (bare)
+                // Widget group mode: "pills" (each widget its own floating pill),
+                // "grouped" (ChromeOS-style: neighbours fuse, seams flatten), "none" (bare)
                 property string groupStyle: "pills"
+                // Color role behind widget-group chrome (Theming.barGroupColor)
+                property string groupColor: "surfaceContainer"
                 property int width: 80
                 property int floatTopMargin: 0
                 property int floatRadius: 0
@@ -269,7 +262,6 @@ Item {
                         property string format: "hh:mm"
                         property bool showDate: true
                         property string style: "text"
-                        property bool pillBackground: false
                         property string pillSide: "right"
                     }
 
@@ -282,7 +274,6 @@ Item {
                         property int gpuSelection: 0
                         property bool showValue: false
                         property string ringStyle: "filled"
-                        property bool pill: false
                         property int cpuWarningThreshold: 90
                         property int memoryWarningThreshold: 95
                         property int tempWarningThreshold: 80
@@ -297,7 +288,6 @@ Item {
                     }
 
                     property JsonObject audioVisualiser: JsonObject {
-                        property bool pillEnabled: true
                         property int pillWidth: 104
                         property real pillGain: 2.0
                     }
@@ -307,7 +297,6 @@ Item {
                     property string format: "hh:mm"
                     property bool showDate: true
                     property string style: "text"
-                    property bool pillBackground: false
                     property string pillSide: "right"
                 }
 
@@ -320,7 +309,6 @@ Item {
                     property int gpuSelection: 0
                     property bool showValue: false
                     property string ringStyle: "filled"
-                    property bool pill: false
                     property int cpuWarningThreshold: 90
                     property int memoryWarningThreshold: 95
                     property int tempWarningThreshold: 80
@@ -437,7 +425,6 @@ Item {
                 property int rounding: 6
                 property int spacing: 4
                 property bool opensMediaPlayer: false
-                property bool pillEnabled: true
                 property int pillWidth: 104
                 property real pillGain: 2.0
             }

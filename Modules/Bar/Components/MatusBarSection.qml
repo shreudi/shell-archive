@@ -5,8 +5,8 @@ import qs.Core
 // The caller sets anchors (left/right/horizontalCenter) and verticalCenter.
 // bar must provide isWidgetVisible(widgetId) and getWidgetUrl(widgetId).
 // Each slot is wrapped in a MatusBarGroup; inter-group spacing follows
-// MatusConfig.bar.groupStyle (end4: positive gap, near-zero merged, negative
-// segmented overlap).
+// MatusConfig.bar.groupStyle (positive pill gap, or near-touching for the
+// fused "grouped" and bare "none" modes).
 Item {
     id: section
 
@@ -20,9 +20,9 @@ Item {
 
     // --- Layout State ---
     readonly property string groupStyle: MatusConfig.bar.groupStyle
-    // Inter-group spacing: today's pill gap, near-touching merged pills, or a
-    // 1px negative overlap so segmented borders fuse into one.
-    readonly property real groupSpacing: groupStyle === "pills" ? Theming.spacing : groupStyle === "segmented" ? -Math.round(Theming.spacingMultiplier) : Math.round(2 * Theming.spacingMultiplier)
+    // Inter-group spacing: today's pill gap, or near-touching so grouped
+    // slots fuse into one ChromeOS-style pill.
+    readonly property real groupSpacing: groupStyle === "pills" ? Theming.spacing : Math.round(2 * Theming.spacingMultiplier)
     readonly property int midIndex: Math.floor(layout.length / 2)
     readonly property bool centerPinned: pinCenterWidget && layout.length % 2 === 1 && layout.length > 0
     readonly property var leftHalf: centerPinned ? layout.slice(0, midIndex) : []
@@ -45,8 +45,12 @@ Item {
         spacing: section.groupSpacing
 
         Repeater {
+            id: normalRepeater
+
             model: section.centerPinned ? [] : section.layout
-            delegate: GroupSlot {}
+            delegate: GroupSlot {
+                runCount: normalRepeater.count
+            }
         }
     }
 
@@ -61,8 +65,12 @@ Item {
         anchors.rightMargin: section.groupSpacing
 
         Repeater {
+            id: leftRepeater
+
             model: section.leftHalf
-            delegate: GroupSlot {}
+            delegate: GroupSlot {
+                runCount: leftRepeater.count
+            }
         }
     }
 
@@ -79,7 +87,7 @@ Item {
 
             active: section.centerPinned
             source: section.centerPinned && section.bar ? section.bar.getWidgetUrl(section.layout[section.midIndex]) : ""
-            onLoaded: middleGroup.widgetStyle = item && item.hasOwnProperty("widgetStyle") ? item.widgetStyle : "auto"
+            onLoaded: middleGroup.selfChrome = item && item.hasOwnProperty("selfChrome") ? item.selfChrome : false
         }
     }
 
@@ -94,27 +102,34 @@ Item {
         anchors.leftMargin: section.groupSpacing
 
         Repeater {
+            id: rightRepeater
+
             model: section.rightHalf
-            delegate: GroupSlot {}
+            delegate: GroupSlot {
+                runCount: rightRepeater.count
+            }
         }
     }
 
-    // One group-wrapped widget slot. positionCount comes from the containing
-    // Row's child count so the same delegate serves every Repeater.
+    // One group-wrapped widget slot. runCount comes from the containing
+    // Repeater (parent.children would count the Repeater itself and break the
+    // last slot's seam test) so the same delegate serves every Repeater.
     component GroupSlot: MatusBarGroup {
         id: slot
 
         required property string modelData
         required property int index
+        // Slot count of the containing run — drives the seam radii
+        property int runCount: 1
 
         positionIndex: slot.index
-        positionCount: parent.children.length
+        positionCount: slot.runCount
         y: (parent.height - height) / 2
 
         Loader {
             active: section.bar ? section.bar.isWidgetVisible(slot.modelData) : true
             source: section.bar ? section.bar.getWidgetUrl(slot.modelData) : ""
-            onLoaded: slot.widgetStyle = item && item.hasOwnProperty("widgetStyle") ? item.widgetStyle : "auto"
+            onLoaded: slot.selfChrome = item && item.hasOwnProperty("selfChrome") ? item.selfChrome : false
         }
     }
 }

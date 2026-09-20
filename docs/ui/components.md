@@ -10,20 +10,20 @@ Bar-widget shells (`MatusBarWidget` family) and the bar popout host (`BarPopout`
 ## 1. Bar Widget Shells (`Modules/Bar/Components/`)
 
 ### 1.1 `MatusBarChrome`
-Shared dumb-visuals bar chrome: background rectangle, hover/press state layer (`MatusBarColorAnimation`-animated, `surfaceOn` × `opacityHover`/`opacityPress`), and `MatusRipple`. Never handles input — the owner (pill shell, group container, bespoke widget) feeds `hovered`/`pressed` from its own MouseArea and calls `triggerRipple(x, y)`. Per-corner radius overrides (`topLeftRadius` etc., defaulting to the uniform `radius`) exist for group seams; `borderWidth`/`borderColor` support the segmented group mode; `rippleEnabled: false` for chrome without ripple (weather, monitor, tray, group containers). Default `bgColor` = `surfaceContainer` × `appearance.layerTransparency`.
+Shared dumb-visuals bar chrome: background rectangle, hover/press state layer (`MatusBarColorAnimation`-animated, `surfaceOn` × `opacityHover`/`opacityPress`), and `MatusRipple`. Never handles input — the owner (group container, composite widget) feeds `hovered`/`pressed` from its own HoverHandler/MouseArea and calls `triggerRipple(x, y)`. Per-corner radius overrides (`topLeftRadius` etc., defaulting to the uniform `radius`) exist for group seams; `rippleEnabled: false` for chrome without ripple (group containers). Default `bgColor` = `Theming.barGroupColor` (the `bar.groupColor` role).
 
 ### 1.2 `MatusBarGroup`
-Group container wrapping **every** bar widget slot — end4 `BarGroup` port. Owns the slot's group chrome; widgets keep their own input (the group is not a MouseArea).
-*   **Resolved behavior** (via `widgetStyle` + `MatusConfig.bar.groupStyle`):
-    *   `widgetStyle: "auto"` (default) — chrome painted only in the merged modes ("grouped"/"segmented"); invisible in "pills"/"none".
-    *   `widgetStyle: "pill"` — chrome always painted (widgets that hand their visuals over).
-    *   `widgetStyle: "none"` — never painted (bespoke-chrome widgets: Clock, Weather, SystemMonitor, MediaPlayer, SystemTray, ControlCenter/PowerProfile toggles; pill-mode AudioVisualiser).
-*   **Seam algorithm** (end4): `fullRadius = height / 2`; inner edges of merged runs collapse to `midRadius` (0 when segmented), outer edges keep full; unmerged modes are all-full. Inputs: `positionIndex`/`positionCount`.
-*   **Segmented:** adds a 1px `outlineVariant` border; `MatusBarSection` overlaps groups by 1px so borders fuse.
+Group container wrapping **every** bar widget slot — end4 `BarGroup` port. Owns **all** slot chrome, derived entirely from `MatusConfig.bar.groupStyle`; widgets are content-only and never paint their own pill (the group is not a MouseArea).
+*   **Modes** (`bar.groupStyle`):
+    *   `"pills"` (default) — every slot is its own full-radius floating pill.
+    *   `"grouped"` — ChromeOS-style fusion: slots sit near-touching; a seam side facing a neighbour flattens to `midRadius`, free outer corners keep the full pill radius.
+    *   `"none"` — zero chrome, zero backgrounds.
+*   **Seam algorithm:** `fullRadius = height / 2`; inner edges of merged runs collapse to `midRadius`, outer edges keep full; unmerged modes are all-full. Inputs: `positionIndex`/`positionCount`.
+*   **Hover tint:** internal low-z `HoverHandler` feeds the chrome state layer (never shadows widget MouseAreas, gotchas §10); press feedback stays with widget ripples.
 *   Default property `content` hosts the widget (sized pass-through — zero geometry overhead in the default mode).
 
 ### 1.3 `MatusBarPillWidget`
-Pill-shaped input shell for bar widgets that own their chrome inline: shared `MatusBarChrome` + inner `RowLayout` (children land here via `contentData`, vertically centred) + MouseArea (`clicked`, `pressed(mouseX, mouseY)`). `chromeVisible: false` hides all chrome (AudioVisualiser bare mode). `padH` is public — the visualiser slot math reads it. Height fixed to `Theming.barPillHeight` so all pills stay uniformly sized.
+Pill-shaped input shell for bar widgets: inner `RowLayout` (children land here via `contentData`, vertically centred) + MouseArea (`clicked`, `pressed(mouseX, mouseY)`) + press ripple. Background/hover are the wrapping group's job (end4 model). `padH` is public — the visualiser slot math reads it. Height fixed to `Theming.barPillHeight` so all pills stay uniformly sized.
 
 ### 1.4 `MatusBarIconWidget`
 Icon-only bar widget extending `MatusIconButton` with preset bar icon dimensions (`buttonSize: iconCircleSize * 0.82`, `iconSize: fontSizeNormal`, Cookie9Sided rest/morph, primary-tinted colors). Used by ThemeToggle, IdleToggle, WallpaperToggle, PowerMenuToggle, ColorPicker, and (since the group refactor) SettingsToggle + NotificationToggle — they set `active`/`leapOnActiveHover` at the use site; NotificationToggle's count badge is a child item. No additional properties beyond `MatusIconButton`.

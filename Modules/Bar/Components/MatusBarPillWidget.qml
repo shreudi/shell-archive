@@ -1,18 +1,16 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Components.Visual
 
-// Pill-shaped bar widget shell: shared chrome (background, hover/press state
-// layer, ripple) + MouseArea. Children land in an inner RowLayout so items
-// with varying font sizes stay vertically centred.
+// Pill-shaped bar widget shell: MouseArea + inner RowLayout + press ripple.
+// Slot background and hover tint are the wrapping group's job (end4 model).
 Item {
     id: root
 
     // --- Public API ---
     // Child items are placed directly into the inner RowLayout.
     default property alias contentData: rowLayout.data
-    // When false, background / hover overlay / ripple are hidden (content-only widget).
-    property bool chromeVisible: true
 
     // --- Layout ---
     // Horizontal breathing room; the visualiser slot math reads this.
@@ -27,15 +25,6 @@ Item {
     implicitHeight: Theming.barPillHeight
     Layout.alignment: Qt.AlignVCenter
 
-    MatusBarChrome {
-        id: chrome
-
-        visible: root.chromeVisible
-        anchors.fill: parent
-        hovered: ma.containsMouse
-        pressed: ma.containsPress
-    }
-
     // Inner layout — children land here via contentData alias
     RowLayout {
         id: rowLayout
@@ -45,6 +34,13 @@ Item {
         z: 1
     }
 
+    MatusRipple {
+        id: ripple
+
+        anchors.fill: parent
+        cornerRadius: Theming.radiusPill
+    }
+
     MouseArea {
         id: ma
 
@@ -52,7 +48,7 @@ Item {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onPressed: function (mouse) {
-            chrome.triggerRipple(mouse.x, mouse.y);
+            ripple.triggerRipple(mouse.x, mouse.y);
             root.pressed(mouse.x, mouse.y);
         }
         onClicked: root.clicked()

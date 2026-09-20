@@ -23,38 +23,25 @@ MouseArea {
     readonly property color tempAccent: tempWarning ? Theming.error : Theming.primary
     readonly property color gpuAccent: gpuWarning ? Theming.error : Theming.surfaceOn
     readonly property color gpuTempAccent: gpuTempWarning ? Theming.error : Theming.primary
-    readonly property bool pill: MatusConfig.bar.widgets.monitors.pill
-    readonly property real ringScale: pill ? 0.90 : 1
-    readonly property int pillPadH: Math.round(10 * Theming.paddingMultiplier)
-    readonly property int pillPadV: Math.round(5 * Theming.paddingMultiplier)
 
-    // Draws its own optional config pill — never merge
-    property string widgetStyle: "none"
-
-    // Same content breathing room the old base shell provided
+    // Content breathing room — the slot pill is painted by the group chrome
     readonly property int padH: Math.round(Theming.spacingSm * Theming.paddingMultiplier)
 
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     implicitWidth: childrenRect.width + padH * 2
-    implicitHeight: childrenRect.height
+    implicitHeight: Theming.barPillHeight
     width: implicitWidth
     height: implicitHeight
 
     onClicked: MatusOverlays.toggleSystemMonitor()
 
-    // Pill frame (only visible if pill mode is enabled)
     Item {
         x: root.padH
+        anchors.verticalCenter: parent.verticalCenter
 
-        implicitWidth: slotsRow.implicitWidth + (root.pill ? root.pillPadH * 2 : 0)
-        implicitHeight: slotsRow.implicitHeight + (root.pill ? root.pillPadV * 2 : 0)
-
-        MatusBarChrome {
-            anchors.fill: parent
-            visible: root.pill
-            rippleEnabled: false
-        }
+        implicitWidth: slotsRow.implicitWidth
+        implicitHeight: slotsRow.implicitHeight
 
         // Resource monitor slots — rings plus optional percentage readouts.
         // The disk ring was retired when GPU metrics landed; MatusResourceService
@@ -224,7 +211,7 @@ MouseArea {
         property color accent: Theming.primary
 
         // --- Geometry ---
-        readonly property real ringSize: Math.round(Theming.iconCircleSize * 0.82 * root.ringScale)
+        readonly property real ringSize: Math.round(Theming.iconCircleSize * 0.82)
         readonly property real lineWidth: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
         readonly property real arcRadius: ringSize / 2 - lineWidth / 2 - 0.5
         readonly property real center: ringSize / 2
@@ -300,7 +287,7 @@ MouseArea {
         property color accent: Theming.primary
 
         // --- Geometry ---
-        readonly property real ringSize: Math.round(Theming.iconCircleSize * 0.82 * root.ringScale) // match matus bar icon widget size
+        readonly property real ringSize: Math.round(Theming.iconCircleSize * 0.82) // match matus bar icon widget size
         readonly property real lineWidth: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
         readonly property real arcRadius: ringSize / 2 - lineWidth / 2 - 0.5
         readonly property real center: ringSize / 2

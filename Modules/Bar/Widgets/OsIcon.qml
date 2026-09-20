@@ -23,7 +23,7 @@ MouseArea {
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     implicitWidth: childrenRect.width + padH * 2
-    implicitHeight: childrenRect.height
+    implicitHeight: Theming.barPillHeight
     width: implicitWidth
     height: implicitHeight
 
@@ -33,6 +33,7 @@ MouseArea {
         x: root.padH
         width: root.iconSize
         height: root.iconSize
+        anchors.verticalCenter: parent.verticalCenter
 
         // Auto mode: distro icon tinted to theme color.
         Item {

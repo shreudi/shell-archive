@@ -114,6 +114,42 @@ Column {
     // --- Internal State ---
     property string expandedSection: ""
 
+    // Color roles offered for bar widget-group chrome (Theming.barGroupColor)
+    readonly property var groupColorRoles: [
+        {
+            "text": "Surface",
+            "value": "surfaceContainer"
+        },
+        {
+            "text": "Surface low",
+            "value": "surfaceContainerLow"
+        },
+        {
+            "text": "Surface high",
+            "value": "surfaceContainerHigh"
+        },
+        {
+            "text": "Surface highest",
+            "value": "surfaceContainerHighest"
+        },
+        {
+            "text": "Surface variant",
+            "value": "surfaceVariant"
+        },
+        {
+            "text": "Primary",
+            "value": "primaryContainer"
+        },
+        {
+            "text": "Secondary",
+            "value": "secondaryContainer"
+        },
+        {
+            "text": "Tertiary",
+            "value": "tertiaryContainer"
+        }
+    ]
+
     readonly property bool barHeightStepperLast: !barWidthStepper.visible && !barTopMarginStepper.visible && !barBottomMarginStepper.visible && !barFloatRadiusStepper.visible
     readonly property bool barWidthStepperLast: !barTopMarginStepper.visible && !barBottomMarginStepper.visible && !barFloatRadiusStepper.visible
 
@@ -384,17 +420,42 @@ Column {
         iconName: "workspaces"
         title: "Widget grouping"
         active: MatusConfig.bar.groupStyle !== "pills"
-        subtitle: MatusConfig.bar.groupStyle === "grouped" ? "Adjacent widgets merge into one pill" : MatusConfig.bar.groupStyle === "segmented" ? "Boxed segments with a thin border" : MatusConfig.bar.groupStyle === "none" ? "No widget backgrounds, hover feedback only" : "Each widget is its own floating pill"
+        subtitle: MatusConfig.bar.groupStyle === "grouped" ? "Neighbouring widgets fuse, ChromeOS style" : MatusConfig.bar.groupStyle === "none" ? "No widget backgrounds at all" : "Each widget is its own floating pill"
 
         rightChildren: [
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Pills", "Grouped", "Segmented", "None"]
-                currentIndex: MatusConfig.bar.groupStyle === "grouped" ? 1 : MatusConfig.bar.groupStyle === "segmented" ? 2 : MatusConfig.bar.groupStyle === "none" ? 3 : 0
+                model: ["Pills", "Grouped", "None"]
+                currentIndex: MatusConfig.bar.groupStyle === "grouped" ? 1 : MatusConfig.bar.groupStyle === "none" ? 2 : 0
                 onSelected: function (index) {
-                    const style = index === 1 ? "grouped" : index === 2 ? "segmented" : index === 3 ? "none" : "pills";
+                    const style = index === 1 ? "grouped" : index === 2 ? "none" : "pills";
                     MatusConfig.bar.groupStyle = style;
                     MatusLogger.log("Set", "Bar group style: " + style);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        first: false
+        last: false
+        interactive: false
+        iconName: "palette"
+        title: "Group color"
+        active: MatusConfig.bar.groupColor !== "surfaceContainer"
+        subtitle: "Color role behind widget group pills"
+
+        rightChildren: [
+            MatusSplitButton {
+                mode: MatusSplitButton.Mode.TextOnly
+                model: root.groupColorRoles
+                currentIndex: {
+                    const idx = root.groupColorRoles.findIndex(role => role.value === MatusConfig.bar.groupColor);
+                    return idx >= 0 ? idx : 0;
+                }
+                onSelected: function (index) {
+                    MatusConfig.bar.groupColor = root.groupColorRoles[index].value;
+                    MatusLogger.log("Set", "Bar group color: " + MatusConfig.bar.groupColor);
                 }
             }
         ]

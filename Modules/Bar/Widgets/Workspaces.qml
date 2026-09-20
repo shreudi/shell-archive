@@ -15,8 +15,8 @@ Item {
     // --- Layout Scale State ---
     readonly property real s: Theming.paddingMultiplier
     readonly property real fs: Theming.fontMultiplier
-    readonly property int pillPadH: Math.round(16 * s)
-    readonly property int pillPadV: Math.round(8 * s)
+    // Content breathing room — the slot pill is painted by the group chrome
+    readonly property int padH: Math.round(16 * s)
 
     // --- Workspace Data ---
     // Workspaces are keyed by name
@@ -59,15 +59,8 @@ Item {
         anchors.fill: parent
         visible: MatusConfig.appearance.wsStyle === "gnome"
 
-        implicitWidth: row.implicitWidth + pillPadH * 2
-        implicitHeight: row.implicitHeight + pillPadV * 2
-
-        // Pill background fill
-        Rectangle {
-            anchors.fill: parent
-            radius: Theming.radiusPill
-            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
-        }
+        implicitWidth: row.implicitWidth + padH * 2
+        implicitHeight: Theming.barPillHeight
 
         // Workspace dots row
         RowLayout {
