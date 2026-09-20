@@ -249,30 +249,30 @@ The hover hitboxes add `activePopups === 0` so that when a popup (tray menu, Con
 
 | Config Key | Type | Default | Mode Constraint | Description |
 |---|---|---|---|---|
-| `barMode` | `string` | `"connected"` | — | Layout mode (`"float"` = floating capsule, `"connected"` = merges with frame ring) |
+| `barMode` | `string` | `"float"` | — | Layout mode (`"float"` = floating capsule, `"connected"` = merges with frame ring) |
 | `barConnectedShape` | `string` | `"hugging"` | Connected | Bar silhouette in connected mode (`"waterdrop"` / `"hugging"`) |
-| `barHeight` | `int` | `36` | — | Core bar inner height |
-| `barPillHeight` | `int` | `34` | — | Bar widget pill inner height |
-| `barIconButtonSize` | `int` | `32` | — | Standalone bar icon button diameter |
-| `barWidth` | `int` | `60` | Float, Connected/Waterdrop | Bar width as % of screen |
-| `barFloatTopMargin` | `int` | `0` | Float | Outer top margin |
+| `barHeight` | `int` | `40` | — | Core bar inner height |
+| `barPillHeight` | `int` | `32` | — | Bar widget pill inner height |
+| `barIconButtonSize` | `int` | `30` | — | Standalone bar icon button diameter |
+| `barWidth` | `int` | `88` | Float, Connected/Waterdrop | Bar width as % of screen |
+| `barFloatTopMargin` | `int` | `16` | Float | Outer top margin |
 | `barFloatBottomMargin`| `int` | `0` | Float | Gap between bar and windows |
-| `barFloatRadius` | `int` | `0` | Float | Corner rounding radius |
+| `barFloatRadius` | `int` | `16` | Float | Corner rounding radius |
 | `barGroupStyle` | `string` | `"pills"` | — | Widget group mode (`"pills"` = each widget its own floating pill, `"segmented"` = ChromeOS-style fusion with flattened seams, `"none"` = bare) — see §2.5 |
-| `barGroupColor` | `string` | `"surfaceContainer"` | — | Color role behind widget-group chrome (`surfaceContainer*` tiers, `surfaceVariant`, `primaryContainer`, `secondaryContainer`, `tertiaryContainer`) |
-| `barGroupPillSpacing` | `int` | `8` | Pills | Inter-widget spacing in pills mode |
+| `barGroupColor` | `string` | `"primaryContainer"` | — | Color role behind widget-group chrome (`surfaceContainer*` tiers, `surfaceVariant`, `primaryContainer`, `secondaryContainer`, `tertiaryContainer`) |
+| `barGroupPillSpacing` | `int` | `6` | Pills | Inter-widget spacing in pills mode |
 | `barGroupNoneSpacing` | `int` | `4` | None | Inter-widget spacing in unstyled mode |
 | `wsStyle` | `string` | `"material"` | — | Workspace indicator style (`"gnome"` / `"material"`) |
-| `widgets.clock.format` | `string` | `"hh:mm"` | — | Clock time format preset (`"hh:mm"` = 24h, `"h:mm ap"` = 12h am/pm, `"h:mm AP"` = 12h AM/PM). Legacy `bar.clock.format` is read-through migrated |
+| `widgets.clock.format` | `string` | `"hh:mm"` | — | Clock time format preset (`"hh:mm"` = 24h, `"h:mm ap"` = 12h am/pm, `"h:mm AP"` = 12h AM/PM) |
 | `widgets.clock.showDate` | `bool` | `true` | — | Show the date string before the time in the clock widget |
-| `widgets.clock.style` | `string` | `"text"` | — | Clock widget form (`"text"` = plain, `"material"` = end4-style pill form, `"pixel"` = Google Pixel style overlapping Titan One digits) |
-| `widgets.clock.pillSide` | `string` | `"right"` | Material | Side of the time pill relative to the date (`"left"`/`"right"`) |
-| `widgets.monitors.*` | `—` | — | — | System monitor options (`showCpu`, `showMemory`, `showTemp`, `showGpu`, `showGpuTemp`, `gpuSelection`, `showValue`, `ringStyle`, `*WarningThreshold`) — same semantics as the legacy `bar.monitors.*` keys, which are read-through migrated |
-| `widgets.tray.compact` | `bool` | `true` | — | Hide tray icons behind toggle arrow (legacy `bar.trayCompact`) |
-| `widgets.tray.clickExpand` | `bool` | `false` | — | Expand tray on click instead of hover, compact mode only (legacy `bar.trayClickExpand`) |
-| `widgets.tray.iconStyle` | `int` | `0` | — | Tray icon style (0=Normal, 1=Tint, 2=Monochrome) (legacy `bar.trayIconStyle`) |
-| `widgets.audioVisualiser.pillWidth` | `int` | `104` | — | Visualiser slot width (legacy `visualiser.pillWidth`) |
-| `widgets.audioVisualiser.pillGain` | `real` | `2.0` | — | Visualiser pill bar gain (legacy `visualiser.pillGain`) |
+| `widgets.clock.style` | `string` | `"material"` | — | Clock widget form (`"text"` = plain, `"material"` = end4-style pill form, `"pixel"` = Google Pixel style overlapping Titan One digits) |
+| `widgets.clock.pillSide` | `string` | `"left"` | Material | Side of the time pill relative to the date (`"left"`/`"right"`) |
+| `widgets.monitors.*` | `—` | — | — | System monitor options (`showCpu`, `showMemory`, `showTemp`, `showGpu`, `showGpuTemp`, `gpuSelection`, `showValue`, `ringStyle`, `*WarningThreshold`) |
+| `widgets.tray.compact` | `bool` | `true` | — | Hide tray icons behind toggle arrow |
+| `widgets.tray.clickExpand` | `bool` | `false` | — | Expand tray on click instead of hover, compact mode only |
+| `widgets.tray.iconStyle` | `int` | `0` | — | Tray icon style (0=Normal, 1=Tint, 2=Monochrome) |
+| `widgets.audioVisualiser.pillWidth` | `int` | `104` | — | Visualiser slot width |
+| `widgets.audioVisualiser.pillGain` | `real` | `2.0` | — | Visualiser pill bar gain |
 | `screenCornerMode`    | `int`  | `2`     | — | Bezel rounding mode (0=Off, 1=Always, 2=Auto) |
 | `screenCornerRadius`  | `int`  | `23`    | — | Bezel curve radius |
 | `dockEnabled`         | `bool` | `true`  | — | Show/hide the dock widget |
@@ -281,4 +281,4 @@ The hover hitboxes add `activePopups === 0` so that when a popup (tray menu, Con
 | `dockIconStyle`       | `int`  | `0`     | — | Dock icon style (0=Normal, 1=Tint, 2=Monochrome) |
 | `popoutMode`         | `string` | `"connected"` | — | Widget popout mode (`"float"` = popouts float below bar, `"connected"` = popouts emerge from bar edge) |
 | `blurEnabled`         | `bool` | `true`  | — | Hyprland blur on matushell layer surfaces |
-| `barAutoHide`         | `string` | `"off"` | — | Bar auto-hide mode (`"off"` = always visible, `"always"` = slide up and reveal on hover, `"smart"` = hide only when a window/special workspace is present) |
+| `barAutoHide`         | `string` | `"smart"` | — | Bar auto-hide mode (`"off"` = always visible, `"always"` = slide up and reveal on hover, `"smart"` = hide only when a window/special workspace is present) |
