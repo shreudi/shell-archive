@@ -253,6 +253,7 @@ The hover hitboxes add `activePopups === 0` so that when a popup (tray menu, Con
 | `barConnectedShape` | `string` | `"hugging"` | Connected | Bar silhouette in connected mode (`"waterdrop"` / `"hugging"`) |
 | `barHeight` | `int` | `36` | — | Core bar inner height |
 | `barPillHeight` | `int` | `34` | — | Bar widget pill inner height |
+| `barIconButtonSize` | `int` | `32` | — | Standalone bar icon button diameter |
 | `barWidth` | `int` | `60` | Float, Connected/Waterdrop | Bar width as % of screen |
 | `barFloatTopMargin` | `int` | `0` | Float | Outer top margin |
 | `barFloatBottomMargin`| `int` | `0` | Float | Gap between bar and windows |

@@ -16,8 +16,7 @@ MatusIconButton {
     readonly property int padH: MatusConfig.bar.groupStyle === "none" ? Math.round(Theming.spacingSm * Theming.paddingMultiplier) : 0
     readonly property bool selfChrome: true
 
-    // size is slightly smaller when ungrouped
-    buttonSize: root.ungrouped ? Math.round(Theming.iconCircleSize * 0.82) : Math.round(Theming.iconCircleSize * 0.88)
+    buttonSize: Math.round(MatusConfig.bar.iconButtonSize * Theming.paddingMultiplier)
     iconSize: Theming.fontSizeNormal
     restShape: MaterialShape.Shape.Cookie9Sided
     morphShape: MaterialShape.Shape.Cookie9Sided
@@ -31,4 +30,5 @@ MatusIconButton {
     width: buttonSize + root.padH * 2
     implicitWidth: width
     height: root.grouped ? Theming.barPillHeight : buttonSize
+    implicitHeight: height
 }

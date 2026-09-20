@@ -127,6 +127,7 @@ Item {
             property JsonObject bar: JsonObject {
                 property int height: 38
                 property int pillHeight: 34
+                property int iconButtonSize: 32
                 property int groupPillSpacing: 8
                 property int groupNoneSpacing: 4
                 property string mode: "connected"

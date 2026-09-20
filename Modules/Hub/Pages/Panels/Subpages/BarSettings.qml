@@ -481,6 +481,25 @@ Column {
     }
 
     MatusStepperRow {
+        id: iconButtonSizeStepper
+
+        first: false
+        last: false
+        title: "Icon button size"
+        subtitle: "Diameter of standalone bar icon buttons"
+        iconName: "circle"
+        value: MatusConfig.bar.iconButtonSize
+        from: 20
+        to: 45
+        stepSize: 1
+        suffix: " px"
+        onValueModified: function (newValue) {
+            MatusConfig.bar.iconButtonSize = newValue;
+            MatusLogger.log("Set", "Bar icon button size: " + newValue + "px");
+        }
+    }
+
+    MatusStepperRow {
         id: groupPillSpacingStepper
 
         visible: MatusConfig.bar.groupStyle === "pills"
