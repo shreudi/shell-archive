@@ -270,12 +270,17 @@ MouseArea {
         id: pixelForm
 
         Item {
-            implicitWidth: pixelRow.implicitWidth
+            // Wide horizontal breathing room — the large Titan digits need it
+            readonly property int hPad: Math.round(8 * Theming.paddingMultiplier)
+
+            implicitWidth: pixelRow.implicitWidth + hPad * 2
             // Slightly larger than the bar pill in pill mode only — grouped/none slots stay uniform
             implicitHeight: MatusConfig.bar.groupStyle === "pills" ? Math.round(34 * Theming.paddingMultiplier) : Theming.barPillHeight
 
             RowLayout {
                 id: pixelRow
+
+                x: parent.hPad
 
                 // Optical lift — Titan One digits read slightly low at dead center
                 anchors.verticalCenter: parent.verticalCenter
