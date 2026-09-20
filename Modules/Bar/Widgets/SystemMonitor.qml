@@ -13,17 +13,17 @@ MouseArea {
     id: root
 
     // --- Local State ---
-    readonly property bool cpuWarning: MatusResourceService.cpuUsage >= MatusConfig.bar.monitors.cpuWarningThreshold
-    readonly property bool memoryWarning: MatusResourceService.memUsage >= MatusConfig.bar.monitors.memoryWarningThreshold
-    readonly property bool tempWarning: MatusResourceService.cpuTemp >= MatusConfig.bar.monitors.tempWarningThreshold
-    readonly property bool gpuWarning: MatusGpuService.gpuUsage >= MatusConfig.bar.monitors.gpuWarningThreshold
-    readonly property bool gpuTempWarning: MatusGpuService.gpuTemp >= MatusConfig.bar.monitors.gpuTempWarningThreshold
+    readonly property bool cpuWarning: MatusResourceService.cpuUsage >= MatusConfig.bar.widgets.monitors.cpuWarningThreshold
+    readonly property bool memoryWarning: MatusResourceService.memUsage >= MatusConfig.bar.widgets.monitors.memoryWarningThreshold
+    readonly property bool tempWarning: MatusResourceService.cpuTemp >= MatusConfig.bar.widgets.monitors.tempWarningThreshold
+    readonly property bool gpuWarning: MatusGpuService.gpuUsage >= MatusConfig.bar.widgets.monitors.gpuWarningThreshold
+    readonly property bool gpuTempWarning: MatusGpuService.gpuTemp >= MatusConfig.bar.widgets.monitors.gpuTempWarningThreshold
     readonly property color cpuAccent: cpuWarning ? Theming.error : Theming.primary
     readonly property color memoryAccent: memoryWarning ? Theming.error : Theming.surfaceOn
     readonly property color tempAccent: tempWarning ? Theming.error : Theming.primary
     readonly property color gpuAccent: gpuWarning ? Theming.error : Theming.surfaceOn
     readonly property color gpuTempAccent: gpuTempWarning ? Theming.error : Theming.primary
-    readonly property bool pill: MatusConfig.bar.monitors.pill
+    readonly property bool pill: MatusConfig.bar.widgets.monitors.pill
     readonly property real ringScale: pill ? 0.90 : 1
     readonly property int pillPadH: Math.round(10 * Theming.paddingMultiplier)
     readonly property int pillPadV: Math.round(5 * Theming.paddingMultiplier)
@@ -67,7 +67,7 @@ MouseArea {
 
             MonitorSlot {
                 slotIndex: 0
-                shown: MatusConfig.bar.monitors.showCpu
+                shown: MatusConfig.bar.widgets.monitors.showCpu
                 value: MatusResourceService.cpuUsage / 100
                 iconName: "memory"
                 accent: root.cpuAccent
@@ -75,7 +75,7 @@ MouseArea {
 
             MonitorSlot {
                 slotIndex: 1
-                shown: MatusConfig.bar.monitors.showMemory
+                shown: MatusConfig.bar.widgets.monitors.showMemory
                 value: MatusResourceService.memUsage / 100
                 iconName: "memory_alt"
                 accent: root.memoryAccent
@@ -83,7 +83,7 @@ MouseArea {
 
             MonitorSlot {
                 slotIndex: 2
-                shown: MatusConfig.bar.monitors.showTemp
+                shown: MatusConfig.bar.widgets.monitors.showTemp
                 value: MatusResourceService.cpuTemp / 100
                 iconName: "thermostat"
                 accent: root.tempAccent
@@ -92,7 +92,7 @@ MouseArea {
 
             MonitorSlot {
                 slotIndex: 3
-                shown: MatusConfig.bar.monitors.showGpu
+                shown: MatusConfig.bar.widgets.monitors.showGpu
                 value: MatusGpuService.gpuUsage / 100
                 iconName: "developer_board"
                 accent: root.gpuAccent
@@ -100,7 +100,7 @@ MouseArea {
 
             MonitorSlot {
                 slotIndex: 4
-                shown: MatusConfig.bar.monitors.showGpuTemp
+                shown: MatusConfig.bar.widgets.monitors.showGpuTemp
                 value: MatusGpuService.gpuTemp / 100
                 iconName: "device_thermostat"
                 accent: root.gpuTempAccent
@@ -157,11 +157,11 @@ MouseArea {
 
         Loader {
             active: slot.shown
-            sourceComponent: MatusConfig.bar.monitors.ringStyle === "outline" ? outlineComp : filledComp
+            sourceComponent: MatusConfig.bar.widgets.monitors.ringStyle === "outline" ? outlineComp : filledComp
         }
 
         Text {
-            visible: MatusConfig.bar.monitors.showValue
+            visible: MatusConfig.bar.widgets.monitors.showValue
             text: Math.round(slot.value * 100) + slot.labelSuffix
             color: slot.accent
             font.family: Theming.fontFamily

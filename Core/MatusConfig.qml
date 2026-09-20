@@ -29,6 +29,121 @@ Item {
 
     signal configReloadedExternally
 
+    // --- Legacy Key Migration ---
+
+    // Read-through: a legacy flat key moves into bar.widgets.<id> only while
+    // the new key still sits at its default (i.e. was never written). One
+    // warn when anything actually moved; idempotent across boots.
+    function migrateLegacyBarWidgets() {
+        let moved = false;
+        const w = bar.widgets;
+        const c = bar.clock;
+        if (w.clock.format === "hh:mm" && c.format !== "hh:mm") {
+            w.clock.format = c.format;
+            moved = true;
+        }
+        if (w.clock.showDate === true && c.showDate !== true) {
+            w.clock.showDate = c.showDate;
+            moved = true;
+        }
+        if (w.clock.style === "text" && c.style !== "text") {
+            w.clock.style = c.style;
+            moved = true;
+        }
+        if (w.clock.pillBackground === false && c.pillBackground !== false) {
+            w.clock.pillBackground = c.pillBackground;
+            moved = true;
+        }
+        if (w.clock.pillSide === "right" && c.pillSide !== "right") {
+            w.clock.pillSide = c.pillSide;
+            moved = true;
+        }
+        const m = bar.monitors;
+        if (w.monitors.showCpu === true && m.showCpu !== true) {
+            w.monitors.showCpu = m.showCpu;
+            moved = true;
+        }
+        if (w.monitors.showMemory === true && m.showMemory !== true) {
+            w.monitors.showMemory = m.showMemory;
+            moved = true;
+        }
+        if (w.monitors.showTemp === false && m.showTemp !== false) {
+            w.monitors.showTemp = m.showTemp;
+            moved = true;
+        }
+        if (w.monitors.showGpu === true && m.showGpu !== true) {
+            w.monitors.showGpu = m.showGpu;
+            moved = true;
+        }
+        if (w.monitors.showGpuTemp === true && m.showGpuTemp !== true) {
+            w.monitors.showGpuTemp = m.showGpuTemp;
+            moved = true;
+        }
+        if (w.monitors.gpuSelection === 0 && m.gpuSelection !== 0) {
+            w.monitors.gpuSelection = m.gpuSelection;
+            moved = true;
+        }
+        if (w.monitors.showValue === false && m.showValue !== false) {
+            w.monitors.showValue = m.showValue;
+            moved = true;
+        }
+        if (w.monitors.ringStyle === "filled" && m.ringStyle !== "filled") {
+            w.monitors.ringStyle = m.ringStyle;
+            moved = true;
+        }
+        if (w.monitors.pill === false && m.pill !== false) {
+            w.monitors.pill = m.pill;
+            moved = true;
+        }
+        if (w.monitors.cpuWarningThreshold === 90 && m.cpuWarningThreshold !== 90) {
+            w.monitors.cpuWarningThreshold = m.cpuWarningThreshold;
+            moved = true;
+        }
+        if (w.monitors.memoryWarningThreshold === 95 && m.memoryWarningThreshold !== 95) {
+            w.monitors.memoryWarningThreshold = m.memoryWarningThreshold;
+            moved = true;
+        }
+        if (w.monitors.tempWarningThreshold === 80 && m.tempWarningThreshold !== 80) {
+            w.monitors.tempWarningThreshold = m.tempWarningThreshold;
+            moved = true;
+        }
+        if (w.monitors.gpuWarningThreshold === 90 && m.gpuWarningThreshold !== 90) {
+            w.monitors.gpuWarningThreshold = m.gpuWarningThreshold;
+            moved = true;
+        }
+        if (w.monitors.gpuTempWarningThreshold === 80 && m.gpuTempWarningThreshold !== 80) {
+            w.monitors.gpuTempWarningThreshold = m.gpuTempWarningThreshold;
+            moved = true;
+        }
+        if (w.tray.compact === true && bar.trayCompact !== true) {
+            w.tray.compact = bar.trayCompact;
+            moved = true;
+        }
+        if (w.tray.clickExpand === false && bar.trayClickExpand !== false) {
+            w.tray.clickExpand = bar.trayClickExpand;
+            moved = true;
+        }
+        if (w.tray.iconStyle === 0 && bar.trayIconStyle !== 0) {
+            w.tray.iconStyle = bar.trayIconStyle;
+            moved = true;
+        }
+        const v = visualiser;
+        if (w.audioVisualiser.pillEnabled === true && v.pillEnabled !== true) {
+            w.audioVisualiser.pillEnabled = v.pillEnabled;
+            moved = true;
+        }
+        if (w.audioVisualiser.pillWidth === 104 && v.pillWidth !== 104) {
+            w.audioVisualiser.pillWidth = v.pillWidth;
+            moved = true;
+        }
+        if (w.audioVisualiser.pillGain === 2.0 && v.pillGain !== 2.0) {
+            w.audioVisualiser.pillGain = v.pillGain;
+            moved = true;
+        }
+        if (moved)
+            MatusLogger.warn("Cfg", "Migrated legacy bar.clock/bar.monitors/bar.tray/visualiser.pill keys to bar.widgets.<id> — legacy values are now ignored, edit bar.widgets.* instead");
+    }
+
     // --- Dynamic Hyprland Layer Rules ---
 
     function updateHyprlandIgnoreAlpha() {
@@ -44,8 +159,10 @@ Item {
         Quickshell.execDetached(["hyprctl", "eval", luaScript]);
     }
 
-    onConfigLoadedChanged: if (configLoaded)
-        updateHyprlandIgnoreAlpha()
+    onConfigLoadedChanged: if (configLoaded) {
+        updateHyprlandIgnoreAlpha();
+        migrateLegacyBarWidgets();
+    }
 
     Connections {
         function onRawEvent(event) {
@@ -143,6 +260,48 @@ Item {
                 property var leftLayout: ["osIcon", "workspaces", "verticalSpacer", "mediaPlayer", "settingsToggle", "wallpaperToggle", "colorPicker"]
                 property var middleLayout: ["audioVisualiser", "clock", "audioVisualiser"]
                 property var rightLayout: ["systemTray", "dotSpacer", "systemMonitor", "dotSpacer", "controlCenterToggle", "powerProfileToggle", "notificationToggle"]
+
+                // Structured per-widget config map. Legacy flat keys (bar.clock.*,
+                // bar.monitors.*, bar.tray*, visualiser.pill*) are read-through
+                // migrated once on load; Hub writes only these.
+                property JsonObject widgets: JsonObject {
+                    property JsonObject clock: JsonObject {
+                        property string format: "hh:mm"
+                        property bool showDate: true
+                        property string style: "text"
+                        property bool pillBackground: false
+                        property string pillSide: "right"
+                    }
+
+                    property JsonObject monitors: JsonObject {
+                        property bool showCpu: true
+                        property bool showMemory: true
+                        property bool showTemp: false
+                        property bool showGpu: true
+                        property bool showGpuTemp: true
+                        property int gpuSelection: 0
+                        property bool showValue: false
+                        property string ringStyle: "filled"
+                        property bool pill: false
+                        property int cpuWarningThreshold: 90
+                        property int memoryWarningThreshold: 95
+                        property int tempWarningThreshold: 80
+                        property int gpuWarningThreshold: 90
+                        property int gpuTempWarningThreshold: 80
+                    }
+
+                    property JsonObject tray: JsonObject {
+                        property bool compact: true
+                        property bool clickExpand: false
+                        property int iconStyle: 0
+                    }
+
+                    property JsonObject audioVisualiser: JsonObject {
+                        property bool pillEnabled: true
+                        property int pillWidth: 104
+                        property real pillGain: 2.0
+                    }
+                }
 
                 property JsonObject clock: JsonObject {
                     property string format: "hh:mm"

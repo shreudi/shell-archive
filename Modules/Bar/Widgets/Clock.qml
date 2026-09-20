@@ -12,7 +12,7 @@ MouseArea {
 
     // Fixed display formats — intentionally not user-configurable; only the
     // clockFormat preset (hh:mm / h:mm ap / h:mm AP) is selectable.
-    readonly property string timeString: Qt.formatTime(systemClock.date, MatusConfig.bar.clock.format)
+    readonly property string timeString: Qt.formatTime(systemClock.date, MatusConfig.bar.widgets.clock.format)
     readonly property string dateString: Qt.formatDate(systemClock.date, "ddd, MMM d")
 
     // Material form splits the meridian out of the formatted string so the
@@ -28,7 +28,7 @@ MouseArea {
 
     // Pixel form: leading-zero digit pairs from the hour/minute, honoring the
     // clockFormat preset (12h converts the hour)
-    readonly property bool is12Hour: MatusConfig.bar.clock.format.toLowerCase().indexOf("ap") !== -1
+    readonly property bool is12Hour: MatusConfig.bar.widgets.clock.format.toLowerCase().indexOf("ap") !== -1
     readonly property string hourDigits: {
         let h = systemClock.date.getHours();
         if (is12Hour) {
@@ -65,7 +65,7 @@ MouseArea {
     Loader {
         x: root.padH
 
-        sourceComponent: MatusConfig.bar.clock.style === "material" ? materialForm : MatusConfig.bar.clock.style === "pixel" ? pixelForm : textForm
+        sourceComponent: MatusConfig.bar.widgets.clock.style === "material" ? materialForm : MatusConfig.bar.widgets.clock.style === "pixel" ? pixelForm : textForm
     }
 
     // Plain text form: [date] • [time]
@@ -78,7 +78,7 @@ MouseArea {
             Text {
                 id: dateText
 
-                visible: MatusConfig.bar.clock.showDate
+                visible: MatusConfig.bar.widgets.clock.showDate
 
                 text: root.dateString
                 color: Theming.primary
@@ -90,7 +90,7 @@ MouseArea {
             Text {
                 id: dateDot
 
-                visible: MatusConfig.bar.clock.showDate
+                visible: MatusConfig.bar.widgets.clock.showDate
 
                 text: "•"
                 color: Theming.primary
@@ -145,15 +145,15 @@ MouseArea {
 
         Item {
             // Whole-widget background pill padding
-            readonly property bool pillLeft: MatusConfig.bar.clock.pillSide === "left"
-            readonly property int padLeft: Math.round((MatusConfig.bar.clock.showDate && !pillLeft ? 10 : 4) * Theming.paddingMultiplier)
-            readonly property int padRight: Math.round((MatusConfig.bar.clock.showDate && pillLeft ? 10 : 4) * Theming.paddingMultiplier)
+            readonly property bool pillLeft: MatusConfig.bar.widgets.clock.pillSide === "left"
+            readonly property int padLeft: Math.round((MatusConfig.bar.widgets.clock.showDate && !pillLeft ? 10 : 4) * Theming.paddingMultiplier)
+            readonly property int padRight: Math.round((MatusConfig.bar.widgets.clock.showDate && pillLeft ? 10 : 4) * Theming.paddingMultiplier)
 
-            implicitWidth: materialRow.implicitWidth + (MatusConfig.bar.clock.pillBackground ? padLeft + padRight : 0)
+            implicitWidth: materialRow.implicitWidth + (MatusConfig.bar.widgets.clock.pillBackground ? padLeft + padRight : 0)
             implicitHeight: 34 * Theming.paddingMultiplier // slightly larger than bar pill
 
             Rectangle {
-                visible: MatusConfig.bar.clock.pillBackground
+                visible: MatusConfig.bar.widgets.clock.pillBackground
 
                 anchors.fill: parent
                 radius: Theming.radiusPill
@@ -164,14 +164,14 @@ MouseArea {
                 id: materialRow
 
                 anchors.verticalCenter: parent.verticalCenter
-                x: MatusConfig.bar.clock.pillBackground ? padLeft : 0
+                x: MatusConfig.bar.widgets.clock.pillBackground ? padLeft : 0
                 spacing: Theming.spacingSm
                 layoutDirection: parent.pillLeft ? Qt.RightToLeft : Qt.LeftToRight
 
                 Text {
                     id: dateText
 
-                    visible: MatusConfig.bar.clock.showDate
+                    visible: MatusConfig.bar.widgets.clock.showDate
 
                     Layout.alignment: Qt.AlignVCenter
                     text: root.dateString

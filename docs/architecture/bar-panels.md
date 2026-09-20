@@ -58,6 +58,19 @@ Two styles behind `wsStyle` (`"gnome"` dots / `"material"` shapes) sharing one d
 *   **Mathematically centered shapes.** Cell base is 24 (`cellSize`), pill height 34 (= cell + 2×5 symmetric inset), and the shape scales are exact divisors of the cell — active `2/3`, occupied `1/3`, empty `1/4` → 16/8/6px at the default scale. The cell row is anchor-centered (`anchors.verticalCenter`), never `Math.round`-positioned: rounding `(34−25)/2` = 4.5 → 5 was the old 1px off-center defect. `MaterialShape` draws its polygon centered in its own box (verified in m3shapes `buildPath`: `cX + (px − 0.5) * size`), so `anchors.centerIn` + centered `scale` origin keeps every state concentric.
 *   **Scroll helpers** (`WorkspacesWheel.js`) are pure name-based functions: gnome style wraps through *visible* (active/occupied) numbered workspaces and calls `ws.activate()`; material style steps `focused ± 1` unbounded (Hyprland creates the target on dispatch), returning null when the focused workspace is not numbered.
 
+### 2.5 Widget Group Container (`Modules/Bar/Components/MatusBarGroup.qml`)
+Every widget slot in a `MatusBarSection` is wrapped in a position-aware `MatusBarGroup` — a port of end4's `BarGroup` (fetched via opensrc from `pctrade/end4-pC`). The group owns the slot's *group* chrome; widgets keep their own input (the group is not a MouseArea).
+
+*   **`bar.groupStyle`** selects the mode (end4's `borderless`, renamed):
+    *   `"pills"` (default) — each slot renders exactly as pre-refactor: group chrome hidden, standard section spacing.
+    *   `"grouped"` — adjacent slots merge into one pill: inner seam corners collapse to `midRadius` (`radiusSm`-scaled), spacing drops to ~2px.
+    *   `"segmented"` — boxed segments: seam radius 0, a 1px `outlineVariant` border, and −1px spacing so borders fuse into one.
+    *   `"none"` — no group chrome, tight ~2px spacing.
+*   **Seam algorithm:** `fullRadius = height / 2`; a run's inner edges take `midRadius` (0 when segmented), outer edges keep full; `positionIndex`/`positionCount` (derived from the hosting Row's child count) decide which edges are inner.
+*   **Per-widget `widgetStyle` contract:** widget files may declare a root `property string widgetStyle` — `"auto"` (default; bare widgets merge in grouped/segmented modes), `"none"` (bespoke-chrome owners — Clock, Weather, SystemMonitor, MediaPlayer, SystemTray, ControlCenterToggle, PowerProfileToggle, pill-mode AudioVisualiser — never merge and keep their own visuals), `"pill"` (chrome handed to the group). `MatusBarSection` duck-types the property off the loaded item.
+*   **Zero overhead in the default mode:** the group is a sized pass-through (`childrenRect`), so `pills` geometry and popout anchor math (`MatusOverlays.toggleX(anchorWidget, …)`) are unchanged.
+*   **Inter-group spacing** lives in `MatusBarSection.groupSpacing`, keyed off `bar.groupStyle` (end4's positive-gap / near-touching / negative-overlap ladder, rescaled to matushell spacing tokens).
+
 ---
 
 ## 3. Sub-Panel Layout & Relative Anchoring
@@ -242,29 +255,20 @@ The hover hitboxes add `activePopups === 0` so that when a popup (tray menu, Con
 | `barFloatTopMargin` | `int` | `0` | Float | Outer top margin |
 | `barFloatBottomMargin`| `int` | `0` | Float | Gap between bar and windows |
 | `barFloatRadius` | `int` | `0` | Float | Corner rounding radius |
+| `barGroupStyle` | `string` | `"pills"` | — | Widget group mode (`"pills"` = floating pills, `"grouped"` = seam-merged, `"segmented"` = boxed + 1px border, `"none"` = bare) — see §2.5 |
 | `wsStyle` | `string` | `"material"` | — | Workspace indicator style (`"gnome"` / `"material"`) |
-| `barTrayCompact` | `bool` | `true` | — | Hide tray icons behind toggle arrow |
-| `barTrayClickExpand` | `bool` | `false` | — | Expand tray on click instead of hover (compact mode only) |
-| `barTrayIconStyle` | `int` | `0` | — | Tray icon style (0=Normal, 1=Tint, 2=Monochrome) |
-| `clockFormat` | `string` | `"hh:mm"` | — | Clock time format preset (`"hh:mm"` = 24h, `"h:mm ap"` = 12h am/pm, `"h:mm AP"` = 12h AM/PM) |
-| `clockShowDate` | `bool` | `true` | — | Show the date string before the time in the clock widget |
-| `clockStyle` | `string` | `"text"` | — | Clock widget form (`"text"` = plain, `"material"` = end4-style pill form, `"pixel"` = Google Pixel style overlapping Titan One digits) |
-| `clockPillBackground` | `bool` | `false` | Material | Wrap the whole date + time content in a background pill |
-| `clockPillSide` | `string` | `"right"` | Material | Side of the time pill relative to the date (`"left"`/`"right"`) |
-| `barMonitorShowCpu` | `bool` | `true` | — | Show CPU ring in the system monitor widget |
-| `barMonitorShowMemory` | `bool` | `true` | — | Show memory ring in the system monitor widget |
-| `barMonitorShowTemp` | `bool` | `false` | — | Show CPU temperature ring in the system monitor widget |
-| `barMonitorShowGpu` | `bool` | `true` | — | Show GPU usage ring in the system monitor widget |
-| `barMonitorShowGpuTemp` | `bool` | `true` | — | Show GPU temperature ring in the system monitor widget |
-| `barMonitorGpuSelection` | `int` | `0` | — | Index of the monitored GPU (multi-GPU systems) |
-| `barMonitorShowValue` | `bool` | `false` | — | Show percentage readout next to monitor rings |
-| `barMonitorRingStyle` | `string` | `"filled"` | — | Monitor ring style (`"filled"` = pie disc, `"outline"` = gapped arcs) |
-| `barMonitorPill` | `bool` | `false` | — | Wrap the monitor in a pill background (rings shrink slightly) |
-| `barMonitorCpuWarningThreshold` | `int` | `90` | — | CPU % above which the monitor ring turns error color |
-| `barMonitorMemoryWarningThreshold` | `int` | `95` | — | Memory % above which the monitor ring turns error color |
-| `barMonitorTempWarningThreshold` | `int` | `80` | — | CPU °C above which the temperature ring turns error color |
-| `barMonitorGpuWarningThreshold` | `int` | `90` | — | GPU % above which the GPU ring turns error color |
-| `barMonitorGpuTempWarningThreshold` | `int` | `80` | — | GPU °C above which the GPU temperature ring turns error color |
+| `widgets.clock.format` | `string` | `"hh:mm"` | — | Clock time format preset (`"hh:mm"` = 24h, `"h:mm ap"` = 12h am/pm, `"h:mm AP"` = 12h AM/PM). Legacy `bar.clock.format` is read-through migrated |
+| `widgets.clock.showDate` | `bool` | `true` | — | Show the date string before the time in the clock widget |
+| `widgets.clock.style` | `string` | `"text"` | — | Clock widget form (`"text"` = plain, `"material"` = end4-style pill form, `"pixel"` = Google Pixel style overlapping Titan One digits) |
+| `widgets.clock.pillBackground` | `bool` | `false` | Material | Wrap the whole date + time content in a background pill |
+| `widgets.clock.pillSide` | `string` | `"right"` | Material | Side of the time pill relative to the date (`"left"`/`"right"`) |
+| `widgets.monitors.*` | `—` | — | — | System monitor options (`showCpu`, `showMemory`, `showTemp`, `showGpu`, `showGpuTemp`, `gpuSelection`, `showValue`, `ringStyle`, `pill`, `*WarningThreshold`) — same semantics as the legacy `bar.monitors.*` keys, which are read-through migrated |
+| `widgets.tray.compact` | `bool` | `true` | — | Hide tray icons behind toggle arrow (legacy `bar.trayCompact`) |
+| `widgets.tray.clickExpand` | `bool` | `false` | — | Expand tray on click instead of hover, compact mode only (legacy `bar.trayClickExpand`) |
+| `widgets.tray.iconStyle` | `int` | `0` | — | Tray icon style (0=Normal, 1=Tint, 2=Monochrome) (legacy `bar.trayIconStyle`) |
+| `widgets.audioVisualiser.pillEnabled` | `bool` | `true` | — | Wrap the bar visualiser in a pill (legacy `visualiser.pillEnabled`) |
+| `widgets.audioVisualiser.pillWidth` | `int` | `104` | — | Visualiser pill width (legacy `visualiser.pillWidth`) |
+| `widgets.audioVisualiser.pillGain` | `real` | `2.0` | — | Visualiser pill bar gain (legacy `visualiser.pillGain`) |
 | `screenCornerMode`    | `int`  | `2`     | — | Bezel rounding mode (0=Off, 1=Always, 2=Auto) |
 | `screenCornerRadius`  | `int`  | `23`    | — | Bezel curve radius |
 | `dockEnabled`         | `bool` | `true`  | — | Show/hide the dock widget |

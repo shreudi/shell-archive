@@ -378,6 +378,29 @@ Column {
     }
 
     MatusConnectedRow {
+        first: false
+        last: false
+        interactive: false
+        iconName: "workspaces"
+        title: "Widget grouping"
+        active: MatusConfig.bar.groupStyle !== "pills"
+        subtitle: MatusConfig.bar.groupStyle === "grouped" ? "Adjacent widgets merge into one pill" : MatusConfig.bar.groupStyle === "segmented" ? "Boxed segments with a thin border" : MatusConfig.bar.groupStyle === "none" ? "No widget backgrounds, hover feedback only" : "Each widget is its own floating pill"
+
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["Pills", "Grouped", "Segmented", "None"]
+                currentIndex: MatusConfig.bar.groupStyle === "grouped" ? 1 : MatusConfig.bar.groupStyle === "segmented" ? 2 : MatusConfig.bar.groupStyle === "none" ? 3 : 0
+                onSelected: function (index) {
+                    const style = index === 1 ? "grouped" : index === 2 ? "segmented" : index === 3 ? "none" : "pills";
+                    MatusConfig.bar.groupStyle = style;
+                    MatusLogger.log("Set", "Bar group style: " + style);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
         id: osIconRow
 
         first: false
