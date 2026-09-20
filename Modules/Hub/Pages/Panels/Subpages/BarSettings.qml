@@ -461,6 +461,65 @@ Column {
         ]
     }
 
+    MatusStepperRow {
+        id: pillHeightStepper
+
+        first: false
+        last: false
+        title: "Pill height"
+        subtitle: "Inner height of widget pills"
+        iconName: "height"
+        value: MatusConfig.bar.pillHeight
+        from: 20
+        to: 45
+        stepSize: 1
+        suffix: " px"
+        onValueModified: function (newValue) {
+            MatusConfig.bar.pillHeight = newValue;
+            MatusLogger.log("Set", "Bar pill height: " + newValue + "px");
+        }
+    }
+
+    MatusStepperRow {
+        id: groupPillSpacingStepper
+
+        visible: MatusConfig.bar.groupStyle === "pills"
+        first: false
+        last: false
+        title: "Pill spacing"
+        subtitle: "Gap between widget pills"
+        iconName: "space_bar"
+        value: MatusConfig.bar.groupPillSpacing
+        from: 0
+        to: 20
+        stepSize: 1
+        suffix: " px"
+        onValueModified: function (newValue) {
+            MatusConfig.bar.groupPillSpacing = newValue;
+            MatusLogger.log("Set", "Bar pill spacing: " + newValue + "px");
+        }
+    }
+
+    MatusStepperRow {
+        id: groupNoneSpacingStepper
+
+        visible: MatusConfig.bar.groupStyle === "none"
+        first: false
+        last: false
+        title: "Widget spacing"
+        subtitle: "Gap between unstyled widgets"
+        iconName: "space_bar"
+        value: MatusConfig.bar.groupNoneSpacing
+        from: 0
+        to: 20
+        stepSize: 1
+        suffix: " px"
+        onValueModified: function (newValue) {
+            MatusConfig.bar.groupNoneSpacing = newValue;
+            MatusLogger.log("Set", "Bar none spacing: " + newValue + "px");
+        }
+    }
+
     MatusConnectedRow {
         id: osIconRow
 

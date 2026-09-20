@@ -160,8 +160,7 @@ MouseArea {
             readonly property int padRight: Math.round((MatusConfig.bar.widgets.clock.showDate && timeFirst ? 10 : 4) * Theming.paddingMultiplier)
 
             implicitWidth: materialRow.implicitWidth + padLeft + padRight
-            // Slightly larger than the bar pill in pill mode only — segmented/none slots stay uniform
-            implicitHeight: MatusConfig.bar.groupStyle === "pills" ? Math.round(34 * Theming.paddingMultiplier) : Theming.barPillHeight
+            implicitHeight: Theming.barPillHeight
 
             RowLayout {
                 id: materialRow
@@ -271,8 +270,7 @@ MouseArea {
             readonly property int hPad: Math.round(8 * Theming.paddingMultiplier)
 
             implicitWidth: pixelRow.implicitWidth + hPad * 2
-            // Slightly larger than the bar pill in pill mode only — segmented/none slots stay uniform
-            implicitHeight: MatusConfig.bar.groupStyle === "pills" ? Math.round(34 * Theming.paddingMultiplier) : Theming.barPillHeight
+            implicitHeight: Theming.barPillHeight
 
             RowLayout {
                 id: pixelRow

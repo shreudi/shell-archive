@@ -20,9 +20,14 @@ Item {
 
     // --- Layout State ---
     readonly property string groupStyle: MatusConfig.bar.groupStyle
-    // Inter-group spacing: today's pill gap, or near-touching so segmented
-    // slots fuse into one ChromeOS-style pill.
-    readonly property real groupSpacing: groupStyle === "pills" ? Theming.spacing : Math.round(2 * Theming.spacingMultiplier)
+    // Inter-group spacing: configured pill gap, none spacing, or near-touching for segmented.
+    readonly property real groupSpacing: {
+        if (groupStyle === "pills")
+            return Math.round(MatusConfig.bar.groupPillSpacing * Theming.spacingMultiplier);
+        if (groupStyle === "none")
+            return Math.round(MatusConfig.bar.groupNoneSpacing * Theming.spacingMultiplier);
+        return Math.round(2 * Theming.spacingMultiplier);
+    }
     readonly property var visibleLayout: {
         const list = layout || [];
         if (!section.bar)

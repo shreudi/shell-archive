@@ -252,12 +252,15 @@ The hover hitboxes add `activePopups === 0` so that when a popup (tray menu, Con
 | `barMode` | `string` | `"connected"` | — | Layout mode (`"float"` = floating capsule, `"connected"` = merges with frame ring) |
 | `barConnectedShape` | `string` | `"hugging"` | Connected | Bar silhouette in connected mode (`"waterdrop"` / `"hugging"`) |
 | `barHeight` | `int` | `36` | — | Core bar inner height |
+| `barPillHeight` | `int` | `34` | — | Bar widget pill inner height |
 | `barWidth` | `int` | `60` | Float, Connected/Waterdrop | Bar width as % of screen |
 | `barFloatTopMargin` | `int` | `0` | Float | Outer top margin |
 | `barFloatBottomMargin`| `int` | `0` | Float | Gap between bar and windows |
 | `barFloatRadius` | `int` | `0` | Float | Corner rounding radius |
-| `barGroupStyle` | `string` | `"pills"` | — | Widget group mode (`"pills"` = each widget its own floating pill, `"grouped"` = ChromeOS-style fusion with flattened seams, `"none"` = bare) — see §2.5 |
+| `barGroupStyle` | `string` | `"pills"` | — | Widget group mode (`"pills"` = each widget its own floating pill, `"segmented"` = ChromeOS-style fusion with flattened seams, `"none"` = bare) — see §2.5 |
 | `barGroupColor` | `string` | `"surfaceContainer"` | — | Color role behind widget-group chrome (`surfaceContainer*` tiers, `surfaceVariant`, `primaryContainer`, `secondaryContainer`, `tertiaryContainer`) |
+| `barGroupPillSpacing` | `int` | `8` | Pills | Inter-widget spacing in pills mode |
+| `barGroupNoneSpacing` | `int` | `4` | None | Inter-widget spacing in unstyled mode |
 | `wsStyle` | `string` | `"material"` | — | Workspace indicator style (`"gnome"` / `"material"`) |
 | `widgets.clock.format` | `string` | `"hh:mm"` | — | Clock time format preset (`"hh:mm"` = 24h, `"h:mm ap"` = 12h am/pm, `"h:mm AP"` = 12h AM/PM). Legacy `bar.clock.format` is read-through migrated |
 | `widgets.clock.showDate` | `bool` | `true` | — | Show the date string before the time in the clock widget |

@@ -91,8 +91,7 @@ Item {
     }
 
     implicitWidth: row.contentWidth + root.pad * 2
-    // Taller than the bar pill in pill mode only — segmented/none slots stay uniform
-    implicitHeight: MatusConfig.bar.groupStyle === "pills" ? Math.round(34 * root.s) : Theming.barPillHeight
+    implicitHeight: Theming.barPillHeight
 
     Component.onCompleted: updateGroupOffset()
     onActiveWsNumberChanged: updateGroupOffset()
