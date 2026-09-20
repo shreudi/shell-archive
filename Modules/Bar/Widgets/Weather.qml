@@ -29,7 +29,8 @@ MouseArea {
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     implicitWidth: childrenRect.width + padH * 2
-    implicitHeight: Theming.barPillHeight
+    // Same pill-mode exception as the material clock — grouped/none stay uniform
+    implicitHeight: MatusConfig.bar.groupStyle === "pills" ? Math.round(34 * Theming.paddingMultiplier) : Theming.barPillHeight
     width: implicitWidth
     height: implicitHeight
 
