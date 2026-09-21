@@ -1,0 +1,27 @@
+package power
+
+import (
+	"testing"
+)
+
+func TestGovernorMapping(t *testing.T) {
+	if got := GovernorToProfile("powersave"); got != "power-saver" {
+		t.Errorf("GovernorToProfile(powersave) = %q; want power-saver", got)
+	}
+	if got := GovernorToProfile("performance"); got != "performance" {
+		t.Errorf("GovernorToProfile(performance) = %q; want performance", got)
+	}
+	if got := GovernorToProfile("schedutil"); got != "balanced" {
+		t.Errorf("GovernorToProfile(schedutil) = %q; want balanced", got)
+	}
+
+	if got := ProfileToGovernor("power-saver"); got != "powersave" {
+		t.Errorf("ProfileToGovernor(power-saver) = %q; want powersave", got)
+	}
+	if got := ProfileToGovernor("performance"); got != "performance" {
+		t.Errorf("ProfileToGovernor(performance) = %q; want performance", got)
+	}
+	if got := ProfileToGovernor("balanced"); got != "ondemand" {
+		t.Errorf("ProfileToGovernor(balanced) = %q; want ondemand", got)
+	}
+}

@@ -218,7 +218,7 @@ Migrate `MatusMatugenService` and wallpaper thumbnailing to Go.
 
 ---
 
-### Phase 3: Network Services (Weather & Lyrics)
+### Phase 3: Network Services (Weather & Lyrics) [COMPLETED]
 
 #### Goals:
 Migrate `MatusWeatherService` and `MatusLyricsService` networking to Go.
@@ -241,7 +241,7 @@ Migrate `MatusWeatherService` and `MatusLyricsService` networking to Go.
 
 ---
 
-### Phase 4: Hardware & Process Supervision (Display, Power, NightLight, Recorder, Cava)
+### Phase 4: Hardware & Process Supervision (Display, Power, NightLight, Recorder, Cava) [COMPLETED]
 
 #### Goals:
 Eliminate remaining subprocesses, regex scrapers, and watchdog timers.
