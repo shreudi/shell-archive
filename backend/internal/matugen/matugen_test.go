@@ -1,0 +1,76 @@
+package matugen
+
+import (
+	"testing"
+)
+
+func TestHashPath(t *testing.T) {
+	testCases := []struct {
+		input    string
+		expected string
+	}{
+		{"/home/marv/Pictures/Wallpapers/blue-animesitgirl.png", "10caeg9"},
+		{"file:///home/marv/Pictures/Wallpapers/blue-animesitgirl.png", "1rcqd29"},
+		// Non-ASCII: must match JS charCodeAt (UTF-16 code unit) semantics.
+		{"café.png", "osc2z"},
+		{"🖼 wallpaper.png", "1yjiluh"},
+		{"日本語背景.jpg", "tpehmm"},
+	}
+
+	for _, tc := range testCases {
+		res := HashPath(tc.input)
+		if res != tc.expected {
+			t.Errorf("HashPath(%q) = %q; want %q", tc.input, res, tc.expected)
+		}
+	}
+}
+
+func TestCleanPath(t *testing.T) {
+	testCases := []struct {
+		input    string
+		expected string
+	}{
+		{"file:///home/user/wall.png", "/home/user/wall.png"},
+		{"/home/user/wall.png/", "/home/user/wall.png"},
+		{"file:///home/user/wall.png/", "/home/user/wall.png"},
+	}
+
+	for _, tc := range testCases {
+		res := CleanPath(tc.input)
+		if res != tc.expected {
+			t.Errorf("CleanPath(%q) = %q; want %q", tc.input, res, tc.expected)
+		}
+	}
+}
+
+func TestParseMatugenRaw(t *testing.T) {
+	rawJSON := []byte(`{
+  "base16": {
+    "base00": { "dark": "#150b09", "default": "#150b09", "light": "#bc918d" }
+  },
+  "colors": {
+    "background": { "dark": "#1a1110", "default": "#1a1110", "light": "#fff8f7" },
+    "primary": { "dark": "#ffb3ad", "default": "#ffb3ad", "light": "#904a45" },
+    "primary_container": { "dark": "#73332f", "default": "#73332f", "light": "#ffdad6" }
+  }
+}`)
+
+	s := &Service{}
+	palette, err := s.parseMatugenRaw(rawJSON)
+	if err != nil {
+		t.Fatalf("parseMatugenRaw failed: %v", err)
+	}
+
+	if palette.Current != "#1a1110" {
+		t.Errorf("Current = %q; want #1a1110", palette.Current)
+	}
+	if palette.Colors["dark"]["primary"] != "#ffb3ad" {
+		t.Errorf("dark primary = %q; want #ffb3ad", palette.Colors["dark"]["primary"])
+	}
+	if palette.Colors["light"]["primary"] != "#904a45" {
+		t.Errorf("light primary = %q; want #904a45", palette.Colors["light"]["primary"])
+	}
+	if palette.Base16["base00"] != "#150b09" {
+		t.Errorf("base00 = %q; want #150b09", palette.Base16["base00"])
+	}
+}

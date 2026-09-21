@@ -78,8 +78,11 @@ Local documentation (`docs/`) encodes design decisions and findings specific to 
 
 ```
 Matushell/
+├── backend/            # Go backend daemon & CLI (matus) — /tmp/matus.sock IPC & metrics
+│   ├── cmd/matus/          # Entry point (run, shell, version, help)
+│   └── internal/           # Daemon subsystems (server, supervisor, metrics, etc.)
 ├── Core/               # Global singletons (Theming, MatusConfig, MatusMotion, MatusState, MatusLogger, MatusDebounce, MatusOverlays) — qs.Core
-├── Services/           # System service singletons (Audio, Network, Polkit, etc.) + MatusStartService boot anchor — qs.Services
+├── Services/           # System service singletons (Audio, Network, Polkit, Daemon, etc.) + MatusStartService boot anchor — qs.Services
 ├── Components/         # Shared reusable UI building blocks — qs.Components.* (per-subfolder modules)
 │   ├── Animations/           # Entrance animation presets (unprefixed) + MatusAnim/MatusColorAnim primitives
 │   │   ├── PopAnim                # Opacity fade + scale settle pop-in
@@ -216,7 +219,8 @@ QML code MUST follow the `refactor-readability` skill (`.pi/skills/refactor-read
 
 ### Service startup
 
-Services are `pragma Singleton` and only instantiated when first referenced. Boot-critical services (those whose hosting panels are destroy-on-close) are force-instantiated in one place — `Services/MatusStartService.qml` — referenced from `shell.qml`. Services already anchored by always-loaded modules are NOT duplicated there:
+Services are `pragma Singleton` and only instantiated when first referenced. Boot-critical services (those whose hosting panels are destroy-on-close) are force-instantiated in one place — `Services/MatusStartService.qml` — referenced from `shell.qml`:
+- **Daemon**: `MatusDaemonService` connects to the Go daemon Unix socket (`/tmp/matus.sock`) and dispatches broadcast metrics/events.
 - **Audio**: referenced by `Osd.qml` (always loaded — a `Connections { target: ... }` binding; JS-only references do NOT instantiate singletons)
 - **Weather, Resources**: referenced by bar widgets (always loaded)
 - **Network, Bluetooth, Mpris, Battery, PowerProfile, Idle, NightLight, Display, Face, System, Gpu**: anchored by `MatusStartService.qml` (their panels — ControlCenter, MediaPlayer, PowerProfile, SystemMonitor — are warm/destroy-on-close, so they'd otherwise construct mid-open: Display's ddcutil detection chain and Face/System reads were visibly stalling CC's first open; Gpu also pre-warms its detection and history buffers before the monitor popout's first open). `MatusNetworkUsageService` is currently dormant (no UI consumer since the SystemMonitor revamp) and therefore NOT anchored.
@@ -234,12 +238,20 @@ When adding a new service that needs to run at startup, add a reference to it in
 
 ### Linting and formatting
 
+#### QML Frontend (`scripts/dev/`):
 - Run `./scripts/dev/check.sh` after meaningful QML changes; it fails on formatting or convention violations.
 - Run `./scripts/dev/fix.sh` to auto-format. Safe to use: it formats via `qmlformat.py`, which drives the same qmlls binary as the VS Code Qt/QML extension, so CLI and format-on-save always agree.
 - Never use the system `qmlformat` binary (Qt 6.11): it chokes on `pragma ComponentBehavior` files and emits buggy output (`return ;`, float rewrites, member reordering).
 - Two-stage pipeline: `qmlformat.py` (whitespace/indentation, runs first) → `qml-lint-conventions.py` (Qt coding conventions, runs second and has final authority on ordering).
 - Files that crash qmlls are reported as `SKIPPED` and left untouched.
 - Convention rules: file structure, import ordering, section ordering, section separators, blank lines around braces.
+
+#### Go Backend (`backend/`):
+- Run `cd backend && make fmt` to format all Go source files with `go fmt ./...`.
+- Run `cd backend && make vet` to run Go static analyzer.
+- Run `cd backend && make lint` to run `fmt`, `vet`, and `golangci-lint` (if installed).
+- Run `cd backend && make test` to run all Go tests.
+- Run `cd backend && make build` to compile `backend/bin/matus`.
 
 ### Performance considerations
 

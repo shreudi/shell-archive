@@ -5,6 +5,7 @@ import QtQuick
 import QtCore
 import Quickshell
 import qs.Core
+import qs.Services
 
 Item {
     id: root
@@ -179,12 +180,17 @@ Item {
         return "file://" + thumbPath(path);
     }
 
-    // Fire-and-forget. Atomic write inside the script means duplicate spawns are harmless.
+    // Fire-and-forget thumbnail generation.
     function ensureThumb(sourcePath) {
         var clean = cleanPath(sourcePath);
         if (!clean)
             return;
-        Quickshell.execDetached([thumbScript, clean, thumbPath(sourcePath), thumbSize]);
+        if (MatusDaemonService.isConnected)
+            MatusDaemonService.send("ensure_thumb", {
+                "path": clean
+            });
+        else
+            Quickshell.execDetached([thumbScript, clean, thumbPath(sourcePath), thumbSize]);
     }
 
     // Writes the currentLinkPath symlink. sh -c chain guarantees mkdir before ln

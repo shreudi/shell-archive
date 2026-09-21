@@ -73,27 +73,25 @@ Matushell integrates with system services using a strict priority ladder. Native
 *   **Shared helpers:** `hashPath` (djb2 → base36), `shq` (POSIX single-quote escape), `resolvedPath`/`defaultPath`/`cleanPath`, and `cacheDir` live here; `MatusMatugenService` consumes them — do not duplicate them.
 
 ### 2.8 Resources (`MatusResourceService`)
-*   **Backend:** Two-tier polling, merged to respect timer convergence (performance.md §3):
-    *   **Fast path (2s):** `/proc/stat` (CPU deltas) and `/proc/meminfo` via `FileView` reloads — zero process spawns.
-    *   **Slow path (5s, staggered):** ONE merged `sh -c` subprocess emitting both CPU temperature (`sensors`, first of `Package id 0` / `Tctl` / `Tdie`) and root disk usage (`df -k /`), separated by a `---` marker and parsed in a single `StdioCollector.onStreamFinished`.
-*   **Properties:** `cpuUsage`, `memUsage`, `diskUsage` (int %), `cpuTemp` (int °C).
-*   **Rule:** Do not split the slow-path metrics into separate processes or timers — one spawn per tick is the budget. If lm-sensors is missing or exposes no package sensor, warn once (`_sensorsWarned`) and leave `cpuTemp` at 0; never spam per-tick.
-*   **Note:** Disk metrics (`diskUsage`/`diskHistory`) are currently unconsumed — the disk ring/card were retired in favor of GPU metrics — but collection stays intact for a future revival.
+*   **Backend:** Offloaded to the Go daemon (`matus`), streaming over Unix domain socket `/tmp/matus.sock`.
+    *   **CPU:** `/proc/stat` delta tick computation (user/system/idle) + prioritized `/sys/class/hwmon` CPU package temperature resolution (`Package id 0` / `Tctl` / `Tdie`).
+    *   **Memory:** `/proc/meminfo` parsing calculating `memUsage`, `memUsedMb`, `memTotalMb`.
+    *   **Disk:** Native `syscall.Statfs("/")` calculating `diskUsage`, `diskUsedGb`, `diskTotalGb`.
+*   **Properties:** `cpuUsage`, `memUsage`, `diskUsage` (int %), `cpuTemp` (int °C), `memUsedMb`, `memTotalMb`, `diskUsedGb`, `diskTotalGb`, plus 60-sample rolling histories.
+*   **Performance:** Zero `Process` subshells and zero QML `FileView` polling loops.
 
 ### 2.9 GPU (`MatusGpuService`)
-*   **Backend:** Pure-QML port of caelestia's C++ `Gpu` plugin service (`plugin/src/Caelestia/Services/gpu.cpp`), extended with multi-GPU enumeration:
-    *   **Detection (once at boot):** `nvidia-smi --query-gpu=index,name` answers → NVIDIA (one entry per GPU, key = nvidia-smi index); otherwise `/sys/class/drm/card*/device/gpu_busy_percent` files exist → generic (amdgpu/i915, one entry per DRM card, key = card name; names resolved per-card via one `lspci` spawn matched on the sysfs PCI slot); otherwise unavailable (warn once).
-    *   **Selection:** `gpuList` (`[{key, name, slot}]`) feeds the Hub's "Monitored GPU" split-button row; the choice persists as `MatusConfig.bar.monitors.gpuSelection` (clamped read-side against the list). Switching flushes histories and re-polls immediately.
-    *   **NVIDIA tick:** ONE `nvidia-smi --id=<key> --query-gpu=utilization.gpu,temperature.gpu` spawn.
-    *   **Generic tick:** ONE merged `sh -c` spawn — the selected card's busy percent, a `---` marker, then the full `sensors` dump; GPU temp is parsed in JS with caelestia's label semantics (PCI-bus chips only; primary labels `temp<N>`/`GPU core`/`edge`; fallback `junction`/`mem`), scoped to the selected card's PCI slot via the libsensors `bus+device` chip suffix (e.g. `amdgpu-pci-0300`) with an all-PCI average as fallback.
-*   **Polling:** 5s, kicked off after a 2500ms one-shot stagger so the spawn cycle stays phase-offset from the resource slow path (performance.md §3). A re-entrancy guard skips ticks while the previous query is still in flight (no process pileup).
+*   **Backend:** Offloaded to the Go daemon (`matus`), streaming over Unix domain socket `/tmp/matus.sock`:
+    *   **Detection (at daemon boot):** Auto-probes Nvidia GPUs via `nvidia-smi` and generic DRM GPUs via `/sys/class/drm/card*` with PCI device slot and temperature mapping.
+    *   **Selection:** `gpuList` (`[{key, name, slot, type}]`) feeds the Hub's "Monitored GPU" picker; changes send `{"action":"set_gpu_selection", "index":...}` to the Go daemon.
+    *   **Sampling:** Nvidia cards sampled via `nvidia-smi`; generic cards sampled via `/sys/class/drm/<card>/device/gpu_busy_percent` and matching hwmon temperature sensor.
 *   **Properties:** `gpuUsage` (int %), `gpuTemp` (int °C), `gpuList`/`gpuCount`/`selectedIndex`/`selectedGpu`/`gpuName`, `gpuType` (`"nvidia"`/`"generic"`/`"none"`/`"detecting"`), `gpuAvailable`, plus 60-sample histories.
+*   **Performance:** Zero process forks from QML during steady-state sampling.
 
 ### 2.10 Network Usage (`MatusNetworkUsageService`)
-*   **Status:** Dormant — no UI consumer since the SystemMonitor revamp dropped its network card. Kept unanchored (never instantiated, zero cost) for future re-wiring.
-*   **Backend:** Pure-QML port of caelestia's C++ `NetworkUsage` plugin service (`plugin/src/Caelestia/Services/networkusage.cpp`). `FileView` reload of `/proc/net/dev` every 1s — zero process spawns. Sums rx/tx (fields 0/8) across all non-loopback interfaces; speeds are wrap-safe byte deltas over real elapsed milliseconds (robust against timer drift).
-*   **Properties:** `downloadSpeed`/`uploadSpeed` (bytes/s), `downloadTotal`/`uploadTotal` (session-cumulative), `formatBytes`/`formatBytesRate` invokables (1024-threshold B/KB/MB/GB), and 61-sample speed histories — the one extra sample lets a scrolling graph slide the oldest point fully off-canvas before dropping it.
-*   **Rule:** Do not split the poll into per-interface FileViews or add process spawns — one whole-file read + JS sum per tick is the budget.
+*   **Backend:** Offloaded to the Go daemon (`matus`), streaming over Unix domain socket `/tmp/matus.sock`.
+*   **Sampling:** Calculates rx/tx byte deltas over elapsed time from `/proc/net/dev` across all non-loopback interfaces.
+*   **Properties:** `downloadSpeed`/`uploadSpeed` (bytes/s), `downloadTotal`/`uploadTotal` (session-cumulative), `formatBytes`/`formatBytesRate` invokables (1024-threshold B/KB/MB/GB), and 60-sample speed histories.
 
 ### 2.11 Matugen (`MatusMatugenService`)
 *   **Status:** Active — everything color generation in one service (the seam the future Go service migration will replace): the real recolor `Process` with the internal palette write, the live wallpaper color preview for the launcher carousel, the two background dry-run batches (scheme-type previews, source-color candidates + trios), and their per-wallpaper caches. Anchored by `MatusStartService` (JS-only references do not instantiate singletons, and every UI consumer lives behind the Hub loader — without the anchor, startup recolor and the `Theming.recolorRequested` handler would not exist until a first Hub open). Warmed further by the recolor-success hook (previews + source colors regenerate in the background after every successful recolor, boot included) and idempotent `ensureSchemePreviews()`/`ensureSourceColors()` kicks from the Style/ThemeSettings pages. Not page-lazy: `buildGeneratorCommand` reads `sourceIndex` unconditionally, so once instantiated (every boot, via the anchor) it is fully wired regardless of wallpaper state (harmless: every batch is gated on `wallpaperEnabled`/`useCustomGenerator`).

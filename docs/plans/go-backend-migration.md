@@ -163,51 +163,17 @@ The CLI router forwards shell commands directly to Quickshell's native IPC mecha
 
 ## 5. Phase-by-Phase Migration Roadmap
 
-### Phase 0: Repository Setup, Daemon Skeleton & Supervisor
+### Phase 0: Repository Setup, Daemon Skeleton & Supervisor [COMPLETED]
 
 #### Goals:
-1. Create Go module structure under `backend/` (or `cmd/matus`).
+1. Create Go module structure under `backend/` (`cmd/matus`, `internal/server`, `internal/supervisor`).
 2. Build socket server, client connection manager, and CLI router.
 3. Build the process supervisor (`matus run`) that launches Quickshell with `libmimalloc.so`.
-4. Create `qs.Core` socket client in QML.
-
-#### Detailed Steps:
-1. **Initialize Go Module:**
-   ```text
-   backend/
-   ├── go.mod
-   ├── go.sum
-   ├── cmd/
-   │   └── matus/
-   │       └── main.go           # CLI Router (run, shell, etc.)
-   └── internal/
-       ├── server/               # Unix Socket Server (/tmp/matus.sock)
-       ├── supervisor/           # Quickshell process runner + env setup
-       ├── metrics/              # /proc and /sys pollers
-       ├── matugen/              # Palette generation & cache manager
-       ├── weather/              # Open-Meteo & geocoding
-       ├── lyrics/               # NetEase & LRCLIB fetchers
-       ├── display/              # DDC/CI & backlight manager
-       ├── power/                # D-Bus power profiles
-       ├── nightlight/           # hyprsunset supervisor
-       ├── recorder/             # gpu-screen-recorder supervisor
-       └── cava/                 # Cava runner & silence filter
-   ```
-2. **Implement CLI Router (`cmd/matus/main.go`):**
-   - `matus run [-v] [-d]`: Start socket server, initialize background engines, and launch `quickshell` supervised.
-   - `matus shell <target> <method> [args...]`: Exec `quickshell -c matus ipc call <target> <method> [args...]`.
-3. **Supervisor Implementation (`internal/supervisor/supervisor.go`):**
-   - Detect `libmimalloc.so` in `/usr/lib/libmimalloc.so` or `/usr/lib64/libmimalloc.so`.
-   - Launch Quickshell with `LD_PRELOAD` set to `libmimalloc.so` (fall back to standard if not installed).
-   - Forward stdout/stderr and handle clean shutdown on SIGINT/SIGTERM.
-4. **QML Socket Connector (`Core/MatusSocket.qml` or `Services/MatusDaemonService.qml`):**
-   - Single `Quickshell.Io.Socket` connecting to `/tmp/matus.sock`.
-   - Dispatch incoming JSON lines to registered service handlers via signals.
-   - Buffer outgoing messages if socket is temporarily reconnecting.
+4. Create `qs.Services` socket client in QML (`Services/MatusDaemonService.qml`).
 
 ---
 
-### Phase 1: System Metrics, GPU & Network Polling
+### Phase 1: System Metrics, GPU & Network Polling [COMPLETED]
 
 #### Goals:
 Migrate `MatusResourceService`, `MatusGpuService`, and `MatusNetworkUsageService` to Go.
@@ -216,23 +182,21 @@ Migrate `MatusResourceService`, `MatusGpuService`, and `MatusNetworkUsageService
 1. **Sysfs & Procfs Poller (`internal/metrics/`):**
    - Read `/proc/stat` and compute CPU load from ticks deltas.
    - Read `/proc/meminfo` and compute `memUsage`, `memUsedMb`, `memTotalMb`.
-   - Read root disk usage via `golang.org/x/sys/unix.Statfs("/")`.
+   - Read root disk usage via standard library `syscall.Statfs("/")`.
    - Scan `/sys/class/hwmon/` for CPU package temperature (Package id 0 / Tctl / Tdie).
 2. **GPU Poller (`internal/metrics/gpu.go`):**
-   - Probe GPU type once at boot: check NVIDIA (`nvidia-smi`) vs Generic DRM cards (`/sys/class/drm/card*/device/gpu_busy_percent`).
-   - Generic: Read busy percent from sysfs; read GPU temp from matching hwmon PCI chip.
-   - NVIDIA: Query `nvidia-smi` or call NVML.
+   - Probe GPU type at boot: check NVIDIA (`nvidia-smi`) vs Generic DRM cards (`/sys/class/drm/card*` + sysfs `gpu_busy_percent` + matching hwmon temps).
 3. **Network Throughput Poller (`internal/metrics/network.go`):**
-   - Read `/proc/net/dev` every second, sum non-loopback bytes, compute rx/tx speed deltas.
-4. **Consolidated Metric Broadcast:**
-   - Broadcast one merged `{"type":"metrics", "data":{...}}` frame every 2 seconds (or 1s when active).
+   - Read `/proc/net/dev` delta rates across non-loopback interfaces.
+4. **Consolidated Metric Broadcast (`internal/metrics/collector.go`):**
+   - Broadcast one merged `{"type":"metrics", "data":{...}}` frame every 2 seconds (or 1s when popout is active).
 5. **QML Refactoring:**
-   - Slim down `MatusResourceService.qml`, `MatusGpuService.qml`, and `MatusNetworkUsageService.qml` to bind directly to daemon socket properties.
-   - Delete all internal `Process`, `sh -c`, `sensors`, `df`, and `FileView` polling loops from these services.
+   - Slimmed down `MatusResourceService.qml`, `MatusGpuService.qml`, and `MatusNetworkUsageService.qml` to bind directly to `MatusDaemonService`.
+   - Removed all `Process`, `sh -c`, `sensors`, `df`, and `FileView` polling loops from these services.
 
 ---
 
-### Phase 2: Matugen, Thumbnails & Palette Generation
+### Phase 2: Matugen, Thumbnails & Palette Generation [COMPLETED]
 
 #### Goals:
 Migrate `MatusMatugenService` and wallpaper thumbnailing to Go.
