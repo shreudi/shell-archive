@@ -9,6 +9,7 @@ import (
 	"syscall"
 	"time"
 
+	"matus/internal/matugen"
 	"matus/internal/metrics"
 	"matus/internal/server"
 	"matus/internal/supervisor"
@@ -115,11 +116,15 @@ func handleRun(args []string) {
 	metricsCollector.Start()
 	defer metricsCollector.Stop()
 
-	// 3. Setup graceful shutdown for daemon
+	// 3. Initialize Matugen & Thumbnail service
+	matugenService := matugen.New(srv)
+	defer matugenService.Close()
+
+	// 4. Setup graceful shutdown for daemon
 	sigChan := make(chan os.Signal, 1)
 	signal.Notify(sigChan, os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
 
-	// 4. If --no-qs, block on signal; otherwise launch supervisor
+	// 5. If --no-qs, block on signal; otherwise launch supervisor
 	if noQs {
 		log.Printf("[Main] Daemon running in standalone mode (PID %d)", os.Getpid())
 		sig := <-sigChan
