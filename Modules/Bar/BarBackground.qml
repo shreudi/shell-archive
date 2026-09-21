@@ -4,7 +4,7 @@ import QtQuick
 import qs.Core
 import qs.Components.Visual
 
-// Status bar background renderer: handles float, waterdrop, and hugging modes.
+// Status bar background renderer: handles float (free & isolated), waterdrop, and hugging modes.
 // Positioned via the bar content property mappings.
 Item {
     id: root
@@ -31,6 +31,8 @@ Item {
     readonly property real barTopPad: bar ? bar.topPad : 0
     readonly property real barTranslateY: bar ? bar.revealTranslateY : 0
     readonly property bool isFloat: bar && bar.isFloat
+    readonly property bool isFloatFree: bar && bar.isFloatFree
+    readonly property bool isFloatIsolated: bar && bar.isFloatIsolated
     readonly property bool isWaterdrop: bar && bar.isWaterdrop
     readonly property bool isHugging: bar && bar.isHugging
     readonly property real barRevealProgress: bar ? bar.revealProgress : 1
@@ -39,11 +41,11 @@ Item {
     anchors.fill: parent
 
     // === Bar Backgrounds ===
-    // Float mode: centered floating capsule.
+    // Float free mode: centered floating capsule.
     Item {
         id: floatBarBg
 
-        visible: root.hasBar && root.isFloat
+        visible: root.hasBar && root.isFloatFree
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         anchors.topMargin: root.barInset + root.barTopPad
@@ -58,6 +60,81 @@ Item {
             anchors.fill: parent
             radius: MatusConfig.bar.floatRadius
             color: root.barColor
+        }
+    }
+
+    // Isolated float mode: independent floating islands for left, middle, right sections.
+    Item {
+        id: isolatedBarBg
+
+        visible: root.hasBar && root.isFloatIsolated
+        anchors.fill: parent
+
+        // Left island
+        Item {
+            id: leftIslandBg
+
+            visible: root.bar ? root.bar.hasLeftSection : false
+            anchors.top: parent.top
+            anchors.topMargin: root.barInset + root.barTopPad
+            x: root.barInset + (root.bar ? root.bar.islandSideMargin : 0)
+            width: root.bar ? root.bar.leftIslandWidth : 0
+            height: root.barContentHeight
+
+            transform: Translate {
+                y: root.barTranslateY
+            }
+
+            Rectangle {
+                anchors.fill: parent
+                radius: MatusConfig.bar.floatRadius
+                color: root.barColor
+            }
+        }
+
+        // Middle island
+        Item {
+            id: middleIslandBg
+
+            visible: root.bar ? root.bar.hasMiddleSection : false
+            anchors.top: parent.top
+            anchors.topMargin: root.barInset + root.barTopPad
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: root.bar ? root.bar.middleIslandWidth : 0
+            height: root.barContentHeight
+
+            transform: Translate {
+                y: root.barTranslateY
+            }
+
+            Rectangle {
+                anchors.fill: parent
+                radius: MatusConfig.bar.floatRadius
+                color: root.barColor
+            }
+        }
+
+        // Right island
+        Item {
+            id: rightIslandBg
+
+            visible: root.bar ? root.bar.hasRightSection : false
+            anchors.top: parent.top
+            anchors.topMargin: root.barInset + root.barTopPad
+            anchors.right: parent.right
+            anchors.rightMargin: root.barInset + (root.bar ? root.bar.islandSideMargin : 0)
+            width: root.bar ? root.bar.rightIslandWidth : 0
+            height: root.barContentHeight
+
+            transform: Translate {
+                y: root.barTranslateY
+            }
+
+            Rectangle {
+                anchors.fill: parent
+                radius: MatusConfig.bar.floatRadius
+                color: root.barColor
+            }
         }
     }
 

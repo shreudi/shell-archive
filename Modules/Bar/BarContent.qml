@@ -19,6 +19,9 @@ Item {
     readonly property alias hoverHitbox: topHoverArea
     readonly property alias bottomHoverHitbox: bottomHoverArea
     readonly property alias contentHitbox: contentArea
+    readonly property alias leftHitbox: leftIslandHitbox
+    readonly property alias middleHitbox: middleIslandHitbox
+    readonly property alias rightHitbox: rightIslandHitbox
 
     // --- Layout & Geometry ---
     readonly property real topPad: MatusConfig.bar.mode === "float" ? MatusConfig.bar.floatTopMargin : 0
@@ -29,10 +32,26 @@ Item {
     // Effective bar width: full inset when hugging (edge-to-edge), centered percentage otherwise
     readonly property real barWidth: isHugging ? insetWidth : insetWidth * MatusConfig.bar.width / 100
     readonly property bool isFloat: MatusConfig.bar.mode === "float"
+    readonly property bool isFloatFree: isFloat && MatusConfig.bar.floatStyle !== "isolated"
+    readonly property bool isFloatIsolated: isFloat && MatusConfig.bar.floatStyle === "isolated"
     readonly property bool isWaterdrop: MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "waterdrop"
     readonly property bool isHugging: MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "hugging"
     readonly property bool mergedWithFrame: (isHugging || isWaterdrop) && frameInset > 0
     readonly property color barColor: Theming.surface
+
+    // Isolated Float Mode Geometry
+    readonly property real islandSideMargin: Theming.spacingLg
+    readonly property real islandPadding: Theming.spacingMd
+    readonly property real leftSectionWidth: leftSection ? leftSection.contentWidth : 0
+    readonly property real middleSectionWidth: middleSection ? middleSection.contentWidth : 0
+    readonly property real rightSectionWidth: rightSection ? rightSection.contentWidth : 0
+    readonly property bool hasLeftSection: leftSectionWidth > 0
+    readonly property bool hasMiddleSection: middleSectionWidth > 0
+    readonly property bool hasRightSection: rightSectionWidth > 0
+    readonly property real leftIslandWidth: hasLeftSection ? (leftSectionWidth + 2 * islandPadding) : 0
+    readonly property real middleIslandWidth: hasMiddleSection ? (middleSectionWidth + 2 * islandPadding) : 0
+    readonly property real rightIslandWidth: hasRightSection ? (rightSectionWidth + 2 * islandPadding) : 0
+
     // barBottomY: Y coordinate of the bar's bottom edge; used by overlays to anchor below the bar.
     readonly property real barBottomY: (mergedWithFrame ? 0 : frameInset) + contentHeight + topPad
     readonly property int barReservationZone: MatusConfig.bar.autoHide !== "off" ? -1 : ((mergedWithFrame ? 0 : frameInset) + contentHeight + topPad + bottomPad)
@@ -70,6 +89,18 @@ Item {
 
     // --- Functions ---
     function getSectionAnchorX(section, panelWidth, overshootBuffer) {
+        if (isFloatIsolated) {
+            const sideMargin = frameInset + islandSideMargin;
+            if (section === "right") {
+                const rightIslandRight = root.width - sideMargin;
+                return Math.max(Theming.barPadding, rightIslandRight - panelWidth - overshootBuffer);
+            } else if (section === "middle") {
+                return Math.max(Theming.barPadding, (root.width - panelWidth) / 2 - overshootBuffer);
+            } else {
+                return sideMargin;
+            }
+        }
+
         const barLeft = !isHugging ? ((root.width - barWidth) / 2) : frameInset;
         const contentLeft = barLeft + Theming.barPadding;
         const contentRight = barLeft + barWidth - Theming.barPadding;
@@ -188,7 +219,7 @@ Item {
         anchors.top: parent.top
         anchors.topMargin: (root.mergedWithFrame ? 0 : root.frameInset) + root.topPad + Math.floor(Theming.barPadding / 2)
         anchors.horizontalCenter: parent.horizontalCenter
-        width: root.barWidth - 2 * Theming.barPadding
+        width: root.isFloatIsolated ? (root.width - 2 * (root.frameInset + root.islandSideMargin)) : (root.barWidth - 2 * Theming.barPadding)
         height: Theming.barHeight
 
         // Slide layer — y tracks reveal; the HoverHandler lives here so hover
@@ -204,13 +235,44 @@ Item {
                 id: contentHoverZone
             }
 
+            // Hitboxes for isolated mode (consumed by ShellMask)
+            Item {
+                id: leftIslandHitbox
+
+                visible: root.isFloatIsolated && root.hasLeftSection
+                x: 0
+                y: -Math.floor(Theming.barPadding / 2)
+                width: root.leftIslandWidth
+                height: root.contentHeight
+            }
+
+            Item {
+                id: middleIslandHitbox
+
+                visible: root.isFloatIsolated && root.hasMiddleSection
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: -Math.floor(Theming.barPadding / 2)
+                width: root.middleIslandWidth
+                height: root.contentHeight
+            }
+
+            Item {
+                id: rightIslandHitbox
+
+                visible: root.isFloatIsolated && root.hasRightSection
+                anchors.right: parent.right
+                y: -Math.floor(Theming.barPadding / 2)
+                width: root.rightIslandWidth
+                height: root.contentHeight
+            }
+
             MatusBarSection {
                 id: leftSection
 
                 bar: root
                 layout: MatusConfig.bar.leftLayout
                 anchors.left: parent.left
-                anchors.leftMargin: Theming.spacingMd
+                anchors.leftMargin: root.isFloatIsolated ? root.islandPadding : Theming.spacingMd
                 anchors.verticalCenter: parent.verticalCenter
             }
 
@@ -230,7 +292,7 @@ Item {
                 bar: root
                 layout: MatusConfig.bar.rightLayout
                 anchors.right: parent.right
-                anchors.rightMargin: Theming.spacingMd
+                anchors.rightMargin: root.isFloatIsolated ? root.islandPadding : Theming.spacingMd
                 anchors.verticalCenter: parent.verticalCenter
             }
         }

@@ -39,6 +39,17 @@ Item {
     readonly property var leftHalf: centerPinned ? visibleLayout.slice(0, midIndex) : []
     readonly property var rightHalf: centerPinned ? visibleLayout.slice(midIndex + 1) : []
 
+    // Span width of visible content (used by isolated island background sizing)
+    readonly property real contentWidth: {
+        if (visibleLayout.length === 0)
+            return 0;
+        if (!centerPinned)
+            return normalRow.implicitWidth;
+        const leftW = leftHalf.length > 0 ? (leftRow.implicitWidth + groupSpacing) : 0;
+        const rightW = rightHalf.length > 0 ? (rightRow.implicitWidth + groupSpacing) : 0;
+        return 2 * Math.max(leftW, rightW) + middleGroup.implicitWidth;
+    }
+
     // --- Geometry ---
     // In pinned mode the section collapses to zero width so its horizontal
     // center (where the caller anchors) coincides with the middle widget; the

@@ -1,5 +1,5 @@
 # Status Bar & Panels Architecture
-`Keywords: bar, hugging mode, flat mode, waterdrop mode, PanelWindow, dynamic widgets, widgets, layout, anchoring, panel position, system tray, auto-hide, smart auto-hide, hover zone, reveal, activePopups, workspaces, workspace name, pager, material workspaces, lazy list view`
+`Keywords: bar, hugging mode, flat mode, free mode, isolated mode, waterdrop mode, PanelWindow, dynamic widgets, widgets, layout, anchoring, panel position, system tray, auto-hide, smart auto-hide, hover zone, reveal, activePopups, workspaces, workspace name, pager, material workspaces, lazy list view`
 
 The Status Bar is not a window of its own — its interactive content (widgets, hover areas) renders on the unified shell surface (`matushell:shell`, see section 6.1), hosted by `Modules/Bar/BarContent.qml`. It governs screen layouts, dynamic widget positioning, and dictates the layout positioning and animations of secondary sub-panels.
 
@@ -7,15 +7,24 @@ The Status Bar is not a window of its own — its interactive content (widgets, 
 
 ## 1. Bar Geometry & Shape Modes
 
-The status bar renders its interactive content (widgets, hover areas) on the unified shell surface (`matushell:shell`, see section 6.1). The bar's visual boundaries and colors are drawn by internal QML components depending on the active mode. There are two top-level `barMode` values — `"float"` and `"connected"` — and connected mode exposes a secondary `barConnectedShape`:
+The status bar renders its interactive content (widgets, hover areas) on the unified shell surface (`matushell:shell`, see section 6.1). The bar's visual boundaries and colors are drawn by internal QML components depending on the active mode. There are two top-level `bar.mode` values — `"float"` and `"connected"` — each exposing a secondary style/shape variant:
 
-### 1.1 Float Mode (`barMode = "float"`)
-*   **Aesthetic:** Floating, centered capsule.
-*   **Dimensions:** Width is a percentage of screen width (`barWidth`, 50-100%). Top margin (`barFloatTopMargin`) and bottom margin (`barFloatBottomMargin`) create gaps around the bar.
+### 1.1 Float Mode (`bar.mode = "float"`)
+Float mode renders floating capsules above application windows. Secondary `bar.floatStyle` selects between two variants:
+
+#### 1.1.1 Free (`bar.floatStyle = "free"`) *(Default float style)*
+*   **Aesthetic:** Continuous floating, centered capsule spanning all three widget sections.
+*   **Dimensions:** Width is configurable as a percentage of screen width (`bar.width`, 20-100%). Top margin (`bar.floatTopMargin`), bottom margin (`bar.floatBottomMargin`), and corner radius (`bar.floatRadius`) create gaps and rounding around the bar.
 *   **Exclusive Zone:** Configured as `contentHeight + topMargin + bottomMargin`. Windows tile below the bar's bottom margin.
 
-### 1.2 Connected Mode (`barMode = "connected"`) *(Default)*
-In connected mode the bar merges into the screen frame ring (see section 6.1). `barConnectedShape` selects one of two silhouettes:
+#### 1.1.2 Isolated (`bar.floatStyle = "isolated"`)
+*   **Aesthetic:** Independent floating islands for each section (left, middle, right), each with its own background rectangle, corner radius, and drop shadow. Empty space between islands passes clicks directly through to underlying windows via `ShellMask`.
+*   **Dimensions:** Section widths are derived dynamically from active widgets (`leftSectionWidth`, `middleSectionWidth`, `rightSectionWidth` + `islandPadding`). Configurable top margin (`bar.floatTopMargin`), height (`bar.height`), and corner radius (`bar.floatRadius`).
+*   **Anchoring & Hitboxes:** Left island anchors to the left screen edge (`islandSideMargin`), middle island centers horizontally, and right island anchors to the right screen edge. `ShellMask` masks each island's hitbox independently.
+*   **Popouts:** Popouts are automatically forced to floating card mode below the island (`isConnected: false`) regardless of `appearance.popoutMode`.
+
+### 1.2 Connected Mode (`bar.mode = "connected"`) *(Default)*
+In connected mode the bar merges into the screen frame ring (see section 6.1). `bar.connectedShape` selects one of two silhouettes:
 
 #### 1.2.1 Waterdrop (`barConnectedShape = "waterdrop"`)
 *   **Aesthetic:** Centered pill flush with the top bezel, with concave bridging corners that blend into the screen edge.

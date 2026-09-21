@@ -21,10 +21,23 @@ Region {
 
     // 2. Bar Content Hitbox (widget interaction area)
     // Active when bar is NOT auto-hidden, or when the bar is currently revealed.
-    // Kept active even during popups so bar buttons remain clickable (e.g., to close)
+    // Kept active even during popups so bar buttons remain clickable (e.g., to close
     // the open panel or select another widget).
+    // Continuous for non-isolated modes; split into per-island hitboxes for isolated mode.
     Region {
-        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal)) ? root.barContent.contentHitbox : null
+        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && !root.barContent.isFloatIsolated) ? root.barContent.contentHitbox : null
+    }
+
+    Region {
+        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && root.barContent.isFloatIsolated && root.barContent.hasLeftSection) ? root.barContent.leftHitbox : null
+    }
+
+    Region {
+        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && root.barContent.isFloatIsolated && root.barContent.hasMiddleSection) ? root.barContent.middleHitbox : null
+    }
+
+    Region {
+        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && root.barContent.isFloatIsolated && root.barContent.hasRightSection) ? root.barContent.rightHitbox : null
     }
 
     // 3. Bar Bottom Hover Zone (anti-close buffer below the bar)

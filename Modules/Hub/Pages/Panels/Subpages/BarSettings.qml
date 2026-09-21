@@ -222,6 +222,30 @@ Column {
     }
 
     MatusConnectedRow {
+        visible: MatusConfig.bar.mode === "float"
+        first: false
+        last: false
+        interactive: false
+        iconName: "category"
+        title: "Float style"
+        active: true
+        subtitle: MatusConfig.bar.floatStyle === "isolated" ? "Independent island per section" : "Single continuous floating pill"
+
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["Free", "Isolated"]
+                currentIndex: MatusConfig.bar.floatStyle === "isolated" ? 1 : 0
+                onSelected: function (index) {
+                    const style = index === 0 ? "free" : "isolated";
+                    MatusConfig.bar.floatStyle = style;
+                    MatusLogger.log("Set", "Bar float style: " + style);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
         visible: MatusConfig.bar.mode === "connected"
         first: false
         last: false
@@ -271,6 +295,7 @@ Column {
     MatusStepperRow {
         id: barConnectedFrameThicknessStepper
 
+        visible: MatusConfig.bar.mode === "connected"
         first: false
         last: false
         title: "Connected frame thickness"
@@ -309,7 +334,7 @@ Column {
     MatusStepperRow {
         id: barWidthStepper
 
-        visible: MatusConfig.bar.mode === "float" || (MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "waterdrop")
+        visible: (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle !== "isolated") || (MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "waterdrop")
         first: false
         last: root.barWidthStepperLast
         title: "Bar width"
@@ -397,14 +422,15 @@ Column {
         interactive: false
         iconName: "splitscreen"
         title: "Widget popout mode"
-        active: true
-        subtitle: MatusConfig.appearance.popoutMode === "connected" ? "Popouts emerge from the bar edge" : "Popouts float below the bar"
+        active: !(MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated")
+        subtitle: (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") ? "Floating (Connected Popout Mode is unavailable in floating isolated)" : (MatusConfig.appearance.popoutMode === "connected" ? "Popouts emerge from the bar edge" : "Popouts float below the bar")
 
         rightChildren: [
             MatusConnectedButton {
+                enabled: !(MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated")
                 mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Float", "Connected"]
-                currentIndex: MatusConfig.appearance.popoutMode === "connected" ? 1 : 0
+                model: (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") ? ["Float"] : ["Float", "Connected"]
+                currentIndex: (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") ? 0 : (MatusConfig.appearance.popoutMode === "connected" ? 1 : 0)
                 onSelected: function (index) {
                     MatusConfig.appearance.popoutMode = index === 1 ? "connected" : "float";
                     MatusLogger.log("Set", "Popout mode: " + MatusConfig.appearance.popoutMode);
