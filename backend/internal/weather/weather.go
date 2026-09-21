@@ -159,6 +159,14 @@ func (s *Service) registerHandlers() {
 		go func() {
 			if _, err := s.Fetch(req.Location, req.Force); err != nil {
 				log.Printf("[Weather] Fetch error: %v", err)
+				// Push the last known (or empty) frame so QML clears its loading
+				// state instead of hanging until the next poller tick.
+				s.mu.RLock()
+				data := s.lastData
+				s.mu.RUnlock()
+				if s.srv != nil {
+					s.srv.Broadcast("weather", data)
+				}
 			}
 		}()
 		return nil

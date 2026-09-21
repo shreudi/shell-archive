@@ -63,6 +63,7 @@ func (s *Service) Close() {
 		_ = s.cmd.Process.Kill()
 	}
 	s.mu.Unlock()
+	close(s.quit)
 }
 
 func (s *Service) registerHandlers() {
@@ -182,6 +183,7 @@ func (s *Service) startProcess() {
 	tempStr := strconv.Itoa(s.currentTemp)
 	cmd := exec.Command("hyprsunset", "--temperature", tempStr)
 	s.cmd = cmd
+	startedAt := time.Now()
 
 	if err := cmd.Start(); err != nil {
 		log.Printf("[NightLight] Failed to start hyprsunset: %v", err)
@@ -189,7 +191,6 @@ func (s *Service) startProcess() {
 	}
 
 	log.Printf("[NightLight] Started hyprsunset at %sK (mode: %s)", tempStr, s.currentMode)
-	s.crashCount = 0
 
 	go func(runningCmd *exec.Cmd) {
 		err := runningCmd.Wait()
@@ -202,6 +203,11 @@ func (s *Service) startProcess() {
 		}
 
 		if s.enabled {
+			// Only a stable run (30s uptime) clears the crash counter —
+			// resetting on every respawn made the retry cap unreachable.
+			if time.Since(startedAt) >= 30*time.Second {
+				s.crashCount = 0
+			}
 			s.crashCount++
 			if s.crashCount >= maxCrashRetries {
 				log.Printf("[NightLight] hyprsunset crashed %d times, disabling", s.crashCount)
@@ -211,6 +217,11 @@ func (s *Service) startProcess() {
 			}
 			log.Printf("[NightLight] hyprsunset exited (%v), restarting (attempt %d/%d)", err, s.crashCount, maxCrashRetries)
 			time.AfterFunc(1*time.Second, func() {
+				select {
+				case <-s.quit:
+					return
+				default:
+				}
 				s.startProcess()
 			})
 		}

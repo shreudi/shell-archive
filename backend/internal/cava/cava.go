@@ -278,6 +278,9 @@ func (s *Service) readLoop(cmd *exec.Cmd, stdout ioReader) {
 		s.processFrame(line)
 	}
 
+	// Reap the child so it doesn't linger as a zombie (safe once reads are done).
+	_ = cmd.Wait()
+
 	s.mu.Lock()
 	if s.cmd == cmd {
 		s.cmd = nil
@@ -353,12 +356,19 @@ func (s *Service) processFrame(line string) {
 			stateChanged = true
 			if s.silenceTimer == nil {
 				s.silenceTimer = time.AfterFunc(5*time.Second, func() {
+					// Snapshot under the lock and broadcast after unlocking —
+					// broadcastState() re-locks, which would self-deadlock here.
 					s.mu.Lock()
-					if s.isSilent {
-						s.active = false
-						s.broadcastState()
+					if !s.isSilent {
+						s.mu.Unlock()
+						return
 					}
+					s.active = false
+					state := CavaState{Bars: s.prevData, IsSilent: true, Active: false}
 					s.mu.Unlock()
+					if s.srv != nil {
+						s.srv.Broadcast("cava_state", state)
+					}
 				})
 			}
 		}
@@ -374,13 +384,14 @@ func (s *Service) processFrame(line string) {
 			}
 		}
 	}
+	rc := s.refCount
 	s.mu.Unlock()
 
 	if stateChanged {
 		s.broadcastState()
 	}
 
-	if s.srv != nil && s.refCount > 0 {
+	if s.srv != nil && rc > 0 {
 		s.srv.Broadcast("cava", next)
 	}
 }

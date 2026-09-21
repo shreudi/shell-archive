@@ -29,7 +29,7 @@ type Service struct {
 	stageFile      string
 	saveDir        string
 	cmd            *exec.Cmd
-	ticker         *time.Ticker
+	exited         chan struct{}
 	mu             sync.RWMutex
 	quit           chan struct{}
 }
@@ -176,18 +176,14 @@ func (s *Service) Start(req StartRequest) {
 	s.paused = false
 	s.elapsedSeconds = 0
 
-	s.ticker = time.NewTicker(1 * time.Second)
-	ticker := s.ticker
+	exited := make(chan struct{})
+	s.exited = exited
 	s.mu.Unlock()
 
 	if err := cmd.Start(); err != nil {
 		log.Printf("[Recorder] Failed to start gpu-screen-recorder: %v", err)
 		s.mu.Lock()
 		s.recording = false
-		if s.ticker != nil {
-			s.ticker.Stop()
-			s.ticker = nil
-		}
 		s.mu.Unlock()
 		s.broadcast()
 		return
@@ -197,26 +193,50 @@ func (s *Service) Start(req StartRequest) {
 	s.broadcast()
 	_ = exec.Command("notify-send", "-a", "ScreenRecorder", "-t", "4000", "Recording started", "Recording...").Start()
 
-	// Run elapsed ticker loop
+	// Elapsed ticker; exits when the process exit is observed (stop or crash).
+	ticker := time.NewTicker(1 * time.Second)
 	go func() {
 		for {
-			s.mu.RLock()
-			rec := s.recording
-			p := s.paused
-			s.mu.RUnlock()
-
-			if !rec {
+			select {
+			case <-exited:
 				return
-			}
+			case <-ticker.C:
+				s.mu.RLock()
+				rec := s.recording
+				p := s.paused
+				s.mu.RUnlock()
 
-			<-ticker.C
-			if !p {
-				s.mu.Lock()
-				s.elapsedSeconds++
-				s.mu.Unlock()
-				s.broadcast()
+				if rec && !p {
+					s.mu.Lock()
+					s.elapsedSeconds++
+					s.mu.Unlock()
+					s.broadcast()
+				}
 			}
 		}
+	}()
+
+	// Sole owner of cmd.Wait(); an unexpected exit resets state and saves
+	// the partial recording instead of leaving "recording" stuck on.
+	go func() {
+		err := cmd.Wait()
+
+		s.mu.Lock()
+		crashed := s.recording && s.cmd == cmd
+		if crashed {
+			s.recording = false
+			s.paused = false
+		}
+		s.mu.Unlock()
+		ticker.Stop()
+		close(exited)
+
+		if !crashed {
+			return
+		}
+		log.Printf("[Recorder] gpu-screen-recorder exited unexpectedly: %v", err)
+		s.finalize()
+		s.broadcast()
 	}()
 }
 
@@ -243,36 +263,32 @@ func (s *Service) Stop() {
 	}
 
 	cmd := s.cmd
+	exited := s.exited
 	s.recording = false
 	s.paused = false
-	if s.ticker != nil {
-		s.ticker.Stop()
-		s.ticker = nil
-	}
 	s.mu.Unlock()
 
 	s.broadcast()
 
 	log.Printf("[Recorder] Stopping recording and waiting for container finalization...")
 
-	// Send SIGINT for clean mp4 moov flush
+	// Send SIGINT for clean mp4 moov flush; the exit watcher reaps the process.
 	_ = cmd.Process.Signal(syscall.SIGINT)
 
-	done := make(chan error, 1)
-	go func() {
-		done <- cmd.Wait()
-	}()
-
 	select {
-	case <-done:
+	case <-exited:
 		log.Printf("[Recorder] gpu-screen-recorder exited cleanly")
 	case <-time.After(10 * time.Second):
 		log.Printf("[Recorder] Timed out waiting for moov flush, force killing")
 		_ = cmd.Process.Kill()
-		<-done
+		<-exited
 	}
 
-	// Move staged recording to final destination
+	s.finalize()
+}
+
+// finalize moves the staged recording to its final destination, if any.
+func (s *Service) finalize() {
 	if info, err := os.Stat(s.stageFile); err == nil && info.Size() > 0 {
 		timestamp := time.Now().Format("2006-01-02_15.04.05")
 		fileName := fmt.Sprintf("recording_%s.mp4", timestamp)
