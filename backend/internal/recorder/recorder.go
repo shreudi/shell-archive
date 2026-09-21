@@ -1,0 +1,286 @@
+package recorder
+
+import (
+	"encoding/json"
+	"fmt"
+	"log"
+	"net"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strconv"
+	"sync"
+	"syscall"
+	"time"
+
+	"matus/internal/server"
+)
+
+const (
+	stageDir = "/tmp/matushell-record"
+)
+
+// Service manages gpu-screen-recorder execution, elapsed timer, pause, and saving.
+type Service struct {
+	srv            *server.Server
+	recording      bool
+	paused         bool
+	elapsedSeconds int
+	stageFile      string
+	saveDir        string
+	cmd            *exec.Cmd
+	ticker         *time.Ticker
+	mu             sync.RWMutex
+	quit           chan struct{}
+}
+
+// New creates and initializes the Recorder Service.
+func New(srv *server.Server) *Service {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		home = os.Getenv("HOME")
+	}
+
+	saveDir := filepath.Join(home, "Videos", "Recordings")
+	_ = os.MkdirAll(stageDir, 0755)
+	_ = os.MkdirAll(saveDir, 0755)
+
+	s := &Service{
+		srv:       srv,
+		stageFile: filepath.Join(stageDir, "recording.mp4"),
+		saveDir:   saveDir,
+		quit:      make(chan struct{}),
+	}
+
+	s.registerHandlers()
+	return s
+}
+
+// Close gracefully stops any ongoing recording.
+func (s *Service) Close() {
+	s.Stop()
+}
+
+func (s *Service) registerHandlers() {
+	if s.srv == nil {
+		return
+	}
+
+	s.srv.RegisterHandler("get_recorder", func(client net.Conn, raw []byte) error {
+		return s.srv.Reply(client, "recorder", s.Data())
+	})
+
+	s.srv.RegisterHandler("record_start", func(client net.Conn, raw []byte) error {
+		var req StartRequest
+		if err := json.Unmarshal(raw, &req); err != nil {
+			return err
+		}
+		s.Start(req)
+		return nil
+	})
+
+	s.srv.RegisterHandler("record_stop", func(client net.Conn, raw []byte) error {
+		s.Stop()
+		return nil
+	})
+
+	s.srv.RegisterHandler("record_pause", func(client net.Conn, raw []byte) error {
+		s.TogglePause()
+		return nil
+	})
+}
+
+// FormatElapsed converts seconds to HH:MM:SS or MM:SS string.
+func FormatElapsed(total int) string {
+	hrs := total / 3600
+	mins := (total % 3600) / 60
+	secs := total % 60
+	if hrs > 0 {
+		return fmt.Sprintf("%02d:%02d:%02d", hrs, mins, secs)
+	}
+	return fmt.Sprintf("%02d:%02d", mins, secs)
+}
+
+// Data returns a snapshot of recorder status.
+func (s *Service) Data() RecorderData {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return RecorderData{
+		Recording:        s.recording,
+		Paused:           s.paused,
+		ElapsedSeconds:   s.elapsedSeconds,
+		FormattedElapsed: FormatElapsed(s.elapsedSeconds),
+	}
+}
+
+func (s *Service) broadcast() {
+	if s.srv != nil {
+		s.srv.Broadcast("recorder", s.Data())
+	}
+}
+
+// Start launches gpu-screen-recorder with the requested parameters.
+func (s *Service) Start(req StartRequest) {
+	s.mu.Lock()
+	if s.recording {
+		s.mu.Unlock()
+		return
+	}
+
+	_ = os.Remove(s.stageFile)
+
+	args := []string{}
+	if req.Mode == "region" && req.Region != "" {
+		args = append(args, "-w", "region", "-region", req.Region)
+	} else if req.Monitor != "" {
+		args = append(args, "-w", req.Monitor)
+	} else {
+		args = append(args, "-w", "screen")
+	}
+
+	fps := req.FPS
+	if fps <= 0 {
+		fps = 60
+	}
+	args = append(args, "-f", strconv.Itoa(fps))
+
+	if req.Bitrate > 0 {
+		args = append(args, "-bm", "cbr", "-q", strconv.Itoa(req.Bitrate*1000))
+	} else {
+		q := req.Quality
+		if q == "" {
+			q = "very_high"
+		}
+		args = append(args, "-q", q)
+	}
+
+	tune := req.Tune
+	if tune == "" {
+		tune = "quality"
+	}
+	args = append(args, "-tune", tune)
+
+	audio := req.Audio
+	if audio == "" {
+		audio = "default_output"
+	}
+	if audio != "none" {
+		args = append(args, "-a", audio)
+	}
+
+	args = append(args, "-c", "mp4", "-o", s.stageFile)
+
+	cmd := exec.Command("gpu-screen-recorder", args...)
+	s.cmd = cmd
+	s.recording = true
+	s.paused = false
+	s.elapsedSeconds = 0
+
+	s.ticker = time.NewTicker(1 * time.Second)
+	ticker := s.ticker
+	s.mu.Unlock()
+
+	if err := cmd.Start(); err != nil {
+		log.Printf("[Recorder] Failed to start gpu-screen-recorder: %v", err)
+		s.mu.Lock()
+		s.recording = false
+		if s.ticker != nil {
+			s.ticker.Stop()
+			s.ticker = nil
+		}
+		s.mu.Unlock()
+		s.broadcast()
+		return
+	}
+
+	log.Printf("[Recorder] Started recording (%v)", args)
+	s.broadcast()
+	_ = exec.Command("notify-send", "-a", "ScreenRecorder", "-t", "4000", "Recording started", "Recording...").Start()
+
+	// Run elapsed ticker loop
+	go func() {
+		for {
+			s.mu.RLock()
+			rec := s.recording
+			p := s.paused
+			s.mu.RUnlock()
+
+			if !rec {
+				return
+			}
+
+			<-ticker.C
+			if !p {
+				s.mu.Lock()
+				s.elapsedSeconds++
+				s.mu.Unlock()
+				s.broadcast()
+			}
+		}
+	}()
+}
+
+// TogglePause flips recording pause state via SIGUSR2.
+func (s *Service) TogglePause() {
+	s.mu.Lock()
+	if !s.recording || s.cmd == nil || s.cmd.Process == nil {
+		s.mu.Unlock()
+		return
+	}
+	_ = s.cmd.Process.Signal(syscall.SIGUSR2)
+	s.paused = !s.paused
+	s.mu.Unlock()
+
+	s.broadcast()
+}
+
+// Stop terminates recording gracefully with SIGINT and moves finalized file.
+func (s *Service) Stop() {
+	s.mu.Lock()
+	if !s.recording || s.cmd == nil || s.cmd.Process == nil {
+		s.mu.Unlock()
+		return
+	}
+
+	cmd := s.cmd
+	s.recording = false
+	s.paused = false
+	if s.ticker != nil {
+		s.ticker.Stop()
+		s.ticker = nil
+	}
+	s.mu.Unlock()
+
+	s.broadcast()
+
+	log.Printf("[Recorder] Stopping recording and waiting for container finalization...")
+
+	// Send SIGINT for clean mp4 moov flush
+	_ = cmd.Process.Signal(syscall.SIGINT)
+
+	done := make(chan error, 1)
+	go func() {
+		done <- cmd.Wait()
+	}()
+
+	select {
+	case <-done:
+		log.Printf("[Recorder] gpu-screen-recorder exited cleanly")
+	case <-time.After(10 * time.Second):
+		log.Printf("[Recorder] Timed out waiting for moov flush, force killing")
+		_ = cmd.Process.Kill()
+		<-done
+	}
+
+	// Move staged recording to final destination
+	if info, err := os.Stat(s.stageFile); err == nil && info.Size() > 0 {
+		timestamp := time.Now().Format("2006-01-02_15.04.05")
+		fileName := fmt.Sprintf("recording_%s.mp4", timestamp)
+		finalPath := filepath.Join(s.saveDir, fileName)
+
+		if err := os.Rename(s.stageFile, finalPath); err == nil {
+			log.Printf("[Recorder] Saved recording to %s", finalPath)
+			_ = exec.Command("notify-send", "-a", "ScreenRecorder", "-t", "6000", "Recording saved", fileName).Start()
+		}
+	}
+}

@@ -9,9 +9,14 @@ import (
 	"syscall"
 	"time"
 
+	"matus/internal/cava"
+	"matus/internal/display"
 	"matus/internal/lyrics"
 	"matus/internal/matugen"
 	"matus/internal/metrics"
+	"matus/internal/nightlight"
+	"matus/internal/power"
+	"matus/internal/recorder"
 	"matus/internal/server"
 	"matus/internal/supervisor"
 	"matus/internal/weather"
@@ -129,11 +134,27 @@ func handleRun(args []string) {
 	lyricsService := lyrics.New(srv)
 	defer lyricsService.Close()
 
-	// 5. Setup graceful shutdown for daemon
+	// 5. Initialize Hardware & Process Supervision services
+	displayService := display.New(srv)
+	defer displayService.Close()
+
+	powerService := power.New(srv)
+	defer powerService.Close()
+
+	nightlightService := nightlight.New(srv)
+	defer nightlightService.Close()
+
+	recorderService := recorder.New(srv)
+	defer recorderService.Close()
+
+	cavaService := cava.New(srv)
+	defer cavaService.Close()
+
+	// 6. Setup graceful shutdown for daemon
 	sigChan := make(chan os.Signal, 1)
 	signal.Notify(sigChan, os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
 
-	// 6. If --no-qs, block on signal; otherwise launch supervisor
+	// 7. If --no-qs, block on signal; otherwise launch supervisor
 	if noQs {
 		log.Printf("[Main] Daemon running in standalone mode (PID %d)", os.Getpid())
 		sig := <-sigChan

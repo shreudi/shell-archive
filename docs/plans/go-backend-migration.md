@@ -241,7 +241,7 @@ Migrate `MatusWeatherService` and `MatusLyricsService` networking to Go.
 
 ---
 
-### Phase 4: Hardware & Process Supervision (Display, Power, NightLight, Recorder, Cava)
+### Phase 4: Hardware & Process Supervision (Display, Power, NightLight, Recorder, Cava) [COMPLETED]
 
 #### Goals:
 Eliminate remaining subprocesses, regex scrapers, and watchdog timers.
