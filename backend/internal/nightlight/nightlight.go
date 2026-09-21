@@ -2,13 +2,13 @@ package nightlight
 
 import (
 	"encoding/json"
-	"log"
 	"net"
 	"os/exec"
 	"strconv"
 	"sync"
 	"time"
 
+	"matus/internal/logger"
 	"matus/internal/server"
 )
 
@@ -46,11 +46,11 @@ func New(srv *server.Server) *Service {
 	s.registerHandlers()
 
 	if available {
-		log.Printf("[NightLight] hyprsunset available")
+		logger.Debugf("NightLight", "hyprsunset available")
 		// Clean up existing unmanaged hyprsunset instances
 		_ = exec.Command("pkill", "-x", "hyprsunset").Run()
 	} else {
-		log.Printf("[NightLight] hyprsunset not found in PATH")
+		logger.Infof("NightLight", "hyprsunset not found in PATH")
 	}
 
 	return s
@@ -119,7 +119,7 @@ func (s *Service) Toggle() {
 	enabled := s.enabled
 	s.mu.Unlock()
 
-	log.Printf("[NightLight] Toggled enabled: %v", enabled)
+	logger.Debugf("NightLight", "Toggled enabled: %v", enabled)
 	if enabled {
 		s.startProcess()
 	} else {
@@ -186,11 +186,11 @@ func (s *Service) startProcess() {
 	startedAt := time.Now()
 
 	if err := cmd.Start(); err != nil {
-		log.Printf("[NightLight] Failed to start hyprsunset: %v", err)
+		logger.Errorf("NightLight", "Failed to start hyprsunset: %v", err)
 		return
 	}
 
-	log.Printf("[NightLight] Started hyprsunset at %sK (mode: %s)", tempStr, s.currentMode)
+	logger.Infof("NightLight", "Started hyprsunset at %sK (mode: %s)", tempStr, s.currentMode)
 
 	go func(runningCmd *exec.Cmd) {
 		err := runningCmd.Wait()
@@ -210,12 +210,12 @@ func (s *Service) startProcess() {
 			}
 			s.crashCount++
 			if s.crashCount >= maxCrashRetries {
-				log.Printf("[NightLight] hyprsunset crashed %d times, disabling", s.crashCount)
+				logger.Errorf("NightLight", "hyprsunset crashed %d times, disabling", s.crashCount)
 				s.enabled = false
 				s.broadcast()
 				return
 			}
-			log.Printf("[NightLight] hyprsunset exited (%v), restarting (attempt %d/%d)", err, s.crashCount, maxCrashRetries)
+			logger.Warnf("NightLight", "hyprsunset exited (%v), restarting (attempt %d/%d)", err, s.crashCount, maxCrashRetries)
 			time.AfterFunc(1*time.Second, func() {
 				select {
 				case <-s.quit:
@@ -236,5 +236,5 @@ func (s *Service) stopProcess() {
 		_ = s.cmd.Process.Kill()
 		s.cmd = nil
 	}
-	log.Printf("[NightLight] Stopped hyprsunset")
+	logger.Infof("NightLight", "Stopped hyprsunset")
 }

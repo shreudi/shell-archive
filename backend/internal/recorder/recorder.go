@@ -3,7 +3,6 @@ package recorder
 import (
 	"encoding/json"
 	"fmt"
-	"log"
 	"net"
 	"os"
 	"os/exec"
@@ -13,6 +12,7 @@ import (
 	"syscall"
 	"time"
 
+	"matus/internal/logger"
 	"matus/internal/server"
 )
 
@@ -181,7 +181,7 @@ func (s *Service) Start(req StartRequest) {
 	s.mu.Unlock()
 
 	if err := cmd.Start(); err != nil {
-		log.Printf("[Recorder] Failed to start gpu-screen-recorder: %v", err)
+		logger.Errorf("Recorder", "Failed to start gpu-screen-recorder: %v", err)
 		s.mu.Lock()
 		s.recording = false
 		s.mu.Unlock()
@@ -189,7 +189,7 @@ func (s *Service) Start(req StartRequest) {
 		return
 	}
 
-	log.Printf("[Recorder] Started recording (%v)", args)
+	logger.Infof("Recorder", "Started recording (%v)", args)
 	s.broadcast()
 	_ = exec.Command("notify-send", "-a", "ScreenRecorder", "-t", "4000", "Recording started", "Recording...").Start()
 
@@ -234,7 +234,7 @@ func (s *Service) Start(req StartRequest) {
 		if !crashed {
 			return
 		}
-		log.Printf("[Recorder] gpu-screen-recorder exited unexpectedly: %v", err)
+		logger.Warnf("Recorder", "gpu-screen-recorder exited unexpectedly: %v", err)
 		s.finalize()
 		s.broadcast()
 	}()
@@ -270,16 +270,16 @@ func (s *Service) Stop() {
 
 	s.broadcast()
 
-	log.Printf("[Recorder] Stopping recording and waiting for container finalization...")
+	logger.Infof("Recorder", "Stopping recording and waiting for container finalization...")
 
 	// Send SIGINT for clean mp4 moov flush; the exit watcher reaps the process.
 	_ = cmd.Process.Signal(syscall.SIGINT)
 
 	select {
 	case <-exited:
-		log.Printf("[Recorder] gpu-screen-recorder exited cleanly")
+		logger.Infof("Recorder", "gpu-screen-recorder exited cleanly")
 	case <-time.After(10 * time.Second):
-		log.Printf("[Recorder] Timed out waiting for moov flush, force killing")
+		logger.Warnf("Recorder", "Timed out waiting for moov flush, force killing")
 		_ = cmd.Process.Kill()
 		<-exited
 	}
@@ -295,7 +295,7 @@ func (s *Service) finalize() {
 		finalPath := filepath.Join(s.saveDir, fileName)
 
 		if err := os.Rename(s.stageFile, finalPath); err == nil {
-			log.Printf("[Recorder] Saved recording to %s", finalPath)
+			logger.Infof("Recorder", "Saved recording to %s", finalPath)
 			_ = exec.Command("notify-send", "-a", "ScreenRecorder", "-t", "6000", "Recording saved", fileName).Start()
 		}
 	}

@@ -2,11 +2,11 @@ package metrics
 
 import (
 	"encoding/json"
-	"log"
 	"net"
 	"sync"
 	"time"
 
+	"matus/internal/logger"
 	"matus/internal/server"
 )
 
@@ -154,7 +154,7 @@ func (c *Collector) Start() {
 		}
 	}()
 
-	log.Printf("[Metrics] Collector started (interval: %v)", c.interval)
+	logger.Infof("Metrics", "Collector started (interval: %v)", c.interval)
 }
 
 // Stop terminates the metrics collection loop.
@@ -167,5 +167,5 @@ func (c *Collector) Stop() {
 
 	close(c.quit)
 	c.wg.Wait()
-	log.Printf("[Metrics] Collector stopped")
+	logger.Infof("Metrics", "Collector stopped")
 }

@@ -1,6 +1,8 @@
 package matugen
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -72,5 +74,43 @@ func TestParseMatugenRaw(t *testing.T) {
 	}
 	if palette.Base16["base00"] != "#150b09" {
 		t.Errorf("base00 = %q; want #150b09", palette.Base16["base00"])
+	}
+}
+
+func TestUpdateCurrentLink(t *testing.T) {
+	tmpDir := t.TempDir()
+	linkPath := filepath.Join(tmpDir, "matushell", "current")
+	targetPath := filepath.Join(tmpDir, "wall.png")
+
+	_ = os.WriteFile(targetPath, []byte("dummy image"), 0644)
+
+	s := &Service{
+		currentLink: linkPath,
+	}
+
+	s.updateCurrentLink(targetPath)
+
+	resolved, err := os.Readlink(linkPath)
+	if err != nil {
+		t.Fatalf("Failed to read symlink %s: %v", linkPath, err)
+	}
+
+	if resolved != targetPath {
+		t.Errorf("Symlink target = %q; want %q", resolved, targetPath)
+	}
+
+	// Update to a new target
+	targetPath2 := filepath.Join(tmpDir, "wall2.png")
+	_ = os.WriteFile(targetPath2, []byte("dummy image 2"), 0644)
+
+	s.updateCurrentLink(targetPath2)
+
+	resolved2, err := os.Readlink(linkPath)
+	if err != nil {
+		t.Fatalf("Failed to read updated symlink %s: %v", linkPath, err)
+	}
+
+	if resolved2 != targetPath2 {
+		t.Errorf("Updated symlink target = %q; want %q", resolved2, targetPath2)
 	}
 }

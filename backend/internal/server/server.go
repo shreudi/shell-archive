@@ -6,11 +6,12 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"log"
 	"net"
 	"os"
 	"sync"
 	"time"
+
+	"matus/internal/logger"
 )
 
 // writeTimeout bounds each socket write so a client that stopped reading can
@@ -94,10 +95,10 @@ func (s *Server) Start() error {
 	// Owner-only: the daemon executes commands on behalf of socket clients,
 	// so it must never be reachable by other local users.
 	if err := os.Chmod(s.socketPath, 0600); err != nil {
-		log.Printf("[Server] Warning: failed to chmod socket %s: %v", s.socketPath, err)
+		logger.Warnf("Server", "failed to chmod socket %s: %v", s.socketPath, err)
 	}
 
-	log.Printf("[Server] Listening on Unix socket: %s", s.socketPath)
+	logger.Infof("Server", "Listening on Unix socket: %s", s.socketPath)
 
 	s.wg.Add(1)
 	go s.acceptLoop()
@@ -116,7 +117,7 @@ func (s *Server) acceptLoop() {
 			case <-s.quit:
 				return
 			default:
-				log.Printf("[Server] Accept error: %v", err)
+				logger.Errorf("Server", "Accept error: %v", err)
 				return
 			}
 		}
@@ -126,7 +127,7 @@ func (s *Server) acceptLoop() {
 		clientCount := len(s.clients)
 		s.clientsMu.Unlock()
 
-		log.Printf("[Server] New client connected (active clients: %d)", clientCount)
+		logger.Debugf("Server", "New client connected (active clients: %d)", clientCount)
 
 		s.wg.Add(1)
 		go s.handleClient(conn)
@@ -154,12 +155,12 @@ func (s *Server) handleClient(conn net.Conn) {
 
 		var req Request
 		if err := json.Unmarshal(line, &req); err != nil {
-			log.Printf("[Server] Invalid JSON from client: %v (raw: %s)", err, string(line))
+			logger.Warnf("Server", "Invalid JSON from client: %v (raw: %s)", err, string(line))
 			continue
 		}
 
 		if req.Action == "" {
-			log.Printf("[Server] Missing 'action' field in request: %s", string(line))
+			logger.Warnf("Server", "Missing 'action' field in request: %s", string(line))
 			continue
 		}
 
@@ -168,17 +169,17 @@ func (s *Server) handleClient(conn net.Conn) {
 		s.handlersMu.RUnlock()
 
 		if !exists {
-			log.Printf("[Server] Unhandled action: %s", req.Action)
+			logger.Warnf("Server", "Unhandled action: %s", req.Action)
 			continue
 		}
 
 		if err := handler(conn, line); err != nil {
-			log.Printf("[Server] Error executing handler for action %s: %v", req.Action, err)
+			logger.Errorf("Server", "Error executing handler for action %s: %v", req.Action, err)
 		}
 	}
 
 	if err := scanner.Err(); err != nil && !errors.Is(err, io.EOF) && !errors.Is(err, net.ErrClosed) {
-		log.Printf("[Server] Client scan error: %v", err)
+		logger.Warnf("Server", "Client scan error: %v", err)
 	}
 }
 
@@ -207,7 +208,7 @@ func (s *Server) removeClient(conn net.Conn) {
 	delete(s.clients, conn)
 	clientCount := len(s.clients)
 	s.clientsMu.Unlock()
-	log.Printf("[Server] Client disconnected (active clients: %d)", clientCount)
+	logger.Debugf("Server", "Client disconnected (active clients: %d)", clientCount)
 }
 
 // Broadcast sends a typed message payload as a newline-delimited JSON line to all clients.
@@ -217,7 +218,7 @@ func (s *Server) Broadcast(msgType string, data any) {
 		Data: data,
 	})
 	if err != nil {
-		log.Printf("[Server] Failed to marshal broadcast message (type: %s): %v", msgType, err)
+		logger.Errorf("Server", "Failed to marshal broadcast message (type: %s): %v", msgType, err)
 		return
 	}
 
@@ -227,7 +228,7 @@ func (s *Server) Broadcast(msgType string, data any) {
 	var failed []net.Conn
 	for _, c := range s.clients {
 		if writeErr := c.write(payload); writeErr != nil {
-			log.Printf("[Server] Broadcast write error, dropping client: %v", writeErr)
+			logger.Warnf("Server", "Broadcast write error, dropping client: %v", writeErr)
 			failed = append(failed, c.conn)
 		}
 	}
@@ -267,9 +268,9 @@ func (s *Server) Close() error {
 	s.wg.Wait()
 
 	if rmErr := os.Remove(s.socketPath); rmErr != nil && !os.IsNotExist(rmErr) {
-		log.Printf("[Server] Warning: failed to remove socket file on close %s: %v", s.socketPath, rmErr)
+		logger.Warnf("Server", "failed to remove socket file on close %s: %v", s.socketPath, rmErr)
 	}
 
-	log.Printf("[Server] Server closed and socket cleaned up")
+	logger.Infof("Server", "Server closed and socket cleaned up")
 	return err
 }

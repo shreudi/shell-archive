@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io/fs"
-	"log"
 	"net"
 	"net/http"
 	"net/url"
@@ -16,6 +15,7 @@ import (
 	"sync"
 	"time"
 
+	"matus/internal/logger"
 	"matus/internal/server"
 )
 
@@ -90,7 +90,7 @@ func (s *Service) registerHandlers() {
 		go func() {
 			data, err := s.Fetch(req)
 			if err != nil {
-				log.Printf("[Lyrics] Fetch error for %s - %s: %v", req.Artist, req.Title, err)
+				logger.Warnf("Lyrics", "Fetch error for %s - %s: %v", req.Artist, req.Title, err)
 				// Send empty lyrics structure on failure so QML loading resets
 				_ = s.srv.Reply(client, "lyrics", LyricsData{
 					Artist: string(req.Artist),
@@ -146,7 +146,7 @@ func (s *Service) Fetch(req FetchRequest) (*LyricsData, error) {
 		if content, err := os.ReadFile(cacheFile); err == nil && len(content) > 0 {
 			lines := ParseLRC(string(content))
 			if len(lines) > 0 {
-				log.Printf("[Lyrics] Cache hit for %s (%s ID: %s)", key, pref.Backend, pref.ID)
+				logger.Debugf("Lyrics", "Cache hit for %s (%s ID: %s)", key, pref.Backend, pref.ID)
 				return &LyricsData{
 					Artist:  artist,
 					Title:   title,
@@ -164,7 +164,7 @@ func (s *Service) Fetch(req FetchRequest) (*LyricsData, error) {
 	defer cancel()
 
 	// Step 1: Search NetEase
-	log.Printf("[Lyrics] Searching NetEase for: %s", key)
+	logger.Debugf("Lyrics", "Searching NetEase for: %s", key)
 	if data, err := s.fetchNetEase(ctx, artist, title); err == nil && data != nil && len(data.Lines) > 0 {
 		s.writeCache("NetEase", data.ID, data.RawLRC)
 		s.SavePref(SavePrefRequest{
@@ -179,7 +179,7 @@ func (s *Service) Fetch(req FetchRequest) (*LyricsData, error) {
 	}
 
 	// Step 2: Search LRCLIB
-	log.Printf("[Lyrics] Searching LRCLIB for: %s", key)
+	logger.Debugf("Lyrics", "Searching LRCLIB for: %s", key)
 	if data, err := s.fetchLRCLIB(ctx, artist, title, album, req.Duration); err == nil && data != nil && len(data.Lines) > 0 {
 		s.writeCache("LRCLIB", data.ID, data.RawLRC)
 		s.SavePref(SavePrefRequest{
@@ -194,7 +194,7 @@ func (s *Service) Fetch(req FetchRequest) (*LyricsData, error) {
 	}
 
 	// Step 3: Local file search
-	log.Printf("[Lyrics] Searching local directory for: %s", key)
+	logger.Debugf("Lyrics", "Searching local directory for: %s", key)
 	if data, err := s.searchLocal(artist, title); err == nil && data != nil && len(data.Lines) > 0 {
 		s.SavePref(SavePrefRequest{
 			Artist:  StringOrSlice(artist),
@@ -282,7 +282,7 @@ func (s *Service) fetchNetEase(ctx context.Context, artist, title string) (*Lyri
 	}
 
 	idStr := strconv.FormatInt(matchedID, 10)
-	log.Printf("[Lyrics] NetEase match found (ID: %s)", idStr)
+	logger.Debugf("Lyrics", "NetEase match found (ID: %s)", idStr)
 
 	return &LyricsData{
 		Artist:  artist,
@@ -346,7 +346,7 @@ func (s *Service) fetchLRCLIB(ctx context.Context, artist, title, album string, 
 	}
 
 	idStr := strconv.FormatInt(res.ID, 10)
-	log.Printf("[Lyrics] LRCLIB match found (ID: %s)", idStr)
+	logger.Debugf("Lyrics", "LRCLIB match found (ID: %s)", idStr)
 
 	return &LyricsData{
 		Artist:  artist,
@@ -363,7 +363,7 @@ func (s *Service) searchLocal(artist, title string) (*LyricsData, error) {
 	if content, err := os.ReadFile(flatPath); err == nil && len(content) > 0 {
 		lines := ParseLRC(string(content))
 		if len(lines) > 0 {
-			log.Printf("[Lyrics] Local flat match: %s", flatPath)
+			logger.Debugf("Lyrics", "Local flat match: %s", flatPath)
 			return &LyricsData{
 				Artist:  artist,
 				Title:   title,
@@ -397,7 +397,7 @@ func (s *Service) searchLocal(artist, title string) (*LyricsData, error) {
 		if content, err := os.ReadFile(foundPath); err == nil && len(content) > 0 {
 			lines := ParseLRC(string(content))
 			if len(lines) > 0 {
-				log.Printf("[Lyrics] Local recursive match: %s", foundPath)
+				logger.Debugf("Lyrics", "Local recursive match: %s", foundPath)
 				return &LyricsData{
 					Artist:  artist,
 					Title:   title,

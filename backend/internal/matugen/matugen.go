@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"log"
 	"net"
 	"os"
 	"os/exec"
@@ -16,6 +15,7 @@ import (
 	"sync"
 	"time"
 
+	"matus/internal/logger"
 	"matus/internal/server"
 )
 
@@ -45,6 +45,7 @@ type Service struct {
 	sourceDir     string
 	colorsPath    string
 	indexesPath   string
+	currentLink   string
 	matugenImgDir string
 	thumbs        *ThumbnailPool
 
@@ -63,6 +64,11 @@ func New(srv *server.Server) *Service {
 	}
 
 	cacheBase := filepath.Join(home, ".cache")
+	configHome := os.Getenv("XDG_CONFIG_HOME")
+	if configHome == "" {
+		configHome = filepath.Join(home, ".config")
+	}
+	currentLink := filepath.Join(configHome, "matushell", "current")
 	cacheDir := filepath.Join(cacheBase, "matushell")
 	thumbDir := filepath.Join(cacheDir, "wallthumbs")
 	schemeDir := filepath.Join(cacheDir, "scheme-previews")
@@ -82,6 +88,7 @@ func New(srv *server.Server) *Service {
 		sourceDir:     sourceDir,
 		colorsPath:    colorsPath,
 		indexesPath:   indexesPath,
+		currentLink:   currentLink,
 		matugenImgDir: matugenImgDir,
 		thumbs:        NewThumbnailPool(thumbDir, 400, 4),
 		indexes:       make(map[string]int),
@@ -117,7 +124,7 @@ func (s *Service) registerHandlers() {
 		}
 		go func() {
 			if err := s.Recolor(req); err != nil {
-				log.Printf("[Matugen] Recolor error: %v", err)
+				logger.Errorf("Matugen", "Recolor error: %v", err)
 			}
 		}()
 		return nil
@@ -131,7 +138,7 @@ func (s *Service) registerHandlers() {
 		}
 		go func() {
 			if err := s.PreviewRecolor(req); err != nil {
-				log.Printf("[Matugen] Preview recolor error: %v", err)
+				logger.Errorf("Matugen", "Preview recolor error: %v", err)
 			}
 		}()
 		return nil
@@ -159,7 +166,7 @@ func (s *Service) registerHandlers() {
 		}
 		go func() {
 			if _, err := s.EnsureSchemePreviews(req.Path, req.SourceIndex); err != nil {
-				log.Printf("[Matugen] Ensure scheme previews error: %v", err)
+				logger.Errorf("Matugen", "Ensure scheme previews error: %v", err)
 			}
 		}()
 		return nil
@@ -176,7 +183,7 @@ func (s *Service) registerHandlers() {
 		}
 		go func() {
 			if _, err := s.EnsureSourceColors(req.Path, req.Type); err != nil {
-				log.Printf("[Matugen] Ensure source colors error: %v", err)
+				logger.Errorf("Matugen", "Ensure source colors error: %v", err)
 			}
 		}()
 		return nil
@@ -211,6 +218,30 @@ func (s *Service) registerHandlers() {
 		s.SetSourceIndex(req.WallpaperKey, req.Index)
 		return nil
 	})
+}
+
+// updateCurrentLink updates the ~/.config/matushell/current symlink atomically.
+func (s *Service) updateCurrentLink(cleanPath string) {
+	if cleanPath == "" || s.currentLink == "" {
+		return
+	}
+
+	dir := filepath.Dir(s.currentLink)
+	_ = os.MkdirAll(dir, 0755)
+
+	tmp := fmt.Sprintf("%s.tmp.%d", s.currentLink, time.Now().UnixNano())
+	_ = os.Remove(tmp)
+
+	if err := os.Symlink(cleanPath, tmp); err != nil {
+		logger.Warnf("Matugen", "Failed to create symlink tmp: %v", err)
+		return
+	}
+
+	if err := os.Rename(tmp, s.currentLink); err != nil {
+		_ = os.Remove(tmp)
+		_ = os.Remove(s.currentLink)
+		_ = os.Symlink(cleanPath, s.currentLink)
+	}
 }
 
 // resolveTarget returns the 400px thumbnail path if available on disk, else original image.
@@ -269,7 +300,7 @@ func (s *Service) Recolor(req RecolorRequest) error {
 		if out, err := cmd.CombinedOutput(); err != nil {
 			return fmt.Errorf("custom generator failed: %w (%s)", err, string(out))
 		}
-		log.Printf("[Matugen] Recolor completed (custom generator): %s", clean)
+		logger.Infof("Matugen", "Recolor completed (custom generator): %s", clean)
 	} else {
 		s.clearMatugenCache(clean)
 		target := s.resolveTarget(clean)
@@ -297,7 +328,7 @@ func (s *Service) Recolor(req RecolorRequest) error {
 			return fmt.Errorf("failed to write palette file: %w", err)
 		}
 
-		log.Printf("[Matugen] Recolor completed: %s (mode: %s, type: %s, idx: %d)", clean, mode, matType, req.SourceIndex)
+		logger.Infof("Matugen", "Recolor completed: %s (mode: %s, type: %s, idx: %d)", clean, mode, matType, req.SourceIndex)
 	}
 
 	if s.srv != nil {
@@ -306,6 +337,8 @@ func (s *Service) Recolor(req RecolorRequest) error {
 			"success": true,
 		})
 	}
+
+	s.updateCurrentLink(clean)
 
 	// Warm previews and source colors in background
 	go func() {

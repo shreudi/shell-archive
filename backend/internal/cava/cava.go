@@ -4,7 +4,6 @@ import (
 	"bufio"
 	"encoding/json"
 	"fmt"
-	"log"
 	"math"
 	"net"
 	"os"
@@ -13,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"matus/internal/logger"
 	"matus/internal/server"
 )
 
@@ -148,7 +148,7 @@ func (s *Service) Retain() {
 	rc := s.refCount
 	s.mu.Unlock()
 
-	log.Printf("[Cava] Retain -> refCount=%d", rc)
+	logger.Debugf("Cava", "Retain -> refCount=%d", rc)
 	if rc == 1 {
 		s.start()
 	}
@@ -163,7 +163,7 @@ func (s *Service) Release() {
 	rc := s.refCount
 	s.mu.Unlock()
 
-	log.Printf("[Cava] Release -> refCount=%d", rc)
+	logger.Debugf("Cava", "Release -> refCount=%d", rc)
 	if rc == 0 {
 		s.stop()
 	}
@@ -219,26 +219,26 @@ func (s *Service) start() {
 	s.mu.Unlock()
 
 	if err := s.writeConfig(); err != nil {
-		log.Printf("[Cava] Failed to write config: %v", err)
+		logger.Errorf("Cava", "Failed to write config: %v", err)
 		return
 	}
 
 	cmd := exec.Command("cava", "-p", s.configPath)
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
-		log.Printf("[Cava] Failed to create stdout pipe: %v", err)
+		logger.Errorf("Cava", "Failed to create stdout pipe: %v", err)
 		return
 	}
 
 	if err := cmd.Start(); err != nil {
-		log.Printf("[Cava] Failed to start cava: %v", err)
+		logger.Errorf("Cava", "Failed to start cava: %v", err)
 		return
 	}
 
 	s.mu.Lock()
 	s.cmd = cmd
 	s.mu.Unlock()
-	log.Printf("[Cava] Started cava process (PID %d)", cmd.Process.Pid)
+	logger.Infof("Cava", "Started cava process (PID %d)", cmd.Process.Pid)
 
 	go s.readLoop(cmd, stdout)
 }
@@ -263,7 +263,7 @@ func (s *Service) stop() {
 	s.active = false
 	s.mu.Unlock()
 
-	log.Printf("[Cava] Stopped cava process")
+	logger.Infof("Cava", "Stopped cava process")
 }
 
 func (s *Service) readLoop(cmd *exec.Cmd, stdout ioReader) {

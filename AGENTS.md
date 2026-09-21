@@ -180,7 +180,7 @@ Matushell/
 │       └── ReservationWindows.qml # Invisible edge-space reservation windows
 ├── dots/               # Hyprland config snippets (keybinds for Matushell)
 ├── scripts/            # Shell backend & dev scripts
-│   ├── internal/             # Shell runtime backend scripts (clipwatch, wallthumb, record, compile-shaders)
+│   ├── internal/             # Shell runtime backend scripts (compile-shaders)
 │   └── dev/                  # Development & CI tooling (check, fix, qmlformat, qml-lint-conventions, test-shortcuts)
 └── shell.qml           # Entry point
 ```

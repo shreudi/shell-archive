@@ -67,17 +67,12 @@ Item {
     readonly property string cacheDir: cacheBase + "/matushell"
     readonly property string thumbDir: cacheDir + "/wallthumbs"
 
-    // Resilience pointer so other tools can grab the last-used wallpaper without parsing config.
-    readonly property string currentLinkPath: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation).toString().replace(/^file:\/\//, "") + "/matushell/current"
-
     // --- Local State ---
 
     // Thumbnail cache (~/.cache/matushell/wallthumbs): keyed by djb2 hash of absolute
     // path (no content hash — wallpapers are write-once; rm -rf the dir to force regen).
     // First picker open misses and warms the cache, subsequent opens hit instantly.
     readonly property string cacheBase: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "")
-    readonly property string thumbSize: "400"
-    readonly property string thumbScript: Qt.resolvedUrl("../scripts/internal/wallthumb.sh").toString().replace(/^file:\/\//, "")
 
     // --- Public Functions ---
 
@@ -132,7 +127,6 @@ Item {
         previewPath = "";
         MatusMatugenService.startupRecolorDone = true; // an apply counts as the startup recolor
         Theming.clearModeOverride(); // clear session override so persisted preference applies
-        updateCurrentLink(clean);
         MatusLogger.log("Wp", "Running color generator on \"" + clean + "\"");
         MatusMatugenService.recolor();
     }
@@ -180,7 +174,7 @@ Item {
         return "file://" + thumbPath(path);
     }
 
-    // Fire-and-forget thumbnail generation.
+    // Fire-and-forget thumbnail generation via daemon.
     function ensureThumb(sourcePath) {
         var clean = cleanPath(sourcePath);
         if (!clean)
@@ -189,17 +183,6 @@ Item {
             MatusDaemonService.send("ensure_thumb", {
                 "path": clean
             });
-        else
-            Quickshell.execDetached([thumbScript, clean, thumbPath(sourcePath), thumbSize]);
-    }
-
-    // Writes the currentLinkPath symlink. sh -c chain guarantees mkdir before ln
-    // (first-boot race); shq escapes single quotes so apostrophe-bearing paths
-    // (e.g. "it's.jpg") don't break out.
-    function updateCurrentLink(cleanPath) {
-        if (!cleanPath)
-            return;
-        Quickshell.execDetached(["sh", "-c", "mkdir -p " + shq(currentLinkPath.substring(0, currentLinkPath.lastIndexOf('/'))) + " && ln -sf " + shq(cleanPath) + " " + shq(currentLinkPath)]);
     }
 
     // --- Internal Functions ---
@@ -239,10 +222,5 @@ Item {
         if (typeof p === "string")
             return p;
         return p && p.toString ? p.toString() : "";
-    }
-
-    // POSIX single-quote escape: wraps s in '...' with embedded ' turned to '\''.
-    function shq(s) {
-        return "'" + s.replace(/'/g, "'\\''") + "'";
     }
 }

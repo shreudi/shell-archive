@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"log"
 	"math"
 	"net"
 	"os"
@@ -16,6 +15,7 @@ import (
 	"sync"
 	"time"
 
+	"matus/internal/logger"
 	"matus/internal/server"
 )
 
@@ -109,7 +109,7 @@ func (s *Service) probe() {
 			s.available = true
 			s.brightness = pct
 			s.mu.Unlock()
-			log.Printf("[Display] Probed backend: asdbctl (brightness: %d%%)", pct)
+			logger.Infof("Display", "Probed backend: asdbctl (brightness: %d%%)", pct)
 			s.broadcast()
 			return
 		}
@@ -137,7 +137,7 @@ func (s *Service) probe() {
 						s.available = true
 						s.brightness = pct
 						s.mu.Unlock()
-						log.Printf("[Display] Probed backend: ddcutil (bus %s, brightness: %d%%)", bus, pct)
+						logger.Infof("Display", "Probed backend: ddcutil (bus %s, brightness: %d%%)", bus, pct)
 						s.broadcast()
 						return
 					}
@@ -165,7 +165,7 @@ func (s *Service) probe() {
 				s.brightness = pct
 				s.available = true
 				s.mu.Unlock()
-				log.Printf("[Display] Probed backend: backlight (dev %s, brightness: %d%%)", device, pct)
+				logger.Infof("Display", "Probed backend: backlight (dev %s, brightness: %d%%)", device, pct)
 				s.broadcast()
 				return
 			}
@@ -177,7 +177,7 @@ func (s *Service) probe() {
 	s.available = false
 	s.brightness = 0
 	s.mu.Unlock()
-	log.Printf("[Display] No supported brightness backend found")
+	logger.Infof("Display", "No supported brightness backend found")
 	s.broadcast()
 }
 
