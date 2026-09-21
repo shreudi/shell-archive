@@ -280,6 +280,26 @@ compile_shaders() {
   fi
 }
 
+build_backend() {
+  if [ -d "$PROJECT_ROOT/backend" ]; then
+    info "Building Go backend daemon (matus)..."
+    if (cd "$PROJECT_ROOT/backend" && make build); then
+      ok "Go backend built successfully (backend/bin/matus)"
+      
+      # Optional convenience link to ~/.local/bin if directory exists
+      if [ -d "$HOME/.local/bin" ]; then
+        mkdir -p "$HOME/.local/bin"
+        ln -sf "$PROJECT_ROOT/backend/bin/matus" "$HOME/.local/bin/matus"
+        ok "Symlinked matus CLI -> ~/.local/bin/matus"
+      fi
+    else
+      warn "Go backend build had errors"
+    fi
+  else
+    warn "backend directory not found, skipping backend build"
+  fi
+}
+
 fetch_emojis() {
   local fetch_script="$PROJECT_ROOT/scripts/dev/fetch-emojis.py"
 
@@ -368,6 +388,7 @@ PACMAN_PACKAGES=(
   cpupower
   trash-cli
   gnome-keyring
+  go
   zsh
   fzf
   eza
@@ -534,6 +555,10 @@ deploy_dotfile "fastfetch" "$PROJECT_ROOT/dots/fastfetch" "$HOME/.config/fastfet
 
 fc-cache -f
 ok "Font cache refreshed"
+echo ""
+
+echo -e "${BOLD}--- Backend ---${NC}"
+build_backend
 echo ""
 
 echo -e "${BOLD}--- Shaders ---${NC}"
