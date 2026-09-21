@@ -76,8 +76,6 @@ Item {
     // path (no content hash — wallpapers are write-once; rm -rf the dir to force regen).
     // First picker open misses and warms the cache, subsequent opens hit instantly.
     readonly property string cacheBase: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "")
-    readonly property string thumbSize: "400"
-    readonly property string thumbScript: Qt.resolvedUrl("../scripts/internal/wallthumb.sh").toString().replace(/^file:\/\//, "")
 
     // --- Public Functions ---
 
@@ -180,7 +178,7 @@ Item {
         return "file://" + thumbPath(path);
     }
 
-    // Fire-and-forget thumbnail generation.
+    // Fire-and-forget thumbnail generation via daemon.
     function ensureThumb(sourcePath) {
         var clean = cleanPath(sourcePath);
         if (!clean)
@@ -189,8 +187,6 @@ Item {
             MatusDaemonService.send("ensure_thumb", {
                 "path": clean
             });
-        else
-            Quickshell.execDetached([thumbScript, clean, thumbPath(sourcePath), thumbSize]);
     }
 
     // Writes the currentLinkPath symlink. sh -c chain guarantees mkdir before ln
