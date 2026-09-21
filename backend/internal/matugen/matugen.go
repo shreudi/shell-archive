@@ -340,6 +340,7 @@ func (s *Service) PreviewRecolor(req PreviewRecolorRequest) error {
 		matType = "scheme-smart"
 	}
 
+	s.clearMatugenCache(clean)
 	target := s.resolveTarget(clean)
 
 	cmd := exec.CommandContext(ctx, "matugen", "--dry-run",

@@ -233,7 +233,11 @@ Item {
 
     Component.onCompleted: {
         root.maybeStartupRecolor();
-        MatusDaemonService.send("get_source_indexes");
+        if (MatusDaemonService.isConnected) {
+            MatusDaemonService.send("get_source_indexes");
+            root.ensureSchemePreviews();
+            root.ensureSourceColors();
+        }
     }
 
     // --- Listeners & Timers ---
