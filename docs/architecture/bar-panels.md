@@ -259,17 +259,22 @@ The hover hitboxes add `activePopups === 0` so that when a popup (tray menu, Con
 | Config Key | Type | Default | Mode Constraint | Description |
 |---|---|---|---|---|
 | `barMode` | `string` | `"float"` | — | Layout mode (`"float"` = floating capsule, `"connected"` = merges with frame ring) |
+| `barFloatStyle` | `string` | `"free"` | Float | Floating bar variant (`"free"` = continuous capsule, `"isolated"` = independent islands) |
 | `barConnectedShape` | `string` | `"hugging"` | Connected | Bar silhouette in connected mode (`"waterdrop"` / `"hugging"`) |
 | `barHeight` | `int` | `40` | — | Core bar inner height |
 | `barPillHeight` | `int` | `32` | — | Bar widget pill inner height |
 | `barIconButtonSize` | `int` | `30` | — | Standalone bar icon button diameter |
-| `barWidth` | `int` | `88` | Float, Connected/Waterdrop | Bar width as % of screen |
+| `barWidth` | `int` | `88` | Float (Free), Connected/Waterdrop | Bar width as % of screen |
 | `barFloatTopMargin` | `int` | `16` | Float | Outer top margin |
 | `barFloatSideMargin` | `int` | `16` | Float (Isolated) | Outer side margin between islands and screen edges |
 | `barFloatBottomMargin`| `int` | `0` | Float | Gap between bar and windows |
 | `barFloatRadius` | `int` | `16` | Float | Corner rounding radius |
 | `barGroupStyle` | `string` | `"pills"` | — | Widget group mode (`"pills"` = each widget its own floating pill, `"segmented"` = ChromeOS-style fusion with flattened seams, `"none"` = bare) — see §2.5 |
-| `barGroupColor` | `string` | `"primaryContainer"` | — | Color role behind widget-group chrome (`surfaceContainer*` tiers, `surfaceVariant`, `primaryContainer`, `secondaryContainer`, `tertiaryContainer`) |
+| `barGroupColor` | `string` | `"primaryContainer"` | — | Default/unified color role behind widget-group chrome (`surfaceContainer*` tiers, `surfaceVariant`, `primaryContainer`, `secondaryContainer`, `tertiaryContainer`) |
+| `barUnifyGroupColors` | `bool` | `true` | — | When true, `barGroupColor` applies to all sections; when false, per-section colors are used |
+| `barLeftGroupColor` | `string` | `"primaryContainer"` | Unify=false | Color role behind left section widget group pills |
+| `barMiddleGroupColor` | `string` | `"primaryContainer"` | Unify=false | Color role behind middle section widget group pills |
+| `barRightGroupColor` | `string` | `"primaryContainer"` | Unify=false | Color role behind right section widget group pills |
 | `barGroupPillSpacing` | `int` | `6` | Pills | Inter-widget spacing in pills mode |
 | `barGroupNoneSpacing` | `int` | `4` | None | Inter-widget spacing in unstyled mode |
 | `wsStyle` | `string` | `"material"` | — | Workspace indicator style (`"gnome"` / `"material"`) |

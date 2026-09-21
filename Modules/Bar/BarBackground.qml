@@ -70,8 +70,12 @@ Item {
         visible: root.hasBar && root.isFloatIsolated
         anchors.fill: parent
 
+        transform: Translate {
+            y: root.barTranslateY
+        }
+
         // Left island
-        Item {
+        Rectangle {
             id: leftIslandBg
 
             visible: root.bar ? root.bar.hasLeftSection : false
@@ -80,20 +84,12 @@ Item {
             x: root.barInset + (root.bar ? root.bar.islandSideMargin : 0)
             width: root.bar ? root.bar.leftIslandWidth : 0
             height: root.barContentHeight
-
-            transform: Translate {
-                y: root.barTranslateY
-            }
-
-            Rectangle {
-                anchors.fill: parent
-                radius: MatusConfig.bar.floatRadius
-                color: root.barColor
-            }
+            radius: MatusConfig.bar.floatRadius
+            color: root.barColor
         }
 
         // Middle island
-        Item {
+        Rectangle {
             id: middleIslandBg
 
             visible: root.bar ? root.bar.hasMiddleSection : false
@@ -102,20 +98,12 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             width: root.bar ? root.bar.middleIslandWidth : 0
             height: root.barContentHeight
-
-            transform: Translate {
-                y: root.barTranslateY
-            }
-
-            Rectangle {
-                anchors.fill: parent
-                radius: MatusConfig.bar.floatRadius
-                color: root.barColor
-            }
+            radius: MatusConfig.bar.floatRadius
+            color: root.barColor
         }
 
         // Right island
-        Item {
+        Rectangle {
             id: rightIslandBg
 
             visible: root.bar ? root.bar.hasRightSection : false
@@ -125,16 +113,8 @@ Item {
             anchors.rightMargin: root.barInset + (root.bar ? root.bar.islandSideMargin : 0)
             width: root.bar ? root.bar.rightIslandWidth : 0
             height: root.barContentHeight
-
-            transform: Translate {
-                y: root.barTranslateY
-            }
-
-            Rectangle {
-                anchors.fill: parent
-                radius: MatusConfig.bar.floatRadius
-                color: root.barColor
-            }
+            radius: MatusConfig.bar.floatRadius
+            color: root.barColor
         }
     }
 

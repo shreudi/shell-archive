@@ -222,6 +222,37 @@ Item {
         width: root.isFloatIsolated ? (root.width - 2 * (root.frameInset + root.islandSideMargin)) : (root.barWidth - 2 * Theming.barPadding)
         height: Theming.barHeight
 
+        // Hitboxes for isolated mode (consumed by ShellMask)
+        Item {
+            id: leftIslandHitbox
+
+            visible: root.isFloatIsolated && root.hasLeftSection
+            x: 0
+            y: -Math.floor(Theming.barPadding / 2)
+            width: root.leftIslandWidth
+            height: root.contentHeight
+        }
+
+        Item {
+            id: middleIslandHitbox
+
+            visible: root.isFloatIsolated && root.hasMiddleSection
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: -Math.floor(Theming.barPadding / 2)
+            width: root.middleIslandWidth
+            height: root.contentHeight
+        }
+
+        Item {
+            id: rightIslandHitbox
+
+            visible: root.isFloatIsolated && root.hasRightSection
+            anchors.right: parent.right
+            y: -Math.floor(Theming.barPadding / 2)
+            width: root.rightIslandWidth
+            height: root.contentHeight
+        }
+
         // Slide layer — y tracks reveal; the HoverHandler lives here so hover
         // follows the content mid-slide (bar-panels.md §7.3)
         Item {
@@ -233,37 +264,6 @@ Item {
 
             HoverHandler {
                 id: contentHoverZone
-            }
-
-            // Hitboxes for isolated mode (consumed by ShellMask)
-            Item {
-                id: leftIslandHitbox
-
-                visible: root.isFloatIsolated && root.hasLeftSection
-                x: 0
-                y: -Math.floor(Theming.barPadding / 2)
-                width: root.leftIslandWidth
-                height: root.contentHeight
-            }
-
-            Item {
-                id: middleIslandHitbox
-
-                visible: root.isFloatIsolated && root.hasMiddleSection
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: -Math.floor(Theming.barPadding / 2)
-                width: root.middleIslandWidth
-                height: root.contentHeight
-            }
-
-            Item {
-                id: rightIslandHitbox
-
-                visible: root.isFloatIsolated && root.hasRightSection
-                anchors.right: parent.right
-                y: -Math.floor(Theming.barPadding / 2)
-                width: root.rightIslandWidth
-                height: root.contentHeight
             }
 
             MatusBarSection {
