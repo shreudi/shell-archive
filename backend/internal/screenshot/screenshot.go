@@ -1,0 +1,512 @@
+package screenshot
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"image"
+	"image/png"
+	"net"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"sync"
+	"time"
+
+	"github.com/AvengeMedia/dankgo/wayland/client"
+
+	"matus/internal/logger"
+	"matus/internal/proto/wlr_screencopy"
+	"matus/internal/server"
+)
+
+const (
+	defaultSnipDir  = "/tmp/matushell-snip"
+	defaultCropFile = "crop.png"
+
+	formatARGB8888 uint32 = 0
+	formatXRGB8888 uint32 = 1
+	formatABGR8888 uint32 = 0x34324241
+	formatXBGR8888 uint32 = 0x34324258
+)
+
+type outputTarget struct {
+	wlOutput *client.Output
+	name     string
+}
+
+// Service handles native Wayland screencopy, in-memory cropping, PNG encoding, and clipboard delivery.
+type Service struct {
+	srv        *server.Server
+	mu         sync.Mutex
+	display    *client.Display
+	ctx        *client.Context
+	reg        *client.Registry
+	shm        *client.Shm
+	screencopy *wlr_screencopy.ZwlrScreencopyManagerV1
+	outputs    map[uint32]*outputTarget
+	quit       chan struct{}
+}
+
+// New creates and registers the Screenshot Service with the socket server.
+func New(srv *server.Server) *Service {
+	s := &Service{
+		srv:     srv,
+		outputs: make(map[uint32]*outputTarget),
+		quit:    make(chan struct{}),
+	}
+	s.registerHandlers()
+
+	// Pre-warm Wayland connection in background so first snip is instant (<5ms)
+	go func() {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if err := s.ensureConnected(); err != nil {
+			logger.Debugf("Screenshot", "Initial Wayland connect deferred: %v", err)
+		} else {
+			logger.Debugf("Screenshot", "Wayland screencopy client initialized (outputs: %d)", len(s.outputs))
+		}
+	}()
+
+	return s
+}
+
+// Close cleans up Wayland connections and resources.
+func (s *Service) Close() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	select {
+	case <-s.quit:
+	default:
+		close(s.quit)
+	}
+	s.cleanup()
+}
+
+func (s *Service) registerHandlers() {
+	if s.srv == nil {
+		return
+	}
+
+	s.srv.RegisterHandler("snip_region", func(client net.Conn, raw []byte) error {
+		var req SnipRegionRequest
+		if err := json.Unmarshal(raw, &req); err != nil {
+			return err
+		}
+		go func() {
+			data, err := s.SnipRegion(req)
+			if err != nil {
+				logger.Errorf("Screenshot", "snip_region failed: %v", err)
+				return
+			}
+			s.srv.Broadcast("snip_done", data)
+		}()
+		return nil
+	})
+
+	s.srv.RegisterHandler("snip_fullscreen", func(client net.Conn, raw []byte) error {
+		var req SnipFullscreenRequest
+		if err := json.Unmarshal(raw, &req); err != nil {
+			return err
+		}
+		go func() {
+			data, err := s.SnipFullscreen(req)
+			if err != nil {
+				logger.Errorf("Screenshot", "snip_fullscreen failed: %v", err)
+				return
+			}
+			s.srv.Broadcast("snip_done", data)
+		}()
+		return nil
+	})
+}
+
+func (s *Service) ensureConnected() error {
+	if s.display != nil && s.screencopy != nil && s.shm != nil {
+		return nil
+	}
+
+	s.cleanup()
+
+	display, err := client.Connect("")
+	if err != nil {
+		return fmt.Errorf("connect wayland display: %w", err)
+	}
+
+	ctx := display.Context()
+	reg, err := display.GetRegistry()
+	if err != nil {
+		_ = display.Destroy()
+		return fmt.Errorf("get registry: %w", err)
+	}
+
+	s.display = display
+	s.ctx = ctx
+	s.reg = reg
+	s.outputs = make(map[uint32]*outputTarget)
+
+	reg.SetGlobalHandler(func(e client.RegistryGlobalEvent) {
+		switch e.Interface {
+		case client.ShmInterfaceName:
+			s.shm = client.NewShm(ctx)
+			_ = reg.Bind(e.Name, e.Interface, 1, s.shm)
+		case client.OutputInterfaceName:
+			out := client.NewOutput(ctx)
+			info := &outputTarget{wlOutput: out}
+			s.outputs[e.Name] = info
+			out.SetNameHandler(func(ev client.OutputNameEvent) {
+				info.name = ev.Name
+			})
+			_ = reg.Bind(e.Name, e.Interface, 4, out)
+		case wlr_screencopy.ZwlrScreencopyManagerV1InterfaceName:
+			s.screencopy = wlr_screencopy.NewZwlrScreencopyManagerV1(ctx)
+			_ = reg.Bind(e.Name, e.Interface, 3, s.screencopy)
+		}
+	})
+
+	reg.SetGlobalRemoveHandler(func(e client.RegistryGlobalRemoveEvent) {
+		delete(s.outputs, e.Name)
+	})
+
+	if err := roundtrip(s.display, s.ctx); err != nil {
+		s.cleanup()
+		return fmt.Errorf("roundtrip globals: %w", err)
+	}
+	if err := roundtrip(s.display, s.ctx); err != nil {
+		s.cleanup()
+		return fmt.Errorf("roundtrip outputs: %w", err)
+	}
+
+	return nil
+}
+
+func (s *Service) cleanup() {
+	if s.display != nil {
+		_ = s.display.Destroy()
+		s.display = nil
+	}
+	s.ctx = nil
+	s.reg = nil
+	s.shm = nil
+	s.screencopy = nil
+	s.outputs = make(map[uint32]*outputTarget)
+}
+
+func (s *Service) captureOutput(monitorName string) (*ShmBuffer, uint32, bool, error) {
+	if err := s.ensureConnected(); err != nil {
+		return nil, 0, false, err
+	}
+
+	var target *outputTarget
+	if monitorName != "" {
+		for _, out := range s.outputs {
+			if out.name == monitorName {
+				target = out
+				break
+			}
+		}
+	}
+	if target == nil {
+		for _, out := range s.outputs {
+			target = out
+			break
+		}
+	}
+	if target == nil || target.wlOutput == nil {
+		return nil, 0, false, fmt.Errorf("no output found to capture (%s)", monitorName)
+	}
+
+	frame, err := s.screencopy.CaptureOutput(0, target.wlOutput)
+	if err != nil {
+		s.cleanup()
+		return nil, 0, false, fmt.Errorf("screencopy capture output: %w", err)
+	}
+
+	var shmBuf *ShmBuffer
+	var pool *client.ShmPool
+	var wlBuf *client.Buffer
+	var format uint32
+	var yInverted bool
+	ready := false
+	failed := false
+
+	frame.SetBufferHandler(func(e wlr_screencopy.ZwlrScreencopyFrameV1BufferEvent) {
+		format = e.Format
+		var bErr error
+		shmBuf, bErr = CreateShmBuffer(int(e.Width), int(e.Height), int(e.Stride))
+		if bErr != nil {
+			logger.Errorf("Screenshot", "create shm buffer failed: %v", bErr)
+			failed = true
+			return
+		}
+		shmBuf.Format = format
+	})
+
+	frame.SetFlagsHandler(func(e wlr_screencopy.ZwlrScreencopyFrameV1FlagsEvent) {
+		yInverted = (e.Flags & 1) != 0
+	})
+
+	frame.SetBufferDoneHandler(func(e wlr_screencopy.ZwlrScreencopyFrameV1BufferDoneEvent) {
+		if shmBuf == nil {
+			failed = true
+			return
+		}
+
+		var pErr error
+		pool, pErr = s.shm.CreatePool(shmBuf.Fd(), int32(shmBuf.Size()))
+		if pErr != nil {
+			logger.Errorf("Screenshot", "create shm pool failed: %v", pErr)
+			failed = true
+			return
+		}
+
+		var bufErr error
+		wlBuf, bufErr = pool.CreateBuffer(0, int32(shmBuf.Width), int32(shmBuf.Height), int32(shmBuf.Stride), format)
+		if bufErr != nil {
+			logger.Errorf("Screenshot", "create wl_buffer failed: %v", bufErr)
+			failed = true
+			return
+		}
+
+		if err := frame.Copy(wlBuf); err != nil {
+			logger.Errorf("Screenshot", "frame copy failed: %v", err)
+			failed = true
+		}
+	})
+
+	frame.SetReadyHandler(func(e wlr_screencopy.ZwlrScreencopyFrameV1ReadyEvent) {
+		ready = true
+	})
+
+	frame.SetFailedHandler(func(e wlr_screencopy.ZwlrScreencopyFrameV1FailedEvent) {
+		logger.Errorf("Screenshot", "screencopy frame signaled failure")
+		failed = true
+	})
+
+	for !ready && !failed {
+		if err := s.ctx.Dispatch(); err != nil {
+			failed = true
+			break
+		}
+	}
+
+	_ = frame.Destroy()
+	if wlBuf != nil {
+		_ = wlBuf.Destroy()
+	}
+	if pool != nil {
+		_ = pool.Destroy()
+	}
+
+	if failed || shmBuf == nil {
+		if shmBuf != nil {
+			_ = shmBuf.Close()
+		}
+		s.cleanup()
+		return nil, 0, false, fmt.Errorf("screencopy frame capture failed")
+	}
+
+	return shmBuf, format, yInverted, nil
+}
+
+// SnipRegion captures an output, crops the specified rectangle in memory, writes PNG, and copies to clipboard.
+func (s *Service) SnipRegion(req SnipRegionRequest) (*SnipDoneData, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	start := time.Now()
+	shmBuf, format, yInverted, err := s.captureOutput(req.Monitor)
+	if err != nil {
+		return nil, fmt.Errorf("screencopy capture: %w", err)
+	}
+	defer func() {
+		_ = shmBuf.Close()
+	}()
+
+	cropRect := image.Rect(req.X, req.Y, req.X+req.Width, req.Y+req.Height)
+	pngBytes, actualW, actualH, err := cropAndEncodePNG(shmBuf, format, yInverted, cropRect)
+	if err != nil {
+		return nil, fmt.Errorf("crop and encode png: %w", err)
+	}
+
+	dstPath := req.Path
+	if dstPath == "" {
+		dstPath = filepath.Join(defaultSnipDir, defaultCropFile)
+	}
+
+	copied := req.Copy
+	if err := saveAndCopy(pngBytes, dstPath, copied); err != nil {
+		return nil, fmt.Errorf("save and copy: %w", err)
+	}
+
+	logger.Infof("Screenshot", "Snip region done: %dx%d (took %v) -> %s", actualW, actualH, time.Since(start), dstPath)
+
+	return &SnipDoneData{
+		Path:   dstPath,
+		Width:  actualW,
+		Height: actualH,
+		Copied: copied,
+		Saved:  req.Save,
+	}, nil
+}
+
+// SnipFullscreen captures a full output without cropping, writes PNG, and copies to clipboard.
+func (s *Service) SnipFullscreen(req SnipFullscreenRequest) (*SnipDoneData, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	start := time.Now()
+	shmBuf, format, yInverted, err := s.captureOutput(req.Monitor)
+	if err != nil {
+		return nil, fmt.Errorf("screencopy capture: %w", err)
+	}
+	defer func() {
+		_ = shmBuf.Close()
+	}()
+
+	cropRect := image.Rect(0, 0, shmBuf.Width, shmBuf.Height)
+	pngBytes, actualW, actualH, err := cropAndEncodePNG(shmBuf, format, yInverted, cropRect)
+	if err != nil {
+		return nil, fmt.Errorf("crop and encode png: %w", err)
+	}
+
+	dstPath := req.Path
+	if dstPath == "" {
+		dstPath = filepath.Join(defaultSnipDir, defaultCropFile)
+	}
+
+	copied := req.Copy
+	if err := saveAndCopy(pngBytes, dstPath, copied); err != nil {
+		return nil, fmt.Errorf("save and copy: %w", err)
+	}
+
+	logger.Infof("Screenshot", "Snip fullscreen done: %dx%d (took %v) -> %s", actualW, actualH, time.Since(start), dstPath)
+
+	return &SnipDoneData{
+		Path:   dstPath,
+		Width:  actualW,
+		Height: actualH,
+		Copied: copied,
+		Saved:  req.Save,
+	}, nil
+}
+
+func roundtrip(display *client.Display, ctx *client.Context) error {
+	cb, err := display.Sync()
+	if err != nil {
+		return err
+	}
+	done := false
+	cb.SetDoneHandler(func(_ client.CallbackDoneEvent) {
+		done = true
+	})
+	for !done {
+		if err := ctx.Dispatch(); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func cropAndEncodePNG(buf *ShmBuffer, format uint32, yInverted bool, crop image.Rectangle) ([]byte, int, int, error) {
+	srcW := buf.Width
+	srcH := buf.Height
+
+	if crop.Empty() || crop.Dx() <= 0 || crop.Dy() <= 0 {
+		crop = image.Rect(0, 0, srcW, srcH)
+	}
+
+	// Clamp crop bounds within buffer
+	minX := max(0, min(crop.Min.X, srcW))
+	minY := max(0, min(crop.Min.Y, srcH))
+	maxX := max(minX, min(crop.Max.X, srcW))
+	maxY := max(minY, min(crop.Max.Y, srcH))
+
+	dstW := maxX - minX
+	dstH := maxY - minY
+	if dstW <= 0 || dstH <= 0 {
+		return nil, 0, 0, fmt.Errorf("empty crop area (%dx%d)", dstW, dstH)
+	}
+
+	img := image.NewRGBA(image.Rect(0, 0, dstW, dstH))
+	srcData := buf.Data()
+
+	swapRB := format == formatARGB8888 || format == formatXRGB8888
+	forceOpaque := format == formatXRGB8888 || format == formatXBGR8888
+
+	for row := 0; row < dstH; row++ {
+		srcY := minY + row
+		if yInverted {
+			srcY = srcH - 1 - (minY + row)
+		}
+		if srcY < 0 || srcY >= srcH {
+			continue
+		}
+
+		srcRowOff := srcY*buf.Stride + minX*4
+		dstRowOff := row * img.Stride
+
+		if srcRowOff+dstW*4 > len(srcData) || dstRowOff+dstW*4 > len(img.Pix) {
+			continue
+		}
+
+		for col := 0; col < dstW; col++ {
+			si := srcRowOff + col*4
+			di := dstRowOff + col*4
+
+			if swapRB {
+				img.Pix[di+0] = srcData[si+2] // R
+				img.Pix[di+1] = srcData[si+1] // G
+				img.Pix[di+2] = srcData[si+0] // B
+			} else {
+				img.Pix[di+0] = srcData[si+0] // R
+				img.Pix[di+1] = srcData[si+1] // G
+				img.Pix[di+2] = srcData[si+2] // B
+			}
+
+			if forceOpaque {
+				img.Pix[di+3] = 255 // A
+			} else {
+				img.Pix[di+3] = srcData[si+3] // A
+			}
+		}
+	}
+
+	var out bytes.Buffer
+	enc := png.Encoder{CompressionLevel: png.NoCompression}
+	if err := enc.Encode(&out, img); err != nil {
+		return nil, 0, 0, fmt.Errorf("encode png: %w", err)
+	}
+
+	return out.Bytes(), dstW, dstH, nil
+}
+
+func saveAndCopy(pngBytes []byte, dstPath string, copyClipboard bool) error {
+	dir := filepath.Dir(dstPath)
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		return fmt.Errorf("mkdir %s: %w", dir, err)
+	}
+
+	tmpFile := filepath.Join(dir, fmt.Sprintf(".crop.tmp.%d", os.Getpid()))
+	if err := os.WriteFile(tmpFile, pngBytes, 0644); err != nil {
+		return fmt.Errorf("write temp png: %w", err)
+	}
+	if err := os.Rename(tmpFile, dstPath); err != nil {
+		_ = os.Remove(tmpFile)
+		return fmt.Errorf("rename to %s: %w", dstPath, err)
+	}
+
+	// Touch suppression flag so clipboard watcher does not trigger duplicate notification
+	suppressFlag := filepath.Join(dir, ".suppress_clipboard_notif")
+	_ = os.WriteFile(suppressFlag, []byte("1"), 0644)
+
+	if copyClipboard {
+		cmd := exec.Command("wl-copy", "--type", "image/png")
+		cmd.Stdin = bytes.NewReader(pngBytes)
+		if err := cmd.Run(); err != nil {
+			logger.Warnf("Screenshot", "wl-copy failed: %v", err)
+		}
+	}
+
+	return nil
+}

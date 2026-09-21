@@ -28,16 +28,14 @@ PanelWindow {
     readonly property var monitor: Hyprland.monitorFor(root.screen)
     readonly property string monitorName: root.monitor ? root.monitor.name : ""
     readonly property real monitorScale: root.monitor ? root.monitor.scale : 1
-    readonly property string capturePath: (root.host && root.host.snipDir ? root.host.snipDir : "/tmp") + "/" + root.monitorName + ".ppm"
     readonly property bool windowMode: root.host !== null && root.host.currentMode === 1
     readonly property bool fullscreenMode: root.host !== null && root.host.currentMode === 2
 
     // Preparation gating:
-    // If freezeFrame is true, wait for screencopy and grim ppm capture.
+    // If freezeFrame is true, wait for ScreencopyView to acquire the frame.
     // If freezeFrame is false, preparation is immediately ready on open.
     readonly property bool screencopyReady: !root.freezeFrame || (root.host !== null && root.host.isOpen && freezeFrameItem.hasContent)
-    property bool cropCaptureDone: !root.freezeFrame
-    readonly property bool preparationDone: root.screencopyReady && root.cropCaptureDone
+    readonly property bool preparationDone: root.screencopyReady
 
     // Cached Hyprland toplevels for this monitor, sorted by z-order
     property var cachedWindows: []
@@ -276,7 +274,6 @@ PanelWindow {
 
         function onIsOpenChanged() {
             if (root.host && !root.host.isOpen) {
-                root.cropCaptureDone = !root.freezeFrame;
                 root.hoveredWindow = null;
                 root.cachedWindows = [];
                 root.dragging = false;
@@ -314,21 +311,6 @@ PanelWindow {
                     }
                 } catch (e) {}
             }
-        }
-    }
-
-    // Crop source for freeze-frame capture chain (grim ppm)
-    Process {
-        running: root.freezeFrame && root.host !== null && root.host.isOpen
-        command: ["bash", "-c", "mkdir -p '" + (root.host && root.host.snipDir ? root.host.snipDir : "/tmp") + "' && exec grim -o '" + root.monitorName + "' -t ppm '" + root.capturePath + "'"]
-        onExited: function (code) {
-            if (code !== 0) {
-                MatusLogger.error("Snip", "grim capture failed on " + root.monitorName);
-                root.cancelled();
-                return;
-            }
-            if (root.host && root.host.isOpen)
-                root.cropCaptureDone = true;
         }
     }
 
