@@ -131,13 +131,19 @@ Item {
                 property int groupPillSpacing: 6
                 property int groupNoneSpacing: 4
                 property string mode: "float"
+                property string floatStyle: "free"
                 property string connectedShape: "hugging"
                 property int connectedFrameThickness: 2
                 property string autoHide: "smart"
                 property string groupStyle: "pills"
                 property string groupColor: "primaryContainer"
+                property bool unifyGroupColors: true
+                property string leftGroupColor: "primaryContainer"
+                property string middleGroupColor: "primaryContainer"
+                property string rightGroupColor: "primaryContainer"
                 property int width: 88
                 property int floatTopMargin: 16
+                property int floatSideMargin: 16
                 property int floatRadius: 16
                 property int floatBottomMargin: 0
                 property var leftLayout: ["osIcon", "workspaces", "mediaPlayer", "wallpaperToggle", "colorPicker", "powerMenuToggle"]

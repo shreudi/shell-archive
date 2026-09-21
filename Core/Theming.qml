@@ -88,24 +88,7 @@ Item {
     // Bar widget-group chrome color — resolved from bar.groupColor role
     // (explicit chain keeps matugen recolors live), softened by the user's
     // layer transparency like every other bar layer.
-    readonly property color barGroupColor: {
-        const role = MatusConfig.bar.groupColor;
-        if (role === "surfaceContainerLow")
-            return withAlpha(surfaceContainerLow, MatusConfig.appearance.layerTransparency);
-        if (role === "surfaceContainerHigh")
-            return withAlpha(surfaceContainerHigh, MatusConfig.appearance.layerTransparency);
-        if (role === "surfaceContainerHighest")
-            return withAlpha(surfaceContainerHighest, MatusConfig.appearance.layerTransparency);
-        if (role === "surfaceVariant")
-            return withAlpha(surfaceVariant, MatusConfig.appearance.layerTransparency);
-        if (role === "primaryContainer")
-            return withAlpha(primaryContainer, MatusConfig.appearance.layerTransparency);
-        if (role === "secondaryContainer")
-            return withAlpha(secondaryContainer, MatusConfig.appearance.layerTransparency);
-        if (role === "tertiaryContainer")
-            return withAlpha(tertiaryContainer, MatusConfig.appearance.layerTransparency);
-        return withAlpha(surfaceContainer, MatusConfig.appearance.layerTransparency);
-    }
+    readonly property color barGroupColor: resolveBarGroupColor(MatusConfig.bar.groupColor)
 
     // --- Public API: Typography ---
 
@@ -536,6 +519,31 @@ Item {
     }
 
     // --- Color Helper Functions ---
+
+    function resolveBarGroupColor(role) {
+        if (role === "surfaceContainerLow")
+            return withAlpha(surfaceContainerLow, MatusConfig.appearance.layerTransparency);
+
+        if (role === "surfaceContainerHigh")
+            return withAlpha(surfaceContainerHigh, MatusConfig.appearance.layerTransparency);
+
+        if (role === "surfaceContainerHighest")
+            return withAlpha(surfaceContainerHighest, MatusConfig.appearance.layerTransparency);
+
+        if (role === "surfaceVariant")
+            return withAlpha(surfaceVariant, MatusConfig.appearance.layerTransparency);
+
+        if (role === "primaryContainer")
+            return withAlpha(primaryContainer, MatusConfig.appearance.layerTransparency);
+
+        if (role === "secondaryContainer")
+            return withAlpha(secondaryContainer, MatusConfig.appearance.layerTransparency);
+
+        if (role === "tertiaryContainer")
+            return withAlpha(tertiaryContainer, MatusConfig.appearance.layerTransparency);
+
+        return withAlpha(surfaceContainer, MatusConfig.appearance.layerTransparency);
+    }
 
     function withAlpha(baseColor, alpha) {
         return Qt.rgba(baseColor.r, baseColor.g, baseColor.b, alpha);

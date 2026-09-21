@@ -150,8 +150,8 @@ Column {
         }
     ]
 
-    readonly property bool barHeightStepperLast: !barWidthStepper.visible && !barTopMarginStepper.visible && !barBottomMarginStepper.visible && !barFloatRadiusStepper.visible
-    readonly property bool barWidthStepperLast: !barTopMarginStepper.visible && !barBottomMarginStepper.visible && !barFloatRadiusStepper.visible
+    readonly property bool barHeightStepperLast: !barWidthStepper.visible && !barTopMarginStepper.visible && !barSideMarginStepper.visible && !barBottomMarginStepper.visible && !barFloatRadiusStepper.visible
+    readonly property bool barWidthStepperLast: !barTopMarginStepper.visible && !barSideMarginStepper.visible && !barBottomMarginStepper.visible && !barFloatRadiusStepper.visible
 
     function availableFor() {
         var used = [].concat(MatusConfig.bar.leftLayout, MatusConfig.bar.middleLayout, MatusConfig.bar.rightLayout);
@@ -222,6 +222,30 @@ Column {
     }
 
     MatusConnectedRow {
+        visible: MatusConfig.bar.mode === "float"
+        first: false
+        last: false
+        interactive: false
+        iconName: "category"
+        title: "Float style"
+        active: true
+        subtitle: MatusConfig.bar.floatStyle === "isolated" ? "Independent island per section" : "Single continuous floating pill"
+
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["Free", "Isolated"]
+                currentIndex: MatusConfig.bar.floatStyle === "isolated" ? 1 : 0
+                onSelected: function (index) {
+                    const style = index === 0 ? "free" : "isolated";
+                    MatusConfig.bar.floatStyle = style;
+                    MatusLogger.log("Set", "Bar float style: " + style);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
         visible: MatusConfig.bar.mode === "connected"
         first: false
         last: false
@@ -271,6 +295,7 @@ Column {
     MatusStepperRow {
         id: barConnectedFrameThicknessStepper
 
+        visible: MatusConfig.bar.mode === "connected"
         first: false
         last: false
         title: "Connected frame thickness"
@@ -309,7 +334,7 @@ Column {
     MatusStepperRow {
         id: barWidthStepper
 
-        visible: MatusConfig.bar.mode === "float" || (MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "waterdrop")
+        visible: (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle !== "isolated") || (MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "waterdrop")
         first: false
         last: root.barWidthStepperLast
         title: "Bar width"
@@ -343,6 +368,26 @@ Column {
         onValueModified: function (newValue) {
             MatusConfig.bar.floatTopMargin = newValue;
             MatusLogger.log("Set", "Bar top margin: " + newValue + "px");
+        }
+    }
+
+    MatusStepperRow {
+        id: barSideMarginStepper
+
+        visible: MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated"
+        first: false
+        last: false
+        title: "Side margin"
+        subtitle: "Gap between isolated islands and screen edges"
+        iconName: "swap_horiz"
+        value: MatusConfig.bar.floatSideMargin
+        from: 0
+        to: 100
+        stepSize: 2
+        suffix: " px"
+        onValueModified: function (newValue) {
+            MatusConfig.bar.floatSideMargin = newValue;
+            MatusLogger.log("Set", "Bar float side margin: " + newValue + "px");
         }
     }
 
@@ -397,14 +442,15 @@ Column {
         interactive: false
         iconName: "splitscreen"
         title: "Widget popout mode"
-        active: true
-        subtitle: MatusConfig.appearance.popoutMode === "connected" ? "Popouts emerge from the bar edge" : "Popouts float below the bar"
+        active: !(MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated")
+        subtitle: (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") ? "Floating (Connected Popout Mode is unavailable in floating isolated)" : (MatusConfig.appearance.popoutMode === "connected" ? "Popouts emerge from the bar edge" : "Popouts float below the bar")
 
         rightChildren: [
             MatusConnectedButton {
+                enabled: !(MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated")
                 mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Float", "Connected"]
-                currentIndex: MatusConfig.appearance.popoutMode === "connected" ? 1 : 0
+                model: (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") ? ["Float"] : ["Float", "Connected"]
+                currentIndex: (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") ? 0 : (MatusConfig.appearance.popoutMode === "connected" ? 1 : 0)
                 onSelected: function (index) {
                     MatusConfig.appearance.popoutMode = index === 1 ? "connected" : "float";
                     MatusLogger.log("Set", "Popout mode: " + MatusConfig.appearance.popoutMode);
@@ -436,7 +482,22 @@ Column {
         ]
     }
 
+    MatusToggleRow {
+        first: false
+        last: false
+        iconName: "tune"
+        title: "Unify group colors"
+        active: MatusConfig.bar.unifyGroupColors
+        subtitle: MatusConfig.bar.unifyGroupColors ? "All sections share one group color" : "Each bar section has its own group color"
+        checked: MatusConfig.bar.unifyGroupColors
+        onToggled: {
+            MatusConfig.bar.unifyGroupColors = !MatusConfig.bar.unifyGroupColors;
+            MatusLogger.log("Set", "Unify bar group colors: " + MatusConfig.bar.unifyGroupColors);
+        }
+    }
+
     MatusConnectedRow {
+        visible: MatusConfig.bar.unifyGroupColors
         first: false
         last: false
         interactive: false
@@ -456,6 +517,84 @@ Column {
                 onSelected: function (index) {
                     MatusConfig.bar.groupColor = root.groupColorRoles[index].value;
                     MatusLogger.log("Set", "Bar group color: " + MatusConfig.bar.groupColor);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: !MatusConfig.bar.unifyGroupColors
+        first: false
+        last: false
+        interactive: false
+        iconName: "align_horizontal_left"
+        title: "Left section group color"
+        active: MatusConfig.bar.leftGroupColor !== "surfaceContainer"
+        subtitle: "Color role behind left section widget group pills"
+
+        rightChildren: [
+            MatusSplitButton {
+                mode: MatusSplitButton.Mode.TextOnly
+                model: root.groupColorRoles
+                currentIndex: {
+                    const idx = root.groupColorRoles.findIndex(role => role.value === MatusConfig.bar.leftGroupColor);
+                    return idx >= 0 ? idx : 0;
+                }
+                onSelected: function (index) {
+                    MatusConfig.bar.leftGroupColor = root.groupColorRoles[index].value;
+                    MatusLogger.log("Set", "Left bar group color: " + MatusConfig.bar.leftGroupColor);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: !MatusConfig.bar.unifyGroupColors
+        first: false
+        last: false
+        interactive: false
+        iconName: "align_horizontal_center"
+        title: "Middle section group color"
+        active: MatusConfig.bar.middleGroupColor !== "surfaceContainer"
+        subtitle: "Color role behind middle section widget group pills"
+
+        rightChildren: [
+            MatusSplitButton {
+                mode: MatusSplitButton.Mode.TextOnly
+                model: root.groupColorRoles
+                currentIndex: {
+                    const idx = root.groupColorRoles.findIndex(role => role.value === MatusConfig.bar.middleGroupColor);
+                    return idx >= 0 ? idx : 0;
+                }
+                onSelected: function (index) {
+                    MatusConfig.bar.middleGroupColor = root.groupColorRoles[index].value;
+                    MatusLogger.log("Set", "Middle bar group color: " + MatusConfig.bar.middleGroupColor);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: !MatusConfig.bar.unifyGroupColors
+        first: false
+        last: false
+        interactive: false
+        iconName: "align_horizontal_right"
+        title: "Right section group color"
+        active: MatusConfig.bar.rightGroupColor !== "surfaceContainer"
+        subtitle: "Color role behind right section widget group pills"
+
+        rightChildren: [
+            MatusSplitButton {
+                mode: MatusSplitButton.Mode.TextOnly
+                model: root.groupColorRoles
+                currentIndex: {
+                    const idx = root.groupColorRoles.findIndex(role => role.value === MatusConfig.bar.rightGroupColor);
+                    return idx >= 0 ? idx : 0;
+                }
+                onSelected: function (index) {
+                    MatusConfig.bar.rightGroupColor = root.groupColorRoles[index].value;
+                    MatusLogger.log("Set", "Right bar group color: " + MatusConfig.bar.rightGroupColor);
                 }
             }
         ]

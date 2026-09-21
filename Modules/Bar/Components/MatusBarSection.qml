@@ -13,12 +13,27 @@ Item {
     // --- Public API ---
     property var bar: null
     property var layout: []
+    property string sectionName: ""
     // Pin the middle widget to the section's horizontal center when the layout
     // has an odd count; the remaining widgets flank it as symmetric halves.
     // Only meaningful for a section anchored by horizontalCenter (the bar middle).
     property bool pinCenterWidget: false
 
     // --- Layout State ---
+    readonly property color sectionGroupColor: {
+        if (MatusConfig.bar.unifyGroupColors)
+            return Theming.resolveBarGroupColor(MatusConfig.bar.groupColor);
+
+        let role = MatusConfig.bar.groupColor;
+        if (section.sectionName === "left")
+            role = MatusConfig.bar.leftGroupColor;
+        else if (section.sectionName === "middle")
+            role = MatusConfig.bar.middleGroupColor;
+        else if (section.sectionName === "right")
+            role = MatusConfig.bar.rightGroupColor;
+
+        return Theming.resolveBarGroupColor(role);
+    }
     readonly property string groupStyle: MatusConfig.bar.groupStyle
     // Inter-group spacing: configured pill gap, none spacing, or near-touching for segmented.
     readonly property real groupSpacing: {
@@ -38,6 +53,17 @@ Item {
     readonly property bool centerPinned: pinCenterWidget && visibleLayout.length % 2 === 1 && visibleLayout.length > 0
     readonly property var leftHalf: centerPinned ? visibleLayout.slice(0, midIndex) : []
     readonly property var rightHalf: centerPinned ? visibleLayout.slice(midIndex + 1) : []
+
+    // Span width of visible content (used by isolated island background sizing)
+    readonly property real contentWidth: {
+        if (visibleLayout.length === 0)
+            return 0;
+        if (!centerPinned)
+            return normalRow.implicitWidth;
+        const leftW = leftHalf.length > 0 ? (leftRow.implicitWidth + groupSpacing) : 0;
+        const rightW = rightHalf.length > 0 ? (rightRow.implicitWidth + groupSpacing) : 0;
+        return 2 * Math.max(leftW, rightW) + middleGroup.implicitWidth;
+    }
 
     // --- Geometry ---
     // In pinned mode the section collapses to zero width so its horizontal
@@ -89,6 +115,7 @@ Item {
     MatusBarGroup {
         id: middleGroup
 
+        groupColor: section.sectionGroupColor
         visible: section.centerPinned
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter
@@ -136,6 +163,7 @@ Item {
         // Slot count of the containing run — drives the seam radii
         property int runCount: 1
 
+        groupColor: section.sectionGroupColor
         positionIndex: slot.index
         positionCount: slot.runCount
         y: (parent.height - height) / 2
