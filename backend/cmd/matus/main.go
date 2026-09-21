@@ -73,7 +73,7 @@ func printShellHelp() {
   matus shell <target> <method> [args]Invoke an IPC method directly
 
 Available IPC Targets:
-  • wallpaper   apply <path>, current, enable, disable, toggle, preview <path>, stopPreview, status
+  • wallpaper   set <path>, current, enable, disable, toggle, preview <path>, stopPreview, status
   • theme       getMode, setMode <dark|light|smart>, toggle, getSchemeType, setSchemeType <t>, getSchemeTypes, recolor, status
   • gamemode    enable, disable, toggle, status, isEnabled
   • dnd         enable, disable, toggle, status, isEnabled
@@ -87,8 +87,8 @@ func printWallpaperHelp() {
   matus wallpaper <command> [args...]
 
 Commands:
-  set <path>          Apply new wallpaper image and recolor shell
-  current             Print path of current active wallpaper
+  set <path>          Apply new wallpaper image and recolor shell (alias: apply)
+  current             Print path of current active wallpaper (alias: get)
   toggle              Toggle wallpaper background rendering
   enable / disable    Enable or disable wallpaper background
   preview <path>      Start live in-memory wallpaper preview
