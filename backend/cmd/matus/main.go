@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"matus/internal/cava"
+	"matus/internal/clipboard"
 	"matus/internal/display"
 	"matus/internal/lyrics"
 	"matus/internal/matugen"
@@ -54,6 +55,8 @@ func main() {
 	switch command {
 	case "run":
 		handleRun(os.Args[2:])
+	case "clipnotify":
+		clipboard.HandleClipNotify()
 	case "shell":
 		handleShell(os.Args[2:])
 	case "version", "-v", "--version":
@@ -149,6 +152,9 @@ func handleRun(args []string) {
 
 	cavaService := cava.New(srv)
 	defer cavaService.Close()
+
+	clipboardService := clipboard.New(srv)
+	defer clipboardService.Close()
 
 	// 6. Setup graceful shutdown for daemon
 	sigChan := make(chan os.Signal, 1)
