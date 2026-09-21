@@ -50,6 +50,40 @@ func getPidPath() string {
 	return filepath.Join(getCacheDir(), "matus.pid")
 }
 
+func isDaemonRunning() (int, bool) {
+	pidPath := getPidPath()
+	data, err := os.ReadFile(pidPath)
+	if err != nil {
+		return 0, false
+	}
+	pid := 0
+	if _, err := fmt.Sscanf(strings.TrimSpace(string(data)), "%d", &pid); err != nil || pid <= 0 {
+		return 0, false
+	}
+	proc, err := os.FindProcess(pid)
+	if err != nil {
+		return 0, false
+	}
+	if err := proc.Signal(syscall.Signal(0)); err == nil {
+		return pid, true
+	}
+	return 0, false
+}
+
+func resolveWallpaperPath(path string) string {
+	trimmed := strings.TrimSpace(path)
+	if strings.HasPrefix(trimmed, "~/") || trimmed == "~" {
+		home, err := os.UserHomeDir()
+		if err == nil {
+			trimmed = filepath.Join(home, trimmed[1:])
+		}
+	}
+	if abs, err := filepath.Abs(trimmed); err == nil {
+		return abs
+	}
+	return trimmed
+}
+
 func printUsage() {
 	fmt.Printf(`matus %s — Matushell Go Daemon & CLI
 
@@ -259,6 +293,11 @@ func handleRun(args []string) {
 		return
 	}
 
+	if pid, running := isDaemonRunning(); running && pid != os.Getpid() {
+		fmt.Fprintf(os.Stderr, "matus daemon is already running (PID %d)\n", pid)
+		os.Exit(1)
+	}
+
 	var verbose bool
 	var quiet bool
 	var logTimes bool
@@ -305,9 +344,17 @@ func handleRun(args []string) {
 			exe = os.Args[0]
 		}
 
+		// Keep child args clean: remove -d/--detach/--daemonize from daemon flags only,
+		// while preserving pass-through arguments after --
 		var childArgs []string
+		afterDoubleDash := false
 		for _, a := range os.Args[1:] {
-			if a != "-d" && a != "--detach" && a != "--daemonize" {
+			if afterDoubleDash {
+				childArgs = append(childArgs, a)
+			} else if a == "--" {
+				afterDoubleDash = true
+				childArgs = append(childArgs, a)
+			} else if a != "-d" && a != "--detach" && a != "--daemonize" {
 				childArgs = append(childArgs, a)
 			}
 		}
@@ -456,15 +503,16 @@ func handleLogs(args []string) {
 
 	for i := 0; i < len(args); i++ {
 		arg := args[i]
-		if arg == "-f" || arg == "--follow" {
+		switch arg {
+		case "-f", "--follow":
 			follow = true
-		} else if arg == "-c" || arg == "--clear" {
+		case "-c", "--clear":
 			clear = true
-		} else if arg == "-o" || arg == "--old" {
+		case "-o", "--old":
 			showOld = true
-		} else if arg == "-p" || arg == "--path" {
+		case "-p", "--path":
 			showPath = true
-		} else if arg == "-n" || arg == "--lines" {
+		case "-n", "--lines":
 			if i+1 < len(args) {
 				if n, err := strconv.Atoi(args[i+1]); err == nil && n > 0 {
 					linesCount = n
@@ -637,6 +685,12 @@ func runQuickshellIpc(subcmd string, extraArgs ...string) ([]byte, error) {
 		}
 		return nil, fmt.Errorf("%s", strings.TrimSpace(outStr))
 	}
+
+	trimmed := strings.TrimSpace(string(out))
+	if strings.HasPrefix(trimmed, "error:") || strings.Contains(trimmed, "Function not found") || strings.Contains(trimmed, "Target not found") {
+		return nil, fmt.Errorf("%s", trimmed)
+	}
+
 	return out, nil
 }
 
@@ -701,7 +755,9 @@ func handleWallpaper(args []string) {
 	}
 
 	if len(args) == 0 {
-		_ = execIpcCall("wallpaper", "current")
+		if err := execIpcCall("wallpaper", "current"); err != nil {
+			os.Exit(1)
+		}
 		return
 	}
 
@@ -712,29 +768,49 @@ func handleWallpaper(args []string) {
 			fmt.Fprintf(os.Stderr, "Usage: matus wallpaper set <path-to-image>\n")
 			os.Exit(1)
 		}
-		_ = execIpcCall("wallpaper", "apply", args[1])
+		target := resolveWallpaperPath(args[1])
+		if err := execIpcCall("wallpaper", "apply", target); err != nil {
+			os.Exit(1)
+		}
 	case "get", "current":
-		_ = execIpcCall("wallpaper", "current")
+		if err := execIpcCall("wallpaper", "current"); err != nil {
+			os.Exit(1)
+		}
 	case "toggle":
-		_ = execIpcCall("wallpaper", "toggle")
+		if err := execIpcCall("wallpaper", "toggle"); err != nil {
+			os.Exit(1)
+		}
 	case "enable":
-		_ = execIpcCall("wallpaper", "enable")
+		if err := execIpcCall("wallpaper", "enable"); err != nil {
+			os.Exit(1)
+		}
 	case "disable":
-		_ = execIpcCall("wallpaper", "disable")
+		if err := execIpcCall("wallpaper", "disable"); err != nil {
+			os.Exit(1)
+		}
 	case "preview":
 		if len(args) < 2 {
 			fmt.Fprintf(os.Stderr, "Usage: matus wallpaper preview <path-to-image>\n")
 			os.Exit(1)
 		}
-		_ = execIpcCall("wallpaper", "preview", args[1])
+		target := resolveWallpaperPath(args[1])
+		if err := execIpcCall("wallpaper", "preview", target); err != nil {
+			os.Exit(1)
+		}
 	case "stop-preview", "stoppreview":
-		_ = execIpcCall("wallpaper", "stopPreview")
+		if err := execIpcCall("wallpaper", "stopPreview"); err != nil {
+			os.Exit(1)
+		}
 	case "status":
-		_ = execIpcCall("wallpaper", "status")
+		if err := execIpcCall("wallpaper", "status"); err != nil {
+			os.Exit(1)
+		}
 	default:
-		// If argument looks like an image file path, default to set
-		if strings.HasPrefix(sub, "/") || strings.HasPrefix(sub, "~") || strings.HasPrefix(sub, ".") {
-			_ = execIpcCall("wallpaper", "apply", sub)
+		target := resolveWallpaperPath(sub)
+		if _, err := os.Stat(target); err == nil || strings.HasPrefix(sub, "/") || strings.HasPrefix(sub, "~") || strings.HasPrefix(sub, ".") {
+			if err := execIpcCall("wallpaper", "apply", target); err != nil {
+				os.Exit(1)
+			}
 		} else {
 			fmt.Fprintf(os.Stderr, "Unknown wallpaper action: %s\nRun 'matus wallpaper --help' for usage.\n", sub)
 			os.Exit(1)
@@ -749,47 +825,73 @@ func handleTheme(args []string) {
 	}
 
 	if len(args) == 0 {
-		_ = execIpcCall("theme", "status")
+		if err := execIpcCall("theme", "status"); err != nil {
+			os.Exit(1)
+		}
 		return
 	}
 
 	sub := strings.ToLower(args[0])
 	switch sub {
 	case "dark", "light", "smart":
-		_ = execIpcCall("theme", "setMode", sub)
+		if err := execIpcCall("theme", "setMode", sub); err != nil {
+			os.Exit(1)
+		}
 	case "mode", "set-mode", "setmode", "set_mode":
+		var err error
 		if len(args) >= 2 {
-			_ = execIpcCall("theme", "setMode", args[1])
+			err = execIpcCall("theme", "setMode", args[1])
 		} else {
-			_ = execIpcCall("theme", "getMode")
+			err = execIpcCall("theme", "getMode")
+		}
+		if err != nil {
+			os.Exit(1)
 		}
 	case "get-mode", "getmode":
-		_ = execIpcCall("theme", "getMode")
+		if err := execIpcCall("theme", "getMode"); err != nil {
+			os.Exit(1)
+		}
 	case "toggle":
-		_ = execIpcCall("theme", "toggle")
+		if err := execIpcCall("theme", "toggle"); err != nil {
+			os.Exit(1)
+		}
 	case "scheme", "set-scheme", "setscheme", "set_scheme":
+		var err error
 		if len(args) >= 2 {
-			_ = execIpcCall("theme", "setSchemeType", args[1])
+			err = execIpcCall("theme", "setSchemeType", args[1])
 		} else {
-			_ = execIpcCall("theme", "getSchemeType")
+			err = execIpcCall("theme", "getSchemeType")
+		}
+		if err != nil {
+			os.Exit(1)
 		}
 	case "get-scheme", "getscheme":
-		_ = execIpcCall("theme", "getSchemeType")
+		if err := execIpcCall("theme", "getSchemeType"); err != nil {
+			os.Exit(1)
+		}
 	case "schemes", "list-schemes", "listschemes", "get-schemes", "getschemes":
-		_ = execIpcCall("theme", "getSchemeTypes")
+		if err := execIpcCall("theme", "getSchemeTypes"); err != nil {
+			os.Exit(1)
+		}
 	case "recolor", "generate":
-		_ = execIpcCall("theme", "recolor")
+		if err := execIpcCall("theme", "recolor"); err != nil {
+			os.Exit(1)
+		}
 	case "status", "info":
-		_ = execIpcCall("theme", "status")
+		if err := execIpcCall("theme", "status"); err != nil {
+			os.Exit(1)
+		}
 	default:
-		// Check if the argument is a known scheme type directly (e.g. matus theme expressive / matus theme scheme-expressive)
+		// Check if the argument is a known scheme type directly (e.g. matus theme expressive / matus theme scheme-expressive / matus theme smart)
 		cleanScheme := sub
-		if !strings.HasPrefix(cleanScheme, "scheme-") && cleanScheme != "smart" {
+		if !strings.HasPrefix(cleanScheme, "scheme-") {
 			cleanScheme = "scheme-" + cleanScheme
 		}
 		for _, st := range matugen.SchemeTypes {
 			if st == cleanScheme {
-				_ = execIpcCall("theme", "setSchemeType", sub)
+				if err := execIpcCall("theme", "setSchemeType", sub); err != nil {
+					os.Exit(1)
+				}
 				return
 			}
 		}
@@ -809,17 +911,21 @@ func handleToggleTarget(target string, args []string) {
 		action = args[0]
 	}
 
+	var err error
 	switch action {
 	case "enable", "on", "1", "true":
-		_ = execIpcCall(target, "enable")
+		err = execIpcCall(target, "enable")
 	case "disable", "off", "0", "false":
-		_ = execIpcCall(target, "disable")
+		err = execIpcCall(target, "disable")
 	case "toggle":
-		_ = execIpcCall(target, "toggle")
+		err = execIpcCall(target, "toggle")
 	case "status", "get":
-		_ = execIpcCall(target, "status")
+		err = execIpcCall(target, "status")
 	default:
 		fmt.Fprintf(os.Stderr, "Usage: matus %s <enable|disable|toggle|status>\n", target)
+		os.Exit(1)
+	}
+	if err != nil {
 		os.Exit(1)
 	}
 }

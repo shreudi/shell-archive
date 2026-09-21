@@ -26,17 +26,15 @@ const (
 
 // Service supervises the Wayland clipboard image watcher.
 type Service struct {
-	srv  *server.Server
-	cmd  *exec.Cmd
-	mu   sync.Mutex
-	quit chan struct{}
+	srv *server.Server
+	cmd *exec.Cmd
+	mu  sync.Mutex
 }
 
 // New creates and starts the clipboard image watcher service.
 func New(srv *server.Server) *Service {
 	s := &Service{
-		srv:  srv,
-		quit: make(chan struct{}),
+		srv: srv,
 	}
 
 	if _, err := exec.LookPath("wl-paste"); err != nil {

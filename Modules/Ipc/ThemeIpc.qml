@@ -35,7 +35,7 @@ IpcHandler {
 
     function setSchemeType(type: string): string {
         var clean = type.toLowerCase().trim();
-        if (!clean.startsWith("scheme-") && clean !== "smart")
+        if (!clean.startsWith("scheme-"))
             clean = "scheme-" + clean;
 
         var validTypes = MatusMatugenService.schemeTypes;
