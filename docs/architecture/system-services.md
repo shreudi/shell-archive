@@ -58,7 +58,7 @@ Matushell integrates with system services using a clean hybrid model:
 ### 2.7 Wallpaper Management (`MatusWallpaperService`)
 *   **Backend:** Go daemon (`internal/matugen/thumbnails.go`) handles asynchronous thumbnail generation into `~/.cache/matushell/wallthumbs/<hash>.jpg` via `ThumbnailPool`.
 *   **Thumbnails:** Keyed by djb2 hash of absolute path. `ensureThumb` sends `{"action":"ensure_thumb", "path":...}` to the daemon.
-*   **Resilience symlink:** `~/.config/matushell/current` points to the last-used wallpaper for external tool consumption.
+*   **Resilience symlink:** `~/.config/matushell/current` is updated atomically by the Go daemon during recolor.
 
 ### 2.8 Resources (`MatusResourceService`)
 *   **Backend:** Streamed by the Go daemon (`internal/metrics`) over `/tmp/matus.sock`.

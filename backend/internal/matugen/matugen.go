@@ -45,6 +45,7 @@ type Service struct {
 	sourceDir     string
 	colorsPath    string
 	indexesPath   string
+	currentLink   string
 	matugenImgDir string
 	thumbs        *ThumbnailPool
 
@@ -63,6 +64,11 @@ func New(srv *server.Server) *Service {
 	}
 
 	cacheBase := filepath.Join(home, ".cache")
+	configHome := os.Getenv("XDG_CONFIG_HOME")
+	if configHome == "" {
+		configHome = filepath.Join(home, ".config")
+	}
+	currentLink := filepath.Join(configHome, "matushell", "current")
 	cacheDir := filepath.Join(cacheBase, "matushell")
 	thumbDir := filepath.Join(cacheDir, "wallthumbs")
 	schemeDir := filepath.Join(cacheDir, "scheme-previews")
@@ -82,6 +88,7 @@ func New(srv *server.Server) *Service {
 		sourceDir:     sourceDir,
 		colorsPath:    colorsPath,
 		indexesPath:   indexesPath,
+		currentLink:   currentLink,
 		matugenImgDir: matugenImgDir,
 		thumbs:        NewThumbnailPool(thumbDir, 400, 4),
 		indexes:       make(map[string]int),
@@ -213,6 +220,30 @@ func (s *Service) registerHandlers() {
 	})
 }
 
+// updateCurrentLink updates the ~/.config/matushell/current symlink atomically.
+func (s *Service) updateCurrentLink(cleanPath string) {
+	if cleanPath == "" || s.currentLink == "" {
+		return
+	}
+
+	dir := filepath.Dir(s.currentLink)
+	_ = os.MkdirAll(dir, 0755)
+
+	tmp := fmt.Sprintf("%s.tmp.%d", s.currentLink, time.Now().UnixNano())
+	_ = os.Remove(tmp)
+
+	if err := os.Symlink(cleanPath, tmp); err != nil {
+		log.Printf("[Matugen] Failed to create symlink tmp: %v", err)
+		return
+	}
+
+	if err := os.Rename(tmp, s.currentLink); err != nil {
+		_ = os.Remove(tmp)
+		_ = os.Remove(s.currentLink)
+		_ = os.Symlink(cleanPath, s.currentLink)
+	}
+}
+
 // resolveTarget returns the 400px thumbnail path if available on disk, else original image.
 func (s *Service) resolveTarget(wpPath string) string {
 	clean := CleanPath(wpPath)
@@ -306,6 +337,8 @@ func (s *Service) Recolor(req RecolorRequest) error {
 			"success": true,
 		})
 	}
+
+	s.updateCurrentLink(clean)
 
 	// Warm previews and source colors in background
 	go func() {
