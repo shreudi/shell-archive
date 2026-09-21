@@ -270,6 +270,7 @@ Item {
                 id: leftSection
 
                 bar: root
+                sectionName: "left"
                 layout: MatusConfig.bar.leftLayout
                 anchors.left: parent.left
                 anchors.leftMargin: root.isFloatIsolated ? root.islandPadding : Theming.spacingMd
@@ -280,6 +281,7 @@ Item {
                 id: middleSection
 
                 bar: root
+                sectionName: "middle"
                 layout: MatusConfig.bar.middleLayout
                 pinCenterWidget: true
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -290,6 +292,7 @@ Item {
                 id: rightSection
 
                 bar: root
+                sectionName: "right"
                 layout: MatusConfig.bar.rightLayout
                 anchors.right: parent.right
                 anchors.rightMargin: root.isFloatIsolated ? root.islandPadding : Theming.spacingMd

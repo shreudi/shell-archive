@@ -137,6 +137,10 @@ Item {
                 property string autoHide: "smart"
                 property string groupStyle: "pills"
                 property string groupColor: "primaryContainer"
+                property bool unifyGroupColors: true
+                property string leftGroupColor: "primaryContainer"
+                property string middleGroupColor: "primaryContainer"
+                property string rightGroupColor: "primaryContainer"
                 property int width: 88
                 property int floatTopMargin: 16
                 property int floatRadius: 16

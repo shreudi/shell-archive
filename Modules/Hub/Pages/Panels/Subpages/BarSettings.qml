@@ -462,7 +462,22 @@ Column {
         ]
     }
 
+    MatusToggleRow {
+        first: false
+        last: false
+        iconName: "tune"
+        title: "Unify group colors"
+        active: MatusConfig.bar.unifyGroupColors
+        subtitle: MatusConfig.bar.unifyGroupColors ? "All sections share one group color" : "Each bar section has its own group color"
+        checked: MatusConfig.bar.unifyGroupColors
+        onToggled: {
+            MatusConfig.bar.unifyGroupColors = !MatusConfig.bar.unifyGroupColors;
+            MatusLogger.log("Set", "Unify bar group colors: " + MatusConfig.bar.unifyGroupColors);
+        }
+    }
+
     MatusConnectedRow {
+        visible: MatusConfig.bar.unifyGroupColors
         first: false
         last: false
         interactive: false
@@ -482,6 +497,84 @@ Column {
                 onSelected: function (index) {
                     MatusConfig.bar.groupColor = root.groupColorRoles[index].value;
                     MatusLogger.log("Set", "Bar group color: " + MatusConfig.bar.groupColor);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: !MatusConfig.bar.unifyGroupColors
+        first: false
+        last: false
+        interactive: false
+        iconName: "align_horizontal_left"
+        title: "Left section group color"
+        active: MatusConfig.bar.leftGroupColor !== "surfaceContainer"
+        subtitle: "Color role behind left section widget group pills"
+
+        rightChildren: [
+            MatusSplitButton {
+                mode: MatusSplitButton.Mode.TextOnly
+                model: root.groupColorRoles
+                currentIndex: {
+                    const idx = root.groupColorRoles.findIndex(role => role.value === MatusConfig.bar.leftGroupColor);
+                    return idx >= 0 ? idx : 0;
+                }
+                onSelected: function (index) {
+                    MatusConfig.bar.leftGroupColor = root.groupColorRoles[index].value;
+                    MatusLogger.log("Set", "Left bar group color: " + MatusConfig.bar.leftGroupColor);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: !MatusConfig.bar.unifyGroupColors
+        first: false
+        last: false
+        interactive: false
+        iconName: "align_horizontal_center"
+        title: "Middle section group color"
+        active: MatusConfig.bar.middleGroupColor !== "surfaceContainer"
+        subtitle: "Color role behind middle section widget group pills"
+
+        rightChildren: [
+            MatusSplitButton {
+                mode: MatusSplitButton.Mode.TextOnly
+                model: root.groupColorRoles
+                currentIndex: {
+                    const idx = root.groupColorRoles.findIndex(role => role.value === MatusConfig.bar.middleGroupColor);
+                    return idx >= 0 ? idx : 0;
+                }
+                onSelected: function (index) {
+                    MatusConfig.bar.middleGroupColor = root.groupColorRoles[index].value;
+                    MatusLogger.log("Set", "Middle bar group color: " + MatusConfig.bar.middleGroupColor);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: !MatusConfig.bar.unifyGroupColors
+        first: false
+        last: false
+        interactive: false
+        iconName: "align_horizontal_right"
+        title: "Right section group color"
+        active: MatusConfig.bar.rightGroupColor !== "surfaceContainer"
+        subtitle: "Color role behind right section widget group pills"
+
+        rightChildren: [
+            MatusSplitButton {
+                mode: MatusSplitButton.Mode.TextOnly
+                model: root.groupColorRoles
+                currentIndex: {
+                    const idx = root.groupColorRoles.findIndex(role => role.value === MatusConfig.bar.rightGroupColor);
+                    return idx >= 0 ? idx : 0;
+                }
+                onSelected: function (index) {
+                    MatusConfig.bar.rightGroupColor = root.groupColorRoles[index].value;
+                    MatusLogger.log("Set", "Right bar group color: " + MatusConfig.bar.rightGroupColor);
                 }
             }
         ]

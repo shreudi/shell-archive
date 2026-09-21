@@ -12,6 +12,7 @@ Item {
     id: root
 
     // --- Public API ---
+    property color groupColor: Theming.barGroupColor
     // Duck-typed by MatusBarSection off the loaded widget: true when the widget
     // paints its own chrome (icon-widget cookies) and should only receive the
     // group pill in the fused "segmented" mode.
@@ -45,6 +46,7 @@ Item {
     MatusBarChrome {
         anchors.fill: parent
         visible: root.chromeActive
+        bgColor: root.groupColor
         hovered: slotHover.hovered
         rippleEnabled: false
         topLeftRadius: root.startRadius
