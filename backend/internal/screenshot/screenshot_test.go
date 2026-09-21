@@ -103,3 +103,47 @@ func TestSaveAndCopy(t *testing.T) {
 		t.Errorf("Suppression flag not found: %v", err)
 	}
 }
+
+func TestSamplePixel(t *testing.T) {
+	w, h := 10, 10
+	stride := w * 4
+	buf, err := CreateShmBuffer(w, h, stride)
+	if err != nil {
+		t.Fatalf("CreateShmBuffer failed: %v", err)
+	}
+	defer func() {
+		_ = buf.Close()
+	}()
+
+	data := buf.Data()
+	// Set pixel at (3, 4) in ARGB (B=0x12, G=0x34, R=0x56, A=0xFF)
+	off := 4*stride + 3*4
+	data[off+0] = 0x12 // B
+	data[off+1] = 0x34 // G
+	data[off+2] = 0x56 // R
+	data[off+3] = 0xFF // A
+
+	r, g, b, err := samplePixel(buf, formatARGB8888, false, 3, 4)
+	if err != nil {
+		t.Fatalf("samplePixel failed: %v", err)
+	}
+
+	if r != 0x56 || g != 0x34 || b != 0x12 {
+		t.Errorf("samplePixel ARGB mismatch: got R=0x%02x G=0x%02x B=0x%02x, want R=0x56 G=0x34 B=0x12", r, g, b)
+	}
+
+	// Test ABGR format
+	r2, g2, b2, err := samplePixel(buf, formatABGR8888, false, 3, 4)
+	if err != nil {
+		t.Fatalf("samplePixel ABGR failed: %v", err)
+	}
+	if r2 != 0x12 || g2 != 0x34 || b2 != 0x56 {
+		t.Errorf("samplePixel ABGR mismatch: got R=0x%02x G=0x%02x B=0x%02x, want R=0x12 G=0x34 B=0x56", r2, g2, b2)
+	}
+
+	// Test clamping with out-of-bounds coords
+	_, _, _, err = samplePixel(buf, formatARGB8888, false, 999, 999)
+	if err != nil {
+		t.Errorf("samplePixel clamping failed: %v", err)
+	}
+}

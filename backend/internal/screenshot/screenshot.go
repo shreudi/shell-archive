@@ -119,6 +119,22 @@ func (s *Service) registerHandlers() {
 		}()
 		return nil
 	})
+
+	s.srv.RegisterHandler("pick_color", func(client net.Conn, raw []byte) error {
+		var req PickColorRequest
+		if err := json.Unmarshal(raw, &req); err != nil {
+			return err
+		}
+		go func() {
+			data, err := s.PickColor(req)
+			if err != nil {
+				logger.Errorf("Screenshot", "pick_color failed: %v", err)
+				return
+			}
+			s.srv.Broadcast("color_picked", data)
+		}()
+		return nil
+	})
 }
 
 func (s *Service) ensureConnected() error {
@@ -389,6 +405,90 @@ func (s *Service) SnipFullscreen(req SnipFullscreenRequest) (*SnipDoneData, erro
 		Copied: copied,
 		Saved:  req.Save,
 	}, nil
+}
+
+// PickColor captures an output, samples the pixel at the requested coordinate, copies hex to clipboard, and returns color data.
+func (s *Service) PickColor(req PickColorRequest) (*ColorPickedData, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	start := time.Now()
+	shmBuf, format, yInverted, err := s.captureOutput(req.Monitor)
+	if err != nil {
+		return nil, fmt.Errorf("screencopy capture: %w", err)
+	}
+	defer func() {
+		_ = shmBuf.Close()
+	}()
+
+	r, g, b, err := samplePixel(shmBuf, format, yInverted, req.X, req.Y)
+	if err != nil {
+		return nil, fmt.Errorf("sample pixel: %w", err)
+	}
+
+	hexLower := fmt.Sprintf("#%02x%02x%02x", r, g, b)
+	hexUpper := fmt.Sprintf("#%02X%02X%02X", r, g, b)
+
+	copied := req.Copy
+	if copied {
+		cmd := exec.Command("wl-copy", hexLower)
+		if err := cmd.Run(); err != nil {
+			logger.Warnf("Screenshot", "wl-copy color failed: %v", err)
+		}
+	}
+
+	logger.Infof("Screenshot", "Pick color done: %s (took %v) at (%d, %d)", hexLower, time.Since(start), req.X, req.Y)
+
+	return &ColorPickedData{
+		Hex:      hexLower,
+		HexUpper: hexUpper,
+		R:        r,
+		G:        g,
+		B:        b,
+		Copied:   copied,
+	}, nil
+}
+
+func samplePixel(buf *ShmBuffer, format uint32, yInverted bool, x, y int) (r, g, b uint8, err error) {
+	if buf == nil || len(buf.Data()) == 0 {
+		return 0, 0, 0, fmt.Errorf("empty buffer")
+	}
+
+	if x < 0 {
+		x = 0
+	} else if x >= buf.Width {
+		x = buf.Width - 1
+	}
+
+	if y < 0 {
+		y = 0
+	} else if y >= buf.Height {
+		y = buf.Height - 1
+	}
+
+	srcY := y
+	if yInverted {
+		srcY = buf.Height - 1 - y
+	}
+
+	off := srcY*buf.Stride + x*4
+	data := buf.Data()
+	if off+4 > len(data) {
+		return 0, 0, 0, fmt.Errorf("offset out of bounds: %d (buf len %d)", off, len(data))
+	}
+
+	swapRB := format == formatARGB8888 || format == formatXRGB8888
+	if swapRB {
+		r = data[off+2]
+		g = data[off+1]
+		b = data[off+0]
+	} else {
+		r = data[off+0]
+		g = data[off+1]
+		b = data[off+2]
+	}
+
+	return r, g, b, nil
 }
 
 func roundtrip(display *client.Display, ctx *client.Context) error {
