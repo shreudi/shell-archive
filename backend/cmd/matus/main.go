@@ -7,7 +7,9 @@ import (
 	"os/exec"
 	"os/signal"
 	"syscall"
+	"time"
 
+	"matus/internal/metrics"
 	"matus/internal/server"
 	"matus/internal/supervisor"
 )
@@ -59,7 +61,7 @@ func main() {
 
 func handleRun(args []string) {
 	var verbose bool
-	var socketPath string = defaultSocket
+	socketPath := defaultSocket
 	var noQs bool
 	var qsArgs []string
 
@@ -104,13 +106,20 @@ func handleRun(args []string) {
 	if err := srv.Start(); err != nil {
 		log.Fatalf("[Main] Failed to start socket server: %v", err)
 	}
-	defer srv.Close()
+	defer func() {
+		_ = srv.Close()
+	}()
 
-	// 2. Setup graceful shutdown for daemon
+	// 2. Initialize and start background metric collectors
+	metricsCollector := metrics.New(srv, 2000*time.Millisecond)
+	metricsCollector.Start()
+	defer metricsCollector.Stop()
+
+	// 3. Setup graceful shutdown for daemon
 	sigChan := make(chan os.Signal, 1)
 	signal.Notify(sigChan, os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
 
-	// 3. If --no-qs, block on signal; otherwise launch supervisor
+	// 4. If --no-qs, block on signal; otherwise launch supervisor
 	if noQs {
 		log.Printf("[Main] Daemon running in standalone mode (PID %d)", os.Getpid())
 		sig := <-sigChan
