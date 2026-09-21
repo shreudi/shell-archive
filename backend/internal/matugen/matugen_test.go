@@ -11,6 +11,10 @@ func TestHashPath(t *testing.T) {
 	}{
 		{"/home/marv/Pictures/Wallpapers/blue-animesitgirl.png", "10caeg9"},
 		{"file:///home/marv/Pictures/Wallpapers/blue-animesitgirl.png", "1rcqd29"},
+		// Non-ASCII: must match JS charCodeAt (UTF-16 code unit) semantics.
+		{"café.png", "osc2z"},
+		{"🖼 wallpaper.png", "1yjiluh"},
+		{"日本語背景.jpg", "tpehmm"},
 	}
 
 	for _, tc := range testCases {

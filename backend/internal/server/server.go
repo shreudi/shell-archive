@@ -10,7 +10,28 @@ import (
 	"net"
 	"os"
 	"sync"
+	"time"
 )
+
+// writeTimeout bounds each socket write so a client that stopped reading can
+// never wedge the broadcast goroutine or daemon shutdown.
+const writeTimeout = 5 * time.Second
+
+// clientConn serializes writes per connection: the metrics ticker, matugen
+// goroutines, and action handlers can target the same socket concurrently,
+// and interleaved writes corrupt the newline-delimited JSON framing.
+type clientConn struct {
+	conn net.Conn
+	mu   sync.Mutex
+}
+
+func (c *clientConn) write(payload []byte) error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	_ = c.conn.SetWriteDeadline(time.Now().Add(writeTimeout))
+	_, err := c.conn.Write(payload)
+	return err
+}
 
 // ActionHandler processes an incoming command payload from a client.
 type ActionHandler func(client net.Conn, raw []byte) error
@@ -30,7 +51,7 @@ type OutgoingMessage struct {
 type Server struct {
 	socketPath string
 	listener   net.Listener
-	clients    map[net.Conn]struct{}
+	clients    map[net.Conn]*clientConn
 	clientsMu  sync.RWMutex
 	handlers   map[string]ActionHandler
 	handlersMu sync.RWMutex
@@ -44,7 +65,7 @@ type Server struct {
 func New(socketPath string) *Server {
 	return &Server{
 		socketPath: socketPath,
-		clients:    make(map[net.Conn]struct{}),
+		clients:    make(map[net.Conn]*clientConn),
 		handlers:   make(map[string]ActionHandler),
 		quit:       make(chan struct{}),
 	}
@@ -70,8 +91,9 @@ func (s *Server) Start() error {
 	}
 	s.listener = listener
 
-	// Ensure proper permissions so user processes can communicate.
-	if err := os.Chmod(s.socketPath, 0666); err != nil {
+	// Owner-only: the daemon executes commands on behalf of socket clients,
+	// so it must never be reachable by other local users.
+	if err := os.Chmod(s.socketPath, 0600); err != nil {
 		log.Printf("[Server] Warning: failed to chmod socket %s: %v", s.socketPath, err)
 	}
 
@@ -100,7 +122,7 @@ func (s *Server) acceptLoop() {
 		}
 
 		s.clientsMu.Lock()
-		s.clients[conn] = struct{}{}
+		s.clients[conn] = &clientConn{conn: conn}
 		clientCount := len(s.clients)
 		s.clientsMu.Unlock()
 
@@ -160,6 +182,25 @@ func (s *Server) handleClient(conn net.Conn) {
 	}
 }
 
+// Reply sends a typed message to a single client, serialized with broadcasts.
+func (s *Server) Reply(conn net.Conn, msgType string, data any) error {
+	payload, err := json.Marshal(OutgoingMessage{
+		Type: msgType,
+		Data: data,
+	})
+	if err != nil {
+		return err
+	}
+
+	s.clientsMu.RLock()
+	c := s.clients[conn]
+	s.clientsMu.RUnlock()
+	if c == nil {
+		return fmt.Errorf("reply to unregistered client")
+	}
+	return c.write(append(payload, '\n'))
+}
+
 // removeClient safely untracks a client connection.
 func (s *Server) removeClient(conn net.Conn) {
 	s.clientsMu.Lock()
@@ -183,24 +224,19 @@ func (s *Server) Broadcast(msgType string, data any) {
 	payload = append(payload, '\n')
 
 	s.clientsMu.RLock()
-	defer s.clientsMu.RUnlock()
-
-	for conn := range s.clients {
-		if _, writeErr := conn.Write(payload); writeErr != nil {
-			log.Printf("[Server] Broadcast write error: %v", writeErr)
+	var failed []net.Conn
+	for _, c := range s.clients {
+		if writeErr := c.write(payload); writeErr != nil {
+			log.Printf("[Server] Broadcast write error, dropping client: %v", writeErr)
+			failed = append(failed, c.conn)
 		}
 	}
-}
+	s.clientsMu.RUnlock()
 
-// BroadcastRaw sends raw bytes directly to all connected clients.
-func (s *Server) BroadcastRaw(raw []byte) {
-	s.clientsMu.RLock()
-	defer s.clientsMu.RUnlock()
-
-	for conn := range s.clients {
-		if _, writeErr := conn.Write(raw); writeErr != nil {
-			log.Printf("[Server] Broadcast write error: %v", writeErr)
-		}
+	// Drop clients whose writes fail so a dead connection cannot linger.
+	for _, conn := range failed {
+		s.removeClient(conn)
+		_ = conn.Close()
 	}
 }
 
@@ -225,7 +261,7 @@ func (s *Server) Close() error {
 	for conn := range s.clients {
 		_ = conn.Close()
 	}
-	s.clients = make(map[net.Conn]struct{})
+	s.clients = make(map[net.Conn]*clientConn)
 	s.clientsMu.Unlock()
 
 	s.wg.Wait()

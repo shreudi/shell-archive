@@ -155,7 +155,7 @@ func handleShell(args []string) {
 		os.Exit(1)
 	}
 
-	cmdArgs := append([]string{"-c", "matus", "ipc", "call", target, method}, extraArgs...)
+	cmdArgs := append([]string{"-c", "matushell", "ipc", "call", target, method}, extraArgs...)
 	cmd := exec.Command(qsBin, cmdArgs...)
 	cmd.Stdin = os.Stdin
 	cmd.Stdout = os.Stdout

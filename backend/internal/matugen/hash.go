@@ -3,6 +3,7 @@ package matugen
 import (
 	"strconv"
 	"strings"
+	"unicode/utf16"
 )
 
 // CleanPath removes file:// URL scheme and trailing slashes.
@@ -12,11 +13,13 @@ func CleanPath(path string) string {
 	return p
 }
 
-// HashPath computes the djb2 hash formatted as base36, matching Quickshell JS hashPath.
+// HashPath computes the djb2 hash formatted as base36, matching Quickshell JS
+// hashPath. JS iterates UTF-16 code units (charCodeAt), so non-BMP characters
+// hash as surrogate pairs, not code points — iterate units, not runes.
 func HashPath(s string) string {
 	var h uint32 = 5381
-	for i := 0; i < len(s); i++ {
-		h = ((h << 5) + h + uint32(s[i]))
+	for _, u := range utf16.Encode([]rune(s)) {
+		h = ((h << 5) + h + uint32(u))
 	}
 	return strconv.FormatUint(uint64(h), 36)
 }

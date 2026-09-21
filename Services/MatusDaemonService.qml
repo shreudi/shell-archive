@@ -12,83 +12,78 @@ Item {
     id: root
 
     // --- Public API ---
-    readonly property bool isConnected: socket.connected
+    readonly property bool isConnected: socketLoader.item ? socketLoader.item.connected : false
     property string socketPath: "/tmp/matus.sock"
-
-    // --- Local State ---
-    property int reconnectAttempts: 0
 
     // Dispatched when a valid JSON message is received from the daemon.
     signal messageReceived(string type, var data)
 
     // Serializes and sends an action command to the Go daemon over the Unix socket.
     function send(action, params) {
-        if (!socket.connected) {
+        var sock = socketLoader.item;
+        if (!sock || !sock.connected) {
             MatusLogger.warn("Daemon", "Cannot send action '" + action + "': socket disconnected");
             return false;
         }
         var payload = Object.assign({
             "action": action
         }, params || ({}));
-        socket.write(JSON.stringify(payload) + "\n");
-        socket.flush();
+        sock.write(JSON.stringify(payload) + "\n");
+        sock.flush();
         return true;
     }
 
-    // Force-reconnect the socket.
-    function reconnect() {
-        socket.connected = false;
-        reconnectTimer.restart();
-    }
-
+    // A failed or closed Quickshell Socket keeps its dead internal handle, so
+    // setting `connected = true` again is a no-op — the socket must be
+    // destroyed and recreated (Loader active bounce) to retry the connect.
     Timer {
         id: reconnectTimer
 
         interval: 1500
         repeat: false
-        onTriggered: {
-            if (!socket.connected) {
-                root.reconnectAttempts += 1;
-                socket.connected = true;
-            }
-        }
+        onTriggered: socketLoader.active = true
     }
 
-    Socket {
-        id: socket
+    Loader {
+        id: socketLoader
 
-        path: root.socketPath
-        connected: true
+        active: true
 
-        onConnectedChanged: {
-            if (connected) {
-                root.reconnectAttempts = 0;
-                MatusLogger.log("Daemon", "Connected to Go daemon socket at " + root.socketPath);
-            } else {
-                MatusLogger.warn("Daemon", "Disconnected from Go daemon socket; retrying...");
+        sourceComponent: Socket {
+            path: root.socketPath
+            connected: true
+
+            onConnectedChanged: {
+                if (connected) {
+                    MatusLogger.log("Daemon", "Connected to Go daemon socket at " + root.socketPath);
+                } else {
+                    MatusLogger.warn("Daemon", "Disconnected from Go daemon socket; retrying...");
+                    socketLoader.active = false;
+                    reconnectTimer.restart();
+                }
+            }
+
+            onError: function (err) {
+                MatusLogger.warn("Daemon", "Socket error encountered: " + err);
+                socketLoader.active = false;
                 reconnectTimer.restart();
             }
-        }
 
-        onError: function (err) {
-            MatusLogger.warn("Daemon", "Socket error encountered: " + err);
-            reconnectTimer.restart();
-        }
+            parser: SplitParser {
+                splitMarker: "\n"
 
-        parser: SplitParser {
-            splitMarker: "\n"
+                onRead: function (line) {
+                    var trimmed = line.trim();
+                    if (trimmed.length === 0)
+                        return;
 
-            onRead: function (line) {
-                var trimmed = line.trim();
-                if (trimmed.length === 0)
-                    return;
-
-                try {
-                    var msg = JSON.parse(trimmed);
-                    if (msg && msg.type)
-                        root.messageReceived(msg.type, msg.data);
-                } catch (e) {
-                    MatusLogger.error("Daemon", "Failed to parse message: " + e + " (raw: " + trimmed + ")");
+                    try {
+                        var msg = JSON.parse(trimmed);
+                        if (msg && msg.type)
+                            root.messageReceived(msg.type, msg.data);
+                    } catch (e) {
+                        MatusLogger.error("Daemon", "Failed to parse message: " + e + " (raw: " + trimmed + ")");
+                    }
                 }
             }
         }

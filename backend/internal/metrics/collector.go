@@ -64,17 +64,7 @@ func (c *Collector) registerHandlers() {
 
 	// Immediate metrics request
 	c.srv.RegisterHandler("get_metrics", func(client net.Conn, raw []byte) error {
-		data := c.Sample()
-		payload, err := json.Marshal(server.OutgoingMessage{
-			Type: "metrics",
-			Data: data,
-		})
-		if err != nil {
-			return err
-		}
-		payload = append(payload, '\n')
-		_, err = client.Write(payload)
-		return err
+		return c.srv.Reply(client, "metrics", c.Sample())
 	})
 
 	// GPU Selection request

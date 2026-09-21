@@ -135,13 +135,13 @@ Item {
         Theming.recolorRequested();
     }
 
-    // Triggers full recolor via Go daemon.
+    // Triggers full recolor via Go daemon; returns false when the send was dropped.
     function recolor() {
         if (!MatusConfig.wallpaper.enabled)
-            return;
+            return false;
         var p = MatusWallpaperService.resolvedPath();
         MatusLogger.log("Mat", "Recoloring mode " + Theming.effectiveMode + ": " + p);
-        MatusDaemonService.send("recolor", {
+        return MatusDaemonService.send("recolor", {
             "path": p,
             "mode": Theming.effectiveMode,
             "type": MatusConfig.wallpaper.matugenType,
@@ -151,11 +151,15 @@ Item {
         });
     }
 
+    // Boot recolor waits for config, the daemon, and the persisted source
+    // indexes so the palette is generated with the user's override applied.
+    // The flag is only consumed once the send actually goes through, and each
+    // settled precondition re-kicks this so whichever arrives last triggers it.
     function maybeStartupRecolor() {
-        if (root.startupRecolorDone || !MatusConfig.configLoaded)
+        if (root.startupRecolorDone || !MatusConfig.configLoaded || !MatusDaemonService.isConnected || !root.indexesSettled)
             return;
-        root.startupRecolorDone = true;
-        root.recolor();
+        if (root.recolor())
+            root.startupRecolorDone = true;
     }
 
     // Keeps Theming's preview palette in sync with previewKey.
