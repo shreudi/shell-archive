@@ -48,10 +48,6 @@ hl.bind("SUPER + down", hl.dsp.global("matushell:volumeDown"), { locked = true, 
 hl.bind("SUPER + right", hl.dsp.global("matushell:brightnessUp"), { locked = true, repeating = true })
 hl.bind("SUPER + left", hl.dsp.global("matushell:brightnessDown"), { locked = true, repeating = true })
 
--- OSD keyboard state
-hl.bind("Caps_Lock", hl.dsp.global("matushell:capslock"))
-hl.bind("Num_Lock", hl.dsp.global("matushell:numlock"))
-
 -- Other
 hl.bind("ALT + SHIFT + W", hl.dsp.global("matushell:wallpaperCarousel"))
 hl.bind("SUPER + SHIFT + S", hl.dsp.global("matushell:screenshotRegion"))

@@ -15,6 +15,7 @@ import (
 	"matus/internal/cava"
 	"matus/internal/clipboard"
 	"matus/internal/display"
+	"matus/internal/keyboard"
 	"matus/internal/logger"
 	"matus/internal/lyrics"
 	"matus/internal/matugen"
@@ -468,6 +469,9 @@ func handleRun(args []string) {
 
 	clipboardService := clipboard.New(srv)
 	defer clipboardService.Close()
+
+	keyboardService := keyboard.New(srv)
+	defer keyboardService.Close()
 
 	// 8. Setup graceful shutdown for daemon
 	sigChan := make(chan os.Signal, 1)
