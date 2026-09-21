@@ -99,6 +99,7 @@ View or stream matus daemon log output.
 Options:
   -f, --follow        Stream new log lines continuously (tail -f)
   -n, --lines <num>   Number of recent log lines to display (default: 50)
+  -o, --old           View logs from the previous daemon session (matus.log.old)
   -c, --clear         Truncate and clear the log file
   -p, --path          Print absolute path to the log file
 `)
@@ -295,7 +296,12 @@ func handleRun(args []string) {
 			}
 		}
 
-		logFile, err := os.OpenFile(logPath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
+		// Rotate previous log file so current session starts clean while preserving history
+		if info, err := os.Stat(logPath); err == nil && info.Size() > 0 {
+			_ = os.Rename(logPath, logPath+".old")
+		}
+
+		logFile, err := os.OpenFile(logPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0644)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "Failed to open log file %s: %v\n", logPath, err)
 			os.Exit(1)
@@ -429,6 +435,7 @@ func handleLogs(args []string) {
 	var follow bool
 	var clear bool
 	var showPath bool
+	var showOld bool
 	linesCount := 50
 
 	for i := 0; i < len(args); i++ {
@@ -437,6 +444,8 @@ func handleLogs(args []string) {
 			follow = true
 		} else if arg == "-c" || arg == "--clear" {
 			clear = true
+		} else if arg == "-o" || arg == "--old" {
+			showOld = true
 		} else if arg == "-p" || arg == "--path" {
 			showPath = true
 		} else if arg == "-n" || arg == "--lines" {
@@ -449,22 +458,31 @@ func handleLogs(args []string) {
 		}
 	}
 
+	if showOld {
+		logPath = logPath + ".old"
+	}
+
 	if showPath {
 		fmt.Println(logPath)
 		return
 	}
 
 	if clear {
-		if err := os.Truncate(logPath, 0); err != nil && !os.IsNotExist(err) {
+		if err := os.Truncate(getLogPath(), 0); err != nil && !os.IsNotExist(err) {
 			fmt.Fprintf(os.Stderr, "Error clearing log file: %v\n", err)
 			os.Exit(1)
 		}
-		fmt.Println("matus log file cleared")
+		_ = os.Remove(getLogPath() + ".old")
+		fmt.Println("matus log files cleared")
 		return
 	}
 
 	if _, err := os.Stat(logPath); os.IsNotExist(err) {
-		fmt.Fprintf(os.Stderr, "No log file found at %s\n", logPath)
+		if showOld {
+			fmt.Fprintf(os.Stderr, "No previous session log file found at %s\n", logPath)
+		} else {
+			fmt.Fprintf(os.Stderr, "No log file found at %s\n", logPath)
+		}
 		return
 	}
 
