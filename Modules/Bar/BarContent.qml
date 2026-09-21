@@ -40,7 +40,7 @@ Item {
     readonly property color barColor: Theming.surface
 
     // Isolated Float Mode Geometry
-    readonly property real islandSideMargin: Theming.spacingLg
+    readonly property real islandSideMargin: MatusConfig.bar.floatSideMargin
     readonly property real islandPadding: Theming.spacingMd
     readonly property real leftSectionWidth: leftSection ? leftSection.contentWidth : 0
     readonly property real middleSectionWidth: middleSection ? middleSection.contentWidth : 0

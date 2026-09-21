@@ -143,6 +143,7 @@ Item {
                 property string rightGroupColor: "primaryContainer"
                 property int width: 88
                 property int floatTopMargin: 16
+                property int floatSideMargin: 16
                 property int floatRadius: 16
                 property int floatBottomMargin: 0
                 property var leftLayout: ["osIcon", "workspaces", "mediaPlayer", "wallpaperToggle", "colorPicker", "powerMenuToggle"]

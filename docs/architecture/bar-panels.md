@@ -19,7 +19,7 @@ Float mode renders floating capsules above application windows. Secondary `bar.f
 
 #### 1.1.2 Isolated (`bar.floatStyle = "isolated"`)
 *   **Aesthetic:** Independent floating islands for each section (left, middle, right), each with its own background rectangle, corner radius, and drop shadow. Empty space between islands passes clicks directly through to underlying windows via `ShellMask`.
-*   **Dimensions:** Section widths are derived dynamically from active widgets (`leftSectionWidth`, `middleSectionWidth`, `rightSectionWidth` + `islandPadding`). Configurable top margin (`bar.floatTopMargin`), height (`bar.height`), and corner radius (`bar.floatRadius`).
+*   **Dimensions:** Section widths are derived dynamically from active widgets (`leftSectionWidth`, `middleSectionWidth`, `rightSectionWidth` + `islandPadding`). Configurable top margin (`bar.floatTopMargin`), side margin (`bar.floatSideMargin`), height (`bar.height`), and corner radius (`bar.floatRadius`).
 *   **Anchoring & Hitboxes:** Left island anchors to the left screen edge (`islandSideMargin`), middle island centers horizontally, and right island anchors to the right screen edge. `ShellMask` masks each island's hitbox independently.
 *   **Popouts:** Popouts are automatically forced to floating card mode below the island (`isConnected: false`) regardless of `appearance.popoutMode`.
 
@@ -265,6 +265,7 @@ The hover hitboxes add `activePopups === 0` so that when a popup (tray menu, Con
 | `barIconButtonSize` | `int` | `30` | — | Standalone bar icon button diameter |
 | `barWidth` | `int` | `88` | Float, Connected/Waterdrop | Bar width as % of screen |
 | `barFloatTopMargin` | `int` | `16` | Float | Outer top margin |
+| `barFloatSideMargin` | `int` | `16` | Float (Isolated) | Outer side margin between islands and screen edges |
 | `barFloatBottomMargin`| `int` | `0` | Float | Gap between bar and windows |
 | `barFloatRadius` | `int` | `16` | Float | Corner rounding radius |
 | `barGroupStyle` | `string` | `"pills"` | — | Widget group mode (`"pills"` = each widget its own floating pill, `"segmented"` = ChromeOS-style fusion with flattened seams, `"none"` = bare) — see §2.5 |

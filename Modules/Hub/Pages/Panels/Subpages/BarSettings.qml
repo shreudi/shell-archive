@@ -150,8 +150,8 @@ Column {
         }
     ]
 
-    readonly property bool barHeightStepperLast: !barWidthStepper.visible && !barTopMarginStepper.visible && !barBottomMarginStepper.visible && !barFloatRadiusStepper.visible
-    readonly property bool barWidthStepperLast: !barTopMarginStepper.visible && !barBottomMarginStepper.visible && !barFloatRadiusStepper.visible
+    readonly property bool barHeightStepperLast: !barWidthStepper.visible && !barTopMarginStepper.visible && !barSideMarginStepper.visible && !barBottomMarginStepper.visible && !barFloatRadiusStepper.visible
+    readonly property bool barWidthStepperLast: !barTopMarginStepper.visible && !barSideMarginStepper.visible && !barBottomMarginStepper.visible && !barFloatRadiusStepper.visible
 
     function availableFor() {
         var used = [].concat(MatusConfig.bar.leftLayout, MatusConfig.bar.middleLayout, MatusConfig.bar.rightLayout);
@@ -368,6 +368,26 @@ Column {
         onValueModified: function (newValue) {
             MatusConfig.bar.floatTopMargin = newValue;
             MatusLogger.log("Set", "Bar top margin: " + newValue + "px");
+        }
+    }
+
+    MatusStepperRow {
+        id: barSideMarginStepper
+
+        visible: MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated"
+        first: false
+        last: false
+        title: "Side margin"
+        subtitle: "Gap between isolated islands and screen edges"
+        iconName: "swap_horiz"
+        value: MatusConfig.bar.floatSideMargin
+        from: 0
+        to: 100
+        stepSize: 2
+        suffix: " px"
+        onValueModified: function (newValue) {
+            MatusConfig.bar.floatSideMargin = newValue;
+            MatusLogger.log("Set", "Bar float side margin: " + newValue + "px");
         }
     }
 
