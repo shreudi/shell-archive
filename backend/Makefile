@@ -1,10 +1,14 @@
-.PHONY: all build clean test fmt vet lint
+.PHONY: all build clean test fmt vet lint generate
 
 BIN_DIR := bin
 BINARY := $(BIN_DIR)/matus
 GO := go
 
 all: build
+
+generate:
+	@echo "Generating Wayland protocols..."
+	$(GO) generate ./...
 
 build:
 	@mkdir -p $(BIN_DIR)
