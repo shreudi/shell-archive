@@ -17,6 +17,16 @@ Item {
     property string currentMode: "night"
     property bool scheduleOverride: false
 
+    // --- Internal Functions ---
+    function syncAndApply() {
+        if (!MatusConfig.configLoaded || !MatusDaemonService.isConnected)
+            return;
+
+        root.nightLightEnabled = MatusConfig.services.nightLight.enabled;
+        MatusDaemonService.send("get_nightlight");
+        root.applySettings();
+    }
+
     // --- Public Functions ---
     function toggle() {
         if (!root.available)
@@ -101,11 +111,7 @@ Item {
     }
 
     Component.onCompleted: {
-        if (MatusDaemonService.isConnected) {
-            MatusDaemonService.send("get_nightlight");
-            if (MatusConfig.services.nightLight.enabled)
-                root.applySettings();
-        }
+        root.syncAndApply();
     }
 
     // --- Listeners & Timers ---
@@ -144,13 +150,28 @@ Item {
 
     Connections {
         function onIsConnectedChanged() {
-            if (MatusDaemonService.isConnected) {
-                MatusDaemonService.send("get_nightlight");
-                if (MatusConfig.services.nightLight.enabled)
-                    root.applySettings();
-            }
+            root.syncAndApply();
         }
 
         target: MatusDaemonService
+    }
+
+    Connections {
+        function onConfigLoadedChanged() {
+            root.syncAndApply();
+        }
+
+        target: MatusConfig
+    }
+
+    Connections {
+        function onEnabledChanged() {
+            if (MatusConfig.configLoaded && root.nightLightEnabled !== MatusConfig.services.nightLight.enabled) {
+                root.nightLightEnabled = MatusConfig.services.nightLight.enabled;
+                root.applySettings();
+            }
+        }
+
+        target: MatusConfig.services.nightLight
     }
 }
