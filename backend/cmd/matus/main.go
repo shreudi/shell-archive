@@ -30,54 +30,101 @@ const (
 )
 
 func printUsage() {
-	fmt.Printf(`matus %s — Matushell Go Backend Daemon & CLI
+	fmt.Printf(`matus %s — Matushell Go Daemon & CLI
 
 Usage:
-  matus run [options] [-- qs-args...]    Start daemon server and supervise Quickshell
-  matus shell [target] [method] [args]   Inspect or call Quickshell native IPC handlers
-  matus wallpaper <command> [args...]    Manage desktop wallpaper and previews
-  matus theme <command> [args...]        Manage color themes, modes, and Matugen schemes
-  matus dnd <command>                    Control Do Not Disturb (enable/disable/toggle/status)
-  matus gamemode <command>               Control Game Mode (enable/disable/toggle/status)
-  matus keepawake <command>              Control Idle Inhibition (enable/disable/toggle/status)
-  matus cava <command>                   Control Cava Visualiser (enable/disable/toggle/status)
-  matus version                          Print version
-  matus help                             Show this help message
+  matus <command> [options] [args...]
 
-Options for 'run':
+Commands:
+  run          Start daemon server and supervise Quickshell
+  shell        Inspect or invoke Quickshell native IPC handlers
+  wallpaper    Manage desktop wallpaper and previews
+  theme        Manage color themes, modes, and Matugen schemes
+  dnd          Control Do Not Disturb (enable/disable/toggle/status)
+  gamemode     Control Game Mode (enable/disable/toggle/status)
+  keepawake    Control Idle Inhibition (enable/disable/toggle/status)
+  cava         Control Cava Visualiser (enable/disable/toggle/status)
+  version      Print version
+  help         Show help for matus or a specific command
+
+Run 'matus <command> --help' for details on a specific command.
+`, version)
+}
+
+func printRunHelp() {
+	fmt.Print(`Usage:
+  matus run [options] [-- qs-args...]
+
+Start daemon socket server and supervise Quickshell.
+
+Options:
   -d, --detach, --daemonize   Run daemon and Quickshell in the background (detached session)
-  -v, --verbose, --debug      Enable verbose / debug diagnostic logging
+  -v, --verbose, --debug      Enable verbose diagnostic logging
   -q, --quiet                 Quiet mode (log errors only)
       --log-times             Include microsecond timestamps in log output
   -s, --socket <path>         Custom Unix socket path (default: /tmp/matus.sock)
       --no-qs                 Run daemon server only without launching Quickshell
+`)
+}
 
-Shell & IPC Commands:
-  matus shell                         Show all registered IPC targets and methods
-  matus shell show [target]           Show detailed IPC signatures from running Quickshell
-  matus shell <target> <method> [args]Call an IPC method directly
+func printShellHelp() {
+	fmt.Print(`Usage:
+  matus shell                         List registered IPC targets from running Quickshell
+  matus shell <target> <method> [args]Invoke an IPC method directly
 
-Wallpaper Commands:
-  matus wallpaper set <path>          Apply new wallpaper image and recolor shell
-  matus wallpaper current             Print path of current active wallpaper
-  matus wallpaper toggle              Toggle wallpaper rendering on/off
-  matus wallpaper preview <path>      Start live in-memory wallpaper preview
-  matus wallpaper stop-preview        Cancel active wallpaper preview
+Available IPC Targets:
+  • wallpaper   apply <path>, current, enable, disable, toggle, preview <path>, stopPreview, status
+  • theme       getMode, setMode <dark|light|smart>, toggle, getSchemeType, setSchemeType <t>, getSchemeTypes, recolor, status
+  • gamemode    enable, disable, toggle, status, isEnabled
+  • dnd         enable, disable, toggle, status, isEnabled
+  • keepawake   enable, disable, toggle, status, isEnabled
+  • cava        enable, disable, toggle, status, isEnabled
+`)
+}
 
-Theme Commands:
-  matus theme mode [dark|light|smart] Get or set active theme mode
-  matus theme toggle                  Toggle between dark and light themes
-  matus theme scheme [type]           Get or set active Matugen scheme type
-  matus theme list-schemes            List all supported Matugen scheme types
-  matus theme recolor                 Trigger full shell palette regeneration
-  matus theme status                  Print current theme mode and scheme status
-`, version)
+func printWallpaperHelp() {
+	fmt.Print(`Usage:
+  matus wallpaper <command> [args...]
+
+Commands:
+  set <path>          Apply new wallpaper image and recolor shell
+  current             Print path of current active wallpaper
+  toggle              Toggle wallpaper background rendering
+  enable / disable    Enable or disable wallpaper background
+  preview <path>      Start live in-memory wallpaper preview
+  stop-preview        Cancel active wallpaper preview
+  status              Print current wallpaper enabled state
+`)
+}
+
+func printThemeHelp() {
+	fmt.Print(`Usage:
+  matus theme <command> [args...]
+
+Commands:
+  mode [dark|light|smart]  Get or set active theme mode
+  toggle                   Toggle between dark and light themes
+  scheme [type]            Get or set active Matugen scheme type
+  schemes, list-schemes    List all supported Matugen scheme types
+  recolor                  Trigger shell palette regeneration
+  status                   Print current theme mode and scheme status
+`)
+}
+
+func printToggleHelp(target string) {
+	fmt.Printf(`Usage:
+  matus %s <enable|disable|toggle|status>
+`, target)
+}
+
+func isHelpFlag(arg string) bool {
+	return arg == "-h" || arg == "--help" || arg == "help"
 }
 
 func main() {
 	if len(os.Args) < 2 {
 		printUsage()
-		os.Exit(1)
+		os.Exit(0)
 	}
 
 	command := os.Args[1]
@@ -104,7 +151,11 @@ func main() {
 	case "version", "-v", "--version":
 		fmt.Printf("matus %s\n", version)
 	case "help", "-h", "--help":
-		printUsage()
+		if len(os.Args) > 2 {
+			dispatchHelp(os.Args[2])
+		} else {
+			printUsage()
+		}
 	default:
 		fmt.Fprintf(os.Stderr, "Unknown command: %s\n\n", command)
 		printUsage()
@@ -112,7 +163,29 @@ func main() {
 	}
 }
 
+func dispatchHelp(subcmd string) {
+	switch subcmd {
+	case "run":
+		printRunHelp()
+	case "shell", "ipc":
+		printShellHelp()
+	case "wallpaper", "wp":
+		printWallpaperHelp()
+	case "theme":
+		printThemeHelp()
+	case "dnd", "gamemode", "keepawake", "cava":
+		printToggleHelp(subcmd)
+	default:
+		printUsage()
+	}
+}
+
 func handleRun(args []string) {
+	if len(args) > 0 && isHelpFlag(args[0]) {
+		printRunHelp()
+		return
+	}
+
 	var verbose bool
 	var quiet bool
 	var logTimes bool
@@ -127,6 +200,9 @@ func handleRun(args []string) {
 		if arg == "--" {
 			qsArgs = append(qsArgs, args[i+1:]...)
 			break
+		} else if isHelpFlag(arg) {
+			printRunHelp()
+			return
 		} else if arg == "-v" || arg == "--verbose" || arg == "--debug" {
 			verbose = true
 		} else if arg == "-q" || arg == "--quiet" {
@@ -267,87 +343,69 @@ func handleRun(args []string) {
 	}
 }
 
-func execIpcCall(target, method string, extraArgs ...string) error {
+func runQuickshellIpc(subcmd string, extraArgs ...string) ([]byte, error) {
 	qsBin, err := exec.LookPath("quickshell")
 	if err != nil {
-		return fmt.Errorf("quickshell binary not found in PATH: %w", err)
+		return nil, fmt.Errorf("quickshell binary not found in PATH: %w", err)
 	}
 
-	cmdArgs := append([]string{"-c", "matushell", "ipc", "call", target, method}, extraArgs...)
+	cmdArgs := append([]string{"-c", "matushell", "ipc", subcmd}, extraArgs...)
 	cmd := exec.Command(qsBin, cmdArgs...)
 	cmd.Stdin = os.Stdin
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
 
-	return cmd.Run()
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		outStr := string(out)
+		if strings.Contains(outStr, "No running instances") {
+			return nil, fmt.Errorf("quickshell is not currently running")
+		}
+		return nil, fmt.Errorf("%s", strings.TrimSpace(outStr))
+	}
+	return out, nil
+}
+
+func execIpcCall(target, method string, extraArgs ...string) error {
+	callArgs := append([]string{target, method}, extraArgs...)
+	out, err := runQuickshellIpc("call", callArgs...)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return err
+	}
+	if len(out) > 0 {
+		fmt.Print(string(out))
+	}
+	return nil
 }
 
 func handleShell(args []string) {
-	if len(args) == 0 || args[0] == "show" || args[0] == "list" || args[0] == "help" {
-		qsBin, err := exec.LookPath("quickshell")
-		if err == nil {
-			showArgs := []string{"-c", "matushell", "ipc", "show"}
-			if len(args) > 1 && args[0] == "show" {
-				showArgs = append(showArgs, args[1:]...)
-			}
-			cmd := exec.Command(qsBin, showArgs...)
-			cmd.Stdin = os.Stdin
-			cmd.Stdout = os.Stdout
-			cmd.Stderr = os.Stderr
-			if err := cmd.Run(); err == nil {
-				return
-			}
+	if len(args) == 0 {
+		out, err := runQuickshellIpc("show")
+		if err != nil {
+			fmt.Printf("Quickshell is not currently running.\n\n")
+			printShellHelp()
+			return
 		}
+		fmt.Print(string(out))
+		return
+	}
 
-		// Fallback static guide if Quickshell is not running
-		fmt.Printf(`Matushell IPC Directory (target: matushell):
+	if isHelpFlag(args[0]) {
+		printShellHelp()
+		return
+	}
 
-Available Targets & Methods:
-  • wallpaper
-      apply <path>        Set wallpaper image & trigger full recolor
-      set <path>          Alias for apply
-      current             Print active wallpaper path
-      enable / disable    Enable or disable wallpaper background
-      toggle              Toggle wallpaper background rendering
-      preview <path>      Start live carousel preview
-      stopPreview         Cancel live carousel preview
-      status              Print current enabled status
-
-  • theme
-      getMode             Get active theme mode (dark / light)
-      setMode <mode>      Set theme mode (dark, light, or smart)
-      toggle              Toggle between dark and light themes
-      getSchemeType       Get active Matugen scheme type
-      setSchemeType <t>   Set active scheme type (e.g. scheme-expressive)
-      getSchemeTypes      List all supported Matugen scheme types
-      recolor             Trigger shell palette regeneration
-      status              Print mode and scheme details
-
-  • gamemode
-      enable / disable    Enable or disable Game Mode overrides
-      toggle / status     Toggle or inspect Game Mode
-
-  • dnd
-      enable / disable    Enable or disable Do Not Disturb
-      toggle / status     Toggle or inspect DND state
-
-  • keepawake
-      enable / disable    Enable or disable display sleep inhibitor
-      toggle / status     Toggle or inspect keep awake state
-
-  • cava
-      enable / disable    Enable or disable Cava visualiser
-      toggle / status     Toggle or inspect Cava state
-
-Usage:
-  matus shell <target> <method> [args...]
-  matus shell show [target]
-`)
+	if args[0] == "show" || args[0] == "list" {
+		out, err := runQuickshellIpc("show")
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
+		fmt.Print(string(out))
 		return
 	}
 
 	if len(args) < 2 {
-		fmt.Fprintf(os.Stderr, "Usage: matus shell <target> <method> [args...]\n")
+		fmt.Fprintf(os.Stderr, "Usage: matus shell <target> <method> [args...]\nRun 'matus shell --help' for details.\n")
 		os.Exit(1)
 	}
 
@@ -356,15 +414,16 @@ Usage:
 	extraArgs := args[2:]
 
 	if err := execIpcCall(target, method, extraArgs...); err != nil {
-		if exitErr, ok := err.(*exec.ExitError); ok {
-			os.Exit(exitErr.ExitCode())
-		}
-		fmt.Fprintf(os.Stderr, "Error executing quickshell ipc call: %v\n", err)
 		os.Exit(1)
 	}
 }
 
 func handleWallpaper(args []string) {
+	if len(args) > 0 && isHelpFlag(args[0]) {
+		printWallpaperHelp()
+		return
+	}
+
 	if len(args) == 0 {
 		_ = execIpcCall("wallpaper", "current")
 		return
@@ -401,13 +460,18 @@ func handleWallpaper(args []string) {
 		if strings.HasPrefix(sub, "/") || strings.HasPrefix(sub, "~") || strings.HasPrefix(sub, ".") {
 			_ = execIpcCall("wallpaper", "apply", sub)
 		} else {
-			fmt.Fprintf(os.Stderr, "Unknown wallpaper action: %s\nUsage: matus wallpaper <set|current|toggle|enable|disable|preview|stop-preview>\n", sub)
+			fmt.Fprintf(os.Stderr, "Unknown wallpaper action: %s\nRun 'matus wallpaper --help' for usage.\n", sub)
 			os.Exit(1)
 		}
 	}
 }
 
 func handleTheme(args []string) {
+	if len(args) > 0 && isHelpFlag(args[0]) {
+		printThemeHelp()
+		return
+	}
+
 	if len(args) == 0 {
 		_ = execIpcCall("theme", "status")
 		return
@@ -436,12 +500,17 @@ func handleTheme(args []string) {
 	case "status":
 		_ = execIpcCall("theme", "status")
 	default:
-		fmt.Fprintf(os.Stderr, "Unknown theme action: %s\nUsage: matus theme <mode|toggle|scheme|list-schemes|recolor|status>\n", sub)
+		fmt.Fprintf(os.Stderr, "Unknown theme action: %s\nRun 'matus theme --help' for usage.\n", sub)
 		os.Exit(1)
 	}
 }
 
 func handleToggleTarget(target string, args []string) {
+	if len(args) > 0 && isHelpFlag(args[0]) {
+		printToggleHelp(target)
+		return
+	}
+
 	action := "status"
 	if len(args) > 0 {
 		action = args[0]
