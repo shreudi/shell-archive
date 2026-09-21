@@ -140,6 +140,34 @@ func (s *Service) updateLocks(caps, num bool) {
 	}
 }
 
+func (s *Service) updateCapsLock(caps bool) {
+	s.mu.Lock()
+	changed := (s.capsLock != caps) || !s.available
+	s.capsLock = caps
+	s.available = true
+	num := s.numLock
+	s.mu.Unlock()
+
+	if changed {
+		logger.Infof("Keyboard", "Lock states updated: CapsLock=%v, NumLock=%v", caps, num)
+		s.broadcast()
+	}
+}
+
+func (s *Service) updateNumLock(num bool) {
+	s.mu.Lock()
+	changed := (s.numLock != num) || !s.available
+	s.numLock = num
+	s.available = true
+	caps := s.capsLock
+	s.mu.Unlock()
+
+	if changed {
+		logger.Infof("Keyboard", "Lock states updated: CapsLock=%v, NumLock=%v", caps, num)
+		s.broadcast()
+	}
+}
+
 func (s *Service) init() {
 	// 1. Initial query from evdev or sysfs
 	caps, num, ok := s.probeInitialState()
@@ -224,21 +252,28 @@ func (s *Service) scanAndMonitorEvdev() {
 	}
 
 	for _, devPath := range matches {
-		s.mu.RLock()
-		monitored := s.devicePaths[devPath]
-		s.mu.RUnlock()
-		if monitored {
+		s.mu.Lock()
+		if s.devicePaths[devPath] {
+			s.mu.Unlock()
 			continue
 		}
+		s.devicePaths[devPath] = true
+		s.mu.Unlock()
 
 		f, err := os.Open(devPath)
 		if err != nil {
+			s.mu.Lock()
+			delete(s.devicePaths, devPath)
+			s.mu.Unlock()
 			continue
 		}
 
 		var evBits uint32
 		if err := ioctl(int(f.Fd()), ioctlEvBit0, unsafe.Pointer(&evBits)); err != nil {
 			_ = f.Close()
+			s.mu.Lock()
+			delete(s.devicePaths, devPath)
+			s.mu.Unlock()
 			continue
 		}
 
@@ -246,17 +281,22 @@ func (s *Service) scanAndMonitorEvdev() {
 		hasLed := (evBits & (1 << evLedType)) != 0
 		if !hasKey || !hasLed {
 			_ = f.Close()
+			s.mu.Lock()
+			delete(s.devicePaths, devPath)
+			s.mu.Unlock()
 			continue
 		}
 
 		if err := unix.SetNonblock(int(f.Fd()), true); err != nil {
 			_ = f.Close()
+			s.mu.Lock()
+			delete(s.devicePaths, devPath)
+			s.mu.Unlock()
 			continue
 		}
 
 		s.mu.Lock()
 		s.devices[devPath] = f
-		s.devicePaths[devPath] = true
 		s.mu.Unlock()
 
 		s.wg.Add(1)
@@ -334,18 +374,11 @@ func (s *Service) monitorDevice(devPath string, f *os.File) {
 			evVal := int32(binary.LittleEndian.Uint32(buf[offset+4 : offset+8]))
 
 			if evType == evLedType {
-				s.mu.RLock()
-				currentCaps := s.capsLock
-				currentNum := s.numLock
-				s.mu.RUnlock()
-
 				switch evCode {
 				case ledCaps:
-					newCaps := evVal != 0
-					s.updateLocks(newCaps, currentNum)
+					s.updateCapsLock(evVal != 0)
 				case ledNumLock:
-					newNum := evVal != 0
-					s.updateLocks(currentCaps, newNum)
+					s.updateNumLock(evVal != 0)
 				}
 			}
 		}

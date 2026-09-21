@@ -283,7 +283,7 @@ compile_shaders() {
 build_backend() {
   if [ -d "$PROJECT_ROOT/backend" ]; then
     info "Building Go backend daemon (matus)..."
-    if (cd "$PROJECT_ROOT/backend" && make build); then
+    if (cd "$PROJECT_ROOT/backend" && make generate && make build); then
       ok "Go backend built successfully (backend/bin/matus)"
       
       # Optional convenience link to ~/.local/bin if directory exists

@@ -25,15 +25,24 @@ func CreateShmBuffer(width, height, stride int) (*ShmBuffer, error) {
 		return nil, fmt.Errorf("invalid shm buffer size: %dx%d (stride %d)", width, height, stride)
 	}
 
-	fd, err := unix.MemfdCreate("matus-shm", 0)
+	fd, err := unix.MemfdCreate("matus-shm", unix.MFD_CLOEXEC)
 	if err != nil {
 		// Fallback to anonymous temporary file
 		f, fErr := os.CreateTemp("", "matus-shm-*")
 		if fErr != nil {
 			return nil, fmt.Errorf("memfd_create (%v) and temp file fallback failed: %w", err, fErr)
 		}
-		fd = int(f.Fd())
-		_ = os.Remove(f.Name())
+		name := f.Name()
+		defer func() {
+			_ = os.Remove(name)
+		}()
+		rawFd, dErr := unix.Dup(int(f.Fd()))
+		_ = f.Close()
+		if dErr != nil {
+			return nil, fmt.Errorf("dup fallback temp fd: %w", dErr)
+		}
+		unix.CloseOnExec(rawFd)
+		fd = rawFd
 	}
 
 	if err := unix.Ftruncate(fd, int64(size)); err != nil {

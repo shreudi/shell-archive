@@ -165,7 +165,7 @@ func (s *Service) ensureConnected() error {
 		switch e.Interface {
 		case client.ShmInterfaceName:
 			s.shm = client.NewShm(ctx)
-			_ = reg.Bind(e.Name, e.Interface, 1, s.shm)
+			_ = reg.Bind(e.Name, e.Interface, min(e.Version, 1), s.shm)
 		case client.OutputInterfaceName:
 			out := client.NewOutput(ctx)
 			info := &outputTarget{wlOutput: out}
@@ -173,10 +173,10 @@ func (s *Service) ensureConnected() error {
 			out.SetNameHandler(func(ev client.OutputNameEvent) {
 				info.name = ev.Name
 			})
-			_ = reg.Bind(e.Name, e.Interface, 4, out)
+			_ = reg.Bind(e.Name, e.Interface, min(e.Version, 4), out)
 		case wlr_screencopy.ZwlrScreencopyManagerV1InterfaceName:
 			s.screencopy = wlr_screencopy.NewZwlrScreencopyManagerV1(ctx)
-			_ = reg.Bind(e.Name, e.Interface, 3, s.screencopy)
+			_ = reg.Bind(e.Name, e.Interface, min(e.Version, 3), s.screencopy)
 		}
 	})
 
@@ -191,6 +191,11 @@ func (s *Service) ensureConnected() error {
 	if err := roundtrip(s.display, s.ctx); err != nil {
 		s.cleanup()
 		return fmt.Errorf("roundtrip outputs: %w", err)
+	}
+
+	if s.screencopy == nil || s.shm == nil {
+		s.cleanup()
+		return fmt.Errorf("compositor missing required screencopy or shm interfaces")
 	}
 
 	return nil
@@ -246,16 +251,21 @@ func (s *Service) captureOutput(monitorName string) (*ShmBuffer, uint32, bool, e
 	ready := false
 	failed := false
 
+	type bufferCandidate struct {
+		format uint32
+		width  int
+		height int
+		stride int
+	}
+	var candidates []bufferCandidate
+
 	frame.SetBufferHandler(func(e wlr_screencopy.ZwlrScreencopyFrameV1BufferEvent) {
-		format = e.Format
-		var bErr error
-		shmBuf, bErr = CreateShmBuffer(int(e.Width), int(e.Height), int(e.Stride))
-		if bErr != nil {
-			logger.Errorf("Screenshot", "create shm buffer failed: %v", bErr)
-			failed = true
-			return
-		}
-		shmBuf.Format = format
+		candidates = append(candidates, bufferCandidate{
+			format: e.Format,
+			width:  int(e.Width),
+			height: int(e.Height),
+			stride: int(e.Stride),
+		})
 	})
 
 	frame.SetFlagsHandler(func(e wlr_screencopy.ZwlrScreencopyFrameV1FlagsEvent) {
@@ -263,10 +273,37 @@ func (s *Service) captureOutput(monitorName string) (*ShmBuffer, uint32, bool, e
 	})
 
 	frame.SetBufferDoneHandler(func(e wlr_screencopy.ZwlrScreencopyFrameV1BufferDoneEvent) {
-		if shmBuf == nil {
+		if len(candidates) == 0 {
 			failed = true
 			return
 		}
+
+		// Prefer recognized 32-bit pixel formats
+		chosen := candidates[0]
+		preferred := []uint32{formatARGB8888, formatXRGB8888, formatABGR8888, formatXBGR8888}
+		foundPreferred := false
+		for _, pref := range preferred {
+			for _, cand := range candidates {
+				if cand.format == pref {
+					chosen = cand
+					foundPreferred = true
+					break
+				}
+			}
+			if foundPreferred {
+				break
+			}
+		}
+
+		format = chosen.format
+		var bErr error
+		shmBuf, bErr = CreateShmBuffer(chosen.width, chosen.height, chosen.stride)
+		if bErr != nil {
+			logger.Errorf("Screenshot", "create shm buffer failed: %v", bErr)
+			failed = true
+			return
+		}
+		shmBuf.Format = format
 
 		var pErr error
 		pool, pErr = s.shm.CreatePool(shmBuf.Fd(), int32(shmBuf.Size()))
@@ -299,8 +336,16 @@ func (s *Service) captureOutput(monitorName string) (*ShmBuffer, uint32, bool, e
 		failed = true
 	})
 
+	_ = s.ctx.SetReadDeadline(time.Now().Add(4 * time.Second))
+	defer func() {
+		if s.ctx != nil {
+			_ = s.ctx.SetReadDeadline(time.Time{})
+		}
+	}()
+
 	for !ready && !failed {
 		if err := s.ctx.Dispatch(); err != nil {
+			logger.Errorf("Screenshot", "screencopy dispatch failed: %v", err)
 			failed = true
 			break
 		}
@@ -500,6 +545,10 @@ func roundtrip(display *client.Display, ctx *client.Context) error {
 	cb.SetDoneHandler(func(_ client.CallbackDoneEvent) {
 		done = true
 	})
+	_ = ctx.SetReadDeadline(time.Now().Add(3 * time.Second))
+	defer func() {
+		_ = ctx.SetReadDeadline(time.Time{})
+	}()
 	for !done {
 		if err := ctx.Dispatch(); err != nil {
 			return err
