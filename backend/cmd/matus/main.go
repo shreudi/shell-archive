@@ -1,10 +1,13 @@
 package main
 
 import (
+	"bufio"
 	"fmt"
 	"os"
 	"os/exec"
 	"os/signal"
+	"path/filepath"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -29,6 +32,24 @@ const (
 	defaultSocket = "/tmp/matus.sock"
 )
 
+func getCacheDir() string {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		home = os.Getenv("HOME")
+	}
+	cacheDir := filepath.Join(home, ".cache", "matushell")
+	_ = os.MkdirAll(cacheDir, 0755)
+	return cacheDir
+}
+
+func getLogPath() string {
+	return filepath.Join(getCacheDir(), "matus.log")
+}
+
+func getPidPath() string {
+	return filepath.Join(getCacheDir(), "matus.pid")
+}
+
 func printUsage() {
 	fmt.Printf(`matus %s — Matushell Go Daemon & CLI
 
@@ -37,6 +58,8 @@ Usage:
 
 Commands:
   run          Start daemon server and supervise Quickshell
+  kill         Stop running matus daemon and Quickshell instances
+  logs         View or follow matus daemon logs
   shell        Inspect or invoke Quickshell native IPC handlers
   wallpaper    Manage desktop wallpaper and previews
   theme        Manage color themes, modes, and Matugen schemes
@@ -64,6 +87,31 @@ Options:
       --log-times             Include microsecond timestamps in log output
   -s, --socket <path>         Custom Unix socket path (default: /tmp/matus.sock)
       --no-qs                 Run daemon server only without launching Quickshell
+`)
+}
+
+func printLogsHelp() {
+	fmt.Print(`Usage:
+  matus logs [options]
+
+View or stream matus daemon log output.
+
+Options:
+  -f, --follow        Stream new log lines continuously (tail -f)
+  -n, --lines <num>   Number of recent log lines to display (default: 50)
+  -c, --clear         Truncate and clear the log file
+  -p, --path          Print absolute path to the log file
+`)
+}
+
+func printKillHelp() {
+	fmt.Print(`Usage:
+  matus kill [options]
+
+Stop running matus daemon and Quickshell processes.
+
+Options:
+  -f, --force         Send SIGKILL if process does not exit gracefully
 `)
 }
 
@@ -132,6 +180,10 @@ func main() {
 	switch command {
 	case "run":
 		handleRun(os.Args[2:])
+	case "kill", "stop":
+		handleKill(os.Args[2:])
+	case "logs", "log":
+		handleLogs(os.Args[2:])
 	case "clipnotify":
 		clipboard.HandleClipNotify()
 	case "shell", "ipc":
@@ -167,6 +219,10 @@ func dispatchHelp(subcmd string) {
 	switch subcmd {
 	case "run":
 		printRunHelp()
+	case "kill", "stop":
+		printKillHelp()
+	case "logs", "log":
+		printLogsHelp()
 	case "shell", "ipc":
 		printShellHelp()
 	case "wallpaper", "wp":
@@ -223,6 +279,8 @@ func handleRun(args []string) {
 		}
 	}
 
+	logPath := getLogPath()
+
 	// 1. Handle background detachment (-d / --detach / --daemonize)
 	if detach && os.Getenv("MATUS_DETACHED") != "1" {
 		exe, err := os.Executable()
@@ -237,11 +295,16 @@ func handleRun(args []string) {
 			}
 		}
 
+		logFile, err := os.OpenFile(logPath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Failed to open log file %s: %v\n", logPath, err)
+			os.Exit(1)
+		}
+
 		cmd := exec.Command(exe, childArgs...)
 		cmd.Env = append(os.Environ(), "MATUS_DETACHED=1")
-		cmd.Stdin = nil
-		cmd.Stdout = nil
-		cmd.Stderr = nil
+		cmd.Stdout = logFile
+		cmd.Stderr = logFile
 		cmd.SysProcAttr = &syscall.SysProcAttr{
 			Setsid: true,
 		}
@@ -251,11 +314,18 @@ func handleRun(args []string) {
 			os.Exit(1)
 		}
 
-		fmt.Printf("matus daemon started in background (PID %d)\n", cmd.Process.Pid)
+		_ = os.WriteFile(getPidPath(), []byte(strconv.Itoa(cmd.Process.Pid)), 0644)
+		fmt.Printf("matus daemon started in background (PID %d)\nLogs: %s\n", cmd.Process.Pid, logPath)
 		os.Exit(0)
 	}
 
-	// 2. Configure logger level
+	// 2. Configure logger level and destination
+	if os.Getenv("MATUS_DETACHED") == "1" {
+		if logFile, err := os.OpenFile(logPath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644); err == nil {
+			logger.SetOutput(logFile)
+		}
+	}
+
 	if quiet {
 		logger.SetLevel(logger.LevelQuiet)
 	} else if verbose {
@@ -264,6 +334,12 @@ func handleRun(args []string) {
 		logger.SetLevel(logger.LevelInfo)
 	}
 	logger.SetLogTimes(logTimes)
+
+	// Save PID file
+	_ = os.WriteFile(getPidPath(), []byte(strconv.Itoa(os.Getpid())), 0644)
+	defer func() {
+		_ = os.Remove(getPidPath())
+	}()
 
 	// If no explicit config or path flag is supplied, default to '-c matushell'
 	hasExplicitTarget := false
@@ -340,6 +416,172 @@ func handleRun(args []string) {
 	sup := supervisor.New(verbose, qsArgs)
 	if err := sup.Run(); err != nil {
 		logger.Errorf("Main", "Supervisor finished with error: %v", err)
+	}
+}
+
+func handleLogs(args []string) {
+	if len(args) > 0 && isHelpFlag(args[0]) {
+		printLogsHelp()
+		return
+	}
+
+	logPath := getLogPath()
+	var follow bool
+	var clear bool
+	var showPath bool
+	linesCount := 50
+
+	for i := 0; i < len(args); i++ {
+		arg := args[i]
+		if arg == "-f" || arg == "--follow" {
+			follow = true
+		} else if arg == "-c" || arg == "--clear" {
+			clear = true
+		} else if arg == "-p" || arg == "--path" {
+			showPath = true
+		} else if arg == "-n" || arg == "--lines" {
+			if i+1 < len(args) {
+				if n, err := strconv.Atoi(args[i+1]); err == nil && n > 0 {
+					linesCount = n
+					i++
+				}
+			}
+		}
+	}
+
+	if showPath {
+		fmt.Println(logPath)
+		return
+	}
+
+	if clear {
+		if err := os.Truncate(logPath, 0); err != nil && !os.IsNotExist(err) {
+			fmt.Fprintf(os.Stderr, "Error clearing log file: %v\n", err)
+			os.Exit(1)
+		}
+		fmt.Println("matus log file cleared")
+		return
+	}
+
+	if _, err := os.Stat(logPath); os.IsNotExist(err) {
+		fmt.Fprintf(os.Stderr, "No log file found at %s\n", logPath)
+		return
+	}
+
+	if follow {
+		if tailBin, err := exec.LookPath("tail"); err == nil {
+			cmd := exec.Command(tailBin, "-n", strconv.Itoa(linesCount), "-f", logPath)
+			cmd.Stdout = os.Stdout
+			cmd.Stderr = os.Stderr
+			cmd.Stdin = os.Stdin
+			_ = cmd.Run()
+			return
+		}
+
+		file, err := os.Open(logPath)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error opening log file: %v\n", err)
+			return
+		}
+		defer file.Close()
+
+		scanner := bufio.NewScanner(file)
+		for scanner.Scan() {
+			fmt.Println(scanner.Text())
+		}
+		for {
+			for scanner.Scan() {
+				fmt.Println(scanner.Text())
+			}
+			time.Sleep(200 * time.Millisecond)
+		}
+	} else {
+		data, err := os.ReadFile(logPath)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error reading log file: %v\n", err)
+			return
+		}
+		trimmed := strings.TrimRight(string(data), "\n")
+		if len(trimmed) == 0 {
+			fmt.Println("(log file is empty)")
+			return
+		}
+		allLines := strings.Split(trimmed, "\n")
+		start := 0
+		if len(allLines) > linesCount {
+			start = len(allLines) - linesCount
+		}
+		for _, l := range allLines[start:] {
+			fmt.Println(l)
+		}
+	}
+}
+
+func handleKill(args []string) {
+	if len(args) > 0 && isHelpFlag(args[0]) {
+		printKillHelp()
+		return
+	}
+
+	var force bool
+	for _, a := range args {
+		if a == "-f" || a == "--force" {
+			force = true
+		}
+	}
+
+	pidPath := getPidPath()
+	socketPath := defaultSocket
+
+	pidData, err := os.ReadFile(pidPath)
+	pid := 0
+	if err == nil {
+		_, _ = fmt.Sscanf(strings.TrimSpace(string(pidData)), "%d", &pid)
+	}
+
+	killedDaemon := false
+	if pid > 0 {
+		proc, err := os.FindProcess(pid)
+		if err == nil {
+			if err := proc.Signal(syscall.Signal(0)); err == nil {
+				sig := syscall.SIGTERM
+				if force {
+					sig = syscall.SIGKILL
+				}
+				_ = proc.Signal(sig)
+
+				for i := 0; i < 25; i++ {
+					time.Sleep(100 * time.Millisecond)
+					if err := proc.Signal(syscall.Signal(0)); err != nil {
+						killedDaemon = true
+						break
+					}
+				}
+
+				if !killedDaemon && force {
+					_ = proc.Signal(syscall.SIGKILL)
+					killedDaemon = true
+				}
+			}
+		}
+	}
+
+	// Also kill running quickshell instance if any
+	qsBin, errQs := exec.LookPath("quickshell")
+	if errQs == nil {
+		_ = exec.Command(qsBin, "-c", "matushell", "kill").Run()
+	}
+
+	// Clean up stale pid and socket
+	_ = os.Remove(pidPath)
+	_ = os.Remove(socketPath)
+
+	if killedDaemon {
+		fmt.Printf("matus daemon (PID %d) stopped\n", pid)
+	} else if pid > 0 {
+		fmt.Printf("matus daemon (PID %d) was not running; cleaned up stale state\n", pid)
+	} else {
+		fmt.Println("matus is not running")
 	}
 }
 
