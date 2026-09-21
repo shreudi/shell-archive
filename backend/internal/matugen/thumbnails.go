@@ -2,12 +2,13 @@ package matugen
 
 import (
 	"fmt"
-	"log"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"sync"
 	"time"
+
+	"matus/internal/logger"
 )
 
 // ThumbnailPool manages asynchronous wallpaper thumbnail generation.
@@ -111,12 +112,12 @@ func (tp *ThumbnailPool) generate(src string) {
 	cmd := exec.Command("magick", src, "-resize", sizeSpec, "jpeg:"+tmp)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		_ = os.Remove(tmp)
-		log.Printf("[Matugen/Thumb] Failed to generate thumbnail for %s: %v (%s)", src, err, string(out))
+		logger.Warnf("Matugen/Thumb", "Failed to generate thumbnail for %s: %v (%s)", src, err, string(out))
 		return
 	}
 
 	if err := os.Rename(tmp, dest); err != nil {
 		_ = os.Remove(tmp)
-		log.Printf("[Matugen/Thumb] Failed to rename thumbnail %s -> %s: %v", tmp, dest, err)
+		logger.Warnf("Matugen/Thumb", "Failed to rename thumbnail %s -> %s: %v", tmp, dest, err)
 	}
 }

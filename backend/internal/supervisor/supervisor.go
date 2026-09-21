@@ -2,12 +2,13 @@ package supervisor
 
 import (
 	"fmt"
-	"log"
 	"os"
 	"os/exec"
 	"os/signal"
 	"syscall"
 	"time"
+
+	"matus/internal/logger"
 )
 
 // Supervisor runs and manages the Quickshell child process.
@@ -59,17 +60,17 @@ func (s *Supervisor) Run() error {
 	mimallocPath := FindMimalloc()
 	if mimallocPath != "" {
 		if s.Verbose {
-			log.Printf("[Supervisor] Preloading mimalloc: %s", mimallocPath)
+			logger.Debugf("Supervisor", "Preloading mimalloc: %s", mimallocPath)
 		}
 		env = append(env, "LD_PRELOAD="+mimallocPath)
 	} else if s.Verbose {
-		log.Printf("[Supervisor] libmimalloc.so not found; running with default memory allocator")
+		logger.Debugf("Supervisor", "libmimalloc.so not found; running with default memory allocator")
 	}
 
 	cmd.Env = env
 
 	if s.Verbose {
-		log.Printf("[Supervisor] Starting Quickshell: %s %v", qsBin, s.ShellArgs)
+		logger.Debugf("Supervisor", "Starting Quickshell: %s %v", qsBin, s.ShellArgs)
 	}
 
 	if err := cmd.Start(); err != nil {
@@ -87,7 +88,7 @@ func (s *Supervisor) Run() error {
 
 	select {
 	case sig := <-sigChan:
-		log.Printf("[Supervisor] Received signal %v, shutting down Quickshell...", sig)
+		logger.Infof("Supervisor", "Received signal %v, shutting down Quickshell...", sig)
 		if cmd.Process != nil {
 			_ = cmd.Process.Signal(sig)
 
@@ -96,17 +97,17 @@ func (s *Supervisor) Run() error {
 			case err = <-done:
 				return err
 			case <-time.After(3 * time.Second):
-				log.Printf("[Supervisor] Quickshell did not exit in time; killing process...")
+				logger.Warnf("Supervisor", "Quickshell did not exit in time; killing process...")
 				_ = cmd.Process.Kill()
 				return <-done
 			}
 		}
 	case err = <-done:
 		if err != nil {
-			log.Printf("[Supervisor] Quickshell exited with error: %v", err)
+			logger.Errorf("Supervisor", "Quickshell exited with error: %v", err)
 			return err
 		}
-		log.Printf("[Supervisor] Quickshell exited cleanly")
+		logger.Infof("Supervisor", "Quickshell exited cleanly")
 	}
 
 	return nil

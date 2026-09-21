@@ -3,7 +3,6 @@ package power
 import (
 	"encoding/json"
 	"fmt"
-	"log"
 	"net"
 	"os"
 	"os/exec"
@@ -13,6 +12,7 @@ import (
 
 	"github.com/godbus/dbus/v5"
 
+	"matus/internal/logger"
 	"matus/internal/server"
 )
 
@@ -163,7 +163,7 @@ func (s *Service) tryDbusInterface(dest, path, iface string) bool {
 	s.profiles = profilesList
 	s.mu.Unlock()
 
-	log.Printf("[Power] Connected via D-Bus (%s): active=%s, profiles=%v", dest, active, profilesList)
+	logger.Infof("Power", "Connected via D-Bus (%s): active=%s, profiles=%v", dest, active, profilesList)
 	s.broadcast()
 	return true
 }
@@ -190,7 +190,7 @@ func (s *Service) listenDbusSignals() {
 								if s.activeProfile != newProfile {
 									s.activeProfile = newProfile
 									s.mu.Unlock()
-									log.Printf("[Power] D-Bus signal: active profile changed to %s", newProfile)
+									logger.Infof("Power", "D-Bus signal: active profile changed to %s", newProfile)
 									s.broadcast()
 								} else {
 									s.mu.Unlock()
@@ -212,7 +212,7 @@ func (s *Service) initSysfs() {
 		s.mu.Lock()
 		s.backend = "none"
 		s.mu.Unlock()
-		log.Printf("[Power] No power profiles or cpufreq governors found")
+		logger.Infof("Power", "No power profiles or cpufreq governors found")
 		s.broadcast()
 		return
 	}
@@ -251,7 +251,7 @@ func (s *Service) initSysfs() {
 	s.activeProfile = active
 	s.mu.Unlock()
 
-	log.Printf("[Power] Initialized sysfs cpufreq backend: active=%s, profiles=%v", active, profiles)
+	logger.Infof("Power", "Initialized sysfs cpufreq backend: active=%s, profiles=%v", active, profiles)
 	s.broadcast()
 }
 

@@ -5,7 +5,6 @@ import (
 	"encoding/hex"
 	"fmt"
 	"io"
-	"log"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -14,6 +13,7 @@ import (
 	"sync"
 	"time"
 
+	"matus/internal/logger"
 	"matus/internal/server"
 )
 
@@ -40,7 +40,7 @@ func New(srv *server.Server) *Service {
 	}
 
 	if _, err := exec.LookPath("wl-paste"); err != nil {
-		log.Printf("[Clipboard] wl-paste not found in PATH, image watcher disabled")
+		logger.Infof("Clipboard", "wl-paste not found in PATH, image watcher disabled")
 		return s
 	}
 
@@ -102,7 +102,7 @@ func (s *Service) startWatcher() {
 
 	cmd := exec.Command("wl-paste", "--type", "image", "--watch", exe, "clipnotify")
 	if err := cmd.Start(); err != nil {
-		log.Printf("[Clipboard] Failed to start wl-paste watcher: %v", err)
+		logger.Errorf("Clipboard", "Failed to start wl-paste watcher: %v", err)
 		return
 	}
 
@@ -110,7 +110,7 @@ func (s *Service) startWatcher() {
 	s.cmd = cmd
 	s.mu.Unlock()
 
-	log.Printf("[Clipboard] Clipboard image watcher started (PID %d)", cmd.Process.Pid)
+	logger.Infof("Clipboard", "Clipboard image watcher started (PID %d)", cmd.Process.Pid)
 
 	go func() {
 		_ = cmd.Wait()

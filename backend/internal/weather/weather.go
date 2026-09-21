@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"log"
 	"math"
 	"net"
 	"net/http"
@@ -16,6 +15,7 @@ import (
 	"sync"
 	"time"
 
+	"matus/internal/logger"
 	"matus/internal/server"
 )
 
@@ -158,7 +158,7 @@ func (s *Service) registerHandlers() {
 		}
 		go func() {
 			if _, err := s.Fetch(req.Location, req.Force); err != nil {
-				log.Printf("[Weather] Fetch error: %v", err)
+				logger.Errorf("Weather", "Fetch error: %v", err)
 				// Push the last known (or empty) frame so QML clears its loading
 				// state instead of hanging until the next poller tick.
 				s.mu.RLock()
@@ -185,7 +185,7 @@ func (s *Service) startPoller() {
 				loc := s.lastLocation
 				s.mu.RUnlock()
 				if _, err := s.Fetch(loc, true); err != nil {
-					log.Printf("[Weather] Periodic update error: %v", err)
+					logger.Warnf("Weather", "Periodic update error: %v", err)
 				}
 			case <-s.quit:
 				return
@@ -454,7 +454,7 @@ func (s *Service) Fetch(location string, force bool) (*WeatherData, error) {
 		s.srv.Broadcast("weather", data)
 	}
 
-	log.Printf("[Weather] Updated forecast for %s: %s, %s", cityName, data.Temperature, data.Condition)
+	logger.Infof("Weather", "Updated forecast for %s: %s, %s", cityName, data.Temperature, data.Condition)
 	return &data, nil
 }
 

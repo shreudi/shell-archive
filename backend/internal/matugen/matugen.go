@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"log"
 	"net"
 	"os"
 	"os/exec"
@@ -16,6 +15,7 @@ import (
 	"sync"
 	"time"
 
+	"matus/internal/logger"
 	"matus/internal/server"
 )
 
@@ -124,7 +124,7 @@ func (s *Service) registerHandlers() {
 		}
 		go func() {
 			if err := s.Recolor(req); err != nil {
-				log.Printf("[Matugen] Recolor error: %v", err)
+				logger.Errorf("Matugen", "Recolor error: %v", err)
 			}
 		}()
 		return nil
@@ -138,7 +138,7 @@ func (s *Service) registerHandlers() {
 		}
 		go func() {
 			if err := s.PreviewRecolor(req); err != nil {
-				log.Printf("[Matugen] Preview recolor error: %v", err)
+				logger.Errorf("Matugen", "Preview recolor error: %v", err)
 			}
 		}()
 		return nil
@@ -166,7 +166,7 @@ func (s *Service) registerHandlers() {
 		}
 		go func() {
 			if _, err := s.EnsureSchemePreviews(req.Path, req.SourceIndex); err != nil {
-				log.Printf("[Matugen] Ensure scheme previews error: %v", err)
+				logger.Errorf("Matugen", "Ensure scheme previews error: %v", err)
 			}
 		}()
 		return nil
@@ -183,7 +183,7 @@ func (s *Service) registerHandlers() {
 		}
 		go func() {
 			if _, err := s.EnsureSourceColors(req.Path, req.Type); err != nil {
-				log.Printf("[Matugen] Ensure source colors error: %v", err)
+				logger.Errorf("Matugen", "Ensure source colors error: %v", err)
 			}
 		}()
 		return nil
@@ -233,7 +233,7 @@ func (s *Service) updateCurrentLink(cleanPath string) {
 	_ = os.Remove(tmp)
 
 	if err := os.Symlink(cleanPath, tmp); err != nil {
-		log.Printf("[Matugen] Failed to create symlink tmp: %v", err)
+		logger.Warnf("Matugen", "Failed to create symlink tmp: %v", err)
 		return
 	}
 
@@ -300,7 +300,7 @@ func (s *Service) Recolor(req RecolorRequest) error {
 		if out, err := cmd.CombinedOutput(); err != nil {
 			return fmt.Errorf("custom generator failed: %w (%s)", err, string(out))
 		}
-		log.Printf("[Matugen] Recolor completed (custom generator): %s", clean)
+		logger.Infof("Matugen", "Recolor completed (custom generator): %s", clean)
 	} else {
 		s.clearMatugenCache(clean)
 		target := s.resolveTarget(clean)
@@ -328,7 +328,7 @@ func (s *Service) Recolor(req RecolorRequest) error {
 			return fmt.Errorf("failed to write palette file: %w", err)
 		}
 
-		log.Printf("[Matugen] Recolor completed: %s (mode: %s, type: %s, idx: %d)", clean, mode, matType, req.SourceIndex)
+		logger.Infof("Matugen", "Recolor completed: %s (mode: %s, type: %s, idx: %d)", clean, mode, matType, req.SourceIndex)
 	}
 
 	if s.srv != nil {
