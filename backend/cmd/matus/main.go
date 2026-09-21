@@ -143,6 +143,14 @@ Commands:
   preview <path>      Start live in-memory wallpaper preview
   stop-preview        Cancel active wallpaper preview
   status              Print current wallpaper enabled state
+
+Examples:
+  matus wallpaper set ~/Pictures/wall.png    # Apply wallpaper and recolor
+  matus wallpaper ~/Pictures/wall.png        # Shortcut to apply wallpaper
+  matus wallpaper current                    # Print active wallpaper path
+  matus wallpaper preview ~/Pictures/wall.png# Preview colors without applying
+  matus wallpaper stop-preview               # Cancel preview
+  matus wallpaper toggle                     # Toggle wallpaper visibility
 `)
 }
 
@@ -151,12 +159,20 @@ func printThemeHelp() {
   matus theme <command> [args...]
 
 Commands:
-  mode [dark|light|smart]  Get or set active theme mode
+  mode [dark|light|smart]  Get or set active theme mode (aliases: dark, light, smart)
+  scheme [type]            Get or set active Matugen scheme type (e.g. expressive)
+  schemes                  List all supported Matugen scheme types (alias: list-schemes)
   toggle                   Toggle between dark and light themes
-  scheme [type]            Get or set active Matugen scheme type
-  schemes, list-schemes    List all supported Matugen scheme types
-  recolor                  Trigger shell palette regeneration
+  recolor                  Trigger full shell palette regeneration
   status                   Print current theme mode and scheme status
+
+Examples:
+  matus theme mode light                 # Set theme to light mode
+  matus theme dark                       # Shortcut to set dark mode
+  matus theme scheme scheme-expressive   # Set Matugen scheme to expressive
+  matus theme scheme expressive          # 'scheme-' prefix is optional
+  matus theme schemes                    # List available scheme types
+  matus theme toggle                     # Switch between dark and light
 `)
 }
 
@@ -737,30 +753,47 @@ func handleTheme(args []string) {
 		return
 	}
 
-	sub := args[0]
+	sub := strings.ToLower(args[0])
 	switch sub {
-	case "mode":
+	case "dark", "light", "smart":
+		_ = execIpcCall("theme", "setMode", sub)
+	case "mode", "set-mode", "setmode", "set_mode":
 		if len(args) >= 2 {
 			_ = execIpcCall("theme", "setMode", args[1])
 		} else {
 			_ = execIpcCall("theme", "getMode")
 		}
+	case "get-mode", "getmode":
+		_ = execIpcCall("theme", "getMode")
 	case "toggle":
 		_ = execIpcCall("theme", "toggle")
-	case "scheme":
+	case "scheme", "set-scheme", "setscheme", "set_scheme":
 		if len(args) >= 2 {
 			_ = execIpcCall("theme", "setSchemeType", args[1])
 		} else {
 			_ = execIpcCall("theme", "getSchemeType")
 		}
-	case "schemes", "list-schemes":
+	case "get-scheme", "getscheme":
+		_ = execIpcCall("theme", "getSchemeType")
+	case "schemes", "list-schemes", "listschemes", "get-schemes", "getschemes":
 		_ = execIpcCall("theme", "getSchemeTypes")
-	case "recolor":
+	case "recolor", "generate":
 		_ = execIpcCall("theme", "recolor")
-	case "status":
+	case "status", "info":
 		_ = execIpcCall("theme", "status")
 	default:
-		fmt.Fprintf(os.Stderr, "Unknown theme action: %s\nRun 'matus theme --help' for usage.\n", sub)
+		// Check if the argument is a known scheme type directly (e.g. matus theme expressive / matus theme scheme-expressive)
+		cleanScheme := sub
+		if !strings.HasPrefix(cleanScheme, "scheme-") && cleanScheme != "smart" {
+			cleanScheme = "scheme-" + cleanScheme
+		}
+		for _, st := range matugen.SchemeTypes {
+			if st == cleanScheme {
+				_ = execIpcCall("theme", "setSchemeType", sub)
+				return
+			}
+		}
+		fmt.Fprintf(os.Stderr, "Unknown theme action: %s\nRun 'matus theme --help' for usage.\n", args[0])
 		os.Exit(1)
 	}
 }
