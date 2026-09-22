@@ -26,6 +26,8 @@ Item {
     signal recorderReceived(var data)
     signal keyboardLocksReceived(var data)
     signal lyricsReceived(var data)
+    signal clipboardReceived(var data)
+    signal clipboardImageDecoded(var data)
 
     // Fallback for rare/dynamic actions
     signal messageReceived(string type, var data)
@@ -124,6 +126,12 @@ Item {
                             break;
                         case "lyrics":
                             root.lyricsReceived(msg.data);
+                            break;
+                        case "clipboard_history":
+                            root.clipboardReceived(msg.data);
+                            break;
+                        case "clipboard_image_decoded":
+                            root.clipboardImageDecoded(msg.data);
                             break;
                         default:
                             root.messageReceived(msg.type, msg.data);
