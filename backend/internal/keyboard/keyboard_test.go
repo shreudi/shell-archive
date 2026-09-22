@@ -82,3 +82,30 @@ func TestReadSysfsStateMock(t *testing.T) {
 		t.Errorf("expected numOn=false, got %v", numOn)
 	}
 }
+
+func TestProbeCurrentStateAndRefresh(t *testing.T) {
+	tmpDir := t.TempDir()
+	capsDir := filepath.Join(tmpDir, "input0::capslock")
+	numDir := filepath.Join(tmpDir, "input0::numlock")
+
+	_ = os.MkdirAll(capsDir, 0755)
+	_ = os.MkdirAll(numDir, 0755)
+
+	_ = os.WriteFile(filepath.Join(capsDir, "brightness"), []byte("1\n"), 0644)
+	_ = os.WriteFile(filepath.Join(numDir, "brightness"), []byte("1\n"), 0644)
+
+	svc := &Service{
+		sysfsPath: tmpDir,
+		devices:   make(map[string]*os.File),
+	}
+
+	svc.refreshLockStates()
+	data := svc.Data()
+
+	if !data.CapsLock {
+		t.Errorf("expected CapsLock=true, got %v", data.CapsLock)
+	}
+	if !data.NumLock {
+		t.Errorf("expected NumLock=true, got %v", data.NumLock)
+	}
+}

@@ -8,6 +8,7 @@ import (
 	"strings"
 	"sync"
 	"syscall"
+	"time"
 	"unsafe"
 
 	"golang.org/x/sys/unix"
@@ -17,10 +18,13 @@ import (
 )
 
 const (
-	evLedType  = 0x11
-	evKeyType  = 0x01
-	ledNumLock = 0x00
-	ledCaps    = 0x01
+	evKeyType     = 0x01
+	evLedType     = 0x11
+	keyCapslock   = 58
+	keyNumlock    = 69
+	ledNumLock    = 0x00
+	ledCaps       = 0x01
+	keyStatePress = 1
 
 	// Linux ioctl constants for evdev
 	ioctlEvBit0 = 0x80044520 // EVIOCGBIT(0, 4)
@@ -186,38 +190,38 @@ func (s *Service) init() {
 	// 2. Scan and monitor evdev devices
 	s.scanAndMonitorEvdev()
 
-	// 3. Start inotify watcher for device hotplug & sysfs fallback
+	// 3. Start inotify watcher for device hotplug & sysfs fallback poller
 	s.wg.Add(1)
 	go s.watchHotplugAndSysfs()
 }
 
-func (s *Service) probeInitialState() (caps, num, ok bool) {
-	// Try evdev first
-	matches, _ := filepath.Glob("/dev/input/event*")
-	for _, m := range matches {
-		f, err := os.Open(m)
-		if err != nil {
-			continue
-		}
-		var evBits uint32
-		if err := ioctl(int(f.Fd()), ioctlEvBit0, unsafe.Pointer(&evBits)); err == nil {
-			hasKey := (evBits & (1 << evKeyType)) != 0
-			hasLed := (evBits & (1 << evLedType)) != 0
-			if hasKey && hasLed {
-				var ledByte byte
-				if err := ioctl(int(f.Fd()), ioctlLedBit, unsafe.Pointer(&ledByte)); err == nil {
-					_ = f.Close()
-					c := (ledByte & (1 << ledCaps)) != 0
-					n := (ledByte & (1 << ledNumLock)) != 0
-					return c, n, true
-				}
-			}
-		}
-		_ = f.Close()
+func (s *Service) refreshLockStates() {
+	caps, num, ok := s.probeCurrentState()
+	if ok {
+		s.updateLocks(caps, num)
 	}
+}
 
-	// Fallback to sysfs
+func (s *Service) probeCurrentState() (caps, num, ok bool) {
+	// 1. Try reading LED state from open evdev devices
+	s.mu.RLock()
+	for _, f := range s.devices {
+		var ledByte byte
+		if err := ioctl(int(f.Fd()), ioctlLedBit, unsafe.Pointer(&ledByte)); err == nil {
+			c := (ledByte & (1 << ledCaps)) != 0
+			n := (ledByte & (1 << ledNumLock)) != 0
+			s.mu.RUnlock()
+			return c, n, true
+		}
+	}
+	s.mu.RUnlock()
+
+	// 2. Fallback to sysfs
 	return s.readSysfsState()
+}
+
+func (s *Service) probeInitialState() (caps, num, ok bool) {
+	return s.probeCurrentState()
 }
 
 func (s *Service) readSysfsState() (caps, num, ok bool) {
@@ -296,8 +300,7 @@ func (s *Service) scanAndMonitorEvdev() {
 		}
 
 		hasKey := (evBits & (1 << evKeyType)) != 0
-		hasLed := (evBits & (1 << evLedType)) != 0
-		if !hasKey || !hasLed {
+		if !hasKey {
 			_ = f.Close()
 			s.mu.Lock()
 			delete(s.devicePaths, devPath)
@@ -398,7 +401,13 @@ func (s *Service) monitorDevice(devPath string, f *os.File) {
 			evCode := binary.LittleEndian.Uint16(buf[offset+2 : offset+4])
 			evVal := int32(binary.LittleEndian.Uint32(buf[offset+4 : offset+8]))
 
-			if evType == evLedType {
+			if evType == evKeyType && (evCode == keyCapslock || evCode == keyNumlock) && evVal == keyStatePress {
+				// Caps Lock or Num Lock key pressed — sleep briefly to allow compositor/kernel LED state to update
+				go func() {
+					time.Sleep(50 * time.Millisecond)
+					s.refreshLockStates()
+				}()
+			} else if evType == evLedType {
 				switch evCode {
 				case ledCaps:
 					s.updateCapsLock(evVal != 0)
@@ -416,38 +425,47 @@ func (s *Service) watchHotplugAndSysfs() {
 	inotifyFd, err := unix.InotifyInit1(unix.IN_CLOEXEC | unix.IN_NONBLOCK)
 	if err != nil {
 		logger.Warnf("Keyboard", "Failed to initialize inotify: %v", err)
-		return
+		inotifyFd = -1
+	} else {
+		defer func() {
+			_ = unix.Close(inotifyFd)
+		}()
+		// Watch /dev/input for hotplug
+		_, _ = unix.InotifyAddWatch(inotifyFd, "/dev/input", unix.IN_CREATE|unix.IN_DELETE)
 	}
-	defer func() {
-		_ = unix.Close(inotifyFd)
-	}()
 
-	// Watch /dev/input for hotplug
-	_, _ = unix.InotifyAddWatch(inotifyFd, "/dev/input", unix.IN_CREATE|unix.IN_DELETE)
-
-	// Watch sysfs leds directory
-	basePath := s.sysfsPath
-	if basePath == "" {
-		basePath = "/sys/class/leds"
-	}
-	_, _ = unix.InotifyAddWatch(inotifyFd, basePath, unix.IN_CREATE|unix.IN_DELETE|unix.IN_MODIFY)
-
-	buf := make([]byte, 4096)
-	pollFds := []unix.PollFd{
-		{Fd: int32(inotifyFd), Events: unix.POLLIN},
+	pollFds := []unix.PollFd{}
+	if inotifyFd >= 0 {
+		pollFds = append(pollFds, unix.PollFd{Fd: int32(inotifyFd), Events: unix.POLLIN})
 	}
 	if s.stopFd >= 0 {
 		pollFds = append(pollFds, unix.PollFd{Fd: int32(s.stopFd), Events: unix.POLLIN})
 	}
 
+	buf := make([]byte, 4096)
+	ticker := time.NewTicker(250 * time.Millisecond)
+	defer ticker.Stop()
+
 	for {
 		select {
 		case <-s.quit:
 			return
+		case <-ticker.C:
+			// If no evdev devices are currently open (e.g. unprivileged user), poll sysfs fallback
+			s.mu.RLock()
+			hasDevices := len(s.devices) > 0
+			s.mu.RUnlock()
+
+			if !hasDevices {
+				if caps, num, ok := s.readSysfsState(); ok {
+					s.updateLocks(caps, num)
+				}
+			}
 		default:
 		}
 
-		nEvents, err := unix.Poll(pollFds, -1)
+		// Wait up to 250ms on inotify / stopFd
+		nEvents, err := unix.Poll(pollFds, 250)
 		if err != nil {
 			if err == unix.EINTR {
 				continue
@@ -460,21 +478,24 @@ func (s *Service) watchHotplugAndSysfs() {
 		}
 
 		// Check stop notification
-		if len(pollFds) > 1 && (pollFds[1].Revents&unix.POLLIN) != 0 {
-			return
+		if s.stopFd >= 0 {
+			for _, p := range pollFds {
+				if p.Fd == int32(s.stopFd) && (p.Revents&unix.POLLIN) != 0 {
+					return
+				}
+			}
 		}
 
-		if (pollFds[0].Revents & (unix.POLLERR | unix.POLLHUP | unix.POLLNVAL)) != 0 {
-			return
-		}
-
-		if (pollFds[0].Revents & unix.POLLIN) != 0 {
-			n, err := unix.Read(inotifyFd, buf)
-			if err == nil && n > 0 {
-				// Rescan evdev devices and read sysfs
-				s.scanAndMonitorEvdev()
-				if caps, num, ok := s.readSysfsState(); ok {
-					s.updateLocks(caps, num)
+		if inotifyFd >= 0 {
+			for _, p := range pollFds {
+				if p.Fd == int32(inotifyFd) && (p.Revents&unix.POLLIN) != 0 {
+					n, err := unix.Read(inotifyFd, buf)
+					if err == nil && n > 0 {
+						s.scanAndMonitorEvdev()
+						if caps, num, ok := s.readSysfsState(); ok {
+							s.updateLocks(caps, num)
+						}
+					}
 				}
 			}
 		}
