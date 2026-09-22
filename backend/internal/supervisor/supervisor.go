@@ -45,9 +45,9 @@ func FindMimalloc() string {
 
 // Run executes the quickshell process with optimal environment flags and supervises its lifecycle.
 func (s *Supervisor) Run() error {
-	qsBin, err := exec.LookPath("quickshell")
+	qsBin, err := exec.LookPath("qs")
 	if err != nil {
-		return fmt.Errorf("quickshell executable not found in PATH: %w", err)
+		return fmt.Errorf("qs executable not found in PATH: %w", err)
 	}
 
 	cmd := exec.Command(qsBin, s.ShellArgs...)

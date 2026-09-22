@@ -657,7 +657,7 @@ func handleKill(args []string) {
 	}
 
 	// Also kill running quickshell instance if any
-	qsBin, errQs := exec.LookPath("quickshell")
+	qsBin, errQs := exec.LookPath("qs")
 	if errQs == nil {
 		_ = exec.Command(qsBin, "-c", "matushell", "kill").Run()
 	}
@@ -676,9 +676,9 @@ func handleKill(args []string) {
 }
 
 func runQuickshellIpc(subcmd string, extraArgs ...string) ([]byte, error) {
-	qsBin, err := exec.LookPath("quickshell")
+	qsBin, err := exec.LookPath("qs")
 	if err != nil {
-		return nil, fmt.Errorf("quickshell binary not found in PATH: %w", err)
+		return nil, fmt.Errorf("qs binary not found in PATH: %w", err)
 	}
 
 	cmdArgs := append([]string{"-c", "matushell", "ipc", subcmd}, extraArgs...)
