@@ -1,10 +1,9 @@
 package metrics
 
 import (
-	"bufio"
+	"bytes"
 	"os"
-	"strconv"
-	"strings"
+	"sync"
 )
 
 // MemData contains RAM and Swap usage values.
@@ -15,7 +14,10 @@ type MemData struct {
 }
 
 // MemCollector reads /proc/meminfo to calculate memory statistics.
-type MemCollector struct{}
+type MemCollector struct {
+	buf [1024]byte
+	mu  sync.Mutex
+}
 
 // NewMemCollector creates a new MemCollector.
 func NewMemCollector() *MemCollector {
@@ -24,27 +26,39 @@ func NewMemCollector() *MemCollector {
 
 // Sample reads /proc/meminfo and calculates current memory metrics.
 func (m *MemCollector) Sample() MemData {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
 	file, err := os.Open("/proc/meminfo")
 	if err != nil {
 		return MemData{}
 	}
-	defer file.Close()
+	n, err := file.Read(m.buf[:])
+	_ = file.Close()
+	if err != nil || n <= 0 {
+		return MemData{}
+	}
 
+	data := m.buf[:n]
 	var totalKb, availableKb uint64
-	scanner := bufio.NewScanner(file)
 
-	for scanner.Scan() {
-		line := scanner.Text()
-		if strings.HasPrefix(line, "MemTotal:") {
-			fields := strings.Fields(line)
-			if len(fields) >= 2 {
-				totalKb, _ = strconv.ParseUint(fields[1], 10, 64)
-			}
-		} else if strings.HasPrefix(line, "MemAvailable:") {
-			fields := strings.Fields(line)
-			if len(fields) >= 2 {
-				availableKb, _ = strconv.ParseUint(fields[1], 10, 64)
-			}
+	for len(data) > 0 {
+		lineEnd := bytes.IndexByte(data, '\n')
+		var line []byte
+		if lineEnd >= 0 {
+			line = data[:lineEnd]
+			data = data[lineEnd+1:]
+		} else {
+			line = data
+			data = nil
+		}
+
+		if bytes.HasPrefix(line, []byte("MemTotal:")) {
+			pos := len("MemTotal:")
+			totalKb, _ = scanNextUint(line, &pos)
+		} else if bytes.HasPrefix(line, []byte("MemAvailable:")) {
+			pos := len("MemAvailable:")
+			availableKb, _ = scanNextUint(line, &pos)
 		}
 
 		if totalKb > 0 && availableKb > 0 {
