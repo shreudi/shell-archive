@@ -38,6 +38,9 @@ Item {
     readonly property string bluetoothIcon: MatusBluetoothService.connected ? "bluetooth_connected" : MatusBluetoothService.btEnabled ? "bluetooth" : "bluetooth_disabled"
 
     // --- Layout & Geometry ---
+    // Purposely hardcoded
+    readonly property color recordRed: "#e53935"
+    readonly property color recordWhite: "#ffffff"
     readonly property real pad: Math.round(12 * Theming.paddingMultiplier)
     readonly property int actionGap: Math.round(6 * Theming.spacingMultiplier)
     readonly property bool isRecording: MatusRecorderService.isRecording
@@ -109,7 +112,7 @@ Item {
             implicitWidth: recordingRow.implicitWidth + Math.round(12 * Theming.paddingMultiplier)
             implicitHeight: Math.round(24 * Theming.paddingMultiplier)
             radius: Theming.radiusPill
-            color: Theming.withAlpha(Theming.error, 0.16)
+            color: Theming.withAlpha(root.recordRed, 0.16)
             scale: mouseArea.containsMouse ? 1.06 : 1
 
             Behavior on scale {
@@ -128,7 +131,7 @@ Item {
                     Layout.alignment: Qt.AlignVCenter
                     font.pixelSize: Theming.iconSizeSm
                     text: MatusRecorderService.isPaused ? "pause" : "radio_button_checked"
-                    color: Theming.error
+                    color: root.recordRed
 
                     SequentialAnimation on opacity {
                         running: root.isRecording && !MatusRecorderService.isPaused
@@ -154,7 +157,7 @@ Item {
                     font.family: Theming.fontFamilyMono
                     font.pixelSize: Theming.fontSizeSmall
                     font.weight: Font.DemiBold
-                    color: Theming.error
+                    color: root.recordWhite
                 }
             }
         }
