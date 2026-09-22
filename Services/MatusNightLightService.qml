@@ -135,8 +135,8 @@ Item {
     }
 
     Connections {
-        function onMessageReceived(type, data) {
-            if (type !== "nightlight" || !data)
+        function onNightlightReceived(data) {
+            if (!data)
                 return;
 
             root.available = data.available ?? false;
@@ -145,10 +145,6 @@ Item {
             root.currentMode = data.currentMode || "night";
         }
 
-        target: MatusDaemonService
-    }
-
-    Connections {
         function onIsConnectedChanged() {
             root.syncAndApply();
         }

@@ -159,8 +159,8 @@ Item {
 
     // --- Listeners ---
     Connections {
-        function onMessageReceived(type, data) {
-            if (type !== "weather" || !data)
+        function onWeatherReceived(data) {
+            if (!data)
                 return;
 
             root.liveTemperature = data.temperature || "--";
@@ -183,10 +183,6 @@ Item {
             MatusLogger.log("Wx", "Updated: " + root.liveTemperature + " " + root.liveDescription + " @ " + root.liveLocation);
         }
 
-        target: MatusDaemonService
-    }
-
-    Connections {
         function onIsConnectedChanged() {
             if (MatusDaemonService.isConnected) {
                 MatusDaemonService.send("get_weather");

@@ -200,8 +200,8 @@ Item {
     }
 
     Connections {
-        function onMessageReceived(type, data) {
-            if (type !== "lyrics" || !data)
+        function onLyricsReceived(data) {
+            if (!data)
                 return;
 
             var meta = root.getMetadata();

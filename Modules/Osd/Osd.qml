@@ -300,8 +300,8 @@ Item {
     Connections {
         property bool initialized: false
 
-        function onMessageReceived(type, data) {
-            if (type !== "keyboard_locks" || !data)
+        function onKeyboardLocksReceived(data) {
+            if (!data)
                 return;
 
             const newCaps = data.capsLock ?? false;
@@ -324,10 +324,6 @@ Item {
             root.numlockOn = newNum;
         }
 
-        target: MatusDaemonService
-    }
-
-    Connections {
         function onIsConnectedChanged() {
             if (MatusDaemonService.isConnected)
                 MatusDaemonService.send("get_keyboard_locks");

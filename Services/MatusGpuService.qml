@@ -27,32 +27,14 @@ Item {
     readonly property var selectedGpu: gpuCount > 0 ? gpuList[selectedIndex] : null
     readonly property string gpuName: selectedGpu ? selectedGpu.name : ""
 
-    // Rolling histories (0-60 samples)
-    readonly property int historySize: 60
-    property var gpuUsageHistory: []
-    property var gpuTempHistory: []
-
-    // --- Local State ---
-
-    // Ring-buffer push: newest sample last, capped at historySize.
-    function pushHistory(array, value) {
-        var next = array.slice();
-        next.push(value);
-        if (next.length > root.historySize)
-            next.shift();
-        return next;
-    }
+    // --- Local Functions ---
 
     // Commit one sample
     function commitSample(usage, temp) {
-        if (!isNaN(usage)) {
+        if (!isNaN(usage))
             root.gpuUsage = Math.max(0, Math.min(100, usage));
-            root.gpuUsageHistory = root.pushHistory(root.gpuUsageHistory, root.gpuUsage);
-        }
-        if (!isNaN(temp)) {
+        if (!isNaN(temp))
             root.gpuTemp = temp;
-            root.gpuTempHistory = root.pushHistory(root.gpuTempHistory, root.gpuTemp);
-        }
     }
 
     // --- Bindings & Listeners ---
@@ -64,8 +46,6 @@ Item {
                 return;
             root.gpuUsage = 0;
             root.gpuTemp = 0;
-            root.gpuUsageHistory = [];
-            root.gpuTempHistory = [];
             MatusDaemonService.send("set_gpu_selection", {
                 "index": root.selectedIndex
             });
@@ -76,8 +56,8 @@ Item {
     }
 
     Connections {
-        function onMessageReceived(type, data) {
-            if (type !== "metrics" || !data || !data.gpu)
+        function onMetricsReceived(data) {
+            if (!data || !data.gpu)
                 return;
 
             var gpu = data.gpu;
