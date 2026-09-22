@@ -154,7 +154,7 @@ Item {
         if (testActive)
             MatusLogger.warn("Wx", "Test mode active — weather data is fake");
         if (MatusDaemonService.isConnected)
-            root.fetchWeather();
+            MatusDaemonService.send("get_weather");
     }
 
     // --- Listeners ---
@@ -184,10 +184,8 @@ Item {
         }
 
         function onIsConnectedChanged() {
-            if (MatusDaemonService.isConnected) {
+            if (MatusDaemonService.isConnected)
                 MatusDaemonService.send("get_weather");
-                root.fetchWeather();
-            }
         }
 
         target: MatusDaemonService

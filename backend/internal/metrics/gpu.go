@@ -13,10 +13,11 @@ import (
 
 // GPUInfo describes a detected GPU device.
 type GPUInfo struct {
-	Key  string `json:"key"`  // Identifier (e.g. "0" for Nvidia, "card0" for DRM)
-	Name string `json:"name"` // Human-readable clean name
-	Slot string `json:"slot"` // PCI slot identifier (e.g. "0000:01:00.0")
-	Type string `json:"type"` // "nvidia" | "generic"
+	Key       string `json:"key"`  // Identifier (e.g. "0" for Nvidia, "card0" for DRM)
+	Name      string `json:"name"` // Human-readable clean name
+	Slot      string `json:"slot"` // PCI slot identifier (e.g. "0000:01:00.0")
+	Type      string `json:"type"` // "nvidia" | "generic"
+	HwmonTemp string `json:"-"`    // sysfs hwmon temp*_input path if available
 }
 
 // GPUData represents current GPU metrics and device list.
@@ -78,11 +79,13 @@ func (g *GPUCollector) probe() {
 					key := strings.TrimSpace(parts[0])
 					name := cleanGpuName(parts[1])
 					slot := strings.TrimSpace(parts[2])
+					hwTemp := findHwmonTempPath("", slot)
 					list = append(list, GPUInfo{
-						Key:  key,
-						Name: name,
-						Slot: slot,
-						Type: "nvidia",
+						Key:       key,
+						Name:      name,
+						Slot:      slot,
+						Type:      "nvidia",
+						HwmonTemp: hwTemp,
 					})
 				}
 			}
@@ -123,11 +126,13 @@ func (g *GPUCollector) probe() {
 		}
 
 		name := resolveGenericGpuName(devicePath, slot)
+		hwTemp := findHwmonTempPath(devicePath, slot)
 		list = append(list, GPUInfo{
-			Key:  base,
-			Name: name,
-			Slot: slot,
-			Type: "generic",
+			Key:       base,
+			Name:      name,
+			Slot:      slot,
+			Type:      "generic",
+			HwmonTemp: hwTemp,
 		})
 	}
 
@@ -178,6 +183,70 @@ func resolveGenericGpuName(devicePath, slot string) string {
 	}
 }
 
+// findHwmonTempPath scans for a sysfs hwmon temp1_input path matching a DRM device or PCI slot.
+func findHwmonTempPath(devicePath, slot string) string {
+	if devicePath != "" {
+		matches, _ := filepath.Glob(filepath.Join(devicePath, "hwmon", "hwmon*", "temp1_input"))
+		if len(matches) > 0 {
+			return matches[0]
+		}
+	}
+	if slot != "" {
+		pciHwmon, _ := filepath.Glob(filepath.Join("/sys/bus/pci/devices", slot, "hwmon", "hwmon*", "temp1_input"))
+		if len(pciHwmon) > 0 {
+			return pciHwmon[0]
+		}
+		matches, _ := filepath.Glob("/sys/class/hwmon/hwmon*")
+		for _, hPath := range matches {
+			link, err := os.Readlink(hPath)
+			if err == nil && strings.Contains(link, slot) {
+				tempInput := filepath.Join(hPath, "temp1_input")
+				if _, err := os.Stat(tempInput); err == nil {
+					return tempInput
+				}
+			}
+		}
+	}
+	return ""
+}
+
+// isPciSleeping returns true if the PCI device is in D3hot, D3cold, or suspended power state.
+func isPciSleeping(slot string) bool {
+	if slot == "" {
+		return false
+	}
+	pciDir := filepath.Join("/sys/bus/pci/devices", slot)
+	if pState, err := os.ReadFile(filepath.Join(pciDir, "power_state")); err == nil {
+		s := strings.TrimSpace(string(pState))
+		if strings.EqualFold(s, "D3cold") || strings.EqualFold(s, "D3hot") {
+			return true
+		}
+	}
+	if rState, err := os.ReadFile(filepath.Join(pciDir, "power", "runtime_status")); err == nil {
+		s := strings.TrimSpace(string(rState))
+		if strings.EqualFold(s, "suspended") {
+			return true
+		}
+	}
+	return false
+}
+
+func readHwmonTemp(path string) int {
+	if path == "" {
+		return 0
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return 0
+	}
+	pos := 0
+	milli, ok := scanNextUint(data, &pos)
+	if !ok {
+		return 0
+	}
+	return int(milli / 1000)
+}
+
 // Sample queries metrics for the selected GPU.
 func (g *GPUCollector) Sample() GPUData {
 	g.mu.Lock()
@@ -199,9 +268,9 @@ func (g *GPUCollector) Sample() GPUData {
 	usage, temp := 0, 0
 
 	if selected.Type == "nvidia" {
-		usage, temp = g.sampleNvidia(selected.Key)
+		usage, temp = g.sampleNvidia(selected)
 	} else {
-		usage, temp = g.sampleGeneric(selected.Key, selected.Slot)
+		usage, temp = g.sampleGeneric(selected)
 	}
 
 	return GPUData{
@@ -215,59 +284,52 @@ func (g *GPUCollector) Sample() GPUData {
 	}
 }
 
-// sampleNvidia queries nvidia-smi for usage and temp.
-func (g *GPUCollector) sampleNvidia(key string) (int, int) {
-	out, err := exec.Command("nvidia-smi", "--id="+key, "--query-gpu=utilization.gpu,temperature.gpu", "--format=csv,noheader,nounits").Output()
+// sampleNvidia queries nvidia-smi for usage and temp, respecting PCI power state.
+func (g *GPUCollector) sampleNvidia(info GPUInfo) (int, int) {
+	if isPciSleeping(info.Slot) {
+		return 0, readHwmonTemp(info.HwmonTemp)
+	}
+
+	hwTemp := readHwmonTemp(info.HwmonTemp)
+
+	out, err := exec.Command("nvidia-smi", "--id="+info.Key, "--query-gpu=utilization.gpu,temperature.gpu", "--format=csv,noheader,nounits").Output()
 	if err != nil || len(out) == 0 {
-		return 0, 0
+		return 0, hwTemp
 	}
 
 	parts := strings.Split(strings.TrimSpace(string(out)), ",")
 	if len(parts) < 2 {
-		return 0, 0
+		return 0, hwTemp
 	}
 
 	usage, _ := strconv.Atoi(strings.TrimSpace(parts[0]))
-	temp, _ := strconv.Atoi(strings.TrimSpace(parts[1]))
+	temp := hwTemp
+	if temp == 0 {
+		temp, _ = strconv.Atoi(strings.TrimSpace(parts[1]))
+	}
 
 	return usage, temp
 }
 
 // sampleGeneric reads /sys/class/drm/<card>/device/gpu_busy_percent and associated hwmon temp.
-func (g *GPUCollector) sampleGeneric(cardKey, slot string) (int, int) {
-	cardDev := filepath.Join("/sys/class/drm", cardKey, "device")
+func (g *GPUCollector) sampleGeneric(info GPUInfo) (int, int) {
+	cardDev := filepath.Join("/sys/class/drm", info.Key, "device")
 
 	// 1. Read utilization
 	usage := 0
 	busyPath := filepath.Join(cardDev, "gpu_busy_percent")
 	if busyBytes, err := os.ReadFile(busyPath); err == nil {
-		usage, _ = strconv.Atoi(strings.TrimSpace(string(busyBytes)))
+		pos := 0
+		if u, ok := scanNextUint(busyBytes, &pos); ok {
+			usage = int(u)
+		}
 	}
 
 	// 2. Read temperature from hwmon
-	temp := 0
-	hwmonPaths, _ := filepath.Glob(filepath.Join(cardDev, "hwmon", "hwmon*", "temp1_input"))
-	if len(hwmonPaths) > 0 {
-		if tempBytes, err := os.ReadFile(hwmonPaths[0]); err == nil {
-			if milli, err := strconv.ParseInt(strings.TrimSpace(string(tempBytes)), 10, 64); err == nil {
-				temp = int(milli / 1000)
-			}
-		}
-	} else {
-		// Fallback: search /sys/class/hwmon for matching PCI device
-		matches, _ := filepath.Glob("/sys/class/hwmon/hwmon*")
-		for _, hPath := range matches {
-			link, err := os.Readlink(hPath)
-			if err == nil && slot != "" && strings.Contains(link, slot) {
-				tempInput := filepath.Join(hPath, "temp1_input")
-				if tempBytes, err := os.ReadFile(tempInput); err == nil {
-					if milli, err := strconv.ParseInt(strings.TrimSpace(string(tempBytes)), 10, 64); err == nil {
-						temp = int(milli / 1000)
-						break
-					}
-				}
-			}
-		}
+	temp := readHwmonTemp(info.HwmonTemp)
+	if temp == 0 {
+		tempPath := findHwmonTempPath(cardDev, info.Slot)
+		temp = readHwmonTemp(tempPath)
 	}
 
 	return usage, temp
