@@ -113,6 +113,22 @@ Item {
         target: MatusAudioService
     }
 
+    // Reactive brightness OSD — watches daemon-driven property changes in
+    // MatusDisplayService. Covers external changes (laptop ACPI Fn keys,
+    // sysfs inotify, or logind). Dragging CC sliders calls suppressOsd().
+    Connections {
+        function onBrightnessChanged() {
+            if (MatusDisplayService._osdSuppressed)
+                return;
+
+            root.showOsd("brightness_high", MatusDisplayService.brightness, false);
+            MatusLogger.log("OSD", "Brightness changed: " + MatusDisplayService.brightness);
+        }
+
+        enabled: !root.suppressOsd
+        target: MatusDisplayService
+    }
+
     Connections {
         function onConfigReloadedExternally() {
             if (!root.suppressOsd)
@@ -331,8 +347,7 @@ Item {
         onPressed: {
             const newVol = Math.max(0, Math.min(100, MatusAudioService.outputVolume + 5));
             MatusAudioService.setOutputVolume(newVol);
-            root.showOsd("volume_up", MatusAudioService.outputVolume, MatusAudioService.outputMuted);
-            MatusLogger.log("OSD", "Volume up: " + MatusAudioService.outputVolume);
+            MatusLogger.log("OSD", "Volume up: " + newVol);
         }
     }
 
@@ -343,8 +358,7 @@ Item {
         onPressed: {
             const newVol = Math.max(0, Math.min(100, MatusAudioService.outputVolume - 5));
             MatusAudioService.setOutputVolume(newVol);
-            root.showOsd("volume_up", MatusAudioService.outputVolume, MatusAudioService.outputMuted);
-            MatusLogger.log("OSD", "Volume down: " + MatusAudioService.outputVolume);
+            MatusLogger.log("OSD", "Volume down: " + newVol);
         }
     }
 
@@ -354,7 +368,6 @@ Item {
         description: "Toggle mute"
         onPressed: {
             MatusAudioService.toggleOutputMute();
-            root.showOsd("volume_up", MatusAudioService.outputVolume, MatusAudioService.outputMuted);
             MatusLogger.log("OSD", "Mute toggled: " + MatusAudioService.outputMuted);
         }
     }
@@ -366,8 +379,7 @@ Item {
         onPressed: {
             const newBri = Math.max(1, Math.min(100, MatusDisplayService.brightness + 5));
             MatusDisplayService.setBrightness(newBri);
-            root.showOsd("brightness_high", MatusDisplayService.brightness, false);
-            MatusLogger.log("OSD", "Brightness up: " + MatusDisplayService.brightness);
+            MatusLogger.log("OSD", "Brightness up: " + newBri);
         }
     }
 
@@ -378,8 +390,7 @@ Item {
         onPressed: {
             const newBri = Math.max(1, Math.min(100, MatusDisplayService.brightness - 5));
             MatusDisplayService.setBrightness(newBri);
-            root.showOsd("brightness_high", MatusDisplayService.brightness, false);
-            MatusLogger.log("OSD", "Brightness down: " + MatusDisplayService.brightness);
+            MatusLogger.log("OSD", "Brightness down: " + newBri);
         }
     }
 
