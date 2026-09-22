@@ -38,6 +38,7 @@ func ioctl(fd int, req uint, arg unsafe.Pointer) error {
 // Service monitors hardware keyboard lock states via evdev and sysfs inotify.
 type Service struct {
 	srv         *server.Server
+	sysfsPath   string
 	available   bool
 	capsLock    bool
 	numLock     bool
@@ -60,6 +61,7 @@ func New(srv *server.Server) *Service {
 
 	s := &Service{
 		srv:         srv,
+		sysfsPath:   "/sys/class/leds",
 		devices:     make(map[string]*os.File),
 		devicePaths: make(map[string]bool),
 		stopFd:      stopFd,
@@ -219,8 +221,12 @@ func (s *Service) probeInitialState() (caps, num, ok bool) {
 }
 
 func (s *Service) readSysfsState() (caps, num, ok bool) {
+	basePath := s.sysfsPath
+	if basePath == "" {
+		basePath = "/sys/class/leds"
+	}
 	found := false
-	capsMatches, _ := filepath.Glob("/sys/class/leds/*::capslock/brightness")
+	capsMatches, _ := filepath.Glob(filepath.Join(basePath, "*::capslock/brightness"))
 	for _, p := range capsMatches {
 		if data, err := os.ReadFile(p); err == nil {
 			found = true
@@ -231,7 +237,7 @@ func (s *Service) readSysfsState() (caps, num, ok bool) {
 		}
 	}
 
-	numMatches, _ := filepath.Glob("/sys/class/leds/*::numlock/brightness")
+	numMatches, _ := filepath.Glob(filepath.Join(basePath, "*::numlock/brightness"))
 	for _, p := range numMatches {
 		if data, err := os.ReadFile(p); err == nil {
 			found = true
@@ -246,12 +252,24 @@ func (s *Service) readSysfsState() (caps, num, ok bool) {
 }
 
 func (s *Service) scanAndMonitorEvdev() {
+	select {
+	case <-s.quit:
+		return
+	default:
+	}
+
 	matches, err := filepath.Glob("/dev/input/event*")
 	if err != nil {
 		return
 	}
 
 	for _, devPath := range matches {
+		select {
+		case <-s.quit:
+			return
+		default:
+		}
+
 		s.mu.Lock()
 		if s.devicePaths[devPath] {
 			s.mu.Unlock()
@@ -296,10 +314,17 @@ func (s *Service) scanAndMonitorEvdev() {
 		}
 
 		s.mu.Lock()
+		select {
+		case <-s.quit:
+			s.mu.Unlock()
+			_ = f.Close()
+			return
+		default:
+		}
 		s.devices[devPath] = f
+		s.wg.Add(1)
 		s.mu.Unlock()
 
-		s.wg.Add(1)
 		go s.monitorDevice(devPath, f)
 	}
 }
@@ -401,7 +426,11 @@ func (s *Service) watchHotplugAndSysfs() {
 	_, _ = unix.InotifyAddWatch(inotifyFd, "/dev/input", unix.IN_CREATE|unix.IN_DELETE)
 
 	// Watch sysfs leds directory
-	_, _ = unix.InotifyAddWatch(inotifyFd, "/sys/class/leds", unix.IN_CREATE|unix.IN_DELETE|unix.IN_MODIFY)
+	basePath := s.sysfsPath
+	if basePath == "" {
+		basePath = "/sys/class/leds"
+	}
+	_, _ = unix.InotifyAddWatch(inotifyFd, basePath, unix.IN_CREATE|unix.IN_DELETE|unix.IN_MODIFY)
 
 	buf := make([]byte, 4096)
 	pollFds := []unix.PollFd{

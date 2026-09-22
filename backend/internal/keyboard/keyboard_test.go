@@ -66,11 +66,14 @@ func TestReadSysfsStateMock(t *testing.T) {
 	_ = os.WriteFile(filepath.Join(capsDir, "brightness"), []byte("1\n"), 0644)
 	_ = os.WriteFile(filepath.Join(numDir, "brightness"), []byte("0\n"), 0644)
 
-	capsData, _ := os.ReadFile(filepath.Join(capsDir, "brightness"))
-	numData, _ := os.ReadFile(filepath.Join(numDir, "brightness"))
+	svc := &Service{
+		sysfsPath: tmpDir,
+	}
 
-	capsOn := string(capsData) == "1\n"
-	numOn := string(numData) == "1\n"
+	capsOn, numOn, ok := svc.readSysfsState()
+	if !ok {
+		t.Fatalf("expected readSysfsState to return ok=true")
+	}
 
 	if !capsOn {
 		t.Errorf("expected capsOn=true, got %v", capsOn)

@@ -646,8 +646,10 @@ func saveAndCopy(pngBytes []byte, dstPath string, copyClipboard bool) error {
 	}
 
 	// Touch suppression flag so clipboard watcher does not trigger duplicate notification
-	suppressFlag := filepath.Join(dir, ".suppress_clipboard_notif")
-	_ = os.WriteFile(suppressFlag, []byte("1"), 0644)
+	if err := os.MkdirAll(defaultSnipDir, 0755); err == nil {
+		suppressFlag := filepath.Join(defaultSnipDir, ".suppress_clipboard_notif")
+		_ = os.WriteFile(suppressFlag, []byte("1"), 0644)
+	}
 
 	if copyClipboard {
 		cmd := exec.Command("wl-copy", "--type", "image/png")

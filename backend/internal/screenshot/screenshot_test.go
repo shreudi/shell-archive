@@ -98,7 +98,7 @@ func TestSaveAndCopy(t *testing.T) {
 	}
 
 	// Verify suppression flag was written
-	suppressFile := filepath.Join(tmpDir, "sub", ".suppress_clipboard_notif")
+	suppressFile := filepath.Join(defaultSnipDir, ".suppress_clipboard_notif")
 	if _, err := os.Stat(suppressFile); err != nil {
 		t.Errorf("Suppression flag not found: %v", err)
 	}
