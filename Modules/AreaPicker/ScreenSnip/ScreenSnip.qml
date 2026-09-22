@@ -221,7 +221,6 @@ Item {
             host: root
             freezeFrame: true
             windowNamespace: "matushell:snip"
-            pickerNamespace: "matushell:snippicker"
             onCancelled: root.close()
             onConfirmed: function (screenItem, monitorName, cropX, cropY, cropWidth, cropHeight) {
                 root.confirmSnip(screenItem, monitorName, cropX, cropY, cropWidth, cropHeight);
