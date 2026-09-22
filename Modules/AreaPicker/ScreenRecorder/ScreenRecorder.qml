@@ -94,6 +94,12 @@ Item {
             root.closeInstant();
         }
 
+        function onPickColor() {
+            if (!root.isOpen)
+                return;
+            root.closeInstant();
+        }
+
         function onRecordFullscreenNow() {
             MatusRecorderService.startFullscreenNow();
         }

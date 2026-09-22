@@ -128,7 +128,7 @@ func (s *Service) registerHandlers() {
 		go func() {
 			data, err := s.PickColor(req)
 			if err != nil {
-				logger.Errorf("Screenshot", "pick_color failed: %v", err)
+				logger.Errorf("ColorPicker", "pick_color failed: %v", err)
 				return
 			}
 			s.srv.Broadcast("color_picked", data)
@@ -478,11 +478,11 @@ func (s *Service) PickColor(req PickColorRequest) (*ColorPickedData, error) {
 	if copied {
 		cmd := exec.Command("wl-copy", hexLower)
 		if err := cmd.Run(); err != nil {
-			logger.Warnf("Screenshot", "wl-copy color failed: %v", err)
+			logger.Warnf("ColorPicker", "wl-copy color failed: %v", err)
 		}
 	}
 
-	logger.Infof("Screenshot", "Pick color done: %s (took %v) at (%d, %d)", hexLower, time.Since(start), req.X, req.Y)
+	logger.Infof("ColorPicker", "Pick color done: %s (took %v) at (%d, %d)", hexLower, time.Since(start), req.X, req.Y)
 
 	return &ColorPickedData{
 		Hex:      hexLower,

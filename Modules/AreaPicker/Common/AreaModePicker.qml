@@ -18,9 +18,8 @@ PanelWindow {
     // --- Public API ---
     property bool shown: false
     property int currentMode: 0
-    // True when the host session is the screen recorder (false = snipper);
-    // selecting the already-active tool from the FAB menu is a no-op
-    property bool recording: false
+    // 0 = Screenshot (ScreenSnip), 1 = Screen Recording (ScreenRecorder), 2 = Color Picker (ColorPicker)
+    property int activeTool: 0
     property string windowNamespace: "matushell:snippicker"
 
     // --- Local State ---
@@ -48,7 +47,7 @@ PanelWindow {
     signal modeSelected(int mode)
     // A different tool was picked in the FAB menu; the host overlay owns the
     // close-then-deferred-reopen handoff
-    signal switchRequested(bool toRecord, int mode)
+    signal switchRequested(int targetTool, int mode)
 
     function pillX(lead, follow) {
         return root.pillPadding + Math.min(lead, follow) * (root.tabWidth + root.tabSpacing);
@@ -296,14 +295,17 @@ PanelWindow {
                     {
                         icon: "videocam",
                         label: "Screen Recording"
+                    },
+                    {
+                        icon: "colorize",
+                        label: "Color Picker"
                     }
                 ]
 
                 onSelected: function (index) {
-                    const wantsRecord = index === 1;
                     // Session already open in this tool: switching is a no-op
-                    if (wantsRecord !== root.recording)
-                        root.switchRequested(wantsRecord, root.currentMode);
+                    if (index !== root.activeTool)
+                        root.switchRequested(index, root.currentMode);
                 }
             }
         }

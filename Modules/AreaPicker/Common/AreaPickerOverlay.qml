@@ -464,10 +464,10 @@ PanelWindow {
             visible: inputArea.containsMouse && !root.windowMode && !root.fullscreenMode && (root.host === null || !root.host.closing)
             opacity: 0.25
             x: inputArea.mouseX
+            y: 0
             width: 1
+            height: root.height
             color: Theming.primary
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
         }
 
         // Horizontal crosshair aim line
@@ -475,11 +475,11 @@ PanelWindow {
             z: 9998
             visible: inputArea.containsMouse && !root.windowMode && !root.fullscreenMode && (root.host === null || !root.host.closing)
             opacity: 0.25
+            x: 0
             y: inputArea.mouseY
+            width: root.width
             height: 1
             color: Theming.primary
-            anchors.left: parent.left
-            anchors.right: parent.right
         }
 
         // Dynamic Mode Cursor Indicator
@@ -501,13 +501,15 @@ PanelWindow {
     Timer {
         id: handoffTimer
 
-        property bool toRecord: false
+        property int targetTool: 0
         property int mode: 0
 
         interval: 50
         onTriggered: {
-            if (toRecord)
+            if (targetTool === 1)
                 MatusOverlays.recordRequested(mode);
+            else if (targetTool === 2)
+                MatusOverlays.pickColor();
             else
                 MatusOverlays.snipRequested(mode);
         }
@@ -521,17 +523,17 @@ PanelWindow {
         windowNamespace: root.pickerNamespace
         shown: root.visible && root.preparationDone && !(root.host !== null && root.host.closing)
         currentMode: root.host ? root.host.currentMode : 0
-        recording: !root.freezeFrame
+        activeTool: root.freezeFrame ? 0 : 1
         onModeSelected: function (mode) {
             if (root.host)
                 root.host.currentMode = mode;
         }
-        onSwitchRequested: function (toRecord, mode) {
+        onSwitchRequested: function (targetTool, mode) {
             if (root.host === null)
                 return;
             root.host.closeInstant();
             modePicker.closeInstant();
-            handoffTimer.toRecord = toRecord;
+            handoffTimer.targetTool = targetTool;
             handoffTimer.mode = mode;
             handoffTimer.restart();
         }

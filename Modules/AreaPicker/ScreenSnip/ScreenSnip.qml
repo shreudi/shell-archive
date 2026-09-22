@@ -179,6 +179,12 @@ Item {
             root.closeInstant();
         }
 
+        function onPickColor() {
+            if (!root.snipOpen)
+                return;
+            root.closeInstant();
+        }
+
         target: MatusOverlays
     }
 
