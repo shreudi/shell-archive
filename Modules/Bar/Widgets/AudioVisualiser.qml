@@ -31,6 +31,35 @@ MatusBarPillWidget {
     // Silent when no data or service reports silence — bars rest at dotSize floor, opacity dims.
     readonly property bool isSilent: MatusCavaService.isSilent
 
+    // Pre-downsample raw Cava frequencies into a 12-bar height array once per frame
+    // so individual Repeater delegates perform direct index lookups without looping.
+    readonly property var barHeights: {
+        const data = MatusCavaService.cavaData;
+        const count = root.barCount;
+        const dot = root.dotSize;
+        const maxH = root.maxBarHeight;
+        const gain = MatusConfig.bar.widgets.audioVisualiser.pillGain;
+        const dataLen = data.length;
+
+        if (dataLen === 0)
+            return new Array(count).fill(dot);
+
+        const heights = new Array(count);
+        const binSize = dataLen / count;
+
+        for (let i = 0; i < count; i++) {
+            const start = Math.floor(i * binSize);
+            const end = Math.min(dataLen, Math.max(start + 1, Math.floor((i + 1) * binSize)));
+            let sum = 0;
+            for (let j = start; j < end; j++)
+                sum += data[j];
+            const avg = sum / (end - start);
+            const val = Math.min(1.0, avg * gain);
+            heights[i] = Math.max(dot, val * maxH);
+        }
+        return heights;
+    }
+
     // Configurable slot width (Hub: Visualiser Settings); clamped so bars never overflow.
     // Bar sections host widgets in a plain Row — width binding, not Layout attached props.
     width: Math.max(minPillWidth, Math.round(MatusConfig.bar.widgets.audioVisualiser.pillWidth * Theming.paddingMultiplier))
@@ -59,20 +88,7 @@ MatusBarPillWidget {
 
             Rectangle {
                 width: root.dotSize
-                height: {
-                    const data = MatusCavaService.cavaData;
-                    if (data.length === 0)
-                        return root.dotSize;
-                    const binSize = data.length / root.barCount;
-                    const start = Math.floor(slot.index * binSize);
-                    const end = Math.min(data.length, Math.max(start + 1, Math.floor((slot.index + 1) * binSize)));
-                    let sum = 0;
-                    for (let j = start; j < end; j++)
-                        sum += data[j];
-                    const avg = sum / (end - start);
-                    const val = Math.min(1.0, avg * MatusConfig.bar.widgets.audioVisualiser.pillGain);
-                    return Math.max(root.dotSize, val * root.maxBarHeight);
-                }
+                height: root.barHeights[slot.index] ?? root.dotSize
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: Math.round(1.2 * Theming.fontMultiplier)
