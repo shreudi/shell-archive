@@ -401,12 +401,28 @@ func (s *Service) monitorDevice(devPath string, f *os.File) {
 			evCode := binary.LittleEndian.Uint16(buf[offset+2 : offset+4])
 			evVal := int32(binary.LittleEndian.Uint32(buf[offset+4 : offset+8]))
 
-			if evType == evKeyType && (evCode == keyCapslock || evCode == keyNumlock) && evVal == keyStatePress {
-				// Caps Lock or Num Lock key pressed — sleep briefly to allow compositor/kernel LED state to update
-				go func() {
-					time.Sleep(50 * time.Millisecond)
-					s.refreshLockStates()
-				}()
+			if evType == evKeyType && evVal == keyStatePress {
+				switch evCode {
+				case keyCapslock:
+					// Immediate optimistic toggle for 0ms latency, then reconcile with hardware state
+					s.mu.RLock()
+					next := !s.capsLock
+					s.mu.RUnlock()
+					s.updateCapsLock(next)
+					go func() {
+						time.Sleep(30 * time.Millisecond)
+						s.refreshLockStates()
+					}()
+				case keyNumlock:
+					s.mu.RLock()
+					next := !s.numLock
+					s.mu.RUnlock()
+					s.updateNumLock(next)
+					go func() {
+						time.Sleep(30 * time.Millisecond)
+						s.refreshLockStates()
+					}()
+				}
 			} else if evType == evLedType {
 				switch evCode {
 				case ledCaps:
@@ -443,7 +459,7 @@ func (s *Service) watchHotplugAndSysfs() {
 	}
 
 	buf := make([]byte, 4096)
-	ticker := time.NewTicker(250 * time.Millisecond)
+	ticker := time.NewTicker(50 * time.Millisecond)
 	defer ticker.Stop()
 
 	for {
@@ -464,8 +480,8 @@ func (s *Service) watchHotplugAndSysfs() {
 		default:
 		}
 
-		// Wait up to 250ms on inotify / stopFd
-		nEvents, err := unix.Poll(pollFds, 250)
+		// Wait up to 50ms on inotify / stopFd
+		nEvents, err := unix.Poll(pollFds, 50)
 		if err != nil {
 			if err == unix.EINTR {
 				continue
