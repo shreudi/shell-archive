@@ -153,8 +153,14 @@ Item {
     Component.onCompleted: {
         if (testActive)
             MatusLogger.warn("Wx", "Test mode active — weather data is fake");
-        if (MatusDaemonService.isConnected)
-            MatusDaemonService.send("get_weather");
+        if (MatusDaemonService.isConnected) {
+            var loc = MatusConfig.services.weather.location.trim();
+            MatusDaemonService.send("get_weather", {
+                "location": loc
+            });
+            if (root.liveTemperature === "--" || root.liveTemperature === "")
+                root.fetchWeather();
+        }
     }
 
     // --- Listeners ---
@@ -162,6 +168,12 @@ Item {
         function onWeatherReceived(data) {
             if (!data)
                 return;
+
+            if (!data.temperature || data.temperature === "" || data.temperature === "--") {
+                if (MatusDaemonService.isConnected && !root.testActive)
+                    root.fetchWeather();
+                return;
+            }
 
             root.liveTemperature = data.temperature || "--";
             root.liveLocation = data.location || "";
@@ -184,8 +196,14 @@ Item {
         }
 
         function onIsConnectedChanged() {
-            if (MatusDaemonService.isConnected)
-                MatusDaemonService.send("get_weather");
+            if (MatusDaemonService.isConnected) {
+                var loc = MatusConfig.services.weather.location.trim();
+                MatusDaemonService.send("get_weather", {
+                    "location": loc
+                });
+                if (root.liveTemperature === "--" || root.liveTemperature === "")
+                    root.fetchWeather();
+            }
         }
 
         target: MatusDaemonService

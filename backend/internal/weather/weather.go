@@ -147,8 +147,28 @@ func (s *Service) registerHandlers() {
 	s.srv.RegisterHandler("get_weather", func(client net.Conn, raw []byte) error {
 		s.mu.RLock()
 		data := s.lastData
+		hasData := data.Temperature != "" && data.Temperature != "--"
+		loc := s.lastLocation
 		s.mu.RUnlock()
-		return s.srv.Reply(client, "weather", data)
+
+		_ = s.srv.Reply(client, "weather", data)
+
+		if !hasData {
+			var req FetchRequest
+			if len(raw) > 0 {
+				_ = json.Unmarshal(raw, &req)
+			}
+			fetchLoc := req.Location
+			if fetchLoc == "" {
+				fetchLoc = loc
+			}
+			go func() {
+				if _, err := s.Fetch(fetchLoc, false); err != nil {
+					logger.Errorf("Weather", "Initial auto-fetch error: %v", err)
+				}
+			}()
+		}
+		return nil
 	})
 
 	s.srv.RegisterHandler("fetch_weather", func(client net.Conn, raw []byte) error {
