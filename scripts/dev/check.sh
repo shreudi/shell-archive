@@ -19,7 +19,7 @@ if [ ${#qml_files[@]} -eq 0 ]; then
     exit 0
 fi
 
-echo -e "${BOLD}=== Checking QML formatting (qmlls, same as VS Code) ===${RESET}"
+echo -e "${BOLD}=== Checking QML formatting with qmlls ===${RESET}"
 if ! python3 "$SCRIPT_DIR/qmlformat.py" --check "${qml_files[@]}"; then
     failed=1
 fi

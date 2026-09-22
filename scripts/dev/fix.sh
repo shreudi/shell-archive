@@ -15,7 +15,7 @@ if [ ${#qml_files[@]} -eq 0 ]; then
     exit 0
 fi
 
-echo -e "${BOLD}=== Formatting QML files with qmlls (same as VS Code) ===${RESET}"
+echo -e "${BOLD}=== Formatting QML files with qmlls ===${RESET}"
 python3 "$SCRIPT_DIR/qmlformat.py" "${qml_files[@]}"
 echo
 
