@@ -3,11 +3,13 @@ package recorder
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"sync"
 	"syscall"
 	"time"
@@ -289,14 +291,82 @@ func (s *Service) Stop() {
 
 // finalize moves the staged recording to its final destination, if any.
 func (s *Service) finalize() {
-	if info, err := os.Stat(s.stageFile); err == nil && info.Size() > 0 {
-		timestamp := time.Now().Format("2006-01-02_15.04.05")
-		fileName := fmt.Sprintf("recording_%s.mp4", timestamp)
-		finalPath := filepath.Join(s.saveDir, fileName)
-
-		if err := os.Rename(s.stageFile, finalPath); err == nil {
-			logger.Infof("Recorder", "Saved recording to %s", finalPath)
-			_ = exec.Command("notify-send", "-a", "ScreenRecorder", "-t", "6000", "Recording saved", fileName).Start()
-		}
+	info, err := os.Stat(s.stageFile)
+	if err != nil || info.Size() == 0 {
+		logger.Warnf("Recorder", "No valid recording found at %s (stat err: %v)", s.stageFile, err)
+		return
 	}
+
+	timestamp := time.Now().Format("2006-01-02_15.04.05")
+	fileName := fmt.Sprintf("recording_%s.mp4", timestamp)
+	finalPath := filepath.Join(s.saveDir, fileName)
+
+	if err := moveFile(s.stageFile, finalPath); err != nil {
+		logger.Errorf("Recorder", "Failed to save recording %s -> %s: %v", s.stageFile, finalPath, err)
+		_ = exec.Command("notify-send", "-a", "ScreenRecorder", "-u", "critical", "-t", "6000", "Recording failed to save", err.Error()).Start()
+		return
+	}
+
+	logger.Infof("Recorder", "Saved recording to %s", finalPath)
+
+	go func() {
+		cmd := exec.Command("notify-send",
+			"-a", "ScreenRecorder",
+			"-t", "8000",
+			"-A", "view=View",
+			"-A", "folder=Folder",
+			"Recording saved",
+			fileName,
+		)
+		out, err := cmd.Output()
+		if err != nil {
+			return
+		}
+		switch strings.TrimSpace(string(out)) {
+		case "view":
+			_ = exec.Command("xdg-open", finalPath).Start()
+		case "folder":
+			_ = exec.Command("xdg-open", s.saveDir).Start()
+		}
+	}()
+}
+
+// moveFile moves a file from src to dst, handling cross-filesystem boundaries.
+func moveFile(src, dst string) error {
+	if err := os.MkdirAll(filepath.Dir(dst), 0755); err != nil {
+		return err
+	}
+
+	// Try atomic rename first (works on same filesystem)
+	if err := os.Rename(src, dst); err == nil {
+		return nil
+	}
+
+	// Fallback to copy + remove across filesystem boundaries
+	in, err := os.Open(src)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+
+	out, err := os.Create(dst)
+	if err != nil {
+		return err
+	}
+	defer out.Close()
+
+	if _, err := io.Copy(out, in); err != nil {
+		_ = os.Remove(dst)
+		return err
+	}
+
+	if err := out.Sync(); err != nil {
+		_ = os.Remove(dst)
+		return err
+	}
+
+	_ = in.Close()
+	_ = out.Close()
+
+	return os.Remove(src)
 }
