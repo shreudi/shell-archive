@@ -22,6 +22,14 @@ Item {
 
     required property var bar
 
+    function flushWarmLoaders() {
+        controlCenterLoader.flush();
+        notificationPanelLoader.flush();
+        mediaPlayerLoader.flush();
+        dashboardLoader.flush();
+        powerProfileLoader.flush();
+    }
+
     // Fill the parent so descendants using anchors.fill propagate the screen-sized geometry.
     // Without this, the click-outside scrim in BarPopout collapses to 0×0 and
     // clicks outside an open popup are swallowed by the shell surface instead of triggering closeRequested.
@@ -212,27 +220,26 @@ Item {
             systemTrayLoader.toggleWithArgs(anchorWidget, trayItemData);
         }
 
+        function onFlushOverlays() {
+            root.flushWarmLoaders();
+        }
+
         target: MatusOverlays
     }
 
-    // To flush warm loaders when going sleep or screen is off
+    // To flush warm loaders when going sleep, locking, or when screen is off
     Connections {
         function onSleepRequested() {
-            controlCenterLoader.flush();
-            notificationPanelLoader.flush();
-            mediaPlayerLoader.flush();
-            dashboardLoader.flush();
-            powerProfileLoader.flush();
+            root.flushWarmLoaders();
+        }
+
+        function onLockRequested() {
+            root.flushWarmLoaders();
         }
 
         function onScreenIsOffChanged() {
-            if (MatusIdleService.screenIsOff) {
-                controlCenterLoader.flush();
-                notificationPanelLoader.flush();
-                mediaPlayerLoader.flush();
-                dashboardLoader.flush();
-                powerProfileLoader.flush();
-            }
+            if (MatusIdleService.screenIsOff)
+                root.flushWarmLoaders();
         }
 
         target: MatusIdleService
