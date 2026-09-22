@@ -246,12 +246,14 @@ When adding a new service that needs to run at startup, add a reference to it in
 - Files that crash qmlls are reported as `SKIPPED` and left untouched.
 - Convention rules: file structure, import ordering, section ordering, section separators, blank lines around braces.
 
-#### Go Backend (`backend/`):
-- Run `cd backend && make fmt` to format all Go source files with `go fmt ./...`.
-- Run `cd backend && make vet` to run Go static analyzer.
-- Run `cd backend && make lint` to run `fmt`, `vet`, and `golangci-lint` (if installed).
-- Run `cd backend && make test` to run all Go tests.
-- Run `cd backend && make build` to compile `backend/bin/matus`.
+#### Build & lint (root Makefile):
+- Run `make` (or `make build`) to compile `backend/bin/matus`.
+- Run `make fmt` to format all Go source files with `go fmt ./...`.
+- Run `make vet` to run Go static analyzer.
+- Run `make lint` to run `fmt`, `vet`, and `golangci-lint` (if installed).
+- Run `make test` to run all Go tests.
+- Run `make clean` to remove build artifacts.
+- Run `make qml-fmt` to format QML, `make qml-check` to check formatting/conventions, `make qml-all` to do both.
 
 ### Performance considerations
 
