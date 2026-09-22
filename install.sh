@@ -268,6 +268,13 @@ setup_papirus_sudoers() {
   fi
 }
 
+setup_input_permissions() {
+  if ! id -nG "$USER" 2>/dev/null | grep -qw "input"; then
+    info "Adding $USER to 'input' group for real-time hardware keyboard lock events..."
+    sudo usermod -a -G input "$USER" 2>/dev/null && ok "Added $USER to input group (re-login required to apply)" || warn "Could not add $USER to input group"
+  fi
+}
+
 compile_shaders() {
   local compile_script="$PROJECT_ROOT/scripts/internal/compile-shaders.sh"
 
@@ -558,6 +565,7 @@ ok "Font cache refreshed"
 echo ""
 
 echo -e "${BOLD}--- Backend ---${NC}"
+setup_input_permissions
 build_backend
 echo ""
 

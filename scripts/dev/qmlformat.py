@@ -20,15 +20,18 @@ import hashlib
 import json
 import os
 import selectors
+import shutil
 import subprocess
 import sys
 
-DEFAULT_QMLLS = os.path.expanduser(
+VSCODE_QMLLS = os.path.expanduser(
     "~/.config/Code/User/globalStorage/theqtcompany.qt-qml/qmlls/files/qmlls"
 )
-QMLLS = os.environ.get("QMLLS", DEFAULT_QMLLS)
+QMLLS = shutil.which("qmlls6") or os.environ.get("QMLLS") or VSCODE_QMLLS
 RESPONSE_TIMEOUT = 30  # seconds; normal responses take ~100ms
-CACHE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, os.pardir, ".qmlformat.cache")
+CACHE_FILE = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), os.pardir, os.pardir, ".qmlformat.cache"
+)
 FULL_RUN_CHUNKS = 8  # parallel qmlls clients for large batches
 CHUNK_MIN = 32  # below this many files, one client is cheaper than spinning up several
 
@@ -134,7 +137,9 @@ class QmlsClient:
 
 def start_client():
     client = QmlsClient(QMLLS)
-    client.request("initialize", {"processId": os.getpid(), "rootUri": None, "capabilities": {}})
+    client.request(
+        "initialize", {"processId": os.getpid(), "rootUri": None, "capabilities": {}}
+    )
     client.send("initialized", {}, notification=True)
     return client
 
@@ -157,11 +162,16 @@ def format_file(client, path, text):
     try:
         resp = client.request(
             "textDocument/formatting",
-            {"textDocument": {"uri": uri}, "options": {"tabSize": 4, "insertSpaces": True}},
+            {
+                "textDocument": {"uri": uri},
+                "options": {"tabSize": 4, "insertSpaces": True},
+            },
         )
     except RuntimeError:
         return None
-    client.send("textDocument/didClose", {"textDocument": {"uri": uri}}, notification=True)
+    client.send(
+        "textDocument/didClose", {"textDocument": {"uri": uri}}, notification=True
+    )
     if resp.get("error") or not resp.get("result"):
         return text
     return apply_edits(text, resp["result"])
@@ -214,7 +224,11 @@ def apply_edits(text, edits):
 
     buf = text.encode("utf-16-le")
     for e in sorted(edits, key=lambda e: pos(e["range"]["start"]), reverse=True):
-        buf = buf[: pos(e["range"]["start"])] + e["newText"].encode("utf-16-le") + buf[pos(e["range"]["end"]) :]
+        buf = (
+            buf[: pos(e["range"]["start"])]
+            + e["newText"].encode("utf-16-le")
+            + buf[pos(e["range"]["end"]) :]
+        )
     return buf.decode("utf-16-le")
 
 
@@ -233,7 +247,9 @@ def main():
     cache = {} if force_all else load_cache()
     work = [p for p in files if cache.get(p) != content_hash(texts[p])]
     if len(work) < len(files):
-        print(f"  {len(files) - len(work)} of {len(files)} file(s) unchanged since last run; cached")
+        print(
+            f"  {len(files) - len(work)} of {len(files)} file(s) unchanged since last run; cached"
+        )
 
     if work:
         n = 1 if len(work) <= CHUNK_MIN else FULL_RUN_CHUNKS
@@ -276,7 +292,9 @@ def main():
 
     if check:
         if changed:
-            print(f"{BOLD}{len(changed)} file(s) need formatting; run scripts/dev/fix.sh{RESET}")
+            print(
+                f"{BOLD}{len(changed)} file(s) need formatting; run scripts/dev/fix.sh{RESET}"
+            )
             sys.exit(1)
         print(f"  {GREEN}All files formatted correctly.{RESET}")
 

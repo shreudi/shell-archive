@@ -33,7 +33,7 @@ Item {
     property bool connectRight: false
 
     // Main body rectangle (2px vertical bleed for frame/edge connection, 1px horizontal bleed for fillet AA overlap)
-    ClippingRectangle {
+    Rectangle {
         x: root.bodyX - (root.connectLeft ? 1 : 0)
         y: root.bodyY - (root.connectTop ? 2 : 0)
         width: root.bodyWidth + (root.connectLeft ? 1 : 0) + (root.connectRight ? 1 : 0)

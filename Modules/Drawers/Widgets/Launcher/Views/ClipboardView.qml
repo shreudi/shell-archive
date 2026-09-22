@@ -483,6 +483,8 @@ Item {
                     visible: clipDelegate.modelData.isImage && clipDelegate.hasImage
                     source: visible ? "file:///tmp/matushell/cliphist-image/" + clipDelegate.modelData.id + "." + clipDelegate.imageExt : ""
                     fillMode: Image.PreserveAspectFit
+                    asynchronous: true
+                    sourceSize.height: height * 2
                     Layout.fillWidth: true
                     Layout.preferredHeight: visible ? parent.height - Theming.spacingMd * 2 : 0
                     Layout.alignment: Qt.AlignVCenter

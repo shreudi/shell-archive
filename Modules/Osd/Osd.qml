@@ -47,23 +47,9 @@ Item {
         textHideTimer.restart();
     }
 
-    // Reads initial caps/num lock LED state from sysfs
-    Process {
-        id: initLockStateProc
-
-        command: ["sh", "-c", "c=$(cat /sys/class/leds/*::capslock/brightness 2>/dev/null | head -1); n=$(cat /sys/class/leds/*::numlock/brightness 2>/dev/null | head -1); echo \"$c $n\""]
-        running: true
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                var parts = this.text.trim().split(" ");
-                if (parts.length >= 1)
-                    root.capslockOn = parts[0] === "1";
-
-                if (parts.length >= 2)
-                    root.numlockOn = parts[1] === "1";
-            }
-        }
+    Component.onCompleted: {
+        if (MatusDaemonService.isConnected)
+            MatusDaemonService.send("get_keyboard_locks");
     }
 
     // 2-second grace period after shell startup — Pipewire and FileView report
@@ -245,8 +231,6 @@ Item {
         property bool prevCharging: false
         property int lastThresholdFired: -1
 
-        Component.onCompleted: batteryConn.prevCharging = MatusBatteryService.isCharging
-
         function onIsChargingChanged() {
             if (root.suppressOsd || MatusBatteryService.testActive || !MatusBatteryService.isPresent)
                 return;
@@ -294,6 +278,46 @@ Item {
         }
 
         target: MatusBatteryService
+        Component.onCompleted: batteryConn.prevCharging = MatusBatteryService.isCharging
+    }
+
+    Connections {
+        property bool initialized: false
+
+        function onMessageReceived(type, data) {
+            if (type !== "keyboard_locks" || !data)
+                return;
+
+            const newCaps = data.capsLock ?? false;
+            const newNum = data.numLock ?? false;
+
+            if (initialized) {
+                if (root.capslockOn !== newCaps) {
+                    root.showTextOsd(newCaps ? "shift_lock" : "shift_lock_off", "Caps Lock: " + (newCaps ? "On" : "Off"));
+                    MatusLogger.log("OSD", "Caps lock: " + (newCaps ? "on" : "off"));
+                }
+                if (root.numlockOn !== newNum) {
+                    root.showTextOsd("keyboard_lock", "Num Lock: " + (newNum ? "On" : "Off"));
+                    MatusLogger.log("OSD", "Num lock: " + (newNum ? "on" : "off"));
+                }
+            } else {
+                initialized = true;
+            }
+
+            root.capslockOn = newCaps;
+            root.numlockOn = newNum;
+        }
+
+        target: MatusDaemonService
+    }
+
+    Connections {
+        function onIsConnectedChanged() {
+            if (MatusDaemonService.isConnected)
+                MatusDaemonService.send("get_keyboard_locks");
+        }
+
+        target: MatusDaemonService
     }
 
     // Volume/brightness GlobalShortcuts — volume binds are the PC fallback
@@ -356,28 +380,6 @@ Item {
             MatusDisplayService.setBrightness(newBri);
             root.showOsd("brightness_high", MatusDisplayService.brightness, false);
             MatusLogger.log("OSD", "Brightness down: " + MatusDisplayService.brightness);
-        }
-    }
-
-    GlobalShortcut {
-        appid: "matushell"
-        name: "capslock"
-        description: "Caps lock state"
-        onPressed: {
-            root.capslockOn = !root.capslockOn;
-            root.showTextOsd(root.capslockOn ? "shift_lock" : "shift_lock_off", "Caps Lock: " + (root.capslockOn ? "On" : "Off"));
-            MatusLogger.log("OSD", "Caps lock: " + (root.capslockOn ? "on" : "off"));
-        }
-    }
-
-    GlobalShortcut {
-        appid: "matushell"
-        name: "numlock"
-        description: "Num lock state"
-        onPressed: {
-            root.numlockOn = !root.numlockOn;
-            root.showTextOsd("keyboard_lock", "Num Lock: " + (root.numlockOn ? "On" : "Off"));
-            MatusLogger.log("OSD", "Num lock: " + (root.numlockOn ? "on" : "off"));
         }
     }
 

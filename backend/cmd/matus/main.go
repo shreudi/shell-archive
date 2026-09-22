@@ -15,6 +15,7 @@ import (
 	"matus/internal/cava"
 	"matus/internal/clipboard"
 	"matus/internal/display"
+	"matus/internal/keyboard"
 	"matus/internal/logger"
 	"matus/internal/lyrics"
 	"matus/internal/matugen"
@@ -22,6 +23,7 @@ import (
 	"matus/internal/nightlight"
 	"matus/internal/power"
 	"matus/internal/recorder"
+	"matus/internal/screenshot"
 	"matus/internal/server"
 	"matus/internal/supervisor"
 	"matus/internal/weather"
@@ -468,6 +470,12 @@ func handleRun(args []string) {
 
 	clipboardService := clipboard.New(srv)
 	defer clipboardService.Close()
+
+	keyboardService := keyboard.New(srv)
+	defer keyboardService.Close()
+
+	screenshotService := screenshot.New(srv)
+	defer screenshotService.Close()
 
 	// 8. Setup graceful shutdown for daemon
 	sigChan := make(chan os.Signal, 1)
