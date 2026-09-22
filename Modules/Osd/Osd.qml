@@ -115,7 +115,8 @@ Item {
 
     // Reactive brightness OSD — watches daemon-driven property changes in
     // MatusDisplayService. Covers external changes (laptop ACPI Fn keys,
-    // sysfs inotify, or logind). Dragging CC sliders calls suppressOsd().
+    // sysfs changes polled by the daemon, or logind). Dragging CC sliders
+    // calls suppressOsd().
     Connections {
         function onBrightnessChanged() {
             if (MatusDisplayService._osdSuppressed)

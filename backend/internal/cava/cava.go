@@ -423,8 +423,11 @@ func (s *Service) processFrame(line string) {
 
 	rc := s.refCount
 	shouldBroadcast := rc > 0 && !s.isSilent && (stateChanged || !framesEqual(s.nextScratch, s.prevBroadcast, 0.002))
+	var bars []float64
 	if shouldBroadcast {
 		copy(s.prevBroadcast, s.nextScratch)
+		bars = make([]float64, len(s.nextScratch))
+		copy(bars, s.nextScratch)
 	}
 	s.mu.Unlock()
 
@@ -433,7 +436,7 @@ func (s *Service) processFrame(line string) {
 	}
 
 	if shouldBroadcast && s.srv != nil {
-		s.srv.Broadcast("cava", s.nextScratch)
+		s.srv.Broadcast("cava", bars)
 	}
 }
 

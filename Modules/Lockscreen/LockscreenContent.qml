@@ -15,7 +15,7 @@ Scope {
     property bool isError: false
     property bool isAuthenticating: false
     property string buffer: ""
-    property string userName: Quickshell.env("USER") || "user"
+    property string userName: Quickshell.env("USER") || Quickshell.env("LOGNAME") || "user"
 
     signal unlockFinished
 
