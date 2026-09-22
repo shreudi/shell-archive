@@ -119,8 +119,8 @@ Item {
 
     // --- Listeners ---
     Connections {
-        function onMessageReceived(type, data) {
-            if (type !== "recorder" || !data)
+        function onRecorderReceived(data) {
+            if (!data)
                 return;
 
             root.isRecording = data.recording ?? false;
@@ -129,10 +129,6 @@ Item {
             root.formattedElapsed = data.formattedElapsed || "00:00";
         }
 
-        target: MatusDaemonService
-    }
-
-    Connections {
         function onIsConnectedChanged() {
             if (MatusDaemonService.isConnected)
                 MatusDaemonService.send("get_recorder");

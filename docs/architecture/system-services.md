@@ -37,7 +37,7 @@ Matushell integrates with system services using a clean hybrid model:
 ### 2.3 Display Brightness (`MatusDisplayService`)
 *   **Backend:** Managed by the Go daemon (`internal/display`), communicating via `/tmp/matus.sock`.
 *   **Probing:** Asynchronous multi-tier hardware probe at daemon startup (`asdbctl` → `ddcutil detect` → `/sys/class/backlight`).
-*   **Write Pattern:** QML calls `MatusDaemonService.send("set_brightness", { percent: ... })`. The Go daemon handles channel-debounced DDC/CI writes (500ms debounce) and sysfs writes without blocking QML.
+*   **Write Pattern:** QML calls `MatusDaemonService.send("set_brightness", { percent: ... })`. The Go daemon writes via unprivileged logind D-Bus (`org.freedesktop.login1.Session.SetBrightness`, zero forks), falling back to a direct sysfs write; DDC/CI writes are channel-debounced (500ms). Nothing blocks QML.
 
 ### 2.4 Power Profile & CPU (`MatusPowerProfileService`)
 *   **Backend:** Managed by the Go daemon (`internal/power`) via native system D-Bus (`godbus/dbus`).
@@ -119,7 +119,7 @@ Matushell integrates with system services using a clean hybrid model:
 To prevent duplicate keypresses on laptop media keys (where `XF86Audio*` is handled natively by wireplumber, but brightness `XF86MonBrightness*` is not), the shell uses a split input architecture:
 
 *   **Audio (Reactive):** Do not bind `XF86Audio*` keys in Hyprland. Let wireplumber handle the hardware change. `Osd.qml` watches `MatusAudioService` volume properties and reactively shows the OSD overlay.
-*   **Brightness (Imperative):** Bind brightness keys in Hyprland to triggers that call `MatusDisplayService.setBrightness()` and immediately invoke the OSD.
+*   **Brightness (Reactive):** Bind brightness keys in Hyprland to triggers that call `MatusDisplayService.setBrightness()` only — no direct OSD call. `Osd.qml` watches `MatusDisplayService.brightness` reactively, so the OSD fires from the daemon-driven property change and also covers external changes (ACPI Fn keys, sysfs modifications polled by the daemon, logind).
 *   **Slider Suppression:** Sliders in the Control Center call `suppressOsd()` on the service before modifying values. This suppresses the floating OSD overlay when the user is already looking at the slider.
 *   **Startup Suppression:** A 2-second startup timer suppresses all OSD notifications to prevent false popups while services query initial hardware states.
 

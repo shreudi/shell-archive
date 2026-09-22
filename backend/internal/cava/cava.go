@@ -30,6 +30,9 @@ type Service struct {
 	refCount       int
 	cmd            *exec.Cmd
 	prevData       []float64
+	rawScratch     []float64
+	nextScratch    []float64
+	prevBroadcast  []float64
 	silenceCounter int
 	isSilent       bool
 	active         bool
@@ -50,14 +53,18 @@ func New(srv *server.Server) *Service {
 	configPath := filepath.Join(cacheDir, "cava.conf")
 
 	s := &Service{
-		srv:        srv,
-		configPath: configPath,
-		bars:       32,
-		fps:        60,
-		source:     "auto",
-		isSilent:   true,
-		active:     false,
-		quit:       make(chan struct{}),
+		srv:           srv,
+		configPath:    configPath,
+		bars:          32,
+		fps:           60,
+		source:        "auto",
+		isSilent:      true,
+		active:        false,
+		rawScratch:    make([]float64, 0, 128),
+		nextScratch:   make([]float64, 32),
+		prevData:      make([]float64, 32),
+		prevBroadcast: make([]float64, 32),
+		quit:          make(chan struct{}),
 	}
 
 	s.registerHandlers()
@@ -110,8 +117,13 @@ func (s *Service) registerHandlers() {
 func (s *Service) State() CavaState {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
+	var bars []float64
+	if len(s.prevData) > 0 {
+		bars = make([]float64, len(s.prevData))
+		copy(bars, s.prevData)
+	}
 	return CavaState{
-		Bars:     s.prevData,
+		Bars:     bars,
 		IsSilent: s.isSilent,
 		Active:   s.active,
 	}
@@ -258,7 +270,12 @@ func (s *Service) stop() {
 		s.silenceTimer.Stop()
 		s.silenceTimer = nil
 	}
-	s.prevData = nil
+	for i := range s.prevData {
+		s.prevData[i] = 0
+	}
+	for i := range s.prevBroadcast {
+		s.prevBroadcast[i] = 0
+	}
 	s.isSilent = true
 	s.active = false
 	s.mu.Unlock()
@@ -292,9 +309,21 @@ type ioReader interface {
 	Read(p []byte) (n int, err error)
 }
 
+func framesEqual(a, b []float64, threshold float64) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if math.Abs(a[i]-b[i]) > threshold {
+			return false
+		}
+	}
+	return true
+}
+
 func (s *Service) processFrame(line string) {
-	// Parse semicolon-delimited values (0..1000)
-	var rawValues []float64
+	s.mu.Lock()
+	s.rawScratch = s.rawScratch[:0]
 	acc := 0
 	has := false
 
@@ -309,7 +338,7 @@ func (s *Service) processFrame(line string) {
 				if v > 1.0 {
 					v = 1.0
 				}
-				rawValues = append(rawValues, v)
+				s.rawScratch = append(s.rawScratch, v)
 				acc = 0
 				has = false
 			}
@@ -320,30 +349,35 @@ func (s *Service) processFrame(line string) {
 		if v > 1.0 {
 			v = 1.0
 		}
-		rawValues = append(rawValues, v)
+		s.rawScratch = append(s.rawScratch, v)
 	}
 
-	if len(rawValues) == 0 {
+	if len(s.rawScratch) == 0 {
+		s.mu.Unlock()
 		return
 	}
 
-	s.mu.Lock()
-	prev := s.prevData
-	next := make([]float64, len(rawValues))
-	maxVal := 0.0
+	numBars := len(s.rawScratch)
+	if len(s.nextScratch) != numBars {
+		s.nextScratch = make([]float64, numBars)
+	}
+	if len(s.prevData) != numBars {
+		s.prevData = make([]float64, numBars)
+	}
+	if len(s.prevBroadcast) != numBars {
+		s.prevBroadcast = make([]float64, numBars)
+	}
 
-	hasPrev := len(prev) == len(rawValues)
-	for i, v := range rawValues {
-		val := v
-		if hasPrev {
-			val = prev[i] + (v-prev[i])*smoothFactor
-		}
-		next[i] = math.Round(val*1000) / 1000
+	maxVal := 0.0
+	for i, v := range s.rawScratch {
+		val := s.prevData[i] + (v-s.prevData[i])*smoothFactor
+		rounded := math.Round(val*1000) / 1000
+		s.nextScratch[i] = rounded
 		if val > maxVal {
 			maxVal = val
 		}
 	}
-	s.prevData = next
+	copy(s.prevData, s.nextScratch)
 
 	// Silence detection with 10-frame hysteresis
 	stateChanged := false
@@ -364,7 +398,9 @@ func (s *Service) processFrame(line string) {
 						return
 					}
 					s.active = false
-					state := CavaState{Bars: s.prevData, IsSilent: true, Active: false}
+					bars := make([]float64, len(s.prevData))
+					copy(bars, s.prevData)
+					state := CavaState{Bars: bars, IsSilent: true, Active: false}
 					s.mu.Unlock()
 					if s.srv != nil {
 						s.srv.Broadcast("cava_state", state)
@@ -384,15 +420,23 @@ func (s *Service) processFrame(line string) {
 			}
 		}
 	}
+
 	rc := s.refCount
+	shouldBroadcast := rc > 0 && !s.isSilent && (stateChanged || !framesEqual(s.nextScratch, s.prevBroadcast, 0.002))
+	var bars []float64
+	if shouldBroadcast {
+		copy(s.prevBroadcast, s.nextScratch)
+		bars = make([]float64, len(s.nextScratch))
+		copy(bars, s.nextScratch)
+	}
 	s.mu.Unlock()
 
 	if stateChanged {
 		s.broadcastState()
 	}
 
-	if s.srv != nil && rc > 0 {
-		s.srv.Broadcast("cava", next)
+	if shouldBroadcast && s.srv != nil {
+		s.srv.Broadcast("cava", bars)
 	}
 }
 

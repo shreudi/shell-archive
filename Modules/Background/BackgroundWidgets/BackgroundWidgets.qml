@@ -28,7 +28,7 @@ Variants {
         readonly property bool isPrimary: modelData === Quickshell.screens[0]
         readonly property bool fullscreen: MatusOverlays.isMonitorFullscreen(Hyprland.workspaces.values, monitor ? monitor.name : "")
 
-        visible: !fullscreen
+        visible: !fullscreen && (isPrimary || visLoader.active)
         screen: modelData
         WlrLayershell.layer: WlrLayer.Bottom
         WlrLayershell.namespace: "matushell:bgwidgets"

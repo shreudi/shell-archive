@@ -88,22 +88,18 @@ Item {
     }
 
     Connections {
-        function onMessageReceived(type, data) {
+        function onCavaReceived(data) {
+            if (data)
+                root.cavaData = data;
+        }
+
+        function onCavaStateReceived(data) {
             if (!data)
                 return;
-
-            if (type === "cava") {
-                root.cavaData = data;
-                return;
-            }
-
-            if (type === "cava_state") {
-                root.isSilent = data.isSilent ?? true;
-                root.active = data.active ?? false;
-                if (data.bars && data.bars.length > 0)
-                    root.cavaData = data.bars;
-                return;
-            }
+            root.isSilent = data.isSilent ?? true;
+            root.active = data.active ?? false;
+            if (data.bars && data.bars.length > 0)
+                root.cavaData = data.bars;
         }
 
         target: MatusDaemonService

@@ -48,8 +48,8 @@ Item {
     }
 
     Connections {
-        function onMessageReceived(type, data) {
-            if (type !== "display" || !data)
+        function onDisplayReceived(data) {
+            if (!data)
                 return;
 
             root.available = data.available ?? false;
@@ -58,10 +58,6 @@ Item {
             MatusLogger.log("Bri", "Display state: " + root.brightness + "% (" + root.backend + ")");
         }
 
-        target: MatusDaemonService
-    }
-
-    Connections {
         function onIsConnectedChanged() {
             if (MatusDaemonService.isConnected)
                 MatusDaemonService.send("get_display");

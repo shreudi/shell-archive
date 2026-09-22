@@ -22,3 +22,42 @@ func TestParseDDCBrightness(t *testing.T) {
 		t.Errorf("ParseDDCBrightness() = (%d, %d, %v); want (75, 100, true)", cur, max, ok)
 	}
 }
+
+func TestPercentToRawAndRawToPercent(t *testing.T) {
+	maxBrightness := 255
+
+	tests := []struct {
+		percent int
+		wantRaw int
+	}{
+		{percent: 1, wantRaw: 1},
+		{percent: 0, wantRaw: 1},
+		{percent: 100, wantRaw: 255},
+		{percent: 120, wantRaw: 255},
+		{percent: 50, wantRaw: 128},
+	}
+
+	for _, tt := range tests {
+		raw := PercentToRaw(tt.percent, maxBrightness)
+		if raw != tt.wantRaw {
+			t.Errorf("PercentToRaw(%d, %d) = %d; want %d", tt.percent, maxBrightness, raw, tt.wantRaw)
+		}
+	}
+
+	rawTests := []struct {
+		raw         int
+		wantPercent int
+	}{
+		{raw: 0, wantPercent: 1},
+		{raw: 128, wantPercent: 50},
+		{raw: 255, wantPercent: 100},
+		{raw: 300, wantPercent: 100},
+	}
+
+	for _, tt := range rawTests {
+		pct := RawToPercent(tt.raw, maxBrightness)
+		if pct != tt.wantPercent {
+			t.Errorf("RawToPercent(%d, %d) = %d; want %d", tt.raw, maxBrightness, pct, tt.wantPercent)
+		}
+	}
+}

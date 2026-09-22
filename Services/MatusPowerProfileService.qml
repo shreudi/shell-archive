@@ -36,8 +36,8 @@ Item {
 
     // --- Listeners ---
     Connections {
-        function onMessageReceived(type, data) {
-            if (type !== "power" || !data)
+        function onPowerReceived(data) {
+            if (!data)
                 return;
 
             root.available = data.available ?? false;
@@ -47,10 +47,6 @@ Item {
             MatusLogger.log("Pow", "Power state: " + root.activeProfile + " (" + root.backend + ")");
         }
 
-        target: MatusDaemonService
-    }
-
-    Connections {
         function onIsConnectedChanged() {
             if (MatusDaemonService.isConnected)
                 MatusDaemonService.send("get_power_profile");

@@ -42,6 +42,7 @@ QtObject {
     signal recordRequested(int mode)
     signal recordFullscreenNow
     signal showTextOsd(string icon, string text)
+    signal flushOverlays
 
     // --- Helpers ---
     function isMonitorFullscreen(workspaces, monitorName) {

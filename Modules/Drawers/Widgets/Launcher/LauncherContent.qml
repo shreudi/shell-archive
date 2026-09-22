@@ -134,10 +134,6 @@ Item {
         return false;
     }
 
-    Component.onDestruction: {
-        Quickshell.execDetached(["sh", "-c", "rm -rf /tmp/matushell/cliphist-image/"]);
-    }
-
     // Wide views (e.g. the wallpaper carousel) widen the drawer past the
     // dock-panel default, views without implicitWidth keep the current width.
     implicitWidth: {

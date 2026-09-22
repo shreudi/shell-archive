@@ -2,6 +2,7 @@ package display
 
 import (
 	"bytes"
+	"encoding/binary"
 	"encoding/json"
 	"fmt"
 	"math"
@@ -15,6 +16,9 @@ import (
 	"sync"
 	"time"
 
+	"github.com/godbus/dbus/v5"
+	"golang.org/x/sys/unix"
+
 	"matus/internal/logger"
 	"matus/internal/server"
 )
@@ -23,7 +27,7 @@ var (
 	i2cBusRegex = regexp.MustCompile(`I2C bus:\s*/dev/i2c-([0-9]+)`)
 )
 
-// Service coordinates display brightness probing, debounced DDC writes, and state broadcast.
+// Service coordinates display brightness probing, logind D-Bus / sysfs writes, debounced DDC writes, and state broadcast.
 type Service struct {
 	srv             *server.Server
 	backend         string
@@ -32,17 +36,35 @@ type Service struct {
 	backlightDevice string
 	backlightMax    int
 	ddcBus          string
+	dbusConn        *dbus.Conn
+	stopFd          int
 	mu              sync.RWMutex
 	ddcQueue        chan int
 	quit            chan struct{}
+	closeOnce       sync.Once
 	wg              sync.WaitGroup
 }
 
 // New creates and initializes the Display Service.
 func New(srv *server.Server) *Service {
+	stopFd, err := unix.Eventfd(0, unix.EFD_NONBLOCK|unix.EFD_CLOEXEC)
+	if err != nil {
+		logger.Warnf("Display", "Failed to create stop eventfd: %v", err)
+		stopFd = -1
+	}
+
+	var dbusConn *dbus.Conn
+	if conn, err := dbus.SystemBus(); err == nil {
+		dbusConn = conn
+	} else {
+		logger.Debugf("Display", "System D-Bus unavailable: %v", err)
+	}
+
 	s := &Service{
 		srv:      srv,
 		backend:  "none",
+		dbusConn: dbusConn,
+		stopFd:   stopFd,
 		ddcQueue: make(chan int, 10),
 		quit:     make(chan struct{}),
 	}
@@ -53,13 +75,35 @@ func New(srv *server.Server) *Service {
 	// Probe hardware asynchronously so daemon boot is never delayed
 	go s.probe()
 
+	// Start sysfs inotify and poll watcher for hardware backlight changes
+	s.wg.Add(1)
+	go s.watchSysfsBacklight()
+
 	return s
 }
 
-// Close terminates background workers.
+// Close terminates background workers and D-Bus connections cleanly.
 func (s *Service) Close() {
-	close(s.quit)
-	s.wg.Wait()
+	s.closeOnce.Do(func() {
+		close(s.quit)
+
+		// Wake up polling goroutines via stopFd
+		if s.stopFd >= 0 {
+			var b [8]byte
+			binary.LittleEndian.PutUint64(b[:], 1)
+			_, _ = unix.Write(s.stopFd, b[:])
+		}
+
+		s.wg.Wait()
+
+		if s.stopFd >= 0 {
+			_ = unix.Close(s.stopFd)
+		}
+
+		if s.dbusConn != nil {
+			_ = s.dbusConn.Close()
+		}
+	})
 }
 
 func (s *Service) registerHandlers() {
@@ -127,49 +171,23 @@ func (s *Service) probe() {
 
 			// Read current brightness
 			if vcpOut, err := exec.Command("ddcutil", "-b", bus, "getvcp", "10", "--brief").Output(); err == nil {
-				fields := strings.Fields(string(vcpOut))
-				if len(fields) >= 5 {
-					cur, _ := strconv.Atoi(fields[3])
-					max, _ := strconv.Atoi(fields[4])
-					if max > 0 {
-						pct := int(math.Round(float64(cur) / float64(max) * 100.0))
-						s.mu.Lock()
-						s.available = true
-						s.brightness = pct
-						s.mu.Unlock()
-						logger.Infof("Display", "Probed backend: ddcutil (bus %s, brightness: %d%%)", bus, pct)
-						s.broadcast()
-						return
-					}
+				if cur, max, ok := ParseDDCBrightness(vcpOut); ok {
+					pct := RawToPercent(cur, max)
+					s.mu.Lock()
+					s.available = true
+					s.brightness = pct
+					s.mu.Unlock()
+					logger.Infof("Display", "Probed backend: ddcutil (bus %s, brightness: %d%%)", bus, pct)
+					s.broadcast()
+					return
 				}
 			}
 		}
 	}
 
 	// 3. Try sysfs backlight (laptops / internal displays)
-	backlightDir := "/sys/class/backlight"
-	if entries, err := os.ReadDir(backlightDir); err == nil && len(entries) > 0 {
-		device := entries[0].Name()
-		devPath := filepath.Join(backlightDir, device)
-		maxData, errMax := os.ReadFile(filepath.Join(devPath, "max_brightness"))
-		curData, errCur := os.ReadFile(filepath.Join(devPath, "brightness"))
-		if errMax == nil && errCur == nil {
-			maxVal, _ := strconv.Atoi(strings.TrimSpace(string(maxData)))
-			curVal, _ := strconv.Atoi(strings.TrimSpace(string(curData)))
-			if maxVal > 0 {
-				pct := int(math.Round(float64(curVal) / float64(maxVal) * 100.0))
-				s.mu.Lock()
-				s.backend = "backlight"
-				s.backlightDevice = device
-				s.backlightMax = maxVal
-				s.brightness = pct
-				s.available = true
-				s.mu.Unlock()
-				logger.Infof("Display", "Probed backend: backlight (dev %s, brightness: %d%%)", device, pct)
-				s.broadcast()
-				return
-			}
-		}
+	if s.probeSysfsBacklight() {
+		return
 	}
 
 	s.mu.Lock()
@@ -179,6 +197,60 @@ func (s *Service) probe() {
 	s.mu.Unlock()
 	logger.Infof("Display", "No supported brightness backend found")
 	s.broadcast()
+}
+
+func (s *Service) probeSysfsBacklight() bool {
+	backlightDir := "/sys/class/backlight"
+	entries, err := os.ReadDir(backlightDir)
+	if err != nil || len(entries) == 0 {
+		return false
+	}
+
+	for _, entry := range entries {
+		device := entry.Name()
+		devPath := filepath.Join(backlightDir, device)
+		maxData, errMax := os.ReadFile(filepath.Join(devPath, "max_brightness"))
+		if errMax != nil {
+			continue
+		}
+
+		maxVal, errAtoi := strconv.Atoi(strings.TrimSpace(string(maxData)))
+		if errAtoi != nil || maxVal <= 0 {
+			continue
+		}
+
+		curVal, errCur := readBacklightCurrent(devPath)
+		if errCur != nil {
+			curVal = maxVal
+		}
+
+		pct := RawToPercent(curVal, maxVal)
+		s.mu.Lock()
+		s.backend = "backlight"
+		s.backlightDevice = device
+		s.backlightMax = maxVal
+		s.brightness = pct
+		s.available = true
+		s.mu.Unlock()
+
+		logger.Infof("Display", "Probed backend: backlight (dev %s, max %d, brightness: %d%%)", device, maxVal, pct)
+		s.broadcast()
+		return true
+	}
+
+	return false
+}
+
+func readBacklightCurrent(devPath string) (int, error) {
+	// Prefer actual_brightness if present, otherwise brightness
+	data, err := os.ReadFile(filepath.Join(devPath, "actual_brightness"))
+	if err != nil {
+		data, err = os.ReadFile(filepath.Join(devPath, "brightness"))
+		if err != nil {
+			return 0, err
+		}
+	}
+	return strconv.Atoi(strings.TrimSpace(string(data)))
 }
 
 func (s *Service) startDDCWorker() {
@@ -225,6 +297,8 @@ func (s *Service) SetBrightness(percent int) {
 	}
 	s.brightness = percent
 	backend := s.backend
+	device := s.backlightDevice
+	maxVal := s.backlightMax
 	s.mu.Unlock()
 
 	s.broadcast()
@@ -246,10 +320,181 @@ func (s *Service) SetBrightness(percent int) {
 			s.ddcQueue <- percent
 		}
 	case "backlight":
-		go func() {
-			_ = exec.Command("brightnessctl", "s", fmt.Sprintf("%d%%", percent)).Run()
-		}()
+		go s.setBacklightBrightness(device, maxVal, percent)
 	}
+}
+
+func (s *Service) setBacklightBrightness(device string, maxVal, percent int) {
+	raw := PercentToRaw(percent, maxVal)
+
+	// 1. Primary: logind D-Bus (unprivileged, 0 forks)
+	if s.dbusConn != nil {
+		obj := s.dbusConn.Object("org.freedesktop.login1", "/org/freedesktop/login1/session/auto")
+		call := obj.Call("org.freedesktop.login1.Session.SetBrightness", 0, "backlight", device, uint32(raw))
+		if call.Err == nil {
+			logger.Debugf("Display", "logind SetBrightness(%s, %d) succeeded", device, raw)
+			return
+		}
+		logger.Debugf("Display", "logind SetBrightness failed: %v; falling back to direct write", call.Err)
+	}
+
+	// 2. Secondary: direct sysfs write
+	devPath := filepath.Join("/sys/class/backlight", device, "brightness")
+	if err := os.WriteFile(devPath, []byte(strconv.Itoa(raw)), 0644); err == nil {
+		logger.Debugf("Display", "Direct sysfs write to %s succeeded", devPath)
+		return
+	}
+
+	// 3. Tertiary fallback: brightnessctl
+	if err := exec.Command("brightnessctl", "s", fmt.Sprintf("%d%%", percent)).Run(); err != nil {
+		logger.Warnf("Display", "brightnessctl fallback failed: %v", err)
+	}
+}
+
+func (s *Service) watchSysfsBacklight() {
+	defer s.wg.Done()
+
+	backlightDir := "/sys/class/backlight"
+	inotifyFd, err := unix.InotifyInit1(unix.IN_CLOEXEC | unix.IN_NONBLOCK)
+	if err != nil {
+		logger.Debugf("Display", "Failed to initialize inotify for backlight: %v", err)
+		inotifyFd = -1
+	} else {
+		defer func() {
+			_ = unix.Close(inotifyFd)
+		}()
+		// Watch /sys/class/backlight for creation/removal
+		_, _ = unix.InotifyAddWatch(inotifyFd, backlightDir, unix.IN_CREATE|unix.IN_DELETE|unix.IN_MODIFY)
+	}
+
+	pollFds := []unix.PollFd{}
+	if inotifyFd >= 0 {
+		pollFds = append(pollFds, unix.PollFd{Fd: int32(inotifyFd), Events: unix.POLLIN})
+	}
+	if s.stopFd >= 0 {
+		pollFds = append(pollFds, unix.PollFd{Fd: int32(s.stopFd), Events: unix.POLLIN})
+	}
+
+	buf := make([]byte, 4096)
+	ticker := time.NewTicker(500 * time.Millisecond)
+	defer ticker.Stop()
+
+	for {
+		select {
+		case <-s.quit:
+			return
+		case <-ticker.C:
+			s.checkSysfsBrightnessChange()
+		default:
+		}
+
+		// Wait up to 500ms on inotify or stopFd
+		nEvents, err := unix.Poll(pollFds, 500)
+		if err != nil {
+			if err == unix.EINTR {
+				continue
+			}
+			return
+		}
+
+		if nEvents == 0 {
+			continue
+		}
+
+		// Check stop notification
+		if s.stopFd >= 0 {
+			for _, p := range pollFds {
+				if p.Fd == int32(s.stopFd) && (p.Revents&unix.POLLIN) != 0 {
+					return
+				}
+			}
+		}
+
+		if inotifyFd >= 0 {
+			for _, p := range pollFds {
+				if p.Fd == int32(inotifyFd) && (p.Revents&unix.POLLIN) != 0 {
+					n, err := unix.Read(inotifyFd, buf)
+					if err == nil && n > 0 {
+						s.checkSysfsBrightnessChange()
+					}
+				}
+			}
+		}
+	}
+}
+
+func (s *Service) checkSysfsBrightnessChange() {
+	s.mu.RLock()
+	backend := s.backend
+	device := s.backlightDevice
+	maxVal := s.backlightMax
+	curPct := s.brightness
+	s.mu.RUnlock()
+
+	if backend != "backlight" || device == "" || maxVal <= 0 {
+		// If no backlight device probed yet, check if one appeared
+		if backend == "none" {
+			_ = s.probeSysfsBacklight()
+		}
+		return
+	}
+
+	devPath := filepath.Join("/sys/class/backlight", device)
+	raw, err := readBacklightCurrent(devPath)
+	if err != nil {
+		return
+	}
+
+	newPct := RawToPercent(raw, maxVal)
+	if newPct != curPct {
+		s.mu.Lock()
+		s.brightness = newPct
+		s.mu.Unlock()
+		logger.Debugf("Display", "External backlight change detected on %s: %d%%", device, newPct)
+		s.broadcast()
+	}
+}
+
+// PercentToRaw converts a 1-100 percentage to a raw backlight integer.
+func PercentToRaw(percent, maxBrightness int) int {
+	if maxBrightness <= 0 {
+		return percent
+	}
+	if percent <= 1 {
+		return 1
+	}
+	if percent >= 100 {
+		return maxBrightness
+	}
+	raw := int(math.Round(float64(percent) / 100.0 * float64(maxBrightness)))
+	if raw < 1 {
+		raw = 1
+	}
+	if raw > maxBrightness {
+		raw = maxBrightness
+	}
+	return raw
+}
+
+// RawToPercent converts a raw backlight integer to a 1-100 percentage.
+func RawToPercent(raw, maxBrightness int) int {
+	if maxBrightness <= 0 {
+		return raw
+	}
+	if raw <= 0 {
+		return 1
+	}
+	if raw >= maxBrightness {
+		return 100
+	}
+	pct := int(math.Round(float64(raw) / float64(maxBrightness) * 100.0))
+	if pct < 1 {
+		pct = 1
+	}
+	if pct > 100 {
+		pct = 100
+	}
+	return pct
 }
 
 // ParseDDCDetectBus extracts the I2C bus number from ddcutil detect brief output.

@@ -154,14 +154,23 @@ Item {
         if (testActive)
             MatusLogger.warn("Wx", "Test mode active — weather data is fake");
         if (MatusDaemonService.isConnected)
-            root.fetchWeather();
+            MatusDaemonService.send("get_weather", {
+                "location": MatusConfig.services.weather.location.trim()
+            });
     }
 
     // --- Listeners ---
     Connections {
-        function onMessageReceived(type, data) {
-            if (type !== "weather" || !data)
+        function onWeatherReceived(data) {
+            if (!data)
                 return;
+
+            // Fetch failed or no data yet: the daemon already auto-fetches on get_weather
+            // and retries on its 30-min poller.
+            if (!data.temperature || data.temperature === "" || data.temperature === "--") {
+                root.loading = false;
+                return;
+            }
 
             root.liveTemperature = data.temperature || "--";
             root.liveLocation = data.location || "";
@@ -183,15 +192,11 @@ Item {
             MatusLogger.log("Wx", "Updated: " + root.liveTemperature + " " + root.liveDescription + " @ " + root.liveLocation);
         }
 
-        target: MatusDaemonService
-    }
-
-    Connections {
         function onIsConnectedChanged() {
-            if (MatusDaemonService.isConnected) {
-                MatusDaemonService.send("get_weather");
-                root.fetchWeather();
-            }
+            if (MatusDaemonService.isConnected)
+                MatusDaemonService.send("get_weather", {
+                    "location": MatusConfig.services.weather.location.trim()
+                });
         }
 
         target: MatusDaemonService

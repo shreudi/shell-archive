@@ -20,24 +20,8 @@ Item {
     property real diskTotalGb: 0
     property real diskUsedGb: 0
 
-    // Rolling usage histories (0-60 samples)
-    readonly property int historySize: 60
-    property var cpuHistory: []
-    property var memHistory: []
-    property var tempHistory: []
-    property var diskHistory: []
-
     // --- Local State ---
     readonly property bool isPopoutOpen: MatusOverlays.activeOverlay !== null && MatusOverlays.activeOverlay.toggleWidgetId === "systemMonitor"
-
-    // Ring-buffer push: newest sample last, capped at historySize.
-    function pushHistory(array, value) {
-        var next = array.slice();
-        next.push(value);
-        if (next.length > root.historySize)
-            next.shift();
-        return next;
-    }
 
     // --- Bindings & Listeners ---
     onIsPopoutOpenChanged: {
@@ -51,29 +35,25 @@ Item {
     }
 
     Connections {
-        function onMessageReceived(type, data) {
-            if (type !== "metrics" || !data)
+        function onMetricsReceived(data) {
+            if (!data)
                 return;
 
             if (data.cpu) {
                 root.cpuUsage = data.cpu.usage ?? 0;
                 root.cpuTemp = data.cpu.temp ?? 0;
-                root.cpuHistory = root.pushHistory(root.cpuHistory, root.cpuUsage);
-                root.tempHistory = root.pushHistory(root.tempHistory, root.cpuTemp);
             }
 
             if (data.memory) {
                 root.memUsage = data.memory.usage ?? 0;
                 root.memUsedMb = data.memory.usedMb ?? 0;
                 root.memTotalMb = data.memory.totalMb ?? 0;
-                root.memHistory = root.pushHistory(root.memHistory, root.memUsage);
             }
 
             if (data.disk) {
                 root.diskUsage = data.disk.usage ?? 0;
                 root.diskUsedGb = data.disk.usedGb ?? 0;
                 root.diskTotalGb = data.disk.totalGb ?? 0;
-                root.diskHistory = root.pushHistory(root.diskHistory, root.diskUsage);
             }
         }
 

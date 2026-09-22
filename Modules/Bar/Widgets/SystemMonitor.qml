@@ -48,7 +48,7 @@ MouseArea {
 
     // Resource monitor slots — rings plus optional percentage readouts.
     // The disk ring was retired when GPU metrics landed; MatusResourceService
-    // still tracks diskUsage/diskHistory for a future revival.
+    // still tracks diskUsage for a future revival.
     RowLayout {
         id: slotsRow
 

@@ -48,7 +48,7 @@ Item {
         const query = filterText.toLowerCase().trim();
 
         if (query.length === 0) {
-            filteredEmojis = EmojiDB.data;
+            filteredEmojis = EmojiDB.data.slice(0, root.maxResults);
         } else {
             // Early-bailout loop — cap results to keep filtering off the QML thread.
             const results = [];

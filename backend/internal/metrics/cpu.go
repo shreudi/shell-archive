@@ -1,13 +1,34 @@
 package metrics
 
 import (
-	"bufio"
+	"bytes"
 	"os"
 	"path/filepath"
-	"strconv"
 	"strings"
 	"sync"
 )
+
+// scanNextUint parses the next unsigned integer in b starting at *pos, skipping leading spaces/tabs.
+func scanNextUint(b []byte, pos *int) (uint64, bool) {
+	n := len(b)
+	i := *pos
+	for i < n && (b[i] == ' ' || b[i] == '\t') {
+		i++
+	}
+	if i >= n || b[i] == '\n' {
+		*pos = i
+		return 0, false
+	}
+	var val uint64
+	hasDigits := false
+	for i < n && b[i] >= '0' && b[i] <= '9' {
+		val = val*10 + uint64(b[i]-'0')
+		hasDigits = true
+		i++
+	}
+	*pos = i
+	return val, hasDigits
+}
 
 // CPUData contains instantaneous CPU usage and package temperature.
 type CPUData struct {
@@ -21,6 +42,7 @@ type CPUCollector struct {
 	lastTotal uint64
 	hwmonPath string
 	tempFile  string
+	buf       [1024]byte
 	mu        sync.Mutex
 }
 
@@ -125,29 +147,29 @@ func (c *CPUCollector) sampleUsage() int {
 	if err != nil {
 		return 0
 	}
-	defer file.Close()
-
-	scanner := bufio.NewScanner(file)
-	if !scanner.Scan() {
+	n, err := file.Read(c.buf[:])
+	_ = file.Close()
+	if err != nil || n <= 0 {
 		return 0
 	}
 
-	line := scanner.Text()
-	fields := strings.Fields(line)
-	if len(fields) < 8 || fields[0] != "cpu" {
+	data := c.buf[:n]
+	if !bytes.HasPrefix(data, []byte("cpu ")) && !bytes.HasPrefix(data, []byte("cpu\t")) {
 		return 0
 	}
 
-	var user, nice, sys, idle, iowait, irq, softirq, steal uint64
-	user, _ = strconv.ParseUint(fields[1], 10, 64)
-	nice, _ = strconv.ParseUint(fields[2], 10, 64)
-	sys, _ = strconv.ParseUint(fields[3], 10, 64)
-	idle, _ = strconv.ParseUint(fields[4], 10, 64)
-	iowait, _ = strconv.ParseUint(fields[5], 10, 64)
-	irq, _ = strconv.ParseUint(fields[6], 10, 64)
-	softirq, _ = strconv.ParseUint(fields[7], 10, 64)
-	if len(fields) > 8 {
-		steal, _ = strconv.ParseUint(fields[8], 10, 64)
+	pos := 3
+	user, ok1 := scanNextUint(data, &pos)
+	nice, ok2 := scanNextUint(data, &pos)
+	sys, ok3 := scanNextUint(data, &pos)
+	idle, ok4 := scanNextUint(data, &pos)
+	iowait, ok5 := scanNextUint(data, &pos)
+	irq, ok6 := scanNextUint(data, &pos)
+	softirq, ok7 := scanNextUint(data, &pos)
+	steal, _ := scanNextUint(data, &pos)
+
+	if !ok1 || !ok2 || !ok3 || !ok4 || !ok5 || !ok6 || !ok7 {
+		return 0
 	}
 
 	totalIdle := idle + iowait
@@ -188,21 +210,26 @@ func (c *CPUCollector) sampleTemp() int {
 		}
 	}
 
-	data, err := os.ReadFile(c.tempFile)
+	file, err := os.Open(c.tempFile)
 	if err != nil {
-		// Re-probe on error in case hwmon index shifted
 		c.probeHwmon()
 		if c.tempFile == "" {
 			return 0
 		}
-		data, err = os.ReadFile(c.tempFile)
+		file, err = os.Open(c.tempFile)
 		if err != nil {
 			return 0
 		}
 	}
+	n, err := file.Read(c.buf[:64])
+	_ = file.Close()
+	if err != nil || n <= 0 {
+		return 0
+	}
 
-	milliDeg, err := strconv.ParseInt(strings.TrimSpace(string(data)), 10, 64)
-	if err != nil {
+	pos := 0
+	milliDeg, ok := scanNextUint(c.buf[:n], &pos)
+	if !ok {
 		return 0
 	}
 

@@ -1,10 +1,8 @@
 package metrics
 
 import (
-	"bufio"
+	"bytes"
 	"os"
-	"strconv"
-	"strings"
 	"sync"
 	"time"
 )
@@ -24,6 +22,7 @@ type NetworkCollector struct {
 	lastTime  time.Time
 	downTotal float64
 	upTotal   float64
+	buf       [4096]byte
 	mu        sync.Mutex
 }
 
@@ -44,39 +43,67 @@ func (n *NetworkCollector) Sample() NetData {
 	if err != nil {
 		return NetData{}
 	}
-	defer file.Close()
+	readBytes, err := file.Read(n.buf[:])
+	_ = file.Close()
+	if err != nil || readBytes <= 0 {
+		return NetData{}
+	}
 
+	data := n.buf[:readBytes]
 	var rxTotal, txTotal float64
-	scanner := bufio.NewScanner(file)
-
 	lineNum := 0
-	for scanner.Scan() {
+
+	for len(data) > 0 {
+		lineEnd := bytes.IndexByte(data, '\n')
+		var line []byte
+		if lineEnd >= 0 {
+			line = data[:lineEnd]
+			data = data[lineEnd+1:]
+		} else {
+			line = data
+			data = nil
+		}
+
 		lineNum++
 		if lineNum <= 2 {
 			continue // Skip headers
 		}
 
-		line := scanner.Text()
-		colonIdx := strings.Index(line, ":")
+		colonIdx := bytes.IndexByte(line, ':')
 		if colonIdx < 0 {
 			continue
 		}
 
-		iface := strings.TrimSpace(line[:colonIdx])
-		if iface == "lo" {
+		iface := bytes.TrimSpace(line[:colonIdx])
+		if bytes.Equal(iface, []byte("lo")) {
 			continue
 		}
 
-		fields := strings.Fields(line[colonIdx+1:])
-		if len(fields) < 9 {
+		pos := colonIdx + 1
+		rx, okRx := scanNextUint(line, &pos)
+		if !okRx {
 			continue
 		}
 
-		rx, _ := strconv.ParseFloat(fields[0], 64)
-		tx, _ := strconv.ParseFloat(fields[8], 64)
+		// Skip 7 intermediate fields (packets, errs, drop, fifo, frame, compressed, multicast)
+		okSkip := true
+		for i := 0; i < 7; i++ {
+			if _, ok := scanNextUint(line, &pos); !ok {
+				okSkip = false
+				break
+			}
+		}
+		if !okSkip {
+			continue
+		}
 
-		rxTotal += rx
-		txTotal += tx
+		tx, okTx := scanNextUint(line, &pos)
+		if !okTx {
+			continue
+		}
+
+		rxTotal += float64(rx)
+		txTotal += float64(tx)
 	}
 
 	now := time.Now()
