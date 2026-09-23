@@ -143,20 +143,17 @@ Item {
 
     function pauseTimer() {
         root.timerPaused = true;
-        root._lastTick = 0;
     }
 
     function resumeTimer() {
         root.timerPaused = false;
-        root._lastTick = 0;
     }
 
     // Full reset unlike resumeTimer — restarts the countdown from the full timeout
     function restartTimer() {
         root.popup = true;
         root.remainingTime = root.effectiveTimeout;
-        if (!root.timerPaused)
-            root.resumeTimer();
+        root.timerPaused = false;
     }
 
     onPopupChanged: {
@@ -177,25 +174,6 @@ Item {
     Component.onCompleted: {
         cacheNotificationImage();
         MatusLogger.log("Notif", "New notification: " + root.summary + " from " + root.displayAppName);
-    }
-
-    Timer {
-        id: expireTimer
-
-        interval: 100
-        repeat: true
-        running: root.popup && !root.closed && root.effectiveTimeout > 0 && !root.timerPaused
-        onTriggered: {
-            var now = Date.now();
-            var delta = root._lastTick > 0 ? now - root._lastTick : interval;
-            root._lastTick = now;
-            root.remainingTime -= delta;
-            if (root.remainingTime <= 0) {
-                root.remainingTime = 0;
-                root.popup = false;
-                root.popupExpired();
-            }
-        }
     }
 
     // Property mirroring is handled by the bindings above; only handlers with

@@ -137,85 +137,92 @@ Rectangle {
         }
 
         // Scrollable network list
-        MatusFadeFlickable {
-            id: networksFlickable
+        ListView {
+            id: networksList
 
-            visible: !root.showEthernet
+            visible: !root.showEthernet && MatusNetworkService.wifiEnabled
             Layout.fillWidth: true
             Layout.fillHeight: true
-            contentWidth: width
-            contentHeight: networksColumn.implicitHeight
-            interactive: contentHeight > height
+            clip: true
             boundsBehavior: Flickable.StopAtBounds
-            fadeTop: false
+            spacing: Theming.spacingSm
+            model: MatusNetworkService.wifiNetworks
+            layer.enabled: count > 0
+            layer.effect: MatusFadeEffect {
+                view: networksList
+                fadeTop: false
+            }
 
-            Column {
-                id: networksColumn
+            delegate: NetworkDeviceRow {
+                required property var model
+                required property int index
 
-                width: parent.width
-                spacing: Theming.spacingSm
+                width: ListView.view.width
+                ssid: model.ssid ?? ""
+                signal: model.signal ?? 0
+                secured: model.secured ?? false
+                enterprise: model.enterprise ?? false
+                saved: model.saved ?? false
+                connected: model.connected ?? false
+                index: index
+                isLast: index === networksList.count - 1
+                isConnected: connected || ssid === MatusNetworkService.currentWifiSSID
+                isConnectingNetwork: MatusNetworkService.isConnecting && ssid === MatusNetworkService.connectingSSID
+                canConnect: !isConnected && !MatusNetworkService.isConnecting
 
-                // Wi-Fi off placeholder with cookie animation
-                Item {
-                    visible: !MatusNetworkService.wifiEnabled
-                    width: parent.width
-                    height: visible ? networksFlickable.height : 0
-
-                    MaterialStateCookie {
-                        id: offCookie
-
-                        opacity: MatusNetworkService.wifiEnabled ? 0 : 1
-                        shapePreset: MaterialStateCookie.ShapePreset.Cookie6Sided
-                        contentMode: MaterialStateCookie.ContentMode.IconAndText
-                        iconName: "signal_wifi_off"
-                        labelText: "Wi-Fi off"
-                        verticalCenterOffset: -Theming.spacingSm // move slightly up
-
-                        Behavior on opacity {
-                            MatusAnim {
-                                type: MatusAnim.SlowEffects
-                            }
-                        }
-                    }
+                onConnectRequested: {
+                    MatusLogger.log("NetDetail", "Connect: " + ssid);
+                    if (enterprise && !saved)
+                        root.showEnterprisePopup(ssid);
+                    else if (secured && !saved)
+                        root.showPasswordPopup(ssid, "");
+                    else
+                        MatusNetworkService.connectToWifi(ssid);
                 }
-
-                // Networks list repeater
-                Repeater {
-                    id: networkRepeater
-
-                    model: MatusNetworkService.wifiEnabled ? MatusNetworkService.wifiNetworks : null
-
-                    delegate: NetworkDeviceRow {
-                        isLast: index === networkRepeater.count - 1
-                        isConnected: ssid === MatusNetworkService.currentWifiSSID
-                        isConnectingNetwork: MatusNetworkService.isConnecting && ssid === MatusNetworkService.connectingSSID
-                        canConnect: !isConnected && !MatusNetworkService.isConnecting
-
-                        onConnectRequested: {
-                            MatusLogger.log("NetDetail", "Connect: " + ssid);
-                            if (enterprise && !saved)
-                                root.showEnterprisePopup(ssid);
-                            else if (secured && !saved)
-                                root.showPasswordPopup(ssid, "");
-                            else
-                                MatusNetworkService.connectToWifi(ssid);
-                        }
-                        onDisconnectRequested: {
-                            MatusLogger.log("NetDetail", "Disconnect: " + ssid);
-                            MatusNetworkService.disconnectWifi();
-                        }
-                        onForgetRequested: {
-                            confirmPopup.show("Forget Network?", ssid, "This device will not connect to this network automatically.", "Forget");
-                        }
-                    }
+                onDisconnectRequested: {
+                    MatusLogger.log("NetDetail", "Disconnect: " + ssid);
+                    MatusNetworkService.disconnectWifi();
                 }
+                onForgetRequested: {
+                    confirmPopup.show("Forget Network?", ssid, "This device will not connect to this network automatically.", "Forget");
+                }
+            }
 
-                // Bottom cap: closes the rounded container when the connected
-                // network's full-pill radius would float without a bottom closure,
-                // and serves as the "no results" placeholder when no networks found.
-                DeviceListCap {
-                    visible: MatusNetworkService.wifiEnabled && ((!MatusNetworkService.isScanning && root.scanStarted && networkRepeater.count === 0) || (networkRepeater.count === 1 && MatusNetworkService.wifiConnected))
-                    text: networkRepeater.count === 0 ? "No networks found" : "No other networks found"
+            // Bottom cap: closes the rounded container when only 1 connected network is present
+            footer: DeviceListCap {
+                width: networksList.width
+                visible: networksList.count === 1 && MatusNetworkService.wifiConnected
+                text: "No other networks found"
+            }
+        }
+
+        // Empty state cap when scan finished and no networks found
+        DeviceListCap {
+            visible: !root.showEthernet && MatusNetworkService.wifiEnabled && !MatusNetworkService.isScanning && root.scanStarted && networksList.count === 0
+            Layout.fillWidth: true
+            text: "No networks found"
+        }
+
+        // Wi-Fi off placeholder with cookie animation
+        Item {
+            visible: !root.showEthernet && !MatusNetworkService.wifiEnabled
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+
+            MaterialStateCookie {
+                id: offCookie
+
+                opacity: MatusNetworkService.wifiEnabled ? 0 : 1
+                shapePreset: MaterialStateCookie.ShapePreset.Cookie6Sided
+                contentMode: MaterialStateCookie.ContentMode.IconAndText
+                iconName: "signal_wifi_off"
+                labelText: "Wi-Fi off"
+                verticalCenterOffset: -Theming.spacingSm // move slightly up
+
+                Behavior on opacity {
+                    MatusAnim {
+                        type: MatusAnim.SlowEffects
+                    }
                 }
             }
         }
