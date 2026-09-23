@@ -495,8 +495,8 @@ func (s *Service) PickColor(req PickColorRequest) (*ColorPickedData, error) {
 }
 
 func samplePixel(buf *ShmBuffer, format uint32, yInverted bool, x, y int) (r, g, b uint8, err error) {
-	if buf == nil || len(buf.Data()) == 0 {
-		return 0, 0, 0, fmt.Errorf("empty buffer")
+	if buf == nil || buf.Width <= 0 || buf.Height <= 0 || buf.Stride <= 0 || len(buf.Data()) == 0 {
+		return 0, 0, 0, fmt.Errorf("invalid or empty buffer")
 	}
 
 	if x < 0 {
@@ -518,7 +518,7 @@ func samplePixel(buf *ShmBuffer, format uint32, yInverted bool, x, y int) (r, g,
 
 	off := srcY*buf.Stride + x*4
 	data := buf.Data()
-	if off+4 > len(data) {
+	if off < 0 || off+4 > len(data) {
 		return 0, 0, 0, fmt.Errorf("offset out of bounds: %d (buf len %d)", off, len(data))
 	}
 

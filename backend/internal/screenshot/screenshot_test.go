@@ -146,4 +146,10 @@ func TestSamplePixel(t *testing.T) {
 	if err != nil {
 		t.Errorf("samplePixel clamping failed: %v", err)
 	}
+
+	// Test invalid/zero buffer dimensions
+	zeroBuf := &ShmBuffer{Width: 0, Height: 0, Stride: 0}
+	if _, _, _, err := samplePixel(zeroBuf, formatARGB8888, false, 0, 0); err == nil {
+		t.Errorf("Expected error for zero buffer dimensions, got nil")
+	}
 }
