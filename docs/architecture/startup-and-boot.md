@@ -37,11 +37,11 @@ Behavior on revealOpacity {
 Used by `ShellWindow` (`Modules/UnifiedShell/ShellWindow.qml`).
 
 ### 2.2 Visible-gate (surface only reserves exclusive zone)
-Use for invisible space-reservation windows. A hidden layer surface reserves NO exclusive zone, so gating `visible` until ready prevents the compositor from reserving default-config space then jumping to saved space (visible tiling reflow).
+Use for invisible space-reservation windows. A hidden layer surface reserves NO exclusive zone, so gating `visible` until ready prevents the compositor from reserving default-config space then jumping to saved space (visible tiling reflow). Additionally, unmapping empty reservation windows (`exclusiveZone <= 0`) avoids unnecessary layer-shell surfaces:
 ```qml
-visible: MatusOverlays.shellReady
+visible: MatusOverlays.shellReady && !screenScope.fullscreenDisabled && exclusiveZone > 0
 ```
-Used by all 4 `ReservationWindows` (`ReservationWindows.qml:45,66,87,105`).
+Used by all 4 `ReservationWindows` (`ReservationWindows.qml`).
 
 > **Rule:** opacity-gate if the surface must pre-register; visible-gate if it only reserves space.
 
@@ -70,7 +70,10 @@ The `Wallpaper` PanelWindow uses `color: "black"` (`WallpaperContent.qml:81`) fo
 
 ## 5. Service Boot Anchoring
 
-Services are `pragma Singleton`, instantiated on first reference. Most are pulled in naturally by always-loaded modules (Audio/Display via `Osd.qml`, Weather/CPU/Memory via bar widgets, NightLight via `ThemeToggle.qml`). The rest — services whose only hosting panels are destroy-on-close (Network, Bluetooth, Mpris, Battery, PowerProfile, Idle) — are force-referenced in one place: `Services/MatusStartService.qml`, instantiated from `shell.qml:21`. Without it they'd load only on first panel open, too late for idle inhibition, battery polling, or mpris state. Add new boot-critical services there, not as scattered property bindings on `ShellRoot`.
+Services are `pragma Singleton`, instantiated on first reference.
+- **Daemon Socket Gateway:** `MatusDaemonService` establishes connection to `$XDG_RUNTIME_DIR/matus.sock` (fallback `/tmp/matus.sock`) on startup.
+- **Naturally Loaded:** Audio/Display via `Osd.qml`, Weather/CPU/Memory via bar widgets, NightLight via `ThemeToggle.qml`.
+- **Anchored via `MatusStartService.qml`:** Services whose only hosting panels are destroy-on-close or warm loaders (Network, Bluetooth, Mpris, Battery, PowerProfile, Idle, Display, Face, System, Gpu) are force-referenced in `Services/MatusStartService.qml`, instantiated from `shell.qml:21`. Without it they'd load only on first panel open, too late for idle inhibition, battery polling, or pre-warming GPU detection. Add new boot-critical services there, not as scattered property bindings on `ShellRoot`.
 
 This does NOT conflict with the "no central boot coordinator" anti-pattern below — that concerns *surface reveal* gating, not service instantiation.
 

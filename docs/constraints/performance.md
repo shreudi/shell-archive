@@ -60,13 +60,13 @@ Every process spawn blocks the main thread.
 
 Use reactive APIs instead of spawning shell tools on intervals:
 
-| System Target | Native Quickshell API (Preferred) | Command / Polling (Prohibited) |
+| System Target | Native / Daemon API (Preferred) | Command / Polling (Prohibited) |
 |---|---|---|
 | **Audio State** | `Quickshell.Services.Pipewire` | Polling `wpctl` / `wireplumber` |
 | **Battery State** | `Quickshell.Services.UPower` | Reading `/sys/class/power_supply` |
 | **Clock / Time** | `Quickshell.SystemClock` | Running `date` / `new Date()` + Timer |
 | **Idle Monitor** | `Quickshell.Wayland.IdleMonitor` | Polling idle timers |
-| **Backlight** | `FileView` + `watchChanges` (inotify) | Polling `brightnessctl` |
+| **Backlight** | Go Daemon Socket (`logind` D-Bus / sysfs) | Spawning `brightnessctl` subprocesses |
 
 ---
 
@@ -81,7 +81,7 @@ Use reactive APIs instead of spawning shell tools on intervals:
 
 ### 6.1 Array Assignment Freeze (`list<var>` vs `var`)
 *   **Pattern:** Pre-compile massive static JSON datasets (like the 3,500+ emoji database) into JavaScript files marked with `.pragma library`. This parses them exactly once at startup.
-*   **Rule:** Never assign a large JavaScript array (whether from a `.pragma library` or dynamically parsed from a `Process` like `cliphist`) into a strictly-typed `list<var>` property. QML will deeply iterate and wrap every single item inside a QML wrapper on assignment, freezing the UI. Always use a generic `property var` reference instead:
+*   **Rule:** Never assign a large JavaScript array (whether from a `.pragma library` or dynamically parsed from a daemon socket payload like `cliphist`) into a strictly-typed `list<var>` property. QML will deeply iterate and wrap every single item inside a QML wrapper on assignment, freezing the UI. Always use a generic `property var` reference instead:
 ```qml
 // WRONG: O(N) deep QML wrapping, freezes engine
 property list<var> entries: []
@@ -162,9 +162,9 @@ Continuous UI events (slider drags) can flood system backends. Decide between li
 |---|---|---|
 | **Theming (Fonts, radius)** | **Live** | Interactive feedback is necessary; visual changes are fast. |
 | **Pipewire Volume** | **Live** | Sub-millisecond IPC writes are safe. |
-| **brightnessctl (sysfs)** | **Live** | Kernel writes are immediate and non-blocking. |
-| **hyprsunset (Gamma)** | **Release-Only** | Each write kills and restarts a process client. |
-| **ddcutil (Monitors)** | **Release-Only** | I2C writes take up to 100ms. |
+| **Backlight (logind D-Bus)** | **Live** | In-memory D-Bus writes via Go daemon are non-blocking. |
+| **Night Light (Go Daemon)** | **Release-Only** | Daemon smoothly transitions target Kelvin temperature. |
+| **ddcutil (Monitors)** | **Release-Only** | I2C writes take up to 100ms; Go daemon channel-debounces writes (500ms). |
 | **Idle Timeout Slider** | **Release-Only** | Recreates Wayland listeners; rapid writes crash the compositor. |
 
 *   *Implementation:* Set `updateOnRelease: true` on `MatusSliderRow` to only fire the update signal when the slider is released.

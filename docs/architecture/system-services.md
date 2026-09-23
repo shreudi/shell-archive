@@ -1,9 +1,9 @@
 # System Services Integration Architecture
-`Keywords: services, API, Pipewire, Bluetooth, UPower, Battery, Network, Daemon, Go, socket, IPC, wallpaper, matugen, weather, lyrics, display, powerprofiles, cava, recorder, nightlight`
+`Keywords: services, API, Pipewire, Bluetooth, UPower, Battery, Network, Daemon, Go, socket, IPC, wallpaper, matugen, weather, lyrics, display, powerprofiles, cava, recorder, nightlight, screencopy, keyboard_locks, cliphist, colorpicker`
 
 Matushell integrates with system services using a clean hybrid model:
 1. **Native Quickshell C++ APIs** for Wayland protocols, Pipewire audio, UPower battery, and BlueZ Bluetooth.
-2. **Go Backend Daemon (`matus`)** over `/tmp/matus.sock` for metrics polling, I2C/DDC bus access, HTTP fetching, heavy JSON parsing, Matugen worker pools, and process lifecycle supervision.
+2. **Go Backend Daemon (`matus`)** over `$XDG_RUNTIME_DIR/matus.sock` (fallback `/tmp/matus.sock`) for metrics polling, I2C/DDC bus access, HTTP fetching, heavy JSON parsing, Matugen worker pools, hardware listeners, and process lifecycle supervision.
 
 ---
 
@@ -11,9 +11,9 @@ Matushell integrates with system services using a clean hybrid model:
 
 ```
 1. Quickshell API    → Direct, reactive property bindings (Pipewire, UPower, BlueZ, Wayland)
-2. Go Daemon Socket  → Streaming metrics, hardware supervision, networking, worker pools (/tmp/matus.sock)
+2. Go Daemon Socket  → Streaming metrics, hardware supervision, networking, worker pools ($XDG_RUNTIME_DIR/matus.sock)
 3. FileView          → Passive inotify watching of persistent disk state (colors.json, uptime)
-4. Process (One-shot)→ Rare standalone helper CLI invocations (e.g. bluetoothctl pair, hyprpicker)
+4. Process (One-shot)→ Rare standalone helper CLI invocations (e.g. bluetoothctl pair, yad)
 5. JavaScript Logic  → UI mapping, layout calculations, and timestamp synchronization
 ```
 
@@ -106,12 +106,24 @@ Matushell integrates with system services using a clean hybrid model:
 *   **Backend:** Supervised by the Go daemon (`internal/cava`).
 *   **Features:** Supervises `cava` child process, performs silence hysteresis filtering (10-frame threshold), and streams downsampled bar data over socket only while audio is active.
 
-### 2.17 Clipboard Watcher (`backend/internal/clipboard`)
-*   **Backend:** Supervised by the Go daemon (`internal/clipboard`).
-*   **Features:** Watches Wayland clipboard image updates via `wl-paste --type image --watch matus clipnotify`, deduplicates hashes, respects ScreenSnip suppression lock, saves previews to `/tmp/matushell/clipboard-notif/`, and dispatches notification toasts.
+### 2.17 Clipboard Management & Watcher (`backend/internal/clipboard`)
+*   **Backend:** Managed by the Go daemon (`internal/clipboard`).
+*   **History & Decoding:** `get_clipboard_history`, `delete_clipboard_entry`, and `wipe_clipboard` actions delegate `cliphist` enumeration, entry deletion, and fast in-memory image decoding directly to the Go daemon over socket (zero QML subshell forks or awk pipelines).
+*   **Image Notifications:** Supervises `wl-paste --type image --watch matus clipnotify`, deduplicates hashes, respects ScreenSnip suppression lock, writes cached previews to `/tmp/matushell/clipboard-notif/`, and dispatches notification toasts.
 
 ### 2.18 Game Mode (`MatusGamemodeService`)
 *   **Backend:** Coordinates shell states (DND, idle inhibit, shell-on-fullscreen, CAVA, wallpaper) plus one-shot `hyprctl eval` spawns that apply Hyprland overrides via `hl.config({...})`. Restore is a single `hyprctl reload`.
+
+### 2.19 Screen Snipper & Screencopy (`backend/internal/screenshot`)
+*   **Backend:** Native Wayland `zwlr_screencopy_manager_v1` protocol client implemented directly in Go.
+*   **Architecture:** Uses POSIX shared memory (`memfd`) buffers and in-memory strided row blitting to crop regions in `<1ms`, encoding straight to PNG and copying to the Wayland clipboard in memory. Completely replaces legacy `grim -t ppm` disk dumps and `magick` subshell forks.
+
+### 2.20 Hardware Keyboard Locks (`backend/internal/keyboard`)
+*   **Backend:** Linux `evdev` (`/dev/input/event*`) hardware listener with `/sys/class/leds` inotify fallback.
+*   **Architecture:** Broadcasts authoritative `keyboard_locks` frames (`capsLock`, `numLock`, `scrollLock`) immediately on boot and on every hardware LED state transition, eliminating boot subshells and blind boolean toggling in QML.
+
+### 2.21 Screen Color Picker (`backend/internal/screenshot` & `Modules/AreaPicker/ColorPicker`)
+*   **Backend:** 1-pixel region screencopy via Go daemon socket (`pick_color`) paired with the `loupe.frag` magnifier shader. Replaces standalone `hyprpicker` process invocations.
 
 ---
 
@@ -120,6 +132,7 @@ To prevent duplicate keypresses on laptop media keys (where `XF86Audio*` is hand
 
 *   **Audio (Reactive):** Do not bind `XF86Audio*` keys in Hyprland. Let wireplumber handle the hardware change. `Osd.qml` watches `MatusAudioService` volume properties and reactively shows the OSD overlay.
 *   **Brightness (Reactive):** Bind brightness keys in Hyprland to triggers that call `MatusDisplayService.setBrightness()` only — no direct OSD call. `Osd.qml` watches `MatusDisplayService.brightness` reactively, so the OSD fires from the daemon-driven property change and also covers external changes (ACPI Fn keys, sysfs modifications polled by the daemon, logind).
+*   **Keyboard Locks (Reactive):** Caps Lock and Num Lock OSD notifications bind directly to `MatusDaemonService`'s `keyboardLocksReceived` signal. The daemon's `evdev` watcher guarantees state accuracy across hotplugged keyboards, VM window switches, and compositor shortcuts without local boolean state guessing.
 *   **Slider Suppression:** Sliders in the Control Center call `suppressOsd()` on the service before modifying values. This suppresses the floating OSD overlay when the user is already looking at the slider.
 *   **Startup Suppression:** A 2-second startup timer suppresses all OSD notifications to prevent false popups while services query initial hardware states.
 
@@ -146,9 +159,11 @@ To prevent duplicate keypresses on laptop media keys (where `XF86Audio*` is hand
 | Generate Wallpaper Thumbnail | **Go Daemon Socket** | `MatusDaemonService.send("ensure_thumb", { path })` |
 | Generate Color Palette | **Go Daemon Socket** | `MatusDaemonService.send("recolor", ...)` |
 | Watch Clipboard Images | **Go Daemon** | Supervised `wl-paste --watch` in Go daemon |
+| Retrieve Clipboard History | **Go Daemon Socket** | `MatusDaemonService.send("get_clipboard_history")` |
+| Capture Screen Snip | **Go Daemon / Screencopy** | `MatusDaemonService.send("snip_region", ...)` (`zwlr_screencopy_manager_v1`) |
+| Read Keyboard Lock State | **Go Daemon Socket** | `Connections { target: MatusDaemonService; function onKeyboardLocksReceived(data) ... }` |
+| Pick Screen Color | **Go Daemon / Screencopy** | `MatusDaemonService.send("pick_color", ...)` or `ColorPickerOverlay` |
 | Read Battery State | **UPower API** | `UPower.displayDevice.percentage` |
 | Display Clock / Date | **SystemClock API** | `SystemClock { precision: SystemClock.Seconds }` |
-| Retrieve Clipboard History | **Process (One-shot)** | `Process { command: ["cliphist", "list"] }` |
 | Evaluate Math (Launcher) | **Process (One-shot)** | `Process { command: ["qalc", "-t", expr] }` (300ms debounced) |
-| Pick Screen Color | **Process (One-shot)** | `Process { command: ["hyprpicker", "-a"] }` |
 | Pick Wallpaper Folder | **Process (One-shot)** | `MatusYadService.pick({ directory: true }, cb)` |
