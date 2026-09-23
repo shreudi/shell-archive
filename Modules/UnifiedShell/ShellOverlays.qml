@@ -222,6 +222,7 @@ Item {
 
         function onFlushOverlays() {
             root.flushWarmLoaders();
+            gc();
         }
 
         target: MatusOverlays
@@ -231,15 +232,19 @@ Item {
     Connections {
         function onSleepRequested() {
             root.flushWarmLoaders();
+            gc();
         }
 
         function onLockRequested() {
             root.flushWarmLoaders();
+            gc();
         }
 
         function onScreenIsOffChanged() {
-            if (MatusIdleService.screenIsOff)
+            if (MatusIdleService.screenIsOff) {
                 root.flushWarmLoaders();
+                gc();
+            }
         }
 
         target: MatusIdleService
