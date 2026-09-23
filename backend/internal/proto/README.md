@@ -11,12 +11,9 @@ backend/internal/proto/
 ├── README.md               # Architecture and maintenance documentation
 ├── generate.go             # go:generate directives for all protocols
 ├── xml/                    # Source Wayland protocol XML specifications
-│   ├── wlr-screencopy-unstable-v1.xml
-│   └── wlr-gamma-control-unstable-v1.xml
-├── wlr_screencopy/         # Generated ZwlrScreencopyManagerV1 bindings
-│   └── screencopy.go
-└── wlr_gamma_control/      # Generated ZwlrGammaControlManagerV1 bindings
-    └── gamma_control.go
+│   └── wlr-screencopy-unstable-v1.xml
+└── wlr_screencopy/         # Generated ZwlrScreencopyManagerV1 bindings
+    └── screencopy.go
 ```
 
 ---

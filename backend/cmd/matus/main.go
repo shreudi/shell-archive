@@ -116,8 +116,8 @@ Run 'matus <command> --help' for details on a specific command.
 `, version)
 }
 
-func printRunHelp() {
-	fmt.Print(`Usage:
+var helpMessages = map[string]string{
+	"run": `Usage:
   matus run [options] [-- qs-args...]
 
 Start daemon socket server and supervise Quickshell.
@@ -127,13 +127,10 @@ Options:
   -v, --verbose, --debug      Enable verbose diagnostic logging
   -q, --quiet                 Quiet mode (log errors only)
       --log-times             Include microsecond timestamps in log output
-  -s, --socket <path>         Custom Unix socket path (default: /tmp/matus.sock)
+  -s, --socket <path>         Custom Unix socket path (default: $XDG_RUNTIME_DIR/matus.sock)
       --no-qs                 Run daemon server only without launching Quickshell
-`)
-}
-
-func printLogsHelp() {
-	fmt.Print(`Usage:
+`,
+	"logs": `Usage:
   matus logs [options]
 
 View or stream matus daemon log output.
@@ -144,22 +141,16 @@ Options:
   -o, --old           View logs from the previous daemon session (matus.log.old)
   -c, --clear         Truncate and clear the log file
   -p, --path          Print absolute path to the log file
-`)
-}
-
-func printKillHelp() {
-	fmt.Print(`Usage:
+`,
+	"kill": `Usage:
   matus kill [options]
 
 Stop running matus daemon and Quickshell processes.
 
 Options:
   -f, --force         Send SIGKILL if process does not exit gracefully
-`)
-}
-
-func printShellHelp() {
-	fmt.Print(`Usage:
+`,
+	"shell": `Usage:
   matus shell                         List registered IPC targets from running Quickshell
   matus shell <target> <method> [args]Invoke an IPC method directly
 
@@ -170,11 +161,8 @@ Available IPC Targets:
   • dnd         enable, disable, toggle, status, isEnabled
   • keepawake   enable, disable, toggle, status, isEnabled
   • cava        enable, disable, toggle, status, isEnabled
-`)
-}
-
-func printWallpaperHelp() {
-	fmt.Print(`Usage:
+`,
+	"wallpaper": `Usage:
   matus wallpaper <command> [args...]
 
 Commands:
@@ -193,11 +181,8 @@ Examples:
   matus wallpaper preview ~/Pictures/wall.png# Preview colors without applying
   matus wallpaper stop-preview               # Cancel preview
   matus wallpaper toggle                     # Toggle wallpaper visibility
-`)
-}
-
-func printThemeHelp() {
-	fmt.Print(`Usage:
+`,
+	"theme": `Usage:
   matus theme <command> [args...]
 
 Commands:
@@ -215,13 +200,28 @@ Examples:
   matus theme scheme expressive          # 'scheme-' prefix is optional
   matus theme schemes                    # List available scheme types
   matus theme toggle                     # Switch between dark and light
-`)
+`,
 }
 
-func printToggleHelp(target string) {
-	fmt.Printf(`Usage:
-  matus %s <enable|disable|toggle|status>
-`, target)
+func printHelp(topic string) {
+	switch topic {
+	case "wp":
+		topic = "wallpaper"
+	case "log":
+		topic = "logs"
+	case "stop":
+		topic = "kill"
+	case "ipc":
+		topic = "shell"
+	case "dnd", "gamemode", "keepawake", "cava":
+		fmt.Printf("Usage:\n  matus %s <enable|disable|toggle|status>\n", topic)
+		return
+	}
+	if msg, ok := helpMessages[topic]; ok {
+		fmt.Print(msg)
+	} else {
+		printUsage()
+	}
 }
 
 func isHelpFlag(arg string) bool {
@@ -263,7 +263,7 @@ func main() {
 		fmt.Printf("matus %s\n", version)
 	case "help", "-h", "--help":
 		if len(os.Args) > 2 {
-			dispatchHelp(os.Args[2])
+			printHelp(os.Args[2])
 		} else {
 			printUsage()
 		}
@@ -274,30 +274,9 @@ func main() {
 	}
 }
 
-func dispatchHelp(subcmd string) {
-	switch subcmd {
-	case "run":
-		printRunHelp()
-	case "kill", "stop":
-		printKillHelp()
-	case "logs", "log":
-		printLogsHelp()
-	case "shell", "ipc":
-		printShellHelp()
-	case "wallpaper", "wp":
-		printWallpaperHelp()
-	case "theme":
-		printThemeHelp()
-	case "dnd", "gamemode", "keepawake", "cava":
-		printToggleHelp(subcmd)
-	default:
-		printUsage()
-	}
-}
-
 func handleRun(args []string) {
 	if len(args) > 0 && isHelpFlag(args[0]) {
-		printRunHelp()
+		printHelp("run")
 		return
 	}
 
@@ -321,7 +300,7 @@ func handleRun(args []string) {
 			qsArgs = append(qsArgs, args[i+1:]...)
 			break
 		} else if isHelpFlag(arg) {
-			printRunHelp()
+			printHelp("run")
 			return
 		} else if arg == "-v" || arg == "--verbose" || arg == "--debug" {
 			verbose = true
@@ -504,7 +483,7 @@ func handleRun(args []string) {
 
 func handleLogs(args []string) {
 	if len(args) > 0 && isHelpFlag(args[0]) {
-		printLogsHelp()
+		printHelp("logs")
 		return
 	}
 
@@ -615,7 +594,7 @@ func handleLogs(args []string) {
 
 func handleKill(args []string) {
 	if len(args) > 0 && isHelpFlag(args[0]) {
-		printKillHelp()
+		printHelp("kill")
 		return
 	}
 
@@ -726,7 +705,7 @@ func handleShell(args []string) {
 		out, err := runQuickshellIpc("show")
 		if err != nil {
 			fmt.Printf("Quickshell is not currently running.\n\n")
-			printShellHelp()
+			printHelp("shell")
 			return
 		}
 		fmt.Print(string(out))
@@ -734,7 +713,7 @@ func handleShell(args []string) {
 	}
 
 	if isHelpFlag(args[0]) {
-		printShellHelp()
+		printHelp("shell")
 		return
 	}
 
@@ -764,7 +743,7 @@ func handleShell(args []string) {
 
 func handleWallpaper(args []string) {
 	if len(args) > 0 && isHelpFlag(args[0]) {
-		printWallpaperHelp()
+		printHelp("wallpaper")
 		return
 	}
 
@@ -834,7 +813,7 @@ func handleWallpaper(args []string) {
 
 func handleTheme(args []string) {
 	if len(args) > 0 && isHelpFlag(args[0]) {
-		printThemeHelp()
+		printHelp("theme")
 		return
 	}
 
@@ -916,7 +895,7 @@ func handleTheme(args []string) {
 
 func handleToggleTarget(target string, args []string) {
 	if len(args) > 0 && isHelpFlag(args[0]) {
-		printToggleHelp(target)
+		printHelp(target)
 		return
 	}
 

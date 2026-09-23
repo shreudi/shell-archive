@@ -22,30 +22,19 @@ import (
 	"matus/internal/server"
 )
 
-func getClipDir() string {
-	if runtimeDir := os.Getenv("XDG_RUNTIME_DIR"); runtimeDir != "" {
-		return filepath.Join(runtimeDir, "matushell", "clipboard-notif")
+func runtimePath(subpaths ...string) string {
+	base := os.Getenv("XDG_RUNTIME_DIR")
+	if base == "" {
+		base = filepath.Join(os.TempDir(), fmt.Sprintf("matushell-%d", os.Getuid()))
 	}
-	return filepath.Join(os.TempDir(), fmt.Sprintf("matushell-%d", os.Getuid()), "clipboard-notif")
+	elem := append([]string{base, "matushell"}, subpaths...)
+	return filepath.Join(elem...)
 }
 
-func getClipImageDir() string {
-	if runtimeDir := os.Getenv("XDG_RUNTIME_DIR"); runtimeDir != "" {
-		return filepath.Join(runtimeDir, "matushell", "cliphist-image")
-	}
-	return filepath.Join(os.TempDir(), fmt.Sprintf("matushell-%d", os.Getuid()), "cliphist-image")
-}
-
-func getLockFile() string {
-	if runtimeDir := os.Getenv("XDG_RUNTIME_DIR"); runtimeDir != "" {
-		return filepath.Join(runtimeDir, "matushell", "snip", ".suppress_clipboard_notif")
-	}
-	return filepath.Join(os.TempDir(), fmt.Sprintf("matushell-%d", os.Getuid()), "snip", ".suppress_clipboard_notif")
-}
-
-func getLastHashFile() string {
-	return filepath.Join(getClipDir(), ".last_hash")
-}
+func getClipDir() string      { return runtimePath("clipboard-notif") }
+func getClipImageDir() string { return runtimePath("cliphist-image") }
+func getLockFile() string     { return runtimePath("snip", ".suppress_clipboard_notif") }
+func getLastHashFile() string { return runtimePath("clipboard-notif", ".last_hash") }
 
 const (
 	maxClips = 10
@@ -386,17 +375,16 @@ func DecodeImage(id int, imageType string) (string, string, error) {
 
 // ExtForMime maps an image MIME string to a clean file extension.
 func ExtForMime(mime string) string {
-	lower := strings.ToLower(mime)
-	if strings.Contains(lower, "jpeg") || strings.Contains(lower, "jpg") {
+	switch {
+	case strings.Contains(mime, "jpeg") || strings.Contains(mime, "jpg"):
 		return "jpg"
-	}
-	if strings.Contains(lower, "webp") {
+	case strings.Contains(mime, "webp"):
 		return "webp"
-	}
-	if strings.Contains(lower, "gif") {
+	case strings.Contains(mime, "gif"):
 		return "gif"
+	default:
+		return "png"
 	}
-	return "png"
 }
 
 func scanDecodedImages(dir string) map[int]string {

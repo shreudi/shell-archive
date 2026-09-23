@@ -83,27 +83,19 @@ Item {
     }
 
     // --- Internal Functions ---
-    function parseTime(str) {
-        var parts = str.split(":");
-        return parts.length === 2 ? parseInt(parts[0]) * 60 + parseInt(parts[1]) : NaN;
+    function parseTime(str, fallback) {
+        var parts = (str || "").split(":");
+        return parts.length === 2 ? parseInt(parts[0]) * 60 + parseInt(parts[1]) : fallback;
     }
 
     function determineMode() {
         var now = new Date();
         var nowMins = now.getHours() * 60 + now.getMinutes();
         var auto = MatusConfig.services.nightLight.autoSchedule;
-        var nightMins = root.parseTime(auto ? MatusWeatherService.sunset : MatusConfig.services.nightLight.nightTime);
-        var dayMins = root.parseTime(auto ? MatusWeatherService.sunrise : MatusConfig.services.nightLight.dayTime);
+        var nightMins = root.parseTime(auto ? MatusWeatherService.sunset : MatusConfig.services.nightLight.nightTime, 1080);
+        var dayMins = root.parseTime(auto ? MatusWeatherService.sunrise : MatusConfig.services.nightLight.dayTime, 360);
 
-        if (isNaN(nightMins))
-            nightMins = 18 * 60;
-        if (isNaN(dayMins))
-            dayMins = 6 * 60;
-
-        if (nightMins >= dayMins)
-            return (nowMins >= nightMins || nowMins < dayMins) ? "night" : "day";
-        else
-            return (nowMins >= nightMins && nowMins < dayMins) ? "night" : "day";
+        return (nightMins >= dayMins) ? (nowMins >= nightMins || nowMins < dayMins ? "night" : "day") : (nowMins >= nightMins && nowMins < dayMins ? "night" : "day");
     }
 
     function getTargetTemp() {

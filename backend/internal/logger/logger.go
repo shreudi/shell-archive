@@ -3,7 +3,6 @@ package logger
 import (
 	"fmt"
 	"io"
-	"log"
 	"os"
 	"sync"
 	"time"
@@ -44,11 +43,6 @@ func SetLogTimes(enabled bool) {
 	mu.Lock()
 	defer mu.Unlock()
 	logTimes = enabled
-	if enabled {
-		log.SetFlags(log.Ldate | log.Ltime | log.Lmicroseconds)
-	} else {
-		log.SetFlags(0)
-	}
 }
 
 // SetOutput changes destination writer (default os.Stderr).
@@ -56,7 +50,6 @@ func SetOutput(w io.Writer) {
 	mu.Lock()
 	defer mu.Unlock()
 	out = w
-	log.SetOutput(w)
 }
 
 func logMessage(lvl Level, tag, format string, args ...any) {

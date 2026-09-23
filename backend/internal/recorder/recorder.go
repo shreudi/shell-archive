@@ -99,13 +99,10 @@ func (s *Service) registerHandlers() {
 
 // FormatElapsed converts seconds to HH:MM:SS or MM:SS string.
 func FormatElapsed(total int) string {
-	hrs := total / 3600
-	mins := (total % 3600) / 60
-	secs := total % 60
-	if hrs > 0 {
-		return fmt.Sprintf("%02d:%02d:%02d", hrs, mins, secs)
+	if total >= 3600 {
+		return fmt.Sprintf("%02d:%02d:%02d", total/3600, (total%3600)/60, total%60)
 	}
-	return fmt.Sprintf("%02d:%02d", mins, secs)
+	return fmt.Sprintf("%02d:%02d", total/60, total%60)
 }
 
 // Data returns a snapshot of recorder status.
