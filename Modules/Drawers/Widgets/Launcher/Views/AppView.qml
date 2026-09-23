@@ -228,6 +228,7 @@ Item {
                 source: row.iconSource
                 sourceSize.width: Theming.iconSizeXl
                 sourceSize.height: Theming.iconSizeXl
+                asynchronous: true
                 visible: source !== ""
                 Layout.alignment: Qt.AlignVCenter
             }

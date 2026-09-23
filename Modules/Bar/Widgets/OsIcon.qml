@@ -72,6 +72,7 @@ MouseArea {
             visible: MatusConfig.appearance.osIconMode === "custom" && MatusConfig.appearance.osIconPath !== ""
             source: root.resolvedIconPath
             fillMode: Image.PreserveAspectFit
+            asynchronous: true
             sourceSize: Qt.size(root.iconSize * 2, root.iconSize * 2)
             layer.enabled: MatusConfig.appearance.osIconTint
             layer.effect: TintEffect {}

@@ -594,6 +594,7 @@ Item {
                             source: itemRoot.imageSrc
                             sourceSize: Qt.size(Theming.iconCircleSize * 2, Theming.iconCircleSize * 2)
                             radius: parent.radius
+                            cache: false
                         }
                     }
                 }

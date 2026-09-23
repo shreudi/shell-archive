@@ -336,6 +336,7 @@ Item {
                     source: visible ? ("file://" + root.clipImageDir + "/" + clipDelegate.modelData.id + "." + clipDelegate.imageExt) : ""
                     fillMode: Image.PreserveAspectFit
                     asynchronous: true
+                    cache: false
                     sourceSize.height: height * 2
                     Layout.fillWidth: true
                     Layout.preferredHeight: visible ? parent.height - Theming.spacingMd * 2 : 0

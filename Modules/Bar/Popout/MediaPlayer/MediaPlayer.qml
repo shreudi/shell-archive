@@ -99,6 +99,7 @@ Item {
                     sourceSize.height: 300
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
+                    cache: false
                     visible: false
                 }
 

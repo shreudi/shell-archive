@@ -281,6 +281,7 @@ Variants {
         // Async decode is mandatory — layers swap on every carousel step, and a
         // synchronous full-res decode stalls the whole QML thread.
         asynchronous: true
+        cache: false
         opacity: 0
         onStatusChanged: {
             if (status === Image.Error && source !== fallbackSource)

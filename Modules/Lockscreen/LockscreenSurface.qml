@@ -276,6 +276,7 @@ WlSessionLockSurface {
                                 asynchronous: true
                                 smooth: true
                                 mipmap: true
+                                sourceSize: Qt.size(412, 412)
                                 cache: false
                                 source: MatusFaceService.faceUrl
                             }

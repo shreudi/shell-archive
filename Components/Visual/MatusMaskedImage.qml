@@ -10,6 +10,7 @@ Item {
     // --- Public API ---
     property alias source: image.source
     property alias sourceSize: image.sourceSize
+    property alias cache: image.cache
     property int margins: 0
     property real radius: 0
 

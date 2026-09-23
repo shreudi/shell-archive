@@ -185,6 +185,7 @@ PanelWindow {
 
                         anchors.fill: parent
                         source: (root.cropPath !== "" && root.snipEpoch > 0 && (root.previewOpen || root.isHiding)) ? "file://" + root.cropPath + "?t=" + root.snipEpoch : ""
+                        sourceSize: Qt.size(root.previewW * 2, root.previewH * 2)
                         cache: false
                         asynchronous: true // dont block UI thread
                         fillMode: Image.PreserveAspectCrop
