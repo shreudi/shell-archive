@@ -27,7 +27,7 @@ func runtimePath(subpaths ...string) string {
 	if base == "" {
 		// Matches the QML fallback (ClipboardView.qml clipImageDir); see
 		// screenshot.DefaultSnipDir for why there is no uid suffix.
-		base = filepath.Join("/tmp", "matushell")
+		base = "/tmp"
 	}
 	elem := append([]string{base, "matushell"}, subpaths...)
 	return filepath.Join(elem...)

@@ -108,7 +108,7 @@ Item {
         Rectangle {
             anchors.fill: parent
             color: Theming.withAlpha(Theming.scrim, Theming.opacityScrim * root.openProgress)
-            visible: opacity > 0
+            visible: root.openProgress > 0
 
             MouseArea {
                 anchors.fill: parent

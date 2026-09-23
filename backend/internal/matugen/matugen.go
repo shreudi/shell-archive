@@ -620,11 +620,16 @@ func (s *Service) loadIndexes() {
 
 func (s *Service) saveIndexes() {
 	s.indexesMu.RLock()
-	cache := SourceIndexesCache{
-		Version: 1,
-		Indexes: s.indexes,
+	indexes := make(map[string]int, len(s.indexes))
+	for k, v := range s.indexes {
+		indexes[k] = v
 	}
 	s.indexesMu.RUnlock()
+
+	cache := SourceIndexesCache{
+		Version: 1,
+		Indexes: indexes,
+	}
 
 	_ = writeAtomicJSON(s.indexesPath, cache)
 }
@@ -634,10 +639,15 @@ func (s *Service) broadcastIndexes() {
 		return
 	}
 	s.indexesMu.RLock()
-	s.srv.Broadcast("source_indexes", map[string]any{
-		"indexes": s.indexes,
-	})
+	indexes := make(map[string]int, len(s.indexes))
+	for k, v := range s.indexes {
+		indexes[k] = v
+	}
 	s.indexesMu.RUnlock()
+
+	s.srv.Broadcast("source_indexes", map[string]any{
+		"indexes": indexes,
+	})
 }
 
 func (s *Service) parseMatugenRaw(output []byte) (*Palette, error) {

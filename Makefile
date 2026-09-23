@@ -47,4 +47,6 @@ qml-fmt:
 qml-lint:
 	./scripts/dev/check.sh
 
+qml-check: qml-lint
+
 qml-all: qml-fmt qml-lint

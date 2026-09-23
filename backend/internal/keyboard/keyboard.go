@@ -90,13 +90,6 @@ func (s *Service) Close() {
 			_, _ = unix.Write(s.stopFd, b[:])
 		}
 
-		s.mu.Lock()
-		for _, f := range s.devices {
-			_ = f.Close()
-		}
-		s.devices = make(map[string]*os.File)
-		s.mu.Unlock()
-
 		s.wg.Wait()
 
 		if s.stopFd >= 0 {
@@ -308,7 +301,8 @@ func (s *Service) scanAndMonitorEvdev() {
 			continue
 		}
 
-		if err := unix.SetNonblock(int(f.Fd()), true); err != nil {
+		fd := int(f.Fd())
+		if err := unix.SetNonblock(fd, true); err != nil {
 			_ = f.Close()
 			s.mu.Lock()
 			delete(s.devicePaths, devPath)
@@ -328,12 +322,11 @@ func (s *Service) scanAndMonitorEvdev() {
 		s.wg.Add(1)
 		s.mu.Unlock()
 
-		go s.monitorDevice(devPath, f)
+		go s.monitorDevice(devPath, f, fd)
 	}
 }
 
-func (s *Service) monitorDevice(devPath string, f *os.File) {
-	fd := int(f.Fd())
+func (s *Service) monitorDevice(devPath string, f *os.File, fd int) {
 	defer func() {
 		_ = f.Close()
 		s.mu.Lock()
@@ -410,8 +403,12 @@ func (s *Service) monitorDevice(devPath string, f *os.File) {
 					s.mu.RUnlock()
 					s.updateCapsLock(next)
 					go func() {
-						time.Sleep(30 * time.Millisecond)
-						s.refreshLockStates()
+						select {
+						case <-s.quit:
+							return
+						case <-time.After(30 * time.Millisecond):
+							s.refreshLockStates()
+						}
 					}()
 				case keyNumlock:
 					s.mu.RLock()
@@ -419,8 +416,12 @@ func (s *Service) monitorDevice(devPath string, f *os.File) {
 					s.mu.RUnlock()
 					s.updateNumLock(next)
 					go func() {
-						time.Sleep(30 * time.Millisecond)
-						s.refreshLockStates()
+						select {
+						case <-s.quit:
+							return
+						case <-time.After(30 * time.Millisecond):
+							s.refreshLockStates()
+						}
 					}()
 				}
 			} else if evType == evLedType {

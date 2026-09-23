@@ -147,6 +147,12 @@ func (s *Service) registerHandlers() {
 }
 
 func (s *Service) ensureConnected() error {
+	select {
+	case <-s.quit:
+		return fmt.Errorf("service closed")
+	default:
+	}
+
 	if s.display != nil && s.screencopy != nil && s.shm != nil {
 		return nil
 	}

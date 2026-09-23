@@ -115,7 +115,10 @@ func (s *Service) registerHandlers() {
 
 	s.srv.RegisterHandler("get_lyrics_map", func(client net.Conn, raw []byte) error {
 		s.mapMu.RLock()
-		m := s.lyricsMap
+		m := make(map[string]LyricsPref, len(s.lyricsMap))
+		for k, v := range s.lyricsMap {
+			m[k] = v
+		}
 		s.mapMu.RUnlock()
 		return s.srv.Reply(client, "lyrics_map", m)
 	})

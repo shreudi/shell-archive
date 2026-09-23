@@ -161,10 +161,9 @@ Item {
             }
         }
 
-        if (newIdx !== -1) {
-            root.lastSearchedIdx = newIdx;
-            if (newIdx !== currentIndex)
-                root.currentIndex = newIdx;
+        if (newIdx !== root.currentIndex) {
+            root.currentIndex = newIdx;
+            root.lastSearchedIdx = Math.max(0, newIdx);
         }
     }
 

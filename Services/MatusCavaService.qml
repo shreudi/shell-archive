@@ -28,18 +28,16 @@ Item {
 
     // --- Public Functions ---
     function retain() {
-        if (!root.enabled)
-            return;
         root.retainedCount++;
-        MatusDaemonService.send("cava_retain");
+        if (root.enabled)
+            MatusDaemonService.send("cava_retain");
     }
 
     function release() {
-        if (!root.enabled)
-            return;
         if (root.retainedCount > 0)
             root.retainedCount--;
-        MatusDaemonService.send("cava_release");
+        if (root.enabled)
+            MatusDaemonService.send("cava_release");
     }
 
     function configure() {
