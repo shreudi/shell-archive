@@ -179,3 +179,15 @@ Continuous rendering at 60 Hz (such as audio visualisers) will overwhelm the sin
 *   **Pattern (Zero-Allocation Parser & Frame Suppression):** High-frequency stream parsers (like Cava) must never use `String.split()`, `Array.map()`, or `.push()` inside `SplitParser.onRead` (creates thousands of transient objects per second in Qt V4 engine). Parse character codes in place (`charCodeAt`) into a reused scratch buffer, and perform a frame-equality check (`framesEqual`) to skip property reassignment when levels are unchanged.
 *   **Rule (Silence Auto-Sleep):** Deactivate visualiser loaders after 3–5 seconds of silence, tearing down shader and texture resources until audio resumes.
 
+---
+
+## 12. RAM & VRAM Optimization Guards
+
+*   **Rule (Universal `sourceSize` Bounding):** Never instantiate `Image` without `sourceSize` (or constrained layout bounds). Unbounded `Image` instances decode at native image resolutions into 32-bit RGBA buffers (33+ MB per 4K image). Always constrain with `sourceSize: Qt.size(Math.round(width * Screen.devicePixelRatio), Math.round(height * Screen.devicePixelRatio))` or explicit token sizing.
+*   **Rule (`cache: false` on Transient/Dynamic Images):** For dynamic image URLs (album art, screen snip thumbnails, clipboard images, downloaded wallpapers, user avatar), set `cache: false` to prevent retention in Qt's global texture cache.
+*   **Rule (Selective Warm Loaders & Inactivity Eviction):** Warm loaders (`retainOnClose: true`) must use `inactivityInterval` (default 5 minutes) to automatically flush inactive component trees from heap memory.
+*   **Rule (Macro-Only `gc()`):** Never call `gc()` in hot rendering or user interaction paths. Only invoke `gc()` on macro lifecycle transitions (screen sleep, session lock, modal hub destruction) after flushing loaders.
+*   **Rule (List Virtualization over Repeater):** Scanned or dynamic dataset views (networks, Bluetooth, history) must use virtualized `ListView` rather than `Repeater` to avoid bulk item tree allocation.
+*   **Rule (Single-Timer Merging):** Merge high-frequency per-item timers (e.g. notification popup countdowns) into a single centralized service timer that only ticks while active items exist.
+
+
