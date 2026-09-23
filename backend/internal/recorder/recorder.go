@@ -26,6 +26,7 @@ const (
 type Service struct {
 	srv            *server.Server
 	recording      bool
+	stopping       bool
 	paused         bool
 	elapsedSeconds int
 	stageFile      string
@@ -124,7 +125,7 @@ func (s *Service) broadcast() {
 // Start launches gpu-screen-recorder with the requested parameters.
 func (s *Service) Start(req StartRequest) {
 	s.mu.Lock()
-	if s.recording {
+	if s.recording || s.stopping {
 		s.mu.Unlock()
 		return
 	}
@@ -228,6 +229,7 @@ func (s *Service) Start(req StartRequest) {
 		if crashed {
 			s.recording = false
 			s.paused = false
+			s.stopping = true
 		}
 		s.mu.Unlock()
 		ticker.Stop()
@@ -238,6 +240,12 @@ func (s *Service) Start(req StartRequest) {
 		}
 		logger.Warnf("Recorder", "gpu-screen-recorder exited unexpectedly: %v", err)
 		s.finalize()
+
+		s.mu.Lock()
+		s.stopping = false
+		s.cmd = nil
+		s.mu.Unlock()
+
 		s.broadcast()
 	}()
 }
@@ -259,7 +267,7 @@ func (s *Service) TogglePause() {
 // Stop terminates recording gracefully with SIGINT and moves finalized file.
 func (s *Service) Stop() {
 	s.mu.Lock()
-	if !s.recording || s.cmd == nil || s.cmd.Process == nil {
+	if !s.recording || s.stopping || s.cmd == nil || s.cmd.Process == nil {
 		s.mu.Unlock()
 		return
 	}
@@ -267,6 +275,7 @@ func (s *Service) Stop() {
 	cmd := s.cmd
 	exited := s.exited
 	s.recording = false
+	s.stopping = true
 	s.paused = false
 	s.mu.Unlock()
 
@@ -287,6 +296,11 @@ func (s *Service) Stop() {
 	}
 
 	s.finalize()
+
+	s.mu.Lock()
+	s.stopping = false
+	s.cmd = nil
+	s.mu.Unlock()
 }
 
 // finalize moves the staged recording to its final destination, if any.
