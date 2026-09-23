@@ -54,12 +54,12 @@ HubPageBase {
                     anchors.fill: parent
                     radius: Theming.radiusLg
                     visible: false
-                    layer.enabled: true
+                    layer.enabled: previewContainer.visible && MatusConfig.wallpaper.enabled
                 }
 
                 Item {
                     anchors.fill: parent
-                    layer.enabled: true
+                    layer.enabled: previewContainer.visible && MatusConfig.wallpaper.enabled
                     layer.effect: MultiEffect {
                         maskEnabled: true
                         maskSource: previewMask
@@ -72,6 +72,8 @@ HubPageBase {
                         visible: MatusConfig.wallpaper.enabled
                         opacity: MatusConfig.wallpaper.enabled ? 1.0 : 0.0
                         source: "file://" + MatusWallpaperService.resolvedPath()
+                        sourceSize: Qt.size(1040, 584)
+                        cache: false
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
                         scale: previewHover.hovered && visible ? 1.04 : 1.0

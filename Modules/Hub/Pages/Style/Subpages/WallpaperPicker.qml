@@ -327,14 +327,14 @@ HubPageBase {
                                         anchors.fill: parent
                                         radius: thumb.radius
                                         visible: false
-                                        layer.enabled: true
+                                        layer.enabled: wpDelegate.visible && thumbImage.status === Image.Ready
                                     }
 
                                     Item {
                                         id: thumbImageLayer
 
                                         anchors.fill: parent
-                                        layer.enabled: true
+                                        layer.enabled: wpDelegate.visible && thumbImage.status === Image.Ready
                                         layer.effect: MultiEffect {
                                             maskEnabled: true
                                             maskSource: thumbMask

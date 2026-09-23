@@ -105,6 +105,7 @@ Item {
                     sourceSize: Qt.size(240, 240)
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
+                    cache: false
                     layer.enabled: status === Image.Ready
                     layer.effect: MultiEffect {
                         maskEnabled: true

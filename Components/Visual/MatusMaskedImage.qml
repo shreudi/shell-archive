@@ -1,50 +1,51 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
+import Quickshell.Widgets
+import qs.Core
 
-// Image clipped to a rounded shape via MultiEffect mask
-Item {
+// Image clipped to a rounded shape via native ClippingRectangle (zero FBO allocation)
+// Supports optional background color and fallback icon when image is absent or loading.
+ClippingRectangle {
     id: root
 
     // --- Public API ---
     property alias source: image.source
     property alias sourceSize: image.sourceSize
+    property alias cache: image.cache
+    property alias fillMode: image.fillMode
+    property alias status: image.status
+    property alias asynchronous: image.asynchronous
+    property alias smooth: image.smooth
+    property alias mipmap: image.mipmap
     property int margins: 0
-    property real radius: 0
 
-    implicitWidth: image.implicitWidth
-    implicitHeight: image.implicitHeight
+    property string fallbackIcon: ""
+    property color fallbackIconColor: Theming.surfaceOn
+    property real fallbackIconSize: Theming.iconSize
+    property int fallbackIconFill: 1
 
-    Rectangle {
-        id: mask
+    color: "transparent"
+    clip: true
+
+    Image {
+        id: image
 
         anchors.fill: parent
-        radius: root.radius
-        visible: false
-        layer.enabled: root.visible && image.status === Image.Ready
+        anchors.margins: root.margins
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: true
+        smooth: true
+        mipmap: true
+        visible: status === Image.Ready
     }
 
-    Item {
-        anchors.fill: parent
-        layer.enabled: root.visible && image.status === Image.Ready
-        layer.smooth: true
-
-        layer.effect: MultiEffect {
-            maskEnabled: true
-            maskSource: mask
-            maskThresholdMin: 0.5
-            maskSpreadAtMin: 1.0
-        }
-
-        Image {
-            id: image
-
-            anchors.fill: parent
-            anchors.margins: root.margins
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-            smooth: true
-        }
+    MatusIcon {
+        anchors.centerIn: parent
+        text: root.fallbackIcon
+        color: root.fallbackIconColor
+        font.pixelSize: root.fallbackIconSize
+        fill: root.fallbackIconFill
+        visible: root.fallbackIcon !== "" && image.status !== Image.Ready
     }
 }

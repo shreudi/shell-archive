@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Widgets
 import qs.Core
 import qs.Services
 import qs.Components.Animations
@@ -68,41 +67,22 @@ Rectangle {
 
         // Profile picture with circular clip
         Item {
-            width: Theming.iconCircleSize * 1.2
-            height: Theming.iconCircleSize * 1.2
+            implicitWidth: Math.round(Theming.iconCircleSize * 1.2)
+            implicitHeight: implicitWidth
+            Layout.preferredWidth: implicitWidth
+            Layout.preferredHeight: implicitHeight
+            Layout.alignment: Qt.AlignVCenter
 
-            // ClippingRectangle clips the Image to a circle natively — no
-            // layer/maskSource/FBO workaround. Same pattern as
-            // UserAccountView.qml and LockscreenSurface.qml.
-            ClippingRectangle {
+            MatusMaskedImage {
                 anchors.fill: parent
                 radius: width / 2
                 color: Theming.primaryContainer
-
-                Image {
-                    id: faceImage
-
-                    anchors.fill: parent
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    smooth: true
-                    mipmap: true
-                    sourceSize.width: width * 2
-                    sourceSize.height: height * 2
-                    source: MatusFaceService.faceUrl
-                    cache: false
-                    visible: status === Image.Ready
-                }
-
-                // account profile circle
-                MatusIcon {
-                    anchors.centerIn: parent
-                    text: "account_circle"
-                    fill: 1
-                    color: Theming.primaryContainerOn
-                    font.pixelSize: Theming.iconSizeLg
-                    visible: faceImage.status !== Image.Ready
-                }
+                source: MatusFaceService.faceUrl
+                sourceSize: Qt.size(192, 192)
+                cache: false
+                fallbackIcon: "account_circle"
+                fallbackIconColor: Theming.primaryContainerOn
+                fallbackIconSize: Theming.iconSizeLg
             }
         }
 

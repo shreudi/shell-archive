@@ -99,6 +99,7 @@ Button {
                 width: root.iconSize
                 height: root.iconSize
                 source: root.iconSource
+                sourceSize: Qt.size(Math.round(root.iconSize * 2), Math.round(root.iconSize * 2))
                 fillMode: Image.PreserveAspectFit
                 mipmap: true
                 asynchronous: true

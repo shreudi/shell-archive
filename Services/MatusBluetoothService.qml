@@ -58,7 +58,7 @@ Item {
         values: {
             if (!root.devices || !root.discovering)
                 return [];
-            return root.devices.values.filter(dev => dev && !dev.paired).sort(root.sortDevices);
+            return root.devices.values.filter(dev => dev && !dev.paired).sort(root.sortDevices).slice(0, 20);
         }
     }
 

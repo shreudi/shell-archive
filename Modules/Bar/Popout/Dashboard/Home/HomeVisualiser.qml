@@ -216,6 +216,7 @@ Item {
             source: root.player ? root.player.trackArtUrl : ""
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
+            cache: false
             smooth: true
             sourceSize.height: 256
         }

@@ -10,8 +10,8 @@ This directory contains the developer documentation and design constraints for M
   - _Keywords:_ unified shell, matushell:shell, ShellWindow, ShellMask, ShellBackgrounds, ShellOverlays, ShellShortcuts, ReservationWindows, MatusOverlays, BarPopout, BarPopoutBackground, z-stack, input mask, popout, caelestia.
   - _Focus:_ The single-surface architecture — file responsibilities (modeled after caelestia's drawers), the MatusOverlays coordination hub, the two-part popout render contract, and what deliberately stays outside the unified surface.
 - **[system-services.md](architecture/system-services.md)**
-  - _Keywords:_ services, API, Pipewire, Bluetooth, UPower, Battery, Network, nmcli, Process, FileView, polling, rate-limiting, optimistic updates, IPC, wallpaper, matugen, yad, thumbnail cache, symlinks.
-  - _Focus:_ Guidelines for interacting with system resources and external processes.
+  - _Keywords:_ services, API, Pipewire, Bluetooth, UPower, Battery, Network, Daemon, Go, socket, IPC, wallpaper, matugen, weather, lyrics, display, powerprofiles, cava, recorder, nightlight, screencopy, keyboard_locks, cliphist, colorpicker.
+  - _Focus:_ Hybrid service architecture combining native Quickshell C++ APIs with the compiled Go backend daemon over socket (`matus.sock`).
 - **[background-widgets.md](architecture/background-widgets.md)**
   - _Keywords:_ background widgets, desktop widgets, canvas, drag, grid snap, cookie clock, pixel clock, stacked clock, wrapper, visualiser, pickableRoles, roleColor, WlrLayer.Bottom, bgwidgets, input mask.
   - _Focus:_ The interactive bottom-layer widget canvas: imperative drag/snap/persist protocol, runtime-only lock, cookie/pixel/stacked clock styles, and embedded audio visualiser.

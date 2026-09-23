@@ -60,13 +60,13 @@ Every process spawn blocks the main thread.
 
 Use reactive APIs instead of spawning shell tools on intervals:
 
-| System Target | Native Quickshell API (Preferred) | Command / Polling (Prohibited) |
+| System Target | Native / Daemon API (Preferred) | Command / Polling (Prohibited) |
 |---|---|---|
 | **Audio State** | `Quickshell.Services.Pipewire` | Polling `wpctl` / `wireplumber` |
 | **Battery State** | `Quickshell.Services.UPower` | Reading `/sys/class/power_supply` |
 | **Clock / Time** | `Quickshell.SystemClock` | Running `date` / `new Date()` + Timer |
 | **Idle Monitor** | `Quickshell.Wayland.IdleMonitor` | Polling idle timers |
-| **Backlight** | `FileView` + `watchChanges` (inotify) | Polling `brightnessctl` |
+| **Backlight** | Go Daemon Socket (`logind` D-Bus / sysfs) | Spawning `brightnessctl` subprocesses |
 
 ---
 
@@ -81,7 +81,7 @@ Use reactive APIs instead of spawning shell tools on intervals:
 
 ### 6.1 Array Assignment Freeze (`list<var>` vs `var`)
 *   **Pattern:** Pre-compile massive static JSON datasets (like the 3,500+ emoji database) into JavaScript files marked with `.pragma library`. This parses them exactly once at startup.
-*   **Rule:** Never assign a large JavaScript array (whether from a `.pragma library` or dynamically parsed from a `Process` like `cliphist`) into a strictly-typed `list<var>` property. QML will deeply iterate and wrap every single item inside a QML wrapper on assignment, freezing the UI. Always use a generic `property var` reference instead:
+*   **Rule:** Never assign a large JavaScript array (whether from a `.pragma library` or dynamically parsed from a daemon socket payload like `cliphist`) into a strictly-typed `list<var>` property. QML will deeply iterate and wrap every single item inside a QML wrapper on assignment, freezing the UI. Always use a generic `property var` reference instead:
 ```qml
 // WRONG: O(N) deep QML wrapping, freezes engine
 property list<var> entries: []
@@ -162,9 +162,9 @@ Continuous UI events (slider drags) can flood system backends. Decide between li
 |---|---|---|
 | **Theming (Fonts, radius)** | **Live** | Interactive feedback is necessary; visual changes are fast. |
 | **Pipewire Volume** | **Live** | Sub-millisecond IPC writes are safe. |
-| **brightnessctl (sysfs)** | **Live** | Kernel writes are immediate and non-blocking. |
-| **hyprsunset (Gamma)** | **Release-Only** | Each write kills and restarts a process client. |
-| **ddcutil (Monitors)** | **Release-Only** | I2C writes take up to 100ms. |
+| **Backlight (logind D-Bus)** | **Live** | In-memory D-Bus writes via Go daemon are non-blocking. |
+| **Night Light (Go Daemon)** | **Release-Only** | Daemon smoothly transitions target Kelvin temperature. |
+| **ddcutil (Monitors)** | **Release-Only** | I2C writes take up to 100ms; Go daemon channel-debounces writes (500ms). |
 | **Idle Timeout Slider** | **Release-Only** | Recreates Wayland listeners; rapid writes crash the compositor. |
 
 *   *Implementation:* Set `updateOnRelease: true` on `MatusSliderRow` to only fire the update signal when the slider is released.
@@ -178,4 +178,16 @@ Continuous rendering at 60 Hz (such as audio visualisers) will overwhelm the sin
 *   **Pattern (1-Pixel Data Texture + `ShaderEffect`):** Pass dynamic bar arrays into the GPU pipeline via a 1-pixel-high offscreen `Canvas` (`renderTarget: FramebufferObject`) where each bar level is drawn as a 1x1 grayscale texel (`<0.02ms` CPU time). A `ShaderEffectSource` feeds this into a `ShaderEffect` running a compiled fragment shader (`.frag.qsb`), offloading all curve generation, anti-aliasing, and gradients to the GPU.
 *   **Pattern (Zero-Allocation Parser & Frame Suppression):** High-frequency stream parsers (like Cava) must never use `String.split()`, `Array.map()`, or `.push()` inside `SplitParser.onRead` (creates thousands of transient objects per second in Qt V4 engine). Parse character codes in place (`charCodeAt`) into a reused scratch buffer, and perform a frame-equality check (`framesEqual`) to skip property reassignment when levels are unchanged.
 *   **Rule (Silence Auto-Sleep):** Deactivate visualiser loaders after 3–5 seconds of silence, tearing down shader and texture resources until audio resumes.
+
+---
+
+## 12. RAM & VRAM Optimization Guards
+
+*   **Rule (Universal `sourceSize` Bounding):** Never instantiate `Image` without `sourceSize` (or constrained layout bounds). Unbounded `Image` instances decode at native image resolutions into 32-bit RGBA buffers (33+ MB per 4K image). Always constrain with `sourceSize: Qt.size(Math.round(width * Screen.devicePixelRatio), Math.round(height * Screen.devicePixelRatio))` or explicit token sizing.
+*   **Rule (`cache: false` on Transient/Dynamic Images):** For dynamic image URLs (album art, screen snip thumbnails, clipboard images, downloaded wallpapers, user avatar), set `cache: false` to prevent retention in Qt's global texture cache.
+*   **Rule (Selective Warm Loaders & Inactivity Eviction):** Warm loaders (`retainOnClose: true`) must use `inactivityInterval` (default 5 minutes) to automatically flush inactive component trees from heap memory.
+*   **Rule (Macro-Only `gc()`):** Never call `gc()` in hot rendering or user interaction paths. Only invoke `gc()` on macro lifecycle transitions (screen sleep, session lock, modal hub destruction) after flushing loaders.
+*   **Rule (List Virtualization over Repeater):** Scanned or dynamic dataset views (networks, Bluetooth, history) must use virtualized `ListView` rather than `Repeater` to avoid bulk item tree allocation. For capped scan lists, a service-side bounded slice (e.g. Bluetooth's `.slice(0, 20)` after sorting) is the accepted alternative.
+*   **Rule (Single-Timer Merging):** Merge high-frequency per-item timers (e.g. notification popup countdowns) into a single centralized service timer that only ticks while active items exist.
+
 

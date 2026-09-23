@@ -82,6 +82,7 @@ Rectangle {
         source: root.iconSource
         sourceSize: Qt.size(Math.round(64 * Theming.paddingMultiplier), Math.round(64 * Theming.paddingMultiplier))
         radius: root.radius
+        cache: false
     }
 
     // Smart symbol icon
@@ -146,6 +147,7 @@ Rectangle {
             anchors.fill: parent
             anchors.margins: 2
             source: root.resolvedAppIcon
+            sourceSize: Qt.size(Math.round(root.width), Math.round(root.height))
             fillMode: Image.PreserveAspectFit
             asynchronous: true
         }

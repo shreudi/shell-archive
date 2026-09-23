@@ -29,6 +29,7 @@ Item {
     // --- Local State ---
     property bool _addGateBusy: false
     property var _pendingQueue: []
+    property real lastPopupTick: 0
 
     // --- History State ---
     // Persisted mirror of received notifications (plain JSON snapshots, newest first).
@@ -137,6 +138,7 @@ Item {
 
     function setPopupsPaused(paused) {
         popupsPaused = paused;
+        lastPopupTick = 0;
         _updatePopupTimers();
     }
 
@@ -204,6 +206,7 @@ Item {
         }
 
         notifData.popup = true;
+        lastPopupTick = 0;
         notifData.popupExpired.connect(function () {
             root.dismissPopup(notifData);
         });
@@ -405,6 +408,34 @@ Item {
 
         interval: 80
         onTriggered: root._processPendingQueue()
+    }
+
+    // Centralized countdown timer: replaces per-notification timers with a single 100ms tick
+    Timer {
+        id: popupCountdownTimer
+
+        interval: 100
+        repeat: true
+        running: root.popups.length > 0 && !root.popupsPaused
+        onTriggered: {
+            var now = Date.now();
+            var delta = root.lastPopupTick > 0 ? (now - root.lastPopupTick) : interval;
+            root.lastPopupTick = now;
+
+            var count = Math.min(root.popups.length, root.maxPopupCount);
+            for (var i = 0; i < count; i++) {
+                var p = root.popups[i];
+                if (!p || p.closed || p.timerPaused || p.effectiveTimeout <= 0)
+                    continue;
+
+                p.remainingTime -= delta;
+                if (p.remainingTime <= 0) {
+                    p.remainingTime = 0;
+                    p.popup = false;
+                    p.popupExpired();
+                }
+            }
+        }
     }
 
     // Coalesces history writes — one burst of notifications = one disk write

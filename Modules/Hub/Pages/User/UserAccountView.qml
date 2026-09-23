@@ -38,32 +38,18 @@ HubPageBase {
                 Layout.preferredWidth: 206
                 Layout.preferredHeight: 206
 
-                ClippingRectangle {
-                    id: pfpClip
+                MatusMaskedImage {
+                    id: faceImage
 
                     anchors.fill: parent
                     radius: width / 2
                     color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.baseTransparency)
-
-                    Image {
-                        id: faceImage
-
-                        anchors.fill: parent
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                        smooth: true
-                        mipmap: true
-                        cache: false
-                        source: MatusFaceService.faceUrl
-                    }
-
-                    MatusIcon {
-                        anchors.centerIn: parent
-                        text: "person"
-                        font.pixelSize: Math.round(parent.width * 0.35)
-                        color: Theming.surfaceOn
-                        visible: faceImage.status !== Image.Ready
-                    }
+                    source: MatusFaceService.faceUrl
+                    sourceSize: Qt.size(412, 412)
+                    cache: false
+                    fallbackIcon: "person"
+                    fallbackIconColor: Theming.surfaceOn
+                    fallbackIconSize: Math.round(parent.width * 0.35)
                 }
 
                 // Hover-darken overlay (matches StyleHome literal 0.35)

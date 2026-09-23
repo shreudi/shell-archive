@@ -148,9 +148,6 @@ PanelWindow {
                     radius: Math.max(0, Theming.radiusLg - root.borderWidth)
                     color: Theming.surfaceContainer
                     opacity: MatusConfig.appearance.baseTransparency
-
-                    layer.enabled: true
-                    layer.smooth: true
                 }
 
                 // Mask texture source for MultiEffect clipping
@@ -162,7 +159,7 @@ PanelWindow {
                     radius: Math.max(0, Theming.radiusLg - root.borderWidth)
                     color: "black"
                     visible: false
-                    layer.enabled: true
+                    layer.enabled: root.active
                 }
 
                 // Masked screenshot crop
@@ -171,7 +168,7 @@ PanelWindow {
 
                     anchors.fill: parent
                     anchors.margins: root.borderWidth
-                    layer.enabled: true
+                    layer.enabled: root.active && thumbImage.status === Image.Ready
                     layer.smooth: true
                     layer.effect: MultiEffect {
                         maskEnabled: true
@@ -185,6 +182,7 @@ PanelWindow {
 
                         anchors.fill: parent
                         source: (root.cropPath !== "" && root.snipEpoch > 0 && (root.previewOpen || root.isHiding)) ? "file://" + root.cropPath + "?t=" + root.snipEpoch : ""
+                        sourceSize: Qt.size(root.previewW * 2, root.previewH * 2)
                         cache: false
                         asynchronous: true // dont block UI thread
                         fillMode: Image.PreserveAspectCrop
