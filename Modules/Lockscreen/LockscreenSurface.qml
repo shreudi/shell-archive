@@ -263,31 +263,18 @@ WlSessionLockSurface {
                         width: 206
                         height: width
 
-                        ClippingRectangle {
+                        MatusMaskedImage {
+                            id: avatarImage
+
                             anchors.fill: parent
                             radius: width / 2
                             color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.lockTransparency)
-
-                            Image {
-                                id: avatarImage
-
-                                anchors.fill: parent
-                                fillMode: Image.PreserveAspectCrop
-                                asynchronous: true
-                                smooth: true
-                                mipmap: true
-                                sourceSize: Qt.size(412, 412)
-                                cache: false
-                                source: MatusFaceService.faceUrl
-                            }
-
-                            MatusIcon {
-                                anchors.centerIn: parent
-                                text: "person"
-                                font.pixelSize: Math.round(parent.width * 0.35)
-                                color: Theming.surfaceOn
-                                visible: avatarImage.status !== Image.Ready
-                            }
+                            source: MatusFaceService.faceUrl
+                            sourceSize: Qt.size(412, 412)
+                            cache: false
+                            fallbackIcon: "person"
+                            fallbackIconColor: Theming.surfaceOn
+                            fallbackIconSize: Math.round(parent.width * 0.35)
                         }
 
                         Rectangle {
