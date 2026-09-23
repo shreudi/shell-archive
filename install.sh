@@ -349,15 +349,37 @@ info "Using AUR helper: $AUR_HELPER"
 echo ""
 
 PACMAN_PACKAGES=(
-  hyprland
-  pipewire
-  wireplumber
-  libpulse
-  networkmanager
-  brightnessctl
+  adw-gtk-theme
   bluez
   bluez-utils
+  brightnessctl
+  cava
+  cliphist
+  cpupower
   curl
+  ddcutil
+  eza
+  fastfetch
+  fontconfig
+  foot
+  fzf
+  gnome-keyring
+  go
+  gpu-screen-recorder
+  hyprland
+  hyprsunset
+  imagemagick
+  jq
+  kitty
+  lazygit
+  libnotify
+  libpulse
+  libqalculate
+  matugen
+  networkmanager
+  noto-fonts-emoji
+  papirus-icon-theme
+  pipewire
   python
   qt6-base
   qt6-declarative
@@ -365,55 +387,33 @@ PACMAN_PACKAGES=(
   qt6-svg
   qt6-tools
   qt6-wayland
-  hyprsunset
-  gpu-screen-recorder
-  swappy
-  ddcutil
-  libnotify
-  jq
-  libqalculate
-  papirus-icon-theme
-  ttf-jetbrains-mono-nerd
-  noto-fonts-emoji
-  fontconfig
-  imagemagick
-  matugen
   quickshell
-  kitty
-  foot
-  fastfetch
-  wl-clipboard
-  cliphist
+  swappy
   thunar
-  xdg-utils
-  xdg-desktop-portal-hyprland
-  yad
-  adw-gtk-theme
-  cava
-  cpupower
   trash-cli
-  gnome-keyring
-  go
-  zsh
-  fzf
-  eza
-  zoxide
-  lazygit
+  ttf-jetbrains-mono-nerd
+  wireplumber
+  wl-clipboard
+  xdg-desktop-portal-hyprland
+  xdg-utils
+  yad
   yazi
+  zoxide
+  zsh
   zsh-autosuggestions
   zsh-syntax-highlighting
 )
 
 AUR_PACKAGES=(
+  bibata-cursor-theme-bin
+  darkly-bin
+  oh-my-zsh-git
+  papirus-folders
   python-materialyoucolor
+  qt6-m3shapes-git
+  qtengine
   ttf-google-sans
   ttf-material-symbols-variable
-  papirus-folders
-  qtengine
-  qt6-m3shapes-git
-  darkly-bin
-  bibata-cursor-theme-bin
-  oh-my-zsh-git
 )
 
 echo -e "${BOLD}--- pacman packages ---${NC}"
