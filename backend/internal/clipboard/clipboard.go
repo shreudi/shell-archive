@@ -12,7 +12,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -546,8 +546,8 @@ func PruneOldClips(dir string, keepCount int) {
 		return
 	}
 
-	sort.Slice(clips, func(i, j int) bool {
-		return clips[i].modTime.After(clips[j].modTime)
+	slices.SortFunc(clips, func(a, b fileWithTime) int {
+		return b.modTime.Compare(a.modTime)
 	})
 
 	for _, old := range clips[keepCount:] {

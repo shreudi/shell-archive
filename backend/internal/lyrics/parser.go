@@ -1,8 +1,9 @@
 package lyrics
 
 import (
+	"cmp"
 	"regexp"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -52,8 +53,8 @@ func ParseLRC(text string) []LyricsLine {
 		}
 	}
 
-	sort.SliceStable(result, func(i, j int) bool {
-		return result[i].Time < result[j].Time
+	slices.SortStableFunc(result, func(a, b LyricsLine) int {
+		return cmp.Compare(a.Time, b.Time)
 	})
 
 	return result
