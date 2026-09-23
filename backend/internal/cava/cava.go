@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 
@@ -141,9 +142,12 @@ func (s *Service) Configure(cfg CavaConfig) {
 		s.fps = cfg.FPS
 		reconfig = true
 	}
-	if cfg.Source != "" && cfg.Source != s.source {
-		s.source = cfg.Source
-		reconfig = true
+	if cfg.Source != "" {
+		cleanSource := strings.TrimSpace(strings.ReplaceAll(strings.ReplaceAll(cfg.Source, "\n", ""), "\r", ""))
+		if cleanSource != "" && cleanSource != s.source {
+			s.source = cleanSource
+			reconfig = true
+		}
 	}
 	running := s.refCount > 0
 	s.mu.Unlock()
@@ -188,7 +192,7 @@ func (s *Service) writeConfig() error {
 		bars++
 	}
 	fps := s.fps
-	source := s.source
+	source := strings.TrimSpace(strings.ReplaceAll(strings.ReplaceAll(s.source, "\n", ""), "\r", ""))
 	s.mu.RUnlock()
 
 	src := "auto"

@@ -37,7 +37,7 @@ func defaultSocketPath() string {
 	if runtimeDir := os.Getenv("XDG_RUNTIME_DIR"); runtimeDir != "" {
 		return filepath.Join(runtimeDir, "matus.sock")
 	}
-	return filepath.Join(os.TempDir(), fmt.Sprintf("matus-%d.sock", os.Getuid()))
+	return filepath.Join(os.TempDir(), "matus.sock")
 }
 
 func getCacheDir() string {

@@ -178,6 +178,12 @@ func (s *Service) Start(req StartRequest) {
 	args = append(args, "-c", "mp4", "-o", s.stageFile)
 
 	cmd := exec.Command("gpu-screen-recorder", args...)
+	if err := cmd.Start(); err != nil {
+		s.mu.Unlock()
+		logger.Errorf("Recorder", "Failed to start gpu-screen-recorder: %v", err)
+		return
+	}
+
 	s.cmd = cmd
 	s.recording = true
 	s.paused = false
@@ -187,18 +193,11 @@ func (s *Service) Start(req StartRequest) {
 	s.exited = exited
 	s.mu.Unlock()
 
-	if err := cmd.Start(); err != nil {
-		logger.Errorf("Recorder", "Failed to start gpu-screen-recorder: %v", err)
-		s.mu.Lock()
-		s.recording = false
-		s.mu.Unlock()
-		s.broadcast()
-		return
-	}
-
 	logger.Infof("Recorder", "Started recording (%v)", args)
 	s.broadcast()
-	_ = exec.Command("notify-send", "-a", "ScreenRecorder", "-t", "4000", "Recording started", "Recording...").Start()
+	go func() {
+		_ = exec.Command("notify-send", "-a", "ScreenRecorder", "-t", "4000", "Recording started", "Recording...").Run()
+	}()
 
 	// Elapsed ticker; exits when the process exit is observed (stop or crash).
 	ticker := time.NewTicker(1 * time.Second)
@@ -321,7 +320,9 @@ func (s *Service) finalize() {
 
 	if err := moveFile(s.stageFile, finalPath); err != nil {
 		logger.Errorf("Recorder", "Failed to save recording %s -> %s: %v", s.stageFile, finalPath, err)
-		_ = exec.Command("notify-send", "-a", "ScreenRecorder", "-u", "critical", "-t", "6000", "Recording failed to save", err.Error()).Start()
+		go func() {
+			_ = exec.Command("notify-send", "-a", "ScreenRecorder", "-u", "critical", "-t", "6000", "Recording failed to save", err.Error()).Run()
+		}()
 		return
 	}
 
@@ -342,9 +343,9 @@ func (s *Service) finalize() {
 		}
 		switch strings.TrimSpace(string(out)) {
 		case "view":
-			_ = exec.Command("xdg-open", finalPath).Start()
+			_ = exec.Command("xdg-open", finalPath).Run()
 		case "folder":
-			_ = exec.Command("xdg-open", s.saveDir).Start()
+			_ = exec.Command("xdg-open", s.saveDir).Run()
 		}
 	}()
 }

@@ -144,4 +144,3 @@ func TestRecolorCustomCommandEnv(t *testing.T) {
 		t.Errorf("Output = %q; want %q", string(content), expected)
 	}
 }
-
