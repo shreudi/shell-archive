@@ -366,8 +366,6 @@ PACMAN_PACKAGES=(
   qt6-tools
   qt6-wayland
   hyprsunset
-  hyprpicker
-  grim
   gpu-screen-recorder
   swappy
   ddcutil
@@ -408,7 +406,6 @@ PACMAN_PACKAGES=(
 
 AUR_PACKAGES=(
   python-materialyoucolor
-  hyprshade
   ttf-google-sans
   ttf-material-symbols-variable
   papirus-folders
