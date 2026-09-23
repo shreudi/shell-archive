@@ -225,14 +225,19 @@ func (s *Server) Broadcast(msgType string, data any) {
 	payload = append(payload, '\n')
 
 	s.clientsMu.RLock()
-	var failed []net.Conn
+	conns := make([]*clientConn, 0, len(s.clients))
 	for _, c := range s.clients {
+		conns = append(conns, c)
+	}
+	s.clientsMu.RUnlock()
+
+	var failed []net.Conn
+	for _, c := range conns {
 		if writeErr := c.write(payload); writeErr != nil {
 			logger.Warnf("Server", "Broadcast write error, dropping client: %v", writeErr)
 			failed = append(failed, c.conn)
 		}
 	}
-	s.clientsMu.RUnlock()
 
 	// Drop clients whose writes fail so a dead connection cannot linger.
 	for _, conn := range failed {
