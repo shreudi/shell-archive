@@ -189,13 +189,6 @@ hl.bind(
 )
 
 --- Utilities ---
-hl.bind(
-	vars.superMod .. " + ALT + H",
-	hl.dsp.exec_cmd(
-		'sh -c \'if [ "$(hyprshade current)" = "sharpen" ]; then hyprshade off; else hyprshade on sharpen; fi\''
-	)
-)
-
 --- System ---
 hl.bind(vars.superMod .. " + ALT + Q", hl.dsp.exec_cmd(hypr .. "/scripts/killapp.sh"))
 hl.bind(vars.superMod .. " + SHIFT + K", hl.dsp.exec_cmd("hyprctl switchxkblayout all next"))

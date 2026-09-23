@@ -1,20 +1,20 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Layouts
+import QtQuick.Shapes
 import Quickshell
 import Quickshell.Hyprland
-import Quickshell.Io
 import Quickshell.Wayland
 import qs.Core
 import qs.Components.Animations
+import qs.Components.Buttons
+import qs.Components.Shapes
+import qs.Components.Visual
 
-// Reusable per-screen area picker overlay window.
-// Supports both freeze-frame snapshot capture (for ScreenSnip) and live transparent
-// overlay selection (for ScreenRecorder).
-// Three selection modes:
-//   Region (0)     — cross-cursor drag selects an undimmed rectangle
-//   Window (1)     — hover snaps to the Hyprland client under cursor
-//   Fullscreen (2) — whole monitor, click confirms
+// High-performance unified area picker overlay (Caelestia-inspired).
+// Automatically snaps to hovered Hyprland windows or switches to freeform drag-select on press.
+// Supports Fullscreen mode (dimming removed) with animated M3 mode pill and FAB switcher.
 PanelWindow {
     id: root
 
@@ -22,194 +22,172 @@ PanelWindow {
     property var host: null
     property bool freezeFrame: false
     property string windowNamespace: "matushell:snip"
-    property string pickerNamespace: "matushell:snippicker"
+    property int activeTool: root.freezeFrame ? 0 : 1
+    property int pickerMode: 0 // 0 = Area (Auto Window/Region), 1 = Fullscreen
 
     // --- Local State ---
     readonly property var monitor: Hyprland.monitorFor(root.screen)
     readonly property string monitorName: root.monitor ? root.monitor.name : ""
     readonly property real monitorScale: root.monitor ? root.monitor.scale : 1
-    readonly property string capturePath: (root.host && root.host.snipDir ? root.host.snipDir : "/tmp") + "/" + root.monitorName + ".ppm"
-    readonly property bool windowMode: root.host !== null && root.host.currentMode === 1
-    readonly property bool fullscreenMode: root.host !== null && root.host.currentMode === 2
 
-    // Preparation gating:
-    // If freezeFrame is true, wait for screencopy and grim ppm capture.
-    // If freezeFrame is false, preparation is immediately ready on open.
-    readonly property bool screencopyReady: !root.freezeFrame || (root.host !== null && root.host.isOpen && freezeFrameItem.hasContent)
-    property bool cropCaptureDone: !root.freezeFrame
-    readonly property bool preparationDone: root.screencopyReady && root.cropCaptureDone
+    property var clients: []
+    property bool onClient: false
+    property var activeClient: null
+    property real startX: 0
+    property real startY: 0
 
-    // Cached Hyprland toplevels for this monitor, sorted by z-order
-    property var cachedWindows: []
-    property var hoveredWindow: null
-    property bool dragging: false
-    property real pressX: 0
-    property real pressY: 0
+    // Exact mathematical coordinates (consumed by confirm crop, never animated)
+    property real targetX: 0
+    property real targetY: 0
+    property real targetW: 0
+    property real targetH: 0
 
-    // Selection rect in local logical coordinates
-    property real selX: 0
-    property real selY: 0
-    property real selWidth: 0
-    property real selHeight: 0
+    // Visual animated coordinates (consumed by shader cutout and border)
+    property real animX: root.targetX
+    property real animY: root.targetY
+    property real animW: root.targetW
+    property real animH: root.targetH
 
-    // Cursor icon follows the task, not the selection mode:
-    // snipper (freeze-frame) = cutout scissors, recorder = camera
-    readonly property string cursorIcon: root.freezeFrame ? "content_cut" : "videocam"
+    // --- Hover & Trailing State for Mode Pill ---
+    property int hoveredIndex: -1
+    readonly property real hoverTargetIndex: root.hoveredIndex >= 0 ? root.hoveredIndex : root.pickerMode
+
+    property real activeLead: root.pickerMode
+    property real activeFollow: root.pickerMode
+    property real hoverLead: root.hoverTargetIndex
+    property real hoverFollow: root.hoverTargetIndex
+
+    // --- Layout & Geometry ---
+    readonly property int tabWidth: Math.round(136 * Theming.paddingMultiplier)
+    readonly property int tabHeight: Math.round(38 * Theming.paddingMultiplier)
+    readonly property int tabSpacing: Math.round(6 * Theming.spacingMultiplier)
+    readonly property int pillPadding: Math.round(5 * Theming.paddingMultiplier)
 
     // --- Signals ---
     signal confirmed(var screenItem, string monitorName, int cropX, int cropY, int cropWidth, int cropHeight, int globalX, int globalY, var win)
     signal cancelled
 
     // --- Functions ---
-    function refreshWindowCache() {
-        if (!root.monitor || !root.monitor.lastIpcObject) {
-            root.cachedWindows = [];
+    function pillX(lead, follow) {
+        return root.pillPadding + Math.min(lead, follow) * (root.tabWidth + root.tabSpacing);
+    }
+
+    function pillWidth(lead, follow) {
+        return Math.abs(lead - follow) * (root.tabWidth + root.tabSpacing) + root.tabWidth;
+    }
+
+    function refreshClients() {
+        if (!root.monitor) {
+            root.clients = [];
             return;
         }
-        const mx0 = root.monitor.lastIpcObject.x;
-        const my0 = root.monitor.lastIpcObject.y;
-        const activeWsId = root.monitor.activeWorkspace ? root.monitor.activeWorkspace.id : -1;
-        const spWsId = (root.monitor && root.monitor.lastIpcObject && root.monitor.lastIpcObject.specialWorkspace) ? root.monitor.lastIpcObject.specialWorkspace.id : 0;
+
+        const mon = root.monitor;
+        const spWs = (mon.lastIpcObject && mon.lastIpcObject.specialWorkspace) ? mon.lastIpcObject.specialWorkspace : null;
+        const activeWsId = (spWs && spWs.name && spWs.name.length > 0) ? spWs.id : ((mon.activeWorkspace && mon.activeWorkspace.id !== undefined) ? mon.activeWorkspace.id : (mon.lastIpcObject && mon.lastIpcObject.activeWorkspace ? mon.lastIpcObject.activeWorkspace.id : -1));
+
+        const mx0 = (mon.lastIpcObject && mon.lastIpcObject.x !== undefined) ? mon.lastIpcObject.x : root.screen.x;
+        const my0 = (mon.lastIpcObject && mon.lastIpcObject.y !== undefined) ? mon.lastIpcObject.y : root.screen.y;
 
         const toplevels = Hyprland.toplevels;
         if (!toplevels) {
-            root.cachedWindows = [];
+            root.clients = [];
             return;
         }
-        const all = (typeof toplevels.values === "function") ? Array.from(toplevels.values()) : (toplevels.values || toplevels);
+
+        const all = (typeof toplevels.values === "function") ? Array.from(toplevels.values()) : (toplevels.values ? Array.from(toplevels.values) : []);
         const list = [];
         for (let i = 0; i < all.length; i++) {
             const w = all[i];
             if (!w || !w.lastIpcObject)
                 continue;
-            const obj = w.lastIpcObject;
-            if (obj.mapped === false || obj.hidden === true)
+            const ipc = w.lastIpcObject;
+            if (ipc.mapped === false || ipc.hidden === true)
                 continue;
-            if (!obj.at || !obj.size)
+            if (!ipc.at || !ipc.size)
                 continue;
-            if (!w.monitor || w.monitor.name !== root.monitor.name)
+            if (w.monitor && w.monitor.name && mon.name && w.monitor.name !== mon.name)
                 continue;
-            const winWsId = w.workspace ? w.workspace.id : (obj.workspace ? obj.workspace.id : -1);
-            if (winWsId !== activeWsId && (spWsId === 0 || winWsId !== spWsId) && !obj.pinned)
+            const winWsId = w.workspace ? w.workspace.id : (ipc.workspace ? ipc.workspace.id : -1);
+            if (activeWsId !== -1 && winWsId !== activeWsId && !ipc.pinned)
                 continue;
-
-            const wx = obj.at[0] - mx0;
-            const wy = obj.at[1] - my0;
-            const ww = obj.size[0];
-            const wh = obj.size[1];
 
             list.push({
-                x: wx,
-                y: wy,
-                w: ww,
-                h: wh,
-                floating: obj.floating ? 1 : 0,
-                focusId: obj.focusHistoryID !== undefined ? obj.focusHistoryID : 999,
-                clientClass: obj.class || "",
-                title: obj.title || w.title || "",
-                at: obj.at,
-                size: obj.size
+                x: ipc.at[0] - mx0,
+                y: ipc.at[1] - my0,
+                w: ipc.size[0],
+                h: ipc.size[1],
+                floating: ipc.floating ? 1 : 0,
+                pinned: ipc.pinned ? 1 : 0,
+                fullscreen: ipc.fullscreen || 0,
+                focusId: ipc.focusHistoryID !== undefined ? ipc.focusHistoryID : 999,
+                clientClass: ipc.class || "",
+                title: ipc.title || w.title || "",
+                at: ipc.at,
+                size: ipc.size
             });
         }
 
         list.sort(function (a, b) {
-            if (a.floating !== b.floating)
+            if (b.pinned !== a.pinned)
+                return b.pinned - a.pinned;
+            if (b.fullscreen !== a.fullscreen)
+                return b.fullscreen - a.fullscreen;
+            if (b.floating !== a.floating)
                 return b.floating - a.floating;
             return a.focusId - b.focusId;
         });
-        root.cachedWindows = list;
+        root.clients = list;
     }
 
-    function hitWindow(lx, ly) {
-        for (let i = 0; i < root.cachedWindows.length; i++) {
-            const w = root.cachedWindows[i];
-            if (lx >= w.x && lx < w.x + w.w && ly >= w.y && ly < w.y + w.h)
-                return w;
+    function setMode(mode) {
+        root.pickerMode = mode;
+        if (root.host) {
+            if (mode === 1) {
+                root.host.currentMode = 2;
+            } else if (root.host.currentMode === 2) {
+                root.host.currentMode = 0;
+            }
         }
-        return null;
-    }
-
-    function updateHoveredWindow(lx, ly) {
-        if (!root.windowMode || root.dragging)
-            return;
-        const hit = root.hitWindow(lx, ly);
-        if (!hit) {
-            root.hoveredWindow = null;
-            root.selX = 0;
-            root.selY = 0;
-            root.selWidth = 0;
-            root.selHeight = 0;
-            return;
-        }
-
-        const isSameWindow = root.hoveredWindow && root.hoveredWindow.at[0] === hit.at[0] && root.hoveredWindow.at[1] === hit.at[1] && root.hoveredWindow.size[0] === hit.size[0] && root.hoveredWindow.size[1] === hit.size[1];
-        if (isSameWindow)
-            return;
-
-        root.hoveredWindow = hit;
-        root.selX = hit.x;
-        root.selY = hit.y;
-        root.selWidth = hit.w;
-        root.selHeight = hit.h;
-    }
-
-    function syncModeGeometry() {
-        if (root.fullscreenMode) {
-            root.hoveredWindow = null;
-            root.cachedWindows = [];
-            root.selX = 0;
-            root.selY = 0;
-            root.selWidth = root.width;
-            root.selHeight = root.height;
-        } else if (root.windowMode) {
-            root.refreshWindowCache();
-            cursorPosProcess.running = true;
-            Hyprland.refreshToplevels();
-            toplevelsRefreshTimer.restart();
+        if (mode === 1) {
+            root.onClient = false;
+            root.activeClient = null;
+            root.targetX = 0;
+            root.targetY = 0;
+            root.targetW = root.width;
+            root.targetH = root.height;
         } else {
-            root.hoveredWindow = null;
-            root.cachedWindows = [];
-            root.selX = 0;
-            root.selY = 0;
-            root.selWidth = 0;
-            root.selHeight = 0;
+            root.refreshClients();
+            root.checkClientRects(inputArea.mouseX, inputArea.mouseY);
         }
     }
 
-    function confirmWindowSelection(win) {
-        if (!win || !root.monitor || !root.monitor.lastIpcObject)
+    function checkClientRects(x, y) {
+        if (root.pickerMode === 1)
             return;
-        const scale = root.monitorScale;
-        const mx0 = root.monitor.lastIpcObject.x;
-        const my0 = root.monitor.lastIpcObject.y;
-        let cropX = Math.round((win.at[0] - mx0) * scale);
-        let cropY = Math.round((win.at[1] - my0) * scale);
-        let cropWidth = Math.round(win.size[0] * scale);
-        let cropHeight = Math.round(win.size[1] * scale);
 
-        const maxW = Math.round(root.width * scale);
-        const maxH = Math.round(root.height * scale);
-        if (cropX < 0) {
-            cropWidth += cropX;
-            cropX = 0;
+        for (let i = 0; i < root.clients.length; i++) {
+            const c = root.clients[i];
+            if (x >= c.x && y >= c.y && x < c.x + c.w && y < c.y + c.h) {
+                root.onClient = true;
+                root.activeClient = c;
+                root.targetX = c.x;
+                root.targetY = c.y;
+                root.targetW = c.w;
+                root.targetH = c.h;
+                return;
+            }
         }
-        if (cropY < 0) {
-            cropHeight += cropY;
-            cropY = 0;
+
+        // Empty desktop: no window hovered
+        root.onClient = false;
+        root.activeClient = null;
+        if (!inputArea.pressed) {
+            root.targetX = x;
+            root.targetY = y;
+            root.targetW = 0;
+            root.targetH = 0;
         }
-        cropWidth = Math.min(cropWidth, maxW - cropX);
-        cropHeight = Math.min(cropHeight, maxH - cropY);
-
-        if (cropWidth > 0 && cropHeight > 0)
-            root.confirmed(root.screen, root.monitorName, cropX, cropY, cropWidth, cropHeight, win.at[0], win.at[1], win);
-    }
-
-    function confirmFullscreenSelection() {
-        const mx0 = (root.monitor && root.monitor.lastIpcObject) ? root.monitor.lastIpcObject.x : 0;
-        const my0 = (root.monitor && root.monitor.lastIpcObject) ? root.monitor.lastIpcObject.y : 0;
-        const fullW = Math.round(root.width * root.monitorScale);
-        const fullH = Math.round(root.height * root.monitorScale);
-        root.confirmed(root.screen, root.monitorName, 0, 0, fullW, fullH, mx0, my0, null);
     }
 
     // --- Window Settings ---
@@ -228,140 +206,110 @@ PanelWindow {
         right: true
     }
 
+    onPickerModeChanged: {
+        activeLead = root.pickerMode;
+        activeFollow = root.pickerMode;
+    }
+
+    onHoverTargetIndexChanged: {
+        hoverLead = root.hoverTargetIndex;
+        hoverFollow = root.hoverTargetIndex;
+    }
+
     onVisibleChanged: {
         if (root.visible) {
             fadeRoot.forceActiveFocus();
-            root.syncModeGeometry();
-        }
-    }
-
-    // Window-mode snap animation
-    Behavior on selX {
-        enabled: !root.dragging && root.windowMode
-
-        MatusAnim {
-            type: MatusAnim.FastEffects
-        }
-    }
-
-    Behavior on selY {
-        enabled: !root.dragging && root.windowMode
-
-        MatusAnim {
-            type: MatusAnim.FastEffects
-        }
-    }
-
-    Behavior on selWidth {
-        enabled: !root.dragging && root.windowMode
-
-        MatusAnim {
-            type: MatusAnim.FastEffects
-        }
-    }
-
-    Behavior on selHeight {
-        enabled: !root.dragging && root.windowMode
-
-        MatusAnim {
-            type: MatusAnim.FastEffects
-        }
-    }
-
-    Connections {
-        function onCurrentModeChanged() {
-            if (root.visible)
-                root.syncModeGeometry();
-        }
-
-        function onIsOpenChanged() {
-            if (root.host && !root.host.isOpen) {
-                root.cropCaptureDone = !root.freezeFrame;
-                root.hoveredWindow = null;
-                root.cachedWindows = [];
-                root.dragging = false;
-                root.pressX = 0;
-                root.pressY = 0;
-                root.selX = 0;
-                root.selY = 0;
-                root.selWidth = 0;
-                root.selHeight = 0;
-            }
-        }
-
-        target: root.host
-    }
-
-    Region {
-        id: emptyRegion
-    }
-
-    // Initial cursor sync on open
-    Process {
-        id: cursorPosProcess
-
-        command: ["hyprctl", "cursorpos", "-j"]
-        running: false
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    const pos = JSON.parse(this.text.trim());
-                    if (root.monitor && root.monitor.lastIpcObject) {
-                        const localX = pos.x - root.monitor.lastIpcObject.x;
-                        const localY = pos.y - root.monitor.lastIpcObject.y;
-                        if (localX >= 0 && localX <= root.width && localY >= 0 && localY <= root.height)
-                            root.updateHoveredWindow(localX, localY);
-                    }
-                } catch (e) {}
-            }
-        }
-    }
-
-    // Crop source for freeze-frame capture chain (grim ppm)
-    Process {
-        running: root.freezeFrame && root.host !== null && root.host.isOpen
-        command: ["bash", "-c", "mkdir -p '" + (root.host && root.host.snipDir ? root.host.snipDir : "/tmp") + "' && exec grim -o '" + root.monitorName + "' -t ppm '" + root.capturePath + "'"]
-        onExited: function (code) {
-            if (code !== 0) {
-                MatusLogger.error("Snip", "grim capture failed on " + root.monitorName);
-                root.cancelled();
-                return;
-            }
-            if (root.host && root.host.isOpen)
-                root.cropCaptureDone = true;
-        }
-    }
-
-    Timer {
-        id: toplevelsRefreshTimer
-
-        interval: 60
-        onTriggered: {
-            root.refreshWindowCache();
-            root.updateHoveredWindow(inputArea.mouseX, inputArea.mouseY);
+            Hyprland.refreshToplevels();
+            const initMode = (root.host && (root.host.currentMode === 2 || root.host.currentMode === 3)) ? 1 : 0;
+            root.setMode(initMode);
         }
     }
 
     Connections {
         function onRawEvent(event) {
-            if (!root.visible || !root.windowMode)
+            if (!root.visible || root.pickerMode !== 0)
                 return;
             if (event.name === "openwindow" || event.name === "closewindow" || event.name === "movewindowv2" || event.name === "fullscreen" || event.name === "activewindowv2") {
                 Hyprland.refreshToplevels();
-                toplevelsRefreshTimer.restart();
+                root.refreshClients();
             }
         }
 
         target: Hyprland
     }
 
-    // Fade wrapper for cancel fade
+    Region {
+        id: emptyRegion
+    }
+
+    Behavior on activeLead {
+        NumberAnimation {
+            duration: 100
+            easing.type: Easing.OutSine
+        }
+    }
+
+    Behavior on activeFollow {
+        NumberAnimation {
+            duration: 300
+            easing.type: Easing.OutSine
+        }
+    }
+
+    Behavior on hoverLead {
+        NumberAnimation {
+            duration: 100
+            easing.type: Easing.OutSine
+        }
+    }
+
+    Behavior on hoverFollow {
+        NumberAnimation {
+            duration: 300
+            easing.type: Easing.OutSine
+        }
+    }
+
+    // Visual window snap animation (only active when not dragging and in Area mode)
+    Behavior on animX {
+        enabled: !inputArea.pressed && root.pickerMode === 0
+
+        MatusAnim {
+            type: MatusAnim.FastEffects
+        }
+    }
+
+    Behavior on animY {
+        enabled: !inputArea.pressed && root.pickerMode === 0
+
+        MatusAnim {
+            type: MatusAnim.FastEffects
+        }
+    }
+
+    Behavior on animW {
+        enabled: !inputArea.pressed && root.pickerMode === 0
+
+        MatusAnim {
+            type: MatusAnim.FastEffects
+        }
+    }
+
+    Behavior on animH {
+        enabled: !inputArea.pressed && root.pickerMode === 0
+
+        MatusAnim {
+            type: MatusAnim.FastEffects
+        }
+    }
+
+    // Fade wrapper
     Item {
         id: fadeRoot
 
         anchors.fill: parent
         focus: true
-        opacity: root.host !== null && root.host.closing ? 0 : 1
+        opacity: (root.host !== null && root.host.isOpen && (!root.freezeFrame || freezeFrameItem.hasContent) && !root.host.closing) ? 1 : 0
 
         Keys.onPressed: function (event) {
             if (event.key === Qt.Key_Escape) {
@@ -369,14 +317,16 @@ PanelWindow {
                 event.accepted = true;
                 return;
             }
-            if (root.dragging || !root.host || root.host.closing)
+            if (event.key === Qt.Key_R || event.key === Qt.Key_A) {
+                root.setMode(0);
+                event.accepted = true;
                 return;
-            if (event.key === Qt.Key_R)
-                root.host.currentMode = 0;
-            else if (event.key === Qt.Key_W)
-                root.host.currentMode = 1;
-            else if (event.key === Qt.Key_F)
-                root.host.currentMode = 2;
+            }
+            if (event.key === Qt.Key_F) {
+                root.setMode(1);
+                event.accepted = true;
+                return;
+            }
         }
 
         Behavior on opacity {
@@ -385,7 +335,7 @@ PanelWindow {
             }
         }
 
-        // Frozen frame ScreencopyView (used only when freezeFrame is true)
+        // Freeze-frame background (only when freezeFrame is true)
         ScreencopyView {
             id: freezeFrameItem
 
@@ -394,164 +344,468 @@ PanelWindow {
             live: false
         }
 
-        // Selection cutout, border, dimension badge, window class label.
-        // Dim holds from open (not gated on preparationDone) so tool switches
-        // don't flash the screen undimmed during the capture gap
-        AreaSelection {
-            dimActive: root.visible
-            borderVisible: root.fullscreenMode || (root.windowMode && root.hoveredWindow !== null) || (root.dragging && root.selWidth > 0 && root.selHeight > 0)
-            selX: root.selX
-            selY: root.selY
-            selWidth: root.selWidth
-            selHeight: root.selHeight
-            highlightLabel: root.windowMode && root.hoveredWindow ? (root.hoveredWindow.clientClass || root.hoveredWindow.title) : ""
+        // Single-pass GPU Shader Dimming with Smooth Cutout (hidden in fullscreen mode)
+        ShaderEffect {
+            property real widthPx: root.width
+            property real heightPx: root.height
+            property real selX: root.animX
+            property real selY: root.animY
+            property real selW: root.animW
+            property real selH: root.animH
+            property real selRadius: Theming.radiusSm
+            property vector4d dimCol: Qt.vector4d(Theming.scrim.r, Theming.scrim.g, Theming.scrim.b, Theming.opacityScrim)
+
+            anchors.fill: parent
+            blending: true
+            fragmentShader: Qt.resolvedUrl("../../../Shaders/qsb/snipdim.frag.qsb")
+            opacity: root.pickerMode === 0 ? 1 : 0
+
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
         }
 
-        // Selection input
+        // Vertical crosshair aim line (Area mode)
+        Rectangle {
+            z: 90
+            visible: inputArea.containsMouse && root.pickerMode === 0 && (root.host === null || !root.host.closing)
+            opacity: 0.25
+            x: inputArea.mouseX
+            y: 0
+            width: 1
+            height: root.height
+            color: Theming.primary
+        }
+
+        // Horizontal crosshair aim line (Area mode)
+        Rectangle {
+            z: 90
+            visible: inputArea.containsMouse && root.pickerMode === 0 && (root.host === null || !root.host.closing)
+            opacity: 0.25
+            x: 0
+            y: inputArea.mouseY
+            width: root.width
+            height: 1
+            color: Theming.primary
+        }
+
+        // Dashed Selection Border & Badges
+        Shape {
+            id: selectionBorder
+
+            readonly property int borderWidth: 2
+
+            x: root.animX - borderWidth
+            y: root.animY - borderWidth
+            width: root.animW + borderWidth * 2
+            height: root.animH + borderWidth * 2
+            visible: (root.pickerMode === 1) || (root.animW > 2 && root.animH > 2 && (root.onClient || inputArea.pressed))
+
+            ShapePath {
+                strokeWidth: selectionBorder.borderWidth
+                strokeColor: Theming.primary
+                fillColor: "transparent"
+                strokeStyle: ShapePath.DashLine
+                dashPattern: [2, 3]
+
+                PathRectangle {
+                    x: selectionBorder.borderWidth / 2
+                    y: selectionBorder.borderWidth / 2
+                    width: root.animW + selectionBorder.borderWidth
+                    height: root.animH + selectionBorder.borderWidth
+                    radius: root.pickerMode === 1 ? 0 : Theming.radiusSm
+                }
+            }
+
+            // Window Class / Title Chip
+            Rectangle {
+                anchors.left: parent.left
+                anchors.leftMargin: selectionBorder.borderWidth
+                anchors.bottom: parent.top
+                anchors.bottomMargin: 6 * Theming.spacingMultiplier - selectionBorder.borderWidth
+                implicitWidth: titleText.implicitWidth + 16 * Theming.paddingMultiplier
+                implicitHeight: titleText.implicitHeight + 8 * Theming.paddingMultiplier
+                radius: Theming.radiusSm
+                color: Theming.primary
+                visible: root.pickerMode === 0 && root.activeClient !== null && (root.activeClient.clientClass || root.activeClient.title) !== ""
+
+                Text {
+                    id: titleText
+
+                    anchors.centerIn: parent
+                    text: root.activeClient ? (root.activeClient.clientClass || root.activeClient.title) : ""
+                    font.family: Theming.fontFamilyMono
+                    font.pixelSize: 11 * Theming.fontMultiplier
+                    font.weight: Font.DemiBold
+                    color: Theming.primaryOn
+                }
+            }
+
+            // Dimension Badge
+            Rectangle {
+                anchors.right: parent.right
+                anchors.rightMargin: selectionBorder.borderWidth
+                anchors.bottom: parent.top
+                anchors.bottomMargin: 6 * Theming.spacingMultiplier - selectionBorder.borderWidth
+                implicitWidth: dimText.implicitWidth + 16 * Theming.paddingMultiplier
+                implicitHeight: dimText.implicitHeight + 8 * Theming.paddingMultiplier
+                radius: Theming.radiusSm
+                color: Theming.primary
+                visible: root.animW > 16 && root.animH > 16
+
+                Text {
+                    id: dimText
+
+                    anchors.centerIn: parent
+                    text: (root.pickerMode === 1 ? "Fullscreen " : "") + Math.round(root.targetW) + " × " + Math.round(root.targetH)
+                    font.family: Theming.fontFamilyMono
+                    font.pixelSize: 11 * Theming.fontMultiplier
+                    font.weight: Font.DemiBold
+                    color: Theming.primaryOn
+                }
+            }
+        }
+
+        // Fullscreen Mouse Input Area
         MouseArea {
             id: inputArea
 
             anchors.fill: parent
             hoverEnabled: true
-            enabled: root.host === null || (!root.host.closing && root.preparationDone)
+            enabled: root.host !== null && !root.host.closing && (!root.freezeFrame || freezeFrameItem.hasContent)
             cursorShape: Qt.CrossCursor
             acceptedButtons: Qt.LeftButton | Qt.RightButton
+
             onPressed: function (mouse) {
                 if (mouse.button === Qt.RightButton) {
                     root.cancelled();
                     return;
                 }
-                if (root.windowMode) {
-                    root.updateHoveredWindow(mouse.x, mouse.y);
-                } else {
-                    root.dragging = true;
-                    root.pressX = mouse.x;
-                    root.pressY = mouse.y;
-                    root.selX = mouse.x;
-                    root.selY = mouse.y;
-                    root.selWidth = 0;
-                    root.selHeight = 0;
+                if (root.pickerMode === 0) {
+                    root.startX = mouse.x;
+                    root.startY = mouse.y;
+                    if (!root.onClient) {
+                        root.targetX = mouse.x;
+                        root.targetY = mouse.y;
+                        root.targetW = 0;
+                        root.targetH = 0;
+                    }
                 }
             }
+
             onPositionChanged: function (mouse) {
-                if (root.windowMode) {
-                    root.updateHoveredWindow(mouse.x, mouse.y);
-                } else if (root.dragging) {
-                    root.selX = Math.min(root.pressX, mouse.x);
-                    root.selY = Math.min(root.pressY, mouse.y);
-                    root.selWidth = Math.abs(mouse.x - root.pressX);
-                    root.selHeight = Math.abs(mouse.y - root.pressY);
+                if (root.pickerMode === 1)
+                    return;
+
+                if (pressed) {
+                    const dx = Math.abs(mouse.x - root.startX);
+                    const dy = Math.abs(mouse.y - root.startY);
+                    if (dx > 4 || dy > 4 || !root.onClient) {
+                        root.onClient = false;
+                        root.activeClient = null;
+                        root.targetX = Math.min(root.startX, mouse.x);
+                        root.targetY = Math.min(root.startY, mouse.y);
+                        root.targetW = Math.abs(mouse.x - root.startX);
+                        root.targetH = Math.abs(mouse.y - root.startY);
+                    }
+                } else {
+                    root.checkClientRects(mouse.x, mouse.y);
                 }
             }
+
             onReleased: function (mouse) {
-                if (root.windowMode) {
-                    if (root.hoveredWindow)
-                        root.confirmWindowSelection(root.hoveredWindow);
+                if (mouse.button === Qt.RightButton)
+                    return;
+
+                if (root.pickerMode === 1) {
+                    const fullW = Math.round(root.width * root.monitorScale);
+                    const fullH = Math.round(root.height * root.monitorScale);
+                    const mx0 = (root.monitor && root.monitor.lastIpcObject) ? root.monitor.lastIpcObject.x : 0;
+                    const my0 = (root.monitor && root.monitor.lastIpcObject) ? root.monitor.lastIpcObject.y : 0;
+                    root.confirmed(root.screen, root.monitorName, 0, 0, fullW, fullH, mx0, my0, null);
                     return;
                 }
-                if (root.fullscreenMode) {
-                    root.confirmFullscreenSelection();
-                    return;
-                }
-                if (!root.dragging)
-                    return;
-                root.dragging = false;
+
                 const scale = root.monitorScale;
+                let cropX = Math.max(0, Math.round(root.targetX * scale));
+                let cropY = Math.max(0, Math.round(root.targetY * scale));
+                let cropWidth = Math.round(root.targetW * scale);
+                let cropHeight = Math.round(root.targetH * scale);
+
                 const maxW = Math.round(root.width * scale);
                 const maxH = Math.round(root.height * scale);
-                let cropX = Math.max(0, Math.round(root.selX * scale));
-                let cropY = Math.max(0, Math.round(root.selY * scale));
-                let cropWidth = Math.min(Math.round(root.selWidth * scale), maxW - cropX);
-                let cropHeight = Math.min(Math.round(root.selHeight * scale), maxH - cropY);
+                cropWidth = Math.min(cropWidth, maxW - cropX);
+                cropHeight = Math.min(cropHeight, maxH - cropY);
 
-                if (cropWidth < 16 || cropHeight < 16)
+                if (cropWidth < 8 || cropHeight < 8)
                     return;
 
                 const mx0 = (root.monitor && root.monitor.lastIpcObject) ? root.monitor.lastIpcObject.x : 0;
                 const my0 = (root.monitor && root.monitor.lastIpcObject) ? root.monitor.lastIpcObject.y : 0;
-                const globalX = Math.round(mx0 + root.selX);
-                const globalY = Math.round(my0 + root.selY);
+                const globalX = Math.round(mx0 + root.targetX);
+                const globalY = Math.round(my0 + root.targetY);
 
-                root.confirmed(root.screen, root.monitorName, cropX, cropY, cropWidth, cropHeight, globalX, globalY, null);
+                root.confirmed(root.screen, root.monitorName, cropX, cropY, cropWidth, cropHeight, globalX, globalY, root.activeClient);
             }
         }
 
-        // Vertical crosshair aim line
-        Rectangle {
-            z: 9998
-            visible: inputArea.containsMouse && !root.windowMode && !root.fullscreenMode && (root.host === null || !root.host.closing)
-            opacity: 0.25
-            x: inputArea.mouseX
-            width: 1
-            color: Theming.primary
-            anchors.top: parent.top
+        // Bottom Mode Picker + FAB Switcher
+        Item {
+            id: bottomControls
+
+            z: 100
+            anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
-        }
+            anchors.bottomMargin: 24 * Theming.spacingMultiplier
+            implicitWidth: pill.implicitWidth + Theming.spacingLg + fabMenu.implicitWidth
+            implicitHeight: Math.max(pill.implicitHeight, fabMenu.implicitHeight)
 
-        // Horizontal crosshair aim line
-        Rectangle {
-            z: 9998
-            visible: inputArea.containsMouse && !root.windowMode && !root.fullscreenMode && (root.host === null || !root.host.closing)
-            opacity: 0.25
-            y: inputArea.mouseY
-            height: 1
-            color: Theming.primary
-            anchors.left: parent.left
-            anchors.right: parent.right
-        }
+            // Mode Pill
+            Item {
+                id: pill
 
-        // Dynamic Mode Cursor Indicator
-        AreaCursorGuide {
-            id: cursorGuide
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                implicitWidth: root.pillPadding * 2 + root.tabWidth * 2 + root.tabSpacing
+                implicitHeight: root.pillPadding * 2 + root.tabHeight
 
-            z: 9999
-            x: Math.min(root.width - cursorGuide.width - 2, root.dragging ? (root.selX + root.selWidth + 2) : (inputArea.mouseX + 4))
-            y: Math.min(root.height - cursorGuide.height - 2, root.dragging ? (root.selY + root.selHeight + 2) : (inputArea.mouseY + 4))
-            iconName: root.cursorIcon
-            visible: inputArea.containsMouse && (root.host === null || !root.host.closing)
+                Rectangle {
+                    anchors.fill: parent
+                    radius: Theming.radiusPill
+                    color: Theming.surfaceContainer
+                }
+
+                Rectangle {
+                    id: hoverPill
+
+                    x: Math.round(root.pillX(root.hoverLead, root.hoverFollow))
+                    y: root.pillPadding
+                    width: Math.round(root.pillWidth(root.hoverLead, root.hoverFollow))
+                    height: root.tabHeight
+                    radius: height / 2
+                    color: Theming.withAlpha(Theming.primary, 0.12)
+                    opacity: root.hoveredIndex >= 0 ? 1 : 0
+
+                    Behavior on opacity {
+                        MatusAnim {
+                            type: MatusAnim.FastEffects
+                        }
+                    }
+                }
+
+                Rectangle {
+                    id: activePill
+
+                    x: Math.round(root.pillX(root.activeLead, root.activeFollow))
+                    y: root.pillPadding
+                    width: Math.round(root.pillWidth(root.activeLead, root.activeFollow))
+                    height: root.tabHeight
+                    radius: height / 2
+                    color: Theming.primaryContainer
+                }
+
+                Row {
+                    id: tabRow
+
+                    x: root.pillPadding
+                    y: root.pillPadding
+                    spacing: root.tabSpacing
+
+                    ModeTab {
+                        mode: 0
+                        iconName: "crop"
+                        label: "Area"
+                        key: "R"
+                        shape: MaterialShape.Shape.Cookie4Sided
+                        activeTab: root.pickerMode === 0
+                        onActivated: root.setMode(0)
+                        onHoverChanged: function (isHov) {
+                            root.hoveredIndex = isHov ? 0 : (root.hoveredIndex === 0 ? -1 : root.hoveredIndex);
+                        }
+                    }
+
+                    ModeTab {
+                        mode: 1
+                        iconName: "fullscreen"
+                        label: "Fullscreen"
+                        key: "F"
+                        shape: MaterialShape.Shape.VerySunny
+                        activeTab: root.pickerMode === 1
+                        onActivated: root.setMode(1)
+                        onHoverChanged: function (isHov) {
+                            root.hoveredIndex = isHov ? 1 : (root.hoveredIndex === 1 ? -1 : root.hoveredIndex);
+                        }
+                    }
+                }
+            }
+
+            // Tool switcher FAB Menu
+            MatusFabMenu {
+                id: fabMenu
+
+                anchors.left: pill.right
+                anchors.leftMargin: Theming.spacingLg
+                anchors.verticalCenter: parent.verticalCenter
+                iconName: root.activeTool === 1 ? "videocam" : (root.activeTool === 2 ? "colorize" : "photo_camera")
+                fabSize: Math.round(52 * Theming.paddingMultiplier)
+                itemHeight: Math.round(44 * Theming.paddingMultiplier)
+                buttonSize: MatusButton.Size.L
+                restShape: MaterialShape.Shape.Circle
+                morphShape: MaterialShape.Shape.Square
+
+                model: [
+                    {
+                        icon: "photo_camera",
+                        label: "Screenshot"
+                    },
+                    {
+                        icon: "videocam",
+                        label: "Screen Recording"
+                    },
+                    {
+                        icon: "colorize",
+                        label: "Color Picker"
+                    }
+                ]
+
+                onSelected: function (index) {
+                    if (index !== root.activeTool) {
+                        root.host.closeInstant();
+                        handoffTimer.targetTool = index;
+                        handoffTimer.restart();
+                    }
+                }
+            }
         }
     }
 
-    // Tool-switch handoff: the picker closes the open host instantly, then the
-    // deferred emission is the only opener, so the other tool's capture starts
-    // on a clean screen after our overlays unmap (50ms unmap guess; bump if a
-    // capture ever bakes in the closing picker's dim)
+    // Deferred tool switch timer
     Timer {
         id: handoffTimer
 
-        property bool toRecord: false
-        property int mode: 0
+        property int targetTool: 0
 
         interval: 50
         onTriggered: {
-            if (toRecord)
-                MatusOverlays.recordRequested(mode);
+            if (targetTool === 1)
+                MatusOverlays.recordRequested(0);
+            else if (targetTool === 2)
+                MatusOverlays.pickColor();
             else
-                MatusOverlays.snipRequested(mode);
+                MatusOverlays.snipRequested(0);
         }
     }
 
-    // Bottom Mode Picker
-    AreaModePicker {
-        id: modePicker
+    // --- Sub-components ---
+    component ModeTab: Item {
+        id: tab
 
-        screen: root.screen
-        windowNamespace: root.pickerNamespace
-        shown: root.visible && root.preparationDone && !(root.host !== null && root.host.closing)
-        currentMode: root.host ? root.host.currentMode : 0
-        recording: !root.freezeFrame
-        onModeSelected: function (mode) {
-            if (root.host)
-                root.host.currentMode = mode;
+        property int mode: 0
+        property string iconName: ""
+        property string label: ""
+        property string key: ""
+        property int shape: MaterialShape.Shape.Circle
+        property bool activeTab: false
+        readonly property bool isHovered: tabMa.containsMouse
+
+        signal activated
+        signal hoverChanged(bool hovered)
+
+        width: root.tabWidth
+        height: root.tabHeight
+
+        onIsHoveredChanged: tab.hoverChanged(tab.isHovered)
+
+        RowLayout {
+            anchors.centerIn: parent
+            spacing: Theming.spacingSm
+
+            Item {
+                implicitWidth: Math.round(24 * Theming.paddingMultiplier)
+                implicitHeight: Math.round(24 * Theming.paddingMultiplier)
+
+                MaterialShape {
+                    anchors.centerIn: parent
+                    implicitSize: parent.width
+                    shape: tab.shape
+                    scale: tab.activeTab ? 1.0 : 0.0
+                    color: Theming.primaryContainerOn
+                    opacity: tab.activeTab ? 0.18 : 0.0
+
+                    Behavior on scale {
+                        MatusAnim {
+                            type: MatusAnim.FastSpatial
+                        }
+                    }
+                    Behavior on opacity {
+                        MatusAnim {
+                            type: MatusAnim.FastEffects
+                        }
+                    }
+                }
+
+                MatusIcon {
+                    anchors.centerIn: parent
+                    text: tab.iconName
+                    color: tab.activeTab ? Theming.primaryContainerOn : (tab.isHovered ? Theming.surfaceOn : Theming.surfaceVariantOn)
+                    font.pixelSize: Theming.iconSizeMd
+
+                    Behavior on color {
+                        MatusColorAnim {
+                            type: MatusAnim.FastEffects
+                        }
+                    }
+                }
+            }
+
+            Text {
+                text: tab.label
+                color: tab.activeTab ? Theming.primaryContainerOn : (tab.isHovered ? Theming.surfaceOn : Theming.surfaceVariantOn)
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeNormal
+                font.weight: tab.activeTab ? Font.DemiBold : Font.Medium
+                font.variableAxes: tab.activeTab ? Theming.fontAxesDemiBold : Theming.fontAxesMedium
+
+                Behavior on color {
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
+            }
+
+            Rectangle {
+                Layout.leftMargin: Math.round(2 * Theming.spacingMultiplier)
+                implicitWidth: Math.round(20 * Theming.paddingMultiplier)
+                implicitHeight: Math.round(20 * Theming.paddingMultiplier)
+                radius: Theming.radiusSm
+                color: tab.activeTab ? Theming.mix(Theming.primaryContainerOn, Theming.primaryContainer, 0.82) : Theming.surfaceContainerHighest
+
+                Behavior on color {
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
+
+                Text {
+                    anchors.centerIn: parent
+                    text: tab.key
+                    color: tab.activeTab ? Theming.primaryContainer : Theming.surfaceVariantOn
+                    font.family: Theming.fontFamilyMono
+                    font.pixelSize: Theming.fontSizeSmaller
+                    font.weight: Font.Bold
+                }
+            }
         }
-        onSwitchRequested: function (toRecord, mode) {
-            if (root.host === null)
-                return;
-            root.host.closeInstant();
-            modePicker.closeInstant();
-            handoffTimer.toRecord = toRecord;
-            handoffTimer.mode = mode;
-            handoffTimer.restart();
+
+        MouseArea {
+            id: tabMa
+
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: tab.activated()
         }
     }
 }

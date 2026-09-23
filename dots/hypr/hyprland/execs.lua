@@ -81,7 +81,8 @@ hl.on("hyprland.start", function()
 	-- Start the active shell ("off" starts nothing)
 	local shell = switcher.active_shell()
 	if shell == "matus" then
-		hl.exec_cmd("qs -c matushell -d")
+		-- matus supervises the daemon + shell; fall back to bare quickshell if the daemon binary is missing
+		hl.exec_cmd("matus run || qs -c matushell -d")
 	elseif shell == "caelestia" then
 		hl.exec_cmd("caelestia shell -d")
 	end

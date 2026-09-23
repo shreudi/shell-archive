@@ -16,7 +16,7 @@ hl.layer_rule({ name = "matushell-blur", match = { namespace = "^matushell:.*" }
 -----------------------------
 
 hl.bind("SUPER + H", hl.dsp.global("matushell:hub"))
-hl.bind("SUPER + N", hl.dsp.global("matushell:notifications"))
+hl.bind("SUPER + N", hl.dsp.global("matushell:notificationPanel"))
 hl.bind("SUPER + C", hl.dsp.global("matushell:controlCenter"))
 hl.bind("SUPER + L", hl.dsp.global("matushell:lock"))
 hl.bind("SUPER + V", hl.dsp.global("matushell:clipboard"))
@@ -47,10 +47,6 @@ hl.bind("SUPER + up", hl.dsp.global("matushell:volumeUp"), { locked = true, repe
 hl.bind("SUPER + down", hl.dsp.global("matushell:volumeDown"), { locked = true, repeating = true })
 hl.bind("SUPER + right", hl.dsp.global("matushell:brightnessUp"), { locked = true, repeating = true })
 hl.bind("SUPER + left", hl.dsp.global("matushell:brightnessDown"), { locked = true, repeating = true })
-
--- OSD keyboard state
-hl.bind("Caps_Lock", hl.dsp.global("matushell:capslock"))
-hl.bind("Num_Lock", hl.dsp.global("matushell:numlock"))
 
 -- Other
 hl.bind("ALT + SHIFT + W", hl.dsp.global("matushell:wallpaperCarousel"))

@@ -3,22 +3,15 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Io
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Drawers.Widgets.Launcher.Components
 
 // Clipboard history viewer integrated with the launcher.
-//
-// External commands used:
-// - cliphist list: list all clipboard entries
-// - cliphist decode <id> | wl-copy [-t mime]: decode and copy an entry
-// - cliphist delete: remove a specific entry from history
-// - cliphist wipe: clear all clipboard history
-//
-// Images are decoded to /tmp/matushell/cliphist-image/* files and cleaned up
-// when the launcher is destroyed (see LauncherContent.Component.onDestruction).
+// Enumeration, decoding, and actions are delegated to the Go daemon (matus)
+// over the /tmp/matus.sock socket for zero-fork QML performance.
 //
 // Keyboard: Up/Down navigate, Enter copies and closes, Right deletes,
 // Escape returns to apps mode.
@@ -33,9 +26,8 @@ Item {
     property var launcherContent: null
     property int maxVisibleItems: 8
 
-    signal closeRequested
-
     // --- Local State ---
+    readonly property string clipImageDir: (Quickshell.env("XDG_RUNTIME_DIR") ? Quickshell.env("XDG_RUNTIME_DIR") : "/tmp") + "/matushell/cliphist-image"
     property point lastCursorPos: Qt.point(-1, -1)
     property var entries: []
     property var filteredEntries: []
@@ -44,8 +36,8 @@ Item {
     readonly property var decodedImages: launcherContent ? launcherContent.decodedImages : localDecodedImages
     property var queuedImages: ({})
     property var localDecodedImages: ({})
-    // ponytail: populated by lsTmpProc at load; lets queueAll skip re-decoding already-present /tmp files
-    property var existingTmpFiles: ({})
+
+    signal closeRequested
 
     // --- Entry Actions ---
     function activateCurrent() {
@@ -54,13 +46,11 @@ Item {
             if (!entry)
                 return;
 
-            if (entry.isImage) {
-                const type = entry.imageType || "image/png";
-                actionProc.command = ["sh", "-c", "cliphist decode " + entry.id + " | wl-copy -t " + type];
-            } else {
-                actionProc.command = ["sh", "-c", "cliphist decode " + entry.id + " | wl-copy"];
-            }
-            actionProc.running = true;
+            MatusDaemonService.send("copy_clipboard_entry", {
+                "id": entry.id,
+                "isImage": entry.isImage,
+                "imageType": entry.imageType || "image/png"
+            });
             MatusLogger.log("Clip", "Copied entry " + entry.id);
             closeRequested();
         }
@@ -75,27 +65,25 @@ Item {
     }
 
     function clearAll() {
-        actionProc.command = ["cliphist", "wipe"];
-        actionProc.pendingAction = "wipe";
-        actionProc.running = true;
-        imageDecodeProc.queue = [];
-        Quickshell.execDetached(["sh", "-c", "rm -f /tmp/matushell/cliphist-image/*"]);
-        // Reset image caches so re-populated entries aren't falsely skipped.
-        if (launcherContent) {
+        MatusDaemonService.send("wipe_clipboard");
+        root.entries = [];
+        root.filteredEntries = [];
+        if (launcherContent)
             launcherContent.decodedImages = {};
-        } else {
+        else
             localDecodedImages = {};
-        }
         queuedImages = {};
-        existingTmpFiles = {};
         MatusLogger.log("Clip", "Cleared all entries — image cache reset");
     }
 
     function deleteEntry(id) {
-        actionProc.command = ["sh", "-c", "cliphist list | awk -F'\\t' '$1==\"" + id + "\"' | cliphist delete"];
-        actionProc.pendingAction = "delete";
-        actionProc.running = true;
-        Quickshell.execDetached(["sh", "-c", "rm -f /tmp/matushell/cliphist-image/" + id + ".*"]);
+        MatusDaemonService.send("delete_clipboard_entry", {
+            "id": id
+        });
+        root.entries = root.entries.filter(function (e) {
+            return e.id !== id;
+        });
+        root.updateFilteredEntries();
         MatusLogger.log("Clip", "Deleted entry " + id);
     }
 
@@ -117,7 +105,7 @@ Item {
     function updateFilteredEntries() {
         const query = filterText.toLowerCase().trim();
         if (query.length === 0) {
-            filteredEntries = entries.slice(); // ponytail: no need to slice to 50, QML ListView lazily instantiates items
+            filteredEntries = entries.slice();
         } else {
             const results = [];
             for (let i = 0; i < entries.length; i++) {
@@ -135,21 +123,7 @@ Item {
         clipList.positionViewAtIndex(0, ListView.Beginning);
     }
 
-    function extForMime(mime) {
-        if (!mime)
-            return "png";
-        if (mime.indexOf("jpeg") !== -1)
-            return "jpg";
-        if (mime.indexOf("webp") !== -1)
-            return "webp";
-        if (mime.indexOf("gif") !== -1)
-            return "gif";
-        return "png";
-    }
-
-    // --- Cache Write Helpers ---
-    // Route writes to the shared LauncherContent cache when available,
-    // otherwise fall back to local maps for standalone usage.
+    // --- Cache Helpers ---
     function markQueued(id) {
         const q = Object.assign({}, queuedImages);
         q[id] = true;
@@ -168,12 +142,37 @@ Item {
         }
     }
 
+    function queueVisibleImageDecodes() {
+        if (filteredEntries.length === 0)
+            return;
+
+        const firstIdx = Math.max(0, Math.floor(clipList.contentY / Theming.rowHeightTall) - 1);
+        const lastIdx = Math.min(filteredEntries.length - 1, Math.ceil((clipList.contentY + clipList.height) / Theming.rowHeightTall) + 2);
+
+        for (let i = firstIdx; i <= lastIdx; i++) {
+            const item = filteredEntries[i];
+            if (!item || !item.isImage)
+                continue;
+
+            const id = item.id;
+            if (root.decodedImages[id] !== undefined || root.queuedImages[id])
+                continue;
+
+            root.markQueued(id);
+            MatusDaemonService.send("decode_clipboard_image", {
+                "id": id,
+                "imageType": item.imageType || "image/png"
+            });
+        }
+    }
+
     function refresh() {
-        fetchProc.running = true;
+        if (MatusDaemonService.isConnected)
+            MatusDaemonService.send("get_clipboard_history");
     }
 
     onFilterTextChanged: searchDebounceTimer.restart()
-    Component.onCompleted: lsTmpProc.running = true
+    Component.onCompleted: root.refresh()
 
     implicitHeight: {
         if (filteredEntries.length === 0)
@@ -189,183 +188,36 @@ Item {
         onTriggered: root.updateFilteredEntries()
     }
 
-    // Fetches clipboard history from cliphist list.
-    Process {
-        id: fetchProc
+    // Listens for daemon clipboard responses and image decode broadcasts.
+    Connections {
+        function onClipboardReceived(data) {
+            if (!data)
+                return;
 
-        command: ["cliphist", "list"]
-        running: false
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const lines = text.split('\n').filter(function (line) {
-                    return line.trim() !== "";
-                });
-                const parsed = [];
-                for (let i = 0; i < lines.length; i++) {
-                    const tabIdx = lines[i].indexOf('\t');
-                    if (tabIdx === -1)
-                        continue;
-                    const id = parseInt(lines[i].substring(0, tabIdx), 10);
-                    const content = lines[i].substring(tabIdx + 1);
-                    const isImage = content.indexOf('%%binary:') === 0 || /\[\[.*binary data.*\d+x\d+.*\]\]/.test(content);
-                    let imageType = "";
-                    let dimensions = "";
-                    if (isImage) {
-                        if (content.indexOf('%%binary:') === 0) {
-                            const meta = content.substring(9).split(':');
-                            if (meta.length >= 2) {
-                                dimensions = meta[0] || "";
-                                imageType = meta[1] || "";
-                            }
-                        } else {
-                            const dimMatch = content.match(/(\d+)x(\d+)/);
-                            if (dimMatch)
-                                dimensions = dimMatch[0];
-
-                            const typeMatch = content.match(/\b(png|jpg|jpeg|gif|webp)\b/i);
-                            if (typeMatch)
-                                imageType = "image/" + typeMatch[1].toLowerCase();
-                            else
-                                imageType = "image/png";
-                        }
-                    }
-                    parsed.push({
-                        "id": id,
-                        "content": isImage ? "" : content,
-                        "isImage": isImage,
-                        "imageType": imageType,
-                        "dimensions": dimensions
-                    });
+            root.entries = data.entries || [];
+            if (data.decodedImages) {
+                for (const idStr in data.decodedImages) {
+                    const id = parseInt(idStr, 10);
+                    root.markDecoded(id, data.decodedImages[idStr]);
                 }
-                root.entries = parsed;
-                root.updateFilteredEntries();
-                imageDecodeProc.queueAll(parsed);
-                MatusLogger.log("Clip", "Loaded " + parsed.length + " entries");
             }
+            root.updateFilteredEntries();
+            root.queueVisibleImageDecodes();
+            MatusLogger.log("Clip", "Loaded " + root.entries.length + " entries from daemon");
         }
 
-        stderr: StdioCollector {
-            onStreamFinished: {
-                if (text.trim().length > 0)
-                    MatusLogger.error("Clip", "cliphist list failed: " + text.trim());
-            }
+        function onClipboardImageDecoded(data) {
+            if (!data || !data.id)
+                return;
+            root.markDecoded(data.id, data.ext || "png");
         }
 
-        onExited: function (exitCode) {
-            if (exitCode !== 0)
-                MatusLogger.error("Clip", "cliphist list exited with code " + exitCode);
-        }
-    }
-
-    // Action process — copies, deletes, or wipes clipboard entries via cliphist.
-    Process {
-        id: actionProc
-
-        property string pendingAction: ""
-
-        running: false
-
-        onExited: function (exitCode) {
-            if (exitCode !== 0) {
-                MatusLogger.error("Clip", "Action failed with code " + exitCode);
-            }
-            if (pendingAction === "delete" || pendingAction === "wipe") {
-                pendingAction = "";
-                fetchProc.running = true;
-            }
+        function onIsConnectedChanged() {
+            if (MatusDaemonService.isConnected)
+                root.refresh();
         }
 
-        stderr: StdioCollector {
-            onStreamFinished: {
-                if (text.trim().length > 0)
-                    MatusLogger.error("Clip", "Action stderr: " + text.trim());
-            }
-        }
-    }
-
-    // Lazy image decoder — decodes visible image entries to /tmp on demand.
-    Process {
-        id: imageDecodeProc
-
-        property var queue: []
-
-        function startNext() {
-            const e = queue[0];
-            command = ["sh", "-c", "cliphist decode " + e.id + " > /tmp/matushell/cliphist-image/" + e.id + "." + e.ext + " || rm -f /tmp/matushell/cliphist-image/" + e.id + "." + e.ext];
-            running = true;
-        }
-
-        function queueAll(entries) {
-            const firstIdx = Math.floor(clipList.contentY / Theming.rowHeightTall);
-            const lastIdx = Math.ceil((clipList.contentY + clipList.height) / Theming.rowHeightTall) + 2;
-            for (let i = 0; i < entries.length; i++) {
-                if (!entries[i].isImage)
-                    continue;
-                if (i < firstIdx || i > lastIdx)
-                    continue;
-                if (root.decodedImages[entries[i].id] !== undefined || root.queuedImages[entries[i].id])
-                    continue;
-                const ext = root.extForMime(entries[i].imageType);
-                // If the file was decoded in a previous shell session, mark it decoded now — no re-decode needed.
-                if (root.existingTmpFiles[entries[i].id] !== undefined) {
-                    root.markDecoded(entries[i].id, root.existingTmpFiles[entries[i].id]);
-                    continue;
-                }
-                queue.push({
-                    "id": entries[i].id,
-                    "ext": ext
-                });
-                root.markQueued(entries[i].id);
-            }
-            if (!running && queue.length > 0)
-                startNext();
-        }
-
-        running: false
-
-        onExited: function (exitCode) {
-            if (exitCode === 0 && queue.length > 0) {
-                const item = queue[0];
-                root.markDecoded(item.id, item.ext);
-            } else if (exitCode !== 0 && queue.length > 0) {
-                MatusLogger.error("Clip", "Decode failed for entry " + queue[0].id + " with code " + exitCode);
-            }
-            if (queue.length > 0)
-                queue.shift();
-            if (queue.length > 0)
-                startNext();
-        }
-
-        stderr: StdioCollector {
-            onStreamFinished: {
-                if (text.trim().length > 0)
-                    MatusLogger.error("Clip", "Decode stderr: " + text.trim());
-            }
-        }
-    }
-
-    // Scans existing /tmp/matushell/cliphist-image/* files at load so images
-    // copied before this shell session are marked decoded immediately.
-    Process {
-        id: lsTmpProc
-
-        command: ["sh", "-c", "mkdir -p /tmp/matushell/cliphist-image && ls /tmp/matushell/cliphist-image/ 2>/dev/null"]
-        running: false
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const map = {};
-                const lines = text.split('\n');
-                for (let i = 0; i < lines.length; i++) {
-                    const m = lines[i].match(/^(\d+)\.(\w+)$/);
-                    if (m)
-                        map[parseInt(m[1], 10)] = m[2];
-                }
-                root.existingTmpFiles = map;
-                MatusLogger.log("Clip", "Found " + Object.keys(map).length + " pre-decoded images in /tmp");
-            }
-        }
+        target: MatusDaemonService
     }
 
     // Header row — title and clear-all action.
@@ -422,8 +274,8 @@ Item {
         maxVisibleItems: root.maxVisibleItems
         model: root.filteredEntries
 
-        listView.onContentYChanged: imageDecodeProc.queueAll(filteredEntries)
-        listView.onHeightChanged: imageDecodeProc.queueAll(filteredEntries)
+        listView.onContentYChanged: root.queueVisibleImageDecodes()
+        listView.onHeightChanged: root.queueVisibleImageDecodes()
 
         // Single clipboard entry row — icon/image, text, delete button.
         delegate: Item {
@@ -481,8 +333,10 @@ Item {
 
                 Image {
                     visible: clipDelegate.modelData.isImage && clipDelegate.hasImage
-                    source: visible ? "file:///tmp/matushell/cliphist-image/" + clipDelegate.modelData.id + "." + clipDelegate.imageExt : ""
+                    source: visible ? ("file://" + root.clipImageDir + "/" + clipDelegate.modelData.id + "." + clipDelegate.imageExt) : ""
                     fillMode: Image.PreserveAspectFit
+                    asynchronous: true
+                    sourceSize.height: height * 2
                     Layout.fillWidth: true
                     Layout.preferredHeight: visible ? parent.height - Theming.spacingMd * 2 : 0
                     Layout.alignment: Qt.AlignVCenter

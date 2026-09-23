@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import qs.Core
+import qs.Services
 import qs.Modules.AreaPicker.Common
 
 // Screen snipper host: coordinates the per-screen freeze-frame overlays and
@@ -23,7 +24,7 @@ Item {
         FullscreenNow
     }
 
-    readonly property string snipDir: "/tmp/matushell-snip"
+    readonly property string snipDir: (Quickshell.env("XDG_RUNTIME_DIR") ? Quickshell.env("XDG_RUNTIME_DIR") : "/tmp") + "/matushell/snip"
     readonly property string cropPath: root.snipDir + "/crop.png"
     readonly property alias isOpen: root.snipOpen
     property int currentMode: ScreenSnip.Mode.Region
@@ -67,16 +68,21 @@ Item {
     }
 
     // Selection confirmed by an overlay: native-pixel rect relative to that
-    // screen's freeze-frame ppm. Shutter sound, then crop + clipboard + toast;
-    // the thumbnail opens when the chain exits.
+    // screen's freeze-frame. Shutter sound, then native Go screencopy + crop;
+    // the thumbnail opens when snip_done arrives from daemon.
     function confirmSnip(screenItem, monitorName, cropX, cropY, cropWidth, cropHeight) {
         root.lastSnipScreen = screenItem;
-        const ppm = root.snipDir + "/" + monitorName + ".ppm";
         root.closeInstant();
         MatusLogger.log("Snip", "Capturing " + monitorName + " " + cropWidth + "x" + cropHeight + "+" + cropX + "+" + cropY);
         Quickshell.execDetached(["paplay", "/usr/share/sounds/freedesktop/stereo/camera-shutter.oga"]);
-        captureChain.command = ["bash", "-c", "mkdir -p '" + root.snipDir + "' && magick '" + ppm + "' -crop " + cropWidth + "x" + cropHeight + "+" + cropX + "+" + cropY + " +repage png:'" + root.cropPath + "' && touch '" + root.snipDir + "/.suppress_clipboard_notif' && wl-copy --type image/png < '" + root.cropPath + "'"];
-        captureChain.running = true;
+        MatusDaemonService.send("snip_region", {
+            "monitor": monitorName,
+            "x": cropX,
+            "y": cropY,
+            "width": cropWidth,
+            "height": cropHeight,
+            "copy": true
+        });
     }
 
     function dismissPreview() {
@@ -113,10 +119,10 @@ Item {
         root.lastSnipScreen = targetScreen;
         MatusLogger.log("Snip", "Immediate fullscreen capture on " + monName);
         Quickshell.execDetached(["paplay", "/usr/share/sounds/freedesktop/stereo/camera-shutter.oga"]);
-
-        const grimCmd = monName !== "" ? ("grim -o '" + monName + "' '" + root.cropPath + "'") : ("grim '" + root.cropPath + "'");
-        captureChain.command = ["bash", "-c", "mkdir -p '" + root.snipDir + "' && " + grimCmd + " && touch '" + root.snipDir + "/.suppress_clipboard_notif' && wl-copy --type image/png < '" + root.cropPath + "'"];
-        captureChain.running = true;
+        MatusDaemonService.send("snip_fullscreen", {
+            "monitor": monName,
+            "copy": true
+        });
     }
 
     function saveSnip() {
@@ -173,21 +179,25 @@ Item {
             root.closeInstant();
         }
 
+        function onPickColor() {
+            if (!root.snipOpen)
+                return;
+            root.closeInstant();
+        }
+
         target: MatusOverlays
     }
 
-    // Capture chain (crop -> clipboard) the thumbnail opens the moment it exits
-    Process {
-        id: captureChain
-
-        onExited: function (code) {
-            if (code !== 0) {
-                MatusLogger.error("Snip", "capture chain failed (exit " + code + ")");
+    Connections {
+        function onMessageReceived(type, data) {
+            if (type !== "snip_done" || !data)
                 return;
-            }
+
             root.snipEpoch++;
             root.previewOpen = true;
         }
+
+        target: MatusDaemonService
     }
 
     SnipThumbnail {
@@ -211,7 +221,6 @@ Item {
             host: root
             freezeFrame: true
             windowNamespace: "matushell:snip"
-            pickerNamespace: "matushell:snippicker"
             onCancelled: root.close()
             onConfirmed: function (screenItem, monitorName, cropX, cropY, cropWidth, cropHeight) {
                 root.confirmSnip(screenItem, monitorName, cropX, cropY, cropWidth, cropHeight);

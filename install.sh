@@ -268,6 +268,13 @@ setup_papirus_sudoers() {
   fi
 }
 
+setup_input_permissions() {
+  if ! id -nG "$USER" 2>/dev/null | grep -qw "input"; then
+    info "Adding $USER to 'input' group for real-time hardware keyboard lock events..."
+    sudo usermod -a -G input "$USER" 2>/dev/null && ok "Added $USER to input group (re-login required to apply)" || warn "Could not add $USER to input group"
+  fi
+}
+
 compile_shaders() {
   local compile_script="$PROJECT_ROOT/scripts/internal/compile-shaders.sh"
 
@@ -277,6 +284,26 @@ compile_shaders() {
     ok "Shader compilation done"
   else
     warn "compile-shaders.sh not found, skipping"
+  fi
+}
+
+build_backend() {
+  if [ -d "$PROJECT_ROOT/backend" ]; then
+    info "Building Go backend daemon (matus)..."
+    if make -C "$PROJECT_ROOT" build; then
+      ok "Go backend built successfully (backend/bin/matus)"
+      
+      # Optional convenience link to ~/.local/bin if directory exists
+      if [ -d "$HOME/.local/bin" ]; then
+        mkdir -p "$HOME/.local/bin"
+        ln -sf "$PROJECT_ROOT/backend/bin/matus" "$HOME/.local/bin/matus"
+        ok "Symlinked matus CLI -> ~/.local/bin/matus"
+      fi
+    else
+      warn "Go backend build had errors"
+    fi
+  else
+    warn "backend directory not found, skipping backend build"
   fi
 }
 
@@ -322,15 +349,37 @@ info "Using AUR helper: $AUR_HELPER"
 echo ""
 
 PACMAN_PACKAGES=(
-  hyprland
-  pipewire
-  wireplumber
-  libpulse
-  networkmanager
-  brightnessctl
+  adw-gtk-theme
   bluez
   bluez-utils
+  brightnessctl
+  cava
+  cliphist
+  cpupower
   curl
+  ddcutil
+  eza
+  fastfetch
+  fontconfig
+  foot
+  fzf
+  gnome-keyring
+  go
+  gpu-screen-recorder
+  hyprland
+  hyprsunset
+  imagemagick
+  jq
+  kitty
+  lazygit
+  libnotify
+  libpulse
+  libqalculate
+  matugen
+  networkmanager
+  noto-fonts-emoji
+  papirus-icon-theme
+  pipewire
   python
   qt6-base
   qt6-declarative
@@ -338,57 +387,33 @@ PACMAN_PACKAGES=(
   qt6-svg
   qt6-tools
   qt6-wayland
-  hyprsunset
-  hyprpicker
-  grim
-  gpu-screen-recorder
-  swappy
-  ddcutil
-  libnotify
-  jq
-  libqalculate
-  papirus-icon-theme
-  ttf-jetbrains-mono-nerd
-  noto-fonts-emoji
-  fontconfig
-  imagemagick
-  matugen
   quickshell
-  kitty
-  foot
-  fastfetch
-  wl-clipboard
-  cliphist
+  swappy
   thunar
-  xdg-utils
-  xdg-desktop-portal-hyprland
-  yad
-  adw-gtk-theme
-  cava
-  cpupower
   trash-cli
-  gnome-keyring
-  zsh
-  fzf
-  eza
-  zoxide
-  lazygit
+  ttf-jetbrains-mono-nerd
+  wireplumber
+  wl-clipboard
+  xdg-desktop-portal-hyprland
+  xdg-utils
+  yad
   yazi
+  zoxide
+  zsh
   zsh-autosuggestions
   zsh-syntax-highlighting
 )
 
 AUR_PACKAGES=(
+  bibata-cursor-theme-bin
+  darkly-bin
+  oh-my-zsh-git
+  papirus-folders
   python-materialyoucolor
-  hyprshade
+  qt6-m3shapes-git
+  qtengine
   ttf-google-sans
   ttf-material-symbols-variable
-  papirus-folders
-  qtengine
-  qt6-m3shapes-git
-  darkly-bin
-  bibata-cursor-theme-bin
-  oh-my-zsh-git
 )
 
 echo -e "${BOLD}--- pacman packages ---${NC}"
@@ -534,6 +559,11 @@ deploy_dotfile "fastfetch" "$PROJECT_ROOT/dots/fastfetch" "$HOME/.config/fastfet
 
 fc-cache -f
 ok "Font cache refreshed"
+echo ""
+
+echo -e "${BOLD}--- Backend ---${NC}"
+setup_input_permissions
+build_backend
 echo ""
 
 echo -e "${BOLD}--- Shaders ---${NC}"

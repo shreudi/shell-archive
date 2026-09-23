@@ -5,6 +5,7 @@ import qs.Services
 
 // Start Services on boot
 QtObject {
+    readonly property var daemon: MatusDaemonService
     readonly property var matugen: MatusMatugenService
     readonly property var network: MatusNetworkService
     readonly property var bluetooth: MatusBluetoothService
@@ -17,7 +18,6 @@ QtObject {
     readonly property var face: MatusFaceService
     readonly property var system: MatusSystemService
     readonly property var gpu: MatusGpuService
-    readonly property var clipboard: MatusClipboardService
     readonly property var gamemode: MatusGamemodeService
     readonly property var wallpaper: MatusWallpaperService
     readonly property var recorder: MatusRecorderService

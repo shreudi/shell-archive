@@ -33,9 +33,12 @@ package-lock.json
 # Build artifacts
 build/
 dist/
+bin/
+backend/bin/
 *.o
 *.so
 *.qsb
+*.sock
 
 # Claw Code artifacts
 .claw/

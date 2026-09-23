@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import qs.Core
 import qs.Services
 import qs.Components.Overlays
 import qs.Modules.Lockscreen
@@ -33,11 +34,15 @@ Scope {
         appid: "matushell"
         name: "lock"
         description: "Lock screen"
-        onPressed: lockLoader.toggleAs("lock")
+        onPressed: {
+            MatusOverlays.flushOverlays();
+            lockLoader.toggleAs("lock");
+        }
     }
 
     Connections {
         function onLockRequested() {
+            MatusOverlays.flushOverlays();
             lockLoader.toggleAs("lock");
         }
 

@@ -91,7 +91,7 @@ Item {
     GlobalShortcut {
         appid: "matushell"
         name: "colorPicker"
-        description: "Pick a screen color with hyprpicker"
+        description: "Pick a screen color"
         onPressed: MatusOverlays.pickColor()
     }
 

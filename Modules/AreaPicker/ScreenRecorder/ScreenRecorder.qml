@@ -94,6 +94,12 @@ Item {
             root.closeInstant();
         }
 
+        function onPickColor() {
+            if (!root.isOpen)
+                return;
+            root.closeInstant();
+        }
+
         function onRecordFullscreenNow() {
             MatusRecorderService.startFullscreenNow();
         }
@@ -112,7 +118,6 @@ Item {
             host: root
             freezeFrame: false
             windowNamespace: "matushell:snip"
-            pickerNamespace: "matushell:snippicker"
             onCancelled: root.close()
             onConfirmed: function (screenItem, monitorName, cropX, cropY, cropWidth, cropHeight, globalX, globalY, win) {
                 root.confirmSelection(screenItem, monitorName, cropX, cropY, cropWidth, cropHeight, globalX, globalY, win);

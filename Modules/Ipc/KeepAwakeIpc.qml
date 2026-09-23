@@ -46,10 +46,6 @@ IpcHandler {
         return status();
     }
 
-    function isEnabled(): bool {
-        return MatusState.idleInhibited;
-    }
-
     function status(): string {
         return MatusState.idleInhibited ? "enabled" : "disabled";
     }

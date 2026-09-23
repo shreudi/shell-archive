@@ -18,6 +18,7 @@ Item {
     // --- Public API ---
     property var model: []
     property bool expanded: false
+    property string iconName: "menu"
     property int fabSize: Math.round(48 * Theming.paddingMultiplier)
     property int restShape: MaterialShape.Shape.Square
     property int morphShape: MaterialShape.Shape.Circle
@@ -42,7 +43,7 @@ Item {
         anchors.right: parent.right
         buttonSize: root.fabSize
         iconSize: Theming.iconSizeMd
-        iconName: root.expanded ? "close" : "menu"
+        iconName: root.expanded ? "close" : root.iconName
         customBgColor: root.expanded ? Theming.primary : Theming.primaryContainer
         customHover: root.expanded ? Theming.mix(Theming.primaryOn, Theming.primary, Theming.opacityHover) : Theming.mix(Theming.primaryContainerOn, Theming.primaryContainer, Theming.opacityHover)
         iconColor: root.expanded ? Theming.primaryOn : Theming.primary

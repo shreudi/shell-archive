@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.Pam
 import qs.Core
@@ -16,7 +15,7 @@ Scope {
     property bool isError: false
     property bool isAuthenticating: false
     property string buffer: ""
-    property string userName: ""
+    property string userName: Quickshell.env("USER") || Quickshell.env("LOGNAME") || "user"
 
     signal unlockFinished
 
@@ -57,17 +56,6 @@ Scope {
 
     Component.onCompleted: {
         MatusLogger.log("Lock", "Lockscreen module initialized");
-    }
-
-    Process {
-        command: ["whoami"]
-        running: true
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                root.userName = this.text.trim();
-            }
-        }
     }
 
     WlSessionLock {
