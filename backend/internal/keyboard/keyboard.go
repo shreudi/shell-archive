@@ -402,27 +402,13 @@ func (s *Service) monitorDevice(devPath string, f *os.File, fd int) {
 					next := !s.capsLock
 					s.mu.RUnlock()
 					s.updateCapsLock(next)
-					go func() {
-						select {
-						case <-s.quit:
-							return
-						case <-time.After(30 * time.Millisecond):
-							s.refreshLockStates()
-						}
-					}()
+					s.asyncRefreshLockStates()
 				case keyNumlock:
 					s.mu.RLock()
 					next := !s.numLock
 					s.mu.RUnlock()
 					s.updateNumLock(next)
-					go func() {
-						select {
-						case <-s.quit:
-							return
-						case <-time.After(30 * time.Millisecond):
-							s.refreshLockStates()
-						}
-					}()
+					s.asyncRefreshLockStates()
 				}
 			} else if evType == evLedType {
 				switch evCode {
@@ -434,6 +420,17 @@ func (s *Service) monitorDevice(devPath string, f *os.File, fd int) {
 			}
 		}
 	}
+}
+
+func (s *Service) asyncRefreshLockStates() {
+	go func() {
+		select {
+		case <-s.quit:
+			return
+		case <-time.After(30 * time.Millisecond):
+			s.refreshLockStates()
+		}
+	}()
 }
 
 func (s *Service) watchHotplugAndSysfs() {

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io/fs"
+	"maps"
 	"net"
 	"net/http"
 	"net/url"
@@ -115,10 +116,7 @@ func (s *Service) registerHandlers() {
 
 	s.srv.RegisterHandler("get_lyrics_map", func(client net.Conn, raw []byte) error {
 		s.mapMu.RLock()
-		m := make(map[string]LyricsPref, len(s.lyricsMap))
-		for k, v := range s.lyricsMap {
-			m[k] = v
-		}
+		m := maps.Clone(s.lyricsMap)
 		s.mapMu.RUnlock()
 		return s.srv.Reply(client, "lyrics_map", m)
 	})

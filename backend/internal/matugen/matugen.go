@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"net"
 	"os"
 	"os/exec"
@@ -620,10 +621,7 @@ func (s *Service) loadIndexes() {
 
 func (s *Service) saveIndexes() {
 	s.indexesMu.RLock()
-	indexes := make(map[string]int, len(s.indexes))
-	for k, v := range s.indexes {
-		indexes[k] = v
-	}
+	indexes := maps.Clone(s.indexes)
 	s.indexesMu.RUnlock()
 
 	cache := SourceIndexesCache{
@@ -639,10 +637,7 @@ func (s *Service) broadcastIndexes() {
 		return
 	}
 	s.indexesMu.RLock()
-	indexes := make(map[string]int, len(s.indexes))
-	for k, v := range s.indexes {
-		indexes[k] = v
-	}
+	indexes := maps.Clone(s.indexes)
 	s.indexesMu.RUnlock()
 
 	s.srv.Broadcast("source_indexes", map[string]any{

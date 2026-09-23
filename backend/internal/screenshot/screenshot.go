@@ -3,6 +3,7 @@ package screenshot
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"image"
 	"image/png"
@@ -149,7 +150,7 @@ func (s *Service) registerHandlers() {
 func (s *Service) ensureConnected() error {
 	select {
 	case <-s.quit:
-		return fmt.Errorf("service closed")
+		return errors.New("service closed")
 	default:
 	}
 
