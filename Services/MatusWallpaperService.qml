@@ -206,11 +206,14 @@ Item {
         return defaultPath();
     }
 
-    // Strip file:// — preserve case for matugen + storage on case-sensitive FS.
+    // Strip file:// and trailing slashes — must mirror backend CleanPath
+    // (matugen/hash.go) or thumb cache keys diverge between the sides.
     function cleanPath(p) {
         var s = asString(p);
         if (s.indexOf("file://") === 0)
             s = s.substring(7);
+        while (s.endsWith("/"))
+            s = s.slice(0, -1);
         return s;
     }
 

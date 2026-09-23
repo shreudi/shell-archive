@@ -25,7 +25,9 @@ import (
 func runtimePath(subpaths ...string) string {
 	base := os.Getenv("XDG_RUNTIME_DIR")
 	if base == "" {
-		base = filepath.Join(os.TempDir(), fmt.Sprintf("matushell-%d", os.Getuid()))
+		// Matches the QML fallback (ClipboardView.qml clipImageDir); see
+		// screenshot.DefaultSnipDir for why there is no uid suffix.
+		base = filepath.Join("/tmp", "matushell")
 	}
 	elem := append([]string{base, "matushell"}, subpaths...)
 	return filepath.Join(elem...)

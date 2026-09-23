@@ -78,7 +78,7 @@ func (g *GPUCollector) probe() {
 				if len(parts) >= 3 {
 					key := strings.TrimSpace(parts[0])
 					name := cleanGpuName(parts[1])
-					slot := strings.TrimSpace(parts[2])
+					slot := normalizeSlot(strings.TrimSpace(parts[2]))
 					hwTemp := findHwmonTempPath("", slot)
 					list = append(list, GPUInfo{
 						Key:       key,
@@ -147,6 +147,16 @@ func (g *GPUCollector) probe() {
 }
 
 // cleanGpuName strips marketing tokens.
+// normalizeSlot converts nvidia-smi's 16-digit domain form (00000000:81:00.0)
+// to the sysfs 4-digit form (0000:81:00.0) so isPciSleeping/findHwmonTempPath
+// resolve; sysfs-sourced slots pass through unchanged.
+func normalizeSlot(slot string) string {
+	if len(slot) == 16 && slot[8] == ':' {
+		return slot[:4] + slot[8:]
+	}
+	return slot
+}
+
 func cleanGpuName(raw string) string {
 	cleaned := strings.TrimSpace(raw)
 	replacements := []string{"(R)", "(TM)", "(r)", "(tm)", "Graphics"}

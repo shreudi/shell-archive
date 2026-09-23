@@ -290,6 +290,7 @@ All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLaye
 | Lockscreen | `n/a — WlSessionLockSurface, not PanelWindow` |
 | Screen Corners | `matushell:screencorners` |
 | Screen Snipper (picker overlay, mode picker, preview thumbnail) | `matushell:snip`, `matushell:snippicker`, `matushell:snippreview` |
+| Color Picker (loupe overlay) | `matushell:colorpicker` |
 | Wallpaper | `matushell:wallpaper` |
 | Background Widgets & Visualiser | `matushell:bgwidgets` |
 

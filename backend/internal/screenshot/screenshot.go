@@ -24,8 +24,11 @@ func DefaultSnipDir() string {
 	if runtimeDir := os.Getenv("XDG_RUNTIME_DIR"); runtimeDir != "" {
 		return filepath.Join(runtimeDir, "matushell", "snip")
 	}
-	return filepath.Join(os.TempDir(), fmt.Sprintf("matushell-%d", os.Getuid()), "snip")
+	return filepath.Join("/tmp", "matushell", "snip")
 }
+
+// snipDir points at the snip staging dir; a var so tests can redirect it.
+var snipDir = DefaultSnipDir()
 
 const (
 	defaultCropFile = "crop.png"
@@ -398,7 +401,7 @@ func (s *Service) SnipRegion(req SnipRegionRequest) (*SnipDoneData, error) {
 
 	dstPath := req.Path
 	if dstPath == "" {
-		dstPath = filepath.Join(DefaultSnipDir(), defaultCropFile)
+		dstPath = filepath.Join(snipDir, defaultCropFile)
 	}
 
 	copied := req.Copy
@@ -439,7 +442,7 @@ func (s *Service) SnipFullscreen(req SnipFullscreenRequest) (*SnipDoneData, erro
 
 	dstPath := req.Path
 	if dstPath == "" {
-		dstPath = filepath.Join(DefaultSnipDir(), defaultCropFile)
+		dstPath = filepath.Join(snipDir, defaultCropFile)
 	}
 
 	copied := req.Copy
@@ -652,7 +655,6 @@ func saveAndCopy(pngBytes []byte, dstPath string, copyClipboard bool) error {
 	}
 
 	// Touch suppression flag so clipboard watcher does not trigger duplicate notification
-	snipDir := DefaultSnipDir()
 	if err := os.MkdirAll(snipDir, 0700); err == nil {
 		suppressFlag := filepath.Join(snipDir, ".suppress_clipboard_notif")
 		_ = os.WriteFile(suppressFlag, []byte("1"), 0600)

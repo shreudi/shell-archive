@@ -74,6 +74,10 @@ func TestCropAndEncodePNG(t *testing.T) {
 }
 
 func TestSaveAndCopy(t *testing.T) {
+	oldSnipDir := snipDir
+	snipDir = t.TempDir()
+	t.Cleanup(func() { snipDir = oldSnipDir })
+
 	tmpDir, err := os.MkdirTemp("", "snip-test-*")
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
@@ -98,7 +102,7 @@ func TestSaveAndCopy(t *testing.T) {
 	}
 
 	// Verify suppression flag was written
-	suppressFile := filepath.Join(DefaultSnipDir(), ".suppress_clipboard_notif")
+	suppressFile := filepath.Join(snipDir, ".suppress_clipboard_notif")
 	if _, err := os.Stat(suppressFile); err != nil {
 		t.Errorf("Suppression flag not found: %v", err)
 	}
