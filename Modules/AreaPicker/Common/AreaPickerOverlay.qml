@@ -142,6 +142,13 @@ PanelWindow {
 
     function setMode(mode) {
         root.pickerMode = mode;
+        if (root.host) {
+            if (mode === 1) {
+                root.host.currentMode = 2;
+            } else if (root.host.currentMode === 2) {
+                root.host.currentMode = 0;
+            }
+        }
         if (mode === 1) {
             root.onClient = false;
             root.activeClient = null;
@@ -213,7 +220,8 @@ PanelWindow {
         if (root.visible) {
             fadeRoot.forceActiveFocus();
             Hyprland.refreshToplevels();
-            root.setMode(0);
+            const initMode = (root.host && (root.host.currentMode === 2 || root.host.currentMode === 3)) ? 1 : 0;
+            root.setMode(initMode);
         }
     }
 
