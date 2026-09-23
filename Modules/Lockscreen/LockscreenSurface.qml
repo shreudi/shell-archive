@@ -143,7 +143,7 @@ WlSessionLockSurface {
         anchors.fill: parent
         captureSource: root.screen
         opacity: 0
-        layer.enabled: true
+        layer.enabled: root.lockModule.locked
 
         layer.effect: MultiEffect {
             autoPaddingEnabled: false

@@ -95,7 +95,7 @@ Item {
         id: artwork
 
         anchors.fill: parent
-        layer.enabled: true
+        layer.enabled: root.isOpen
         layer.smooth: true
         layer.effect: MultiEffect {
             maskEnabled: true
@@ -111,7 +111,7 @@ Item {
             anchors.fill: parent
             radius: Theming.radiusLg
             visible: false
-            layer.enabled: true
+            layer.enabled: root.isOpen
             layer.smooth: true
         }
 

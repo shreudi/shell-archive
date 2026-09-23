@@ -83,7 +83,7 @@ Item {
 
             anchors.fill: parent
             visible: false
-            layer.enabled: true
+            layer.enabled: root.visible
 
             GlyphTile {
                 x: root.pos0X
@@ -98,7 +98,7 @@ Item {
 
             anchors.fill: parent
             visible: false
-            layer.enabled: true
+            layer.enabled: root.visible
 
             Repeater {
                 model: root.fringeSamples
@@ -151,7 +151,7 @@ Item {
 
             anchors.fill: parent
             visible: false
-            layer.enabled: true
+            layer.enabled: root.visible
 
             GlyphTile {
                 x: root.pos1X
@@ -166,7 +166,7 @@ Item {
 
             anchors.fill: parent
             visible: false
-            layer.enabled: true
+            layer.enabled: root.visible
 
             Repeater {
                 model: root.fringeSamples
@@ -212,7 +212,7 @@ Item {
 
             anchors.fill: parent
             visible: false
-            layer.enabled: true
+            layer.enabled: root.visible
 
             GlyphTile {
                 x: root.pos2X
@@ -227,7 +227,7 @@ Item {
 
             anchors.fill: parent
             visible: false
-            layer.enabled: true
+            layer.enabled: root.visible
 
             Repeater {
                 model: root.fringeSamples

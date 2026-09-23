@@ -148,9 +148,6 @@ PanelWindow {
                     radius: Math.max(0, Theming.radiusLg - root.borderWidth)
                     color: Theming.surfaceContainer
                     opacity: MatusConfig.appearance.baseTransparency
-
-                    layer.enabled: true
-                    layer.smooth: true
                 }
 
                 // Mask texture source for MultiEffect clipping
@@ -162,7 +159,7 @@ PanelWindow {
                     radius: Math.max(0, Theming.radiusLg - root.borderWidth)
                     color: "black"
                     visible: false
-                    layer.enabled: true
+                    layer.enabled: root.active
                 }
 
                 // Masked screenshot crop
@@ -171,7 +168,7 @@ PanelWindow {
 
                     anchors.fill: parent
                     anchors.margins: root.borderWidth
-                    layer.enabled: true
+                    layer.enabled: root.active && thumbImage.status === Image.Ready
                     layer.smooth: true
                     layer.effect: MultiEffect {
                         maskEnabled: true

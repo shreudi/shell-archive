@@ -54,12 +54,12 @@ HubPageBase {
                     anchors.fill: parent
                     radius: Theming.radiusLg
                     visible: false
-                    layer.enabled: true
+                    layer.enabled: previewContainer.visible && MatusConfig.wallpaper.enabled
                 }
 
                 Item {
                     anchors.fill: parent
-                    layer.enabled: true
+                    layer.enabled: previewContainer.visible && MatusConfig.wallpaper.enabled
                     layer.effect: MultiEffect {
                         maskEnabled: true
                         maskSource: previewMask
