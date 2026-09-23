@@ -92,6 +92,25 @@ func resolveWallpaperPath(path string) string {
 	return trimmed
 }
 
+func depVersion(bin string, args ...string) string {
+	out, err := exec.Command(bin, args...).Output()
+	if err != nil {
+		return bin + " not found"
+	}
+	f := strings.Fields(strings.SplitN(string(out), "\n", 2)[0])
+	if len(f) < 2 {
+		return strings.TrimSpace(string(out))
+	}
+	return f[0] + " " + f[1]
+}
+
+func printVersion() {
+	fmt.Printf("matus %s\n", version)
+	fmt.Println(depVersion("qs", "--version"))
+	fmt.Println(depVersion("hyprctl", "version"))
+	fmt.Println(depVersion("matugen", "--version"))
+}
+
 func printUsage() {
 	fmt.Printf(`matus %s — Matushell Go Daemon & CLI
 
@@ -250,7 +269,7 @@ func main() {
 	case "cava":
 		handleToggleTarget("cava", os.Args[2:])
 	case "version", "-v", "--version":
-		fmt.Printf("matus %s\n", version)
+		printVersion()
 	case "help", "-h", "--help":
 		if len(os.Args) > 2 {
 			printHelp(os.Args[2])
