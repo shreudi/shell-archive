@@ -35,6 +35,8 @@ Item {
     }
 
     function release() {
+        if (!root.enabled)
+            return;
         if (root.retainedCount > 0)
             root.retainedCount--;
         MatusDaemonService.send("cava_release");
@@ -53,8 +55,12 @@ Item {
             root.cavaData = [];
             root.isSilent = true;
             root.active = false;
+            for (let i = 0; i < root.retainedCount; i++)
+                MatusDaemonService.send("cava_release");
         } else {
             root.configure();
+            for (let i = 0; i < root.retainedCount; i++)
+                MatusDaemonService.send("cava_retain");
         }
     }
 
