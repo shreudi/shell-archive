@@ -114,3 +114,34 @@ func TestUpdateCurrentLink(t *testing.T) {
 		t.Errorf("Updated symlink target = %q; want %q", resolved2, targetPath2)
 	}
 }
+
+func TestRecolorCustomCommandEnv(t *testing.T) {
+	tmpDir := t.TempDir()
+	colorsPath := filepath.Join(tmpDir, "colors.json")
+
+	s := &Service{
+		colorsPath: colorsPath,
+	}
+
+	req := RecolorRequest{
+		Path:          "/tmp/test wall; injected.png",
+		Mode:          "dark",
+		UseCustom:     true,
+		CustomCommand: `printf "%s|%s|%s" "$wallpaper" "$mode" "$output" > "$output"`,
+	}
+
+	if err := s.Recolor(req); err != nil {
+		t.Fatalf("Recolor failed: %v", err)
+	}
+
+	content, err := os.ReadFile(colorsPath)
+	if err != nil {
+		t.Fatalf("Failed to read output: %v", err)
+	}
+
+	expected := "/tmp/test wall; injected.png|dark|" + colorsPath
+	if string(content) != expected {
+		t.Errorf("Output = %q; want %q", string(content), expected)
+	}
+}
+

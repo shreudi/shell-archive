@@ -247,9 +247,11 @@ func (s *Service) updateCurrentLink(cleanPath string) {
 // resolveTarget returns the 400px thumbnail path if available on disk, else original image.
 func (s *Service) resolveTarget(wpPath string) string {
 	clean := CleanPath(wpPath)
-	thumb := s.thumbs.ThumbPath(clean)
-	if info, err := os.Stat(thumb); err == nil && info.Size() > 0 {
-		return thumb
+	if s.thumbs != nil {
+		thumb := s.thumbs.ThumbPath(clean)
+		if info, err := os.Stat(thumb); err == nil && info.Size() > 0 {
+			return thumb
+		}
 	}
 	return clean
 }
@@ -257,10 +259,13 @@ func (s *Service) resolveTarget(wpPath string) string {
 // clearMatugenCache removes image cache files from ~/.cache/matugen/images/ for the given image.
 func (s *Service) clearMatugenCache(wpPath string) {
 	clean := CleanPath(wpPath)
-	thumb := s.thumbs.ThumbPath(clean)
+	var baseThumb string
+	if s.thumbs != nil {
+		thumb := s.thumbs.ThumbPath(clean)
+		baseThumb = filepath.Base(thumb)
+	}
 
 	baseWp := filepath.Base(clean)
-	baseThumb := filepath.Base(thumb)
 
 	entries, err := os.ReadDir(s.matugenImgDir)
 	if err != nil {
@@ -269,7 +274,7 @@ func (s *Service) clearMatugenCache(wpPath string) {
 
 	for _, entry := range entries {
 		name := entry.Name()
-		if strings.HasPrefix(name, baseWp+".") || strings.HasPrefix(name, baseThumb+".") {
+		if strings.HasPrefix(name, baseWp+".") || (baseThumb != "" && strings.HasPrefix(name, baseThumb+".")) {
 			_ = os.Remove(filepath.Join(s.matugenImgDir, name))
 		}
 	}
@@ -292,11 +297,12 @@ func (s *Service) Recolor(req RecolorRequest) error {
 	}
 
 	if req.UseCustom && req.CustomCommand != "" {
-		cmdStr := strings.ReplaceAll(req.CustomCommand, "$wallpaper", clean)
-		cmdStr = strings.ReplaceAll(cmdStr, "$mode", mode)
-		cmdStr = strings.ReplaceAll(cmdStr, "$output", s.colorsPath)
-
-		cmd := exec.Command("sh", "-c", cmdStr)
+		cmd := exec.Command("sh", "-c", req.CustomCommand)
+		cmd.Env = append(os.Environ(),
+			"wallpaper="+clean,
+			"mode="+mode,
+			"output="+s.colorsPath,
+		)
 		if out, err := cmd.CombinedOutput(); err != nil {
 			return fmt.Errorf("custom generator failed: %w (%s)", err, string(out))
 		}
