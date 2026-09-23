@@ -72,8 +72,8 @@ The `Wallpaper` PanelWindow uses `color: "black"` (`WallpaperContent.qml:81`) fo
 
 Services are `pragma Singleton`, instantiated on first reference.
 - **Daemon Socket Gateway:** `MatusDaemonService` establishes connection to `$XDG_RUNTIME_DIR/matus.sock` (fallback `/tmp/matus.sock`) on startup.
-- **Naturally Loaded:** Audio/Display via `Osd.qml`, Weather/CPU/Memory via bar widgets, NightLight via `ThemeToggle.qml`.
-- **Anchored via `MatusStartService.qml`:** Services whose only hosting panels are destroy-on-close or warm loaders (Network, Bluetooth, Mpris, Battery, PowerProfile, Idle, Display, Face, System, Gpu) are force-referenced in `Services/MatusStartService.qml`, instantiated from `shell.qml:21`. Without it they'd load only on first panel open, too late for idle inhibition, battery polling, or pre-warming GPU detection. Add new boot-critical services there, not as scattered property bindings on `ShellRoot`.
+- **Naturally Loaded:** Audio/Display via `Osd.qml`, Weather/CPU/Memory via bar widgets.
+- **Anchored via `MatusStartService.qml`:** Services whose hosting panels are destroy-on-close or warm loaders (Daemon, Matugen, Network, Bluetooth, Mpris, Battery, PowerProfile, Idle, NightLight, Display, Face, System, Gpu, Wallpaper) are force-referenced in `Services/MatusStartService.qml`, instantiated from `shell.qml:25`. Without it they'd load only on first panel open, too late for idle inhibition, battery polling, daemon socket streaming, or pre-warming GPU detection. Add new boot-critical services there, not as scattered property bindings on `ShellRoot`.
 
 This does NOT conflict with the "no central boot coordinator" anti-pattern below — that concerns *surface reveal* gating, not service instantiation.
 

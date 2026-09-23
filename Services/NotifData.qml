@@ -29,7 +29,6 @@ Item {
     readonly property real createdAt: Date.now()
     property int remainingTime: effectiveTimeout
     property bool timerPaused: false
-    property real _lastTick: 0
     readonly property real timeoutProgress: effectiveTimeout > 0 ? (remainingTime / effectiveTimeout) : 1.0
     readonly property bool isCritical: urgency === NotificationUrgency.Critical
     readonly property bool isLow: urgency === NotificationUrgency.Low
@@ -149,11 +148,12 @@ Item {
         root.timerPaused = false;
     }
 
-    // Full reset unlike resumeTimer — restarts the countdown from the full timeout
+    // Full reset unlike resumeTimer — restarts the countdown from the full timeout.
+    // Deliberately does NOT clear timerPaused: a hover pause survives duplicate
+    // arrivals while the popup is already open (onPopupChanged un-pauses fresh popups).
     function restartTimer() {
         root.popup = true;
         root.remainingTime = root.effectiveTimeout;
-        root.timerPaused = false;
     }
 
     onPopupChanged: {

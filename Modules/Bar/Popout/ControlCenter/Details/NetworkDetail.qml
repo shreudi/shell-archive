@@ -155,7 +155,6 @@ Rectangle {
 
             delegate: NetworkDeviceRow {
                 required property var model
-                required property int index
 
                 width: ListView.view.width
                 ssid: model.ssid ?? ""
@@ -164,7 +163,6 @@ Rectangle {
                 enterprise: model.enterprise ?? false
                 saved: model.saved ?? false
                 connected: model.connected ?? false
-                index: index
                 isLast: index === networksList.count - 1
                 isConnected: connected || ssid === MatusNetworkService.currentWifiSSID
                 isConnectingNetwork: MatusNetworkService.isConnecting && ssid === MatusNetworkService.connectingSSID

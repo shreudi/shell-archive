@@ -390,9 +390,10 @@ Reusable panel loader with two modes, selected by `retainOnClose`. Extends `Load
 *   **API:**
     *   `toggle()` — open/close. On first call, sets `pendingToggle`, activates the loader, and fires the panel's `toggle()` via `initTimer` (default 0ms, configurable via `initInterval`) once loaded. Subsequent calls delegate directly to `item.toggle()`.
     *   `toggleAs(methodName)` — **deep-link entry** for panels exposing non-default open methods (e.g. `Hub.toggleWallpaperPicker()` opens the Hub pre-navigated to the Wallpaper tab's picker subview, instead of the default tab). Tracks `pendingMethod` (default `"toggle"`) and invokes `item[pendingMethod]()` on the same timer, then resets to `"toggle"` so subsequent plain `toggle()` calls work. The `initTimer.stop()` is also called on the synchronous path (already-loaded case) — this prevents a stale default-toggle timer from firing if a `toggleAs` call races with a still-pending load.
+    *   `inactivityInterval` (`int`, Default: `300000`): **Warm-cache auto-eviction.** A warm instance closed for this many ms is flushed automatically (timer restarts on `closeFinished`/`isOpen → false`, stops on open/`toggleAs`/`flush()`; `0` disables). Applied to all warm loaders, so the first reopen after an idle gap pays a cold load again.
     *   **Dynamic dispatch caveat:** `item[methodName]()` resolves at call time; a typo'd method name fails silently with `undefined is not a function`. Internal component with one current caller, so no schema validation — add a `MatusLogger` trace if more `toggleAs` callers appear.
     *   `retainOnClose: false` (default) — **destroy-on-close.** The instance is freed when it emits `closeFinished`. For rarely-accessed panels (PowerMenu, Hub). Hub uses this so each open is a fresh `FloatingWindow` — a destroyed surface can't accumulate user-resize state, so the Hub always reopens at default dimensions (mirrors caelestia nexus `WindowFactory.qml`). Don't apply destroy-on-close to panels whose state should persist across toggles.
-    *   `retainOnClose: true` — **warm-cache.** The instance survives `closeFinished` so re-opens are instant. For frequently-accessed panels (ControlCenter, NotificationPanel, MediaPlayer, PowerProfile). The caller frees it via `flush()`, which sets `active = false` only if the panel is not currently open (`!item.isOpen`). `flush()` is hooked to `MatusIdleService` (`onSleepRequested`, `onScreenIsOffChanged`) so warm panels are reclaimed on suspend/screen-off.
+    *   `retainOnClose: true` — **warm-cache.** The instance survives `closeFinished` so re-opens are instant until evicted. For frequently-accessed panels (ControlCenter, NotificationPanel, MediaPlayer, PowerProfile, Dashboard). The caller frees it via `flush()`, which sets `active = false` only when no open instance exists (`!item || !item.isOpen`); the same condition drives `inactivityInterval` auto-eviction. `flush()` is hooked to `MatusIdleService` (`onSleepRequested`, `onLockRequested`, `onScreenIsOffChanged`) plus `MatusOverlays.flushOverlays` so warm panels are reclaimed on suspend/lock/screen-off, each followed by a macro `gc()`.
     *   **Detail hosts:** `MatusDetailHost` (§5.4) embeds this type with `retainOnClose: true` as the warm-loader standard for detail content — but drives `active` via binding on its internal `warm` flag instead of `toggle()`/`flush()`, so a detail flushes on holder close rather than panel `closeFinished`.
 
 ### 5.6 `MatusFloatingWindow`
@@ -477,12 +478,13 @@ Sinusoidal flowing divider line rendered by a GPU SDF shader (`wavydivider.frag`
     *   `frequency` (`real`, Default: `3.5`): Wave cycles along the line.
 
 ### 6.9 `MatusMaskedImage`
-Image clipped to a rounded shape via a `MultiEffect` mask (invisible `Rectangle` mask source + masked layer wrapper). Exists because `Rectangle.clip` ignores `radius` — aspect-**crop** images bleed past rounded/circular container corners. Use for any cropped image inside a shaped container (notification previews, avatars, thumbnails). Aspect-*fit* images never bleed and don't need it.
+Image clipped to a rounded shape via a native `ClippingRectangle` (zero FBO allocation — replaced the old `MultiEffect` mask workaround). Exists because plain `Item` clipping ignores `radius` — aspect-**crop** images bleed past rounded/circular container corners. Use for any cropped image inside a shaped container (notification previews, avatars, thumbnails). Aspect-*fit* images never bleed and don't need it.
 *   **Properties:**
-    *   `source` / `sourceSize` (aliases to the inner `Image`).
+    *   `source` / `sourceSize` / `cache` (aliases to the inner `Image`).
     *   `margins` (`int`, Default: `0`): Inset between the shape bounds and the image content.
-    *   `radius` (`real`, Default: `0`): Mask corner radius (bind to the host container's radius, e.g. `width / 2` for circles).
-*   **Behavior:** Always `PreserveAspectCrop`, `asynchronous`, `smooth`. Fill and anchor like a plain `Image`.
+    *   `radius` (`real`, Default: `0`): Native `ClippingRectangle` corner radius (bind to the host container's radius, e.g. `width / 2` for circles).
+    *   `fallbackIcon` (`string`, Default: `""`): Material Symbol shown centered while the image is absent/loading (`status !== Ready`). Styled by `fallbackIconColor` (Default: `Theming.surfaceOn`), `fallbackIconSize` (Default: `Theming.iconSize`), `fallbackIconFill` (Default: `1`).
+*   **Behavior:** Always `PreserveAspectCrop`, `asynchronous`, `smooth` + `mipmap`. Fill and anchor like a plain `Image`; set `background` via the native `ClippingRectangle` `color` (Default: `"transparent"`).
 
 ### 6.10 `MatusConcavedRect`
 Single-silhouette concaved card primitive combining a `ClippingRectangle` main body with concave `RoundCorner` flare fillets. Used across shell backgrounds (`BarBackground` waterdrop mode, `BarPopoutBackground` connected/hugging popouts, `DockPreviewBackground`, and `DrawerBackground`).

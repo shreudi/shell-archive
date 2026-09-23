@@ -15,7 +15,7 @@ DeviceListRow {
     property bool enterprise: false
     property bool saved: false
     property bool connected: false
-    property int index: 0
+    required property int index
 
     // --- State Properties ---
     property bool isLast: false

@@ -282,6 +282,7 @@ Variants {
         // synchronous full-res decode stalls the whole QML thread.
         asynchronous: true
         cache: false
+        sourceSize: Qt.size(Math.round(width * Screen.devicePixelRatio), Math.round(height * Screen.devicePixelRatio))
         opacity: 0
         onStatusChanged: {
             if (status === Image.Error && source !== fallbackSource)
