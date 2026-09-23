@@ -1,9 +1,9 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Widgets
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Shapes
@@ -90,30 +90,13 @@ Item {
         precision: SystemClock.Seconds
     }
 
-    // Artwork layer, masked to the card's rounded corners
-    Item {
+    // Artwork layer, clipped to the card's rounded corners natively (zero FBO allocation)
+    ClippingRectangle {
         id: artwork
 
         anchors.fill: parent
-        layer.enabled: root.isOpen
-        layer.smooth: true
-        layer.effect: MultiEffect {
-            maskEnabled: true
-            maskSource: artMask
-            maskThresholdMin: 0.5
-            maskSpreadAtMin: 1.0
-        }
-
-        // Invisible rounded-rect mask source
-        Rectangle {
-            id: artMask
-
-            anchors.fill: parent
-            radius: Theming.radiusLg
-            visible: false
-            layer.enabled: root.isOpen
-            layer.smooth: true
-        }
+        radius: Theming.radiusLg
+        color: "transparent"
 
         // M3 cookie clock bleeding 1/3 off the left edge
         Item {
