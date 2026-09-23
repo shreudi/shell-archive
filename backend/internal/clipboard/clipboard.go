@@ -260,14 +260,27 @@ func CopyEntry(id int, isImage bool, imageType string) error {
 	copyCmd.Stdin = r
 
 	if err := decodeCmd.Start(); err != nil {
+		_ = r.Close()
 		_ = w.Close()
 		return err
 	}
 	if err := copyCmd.Start(); err != nil {
+		_ = r.Close()
 		_ = w.Close()
-		_ = decodeCmd.Process.Kill()
+		if decodeCmd.Process != nil {
+			_ = decodeCmd.Process.Kill()
+		}
+		_ = decodeCmd.Wait()
 		return err
 	}
+
+	defer func() {
+		_ = r.Close()
+		_ = w.Close()
+		if decodeCmd.Process != nil {
+			_ = decodeCmd.Process.Kill()
+		}
+	}()
 
 	go func() {
 		_ = decodeCmd.Wait()
