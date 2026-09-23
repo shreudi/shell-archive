@@ -18,9 +18,12 @@ import (
 	"matus/internal/server"
 )
 
-const (
-	stageDir = "/tmp/matushell-record"
-)
+func getStageDir() string {
+	if runtimeDir := os.Getenv("XDG_RUNTIME_DIR"); runtimeDir != "" {
+		return filepath.Join(runtimeDir, "matushell", "record")
+	}
+	return filepath.Join(os.TempDir(), fmt.Sprintf("matushell-%d", os.Getuid()), "record")
+}
 
 // Service manages gpu-screen-recorder execution, elapsed timer, pause, and saving.
 type Service struct {
@@ -44,8 +47,9 @@ func New(srv *server.Server) *Service {
 		home = os.Getenv("HOME")
 	}
 
+	stageDir := getStageDir()
 	saveDir := filepath.Join(home, "Videos", "Recordings")
-	_ = os.MkdirAll(stageDir, 0755)
+	_ = os.MkdirAll(stageDir, 0700)
 	_ = os.MkdirAll(saveDir, 0755)
 
 	s := &Service{

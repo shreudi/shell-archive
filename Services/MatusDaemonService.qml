@@ -2,18 +2,19 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import Quickshell.Io
 import qs.Core
 
 // Central Unix domain socket bridge to the Go daemon (matus).
-// Manages the connection lifecycle (/tmp/matus.sock), receives broadcast metrics,
+// Manages the connection lifecycle, receives broadcast metrics,
 // and serializes outgoing action requests.
 Item {
     id: root
 
     // --- Public API ---
     readonly property bool isConnected: socketLoader.item ? socketLoader.item.connected : false
-    property string socketPath: "/tmp/matus.sock"
+    property string socketPath: Quickshell.env("XDG_RUNTIME_DIR") ? (Quickshell.env("XDG_RUNTIME_DIR") + "/matus.sock") : "/tmp/matus.sock"
 
     // Typed hot-path and domain-specific signals from daemon
     signal cavaReceived(var data)

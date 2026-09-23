@@ -27,6 +27,7 @@ Item {
     property int maxVisibleItems: 8
 
     // --- Local State ---
+    readonly property string clipImageDir: (Quickshell.env("XDG_RUNTIME_DIR") ? Quickshell.env("XDG_RUNTIME_DIR") : "/tmp") + "/matushell/cliphist-image"
     property point lastCursorPos: Qt.point(-1, -1)
     property var entries: []
     property var filteredEntries: []
@@ -332,7 +333,7 @@ Item {
 
                 Image {
                     visible: clipDelegate.modelData.isImage && clipDelegate.hasImage
-                    source: visible ? "file:///tmp/matushell/cliphist-image/" + clipDelegate.modelData.id + "." + clipDelegate.imageExt : ""
+                    source: visible ? ("file://" + root.clipImageDir + "/" + clipDelegate.modelData.id + "." + clipDelegate.imageExt) : ""
                     fillMode: Image.PreserveAspectFit
                     asynchronous: true
                     sourceSize.height: height * 2

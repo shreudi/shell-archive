@@ -24,7 +24,7 @@ Item {
         FullscreenNow
     }
 
-    readonly property string snipDir: "/tmp/matushell-snip"
+    readonly property string snipDir: (Quickshell.env("XDG_RUNTIME_DIR") ? Quickshell.env("XDG_RUNTIME_DIR") : "/tmp") + "/matushell/snip"
     readonly property string cropPath: root.snipDir + "/crop.png"
     readonly property alias isOpen: root.snipOpen
     property int currentMode: ScreenSnip.Mode.Region

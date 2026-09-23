@@ -30,9 +30,15 @@ import (
 )
 
 const (
-	version       = "0.1.0"
-	defaultSocket = "/tmp/matus.sock"
+	version = "0.1.0"
 )
+
+func defaultSocketPath() string {
+	if runtimeDir := os.Getenv("XDG_RUNTIME_DIR"); runtimeDir != "" {
+		return filepath.Join(runtimeDir, "matus.sock")
+	}
+	return filepath.Join(os.TempDir(), fmt.Sprintf("matus-%d.sock", os.Getuid()))
+}
 
 func getCacheDir() string {
 	home, err := os.UserHomeDir()
@@ -305,7 +311,7 @@ func handleRun(args []string) {
 	var logTimes bool
 	var detach bool
 	var noQs bool
-	socketPath := defaultSocket
+	socketPath := defaultSocketPath()
 	var qsArgs []string
 
 	// Parse matus-specific flags and forward all other arguments directly to quickshell
@@ -621,7 +627,7 @@ func handleKill(args []string) {
 	}
 
 	pidPath := getPidPath()
-	socketPath := defaultSocket
+	socketPath := defaultSocketPath()
 
 	pidData, err := os.ReadFile(pidPath)
 	pid := 0

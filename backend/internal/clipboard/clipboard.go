@@ -22,12 +22,33 @@ import (
 	"matus/internal/server"
 )
 
+func getClipDir() string {
+	if runtimeDir := os.Getenv("XDG_RUNTIME_DIR"); runtimeDir != "" {
+		return filepath.Join(runtimeDir, "matushell", "clipboard-notif")
+	}
+	return filepath.Join(os.TempDir(), fmt.Sprintf("matushell-%d", os.Getuid()), "clipboard-notif")
+}
+
+func getClipImageDir() string {
+	if runtimeDir := os.Getenv("XDG_RUNTIME_DIR"); runtimeDir != "" {
+		return filepath.Join(runtimeDir, "matushell", "cliphist-image")
+	}
+	return filepath.Join(os.TempDir(), fmt.Sprintf("matushell-%d", os.Getuid()), "cliphist-image")
+}
+
+func getLockFile() string {
+	if runtimeDir := os.Getenv("XDG_RUNTIME_DIR"); runtimeDir != "" {
+		return filepath.Join(runtimeDir, "matushell", "snip", ".suppress_clipboard_notif")
+	}
+	return filepath.Join(os.TempDir(), fmt.Sprintf("matushell-%d", os.Getuid()), "snip", ".suppress_clipboard_notif")
+}
+
+func getLastHashFile() string {
+	return filepath.Join(getClipDir(), ".last_hash")
+}
+
 const (
-	clipDir      = "/tmp/matushell/clipboard-notif"
-	clipImageDir = "/tmp/matushell/cliphist-image"
-	lastHashFile = "/tmp/matushell/clipboard-notif/.last_hash"
-	lockFile     = "/tmp/matushell-snip/.suppress_clipboard_notif"
-	maxClips     = 10
+	maxClips = 10
 )
 
 var (
@@ -48,8 +69,8 @@ func New(srv *server.Server) *Service {
 		srv: srv,
 	}
 
-	_ = os.MkdirAll(clipDir, 0755)
-	_ = os.MkdirAll(clipImageDir, 0755)
+	_ = os.MkdirAll(getClipDir(), 0700)
+	_ = os.MkdirAll(getClipImageDir(), 0700)
 
 	s.registerHandlers()
 
@@ -155,7 +176,7 @@ func GetHistory() (ClipboardHistoryResponse, error) {
 	}
 
 	entries := ParseCliphistList(out)
-	decoded := scanDecodedImages(clipImageDir)
+	decoded := scanDecodedImages(getClipImageDir())
 
 	return ClipboardHistoryResponse{
 		Entries:       entries,
@@ -309,7 +330,7 @@ func DeleteEntry(id int) error {
 	}
 
 	// Remove cached decoded image if any
-	pattern := filepath.Join(clipImageDir, fmt.Sprintf("%d.*", id))
+	pattern := filepath.Join(getClipImageDir(), fmt.Sprintf("%d.*", id))
 	if matches, err := filepath.Glob(pattern); err == nil {
 		for _, m := range matches {
 			_ = os.Remove(m)
@@ -325,7 +346,7 @@ func Wipe() error {
 		return err
 	}
 
-	if matches, err := filepath.Glob(filepath.Join(clipImageDir, "*")); err == nil {
+	if matches, err := filepath.Glob(filepath.Join(getClipImageDir(), "*")); err == nil {
 		for _, m := range matches {
 			_ = os.Remove(m)
 		}
@@ -333,9 +354,10 @@ func Wipe() error {
 	return nil
 }
 
-// DecodeImage decodes an image entry by ID to /tmp/matushell/cliphist-image/<id>.<ext>.
+// DecodeImage decodes an image entry by ID to cliphist-image/<id>.<ext>.
 func DecodeImage(id int, imageType string) (string, string, error) {
-	_ = os.MkdirAll(clipImageDir, 0755)
+	clipImageDir := getClipImageDir()
+	_ = os.MkdirAll(clipImageDir, 0700)
 	ext := ExtForMime(imageType)
 	dest := filepath.Join(clipImageDir, fmt.Sprintf("%d.%s", id, ext))
 
@@ -428,7 +450,8 @@ func (s *Service) seedInitialHash() {
 
 	h := md5.Sum(imgBytes)
 	hashStr := hex.EncodeToString(h[:])
-	_ = os.WriteFile(lastHashFile, []byte(hashStr), 0644)
+	_ = os.MkdirAll(getClipDir(), 0700)
+	_ = os.WriteFile(getLastHashFile(), []byte(hashStr), 0600)
 }
 
 func (s *Service) startWatcher() {
@@ -461,7 +484,7 @@ func (s *Service) startWatcher() {
 
 // HandleClipNotify processes image bytes piped via stdin from wl-paste --watch.
 func HandleClipNotify() {
-	if IsSuppressed(lockFile, 3*time.Second) {
+	if IsSuppressed(getLockFile(), 3*time.Second) {
 		return
 	}
 
@@ -473,17 +496,19 @@ func HandleClipNotify() {
 	h := md5.Sum(data)
 	hashStr := hex.EncodeToString(h[:])
 
+	lastHashFile := getLastHashFile()
 	if lastHash, err := os.ReadFile(lastHashFile); err == nil {
 		if strings.TrimSpace(string(lastHash)) == hashStr {
 			return
 		}
 	}
 
-	_ = os.MkdirAll(clipDir, 0755)
-	_ = os.WriteFile(lastHashFile, []byte(hashStr), 0644)
+	clipDir := getClipDir()
+	_ = os.MkdirAll(clipDir, 0700)
+	_ = os.WriteFile(lastHashFile, []byte(hashStr), 0600)
 
 	outPath := filepath.Join(clipDir, fmt.Sprintf("clip_%d.png", time.Now().UnixNano()))
-	if err := os.WriteFile(outPath, data, 0644); err != nil {
+	if err := os.WriteFile(outPath, data, 0600); err != nil {
 		return
 	}
 
