@@ -46,10 +46,6 @@ IpcHandler {
         return status();
     }
 
-    function isEnabled(): bool {
-        return MatusCavaService.enabled;
-    }
-
     function status(): string {
         return MatusCavaService.enabled ? "enabled" : "disabled";
     }

@@ -46,10 +46,6 @@ IpcHandler {
         return status();
     }
 
-    function isEnabled(): bool {
-        return MatusNotificationService.dndEnabled;
-    }
-
     function status(): string {
         return MatusNotificationService.dndEnabled ? "enabled" : "disabled";
     }

@@ -99,20 +99,21 @@ Usage:
   matus <command> [options] [args...]
 
 Commands:
-  run          Start daemon server and supervise Quickshell
-  kill         Stop running matus daemon and Quickshell instances
-  logs         View or follow matus daemon logs
-  shell        Inspect or invoke Quickshell native IPC handlers
-  wallpaper    Manage desktop wallpaper and previews
-  theme        Manage color themes, modes, and Matugen schemes
-  dnd          Control Do Not Disturb (enable/disable/toggle/status)
-  gamemode     Control Game Mode (enable/disable/toggle/status)
-  keepawake    Control Idle Inhibition (enable/disable/toggle/status)
-  cava         Control Cava Visualiser (enable/disable/toggle/status)
+  run          Start daemon and supervise Quickshell
+  kill         Stop daemon and Quickshell instances
+  logs         View or follow daemon logs
+  shell        Invoke Quickshell IPC handlers directly
+  wallpaper    Set, preview, or toggle the wallpaper
+  theme        Theme mode, Matugen schemes, recolor
+  dnd          Do Not Disturb
+  gamemode     Game Mode
+  keepawake    Idle Inhibition (keep awake)
+  cava         Cava Audio Visualiser
   version      Print version
-  help         Show help for matus or a specific command
+  help         Help for matus or a command
 
-Run 'matus <command> --help' for details on a specific command.
+Toggle targets (dnd, gamemode, keepawake, cava):
+  matus <target> <enable|disable|toggle|status>
 `, version)
 }
 
@@ -151,55 +152,44 @@ Options:
   -f, --force         Send SIGKILL if process does not exit gracefully
 `,
 	"shell": `Usage:
-  matus shell                         List registered IPC targets from running Quickshell
-  matus shell <target> <method> [args]Invoke an IPC method directly
+  matus shell                              List registered IPC targets
+  matus shell <target> <method> [args...]  Invoke an IPC method directly
 
-Available IPC Targets:
-  • wallpaper   set <path>, current, enable, disable, toggle, preview <path>, stopPreview, status
-  • theme       getMode, setMode <dark|light|smart>, toggle, getSchemeType, setSchemeType <t>, getSchemeTypes, recolor, status
-  • gamemode    enable, disable, toggle, status, isEnabled
-  • dnd         enable, disable, toggle, status, isEnabled
-  • keepawake   enable, disable, toggle, status, isEnabled
-  • cava        enable, disable, toggle, status, isEnabled
+Targets:
+  wallpaper                        set <path>, current, preview <path>, stopPreview,
+                                   toggle, enable, disable, status
+  theme                            see 'matus theme --help'
+  dnd, gamemode, keepawake, cava   enable, disable, toggle, status
 `,
 	"wallpaper": `Usage:
   matus wallpaper <command> [args...]
 
 Commands:
-  set <path>          Apply new wallpaper image and recolor shell (alias: apply)
-  current             Print path of current active wallpaper (alias: get)
-  toggle              Toggle wallpaper background rendering
-  enable / disable    Enable or disable wallpaper background
-  preview <path>      Start live in-memory wallpaper preview
-  stop-preview        Cancel active wallpaper preview
-  status              Print current wallpaper enabled state
+  set <path>        Apply wallpaper and recolor shell (alias: apply)
+  current           Print active wallpaper path (alias: get)
+  preview <path>    Live in-memory preview, no apply
+  stop-preview      Cancel active preview
+  toggle            Toggle wallpaper rendering
+  enable / disable  Enable or disable wallpaper background
+  status            Print enabled state
 
-Examples:
-  matus wallpaper set ~/Pictures/wall.png    # Apply wallpaper and recolor
-  matus wallpaper ~/Pictures/wall.png        # Shortcut to apply wallpaper
-  matus wallpaper current                    # Print active wallpaper path
-  matus wallpaper preview ~/Pictures/wall.png# Preview colors without applying
-  matus wallpaper stop-preview               # Cancel preview
-  matus wallpaper toggle                     # Toggle wallpaper visibility
+An image path alone is a shortcut for set:
+  matus wallpaper ~/Pictures/wall.png
 `,
 	"theme": `Usage:
   matus theme <command> [args...]
 
 Commands:
-  mode [dark|light|smart]  Get or set active theme mode (aliases: dark, light, smart)
-  scheme [type]            Get or set active Matugen scheme type (e.g. expressive)
-  schemes                  List all supported Matugen scheme types (alias: list-schemes)
-  toggle                   Toggle between dark and light themes
-  recolor                  Trigger full shell palette regeneration
-  status                   Print current theme mode and scheme status
+  mode [dark|light|smart]   Get or set theme mode (bare 'dark'/'light'/'smart' also works)
+  scheme [type]             Get or set Matugen scheme type ('scheme-' prefix optional)
+  schemes                   List supported scheme types
+  toggle                    Switch between dark and light
+  recolor                   Regenerate the shell palette
+  status                    Print current mode and scheme
 
 Examples:
-  matus theme mode light                 # Set theme to light mode
-  matus theme dark                       # Shortcut to set dark mode
-  matus theme scheme scheme-expressive   # Set Matugen scheme to expressive
-  matus theme scheme expressive          # 'scheme-' prefix is optional
-  matus theme schemes                    # List available scheme types
-  matus theme toggle                     # Switch between dark and light
+  matus theme dark               # shortcut for 'mode dark'
+  matus theme scheme expressive  # 'scheme-expressive' also works
 `,
 }
 

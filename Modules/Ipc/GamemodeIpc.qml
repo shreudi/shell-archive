@@ -35,10 +35,6 @@ IpcHandler {
         return status();
     }
 
-    function isEnabled(): bool {
-        return MatusGamemodeService.active;
-    }
-
     function status(): string {
         return MatusGamemodeService.active ? "enabled" : "disabled";
     }

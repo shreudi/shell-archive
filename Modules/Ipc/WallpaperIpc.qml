@@ -46,10 +46,6 @@ IpcHandler {
         return status();
     }
 
-    function isEnabled(): bool {
-        return MatusWallpaperService.enabled;
-    }
-
     function current(): string {
         return MatusWallpaperService.resolvedPath();
     }
