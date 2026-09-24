@@ -1,4 +1,4 @@
-.PHONY: all build run generate fmt vet lint test clean qml-fmt qml-check qml-all
+uPHONY: all build run generate fmt vet lint test clean qml-fmt qml-check qml-all
 
 BIN_DIR := backend/bin
 BINARY := $(BIN_DIR)/matus
@@ -17,7 +17,7 @@ build:
 	$(GO) build -o bin/matus ./cmd/matus
 
 run: build
-	$(BINARY) run
+	$(BINARY) run -p .
 
 fmt:
 	$(GO) fmt ./...
