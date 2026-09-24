@@ -22,21 +22,21 @@ RowLayout {
     implicitHeight: totalHeight
     spacing: Theming.spacingMd
 
-    // Left column: Calendar month grid + Date summary card
-    ClockCalendar {
-        id: calendarCol
+    // Left column: Pomodoro / Stopwatch / Timer / Alarm tools card
+    ClockTools {
+        id: toolsCol
 
-        Layout.preferredWidth: root.calendarWidth
+        Layout.preferredWidth: root.toolsWidth
         Layout.preferredHeight: root.totalHeight
         Layout.fillHeight: true
         isOpen: root.isOpen
     }
 
-    // Right column: Pomodoro / Stopwatch / Timer / Alarm tools card
-    ClockTools {
-        id: toolsCol
+    // Right column: Calendar month grid + Date summary card
+    ClockCalendar {
+        id: calendarCol
 
-        Layout.preferredWidth: root.toolsWidth
+        Layout.preferredWidth: root.calendarWidth
         Layout.preferredHeight: root.totalHeight
         Layout.fillHeight: true
         isOpen: root.isOpen
