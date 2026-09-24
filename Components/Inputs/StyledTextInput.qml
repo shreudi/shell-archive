@@ -7,6 +7,7 @@ Rectangle {
 
     // --- Public API ---
     property string text: ""
+    property string placeholderText: ""
     property bool passwordToggle: false
     property bool passwordVisible: false
     property bool inputEnabled: true
@@ -75,6 +76,18 @@ Rectangle {
         }
         Keys.onTabPressed: event => root.tabPressed(event)
         Keys.onBacktabPressed: event => root.backtabPressed(event)
+
+        Text {
+            anchors.fill: parent
+            visible: inputField.text.length === 0 && root.placeholderText.length > 0
+            text: root.placeholderText
+            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+            font.family: Theming.fontFamily
+            font.pixelSize: Theming.fontSizeNormal
+            font.variableAxes: root.fontAxes
+            verticalAlignment: Text.AlignVCenter
+            horizontalAlignment: root.horizontalAlignment
+        }
     }
 
     // password visibility toggle button
