@@ -170,48 +170,74 @@ Item {
         onTapped: inputField.forceActiveFocus()
     }
 
-    TextInput {
-        id: inputField
+    // Viewport for wrapped fields — tracks the cursor so long bodies stay
+    // editable; single-line fields fit by construction and never scroll
+    Flickable {
+        id: inputScroll
 
-        enabled: root.inputEnabled
-        opacity: root.inputEnabled ? 1 : Theming.opacityDisabled
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: root.alignTop ? parent.top : undefined
-        anchors.verticalCenter: root.alignTop ? undefined : parent.verticalCenter
-        anchors.topMargin: root.alignTop ? root.horizontalPadding : 0
-        anchors.leftMargin: root.horizontalPadding
-        anchors.rightMargin: root.passwordToggle ? Math.round(44 * Theming.paddingMultiplier) : root.horizontalPadding
-        color: Theming.surfaceOn
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeNormal
-        font.variableAxes: root.fontAxes
-        verticalAlignment: Text.AlignVCenter
-        horizontalAlignment: root.horizontalAlignment
-        wrapMode: root.wrapMode
+        // Qt TextEditor example pattern — nudges content so the caret stays
+        // inside the viewport as it moves
+        function ensureCursorVisible() {
+            const cursor = inputField.cursorRectangle;
+            const rectX = inputField.x + cursor.x;
+            const rectY = inputField.y + cursor.y;
+            if (contentX >= rectX)
+                contentX = rectX;
+            else if (contentX + width <= rectX + cursor.width)
+                contentX = rectX + cursor.width - width;
+            if (contentY >= rectY)
+                contentY = rectY;
+            else if (contentY + height <= rectY + cursor.height)
+                contentY = rectY + cursor.height - height;
+        }
+
+        anchors.fill: parent
+        interactive: root.wrapMode !== TextEdit.NoWrap
         clip: true
-        echoMode: root.passwordToggle && !root.passwordVisible ? TextInput.Password : root.echoMode
-        validator: root.validator
-        selectionColor: Theming.withAlpha(Theming.primary, 0.4)
-        selectedTextColor: Theming.surfaceOn
-        cursorDelegate: Rectangle {
-            visible: inputField.cursorVisible
-            color: Theming.primary
-            radius: Theming.radiusTrack
-            width: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
-        }
-        onTextEdited: {
-            root.text = text;
-            root.textEdited(text);
-        }
-        onAccepted: root.accepted()
-        onActiveFocusChanged: {
-            if (!activeFocus) {
-                root.focusLost();
+        contentWidth: inputField.contentWidth
+        // Include the field's y offset — the scroll clamp must reach the text bottom
+        contentHeight: inputField.y + inputField.contentHeight
+
+        TextInput {
+            id: inputField
+
+            enabled: root.inputEnabled
+            opacity: root.inputEnabled ? 1 : Theming.opacityDisabled
+            x: root.horizontalPadding
+            width: inputScroll.width - x - (root.passwordToggle ? Math.round(44 * Theming.paddingMultiplier) : root.horizontalPadding)
+            y: root.alignTop ? root.horizontalPadding : Math.round((root.height - inputField.height) / 2)
+            color: Theming.surfaceOn
+            font.family: Theming.fontFamily
+            font.pixelSize: Theming.fontSizeNormal
+            font.variableAxes: root.fontAxes
+            verticalAlignment: Text.AlignVCenter
+            horizontalAlignment: root.horizontalAlignment
+            wrapMode: root.wrapMode
+            clip: true
+            onCursorRectangleChanged: inputScroll.ensureCursorVisible()
+            echoMode: root.passwordToggle && !root.passwordVisible ? TextInput.Password : root.echoMode
+            validator: root.validator
+            selectionColor: Theming.withAlpha(Theming.primary, 0.4)
+            selectedTextColor: Theming.surfaceOn
+            cursorDelegate: Rectangle {
+                visible: inputField.cursorVisible
+                color: Theming.primary
+                radius: Theming.radiusTrack
+                width: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
             }
+            onTextEdited: {
+                root.text = text;
+                root.textEdited(text);
+            }
+            onAccepted: root.accepted()
+            onActiveFocusChanged: {
+                if (!activeFocus) {
+                    root.focusLost();
+                }
+            }
+            Keys.onTabPressed: event => root.tabPressed(event)
+            Keys.onBacktabPressed: event => root.backtabPressed(event)
         }
-        Keys.onTabPressed: event => root.tabPressed(event)
-        Keys.onBacktabPressed: event => root.backtabPressed(event)
     }
 
     // Floating label: rests as the placeholder, shrinks onto the top border gap when floated
