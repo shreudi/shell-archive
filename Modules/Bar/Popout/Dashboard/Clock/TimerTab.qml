@@ -158,8 +158,8 @@ Item {
             Layout.alignment: Qt.AlignHCenter
             Layout.preferredWidth: Math.round(140 * Theming.paddingMultiplier)
             size: MatusButton.Size.M
-            iconName: "play_arrow"
             text: "Start"
+            textAlignment: Text.AlignHCenter
             customColor: canStart ? Theming.primary : Theming.withAlpha(Theming.surfaceContainerHighest, 0.5)
             customTextColor: canStart ? Theming.primaryOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacityDisabled)
             enabled: canStart
@@ -259,11 +259,10 @@ Item {
 
             MatusButton {
                 size: MatusButton.Size.L
-                showText: false
-                iconName: MatusTimerService.active ? "pause" : "play_arrow"
+                text: MatusTimerService.active ? "Pause" : "Resume"
+                textAlignment: Text.AlignHCenter
                 customColor: MatusTimerService.active ? Theming.surfaceContainerHighest : Theming.primary
                 customTextColor: MatusTimerService.active ? Theming.surfaceOn : Theming.primaryOn
-                Layout.preferredWidth: Math.round(80 * Theming.paddingMultiplier)
                 onClicked: {
                     if (MatusTimerService.active)
                         MatusTimerService.pause();

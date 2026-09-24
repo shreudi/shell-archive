@@ -130,6 +130,7 @@ Item {
                 size: MatusButton.Size.L
                 showIcon: false
                 text: MatusStopwatchService.active ? "Stop" : "Start"
+                textAlignment: Text.AlignHCenter
                 customColor: MatusStopwatchService.active ? Theming.errorContainer : Theming.primary
                 customTextColor: MatusStopwatchService.active ? Theming.errorContainerOn : Theming.primaryOn
                 onClicked: {
