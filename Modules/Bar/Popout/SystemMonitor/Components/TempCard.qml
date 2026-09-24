@@ -90,6 +90,7 @@ Rectangle {
                 value: card.value / 100
                 revealActive: card.isOpen
                 revealDelay: 160
+                gap: Math.round(10 * Theming.paddingMultiplier)
                 size: Math.round(65 * Theming.paddingMultiplier)
                 thickness: Math.max(6, Math.round(4 * Theming.paddingMultiplier))
                 indicatorColor: card.isWarning ? Theming.error : Theming.primary

@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Overlays
+import qs.Modules.Bar.Popout.Dashboard.Clock
 import qs.Modules.Bar.Popout.Dashboard.Home
 import qs.Modules.Bar.Popout.Dashboard.Notes
 import qs.Modules.Bar.Popout.Dashboard.Weather
@@ -106,11 +107,8 @@ RowLayout {
             opacity: root.activeIndex === 2 ? 1 : 0
             visible: opacity > 0.01
 
-            sourceComponent: DashboardPlaceholder {
-                icon: "timer"
-                title: "Clock"
-                baseWidth: 280
-                baseHeight: 240
+            sourceComponent: DashboardClock {
+                isOpen: root.isOpen && root.activeIndex === 2
             }
 
             Behavior on opacity {

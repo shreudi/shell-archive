@@ -309,3 +309,10 @@ Variants {
     2.  **Timeout backstop:** a 5s `previewHoldTimer` covers paths where the applied palette never changes (double recolor failure, palette write failure, custom generator that never writes) so stale preview colors can't stick forever.
     3.  **Re-entrancy:** the release re-evaluates the current `previewKey` instead of blindly clearing, so re-entering the launcher mid-hold and previewing a different wallpaper is safe — a fresh preview run takes over.
 *   **Reference:** caelestia guards the same race with `previewColourLock`/`pendingPreviewClear` (deferred preview-clear until the persisted scheme file reloads). Full mechanism: system-services.md §2.11 "Apply-time palette hold".
+
+---
+
+## 22. Layouts Overwrite Explicit `implicitWidth`/`implicitHeight` Bindings
+*   **Problem:** Declaring `implicitWidth: <expr>` directly on a `RowLayout`/`ColumnLayout` root (e.g. `ClockProgress`) is silently ignored — the layout recomputes its implicit size from its children and overwrites the binding. If the children declare no width (`Rectangle` defaults to 0), the whole column collapses to zero and the hosting popout sizes around only the siblings.
+*   **Rule:** Never rely on an explicit `implicitWidth`/`implicitHeight` binding on a `Layout` type. Declare the footprint through the children instead.
+*   **Pattern:** Put the intended width in a `readonly property int columnWidth` and give every top-level child `Layout.preferredWidth: root.columnWidth`. The layout's computed implicit size then derives from the children and propagates to parents reading `.implicitWidth` (e.g. `DashboardContent` sizing the popout). Plain `Item`/`Rectangle` roots (e.g. `ClockTools`) are unaffected — explicit `implicit*` bindings are safe there.

@@ -29,7 +29,8 @@ Item {
     property bool showStopIndicator: true
     property string iconName: ""
     property color iconColor: indicatorColor
-    property real gapAngle: 360 / 36
+    property real gap: 4
+    property real gapAngle: gap
     property real startAngle: -90
 
     // --- Wavy Properties ---
