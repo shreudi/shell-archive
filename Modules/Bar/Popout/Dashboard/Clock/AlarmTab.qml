@@ -152,23 +152,29 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
-            spacing: Theming.spacingSm
+            spacing: Theming.spacingMd
+            bottomMargin: Theming.spacingSm
             model: MatusAlarmService.alarms
             visible: MatusAlarmService.alarms.length > 0
 
             delegate: Rectangle {
+                id: alarmCard
+
                 required property var modelData
+
                 readonly property bool hasLabel: !!modelData.label && modelData.label.length > 0
 
                 width: alarmListView.width
-                height: hasLabel ? Math.round(120 * Theming.paddingMultiplier) : Math.round(86 * Theming.paddingMultiplier)
+                height: cardCol.implicitHeight + Theming.panelPadding * 2
                 radius: Theming.radiusMd
                 color: modelData.enabled ? Theming.withAlpha(Theming.primaryContainer, 0.4) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
 
                 ColumnLayout {
+                    id: cardCol
+
                     anchors.fill: parent
                     anchors.margins: Theming.panelPadding
-                    spacing: Theming.spacingSm
+                    spacing: alarmCard.hasLabel ? Theming.spacingSm : Math.round(10 * Theming.spacingMultiplier)
 
                     // 1. Top row: Clock time (left) + Toggle switch (right)
                     RowLayout {
@@ -196,7 +202,7 @@ Item {
                     // 2. Middle row: Alarm label (name)
                     Text {
                         Layout.fillWidth: true
-                        visible: parent.parent.hasLabel
+                        visible: alarmCard.hasLabel
                         text: modelData.label || ""
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeSmall
@@ -222,19 +228,21 @@ Item {
                             Layout.fillWidth: true
                         }
 
-                        MatusIconButton {
-                            buttonSize: Math.round(26 * Theming.paddingMultiplier)
-                            iconSize: Theming.iconSizeSm
+                        MatusButton {
+                            size: MatusButton.Size.XXS
+                            showText: false
                             iconName: "edit"
-                            engage: MatusIconButton.Engage.Leap
+                            customColor: modelData.enabled ? Theming.withAlpha(Theming.primary, 0.15) : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
+                            customTextColor: modelData.enabled ? Theming.primary : Theming.surfaceOn
                             onClicked: root.openEditSheet(modelData)
                         }
 
-                        MatusIconButton {
-                            buttonSize: Math.round(26 * Theming.paddingMultiplier)
-                            iconSize: Theming.iconSizeSm
+                        MatusButton {
+                            size: MatusButton.Size.XXS
+                            showText: false
                             iconName: "delete_outline"
-                            engage: MatusIconButton.Engage.Leap
+                            customColor: modelData.enabled ? Theming.withAlpha(Theming.error, 0.15) : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
+                            customTextColor: modelData.enabled ? Theming.error : Theming.withAlpha(Theming.surfaceOn, 0.7)
                             onClicked: MatusAlarmService.deleteAlarm(modelData.id)
                         }
                     }
