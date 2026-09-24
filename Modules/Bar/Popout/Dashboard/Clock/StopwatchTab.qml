@@ -124,31 +124,19 @@ Item {
             Layout.fillWidth: true
             spacing: Theming.spacingSm
 
-            // Main Start / Pause button
-            Rectangle {
+            // Main Start / Stop button
+            MatusButton {
                 Layout.fillWidth: true
-                Layout.preferredHeight: Math.round(48 * Theming.paddingMultiplier)
-                radius: Math.round(24 * Theming.paddingMultiplier)
-                color: MatusStopwatchService.active ? Theming.errorContainer : Theming.primary
-
-                Text {
-                    anchors.centerIn: parent
-                    text: MatusStopwatchService.active ? "Stop" : "Start"
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeNormal
-                    font.variableAxes: Theming.fontAxesBold
-                    color: MatusStopwatchService.active ? Theming.errorContainerOn : Theming.primaryOn
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        if (MatusStopwatchService.active)
-                            MatusStopwatchService.pause();
-                        else
-                            MatusStopwatchService.start();
-                    }
+                size: MatusButton.Size.L
+                showIcon: false
+                text: MatusStopwatchService.active ? "Stop" : "Start"
+                customColor: MatusStopwatchService.active ? Theming.errorContainer : Theming.primary
+                customTextColor: MatusStopwatchService.active ? Theming.errorContainerOn : Theming.primaryOn
+                onClicked: {
+                    if (MatusStopwatchService.active)
+                        MatusStopwatchService.pause();
+                    else
+                        MatusStopwatchService.start();
                 }
             }
 
@@ -158,52 +146,21 @@ Item {
                 spacing: Theming.spacingSm
                 visible: MatusStopwatchService.active || MatusStopwatchService.elapsedMs > 0
 
-                // Reset Button
-                Rectangle {
+                MatusButton {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: Math.round(40 * Theming.paddingMultiplier)
-                    radius: Math.round(20 * Theming.paddingMultiplier)
-                    color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "Reset"
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmall
-                        font.variableAxes: Theming.fontAxesDemiBold
-                        color: Theming.surfaceOn
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: MatusStopwatchService.reset()
-                    }
+                    size: MatusButton.Size.M
+                    showIcon: false
+                    text: "Reset"
+                    onClicked: MatusStopwatchService.reset()
                 }
 
-                // Lap Button
-                Rectangle {
+                MatusButton {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: Math.round(40 * Theming.paddingMultiplier)
-                    radius: Math.round(20 * Theming.paddingMultiplier)
-                    color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
-                    opacity: MatusStopwatchService.active ? 1 : 0.4
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "Lap"
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmall
-                        font.variableAxes: Theming.fontAxesDemiBold
-                        color: Theming.surfaceOn
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        enabled: MatusStopwatchService.active
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: MatusStopwatchService.lap()
-                    }
+                    size: MatusButton.Size.M
+                    showIcon: false
+                    text: "Lap"
+                    enabled: MatusStopwatchService.active
+                    onClicked: MatusStopwatchService.lap()
                 }
             }
         }

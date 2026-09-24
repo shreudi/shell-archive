@@ -117,17 +117,17 @@ ColumnLayout {
                     Layout.fillWidth: true
                 }
 
-                MatusIconButton {
+                MatusButton {
+                    showText: false
                     iconName: "chevron_left"
-                    buttonSize: Math.round(28 * Theming.paddingMultiplier)
-                    iconSize: Theming.iconSizeSm
+                    size: MatusButton.Size.XXS
                     onClicked: root.shiftMonth(-1)
                 }
 
-                MatusIconButton {
+                MatusButton {
+                    showText: false
                     iconName: "chevron_right"
-                    buttonSize: Math.round(28 * Theming.paddingMultiplier)
-                    iconSize: Theming.iconSizeSm
+                    size: MatusButton.Size.XXS
                     onClicked: root.shiftMonth(1)
                 }
             }

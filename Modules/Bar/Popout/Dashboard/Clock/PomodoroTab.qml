@@ -122,91 +122,26 @@ Item {
             Layout.alignment: Qt.AlignHCenter
             spacing: Theming.spacingSm
 
-            // Focus duration chip
-            Rectangle {
-                implicitWidth: Math.round(76 * Theming.paddingMultiplier)
-                implicitHeight: Math.round(34 * Theming.paddingMultiplier)
-                radius: Math.round(17 * Theming.paddingMultiplier)
-                color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
-
-                RowLayout {
-                    anchors.centerIn: parent
-                    spacing: 4
-
-                    MatusIcon {
-                        text: "alarm"
-                        font.pixelSize: Theming.iconSizeSm
-                        color: Theming.surfaceOn
-                    }
-
-                    Text {
-                        text: Math.round(MatusPomodoroService.focusTime / 60) + "m"
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmall
-                        font.variableAxes: Theming.fontAxesDemiBold
-                        color: Theming.surfaceOn
-                    }
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.cycleFocus()
-                }
+            MatusButton {
+                size: MatusButton.Size.XS
+                iconName: "alarm"
+                text: Math.round(MatusPomodoroService.focusTime / 60) + "m"
+                onClicked: root.cycleFocus()
             }
 
-            // Break duration chip
-            Rectangle {
-                implicitWidth: Math.round(76 * Theming.paddingMultiplier)
-                implicitHeight: Math.round(34 * Theming.paddingMultiplier)
-                radius: Math.round(17 * Theming.paddingMultiplier)
-                color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
-
-                RowLayout {
-                    anchors.centerIn: parent
-                    spacing: 4
-
-                    MatusIcon {
-                        text: "coffee"
-                        font.pixelSize: Theming.iconSizeSm
-                        color: Theming.surfaceOn
-                    }
-
-                    Text {
-                        text: Math.round(MatusPomodoroService.breakTime / 60) + "m"
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmall
-                        font.variableAxes: Theming.fontAxesDemiBold
-                        color: Theming.surfaceOn
-                    }
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.cycleBreak()
-                }
+            MatusButton {
+                size: MatusButton.Size.XS
+                iconName: "coffee"
+                text: Math.round(MatusPomodoroService.breakTime / 60) + "m"
+                onClicked: root.cycleBreak()
             }
 
-            // Auto-continue toggle chip
-            Rectangle {
-                implicitWidth: Math.round(40 * Theming.paddingMultiplier)
-                implicitHeight: Math.round(34 * Theming.paddingMultiplier)
-                radius: Math.round(17 * Theming.paddingMultiplier)
-                color: MatusPomodoroService.autoContinue ? Theming.primary : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
-
-                MatusIcon {
-                    anchors.centerIn: parent
-                    text: "autorenew"
-                    font.pixelSize: Theming.iconSizeSm
-                    color: MatusPomodoroService.autoContinue ? Theming.primaryOn : Theming.surfaceOn
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: MatusPomodoroService.autoContinue = !MatusPomodoroService.autoContinue
-                }
+            MatusButton {
+                size: MatusButton.Size.XS
+                showText: false
+                iconName: "autorenew"
+                active: MatusPomodoroService.autoContinue
+                onClicked: MatusPomodoroService.autoContinue = !MatusPomodoroService.autoContinue
             }
         }
 
@@ -219,11 +154,10 @@ Item {
             Layout.alignment: Qt.AlignHCenter
             spacing: Theming.spacingMd
 
-            // Stop / Reset button
-            MatusIconButton {
+            MatusButton {
+                size: MatusButton.Size.L
+                showText: false
                 iconName: MatusPomodoroService.active ? "stop" : "refresh"
-                buttonSize: Math.round(52 * Theming.paddingMultiplier)
-                iconSize: Theming.iconSize
                 onClicked: {
                     if (MatusPomodoroService.active)
                         MatusPomodoroService.stop();
@@ -232,29 +166,18 @@ Item {
                 }
             }
 
-            // Play / Pause pill button
-            Rectangle {
-                implicitWidth: Math.round(100 * Theming.paddingMultiplier)
-                implicitHeight: Math.round(52 * Theming.paddingMultiplier)
-                radius: Math.round(26 * Theming.paddingMultiplier)
-                color: MatusPomodoroService.active ? Theming.surfaceContainerHighest : Theming.primary
-
-                MatusIcon {
-                    anchors.centerIn: parent
-                    text: MatusPomodoroService.active ? "pause" : "play_arrow"
-                    font.pixelSize: Theming.iconSize
-                    color: MatusPomodoroService.active ? Theming.surfaceOn : Theming.primaryOn
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        if (MatusPomodoroService.active)
-                            MatusPomodoroService.pause();
-                        else
-                            MatusPomodoroService.start();
-                    }
+            MatusButton {
+                size: MatusButton.Size.L
+                text: MatusPomodoroService.active ? "Pause" : "Start"
+                iconName: MatusPomodoroService.active ? "pause" : "play_arrow"
+                customColor: MatusPomodoroService.active ? Theming.surfaceContainerHighest : Theming.primary
+                customTextColor: MatusPomodoroService.active ? Theming.surfaceOn : Theming.primaryOn
+                Layout.preferredWidth: Math.round(100 * Theming.paddingMultiplier)
+                onClicked: {
+                    if (MatusPomodoroService.active)
+                        MatusPomodoroService.pause();
+                    else
+                        MatusPomodoroService.start();
                 }
             }
         }

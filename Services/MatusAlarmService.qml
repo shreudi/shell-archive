@@ -108,7 +108,7 @@ Item {
         const timeStr = alarm && alarm.time ? alarm.time : "";
 
         Quickshell.execDetached(["bash", "-c", "paplay /usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga 2>/dev/null || pw-play /usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga 2>/dev/null || true"]);
-        Quickshell.execDetached(["notify-send", "-a", "Matushell", "-u", "critical", "-i", "access_alarms", label, timeStr]);
+        Quickshell.execDetached(["notify-send", "-a", "Matushell", "-u", "critical", "-i", "alarm", label, timeStr]);
         autoStopTimer.restart();
         MatusLogger.log("Alarm", "Ringing alarm: " + label + " (" + timeStr + ")");
     }

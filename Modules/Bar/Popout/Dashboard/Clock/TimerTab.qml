@@ -93,40 +93,33 @@ Item {
                     }
                 ]
 
-                delegate: Rectangle {
+                delegate: MatusButton {
                     required property var modelData
 
-                    implicitWidth: Math.round(52 * Theming.paddingMultiplier)
-                    implicitHeight: Math.round(30 * Theming.paddingMultiplier)
-                    radius: Math.round(15 * Theming.paddingMultiplier)
-                    color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: modelData.label
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmallie
-                        font.variableAxes: Theming.fontAxesDemiBold
-                        color: Theming.surfaceOn
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.setPreset(modelData.sec)
-                    }
+                    size: MatusButton.Size.XS
+                    showIcon: false
+                    text: modelData.label
+                    onClicked: root.setPreset(modelData.sec)
                 }
             }
         }
 
-        // Display of current input or default
-        Text {
-            Layout.alignment: Qt.AlignHCenter
-            text: root.inputDigits.length > 0 ? root.inputDisplay : "00h 00m 00s"
-            font.family: Theming.fontFamily
-            font.pixelSize: Math.round(26 * Theming.fontMultiplier)
-            font.variableAxes: Theming.fontAxesBold
-            color: root.inputDigits.length > 0 ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+        // Hero Time Input Card
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: Math.round(56 * Theming.paddingMultiplier)
+            radius: Theming.radiusLg
+            color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+
+            Text {
+                anchors.centerIn: parent
+                text: root.inputDigits.length > 0 ? root.inputDisplay : "00h 00m 00s"
+                font.family: Theming.fontFamily
+                font.pixelSize: Math.round(24 * Theming.fontMultiplier)
+                font.variableAxes: Theming.fontAxesBold
+                color: root.inputDigits.length > 0 ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                renderType: Text.NativeRendering
+            }
         }
 
         // Numpad Grid
@@ -139,85 +132,42 @@ Item {
             Repeater {
                 model: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "00", "0", "DEL"]
 
-                delegate: Rectangle {
+                delegate: MatusButton {
                     required property string modelData
 
-                    implicitWidth: Math.round(68 * Theming.paddingMultiplier)
-                    implicitHeight: Math.round(34 * Theming.paddingMultiplier)
-                    radius: Math.round(17 * Theming.paddingMultiplier)
-                    color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
-
-                    MatusIcon {
-                        anchors.centerIn: parent
-                        visible: modelData === "DEL"
-                        text: "backspace"
-                        font.pixelSize: Theming.iconSizeSm
-                        color: Theming.surfaceOn
-                    }
-
-                    Text {
-                        anchors.centerIn: parent
-                        visible: modelData !== "DEL"
-                        text: modelData
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmall
-                        font.variableAxes: Theming.fontAxesDemiBold
-                        color: Theming.surfaceOn
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            if (modelData === "DEL")
-                                root.backspace();
-                            else
-                                root.appendDigit(modelData);
-                        }
+                    size: MatusButton.Size.XS
+                    showIcon: modelData === "DEL"
+                    iconName: modelData === "DEL" ? "backspace" : ""
+                    showText: modelData !== "DEL"
+                    text: modelData !== "DEL" ? modelData : ""
+                    Layout.preferredWidth: Math.round(68 * Theming.paddingMultiplier)
+                    onClicked: {
+                        if (modelData === "DEL")
+                            root.backspace();
+                        else
+                            root.appendDigit(modelData);
                     }
                 }
             }
         }
 
         // Start Button
-        Rectangle {
+        MatusButton {
             readonly property bool canStart: root.parseInputToSeconds() > 0
 
             Layout.alignment: Qt.AlignHCenter
-            implicitWidth: Math.round(140 * Theming.paddingMultiplier)
-            implicitHeight: Math.round(44 * Theming.paddingMultiplier)
-            radius: Math.round(22 * Theming.paddingMultiplier)
-            color: canStart ? Theming.primary : Theming.withAlpha(Theming.surfaceContainerHighest, 0.5)
-
-            RowLayout {
-                anchors.centerIn: parent
-                spacing: Theming.spacingSm
-
-                MatusIcon {
-                    text: "play_arrow"
-                    font.pixelSize: Theming.iconSizeSm
-                    color: parent.parent.canStart ? Theming.primaryOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacityDisabled)
-                }
-
-                Text {
-                    text: "Start"
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeNormal
-                    font.variableAxes: Theming.fontAxesBold
-                    color: parent.parent.canStart ? Theming.primaryOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacityDisabled)
-                }
-            }
-
-            MouseArea {
-                anchors.fill: parent
-                enabled: parent.canStart
-                cursorShape: parent.canStart ? Qt.PointingHandCursor : Qt.ArrowCursor
-                onClicked: {
-                    const secs = root.parseInputToSeconds();
-                    if (secs > 0) {
-                        MatusTimerService.setDuration(secs);
-                        MatusTimerService.start();
-                    }
+            Layout.preferredWidth: Math.round(140 * Theming.paddingMultiplier)
+            size: MatusButton.Size.M
+            iconName: "play_arrow"
+            text: "Start"
+            customColor: canStart ? Theming.primary : Theming.withAlpha(Theming.surfaceContainerHighest, 0.5)
+            customTextColor: canStart ? Theming.primaryOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacityDisabled)
+            enabled: canStart
+            onClicked: {
+                const secs = root.parseInputToSeconds();
+                if (secs > 0) {
+                    MatusTimerService.setDuration(secs);
+                    MatusTimerService.start();
                 }
             }
         }
@@ -288,63 +238,37 @@ Item {
             Layout.alignment: Qt.AlignHCenter
             spacing: Theming.spacingSm
 
-            // +1:00 Button
-            Rectangle {
-                implicitWidth: Math.round(80 * Theming.paddingMultiplier)
-                implicitHeight: Math.round(52 * Theming.paddingMultiplier)
-                radius: Math.round(26 * Theming.paddingMultiplier)
-                color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
-
-                Text {
-                    anchors.centerIn: parent
-                    text: "+1:00"
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmall
-                    font.variableAxes: Theming.fontAxesBold
-                    color: Theming.surfaceOn
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: MatusTimerService.addMinute()
-                }
+            MatusButton {
+                size: MatusButton.Size.L
+                showIcon: false
+                text: "+1:00"
+                textAlignment: Text.AlignHCenter
+                Layout.preferredWidth: Math.round(80 * Theming.paddingMultiplier)
+                onClicked: MatusTimerService.addMinute()
             }
 
-            // Stop / Reset Button
-            MatusIconButton {
+            MatusButton {
+                size: MatusButton.Size.L
+                showText: false
                 iconName: "stop"
-                buttonSize: Math.round(52 * Theming.paddingMultiplier)
-                iconSize: Theming.iconSize
                 onClicked: {
                     root.inputDigits = "";
                     MatusTimerService.stop();
                 }
             }
 
-            // Pause / Resume Button
-            Rectangle {
-                implicitWidth: Math.round(80 * Theming.paddingMultiplier)
-                implicitHeight: Math.round(52 * Theming.paddingMultiplier)
-                radius: Math.round(26 * Theming.paddingMultiplier)
-                color: MatusTimerService.active ? Theming.surfaceContainerHighest : Theming.primary
-
-                MatusIcon {
-                    anchors.centerIn: parent
-                    text: MatusTimerService.active ? "pause" : "play_arrow"
-                    font.pixelSize: Theming.iconSize
-                    color: MatusTimerService.active ? Theming.surfaceOn : Theming.primaryOn
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        if (MatusTimerService.active)
-                            MatusTimerService.pause();
-                        else
-                            MatusTimerService.start();
-                    }
+            MatusButton {
+                size: MatusButton.Size.L
+                showText: false
+                iconName: MatusTimerService.active ? "pause" : "play_arrow"
+                customColor: MatusTimerService.active ? Theming.surfaceContainerHighest : Theming.primary
+                customTextColor: MatusTimerService.active ? Theming.surfaceOn : Theming.primaryOn
+                Layout.preferredWidth: Math.round(80 * Theming.paddingMultiplier)
+                onClicked: {
+                    if (MatusTimerService.active)
+                        MatusTimerService.pause();
+                    else
+                        MatusTimerService.start();
                 }
             }
         }
