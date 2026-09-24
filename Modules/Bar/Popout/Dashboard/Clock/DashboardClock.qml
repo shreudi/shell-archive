@@ -24,6 +24,16 @@ RowLayout {
     implicitHeight: totalHeight
     spacing: Theming.spacingMd
 
+    // Right column: Today hero card + week/month/year rhythm rows
+    ClockProgress {
+        id: progressCol
+
+        Layout.preferredWidth: root.progressWidth
+        Layout.preferredHeight: root.totalHeight
+        Layout.fillHeight: true
+        isOpen: root.isOpen
+    }
+
     // Left column: Pomodoro / Stopwatch / Timer / Alarm tools card
     ClockTools {
         id: toolsCol
@@ -33,15 +43,5 @@ RowLayout {
         Layout.fillHeight: true
         isOpen: root.isOpen
         bar: root.bar
-    }
-
-    // Right column: Today hero card + week/month/year rhythm rows
-    ClockProgress {
-        id: progressCol
-
-        Layout.preferredWidth: root.progressWidth
-        Layout.preferredHeight: root.totalHeight
-        Layout.fillHeight: true
-        isOpen: root.isOpen
     }
 }
