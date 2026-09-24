@@ -116,6 +116,7 @@ HubPageBase {
         iconName: "bedtime"
         enabled: MatusNightLightService.nightLightEnabled
         inputText: MatusConfig.services.nightLight.nightTime
+        placeholderText: "HH:MM"
         inputEnabled: MatusNightLightService.nightLightEnabled
         isModified: MatusConfig.services.nightLight.nightTime !== "18:00"
         onTextSubmitted: function (text) {
@@ -142,6 +143,7 @@ HubPageBase {
         iconName: "light_mode"
         enabled: MatusNightLightService.nightLightEnabled
         inputText: MatusConfig.services.nightLight.dayTime
+        placeholderText: "HH:MM"
         inputEnabled: MatusNightLightService.nightLightEnabled
         isModified: MatusConfig.services.nightLight.dayTime !== "06:00"
         onTextSubmitted: function (text) {

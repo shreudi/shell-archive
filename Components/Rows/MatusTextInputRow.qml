@@ -13,12 +13,14 @@ MatusConnectedRow {
 
     // --- Public API ---
     property string inputText: ""
+    property string placeholderText: ""
     property int inputWidth: 80
     property bool inputEnabled: true
     property var inputValidator: null
     property bool commitOnFocusLoss: false
     property bool isModified: false
     property bool showReset: true
+    property bool showUnfocusedBorder: false
     property alias textInput: inputField
 
     // --- Signals ---
@@ -40,12 +42,13 @@ MatusConnectedRow {
             Layout.alignment: Qt.AlignVCenter
             Layout.fillWidth: false
             implicitWidth: root.inputWidth
-            inputRadius: Theming.radiusSm
-            showUnfocusedBorder: false
+            radius: Theming.radiusSm
+            showUnfocusedBorder: root.showUnfocusedBorder
             horizontalAlignment: Text.AlignHCenter
             fontAxes: Theming.fontAxesDemiBold
             validator: root.inputValidator
             inputEnabled: root.inputEnabled
+            placeholderText: root.placeholderText
             text: root.inputText
             onAccepted: {
                 if (!root.inputValidator || acceptableInput)
