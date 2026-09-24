@@ -82,6 +82,11 @@ Column {
             "icon": "colorize"
         },
         {
+            "id": "notes",
+            "name": "Notes",
+            "icon": "edit_note"
+        },
+        {
             "id": "wallpaperToggle",
             "name": "Wallpaper",
             "icon": "wallpaper"

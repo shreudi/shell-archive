@@ -146,7 +146,7 @@ Item {
                 property int floatSideMargin: 16
                 property int floatRadius: 16
                 property int floatBottomMargin: 0
-                property var leftLayout: ["osIcon", "workspaces", "mediaPlayer", "wallpaperToggle", "colorPicker", "powerMenuToggle"]
+                property var leftLayout: ["osIcon", "workspaces", "mediaPlayer", "wallpaperToggle", "colorPicker", "notes", "powerMenuToggle"]
                 property var middleLayout: ["audioVisualiser", "clock", "weather", "audioVisualiser"]
                 property var rightLayout: ["systemTray", "settingsToggle", "systemMonitor", "controlCenterToggle", "powerProfileToggle", "notificationToggle"]
 
