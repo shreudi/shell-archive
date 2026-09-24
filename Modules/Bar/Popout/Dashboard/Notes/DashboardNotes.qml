@@ -3,8 +3,10 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Quickshell
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Overlays
 import qs.Components.Visual
@@ -93,101 +95,135 @@ Item {
                     }
                 }
 
-                // Inline editor while a note is open, card flow otherwise
-                NoteEditor {
+                // View body — exactly one of editor / card flow / empty is
+                // active; stages crossfade in place so the footprint never jumps
+                Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    visible: root.currentNote !== null
-                    note: root.currentNote
-                    onSaved: (title, body, color) => {
-                        MatusNotesService.updateNote(root.editingId, title, body, color);
-                        root.noteIsNew = false;
-                        root.editingId = "";
-                    }
-                    onCloseRequested: hasUnsaved => {
-                        if (hasUnsaved) {
-                            discardPopup.show("Discard changes?", "", "Your changes haven't been saved yet.", "Discard");
-                        } else if (root.noteIsNew && root.currentNote.title === "" && root.currentNote.body === "") {
-                            // Untouched new note — nothing to keep
-                            MatusNotesService.removeNote(root.editingId);
-                            root.editingId = "";
-                        } else {
-                            root.editingId = "";
-                        }
-                    }
-                    onRemoveRequested: {
-                        MatusNotesService.removeNote(root.editingId);
-                        root.editingId = "";
-                    }
-                }
 
-                // Note card flow
-                Flickable {
-                    id: noteFlickable
-
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    visible: root.currentNote === null && MatusNotesService.notes.length > 0
-                    clip: true
-                    contentWidth: width
-                    contentHeight: noteFlow.implicitHeight
-
-                    // Focus catcher — clicks on empty card space drop input focus
-                    // (Flickable grab blocks ancestor handlers, see components.md §4.2)
-                    MouseArea {
+                    // Inline editor while a note is open
+                    ViewStage {
                         anchors.fill: parent
-                        onClicked: noteFlickable.forceActiveFocus()
-                    }
+                        active: root.currentNote !== null
 
-                    Flow {
-                        id: noteFlow
-
-                        width: noteFlickable.width
-                        spacing: Theming.spacing
-
-                        Repeater {
-                            model: MatusNotesService.notes
-
-                            delegate: NoteCard {
-                                required property var modelData
-
-                                width: root.noteCardWidth
-                                note: modelData
-                                onOpenRequested: id => root.editingId = id
-                                onRemoveRequested: id => MatusNotesService.removeNote(id)
-                                onMoveRequested: (id, offset) => MatusNotesService.moveNote(id, offset)
+                        NoteEditor {
+                            anchors.fill: parent
+                            note: root.currentNote
+                            onSaved: (title, body, color) => {
+                                MatusNotesService.updateNote(root.editingId, title, body, color);
+                                root.noteIsNew = false;
+                                root.editingId = "";
+                            }
+                            onCloseRequested: hasUnsaved => {
+                                if (hasUnsaved) {
+                                    discardPopup.show("Discard changes?", "", "Your changes haven't been saved yet.", "Discard");
+                                } else if (root.noteIsNew && root.currentNote.title === "" && root.currentNote.body === "") {
+                                    // Untouched new note — nothing to keep
+                                    MatusNotesService.removeNote(root.editingId);
+                                    root.editingId = "";
+                                } else {
+                                    root.editingId = "";
+                                }
+                            }
+                            onRemoveRequested: {
+                                MatusNotesService.removeNote(root.editingId);
+                                root.editingId = "";
                             }
                         }
                     }
 
-                    ScrollBar.vertical: MatusScrollBar {
-                        flickable: noteFlickable
-                    }
-                }
+                    // Note card flow
+                    ViewStage {
+                        anchors.fill: parent
+                        active: root.currentNote === null && MatusNotesService.notes.length > 0
 
-                // Empty state
-                Item {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    visible: root.currentNote === null && MatusNotesService.notes.length === 0
+                        Flickable {
+                            id: noteFlickable
 
-                    Column {
-                        anchors.centerIn: parent
-                        spacing: Theming.spacingMd
+                            anchors.fill: parent
+                            clip: true
+                            contentWidth: width
+                            contentHeight: noteFlow.implicitHeight
 
-                        MatusIcon {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: "sticky_note_2"
-                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                            font.pixelSize: Theming.iconSizeXXl
+                            // Focus catcher — clicks on empty card space drop input focus
+                            // (Flickable grab blocks ancestor handlers, see components.md §4.2)
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: noteFlickable.forceActiveFocus()
+                            }
+
+                            Flow {
+                                id: noteFlow
+
+                                width: noteFlickable.width
+                                spacing: Theming.spacing
+
+                                // Reordered cards glide to their new slot; both
+                                // axes animate — a Flow move can change row too
+                                move: Transition {
+                                    NumberAnimation {
+                                        property: "x"
+                                        duration: MatusMotion.durationMedium2
+                                        easing.type: Easing.BezierSpline
+                                        easing.bezierCurve: MatusMotion.curveStandard
+                                    }
+
+                                    NumberAnimation {
+                                        property: "y"
+                                        duration: MatusMotion.durationMedium2
+                                        easing.type: Easing.BezierSpline
+                                        easing.bezierCurve: MatusMotion.curveStandard
+                                    }
+                                }
+
+                                Repeater {
+                                    // ScriptModel diffs the array reassignment so
+                                    // moves keep delegates alive for the transitions
+                                    model: ScriptModel {
+                                        values: MatusNotesService.notes
+                                    }
+
+                                    delegate: NoteCard {
+                                        required property var modelData
+
+                                        width: root.noteCardWidth
+                                        note: modelData
+                                        onOpenRequested: id => root.editingId = id
+                                        onRemoveRequested: id => MatusNotesService.removeNote(id)
+                                        onMoveRequested: (id, offset) => MatusNotesService.moveNote(id, offset)
+                                    }
+                                }
+                            }
+
+                            ScrollBar.vertical: MatusScrollBar {
+                                flickable: noteFlickable
+                            }
                         }
+                    }
 
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: "No notes yet"
-                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeNormal
+                    // Empty state
+                    ViewStage {
+                        anchors.fill: parent
+                        active: root.currentNote === null && MatusNotesService.notes.length === 0
+
+                        Column {
+                            anchors.centerIn: parent
+                            spacing: Theming.spacingMd
+
+                            MatusIcon {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: "sticky_note_2"
+                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                                font.pixelSize: Theming.iconSizeXXl
+                            }
+
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: "No notes yet"
+                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                                font.family: Theming.fontFamily
+                                font.pixelSize: Theming.fontSizeNormal
+                            }
                         }
                     }
                 }
@@ -213,6 +249,28 @@ Item {
             if (root.noteIsNew)
                 MatusNotesService.removeNote(root.editingId);
             root.editingId = "";
+        }
+    }
+
+    // Crossfade stage for the mutually exclusive view bodies: fades and
+    // settles in when active, releases rendering once faded out
+    component ViewStage: Item {
+        property bool active: false
+
+        opacity: active ? 1 : 0
+        scale: active ? 1 : 0.97
+        visible: opacity > 0.01
+
+        Behavior on opacity {
+            MatusAnim {
+                type: MatusAnim.DefaultEffects
+            }
+        }
+
+        Behavior on scale {
+            MatusAnim {
+                type: MatusAnim.FastSpatial
+            }
         }
     }
 }

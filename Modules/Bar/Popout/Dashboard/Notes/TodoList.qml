@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import Quickshell
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Inputs
 import qs.Components.Visual
@@ -86,103 +87,126 @@ Rectangle {
             }
         }
 
-        // Checklist rows
-        Flickable {
-            id: taskFlickable
-
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            visible: MatusTodoService.tasks.length > 0
-            clip: true
-            layer.enabled: true
-            layer.effect: MatusFadeEffect {
-                view: taskFlickable
-            }
-            contentWidth: width
-            contentHeight: taskColumn.implicitHeight
-
-            // Focus catcher — clicks on empty list space drop input focus
-            MouseArea {
-                anchors.fill: parent
-                onClicked: taskFlickable.forceActiveFocus()
-            }
-
-            Column {
-                id: taskColumn
-
-                width: taskFlickable.width
-                spacing: Theming.spacingSm
-
-                // Glide remaining rows into place when a sibling leaves or reorders
-                move: Transition {
-                    NumberAnimation {
-                        property: "y"
-                        duration: MatusMotion.durationMedium2
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveStandard
-                    }
-                }
-
-                Repeater {
-                    model: ScriptModel {
-                        values: MatusTodoService.tasks
-                    }
-
-                    delegate: TaskRow {
-                        required property var modelData
-
-                        width: parent.width
-                        task: modelData
-                        checkBoxSize: root.checkBoxSize
-                        onToggled: id => MatusTodoService.toggleTask(id)
-                        onRemoveRequested: id => MatusTodoService.removeTask(id)
-                        onMoveRequested: (id, offset) => MatusTodoService.moveTask(id, offset)
-                    }
-                }
-            }
-
-            ScrollBar.vertical: MatusScrollBar {
-                flickable: taskFlickable
-            }
-        }
-
-        // Empty state
+        // List body — exactly one of rows / empty state is active; stages
+        // crossfade in place so the footprint never jumps
         Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            visible: MatusTodoService.tasks.length === 0
 
-            Column {
-                anchors.centerIn: parent
-                spacing: Theming.spacingMd
+            // Checklist rows
+            ViewStage {
+                anchors.fill: parent
+                active: MatusTodoService.tasks.length > 0
 
-                MatusIcon {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: "task_alt"
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                    font.pixelSize: Theming.iconSizeXXl
+                Flickable {
+                    id: taskFlickable
+
+                    anchors.fill: parent
+                    clip: true
+                    layer.enabled: true
+                    layer.effect: MatusFadeEffect {
+                        view: taskFlickable
+                    }
+                    contentWidth: width
+                    contentHeight: taskColumn.implicitHeight
+
+                    // Focus catcher — clicks on empty list space drop input focus
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: taskFlickable.forceActiveFocus()
+                    }
+
+                    Column {
+                        id: taskColumn
+
+                        width: taskFlickable.width
+                        spacing: Theming.spacingSm
+
+                        // Glide remaining rows into place when a sibling leaves or reorders
+                        move: Transition {
+                            NumberAnimation {
+                                property: "y"
+                                duration: MatusMotion.durationMedium2
+                                easing.type: Easing.BezierSpline
+                                easing.bezierCurve: MatusMotion.curveStandard
+                            }
+                        }
+
+                        Repeater {
+                            model: ScriptModel {
+                                values: MatusTodoService.tasks
+                            }
+
+                            delegate: TaskRow {
+                                required property var modelData
+
+                                width: parent.width
+                                task: modelData
+                                checkBoxSize: root.checkBoxSize
+                                onToggled: id => MatusTodoService.toggleTask(id)
+                                onRemoveRequested: id => MatusTodoService.removeTask(id)
+                                onMoveRequested: (id, offset) => MatusTodoService.moveTask(id, offset)
+                            }
+                        }
+                    }
+
+                    ScrollBar.vertical: MatusScrollBar {
+                        flickable: taskFlickable
+                    }
                 }
+            }
 
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: "Nothing to do"
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeNormal
+            // Empty state
+            ViewStage {
+                anchors.fill: parent
+                active: MatusTodoService.tasks.length === 0
+
+                Column {
+                    anchors.centerIn: parent
+                    spacing: Theming.spacingMd
+
+                    MatusIcon {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "task_alt"
+                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                        font.pixelSize: Theming.iconSizeXXl
+                    }
+
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "Nothing to do"
+                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeNormal
+                    }
                 }
             }
         }
 
-        // Clear-done action, only when there is something to clear
+        // Clear-done action — settles in only when there is something to clear
         MatusButton {
             Layout.fillWidth: true
-            visible: MatusTodoService.doneCount > 0
+            opacity: MatusTodoService.doneCount > 0 ? 1 : 0
+            scale: MatusTodoService.doneCount > 0 ? 1 : 0.9
+            visible: opacity > 0.01
             text: "Clear done (" + MatusTodoService.doneCount + ")"
             textAlignment: Text.AlignHCenter
             size: MatusButton.Size.S
             onClicked: MatusTodoService.clearDone()
             customColor: Theming.primaryContainer
             customTextColor: Theming.primaryContainerOn
+
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+
+            Behavior on scale {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
+            }
         }
     }
 
@@ -351,6 +375,28 @@ Rectangle {
 
             Behavior on color {
                 MatusBarColorAnimation {}
+            }
+        }
+    }
+
+    // Crossfade stage for the mutually exclusive list bodies: fades and
+    // settles in when active, releases rendering once faded out
+    component ViewStage: Item {
+        property bool active: false
+
+        opacity: active ? 1 : 0
+        scale: active ? 1 : 0.97
+        visible: opacity > 0.01
+
+        Behavior on opacity {
+            MatusAnim {
+                type: MatusAnim.DefaultEffects
+            }
+        }
+
+        Behavior on scale {
+            MatusAnim {
+                type: MatusAnim.FastSpatial
             }
         }
     }
