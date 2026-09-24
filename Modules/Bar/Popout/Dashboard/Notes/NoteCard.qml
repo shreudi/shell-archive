@@ -6,8 +6,8 @@ import qs.Components.Visual
 import qs.Modules.Bar.Components
 
 // Sticky-note card in the notes flow: title, body preview and a compact
-// last-edited date. Click opens the editor; reorder/delete glyphs only show
-// on hover so resting cards stay clean. Tinted cards keep the theme text
+// last-edited date. Click opens the editor; reorder/delete glyphs sit in
+// fixed slots so cards never reflow. Tinted cards keep the theme text
 // color by design.
 Rectangle {
     id: root
@@ -74,10 +74,25 @@ Rectangle {
             width: parent.width
             height: cardFooter.implicitHeight
 
+            // Reorder + date — fixed left slot so cards never reflow
             Row {
                 id: cardFooter
 
                 spacing: Theming.spacingSm
+
+                CardGlyph {
+                    anchors.verticalCenter: parent.verticalCenter
+                    glyph: "chevron_left"
+                    glyphColor: Theming.surfaceOn
+                    onClicked: root.moveRequested(root.note.id, -1)
+                }
+
+                CardGlyph {
+                    anchors.verticalCenter: parent.verticalCenter
+                    glyph: "chevron_right"
+                    glyphColor: Theming.surfaceOn
+                    onClicked: root.moveRequested(root.note.id, 1)
+                }
 
                 MatusIcon {
                     anchors.verticalCenter: parent.verticalCenter
@@ -95,30 +110,13 @@ Rectangle {
                 }
             }
 
-            // Hover-reveal reorder + delete cluster
-            Row {
+            // Remove — fixed right slot
+            CardGlyph {
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.right: parent.right
-                spacing: Theming.spacingSm
-                visible: hover.hovered
-
-                CardGlyph {
-                    glyph: "chevron_left"
-                    glyphColor: Theming.surfaceOn
-                    onClicked: root.moveRequested(root.note.id, -1)
-                }
-
-                CardGlyph {
-                    glyph: "chevron_right"
-                    glyphColor: Theming.surfaceOn
-                    onClicked: root.moveRequested(root.note.id, 1)
-                }
-
-                CardGlyph {
-                    glyph: "close"
-                    glyphColor: Theming.error
-                    onClicked: root.removeRequested(root.note.id)
-                }
+                glyph: "close"
+                glyphColor: Theming.error
+                onClicked: root.removeRequested(root.note.id)
             }
         }
     }
@@ -134,7 +132,10 @@ Rectangle {
         height: width
 
         MouseArea {
+            id: glyphHover
+
             anchors.fill: parent
+            hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: parent.clicked()
         }
@@ -144,6 +145,15 @@ Rectangle {
             text: parent.glyph
             color: parent.glyphColor
             font.pixelSize: Theming.iconSizeSm
+            opacity: glyphHover.containsMouse ? 1 : 0.55
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: MatusMotion.durationFastEffects
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: MatusMotion.curveFastEffects
+                }
+            }
         }
     }
 }

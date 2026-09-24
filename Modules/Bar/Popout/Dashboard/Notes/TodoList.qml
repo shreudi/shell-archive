@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Quickshell
 import qs.Core
 import qs.Services
 import qs.Components.Buttons
@@ -91,7 +92,12 @@ Rectangle {
 
             Layout.fillWidth: true
             Layout.fillHeight: true
+            visible: MatusTodoService.tasks.length > 0
             clip: true
+            layer.enabled: true
+            layer.effect: MatusFadeEffect {
+                view: taskFlickable
+            }
             contentWidth: width
             contentHeight: taskColumn.implicitHeight
 
@@ -107,8 +113,20 @@ Rectangle {
                 width: taskFlickable.width
                 spacing: Theming.spacingSm
 
+                // Glide remaining rows into place when a sibling leaves or reorders
+                move: Transition {
+                    NumberAnimation {
+                        property: "y"
+                        duration: MatusMotion.durationMedium2
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: MatusMotion.curveStandard
+                    }
+                }
+
                 Repeater {
-                    model: MatusTodoService.tasks
+                    model: ScriptModel {
+                        values: MatusTodoService.tasks
+                    }
 
                     delegate: TaskRow {
                         required property var modelData
@@ -129,24 +147,29 @@ Rectangle {
         }
 
         // Empty state
-        Column {
-            Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
+        Item {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
             visible: MatusTodoService.tasks.length === 0
-            spacing: Theming.spacingMd
 
-            MatusIcon {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: "task_alt"
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                font.pixelSize: Theming.iconSizeXXl
-            }
+            Column {
+                anchors.centerIn: parent
+                spacing: Theming.spacingMd
 
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: "Nothing to do"
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeNormal
+                MatusIcon {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "task_alt"
+                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                    font.pixelSize: Theming.iconSizeXXl
+                }
+
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "Nothing to do"
+                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeNormal
+                }
             }
         }
 
@@ -177,10 +200,18 @@ Rectangle {
         signal removeRequested(string id)
         signal moveRequested(string id, int offset)
 
+        // Slide the row out before dropping it from the model — the Column's
+        // move Transition then glides the remaining rows into place
+        function remove() {
+            if (exitAnim.running)
+                return;
+            exitAnim.start();
+        }
+
         // Height grows with wrapped text; floor keeps short rows comfortable
         implicitHeight: Math.max(Math.round(36 * Theming.paddingMultiplier), rowLayout.implicitHeight + Theming.spacing)
         radius: Theming.radiusSm
-        color: rowHover.hovered ? Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency) : "transparent"
+        color: Theming.withAlpha(Theming.surfaceContainerHigh, rowHover.hovered ? MatusConfig.appearance.layerTransparency : 0)
 
         Behavior on color {
             MatusBarColorAnimation {}
@@ -207,6 +238,21 @@ Rectangle {
             anchors.leftMargin: Theming.spacing
             anchors.rightMargin: Theming.spacing
             spacing: Theming.spacing
+
+            // Reorder rail — fixed left slot so rows never reflow
+            RowLayout {
+                spacing: Theming.spacingSm
+
+                RowGlyph {
+                    glyph: "keyboard_arrow_up"
+                    onClicked: rowRoot.moveRequested(rowRoot.task.id, -1)
+                }
+
+                RowGlyph {
+                    glyph: "keyboard_arrow_down"
+                    onClicked: rowRoot.moveRequested(rowRoot.task.id, 1)
+                }
+            }
 
             // Check box (visual — the row click does the toggling)
             Item {
@@ -246,25 +292,34 @@ Rectangle {
                 }
             }
 
-            // Hover-reveal reorder + delete cluster
-            RowLayout {
-                spacing: Theming.spacingSm
-                visible: rowHover.hovered
+            // Remove — fixed right slot so the text width never changes
+            RowGlyph {
+                glyph: "close"
+                hoverColor: Theming.error
+                onClicked: rowRoot.remove()
+            }
+        }
 
-                RowGlyph {
-                    glyph: "keyboard_arrow_up"
-                    onClicked: rowRoot.moveRequested(rowRoot.task.id, -1)
-                }
+        // Delayed removal — fires after the slide-out so the model drop is seamless
+        ParallelAnimation {
+            id: exitAnim
 
-                RowGlyph {
-                    glyph: "keyboard_arrow_down"
-                    onClicked: rowRoot.moveRequested(rowRoot.task.id, 1)
-                }
+            onStopped: rowRoot.removeRequested(rowRoot.task.id)
 
-                RowGlyph {
-                    glyph: "close"
-                    onClicked: rowRoot.removeRequested(rowRoot.task.id)
-                }
+            NumberAnimation {
+                target: rowRoot
+                property: "x"
+                to: -rowRoot.width * 0.5
+                duration: MatusMotion.durationMedium1
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: MatusMotion.curveStandardAccel
+            }
+
+            NumberAnimation {
+                target: rowRoot
+                property: "opacity"
+                to: 0
+                duration: MatusMotion.durationMedium1
             }
         }
     }
@@ -272,6 +327,7 @@ Rectangle {
     component RowGlyph: Item {
         // --- Public API ---
         property string glyph
+        property color hoverColor: Theming.surfaceOn
 
         signal clicked
 
@@ -279,7 +335,10 @@ Rectangle {
         implicitHeight: implicitWidth
 
         MouseArea {
+            id: glyphHover
+
             anchors.fill: parent
+            hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: parent.clicked()
         }
@@ -287,8 +346,12 @@ Rectangle {
         MatusIcon {
             anchors.centerIn: parent
             text: parent.glyph
-            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+            color: glyphHover.containsMouse ? hoverColor : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
             font.pixelSize: Theming.iconSizeSm
+
+            Behavior on color {
+                MatusBarColorAnimation {}
+            }
         }
     }
 }

@@ -246,7 +246,7 @@ Toggle + expandable detail row used by the Control Center for the network/blueto
 *   **Signals:** `toggleClicked()`, `iconClicked()`, `expandClicked()`, `mainClicked()` (fired on header click when not `expandable`).
 
 ### 4.4 `StyledTextInput` (`Components/Inputs/`)
-Standalone styled text input with border-on-focus styling — the input primitive used by `MatusTextInputRow` and `MatusConfirmPopup`.
+Standalone styled text input with border-on-focus styling — the input primitive used by `MatusTextInputRow` and `MatusConfirmPopup`. Vertically centers its text by default; `alignTop: true` top-aligns text + resting placeholder for tall `fillHeight` editors (e.g. the note body editor).
 
 ### 4.5 `MatusStepper` (`Components/Inputs/`)
 Value stepper input control: `[−] value [+]` pill.

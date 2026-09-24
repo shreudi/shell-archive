@@ -18,6 +18,8 @@ Item {
     property int horizontalAlignment: Text.AlignLeft
     property var fontAxes: Theming.fontAxesRegular
     property bool showUnfocusedBorder: true
+    property bool alignTop: false
+    property int wrapMode: TextEdit.NoWrap
 
     // Converted to standard 'radius' property so consumers can use it naturally
     property real radius: Theming.radiusSm
@@ -161,6 +163,13 @@ Item {
         id: hoverHandler
     }
 
+    // Clicks on empty space around the text line still focus the input —
+    // the TextInput itself only covers the text line in tall alignTop editors
+    TapHandler {
+        cursorShape: Qt.IBeamCursor
+        onTapped: inputField.forceActiveFocus()
+    }
+
     TextInput {
         id: inputField
 
@@ -168,7 +177,9 @@ Item {
         opacity: root.inputEnabled ? 1 : Theming.opacityDisabled
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.top: root.alignTop ? parent.top : undefined
+        anchors.verticalCenter: root.alignTop ? undefined : parent.verticalCenter
+        anchors.topMargin: root.alignTop ? root.horizontalPadding : 0
         anchors.leftMargin: root.horizontalPadding
         anchors.rightMargin: root.passwordToggle ? Math.round(44 * Theming.paddingMultiplier) : root.horizontalPadding
         color: Theming.surfaceOn
@@ -177,6 +188,7 @@ Item {
         font.variableAxes: root.fontAxes
         verticalAlignment: Text.AlignVCenter
         horizontalAlignment: root.horizontalAlignment
+        wrapMode: root.wrapMode
         clip: true
         echoMode: root.passwordToggle && !root.passwordVisible ? TextInput.Password : root.echoMode
         validator: root.validator
@@ -207,7 +219,7 @@ Item {
         id: label
 
         anchors.left: parent.left
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenter: root.alignTop ? inputField.verticalCenter : parent.verticalCenter
         anchors.leftMargin: root.labelFloated ? (root.horizontalPadding - Theming.spacingXs) : root.horizontalPadding
         transformOrigin: Item.Left
 

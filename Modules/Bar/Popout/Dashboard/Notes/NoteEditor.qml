@@ -46,7 +46,7 @@ Item {
             return;
         seeding = true;
         titleInput.text = note.title;
-        bodyArea.text = note.body;
+        bodyInput.text = note.body;
         selectedColor = note.color;
         seeding = false;
         root.dirty = false;
@@ -79,8 +79,8 @@ Item {
                 placeholderText: "Note title…"
                 fontAxes: Theming.fontAxesMedium
                 onTextEdited: root.markDirty()
-                onAccepted: bodyArea.forceActiveFocus()
-                onTabPressed: event => bodyArea.forceActiveFocus()
+                onAccepted: bodyInput.forceActiveFocus()
+                onTabPressed: event => bodyInput.forceActiveFocus()
                 // BackTab stays put — backwards from the title means leaving
                 // the editor, which is not what cycling expects
                 onBacktabPressed: event => event.accepted = true
@@ -88,40 +88,19 @@ Item {
         }
 
         // Body input — border-on-focus styling mirrors StyledTextInput
-        Rectangle {
+        StyledTextInput {
+            id: bodyInput
+
             Layout.fillWidth: true
             Layout.fillHeight: true
-            radius: Theming.radius
-            color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
-            border.color: bodyArea.activeFocus ? Theming.primary : Theming.outlineVariant
-            border.width: bodyArea.activeFocus ? Math.max(1, Math.round(2 * Theming.paddingMultiplier)) : Math.max(1, Math.round(1 * Theming.paddingMultiplier))
-
-            TextEdit {
-                id: bodyArea
-
-                anchors.fill: parent
-                anchors.margins: Theming.spacingMd
-                color: Theming.surfaceOn
-                selectionColor: Theming.primary
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmall
-                wrapMode: TextEdit.Wrap
-                textFormat: TextEdit.PlainText
-                clip: true
-                // Tab/Shift+Tab cycle back to the title instead of inserting
-                Keys.onTabPressed: event => titleInput.forceActiveFocus()
-                Keys.onBacktabPressed: event => titleInput.forceActiveFocus()
-                onTextChanged: root.markDirty()
-
-                Text {
-                    anchors.top: parent.top
-                    anchors.left: parent.left
-                    visible: bodyArea.text === "" && !bodyArea.activeFocus
-                    text: "Note body…"
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                    font: bodyArea.font
-                }
-            }
+            alignTop: true
+            wrapMode: TextEdit.WordWrap
+            placeholderText: "Note Body…"
+            fontAxes: Theming.fontAxesMedium
+            onTextEdited: root.markDirty()
+            onAccepted: titleInput.forceActiveFocus()
+            onTabPressed: event => titleInput.forceActiveFocus()
+            onBacktabPressed: event => event.accepted = true
         }
 
         // Editor footer: last-edited date + color palette + save/delete
@@ -172,7 +151,7 @@ Item {
                 iconName: "check"
                 onClicked: {
                     root.dirty = false;
-                    root.saved(titleInput.text, bodyArea.text, root.selectedColor);
+                    root.saved(titleInput.text, bodyInput.text, root.selectedColor);
                 }
             }
 

@@ -29,8 +29,8 @@ Item {
 
     // --- Layout & Geometry ---
     readonly property int viewHeight: Math.round(460 * Theming.paddingMultiplier)
-    readonly property int notesWidth: Math.round(440 * Theming.paddingMultiplier)
-    readonly property int todoWidth: Math.round(300 * Theming.paddingMultiplier)
+    readonly property int notesWidth: Math.round(520 * Theming.paddingMultiplier)
+    readonly property int todoWidth: Math.round(360 * Theming.paddingMultiplier)
     // Two note cards per flow row
     readonly property int noteCardWidth: Math.round((notesWidth - Theming.spacingMd * 2 - Theming.spacing) / 2)
 
@@ -84,6 +84,8 @@ Item {
                         iconName: "add"
                         text: "New note"
                         size: MatusButton.Size.S
+                        customColor: Theming.primaryContainer
+                        customTextColor: Theming.primaryContainerOn
                         onClicked: {
                             root.noteIsNew = true;
                             root.editingId = MatusNotesService.addNote();
@@ -125,7 +127,7 @@ Item {
 
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    visible: root.currentNote === null
+                    visible: root.currentNote === null && MatusNotesService.notes.length > 0
                     clip: true
                     contentWidth: width
                     contentHeight: noteFlow.implicitHeight
@@ -164,24 +166,29 @@ Item {
                 }
 
                 // Empty state
-                Column {
-                    Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
+                Item {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
                     visible: root.currentNote === null && MatusNotesService.notes.length === 0
-                    spacing: Theming.spacingMd
 
-                    MatusIcon {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: "sticky_note_2"
-                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                        font.pixelSize: Theming.iconSizeXXl
-                    }
+                    Column {
+                        anchors.centerIn: parent
+                        spacing: Theming.spacingMd
 
-                    Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: "No notes yet"
-                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeNormal
+                        MatusIcon {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: "sticky_note_2"
+                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                            font.pixelSize: Theming.iconSizeXXl
+                        }
+
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: "No notes yet"
+                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSizeNormal
+                        }
                     }
                 }
             }
