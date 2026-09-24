@@ -20,6 +20,7 @@ ColumnLayout {
     // --- Layout & Geometry ---
     readonly property int stripCellWidth: Math.round(9 * Theming.paddingMultiplier)
     readonly property int stripWidth: 24 * stripCellWidth + 23 * Theming.spacingXs
+    readonly property int columnWidth: stripWidth + Theming.panelPadding * 2
 
     // --- Time State ---
     readonly property var now: systemClock.date
@@ -80,7 +81,6 @@ ColumnLayout {
         stripRevealAnim.restart();
     }
 
-    implicitWidth: stripWidth + Theming.panelPadding * 2
     spacing: Theming.spacingMd
 
     onIsOpenChanged: {
@@ -139,7 +139,7 @@ ColumnLayout {
     Rectangle {
         id: heroCard
 
-        Layout.fillWidth: true
+        Layout.preferredWidth: root.columnWidth
         Layout.fillHeight: true
         radius: Theming.radiusLg
         color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
@@ -270,7 +270,7 @@ ColumnLayout {
     Rectangle {
         id: rhythmCard
 
-        Layout.fillWidth: true
+        Layout.preferredWidth: root.columnWidth
         radius: Theming.radiusLg
         color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
         implicitHeight: rhythmInner.implicitHeight + Theming.panelPadding * 2
