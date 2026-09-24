@@ -4,9 +4,10 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 
-// Full Clock dashboard page: Month calendar and live date summary on the left,
-// Pomodoro / Stopwatch / Timer / Alarm productivity suite on the right.
-// Publishes its own footprint — DashboardContent sizes the popout around the active view.
+// Full Clock dashboard page: Pomodoro / Stopwatch / Timer / Alarm productivity
+// suite on the left, time-progress column (Today hero + Rhythm rows) on the
+// right. Publishes its own footprint — DashboardContent sizes the popout
+// around the active view.
 RowLayout {
     id: root
 
@@ -14,11 +15,11 @@ RowLayout {
     property bool isOpen: false
 
     // --- Layout & Geometry ---
-    readonly property int calendarWidth: calendarCol.implicitWidth
+    readonly property int progressWidth: progressCol.implicitWidth
     readonly property int toolsWidth: Math.round(360 * Theming.paddingMultiplier)
-    readonly property int totalHeight: calendarCol.implicitHeight
+    readonly property int totalHeight: Math.max(toolsCol.implicitHeight, progressCol.implicitHeight)
 
-    implicitWidth: calendarWidth + Theming.spacingMd + toolsWidth
+    implicitWidth: progressWidth + Theming.spacingMd + toolsWidth
     implicitHeight: totalHeight
     spacing: Theming.spacingMd
 
@@ -32,11 +33,11 @@ RowLayout {
         isOpen: root.isOpen
     }
 
-    // Right column: Calendar month grid + Date summary card
-    ClockCalendar {
-        id: calendarCol
+    // Right column: Today hero card + week/month/year rhythm rows
+    ClockProgress {
+        id: progressCol
 
-        Layout.preferredWidth: root.calendarWidth
+        Layout.preferredWidth: root.progressWidth
         Layout.preferredHeight: root.totalHeight
         Layout.fillHeight: true
         isOpen: root.isOpen
