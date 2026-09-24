@@ -153,7 +153,6 @@ Item {
             Layout.fillHeight: true
             clip: true
             spacing: Theming.spacingMd
-            bottomMargin: Theming.spacingSm
             model: MatusAlarmService.alarms
             visible: MatusAlarmService.alarms.length > 0
 
@@ -161,89 +160,95 @@ Item {
                 id: alarmCard
 
                 required property var modelData
-
                 readonly property bool hasLabel: !!modelData.label && modelData.label.length > 0
 
                 width: alarmListView.width
                 height: cardCol.implicitHeight + Theming.panelPadding * 2
                 radius: Theming.radiusMd
                 color: modelData.enabled ? Theming.withAlpha(Theming.primaryContainer, 0.4) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+                // Disabled alarms dim as a whole card — no per-text states
+                opacity: modelData.enabled ? 1 : Theming.opacityDisabled
 
                 ColumnLayout {
                     id: cardCol
 
                     anchors.fill: parent
                     anchors.margins: Theming.panelPadding
-                    spacing: alarmCard.hasLabel ? Theming.spacingSm : Math.round(10 * Theming.spacingMultiplier)
+                    spacing: Theming.spacing
 
-                    // 1. Top row: Clock time (left) + Toggle switch (right)
+                    // 1. Top row: time + label (left) + toggle (right)
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: Theming.spacingSm
+                        spacing: Theming.spacing
 
                         Text {
-                            text: modelData.time || "07:00"
+                            text: alarmCard.modelData.time || "07:00"
                             font.family: Theming.fontFamily
-                            font.pixelSize: Math.round(22 * Theming.fontMultiplier)
+                            font.pixelSize: Math.round(26 * Theming.fontMultiplier)
                             font.variableAxes: Theming.fontAxesBold
-                            color: modelData.enabled ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacityDisabled)
+                            color: Theming.surfaceOn
+                        }
+
+                        Text {
+                            visible: alarmCard.hasLabel
+                            text: "•"
+                            font.pixelSize: Theming.fontSizeSmaller
+                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                        }
+
+                        Text {
+                            Layout.fillWidth: true
+                            visible: alarmCard.hasLabel
+                            text: alarmCard.modelData.label || ""
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSizeLarge
+                            font.variableAxes: Theming.fontAxesDemiBold
+                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                            elide: Text.ElideRight
                         }
 
                         Item {
                             Layout.fillWidth: true
+                            visible: !alarmCard.hasLabel
                         }
 
                         MatusToggleSwitch {
-                            checked: !!modelData.enabled
-                            onToggled: MatusAlarmService.toggleAlarm(modelData.id)
+                            checked: !!alarmCard.modelData.enabled
+                            onToggled: MatusAlarmService.toggleAlarm(alarmCard.modelData.id)
                         }
                     }
 
-                    // 2. Middle row: Alarm label (name)
-                    Text {
-                        Layout.fillWidth: true
-                        visible: alarmCard.hasLabel
-                        text: modelData.label || ""
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmall
-                        font.variableAxes: Theming.fontAxesMedium
-                        color: modelData.enabled ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                        elide: Text.ElideRight
-                    }
-
-                    // 3. Bottom row: Days summary (left) + Controls (right)
+                    // 2. Bottom row: days summary (left) + actions (right)
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: Theming.spacingSm
 
                         Text {
-                            text: MatusAlarmService.daysSummary(modelData.days)
+                            Layout.fillWidth: true
+                            text: MatusAlarmService.daysSummary(alarmCard.modelData.days)
                             font.family: Theming.fontFamily
                             font.pixelSize: Theming.fontSizeSmallie
                             font.variableAxes: Theming.fontAxesDemiBold
                             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                        }
-
-                        Item {
-                            Layout.fillWidth: true
+                            elide: Text.ElideRight
                         }
 
                         MatusButton {
                             size: MatusButton.Size.XXS
                             showText: false
                             iconName: "edit"
-                            customColor: modelData.enabled ? Theming.withAlpha(Theming.primary, 0.15) : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
-                            customTextColor: modelData.enabled ? Theming.primary : Theming.surfaceOn
-                            onClicked: root.openEditSheet(modelData)
+                            customColor: Theming.withAlpha(Theming.primary, 0.15)
+                            customTextColor: Theming.primary
+                            onClicked: root.openEditSheet(alarmCard.modelData)
                         }
 
                         MatusButton {
                             size: MatusButton.Size.XXS
                             showText: false
                             iconName: "delete_outline"
-                            customColor: modelData.enabled ? Theming.withAlpha(Theming.error, 0.15) : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
-                            customTextColor: modelData.enabled ? Theming.error : Theming.withAlpha(Theming.surfaceOn, 0.7)
-                            onClicked: MatusAlarmService.deleteAlarm(modelData.id)
+                            customColor: Theming.withAlpha(Theming.error, 0.15)
+                            customTextColor: Theming.error
+                            onClicked: MatusAlarmService.deleteAlarm(alarmCard.modelData.id)
                         }
                     }
                 }

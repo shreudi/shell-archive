@@ -6,8 +6,9 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
 
-// Right card container for the Clock dashboard: top 4-tab bar (Pomodoro,
-// Stopwatch, Timer, Alarm) and the active tool viewport.
+// Tool suite card for the Clock dashboard: primary container chrome with a
+// sliding primary pill tab bar (Pomodoro, Stopwatch, Timer, Alarm) on top and
+// an inset surface "screen" panel hosting the active tool viewport.
 Rectangle {
     id: root
 
@@ -36,31 +37,56 @@ Rectangle {
         }
     ]
 
-    implicitWidth: Math.round(360 * Theming.paddingMultiplier)
-    implicitHeight: Math.round(380 * Theming.paddingMultiplier)
+    // --- Layout & Geometry ---
+    readonly property int tabWidth: tabStrip.width / root.tabModel.length
+    readonly property int pillInset: Math.round(5 * Theming.paddingMultiplier)
+
+    implicitWidth: Math.round(430 * Theming.paddingMultiplier)
+    implicitHeight: Math.round(400 * Theming.paddingMultiplier)
     radius: Theming.radiusLg
     color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
     clip: true
 
     ColumnLayout {
         anchors.fill: parent
-        spacing: 0
+        spacing: Theming.spacingSm
 
-        // ── Top Tab Bar ──
+        // ── Tab strip: sliding primary pill over primary container chrome ──
         Item {
+            id: tabStrip
+
             Layout.fillWidth: true
-            Layout.preferredHeight: Math.round(56 * Theming.paddingMultiplier)
+            Layout.preferredHeight: Math.round(64 * Theming.paddingMultiplier)
+
+            // Sliding active-tab pill (spring overshoot in expressive mode)
+            Rectangle {
+                width: root.tabWidth - root.pillInset * 2
+                height: parent.height - root.pillInset * 2
+                x: root.currentTab * root.tabWidth + root.pillInset
+                y: root.pillInset
+                radius: height / 2
+                color: Theming.primary
+
+                Behavior on x {
+                    NumberAnimation {
+                        duration: MatusMotion.durationDefaultSpatial
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: MatusMotion.curveDefaultSpatial
+                    }
+                }
+            }
 
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: Theming.spacingSm
-                anchors.rightMargin: Theming.spacingSm
                 spacing: 0
+                z: 1
 
                 Repeater {
                     model: root.tabModel
 
                     delegate: Item {
+                        id: tab
+
                         required property int index
                         required property var modelData
 
@@ -76,9 +102,9 @@ Rectangle {
 
                             MatusIcon {
                                 Layout.alignment: Qt.AlignHCenter
-                                text: modelData.icon
-                                font.pixelSize: Theming.iconSizeSm
-                                color: isActive ? Theming.primary : isHovered ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                                text: tab.modelData.icon
+                                font.pixelSize: Theming.iconSizeMd
+                                color: tab.isActive ? Theming.primaryOn : tab.isHovered ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
 
                                 Behavior on color {
                                     MatusColorAnim {
@@ -89,33 +115,16 @@ Rectangle {
 
                             Text {
                                 Layout.alignment: Qt.AlignHCenter
-                                text: modelData.name
+                                text: tab.modelData.name
                                 font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSmallie
-                                font.variableAxes: isActive ? Theming.fontAxesBold : Theming.fontAxesMedium
-                                color: isActive ? Theming.primary : isHovered ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                                font.pixelSize: Theming.fontSizeSmall
+                                font.variableAxes: tab.isActive ? Theming.fontAxesBold : Theming.fontAxesMedium
+                                color: tab.isActive ? Theming.primaryOn : tab.isHovered ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
 
                                 Behavior on color {
                                     MatusColorAnim {
                                         type: MatusAnim.FastEffects
                                     }
-                                }
-                            }
-                        }
-
-                        // Active bottom bar indicator
-                        Rectangle {
-                            anchors.bottom: parent.bottom
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            width: Math.round(32 * Theming.paddingMultiplier)
-                            height: 3
-                            radius: 1.5
-                            color: Theming.primary
-                            opacity: isActive ? 1 : 0
-
-                            Behavior on opacity {
-                                MatusAnim {
-                                    type: MatusAnim.FastEffects
                                 }
                             }
                         }
@@ -126,19 +135,14 @@ Rectangle {
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: root.currentTab = index
+                            onClicked: root.currentTab = tab.index
                         }
                     }
                 }
             }
         }
 
-        // Thin divider
-        MatusDivider {
-            Layout.fillWidth: true
-        }
-
-        // ── Active Viewport ──
+        // ── Active viewport: tools fill the card edge-to-edge ──
         Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
