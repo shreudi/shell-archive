@@ -4,9 +4,9 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
-import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Inputs
+import qs.Components.Overlays
 import qs.Components.Visual
 
 // Alarm view: list of configurable alarms with repeat days and toggle switches,
@@ -16,10 +16,12 @@ Item {
 
     // --- Public API ---
     property bool isOpen: false
+    property var bar: null
 
     // --- Local State ---
     property bool isAddingAlarm: false
     property string editingAlarmId: ""
+    property string pendingDeleteId: ""
     property int newHour: 7
     property int newMinute: 0
     property string newLabel: ""
@@ -34,6 +36,7 @@ Item {
         newHour = now.getHours();
         newMinute = (Math.floor(now.getMinutes() / 5) * 5 + 5) % 60;
         newLabel = "";
+        labelInput.text = "";
         newDays = [];
         isAddingAlarm = true;
     }
@@ -46,8 +49,15 @@ Item {
         newHour = parts[0] || 0;
         newMinute = parts[1] || 0;
         newLabel = alarm.label || "";
+        labelInput.text = newLabel;
         newDays = alarm.days ? [...alarm.days] : [];
         isAddingAlarm = true;
+    }
+
+    function requestDeleteAlarm(alarm) {
+        pendingDeleteId = alarm.id;
+        const label = alarm.label ? " • " + alarm.label : "";
+        deletePopup.show("Delete alarm?", (alarm.time || "07:00") + label, "This cannot be undone.", "Delete");
     }
 
     function toggleNewDay(d) {
@@ -248,7 +258,7 @@ Item {
                             iconName: "delete_outline"
                             customColor: Theming.withAlpha(Theming.error, 0.15)
                             customTextColor: Theming.error
-                            onClicked: MatusAlarmService.deleteAlarm(alarmCard.modelData.id)
+                            onClicked: root.requestDeleteAlarm(alarmCard.modelData)
                         }
                     }
                 }
@@ -441,7 +451,6 @@ Item {
 
                 Layout.fillWidth: true
                 placeholderText: "Alarm name (optional)"
-                text: root.newLabel
                 onTextEdited: t => root.newLabel = t
             }
         }
@@ -449,5 +458,15 @@ Item {
         Item {
             Layout.fillHeight: true
         }
+    }
+
+    // Delete confirmation (its own centered modal window)
+    MatusConfirmPopup {
+        id: deletePopup
+
+        bar: root.bar
+        confirmColor: Theming.error
+        confirmTextColor: Theming.errorOn
+        onConfirmed: MatusAlarmService.deleteAlarm(root.pendingDeleteId)
     }
 }

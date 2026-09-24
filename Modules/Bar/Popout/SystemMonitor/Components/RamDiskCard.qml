@@ -75,6 +75,7 @@ Rectangle {
                         value: MatusResourceService.memUsage / 100
                         revealActive: card.isOpen
                         revealDelay: 160
+                        gap: Math.round(10 * Theming.paddingMultiplier)
                         size: Math.round(52 * Theming.paddingMultiplier)
                         thickness: Math.max(3, Math.round(4 * Theming.paddingMultiplier))
                         indicatorColor: (MatusResourceService.memUsage >= MatusConfig.bar.widgets.monitors.memoryWarningThreshold) ? Theming.error : Theming.primary
@@ -135,6 +136,7 @@ Rectangle {
                         value: MatusResourceService.diskUsage / 100
                         revealActive: card.isOpen
                         revealDelay: 160
+                        gap: Math.round(10 * Theming.paddingMultiplier)
                         size: Math.round(52 * Theming.paddingMultiplier)
                         thickness: Math.max(3, Math.round(4 * Theming.paddingMultiplier))
                         indicatorColor: Theming.primary

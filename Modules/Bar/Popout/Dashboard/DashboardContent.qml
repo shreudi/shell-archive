@@ -109,6 +109,7 @@ RowLayout {
 
             sourceComponent: DashboardClock {
                 isOpen: root.isOpen && root.activeIndex === 2
+                bar: root.bar
             }
 
             Behavior on opacity {

@@ -93,7 +93,7 @@ Item {
                 RotationAnimation on rotation {
                     from: 0
                     to: 360
-                    duration: 60000
+                    duration: MatusMotion.scaledMs(60000)
                     loops: Animation.Infinite
                     // Spin only while the stopwatch is actually running
                     running: root.isOpen && MatusStopwatchService.active
@@ -109,7 +109,7 @@ Item {
 
                         width: Math.max(1, ticks.width * 0.01)
                         height: ticks.width / 2 * 0.17
-                        color: Qt.rgba(1, 1, 1, 0.45)
+                        color: Theming.withAlpha(Theming.primaryOn, 0.45)
                         antialiasing: true
 
                         x: ticks.width / 2 - width / 2

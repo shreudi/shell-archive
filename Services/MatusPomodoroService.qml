@@ -2,8 +2,6 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
-import Quickshell.Io
 import qs.Core
 
 // Pomodoro timer service: manages focus/break countdown cycles, auto-continue,
@@ -22,18 +20,9 @@ Item {
     property int duration: mode === 0 ? focusTime : breakTime
     property int remainingTime: duration
 
-    readonly property bool isRunning: active
-    readonly property real fillProgress: duration > 0 ? Math.max(0.0, Math.min(1.0, (duration - remainingTime) / duration)) : 0
-    readonly property real progress: fillProgress
+    readonly property real progress: duration > 0 ? Math.max(0.0, Math.min(1.0, (duration - remainingTime) / duration)) : 0
     readonly property string modeName: mode === 0 ? "Focus" : "Break"
-    readonly property string timeString: {
-        const h = Math.floor(remainingTime / 3600);
-        const m = Math.floor((remainingTime % 3600) / 60);
-        const s = remainingTime % 60;
-        if (h > 0)
-            return h + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
-        return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
-    }
+    readonly property string timeString: MatusTime.formatClock(remainingTime)
 
     // --- Local State ---
     property double startTimestamp: 0
@@ -94,8 +83,8 @@ Item {
         active = false;
         const wasFocus = mode === 0;
 
-        Quickshell.execDetached(["bash", "-c", "paplay /usr/share/sounds/freedesktop/stereo/complete.oga 2>/dev/null || pw-play /usr/share/sounds/freedesktop/stereo/complete.oga 2>/dev/null || true"]);
-        Quickshell.execDetached(["notify-send", "-a", "Matushell", "-i", "timer", wasFocus ? "Focus session completed!" : "Break finished!", wasFocus ? "Time for a short break." : "Ready to focus again?"]);
+        MatusAlerts.sound("/usr/share/sounds/freedesktop/stereo/complete.oga");
+        MatusAlerts.notify("timer", wasFocus ? "Focus session completed!" : "Break finished!", wasFocus ? "Time for a short break." : "Ready to focus again?", false);
 
         if (wasFocus) {
             mode = 1;

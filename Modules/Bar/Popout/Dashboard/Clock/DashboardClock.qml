@@ -13,6 +13,7 @@ RowLayout {
 
     // --- Local State ---
     property bool isOpen: false
+    property var bar: null
 
     // --- Layout & Geometry ---
     readonly property int progressWidth: progressCol.implicitWidth
@@ -31,6 +32,7 @@ RowLayout {
         Layout.preferredHeight: root.totalHeight
         Layout.fillHeight: true
         isOpen: root.isOpen
+        bar: root.bar
     }
 
     // Right column: Today hero card + week/month/year rhythm rows
