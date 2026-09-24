@@ -75,18 +75,8 @@ Rectangle {
                 id: taskInput
 
                 Layout.fillWidth: true
+                placeholderText: "Add a task…"
                 onAccepted: root.addFromInput()
-
-                Text {
-                    anchors.left: parent.left
-                    anchors.leftMargin: Theming.spacingMd
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: taskInput.text === "" && !taskInput.textInput.activeFocus
-                    text: "Add a task…"
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeNormal
-                }
             }
 
             TintedIconButton {

@@ -187,83 +187,59 @@ Item {
                         wrapMode: Text.WordWrap
                     }
 
-                    ColumnLayout {
-                        Layout.fillWidth: true
+                    StyledTextInput {
+                        id: identityField
+
                         visible: root.showIdentityInput
-                        spacing: Theming.spacingSm
-
-                        Text {
-                            Layout.fillWidth: true
-                            visible: root.identityLabel !== ""
-                            text: root.identityLabel
-                            color: Theming.surfaceVariantOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmallie
+                        Layout.fillWidth: true
+                        placeholderText: root.identityLabel !== "" ? root.identityLabel : "Identity"
+                        text: root.identityText
+                        onTextEdited: text => root.identityText = text
+                        onAccepted: {
+                            if (root.showInput)
+                                inputField.forceActiveFocus();
                         }
-
-                        StyledTextInput {
-                            id: identityField
-
-                            Layout.fillWidth: true
-                            onTextEdited: text => root.identityText = text
-                            onAccepted: {
-                                if (root.showInput)
-                                    inputField.forceActiveFocus();
+                        onTabPressed: event => {
+                            if (root.showInput) {
+                                event.accepted = true;
+                                inputField.forceActiveFocus();
                             }
-                            onTabPressed: event => {
-                                if (root.showInput) {
-                                    event.accepted = true;
-                                    inputField.forceActiveFocus();
-                                }
-                            }
-                            onBacktabPressed: event => {
-                                if (root.showInput) {
-                                    event.accepted = true;
-                                    inputField.forceActiveFocus();
-                                }
+                        }
+                        onBacktabPressed: event => {
+                            if (root.showInput) {
+                                event.accepted = true;
+                                inputField.forceActiveFocus();
                             }
                         }
                     }
 
-                    ColumnLayout {
-                        Layout.fillWidth: true
+                    StyledTextInput {
+                        id: inputField
+
                         visible: root.showInput
-                        spacing: Theming.spacingSm
-
-                        Text {
-                            Layout.fillWidth: true
-                            visible: root.inputLabel !== ""
-                            text: root.inputLabel
-                            color: Theming.surfaceVariantOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmallie
+                        Layout.fillWidth: true
+                        placeholderText: root.inputLabel !== "" ? root.inputLabel : (root.mode === MatusConfirmPopup.Mode.Password ? "Password" : "")
+                        passwordToggle: root.inputPasswordToggle
+                        text: root.inputText
+                        onTextEdited: text => root.inputText = text
+                        onPasswordVisibleChanged: root.inputPasswordVisible = passwordVisible
+                        onAccepted: {
+                            if (root.confirmEnabled) {
+                                root.confirmed();
+                                if (root.closeOnConfirm)
+                                    root.close();
+                            }
                         }
-
-                        StyledTextInput {
-                            id: inputField
-
-                            Layout.fillWidth: true
-                            passwordToggle: root.inputPasswordToggle
-                            onTextEdited: text => root.inputText = text
-                            onPasswordVisibleChanged: root.inputPasswordVisible = passwordVisible
-                            onAccepted: {
-                                if (root.confirmEnabled) {
-                                    root.confirmed();
-                                    if (root.closeOnConfirm)
-                                        root.close();
-                                }
+                        onTabPressed: event => {
+                            if (root.showIdentityInput) {
+                                event.accepted = true;
+                                identityField.forceActiveFocus();
                             }
-                            onTabPressed: event => {
-                                if (root.showIdentityInput) {
-                                    event.accepted = true;
-                                    identityField.forceActiveFocus();
-                                }
-                            }
-                            onBacktabPressed: event => {
-                                if (root.showIdentityInput) {
-                                    event.accepted = true;
-                                    identityField.forceActiveFocus();
-                                }
+                        }
+                        onBacktabPressed: event => {
+                            if (root.showIdentityInput) {
+                                event.accepted = true;
+                                identityField.forceActiveFocus();
                             }
                         }
                     }

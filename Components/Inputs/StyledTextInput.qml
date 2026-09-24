@@ -1,8 +1,10 @@
 import QtQuick
+import QtQuick.Shapes
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Buttons
 
-Rectangle {
+Item {
     id: root
 
     // --- Public API ---
@@ -16,9 +18,23 @@ Rectangle {
     property int horizontalAlignment: Text.AlignLeft
     property var fontAxes: Theming.fontAxesRegular
     property bool showUnfocusedBorder: true
-    property int inputRadius: Theming.radius
+
+    // Converted to standard 'radius' property so consumers can use it naturally
+    property real radius: Theming.radiusSm
+
     readonly property bool acceptableInput: inputField.acceptableInput
     property alias textInput: inputField
+
+    // --- Local State ---
+    readonly property bool fieldFocused: inputField.activeFocus
+    readonly property bool labelFloated: fieldFocused || inputField.text.length > 0 || inputField.inputMethodComposing
+    readonly property real labelScale: Theming.fontSizeSmaller / Theming.fontSizeNormal
+
+    // Clamped radius ensuring valid arcs within item bounds
+    readonly property real clampedRadius: Math.min(root.radius, (height - path.strokeWidth) / 2, (width - path.strokeWidth) / 2)
+    readonly property real horizontalPadding: Math.max(Theming.spacingMd, clampedRadius + Theming.spacingSm)
+    readonly property real gapX: horizontalPadding - Theming.spacingSm
+    readonly property real gapWidth: placeholderText.length > 0 ? label.implicitWidth * labelScale + Theming.spacingSm * 2 : 0
 
     // --- Signals ---
     signal textEdited(string text)
@@ -35,10 +51,6 @@ Rectangle {
     // --- Object Properties ---
     implicitWidth: Math.round(200 * Theming.paddingMultiplier)
     implicitHeight: Theming.rowHeightSlim
-    radius: root.inputRadius
-    color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
-    border.color: inputField.activeFocus ? Theming.primary : Theming.outlineVariant
-    border.width: inputField.activeFocus ? Math.max(1, Math.round(2 * Theming.paddingMultiplier)) : (root.showUnfocusedBorder ? Math.max(1, Math.round(1 * Theming.paddingMultiplier)) : 0)
 
     onTextChanged: {
         if (inputField.text !== text) {
@@ -46,15 +58,119 @@ Rectangle {
         }
     }
 
+    // Outlined border stroke with the floating-label gap cut into the top edge
+    Shape {
+        id: borderShape
+
+        anchors.fill: parent
+
+        // Anti-aliasing fixes for Android/Hardware rendering
+        antialiasing: true
+        layer.enabled: true
+        layer.samples: 4
+        preferredRendererType: Shape.CurveRenderer
+
+        ShapePath {
+            id: path
+
+            // --- Local State ---
+            readonly property real inset: strokeWidth / 2
+            property real gapScale: root.labelFloated ? 1 : 0
+
+            strokeWidth: root.fieldFocused ? Math.max(1, Math.round(2 * Theming.paddingMultiplier)) : (root.showUnfocusedBorder ? Math.max(1, Math.round(1 * Theming.paddingMultiplier)) : 0)
+            strokeColor: root.fieldFocused ? Theming.primary : (root.showUnfocusedBorder ? (hoverHandler.hovered ? Theming.outline : Theming.outlineVariant) : "transparent")
+            startX: root.gapX + root.gapWidth * gapScale
+            startY: inset
+            fillColor: "transparent"
+            capStyle: ShapePath.RoundCap
+
+            PathLine {
+                x: root.width - path.inset - root.clampedRadius
+                y: path.inset
+            }
+
+            PathArc {
+                x: root.width - path.inset
+                y: path.inset + root.clampedRadius
+                radiusX: root.clampedRadius
+                radiusY: root.clampedRadius
+            }
+
+            PathLine {
+                x: root.width - path.inset
+                y: root.height - path.inset - root.clampedRadius
+            }
+
+            PathArc {
+                x: root.width - path.inset - root.clampedRadius
+                y: root.height - path.inset
+                radiusX: root.clampedRadius
+                radiusY: root.clampedRadius
+            }
+
+            PathLine {
+                x: path.inset + root.clampedRadius
+                y: root.height - path.inset
+            }
+
+            PathArc {
+                x: path.inset
+                y: root.height - path.inset - root.clampedRadius
+                radiusX: root.clampedRadius
+                radiusY: root.clampedRadius
+            }
+
+            PathLine {
+                x: path.inset
+                y: path.inset + root.clampedRadius
+            }
+
+            PathArc {
+                x: path.inset + root.clampedRadius
+                y: path.inset
+                radiusX: root.clampedRadius
+                radiusY: root.clampedRadius
+            }
+
+            PathLine {
+                x: root.gapX
+                y: path.inset
+            }
+
+            Behavior on gapScale {
+                MatusAnim {
+                    type: MatusAnim.DefaultEffects
+                }
+            }
+
+            Behavior on strokeWidth {
+                MatusAnim {
+                    type: MatusAnim.DefaultEffects
+                }
+            }
+
+            Behavior on strokeColor {
+                MatusColorAnim {
+                    type: MatusAnim.DefaultEffects
+                }
+            }
+        }
+    }
+
+    HoverHandler {
+        id: hoverHandler
+    }
+
     TextInput {
         id: inputField
 
         enabled: root.inputEnabled
+        opacity: root.inputEnabled ? 1 : Theming.opacityDisabled
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        anchors.leftMargin: Theming.spacingMd
-        anchors.rightMargin: root.passwordToggle ? Math.round(44 * Theming.paddingMultiplier) : Theming.spacingMd
+        anchors.leftMargin: root.horizontalPadding
+        anchors.rightMargin: root.passwordToggle ? Math.round(44 * Theming.paddingMultiplier) : root.horizontalPadding
         color: Theming.surfaceOn
         font.family: Theming.fontFamily
         font.pixelSize: Theming.fontSizeNormal
@@ -64,6 +180,14 @@ Rectangle {
         clip: true
         echoMode: root.passwordToggle && !root.passwordVisible ? TextInput.Password : root.echoMode
         validator: root.validator
+        selectionColor: Theming.withAlpha(Theming.primary, 0.4)
+        selectedTextColor: Theming.surfaceOn
+        cursorDelegate: Rectangle {
+            visible: inputField.cursorVisible
+            color: Theming.primary
+            radius: Theming.radiusTrack
+            width: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
+        }
         onTextEdited: {
             root.text = text;
             root.textEdited(text);
@@ -76,17 +200,65 @@ Rectangle {
         }
         Keys.onTabPressed: event => root.tabPressed(event)
         Keys.onBacktabPressed: event => root.backtabPressed(event)
+    }
 
-        Text {
-            anchors.fill: parent
-            visible: inputField.text.length === 0 && root.placeholderText.length > 0
-            text: root.placeholderText
-            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeNormal
-            font.variableAxes: root.fontAxes
-            verticalAlignment: Text.AlignVCenter
-            horizontalAlignment: root.horizontalAlignment
+    // Floating label: rests as the placeholder, shrinks onto the top border gap when floated
+    Text {
+        id: label
+
+        anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.leftMargin: root.labelFloated ? (root.horizontalPadding - Theming.spacingXs) : root.horizontalPadding
+        transformOrigin: Item.Left
+
+        z: 1
+        text: root.placeholderText
+        visible: root.placeholderText.length > 0
+        color: root.fieldFocused ? Theming.primary : (root.labelFloated ? Theming.outline : Theming.surfaceVariantOn)
+        font.family: Theming.fontFamily
+        font.variableAxes: root.fontAxes
+        font.pixelSize: Theming.fontSizeNormal
+        renderType: Text.QtRendering
+        scale: root.labelFloated ? root.labelScale : 1
+
+        states: [
+            State {
+                name: "floated"
+                when: root.labelFloated
+
+                AnchorChanges {
+                    target: label
+                    anchors.verticalCenter: parent.top
+                }
+            }
+        ]
+
+        transitions: [
+            Transition {
+                AnchorAnimation {
+                    duration: MatusMotion.durationDefaultEffects
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: MatusMotion.curveDefaultEffects
+                }
+            }
+        ]
+
+        Behavior on anchors.leftMargin {
+            MatusAnim {
+                type: MatusAnim.DefaultEffects
+            }
+        }
+
+        Behavior on scale {
+            MatusAnim {
+                type: MatusAnim.DefaultEffects
+            }
+        }
+
+        Behavior on color {
+            MatusColorAnim {
+                type: MatusAnim.DefaultEffects
+            }
         }
     }
 

@@ -76,6 +76,7 @@ Item {
                 id: titleInput
 
                 Layout.fillWidth: true
+                placeholderText: "Note title…"
                 fontAxes: Theming.fontAxesMedium
                 onTextEdited: root.markDirty()
                 onAccepted: bodyArea.forceActiveFocus()
@@ -83,17 +84,6 @@ Item {
                 // BackTab stays put — backwards from the title means leaving
                 // the editor, which is not what cycling expects
                 onBacktabPressed: event => event.accepted = true
-
-                Text {
-                    anchors.left: parent.left
-                    anchors.leftMargin: Theming.spacingMd
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: titleInput.text === "" && !titleInput.textInput.activeFocus
-                    text: "Note title…"
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeNormal
-                }
             }
         }
 
