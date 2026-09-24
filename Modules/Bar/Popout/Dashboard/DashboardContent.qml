@@ -6,6 +6,7 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Overlays
 import qs.Modules.Bar.Popout.Dashboard.Home
+import qs.Modules.Bar.Popout.Dashboard.Notes
 import qs.Modules.Bar.Popout.Dashboard.Weather
 
 // Dashboard content shell: navigation rail on the left, active view to its
@@ -18,6 +19,7 @@ RowLayout {
 
     // --- Public API ---
     property bool isOpen: false
+    property var bar: null
 
     // --- Local State ---
     property int activeIndex: 0
@@ -116,6 +118,7 @@ RowLayout {
             }
         }
 
+        // Notes + checklist view
         MatusDestroyableLoader {
             id: notesLoader
 
@@ -125,11 +128,9 @@ RowLayout {
             opacity: root.activeIndex === 3 ? 1 : 0
             visible: opacity > 0.01
 
-            sourceComponent: DashboardPlaceholder {
-                icon: "edit_note"
-                title: "notes"
-                baseWidth: 420
-                baseHeight: 340
+            sourceComponent: DashboardNotes {
+                isOpen: root.isOpen && root.activeIndex === 3
+                bar: root.bar
             }
 
             Behavior on opacity {
