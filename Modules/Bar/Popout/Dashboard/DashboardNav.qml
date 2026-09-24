@@ -41,7 +41,7 @@ Rectangle {
             shape: MaterialShape.Shape.VerySunny
         },
         {
-            icon: "edit_note",
+            icon: "timer",
             shape: MaterialShape.Shape.Arch
         },
         {

@@ -105,8 +105,8 @@ RowLayout {
             visible: opacity > 0.01
 
             sourceComponent: DashboardPlaceholder {
-                icon: "edit_note"
-                title: "Notes"
+                icon: "timer"
+                title: "Clock"
                 baseWidth: 280
                 baseHeight: 240
             }
