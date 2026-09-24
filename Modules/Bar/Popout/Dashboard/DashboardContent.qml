@@ -26,7 +26,7 @@ RowLayout {
     // (no asynchronous: true): activeView's item ?? fallback assumes same-turn
     // incubation — async incubation would report the loader's zero footprint
     // and morph the popup toward a nav-only width for several frames.
-    readonly property var views: [homeView, eventsLoader, notesLoader, readerLoader, translateLoader]
+    readonly property var views: [homeView, eventsLoader, clockLoader, notesLoader, translateLoader]
     // Active view item — loaders expose their loaded item, home exposes itself
     readonly property Item activeView: views[activeIndex].item ?? views[activeIndex]
 
@@ -96,7 +96,7 @@ RowLayout {
         }
 
         MatusDestroyableLoader {
-            id: notesLoader
+            id: clockLoader
 
             retainOnClose: true
             width: item ? item.implicitWidth : 0
@@ -117,7 +117,7 @@ RowLayout {
         }
 
         MatusDestroyableLoader {
-            id: readerLoader
+            id: notesLoader
 
             retainOnClose: true
             width: item ? item.implicitWidth : 0
@@ -126,8 +126,8 @@ RowLayout {
             visible: opacity > 0.01
 
             sourceComponent: DashboardPlaceholder {
-                icon: "menu_book"
-                title: "Reader"
+                icon: "edit_note"
+                title: "notes"
                 baseWidth: 420
                 baseHeight: 340
             }

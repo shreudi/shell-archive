@@ -45,7 +45,7 @@ Rectangle {
             shape: MaterialShape.Shape.Arch
         },
         {
-            icon: "menu_book",
+            icon: "edit_note",
             shape: MaterialShape.Shape.Gem
         },
         {
