@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
-import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Visual
 
@@ -61,7 +60,6 @@ Item {
                 trackColor: Theming.withAlpha(Theming.surfaceContainerHighest, 0.7)
                 showStopIndicator: true
                 frequency: 12
-                gap: 4
                 revealActive: root.isOpen
             }
 

@@ -2,8 +2,6 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
-import Quickshell.Io
 import qs.Core
 
 // Timer service: countdown timer with negative overrun tracking, +1m extension,
@@ -19,24 +17,15 @@ Item {
     property double targetTimestamp: 0
     property double remainingMs: setSeconds * 1000
 
-    readonly property bool isRunning: active
-    readonly property real fillProgress: (setSeconds > 0 && !overflowing) ? Math.min(1.0, Math.max(0.0, 1.0 - (Math.ceil(remainingMs / 1000) / setSeconds))) : (overflowing ? 1.0 : 0)
-    readonly property real progress: fillProgress
+    readonly property real progress: (setSeconds > 0 && !overflowing) ? Math.min(1.0, Math.max(0.0, 1.0 - (Math.ceil(remainingMs / 1000) / setSeconds))) : (overflowing ? 1.0 : 0)
     readonly property bool isNegative: Math.ceil(remainingMs / 1000) < 0
     readonly property string timeString: formatTime(remainingMs)
 
     // --- Functions ---
+    // Overrun shows as a negative countdown — the sign is ours, digits shared
     function formatTime(ms) {
         const s = Math.ceil(ms / 1000);
-        const absS = Math.abs(s);
-        const h = Math.floor(absS / 3600);
-        const m = Math.floor((absS % 3600) / 60);
-        const secs = absS % 60;
-        const sign = s < 0 ? "-" : "";
-
-        if (h > 0)
-            return sign + h + ":" + String(m).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
-        return sign + String(m).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+        return (s < 0 ? "-" : "") + MatusTime.formatClock(Math.abs(s));
     }
 
     function start() {
@@ -97,8 +86,8 @@ Item {
 
             if (root.remainingMs <= 0 && !root.overflowing) {
                 root.overflowing = true;
-                Quickshell.execDetached(["bash", "-c", "paplay /usr/share/sounds/freedesktop/stereo/complete.oga 2>/dev/null || pw-play /usr/share/sounds/freedesktop/stereo/complete.oga 2>/dev/null || true"]);
-                Quickshell.execDetached(["notify-send", "-a", "Matushell", "-i", "timer", "Timer Finished", "Your " + root.formatTime(root.setSeconds * 1000) + " timer has elapsed!"]);
+                MatusAlerts.sound("/usr/share/sounds/freedesktop/stereo/complete.oga");
+                MatusAlerts.notify("timer", "Timer Finished", "Your " + root.formatTime(root.setSeconds * 1000) + " timer has elapsed!", false);
             }
         }
     }

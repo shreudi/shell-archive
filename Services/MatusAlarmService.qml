@@ -14,20 +14,21 @@ Item {
 
     // --- Public API ---
     property var alarms: []
-    property string alarmState: "" // "" | "ringing" | "snoozed"
-    property var pendingAlarm: null
-    property string snoozeUntil: ""
+    property string alarmState: "" // "" | "ringing"
 
     readonly property bool ringing: alarmState === "ringing"
-    readonly property bool snoozed: alarmState === "snoozed"
     readonly property string storagePath: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "") + "/matushell/alarms.json"
 
     // --- Local State ---
     property var scheduledTarget: null
-    property date nowDate: new Date()
+    property bool canSave: false
 
     // --- Functions ---
     function save() {
+        if (!root.canSave) {
+            MatusLogger.warn("Alarm", "Skipping save — alarms file failed to load");
+            return;
+        }
         alarmFile.setText(JSON.stringify({
             "version": 1,
             "alarms": root.alarms
@@ -94,43 +95,29 @@ Item {
             fireTimer.running = false;
             return;
         }
-        const delay = Math.max(250, best.getTime() - Date.now());
-        fireTimer.interval = delay;
+        // Cap the interval: Qt timers run on the monotonic clock, which does
+        // not advance during suspend — a multi-hour one-shot would fire hours
+        // late after resume. Re-check the wall clock at most every 60s.
+        fireTimer.interval = Math.min(60000, Math.max(250, best.getTime() - Date.now()));
         fireTimer.restart();
     }
 
     function ring(alarm) {
-        root.pendingAlarm = alarm || null;
         root.alarmState = "ringing";
-        root.snoozeUntil = "";
 
         const label = alarm && alarm.label ? alarm.label : "Alarm";
         const timeStr = alarm && alarm.time ? alarm.time : "";
 
-        Quickshell.execDetached(["bash", "-c", "paplay /usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga 2>/dev/null || pw-play /usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga 2>/dev/null || true"]);
-        Quickshell.execDetached(["notify-send", "-a", "Matushell", "-u", "critical", "-i", "alarm", label, timeStr]);
+        MatusAlerts.sound("/usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga");
+        MatusAlerts.notify("alarm", label, timeStr, true);
         autoStopTimer.restart();
         MatusLogger.log("Alarm", "Ringing alarm: " + label + " (" + timeStr + ")");
     }
 
     function stop() {
-        snoozeTimer.stop();
         autoStopTimer.stop();
-        root.pendingAlarm = null;
         root.alarmState = "";
-        root.snoozeUntil = "";
         MatusLogger.log("Alarm", "Stopped alarm");
-    }
-
-    function snooze(minutes) {
-        const mins = minutes > 0 ? minutes : 5;
-        const until = new Date(Date.now() + mins * 60000);
-        root.snoozeUntil = Qt.formatTime(until, "HH:mm");
-        autoStopTimer.stop();
-        root.alarmState = "snoozed";
-        snoozeTimer.interval = mins * 60000;
-        snoozeTimer.restart();
-        MatusLogger.log("Alarm", "Snoozed alarm until " + root.snoozeUntil);
     }
 
     function daysSummary(days) {
@@ -165,7 +152,7 @@ Item {
                 const target = root.scheduledTarget;
                 const remaining = target.getTime() - Date.now();
                 if (remaining > 50) {
-                    fireTimer.interval = Math.max(remaining, 50);
+                    fireTimer.interval = Math.min(60000, Math.max(remaining, 50));
                     fireTimer.restart();
                     return;
                 }
@@ -195,28 +182,11 @@ Item {
     }
 
     Timer {
-        id: snoozeTimer
-
-        interval: 300000
-        repeat: false
-        onTriggered: root.ring(root.pendingAlarm)
-    }
-
-    Timer {
         id: autoStopTimer
 
         interval: 300000 // 5 minutes max ring
         repeat: false
         onTriggered: root.stop()
-    }
-
-    Timer {
-        id: minuteTick
-
-        interval: 30000
-        repeat: true
-        running: true
-        onTriggered: root.nowDate = new Date()
     }
 
     FileView {
@@ -237,17 +207,24 @@ Item {
                         root.alarms = parsed.alarms;
                     }
                 }
+                root.canSave = true;
             } catch (e) {
                 MatusLogger.warn("Alarm", "Failed to parse alarms.json: " + e);
             }
         }
-        onLoadFailed: {
-            Quickshell.execDetached(["mkdir", "-p", storagePath.substring(0, storagePath.lastIndexOf("/"))]);
-            alarmFile.setText(JSON.stringify({
-                "version": 1,
-                "alarms": []
-            }, null, 2));
-            alarmFile.reload();
+        onLoadFailed: function (error) {
+            if (error === FileViewError.FileNotFound) {
+                Quickshell.execDetached(["mkdir", "-p", storagePath.substring(0, storagePath.lastIndexOf("/"))]);
+                alarmFile.setText(JSON.stringify({
+                    "version": 1,
+                    "alarms": []
+                }, null, 2));
+                root.canSave = true;
+            } else {
+                // Corrupt file — keep it on disk for manual recovery instead
+                // of letting the next save wipe it
+                MatusLogger.error("Alarm", "Failed to load alarms file: " + error);
+            }
         }
     }
 }

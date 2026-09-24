@@ -135,6 +135,22 @@ Matushell integrates with system services using a clean hybrid model:
 *   **Model:** `{ id, text, done }` checklist array; `addTask()` (prepends) / `toggleTask()` / `removeTask()` / `clearDone()`, plus derived `doneCount` for header badges.
 *   **Write pattern:** Same array-reassign + 300ms coalescing timer as notes. Not anchored in `MatusStartService`.
 
+### 2.24 Alarm (`MatusAlarmService`)
+*   **Backend:** Direct `FileView` JSON persistence to `~/.cache/matushell/alarms.json` (`setText` with `blockWrites` for synchronous writes); the same `canSave` clean-load gate as notes (§2.22) — a corrupt file is kept on disk and saves stay blocked instead of being wiped by the next mutation.
+*   **Model:** `{ id, label, time "HH:mm", enabled, days (Mon-based ints, empty = one-shot), lastFiredKey }` array; `addAlarm()` / `updateAlarm()` / `deleteAlarm()` / `toggleAlarm()`.
+*   **Scheduling:** One re-armed one-shot `fireTimer` holds the next occurrence across all alarms. Its interval is capped at 60s and re-checked against `Date.now()` per expiry — Qt timers are monotonic and would fire hours late after suspend (gotchas §23). One-shots auto-disable after firing (`lastFiredKey` guards double-rings).
+*   **Ring path:** `MatusAlerts.sound()` + `MatusAlerts.notify()` (critical urgency), 5-min auto-stop. Anchored in `MatusStartService` so alarms fire without the clock view ever opening.
+
+### 2.25 Timer (`MatusTimerService`)
+*   **Backend:** Wall-clock anchored — `targetTimestamp = now + remainingMs`, a 100ms tick recomputes `remainingMs` from `Date.now()`, so countdown and completion notify stay correct across suspend/resume.
+*   **Behavior:** Overrun counts negative (`overflowing` + error-colored ring), `addMinute()` extends a running timer. `formatTime()` wraps `MatusTime.formatClock` with the sign. Alert path via `MatusAlerts`.
+
+### 2.26 Stopwatch (`MatusStopwatchService`)
+*   **Backend:** Wall-clock accumulation (`accumulatedMs + now - startTimestamp`) with a 33ms display tick; pause folds elapsed into `accumulatedMs`. Display format keeps centiseconds (own formatter — diverges from `MatusTime`). No persistence.
+
+### 2.27 Pomodoro (`MatusPomodoroService`)
+*   **Backend:** Wall-clock elapsed seconds on a 500ms tick; `completeSession()` flips focus/break, counts rotations, and auto-continues when enabled. Focus/break durations settable (floor 60s); shared formatting/alert helpers as timer.
+
 ---
 
 ## 3. Keyboard & OSD Architecture

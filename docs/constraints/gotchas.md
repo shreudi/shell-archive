@@ -316,3 +316,10 @@ Variants {
 *   **Problem:** Declaring `implicitWidth: <expr>` directly on a `RowLayout`/`ColumnLayout` root (e.g. `ClockProgress`) is silently ignored — the layout recomputes its implicit size from its children and overwrites the binding. If the children declare no width (`Rectangle` defaults to 0), the whole column collapses to zero and the hosting popout sizes around only the siblings.
 *   **Rule:** Never rely on an explicit `implicitWidth`/`implicitHeight` binding on a `Layout` type. Declare the footprint through the children instead.
 *   **Pattern:** Put the intended width in a `readonly property int columnWidth` and give every top-level child `Layout.preferredWidth: root.columnWidth`. The layout's computed implicit size then derives from the children and propagates to parents reading `.implicitWidth` (e.g. `DashboardContent` sizing the popout). Plain `Item`/`Rectangle` roots (e.g. `ClockTools`) are unaffected — explicit `implicit*` bindings are safe there.
+
+---
+
+## 23. Qt Timers Are Monotonic — Long One-Shots Miss Wall-Clock Deadlines Across Suspend
+*   **Problem:** Scheduling a QML `Timer` with `interval = target - Date.now()` (hours or days out) silently misfires after system suspend. Qt timers run on the monotonic clock, which freezes while suspended, while the target timestamp came from the wall clock — an alarm set for 07:00 on a laptop suspended overnight rings hours after resume (found in `MatusAlarmService`).
+*   **Rule:** Never trust a long `Timer.interval` to hit a wall-clock deadline. Cap the interval (~60s) and re-check `Date.now()` on every expiry, re-arming until the deadline actually passes.
+*   **Pattern:** `MatusAlarmService.scheduleNext()` + `fireTimer.onTriggered`. Countdown-style services (Timer/Stopwatch/Pomodoro) are immune: they recompute from `Date.now()` on every short tick, so they jump to the true remaining/elapsed time after resume.

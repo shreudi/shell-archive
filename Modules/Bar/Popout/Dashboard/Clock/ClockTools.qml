@@ -14,6 +14,7 @@ Rectangle {
 
     // --- Public API ---
     property bool isOpen: false
+    property var bar: null
 
     // --- Local State ---
     property int currentTab: 0
@@ -169,6 +170,7 @@ Rectangle {
                 anchors.fill: parent
                 isOpen: root.isOpen && root.currentTab === 3
                 visible: root.currentTab === 3
+                bar: root.bar
             }
         }
     }
