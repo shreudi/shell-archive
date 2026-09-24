@@ -6,6 +6,7 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Overlays
 import qs.Modules.Bar.Popout.Dashboard.Home
+import qs.Modules.Bar.Popout.Dashboard.Notes
 import qs.Modules.Bar.Popout.Dashboard.Weather
 
 // Dashboard content shell: navigation rail on the left, active view to its
@@ -18,6 +19,7 @@ RowLayout {
 
     // --- Public API ---
     property bool isOpen: false
+    property var bar: null
 
     // --- Local State ---
     property int activeIndex: 0
@@ -26,7 +28,7 @@ RowLayout {
     // (no asynchronous: true): activeView's item ?? fallback assumes same-turn
     // incubation — async incubation would report the loader's zero footprint
     // and morph the popup toward a nav-only width for several frames.
-    readonly property var views: [homeView, eventsLoader, notesLoader, readerLoader, translateLoader]
+    readonly property var views: [homeView, eventsLoader, clockLoader, notesLoader, translateLoader]
     // Active view item — loaders expose their loaded item, home exposes itself
     readonly property Item activeView: views[activeIndex].item ?? views[activeIndex]
 
@@ -96,7 +98,7 @@ RowLayout {
         }
 
         MatusDestroyableLoader {
-            id: notesLoader
+            id: clockLoader
 
             retainOnClose: true
             width: item ? item.implicitWidth : 0
@@ -105,8 +107,8 @@ RowLayout {
             visible: opacity > 0.01
 
             sourceComponent: DashboardPlaceholder {
-                icon: "edit_note"
-                title: "Notes"
+                icon: "timer"
+                title: "Clock"
                 baseWidth: 280
                 baseHeight: 240
             }
@@ -116,8 +118,9 @@ RowLayout {
             }
         }
 
+        // Notes + checklist view
         MatusDestroyableLoader {
-            id: readerLoader
+            id: notesLoader
 
             retainOnClose: true
             width: item ? item.implicitWidth : 0
@@ -125,11 +128,9 @@ RowLayout {
             opacity: root.activeIndex === 3 ? 1 : 0
             visible: opacity > 0.01
 
-            sourceComponent: DashboardPlaceholder {
-                icon: "menu_book"
-                title: "Reader"
-                baseWidth: 420
-                baseHeight: 340
+            sourceComponent: DashboardNotes {
+                isOpen: root.isOpen && root.activeIndex === 3
+                bar: root.bar
             }
 
             Behavior on opacity {

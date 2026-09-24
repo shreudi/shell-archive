@@ -38,8 +38,8 @@ Item {
         const viewMap = {
             "home": 0,
             "weather": 1,
-            "notes": 2,
-            "reader": 3,
+            "clock": 2,
+            "notes": 3,
             "translate": 4
         };
         const idx = typeof targetView === "number" ? targetView : (viewMap[targetView] ?? 0);
@@ -87,6 +87,7 @@ Item {
             id: content
 
             isOpen: overlay.isOpen
+            bar: root.bar
             anchors.fill: parent
             anchors.margins: Theming.panelPadding
         }

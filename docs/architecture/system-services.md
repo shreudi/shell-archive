@@ -125,6 +125,16 @@ Matushell integrates with system services using a clean hybrid model:
 ### 2.21 Screen Color Picker (`backend/internal/screenshot` & `Modules/AreaPicker/ColorPicker`)
 *   **Backend:** 1-pixel region screencopy via Go daemon socket (`pick_color`) paired with the `loupe.frag` magnifier shader. Replaces standalone `hyprpicker` process invocations.
 
+### 2.22 Notes (`MatusNotesService`)
+*   **Backend:** Direct `FileView` + `JsonAdapter` persistence to `~/.cache/matushell/notes.json` (pattern: MatusNotificationService).
+*   **Model:** `{ id, title, body, color, updatedAt }` array; CRUD via `addNote()` / `updateNote()` / `removeNote()`.
+*   **Write pattern:** Mutations update entries in place, then reassign the array (re-triggers bindings); a 300ms restartable timer coalesces typing bursts into one disk write. Sole writer, no `watchChanges` (hot-reload parse-wipe gotcha); saves are blocked until a clean load so a corrupt file is never overwritten with empty defaults. Not anchored in `MatusStartService` — instantiates on first dashboard notes view open, state survives warm-loader flushes for the session.
+
+### 2.23 Todo Checklist (`MatusTodoService`)
+*   **Backend:** Direct `FileView` + `JsonAdapter` persistence to `~/.cache/matushell/todo.json`.
+*   **Model:** `{ id, text, done }` checklist array; `addTask()` (prepends) / `toggleTask()` / `removeTask()` / `clearDone()`, plus derived `doneCount` for header badges.
+*   **Write pattern:** Same array-reassign + 300ms coalescing timer as notes. Not anchored in `MatusStartService`.
+
 ---
 
 ## 3. Keyboard & OSD Architecture

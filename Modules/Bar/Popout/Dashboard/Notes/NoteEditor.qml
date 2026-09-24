@@ -1,0 +1,232 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Layouts
+import qs.Core
+import qs.Services
+import qs.Components.Inputs
+import qs.Components.Visual
+
+// Inline note editor: back + title on top, multi-line body beneath,
+// save/delete in the footer. Edits stay local until Save is pressed — back
+// never writes; a dirty back hands the decision to the host, which prompts
+// for confirmation before discarding. Tab cycles title ↔ body; the palette
+// row picks the card tint, committed on Save like everything else.
+Item {
+    id: root
+
+    // --- Public API ---
+    property var note: null
+
+    // --- Local State ---
+    // Guards the seed pass: writing title/body below would otherwise flag
+    // the editor dirty with unchanged content
+    property bool seeding: false
+    property bool dirty: false
+    property string selectedColor: ""
+
+    // --- Layout & Geometry ---
+    // Swatches match the footer icon buttons for an even row
+    readonly property int swatchSize: Theming.iconCircleSize
+
+    signal saved(string title, string body, string color)
+    signal closeRequested(bool hasUnsaved)
+    signal removeRequested
+
+    // --- Functions ---
+    function markDirty() {
+        if (!seeding)
+            root.dirty = true;
+    }
+
+    // Reseeds the fields from the current note — runs on every open so a
+    // discarded edit is never shown again on re-open
+    function seed() {
+        if (note === null)
+            return;
+        seeding = true;
+        titleInput.text = note.title;
+        bodyArea.text = note.body;
+        selectedColor = note.color;
+        seeding = false;
+        root.dirty = false;
+    }
+
+    onNoteChanged: root.seed()
+    onVisibleChanged: {
+        if (visible)
+            root.seed();
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        spacing: Theming.spacingMd
+
+        // Editor header: back + title
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Theming.spacing
+
+            TintedIconButton {
+                iconName: "arrow_back"
+                onClicked: root.closeRequested(root.dirty)
+            }
+
+            StyledTextInput {
+                id: titleInput
+
+                Layout.fillWidth: true
+                fontAxes: Theming.fontAxesMedium
+                onTextEdited: root.markDirty()
+                onAccepted: bodyArea.forceActiveFocus()
+                onTabPressed: event => bodyArea.forceActiveFocus()
+                // BackTab stays put — backwards from the title means leaving
+                // the editor, which is not what cycling expects
+                onBacktabPressed: event => event.accepted = true
+
+                Text {
+                    anchors.left: parent.left
+                    anchors.leftMargin: Theming.spacingMd
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: titleInput.text === "" && !titleInput.textInput.activeFocus
+                    text: "Note title…"
+                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeNormal
+                }
+            }
+        }
+
+        // Body input — border-on-focus styling mirrors StyledTextInput
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            radius: Theming.radius
+            color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
+            border.color: bodyArea.activeFocus ? Theming.primary : Theming.outlineVariant
+            border.width: bodyArea.activeFocus ? Math.max(1, Math.round(2 * Theming.paddingMultiplier)) : Math.max(1, Math.round(1 * Theming.paddingMultiplier))
+
+            TextEdit {
+                id: bodyArea
+
+                anchors.fill: parent
+                anchors.margins: Theming.spacingMd
+                color: Theming.surfaceOn
+                selectionColor: Theming.primary
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSmall
+                wrapMode: TextEdit.Wrap
+                textFormat: TextEdit.PlainText
+                clip: true
+                // Tab/Shift+Tab cycle back to the title instead of inserting
+                Keys.onTabPressed: event => titleInput.forceActiveFocus()
+                Keys.onBacktabPressed: event => titleInput.forceActiveFocus()
+                onTextChanged: root.markDirty()
+
+                Text {
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    visible: bodyArea.text === "" && !bodyArea.activeFocus
+                    text: "Note body…"
+                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                    font: bodyArea.font
+                }
+            }
+        }
+
+        // Editor footer: last-edited date + color palette + save/delete
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Theming.spacing
+
+            MatusIcon {
+                text: "schedule"
+                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                font.pixelSize: Theming.iconSizeSm
+            }
+
+            Text {
+                text: root.note !== null ? Qt.formatDateTime(new Date(root.note.updatedAt), "d MMM, hh:mm") : ""
+                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSmallie
+            }
+
+            Item {
+                Layout.fillWidth: true
+            }
+
+            // Card tint palette — first swatch resets to the theme default
+            Row {
+                spacing: Theming.spacingSm
+
+                Repeater {
+                    model: MatusNotesService.notePalette
+
+                    delegate: ColorSwatch {
+                        required property int index
+                        required property string modelData
+
+                        swatchSize: root.swatchSize
+                        swatchColor: modelData
+                        selected: root.selectedColor === modelData
+                        onPicked: {
+                            root.selectedColor = modelData;
+                            root.markDirty();
+                        }
+                    }
+                }
+            }
+
+            TintedIconButton {
+                iconName: "check"
+                onClicked: {
+                    root.dirty = false;
+                    root.saved(titleInput.text, bodyArea.text, root.selectedColor);
+                }
+            }
+
+            TintedIconButton {
+                iconName: "delete"
+                onClicked: root.removeRequested()
+            }
+        }
+    }
+
+    component ColorSwatch: Item {
+        id: swatchRoot
+
+        // --- Public API ---
+        property int swatchSize: 0
+        // String, not color — "" must stay distinguishable (theme-default
+        // tile) and coerces fine at the color assignment below
+        property string swatchColor
+        property bool selected: false
+
+        signal picked
+
+        width: swatchSize
+        height: swatchSize
+
+        Rectangle {
+            anchors.fill: parent
+            radius: Theming.radiusPill
+            color: swatchRoot.swatchColor === "" ? Theming.surfaceContainerHigh : swatchRoot.swatchColor
+
+            // "no color" glyph on the default swatch, check on the selected
+            // one — surfaceOn on the default tile, dark on pastels
+            MatusIcon {
+                anchors.centerIn: parent
+                text: swatchRoot.selected ? "check" : (swatchRoot.swatchColor === "" ? "block" : "")
+                color: swatchRoot.swatchColor === "" ? Theming.surfaceOn : Qt.rgba(0, 0, 0, 0.6)
+                font.pixelSize: swatchRoot.swatchSize * 0.5
+            }
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: swatchRoot.picked()
+        }
+    }
+}
