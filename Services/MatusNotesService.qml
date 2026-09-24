@@ -7,7 +7,7 @@ import Quickshell
 import Quickshell.Io
 import qs.Core
 
-// Persistent user notes ({ id, title, body, updatedAt }). This service is the
+// Persistent user notes ({ id, title, body, color, updatedAt }). This service is the
 // sole writer of the backing file (no watchChanges — hot-reload parse-wipe
 // gotcha); updateNote() mutates entries in place and the save timer coalesces
 // keystroke bursts into a single disk write.
@@ -17,12 +17,15 @@ Item {
     // --- Public API ---
     property var notes: []
     // Keep-style pastel tints (first entry = theme default). Fixed hexes so
-    // colored cards read the same across wallpaper recolors — text on tints
-    // is fixed dark (see NoteCard.contentColor)
+    // colored cards read the same across wallpaper recolors — card text
+    // stays theme-colored by design
     readonly property var notePalette: ["", "#ef9a9a", "#ffe082", "#a5d6a7", "#90caf9", "#ce93d8"]
 
     // --- Local State ---
     property int idCounter: 0
+    // False until a clean load (or first-create) — blocks saves so a corrupt
+    // file is never overwritten with empty defaults
+    property bool canSave: false
 
     // --- Functions ---
     // Creates an empty note at the top of the list, persists it and returns
@@ -85,6 +88,10 @@ Item {
 
         interval: 300
         onTriggered: {
+            if (!root.canSave) {
+                MatusLogger.warn("Notes", "Skipping save — notes file failed to load");
+                return;
+            }
             notesAdapter.notes = root.notes;
             notesFileView.writeAdapter();
         }
@@ -96,14 +103,23 @@ Item {
         path: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation) + "/matushell/notes.json"
         // Merge defaults under every entry — notes written before the color
         // field existed load as undefined and would poison tint bindings
-        onLoaded: root.notes = (notesAdapter.notes || []).map(n => Object.assign({
-                title: "",
-                body: "",
-                color: ""
-            }, n))
+        onLoaded: {
+            root.canSave = true;
+            root.notes = (notesAdapter.notes || []).map(n => Object.assign({
+                    title: "",
+                    body: "",
+                    color: ""
+                }, n));
+        }
         onLoadFailed: function (error) {
-            if (error === FileViewError.FileNotFound)
+            if (error === FileViewError.FileNotFound) {
                 notesFileView.writeAdapter();
+                root.canSave = true;
+            } else {
+                // Corrupt file — keep it on disk for manual recovery instead
+                // of letting the next save wipe it
+                MatusLogger.error("Notes", "Failed to load notes file: " + error);
+            }
         }
 
         JsonAdapter {

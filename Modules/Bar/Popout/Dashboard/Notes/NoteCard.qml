@@ -7,8 +7,8 @@ import qs.Modules.Bar.Components
 
 // Sticky-note card in the notes flow: title, body preview and a compact
 // last-edited date. Click opens the editor; reorder/delete glyphs only show
-// on hover so resting cards stay clean. Tinted cards use fixed dark text so
-// pastels stay readable in both theme modes.
+// on hover so resting cards stay clean. Tinted cards keep the theme text
+// color by design.
 Rectangle {
     id: root
 
@@ -130,7 +130,7 @@ Rectangle {
 
         signal clicked
 
-        width: Theming.iconSizeSm
+        width: Theming.iconSizeSm + Theming.spacingSm * 2
         height: width
 
         MouseArea {

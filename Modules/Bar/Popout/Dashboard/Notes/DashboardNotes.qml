@@ -104,7 +104,7 @@ Item {
                     }
                     onCloseRequested: hasUnsaved => {
                         if (hasUnsaved) {
-                            discardPopup.show("Discard changes?", "", "The note hasn't been saved yet.", "Discard");
+                            discardPopup.show("Discard changes?", "", "Your changes haven't been saved yet.", "Discard");
                         } else if (root.noteIsNew && root.currentNote.title === "" && root.currentNote.body === "") {
                             // Untouched new note — nothing to keep
                             MatusNotesService.removeNote(root.editingId);

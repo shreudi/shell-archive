@@ -285,8 +285,8 @@ Rectangle {
 
         signal clicked
 
-        implicitWidth: Theming.iconSizeSm
-        implicitHeight: Theming.iconSizeSm
+        implicitWidth: Theming.iconSizeSm + Theming.spacingSm * 2
+        implicitHeight: implicitWidth
 
         MouseArea {
             anchors.fill: parent

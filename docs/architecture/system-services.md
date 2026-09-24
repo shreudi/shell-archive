@@ -127,8 +127,8 @@ Matushell integrates with system services using a clean hybrid model:
 
 ### 2.22 Notes (`MatusNotesService`)
 *   **Backend:** Direct `FileView` + `JsonAdapter` persistence to `~/.cache/matushell/notes.json` (pattern: MatusNotificationService).
-*   **Model:** `{ id, title, body, updatedAt }` array; CRUD via `addNote()` / `updateNote()` / `removeNote()`.
-*   **Write pattern:** Mutations update entries in place, then reassign the array (re-triggers bindings); a 300ms restartable timer coalesces typing bursts into one disk write. Sole writer, no `watchChanges` (hot-reload parse-wipe gotcha). Not anchored in `MatusStartService` — instantiates on first dashboard notes view open, state survives warm-loader flushes for the session.
+*   **Model:** `{ id, title, body, color, updatedAt }` array; CRUD via `addNote()` / `updateNote()` / `removeNote()`.
+*   **Write pattern:** Mutations update entries in place, then reassign the array (re-triggers bindings); a 300ms restartable timer coalesces typing bursts into one disk write. Sole writer, no `watchChanges` (hot-reload parse-wipe gotcha); saves are blocked until a clean load so a corrupt file is never overwritten with empty defaults. Not anchored in `MatusStartService` — instantiates on first dashboard notes view open, state survives warm-loader flushes for the session.
 
 ### 2.23 Todo Checklist (`MatusTodoService`)
 *   **Backend:** Direct `FileView` + `JsonAdapter` persistence to `~/.cache/matushell/todo.json`.

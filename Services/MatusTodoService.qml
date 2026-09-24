@@ -19,6 +19,9 @@ Item {
 
     // --- Local State ---
     property int idCounter: 0
+    // False until a clean load (or first-create) — blocks saves so a corrupt
+    // file is never overwritten with empty defaults
+    property bool canSave: false
 
     // --- Functions ---
     // New tasks land on top so the freshest item is always visible first.
@@ -81,6 +84,10 @@ Item {
 
         interval: 300
         onTriggered: {
+            if (!root.canSave) {
+                MatusLogger.warn("Todo", "Skipping save — todo file failed to load");
+                return;
+            }
             todoAdapter.tasks = root.tasks;
             todoFileView.writeAdapter();
         }
@@ -90,10 +97,24 @@ Item {
         id: todoFileView
 
         path: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation) + "/matushell/todo.json"
-        onLoaded: root.tasks = todoAdapter.tasks || []
+        onLoaded: {
+            root.canSave = true;
+            // Merge defaults under every entry — fields added later load as
+            // undefined and would poison bindings
+            root.tasks = (todoAdapter.tasks || []).map(t => Object.assign({
+                    text: "",
+                    done: false
+                }, t));
+        }
         onLoadFailed: function (error) {
-            if (error === FileViewError.FileNotFound)
+            if (error === FileViewError.FileNotFound) {
                 todoFileView.writeAdapter();
+                root.canSave = true;
+            } else {
+                // Corrupt file — keep it on disk for manual recovery instead
+                // of letting the next save wipe it
+                MatusLogger.error("Todo", "Failed to load todo file: " + error);
+            }
         }
 
         JsonAdapter {
