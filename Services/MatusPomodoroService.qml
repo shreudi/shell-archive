@@ -79,6 +79,18 @@ Item {
             reset();
     }
 
+    function skip() {
+        active = false;
+        if (mode === 0) {
+            mode = 1;
+        } else {
+            rotations++;
+            mode = 0;
+        }
+        reset();
+        MatusLogger.log("Pomo", "Skipped to " + modeName + " session");
+    }
+
     function completeSession() {
         active = false;
         const wasFocus = mode === 0;

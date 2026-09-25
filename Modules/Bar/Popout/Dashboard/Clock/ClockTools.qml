@@ -40,7 +40,7 @@ Rectangle {
 
     // --- Layout & Geometry ---
     readonly property int tabWidth: tabStrip.width / root.tabModel.length
-    readonly property int pillInset: Math.round(5 * Theming.paddingMultiplier)
+    readonly property int pillInset: Math.round(4 * Theming.paddingMultiplier)
 
     implicitWidth: Math.round(430 * Theming.paddingMultiplier)
     implicitHeight: Math.round(400 * Theming.paddingMultiplier)
@@ -57,7 +57,7 @@ Rectangle {
             id: tabStrip
 
             Layout.fillWidth: true
-            Layout.preferredHeight: Math.round(64 * Theming.paddingMultiplier)
+            Layout.preferredHeight: Math.round(52 * Theming.paddingMultiplier)
 
             // Sliding active-tab pill (spring overshoot in expressive mode)
             Rectangle {
@@ -99,12 +99,12 @@ Rectangle {
 
                         ColumnLayout {
                             anchors.centerIn: parent
-                            spacing: 2
+                            spacing: Theming.spacingXs
 
                             MatusIcon {
                                 Layout.alignment: Qt.AlignHCenter
                                 text: tab.modelData.icon
-                                font.pixelSize: Theming.iconSizeMd
+                                font.pixelSize: Theming.iconSizeSm
                                 color: tab.isActive ? Theming.primaryOn : tab.isHovered ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
 
                                 Behavior on color {
@@ -118,7 +118,7 @@ Rectangle {
                                 Layout.alignment: Qt.AlignHCenter
                                 text: tab.modelData.name
                                 font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSmall
+                                font.pixelSize: Theming.fontSizeSmaller
                                 font.variableAxes: tab.isActive ? Theming.fontAxesBold : Theming.fontAxesMedium
                                 color: tab.isActive ? Theming.primaryOn : tab.isHovered ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
 

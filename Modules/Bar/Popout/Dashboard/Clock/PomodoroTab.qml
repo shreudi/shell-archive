@@ -4,11 +4,14 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Buttons
+import qs.Components.Shapes
 import qs.Components.Visual
 
-// Pomodoro view: wavy circular progress ring, preset time selectors,
-// auto-continue toggle, and start/pause/reset controls.
+// Expressive Material 3 Pomodoro timer view: circular hero dial with digital
+// countdown, session status, progress ring, diagonal morphing squircle action
+// buttons, and quick preset controls.
 Item {
     id: root
 
@@ -16,10 +19,15 @@ Item {
     property bool isOpen: false
 
     // Presets for quick switching
-    readonly property var focusPresets: [15 * 60, 25 * 60, 45 * 60, 60 * 60]
+    readonly property var focusPresets: [5 * 60, 15 * 60, 25 * 60, 45 * 60, 60 * 60]
     readonly property var breakPresets: [5 * 60, 10 * 60, 15 * 60]
 
+    // --- Functions ---
     function cycleFocus() {
+        if (MatusPomodoroService.mode !== 0) {
+            MatusPomodoroService.setMode(0);
+            return;
+        }
         const cur = MatusPomodoroService.focusTime;
         let nextIdx = (focusPresets.indexOf(cur) + 1) % focusPresets.length;
         if (nextIdx < 0)
@@ -28,6 +36,10 @@ Item {
     }
 
     function cycleBreak() {
+        if (MatusPomodoroService.mode !== 1) {
+            MatusPomodoroService.setMode(1);
+            return;
+        }
         const cur = MatusPomodoroService.breakTime;
         let nextIdx = (breakPresets.indexOf(cur) + 1) % breakPresets.length;
         if (nextIdx < 0)
@@ -35,149 +47,260 @@ Item {
         MatusPomodoroService.setBreakDuration(breakPresets[nextIdx]);
     }
 
+    function resetEntrance() {
+        heroAnim.reset();
+        topBtnAnim.reset();
+        bottomBtnAnim.reset();
+        chipsAnim.reset();
+    }
+
+    function startEntrance() {
+        heroAnim.start();
+        topBtnAnim.start();
+        bottomBtnAnim.start();
+        chipsAnim.start();
+    }
+
+    onIsOpenChanged: {
+        if (!isOpen)
+            return;
+        resetEntrance();
+        Qt.callLater(startEntrance);
+    }
+
+    Component.onCompleted: {
+        if (isOpen)
+            Qt.callLater(startEntrance);
+    }
+
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: Theming.panelPadding
-        spacing: Theming.spacingSm
+        anchors.leftMargin: Theming.panelPadding
+        anchors.rightMargin: Theming.panelPadding
+        anchors.topMargin: Theming.spacingXs
+        anchors.bottomMargin: Theming.panelPadding
+        spacing: Theming.spacingMd
 
         Item {
             Layout.fillHeight: true
         }
 
-        // Circular Progress Ring (Normal when idle/off, Wavy when running/active)
+        // Hero container hosting the circular dial and diagonal morphing squircle buttons
         Item {
+            id: heroContainer
+
             Layout.alignment: Qt.AlignHCenter
-            Layout.preferredWidth: Math.round(180 * Theming.paddingMultiplier)
-            Layout.preferredHeight: Math.round(180 * Theming.paddingMultiplier)
+            Layout.preferredWidth: Math.round(250 * Theming.paddingMultiplier)
+            Layout.preferredHeight: Math.round(250 * Theming.paddingMultiplier)
 
-            MatusCircularProgress {
-                anchors.fill: parent
-                type: MatusPomodoroService.active ? MatusCircularProgress.Type.Wavy : MatusCircularProgress.Type.Normal
-                value: MatusPomodoroService.progress
-                size: Math.round(180 * Theming.paddingMultiplier)
-                thickness: Math.round(10 * Theming.paddingMultiplier)
-                indicatorColor: MatusPomodoroService.mode === 0 ? Theming.primary : Theming.tertiary
-                trackColor: Theming.withAlpha(Theming.surfaceContainerHighest, 0.7)
-                showStopIndicator: true
-                frequency: 12
-                revealActive: root.isOpen
-            }
+            // Circular hero plate with progress ring and countdown digits
+            Item {
+                id: heroPlate
 
-            // Center time + mode text
-            ColumnLayout {
                 anchors.centerIn: parent
-                spacing: 2
-
-                Text {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: MatusPomodoroService.timeString
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Math.round(40 * Theming.fontMultiplier)
-                    font.variableAxes: Theming.fontAxesBold
-                    color: Theming.surfaceOn
-                    renderType: Text.NativeRendering
-                }
-
-                Text {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: MatusPomodoroService.modeName
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmall
-                    font.variableAxes: Theming.fontAxesMedium
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                }
-            }
-
-            // Rotations badge
-            Rectangle {
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                anchors.rightMargin: Math.round(6 * Theming.paddingMultiplier)
-                anchors.bottomMargin: Math.round(6 * Theming.paddingMultiplier)
-                visible: MatusPomodoroService.rotations > 0
-                width: Math.round(24 * Theming.paddingMultiplier)
+                width: Math.round(224 * Theming.paddingMultiplier)
                 height: width
-                radius: width / 2
-                color: Theming.secondaryContainer
 
-                Text {
+                // Soft tinted circular background dish
+                Rectangle {
+                    anchors.fill: parent
+                    radius: width / 2
+                    color: Theming.withAlpha(MatusPomodoroService.mode === 0 ? Theming.primaryContainer : Theming.tertiaryContainer, 0.4)
+
+                    Behavior on color {
+                        MatusColorAnim {
+                            type: MatusAnim.FastEffects
+                        }
+                    }
+                }
+
+                // Progress Ring (Normal mode, empty when unstarted, animates fill on start, then depletes clockwise)
+                MatusCircularProgress {
+                    anchors.fill: parent
+                    type: MatusCircularProgress.Type.Normal
+                    countdown: true
+                    value: (MatusPomodoroService.active || MatusPomodoroService.remainingTime < MatusPomodoroService.duration) ? (MatusPomodoroService.duration > 0 ? (MatusPomodoroService.remainingTime / MatusPomodoroService.duration) : 0) : 0
+                    size: heroPlate.width
+                    thickness: Math.round(4 * Theming.paddingMultiplier)
+                    indicatorColor: MatusPomodoroService.mode === 0 ? Theming.primary : Theming.tertiary
+                    trackColor: Theming.withAlpha(Theming.surfaceContainerHighest, 0.4)
+                    showStopIndicator: false
+                    revealActive: root.isOpen
+                }
+
+                // Center countdown typography & session status (diagonal staircase alignment)
+                ColumnLayout {
                     anchors.centerIn: parent
-                    text: String(MatusPomodoroService.rotations)
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallie
-                    font.variableAxes: Theming.fontAxesBold
-                    color: Theming.secondaryContainerOn
+                    spacing: Theming.spacingXs
+
+                    Text {
+                        Layout.alignment: Qt.AlignLeft
+                        text: MatusPomodoroService.mode === 0 ? "POMODORO" : "SHORT BREAK"
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeSmall
+                        font.variableAxes: Theming.fontAxesBold
+                        font.letterSpacing: 1.5
+                        color: MatusPomodoroService.mode === 0 ? Theming.primary : Theming.tertiary
+                        renderType: Text.NativeRendering
+
+                        Behavior on color {
+                            MatusColorAnim {
+                                type: MatusAnim.FastEffects
+                            }
+                        }
+                    }
+
+                    Text {
+                        Layout.alignment: Qt.AlignHCenter
+                        text: MatusPomodoroService.timeString
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Math.round(48 * Theming.fontMultiplier)
+                        font.variableAxes: ({
+                                "wght": 800,
+                                "wdth": 105
+                            })
+                        color: Theming.surfaceOn
+                        renderType: Text.NativeRendering
+                    }
+
+                    Text {
+                        Layout.alignment: Qt.AlignRight
+                        text: "SESSION : " + (MatusPomodoroService.rotations + 1)
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeSmallie
+                        font.variableAxes: Theming.fontAxesMedium
+                        font.letterSpacing: 1.0
+                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                        renderType: Text.NativeRendering
+                    }
+                }
+
+                PopAnim {
+                    id: heroAnim
+
+                    target: heroPlate
+                    delayBase: 60
                 }
             }
-        }
 
-        Item {
-            Layout.fillHeight: true
-        }
+            // Top-Right morphing squircle button: Reset / Stop / Sync action
+            MatusIconButton {
+                id: topActionBtn
 
-        // Quick Setting Chips (Focus / Break / Auto-continue)
-        RowLayout {
-            Layout.alignment: Qt.AlignHCenter
-            spacing: Theming.spacingSm
-
-            MatusButton {
-                size: MatusButton.Size.XS
-                iconName: "alarm"
-                text: Math.round(MatusPomodoroService.focusTime / 60) + "m"
-                onClicked: root.cycleFocus()
-            }
-
-            MatusButton {
-                size: MatusButton.Size.XS
-                iconName: "coffee"
-                text: Math.round(MatusPomodoroService.breakTime / 60) + "m"
-                onClicked: root.cycleBreak()
-            }
-
-            MatusButton {
-                size: MatusButton.Size.XS
-                showText: false
-                iconName: "autorenew"
-                active: MatusPomodoroService.autoContinue
-                onClicked: MatusPomodoroService.autoContinue = !MatusPomodoroService.autoContinue
-            }
-        }
-
-        Item {
-            Layout.fillHeight: true
-        }
-
-        // Bottom Controls (Reset / Play-Pause)
-        RowLayout {
-            Layout.alignment: Qt.AlignHCenter
-            spacing: Theming.spacingMd
-
-            MatusButton {
-                size: MatusButton.Size.L
-                showText: false
-                iconName: MatusPomodoroService.active ? "stop" : "refresh"
+                anchors.top: heroPlate.top
+                anchors.right: heroPlate.right
+                anchors.topMargin: Math.round(4 * Theming.paddingMultiplier)
+                anchors.rightMargin: Math.round(4 * Theming.paddingMultiplier)
+                buttonSize: Math.round(62 * Theming.paddingMultiplier)
+                iconSize: Math.round(26 * Theming.fontMultiplier)
+                restShape: MaterialShape.Shape.Square
+                morphShape: MaterialShape.Shape.Cookie9Sided
+                engage: MatusIconButton.Engage.Morph
+                iconName: MatusPomodoroService.active ? "stop" : "restart_alt"
+                customBgColor: Theming.tertiaryContainer
+                customHover: Theming.tertiary
+                iconColor: Theming.tertiaryContainerOn
+                customIcon: Theming.tertiaryOn
+                z: 2
                 onClicked: {
                     if (MatusPomodoroService.active)
                         MatusPomodoroService.stop();
                     else
                         MatusPomodoroService.reset();
                 }
+
+                PopAnim {
+                    id: topBtnAnim
+
+                    target: topActionBtn
+                    delayBase: 110
+                }
             }
 
-            MatusButton {
-                size: MatusButton.Size.L
-                text: MatusPomodoroService.active ? "Pause" : "Start"
+            // Bottom-Left morphing squircle button: Start / Pause hero action
+            MatusIconButton {
+                id: bottomPlayBtn
+
+                anchors.bottom: heroPlate.bottom
+                anchors.left: heroPlate.left
+                anchors.bottomMargin: Math.round(4 * Theming.paddingMultiplier)
+                anchors.leftMargin: Math.round(4 * Theming.paddingMultiplier)
+                buttonSize: Math.round(72 * Theming.paddingMultiplier)
+                iconSize: Math.round(32 * Theming.fontMultiplier)
+                restShape: MaterialShape.Shape.Square
+                morphShape: MaterialShape.Shape.Circle
+                engage: MatusIconButton.Engage.Morph
                 iconName: MatusPomodoroService.active ? "pause" : "play_arrow"
-                customColor: MatusPomodoroService.active ? Theming.surfaceContainerHighest : Theming.primary
-                customTextColor: MatusPomodoroService.active ? Theming.surfaceOn : Theming.primaryOn
-                Layout.preferredWidth: Math.round(100 * Theming.paddingMultiplier)
+                active: MatusPomodoroService.active
+                customBgColor: MatusPomodoroService.active ? Theming.primary : Theming.primaryContainer
+                customHover: Theming.primary
+                iconColor: MatusPomodoroService.active ? Theming.primaryOn : Theming.primaryContainerOn
+                customIcon: Theming.primaryOn
+                z: 2
                 onClicked: {
                     if (MatusPomodoroService.active)
                         MatusPomodoroService.pause();
                     else
                         MatusPomodoroService.start();
                 }
+
+                PopAnim {
+                    id: bottomBtnAnim
+
+                    target: bottomPlayBtn
+                    delayBase: 150
+                }
             }
+        }
+
+        // Quick Setting Chips (Focus / Break / Auto-continue / Skip)
+        RowLayout {
+            id: bottomChips
+
+            Layout.alignment: Qt.AlignHCenter
+            spacing: Theming.spacingSm
+
+            MatusButton {
+                size: MatusButton.Size.S
+                iconName: "alarm"
+                text: Math.round(MatusPomodoroService.focusTime / 60) + "m"
+                active: MatusPomodoroService.mode === 0
+                onClicked: root.cycleFocus()
+            }
+
+            MatusButton {
+                size: MatusButton.Size.S
+                iconName: "coffee"
+                text: Math.round(MatusPomodoroService.breakTime / 60) + "m"
+                active: MatusPomodoroService.mode === 1
+                onClicked: root.cycleBreak()
+            }
+
+            MatusButton {
+                size: MatusButton.Size.S
+                iconName: "autorenew"
+                text: "Auto"
+                active: MatusPomodoroService.autoContinue
+                onClicked: MatusPomodoroService.autoContinue = !MatusPomodoroService.autoContinue
+            }
+
+            MatusButton {
+                size: MatusButton.Size.S
+                showText: false
+                iconName: "skip_next"
+                onClicked: MatusPomodoroService.skip()
+            }
+
+            FadeAnim {
+                id: chipsAnim
+
+                target: bottomChips
+                delayBase: 190
+            }
+        }
+
+        Item {
+            Layout.fillHeight: true
         }
     }
 }

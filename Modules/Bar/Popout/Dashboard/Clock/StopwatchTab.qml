@@ -244,7 +244,7 @@ Item {
             MatusButton {
                 Layout.fillWidth: true
                 visible: MatusStopwatchService.elapsedMs > 0
-                size: MatusButton.Size.M
+                size: MatusButton.Size.L
                 showIcon: false
                 text: "Reset"
                 textAlignment: Text.AlignHCenter
