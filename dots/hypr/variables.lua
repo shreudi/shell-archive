@@ -9,7 +9,7 @@ return {
 	------------------
 
 	-- Apps
-	terminal = "alacritty",
+	terminal = "foot",
 	browser = "zen-browser",
 	editor = "code",
 	fileExplorer = "thunar",
@@ -29,13 +29,13 @@ return {
 	blurPopups = true,
 	blurInputMethods = true,
 	blurSize = 10,
-	blurPasses = 3,
+	blurPasses = 2,
 	blurXray = false,
 	blurNoise = 0.04,
 	blurBrightness = 1,
 	blurContrast = 0.89,
-	blurVibrancy = 0.5,
-	blurVibrancyDark = 0.5,
+	blurVibrancy = 0.2,
+	blurVibrancyDark = 0.2,
 
 	-- Motion Blur
 	motionBlurEnabled = false,
