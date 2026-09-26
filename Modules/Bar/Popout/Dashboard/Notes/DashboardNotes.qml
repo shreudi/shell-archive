@@ -61,8 +61,22 @@ Item {
 
                 // Notes header
                 RowLayout {
+                    id: notesHeader
+
                     Layout.fillWidth: true
                     spacing: Theming.spacing
+
+                    transform: Translate {
+                        id: headerSlide
+                    }
+
+                    RevealAnim {
+                        target: notesHeader
+                        trigger: root.isOpen
+                        slide: headerSlide
+                        offset: -Math.round(24 * Theming.paddingMultiplier)
+                        delayBase: 60
+                    }
 
                     Rectangle {
                         Layout.preferredWidth: Theming.iconCircleSize
@@ -106,8 +120,22 @@ Item {
                 // View body — exactly one of editor / card flow / empty is
                 // active; stages crossfade in place so the footprint never jumps
                 Item {
+                    id: viewBody
+
                     Layout.fillWidth: true
                     Layout.fillHeight: true
+
+                    transform: Translate {
+                        id: bodySlide
+                    }
+
+                    RevealAnim {
+                        target: viewBody
+                        trigger: root.isOpen
+                        slide: bodySlide
+                        offset: -Math.round(32 * Theming.paddingMultiplier)
+                        delayBase: 100
+                    }
 
                     // Inline editor while a note is open
                     ViewStage {
@@ -196,6 +224,9 @@ Item {
                                     }
 
                                     delegate: NoteCard {
+                                        id: noteDelegate
+
+                                        required property int index
                                         required property var modelData
 
                                         width: root.noteCardWidth
@@ -203,6 +234,12 @@ Item {
                                         onOpenRequested: id => root.editingId = id
                                         onRemoveRequested: id => MatusNotesService.removeNote(id)
                                         onMoveRequested: (id, offset) => MatusNotesService.moveNote(id, offset)
+
+                                        RevealAnim {
+                                            target: noteDelegate
+                                            trigger: root.isOpen
+                                            delayBase: 140 + noteDelegate.index * 45
+                                        }
                                     }
                                 }
                             }
@@ -246,6 +283,7 @@ Item {
         TodoList {
             Layout.preferredWidth: root.todoWidth
             Layout.fillHeight: true
+            isOpen: root.isOpen
         }
     }
 

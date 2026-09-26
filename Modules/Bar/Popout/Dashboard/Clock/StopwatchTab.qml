@@ -240,10 +240,16 @@ Item {
                 }
             }
 
-            // Reset
+            // Reset — expands in so the card never jumps when it appears
             MatusButton {
+                id: resetBtn
+
+                readonly property bool shown: MatusStopwatchService.elapsedMs > 0
+
                 Layout.fillWidth: true
-                visible: MatusStopwatchService.elapsedMs > 0
+                Layout.preferredHeight: shown ? implicitHeight : 0
+                opacity: shown ? 1 : 0
+                enabled: shown
                 size: MatusButton.Size.L
                 showIcon: false
                 text: "Reset"
@@ -251,6 +257,18 @@ Item {
                 customColor: Theming.primaryContainer
                 customTextColor: Theming.primaryContainerOn
                 onClicked: MatusStopwatchService.reset()
+
+                Behavior on Layout.preferredHeight {
+                    MatusAnim {
+                        type: MatusAnim.StandardSmall
+                    }
+                }
+
+                Behavior on opacity {
+                    MatusAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
             }
         }
     }

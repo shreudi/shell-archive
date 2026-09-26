@@ -17,7 +17,8 @@ SequentialAnimation {
     function reset() {
         stop();
         target.opacity = 0.0;
-        slide.x = offset;
+        if (slide)
+            slide.x = offset;
     }
 
     PauseAnimation {

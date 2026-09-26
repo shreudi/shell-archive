@@ -72,17 +72,11 @@ ColumnLayout {
     }
 
     function resetEntrance() {
-        leftPillAnim.reset();
-        rightCardAnim.reset();
-        worldClockAnim.reset();
         stripRevealAnim.stop();
         stripReveal = 0;
     }
 
     function startEntrance() {
-        leftPillAnim.start();
-        rightCardAnim.start();
-        worldClockAnim.start();
         stripRevealAnim.restart();
     }
 
@@ -134,19 +128,19 @@ ColumnLayout {
             Layout.fillHeight: true
             radius: Theming.radiusPill
             color: Theming.withAlpha(Theming.primaryContainer, MatusConfig.appearance.layerTransparency)
-            opacity: 0.0
-            scale: 0.9
-
-            PopAnim {
-                id: leftPillAnim
-
-                target: timePill
-                delayBase: 60
-            }
 
             ColumnLayout {
+                id: pillReadout
+
                 anchors.centerIn: parent
                 spacing: -Theming.spacingSm
+
+                RevealAnim {
+                    target: pillReadout
+                    trigger: root.isOpen
+                    fromScale: 0.9
+                    delayBase: 60
+                }
 
                 Text {
                     Layout.alignment: Qt.AlignHCenter
@@ -176,15 +170,6 @@ ColumnLayout {
             Layout.fillHeight: true
             radius: Theming.radiusLg
             color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
-            opacity: 0.0
-            scale: 0.9
-
-            PopAnim {
-                id: rightCardAnim
-
-                target: dayCard
-                delayBase: 120
-            }
 
             ColumnLayout {
                 anchors.fill: parent
@@ -193,12 +178,26 @@ ColumnLayout {
 
                 // Top: Full date
                 Text {
+                    id: dateText
+
                     Layout.alignment: Qt.AlignHCenter
                     text: Qt.formatDate(root.now, "ddd, MMM d")
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                     font.family: Theming.fontFamily
                     font.pixelSize: Theming.fontSizeNormal
                     font.variableAxes: Theming.fontAxesDemiBold
+
+                    transform: Translate {
+                        id: dateSlide
+                    }
+
+                    RevealAnim {
+                        target: dateText
+                        trigger: root.isOpen
+                        slide: dateSlide
+                        offset: -Math.round(24 * Theming.paddingMultiplier)
+                        delayBase: 110
+                    }
                 }
 
                 Item {
@@ -207,12 +206,21 @@ ColumnLayout {
 
                 // Center: Big weekday abbreviation
                 Text {
+                    id: weekdayText
+
                     Layout.alignment: Qt.AlignHCenter
                     text: Qt.formatDate(root.now, "ddd").toUpperCase()
                     color: Theming.primary
                     font.family: Theming.fontFamily
                     font.pixelSize: Math.round(48 * Theming.fontMultiplier)
                     font.variableAxes: Theming.fontAxesBold
+
+                    RevealAnim {
+                        target: weekdayText
+                        trigger: root.isOpen
+                        fromScale: 0.9
+                        delayBase: 140
+                    }
                 }
 
                 Item {
@@ -221,9 +229,17 @@ ColumnLayout {
 
                 // Bottom: Day percentage + 24-hour strip grouped at bottom
                 ColumnLayout {
+                    id: progressGroup
+
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignHCenter
                     spacing: Theming.spacingSm
+
+                    RevealAnim {
+                        target: progressGroup
+                        trigger: root.isOpen
+                        delayBase: 170
+                    }
 
                     Text {
                         Layout.alignment: Qt.AlignHCenter
@@ -292,15 +308,6 @@ ColumnLayout {
         Layout.fillHeight: true
         radius: Theming.radiusLg
         color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
-        opacity: 0.0
-        scale: 0.9
-
-        PopAnim {
-            id: worldClockAnim
-
-            target: worldClockCard
-            delayBase: 180
-        }
 
         ColumnLayout {
             anchors.fill: parent
@@ -309,8 +316,22 @@ ColumnLayout {
 
             // Header: Title + M3 decorative cookie badge
             RowLayout {
+                id: clockHeader
+
                 Layout.fillWidth: true
                 spacing: Theming.spacingSm
+
+                transform: Translate {
+                    id: headerSlide
+                }
+
+                RevealAnim {
+                    target: clockHeader
+                    trigger: root.isOpen
+                    slide: headerSlide
+                    offset: -Math.round(24 * Theming.paddingMultiplier)
+                    delayBase: 190
+                }
 
                 Text {
                     text: "World Clock"
@@ -359,6 +380,18 @@ ColumnLayout {
 
                     Layout.fillWidth: true
                     spacing: Theming.spacingSm
+
+                    transform: Translate {
+                        id: citySlide
+                    }
+
+                    RevealAnim {
+                        target: cityCol
+                        trigger: root.isOpen
+                        slide: citySlide
+                        offset: -Math.round(24 * Theming.paddingMultiplier)
+                        delayBase: 230 + cityCol.index * 45
+                    }
 
                     RowLayout {
                         Layout.fillWidth: true

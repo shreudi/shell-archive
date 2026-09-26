@@ -59,14 +59,35 @@ Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: Math.round(52 * Theming.paddingMultiplier)
 
+            transform: Translate {
+                id: stripSlide
+            }
+
+            RevealAnim {
+                target: tabStrip
+                trigger: root.isOpen
+                slide: stripSlide
+                vertical: true
+                offset: -Math.round(32 * Theming.paddingMultiplier)
+            }
+
             // Sliding active-tab pill (spring overshoot in expressive mode)
             Rectangle {
+                id: pill
+
                 width: root.tabWidth - root.pillInset * 2
                 height: parent.height - root.pillInset * 2
                 x: root.currentTab * root.tabWidth + root.pillInset
                 y: root.pillInset
                 radius: height / 2
                 color: Theming.primary
+
+                RevealAnim {
+                    target: pill
+                    trigger: root.isOpen
+                    fromScale: 0.6
+                    delayBase: 100
+                }
 
                 Behavior on x {
                     NumberAnimation {
@@ -137,6 +158,12 @@ Rectangle {
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: root.currentTab = tab.index
+                        }
+
+                        RevealAnim {
+                            target: tab
+                            trigger: root.isOpen
+                            delayBase: 60 + tab.index * 40
                         }
                     }
                 }

@@ -18,6 +18,9 @@ import qs.Modules.Bar.Components
 Rectangle {
     id: root
 
+    // --- Public API ---
+    property bool isOpen: false
+
     // --- Layout & Geometry ---
     readonly property int checkBoxSize: Math.round(20 * Theming.paddingMultiplier)
 
@@ -32,9 +35,23 @@ Rectangle {
     color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
 
     ColumnLayout {
+        id: todoContent
+
         anchors.fill: parent
         anchors.margins: Theming.spacingMd
         spacing: Theming.spacingMd
+
+        transform: Translate {
+            id: contentSlide
+        }
+
+        RevealAnim {
+            target: todoContent
+            trigger: root.isOpen
+            slide: contentSlide
+            offset: Math.round(32 * Theming.paddingMultiplier)
+            delayBase: 140
+        }
 
         // Checklist header
         RowLayout {

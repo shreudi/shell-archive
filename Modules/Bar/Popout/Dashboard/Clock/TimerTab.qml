@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Visual
 
@@ -56,8 +57,23 @@ Item {
         MatusTimerService.start();
     }
 
+    // Slide-in from the right on open and tab switches (directional shared-axis)
+    transform: Translate {
+        id: rootSlide
+    }
+
+    RevealAnim {
+        target: root
+        trigger: isOpen
+        slide: rootSlide
+        offset: Math.round(48 * Theming.paddingMultiplier)
+        delayBase: 40
+    }
+
     // ── 1. Setting Mode (Numpad + Quick Presets) ──
     ColumnLayout {
+        id: settingCol
+
         anchors.fill: parent
         anchors.leftMargin: Theming.panelPadding
         anchors.rightMargin: Theming.panelPadding
@@ -65,6 +81,17 @@ Item {
         anchors.bottomMargin: Theming.panelPadding
         spacing: Theming.spacingSm
         visible: !root.isRunningOrPaused
+
+        transform: Translate {
+            id: settingSlide
+        }
+
+        RevealAnim {
+            target: settingCol
+            trigger: !root.isRunningOrPaused
+            slide: settingSlide
+            offset: -Math.round(48 * Theming.paddingMultiplier)
+        }
 
         // Quick Preset Chips
         RowLayout {
@@ -179,6 +206,8 @@ Item {
 
     // ── 2. Running / Active Countdown Mode ──
     ColumnLayout {
+        id: countdownCol
+
         anchors.fill: parent
         anchors.leftMargin: Theming.panelPadding
         anchors.rightMargin: Theming.panelPadding
@@ -186,6 +215,17 @@ Item {
         anchors.bottomMargin: Theming.panelPadding
         spacing: Theming.spacingMd
         visible: root.isRunningOrPaused
+
+        transform: Translate {
+            id: countdownSlide
+        }
+
+        RevealAnim {
+            target: countdownCol
+            trigger: root.isRunningOrPaused
+            slide: countdownSlide
+            offset: Math.round(48 * Theming.paddingMultiplier)
+        }
 
         Item {
             Layout.fillHeight: true

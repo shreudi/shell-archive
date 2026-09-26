@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Inputs
 import qs.Components.Overlays
@@ -97,12 +98,38 @@ Item {
         }
     }
 
+    // Slide-in from the right on open and tab switches (directional shared-axis)
+    transform: Translate {
+        id: rootSlide
+    }
+
+    RevealAnim {
+        target: root
+        trigger: isOpen
+        slide: rootSlide
+        offset: Math.round(48 * Theming.paddingMultiplier)
+        delayBase: 40
+    }
+
     // ── 1. Alarms List View ──
     ColumnLayout {
+        id: listCol
+
         anchors.fill: parent
         anchors.margins: Theming.panelPadding
         spacing: Theming.spacingMd
         visible: !root.isAddingAlarm
+
+        transform: Translate {
+            id: listSlide
+        }
+
+        RevealAnim {
+            target: listCol
+            trigger: !root.isAddingAlarm
+            slide: listSlide
+            offset: -Math.round(48 * Theming.paddingMultiplier)
+        }
 
         // Header with Add Button
         RowLayout {
@@ -265,10 +292,23 @@ Item {
 
     // ── 2. Add / Configure Alarm Sheet ──
     ColumnLayout {
+        id: sheetCol
+
         anchors.fill: parent
         anchors.margins: Theming.panelPadding
         spacing: Theming.spacingMd
         visible: root.isAddingAlarm
+
+        transform: Translate {
+            id: sheetSlide
+        }
+
+        RevealAnim {
+            target: sheetCol
+            trigger: root.isAddingAlarm
+            slide: sheetSlide
+            offset: Math.round(48 * Theming.paddingMultiplier)
+        }
 
         // Header: Back button + Save button
         RowLayout {
