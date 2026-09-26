@@ -57,9 +57,14 @@ Item {
     }
 
     function switchToAppsMode() {
+        // Dismiss the outgoing view (e.g. stop a live wallpaper preview) —
+        // resident loaders no longer destroy views on mode switch.
+        const outgoing = root.activeItem;
         playViewAnims();
         modeSwitching = true;
         mode = "apps";
+        if (outgoing && outgoing.dismiss && outgoing !== appLoader.item)
+            outgoing.dismiss();
         searchField.text = "";
         activeCommand = null;
         commandFilterText = "";
@@ -72,9 +77,14 @@ Item {
     }
 
     function switchToCommandMode(cmd, initialText, isOpening) {
+        // Dismiss the outgoing view (e.g. stop a live wallpaper preview) —
+        // resident loaders no longer destroy views on mode switch.
+        const outgoing = root.activeItem;
         playViewAnims();
         modeSwitching = true;
         mode = cmd.name;
+        if (outgoing && outgoing.dismiss)
+            outgoing.dismiss();
         searchField.text = initialText || "";
         activeCommand = cmd;
         commandFilterText = initialText || "";

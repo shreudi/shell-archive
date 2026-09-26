@@ -18,7 +18,7 @@ Setting `layer.enabled: true` allocates an offscreen GPU texture.
 ## 2. Masking & Clipping (`ClippingRectangle` vs `MultiEffect`)
 
 Offscreen `MultiEffect` mask pairs allocate two FBO textures per delegate, reallocating every frame if the item dimensions animate.
-*   **Preferred (Zero-FBO Rounded Clipping):** For clipping children, images, or progress fills to a corner radius, use `Quickshell.Widgets.ClippingRectangle` or `MatusMaskedImage`. They use OpenGL/Vulkan native stencil/scissor clipping with **zero FBO texture allocations**:
+*   **Preferred (Single-FBO Rounded Clipping):** For clipping children, images, or progress fills to a corner radius, use `Quickshell.Widgets.ClippingRectangle` or `MatusMaskedImage`. Internally they render children through a hidden `ShaderEffectSource` + clip-rect `ShaderEffect` — one content FBO per instance instead of the two-plus-mask of a `MultiEffect` mask pair, with no mask-threshold pass. Still reallocate on resize: prefer static-size content (see gotcha §26):
 ```qml
 import Quickshell.Widgets
 
@@ -176,6 +176,10 @@ Continuous rendering at 60 Hz (such as audio visualisers) will overwhelm the sin
 *   **Rule (Selective Warm Loaders & Inactivity Eviction):** Warm loaders (`retainOnClose: true`) must use `inactivityInterval` (default 5 minutes) to automatically flush inactive component trees from heap memory.
 *   **Rule (Macro-Only `gc()`):** Never call `gc()` in hot rendering or user interaction paths. Only invoke `gc()` on macro lifecycle transitions (screen sleep, session lock, modal hub destruction) after flushing loaders.
 *   **Rule (List Virtualization over Repeater):** Scanned or dynamic dataset views (networks, Bluetooth, history) must use virtualized `ListView` rather than `Repeater` to avoid bulk item tree allocation. For capped scan lists, a service-side bounded slice (e.g. Bluetooth's `.slice(0, 20)` after sorting) is the accepted alternative.
+*   **Rule (Single-Timer Merging):** Merge high-frequency per-item timers (e.g. notification popup countdowns) into a single centralized service timer that only ticks while active items exist.
+
+---
+
 ## 13. High-Frequency Timers & Retain/Release Service Throttling
 
 Popout services running high-frequency animation timers (`MatusStopwatchService` at ~30 FPS / 33ms, `MatusTimerService` at 250ms) must not run unthrottled in the background while popouts are closed:

@@ -326,6 +326,13 @@ Variants {
 
 ---
 
+## 23. Qt Timers Are Monotonic — Long One-Shots Miss Wall-Clock Deadlines Across Suspend
+*   **Problem:** Scheduling a QML `Timer` with `interval = target - Date.now()` (hours or days out) silently misfires after system suspend. Qt timers run on the monotonic clock, which freezes while suspended, while the target timestamp came from the wall clock — an alarm set for 07:00 on a laptop suspended overnight rings hours after resume (found in `MatusAlarmService`).
+*   **Rule:** Never trust a long `Timer.interval` to hit a wall-clock deadline. Cap the interval (~60s) and re-check `Date.now()` on every expiry, re-arming until the deadline actually passes.
+*   **Pattern:** `MatusAlarmService.scheduleNext()` + `fireTimer.onTriggered`. Countdown-style services (Timer/Stopwatch/Pomodoro) are immune: they recompute from `Date.now()` on every short tick, so they jump to the true remaining/elapsed time after resume.
+
+---
+
 ## 24. Interactive UI Trapped in Root FBO Shadow Layers (Whole-Surface Rerenders on Keystroke/Tick)
 *   **Problem:** Placing `layer.enabled: true` with a `MultiEffect` shadow on a root card container (`mainCard`) that encloses dynamic child components (live clocks, password dots, avatar, power buttons) causes severe CPU/GPU stalls. Every keystroke, mouse hover, or clock tick marks the child dirty, forcing Qt to re-render the entire window-sized offscreen FBO texture and re-blur the drop shadow.
 *   **Rule:** Decouple drop shadows into a sibling background rectangle behind the interactive content.
@@ -378,5 +385,5 @@ Component.onDestruction: if (retained) MatusStopwatchService.release()
 
 ## 26. MultiEffect Mask FBO Churn During Resizing / Carousel Animations
 *   **Problem:** Continuous resizing (e.g. wallpaper carousel width animations in `WallpaperView` or `WallpaperPicker`) while holding active `MultiEffect` mask pairs forces Qt Scene Graph to reallocate GPU offscreen framebuffer textures every single frame across visible delegates, causing visible micro-stutters during scrolling.
-*   **Rule:** Replace `MultiEffect` rounded mask pairs with `Quickshell.Widgets.ClippingRectangle` or `MatusMaskedImage`. `ClippingRectangle` relies on native stencil/scissor testing with zero FBO allocations.
+*   **Rule:** Replace `MultiEffect` rounded mask pairs with `Quickshell.Widgets.ClippingRectangle` or `MatusMaskedImage`. `ClippingRectangle` grabs children through a single internal `ShaderEffectSource` FBO (~half the mask-pair cost, no mask-threshold pass) — but still reallocates when resized, so keep the same static-size-content discipline.
 
