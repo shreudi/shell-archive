@@ -94,6 +94,12 @@ Rectangle {
                 visible: opacity > 0.01
                 enabled: hover.hovered
                 onClicked: root.removeRequested(root.note.id)
+
+                Behavior on opacity {
+                    MatusAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
             }
         }
 

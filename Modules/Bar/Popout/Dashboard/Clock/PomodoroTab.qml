@@ -279,6 +279,7 @@ Item {
             MatusButton {
                 size: MatusButton.Size.M
                 text: "Auto"
+                textAlignment: Text.AlignHCenter
                 active: MatusPomodoroService.autoContinue
                 onClicked: MatusPomodoroService.autoContinue = !MatusPomodoroService.autoContinue
             }

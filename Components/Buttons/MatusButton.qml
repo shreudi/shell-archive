@@ -200,7 +200,6 @@ Rectangle {
             font.pixelSize: root._sizeFontSize
             font.variableAxes: Theming.fontAxesDemiBold
             Layout.fillHeight: true
-            Layout.maximumWidth: Math.max(0, root.width - (root.showIcon && root.iconName !== "" ? root.iconSize + contentRow.spacing : 0) - Theming.spacingLg * 2)
             elide: Text.ElideRight
             verticalAlignment: Text.AlignVCenter
         }

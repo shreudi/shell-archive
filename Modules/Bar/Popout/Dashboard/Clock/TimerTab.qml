@@ -90,7 +90,7 @@ Item {
             target: settingCol
             trigger: !root.isRunningOrPaused
             slide: settingSlide
-            offset: -Math.round(-48 * Theming.paddingMultiplier)
+            offset: Math.round(-48 * Theming.paddingMultiplier)
         }
 
         // Quick Preset Chips
@@ -241,6 +241,7 @@ Item {
                 anchors.fill: parent
                 value: MatusTimerService.progress
                 countdown: true
+                overrun: MatusTimerService.isNegative || MatusTimerService.overflowing
                 size: parent.width
                 thickness: Math.round(22 * Theming.paddingMultiplier)
                 indicatorColor: MatusTimerService.isNegative ? Theming.error : Theming.primary

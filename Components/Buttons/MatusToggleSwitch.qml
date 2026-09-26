@@ -11,8 +11,8 @@ Rectangle {
     property real _progress: checked ? 1 : 0
 
     // --- Layout & Geometry ---
-    readonly property real _leftMargin: 8
-    readonly property real _rightMargin: 4
+    readonly property real _leftMargin: Math.round(8 * Theming.paddingMultiplier)
+    readonly property real _rightMargin: Math.round(4 * Theming.paddingMultiplier)
     readonly property real _minX: _leftMargin
     readonly property real _maxX: root.width - thumb.checkedSize - _rightMargin
 
@@ -29,8 +29,8 @@ Rectangle {
     Rectangle {
         id: thumb
 
-        readonly property real uncheckedSize: 14
-        readonly property real checkedSize: 24
+        readonly property real uncheckedSize: Math.round(14 * Theming.paddingMultiplier)
+        readonly property real checkedSize: Math.round(24 * Theming.paddingMultiplier)
         readonly property real currentSize: uncheckedSize + (checkedSize - uncheckedSize) * Math.min(1, Math.max(0, root._progress))
         readonly property string _icon: {
             if (root.checked && root._progress >= 0.85)

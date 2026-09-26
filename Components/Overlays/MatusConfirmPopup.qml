@@ -263,7 +263,7 @@ Item {
 
                             visible: root.showCancel
                             text: root.cancelLabel
-                            buttonHeight: 32
+                            size: MatusButton.Size.S
                             textAlignment: Text.AlignHCenter
                             onClicked: {
                                 root.cancelled();
@@ -279,7 +279,7 @@ Item {
                             enabled: root.confirmEnabled
                             customColor: root.confirmColor
                             customTextColor: root.confirmTextColor
-                            buttonHeight: 32
+                            size: MatusButton.Size.S
                             textAlignment: Text.AlignHCenter
                             onClicked: {
                                 root.confirmed();

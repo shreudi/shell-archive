@@ -171,6 +171,7 @@ Rectangle {
 
                         Repeater {
                             model: ScriptModel {
+                                objectProp: "id"
                                 values: MatusTodoService.tasks
                             }
 

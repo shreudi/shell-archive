@@ -18,6 +18,7 @@ MatusBarPillWidget {
     readonly property bool isPomodoroActive: MatusPomodoroService.active
     readonly property bool isStopwatchActive: MatusStopwatchService.active
     readonly property var nextAlarm: MatusAlarmService.alarms.find(a => a.enabled) ?? null
+    readonly property bool hasScheduledAlarm: nextAlarm !== null
 
     readonly property bool isRunning: isAlarmRinging || isTimerOverrun || isTimerActive || isPomodoroActive || isStopwatchActive
     property bool ready: false

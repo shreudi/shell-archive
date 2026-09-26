@@ -14,13 +14,14 @@ Item {
     // --- Public API ---
     property real value: 0.0
     property bool countdown: true
+    property bool overrun: false
     property real size: Math.round(210 * Theming.paddingMultiplier)
     property real thickness: Math.round(26 * Theming.paddingMultiplier)
     property color trackColor: Theming.withAlpha(Theming.primaryContainer, 0.45)
     property color indicatorColor: Theming.primary
 
     // --- Geometry & Calculations ---
-    readonly property real targetSweep: Math.max(0, Math.min(360, (root.countdown ? (1.0 - root.value) : root.value) * 360))
+    readonly property real targetSweep: root.overrun ? 360 : Math.max(0, Math.min(360, (root.countdown ? (1.0 - root.value) : root.value) * 360))
     property real sweepAngle: targetSweep
 
     readonly property real radiusOffset: (root.size - root.thickness) / 2

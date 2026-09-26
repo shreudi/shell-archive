@@ -153,7 +153,7 @@ Item {
                             onCloseRequested: hasUnsaved => {
                                 if (hasUnsaved) {
                                     discardPopup.show("Discard changes?", "", "Your changes haven't been saved yet.", "Discard");
-                                } else if (root.noteIsNew && root.currentNote.title === "" && root.currentNote.body === "") {
+                                } else if (root.noteIsNew && root.currentNote?.title === "" && root.currentNote?.body === "") {
                                     // Untouched new note — nothing to keep
                                     MatusNotesService.removeNote(root.editingId);
                                     root.editingId = "";
@@ -220,6 +220,7 @@ Item {
                                     // ScriptModel diffs the array reassignment so
                                     // moves keep delegates alive for the transitions
                                     model: ScriptModel {
+                                        objectProp: "id"
                                         values: MatusNotesService.notes
                                     }
 

@@ -38,9 +38,9 @@ SequentialAnimation {
 
         NumberAnimation {
             target: root.slide
-            property: "x"
+            property: root.slide ? "x" : ""
             to: 0
-            duration: MatusMotion.durationFastSpatial
+            duration: (root.slide !== null && root.offset !== 0) ? MatusMotion.durationFastSpatial : 0
             easing.type: Easing.BezierSpline
             easing.bezierCurve: MatusMotion.curveStandardDecel
         }

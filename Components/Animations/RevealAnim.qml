@@ -79,10 +79,10 @@ SequentialAnimation {
 
         NumberAnimation {
             target: root.slide
-            property: root.vertical ? "y" : "x"
+            property: root.slide ? (root.vertical ? "y" : "x") : ""
             from: root.offset
             to: 0
-            duration: MatusMotion.durationFastSpatial
+            duration: (root.slide !== null && root.offset !== 0) ? MatusMotion.durationFastSpatial : 0
             easing.type: Easing.BezierSpline
             easing.bezierCurve: MatusMotion.curveStandardDecel
         }

@@ -36,8 +36,9 @@ Item {
     function openAddSheet() {
         editingAlarmId = "";
         const now = new Date();
-        newHour = now.getHours();
-        newMinute = (Math.floor(now.getMinutes() / 5) * 5 + 5) % 60;
+        const totalMinutes = Math.floor(now.getMinutes() / 5) * 5 + 5;
+        newHour = (now.getHours() + Math.floor(totalMinutes / 60)) % 24;
+        newMinute = totalMinutes % 60;
         newLabel = "";
         labelInput.text = "";
         newDays = [];
@@ -130,7 +131,7 @@ Item {
             target: listCol
             trigger: !root.isAddingAlarm
             slide: listSlide
-            offset: -Math.round(48 * Theming.paddingMultiplier)
+            offset: Math.round(48 * Theming.paddingMultiplier)
         }
 
         // Header with Add Button
