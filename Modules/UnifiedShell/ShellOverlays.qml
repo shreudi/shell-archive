@@ -115,6 +115,7 @@ Item {
         id: systemMonitorLoader
 
         anchors.fill: parent
+        asynchronous: true
 
         sourceComponent: SystemMonitor {
             bar: root.bar
@@ -167,6 +168,8 @@ Item {
 
     MatusDestroyableLoader {
         id: hubLoader
+
+        asynchronous: true
 
         sourceComponent: Hub {}
     }

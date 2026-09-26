@@ -49,19 +49,6 @@ RowLayout {
 
     spacing: Theming.spacingMd
 
-    Timer {
-        id: prewarmTimer
-
-        interval: 200
-        running: root.isOpen
-        repeat: false
-        onTriggered: {
-            weatherLoader.active = true;
-            clockLoader.active = true;
-            notesLoader.active = true;
-        }
-    }
-
     // Vertical navigation rail
     DashboardNav {
         activeIndex: root.activeIndex

@@ -22,7 +22,6 @@ Rectangle {
 
     anchors.fill: parent
     color: "transparent"
-    clip: true
 
     Component.onCompleted: {
         MatusLogger.log(root.logTag, "Audio device list initialized (" + root.title + ")");

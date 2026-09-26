@@ -22,6 +22,7 @@ Item {
     property int currentMode: ScreenRecorder.Mode.Region
     property bool isOpen: false
     property bool closing: false
+    property bool initialized: false
 
     // --- Local State ---
     function openMode(mode) {
@@ -30,6 +31,7 @@ Item {
             return;
         }
 
+        root.initialized = true;
         closeFadeTimer.stop();
         root.closing = false;
         root.currentMode = mode;
@@ -107,9 +109,30 @@ Item {
         target: MatusOverlays
     }
 
+    Connections {
+        function onSleepRequested() {
+            root.closeInstant();
+            root.initialized = false;
+        }
+
+        function onLockRequested() {
+            root.closeInstant();
+            root.initialized = false;
+        }
+
+        function onScreenIsOffChanged() {
+            if (MatusIdleService.screenIsOff) {
+                root.closeInstant();
+                root.initialized = false;
+            }
+        }
+
+        target: MatusIdleService
+    }
+
     // Per-screen live overlay (freezeFrame: false)
     Variants {
-        model: Quickshell.screens
+        model: root.initialized ? Quickshell.screens : []
 
         AreaPickerOverlay {
             required property var modelData

@@ -219,179 +219,178 @@ WlSessionLockSurface {
             radius: Theming.radiusLockCard - root.subCardMargin
             color: Theming.withAlpha(Theming.secondaryOn, 0.45)
 
-                // Card content column
+            // Card content column
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: root.contentMargin
+                spacing: root.contentSpacing
+
+                SystemClock {
+                    id: systemClock
+
+                    precision: SystemClock.Seconds
+                }
+
+                // Clock
                 ColumnLayout {
-                    anchors.fill: parent
-                    anchors.margins: root.contentMargin
-                    spacing: root.contentSpacing
+                    Layout.alignment: Qt.AlignHCenter
+                    spacing: Theming.spacingSm
 
-                    SystemClock {
-                        id: systemClock
-
-                        precision: SystemClock.Seconds
-                    }
-
-                    // Clock
-                    ColumnLayout {
-                        Layout.alignment: Qt.AlignHCenter
-                        spacing: Theming.spacingSm
-
-                        Text {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: {
-                                var time = Qt.formatTime(systemClock.date, "hh:mm");
-                                return time.replace(":", "<span style='color:" + Theming.primary + "'>:</span>");
-                            }
-                            textFormat: Text.RichText
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Math.round(Theming.fontSizeTitle * 4)
-                            font.variableAxes: Theming.fontAxesDemiBold
-                            color: Theming.secondary
-                        }
-
-                        Text {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: Qt.formatDate(systemClock.date, "dddd, d MMMM yyyy")
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeHuge
-                            color: Theming.primary
-                        }
-                    }
-
-                    // Avatar
-                    Item {
-                        Layout.alignment: Qt.AlignHCenter
-                        width: 206
-                        height: width
-
-                        MatusMaskedImage {
-                            id: avatarImage
-
-                            anchors.fill: parent
-                            radius: width / 2
-                            color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.lockTransparency)
-                            source: MatusFaceService.faceUrl
-                            sourceSize: Qt.size(412, 412)
-                            cache: false
-                            fallbackIcon: "person"
-                            fallbackIconColor: Theming.surfaceOn
-                            fallbackIconSize: Math.round(parent.width * 0.35)
-                        }
-
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: parent.width / 2
-                            color: "transparent"
-                            border.color: Theming.primary
-                            border.width: 2
-                        }
-                    }
-
-                    // Username
                     Text {
                         Layout.alignment: Qt.AlignHCenter
-                        text: root.lockModule.userName ? root.lockModule.userName : "User"
+                        text: {
+                            var time = Qt.formatTime(systemClock.date, "hh:mm");
+                            return time.replace(":", "<span style='color:" + Theming.primary + "'>:</span>");
+                        }
+                        textFormat: Text.RichText
                         font.family: Theming.fontFamily
-                        font.pixelSize: Math.round(Theming.fontSizeNormal * 1.67)
-                        color: Theming.surfaceOn
+                        font.pixelSize: Math.round(Theming.fontSizeTitle * 4)
+                        font.variableAxes: Theming.fontAxesDemiBold
+                        color: Theming.secondary
                     }
 
-                    // Password input
-                    LockPasswordField {
+                    Text {
                         Layout.alignment: Qt.AlignHCenter
-                        Layout.preferredWidth: root.inputWidth
+                        text: Qt.formatDate(systemClock.date, "dddd, d MMMM yyyy")
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeHuge
+                        color: Theming.primary
+                    }
+                }
 
-                        buffer: root.lockModule.buffer
-                        isError: root.lockModule.isError
-                        isAuthenticating: root.lockModule.isAuthenticating
-                        onSubmitted: {
-                            root.lockModule.submitPassword();
-                            root.restoreFocus();
-                        }
+                // Avatar
+                Item {
+                    Layout.alignment: Qt.AlignHCenter
+                    width: 206
+                    height: width
+
+                    MatusMaskedImage {
+                        id: avatarImage
+
+                        anchors.fill: parent
+                        radius: width / 2
+                        color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.lockTransparency)
+                        source: MatusFaceService.faceUrl
+                        sourceSize: Qt.size(412, 412)
+                        cache: false
+                        fallbackIcon: "person"
+                        fallbackIconColor: Theming.surfaceOn
+                        fallbackIconSize: Math.round(parent.width * 0.35)
                     }
 
-                    // Power buttons
-                    Row {
-                        Layout.alignment: Qt.AlignHCenter
-                        spacing: Theming.spacingLg
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: parent.width / 2
+                        color: "transparent"
+                        border.color: Theming.primary
+                        border.width: 2
+                    }
+                }
 
-                        Repeater {
-                            model: [
-                                {
-                                    "icon": "power_settings_new",
-                                    "label": "poweroff",
-                                    "command": ["systemctl", "poweroff"],
-                                    "isError": true,
-                                    "requireHold": true
-                                },
-                                {
-                                    "icon": "restart_alt",
-                                    "label": "reboot",
-                                    "command": ["systemctl", "reboot"],
-                                    "isError": true,
-                                    "requireHold": true
-                                },
-                                {
-                                    "icon": "bedtime",
-                                    "label": "suspend",
-                                    "command": ["systemctl", "suspend"],
-                                    "isError": false,
-                                    "requireHold": false
-                                }
-                            ]
+                // Username
+                Text {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: root.lockModule.userName ? root.lockModule.userName : "User"
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Math.round(Theming.fontSizeNormal * 1.67)
+                    color: Theming.surfaceOn
+                }
 
-                            delegate: LockPowerButton {
-                                required property var modelData
+                // Password input
+                LockPasswordField {
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.preferredWidth: root.inputWidth
 
-                                iconText: modelData.icon
-                                hoverColor: modelData.isError ? Theming.error : Theming.primary
-                                requireHold: modelData.requireHold
-                                onTriggered: {
-                                    MatusLogger.log("Lock", "Executing " + modelData.label);
-                                    if (modelData.label === "suspend")
-                                        MatusIdleService.sleepRequested();
+                    buffer: root.lockModule.buffer
+                    isError: root.lockModule.isError
+                    isAuthenticating: root.lockModule.isAuthenticating
+                    onSubmitted: {
+                        root.lockModule.submitPassword();
+                        root.restoreFocus();
+                    }
+                }
 
-                                    Quickshell.execDetached(modelData.command);
-                                }
-                                onFocusRequested: root.restoreFocus()
-                                onHoldStarted: root.anyHolding = true
-                                onHoldCancelled: root.anyHolding = false
+                // Power buttons
+                Row {
+                    Layout.alignment: Qt.AlignHCenter
+                    spacing: Theming.spacingLg
+
+                    Repeater {
+                        model: [
+                            {
+                                "icon": "power_settings_new",
+                                "label": "poweroff",
+                                "command": ["systemctl", "poweroff"],
+                                "isError": true,
+                                "requireHold": true
+                            },
+                            {
+                                "icon": "restart_alt",
+                                "label": "reboot",
+                                "command": ["systemctl", "reboot"],
+                                "isError": true,
+                                "requireHold": true
+                            },
+                            {
+                                "icon": "bedtime",
+                                "label": "suspend",
+                                "command": ["systemctl", "suspend"],
+                                "isError": false,
+                                "requireHold": false
                             }
-                        }
-                    }
+                        ]
 
-                    // Hold-to-confirm hint
-                    Row {
-                        Layout.alignment: Qt.AlignHCenter
-                        spacing: Theming.spacingSm
-                        opacity: root.anyHolding ? 1 : Theming.opacityHint
+                        delegate: LockPowerButton {
+                            required property var modelData
 
-                        MatusIcon {
-                            text: "touch_app"
-                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                            font.pixelSize: Theming.fontSizeSmallie
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
+                            iconText: modelData.icon
+                            hoverColor: modelData.isError ? Theming.error : Theming.primary
+                            requireHold: modelData.requireHold
+                            onTriggered: {
+                                MatusLogger.log("Lock", "Executing " + modelData.label);
+                                if (modelData.label === "suspend")
+                                    MatusIdleService.sleepRequested();
 
-                        Text {
-                            text: root.anyHolding ? "Hold to confirm..." : "Hold destructive actions to confirm"
-                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmallie
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
-
-                        Behavior on opacity {
-                            MatusAnim {
-                                type: MatusAnim.FastEffects
+                                Quickshell.execDetached(modelData.command);
                             }
+                            onFocusRequested: root.restoreFocus()
+                            onHoldStarted: root.anyHolding = true
+                            onHoldCancelled: root.anyHolding = false
                         }
                     }
+                }
 
-                    // Bottom spacer
-                    Item {
-                        Layout.fillHeight: true
+                // Hold-to-confirm hint
+                Row {
+                    Layout.alignment: Qt.AlignHCenter
+                    spacing: Theming.spacingSm
+                    opacity: root.anyHolding ? 1 : Theming.opacityHint
+
+                    MatusIcon {
+                        text: "touch_app"
+                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                        font.pixelSize: Theming.fontSizeSmallie
+                        anchors.verticalCenter: parent.verticalCenter
                     }
+
+                    Text {
+                        text: root.anyHolding ? "Hold to confirm..." : "Hold destructive actions to confirm"
+                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeSmallie
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+
+                    Behavior on opacity {
+                        MatusAnim {
+                            type: MatusAnim.FastEffects
+                        }
+                    }
+                }
+
+                // Bottom spacer
+                Item {
+                    Layout.fillHeight: true
                 }
             }
         }

@@ -32,11 +32,13 @@ Item {
     property bool closing: false
 
     // --- Local State ---
+    property bool initialized: false
     property var lastSnipScreen: null
     property bool previewOpen: false
     property int snipEpoch: 0
 
     function openMode(mode) {
+        root.initialized = true;
         closeFadeTimer.stop();
         root.closing = false;
         root.currentMode = mode;
@@ -117,6 +119,7 @@ Item {
         }
 
         root.lastSnipScreen = targetScreen;
+        root.initialized = true;
         MatusLogger.log("Snip", "Immediate fullscreen capture on " + monName);
         Quickshell.execDetached(["paplay", "/usr/share/sounds/freedesktop/stereo/camera-shutter.oga"]);
         MatusDaemonService.send("snip_fullscreen", {
@@ -210,9 +213,33 @@ Item {
         onDismissRequested: root.dismissPreview()
     }
 
+    Connections {
+        function onSleepRequested() {
+            root.closeInstant();
+            root.previewOpen = false;
+            root.initialized = false;
+        }
+
+        function onLockRequested() {
+            root.closeInstant();
+            root.previewOpen = false;
+            root.initialized = false;
+        }
+
+        function onScreenIsOffChanged() {
+            if (MatusIdleService.screenIsOff) {
+                root.closeInstant();
+                root.previewOpen = false;
+                root.initialized = false;
+            }
+        }
+
+        target: MatusIdleService
+    }
+
     // One overlay per screen, only freezes its own monitor before mapping.
     Variants {
-        model: Quickshell.screens
+        model: root.initialized ? Quickshell.screens : []
 
         AreaPickerOverlay {
             required property var modelData
