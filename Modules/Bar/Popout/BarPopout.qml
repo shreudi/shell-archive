@@ -47,6 +47,7 @@ Item {
 
     // --- Local State ---
     property bool isPendingBarReveal: false
+    property bool popupRegistered: false
 
     // --- Background Geometry (exposed for unified shellBackground) ---
     // Connected mode applies the 1px tuck: bg slides under the bar's bottom edge
@@ -60,13 +61,27 @@ Item {
     signal closeFinished
 
     // --- Functions ---
+    function registerPopup() {
+        if (!popupRegistered) {
+            popupRegistered = true;
+            MatusOverlays.activePopups++;
+        }
+    }
+
+    function unregisterPopup() {
+        if (popupRegistered) {
+            popupRegistered = false;
+            MatusOverlays.activePopups = Math.max(0, MatusOverlays.activePopups - 1);
+        }
+    }
+
     function open() {
         if (!bar || isOpen || isPendingBarReveal)
             return;
 
         if (bar.effectiveAutoHide && bar.revealProgress < 1) {
             isPendingBarReveal = true;
-            MatusOverlays.activePopups++;
+            registerPopup();
             return;
         }
 
@@ -127,8 +142,7 @@ Item {
         popoutHost.x = Math.round(computeTargetX());
         popoutHost.y = Math.round(root.isConnected ? bar.barBottomY : (bar.barBottomY + Theming.barPadding - root.shadowMargin));
 
-        if (!popoutHost.visible)
-            MatusOverlays.activePopups++;
+        registerPopup();
 
         clickScrim.visible = true;
         popoutHost.visible = true;
@@ -145,7 +159,7 @@ Item {
     function close() {
         if (isPendingBarReveal) {
             isPendingBarReveal = false;
-            MatusOverlays.activePopups = Math.max(0, MatusOverlays.activePopups - 1);
+            unregisterPopup();
             return;
         }
         isOpen = false;
@@ -168,12 +182,16 @@ Item {
         if (popoutHost.visible) {
             popoutHost.visible = false;
             clickScrim.visible = false;
-            MatusOverlays.activePopups = Math.max(0, MatusOverlays.activePopups - 1);
+            unregisterPopup();
         }
         if (MatusOverlays.activeOverlay === root) {
             MatusOverlays.activeOverlay = null;
         }
         root.closeFinished();
+    }
+
+    Component.onDestruction: {
+        unregisterPopup();
     }
 
     anchors.fill: parent
