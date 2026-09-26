@@ -8,7 +8,7 @@ import qs.Components.Buttons
 import qs.Components.Visual
 
 // Timer view: custom duration numpad entry & quick presets in setting mode,
-// circular progress countdown with overrun support in active mode.
+// expressive thick circular progress ring with overrun support in active mode.
 Item {
     id: root
 
@@ -59,7 +59,10 @@ Item {
     // ── 1. Setting Mode (Numpad + Quick Presets) ──
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: Theming.panelPadding
+        anchors.leftMargin: Theming.panelPadding
+        anchors.rightMargin: Theming.panelPadding
+        anchors.topMargin: Theming.spacingXs
+        anchors.bottomMargin: Theming.panelPadding
         spacing: Theming.spacingSm
         visible: !root.isRunningOrPaused
 
@@ -95,7 +98,7 @@ Item {
                 delegate: MatusButton {
                     required property var modelData
 
-                    size: MatusButton.Size.XS
+                    size: MatusButton.Size.S
                     showIcon: false
                     text: modelData.label
                     onClicked: root.setPreset(modelData.sec)
@@ -114,7 +117,7 @@ Item {
                 anchors.centerIn: parent
                 text: root.inputDigits.length > 0 ? root.inputDisplay : "00h 00m 00s"
                 font.family: Theming.fontFamily
-                font.pixelSize: Math.round(24 * Theming.fontMultiplier)
+                font.pixelSize: Math.round(28 * Theming.fontMultiplier)
                 font.variableAxes: Theming.fontAxesBold
                 color: root.inputDigits.length > 0 ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                 renderType: Text.NativeRendering
@@ -134,12 +137,13 @@ Item {
                 delegate: MatusButton {
                     required property string modelData
 
-                    size: MatusButton.Size.XS
+                    size: MatusButton.Size.S
                     showIcon: modelData === "DEL"
                     iconName: modelData === "DEL" ? "backspace" : ""
                     showText: modelData !== "DEL"
                     text: modelData !== "DEL" ? modelData : ""
-                    Layout.preferredWidth: Math.round(68 * Theming.paddingMultiplier)
+                    Layout.preferredWidth: Math.round(86 * Theming.paddingMultiplier)
+                    Layout.preferredHeight: Math.round(38 * Theming.paddingMultiplier)
                     onClicked: {
                         if (modelData === "DEL")
                             root.backspace();
@@ -155,7 +159,8 @@ Item {
             readonly property bool canStart: root.parseInputToSeconds() > 0
 
             Layout.alignment: Qt.AlignHCenter
-            Layout.preferredWidth: Math.round(140 * Theming.paddingMultiplier)
+            Layout.preferredWidth: Math.round(270 * Theming.paddingMultiplier)
+            Layout.preferredHeight: Math.round(42 * Theming.paddingMultiplier)
             size: MatusButton.Size.M
             text: "Start"
             textAlignment: Text.AlignHCenter
@@ -175,36 +180,36 @@ Item {
     // ── 2. Running / Active Countdown Mode ──
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: Theming.panelPadding
-        spacing: Theming.spacingSm
+        anchors.leftMargin: Theming.panelPadding
+        anchors.rightMargin: Theming.panelPadding
+        anchors.topMargin: Theming.spacingXs
+        anchors.bottomMargin: Theming.panelPadding
+        spacing: Theming.spacingMd
         visible: root.isRunningOrPaused
 
         Item {
             Layout.fillHeight: true
         }
 
-        // Circular Progress Ring (Normal when idle/off, Wavy when running/active)
+        // Expressive Material 3 thick circular progress ring
         Item {
             Layout.alignment: Qt.AlignHCenter
-            Layout.preferredWidth: Math.round(180 * Theming.paddingMultiplier)
-            Layout.preferredHeight: Math.round(180 * Theming.paddingMultiplier)
+            Layout.preferredWidth: Math.round(230 * Theming.paddingMultiplier)
+            Layout.preferredHeight: Math.round(230 * Theming.paddingMultiplier)
 
-            MatusCircularProgress {
+            TimerRing {
                 anchors.fill: parent
-                type: MatusTimerService.active ? MatusCircularProgress.Type.Wavy : MatusCircularProgress.Type.Normal
                 value: MatusTimerService.progress
-                size: Math.round(180 * Theming.paddingMultiplier)
-                thickness: Math.round(10 * Theming.paddingMultiplier)
+                countdown: true
+                size: parent.width
+                thickness: Math.round(22 * Theming.paddingMultiplier)
                 indicatorColor: MatusTimerService.isNegative ? Theming.error : Theming.primary
-                trackColor: Theming.withAlpha(Theming.surfaceContainerHighest, 0.7)
-                showStopIndicator: true
-                frequency: 12
-                revealActive: root.isOpen
+                trackColor: Theming.withAlpha(Theming.primaryContainer, 0.45)
             }
 
             ColumnLayout {
                 anchors.centerIn: parent
-                spacing: 2
+                spacing: Theming.spacingXs
 
                 Text {
                     Layout.alignment: Qt.AlignHCenter
@@ -237,18 +242,26 @@ Item {
             spacing: Theming.spacingSm
 
             MatusButton {
-                size: MatusButton.Size.L
+                size: MatusButton.Size.M
                 showIcon: false
                 text: "+1:00"
                 textAlignment: Text.AlignHCenter
-                Layout.preferredWidth: Math.round(80 * Theming.paddingMultiplier)
+                Layout.preferredWidth: Math.round(86 * Theming.paddingMultiplier)
+                Layout.preferredHeight: Math.round(44 * Theming.paddingMultiplier)
+                customColor: Theming.surfaceContainerHigh
+                customTextColor: Theming.surfaceOn
                 onClicked: MatusTimerService.addMinute()
             }
 
             MatusButton {
-                size: MatusButton.Size.L
-                showText: false
+                size: MatusButton.Size.M
                 iconName: "stop"
+                text: "Reset"
+                textAlignment: Text.AlignHCenter
+                Layout.preferredWidth: Math.round(92 * Theming.paddingMultiplier)
+                Layout.preferredHeight: Math.round(44 * Theming.paddingMultiplier)
+                customColor: Theming.surfaceContainerHigh
+                customTextColor: Theming.surfaceOn
                 onClicked: {
                     root.inputDigits = "";
                     MatusTimerService.stop();
@@ -256,9 +269,12 @@ Item {
             }
 
             MatusButton {
-                size: MatusButton.Size.L
+                size: MatusButton.Size.M
+                iconName: MatusTimerService.active ? "pause" : "play_arrow"
                 text: MatusTimerService.active ? "Pause" : "Resume"
                 textAlignment: Text.AlignHCenter
+                Layout.preferredWidth: Math.round(118 * Theming.paddingMultiplier)
+                Layout.preferredHeight: Math.round(44 * Theming.paddingMultiplier)
                 customColor: MatusTimerService.active ? Theming.surfaceContainerHighest : Theming.primary
                 customTextColor: MatusTimerService.active ? Theming.surfaceOn : Theming.primaryOn
                 onClicked: {
