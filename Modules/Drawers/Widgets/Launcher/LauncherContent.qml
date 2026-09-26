@@ -81,7 +81,7 @@ Item {
         const targetLoader = root.activeLoader;
         targetLoader.active = true;
         modeSwitching = false;
-        if (isOpening && targetLoader.item && targetLoader.item.refresh) {
+        if (targetLoader.item && targetLoader.item.refresh) {
             // Force an instant refresh so a reused view doesn't height-jump on open.
             targetLoader.item.refresh();
         }

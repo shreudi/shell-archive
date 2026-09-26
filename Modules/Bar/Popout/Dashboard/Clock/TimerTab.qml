@@ -17,6 +17,7 @@ Item {
     property bool isOpen: false
 
     // --- Local State ---
+    property bool retained: false
     property string inputDigits: ""
     readonly property bool isRunningOrPaused: MatusTimerService.active || (MatusTimerService.remainingMs !== MatusTimerService.setSeconds * 1000 && MatusTimerService.setSeconds > 0) || MatusTimerService.overflowing
 
@@ -57,22 +58,25 @@ Item {
         MatusTimerService.start();
     }
 
-    onIsOpenChanged: {
-        if (isOpen) {
+    function syncRetain() {
+        if (isOpen && !retained) {
+            retained = true;
             MatusTimerService.retain();
-        } else {
+        } else if (!isOpen && retained) {
+            retained = false;
             MatusTimerService.release();
         }
     }
 
-    Component.onCompleted: {
-        if (isOpen)
-            MatusTimerService.retain();
-    }
+    onIsOpenChanged: syncRetain()
+
+    Component.onCompleted: syncRetain()
 
     Component.onDestruction: {
-        if (isOpen)
+        if (retained) {
+            retained = false;
             MatusTimerService.release();
+        }
     }
 
     // Slide-in from the right on open and tab switches (directional shared-axis)
