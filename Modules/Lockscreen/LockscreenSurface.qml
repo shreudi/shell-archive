@@ -170,6 +170,8 @@ WlSessionLockSurface {
                 return;
             }
             if (event.key === Qt.Key_Backspace) {
+                if (root.lockModule.isError)
+                    root.lockModule.isError = false;
                 root.lockModule.buffer = root.lockModule.buffer.slice(0, -1);
                 return;
             }
@@ -178,6 +180,8 @@ WlSessionLockSurface {
                 return;
             }
             if (event.text && event.text !== "" && event.text.length === 1) {
+                if (root.lockModule.isError)
+                    root.lockModule.isError = false;
                 root.lockModule.buffer += event.text;
             }
         }
@@ -419,7 +423,7 @@ WlSessionLockSurface {
         function onIsErrorChanged() {
             if (root.lockModule.isError) {
                 toast.show();
-                root.lockModule.clearBuffer();
+                root.lockModule.buffer = "";
                 root.restoreFocus();
             }
         }

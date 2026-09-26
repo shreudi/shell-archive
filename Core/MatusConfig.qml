@@ -39,7 +39,7 @@ Item {
         if (effectiveBlur) {
             luaScript += "hl.layer_rule({ name = 'matushell-ignore-alpha', match = { namespace = '^matushell:shell$' }, ignore_alpha = " + ignoreVal + " }); ";
         }
-        luaScript += "hl.layer_rule({ name = 'matushell-nonblur', match = { namespace = '^matushell:(reservation|wallpaper|screencorners|bgwidgets|snip)$' }, blur = false });";
+        luaScript += "hl.layer_rule({ name = 'matushell-nonblur', match = { namespace = '^matushell:(reservation|wallpaper|screencorners|bgwidgets|snip|colorpicker|snippreview)$' }, blur = false });";
         Quickshell.execDetached(["hyprctl", "eval", luaScript]);
     }
 

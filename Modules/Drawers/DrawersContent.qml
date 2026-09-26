@@ -84,6 +84,11 @@ Item {
         launcherLoader.toggle();
     }
 
+    function closeLauncher() {
+        if (launcherLoader.item)
+            launcherLoader.item.close();
+    }
+
     // To toggle a launcher command view
     function toggleCommand(name) {
         launcherLoader.toggleAs("toggleCommand", [name]);

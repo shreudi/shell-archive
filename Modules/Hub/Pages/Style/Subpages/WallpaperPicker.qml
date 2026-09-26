@@ -279,7 +279,6 @@ HubPageBase {
 
                                     anchors.fill: parent
                                     radius: Theming.radiusMd
-                                    clip: true
                                     color: Theming.surfaceContainerHigh
                                     scale: thumbHover.hovered ? 1.02 : 1.0
                                     z: thumbHover.hovered ? 1 : 0
