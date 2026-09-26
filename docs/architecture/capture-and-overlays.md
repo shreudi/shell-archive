@@ -3,10 +3,11 @@
 <!--
 Agent Navigation Card:
 - Domain: Screen Snip, Screen Recording, Loupe Color Picker, Session Lock, and Polkit Auth
-- Primary Surfaces: `matushell:snip`, `matushell:snippicker`, `matushell:snippreview`, `matushell:colorpicker`, `WlSessionLockSurface`, `matushell:cc:popup`, `matushell:powermenu`
+- Primary Surfaces: `matushell:snip`, `matushell:snippicker`, `matushell:snippreview`, `matushell:colorpicker`, `WlSessionLockSurface`, `matushell:cc:popup`, `matushell:powermenu`, `MatusFloatingWindow`
 - Primary Code Locations: `Modules/AreaPicker/`, `Modules/Lockscreen/`, `Modules/Polkit/`, `Components/Overlays/`
-- Key Symbols: `ScreenSnip`, `ScreenRecorder`, `ColorPicker`, `Lockscreen`, `PolkitDialog`, `MatusCenteredModal`
+- Key Symbols: `ScreenSnip`, `ScreenRecorder`, `ColorPicker`, `Lockscreen`, `PolkitDialogContent`, `MatusCenteredModal`, `MatusFloatingWindow`
 - Related Docs: docs/architecture/unified-shell.md, docs/backend/architecture.md, docs/ui/components.md
+- Relevant Skills: code-structure, backend-dev, frontend-design
 -->
 
 ## 1. Overview
@@ -75,24 +76,24 @@ The lockscreen is built directly against the Wayland `ext-session-lock-v1` proto
 
 ## 4. Polkit Privilege Escalation (`Modules/Polkit`)
 
-Matushell provides a built-in graphical authentication agent for system privilege escalation:
+Matushell provides a graphical authentication agent for system privilege escalation:
 
 - **Agent Host:** `Services/MatusPolkitService.qml` wraps `Quickshell.Services.Polkit.PolkitAgent`.
-- **Dialog Surface:** `PolkitDialog.qml` instantiates `MatusCenteredModal` with layer namespace `matushell:polkit`.
-- **Dialog Content:** `PolkitDialogContent.qml` displays the requesting binary name, action description, identity selector (if multiple admin accounts exist), password entry field, and error reporting.
+- **Dialog Surface:** `PolkitDialogContent.qml` embeds `MatusFloatingWindow` (a standard xdg toplevel window titled `"Authentication"`).
+- **Design Rationale:** Running as an xdg toplevel window guarantees immediate focus restoration across diverse Wayland compositors and prevents layer-surface seat grab conflicts during PAM authentication.
+- **Dialog Content:** Displays the requesting binary name, action description, identity selector (if multiple admin accounts exist), password entry field, and error reporting.
 
 ---
 
 ## 5. Centered Modals & Confirmation Popups
 
-Modal dialogs that demand strict keyboard focus and seat grabs are hosted using `Components/Overlays/MatusCenteredModal.qml`:
+Modal dialogs that demand focused keyboard interaction and seat coordination are hosted using `Components/Overlays/MatusCenteredModal.qml`:
 
 | Modal | Namespace | Behavior |
 | :--- | :--- | :--- |
 | **Power Menu** | `matushell:powermenu` | Full-screen dim overlay, hold-to-confirm power action buttons (Lock, Sleep, Logout, Reboot, Shutdown). |
 | **Confirm Popup** | `matushell:cc:popup` | Contextual confirmation popup for destructive actions (e.g. wiping clipboard history, resetting Wi-Fi networks). |
-| **Polkit Agent** | `matushell:polkit` | Authentication modal for root privileges. |
 
 ### Focus & Layer Grab Contract
-- All `MatusCenteredModal` instances set `WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive` when opened, ensuring key events do not leak to underlying windows.
+- `MatusCenteredModal` sets `WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand` when opened. (Using `Exclusive` can trigger seat grab drops on compositor runtime commits).
 - Closes on `Escape` key or clicking the dimmed backdrop outside the dialog bounds.

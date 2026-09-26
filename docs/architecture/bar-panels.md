@@ -7,6 +7,7 @@ Agent Navigation Card:
 - Primary Code Locations: `Modules/Bar/BarContent.qml`, `Modules/Bar/BarBackground.qml`, `Modules/Bar/Components/`, `Modules/Bar/Widgets/`
 - Key Symbols: `BarContent`, `BarBackground`, `MatusBarGroup`, `MatusBarChrome`, `MatusBarPillWidget`, `MatusBarIconWidget`, `MatusBarSection`
 - Related Docs: docs/architecture/bar-popouts.md, docs/architecture/unified-shell.md, docs/ui/components.md
+- Relevant Skills: code-structure, frontend-design
 -->
 
 ## 1. Overview & Geometry Modes
@@ -84,19 +85,29 @@ function getWidgetUrl(widgetId) {
 | Widget ID | Component File | Description |
 | :--- | :--- | :--- |
 | `"workspaces"` | `Widgets/Workspaces.qml` | Workspace pager supporting `"gnome"` dots and `"material"` morphing shapes |
-| `"clock"` | `Widgets/Clock.qml` | Clock with date, 12h/24h formats, material pill or Google Pixel digits |
-| `"clockTools"` | `Widgets/ClockTools.qml` | Quick status & trigger buttons for Active Alarms, Timers, and Stopwatch |
+| `"materialWorkspaces"` | `Widgets/MaterialWorkspaces.qml` | Standalone M3 shape morphing workspace pager |
+| `"clock"` | `Widgets/Clock.qml` | Clock with date, 12h/24h formats, material pill or Google Pixel digits (triggers Dashboard) |
+| `"clockTools"` | `Widgets/ClockTools.qml` | Quick status & trigger buttons for Active Alarms, Timers, and Stopwatch (triggers Dashboard tools) |
 | `"controlCenterToggle"` | `Widgets/ControlCenterToggle.qml` | Control Center toggle button with quick status indicators |
-| `"dashboardToggle"` | `Widgets/DashboardToggle.qml` | Multi-view Dashboard popout toggle |
 | `"mediaPlayer"` | `Widgets/MediaPlayer.qml` | Track title, artist, playback controls, and wave progress |
 | `"monitors"` | `Widgets/SystemMonitor.qml` | CPU, RAM, GPU, and temperature meters (ring or liquid meters) |
-| `"notes"` | `Widgets/Notes.qml` | Quick notes toggle button |
+| `"notes"` | `Widgets/Notes.qml` | Quick notes toggle button (triggers Dashboard notes view) |
 | `"powerProfileToggle"` | `Widgets/PowerProfileToggle.qml` | Power profile toggle (performance, balanced, power-saver) |
 | `"powerMenuToggle"` | `Widgets/PowerMenuToggle.qml` | Centered power modal toggle |
+| `"notificationToggle"` | `Widgets/NotificationToggle.qml` | Notification panel toggle with DND badge and unread counter |
 | `"systemTray"` | `Widgets/SystemTray.qml` | SNI system tray icons with compact collapse/expand |
-| `"weather"` | `Widgets/Weather.qml` | Temperature pill with Open-Meteo weather condition icon |
+| `"weather"` | `Widgets/Weather.qml` | Temperature pill with Open-Meteo weather condition icon (triggers Dashboard weather) |
+| `"audioVisualiser"` | `Widgets/AudioVisualiser.qml` | Compact status bar CAVA frequency visualizer pill |
+| `"colorPicker"` | `Widgets/ColorPicker.qml` | Quick-trigger button for Loupe Color Picker overlay |
+| `"idleToggle"` | `Widgets/IdleToggle.qml` | Keep-awake / Wayland idle inhibitor toggle button |
+| `"osIcon"` | `Widgets/OsIcon.qml` | Distro logo pill button (quick launcher or menu trigger) |
+| `"settingsToggle"` | `Widgets/SettingsToggle.qml` | Settings Hub window launcher |
+| `"themeToggle"` | `Widgets/ThemeToggle.qml` | Dark/light theme mode and wallpaper picker toggle |
+| `"wallpaperToggle"` | `Widgets/WallpaperToggle.qml` | Wallpaper switcher quick action |
 | `"dotSpacer"` | `Widgets/DotSpacer.qml` | Decorative dot separator |
 | `"verticalSpacer"` | `Widgets/VerticalSpacer.qml`| Flexible expanding spacer |
+
+> *Note on Dashboard:* The multi-view Dashboard popout is toggled with view arguments from `Clock.qml`, `ClockTools.qml`, `Notes.qml`, and `Weather.qml` via `MatusOverlays.toggleDashboard(tab)`.
 
 ---
 

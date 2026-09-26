@@ -4,8 +4,9 @@
 Agent Navigation Card:
 - Domain: Shell Boot Sequence, Readiness Gating, and Service Anchoring
 - Primary Code Locations: `shell.qml`, `Core/MatusOverlays.qml`, `Services/MatusStartService.qml`, `Modules/UnifiedShell/ShellWindow.qml`
-- Key Symbols: `shellReady`, `revealOpacity`, `MatusStartService`, `fallbackPalette`
+- Key Symbols: `shellReady`, `revealOpacity`, `MatusStartService`, `fallbackPalette`, `fullscreenDisabled`
 - Related Docs: docs/architecture/unified-shell.md, docs/architecture/system-services.md, docs/backend/architecture.md
+- Relevant Skills: code-structure, backend-dev
 -->
 
 ## 1. The `shellReady` Gate
@@ -27,7 +28,7 @@ readonly property bool shellReady: MatusConfig.configLoaded
 
 | Surface Type | Gating Strategy | Implementation | Purpose |
 | :--- | :--- | :--- | :--- |
-| **Unified Shell Window** (`ShellWindow.qml`) | **Opacity Gate** | `property real revealOpacity: MatusOverlays.shellReady ? 1.0 : 0.0` with `Behavior on revealOpacity` | Maps the Wayland surface immediately on frame 1 so the compositor pre-allocates layer resources, then fades content in over 250ms (`MatusMotion.durationMedium1`). |
+| **Unified Shell Window** (`ShellWindow.qml`) | **Opacity Gate** | `property real revealOpacity: MatusOverlays.shellReady && !fullscreenDisabled ? 1.0 : 0.0` with `Behavior on revealOpacity` | Maps the Wayland surface immediately on frame 1 so the compositor pre-allocates layer resources, then fades content in over 250ms (`MatusMotion.durationMedium1`). Gated on `!fullscreenDisabled` for direct scanout when fullscreen windows occupy the display. |
 | **Reservation Windows** (`ReservationWindows.qml`) | **Visible Gate** | `visible: MatusOverlays.shellReady && exclusiveZone > 0` | Keeps reservation strips unmapped until ready, preventing jarring window tiling jumps during boot. |
 
 ---

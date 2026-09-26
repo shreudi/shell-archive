@@ -6,6 +6,7 @@ Agent Navigation Card:
 - Primary Code Locations: `Core/MatusMotion.qml`, `Components/Animations/`, `Components/Shapes/`
 - Key Symbols: `MatusMotion`, `MatusAnim`, `MatusColorAnim`, `PopAnim`, `SlideAnim`, `FadeAnim`, `RevealAnim`, `ShapeSettleAnim`
 - Related Docs: docs/ui/design-tokens.md, docs/ui/components.md, docs/constraints/performance.md
+- Relevant Skills: frontend-design
 -->
 
 ## 1. The Material 3 Motion Architecture
@@ -61,14 +62,14 @@ When adding or modifying animations, choose from the motion ladder in order:
 
 ```qml
 // Standard Family (Zero Overshoot)
-MatusMotion.curveStandard         // [0.2, 0.0, 0.0, 1.0] - General transition
-MatusMotion.curveStandardDecel    // [0.0, 0.0, 0.0, 1.0] - Entering screen
-MatusMotion.curveStandardAccel    // [0.3, 0.0, 1.0, 1.0] - Leaving screen
+MatusMotion.curveStandard         // [0.2, 0, 0, 1, 1, 1] - General transition
+MatusMotion.curveStandardDecel    // [0, 0, 0, 1, 1, 1] - Entering screen
+MatusMotion.curveStandardAccel    // [0.3, 0, 1, 1, 1, 1] - Leaving screen
 
 // Emphasized Family (Expressive Spatial Curves)
-MatusMotion.curveEmphasized       // [0.2, 0.0, 0.0, 1.0]
-MatusMotion.curveEmphasizedDecel  // [0.05, 0.7, 0.1, 1.0] - Overshoot spring settle
-MatusMotion.curveEmphasizedAccel  // [0.3, 0.0, 0.8, 0.15] - Snappy exit
+MatusMotion.curveEmphasized       // [0.05, 0, 0.133, 0.06, 0.166, 0.4, 0.208, 0.82, 0.25, 1, 1, 1] (2-segment cubic spline)
+MatusMotion.curveEmphasizedDecel  // [0.05, 0.7, 0.1, 1, 1, 1] - Overshoot spring settle
+MatusMotion.curveEmphasizedAccel  // [0.3, 0, 0.8, 0.15, 1, 1] - Snappy exit
 ```
 
 ---

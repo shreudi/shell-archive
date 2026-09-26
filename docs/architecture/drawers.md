@@ -7,6 +7,7 @@ Agent Navigation Card:
 - Primary Code Locations: `Modules/Drawers/`, `Modules/Drawers/Widgets/Dock/`, `Modules/Drawers/Widgets/Launcher/`, `Services/MatusTaskbarService.qml`
 - Key Symbols: `DrawersContent`, `DrawerBackground`, `Dock`, `DockPreview`, `Launcher`, `LauncherCommands`, `MatusTaskbarService`
 - Related Docs: docs/architecture/unified-shell.md, docs/architecture/bar-panels.md, docs/backend/architecture.md
+- Relevant Skills: code-structure, frontend-design
 -->
 
 ## 1. Overview & Unified Content Surface

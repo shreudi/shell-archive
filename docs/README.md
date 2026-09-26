@@ -8,6 +8,7 @@ Agent Navigation Card:
 - UI: docs/ui/ (Design Tokens, Colour Hierarchy, Shared Components, Motion & Shapes, Advanced Masking, Font Rendering)
 - Constraints: docs/constraints/ (Performance Guidelines, Quickshell & Wayland Gotchas)
 - Shaders: Shaders/README.md
+- Relevant Skills: prime, docs-writer
 -->
 
 This directory contains the authoritative developer documentation, architecture specifications, API catalogs, and constraints for Matushell. It is structured for fast semantic navigation by AI coding agents and human developers.

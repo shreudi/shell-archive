@@ -7,6 +7,7 @@ Agent Navigation Card:
 - Primary Code Locations: `Modules/UnifiedShell/`, `Modules/Bar/`, `Modules/Drawers/`
 - Key Symbols: `ShellWindow`, `ShellMask`, `ShellBackgrounds`, `ShellOverlays`, `MatusOverlays`, `BarPopout`
 - Related Docs: docs/architecture/bar-panels.md, docs/architecture/drawers.md, docs/architecture/capture-and-overlays.md
+- Relevant Skills: code-structure, frontend-design
 -->
 
 ## 1. The Single-Surface Principle
@@ -28,6 +29,8 @@ Every primary desktop shell component — status bar, dock/launcher drawers, fra
 │  z1 ├────────────────────────────────────────────────────────────────────┤  │
 │     │ ShellBackgrounds (Single blur pass: Frame Ring + Bar + Drawers +   │  │
 │     │                   BarPopoutBackground connected shapes)            │  │
+│  z0 ├────────────────────────────────────────────────────────────────────┤  │
+│     │ Hover Sink (Full-window MouseArea preventing pointer poisoning)    │  │
 │     └────────────────────────────────────────────────────────────────────┘  │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -59,6 +62,7 @@ Inside `ShellWindow.qml`, children are stacked by z-index:
 
 | z | Layer | Screen Scope | Description |
 |---|---|---|---|
+| **0** | Hover Sink | All screens | Full-window `MouseArea` (`hoverEnabled: true`, `acceptedButtons: Qt.NoButton`) preventing pointer velocity tracker poisoning (gotchas §14). |
 | **1** | `ShellBackgrounds` | All screens | Base blurred background shapes (frame ring on all screens; bar/popout/dock shapes on primary screen). |
 | **2** | `BarContent` | Primary screen | Top status bar widgets, sections, and auto-hide hitboxes. |
 | **3** | `ShellOverlays` | Primary screen | Interactive popout panels and notification toast containers. |
@@ -100,11 +104,11 @@ Bar-anchored popouts (Control Center, Dashboard, Notifications, Media Player, Po
 | :--- | :--- | :--- | :--- |
 | **Space Reservations** | `matushell:reservation` | Persistent | Must use `ExclusionMode.Normal` to reserve tiling margins in Hyprland. |
 | **On-Screen Display** | `matushell:osd` | Transient | Ephemeral overlay with independent hide timers for volume/brightness. |
-| **Power Menu** | `matushell:powermenu` | On demand | `MatusCenteredModal` requiring exclusive keyboard seat grabs. |
+| **Power Menu** | `matushell:powermenu` | On demand | `MatusCenteredModal` requiring modal focus for power confirmation. |
 | **Confirm Popup** | `matushell:cc:popup` | On demand | `MatusCenteredModal` requiring modal focus for destructive actions. |
 | **Area Picker / Snip** | `matushell:snip`, `matushell:snippreview` | On demand | Fullscreen capture overlay and preview toast. |
 | **Color Picker Loupe** | `matushell:colorpicker` | On demand | Fullscreen GPU magnifying loupe surface. |
 | **Wallpaper & Widgets**| `matushell:wallpaper`, `matushell:bgwidgets` | Persistent | Bottom background layer surfaces (`WlrLayer.Background`). |
 | **Lockscreen** | `WlSessionLockSurface` | On lock | Secure session lock protocol surface (`ext-session-lock-v1`). |
 | **Settings Hub** | `matushell:hub` (`MatusFloatingWindow`) | Lazy / Destroy-on-close | Standard xdg toplevel window (movable, resizable, tileable). |
-| **Polkit Agent** | `matushell:polkit` (`MatusCenteredModal`) | On auth request | Privilege escalation dialog requiring exclusive keyboard grab. |
+| **Polkit Agent** | `MatusFloatingWindow` | On auth request | Standard xdg toplevel window for privilege escalation (avoids layer grab drop). |

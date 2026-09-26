@@ -8,6 +8,7 @@ Agent Navigation Card:
 - Framing: Newline-delimited JSON (`\n`), buffer limit 1MB
 - QML Interface: `Services/MatusDaemonService.qml`
 - Related Docs: docs/backend/architecture.md, docs/backend/cli-reference.md, docs/architecture/system-services.md
+- Relevant Skills: backend-dev
 -->
 
 ## 1. Protocol Architecture & Framing
@@ -135,6 +136,12 @@ Asynchronously generates a thumbnail for a wallpaper image and emits a ready sig
   }
   ```
 
+#### `ensure_source_colors` / `get_source_indexes` / `set_source_index`
+- **Ensure Source Colors:** `{"action": "ensure_source_colors", "image_path": "/path/to/wall.jpg"}`
+- **Get Source Indexes:** `{"action": "get_source_indexes", "image_path": "/path/to/wall.jpg"}`
+- **Set Source Index:** `{"action": "set_source_index", "index": 1}`
+- **Response Broadcast (`"source_indexes"`):** `{"type": "source_indexes", "image_path": "...", "indexes": [0, 1, 2], "active_index": 1}`
+
 #### `ensure_scheme_previews`
 Computes 16-color palette matrices for all standard Matugen scheme types (`expressive`, `tonal-spot`, `fruit-salad`, `rainbow`, `fidelity`, `neutral`, `vibrant`, `monochrome`).
 - **Response Broadcast (`"scheme_previews"`):**
@@ -152,6 +159,10 @@ Computes 16-color palette matrices for all standard Matugen scheme types (`expre
 ---
 
 ### 3.3 Audio Visualizer (`cava`)
+
+#### `get_cava`
+Queries current CAVA audio stream status.
+- **Request:** `{"action": "get_cava"}`
 
 #### `cava_retain` / `cava_release`
 Reference-counted lifecycle management for the underlying CAVA process. When count transitions `0 → 1`, CAVA starts; when count reaches `0`, the process is terminated.
@@ -296,8 +307,8 @@ Queries sysfs input LED states.
 
 ### 3.8 Synchronized Lyrics (`lyrics`)
 
-#### `fetch_lyrics`
-Queries LRCLIB / NetEase for synced LRC lyrics for the specified track metadata.
+#### `fetch_lyrics` / `save_lyrics_pref` / `get_lyrics_map`
+Queries LRCLIB / NetEase for synced LRC lyrics for the specified track metadata, or saves user provider preferences.
 - **Request:**
   ```json
   {
@@ -307,6 +318,8 @@ Queries LRCLIB / NetEase for synced LRC lyrics for the specified track metadata.
     "duration_sec": 230
   }
   ```
+- **Save Preference:** `{"action": "save_lyrics_pref", "title": "Starboy", "artist": "The Weeknd", "provider": "lrclib"}`
+- **Get Map:** `{"action": "get_lyrics_map"}`
 - **Response Broadcast (`"lyrics"`):**
   ```json
   {
@@ -362,6 +375,49 @@ Returns cached weather data (or forces an immediate network refresh).
     "status": "recording",
     "elapsed_sec": 42,
     "output_path": "/home/user/Videos/recording_20260926_180000.mp4"
+  }
+  ```
+
+---
+
+### 3.11 Night Light (`nightlight`)
+
+#### `get_nightlight` / `set_nightlight` / `toggle_nightlight`
+Queries or adjusts the display color temperature in Kelvin.
+- **Get:** `{"action": "get_nightlight"}`
+- **Set:** `{"action": "set_nightlight", "temperature": 4500, "enabled": true}`
+- **Toggle:** `{"action": "toggle_nightlight"}`
+- **Response Broadcast (`"nightlight"`):**
+  ```json
+  {
+    "type": "nightlight",
+    "data": {
+      "enabled": true,
+      "temperature": 4500,
+      "day_temperature": 6500,
+      "night_temperature": 4500,
+      "mode": "manual"
+    }
+  }
+  ```
+
+---
+
+### 3.12 Power Profiles (`power`)
+
+#### `get_power_profile` / `set_power_profile`
+Queries or sets the system power profile over D-Bus `net.hadess.PowerProfiles`.
+- **Get:** `{"action": "get_power_profile"}`
+- **Set:** `{"action": "set_power_profile", "profile": "performance"}`
+- **Response Broadcast (`"power"`):**
+  ```json
+  {
+    "type": "power",
+    "data": {
+      "active_profile": "balanced",
+      "profiles": ["power-saver", "balanced", "performance"],
+      "performance_inhibited": ""
+    }
   }
   ```
 

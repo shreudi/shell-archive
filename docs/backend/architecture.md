@@ -7,6 +7,7 @@ Agent Navigation Card:
 - Reference Implementations: `AvengeMedia/DankMaterialShell`, `AvengeMedia/dankgo`
 - Key Symbols: `matus`, `matus.sock`, `Server`, `Service`, `ZwlrScreencopyManagerV1`
 - Related Docs: docs/backend/ipc-protocol.md, docs/backend/cli-reference.md, docs/architecture/system-services.md
+- Relevant Skills: backend-dev, code-structure
 -->
 
 ## 1. Overview & Philosophy

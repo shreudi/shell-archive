@@ -6,6 +6,7 @@ Agent Navigation Card:
 - Primary Rule: Absolute dotted `qs.*` imports only (no `qmldir` files)
 - Key Tools: `make qml-fmt`, `make qml-lint`, `qml-lint-conventions.py`
 - Related Docs: docs/constraints/gotchas.md, docs/constraints/performance.md
+- Relevant Skills: code-structure, refactor-readability
 -->
 
 ## 1. How Quickshell's Scanner Works
@@ -61,6 +62,7 @@ import qs.Modules.Bar.Widgets as BarWidgets
 |:---|:---|:---|
 | `Modules/Bar/BarContent.qml` | `qs.Modules.Bar.Components`, `qs.Modules.Bar.Widgets as BarWidgets` | Dynamic bar widget resolution via `getWidgetUrl()` |
 | `Modules/Bar/Popout/ControlCenter/ControlCenter.qml` | `qs.Modules.Bar.Popout.ControlCenter.Details as CCDetails` | Detail panels loaded dynamically via `MatusDetailHost` |
+| `Modules/UnifiedShell/ShellOverlays.qml` | `qs.Modules.Bar.Popout.SystemTray as SystemTray` | System tray popout dynamically instantiated via loader |
 
 ---
 

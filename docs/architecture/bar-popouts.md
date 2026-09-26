@@ -7,6 +7,7 @@ Agent Navigation Card:
 - Primary Code Locations: `Modules/Bar/Popout/BarPopout.qml`, `Modules/Bar/Popout/BarPopoutBackground.qml`, `Modules/UnifiedShell/ShellOverlays.qml`
 - Key Symbols: `BarPopout`, `BarPopoutBackground`, `MatusOverlays.activeOverlay`, `isPendingBarReveal`, `MatusDetailHost`
 - Related Docs: docs/architecture/bar-panels.md, docs/architecture/unified-shell.md, docs/ui/components.md, docs/ui/motion-and-shapes.md
+- Relevant Skills: code-structure, frontend-design
 -->
 
 ## 1. Overview & Two-Part Render Contract
@@ -112,17 +113,17 @@ Expandable detail rows inside popouts (e.g. Network and Bluetooth sub-views in C
 ## 6. Popout Catalog & Specific Architectures
 
 ### 6.1 Control Center (`Modules/Bar/Popout/ControlCenter/`)
-- **Structure:** `ControlCenter.qml` with modular sections (`UserSection`, `ConnectivitySection`, `MediaSection`, `SlidersSection`, `ActionsSection`).
-- **Expandable Detail Rows:** `ControlRow` toggles inline sub-pages (`NetworkDetail`, `BluetoothDetail`) via `MatusDetailHost`.
+- **Structure:** `ControlCenter.qml` with modular sections (`UserSection.qml`, `ConnectivitySection.qml`, `MediaSection.qml`, `QuickActions.qml`, `RecordingSection.qml`).
+- **Expandable Detail Rows:** `ControlRow` toggles inline sub-pages (`NetworkDetail.qml`, `BluetoothDetail.qml`) via `MatusDetailHost`.
 - **Audio/Brightness Sliders:** Compact sliders with `suppressOsd()` integration to prevent redundant OSD popups.
 
 ### 6.2 Multi-View Dashboard (`Modules/Bar/Popout/Dashboard/`)
 - **Structure:** Tabbed navigation (`DashboardNav.qml`) switching across 4 primary domains:
-  1. **Home:** `CalendarView`, `DigitalClock`, `ProfileCard`, `VisualiserCard`.
-  2. **Clock Tools:** `AlarmView`, `TimerView`, `StopwatchView`, `PomodoroView` (live background services).
-  3. **Notes:** Markdown `NotesView` and task `TodoView`.
-  4. **Weather:** Extended hourly and 7-day forecast cards with `MatusWavyDivider`.
-- **Dynamic Size Morphing:** Animates `contentWidth` and `contentHeight` smoothly across view switches using `MatusAnim.DefaultSpatial`.
+  1. **Home:** `Home/HomeCalendar.qml`, `Home/HomeClock.qml`, `Home/HomeProfile.qml`, `Home/HomeVisualiser.qml`, `Home/HomeWeather.qml`.
+  2. **Clock Tools:** `Clock/AlarmTab.qml`, `Clock/TimerTab.qml`, `Clock/StopwatchTab.qml`, `Clock/PomodoroTab.qml` (live background services).
+  3. **Notes:** Markdown `Notes/NoteEditor.qml`, `Notes/TodoList.qml`, `Notes/NoteCard.qml`.
+  4. **Weather:** Extended forecast card (`Weather/Weather.qml`) with `MatusWavyDivider`.
+- **Dynamic Size Morphing:** `BarPopout` animates `popupWidth` and `popupHeight` dynamically via `Behavior` (`enabled: root.isOpen || root.contentSpatialProgress > 0`) using `duration: MatusMotion.durationFastSpatial` and `easing.bezierCurve: MatusMotion.curveStandard`, continuously re-anchoring horizontally via `computeTargetX()`.
 
 ### 6.3 Media Player (`Modules/Bar/Popout/MediaPlayer/`)
 - **Features:** Track title, artist, album art with disc crop shader (`discart.frag`), playback controls, GPU wave slider seek bar (`waveslider.frag`), and synchronized lyrics view (`MatusLyricsService`).

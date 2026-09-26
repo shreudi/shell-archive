@@ -8,6 +8,7 @@ Agent Navigation Card:
 - Native Quickshell Command: `quickshell -c matushell ipc call <target> <method>`
 - Key Symbols: `IpcHandler`, `ShellIpc`, `ThemeIpc`, `WallpaperIpc`, `CavaIpc`, `DndIpc`, `GamemodeIpc`, `KeepAwakeIpc`
 - Related Docs: docs/backend/cli-reference.md, docs/backend/ipc-protocol.md, docs/architecture/unified-shell.md
+- Relevant Skills: code-structure, backend-dev
 -->
 
 ## 1. Overview
@@ -42,17 +43,17 @@ Matushell exposes an IPC interface using Quickshell's native `IpcHandler` compon
 
 ## 2. Directory & Handler Map
 
-All IPC handlers live in `Modules/Ipc/` and are registered inside `ShellRoot` on startup:
+All IPC handlers live in `Modules/Ipc/`. `ShellIpc.qml` acts as the root container QML item that aggregates and instantiates all individual handlers on startup:
 
 | File | Target Name | Supported Methods | Description |
 | :--- | :--- | :--- | :--- |
-| `WallpaperIpc.qml` | `wallpaper` | `set`, `current`, `preview`, `stopPreview`, `toggle`, `enable`, `disable`, `status` | Controls wallpaper display, file paths, and live color previews |
-| `ThemeIpc.qml` | `theme` | `mode`, `scheme`, `schemes`, `toggle`, `recolor`, `status` | Controls Dark/Light mode and Material You schemes |
-| `CavaIpc.qml` | `cava` | `enable`, `disable`, `toggle`, `status` | Controls background audio visualizer rendering |
-| `DndIpc.qml` | `dnd` | `enable`, `disable`, `toggle`, `status` | Controls Do Not Disturb notification suppression |
-| `GamemodeIpc.qml` | `gamemode` | `enable`, `disable`, `toggle`, `status` | Toggles Game Mode (disables animations & blur) |
-| `KeepAwakeIpc.qml` | `keepawake`| `enable`, `disable`, `toggle`, `status` | Controls Wayland idle inhibition |
-| `ShellIpc.qml` | `shell` | `version`, `ping` | Global health check and version queries |
+| `WallpaperIpc.qml` | `wallpaper` | `apply(path)`, `set(path)`, `current()`, `preview(path)`, `stopPreview()`, `toggle()`, `enable()`, `disable()`, `setEnabled(bool)`, `status()` | Controls wallpaper display, file paths, and live theme previews |
+| `ThemeIpc.qml` | `theme` | `getMode()`, `setMode(mode)`, `toggle()`, `getSchemeType()`, `setSchemeType(type)`, `getSchemeTypes()`, `recolor()`, `status()` | Controls Dark/Light mode and Material You schemes |
+| `CavaIpc.qml` | `cava` | `enable()`, `disable()`, `toggle()`, `status()` | Controls background audio visualizer rendering |
+| `DndIpc.qml` | `dnd` | `enable()`, `disable()`, `toggle()`, `status()` | Controls Do Not Disturb notification suppression |
+| `GamemodeIpc.qml` | `gamemode` | `enable()`, `disable()`, `toggle()`, `status()` | Toggles Game Mode (disables animations & blur) |
+| `KeepAwakeIpc.qml` | `keepawake`| `enable()`, `disable()`, `toggle()`, `status()` | Controls Wayland idle inhibition |
+| `ShellIpc.qml` | *(container)*| *(hosts child handlers)* | Root container aggregating all `IpcHandler` components in `shell.qml` |
 
 ---
 

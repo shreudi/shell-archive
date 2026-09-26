@@ -6,9 +6,10 @@ Agent Navigation Card:
 - Primary Locations: `Components/`, `Modules/Bar/Components/`
 - Key Modules: `qs.Components.Animations`, `qs.Components.Buttons`, `qs.Components.Inputs`, `qs.Components.Sliders`, `qs.Components.Rows`, `qs.Components.Overlays`, `qs.Components.Shapes`, `qs.Components.Visual`
 - Related Docs: docs/ui/design-tokens.md, docs/ui/colours-hierarchy.md, docs/ui/motion-and-shapes.md
+- Relevant Skills: frontend-design, code-structure
 -->
 
-All shared components live under `Components/` and are imported via their subfolder module (e.g. `import qs.Components.Buttons`, `import qs.Components.Sliders`). They are organized into functional subfolders (`Animations/`, `Buttons/`, `Inputs/`, `Sliders/`, `Rows/`, `Overlays/`, `Osd/`, `Shapes/`, `Visual/`), each forming its own `qs.Components.<Subfolder>` module — no qmldir files, Quickshell synthesizes module names from directory paths. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
+All shared components live under `Components/` and are imported via their subfolder module (e.g. `import qs.Components.Buttons`, `import qs.Components.Sliders`). They are organized into functional subfolders (`Animations/`, `Buttons/`, `Inputs/`, `Sliders/`, `Rows/`, `Overlays/`, `Shapes/`, `Visual/`), each forming its own `qs.Components.<Subfolder>` module — no qmldir files, Quickshell synthesizes module names from directory paths. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
 
 Bar-widget shells (`MatusBarWidget` family) and the bar popout host (`BarPopout`) are module-scoped rather than shared primitives — they live under `Modules/Bar/` (see §1 and §5.1) but are documented here because every bar panel uses them.
 
@@ -295,7 +296,7 @@ Bar popout host that centralizes anchor-widget/section-aware positioning, oversh
     *   `contentRect` (alias): Direct access to the inner content `Item` for advanced cases.
 *   **Default property:** `contentData` — place your panel's root layout directly inside the `BarPopout {}` block.
 *   **Signals:** `closeRequested()`, `closeFinished()`.
-*   **Dynamic size:** `popupWidth`/`popupHeight` carry spring `Behavior`s (fast spatial, gated `enabled: isOpen`) — a popout may rebind them while open (e.g. the Dashboard switching views) and the whole geometry chain (host, wrapper, clip, slot, `BarPopoutBackground`) morphs around the new size. When `popupWidth` changes while open, the host re-runs its anchor math (`computeTargetX()`) every frame so the anchor edge stays aligned and clamped to the screen — `x` is normally computed once in `performOpen`, so this re-anchoring is the load-bearing part of the contract. `contentHeight` is deliberately NOT animated: consumers with dynamic content height (CC detail viewport) animate from *inside* and the values bubble up through plain bindings — one animation source per chain. The old per-popout `PanelWindow` sizing rule (pre-size to a session max, motion doc §2.1) no longer applies to the outer size: popouts are plain `Item`s in the unified surface, so no Wayland resize is involved.
+*   **Dynamic size:** `popupWidth`/`popupHeight` carry `Behavior`s (`duration: MatusMotion.durationFastSpatial`, `easing.bezierCurve: MatusMotion.curveStandard`, gated `enabled: root.isOpen || root.contentSpatialProgress > 0`) — a popout may rebind them while open (e.g. the Dashboard switching views) and the whole geometry chain (host, wrapper, clip, slot, `BarPopoutBackground`) morphs around the new size. When `popupWidth` changes while open, the host re-runs its anchor math (`computeTargetX()`) every frame so the anchor edge stays aligned and clamped to the screen — `x` is normally computed once in `performOpen`, so this re-anchoring is the load-bearing part of the contract. `contentHeight` is deliberately NOT animated: consumers with dynamic content height (CC detail viewport) animate from *inside* and the values bubble up through plain bindings — one animation source per chain. The old per-popout `PanelWindow` sizing rule (pre-size to a session max, motion doc §2.1) no longer applies to the outer size: popouts are plain `Item`s in the unified surface, so no Wayland resize is involved.
 *   **Connected mode:** When `connectedMode` is active the panel's top edge glues to `bar.barBottomY`; instead of scaling/translating, it animates its height (the "sliding curtain") while the content slides inside a clipped viewport. Floating bars force concave rounded corners on both sides (double rounded corners) since the connection point is inset past the bar's rounded corners. The full animation geometry is documented in [motion-and-shapes.md section 6](motion-and-shapes.md).
 *   **Overshoot handling:** When `MatusConfig.animation.overshootEnabled`, the content viewport is inflated by `overshootBuffer * 2` to absorb bounce without clipping. The buffer is sourced from `MatusMotion.panelOvershootBuffer`.
 *   **Mutual exclusion:** Opening a popout closes any other open popout via `MatusOverlays.activeOverlay` (the outgoing overlay animates closed concurrently).
@@ -487,14 +488,22 @@ Image clipped to a rounded shape via a native `ClippingRectangle` (zero FBO allo
     *   `fallbackIcon` (`string`, Default: `""`): Material Symbol shown centered while the image is absent/loading (`status !== Ready`). Styled by `fallbackIconColor` (Default: `Theming.surfaceOn`), `fallbackIconSize` (Default: `Theming.iconSize`), `fallbackIconFill` (Default: `1`).
 *   **Behavior:** Always `PreserveAspectCrop`, `asynchronous`, `smooth` + `mipmap`. Fill and anchor like a plain `Image`; set `background` via the native `ClippingRectangle` `color` (Default: `"transparent"`).
 
-### 6.11 `MatusFadeEffect` (`Components/Visual/`)
+### 6.10 `MatusConcavedRect`
+Single-silhouette concave card container (`Components/Visual/MatusConcavedRect.qml`). Composes a `ClippingRectangle` central body with concave `RoundCorner` fillets at connection joints (`TopLeft`, `TopRight`, `BottomLeft`, `BottomRight`).
+*   **Properties:** `color`, `fillets` array, `radius`, `connectLeft` / `connectRight` / `connectTop` / `connectBottom` seam bleed flags.
+*   **Usage:** Used across `BarBackground`, `DrawerBackground`, `DockPreviewBackground`, and `BarPopoutBackground` to seamlessly bridge rectangular cards into edge frame rings or status bars without anti-aliasing seams.
+
+### 6.11 `MatusScrollBar`
+Styled M3 scrollbar indicator (`Components/Visual/MatusScrollBar.qml`) with animated handle fade-in on user scrolling and custom track geometry.
+
+### 6.12 `MatusFadeEffect` (`Components/Visual/`)
 Top and bottom alpha gradient fade shader for scrollable containers. Blends viewport edge boundaries cleanly to transparent, preventing sharp clipping of scrollable list rows.
 *   **Properties:**
     *   `source`: Target Item or Flickable to apply edge fading to.
     *   `topFade` / `bottomFade` (`bool`, Default: `true`): Toggle per-edge fade effects.
     *   `fadeSize` (`real`, Default: `32`): Height of the gradient transition in pixels.
 
-### 6.12 `MatusFadeFlickable` (`Components/Visual/`)
+### 6.13 `MatusFadeFlickable` (`Components/Visual/`)
 Composite wrapper combining `Flickable` with `MatusFadeEffect` and `MatusScrollBar` into an out-of-the-box scrollable container with soft top/bottom edge fading.
 
 ---

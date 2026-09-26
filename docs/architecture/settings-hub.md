@@ -7,6 +7,7 @@ Agent Navigation Card:
 - Primary Code Locations: `Modules/Hub/`, `Modules/Hub/Pages/`, `Modules/Hub/Components/`
 - Key Singletons & Types: `HubState`, `PageRegistry`, `PageCompRegistry`, `HubPages`, `HubSidebar`
 - Related Docs: docs/architecture/unified-shell.md, docs/ui/components.md, docs/ui/design-tokens.md
+- Relevant Skills: code-structure, frontend-design
 -->
 
 ## 1. Overview & Window Contract
@@ -57,32 +58,35 @@ Tracks the active top-level category index and a LIFO stack of subpage indices:
 - `resetSubPages()`: Clears the subpage stack to return home immediately.
 
 ### 2.2 Category & Page Registry (`PageRegistry.qml`)
-Defines top-level navigation tabs, categories, icons, and labels:
-1. **Style:** Theme palettes, Matugen schemes, Wallpapers, UI scaling, Font styling.
-2. **Panels:** Status bar layout, widgets, Drawers & Dock, OSD behaviors.
-3. **Services:** Network, Bluetooth, Audio, Power Profiles, Weather, Night Light.
-4. **Background:** Background canvas widgets, Grid snapping, CAVA visualiser settings.
-5. **User / System:** User profile avatar, system identity, shortcuts, About Matushell.
+Defines the 9 top-level navigation categories, icons, and status flags:
+0. **Style & Theming** (`wip: false`): Theme palettes, Matugen schemes, Wallpapers, UI scaling, Font styling, Appearance.
+1. **Network** (`wip: true`): Wi-Fi connections, access points, Ethernet link details.
+2. **Connected Devices** (`wip: true`): Bluetooth paired devices and pairing discovery.
+3. **Audio** (`wip: true`): Input/output sinks, volume levels, application streams.
+4. **Panels** (`wip: false`): Status bar layout, widgets, Drawers & Dock, OSD behaviors, System Tray.
+5. **Services** (`wip: false`): Power Profiles, Weather, Night Light, Idle & Keep Awake, Game Mode, Screen Recording.
+6. **Plugins** (`wip: true`): Community add-ons and dynamic widgets.
+7. **Updates** (`wip: true`): Shell version and update notifications.
+8. **User Account** (`userOnly: true`): User profile avatar, system identity, shortcuts, About Matushell.
 
 ### 2.3 Component Registry (`PageCompRegistry.qml`)
-Maps numeric subpage IDs to concrete QML component paths to avoid unconditional startup compilation:
-- ID `1`: `Pages/Style/Subpages/WallpaperPicker.qml`
-- ID `2`: `Pages/Panels/Subpages/BarWidgetConfig.qml`
-- ID `3`: `Pages/Services/Subpages/BluetoothManager.qml`
-- ID `4`: `Pages/Background/Subpages/BackgroundWidgetsSettings.qml`
+Resolves category subpages loaded inside `HubStackPage` containers:
+- **Panels:** `BarSubView.qml`, `ClockSettings.qml`, `DockSettings.qml`, `TraySettings.qml`, `WorkspaceSettings.qml`, `SystemMonitorSettings.qml`, `BarWeatherSettings.qml`, `AudioVisualiserSettings.qml`.
+- **Services:** `NightLightSettings.qml`, `IdleSettings.qml`, `GamemodeSettings.qml`, `RecordingsSettings.qml`.
+- **Style:** `WallpaperPicker.qml`, `ThemeSettings.qml`, `AppearanceSettings.qml`, `BackgroundWidgetsSettings.qml`.
 
 ---
 
 ## 3. Deep Linking API
 
-Other shell components can trigger the Hub to open directly into specific subpages:
+Other shell components trigger the Hub to open directly into specific subpages by emitting signals on `MatusOverlays`:
 
 ```qml
-// Deep link into Wallpaper Picker from bar widget or shortcut
-MatusOverlays.hubWindow.toggleWallpaperPicker();
+// Deep link into Wallpaper Picker from bar widget, launcher, or shortcut
+MatusOverlays.toggleWallpaperPicker();
 
 // Deep link into Background Widget Config from canvas settings handle
-MatusOverlays.hubWindow.toggleWidgetSettings();
+MatusOverlays.toggleWidgetSettings();
 ```
 
 ---

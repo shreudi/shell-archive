@@ -4,9 +4,10 @@
 Agent Navigation Card:
 - Domain: Desktop Background Widgets, Canvas Drag Protocol, and Grid Snapping
 - Primary Surface: `matushell:bgwidgets` (WlrLayer.Background, Fullscreen, No Input Mask)
-- Primary Code Locations: `Modules/Background/BackgroundWidgets/`, `Modules/Background/BackgroundWidgets/Clock/`, `Modules/Background/BackgroundWidgets/Visualiser/`
-- Key Symbols: `BackgroundWidgets`, `BackgroundWidgetWrapper`, `WidgetGridLines`, `PixelClock`, `AnalogClock`, `DigitalClock`, `CookieClock`
+- Primary Code Locations: `Modules/Background/BackgroundWidgets/`, `Modules/Background/BackgroundWidgets/Clock/`, `Modules/Background/BackgroundWidgets/Visualiser/`, `Modules/Background/BackgroundWidgets/AtAGlance/`
+- Key Symbols: `BackgroundWidgets`, `BackgroundWidgetWrapper`, `WidgetGridLines`, `PixelClock`, `AnalogClock`, `DigitalClock`, `CookieClock`, `AtAGlance`
 - Related Docs: docs/architecture/settings-hub.md, docs/ui/components.md, docs/constraints/gotchas.md
+- Relevant Skills: code-structure, frontend-design
 -->
 
 ## 1. Overview & Canvas Architecture
@@ -62,16 +63,19 @@ Widgets use `BackgroundWidgetWrapper.qml` to handle positioning, drag handles, a
 
 ---
 
-## 4. Weather & Audio Visualizer
+## 4. Weather, At a Glance & Audio Visualizer
 
-### 4.1 Weather Card & Weather Pill (`Weather/`)
+### 4.1 At a Glance (`AtAGlance/`)
+- **`AtAGlance.qml`:** Desktop headline widget displaying time-contextual greeting, active date, and rotating status lines (battery, now playing, weather alerts, custom quotes).
+
+### 4.2 Weather Card & Weather Pill (`Weather/`)
 - **Weather Card (`Weather.qml`):** Supports three responsive size presets:
   - `1x1` (Compact temperature + glyph),
   - `1x2` (Temperature, condition text, sunrise/sunset, high/low),
   - `1x3` (Full 6-metric weather grid with humidity, UV index, wind speed, precipitation, pressure, cloud cover).
 - **Weather Pill (`WeatherPill.qml`):** Vertical stadium-shaped weather pill with 9-sided cookie shape condition icon.
 
-### 4.2 Background Visualizer (`Visualiser/`)
+### 4.3 Background Visualizer (`Visualiser/`)
 - Renders live audio frequency waveforms directly on the desktop canvas backed by `MatusCavaService`.
 - Supports wave interpolation, mirror reflection modes, and dynamic Material You theme tints.
 

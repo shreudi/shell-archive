@@ -6,6 +6,7 @@ Agent Navigation Card:
 - Categorized Topics: Wayland Layer Shell, Seat Grabs & Idle, Qt Scene Graph & FBOs, Input Regions & Masks, Hot-Reload & JSON
 - Key Symbols: `IdleMonitor`, `WlSessionLock`, `Region`, `JsonAdapter`, `MultiEffect`, `LazyLoader`
 - Related Docs: docs/constraints/performance.md, docs/architecture/unified-shell.md, docs/ui/advanced-masking.md
+- Relevant Skills: code-review, frontend-design, backend-dev
 -->
 
 This document captures critical architectural quirks, race conditions, and silent failures within Quickshell and Wayland APIs, along with proven workarounds.

@@ -5,8 +5,9 @@ Agent Navigation Card:
 - Domain: System Services, Hardware Integrations, and Backend IPC Bridges
 - Socket: `$XDG_RUNTIME_DIR/matus.sock` (fallback `/tmp/matus.sock`)
 - Primary Code Locations: `Services/`, `Core/`, `backend/internal/`
-- Key Singletons: `MatusDaemonService`, `MatusAudioService`, `MatusNetworkService`, `MatusTaskbarService`, `MatusResourceService`
-- Related Docs: docs/backend/architecture.md, docs/backend/ipc-protocol.md, docs/architecture/startup-and-boot.md
+- Key Singletons: `MatusDaemonService`, `MatusAudioService`, `MatusNetworkService`, `MatusTaskbarService`, `MatusResourceService`, `MatusStartService`
+- Related Docs: docs/backend/architecture.md, docs/backend/ipc-protocol.md, docs/backend/cli-reference.md, docs/architecture/ipc-and-cli.md, docs/architecture/startup-and-boot.md
+- Relevant Skills: code-structure, backend-dev
 -->
 
 ## 1. Integration Priority Ladder
@@ -106,6 +107,33 @@ Matushell separates system interactions across an explicit 5-tier integration la
 ### 2.17 Productivity Timers (`Alarm`, `Timer`, `Stopwatch`, `Pomodoro`)
 - **Singletons:** `MatusAlarmService`, `MatusTimerService`, `MatusStopwatchService`, `MatusPomodoroService`.
 - **Lifecycle:** Anchored in `MatusStartService.qml`; run continuously in the background even when Dashboard popout is closed.
+
+### 2.18 Display Night Light (`MatusNightLightService.qml`)
+- **Backend:** Go daemon (`internal/nightlight`) managing display color temperature in Kelvin and sunrise/sunset scheduling.
+
+### 2.19 Game Mode & Animation Suppression (`MatusGamemodeService.qml`)
+- **Backend:** Toggles Hyprland animations, blur, and decorations via `hyprctl` for maximum gaming performance.
+
+### 2.20 Idle & Keep-Awake Inhibitor (`MatusIdleService.qml`)
+- **Backend:** `Quickshell.Wayland.IdleMonitor` + `Quickshell.Wayland.IdleInhibitor`; handles screen-off, lock requests, and sleep inhibitor toggling.
+
+### 2.21 Notifications Subsystem (`MatusNotificationService.qml` & `NotifData.qml`)
+- **Backend:** `Quickshell.Services.Notifications.NotificationServer`; maintains active popup queue, dismiss timers, DND mode, and persistent notification history.
+
+### 2.22 Screen Recorder Service (`MatusRecorderService.qml`)
+- **Backend:** Go daemon (`internal/recorder`) wrapping `gpu-screen-recorder`; manages active recording state, timer, and file outputs.
+
+### 2.23 Wallpaper Management (`MatusWallpaperService.qml`)
+- **Backend:** Wallpaper discovery, dynamic carousel previews, transition animations, and Matugen auto-recolor dispatch.
+
+### 2.24 Sticky Notes & Todo Management (`MatusNotesService.qml` & `MatusTodoService.qml`)
+- **Backend:** Persistent desktop Markdown notes and checklist task data stored in JSON caches.
+
+### 2.25 External Dialog Launcher (`MatusYadService.qml`)
+- **Backend:** Launches isolated native `yad` file, font, and color pickers for user avatar configuration and wallpaper directory selection.
+
+### 2.26 Network Telemetry (Dormant — `MatusNetworkUsageService.qml`)
+- **Backend:** Historical per-interface bandwidth tracking. Kept in codebase for future network telemetry widgets.
 
 ---
 

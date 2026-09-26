@@ -6,6 +6,7 @@ Agent Navigation Card:
 - Status: Living Roadmap (Completed Milestones + Open Work Packages)
 - Primary References: AvengeMedia/DankMaterialShell, pctrade/end4-pC, caelestia-dots/shell
 - Related Docs: docs/constraints/performance.md, docs/backend/architecture.md, docs/architecture/unified-shell.md
+- Relevant Skills: prime, code-structure
 -->
 
 ## 1. Overview & Operating Directives

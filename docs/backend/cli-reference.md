@@ -7,6 +7,7 @@ Agent Navigation Card:
 - Socket: `$XDG_RUNTIME_DIR/matus.sock`
 - Shell IPC Interface: `quickshell -c matushell ipc call <target> <method>`
 - Related Docs: docs/backend/architecture.md, docs/backend/ipc-protocol.md, docs/architecture/ipc-and-cli.md
+- Relevant Skills: backend-dev
 -->
 
 ## 1. Overview
@@ -38,11 +39,12 @@ matus run [options] [-- qs-args...]
 
 ---
 
-### `matus kill`
+### `matus kill` (alias `matus stop`)
 Stops running `matus` daemon and Quickshell child processes gracefully.
 
 ```bash
 matus kill [options]
+matus stop [options]
 ```
 
 | Flag | Long Flag | Description |
@@ -51,11 +53,12 @@ matus kill [options]
 
 ---
 
-### `matus logs`
+### `matus logs` (alias `matus log`)
 Streams or views daemon logs from `~/.cache/matushell/matus.log`.
 
 ```bash
 matus logs [options]
+matus log [options]
 ```
 
 | Flag | Long Flag | Description |
@@ -68,12 +71,13 @@ matus logs [options]
 
 ---
 
-### `matus shell`
+### `matus shell` (alias `matus ipc`)
 Directly invokes Quickshell IPC handlers exported by `Modules/Ipc/`.
 
 ```bash
 matus shell                              # List registered IPC targets
 matus shell <target> <method> [args...]  # Invoke an IPC method directly
+matus ipc <target> <method> [args...]    # Alias for matus shell
 ```
 
 #### Supported Targets & Methods:
@@ -89,19 +93,20 @@ matus shell <target> <method> [args...]  # Invoke an IPC method directly
 
 ---
 
-### `matus wallpaper`
+### `matus wallpaper` (alias `matus wp`)
 Shortcut helper for managing desktop wallpapers and triggering auto-recolor.
 
 ```bash
 matus wallpaper <command> [args...]
+matus wp <command> [args...]
 ```
 
 ```bash
 matus wallpaper ~/Pictures/wall.png    # Shortcut: apply wallpaper & recolor
-matus wallpaper set /path/to/wall.jpg  # Set wallpaper and update scheme
-matus wallpaper current                # Print active wallpaper path
+matus wallpaper set /path/to/wall.jpg  # Set wallpaper and update scheme (alias: apply)
+matus wallpaper current                # Print active wallpaper path (alias: get)
 matus wallpaper preview /path/to/wall  # Live in-memory preview (no disk write)
-matus wallpaper stop-preview           # Cancel preview
+matus wallpaper stop-preview           # Cancel preview (alias: stoppreview)
 matus wallpaper toggle                 # Toggle wallpaper visibility
 matus wallpaper status                 # Print wallpaper status
 ```
@@ -128,12 +133,12 @@ matus theme status                # Print active mode and scheme
 ---
 
 ### `matus <dnd | gamemode | keepawake | cava>`
-Convenience switches for desktop state toggles.
+Convenience switches for desktop state toggles. Supports boolean aliases (`enable`/`on`/`1`/`true`, `disable`/`off`/`0`/`false`, `status`/`get`).
 
 ```bash
 matus dnd toggle          # Toggle Do Not Disturb
-matus gamemode enable     # Enable Game Mode
-matus keepawake status    # Check Keep Awake status
+matus gamemode enable     # Enable Game Mode (or matus gamemode on)
+matus keepawake status    # Check Keep Awake status (or matus keepawake get)
 matus cava toggle         # Toggle CAVA visualiser
 ```
 
