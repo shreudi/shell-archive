@@ -84,11 +84,11 @@ HubPageBase {
                             id: searchInput
 
                             Layout.fillWidth: true
-                            inputRadius: searchInput.implicitHeight / 2
-                            showUnfocusedBorder: false
+                            radius: searchInput.height / 2
+                            placeholderText: "Search wallpapers..."
+                            showUnfocusedBorder: true
                             text: root.typedQuery
-                            textInput.anchors.leftMargin: Theming.spacingLg
-                            textInput.anchors.rightMargin: root.typedQuery !== "" ? Math.round(36 * Theming.paddingMultiplier) : Theming.spacingLg
+                            rightPadding: root.typedQuery !== "" ? Math.round(36 * Theming.paddingMultiplier) : searchInput.horizontalPadding
                             onTextEdited: function (newText) {
                                 root.typedQuery = newText;
                                 searchDebounce.schedule();
@@ -101,30 +101,6 @@ HubPageBase {
                                 searchInput.text = "";
                                 root.forceActiveFocus();
                                 event.accepted = true;
-                            }
-
-                            RowLayout {
-                                anchors.fill: parent
-                                anchors.leftMargin: Theming.spacingLg
-                                anchors.rightMargin: Theming.spacingLg
-                                spacing: Theming.spacingSm
-                                visible: searchInput.text === "" && !searchInput.textInput.activeFocus
-
-                                MatusIcon {
-                                    text: "search"
-                                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                                    font.pixelSize: Theming.iconSize
-                                    Layout.alignment: Qt.AlignVCenter
-                                }
-
-                                Text {
-                                    text: "Search wallpapers..."
-                                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                                    font.family: Theming.fontFamily
-                                    font.pixelSize: Theming.fontSizeNormal
-                                    Layout.fillWidth: true
-                                    Layout.alignment: Qt.AlignVCenter
-                                }
                             }
 
                             MatusIconButton {

@@ -76,6 +76,7 @@ Item {
                 id: titleInput
 
                 Layout.fillWidth: true
+                placeholderText: "Note title…"
                 fontAxes: Theming.fontAxesMedium
                 onTextEdited: root.markDirty()
                 onAccepted: bodyArea.forceActiveFocus()
@@ -83,53 +84,74 @@ Item {
                 // BackTab stays put — backwards from the title means leaving
                 // the editor, which is not what cycling expects
                 onBacktabPressed: event => event.accepted = true
-
-                Text {
-                    anchors.left: parent.left
-                    anchors.leftMargin: Theming.spacingMd
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: titleInput.text === "" && !titleInput.textInput.activeFocus
-                    text: "Note title…"
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeNormal
-                }
             }
         }
 
-        // Body input — border-on-focus styling mirrors StyledTextInput
+        // Body input — border-on-focus styling with multiline TextEdit
         Rectangle {
+            id: bodyContainer
+
             Layout.fillWidth: true
             Layout.fillHeight: true
-            radius: Theming.radius
-            color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
+            radius: Theming.radiusSm
+            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
             border.color: bodyArea.activeFocus ? Theming.primary : Theming.outlineVariant
             border.width: bodyArea.activeFocus ? Math.max(1, Math.round(2 * Theming.paddingMultiplier)) : Math.max(1, Math.round(1 * Theming.paddingMultiplier))
 
-            TextEdit {
-                id: bodyArea
+            TapHandler {
+                cursorShape: Qt.IBeamCursor
+                onTapped: bodyArea.forceActiveFocus()
+            }
+
+            Flickable {
+                id: bodyScroll
+
+                function ensureCursorVisible() {
+                    const cursor = bodyArea.cursorRectangle;
+                    if (contentY >= cursor.y)
+                        contentY = cursor.y;
+                    else if (contentY + height <= cursor.y + cursor.height)
+                        contentY = cursor.y + cursor.height - height;
+                }
 
                 anchors.fill: parent
                 anchors.margins: Theming.spacingMd
-                color: Theming.surfaceOn
-                selectionColor: Theming.primary
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmall
-                wrapMode: TextEdit.Wrap
-                textFormat: TextEdit.PlainText
+                contentWidth: width
+                contentHeight: bodyArea.height
                 clip: true
-                // Tab/Shift+Tab cycle back to the title instead of inserting
-                Keys.onTabPressed: event => titleInput.forceActiveFocus()
-                Keys.onBacktabPressed: event => titleInput.forceActiveFocus()
-                onTextChanged: root.markDirty()
 
-                Text {
-                    anchors.top: parent.top
-                    anchors.left: parent.left
-                    visible: bodyArea.text === "" && !bodyArea.activeFocus
-                    text: "Note body…"
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                    font: bodyArea.font
+                TextEdit {
+                    id: bodyArea
+
+                    width: bodyScroll.width
+                    height: Math.max(bodyScroll.height, implicitHeight)
+                    color: Theming.surfaceOn
+                    selectionColor: Theming.withAlpha(Theming.primary, 0.4)
+                    selectedTextColor: Theming.surfaceOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSmall
+                    font.variableAxes: Theming.fontAxesRegular
+                    wrapMode: TextEdit.Wrap
+                    textFormat: TextEdit.PlainText
+                    onCursorRectangleChanged: bodyScroll.ensureCursorVisible()
+                    cursorDelegate: Rectangle {
+                        visible: bodyArea.cursorVisible
+                        color: Theming.primary
+                        radius: Theming.radiusTrack
+                        width: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
+                    }
+                    Keys.onTabPressed: event => titleInput.forceActiveFocus()
+                    Keys.onBacktabPressed: event => titleInput.forceActiveFocus()
+                    onTextChanged: root.markDirty()
+
+                    Text {
+                        anchors.top: parent.top
+                        anchors.left: parent.left
+                        visible: bodyArea.text === "" && !bodyArea.activeFocus
+                        text: "Note body…"
+                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                        font: bodyArea.font
+                    }
                 }
             }
         }

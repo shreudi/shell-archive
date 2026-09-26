@@ -3,14 +3,16 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import M3Shapes as M3
 import qs.Core
 import qs.Components.Animations
+import qs.Components.Shapes
 import qs.Components.Visual
 
-// Time-progress column for the Clock dashboard: a "Today" hero card with a
-// 24-hour segment strip and remaining-time readout on top, and a "Rhythm"
-// card with week / month / year progress rows below. Publishes its own
-// footprint — DashboardContent sizes the popout around the active view.
+// Time-progress column for the Clock dashboard:
+// - Top: Expressive day & time hero widget (capsule with vertical hour/minute +
+//   rounded card with date, big weekday, day progress percent & 24h segment strip)
+// - Bottom: Clean World Clock card with major city timezones and local times.
 ColumnLayout {
     id: root
 
@@ -18,69 +20,68 @@ ColumnLayout {
     property bool isOpen: false
 
     // --- Layout & Geometry ---
-    readonly property int stripCellWidth: Math.round(9 * Theming.paddingMultiplier)
-    readonly property int stripWidth: 24 * stripCellWidth + 23 * Theming.spacingXs
-    readonly property int columnWidth: stripWidth + Theming.panelPadding * 2
+    readonly property int columnWidth: Math.round(300 * Theming.paddingMultiplier)
+    readonly property int stripCellWidth: Math.round(5 * Theming.paddingMultiplier)
 
     // --- Time State ---
     readonly property var now: systemClock.date
     readonly property real dayFraction: (now.getHours() * 60 + now.getMinutes()) / 1440
-    // Monday-start week: (getDay() + 6) % 7 gives Mon=0 … Sun=6
-    readonly property real weekFraction: ((now.getDay() + 6) % 7 + dayFraction) / 7
-    readonly property int daysInMonth: new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
-    readonly property real monthFraction: (now.getDate() - 1 + dayFraction) / daysInMonth
-    readonly property int dayOfYear: Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(now.getFullYear(), 0, 1)) / 86400000)
-    readonly property int daysInYear: ((now.getFullYear() % 4 === 0 && now.getFullYear() % 100 !== 0) || now.getFullYear() % 400 === 0) ? 366 : 365
-    readonly property real yearFraction: (dayOfYear + dayFraction) / daysInYear
-    readonly property int minutesLeft: 1440 - now.getHours() * 60 - now.getMinutes()
-    readonly property string timeLeftText: {
-        const h = Math.floor(minutesLeft / 60);
-        const m = minutesLeft % 60;
-        if (h === 0)
-            return m + " m";
-        if (m === 0)
-            return h + " h";
-        return h + " h " + m + " m";
+    readonly property string hourStr: {
+        const is12 = /h/i.test(MatusConfig.bar.widgets.clock.format) && !/H/.test(MatusConfig.bar.widgets.clock.format);
+        const h = is12 ? (now.getHours() % 12 || 12) : now.getHours();
+        return String(h).padStart(2, "0");
     }
-    readonly property var rhythmRows: [
+    readonly property string minStr: String(now.getMinutes()).padStart(2, "0")
+
+    // --- World Cities ---
+    readonly property var worldCities: [
         {
-            "label": "This week",
-            "fraction": weekFraction,
-            "color": Theming.primary
+            "name": "New York",
+            "timeZone": "America/New_York"
         },
         {
-            "label": "This month",
-            "fraction": monthFraction,
-            "color": Theming.secondary
+            "name": "London",
+            "timeZone": "Europe/London"
         },
         {
-            "label": "This year",
-            "fraction": yearFraction,
-            "color": Theming.tertiary
+            "name": "Tokyo",
+            "timeZone": "Asia/Tokyo"
+        },
+        {
+            "name": "Sydney",
+            "timeZone": "Australia/Sydney"
         }
     ]
 
     // --- Local State ---
-    // Animated 0→1 on open — strip cells with index <= reveal * 24 are
-    // visible, producing the left-to-right fill sweep
     property real stripReveal: 0
 
     // --- Functions ---
-    // Warm-loader restart pattern (see HomeClock): reset to pre-entrance
-    // state, then start on every open
+    function getCityTime(tz) {
+        try {
+            const d = root.now ?? new Date();
+            return d.toLocaleTimeString("en-GB", {
+                timeZone: tz,
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: false
+            });
+        } catch (e) {
+            return "--:--";
+        }
+    }
+
     function resetEntrance() {
-        heroAnim.reset();
-        rhythmAnim.reset();
         stripRevealAnim.stop();
         stripReveal = 0;
     }
 
     function startEntrance() {
-        heroAnim.start();
-        rhythmAnim.start();
         stripRevealAnim.restart();
     }
 
+    implicitWidth: columnWidth
+    implicitHeight: Math.round(400 * Theming.paddingMultiplier)
     spacing: Theming.spacingMd
 
     onIsOpenChanged: {
@@ -90,8 +91,6 @@ ColumnLayout {
         Qt.callLater(startEntrance);
     }
 
-    // Safety net in case construction happens while already open (initial
-    // binding evaluation may not deliver the isOpen edge to the handler above)
     Component.onCompleted: {
         if (isOpen)
             Qt.callLater(startEntrance);
@@ -103,43 +102,209 @@ ColumnLayout {
         precision: SystemClock.Minutes
     }
 
-    // Entrance animations
-    PopAnim {
-        id: heroAnim
-
-        target: heroCard
-    }
-
-    PopAnim {
-        id: rhythmAnim
-
-        target: rhythmCard
-        delayBase: 120
-    }
-
-    SequentialAnimation {
+    NumberAnimation {
         id: stripRevealAnim
 
-        PauseAnimation {
-            duration: MatusMotion.scaledMs(180)
+        target: root
+        property: "stripReveal"
+        from: 0
+        to: 1
+        duration: MatusMotion.durationLong2
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: MatusMotion.curveStandard
+    }
+
+    // ── Top: Day & Time Expressive Hero Section ──
+    RowLayout {
+        Layout.preferredWidth: root.columnWidth
+        Layout.preferredHeight: Math.round(185 * Theming.paddingMultiplier)
+        spacing: Theming.spacingSm
+
+        // Left capsule: vertical hour & minute readout
+        Rectangle {
+            id: timePill
+
+            Layout.preferredWidth: Math.round(84 * Theming.paddingMultiplier)
+            Layout.fillHeight: true
+            radius: Theming.radiusPill
+            color: Theming.withAlpha(Theming.primaryContainer, MatusConfig.appearance.layerTransparency)
+
+            ColumnLayout {
+                id: pillReadout
+
+                anchors.centerIn: parent
+                spacing: -Theming.spacingSm
+
+                RevealAnim {
+                    target: pillReadout
+                    trigger: root.isOpen
+                    fromScale: 0.9
+                    delayBase: 60
+                }
+
+                Text {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: root.hourStr
+                    color: Theming.primaryContainerOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Math.round(42 * Theming.fontMultiplier)
+                    font.variableAxes: Theming.fontAxesBold
+                }
+
+                Text {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: root.minStr
+                    color: Theming.primaryContainerOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Math.round(42 * Theming.fontMultiplier)
+                    font.variableAxes: Theming.fontAxesBold
+                }
+            }
         }
 
-        NumberAnimation {
-            target: root
-            property: "stripReveal"
-            from: 0
-            to: 1
-            duration: MatusMotion.durationLong2
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveStandardDecel
+        // Right card: date, giant weekday, day progress percent, and 24h strip
+        Rectangle {
+            id: dayCard
+
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            radius: Theming.radiusLg
+            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: Theming.panelPadding
+                spacing: 0
+
+                // Top: Full date
+                Text {
+                    id: dateText
+
+                    Layout.alignment: Qt.AlignHCenter
+                    text: Qt.formatDate(root.now, "ddd, MMM d")
+                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeNormal
+                    font.variableAxes: Theming.fontAxesDemiBold
+
+                    transform: Translate {
+                        id: dateSlide
+                    }
+
+                    RevealAnim {
+                        target: dateText
+                        trigger: root.isOpen
+                        slide: dateSlide
+                        offset: -Math.round(24 * Theming.paddingMultiplier)
+                        delayBase: 110
+                    }
+                }
+
+                Item {
+                    Layout.fillHeight: true
+                }
+
+                // Center: Big weekday abbreviation
+                Text {
+                    id: weekdayText
+
+                    Layout.alignment: Qt.AlignHCenter
+                    text: Qt.formatDate(root.now, "ddd").toUpperCase()
+                    color: Theming.primary
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Math.round(48 * Theming.fontMultiplier)
+                    font.variableAxes: Theming.fontAxesBold
+
+                    RevealAnim {
+                        target: weekdayText
+                        trigger: root.isOpen
+                        fromScale: 0.9
+                        delayBase: 140
+                    }
+                }
+
+                Item {
+                    Layout.fillHeight: true
+                }
+
+                // Bottom: Day percentage + 24-hour strip grouped at bottom
+                ColumnLayout {
+                    id: progressGroup
+
+                    Layout.fillWidth: true
+                    Layout.alignment: Qt.AlignHCenter
+                    spacing: Theming.spacingSm
+
+                    RevealAnim {
+                        target: progressGroup
+                        trigger: root.isOpen
+                        delayBase: 170
+                    }
+
+                    Text {
+                        Layout.alignment: Qt.AlignHCenter
+                        text: Math.round(root.dayFraction * 100) + "%"
+                        color: Theming.withAlpha(Theming.surfaceOn, 0.75)
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeNormal
+                        font.variableAxes: Theming.fontAxesBold
+                    }
+
+                    // 24-hour segment strip
+                    RowLayout {
+                        Layout.alignment: Qt.AlignHCenter
+                        spacing: Theming.spacingXs
+
+                        Repeater {
+                            model: 24
+
+                            delegate: Rectangle {
+                                id: stripCell
+
+                                required property int index
+
+                                readonly property bool isPast: index < root.now.getHours()
+                                readonly property bool isNow: index === root.now.getHours()
+
+                                Layout.preferredWidth: root.stripCellWidth
+                                Layout.preferredHeight: Math.round(6 * Theming.paddingMultiplier)
+                                radius: height / 2
+                                color: isNow ? Theming.tertiary : isPast ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)
+                                opacity: (index + 1) <= Math.ceil(root.stripReveal * 24) ? 1 : 0
+
+                                SequentialAnimation on scale {
+                                    running: root.isOpen && stripCell.isNow
+                                    loops: Animation.Infinite
+                                    alwaysRunToEnd: true
+
+                                    NumberAnimation {
+                                        to: 1.35
+                                        duration: MatusMotion.durationMedium2
+                                        easing.type: Easing.BezierSpline
+                                        easing.bezierCurve: MatusMotion.curveStandard
+                                    }
+
+                                    NumberAnimation {
+                                        to: 1
+                                        duration: MatusMotion.durationMedium2
+                                        easing.type: Easing.BezierSpline
+                                        easing.bezierCurve: MatusMotion.curveStandard
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 
-    // Top Today hero card: percent elapsed + 24-hour strip + time-left footer
+    // ── Bottom: World Clock Card ──
     Rectangle {
-        id: heroCard
+        id: worldClockCard
 
         Layout.preferredWidth: root.columnWidth
+        Layout.preferredHeight: Math.round(203 * Theming.paddingMultiplier)
         Layout.fillHeight: true
         radius: Theming.radiusLg
         color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
@@ -147,170 +312,68 @@ ColumnLayout {
         ColumnLayout {
             anchors.fill: parent
             anchors.margins: Theming.panelPadding
-            spacing: Theming.spacing
+            spacing: Theming.spacingSm
 
-            // Header: today icon + title + big percent elapsed
+            // Header: Title + M3 decorative cookie badge
             RowLayout {
+                id: clockHeader
+
                 Layout.fillWidth: true
                 spacing: Theming.spacingSm
 
-                Rectangle {
-                    implicitWidth: Theming.iconCircleSize
-                    implicitHeight: Theming.iconCircleSize
-                    radius: width / 2
-                    color: Theming.primaryContainer
+                transform: Translate {
+                    id: headerSlide
+                }
+
+                RevealAnim {
+                    target: clockHeader
+                    trigger: root.isOpen
+                    slide: headerSlide
+                    offset: -Math.round(24 * Theming.paddingMultiplier)
+                    delayBase: 190
+                }
+
+                Text {
+                    text: "World Clock"
+                    color: Theming.surfaceOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeLarge
+                    font.variableAxes: Theming.fontAxesBold
+                }
+
+                Item {
+                    Layout.fillWidth: true
+                }
+
+                Item {
+                    implicitWidth: Math.round(28 * Theming.paddingMultiplier)
+                    implicitHeight: Math.round(28 * Theming.paddingMultiplier)
+
+                    MaterialShape {
+                        anchors.fill: parent
+                        shape: MaterialShape.Shape.Cookie9Sided
+                        color: Theming.primaryContainer
+                    }
 
                     MatusIcon {
                         anchors.centerIn: parent
-                        text: "today"
+                        text: "add"
                         color: Theming.primaryContainerOn
                         font.pixelSize: Theming.iconSizeSm
                     }
                 }
-
-                Text {
-                    text: "Today"
-                    color: Theming.surfaceOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeNormal
-                    font.variableAxes: Theming.fontAxesDemiBold
-                }
-
-                Item {
-                    Layout.fillWidth: true
-                }
-
-                Text {
-                    text: Math.round(root.dayFraction * 100) + "%"
-                    color: Theming.primary
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeDisplay
-                    font.variableAxes: Theming.fontAxesBold
-                }
             }
 
             Item {
                 Layout.fillHeight: true
             }
 
-            // 24-hour segment strip: past hours fill in, the current hour
-            // pulses, future hours stay faint
-            RowLayout {
-                Layout.alignment: Qt.AlignHCenter
-                spacing: Theming.spacingXs
-
-                Repeater {
-                    model: 24
-
-                    delegate: Rectangle {
-                        id: stripCell
-
-                        required property int index
-
-                        readonly property bool isPast: index < root.now.getHours()
-                        readonly property bool isNow: index === root.now.getHours()
-
-                        Layout.preferredWidth: root.stripCellWidth
-                        Layout.preferredHeight: Math.round(14 * Theming.paddingMultiplier)
-                        radius: height / 2
-                        color: isNow ? Theming.tertiary : isPast ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)
-                        opacity: index <= root.stripReveal * 24 ? 1 : 0
-
-                        // Gentle heartbeat on the current hour
-                        SequentialAnimation on scale {
-                            running: root.isOpen && stripCell.isNow
-                            loops: Animation.Infinite
-                            alwaysRunToEnd: true
-
-                            NumberAnimation {
-                                to: 1.3
-                                duration: MatusMotion.durationMedium2
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: MatusMotion.curveStandard
-                            }
-
-                            NumberAnimation {
-                                to: 1
-                                duration: MatusMotion.durationMedium2
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: MatusMotion.curveStandard
-                            }
-                        }
-                    }
-                }
-            }
-
-            Item {
-                Layout.fillHeight: true
-            }
-
-            // Footer: remaining time readout
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: Theming.spacingSm
-
-                MatusIcon {
-                    text: "schedule"
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                    font.pixelSize: Theming.iconSizeSm
-                }
-
-                Text {
-                    Layout.fillWidth: true
-                    text: root.timeLeftText + " of today left"
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallie
-                }
-            }
-        }
-    }
-
-    // Bottom Rhythm card: week / month / year progress rows
-    Rectangle {
-        id: rhythmCard
-
-        Layout.preferredWidth: root.columnWidth
-        radius: Theming.radiusLg
-        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
-        implicitHeight: rhythmInner.implicitHeight + Theming.panelPadding * 2
-
-        ColumnLayout {
-            id: rhythmInner
-
-            anchors.fill: parent
-            anchors.margins: Theming.panelPadding
-            spacing: Theming.spacingMd
-
-            // Card header
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: Theming.spacingSm
-
-                MatusIcon {
-                    text: "waves"
-                    color: Theming.primary
-                    font.pixelSize: Theming.iconSizeSm
-                }
-
-                Text {
-                    text: "Rhythm"
-                    color: Theming.surfaceOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmall
-                    font.variableAxes: Theming.fontAxesDemiBold
-                }
-
-                Item {
-                    Layout.fillWidth: true
-                }
-            }
-
+            // City rows with dividers
             Repeater {
-                model: root.rhythmRows
+                model: root.worldCities
 
                 delegate: ColumnLayout {
-                    id: rhythmRow
+                    id: cityCol
 
                     required property int index
                     required property var modelData
@@ -318,15 +381,26 @@ ColumnLayout {
                     Layout.fillWidth: true
                     spacing: Theming.spacingSm
 
-                    // Label + percent
+                    transform: Translate {
+                        id: citySlide
+                    }
+
+                    RevealAnim {
+                        target: cityCol
+                        trigger: root.isOpen
+                        slide: citySlide
+                        offset: -Math.round(24 * Theming.paddingMultiplier)
+                        delayBase: 230 + cityCol.index * 45
+                    }
+
                     RowLayout {
                         Layout.fillWidth: true
 
                         Text {
-                            text: rhythmRow.modelData.label
+                            text: cityCol.modelData.name
                             color: Theming.surfaceOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmallie
+                            font.pixelSize: Theming.fontSizeSmall
                             font.variableAxes: Theming.fontAxesMedium
                         }
 
@@ -335,20 +409,25 @@ ColumnLayout {
                         }
 
                         Text {
-                            text: Math.round(rhythmRow.modelData.fraction * 100) + "%"
-                            color: rhythmRow.modelData.color
+                            text: root.getCityTime(cityCol.modelData.timeZone)
+                            color: Theming.surfaceOn
                             font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmallie
-                            font.variableAxes: Theming.fontAxesDemiBold
+                            font.pixelSize: Theming.fontSizeSmall
+                            font.variableAxes: Theming.fontAxesBold
                         }
                     }
 
-                    MatusProgressIndicator {
+                    Rectangle {
                         Layout.fillWidth: true
-                        progress: rhythmRow.modelData.fraction
-                        progressColor: rhythmRow.modelData.color
+                        Layout.preferredHeight: 1
+                        visible: cityCol.index < root.worldCities.length - 1
+                        color: Theming.withAlpha(Theming.outlineVariant, 0.15)
                     }
                 }
+            }
+
+            Item {
+                Layout.fillHeight: true
             }
         }
     }

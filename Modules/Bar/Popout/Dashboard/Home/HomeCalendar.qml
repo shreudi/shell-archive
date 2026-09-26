@@ -25,6 +25,7 @@ Item {
     readonly property int gridSpacing: Theming.spacingSm
     readonly property int cellSize: Math.round(35 * Theming.paddingMultiplier)
     readonly property int gridWidth: 7 * cellSize + 6 * gridSpacing
+    readonly property real switchSlideDistance: Math.round(28 * Theming.paddingMultiplier)
     readonly property var weekDayLabels: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
     readonly property var viewingDate: CalendarLayout.getDateInXMonthsTime(monthShift, systemClock.date)
     readonly property var calendarLayout: CalendarLayout.getCalendarLayout(viewingDate, monthShift === 0, systemClock.date)
@@ -37,7 +38,17 @@ Item {
 
     // --- Functions ---
     function shiftMonth(delta) {
+        if (delta === 0)
+            return;
         monthShift += delta;
+        // Directional shared-axis: swapped content settles in from the travel direction
+        const offset = delta > 0 ? switchSlideDistance : -switchSlideDistance;
+        titleSwitchAnim.offset = offset;
+        gridSwitchAnim.offset = offset;
+        titleSwitchAnim.reset();
+        titleSwitchAnim.start();
+        gridSwitchAnim.reset();
+        gridSwitchAnim.start();
     }
 
     // Reset the title to its pre-entrance state — the warm loader keeps this
@@ -127,7 +138,7 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.monthShift = 0
+                    onClicked: root.shiftMonth(-root.monthShift)
                 }
 
                 SlideAnim {
@@ -137,6 +148,14 @@ Item {
                     slide: titleTranslate
                     offset: Math.round(20 * Theming.fontMultiplier)
                     delayBase: 220
+                }
+
+                // Month-switch replay over the same translate — delay-free, direction set by shiftMonth
+                SlideAnim {
+                    id: titleSwitchAnim
+
+                    target: titleButton
+                    slide: titleTranslate
                 }
             }
 
@@ -181,6 +200,12 @@ Item {
 
         // Month grid — always 6 rows; trailing out-of-month days render faded
         ColumnLayout {
+            id: monthGrid
+
+            transform: Translate {
+                id: gridTranslate
+            }
+
             spacing: root.gridSpacing
             Layout.alignment: Qt.AlignHCenter
 
@@ -216,6 +241,14 @@ Item {
                         }
                     }
                 }
+            }
+
+            // Month-switch replay: grid fades + settles after the title
+            SlideAnim {
+                id: gridSwitchAnim
+
+                target: monthGrid
+                slide: gridTranslate
             }
         }
     }

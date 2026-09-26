@@ -41,6 +41,10 @@ Rectangle {
             shape: MaterialShape.Shape.VerySunny
         },
         {
+            icon: "music_note",
+            shape: MaterialShape.Shape.Bun
+        },
+        {
             icon: "timer",
             shape: MaterialShape.Shape.Arch
         },
@@ -48,10 +52,6 @@ Rectangle {
             icon: "edit_note",
             shape: MaterialShape.Shape.Gem
         },
-        {
-            icon: "translate",
-            shape: MaterialShape.Shape.Flower
-        }
     ]
 
     // --- Signals ---

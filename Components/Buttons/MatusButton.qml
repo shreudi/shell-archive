@@ -108,6 +108,7 @@ Rectangle {
 
     property real buttonHeight: root._sizeHeight
     property real iconSize: root._sizeIconSize
+    property bool ready: false
     readonly property real contentWidth: contentRow.implicitWidth + Theming.spacingLg * 2
     readonly property real _stateOpacity: ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
     readonly property real _targetRadius: {
@@ -130,6 +131,8 @@ Rectangle {
     bottomRightRadius: root._targetRadius
     color: root.customColor !== null ? root.customColor : (root.active ? Theming.primary : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency))
     opacity: root.enabled ? 1 : Theming.opacityDisabled
+
+    Component.onCompleted: Qt.callLater(() => ready = true)
 
     Rectangle {
         anchors.fill: parent
@@ -164,6 +167,13 @@ Rectangle {
         z: 1
 
         Item {
+            id: leftSpacer
+
+            Layout.fillWidth: true
+            visible: root.textAlignment === Text.AlignHCenter || root.textAlignment === Text.AlignRight || (!root.showText || root.text === "")
+        }
+
+        Item {
             id: iconContainer
 
             visible: root.showIcon && root.iconName !== ""
@@ -181,17 +191,24 @@ Rectangle {
         }
 
         Text {
+            id: labelText
+
             visible: root.showText && root.text !== ""
             text: root.text
             color: root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryOn : Theming.surfaceOn)
             font.family: Theming.fontFamily
             font.pixelSize: root._sizeFontSize
             font.variableAxes: Theming.fontAxesDemiBold
-            Layout.fillWidth: true
             Layout.fillHeight: true
             elide: Text.ElideRight
-            horizontalAlignment: root.textAlignment
             verticalAlignment: Text.AlignVCenter
+        }
+
+        Item {
+            id: rightSpacer
+
+            Layout.fillWidth: true
+            visible: root.textAlignment === Text.AlignHCenter || root.textAlignment === Text.AlignLeft || (!root.showText || root.text === "")
         }
     }
 
@@ -233,6 +250,8 @@ Rectangle {
 
     // Width morphs are utilitarian layout shifts — standard family, no bounce.
     Behavior on implicitWidth {
+        enabled: root.ready
+
         MatusAnim {
             type: MatusAnim.StandardSmall
         }

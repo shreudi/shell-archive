@@ -37,6 +37,11 @@ Column {
             "icon": "schedule"
         },
         {
+            "id": "clockTools",
+            "name": "Clock Tools",
+            "icon": "timer"
+        },
+        {
             "id": "workspaces",
             "name": "Workspaces",
             "icon": "apps"

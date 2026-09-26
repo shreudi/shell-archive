@@ -32,6 +32,8 @@ Item {
     property real gap: 4
     property real gapAngle: gap
     property real startAngle: -90
+    property bool countdown: false
+    property int animationType: MatusAnim.FastSpatial
 
     // --- Wavy Properties ---
     property int frequency: 8
@@ -41,6 +43,7 @@ Item {
     property bool animated: true
 
     // --- Geometry & Calculations ---
+    readonly property real effectiveStartAngle: countdown ? (startAngle + (360 - _sweepAngle)) : startAngle
     readonly property real _radius: (type === MatusCircularProgress.Type.Wavy) ? (size - thickness) / 2 - amplitude : (size - thickness) / 2
     readonly property real _cx: size / 2
     readonly property real _cy: size / 2
@@ -118,7 +121,7 @@ Item {
                 centerY: root._cy
                 radiusX: root._radius
                 radiusY: root._radius
-                startAngle: root.startAngle + root.gapAngle
+                startAngle: root.effectiveStartAngle + root.gapAngle
                 sweepAngle: Math.max(0, root._sweepAngle - root.gapAngle * 2)
             }
         }
@@ -136,7 +139,7 @@ Item {
                 centerY: root._cy
                 radiusX: root._radius
                 radiusY: root._radius
-                startAngle: root.startAngle + root._sweepAngle + root.gapAngle
+                startAngle: (root.countdown ? root.startAngle : (root.startAngle + root._sweepAngle)) + root.gapAngle
                 sweepAngle: Math.max(0, 360 - root._sweepAngle - root.gapAngle * 2)
             }
         }
@@ -181,7 +184,7 @@ Item {
         property real itemHeight: height
         property real thickness: root.thickness
         property real radius: root._radius
-        property real startAngle: (root.startAngle * Math.PI) / 180
+        property real startAngle: (root.effectiveStartAngle * Math.PI) / 180
         property real sweepAngle: (root._sweepAngle * Math.PI) / 180
         property real gapAngle: (root.gapAngle * Math.PI) / 180
         property real amplitude: root.amplitude
@@ -225,7 +228,7 @@ Item {
         enabled: !indeterminate
 
         MatusAnim {
-            type: MatusAnim.FastSpatial
+            type: root.animationType
         }
     }
 

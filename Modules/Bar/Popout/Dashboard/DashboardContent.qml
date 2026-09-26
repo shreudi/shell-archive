@@ -24,13 +24,7 @@ RowLayout {
 
     // --- Local State ---
     property int activeIndex: 0
-    // Views in nav order (must match DashboardNav icons): home is direct
-    // content, the rest are lazy warm loaders. Loaders must stay synchronous
-    // (no asynchronous: true): activeView's item ?? fallback assumes same-turn
-    // incubation — async incubation would report the loader's zero footprint
-    // and morph the popup toward a nav-only width for several frames.
-    readonly property var views: [homeView, eventsLoader, clockLoader, notesLoader, translateLoader]
-    // Active view item — loaders expose their loaded item, home exposes itself
+    readonly property var views: [homeView, weatherLoader, musicLoader, clockLoader, notesLoader]
     readonly property Item activeView: views[activeIndex].item ?? views[activeIndex]
 
     // --- Functions ---
@@ -65,7 +59,6 @@ RowLayout {
         implicitWidth: root.activeView ? root.activeView.implicitWidth : 0
         implicitHeight: root.activeView ? root.activeView.implicitHeight : 0
 
-        // Home view: card grid + calendar column (always warm)
         DashboardHome {
             id: homeView
 
@@ -81,7 +74,7 @@ RowLayout {
         }
 
         MatusDestroyableLoader {
-            id: eventsLoader
+            id: weatherLoader
 
             retainOnClose: true
             width: item ? item.implicitWidth : 0
@@ -99,7 +92,7 @@ RowLayout {
         }
 
         MatusDestroyableLoader {
-            id: clockLoader
+            id: musicLoader
 
             retainOnClose: true
             width: item ? item.implicitWidth : 0
@@ -107,9 +100,11 @@ RowLayout {
             opacity: root.activeIndex === 2 ? 1 : 0
             visible: opacity > 0.01
 
-            sourceComponent: DashboardClock {
-                isOpen: root.isOpen && root.activeIndex === 2
-                bar: root.bar
+            sourceComponent: DashboardPlaceholder {
+                icon: "music_note"
+                title: "Music"
+                baseWidth: 320
+                baseHeight: 280
             }
 
             Behavior on opacity {
@@ -117,9 +112,8 @@ RowLayout {
             }
         }
 
-        // Notes + checklist view
         MatusDestroyableLoader {
-            id: notesLoader
+            id: clockLoader
 
             retainOnClose: true
             width: item ? item.implicitWidth : 0
@@ -127,7 +121,7 @@ RowLayout {
             opacity: root.activeIndex === 3 ? 1 : 0
             visible: opacity > 0.01
 
-            sourceComponent: DashboardNotes {
+            sourceComponent: DashboardClock {
                 isOpen: root.isOpen && root.activeIndex === 3
                 bar: root.bar
             }
@@ -138,7 +132,7 @@ RowLayout {
         }
 
         MatusDestroyableLoader {
-            id: translateLoader
+            id: notesLoader
 
             retainOnClose: true
             width: item ? item.implicitWidth : 0
@@ -146,11 +140,9 @@ RowLayout {
             opacity: root.activeIndex === 4 ? 1 : 0
             visible: opacity > 0.01
 
-            sourceComponent: DashboardPlaceholder {
-                icon: "translate"
-                title: "Translate"
-                baseWidth: 320
-                baseHeight: 280
+            sourceComponent: DashboardNotes {
+                isOpen: root.isOpen && root.activeIndex === 4
+                bar: root.bar
             }
 
             Behavior on opacity {

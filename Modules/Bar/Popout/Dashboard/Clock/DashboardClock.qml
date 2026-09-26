@@ -4,10 +4,10 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 
-// Full Clock dashboard page: Pomodoro / Stopwatch / Timer / Alarm productivity
-// suite on the left, time-progress column (Today hero + Rhythm rows) on the
-// right. Publishes its own footprint — DashboardContent sizes the popout
-// around the active view.
+// Full Clock dashboard page: clock face + Today hero progress column on the
+// left, Pomodoro / Stopwatch / Timer / Alarm productivity suite on the right.
+// Publishes its own footprint — DashboardContent sizes the popout around the
+// active view.
 RowLayout {
     id: root
 
@@ -17,14 +17,24 @@ RowLayout {
 
     // --- Layout & Geometry ---
     readonly property int progressWidth: progressCol.implicitWidth
-    readonly property int toolsWidth: Math.round(430 * Theming.paddingMultiplier)
+    readonly property int toolsWidth: Math.round(400 * Theming.paddingMultiplier)
     readonly property int totalHeight: Math.max(toolsCol.implicitHeight, progressCol.implicitHeight)
 
     implicitWidth: progressWidth + Theming.spacingMd + toolsWidth
     implicitHeight: totalHeight
     spacing: Theming.spacingMd
 
-    // Left column: Pomodoro / Stopwatch / Timer / Alarm tools card
+    // Left column: Today hero card + week/month/year rhythm rows
+    ClockProgress {
+        id: progressCol
+
+        Layout.preferredWidth: root.progressWidth
+        Layout.preferredHeight: root.totalHeight
+        Layout.fillHeight: true
+        isOpen: root.isOpen
+    }
+
+    // Right column: Pomodoro / Stopwatch / Timer / Alarm tools card
     ClockTools {
         id: toolsCol
 
@@ -33,15 +43,5 @@ RowLayout {
         Layout.fillHeight: true
         isOpen: root.isOpen
         bar: root.bar
-    }
-
-    // Right column: Today hero card + week/month/year rhythm rows
-    ClockProgress {
-        id: progressCol
-
-        Layout.preferredWidth: root.progressWidth
-        Layout.preferredHeight: root.totalHeight
-        Layout.fillHeight: true
-        isOpen: root.isOpen
     }
 }

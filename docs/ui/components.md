@@ -1,5 +1,5 @@
 # Shared Components API Reference
-`Keywords: MatusBarChrome, MatusBarGroup, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusFabMenu, MatusResetButton, MatusConnectedRow, ControlRow, QuickActionButton, ColorPaletteGrid, MatusColorSwatch, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusConnectedRect, MatusToggleRow, MatusStepperRow, MatusStepper, MatusWaveSlider, StyledTextInput, MatusSpinner, MaterialLoadingIndicator, MatusLoadingIndicator, MatusProgressIndicator, MatusDivider, MatusWavyDivider, MatusMaskedImage, MatusConcavedRect, MatusDetailHost, MatusConfirmPopup, MatusDestroyableLoader, BarPopout, BarPopoutBackground, MatusCenteredModal, MatusFloatingWindow, RoundCorner, MatusRipple, MatusCircularProgress, MatusOverlays, MaterialShape, MaterialWatermark, M3Shapes, qt6-m3shapes-git, M3 shapes, shape morph, PopAnim, SlideAnim, ShapeSettleAnim, FadeAnim, entrance animation, stagger, entrance preset, spacing jump, positioner slot drop, zero-height child, anti-snap floor, trailing slack, API`
+`Keywords: MatusBarChrome, MatusBarGroup, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusFabMenu, MatusResetButton, MatusConnectedRow, ControlRow, QuickActionButton, ColorPaletteGrid, MatusColorSwatch, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusConnectedRect, MatusToggleRow, MatusStepperRow, MatusStepper, MatusWaveSlider, StyledTextInput, MatusSpinner, MaterialLoadingIndicator, MatusLoadingIndicator, MatusProgressIndicator, MatusDivider, MatusWavyDivider, MatusMaskedImage, MatusConcavedRect, MatusDetailHost, MatusConfirmPopup, MatusDestroyableLoader, BarPopout, BarPopoutBackground, MatusCenteredModal, MatusFloatingWindow, RoundCorner, MatusRipple, MatusCircularProgress, MatusOverlays, MaterialShape, MaterialWatermark, M3Shapes, qt6-m3shapes-git, M3 shapes, shape morph, PopAnim, SlideAnim, ShapeSettleAnim, FadeAnim, RevealAnim, entrance animation, stagger, entrance preset, trigger-driven entrance, tab switch animation, spacing jump, positioner slot drop, zero-height child, anti-snap floor, trailing slack, API`
 
 All shared components live under `Components/` and are imported via their subfolder module (e.g. `import qs.Components.Buttons`, `import qs.Components.Sliders`). They are organized into functional subfolders (`Animations/`, `Buttons/`, `Inputs/`, `Sliders/`, `Rows/`, `Overlays/`, `Osd/`, `Shapes/`, `Visual/`), each forming its own `qs.Components.<Subfolder>` module — no qmldir files, Quickshell synthesizes module names from directory paths. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
 
@@ -246,7 +246,7 @@ Toggle + expandable detail row used by the Control Center for the network/blueto
 *   **Signals:** `toggleClicked()`, `iconClicked()`, `expandClicked()`, `mainClicked()` (fired on header click when not `expandable`).
 
 ### 4.4 `StyledTextInput` (`Components/Inputs/`)
-Standalone styled text input with border-on-focus styling — the input primitive used by `MatusTextInputRow` and `MatusConfirmPopup`.
+Standalone styled text input with M3 outlined floating-label styling and cursor navigation — the single-line input primitive used by `MatusTextInputRow` and `MatusConfirmPopup`. Vertically centers its text by default; `alignTop: true` top-aligns single-line text within taller cells. Multi-line text editors (e.g. note body) require QtQuick `TextEdit`.
 
 ### 4.5 `MatusStepper` (`Components/Inputs/`)
 Value stepper input control: `[−] value [+]` pill.
@@ -612,6 +612,11 @@ M3 shape settle: a long expressive scale spring paired with a rotation decel (~1
 ### 8.4 `FadeAnim`
 Opacity-only fade-in (slow effects) — the lightest entrance, for secondary text.
 *   **Properties:** `target` (`Item`), `delayBase` (`int`, Default: `0`).
+
+### 8.5 `RevealAnim`
+Trigger-driven reveal: replays fade (slow effects) + scale settle (fast spatial) + optional `Translate` slide every time `trigger` flips true, and auto-resets while false so the next reveal always animates — no manual `reset()`/`start()` wiring. Use it when the *visibility itself* is the event (dashboard tab switches, mode flips like Timer setting→countdown or Alarm list→sheet); use the manual presets above when the host owns the replay lifecycle. A `Component.onCompleted` safety net plays the reveal when constructed while already triggered (same race guard as the warm-loader restart pattern).
+*   **Properties:** `target` (`Item`), `trigger` (`bool`, Default: `false`), `slide` (`Translate`, optional), `vertical` (`bool`, Default: `false` — slide on y instead of x), `offset` (`real`, Default: `0` — pre-entrance slide distance; negative enters from the left/top, positive from the right/bottom), `fromScale` (`real`, Default: `1.0`), `delayBase` (`int`, Default: `0`).
+*   **Reference wiring:** `ClockTools` (strip drop + pill pop + staggered tab labels on open), `TimerTab`/`AlarmTab` (root reveal on `isOpen`, directional `±offset` reveals on mode flips).
 
 ---
 

@@ -20,7 +20,7 @@ Item {
     // --- Local State ---
     readonly property bool isNight: !MatusWeatherService.isDay
 
-    layer.enabled: root.isOpen && root.opacity > 0.01
+    layer.enabled: true
     layer.smooth: true
     layer.effect: MultiEffect {
         maskEnabled: true

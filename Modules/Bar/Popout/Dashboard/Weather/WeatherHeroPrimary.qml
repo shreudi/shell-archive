@@ -9,7 +9,7 @@ import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Hero left column: time-of-day greeting, temperature, location, condition icon cluster,
+// Hero left column: time-of-day greeting, temperature, location, condition icon,
 // and the sunrise/sunset column. Elements enter with staggered animations each time the dashboard opens.
 RowLayout {
     id: root
@@ -38,9 +38,6 @@ RowLayout {
         }
     }
 
-    // Accent shapes are drawn randomly from this pool, re-rolled each open
-    readonly property var accentPool: [MaterialShape.Shape.Flower, MaterialShape.Shape.Sunny, MaterialShape.Shape.VerySunny, MaterialShape.Shape.Puffy, MaterialShape.Shape.PuffyDiamond, MaterialShape.Shape.ClamShell, MaterialShape.Shape.Clover4Leaf, MaterialShape.Shape.Bun, MaterialShape.Shape.Gem, MaterialShape.Shape.Ghostish, MaterialShape.Shape.Burst]
-
     // Time-of-day greeting (mirrors AtAGlance timePeriod)
     readonly property string greeting: {
         const h = clock.hours;
@@ -56,7 +53,7 @@ RowLayout {
     }
 
     // --- Layout & Geometry ---
-    readonly property int heroIconSize: Math.round(80 * Theming.paddingMultiplier)
+    readonly property int heroIconSize: Math.round(92 * Theming.paddingMultiplier)
 
     // --- Functions ---
     // Reset every element to its pre-entrance state — the warm loader keeps
@@ -66,8 +63,6 @@ RowLayout {
         tempAnim.reset();
         locAnim.reset();
         shapeAnim.reset();
-        accent1Anim.reset();
-        accent2Anim.reset();
         heroIconAnim.reset();
     }
 
@@ -76,21 +71,12 @@ RowLayout {
         tempAnim.start();
         locAnim.start();
         shapeAnim.start();
-        accent1Anim.start();
-        accent2Anim.start();
         heroIconAnim.start();
-    }
-
-    // Fresh random accent presets each open — the shapes morph via their settle anims
-    function rerollAccents() {
-        accentTop.shape = accentPool[Math.floor(Math.random() * accentPool.length)];
-        accentBottom.shape = accentPool[Math.floor(Math.random() * accentPool.length)];
     }
 
     onIsOpenChanged: {
         if (!isOpen)
             return;
-        rerollAccents();
         resetEntrance();
         Qt.callLater(startEntrance);
     }
@@ -110,7 +96,7 @@ RowLayout {
         precision: SystemClock.Hours
     }
 
-    // Left column: greeting, temperature, location, and shape cluster
+    // Left column: greeting, temperature, location, and shape badge
     ColumnLayout {
         Layout.fillHeight: true
         spacing: Theming.spacingXs
@@ -194,95 +180,47 @@ RowLayout {
             }
         }
 
-        RowLayout {
-            Layout.fillWidth: true
+        // Prominent M3 expressive condition shape with weather icon
+        Item {
+            id: iconSlot
 
-            Item {
-                Layout.fillWidth: true
+            Layout.alignment: Qt.AlignLeft
+            implicitWidth: root.heroIconSize
+            implicitHeight: root.heroIconSize
+
+            MaterialShape {
+                id: heroShape
+
+                anchors.centerIn: parent
+                implicitSize: root.heroIconSize
+                shape: root.heroShapePreset
+                color: Theming.primary
+                scale: 0.85
+                rotation: -12
+
+                ShapeSettleAnim {
+                    id: shapeAnim
+
+                    target: heroShape
+                }
             }
 
-            // M3 shape cluster with weather icon
-            Item {
-                id: iconSlot
+            MatusIcon {
+                id: heroIcon
 
-                Layout.fillWidth: true
-                implicitWidth: root.heroIconSize + Math.round(16 * Theming.paddingMultiplier)
-                implicitHeight: root.heroIconSize + Math.round(16 * Theming.paddingMultiplier)
+                anchors.centerIn: parent
+                text: MatusWeatherService.iconName || "cloud"
+                fill: 1
+                color: Theming.primaryOn
+                font.pixelSize: Math.round(root.heroIconSize * 0.48)
+                opacity: 0.0
+                scale: 0.85
 
-                MaterialShape {
-                    id: accentTop
+                PopAnim {
+                    id: heroIconAnim
 
-                    anchors.top: parent.top
-                    anchors.right: parent.right
-                    implicitSize: Math.round(14 * Theming.paddingMultiplier)
-                    shape: MaterialShape.Shape.Flower
-                    color: Theming.withAlpha(Theming.primaryContainerOn, 0.10)
-                    rotation: 20
-
-                    ShapeSettleAnim {
-                        id: accent1Anim
-
-                        target: accentTop
-                        delayBase: 200
-                        fromRotation: 40
-                        fromScale: 0.4
-                    }
-                }
-
-                MaterialShape {
-                    id: accentBottom
-
-                    anchors.bottom: parent.bottom
-                    anchors.left: parent.left
-                    implicitSize: Math.round(12 * Theming.paddingMultiplier)
-                    shape: MaterialShape.Shape.Diamond
-                    color: Theming.withAlpha(Theming.primaryContainerOn, 0.08)
-                    rotation: -10
-
-                    ShapeSettleAnim {
-                        id: accent2Anim
-
-                        target: accentBottom
-                        delayBase: 260
-                        fromRotation: -30
-                        fromScale: 0.3
-                    }
-                }
-
-                MaterialShape {
-                    id: heroShape
-
-                    anchors.centerIn: parent
-                    implicitSize: root.heroIconSize
-                    shape: root.heroShapePreset
-                    color: Theming.primary
-                    scale: 0.8
-                    rotation: -15
-
-                    ShapeSettleAnim {
-                        id: shapeAnim
-
-                        target: heroShape
-                    }
-                }
-
-                MatusIcon {
-                    id: heroIcon
-
-                    anchors.centerIn: parent
-                    text: MatusWeatherService.iconName || "cloud"
-                    fill: 1
-                    color: Theming.primaryOn
-                    font.pixelSize: Math.round(root.heroIconSize * 0.48)
-                    opacity: 0.0
-                    scale: 0.8
-
-                    PopAnim {
-                        id: heroIconAnim
-
-                        target: heroIcon
-                        delayBase: 140
-                    }
+                    target: heroIcon
+                    delayBase: 140
                 }
             }
         }

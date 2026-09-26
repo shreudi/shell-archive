@@ -88,7 +88,8 @@ Matushell/
 │   │   ├── PopAnim                # Opacity fade + scale settle pop-in
 │   │   ├── SlideAnim              # Opacity fade + Translate slide-in
 │   │   ├── ShapeSettleAnim        # Long expressive shape scale + rotate settle
-│   │   └── FadeAnim               # Opacity-only fade-in
+│   │   ├── FadeAnim               # Opacity-only fade-in
+│   │   └── RevealAnim             # Trigger-driven fade + slide reveal (auto replay on flip)
 │   ├── Buttons/              # Clickable primitives
 │   │   ├── MatusButton           # Icon + text button with active state
 │   │   ├── MatusIconButton       # Icon-only button
