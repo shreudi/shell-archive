@@ -10,6 +10,10 @@ local vars = require("variables")
 hl.layer_rule({ match = { namespace = "^matushell:.*" }, no_anim = true })
 -- Disable Hyprland blur Matushell controls their own blur.
 hl.layer_rule({ name = "matushell-blur", match = { namespace = "^matushell:.*" }, blur = false, ignore_alpha = 0.0 })
+hl.layer_rule({
+	match = { namespace = "^matushell:(reservation|wallpaper|screencorners|bgwidgets|snip|colorpicker)$" },
+	blur = false,
+})
 
 -----------------------------
 ---- Matushell global binds ----

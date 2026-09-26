@@ -1,10 +1,10 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Widgets
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Buttons
@@ -150,32 +150,14 @@ PanelWindow {
                     opacity: MatusConfig.appearance.baseTransparency
                 }
 
-                // Mask texture source for MultiEffect clipping
-                Rectangle {
-                    id: imageMask
-
-                    anchors.fill: parent
-                    anchors.margins: root.borderWidth
-                    radius: Math.max(0, Theming.radiusLg - root.borderWidth)
-                    color: "black"
-                    visible: false
-                    layer.enabled: root.active
-                }
-
                 // Masked screenshot crop
-                Item {
+                ClippingRectangle {
                     id: imageCropWrapper
 
                     anchors.fill: parent
                     anchors.margins: root.borderWidth
-                    layer.enabled: root.active && thumbImage.status === Image.Ready
-                    layer.smooth: true
-                    layer.effect: MultiEffect {
-                        maskEnabled: true
-                        maskSource: imageMask
-                        maskThresholdMin: 0.5
-                        maskSpreadAtMin: 1.0
-                    }
+                    radius: Math.max(0, Theming.radiusLg - root.borderWidth)
+                    color: "transparent"
 
                     Image {
                         id: thumbImage

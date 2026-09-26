@@ -17,7 +17,20 @@ Item {
     // --- Public API ---
     property bool isOpen: false
 
+    // --- Local State ---
+    property bool retained: false
+
     // --- Functions ---
+    function syncRetain() {
+        if (isOpen && !retained) {
+            retained = true;
+            MatusStopwatchService.retain();
+        } else if (!isOpen && retained) {
+            retained = false;
+            MatusStopwatchService.release();
+        }
+    }
+
     // Warm-loader restart pattern (see HomeClock): reset to pre-entrance
     // state, then start on every open
     function resetEntrance() {
@@ -33,17 +46,26 @@ Item {
     }
 
     onIsOpenChanged: {
-        if (!isOpen)
-            return;
-        resetEntrance();
-        Qt.callLater(startEntrance);
+        syncRetain();
+        if (isOpen) {
+            resetEntrance();
+            Qt.callLater(startEntrance);
+        }
     }
 
     // Safety net in case construction happens while already open (initial
     // binding evaluation may not deliver the isOpen edge to the handler above)
     Component.onCompleted: {
+        syncRetain();
         if (isOpen)
             Qt.callLater(startEntrance);
+    }
+
+    Component.onDestruction: {
+        if (retained) {
+            retained = false;
+            MatusStopwatchService.release();
+        }
     }
 
     // ── Chronograph dial hero ──

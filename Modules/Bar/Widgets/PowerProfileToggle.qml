@@ -1,9 +1,9 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import QtQuick.Shapes
+import Quickshell.Widgets
 import qs.Core
 import qs.Services
 import qs.Components.Animations
@@ -76,41 +76,13 @@ Item {
             Layout.preferredWidth: gaugeWidth
             Layout.preferredHeight: root.batteryBodyHeight
 
-            // Mask shape — clips fill track to rounded capsule only.
-            Item {
-                id: batteryBodyMask
-
-                width: root.batteryBodyWidth
-                height: root.batteryBodyHeight
-                visible: false
-                layer.enabled: true
-
-                Rectangle {
-                    width: root.batteryBodyWidth
-                    height: root.batteryBodyHeight
-                    radius: Theming.radiusSm
-                }
-            }
-
-            Item {
+            ClippingRectangle {
                 id: roundedBattery
 
                 width: root.batteryBodyWidth
                 height: root.batteryBodyHeight
-                layer.enabled: true
-                layer.effect: MultiEffect {
-                    maskEnabled: true
-                    maskSource: batteryBodyMask
-                    maskSpreadAtMin: 1
-                    maskThresholdMin: 0.5
-                }
-
-                // Background track (unfilled portion)
-                Rectangle {
-                    width: root.batteryBodyWidth
-                    height: root.batteryBodyHeight
-                    color: Theming.withAlpha(Theming.surfaceVariant, 0.75)
-                }
+                radius: Theming.radiusSm
+                color: Theming.withAlpha(Theming.surfaceVariant, 0.75)
 
                 // Battery fill
                 Rectangle {

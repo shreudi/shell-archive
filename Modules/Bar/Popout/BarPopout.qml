@@ -47,6 +47,7 @@ Item {
 
     // --- Local State ---
     property bool isPendingBarReveal: false
+    property bool popupRegistered: false
 
     // --- Background Geometry (exposed for unified shellBackground) ---
     // Connected mode applies the 1px tuck: bg slides under the bar's bottom edge
@@ -60,24 +61,31 @@ Item {
     signal closeFinished
 
     // --- Functions ---
+    function registerPopup() {
+        if (!popupRegistered) {
+            popupRegistered = true;
+            MatusOverlays.activePopups++;
+        }
+    }
+
+    function unregisterPopup() {
+        if (popupRegistered) {
+            popupRegistered = false;
+            MatusOverlays.activePopups = Math.max(0, MatusOverlays.activePopups - 1);
+        }
+    }
+
     function open() {
         if (!bar || isOpen || isPendingBarReveal)
             return;
 
-        // Skip double-incrementing if the popout is already mapping.
-        if (popoutHost.visible) {
-            Qt.callLater(performOpen);
-            return;
-        }
-
-        MatusOverlays.activePopups++;
-
         if (bar.effectiveAutoHide && bar.revealProgress < 1) {
             isPendingBarReveal = true;
+            registerPopup();
             return;
         }
 
-        Qt.callLater(performOpen);
+        performOpen();
     }
 
     // Horizontal anchor math shared by performOpen and dynamic-width
@@ -134,6 +142,8 @@ Item {
         popoutHost.x = Math.round(computeTargetX());
         popoutHost.y = Math.round(root.isConnected ? bar.barBottomY : (bar.barBottomY + Theming.barPadding - root.shadowMargin));
 
+        registerPopup();
+
         clickScrim.visible = true;
         popoutHost.visible = true;
         isOpen = true;
@@ -149,7 +159,7 @@ Item {
     function close() {
         if (isPendingBarReveal) {
             isPendingBarReveal = false;
-            MatusOverlays.activePopups--;
+            unregisterPopup();
             return;
         }
         isOpen = false;
@@ -169,13 +179,19 @@ Item {
         if (isOpen)
             return;
 
-        popoutHost.visible = false;
-        clickScrim.visible = false;
-        MatusOverlays.activePopups--;
+        if (popoutHost.visible) {
+            popoutHost.visible = false;
+            clickScrim.visible = false;
+            unregisterPopup();
+        }
         if (MatusOverlays.activeOverlay === root) {
             MatusOverlays.activeOverlay = null;
         }
         root.closeFinished();
+    }
+
+    Component.onDestruction: {
+        unregisterPopup();
     }
 
     anchors.fill: parent
@@ -299,8 +315,8 @@ Item {
                         width: root.popupWidth
                         height: root.contentHeight
                         y: -root.contentHeight * (1 - root.contentSpatialProgress)
-                        clip: true
                         opacity: root.isOpen ? 1 : root.contentSpatialProgress
+                        visible: opacity > 0
                     }
                 }
             }

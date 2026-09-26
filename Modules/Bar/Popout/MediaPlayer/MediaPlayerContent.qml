@@ -1,8 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
+import Quickshell.Widgets
 import Quickshell.Services.Mpris
 import qs.Core
 import qs.Services
@@ -80,47 +80,31 @@ Item {
                 Layout.preferredHeight: 120 * Theming.paddingMultiplier
                 Layout.alignment: Qt.AlignTop
 
-                MaterialShape {
-                    id: albumArtMask
-
+                ClippingRectangle {
                     anchors.fill: parent
-                    shape: MaterialShape.Shape.Square
-                    color: "black"
-                    visible: false
-                    layer.enabled: true
-                }
-
-                MaterialShape {
-                    anchors.fill: parent
-                    shape: MaterialShape.Shape.Square
+                    radius: Theming.radiusMd
                     color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
-                }
 
-                // Decode capped at 2x display size (120px square shown)
-                Image {
-                    id: artImg
+                    // Decode capped at 2x display size (120px square shown)
+                    Image {
+                        id: artImg
 
-                    anchors.fill: parent
-                    source: root.artUrl
-                    sourceSize: Qt.size(240, 240)
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    cache: false
-                    layer.enabled: status === Image.Ready
-                    layer.effect: MultiEffect {
-                        maskEnabled: true
-                        maskSource: albumArtMask
-                        maskSpreadAtMin: 1
-                        maskThresholdMin: 0.5
+                        anchors.fill: parent
+                        source: root.artUrl
+                        sourceSize: Qt.size(240, 240)
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        cache: false
+                        visible: status === Image.Ready
                     }
-                }
 
-                MatusIcon {
-                    anchors.centerIn: parent
-                    text: "music_off"
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                    font.pixelSize: Theming.iconSizeXXl
-                    visible: artImg.status !== Image.Ready
+                    MatusIcon {
+                        anchors.centerIn: parent
+                        text: "music_off"
+                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                        font.pixelSize: Theming.iconSizeXXl
+                        visible: artImg.status !== Image.Ready
+                    }
                 }
             }
 

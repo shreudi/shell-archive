@@ -15,11 +15,13 @@ Item {
     readonly property alias isOpen: root.pickerOpen
     property bool pickerOpen: false
     property bool closing: false
+    property bool initialized: false
 
     // --- Public Functions ---
     function open() {
         closeFadeTimer.stop();
         root.closing = false;
+        root.initialized = true;
         if (root.pickerOpen)
             root.pickerOpen = false;
 
@@ -96,9 +98,30 @@ Item {
         target: MatusDaemonService
     }
 
+    Connections {
+        function onSleepRequested() {
+            root.closeInstant();
+            root.initialized = false;
+        }
+
+        function onLockRequested() {
+            root.closeInstant();
+            root.initialized = false;
+        }
+
+        function onScreenIsOffChanged() {
+            if (MatusIdleService.screenIsOff) {
+                root.closeInstant();
+                root.initialized = false;
+            }
+        }
+
+        target: MatusIdleService
+    }
+
     // Per-screen color picker overlays
     Variants {
-        model: Quickshell.screens
+        model: root.initialized ? Quickshell.screens : []
 
         ColorPickerOverlay {
             required property var modelData

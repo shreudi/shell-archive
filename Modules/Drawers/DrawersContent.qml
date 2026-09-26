@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell.Hyprland
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Overlays
 import qs.Modules.Drawers.Widgets.Dock
@@ -81,6 +82,11 @@ Item {
     // --- Functions ---
     function toggleLauncher() {
         launcherLoader.toggle();
+    }
+
+    function closeLauncher() {
+        if (launcherLoader.item)
+            launcherLoader.item.close();
     }
 
     // To toggle a launcher command view
@@ -287,6 +293,27 @@ Item {
         }
 
         target: MatusOverlays
+    }
+
+    Connections {
+        function onSleepRequested() {
+            root.closeLauncher();
+            launcherLoader.flush();
+        }
+
+        function onLockRequested() {
+            root.closeLauncher();
+            launcherLoader.flush();
+        }
+
+        function onScreenIsOffChanged() {
+            if (MatusIdleService.screenIsOff) {
+                root.closeLauncher();
+                launcherLoader.flush();
+            }
+        }
+
+        target: MatusIdleService
     }
 
     // Matches the bar reveal (BarContent) so bar and drawer rise with one curve/duration.

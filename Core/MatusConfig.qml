@@ -32,15 +32,14 @@ Item {
     // --- Dynamic Hyprland Layer Rules ---
 
     function updateHyprlandIgnoreAlpha() {
-        var ignoreVal = appearance.baseTransparency.toFixed(2);
-        var effectiveBlur = appearance.blurEnabled && appearance.baseTransparency > 0;
+        var isTransparent = appearance.baseTransparency > 0 && appearance.baseTransparency < 1.0;
+        var effectiveBlur = appearance.blurEnabled && isTransparent;
+        var ignoreVal = Math.max(0, appearance.baseTransparency - 0.03).toFixed(2);
         var luaScript = "hl.layer_rule({ name = 'matushell-blur', match = { namespace = '^matushell:.*' }, blur = " + (effectiveBlur ? "true" : "false") + " }); ";
         if (effectiveBlur) {
             luaScript += "hl.layer_rule({ name = 'matushell-ignore-alpha', match = { namespace = '^matushell:.*' }, ignore_alpha = " + ignoreVal + " }); ";
         }
-        luaScript += "hl.layer_rule({ name = 'matushell-screencorners', match = { namespace = '^matushell:screencorners$' }, blur = false });";
-        luaScript += "hl.layer_rule({ name = 'matushell-snip', match = { namespace = '^matushell:snip$' }, blur = false });";
-        luaScript += "hl.layer_rule({ name = 'matushell-bgwidgets', match = { namespace = '^matushell:bgwidgets$' }, blur = false });";
+        luaScript += "hl.layer_rule({ name = 'matushell-nonblur', match = { namespace = '^matushell:(reservation|wallpaper|screencorners|bgwidgets|snip|colorpicker)$' }, blur = false });";
         Quickshell.execDetached(["hyprctl", "eval", luaScript]);
     }
 

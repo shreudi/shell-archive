@@ -77,7 +77,6 @@ Rectangle {
 
     anchors.fill: parent
     color: "transparent"
-    clip: true
 
     // Scan lifecycle: start scan on first open; it keeps running while the
     // detail stays warm and is stopped when the holder flushes the content.

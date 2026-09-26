@@ -33,6 +33,18 @@ Item {
     property bool modeSwitching: false
     property var activeCommand: null
     property string commandFilterText: ""
+    readonly property Loader activeLoader: {
+        if (root.mode === "clipboard")
+            return clipboardLoader;
+        if (root.mode === "emoji")
+            return emojiLoader;
+        if (root.mode === "calculator")
+            return calculatorLoader;
+        if (root.mode === "wallpaper")
+            return wallpaperLoader;
+        return appLoader;
+    }
+    readonly property Item activeItem: activeLoader.item
 
     signal closeRequested
 
@@ -45,36 +57,43 @@ Item {
     }
 
     function switchToAppsMode() {
+        // Dismiss the outgoing view (e.g. stop a live wallpaper preview) —
+        // resident loaders no longer destroy views on mode switch.
+        const outgoing = root.activeItem;
         playViewAnims();
         modeSwitching = true;
         mode = "apps";
+        if (outgoing && outgoing.dismiss && outgoing !== appLoader.item)
+            outgoing.dismiss();
         searchField.text = "";
-        commandLoader.sourceComponent = appView;
-        if (!commandLoader.active)
-            commandLoader.active = true;
         activeCommand = null;
         commandFilterText = "";
+        appLoader.active = true;
         modeSwitching = false;
-        if (commandLoader.item && commandLoader.item.refresh) {
+        if (appLoader.item && appLoader.item.refresh) {
             // Force an instant refresh so a reused AppView doesn't height-jump on open.
-            commandLoader.item.refresh();
+            appLoader.item.refresh();
         }
     }
 
     function switchToCommandMode(cmd, initialText, isOpening) {
+        // Dismiss the outgoing view (e.g. stop a live wallpaper preview) —
+        // resident loaders no longer destroy views on mode switch.
+        const outgoing = root.activeItem;
         playViewAnims();
         modeSwitching = true;
         mode = cmd.name;
+        if (outgoing && outgoing.dismiss)
+            outgoing.dismiss();
         searchField.text = initialText || "";
         activeCommand = cmd;
         commandFilterText = initialText || "";
-        commandLoader.sourceComponent = cmd.view;
-        if (!commandLoader.active)
-            commandLoader.active = true;
+        const targetLoader = root.activeLoader;
+        targetLoader.active = true;
         modeSwitching = false;
-        if (isOpening && commandLoader.item && commandLoader.item.refresh) {
+        if (targetLoader.item && targetLoader.item.refresh) {
             // Force an instant refresh so a reused view doesn't height-jump on open.
-            commandLoader.item.refresh();
+            targetLoader.item.refresh();
         }
         MatusLogger.log("Launcher", "Activated command: " + cmd.name);
     }
@@ -93,8 +112,11 @@ Item {
     // Called by Launcher.close() — lets the active view pause live effects
     // while it sits retained-but-hidden until the next open.
     function notifyClosed() {
-        if (commandLoader.item && commandLoader.item.dismiss)
-            commandLoader.item.dismiss();
+        const loaders = [appLoader, clipboardLoader, emojiLoader, calculatorLoader, wallpaperLoader];
+        for (let i = 0; i < loaders.length; i++) {
+            if (loaders[i].item && loaders[i].item.dismiss)
+                loaders[i].item.dismiss();
+        }
     }
 
     // --- Public Entry Points ---
@@ -127,8 +149,8 @@ Item {
     }
 
     function deleteCurrentEntry() {
-        if (activeCommand && commandLoader.item && commandLoader.item.deleteCurrent) {
-            commandLoader.item.deleteCurrent();
+        if (activeCommand && root.activeItem && root.activeItem.deleteCurrent) {
+            root.activeItem.deleteCurrent();
             return true;
         }
         return false;
@@ -138,15 +160,15 @@ Item {
     // dock-panel default, views without implicitWidth keep the current width.
     implicitWidth: {
         let w = Theming.dockPanelWidth - 2 * Theming.panelPaddingLg;
-        if (commandLoader.active && commandLoader.item && commandLoader.item.implicitWidth > w)
-            w = commandLoader.item.implicitWidth;
+        if (root.activeItem && root.activeItem.implicitWidth > w)
+            w = root.activeItem.implicitWidth;
         return w;
     }
 
     implicitHeight: {
         let contentH = 0;
-        if (commandLoader.active && commandLoader.item)
-            contentH = commandLoader.item.implicitHeight + Theming.spacingMd;
+        if (root.activeItem)
+            contentH = root.activeItem.implicitHeight + Theming.spacingMd;
 
         return contentH + searchField.height + controlHints.height + Theming.spacing;
     }
@@ -245,8 +267,8 @@ Item {
             }
         }
         onAccepted: {
-            if (commandLoader.item && commandLoader.item.activateCurrent) {
-                commandLoader.item.activateCurrent();
+            if (root.activeItem && root.activeItem.activateCurrent) {
+                root.activeItem.activateCurrent();
             }
         }
 
@@ -254,26 +276,26 @@ Item {
 
         // For wallpaper carousel cycle
         Keys.onUpPressed: function (event) {
-            if (commandLoader.item && commandLoader.item.selectUp)
-                commandLoader.item.selectUp();
+            if (root.activeItem && root.activeItem.selectUp)
+                root.activeItem.selectUp();
             event.accepted = true;
         }
 
         Keys.onDownPressed: function (event) {
-            if (commandLoader.item && commandLoader.item.selectDown)
-                commandLoader.item.selectDown();
+            if (root.activeItem && root.activeItem.selectDown)
+                root.activeItem.selectDown();
             event.accepted = true;
         }
 
         // For wallpaper carousel source cycling (←/→) — only when search is empty, otherwise let the cursor move.
         Keys.onLeftPressed: function (event) {
-            if (event.modifiers === Qt.NoModifier && searchField.text.length === 0 && commandLoader.item && commandLoader.item.cycleSourceIndex)
-                event.accepted = commandLoader.item.cycleSourceIndex(-1);
+            if (event.modifiers === Qt.NoModifier && searchField.text.length === 0 && root.activeItem && root.activeItem.cycleSourceIndex)
+                event.accepted = root.activeItem.cycleSourceIndex(-1);
         }
 
         Keys.onRightPressed: function (event) {
-            if (event.modifiers === Qt.NoModifier && searchField.text.length === 0 && commandLoader.item && commandLoader.item.cycleSourceIndex)
-                event.accepted = commandLoader.item.cycleSourceIndex(1);
+            if (event.modifiers === Qt.NoModifier && searchField.text.length === 0 && root.activeItem && root.activeItem.cycleSourceIndex)
+                event.accepted = root.activeItem.cycleSourceIndex(1);
         }
 
         // Cycle through mode (views app, clipboard, wallpaper)
@@ -329,21 +351,67 @@ Item {
         }
     }
 
-    Loader {
-        id: commandLoader
+    Item {
+        id: viewContainer
 
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: searchField.top
         anchors.bottomMargin: Theming.spacingMd
-        active: false
-        visible: active && item !== null
-        height: active && item ? item.implicitHeight : 0
+        height: root.activeItem ? root.activeItem.implicitHeight : 0
         transform: Translate {
             id: listTranslate
 
             x: Math.round(20 * Theming.fontMultiplier)
         }
+
+        ViewLoader {
+            id: appLoader
+
+            active: true
+            sourceComponent: root.appView
+        }
+
+        ViewLoader {
+            id: clipboardLoader
+
+            sourceComponent: LauncherCommands.clipboardView
+        }
+
+        ViewLoader {
+            id: emojiLoader
+
+            sourceComponent: LauncherCommands.emojiView
+        }
+
+        ViewLoader {
+            id: calculatorLoader
+
+            sourceComponent: LauncherCommands.calculatorView
+        }
+
+        ViewLoader {
+            id: wallpaperLoader
+
+            sourceComponent: LauncherCommands.wallpaperView
+        }
+
+        SlideAnim {
+            id: listAnim
+
+            target: viewContainer
+            slide: listTranslate
+            offset: Math.round(20 * Theming.fontMultiplier)
+            delayBase: 60
+        }
+    }
+
+    component ViewLoader: Loader {
+        id: vLoader
+
+        anchors.fill: parent
+        active: false
+        visible: root.activeLoader === vLoader && active && item !== null
 
         onLoaded: {
             item.filterText = Qt.binding(function () {
@@ -354,22 +422,11 @@ Item {
                     root.handleCommandActivated(cmd);
                 });
             }
-            // Optional back-reference for views needing shared launcher state
-            // (ClipboardView reads/writes decodedImages through it).
             if (typeof item.launcherContent !== "undefined")
                 item.launcherContent = root;
             item.closeRequested.connect(root.closeRequested);
             if (item.refresh)
                 item.refresh();
-        }
-
-        SlideAnim {
-            id: listAnim
-
-            target: commandLoader
-            slide: listTranslate
-            offset: Math.round(20 * Theming.fontMultiplier)
-            delayBase: 60
         }
     }
 

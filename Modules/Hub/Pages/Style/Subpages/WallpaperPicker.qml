@@ -2,9 +2,9 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Effects
 import QtQuick.Layouts
 import Qt.labs.folderlistmodel
+import Quickshell.Widgets
 import qs.Core
 import qs.Services
 import qs.Components.Animations
@@ -279,7 +279,6 @@ HubPageBase {
 
                                     anchors.fill: parent
                                     radius: Theming.radiusMd
-                                    clip: true
                                     color: Theming.surfaceContainerHigh
                                     scale: thumbHover.hovered ? 1.02 : 1.0
                                     z: thumbHover.hovered ? 1 : 0
@@ -297,33 +296,12 @@ HubPageBase {
                                         visible: loading
                                     }
 
-                                    Rectangle {
-                                        id: thumbMask
+                                    ClippingRectangle {
+                                        id: thumbClip
 
                                         anchors.fill: parent
                                         radius: thumb.radius
-                                        visible: false
-                                        layer.enabled: wpDelegate.visible && thumbImage.status === Image.Ready
-                                    }
-
-                                    Item {
-                                        id: thumbImageLayer
-
-                                        anchors.fill: parent
-                                        layer.enabled: wpDelegate.visible && thumbImage.status === Image.Ready
-                                        layer.effect: MultiEffect {
-                                            maskEnabled: true
-                                            maskSource: thumbMask
-                                            maskThresholdMin: 0.5
-                                            maskSpreadAtMin: 1.0
-                                            brightness: thumbHover.hovered ? 0.10 : 0.0
-
-                                            Behavior on brightness {
-                                                MatusAnim {
-                                                    type: MatusAnim.FastEffects
-                                                }
-                                            }
-                                        }
+                                        color: "transparent"
 
                                         Image {
                                             id: thumbImage
@@ -337,6 +315,18 @@ HubPageBase {
                                             onStatusChanged: if (status === Image.Error) {
                                                 source = wpDelegate.fileUrl;
                                                 MatusWallpaperService.ensureThumb(wpDelegate.fileUrl);
+                                            }
+                                        }
+
+                                        Rectangle {
+                                            anchors.fill: parent
+                                            color: "white"
+                                            opacity: thumbHover.hovered ? 0.10 : 0.0
+
+                                            Behavior on opacity {
+                                                MatusAnim {
+                                                    type: MatusAnim.FastEffects
+                                                }
                                             }
                                         }
                                     }

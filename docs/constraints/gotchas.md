@@ -133,21 +133,28 @@ height: (root._mergedWithFrame ? 0 : root._frameInset) + root._topPad + Math.flo
 
 ---
 
-## 11. `activePopups` Leak on Mid-Close Reversal
-*   **Problem:** When a panel defers its `MatusOverlays.activePopups--` to `onCloseFinished` (after the close animation), a rapid `open → close → open` toggle within the close animation window causes a permanent `activePopups` leak of +1. The interrupted close's `onCloseFinished` never fires (because `isOpen` flips back to `true` before the animation ends), but the second open already incremented `activePopups++`. The bar stays stuck revealed.
-*   **Rule:** Any panel that decrements `activePopups` in `onCloseFinished` must track whether it has already incremented, and skip the increment on mid-close reversal.
-*   **Pattern:** Use a `_popupCounted` flag. `BarPopout` guards via `contentWindow.visible` check in `open()`; `SystemTrayPopup` uses an explicit boolean:
+## 11. `activePopups` Leak on Pending Bar Reveals & Mid-Close Reversal
+*   **Problem:** When opening a popout while the bar is auto-hidden, the popout parks in `isPendingBarReveal` and increments `MatusOverlays.activePopups++` to force the bar to reveal. If `performOpen()` subsequently runs and blindly increments `activePopups++` again, or if a rapid `open → close → open` toggle occurs during the close animation window, `activePopups` increments to 2 but decrements only once on close. Because `activePopups` remains 1, the bar stays permanently revealed and the fullscreen click mask remains dropped.
+*   **Rule:** Any panel managing `activePopups` must use an idempotent local registration boolean guard so that multiple calls to `open()`, `performOpen()`, or pending reveal transitions increment at most once, and close/destruction paths decrement at most once.
+*   **Pattern (`BarPopout.qml`):**
 ```qml
-property bool _popupCounted: false
+property bool popupRegistered: false
 
-onPopupOpenChanged: {
-    if (popupOpen) {
-        if (!_popupCounted)       // skip if mid-close reversal
-            MatusOverlays.activePopups++;
-        _popupCounted = true;
-        // ... start open animation
+function registerPopup() {
+    if (!popupRegistered) {
+        popupRegistered = true;
+        MatusOverlays.activePopups++;
     }
 }
+
+function unregisterPopup() {
+    if (popupRegistered) {
+        popupRegistered = false;
+        MatusOverlays.activePopups = Math.max(0, MatusOverlays.activePopups - 1);
+    }
+}
+
+Component.onDestruction: unregisterPopup()
 ```
 
 ---
@@ -323,3 +330,60 @@ Variants {
 *   **Problem:** Scheduling a QML `Timer` with `interval = target - Date.now()` (hours or days out) silently misfires after system suspend. Qt timers run on the monotonic clock, which freezes while suspended, while the target timestamp came from the wall clock — an alarm set for 07:00 on a laptop suspended overnight rings hours after resume (found in `MatusAlarmService`).
 *   **Rule:** Never trust a long `Timer.interval` to hit a wall-clock deadline. Cap the interval (~60s) and re-check `Date.now()` on every expiry, re-arming until the deadline actually passes.
 *   **Pattern:** `MatusAlarmService.scheduleNext()` + `fireTimer.onTriggered`. Countdown-style services (Timer/Stopwatch/Pomodoro) are immune: they recompute from `Date.now()` on every short tick, so they jump to the true remaining/elapsed time after resume.
+
+---
+
+## 24. Interactive UI Trapped in Root FBO Shadow Layers (Whole-Surface Rerenders on Keystroke/Tick)
+*   **Problem:** Placing `layer.enabled: true` with a `MultiEffect` shadow on a root card container (`mainCard`) that encloses dynamic child components (live clocks, password dots, avatar, power buttons) causes severe CPU/GPU stalls. Every keystroke, mouse hover, or clock tick marks the child dirty, forcing Qt to re-render the entire window-sized offscreen FBO texture and re-blur the drop shadow.
+*   **Rule:** Decouple drop shadows into a sibling background rectangle behind the interactive content.
+*   **Pattern (`LockscreenSurface.qml`):**
+```qml
+// Outer card: inert background + shadow layer ONLY
+Rectangle {
+    id: mainCard
+    anchors.fill: parent
+    radius: Theming.radiusLockCard
+    color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.lockTransparency)
+    layer.enabled: MatusConfig.appearance.shadowsEnabled
+    layer.effect: MultiEffect { shadowEnabled: true; shadowBlur: 0.5 }
+}
+
+// Inner card: active interactive content (NO layers)
+Rectangle {
+    id: subCard
+    anchors.fill: parent
+    anchors.margins: root.subCardMargin
+    // Live clock, avatar, password field, power buttons live here
+}
+```
+
+---
+
+## 25. Double Retain Leaks High-Frequency Service Timers Across Initial Tab Open
+*   **Problem:** When a view component checks `isOpen` in both `onIsOpenChanged` and `Component.onCompleted`, opening directly to that tab triggers both handlers and calls `service.retain()` twice (`retainedCount = 2`). On close or tab switch, `onIsOpenChanged` decrements only once (`retainedCount = 1`), permanently leaking the background timer in its high-frequency (~30 FPS) active loop.
+*   **Rule:** Always guard `retain()` / `release()` calls in consuming tab views with a local `retained` boolean.
+*   **Pattern (`StopwatchTab.qml`, `TimerTab.qml`):**
+```qml
+property bool retained: false
+
+function syncRetain() {
+    if (isOpen && !retained) {
+        retained = true;
+        MatusStopwatchService.retain();
+    } else if (!isOpen && retained) {
+        retained = false;
+        MatusStopwatchService.release();
+    }
+}
+
+onIsOpenChanged: syncRetain()
+Component.onCompleted: syncRetain()
+Component.onDestruction: if (retained) MatusStopwatchService.release()
+```
+
+---
+
+## 26. MultiEffect Mask FBO Churn During Resizing / Carousel Animations
+*   **Problem:** Continuous resizing (e.g. wallpaper carousel width animations in `WallpaperView` or `WallpaperPicker`) while holding active `MultiEffect` mask pairs forces Qt Scene Graph to reallocate GPU offscreen framebuffer textures every single frame across visible delegates, causing visible micro-stutters during scrolling.
+*   **Rule:** Replace `MultiEffect` rounded mask pairs with `Quickshell.Widgets.ClippingRectangle` or `MatusMaskedImage`. `ClippingRectangle` grabs children through a single internal `ShaderEffectSource` FBO (~half the mask-pair cost, no mask-threshold pass) — but still reallocates when resized, so keep the same static-size-content discipline.
+

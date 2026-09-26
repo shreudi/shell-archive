@@ -326,6 +326,7 @@ Rectangle {
                         font.pixelSize: Math.round(rowRoot.checkBoxSize * 0.7)
                         scale: rowRoot.done ? 1.0 : 0.0
                         opacity: rowRoot.done ? 1.0 : 0.0
+                        visible: opacity > 0
 
                         Behavior on scale {
                             MatusAnim {

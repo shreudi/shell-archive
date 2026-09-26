@@ -100,6 +100,7 @@ Item {
 
         // Individual item visibility and position based on FAB state
         opacity: root.expanded ? 1.0 : 0.0
+        visible: opacity > 0
         transform: Translate {
             y: menuItem.offsetY
         }

@@ -10,7 +10,7 @@ Matushell is a custom Quickshell-based desktop shell for Hyprland. The core arch
 - **Consistent patterns**: Follow existing conventions for naming, structure, animation, and data flow. When a pattern exists, use it — don't reinvent.
 - **Never second-guess (ALWAYS use opensrc)**: When unsure if Quickshell supports something, or how other shell projects solved a problem, you MUST fetch the source using the `opensrc` tool (e.g. `npx opensrc fetch https://github.com/quickshell-mirror/quickshell`) and check. Don't assume limitations — the API surface is larger than it appears. Ask the user if still uncertain.
 - **Reference before implementing**: Before building a component or pattern from scratch, check if a reference project already solved it. Fetch end4 for M3 components, DankMaterial for architecture, Caelestia for design patterns.
-- **Respect local docs (CRITICAL DIRECTIVE: ACTUALLY READ LOCAL DOCS)**: `docs/` contains the author's design decisions and findings — they explain *why* things are done a certain way. You MUST read the relevant files in `docs/` *before* making any additions or changes to the codebase. Do not guess the architecture or visual tokens. Read the docs first. Inline comments (`//`) serve the same purpose in code — never remove them unless code is actually changed with user approval.
+- **Respect local docs (CRITICAL DIRECTIVE: ACTUALLY READ LOCAL DOCS)**: `docs/` contains the author's design decisions and findings — they explain *why* things are done a certain way. You MUST read the relevant files in `docs/` *before* making any additions or changes to the codebase. **Crucially, `docs/constraints/performance.md` and `docs/constraints/gotchas.md` MUST ALWAYS BE READ on every coding task before modifying or writing code** — they contain hard compositor/Qt constraints, FBO leak traps, 8ms budget limits, and memory rules that prevent subtle bugs. Do not guess the architecture or visual tokens. Read the docs first. Inline comments (`//`) serve the same purpose in code — never remove them unless code is actually changed with user approval.
 - **Hardcoded over token-soup**: Use a hardcoded base value times a scaling multiplier (e.g. `40 * Theming.paddingMultiplier`) — it's easier to read than tokens multiplied and added together. Use `Theming.*` tokens when it genuinely makes sense (colors, durations, curves); never hardcode a value without applying the relevant scaling multiplier.
 
 ### Research & Reference
@@ -71,8 +71,8 @@ Local documentation (`docs/`) encodes design decisions and findings specific to 
 | `docs/ui/design-tokens.md` | Creating any new UI, altering spacing/padding/radius/colors, or editing theme configuration. |
 | `docs/ui/components.md` | Using or modifying existing shared elements (buttons, sliders, confirm popup, details host). |
 | `docs/ui/motion-and-shapes.md` | Adding visual transitions, height animations, swipe buffers, or edge curves. |
-| `docs/constraints/performance.md` | Modifying system polling, layers, process spawns, JSON handling, or sliders. |
-| `docs/constraints/gotchas.md` | Working with idle monitors, session lock, Regions, ScriptModel, or config files. |
+| `docs/constraints/performance.md` | **ALWAYS READ (MANDATORY FOR ALL TASKS)**: 8ms frame budget, GPU layer/FBO rules, zero-FBO `ClippingRectangle`, timer throttling, JSON parsing, process costs. |
+| `docs/constraints/gotchas.md` | **ALWAYS READ (MANDATORY FOR ALL TASKS)**: Critical Wayland, Qt Scene Graph, FBO shadow trapping, `activePopups` lifecycle, seat grabs, and idle gotchas. |
 
 ### Project structure
 

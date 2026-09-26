@@ -209,7 +209,6 @@ Item {
             font.variableAxes: root.fontAxes
             verticalAlignment: Text.AlignVCenter
             horizontalAlignment: root.horizontalAlignment
-            clip: true
             onCursorRectangleChanged: inputScroll.ensureCursorVisible()
             echoMode: root.passwordToggle && !root.passwordVisible ? TextInput.Password : root.echoMode
             validator: root.validator
