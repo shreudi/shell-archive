@@ -88,9 +88,12 @@ Item {
     Timer {
         id: flushTimer
 
-        // Sized to cover the holder's close animation plus a detail collapse
-        // animation so content stays visible until both finish.
-        interval: MatusMotion.durationFastSpatial + MatusMotion.durationShort4
-        onTriggered: root.warm = false
+        // Retain detail content across closes so re-expanding is instant;
+        // frees after 5 minutes of inactivity or when flush() is called.
+        interval: 300000
+        onTriggered: {
+            if (!root.holderOpen && !root.expanded)
+                root.warm = false;
+        }
     }
 }

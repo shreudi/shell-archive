@@ -36,14 +36,31 @@ RowLayout {
             views[index].active = true;
     }
 
-    // Reset to home and free the lazy views — called when the popout closes
+    // Reset to home view when the popout closes without destroying warm instances
     function closeSession() {
+        activeIndex = 0;
+    }
+
+    function flushAll() {
         activeIndex = 0;
         for (let i = 1; i < views.length; i++)
             views[i].flush();
     }
 
     spacing: Theming.spacingMd
+
+    Timer {
+        id: prewarmTimer
+
+        interval: 200
+        running: root.isOpen
+        repeat: false
+        onTriggered: {
+            weatherLoader.active = true;
+            clockLoader.active = true;
+            notesLoader.active = true;
+        }
+    }
 
     // Vertical navigation rail
     DashboardNav {
