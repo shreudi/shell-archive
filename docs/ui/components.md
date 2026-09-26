@@ -480,7 +480,7 @@ Sinusoidal flowing divider line rendered by a GPU SDF shader (`wavydivider.frag`
     *   `frequency` (`real`, Default: `3.5`): Wave cycles along the line.
 
 ### 6.9 `MatusMaskedImage`
-Image clipped to a rounded shape via a native `ClippingRectangle` (zero FBO allocation — replaced the old `MultiEffect` mask workaround). Exists because plain `Item` clipping ignores `radius` — aspect-**crop** images bleed past rounded/circular container corners. Use for any cropped image inside a shaped container (notification previews, avatars, thumbnails). Aspect-*fit* images never bleed and don't need it.
+Image clipped to a rounded shape via a native `ClippingRectangle` (single FBO allocation — replaced the old multi-pass `MultiEffect` mask workaround). Exists because plain `Item` clipping ignores `radius` — aspect-**crop** images bleed past rounded/circular container corners. Use for any cropped image inside a shaped container (notification previews, avatars, thumbnails). Aspect-*fit* images never bleed and don't need it.
 *   **Properties:**
     *   `source` / `sourceSize` / `cache` (aliases to the inner `Image`).
     *   `margins` (`int`, Default: `0`): Inset between the shape bounds and the image content.

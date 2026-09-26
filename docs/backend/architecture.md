@@ -50,7 +50,7 @@ Agent Navigation Card:
 │  ┌─────────────────────────┐                                                │
 │  │ MatusDaemonService.qml  │ (Quickshell.Io.Socket + SplitParser)           │
 │  └────────┬────────────────┘                                                │
-│           │ Typed signals (metricsReceived, cavaReceived, snip_done, etc.)  │
+│           │ Typed signals (metricsReceived, cavaReceived, displayReceived, etc.) │
 │           ▼                                                                 │
 │  ┌───────────────────────────────────────────────────────────────────────┐  │
 │  │ QML Singletons:                                                       │  │

@@ -41,8 +41,8 @@ This document is Matushell's consolidated strategic engineering roadmap. It aggr
 - [x] **Two-Part Popout Render Contract:** Decoupled interactive popout content (`z3` in `ShellOverlays.qml`) from connected background blur (`z1` in `ShellBackgrounds.qml` via `BarPopoutBackground.qml`).
 
 ### 2.3 Core Performance & Memory Optimization
-- [x] **Typed Signal Routing:** `MatusDaemonService.qml` routes messages to typed signals (`metricsReceived`, `cavaReceived`, `displayReceived`, `snip_done`, `thumb_ready`), eliminating generic broadcast fanout churn.
-- [x] **FBO Shadow & Mask De-Trapping:** Replaced multi-layer `MultiEffect` mask pairs with zero-FBO `Quickshell.Widgets.ClippingRectangle` and `MatusMaskedImage` across wallpaper carousels, lockscreen cards, and popouts.
+- [x] **Typed Signal Routing:** `MatusDaemonService.qml` routes messages to domain-specific typed signals (`metricsReceived`, `cavaReceived`, `displayReceived`, `weatherReceived`, `powerReceived`, `recorderReceived`, etc.) and `messageReceived(type, data)`, eliminating generic broadcast fanout churn.
+- [x] **FBO Shadow & Mask De-Trapping:** Replaced multi-layer `MultiEffect` mask pairs with single-FBO `Quickshell.Widgets.ClippingRectangle` and `MatusMaskedImage` across wallpaper carousels, lockscreen cards, and popouts.
 - [x] **Gated Layer Textures:** `layer.enabled` bound strictly to active animation states (e.g. `layer.enabled: ripple.running`) across buttons and indicators.
 - [x] **Timestamp Delta Timers:** `MatusStopwatchService` and `MatusTimerService` switched to wall-clock timestamp delta calculations, eliminating high-frequency polling when popouts are closed.
 - [x] **On-Demand Dashboard Tabs:** Converted Dashboard sub-views (Weather, Clock, Notes) from bulk 200ms pre-warming to lazy, on-demand tab loading.

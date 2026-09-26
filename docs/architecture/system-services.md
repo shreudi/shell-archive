@@ -43,7 +43,7 @@ Matushell separates system interactions across an explicit 5-tier integration la
 - **Backend:** `Quickshell.Io.Socket` connecting to `$XDG_RUNTIME_DIR/matus.sock`.
 - **Framing:** `SplitParser` with delimiter `\n` to process newline-delimited JSON messages.
 - **Auto-Reconnect:** Active bounce with a 1500ms `Timer` on socket disconnect.
-- **Signals:** Emits typed signals (`metricsReceived`, `cavaReceived`, `snip_done`, `thumb_ready`, etc.).
+- **Signals:** Emits domain-specific typed signals (`metricsReceived`, `cavaReceived`, `displayReceived`, `weatherReceived`, `powerReceived`, `nightlightReceived`, `recorderReceived`, `keyboardLocksReceived`, `lyricsReceived`, `clipboardReceived`, `clipboardImageDecoded`) and `messageReceived(type, data)` for dynamic daemon events.
 
 ### 2.2 Audio System (`MatusAudioService.qml`)
 - **Backend:** `Quickshell.Services.Pipewire` + `PwObjectTracker`.

@@ -34,7 +34,7 @@ Agent skills (`.pi/skills/`) provide specialized workflows. Load the relevant sk
 
 | Doc                                         | Read before                                                                                                                                               |
 | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs/constraints/performance.md`           | **ALWAYS (mandatory for every task)**: 8ms frame budget, GPU layer/FBO rules, zero-FBO `ClippingRectangle`, timer throttling, JSON parsing, process costs |
+| `docs/constraints/performance.md`           | **ALWAYS (mandatory for every task)**: 8ms frame budget, GPU layer/FBO rules, single-FBO `ClippingRectangle`, timer throttling, JSON parsing, process costs |
 | `docs/constraints/gotchas.md`               | **ALWAYS (mandatory for every task)**: Critical Wayland, Qt Scene Graph, FBO shadow trapping, `activePopups` lifecycle, seat grabs, and idle gotchas      |
 | `docs/backend/architecture.md`              | Modifying or adding Go daemon subsystems, process supervisor lifecycle, or native Wayland (`dankgo` / `wlr-screencopy`) integrations                      |
 | `docs/backend/ipc-protocol.md`              | Adding or changing daemon IPC JSON actions, outbound events, parameter schemas, or socket message framing                                                 |
@@ -282,7 +282,7 @@ Animations speak M3 motion language — spatial (position/size, may overshoot in
 3. **`MatusColorAnim`** for animating colors.
 4. **Direct `MatusMotion.duration*`/`curve*` tokens** only when `MatusAnim`'s preset grid genuinely doesn't fit (e.g., chained/sequenced timelines). Use the semantic tokens (`durationFastSpatial`, `curveEmphasizedDecel`, …) over the raw ladder (`durationShort1`–`durationExtraLong4` + `curveStandard*`/`curveEmphasized*`).
 
-Curve signatures and duration tiers: `docs/ui/m3-motion-migration.md` and `docs/ui/design-tokens.md`.
+Curve signatures and duration tiers: `docs/ui/motion-and-shapes.md` and `docs/ui/design-tokens.md`.
 
 ### Lazy loading
 
@@ -362,7 +362,7 @@ All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLaye
 | OSD                                                             | `matushell:osd`                                                   |
 | Lockscreen                                                      | `n/a — WlSessionLockSurface, not PanelWindow`                     |
 | Screen Corners                                                  | `matushell:screencorners`                                         |
-| Screen Snipper (picker overlay, mode picker, preview thumbnail) | `matushell:snip`, `matushell:snippicker`, `matushell:snippreview` |
+| Screen Snipper (picker overlay, mode picker, preview thumbnail) | `matushell:snip`, `matushell:snippreview`                         |
 | Color Picker (loupe overlay)                                    | `matushell:colorpicker`                                           |
 | Wallpaper                                                       | `matushell:wallpaper`                                             |
 | Background Widgets & Visualiser                                 | `matushell:bgwidgets`                                             |

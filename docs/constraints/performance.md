@@ -3,7 +3,7 @@
 <!--
 Agent Navigation Card:
 - Domain: Strict 8ms Frame Budget, GPU Layer/FBO Rules, Process Spawns, and Memory Bounds
-- Key Constraints: 8ms frame budget, zero-FBO `ClippingRectangle`, timer throttling, retain/release lifecycle
+- Key Constraints: 8ms frame budget, single-FBO `ClippingRectangle`, timer throttling, retain/release lifecycle
 - Related Docs: docs/constraints/gotchas.md, docs/architecture/system-services.md, docs/ui/advanced-masking.md
 - Relevant Skills: code-review, frontend-design, backend-dev
 -->

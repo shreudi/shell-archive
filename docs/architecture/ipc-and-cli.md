@@ -66,7 +66,7 @@ Every handler wraps `Quickshell.IpcHandler` and exposes public methods callable 
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
+import Quickshell.Io
 import qs.Core
 import qs.Services
 
@@ -74,18 +74,15 @@ IpcHandler {
     target: "wallpaper"
 
     function set(path: string): string {
-        if (!path) return "error: missing path";
-        MatusConfig.wallpaperPath = path;
-        MatusDaemonService.send("recolor", {
-            image_path: path,
-            mode: Theming.isDark ? "dark" : "light",
-            scheme: Theming.activeScheme
-        });
-        return "ok";
+        var err = MatusGamemodeService.checkIpcLock("wallpaper", "Wallpaper");
+        if (err !== "") return err;
+        MatusWallpaperService.applyWallpaper(path);
+        MatusLogger.log("Ipc", "Applied wallpaper via IPC: " + path);
+        return MatusWallpaperService.resolvedPath();
     }
 
     function status(): string {
-        return MatusConfig.wallpaperEnabled ? "enabled" : "disabled";
+        return MatusWallpaperService.enabled ? "enabled" : "disabled";
     }
 }
 ```

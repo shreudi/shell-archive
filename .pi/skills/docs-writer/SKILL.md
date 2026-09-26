@@ -36,7 +36,7 @@ When authoring or updating documentation, select the file matching the domain be
 | | `advanced-masking.md` | GPU masking, shadow-flatten, and hole-cutting patterns using `MultiEffect` and `layer.enabled`. |
 | | `font-rendering.md` | Font rendering pipeline (`NativeTextRendering`), FreeType rasterization, fontconfig, `MatusIcon`. |
 | **`docs/constraints/`** | `performance.md` | Strict 8ms frame budget, GPU layer/FBO rules, process/timer limits, memory bounds. |
-| | `gotchas.md` | 26 numbered Quickshell, Qt Quick, and Wayland failure modes, race conditions, and workarounds. |
+| | `gotchas.md` | 25 numbered Quickshell, Qt Quick, and Wayland failure modes, race conditions, and workarounds. |
 | **`Shaders/`** | `README.md` | GLSL fragment shader catalog, compilation with `qsb`, uniform rules, premultiplied alpha. |
 
 ---
@@ -56,4 +56,4 @@ When authoring or updating documentation, select the file matching the domain be
 2. **Explain "Why", Not "What":** Code documents what happens. Documentation explains the structural decisions, failed attempts, compositor constraints, and performance trade-offs.
 3. **No Pseudocode:** All code snippets must use actual `Theming` tokens, `MatusMotion` tokens, `MatusLogger` tags, and correct `qs.*` namespaces.
 4. **Code is Source of Truth:** Never document speculative features. If code changes, update docs immediately to keep them 100% aligned.
-5. **Cross-Linking:** Link between related architecture, backend, UI, and constraint docs using relative paths (e.g. `[performance.md](../constraints/performance.md)`).
+5. **Cross-Linking:** Link between related architecture, backend, UI, and constraint docs using relative paths (e.g. from `docs/ui/` to `docs/constraints/`: `[performance.md](../constraints/performance.md)`).

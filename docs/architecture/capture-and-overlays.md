@@ -3,7 +3,7 @@
 <!--
 Agent Navigation Card:
 - Domain: Screen Snip, Screen Recording, Loupe Color Picker, Session Lock, and Polkit Auth
-- Primary Surfaces: `matushell:snip`, `matushell:snippicker`, `matushell:snippreview`, `matushell:colorpicker`, `WlSessionLockSurface`, `matushell:cc:popup`, `matushell:powermenu`, `MatusFloatingWindow`
+- Primary Surfaces: `matushell:snip`, `matushell:snippreview`, `matushell:colorpicker`, `WlSessionLockSurface`, `matushell:cc:popup`, `matushell:powermenu`, `MatusFloatingWindow`
 - Primary Code Locations: `Modules/AreaPicker/`, `Modules/Lockscreen/`, `Modules/Polkit/`, `Components/Overlays/`
 - Key Symbols: `ScreenSnip`, `ScreenRecorder`, `ColorPicker`, `Lockscreen`, `PolkitDialogContent`, `MatusCenteredModal`, `MatusFloatingWindow`
 - Related Docs: docs/architecture/unified-shell.md, docs/backend/architecture.md, docs/ui/components.md
