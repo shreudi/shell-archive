@@ -15,35 +15,23 @@ Setting `layer.enabled: true` allocates an offscreen GPU texture.
 
 ---
 
-## 2. Masking with `MultiEffect`
+## 2. Masking & Clipping (`ClippingRectangle` vs `MultiEffect`)
 
-To mask items to rounded shapes (like progress fills) performantly:
-*   **Pattern:** Use an invisible `Rectangle` with `layer.enabled: true` as the mask source, and apply a `MultiEffect` on the visible item only when it is active:
+Offscreen `MultiEffect` mask pairs allocate two FBO textures per delegate, reallocating every frame if the item dimensions animate.
+*   **Preferred (Zero-FBO Rounded Clipping):** For clipping children, images, or progress fills to a corner radius, use `Quickshell.Widgets.ClippingRectangle` or `MatusMaskedImage`. They use OpenGL/Vulkan native stencil/scissor clipping with **zero FBO texture allocations**:
 ```qml
-import QtQuick.Effects
+import Quickshell.Widgets
 
-Rectangle {
-    id: progressMask
+ClippingRectangle {
     anchors.fill: parent
-    radius: parent.radius
-    visible: false
-    layer.enabled: true
-}
+    radius: root.radius
+    color: "transparent"
 
-Item {
-    anchors.fill: parent
-    visible: isHolding
-    layer.enabled: isHolding
-    layer.effect: MultiEffect {
-        maskEnabled: true
-        maskSource: progressMask
-        maskSpreadAtMin: 1
-        maskThresholdMin: 0.5
-    }
-    // ... visible content here
+    // ... clipped child content / images / progress fills
 }
 ```
-*   **Rule:** For simple rectangular clipping, use `clip: true` instead. Only use `MultiEffect` for complex rounded or custom shape masks.
+*   **Rule (MultiEffect Restriction):** Restrict `MultiEffect` strictly to use cases requiring shader post-processing (drop shadows, blur, or inverted cutouts like the frame ring). Never allocate `layer.enabled` + `MultiEffect` solely to clip an image or rectangle to rounded corners.
+*   **Rule (Gating layer.enabled to Active Animations):** Shaders and effects (e.g. `MatusRipple`, `MediaShapeButton`, `PlayPauseButton`) must bind `layer.enabled` strictly to active animation states (`layer.enabled: ripple.running`), remaining `false` while idle to release GPU offscreen textures.
 
 ---
 
@@ -188,6 +176,26 @@ Continuous rendering at 60 Hz (such as audio visualisers) will overwhelm the sin
 *   **Rule (Selective Warm Loaders & Inactivity Eviction):** Warm loaders (`retainOnClose: true`) must use `inactivityInterval` (default 5 minutes) to automatically flush inactive component trees from heap memory.
 *   **Rule (Macro-Only `gc()`):** Never call `gc()` in hot rendering or user interaction paths. Only invoke `gc()` on macro lifecycle transitions (screen sleep, session lock, modal hub destruction) after flushing loaders.
 *   **Rule (List Virtualization over Repeater):** Scanned or dynamic dataset views (networks, Bluetooth, history) must use virtualized `ListView` rather than `Repeater` to avoid bulk item tree allocation. For capped scan lists, a service-side bounded slice (e.g. Bluetooth's `.slice(0, 20)` after sorting) is the accepted alternative.
-*   **Rule (Single-Timer Merging):** Merge high-frequency per-item timers (e.g. notification popup countdowns) into a single centralized service timer that only ticks while active items exist.
+## 13. High-Frequency Timers & Retain/Release Service Throttling
+
+Popout services running high-frequency animation timers (`MatusStopwatchService` at ~30 FPS / 33ms, `MatusTimerService` at 250ms) must not run unthrottled in the background while popouts are closed:
+*   **Pattern (Headless Retain/Release Reference Counting):** Services expose `retain()` and `release()` methods tracking `retainedCount`. When `retainedCount > 0`, the timer ticks at high frequency for smooth UI animations (33ms / 250ms); when `retainedCount === 0`, the timer steps down to 1000ms (1 Hz) in the background.
+*   **Rule (Wall-Clock Anchoring):** Never accumulate time via periodic delta increments (`elapsed += interval`). Anchor all time calculations to immutable start/target wall-clock timestamps (`Date.now()`). This guarantees mathematical precision across timer rate switches, suspend/resume, and frame drops.
+*   **Rule (Idempotent UI Guards):** UI tabs invoking service `retain()` / `release()` must use an idempotent local boolean guard (`property bool retained: false`) across `onIsOpenChanged`, `Component.onCompleted`, and `Component.onDestruction` to prevent reference count leaks.
+
+---
+
+## 14. Decoupled Root Shadow FBOs from Interactive Subtrees
+
+*   **Anti-Pattern:** Placing `layer.enabled: true` and `MultiEffect` drop-shadows on a root card container that wraps interactive child components (clocks, typing input fields, avatar images, buttons). Every cursor keystroke, password dot, or clock tick marks the child dirty, forcing Qt Scene Graph to re-render the entire window-sized shadow FBO texture.
+*   **Pattern (Sibling Shadow Decoupling):** Separate the shadow into an inert sibling background rectangle (`mainCard` with `MultiEffect` shadow behind `subCard` content). The dynamic child tree lives in `subCard` without layers, allowing clock ticks and keystrokes to repaint local quads with zero FBO re-renders.
+
+---
+
+## 15. Lazy-Init Capture Overlays with Sleep/Lock Flush
+
+Fullscreen overlay windows (ScreenSnip, ScreenRecorder, ColorPicker) spanning all monitors allocate large Wayland surfaces, compile shaders, and register client listeners:
+*   **Rule (Lazy Variants Model):** Gate `Variants.model` on an initialization flag (`model: root.initialized ? Quickshell.screens : []`), setting `initialized = true` only on first shortcut trigger.
+*   **Rule (Sleep/Lock Flush):** Bind `MatusIdleService.sleepRequested` and `MatusState.sessionLocked` to tear down overlay window variants (`initialized = false`), flushing VRAM surfaces while the user is away.
 
 

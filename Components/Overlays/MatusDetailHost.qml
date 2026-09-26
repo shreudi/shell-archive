@@ -5,9 +5,8 @@ import qs.Components.Overlays
 
 // Warm detail viewport: animates its height open/closed and keeps the detail
 // content instantiated after first open (MatusDestroyableLoader warm-cache) so
-// re-expands are instant. When the hosting panel closes (holderOpen flips
-// false) the content is flushed itself after a delay that covers the holder's
-// close and collapse animations.
+// re-expands are instant. Retains detail content across holder panel closes
+// and flushes after 5 minutes of inactivity or when flush() is called.
 Item {
     id: root
 

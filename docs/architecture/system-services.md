@@ -142,14 +142,16 @@ Matushell integrates with system services using a clean hybrid model:
 *   **Ring path:** `MatusAlerts.sound()` + `MatusAlerts.notify()` (critical urgency), 5-min auto-stop. Anchored in `MatusStartService` so alarms fire without the clock view ever opening.
 
 ### 2.25 Timer (`MatusTimerService`)
-*   **Backend:** Wall-clock anchored — `targetTimestamp = now + remainingMs`, a 100ms tick recomputes `remainingMs` from `Date.now()`, so countdown and completion notify stay correct across suspend/resume.
+*   **Backend:** Wall-clock anchored — `targetTimestamp = now + remainingMs`. Recomputes `remainingMs` from `Date.now()`, so countdown and completion notify stay mathematically accurate across suspend/resume.
+*   **Lifecycle & Retain Pattern:** Exposes headless `retain()` and `release()` methods tracking `retainedCount`. Ticks at **250ms** when visible in the active UI (`retainedCount > 0`) for smooth ring animation, and automatically steps down to **1000ms** (1 Hz) when running in the background while the popout is closed.
 *   **Behavior:** Overrun counts negative (`overflowing` + error-colored ring), `addMinute()` extends a running timer. `formatTime()` wraps `MatusTime.formatClock` with the sign. Alert path via `MatusAlerts`.
 
 ### 2.26 Stopwatch (`MatusStopwatchService`)
-*   **Backend:** Wall-clock accumulation (`accumulatedMs + now - startTimestamp`) with a 33ms display tick; pause folds elapsed into `accumulatedMs`. Display format keeps centiseconds (own formatter — diverges from `MatusTime`). No persistence.
+*   **Backend:** Wall-clock accumulation (`accumulatedMs + now - startTimestamp`). Pause folds elapsed into `accumulatedMs`. Display format keeps centiseconds (own formatter — diverges from `MatusTime`). No persistence.
+*   **Lifecycle & Retain Pattern:** Exposes `retain()` and `release()` methods. Ticks at **33ms (~30 FPS)** when actively displayed in the UI (`retainedCount > 0`), and automatically steps down to **1000ms (1 Hz)** in the background while the popout is closed.
 
 ### 2.27 Pomodoro (`MatusPomodoroService`)
-*   **Backend:** Wall-clock elapsed seconds on a 500ms tick; `completeSession()` flips focus/break, counts rotations, and auto-continues when enabled. Focus/break durations settable (floor 60s); shared formatting/alert helpers as timer.
+*   **Backend:** Wall-clock elapsed seconds on a 1000ms tick; `completeSession()` flips focus/break, counts rotations, and auto-continues when enabled. Focus/break durations settable (floor 60s); shared formatting/alert helpers as timer.
 
 ---
 
