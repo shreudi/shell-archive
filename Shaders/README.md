@@ -5,6 +5,7 @@ GLSL fragment shaders (`frag/*.frag`) compiled to Qt shader binaries (`qsb/*.fra
 | Shader | Consumer | Purpose |
 |--------|----------|---------|
 | `cava.frag` | `Modules/Background/BackgroundWidgets/Visualiser/BackgroundVisualiser.qml` | Audio visualiser: bars / outlined wave / pure wave styles |
+| `framering.frag` | `Modules/UnifiedShell/ShellBackgrounds.qml` | Fullscreen border frame ring with SDF inner cutout and waterdrop notch |
 | `ripple.frag` | `Components/Visual/MatusRipple.qml` | Expanding press ripple clipped to per-corner rounded rect |
 | `snipdim.frag` | `Modules/AreaPicker/Common/AreaPickerOverlay.qml` | Dim scrim with a rounded selection cutout |
 | `waveslider.frag` | `Components/Sliders/MatusWaveSlider.qml` | Wave-shaped media seek track |

@@ -98,53 +98,24 @@ Item {
         }
 
         // === 1. Shell Frame ===
-        Rectangle {
-            id: frameFill
+        ShaderEffect {
+            id: frameRing
+
+            property real widthPx: width
+            property real heightPx: height
+            property real topThickness: root.topThickness
+            property real bottomThickness: root.bottomThickness
+            property real leftThickness: root.leftThickness
+            property real rightThickness: root.rightThickness
+            property real innerRadius: root.innerRadius
+            property real notchW: (root.hasBar && root.isWaterdrop && root.frameRingVisible) ? ((width - 2 * root.barInset) * (MatusConfig.bar.width / 100)) : 0
+            property real notchH: (root.hasBar && root.isWaterdrop && root.frameRingVisible) ? (root.barContentHeight * root.barRevealProgress) : 0
+            property color frameColor: Theming.surface
 
             anchors.fill: parent
-            color: Theming.surface
             visible: root.frameRingVisible
-            layer.enabled: true
-
-            layer.effect: MultiEffect {
-                maskEnabled: true
-                maskSource: frameMask
-                maskInverted: true
-                maskThresholdMin: 0.5
-                maskSpreadAtMin: 1
-            }
-        }
-
-        Item {
-            id: frameMask
-
-            anchors.fill: parent
-            visible: false
-            layer.enabled: true
-
-            Rectangle {
-                x: root.leftThickness
-                y: root.topThickness
-                width: parent.width - (root.leftThickness + root.rightThickness)
-                height: parent.height - (root.topThickness + root.bottomThickness)
-                radius: root.innerRadius
-                color: "white"
-                visible: width > 0 && height > 0
-            }
-
-            // Waterdrop notch mask: replaces the top frame behind the pill so there is no visual overlap.
-            // Hidden by setting width/height to 0 instead of `visible: false` so on startup the mask updates properly.
-            Rectangle {
-                readonly property real pillWidth: (parent.width - 2 * root.barInset) * (MatusConfig.bar.width / 100)
-                readonly property bool active: root.hasBar && root.isWaterdrop && root.frameRingVisible
-                readonly property real notchW: active ? pillWidth : 0
-
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: 0
-                width: notchW
-                height: active ? root.barContentHeight * root.barRevealProgress : 0
-                color: "white"
-            }
+            blending: true
+            fragmentShader: Qt.resolvedUrl("../../Shaders/qsb/framering.frag.qsb")
         }
 
         // === 2. Bar Background ===

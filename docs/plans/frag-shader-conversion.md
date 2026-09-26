@@ -2,7 +2,7 @@
 
 `Keywords: frag, ShaderEffect, SDF, FBO, layer.enabled, MultiEffect, maskSource, frameMask, MatusConcavedRect, SdfMaskEffect, snipdim, premultiplied, plan`
 
-Status: proposed — not started.
+Status: in progress — Tier 1 complete (`framering.frag.qsb`).
 Scope: `Shaders/frag/`, `Modules/UnifiedShell/ShellBackgrounds.qml`, `Components/Visual/MatusConcavedRect.qml`, `Components/Visual/RoundCorner.qml`, and (conditionally) warm popout mask pairs.
 Origin: DankMaterialShell comparison audit + `docs/ui/advanced-masking.md`; precedent `Shaders/frag/snipdim.frag` (compiled by `scripts/internal/compile-shaders.sh`).
 
