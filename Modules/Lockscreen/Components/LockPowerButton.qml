@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
+import Quickshell.Widgets
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
@@ -45,32 +45,12 @@ Rectangle {
         }
     }
 
-    // Mask source for the progress fill
-    Item {
-        id: progressMask
-
-        anchors.fill: parent
-        visible: false
-        layer.enabled: true
-
-        Rectangle {
-            anchors.fill: parent
-            radius: root.radius
-            color: "white"
-        }
-    }
-
     // Hold progress fill
-    Item {
+    ClippingRectangle {
         anchors.fill: parent
+        radius: root.radius
+        color: "transparent"
         visible: root.holdProgress > 0
-        layer.enabled: visible
-        layer.effect: MultiEffect {
-            maskEnabled: true
-            maskSource: progressMask
-            maskSpreadAtMin: 1
-            maskThresholdMin: 0.5
-        }
 
         Rectangle {
             anchors.fill: parent

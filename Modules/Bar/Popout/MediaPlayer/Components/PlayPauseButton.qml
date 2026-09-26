@@ -174,9 +174,9 @@ Item {
         x: (root.width - width) / 2
         y: (root.height - height) / 2
 
-        // Layer kept only because the ripple's MultiEffect uses this item as
-        // maskSource, which Qt requires to be a flattened (layer-enabled) texture.
-        layer.enabled: true
+        // Layer kept only when ripple is active because the ripple's MultiEffect
+        // uses this item as maskSource, which Qt requires to be a flattened texture.
+        layer.enabled: ripple.running
         layer.smooth: true
 
         shape: root.playTransitionShape
@@ -218,8 +218,9 @@ Item {
         transformOrigin: Item.Center
         rippleColor: root.isPlaying ? Theming.primaryOn : Theming.secondaryContainerOn
         z: 1
+        visible: running
 
-        layer.enabled: true
+        layer.enabled: running
         layer.effect: MultiEffect {
             maskEnabled: true
             maskSource: shapeBg

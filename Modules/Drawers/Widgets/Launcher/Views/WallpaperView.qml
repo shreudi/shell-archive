@@ -1,8 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import Qt.labs.folderlistmodel
+import Quickshell.Widgets
 import qs.Core
 import qs.Services
 import qs.Components.Animations
@@ -234,26 +234,12 @@ Item {
                 radius: Theming.radiusLg
                 color: Theming.surfaceContainerHigh
 
-                Rectangle {
-                    id: thumbMask
+                ClippingRectangle {
+                    id: thumbClip
 
                     anchors.fill: parent
                     radius: thumb.radius
-                    visible: false
-                    layer.enabled: wpCard.visible && thumbImage.status === Image.Ready
-                }
-
-                Item {
-                    id: thumbImageLayer
-
-                    anchors.fill: parent
-                    layer.enabled: wpCard.visible && thumbImage.status === Image.Ready
-                    layer.effect: MultiEffect {
-                        maskEnabled: true
-                        maskSource: thumbMask
-                        maskThresholdMin: 0.5
-                        maskSpreadAtMin: 1.0
-                    }
+                    color: "transparent"
 
                     Image {
                         id: thumbImage

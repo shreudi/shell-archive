@@ -63,12 +63,12 @@ Item {
     }
 
     // Background shape — analytic AA needs no multisampling; the layer exists
-    // only because the ripple's MultiEffect uses this item as maskSource, which
-    // Qt requires to be a flattened (layer-enabled) texture.
+    // only when the ripple is running because the ripple's MultiEffect uses
+    // this item as maskSource, which Qt requires to be a flattened texture.
     MaterialShape {
         id: shapeBg
 
-        layer.enabled: true
+        layer.enabled: ripple.running
         layer.smooth: true
 
         anchors.centerIn: parent
@@ -108,8 +108,9 @@ Item {
         anchors.fill: shapeBg
         rippleColor: root.visualActive ? Theming.primaryOn : Theming.secondaryContainerOn
         z: 1
+        visible: running
 
-        layer.enabled: true
+        layer.enabled: running
         layer.effect: MultiEffect {
             maskEnabled: true
             maskSource: shapeBg

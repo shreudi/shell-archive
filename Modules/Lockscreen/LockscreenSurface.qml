@@ -193,14 +193,14 @@ WlSessionLockSurface {
         opacity: 0
         scale: 0.85
 
-        // Outer card
+        // Outer card shadow / background
         Rectangle {
             id: mainCard
 
             anchors.fill: parent
             radius: Theming.radiusLockCard
             color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.lockTransparency)
-            layer.enabled: true
+            layer.enabled: MatusConfig.appearance.shadowsEnabled
 
             layer.effect: MultiEffect {
                 shadowEnabled: true
@@ -208,15 +208,16 @@ WlSessionLockSurface {
                 shadowVerticalOffset: 4
                 shadowBlur: 0.5
             }
+        }
 
-            // Inner card
-            Rectangle {
-                id: subCard
+        // Inner card
+        Rectangle {
+            id: subCard
 
-                anchors.fill: parent
-                anchors.margins: root.subCardMargin
-                radius: mainCard.radius - root.subCardMargin
-                color: Theming.withAlpha(Theming.secondaryOn, 0.45)
+            anchors.fill: parent
+            anchors.margins: root.subCardMargin
+            radius: Theming.radiusLockCard - root.subCardMargin
+            color: Theming.withAlpha(Theming.secondaryOn, 0.45)
 
                 // Card content column
                 ColumnLayout {

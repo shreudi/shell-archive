@@ -14,6 +14,7 @@ Item {
     property real bottomLeftRadius: root.cornerRadius
     property real bottomRightRadius: root.cornerRadius
     property bool rippleEnabled: true
+    readonly property alias running: rippleAnim.running
     property real _rippleMaxRadius: 0
     // Guard against duplicate press events synthesized during Wayland focus
     // transitions when a new window is mapped (QSG_RENDER_LOOP=threaded).

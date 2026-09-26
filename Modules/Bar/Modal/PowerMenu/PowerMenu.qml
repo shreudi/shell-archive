@@ -1,9 +1,9 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Widgets
 import qs.Core
 import qs.Services
 import qs.Components.Animations
@@ -346,30 +346,11 @@ Item {
                             return Theming.withAlpha(Theming.surfaceVariant, 0.08);
                         }
 
-                        Item {
-                            id: progressMask
-
+                        ClippingRectangle {
                             anchors.fill: parent
-                            visible: false
-                            layer.enabled: true
-
-                            Rectangle {
-                                anchors.fill: parent
-                                radius: cell.radius
-                                color: "white"
-                            }
-                        }
-
-                        Item {
-                            anchors.fill: parent
+                            radius: cell.radius
+                            color: "transparent"
                             visible: cell.isHolding
-                            layer.enabled: cell.isHolding
-                            layer.effect: MultiEffect {
-                                maskEnabled: true
-                                maskSource: progressMask
-                                maskSpreadAtMin: 1
-                                maskThresholdMin: 0.5
-                            }
 
                             Rectangle {
                                 anchors.fill: parent
