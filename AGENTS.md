@@ -20,10 +20,13 @@ Agent skills (`.pi/skills/`) provide specialized workflows. Load the relevant sk
 
 | Skill                  | When to load                                                                                                                                                                                  |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `code-structure`       | Adding new services, refactoring shared logic, deciding where code belongs (Services vs Components vs Modules), extracting repeated patterns                                                  |
-| `frontend-design`      | Creating new UI components, choosing design tokens, implementing animations, building M3 Expressive layouts, using the component catalog                                                      |
-| `docs-writer`          | Solved a non-obvious problem, discovered a reusable pattern, or made a design decision worth capturing for future reference                                                                   |
+| `code-structure`       | Adding new services, refactoring shared logic, deciding where code belongs (Core vs Services vs Components vs Modules vs Backend), boot anchoring, extracting repeated patterns            |
+| `frontend-design`      | Creating new UI components, choosing design tokens & multipliers, Material 3 Expressive aesthetics (ii-p3drovfx, end4-pC, Caelestia), component catalog reuse, M3 motion ladder              |
+| `backend-dev`          | Developing or refactoring Go daemon subsystems in `backend/`, Unix socket IPC (`matus.sock`), DankMaterialShell/dankgo Wayland proto patterns, POSIX shm screencopy, process supervision    |
+| `code-review`          | Reviewing code quality against Qt conventions, no `_` prefixes, token multipliers, strict 8ms performance budget, Wayland gotchas, bar widget chrome rules, and Go backend standards         |
+| `docs-writer`          | Solved a non-obvious problem, discovered a reusable pattern, or made a design decision worth capturing for future reference in `docs/` (with Agent Navigation Cards)                        |
 | `refactor-readability` | Writing or refactoring QML code — naming, comment style, section ordering, separation of concerns. Its rules are **authoritative** for new and refactored code (see Code write styling below) |
+| `prime`                | Initializing context for a new agent session by reviewing codebase structure, master docs index, backend architecture, and core constraints                                                  |
 
 ### Local docs
 

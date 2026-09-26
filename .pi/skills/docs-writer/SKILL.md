@@ -1,31 +1,59 @@
 ---
 name: docs-writer
-description: Use when a unique problem was solved, a non-obvious pattern was discovered, or a design decision was made during feature work or debugging. Captures findings into the categorized docs/ folder.
+description: Use when a unique problem was solved, a non-obvious pattern was discovered, or a design decision was made during feature work, debugging, or refactoring. Captures findings into categorized docs/ files.
 ---
 
 # Docs Writer Skill
 
-This skill guides recording and updating documentation inside `docs/`. These documents capture the author's design decisions, performance findings, and knowngotchas.
+This skill guides recording and updating developer documentation inside `docs/`. These documents capture architectural rationale, performance findings, and Wayland constraints.
 
 ---
 
-## 1. Document Categorization Map
+## 1. Documentation Categorization Map
 
-When writing, select or update the file matching the domain category below:
+When authoring or updating documentation, select the file matching the domain below:
 
-| Directory | Target File | Domain / Scope |
-|---|---|---|
-| **`docs/architecture/`** | `system-services.md` | QS API integrations, CLI processes, backlight/DDC fallback chains. |
-| | `bar-panels.md` | Bar modes (Flat vs Hugging), widget loaders, panel anchoring/offsets. |
-| **`docs/ui/`** | `design-tokens.md` | Multipliers, fonts, dimensions, opacities, M3 spec curves/easings. |
-| | `components.md` | Shared QML components APIs (`MatusButton`, `MatusSliderRow`, etc.). |
-| | `motion-and-shapes.md`| Transition patterns, viewport clipping, overshoot buffers, edge shapes. |
-| **`docs/constraints/`** | `performance.md` | 8ms loop budget, GPU layers rules, process polling restrictions, JS parsing. |
-| | `gotchas.md` | Wayland seat resets, IdleMonitor slider reload bugs, input masks, ScriptModel. |
+| Directory | Target File | Scope & Key Topics |
+| :--- | :--- | :--- |
+| **`docs/backend/`** | `architecture.md` | Go daemon lifecycle, supervisor, subsystems, DankMaterialShell/dankgo Wayland client. |
+| | `ipc-protocol.md` | Unix domain socket (`matus.sock`), newline-delimited JSON schema catalog, actions/events. |
+| | `cli-reference.md` | `matus` CLI commands, flags, environment variables, Quickshell IPC forwarding. |
+| **`docs/architecture/`** | `unified-shell.md` | Single-surface Wayland architecture (`matushell:shell`), z-stack, input mask, popout render contract. |
+| | `bar-panels.md` | Top status bar layout, widget engine, grouping chrome (`MatusBarGroup`/`MatusBarChrome`), auto-hide. |
+| | `bar-popouts.md` | Popout panels (CC, Dashboard, Media, Tray), two-part render contract, anchoring math, lifecycle tiers. |
+| | `drawers.md` | Bottom drawer container, Dock, app launcher, taskbar tracking (`MatusTaskbarService`), command registry. |
+| | `settings-hub.md` | Settings Hub window (`matushell:hub`), navigation stack (`HubState`), page/comp registries, settings rows. |
+| | `capture-and-overlays.md` | ScreenSnip, ScreenRecorder, Loupe ColorPicker, Lockscreen (`WlSessionLock`), Polkit agent, modals. |
+| | `system-services.md` | System services integration (Native C++ vs Go socket daemon), 5-tier priority ladder, `Core/` helpers. |
+| | `ipc-and-cli.md` | Quickshell frontend IPC handlers (`Modules/Ipc/`) and `matus shell <target> <method>` dispatch. |
+| | `background-widgets.md` | Desktop wallpaper canvas (`matushell:bgwidgets`), imperative drag/snap protocol, clocks, weather. |
+| | `startup-and-boot.md` | Startup readiness gate (`shellReady`), opacity/visible gating, baked defaults, service boot anchoring. |
+| | `imports-and-vfs.md` | Quickshell VFS scanner, `qs.*` module imports, scanner anchor imports (`as` alias), no `qmldir` rule. |
+| **`docs/ui/`** | `design-tokens.md` | Scale multipliers, typography, spacing, radii, color roles, shadow recipes, motion tokens. |
+| | `colours-hierarchy.md` | Caelestia-aligned 6-tier tonal surface color hierarchy and elevation contrast rules. |
+| | `components.md` | Shared component library API catalog (`Components/` and `Modules/Bar/Components/`). |
+| | `motion-and-shapes.md` | Material 3 motion taxonomy, duration tiers, curve signatures, spring physics, sliding curtain. |
+| | `advanced-masking.md` | GPU masking, shadow-flatten, and hole-cutting patterns using `MultiEffect` and `layer.enabled`. |
+| | `font-rendering.md` | Font rendering pipeline (`NativeTextRendering`), FreeType rasterization, fontconfig, `MatusIcon`. |
+| **`docs/constraints/`** | `performance.md` | Strict 8ms frame budget, GPU layer/FBO rules, process/timer limits, memory bounds. |
+| | `gotchas.md` | 26 numbered Quickshell, Qt Quick, and Wayland failure modes, race conditions, and workarounds. |
+| **`Shaders/`** | `README.md` | GLSL fragment shader catalog, compilation with `qsb`, uniform rules, premultiplied alpha. |
 
 ---
 
-## 2. Writing Conventions
-1.  **Explain the "Why", not "What":** Code documents what happens. Explain the structural decisions, failed attempts, and compositor constraints.
-2.  **No Pseudocode:** All QML snippets must use actual `Theming` tokens, `MatusLogger` statements, and correct namespaces.
-3.  **Keywords/Tags:** Always keep the `Keywords: ...` header at the top of the file updated so AI search indexes it cleanly.
+## 2. Writing Conventions & Standards
+
+1. **Agent Navigation Cards:** Always include an HTML comment navigation card at the very top of new/updated doc files:
+   ```markdown
+   <!--
+   Agent Navigation Card:
+   - Domain: <Short Domain Description>
+   - Primary Code Locations: <File paths>
+   - Key Symbols: <Key Types / Singletons>
+   - Related Docs: <Cross-reference paths>
+   -->
+   ```
+2. **Explain "Why", Not "What":** Code documents what happens. Documentation explains the structural decisions, failed attempts, compositor constraints, and performance trade-offs.
+3. **No Pseudocode:** All code snippets must use actual `Theming` tokens, `MatusMotion` tokens, `MatusLogger` tags, and correct `qs.*` namespaces.
+4. **Code is Source of Truth:** Never document speculative features. If code changes, update docs immediately to keep them 100% aligned.
+5. **Cross-Linking:** Link between related architecture, backend, UI, and constraint docs using relative paths (e.g. `[performance.md](../constraints/performance.md)`).
