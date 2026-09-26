@@ -42,8 +42,8 @@ Item {
 
             if (root.remainingMs <= 0 && !root.overflowing) {
                 root.overflowing = true;
-                MatusAlerts.sound("/usr/share/sounds/freedesktop/stereo/complete.oga");
-                MatusAlerts.notify("timer", "Timer Finished", "Your " + root.formatTime(root.setSeconds * 1000) + " timer has elapsed!", false);
+                MatusSoundService.play("complete");
+                MatusNotificationService.sendNotification("timer", "Timer Finished", "Your " + root.formatTime(root.setSeconds * 1000) + " timer has elapsed!", false, "Matushell");
             }
         }
     }

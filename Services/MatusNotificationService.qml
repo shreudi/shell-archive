@@ -48,6 +48,22 @@ Item {
     signal popupRemoved(var notifData)
     signal closeListRequested
 
+    function sendNotification(icon, title, body, critical, appName, timeout) {
+        const args = ["notify-send", "-a", appName || "Matushell"];
+        if (critical)
+            args.push("-u", "critical");
+        if (timeout && timeout > 0)
+            args.push("-t", timeout.toString());
+        if (icon)
+            args.push("-i", icon);
+        args.push(title || "", body || "");
+        Quickshell.execDetached(args);
+    }
+
+    function notify(icon, title, body, critical, appName, timeout) {
+        sendNotification(icon, title, body, critical, appName, timeout);
+    }
+
     function shouldShowPopup(urgency) {
         if (urgency === NotificationUrgency.Critical && MatusConfig.appearance.showCriticalAlways)
             return true;

@@ -33,7 +33,7 @@ Column {
 
     MatusToggleRow {
         first: false
-        last: true
+        last: false
         iconName: "priority"
         title: "Always show critical"
         subtitle: checked ? "Critical popups bypass DND and fullscreen" : "Critical popups follow DND and fullscreen rules"
@@ -42,6 +42,25 @@ Column {
         onToggled: {
             MatusConfig.appearance.showCriticalAlways = !MatusConfig.appearance.showCriticalAlways;
             MatusLogger.log("Set", "Critical always popups " + (MatusConfig.appearance.showCriticalAlways ? "enabled" : "disabled"));
+        }
+    }
+
+    MatusSliderRow {
+        first: false
+        last: true
+        iconName: value === 0 ? "volume_off" : "volume_up"
+        title: "Sound effects volume"
+        subtitle: value === 0 ? "Sound effects muted" : "System and notification sound level"
+        value: MatusConfig.services.sound.volume
+        minValue: 0
+        maxValue: 100
+        unit: "%"
+        defaultValue: 100
+        onSliderValueChanged: function (newVal) {
+            MatusConfig.services.sound.volume = newVal;
+        }
+        onResetClicked: {
+            MatusConfig.services.sound.volume = 100;
         }
     }
 }

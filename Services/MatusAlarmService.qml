@@ -108,8 +108,8 @@ Item {
         const label = alarm && alarm.label ? alarm.label : "Alarm";
         const timeStr = alarm && alarm.time ? alarm.time : "";
 
-        MatusAlerts.sound("/usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga");
-        MatusAlerts.notify("alarm", label, timeStr, true);
+        MatusSoundService.play("alarm");
+        MatusNotificationService.sendNotification("alarm", label, timeStr, true, "Matushell");
         autoStopTimer.restart();
         MatusLogger.log("Alarm", "Ringing alarm: " + label + " (" + timeStr + ")");
     }

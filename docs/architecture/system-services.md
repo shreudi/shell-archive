@@ -135,6 +135,9 @@ Matushell separates system interactions across an explicit 5-tier integration la
 ### 2.26 Network Telemetry (Dormant — `MatusNetworkUsageService.qml`)
 - **Backend:** Historical per-interface bandwidth tracking. Kept in codebase for future network telemetry widgets.
 
+### 2.27 Sound Effects Service (`MatusSoundService.qml`)
+- **Backend:** Semantic sound mapping and playback via `pw-play` with volume scaling (`MatusConfig.services.sound`).
+
 ---
 
 ## 3. Core Helper Singletons (`Core/`)
@@ -147,6 +150,5 @@ Matushell separates system interactions across an explicit 5-tier integration la
 | `MatusOverlays` | `Core/MatusOverlays.qml` | Module registry, popup counter (`activePopups`), toggle signals. |
 | `MatusTime` | `Core/MatusTime.qml` | Time, timestamp, and duration formatting utilities (`formatSeconds`, `formatClock`). |
 | `MatusDebounce` | `Core/MatusDebounce.qml` | Centralized debounce timers for window listeners and IPC bursts. |
-| `MatusAlerts` | `Core/MatusAlerts.qml` | Audio tone alerts (`pw-play`) and critical notifications for alarms/timers. |
 | `MatusLogger` | `Core/MatusLogger.qml` | Leveled logging utility (`log`, `warn`, `error`). |
 | `MatusState` | `Core/MatusState.qml` | Global state flags (`sessionLocked`, `overviewActive`, etc.). |

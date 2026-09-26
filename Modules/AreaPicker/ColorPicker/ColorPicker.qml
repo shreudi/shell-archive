@@ -46,7 +46,7 @@ Item {
     function confirmPick(screenItem, monitorName, pixelX, pixelY) {
         root.closeInstant();
         MatusLogger.log("Pick", "Sampling color on " + monitorName + " at (" + pixelX + ", " + pixelY + ")");
-        Quickshell.execDetached(["paplay", "/usr/share/sounds/freedesktop/stereo/camera-shutter.oga"]);
+        MatusSoundService.play("camera-shutter");
         MatusDaemonService.send("pick_color", {
             "monitor": monitorName,
             "x": pixelX,

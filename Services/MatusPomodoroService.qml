@@ -95,8 +95,8 @@ Item {
         active = false;
         const wasFocus = mode === 0;
 
-        MatusAlerts.sound("/usr/share/sounds/freedesktop/stereo/complete.oga");
-        MatusAlerts.notify("timer", wasFocus ? "Focus session completed!" : "Break finished!", wasFocus ? "Time for a short break." : "Ready to focus again?", false);
+        MatusSoundService.play("complete");
+        MatusNotificationService.sendNotification("timer", wasFocus ? "Focus session completed!" : "Break finished!", wasFocus ? "Time for a short break." : "Ready to focus again?", false, "Matushell");
 
         if (wasFocus) {
             mode = 1;
