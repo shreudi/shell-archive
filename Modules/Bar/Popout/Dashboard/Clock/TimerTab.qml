@@ -66,7 +66,7 @@ Item {
         target: root
         trigger: isOpen
         slide: rootSlide
-        offset: Math.round(48 * Theming.paddingMultiplier)
+        offset: Math.round(-48 * Theming.paddingMultiplier)
         delayBase: 40
     }
 
@@ -90,7 +90,7 @@ Item {
             target: settingCol
             trigger: !root.isRunningOrPaused
             slide: settingSlide
-            offset: -Math.round(48 * Theming.paddingMultiplier)
+            offset: -Math.round(-48 * Theming.paddingMultiplier)
         }
 
         // Quick Preset Chips
@@ -224,7 +224,7 @@ Item {
             target: countdownCol
             trigger: root.isRunningOrPaused
             slide: countdownSlide
-            offset: Math.round(48 * Theming.paddingMultiplier)
+            offset: Math.round(-48 * Theming.paddingMultiplier)
         }
 
         Item {
@@ -295,7 +295,6 @@ Item {
 
             MatusButton {
                 size: MatusButton.Size.M
-                iconName: "stop"
                 text: "Reset"
                 textAlignment: Text.AlignHCenter
                 Layout.preferredWidth: Math.round(92 * Theming.paddingMultiplier)
@@ -310,7 +309,6 @@ Item {
 
             MatusButton {
                 size: MatusButton.Size.M
-                iconName: MatusTimerService.active ? "pause" : "play_arrow"
                 text: MatusTimerService.active ? "Pause" : "Resume"
                 textAlignment: Text.AlignHCenter
                 Layout.preferredWidth: Math.round(118 * Theming.paddingMultiplier)

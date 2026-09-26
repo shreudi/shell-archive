@@ -278,7 +278,6 @@ Item {
 
             MatusButton {
                 size: MatusButton.Size.M
-                iconName: "autorenew"
                 text: "Auto"
                 active: MatusPomodoroService.autoContinue
                 onClicked: MatusPomodoroService.autoContinue = !MatusPomodoroService.autoContinue

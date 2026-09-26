@@ -17,7 +17,7 @@ RowLayout {
 
     // --- Layout & Geometry ---
     readonly property int progressWidth: progressCol.implicitWidth
-    readonly property int toolsWidth: Math.round(380 * Theming.paddingMultiplier)
+    readonly property int toolsWidth: Math.round(400 * Theming.paddingMultiplier)
     readonly property int totalHeight: Math.max(toolsCol.implicitHeight, progressCol.implicitHeight)
 
     implicitWidth: progressWidth + Theming.spacingMd + toolsWidth
