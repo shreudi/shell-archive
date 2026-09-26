@@ -19,7 +19,6 @@ Item {
     property var fontAxes: Theming.fontAxesRegular
     property bool showUnfocusedBorder: true
     property bool alignTop: false
-    property int wrapMode: TextEdit.NoWrap
 
     // Converted to standard 'radius' property so consumers can use it naturally
     property real radius: Theming.radiusSm
@@ -190,7 +189,7 @@ Item {
         }
 
         anchors.fill: parent
-        interactive: root.wrapMode !== TextEdit.NoWrap
+        interactive: false
         clip: true
         contentWidth: inputField.contentWidth
         // Include the field's y offset — the scroll clamp must reach the text bottom
@@ -210,7 +209,6 @@ Item {
             font.variableAxes: root.fontAxes
             verticalAlignment: Text.AlignVCenter
             horizontalAlignment: root.horizontalAlignment
-            wrapMode: root.wrapMode
             clip: true
             onCursorRectangleChanged: inputScroll.ensureCursorVisible()
             echoMode: root.passwordToggle && !root.passwordVisible ? TextInput.Password : root.echoMode

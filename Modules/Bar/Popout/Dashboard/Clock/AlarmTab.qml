@@ -330,7 +330,7 @@ Item {
 
         anchors.fill: parent
         anchors.margins: Theming.panelPadding
-        spacing: Theming.spacingMd
+        spacing: Theming.spacingLg
         visible: root.isAddingAlarm
 
         transform: Translate {
@@ -467,14 +467,6 @@ Item {
             Layout.fillWidth: true
             spacing: Theming.spacingSm
 
-            Text {
-                text: "Repeat"
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmall
-                font.variableAxes: Theming.fontAxesDemiBold
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-            }
-
             RowLayout {
                 Layout.alignment: Qt.AlignHCenter
                 spacing: Theming.spacingSm
@@ -498,26 +490,12 @@ Item {
             }
         }
 
-        // Label Section
-        ColumnLayout {
+        StyledTextInput {
+            id: labelInput
+
             Layout.fillWidth: true
-            spacing: Theming.spacingSm
-
-            Text {
-                text: "Label"
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmall
-                font.variableAxes: Theming.fontAxesDemiBold
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-            }
-
-            StyledTextInput {
-                id: labelInput
-
-                Layout.fillWidth: true
-                placeholderText: "Alarm name (optional)"
-                onTextEdited: t => root.newLabel = t
-            }
+            placeholderText: "Alarm name (optional)"
+            onTextEdited: t => root.newLabel = t
         }
 
         Item {

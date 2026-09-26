@@ -33,6 +33,7 @@ Item {
     property real gapAngle: gap
     property real startAngle: -90
     property bool countdown: false
+    property int animationType: MatusAnim.FastSpatial
 
     // --- Wavy Properties ---
     property int frequency: 8
@@ -227,7 +228,7 @@ Item {
         enabled: !indeterminate
 
         MatusAnim {
-            type: MatusAnim.FastSpatial
+            type: root.animationType
         }
     }
 

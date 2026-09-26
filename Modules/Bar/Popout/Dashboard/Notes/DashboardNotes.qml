@@ -308,6 +308,7 @@ Item {
     component ViewStage: Item {
         property bool active: false
 
+        enabled: active
         opacity: active ? 1 : 0
         scale: active ? 1 : 0.97
         visible: opacity > 0.01

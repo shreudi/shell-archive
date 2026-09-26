@@ -118,10 +118,11 @@ Item {
                 MatusCircularProgress {
                     anchors.fill: parent
                     type: MatusCircularProgress.Type.Normal
+                    animationType: MatusAnim.DefaultSpatial
                     countdown: true
                     value: (MatusPomodoroService.active || MatusPomodoroService.remainingTime < MatusPomodoroService.duration) ? (MatusPomodoroService.duration > 0 ? (MatusPomodoroService.remainingTime / MatusPomodoroService.duration) : 0) : 0
                     size: heroPlate.width
-                    thickness: Math.round(4 * Theming.paddingMultiplier)
+                    thickness: Math.round(6 * Theming.paddingMultiplier)
                     indicatorColor: MatusPomodoroService.mode === 0 ? Theming.primary : Theming.tertiary
                     trackColor: Theming.withAlpha(Theming.surfaceContainerHighest, 0.4)
                     showStopIndicator: false
@@ -131,10 +132,12 @@ Item {
                 // Center countdown typography & session status (diagonal staircase alignment)
                 ColumnLayout {
                     anchors.centerIn: parent
+                    width: Math.round(160 * Theming.paddingMultiplier)
                     spacing: Theming.spacingXs
 
                     Text {
-                        Layout.alignment: Qt.AlignLeft
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignLeft
                         text: MatusPomodoroService.mode === 0 ? "POMODORO" : "SHORT BREAK"
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeSmall
@@ -151,7 +154,8 @@ Item {
                     }
 
                     Text {
-                        Layout.alignment: Qt.AlignHCenter
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignHCenter
                         text: MatusPomodoroService.timeString
                         font.family: Theming.fontFamily
                         font.pixelSize: Math.round(48 * Theming.fontMultiplier)
@@ -159,12 +163,16 @@ Item {
                                 "wght": 800,
                                 "wdth": 105
                             })
+                        font.features: {
+                            "tnum": 1
+                        }
                         color: Theming.surfaceOn
                         renderType: Text.NativeRendering
                     }
 
                     Text {
-                        Layout.alignment: Qt.AlignRight
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignRight
                         text: "SESSION : " + (MatusPomodoroService.rotations + 1)
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeSmallie

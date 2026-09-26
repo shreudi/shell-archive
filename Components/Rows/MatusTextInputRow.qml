@@ -20,7 +20,7 @@ MatusConnectedRow {
     property bool commitOnFocusLoss: false
     property bool isModified: false
     property bool showReset: true
-    property bool showUnfocusedBorder: false
+    property bool showUnfocusedBorder: true
     property alias textInput: inputField
 
     // --- Signals ---

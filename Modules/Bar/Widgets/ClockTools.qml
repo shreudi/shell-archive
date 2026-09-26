@@ -162,7 +162,7 @@ MatusBarPillWidget {
         font.pixelSize: Theming.fontSizeSmall
         font.variableAxes: Theming.fontAxesRegular
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-        text: root.hasScheduledAlarm ? ("Alarm " + root.nextAlarm.time) : "Clock tools"
+        text: root.hasScheduledAlarm ? ("Alarm " + (root.nextAlarm?.time ?? "")) : "Clock tools"
         renderType: Text.QtRendering
     }
 }
