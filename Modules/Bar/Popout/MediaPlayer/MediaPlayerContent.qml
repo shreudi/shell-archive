@@ -2,8 +2,8 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Services.Mpris
 import Quickshell.Widgets
+import Quickshell.Services.Mpris
 import qs.Core
 import qs.Services
 import qs.Components.Animations

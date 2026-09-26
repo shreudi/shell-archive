@@ -465,7 +465,6 @@ Item {
         height: tabStack.height
         color: "transparent"
         radius: Theming.radiusLg
-        clip: true
 
         // Card list, hidden while empty
         Item {

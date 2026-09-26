@@ -271,6 +271,7 @@ ColumnLayout {
                                 radius: height / 2
                                 color: isNow ? Theming.tertiary : isPast ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)
                                 opacity: (index + 1) <= Math.ceil(root.stripReveal * 24) ? 1 : 0
+                                visible: opacity > 0
 
                                 SequentialAnimation on scale {
                                     running: root.isOpen && stripCell.isNow
