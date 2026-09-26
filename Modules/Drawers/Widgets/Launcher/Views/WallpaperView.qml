@@ -42,10 +42,24 @@ Item {
     signal closeRequested
 
     // --- View Contract ---
+    function resetToCurrent() {
+        if (wallModel.status !== FolderListModel.Ready || wallModel.count === 0) {
+            root.indexSeeded = false;
+            return;
+        }
+        root.indexSeeded = true;
+        const idx = wallModel.indexOf(MatusWallpaperService.currentPath);
+        const targetIdx = idx >= 0 ? idx : 0;
+        carousel.currentIndex = targetIdx;
+        carousel.positionViewAtIndex(targetIdx, ListView.Center);
+        root.updatePreview();
+    }
+
     function refresh() {
         suspended = false;
         searchDebounce.stop();
         searchQuery = filterText.trim();
+        resetToCurrent();
     }
 
     // Launcher closed mid-flick: stop/revert the live preview now and block
@@ -59,6 +73,7 @@ Item {
         lastCarouselMove = 0;
         MatusMatugenService.previewSourceIndex = -1;
         MatusWallpaperService.stopPreview();
+        root.indexSeeded = false;
     }
 
     function selectUp() {
@@ -108,6 +123,11 @@ Item {
     }
 
     onFilterTextChanged: searchDebounce.schedule()
+
+    onSearchQueryChanged: {
+        root.indexSeeded = false;
+        wallModel.seedCurrentIndex();
+    }
 
     // Mode switch / view swap / launcher close destroys the instance and revert
     // any live preview.
@@ -183,10 +203,7 @@ Item {
             function seedCurrentIndex() {
                 if (root.indexSeeded || status !== FolderListModel.Ready || count === 0)
                     return;
-                root.indexSeeded = true;
-                const idx = indexOf(MatusWallpaperService.currentPath);
-                carousel.currentIndex = idx >= 0 ? idx : 0;
-                root.updatePreview();
+                root.resetToCurrent();
             }
 
             folder: MatusWallpaperService.effectiveDirectory
