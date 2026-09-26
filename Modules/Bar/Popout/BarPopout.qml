@@ -299,6 +299,7 @@ Item {
                         width: root.popupWidth
                         height: root.contentHeight
                         y: -root.contentHeight * (1 - root.contentSpatialProgress)
+                        clip: true
                         opacity: root.isOpen ? 1 : root.contentSpatialProgress
                     }
                 }
