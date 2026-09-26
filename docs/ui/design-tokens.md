@@ -1,5 +1,13 @@
 # Design System & Material 3 Tokens
-`Keywords: tokens, fonts, spacing, padding, radius, sizes, colors, variable axes, scale multiplier, MatusConfig, Material 3, M3`
+
+<!--
+Agent Navigation Card:
+- Domain: Design Tokens, Scale Multipliers, Typography, Radii, Color Roles, and Shadow Recipes
+- Primary Code Locations: `Core/Theming.qml`, `Core/MatusConfig.qml`, `Core/MatusMotion.qml`
+- Key Symbols: `Theming`, `fontMultiplier`, `paddingMultiplier`, `spacingMultiplier`, `radiusMultiplier`, `fallbackPalette`
+- Related Docs: docs/ui/colours-hierarchy.md, docs/ui/components.md, docs/ui/motion-and-shapes.md
+- Relevant Skills: frontend-design
+-->
 
 Every visual property in Matushell (fonts, spacing, sizes, margins, corner radius, opacity, colors) must resolve from a `Theming` token, and every animation curve/duration from a `MatusMotion` token. Hardcoded visual constants are strictly forbidden.
 
@@ -55,7 +63,7 @@ User configuration adjusts four dynamic layout multipliers stored in `MatusConfi
 *   `iconSize` (18px): Standard UI status indicators.
 *   `iconSizeMd` (20px): Grid/list icons.
 *   `iconSizeLg` (22px): Panel headers.
-*   `iconSizeXLg` (24px): Larger.
+*   `iconSizeXl` (24px): Larger action icons.
 *   `iconSizeXXl` (28px): Empty states, hero illustrations.
 
 ---
@@ -87,9 +95,14 @@ User configuration adjusts four dynamic layout multipliers stored in `MatusConfi
 *   `rowHeightSlim` (40px): Standard action button.
 *   `rowHeightTall` (56px): Slider/interactive row.
 *   `rowHeightXtall` (72px): Multi-line descriptive row.
+*   `rowHeightSliderTall` (60px): Slider row with title only.
+*   `rowHeightSliderXtall` (82px): Slider row with title + subtitle.
 *   `iconCircleSize` (32px): Background container for status icons.
 *   `toggleWidth` (47px) & `toggleHeight` (29px): Switch dimensions.
-*   `panelPadding` (14px): standard panel margins.
+*   `panelPaddingSm` (10px): Compact panel margins.
+*   `panelPadding` (14px): Standard panel margins.
+*   `panelPaddingLg` (18px): Roomy panel margins.
+*   `progressSize` (48px) & `progressThickness` (4px): Standard progress indicators.
 
 ### 3.4 Dock Dimensions (Scaled by `paddingMultiplier`)
 *   `dockIconSize` (`MatusConfig.dock.iconSize * paddingMultiplier`, default 35px): App icon size in the dock. User-configurable (20–60 via Hub steppers, clamped on config load).
@@ -134,7 +147,7 @@ All raw JSON color keys from the internal palette file are exposed as `Theming.*
 **Other:**
 *   `outline`, `outlineVariant`
 *   `error`, `errorOn`, `errorContainer`, `errorContainerOn`
-*   `scrim`, `shadow`, `sourceColor`, `background`, `backgroundOn`
+*   `scrim`, `shadow`, `background`, `backgroundOn`
 
 ### 4.1 Fixed Opacities
 *   `opacityHover` (0.08): Mouse hover tint.
@@ -142,8 +155,10 @@ All raw JSON color keys from the internal palette file are exposed as `Theming.*
 *   `opacityDisabled` (0.38): Inactive elements.
 *   `opacityHint` (0.60): Secondary labels, placeholders.
 *   `opacitySecondary` (0.70): Secondary text contrast.
-*   `opacityNearFull` (0.90): Near-full-opacity text in secondary contexts (e.g., device list labels in BluetoothDetail, connected button labels).
+*   `opacityNearFull` (0.90): Near-full-opacity text in secondary contexts.
 *   `opacityScrim` (0.40): Scrim overlays.
+*   `opacityScrimModal` (0.45): Centered modal scrim backdrops.
+*   `opacityScrimHeavy` (0.50): Heavy dim overlays.
 
 ### 4.2 Persisted User Transparencies
 Theming color transparency is set by the user (stored in `MatusConfig`) and applied using `Theming.withAlpha(color, opacity)`:
@@ -191,7 +206,7 @@ Curves and durations live in `MatusMotion.qml` and automatically toggle behavior
 *   `MatusMotion.curveStandard`: `[0.2, 0.0, 0.0, 1.0, 1.0, 1.0]` (Begin and end on screen)
 *   `MatusMotion.curveStandardDecel`: `[0.0, 0.0, 0.0, 1.0, 1.0, 1.0]` (Enter screen)
 *   `MatusMotion.curveStandardAccel`: `[0.3, 0.0, 1.0, 1.0, 1.0, 1.0]` (Exit screen)
-*   `MatusMotion.curveEmphasized`: `[0.2, 0.6, 0.0, 1.0, 1.0, 1.0]`
+*   `MatusMotion.curveEmphasized`: `[0.05, 0, 0.133, 0.06, 0.166, 0.4, 0.208, 0.82, 0.25, 1, 1, 1]` (2-segment cubic spline)
 *   `MatusMotion.curveEmphasizedDecel`: `[0.05, 0.7, 0.1, 1.0, 1.0, 1.0]`
 *   `MatusMotion.curveEmphasizedAccel`: `[0.3, 0.0, 0.8, 0.15, 1.0, 1.0]`
 

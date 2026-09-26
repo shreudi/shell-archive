@@ -1,5 +1,12 @@
 # Performance Constraints & Guidelines
-`Keywords: performance, budget, 8ms, layer.enabled, MultiEffect, process spawn, FileView, SystemClock, JSON.parse, pragma library, ListModel, debounce, updateOnRelease, margins`
+
+<!--
+Agent Navigation Card:
+- Domain: Strict 8ms Frame Budget, GPU Layer/FBO Rules, Process Spawns, and Memory Bounds
+- Key Constraints: 8ms frame budget, single-FBO `ClippingRectangle`, timer throttling, retain/release lifecycle
+- Related Docs: docs/constraints/gotchas.md, docs/architecture/system-services.md, docs/ui/advanced-masking.md
+- Relevant Skills: code-review, frontend-design, backend-dev
+-->
 
 The QML event loop is single-threaded. Any operation taking longer than **8ms** drops frames, causing visual jank. Follow these strict performance limits.
 
@@ -18,7 +25,7 @@ Setting `layer.enabled: true` allocates an offscreen GPU texture.
 ## 2. Masking & Clipping (`ClippingRectangle` vs `MultiEffect`)
 
 Offscreen `MultiEffect` mask pairs allocate two FBO textures per delegate, reallocating every frame if the item dimensions animate.
-*   **Preferred (Single-FBO Rounded Clipping):** For clipping children, images, or progress fills to a corner radius, use `Quickshell.Widgets.ClippingRectangle` or `MatusMaskedImage`. Internally they render children through a hidden `ShaderEffectSource` + clip-rect `ShaderEffect` — one content FBO per instance instead of the two-plus-mask of a `MultiEffect` mask pair, with no mask-threshold pass. Still reallocate on resize: prefer static-size content (see gotcha §26):
+*   **Preferred (Single-FBO Rounded Clipping):** For clipping children, images, or progress fills to a corner radius, use `Quickshell.Widgets.ClippingRectangle` or `MatusMaskedImage`. Internally they render children through a hidden `ShaderEffectSource` + clip-rect `ShaderEffect` — one content FBO per instance instead of the two-plus-mask of a `MultiEffect` mask pair, with no mask-threshold pass. Still reallocate on resize: prefer static-size content (see gotcha §25):
 ```qml
 import Quickshell.Widgets
 

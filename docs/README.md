@@ -1,74 +1,90 @@
 # Matushell Documentation Directory
 
-This directory contains the developer documentation and design constraints for Matushell. It is structured hierarchically to serve as a fast context lookup for both humans and AI agents.
+<!--
+Agent Navigation Card:
+- Domain: Master Documentation Map & Agent Navigation Index
+- Architecture: docs/architecture/ (Unified Shell, Bar & Popouts, Drawers & Dock, Settings Hub, Capture Tools, System Services, IPC & CLI, Desktop Widgets, Startup & Boot, Imports & VFS)
+- Go Backend: docs/backend/ (Architecture, IPC Protocol, CLI Reference)
+- UI: docs/ui/ (Design Tokens, Colour Hierarchy, Shared Components, Motion & Shapes, Advanced Masking, Font Rendering)
+- Constraints: docs/constraints/ (Performance Guidelines, Quickshell & Wayland Gotchas)
+- Shaders: Shaders/README.md
+- Relevant Skills: prime, docs-writer
+-->
 
-## Directory Map
-
-### 1. Architecture
-
-- **[unified-shell.md](architecture/unified-shell.md)**
-  - _Keywords:_ unified shell, matushell:shell, ShellWindow, ShellMask, ShellBackgrounds, ShellOverlays, ShellShortcuts, ReservationWindows, MatusOverlays, BarPopout, BarPopoutBackground, z-stack, input mask, popout, caelestia.
-  - _Focus:_ The single-surface architecture — file responsibilities (modeled after caelestia's drawers), the MatusOverlays coordination hub, the two-part popout render contract, and what deliberately stays outside the unified surface.
-- **[system-services.md](architecture/system-services.md)**
-  - _Keywords:_ services, API, Pipewire, Bluetooth, UPower, Battery, Network, Daemon, Go, socket, IPC, wallpaper, matugen, weather, lyrics, display, powerprofiles, cava, recorder, nightlight, screencopy, keyboard_locks, cliphist, colorpicker.
-  - _Focus:_ Hybrid service architecture combining native Quickshell C++ APIs with the compiled Go backend daemon over socket (`matus.sock`).
-- **[background-widgets.md](architecture/background-widgets.md)**
-  - _Keywords:_ background widgets, desktop widgets, canvas, drag, grid snap, cookie clock, pixel clock, stacked clock, wrapper, visualiser, pickableRoles, roleColor, WlrLayer.Bottom, bgwidgets, input mask.
-  - _Focus:_ The interactive bottom-layer widget canvas: imperative drag/snap/persist protocol, runtime-only lock, cookie/pixel/stacked clock styles, and embedded audio visualiser.
-- **[bar-panels.md](architecture/bar-panels.md)**
-  - _Keywords:_ bar, hugging mode, flat mode, PanelWindow, dynamic widgets, widgets, layout, anchoring, panel position, system tray.
-  - _Focus:_ Status bar layout dynamics, widget loading, and window positioning rules.
-- **[drawers.md](architecture/drawers.md)**
-  - _Keywords:_ drawers, dock, launcher, PanelWindow, hugging shape, input mask, exclusive zone, Wayland.
-  - _Focus:_ Unification of the Dock and Launcher into a fluid, bottom-anchored drawer.
-- **[imports-and-vfs.md](architecture/imports-and-vfs.md)**
-  - _Keywords:_ imports, VFS, scanner, qmldir, qmlls, module not installed, scanner anchor, dynamic loading, Loader, Repeater, VSCode, linting, qmlformat.
-  - _Focus:_ How Quickshell's import-driven scanner resolves `qs.*` modules from directory paths, synthesizes qmldirs, and the anchor-import rule for dynamically-loaded modules.
-- **[startup-and-boot.md](architecture/startup-and-boot.md)**
-  - _Keywords:_ boot, startup, shellReady, configLoaded, reveal, fade-in, race condition, baked defaults, pre-registration, black frame.
-  - _Focus:_ The `shellReady` readiness gate, baked color defaults, and the two visibility-gating patterns (opacity vs visible) that produce a single graceful fade-in instead of a default-config snap.
-- **[zesis-optimizations.md](architecture/zesis-optimizations.md)**
-  - _Keywords:_ zesis, performance, GPU shaders, 1D texture, ShaderEffectSource, scheduleUpdate, 1x1 window, wantsMinimalSize, VRAM, zero-allocation parser, athroisma, on-demand daemon, RegionShape.Ellipse, stationary cursor, mapToGlobal.
-  - _Focus:_ Architectural patterns and optimizations from the Zesis shell: GPU 1D textures, VRAM downsizing on idle, zero-allocation parsers, stationary cursor filtering, and native ellipse input masks.
-
-### 2. User Interface (UI)
-
-- **[design-tokens.md](ui/design-tokens.md)**
-  - _Keywords:_ tokens, fonts, spacing, padding, radius, sizes, colors, variable axes, scale multiplier, MatusConfig, Material 3, M3.
-  - _Focus:_ Core design tokens, theme configurations, scales, and M3 Expressive specifications.
-- **[components.md](ui/components.md)**
-  - _Keywords:_ MatusButton, MatusSlider, MatusSliderRow, MatusDetailHost, MatusConfirmPopup, MatusBarPillWidget, BarPopout, MatusCenteredModal, MatusRowLayout, MatusOverlays, MatusWaveSlider, MatusSplitButton, RoundCorner, API.
-  - _Focus:_ Shared component library documentation and usage parameters.
-- **[motion-and-shapes.md](ui/motion-and-shapes.md)**
-  - _Keywords:_ animation, spatial, effects, spring, overshoot, duration, easing, curves, height animation, swipe buffer, hugging shape, PathCubic, detail expand.
-  - _Focus:_ Animation systems, transition timing, panel scaling, viewport clipping, and edge curves.
-- **[advanced-masking.md](ui/advanced-masking.md)**
-  - _Keywords:_ masking, MultiEffect, ShaderEffectSource, transparency, alpha blending, FBO, white edge artifact, drop shadow, shadow-flatten, hole-cutting mask, maskInverted, layer.enabled, unified shell.
-  - _Focus:_ The two `MultiEffect` masking patterns (shadow-flatten and hole-cutting) used to build seamless transparent shell surfaces under Hyprland blur.
-- **[font-rendering.md](ui/font-rendering.md)**
-  - _Keywords:_ fonts, NativeTextRendering, fontconfig, variable axes, variableAxes, Google Sans Flex, Material Symbols, MatusIcon, hinting, hintslight, grayscale, renderType.
-  - _Focus:_ Font rendering pipeline (native FreeType vs distance-field), fontconfig policy, variable-font axes, icon component, and tabular figures.
-
-### 3. Constraints & Gotchas
-
-- **[performance.md](constraints/performance.md)**
-  - _Keywords:_ performance, budget, 8ms, layer.enabled, process spawn, FileView, SystemClock, JSON.parse, pragma library, ListModel, debounce, updateOnRelease.
-  - _Focus:_ Strict rules and constraints to prevent main-thread jank and UI stuttering.
-- **[gotchas.md](constraints/gotchas.md)**
-  - _Keywords:_ gotchas, IdleMonitor, seat grab, dpms, session lock, FileView, JsonAdapter, Region, ScriptModel, binding loop.
-  - _Focus:_ Silent failures, race conditions, and Wayland compositor limitations with their corresponding workarounds.
-
-### 4. Plans
-
-- Add temporary plans here, only use and add if user requests it specifically to be written in `docs/plans`.
+This directory contains the authoritative developer documentation, architecture specifications, API catalogs, and constraints for Matushell. It is structured for fast semantic navigation by AI coding agents and human developers.
 
 ---
 
-## AI Agent Navigation Guide
+## 1. Documentation Index
 
-When tasked with modifying, refactoring, or adding features to Matushell:
+### 1.1 Architecture (`docs/architecture/`)
 
-1.  **If adding system monitoring or network/audio logic:** Read `constraints/performance.md` first to understand polling and process constraints, then check `architecture/system-services.md` for patterns.
-2.  **If animating heights or sliding panels:** Read `ui/motion-and-shapes.md` and check `constraints/performance.md` for `layer.enabled` restrictions.
-3.  **If creating new UI components:** Check `ui/design-tokens.md` to ensure all properties use `Theming` tokens, then review existing API designs in `ui/components.md`.
-4.  **If implementing idle, lock screen, or config persistence:** Read `constraints/gotchas.md` to avoid compositor-killing bugs.
+| Document | Primary Focus | Key Concepts & Symbols |
+| :--- | :--- | :--- |
+| **[unified-shell.md](architecture/unified-shell.md)** | Single-surface Wayland architecture (`matushell:shell`) | `ShellWindow`, `ShellMask`, `ShellBackgrounds`, `ShellOverlays`, `MatusOverlays`, z-stack, popout render contract |
+| **[bar-panels.md](architecture/bar-panels.md)** | Top status bar layout, widget engine, grouping chrome, auto-hide | `BarContent`, `BarBackground`, `MatusBarGroup`, `MatusBarChrome`, `MatusBarPillWidget`, `MatusBarIconWidget`, auto-hide modes & hover zones |
+| **[bar-popouts.md](architecture/bar-popouts.md)** | Bar popout panel system, two-part render contract, lifecycle | `BarPopout`, `BarPopoutBackground`, `MatusOverlays.activeOverlay`, `isPendingBarReveal`, `MatusDetailHost`, popout modes (connected/float) |
+| **[drawers.md](architecture/drawers.md)** | Bottom dock and app launcher drawer container | `DrawersContent`, `DrawerBackground`, `Dock`, `DockPreview`, `Launcher`, `LauncherCommands`, `MatusTaskbarService` |
+| **[settings-hub.md](architecture/settings-hub.md)** | Dedicated xdg toplevel Settings Hub window | `MatusFloatingWindow`, `HubState`, `PageRegistry`, `PageCompRegistry`, `HubPages`, settings rows |
+| **[capture-and-overlays.md](architecture/capture-and-overlays.md)** | Screen snip, screen recording, loupe color picker, Lockscreen, Polkit | `ScreenSnip`, `ScreenRecorder`, `ColorPicker`, `WlSessionLockSurface`, `PolkitDialog`, `MatusCenteredModal` |
+| **[system-services.md](architecture/system-services.md)** | Hybrid service integration (Native C++ vs Go socket) | `MatusDaemonService`, `MatusAudioService`, `MatusNetworkService`, `MatusTaskbarService`, `MatusResourceService`, `Core/` |
+| **[ipc-and-cli.md](architecture/ipc-and-cli.md)** | Quickshell frontend IPC handlers & CLI routing | `Quickshell.IpcHandler`, `Modules/Ipc/`, `WallpaperIpc`, `ThemeIpc`, `CavaIpc`, `DndIpc`, `matus shell` |
+| **[background-widgets.md](architecture/background-widgets.md)** | Desktop wallpaper canvas & grid snapping | `matushell:bgwidgets`, `BackgroundWidgetWrapper`, `PixelClock`, `AnalogClock`, `CookieClock`, `Weather` |
+| **[startup-and-boot.md](architecture/startup-and-boot.md)** | Readiness gating, graceful boot, and service anchoring | `shellReady`, `revealOpacity`, baked defaults (`fallbackPalette`), `MatusStartService` |
+| **[imports-and-vfs.md](architecture/imports-and-vfs.md)** | Quickshell VFS scanner, `qs.*` imports, qmlls resolution | Import-driven scanner, anchor imports (`as` alias), no `qmldir` rule, canonical import ordering |
+
+---
+
+### 1.2 Go Backend (`docs/backend/`)
+
+| Document | Primary Focus | Key Concepts & Symbols |
+| :--- | :--- | :--- |
+| **[architecture.md](backend/architecture.md)** | Go daemon lifecycle, supervisor, subsystems, Wayland client | `backend/cmd/matus/`, `backend/internal/`, `server`, `metrics`, `screenshot`, `cava`, `dankgo`, `wlr-screencopy` |
+| **[ipc-protocol.md](backend/ipc-protocol.md)** | Complete JSON wire protocol & message schema catalog | `$XDG_RUNTIME_DIR/matus.sock`, newline-delimited JSON (`ndjson`), inbound actions, outbound events, mutex write locks |
+| **[cli-reference.md](backend/cli-reference.md)** | CLI commands, flags, environment variables, and IPC proxies | `matus run`, `matus kill`, `matus logs`, `matus shell`, `matus wallpaper`, `matus theme`, `matus <toggle>` |
+
+---
+
+### 1.3 User Interface & Design System (`docs/ui/`)
+
+| Document | Primary Focus | Key Concepts & Symbols |
+| :--- | :--- | :--- |
+| **[design-tokens.md](ui/design-tokens.md)** | Design tokens, multipliers, typography, radii, shadows | `Theming`, `fontMultiplier`, `paddingMultiplier`, `spacingMultiplier`, `radiusMultiplier`, variable axes |
+| **[colours-hierarchy.md](ui/colours-hierarchy.md)** | 6-tier Caelestia tonal surface hierarchy | `Theming.surface` (Tone 6), `surfaceContainer` (Tone 12), `surfaceContainerHighest` (Tone 22), `primary` |
+| **[components.md](ui/components.md)** | Complete shared component catalog & API reference | `MatusButton`, `MatusIconButton`, `MatusSlider`, `MatusWaveSlider`, `MatusToggleRow`, `MatusConcavedRect`, `MaterialShape` |
+| **[motion-and-shapes.md](ui/motion-and-shapes.md)** | Material 3 motion taxonomy, duration tiers, curve signatures | `MatusMotion`, `MatusAnim`, `PopAnim`, `SlideAnim`, `FadeAnim`, `RevealAnim`, `ShapeSettleAnim`, spring physics |
+| **[advanced-masking.md](ui/advanced-masking.md)** | GPU masking, shadow-flatten, and hole-cutting patterns | `MultiEffect`, `layer.enabled`, `ClippingRectangle`, single-pass FBO flattening, antialiasing seam fixes |
+| **[font-rendering.md](ui/font-rendering.md)** | Font rendering pipeline & native FreeType rasterization | `NativeTextRendering`, FreeType, fontconfig, Google Sans Flex variable axes, `MatusIcon` |
+
+---
+
+### 1.4 Constraints & Gotchas (`docs/constraints/`)
+
+| Document | Primary Focus | Key Constraints & Rules |
+| :--- | :--- | :--- |
+| **[performance.md](constraints/performance.md)** | Strict 8ms frame budget, GPU layer/FBO rules, process costs | 8ms frame budget, single-FBO `ClippingRectangle`, timer throttling, retain/release lifecycle, process limits |
+| **[gotchas.md](constraints/gotchas.md)** | Quickshell, Wayland, and Qt Quick failure modes & workarounds | 25 numbered failure modes: `IdleMonitor` seat grabs, `FileView` JSON parse corruption, input masks, event loops |
+
+---
+
+### 1.5 GPU Fragment Shaders (`Shaders/`)
+
+- **[Shaders/README.md](../Shaders/README.md)**: GLSL fragment shaders (`frag/*.frag`), compilation pipeline via Qt Shader Baker (`qsb/*.frag.qsb`), uniform conventions, premultiplied alpha rules.
+
+---
+
+## 2. AI Agent Task Routing Matrix
+
+When starting any task, consult this table to find the required reading:
+
+| If your task involves... | Mandatory Docs to Read First |
+| :--- | :--- |
+| **Modifying or adding a Go backend subsystem or CLI command** | `docs/backend/architecture.md`, `docs/backend/ipc-protocol.md`, `docs/backend/cli-reference.md` |
+| **Adding or modifying a QML service or hardware listener** | `docs/constraints/performance.md`, `docs/architecture/system-services.md`, `docs/backend/ipc-protocol.md` |
+| **Creating or styling UI components or buttons** | `docs/ui/design-tokens.md`, `docs/ui/colours-hierarchy.md`, `docs/ui/components.md` |
+| **Implementing animations, transitions, or size morphs** | `docs/ui/motion-and-shapes.md`, `docs/constraints/performance.md` |
+| **Modifying status bar, dock, popouts, or unified layer window** | `docs/architecture/unified-shell.md`, `docs/architecture/bar-panels.md`, `docs/architecture/drawers.md` |
+| **Working on Settings Hub, subpages, or settings rows** | `docs/architecture/settings-hub.md`, `docs/ui/components.md` |
+| **Working on Snipping, Recording, Color Picker, Lockscreen, Polkit**| `docs/architecture/capture-and-overlays.md`, `docs/backend/architecture.md` |
+| **Dealing with Wayland idle monitors, seat grabs, or input masks** | `docs/constraints/gotchas.md`, `docs/architecture/unified-shell.md` |
+| **Adding a new dynamic QML folder or resolving import errors** | `docs/architecture/imports-and-vfs.md` |

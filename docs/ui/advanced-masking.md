@@ -1,5 +1,13 @@
 # Advanced Masking & Seamless Transparency
-`Keywords: masking, MultiEffect, transparency, alpha blending, FBO, white edge artifact, drop shadow, ClippingRectangle, RoundCorner, seamless, layer.effect, shadow-flatten, hole-cutting mask, maskInverted, unified shell, shellBackground, dim, scrim, selection cutout, snip, area picker`
+
+<!--
+Agent Navigation Card:
+- Domain: GPU Masking, MultiEffect, Shadow-Flatten, and Hole-Cutting Patterns
+- Primary Code Locations: `Modules/UnifiedShell/ShellBackgrounds.qml`, `Modules/AreaPicker/Common/AreaPickerOverlay.qml`
+- Key Techniques: `MultiEffect`, `layer.enabled`, `ClippingRectangle`, Single-Pass FBO Flattening
+- Related Docs: docs/constraints/performance.md, docs/constraints/gotchas.md, docs/architecture/unified-shell.md
+- Relevant Skills: frontend-design
+-->
 
 When building complex panel shapes (e.g., drawers, hugging docks, frame rings) from multiple QML primitives, combining them with semi-transparent colors and drop shadows natively causes severe visual artifacts in Quickshell/Wayland:
 1. **Lego Brick Seams:** Two adjacent semi-transparent shapes will double-blend their anti-aliased edge pixels, creating a dark seam.

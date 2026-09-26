@@ -1,7 +1,15 @@
 # Shared Components API Reference
-`Keywords: MatusBarChrome, MatusBarGroup, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, OsIcon, MatusButton, MatusIconButton, MatusToggleSwitch, MatusConnectedButton, MatusSplitButton, MatusFabMenu, MatusResetButton, MatusConnectedRow, ControlRow, QuickActionButton, ColorPaletteGrid, MatusColorSwatch, MatusRowLayout, MatusSlider, MatusSliderRow, MatusTextInputRow, MatusConnectedRect, MatusToggleRow, MatusStepperRow, MatusStepper, MatusWaveSlider, StyledTextInput, MatusSpinner, MaterialLoadingIndicator, MatusLoadingIndicator, MatusProgressIndicator, MatusDivider, MatusWavyDivider, MatusMaskedImage, MatusConcavedRect, MatusDetailHost, MatusConfirmPopup, MatusDestroyableLoader, BarPopout, BarPopoutBackground, MatusCenteredModal, MatusFloatingWindow, RoundCorner, MatusRipple, MatusCircularProgress, MatusOverlays, MaterialShape, MaterialWatermark, M3Shapes, qt6-m3shapes-git, M3 shapes, shape morph, PopAnim, SlideAnim, ShapeSettleAnim, FadeAnim, RevealAnim, entrance animation, stagger, entrance preset, trigger-driven entrance, tab switch animation, spacing jump, positioner slot drop, zero-height child, anti-snap floor, trailing slack, API`
 
-All shared components live under `Components/` and are imported via their subfolder module (e.g. `import qs.Components.Buttons`, `import qs.Components.Sliders`). They are organized into functional subfolders (`Animations/`, `Buttons/`, `Inputs/`, `Sliders/`, `Rows/`, `Overlays/`, `Osd/`, `Shapes/`, `Visual/`), each forming its own `qs.Components.<Subfolder>` module — no qmldir files, Quickshell synthesizes module names from directory paths. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
+<!--
+Agent Navigation Card:
+- Domain: Shared Reusable Component Catalog & API Reference
+- Primary Locations: `Components/`, `Modules/Bar/Components/`
+- Key Modules: `qs.Components.Animations`, `qs.Components.Buttons`, `qs.Components.Inputs`, `qs.Components.Sliders`, `qs.Components.Rows`, `qs.Components.Overlays`, `qs.Components.Shapes`, `qs.Components.Visual`
+- Related Docs: docs/ui/design-tokens.md, docs/ui/colours-hierarchy.md, docs/ui/motion-and-shapes.md
+- Relevant Skills: frontend-design, code-structure
+-->
+
+All shared components live under `Components/` and are imported via their subfolder module (e.g. `import qs.Components.Buttons`, `import qs.Components.Sliders`). They are organized into functional subfolders (`Animations/`, `Buttons/`, `Inputs/`, `Sliders/`, `Rows/`, `Overlays/`, `Shapes/`, `Visual/`), each forming its own `qs.Components.<Subfolder>` module — no qmldir files, Quickshell synthesizes module names from directory paths. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
 
 Bar-widget shells (`MatusBarWidget` family) and the bar popout host (`BarPopout`) are module-scoped rather than shared primitives — they live under `Modules/Bar/` (see §1 and §5.1) but are documented here because every bar panel uses them.
 
@@ -183,26 +191,20 @@ Hub settings row bundling an icon, title/subtitle, live value label, and reset b
 
 ### 3.3 `MatusWaveSlider`
 Specialized media player seek bar inspired by Caelestia's `StyledSlider`: `[filled wave | handle pill | tapered remaining track | end cap dot]`. The wave is the filled portion (left of the handle); the track is a separate tapered `Rectangle` to the right of the handle that thins to a point as it shrinks, with a fading end-cap dot at the far right.
-*   **Rendering:** Uses `Canvas` (QML 2D context, CPU-rasterized). The sine wave stroke, left outer-radius cap, and right inner-radius cap are all drawn in a **single `onPaint` pass** — no inter-element boundaries, no clip mismatches, no y-sample discrepancies between the stroke end and the cap. `requestPaint()` is called on each animated property change (`_waveProgress`, `_filledWidth`, `currentAmp`, `activeLineWidth`, `fillColor`); when paused the animation stops and zero per-frame repaints occur. `canvasSize` is set to physical pixels (`width*dpr × height*dpr`) with a `scale(dpr,dpr)` transform so HiDPI rendering matches the `snap()` convention used throughout the component. Note: the prior design intent was `Shape`+`PathSvg`+`CurveRenderer` with a build-once/slide-via-_waveOffsetX approach, but the implementation had regressed to a per-frame path rebuild (`on_WaveProgressChanged: buildDynamicWave()`), causing visible CurveRenderer re-tessellation jitter (the "wave shake"). Canvas was chosen instead because it renders both caps in one paint context (eliminating the seam between the stroke and the separate trailing-cap Rectangle), and per-frame Canvas rasterization at this region size is negligible.
-*   **Caelestia design port:** Amplitude is relative to `lineWidth` (`amplitude = lineWidth * amplitudeMultiplier`, default 0.5 — wave height equals stroke width). Wavelength is derived from `frequency` (cycles across full slider width) so the wave count stays consistent regardless of slider width. A trailing cap dot at the fill boundary simulates Caelestia's `QPainter` RoundCap leading edge.
-*   **Core Feature:** Decouples mouse dragging from backend writes. The local `_pos` drives the visual 1:1 during drag (spring disabled); `seekRequested` fires only on release, then the spring re-enables so the handle settles if the player snaps to a different position.
-*   **Pause behavior:** Flattens on pause — `currentAmp` animates to `0` via `OutCubic` Behavior, the wave gracefully collapses to a flat line. Phase `NumberAnimation` also stops (`running` gated on `isPlaying`). Note: original Caelestia `StyledSlider` freezes the wave shape instead; the flatten approach was chosen as the current Matushell behaviour.
+*   **Rendering:** GPU fragment shader (`Shaders/qsb/waveslider.frag.qsb`) executed in a **single draw call** via `ShaderEffect`. Eliminates all CPU Canvas rasterization overhead and curve tessellation jitter. Uniforms feed normalized wave parameters, phase progress, handle position, track dimensions, and colors directly into the shader.
+*   **Caelestia design port:** Amplitude is relative to `lineWidth` (`amplitude = lineWidth * amplitudeMultiplier`, default 0.35 — wave height scales proportionally). Wavelength is derived from `frequency` (cycles across full slider width) so the wave count stays consistent regardless of slider width.
+*   **Core Feature:** Decouples mouse dragging from backend writes. The local `_pos` drives the visual 1:1 during drag; `seekRequested` fires only on release, allowing smooth position re-settling.
+*   **Pause behavior:** Flattens on pause — `currentAmp` animates to `0` via smooth Behavior, collapsing the wave gracefully to a flat line while stopping shader phase animation.
 *   **Properties:**
-    *   `value` / `from` / `to` (`real`, Defaults: `0` / `0` / `100`): Absolute seek range (kept caller-compatible; normalized internally).
+    *   `value` / `from` / `to` (`real`, Defaults: `0` / `0` / `100`): Absolute seek range (normalized internally).
     *   `isPlaying` (`bool`): Drives the phase animation and flatten-on-pause behavior.
     *   `seekEnabled` (`bool`, Default: `true`): Gates the drag interaction.
-    *   `frequency` (`int`, Default: `7`): Number of complete wave cycles across the slider width. Drives `wavelength` derivation.
-    *   `amplitudeMultiplier` (`real`, Default: `0.35`): Amplitude as a fraction of `lineWidth` (Caelestia convention). `amplitude = lineWidth * amplitudeMultiplier`.
-    *   `lineWidth` (`real`, Default: `16 * Theming.paddingMultiplier`): Wave stroke + track thickness. Overridable; `amplitude`/`activeLineWidth` derive from it.
-    *   `trackColor` / `fillColor` / `playheadColor` / `stopColor` (`color`): Defaults `secondaryContainerHighest` (with `layerTransparency + 0.1`), `primary`, `primary`, `primary`.
-*   **Geometry** (fixed Figma-spec values × `Theming` multipliers — no variant system):
-    *   Track: `lineWidth` 16, `_trackHeight` 16 (× `paddingMultiplier`); radii `_trackOuterRadius` 8 / `_trackInnerRadius` 2 (× `paddingMultiplier`, asymmetric).
-    *   Handle: `_handleWidth` 4 (× `paddingMultiplier`); heights `_handleBaseHeight` 44 / `_handleHoverHeight` 48 / `_handlePressHeight` 52 (× `paddingMultiplier`).
-    *   Gap: `_handleGap` 6 (× `spacingMultiplier`).
-*   **Derived math:** `amplitude = lineWidth * amplitudeMultiplier`; `wavelength = effectiveWidth / frequency` (adapts to slider width); `currentAmp = isPlaying ? amplitude : 0` (flattens on pause); `activeLineWidth = isPlaying ? lineWidth * 0.6 : lineWidth` (wave stroke renders thinner than track while waving, matches when paused).
+    *   `frequency` (`int`, Default: `7`): Number of complete wave cycles across the slider width.
+    *   `amplitudeMultiplier` (`real`, Default: `0.35`): Amplitude as a fraction of `lineWidth`.
+    *   `lineWidth` (`real`, Default: `16 * Theming.paddingMultiplier`): Wave stroke + track thickness.
+    *   `trackColor` / `fillColor` / `playheadColor` / `stopColor` (`color`): Theme-driven colors.
 *   **Signals:**
-    *   `seekRequested(real position)`: Fires on drag release with the absolute position (`from + fraction * (to - from)`).
-*   **Handle:** Pill that grows on press (44→48 hover→52 px base heights, × `paddingMultiplier`). Positioned after the filled wave + gap (stays in-bounds at edges).
+    *   `seekRequested(real position)`: Fires on drag release with the absolute position.
 
 ---
 
@@ -294,7 +296,7 @@ Bar popout host that centralizes anchor-widget/section-aware positioning, oversh
     *   `contentRect` (alias): Direct access to the inner content `Item` for advanced cases.
 *   **Default property:** `contentData` — place your panel's root layout directly inside the `BarPopout {}` block.
 *   **Signals:** `closeRequested()`, `closeFinished()`.
-*   **Dynamic size:** `popupWidth`/`popupHeight` carry spring `Behavior`s (fast spatial, gated `enabled: isOpen`) — a popout may rebind them while open (e.g. the Dashboard switching views) and the whole geometry chain (host, wrapper, clip, slot, `BarPopoutBackground`) morphs around the new size. When `popupWidth` changes while open, the host re-runs its anchor math (`computeTargetX()`) every frame so the anchor edge stays aligned and clamped to the screen — `x` is normally computed once in `performOpen`, so this re-anchoring is the load-bearing part of the contract. `contentHeight` is deliberately NOT animated: consumers with dynamic content height (CC detail viewport) animate from *inside* and the values bubble up through plain bindings — one animation source per chain. The old per-popout `PanelWindow` sizing rule (pre-size to a session max, motion doc §2.1) no longer applies to the outer size: popouts are plain `Item`s in the unified surface, so no Wayland resize is involved.
+*   **Dynamic size:** `popupWidth`/`popupHeight` carry `Behavior`s (`duration: MatusMotion.durationFastSpatial`, `easing.bezierCurve: MatusMotion.curveStandard`, gated `enabled: root.isOpen || root.contentSpatialProgress > 0`) — a popout may rebind them while open (e.g. the Dashboard switching views) and the whole geometry chain (host, wrapper, clip, slot, `BarPopoutBackground`) morphs around the new size. When `popupWidth` changes while open, the host re-runs its anchor math (`computeTargetX()`) every frame so the anchor edge stays aligned and clamped to the screen — `x` is normally computed once in `performOpen`, so this re-anchoring is the load-bearing part of the contract. `contentHeight` is deliberately NOT animated: consumers with dynamic content height (CC detail viewport) animate from *inside* and the values bubble up through plain bindings — one animation source per chain. The old per-popout `PanelWindow` sizing rule (pre-size to a session max, motion doc §2.1) no longer applies to the outer size: popouts are plain `Item`s in the unified surface, so no Wayland resize is involved.
 *   **Connected mode:** When `connectedMode` is active the panel's top edge glues to `bar.barBottomY`; instead of scaling/translating, it animates its height (the "sliding curtain") while the content slides inside a clipped viewport. Floating bars force concave rounded corners on both sides (double rounded corners) since the connection point is inset past the bar's rounded corners. The full animation geometry is documented in [motion-and-shapes.md section 6](motion-and-shapes.md).
 *   **Overshoot handling:** When `MatusConfig.animation.overshootEnabled`, the content viewport is inflated by `overshootBuffer * 2` to absorb bounce without clipping. The buffer is sourced from `MatusMotion.panelOvershootBuffer`.
 *   **Mutual exclusion:** Opening a popout closes any other open popout via `MatusOverlays.activeOverlay` (the outgoing overlay animates closed concurrently).
@@ -478,7 +480,7 @@ Sinusoidal flowing divider line rendered by a GPU SDF shader (`wavydivider.frag`
     *   `frequency` (`real`, Default: `3.5`): Wave cycles along the line.
 
 ### 6.9 `MatusMaskedImage`
-Image clipped to a rounded shape via a native `ClippingRectangle` (zero FBO allocation — replaced the old `MultiEffect` mask workaround). Exists because plain `Item` clipping ignores `radius` — aspect-**crop** images bleed past rounded/circular container corners. Use for any cropped image inside a shaped container (notification previews, avatars, thumbnails). Aspect-*fit* images never bleed and don't need it.
+Image clipped to a rounded shape via a native `ClippingRectangle` (single FBO allocation — replaced the old multi-pass `MultiEffect` mask workaround). Exists because plain `Item` clipping ignores `radius` — aspect-**crop** images bleed past rounded/circular container corners. Use for any cropped image inside a shaped container (notification previews, avatars, thumbnails). Aspect-*fit* images never bleed and don't need it.
 *   **Properties:**
     *   `source` / `sourceSize` / `cache` (aliases to the inner `Image`).
     *   `margins` (`int`, Default: `0`): Inset between the shape bounds and the image content.
@@ -487,45 +489,22 @@ Image clipped to a rounded shape via a native `ClippingRectangle` (zero FBO allo
 *   **Behavior:** Always `PreserveAspectCrop`, `asynchronous`, `smooth` + `mipmap`. Fill and anchor like a plain `Image`; set `background` via the native `ClippingRectangle` `color` (Default: `"transparent"`).
 
 ### 6.10 `MatusConcavedRect`
-Single-silhouette concaved card primitive combining a `ClippingRectangle` main body with concave `RoundCorner` flare fillets. Used across shell backgrounds (`BarBackground` waterdrop mode, `BarPopoutBackground` connected/hugging popouts, `DockPreviewBackground`, and `DrawerBackground`).
-*   **Properties:**
-    *   `color` (`color`, Default: `Theming.surface`): Fill color for both body and fillets.
-    *   `topLeftRadius` / `topRightRadius` / `bottomLeftRadius` / `bottomRightRadius` (`real`, Default: `0`): Outer convex corner radii for the body rectangle.
-    *   `bodyX` / `bodyY` (`real`, Default: `0`), `bodyWidth` / `bodyHeight` (`real`, Defaults: `width` / `height`): Explicit body placement and size within the container.
-    *   `connectTop` / `connectBottom` (`bool`, Default: `false`): Extends body 2px vertically to overlap screen bezels, frame rings, or dock floors.
-    *   `connectLeft` / `connectRight` (`bool`, Default: `false`): Extends body 1px horizontally to overlap adjacent concave fillet edges and eliminate subpixel FBO anti-aliasing seams.
-    *   `fillets` (`var`, Default: `[]`): Array of fillet descriptor objects: `[{ x: real, y: real, size: real, corner: MatusConcavedRect.CornerEnum }]`.
-    *   `CornerEnum` (`enum`): `TopLeft`, `TopRight`, `BottomLeft`, `BottomRight`.
-*   **Usage:**
-    ```qml
-    import qs.Components.Visual
+Single-silhouette concave card container (`Components/Visual/MatusConcavedRect.qml`). Composes a `ClippingRectangle` central body with concave `RoundCorner` fillets at connection joints (`TopLeft`, `TopRight`, `BottomLeft`, `BottomRight`).
+*   **Properties:** `color`, `fillets` array, `radius`, `connectLeft` / `connectRight` / `connectTop` / `connectBottom` seam bleed flags.
+*   **Usage:** Used across `BarBackground`, `DrawerBackground`, `DockPreviewBackground`, and `BarPopoutBackground` to seamlessly bridge rectangular cards into edge frame rings or status bars without anti-aliasing seams.
 
-    MatusConcavedRect {
-        anchors.fill: parent
-        color: Theming.surface
-        connectBottom: true
-        connectLeft: true
-        connectRight: true
-        bodyX: root.cornerRadius
-        bodyWidth: width - 2 * root.cornerRadius
-        topLeftRadius: Theming.radiusLg
-        topRightRadius: Theming.radiusLg
-        fillets: [
-            {
-                "x": 0,
-                "y": height - root.cornerRadius,
-                "size": root.cornerRadius,
-                "corner": MatusConcavedRect.CornerEnum.BottomRight
-            },
-            {
-                "x": width - root.cornerRadius,
-                "y": height - root.cornerRadius,
-                "size": root.cornerRadius,
-                "corner": MatusConcavedRect.CornerEnum.BottomLeft
-            }
-        ]
-    }
-    ```
+### 6.11 `MatusScrollBar`
+Styled M3 scrollbar indicator (`Components/Visual/MatusScrollBar.qml`) with animated handle fade-in on user scrolling and custom track geometry.
+
+### 6.12 `MatusFadeEffect` (`Components/Visual/`)
+Top and bottom alpha gradient fade shader for scrollable containers. Blends viewport edge boundaries cleanly to transparent, preventing sharp clipping of scrollable list rows.
+*   **Properties:**
+    *   `source`: Target Item or Flickable to apply edge fading to.
+    *   `topFade` / `bottomFade` (`bool`, Default: `true`): Toggle per-edge fade effects.
+    *   `fadeSize` (`real`, Default: `32`): Height of the gradient transition in pixels.
+
+### 6.13 `MatusFadeFlickable` (`Components/Visual/`)
+Composite wrapper combining `Flickable` with `MatusFadeEffect` and `MatusScrollBar` into an out-of-the-box scrollable container with soft top/bottom edge fading.
 
 ---
 

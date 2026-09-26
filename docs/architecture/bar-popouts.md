@@ -1,0 +1,141 @@
+# Bar Popouts Architecture (`Modules/Bar/Popout`)
+
+<!--
+Agent Navigation Card:
+- Domain: Bar Popout Panel System, Two-Part Render Contract, Anchoring Geometry, and Lifecycle
+- Primary Surface: `matushell:shell` (Interactive Content at z3, Connected Background Blur at z1)
+- Primary Code Locations: `Modules/Bar/Popout/BarPopout.qml`, `Modules/Bar/Popout/BarPopoutBackground.qml`, `Modules/UnifiedShell/ShellOverlays.qml`
+- Key Symbols: `BarPopout`, `BarPopoutBackground`, `MatusOverlays.activeOverlay`, `isPendingBarReveal`, `MatusDetailHost`
+- Related Docs: docs/architecture/bar-panels.md, docs/architecture/unified-shell.md, docs/ui/components.md, docs/ui/motion-and-shapes.md
+- Relevant Skills: code-structure, frontend-design
+-->
+
+## 1. Overview & Two-Part Render Contract
+
+The Bar Popout system powers all drop-down and pop-out panels anchored to the status bar (Control Center, Dashboard, Media Player, Notifications Panel, Power Profile, System Monitor, System Tray).
+
+To maintain seamless compositor blur under Wayland while allowing interactive content to layer above other shell elements, rendering is split into two synchronized parts inside the single `matushell:shell` surface:
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ matushell:shell (Single Fullscreen PanelWindow)                             │
+│                                                                             │
+│  z3 ┌────────────────────────────────────────────────────────────────────┐  │
+│     │ Interactive Content Slot (Modules/Bar/Popout/BarPopout.qml)        │  │
+│     │ • Hosted in ShellOverlays.qml                                      │  │
+│     │ • Click scrims, buttons, sliders, list delegates, inputs           │  │
+│     │ • Exports live geometry: bgX, bgY, bgWidth, bgHeight, corner state │  │
+│  z2 ├────────────────────────────────────────────────────────────────────┤  │
+│     │ Status Bar Content (Widgets, sections, auto-hide hitboxes)         │  │
+│  z1 ├────────────────────────────────────────────────────────────────────┤  │
+│     │ Connected Background Blur (BarPopoutBackground.qml)                │  │
+│     │ • Rendered inside ShellBackgrounds.qml                             │  │
+│     │ • Shares the single GPU blur & drop-shadow pass with frame ring    │  │
+│     │ • Draws MatusConcavedRect with concave flare fillets & 1px tucks   │  │
+│     └────────────────────────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+- **Synchronization Hub:** When a popout opens, it registers itself to `MatusOverlays.activeOverlay`. `BarPopoutBackground.qml` binds reactively to the active overlay's exported properties (`bgX`, `bgY`, `bgWidth`, `bgHeight`, `isRight`, `isLeft`, `doubleRoundedCorners`, `tuckLeft`, `tuckRight`, `contentSpatialProgress`).
+
+---
+
+## 2. Popout Modes & Silhouettes
+
+Popouts support two primary presentation modes controlled by `MatusConfig.appearance.popoutMode`:
+
+### 2.1 Connected Mode (`popoutMode = "connected"`)
+The popout physically emerges from the bottom edge of the status bar, creating an organic single-silhouette extension:
+- **Concave Flare Fillets:** Uses `MatusConcavedRect` to draw concave flare corners (`TopLeft` and `TopRight`) that smoothly bridge the status bar into the popout body.
+- **1px Frame Tuck (`tuckLeft` / `tuckRight`):** In hugging bar mode, side-anchored panels tuck 1px under the screen frame ring's inner edge to prevent anti-aliasing subpixel seams.
+- **Sliding Curtain Reveal:** The content uses a sliding curtain viewport (`clip: true`) where inner content translates dynamically along `y: (contentHeight * (1 - contentSpatialProgress))` in lockstep with the background shape.
+
+### 2.2 Float Mode (`popoutMode = "float"`)
+The popout renders as an independent floating card detached from the bar:
+- Detached from the bar edge with a top margin.
+- Uses full outer corner rounding (`Theming.radiusLg`) and an independent drop shadow.
+- **Automatic Float Override:** If the status bar is in isolated float mode (`bar.isFloatIsolated`), popouts are automatically forced to float mode regardless of the `popoutMode` user setting.
+
+---
+
+## 3. Horizontal Anchoring & Dynamic Geometry Math
+
+Popout placement is calculated dynamically in `computeTargetX()` within `BarPopout.qml`:
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ Popout Section Alignments                                                   │
+│                                                                             │
+│ [ Left Anchor ]               [ Middle Anchor ]              [ Right Anchor]│
+│ ┌──────────────┐             ┌─────────────────┐             ┌─────────────┐│
+│ │ Left Section │             │ Centered / Icon │             │Right Section││
+│ │ Popout       │             │ Popout          │             │Popout       ││
+│ └──────────────┘             └─────────────────┘             └─────────────┘│
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 3.1 Anchor Calculation Steps
+1. **Section Alignment:** If `anchorWidget` is null, the popout aligns with its section (`left`, `middle`, `right`) based on `bar.getSectionForWidget(toggleWidgetId)`.
+2. **Widget-Specific Centering:** When `anchorWidget` is provided, `anchorWidget.QsWindow.mapFromItem` resolves the exact screen coordinates of the trigger widget, centering the popout directly beneath the trigger icon.
+3. **Float Bar Safe Margins:** When connecting to a floating bar capsule, `BarPopout` forces an inset margin (`barLeft + MatusConfig.bar.floatRadius`) to ensure the popout connects only to the flat horizontal segment of the bar, avoiding curved corner intersections.
+4. **Double Rounded Corners (`doubleRoundedCorners`):** When safe margins push the popout away from screen edges, concave fillets are rendered on *both* left and right sides.
+5. **Overshoot Direction Buffers:** Panels set `transformOrigin` based on section (`TopRight` for right, `TopLeft` for left, `Top` for middle) and apply `overshootBuffer` to prevent spring animations from clipping off-screen.
+
+---
+
+## 4. Pending-Bar-Reveal Parking (Auto-Hide Coordination)
+
+When the status bar is retracted under auto-hide (`bar.effectiveAutoHide && bar.revealProgress < 1`) and a user triggers a popout (e.g. via keyboard shortcut):
+
+1. `BarPopout.open()` detects that the bar is retracted.
+2. It sets `isPendingBarReveal = true` and registers `MatusOverlays.activePopups++`.
+3. Incrementing `activePopups` instructs `BarContent` to immediately force-reveal the status bar.
+4. `BarPopout` watches `bar.revealProgress`. When the bar fully completes its slide-in (`revealProgress === 1`), `BarPopout.performOpen()` executes automatically.
+5. This prevents popouts from floating in empty space before the bar arrives.
+
+---
+
+## 5. Sub-Panel Lifecycle & Memory Tiers
+
+Popouts follow explicit lifecycle tiers to balance instantaneous interaction against memory usage:
+
+| Lifecycle Tier | Popout Panels | Loader Strategy | Memory Behavior |
+| :--- | :--- | :--- | :--- |
+| **Boot-Preloaded** | Notification Toasts | `LazyLoader { loading: true }` | Preloaded during idle startup frames to catch boot toasts. |
+| **Warm Retained** | Control Center, Dashboard, Notifications Panel, Media Player, Power Profile | `MatusDestroyableLoader { retainOnClose: true, asynchronous: true }` | Instantiated on first toggle, kept warm in RAM for 0ms subsequent opens. Flushed on system sleep/screen-off via `ShellOverlays.flushWarmLoaders()`. |
+| **Cold Destroyed** | System Monitor Popout, System Tray Menu | `MatusDestroyableLoader { retainOnClose: false }` | Instantiated on demand; destroyed immediately on close to free memory. |
+
+### Detail Viewport Host (`MatusDetailHost`)
+Expandable detail rows inside popouts (e.g. Network and Bluetooth sub-views in Control Center) wrap their heavy sub-views inside `MatusDetailHost`. The detail sub-view remains warm while the parent popout is open, but automatically flushes its memory when the parent popout closes.
+
+---
+
+## 6. Popout Catalog & Specific Architectures
+
+### 6.1 Control Center (`Modules/Bar/Popout/ControlCenter/`)
+- **Structure:** `ControlCenter.qml` with modular sections (`UserSection.qml`, `ConnectivitySection.qml`, `MediaSection.qml`, `QuickActions.qml`, `RecordingSection.qml`).
+- **Expandable Detail Rows:** `ControlRow` toggles inline sub-pages (`NetworkDetail.qml`, `BluetoothDetail.qml`) via `MatusDetailHost`.
+- **Audio/Brightness Sliders:** Compact sliders with `suppressOsd()` integration to prevent redundant OSD popups.
+
+### 6.2 Multi-View Dashboard (`Modules/Bar/Popout/Dashboard/`)
+- **Structure:** Tabbed navigation (`DashboardNav.qml`) switching across 4 primary domains:
+  1. **Home:** `Home/HomeCalendar.qml`, `Home/HomeClock.qml`, `Home/HomeProfile.qml`, `Home/HomeVisualiser.qml`, `Home/HomeWeather.qml`.
+  2. **Clock Tools:** `Clock/AlarmTab.qml`, `Clock/TimerTab.qml`, `Clock/StopwatchTab.qml`, `Clock/PomodoroTab.qml` (live background services).
+  3. **Notes:** Markdown `Notes/NoteEditor.qml`, `Notes/TodoList.qml`, `Notes/NoteCard.qml`.
+  4. **Weather:** Extended forecast card (`Weather/Weather.qml`) with `MatusWavyDivider`.
+- **Dynamic Size Morphing:** `BarPopout` animates `popupWidth` and `popupHeight` dynamically via `Behavior` (`enabled: root.isOpen || root.contentSpatialProgress > 0`) using `duration: MatusMotion.durationFastSpatial` and `easing.bezierCurve: MatusMotion.curveStandard`, continuously re-anchoring horizontally via `computeTargetX()`.
+
+### 6.3 Media Player (`Modules/Bar/Popout/MediaPlayer/`)
+- **Features:** Track title, artist, album art with disc crop shader (`discart.frag`), playback controls, GPU wave slider seek bar (`waveslider.frag`), and synchronized lyrics view (`MatusLyricsService`).
+
+### 6.4 Notification Panel (`Modules/Bar/Popout/Notifications/`)
+- **Features:** Dismissible notification card deck with swipe gestures, Do Not Disturb toggle, and clear-all action.
+
+### 6.5 Power Profile (`Modules/Bar/Popout/PowerProfile/`)
+- **Features:** D-Bus Power Profiles switcher (`performance`, `balanced`, `power-saver`) and battery wave gauge shader (`wavegauge.frag`).
+
+### 6.6 System Monitor (`Modules/Bar/Popout/SystemMonitor/`)
+- **Features:** Real-time telemetry cards with liquid morphing shaders (`liquidshape.frag`), CPU core meters, RAM/Disk gauges, and GPU temperature monitors.
+
+### 6.7 System Tray (`Modules/Bar/Popout/SystemTray/`)
+- **Features:** StatusNotifierItem (SNI) tray icon grid and context menu popups.

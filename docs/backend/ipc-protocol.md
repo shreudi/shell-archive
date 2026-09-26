@@ -1,0 +1,631 @@
+# Go Daemon IPC Protocol Specification
+
+<!--
+Agent Navigation Card:
+- Domain: IPC Protocol & JSON Wire Schemas
+- Socket Location: `$XDG_RUNTIME_DIR/matus.sock` (fallback `/tmp/matus.sock`)
+- Transport: Unix domain stream socket (`AF_UNIX`, `SOCK_STREAM`), permissions `0600`
+- Framing: Newline-delimited JSON (`\n`), buffer limit 1MB
+- QML Interface: `Services/MatusDaemonService.qml`
+- Related Docs: docs/backend/architecture.md, docs/backend/cli-reference.md, docs/architecture/system-services.md
+- Relevant Skills: backend-dev
+-->
+
+## 1. Protocol Architecture & Framing
+
+Communication between the `matus` Go daemon and clients (Quickshell frontend, CLI invocations, helper scripts) occurs over a single Unix domain socket using strict newline-delimited JSON (`ndjson`).
+
+### Connection Specs
+
+- **Socket Path:** `$XDG_RUNTIME_DIR/matus.sock` (fallback: `/tmp/matus.sock` if `$XDG_RUNTIME_DIR` is unset).
+- **Permissions:** `0600` (read/write restricted exclusively to current user).
+- **Message Delimiter:** Single LF (`\n`, `0x0A`).
+- **Buffer Ceiling:** 1MB maximum payload per message line.
+
+---
+
+## 2. Message Envelope Schemas
+
+### 2.1 Inbound Action Request (Client → Daemon)
+
+Every inbound command is a JSON object with a required `"action"` string and arbitrary parameter fields:
+
+```json
+{
+  "action": "<action_name>",
+  "<param_key>": "<param_value>"
+}
+```
+
+### 2.2 Outbound Event / Broadcast (Daemon → Client)
+
+Daemon broadcasts and direct replies follow the standard event envelope:
+
+```json
+{
+  "type": "<type_name>",
+  "data": { ... }
+}
+```
+
+*Note:* All outbound payloads emitted via `srv.Broadcast(type, data)` or `srv.Reply(conn, type, data)` wrap their domain payload inside the `"data"` key.
+
+### 2.3 Outbound Error Envelope
+
+When an action fails or is malformed, the daemon logs the error and optionally returns an error message:
+
+```json
+{
+  "type": "error",
+  "data": {
+    "action": "<failed_action_name>",
+    "error": "<human_readable_error_description>"
+  }
+}
+```
+
+---
+
+## 3. Subsystem Action & Event Catalog
+
+### 3.1 System Metrics (`metrics`)
+
+#### `get_metrics`
+Requests an immediate one-shot sample of all system metrics.
+- **Request:** `{"action": "get_metrics"}`
+- **Response Broadcast / Reply (`"metrics"`):**
+  ```json
+  {
+    "type": "metrics",
+    "data": {
+      "cpu": { "usage": 14, "temp": 45 },
+      "memory": { "usage": 25, "usedMb": 8032, "totalMb": 32128 },
+      "disk": { "usage": 25, "usedGb": 128.0, "totalGb": 512.0 },
+      "network": { "downSpeed": 1048576, "upSpeed": 131072, "downTotal": 1073741824, "upTotal": 536870912 },
+      "gpu": {
+        "type": "nvidia",
+        "available": true,
+        "usage": 32,
+        "temp": 46,
+        "name": "NVIDIA GeForce RTX 4080",
+        "list": [
+          { "key": "0", "name": "NVIDIA GeForce RTX 4080", "slot": "0000:01:00.0", "type": "nvidia" }
+        ],
+        "selectedIndex": 0
+      }
+    }
+  }
+  ```
+
+#### `set_metrics_interval`
+Sets the background periodic sampler interval in milliseconds (minimum 250ms).
+- **Request:** `{"action": "set_metrics_interval", "intervalMs": 2000}`
+
+#### `set_gpu_selection`
+Selects which GPU device index to monitor on multi-GPU systems.
+- **Request:** `{"action": "set_gpu_selection", "index": 0}`
+
+---
+
+### 3.2 Material You & Matugen (`matugen`)
+
+#### `recolor`
+Executes Matugen palette generation on an image file, writes `colors.json`, updates the `~/.cache/matushell/current` symlink, and broadcasts completion.
+- **Request:**
+  ```json
+  {
+    "action": "recolor",
+    "path": "/path/to/wallpaper.png",
+    "mode": "dark",
+    "type": "scheme-expressive",
+    "sourceIndex": 0,
+    "useCustom": false,
+    "customCommand": ""
+  }
+  ```
+- **Response Broadcast (`"recolor_done"`):**
+  ```json
+  {
+    "type": "recolor_done",
+    "data": {
+      "path": "/path/to/wallpaper.png",
+      "mode": "dark",
+      "type": "scheme-expressive"
+    }
+  }
+  ```
+
+#### `preview_recolor` / `clear_preview_recolor`
+Generates an ephemeral in-memory theme preview without writing to disk or updating the active shell colors.
+- **Request (preview):**
+  ```json
+  {
+    "action": "preview_recolor",
+    "path": "/path/to/wall.jpg",
+    "mode": "dark",
+    "type": "scheme-tonal-spot",
+    "sourceIndex": 0
+  }
+  ```
+- **Request (clear):** `{"action": "clear_preview_recolor"}`
+- **Response Broadcast (`"preview_palette"`):**
+  ```json
+  {
+    "type": "preview_palette",
+    "data": {
+      "current": "...",
+      "colors": {
+        "primary": { "dark": "#...", "light": "#...", "default": "#..." }
+      }
+    }
+  }
+  ```
+
+#### `ensure_thumb`
+Asynchronously generates a cached thumbnail for a wallpaper image.
+- **Request:** `{"action": "ensure_thumb", "path": "/path/to/wall.jpg"}`
+
+#### `ensure_source_colors`
+Extracts dominant source colors and their corresponding primary/surface container trios for a wallpaper.
+- **Request:** `{"action": "ensure_source_colors", "path": "/path/to/wall.jpg", "type": "scheme-expressive"}`
+- **Response Broadcast (`"source_colors"`):**
+  ```json
+  {
+    "type": "source_colors",
+    "data": {
+      "version": 1,
+      "wallpaper": "/path/to/wall.jpg",
+      "colors": ["#1A1C1E", "#4C662B", "#99D48C", "#E1E2E8"],
+      "type": "scheme-expressive",
+      "trios": {
+        "#4C662B": {
+          "c": { "dark": "#354E16", "light": "#CDEDA3" },
+          "s": { "dark": "#12140E", "light": "#F9FAEF" }
+        }
+      }
+    }
+  }
+  ```
+
+#### `ensure_scheme_previews`
+Computes color palette previews for all standard Matugen scheme types (`scheme-expressive`, `scheme-tonal-spot`, `scheme-fruit-salad`, `scheme-rainbow`, `scheme-fidelity`, `scheme-neutral`, `scheme-vibrant`, `scheme-monochrome`).
+- **Request:** `{"action": "ensure_scheme_previews", "path": "/path/to/wall.jpg", "sourceIndex": 0}`
+- **Response Broadcast (`"scheme_previews"`):**
+  ```json
+  {
+    "type": "scheme_previews",
+    "data": {
+      "version": 1,
+      "wallpaper": "/path/to/wall.jpg",
+      "sourceIndex": 0,
+      "schemes": {
+        "scheme-expressive": {
+          "p": { "dark": "#99D48C", "light": "#356925" },
+          "c": { "dark": "#1E5110", "light": "#B4F1A6" },
+          "s": { "dark": "#1F251D", "light": "#E9EFE6" }
+        }
+      }
+    }
+  }
+  ```
+
+#### `get_source_indexes` / `set_source_index`
+- **Get Source Indexes:** `{"action": "get_source_indexes"}`
+- **Set Source Index:** `{"action": "set_source_index", "wallpaperKey": "wall.jpg", "index": 1}`
+- **Response Broadcast (`"source_indexes"`):**
+  ```json
+  {
+    "type": "source_indexes",
+    "data": {
+      "version": 1,
+      "indexes": {
+        "wall.jpg": 1
+      }
+    }
+  }
+  ```
+
+---
+
+### 3.3 Audio Visualizer (`cava`)
+
+#### `get_cava`
+Queries current CAVA audio stream status.
+- **Request:** `{"action": "get_cava"}`
+
+#### `cava_retain` / `cava_release`
+Reference-counted lifecycle management for the underlying CAVA process. When count transitions `0 → 1`, CAVA starts; when count reaches `0`, the process is terminated.
+- **Request (retain):** `{"action": "cava_retain"}`
+- **Request (release):** `{"action": "cava_release"}`
+- **Response Broadcast (`"cava_state"`):**
+  ```json
+  {
+    "type": "cava_state",
+    "data": {
+      "bars": [0.0, 0.12, 0.45],
+      "isSilent": false,
+      "active": true
+    }
+  }
+  ```
+
+#### `cava_configure`
+Configures bar count, FPS rate, and input source.
+- **Request:**
+  ```json
+  {
+    "action": "cava_configure",
+    "bars": 32,
+    "fps": 60,
+    "source": "auto"
+  }
+  ```
+
+#### Continuous Stream (`"cava"`)
+When active, the daemon continuously broadcasts raw bar magnitude slices:
+```json
+{
+  "type": "cava",
+  "data": [0.0, 0.04, 0.18, 0.42, 0.85, 1.0, 0.65, 0.30, 0.0]
+}
+```
+
+---
+
+### 3.4 Screenshot, Snipping & Loupe (`screenshot`)
+
+#### `snip_region`
+Captures a sub-rectangle region from the Wayland compositor via `zwlr_screencopy_manager_v1`, crops in memory, and writes to PNG/clipboard.
+- **Request:**
+  ```json
+  {
+    "action": "snip_region",
+    "monitor": "DP-1",
+    "x": 100,
+    "y": 150,
+    "width": 800,
+    "height": 600,
+    "copy": true,
+    "save": true,
+    "path": ""
+  }
+  ```
+- **Response Broadcast (`"snip_done"`):**
+  ```json
+  {
+    "type": "snip_done",
+    "data": {
+      "path": "/run/user/1000/matushell/snip/crop.png",
+      "width": 800,
+      "height": 600,
+      "copied": true,
+      "saved": true
+    }
+  }
+  ```
+
+#### `snip_fullscreen`
+Captures an entire output display.
+- **Request:**
+  ```json
+  {
+    "action": "snip_fullscreen",
+    "monitor": "DP-1",
+    "copy": true,
+    "save": true,
+    "path": ""
+  }
+  ```
+
+#### `pick_color`
+Samples the exact RGB pixel at `(x, y)` on the specified Wayland monitor output.
+- **Request:**
+  ```json
+  {
+    "action": "pick_color",
+    "monitor": "DP-1",
+    "x": 540,
+    "y": 920,
+    "copy": true
+  }
+  ```
+- **Response Broadcast (`"color_picked"`):**
+  ```json
+  {
+    "type": "color_picked",
+    "data": {
+      "hex": "#3b82f6",
+      "hexUpper": "#3B82F6",
+      "r": 59,
+      "g": 130,
+      "b": 246,
+      "copied": true
+    }
+  }
+  ```
+
+---
+
+### 3.5 Clipboard History (`clipboard`)
+
+#### `get_clipboard_history`
+Returns recent clipboard items from disk/cliphist cache.
+- **Request:** `{"action": "get_clipboard_history"}`
+- **Response Broadcast / Reply (`"clipboard_history"`):**
+  ```json
+  {
+    "type": "clipboard_history",
+    "data": {
+      "entries": [
+        { "id": 1, "content": "const x = 42;", "isImage": false },
+        { "id": 2, "content": "image preview", "isImage": true, "imageType": "png", "dimensions": "800x600" }
+      ],
+      "decodedImages": {}
+    }
+  }
+  ```
+
+#### `copy_clipboard_entry` / `delete_clipboard_entry` / `wipe_clipboard`
+- **Copy:** `{"action": "copy_clipboard_entry", "id": 1, "isImage": false, "imageType": ""}`
+- **Delete:** `{"action": "delete_clipboard_entry", "id": 1}`
+- **Wipe All:** `{"action": "wipe_clipboard"}`
+
+#### `decode_clipboard_image`
+Decodes an image clipboard item to disk on demand.
+- **Request:** `{"action": "decode_clipboard_image", "id": 2, "imageType": "png"}`
+- **Response Broadcast (`"clipboard_image_decoded"`):**
+  ```json
+  {
+    "type": "clipboard_image_decoded",
+    "data": {
+      "id": 2,
+      "ext": "png",
+      "path": "/home/user/.cache/matushell/clip_img_2.png"
+    }
+  }
+  ```
+
+---
+
+### 3.6 Hardware Display Brightness (`display`)
+
+#### `get_display`
+Scans DDC/CI buses or asdbctl and returns current brightness levels.
+- **Request:** `{"action": "get_display"}`
+- **Response Broadcast / Reply (`"display"`):**
+  ```json
+  {
+    "type": "display",
+    "data": {
+      "available": true,
+      "backend": "ddcutil",
+      "brightness": 65
+    }
+  }
+  ```
+
+#### `set_brightness`
+Sets the hardware brightness percentage.
+- **Request:** `{"action": "set_brightness", "percent": 75}`
+
+---
+
+### 3.7 Keyboard LED Locks (`keyboard`)
+
+#### `get_keyboard_locks`
+Queries sysfs input LED states for Caps Lock and Num Lock.
+- **Request:** `{"action": "get_keyboard_locks"}`
+- **Response Broadcast / Reply (`"keyboard_locks"`):**
+  ```json
+  {
+    "type": "keyboard_locks",
+    "data": {
+      "available": true,
+      "capsLock": false,
+      "numLock": true
+    }
+  }
+  ```
+
+---
+
+### 3.8 Synchronized Lyrics (`lyrics`)
+
+#### `fetch_lyrics` / `save_lyrics_pref` / `get_lyrics_map`
+Queries LRCLIB / NetEase for synced LRC lyrics for the specified track metadata, or saves user provider preferences.
+- **Request (fetch):**
+  ```json
+  {
+    "action": "fetch_lyrics",
+    "artist": "The Weeknd",
+    "title": "Starboy",
+    "album": "Starboy",
+    "duration": 230,
+    "force": false
+  }
+  ```
+- **Response Reply (`"lyrics"`):**
+  ```json
+  {
+    "type": "lyrics",
+    "data": {
+      "artist": "The Weeknd",
+      "title": "Starboy",
+      "backend": "lrclib",
+      "id": "12345",
+      "offset": 0.0,
+      "lines": [
+        { "time": 12.4, "lyricLine": "I'm tryna put you in the worst mood, ah" },
+        { "time": 15.8, "lyricLine": "P1 cleaner than your church shoes, ah" }
+      ],
+      "rawLrc": "[00:12.40]I'm tryna put you in the worst mood, ah\n[00:15.80]P1 cleaner than your church shoes, ah"
+    }
+  }
+  ```
+- **Save Preference:**
+  ```json
+  {
+    "action": "save_lyrics_pref",
+    "artist": "The Weeknd",
+    "title": "Starboy",
+    "offset": 0.5,
+    "backend": "lrclib",
+    "id": "12345"
+  }
+  ```
+- **Get Map:** `{"action": "get_lyrics_map"}`
+
+---
+
+### 3.9 Weather Forecast (`weather`)
+
+#### `get_weather` / `fetch_weather`
+Returns cached weather data (or forces an immediate network refresh).
+- **Request (cached):** `{"action": "get_weather"}`
+- **Request (force refresh):** `{"action": "fetch_weather", "location": "London", "force": true}`
+- **Response Broadcast / Reply (`"weather"`):**
+  ```json
+  {
+    "type": "weather",
+    "data": {
+      "loading": false,
+      "temperature": "18°C",
+      "location": "London",
+      "condition": "Partly Cloudy",
+      "description": "Partly Cloudy",
+      "iconName": "weather-partly-cloudy",
+      "humidity": "68%",
+      "windSpeed": "14 km/h",
+      "feelsLike": "18°C",
+      "precipitation": "0 mm",
+      "cloudCover": "40%",
+      "pressure": "1013 hPa",
+      "sunrise": "06:30",
+      "sunset": "19:45",
+      "isDay": true,
+      "hourlyForecast": [
+        { "time": "14:00", "temp": "18°", "weatherCode": 2, "icon": "weather-partly-cloudy", "isDay": true, "precipProb": "10%" }
+      ],
+      "dailyForecast": [
+        { "date": "2026-09-27", "label": "Tomorrow", "high": "22°", "low": "14°", "weatherCode": 1, "icon": "weather-clear", "precipProb": "0%" }
+      ]
+    }
+  }
+  ```
+
+---
+
+### 3.10 Screen Recorder (`recorder`)
+
+#### `get_recorder` / `record_start` / `record_stop` / `record_pause`
+- **Get Status:** `{"action": "get_recorder"}`
+- **Start:**
+  ```json
+  {
+    "action": "record_start",
+    "mode": "region",
+    "region": "1920x1080+0+0",
+    "monitor": "DP-1",
+    "fps": 60,
+    "quality": "high",
+    "bitrate": 0,
+    "tune": "",
+    "audio": "default"
+  }
+  ```
+- **Stop:** `{"action": "record_stop"}`
+- **Pause:** `{"action": "record_pause"}`
+- **Response Broadcast (`"recorder"`):**
+  ```json
+  {
+    "type": "recorder",
+    "data": {
+      "recording": true,
+      "paused": false,
+      "elapsedSeconds": 42,
+      "formattedElapsed": "00:42"
+    }
+  }
+  ```
+
+---
+
+### 3.11 Night Light (`nightlight`)
+
+#### `get_nightlight` / `set_nightlight` / `toggle_nightlight`
+Queries or adjusts the display color temperature in Kelvin.
+- **Get:** `{"action": "get_nightlight"}`
+- **Set:**
+  ```json
+  {
+    "action": "set_nightlight",
+    "enabled": true,
+    "currentTemp": 4500,
+    "currentMode": "manual"
+  }
+  ```
+- **Toggle:** `{"action": "toggle_nightlight"}`
+- **Response Broadcast (`"nightlight"`):**
+  ```json
+  {
+    "type": "nightlight",
+    "data": {
+      "available": true,
+      "enabled": true,
+      "currentTemp": 4500,
+      "currentMode": "manual"
+    }
+  }
+  ```
+
+---
+
+### 3.12 Power Profiles (`power`)
+
+#### `get_power_profile` / `set_power_profile`
+Queries or sets the system power profile over D-Bus `net.hadess.PowerProfiles`.
+- **Get:** `{"action": "get_power_profile"}`
+- **Set:** `{"action": "set_power_profile", "profile": "performance"}`
+- **Response Broadcast (`"power"`):**
+  ```json
+  {
+    "type": "power",
+    "data": {
+      "available": true,
+      "backend": "power-profiles-daemon",
+      "activeProfile": "balanced",
+      "availableProfiles": ["power-saver", "balanced", "performance"]
+    }
+  }
+  ```
+
+---
+
+## 4. QML Frontend Consumer Contract (`MatusDaemonService.qml`)
+
+In QML, `Services/MatusDaemonService.qml` wraps the socket connection using `Quickshell.Io.Socket` and `SplitParser`:
+
+```qml
+// Example: Sending an action from QML
+MatusDaemonService.send("recolor", {
+    "path": MatusWallpaperService.resolvedPath(),
+    "mode": Theming.effectiveMode,
+    "type": MatusConfig.wallpaper.matugenType
+});
+
+// Example: Handling typed signals and generic messages in QML services
+Connections {
+    target: MatusDaemonService
+
+    function onMetricsReceived(data) {
+        cpuUsage = data.cpu.usage;
+        ramUsage = data.memory.usage;
+    }
+
+    function onMessageReceived(type, data) {
+        if (type === "snip_done") {
+            SnipThumbnail.show(data.path);
+        }
+    }
+}
+```
