@@ -33,17 +33,27 @@ Item {
     }
 
     onIsOpenChanged: {
-        if (!isOpen)
-            return;
-        resetEntrance();
-        Qt.callLater(startEntrance);
+        if (isOpen) {
+            MatusStopwatchService.retain();
+            resetEntrance();
+            Qt.callLater(startEntrance);
+        } else {
+            MatusStopwatchService.release();
+        }
     }
 
     // Safety net in case construction happens while already open (initial
     // binding evaluation may not deliver the isOpen edge to the handler above)
     Component.onCompleted: {
-        if (isOpen)
+        if (isOpen) {
+            MatusStopwatchService.retain();
             Qt.callLater(startEntrance);
+        }
+    }
+
+    Component.onDestruction: {
+        if (isOpen)
+            MatusStopwatchService.release();
     }
 
     // ── Chronograph dial hero ──

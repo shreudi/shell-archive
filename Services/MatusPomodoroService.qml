@@ -114,7 +114,7 @@ Item {
     Timer {
         id: tickTimer
 
-        interval: 500
+        interval: 1000
         repeat: true
         running: root.active
         onTriggered: {

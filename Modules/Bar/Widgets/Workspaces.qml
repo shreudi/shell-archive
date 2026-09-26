@@ -19,29 +19,28 @@ Item {
     readonly property int padH: Math.round(16 * s)
 
     // --- Workspace Data ---
-    // Workspaces are keyed by name
-    property var wsMap: {
-        const map = {};
-        const all = Hyprland.workspaces.values;
-        for (let i = 0; i < all.length; i++)
-            map[all[i].name] = all[i];
-        return map;
-    }
-
-    // Highest numbered workspace
-    property int maxWorkspaceNumber: {
-        let maxNumber = 0;
-        const all = Hyprland.workspaces.values;
-        for (let i = 0; i < all.length; i++) {
-            const n = parseInt(all[i].name, 10);
-            if (!isNaN(n) && n > maxNumber)
-                maxNumber = n;
-        }
-        return maxNumber;
-    }
+    // Workspaces are keyed by name; updated together on workspace list changes
+    property var wsMap: ({})
+    property int maxWorkspaceNumber: 0
 
     // Material mode always show a fixed number 6 workspace slots
     readonly property int wsShownCount: Math.min(6, Math.max(MatusConfig.appearance.wsMinCount, root.maxWorkspaceNumber))
+
+    // --- Functions ---
+    function updateWorkspaceData() {
+        const all = Hyprland.workspaces.values;
+        const map = {};
+        let maxNumber = 0;
+        for (let i = 0; i < all.length; i++) {
+            const ws = all[i];
+            map[ws.name] = ws;
+            const n = parseInt(ws.name, 10);
+            if (!isNaN(n) && n > maxNumber)
+                maxNumber = n;
+        }
+        root.wsMap = map;
+        root.maxWorkspaceNumber = maxNumber;
+    }
 
     function focusWorkspace(wsName) {
         const quoted = wsName.replace(/\\/g, "\\\\").replace(/"/g, "\\\"");
@@ -53,6 +52,16 @@ Item {
     implicitHeight: MatusConfig.appearance.wsStyle === "material" ? materialView.implicitHeight : gnomeView.implicitHeight
     width: implicitWidth
     height: implicitHeight
+
+    Component.onCompleted: root.updateWorkspaceData()
+
+    Connections {
+        function onValuesChanged() {
+            root.updateWorkspaceData();
+        }
+
+        target: Hyprland.workspaces
+    }
 
     // GNOME-style workspace dots view
     Item {
@@ -113,16 +122,6 @@ Item {
                         z: 2
                         cursorShape: Qt.PointingHandCursor
                         onClicked: root.focusWorkspace(wsDot.wsName)
-                    }
-
-                    Connections {
-                        function onActiveChanged() {
-                            if (wsDot.isActive)
-                                MatusLogger.log("Ws", "Active: " + wsDot.ws.name);
-                        }
-
-                        target: wsDot.ws
-                        ignoreUnknownSignals: true
                     }
                 }
             }

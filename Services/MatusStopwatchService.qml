@@ -13,6 +13,9 @@ Item {
     property bool active: false
     property double elapsedMs: 0
 
+    // Retain count for ~30 FPS UI display; steps down to 1s in background
+    property int retainedCount: 0
+
     readonly property string timeString: formatTime(elapsedMs)
 
     // --- Local State ---
@@ -20,6 +23,23 @@ Item {
     property double accumulatedMs: 0
 
     // --- Functions ---
+    function retain() {
+        root.retainedCount++;
+        root.updateElapsed();
+    }
+
+    function release() {
+        if (root.retainedCount > 0)
+            root.retainedCount--;
+    }
+
+    function updateElapsed() {
+        if (root.active) {
+            const now = Date.now();
+            root.elapsedMs = root.accumulatedMs + (now - root.startTimestamp);
+        }
+    }
+
     function formatTime(ms) {
         if (ms < 0)
             ms = 0;
@@ -40,12 +60,14 @@ Item {
     function start() {
         startTimestamp = Date.now();
         active = true;
+        updateElapsed();
         MatusLogger.log("Stopw", "Stopwatch started");
     }
 
     function pause() {
         if (!active)
             return;
+        updateElapsed();
         active = false;
         accumulatedMs = elapsedMs;
         MatusLogger.log("Stopw", "Stopwatch paused at " + timeString);
@@ -62,12 +84,9 @@ Item {
     Timer {
         id: frameTimer
 
-        interval: 33 // ~30 fps update
+        interval: root.retainedCount > 0 ? 33 : 1000 // ~30 fps when visible, 1 fps in background
         repeat: true
         running: root.active
-        onTriggered: {
-            const now = Date.now();
-            root.elapsedMs = root.accumulatedMs + (now - root.startTimestamp);
-        }
+        onTriggered: root.updateElapsed()
     }
 }

@@ -57,6 +57,24 @@ Item {
         MatusTimerService.start();
     }
 
+    onIsOpenChanged: {
+        if (isOpen) {
+            MatusTimerService.retain();
+        } else {
+            MatusTimerService.release();
+        }
+    }
+
+    Component.onCompleted: {
+        if (isOpen)
+            MatusTimerService.retain();
+    }
+
+    Component.onDestruction: {
+        if (isOpen)
+            MatusTimerService.release();
+    }
+
     // Slide-in from the right on open and tab switches (directional shared-axis)
     transform: Translate {
         id: rootSlide

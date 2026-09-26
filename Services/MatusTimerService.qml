@@ -14,6 +14,9 @@ Item {
     property bool overflowing: false
     property int setSeconds: 300 // 5 min default
 
+    // Retain count for smooth UI ring animation (250ms); steps down to 1s in background
+    property int retainedCount: 0
+
     property double targetTimestamp: 0
     property double remainingMs: setSeconds * 1000
 
@@ -22,6 +25,29 @@ Item {
     readonly property string timeString: formatTime(remainingMs)
 
     // --- Functions ---
+    function retain() {
+        root.retainedCount++;
+        root.updateRemaining();
+    }
+
+    function release() {
+        if (root.retainedCount > 0)
+            root.retainedCount--;
+    }
+
+    function updateRemaining() {
+        if (root.active) {
+            const now = Date.now();
+            root.remainingMs = root.targetTimestamp - now;
+
+            if (root.remainingMs <= 0 && !root.overflowing) {
+                root.overflowing = true;
+                MatusAlerts.sound("/usr/share/sounds/freedesktop/stereo/complete.oga");
+                MatusAlerts.notify("timer", "Timer Finished", "Your " + root.formatTime(root.setSeconds * 1000) + " timer has elapsed!", false);
+            }
+        }
+    }
+
     // Overrun shows as a negative countdown — the sign is ours, digits shared
     function formatTime(ms) {
         const s = Math.ceil(ms / 1000);
@@ -44,6 +70,7 @@ Item {
     function pause() {
         if (!active)
             return;
+        updateRemaining();
         active = false;
         MatusLogger.log("Timer", "Timer paused at " + timeString);
     }
@@ -77,18 +104,9 @@ Item {
     Timer {
         id: timer
 
-        interval: 100
+        interval: root.retainedCount > 0 ? 250 : 1000
         repeat: true
         running: root.active
-        onTriggered: {
-            const now = Date.now();
-            root.remainingMs = root.targetTimestamp - now;
-
-            if (root.remainingMs <= 0 && !root.overflowing) {
-                root.overflowing = true;
-                MatusAlerts.sound("/usr/share/sounds/freedesktop/stereo/complete.oga");
-                MatusAlerts.notify("timer", "Timer Finished", "Your " + root.formatTime(root.setSeconds * 1000) + " timer has elapsed!", false);
-            }
-        }
+        onTriggered: root.updateRemaining()
     }
 }
