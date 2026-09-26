@@ -261,7 +261,7 @@ Item {
             spacing: Theming.spacingSm
 
             MatusButton {
-                size: MatusButton.Size.S
+                size: MatusButton.Size.M
                 iconName: "alarm"
                 text: Math.round(MatusPomodoroService.focusTime / 60) + "m"
                 active: MatusPomodoroService.mode === 0
@@ -269,7 +269,7 @@ Item {
             }
 
             MatusButton {
-                size: MatusButton.Size.S
+                size: MatusButton.Size.M
                 iconName: "coffee"
                 text: Math.round(MatusPomodoroService.breakTime / 60) + "m"
                 active: MatusPomodoroService.mode === 1
@@ -277,7 +277,7 @@ Item {
             }
 
             MatusButton {
-                size: MatusButton.Size.S
+                size: MatusButton.Size.M
                 iconName: "autorenew"
                 text: "Auto"
                 active: MatusPomodoroService.autoContinue
@@ -285,7 +285,7 @@ Item {
             }
 
             MatusButton {
-                size: MatusButton.Size.S
+                size: MatusButton.Size.M
                 showText: false
                 iconName: "skip_next"
                 onClicked: MatusPomodoroService.skip()

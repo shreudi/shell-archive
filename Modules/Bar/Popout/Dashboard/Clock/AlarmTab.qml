@@ -108,19 +108,12 @@ Item {
         RowLayout {
             Layout.fillWidth: true
 
-            Text {
-                Layout.fillWidth: true
-                text: "Alarms"
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeNormal
-                font.variableAxes: Theming.fontAxesBold
-                color: Theming.surfaceOn
-            }
-
             MatusButton {
-                size: MatusButton.Size.XS
+                Layout.fillWidth: true
+                size: MatusButton.Size.S
                 iconName: "add"
                 text: "Add"
+                textAlignment: Text.AlignHCenter
                 customColor: Theming.primary
                 customTextColor: Theming.primaryOn
                 onClicked: root.openAddSheet()
@@ -273,13 +266,13 @@ Item {
         spacing: Theming.spacingMd
         visible: root.isAddingAlarm
 
-        // Header: Back button + Title + Save button
+        // Header: Back button + Save button
         RowLayout {
             Layout.fillWidth: true
             spacing: Theming.spacingSm
 
             MatusButton {
-                size: MatusButton.Size.XS
+                size: MatusButton.Size.S
                 showText: false
                 iconName: "arrow_back"
                 onClicked: {
@@ -288,19 +281,12 @@ Item {
                 }
             }
 
-            Text {
-                Layout.fillWidth: true
-                text: root.editingAlarmId !== "" ? "Edit Alarm" : "New Alarm"
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeNormal
-                font.variableAxes: Theming.fontAxesBold
-                color: Theming.surfaceOn
-            }
-
             MatusButton {
-                size: MatusButton.Size.XS
-                iconName: "check"
+                Layout.fillWidth: true
+                size: MatusButton.Size.S
+                iconName: "save"
                 text: "Save"
+                textAlignment: Text.AlignHCenter
                 customColor: Theming.primary
                 customTextColor: Theming.primaryOn
                 onClicked: root.saveAlarm()
