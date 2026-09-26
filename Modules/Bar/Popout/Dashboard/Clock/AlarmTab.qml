@@ -155,6 +155,10 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
+            layer.enabled: true
+            layer.effect: MatusFadeEffect {
+                view: alarmListView
+            }
             spacing: Theming.spacingMd
             model: MatusAlarmService.alarms
             visible: MatusAlarmService.alarms.length > 0

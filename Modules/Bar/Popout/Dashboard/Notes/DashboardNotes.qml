@@ -142,6 +142,10 @@ Item {
 
                             anchors.fill: parent
                             clip: true
+                            layer.enabled: true
+                            layer.effect: MatusFadeEffect {
+                                view: noteFlickable
+                            }
                             contentWidth: width
                             contentHeight: noteFlow.implicitHeight
 
