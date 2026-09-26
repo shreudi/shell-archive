@@ -38,9 +38,9 @@ Item {
         const viewMap = {
             "home": 0,
             "weather": 1,
-            "clock": 2,
-            "notes": 3,
-            "translate": 4
+            "music": 2,
+            "clock": 3,
+            "notes": 4
         };
         const idx = typeof targetView === "number" ? targetView : (viewMap[targetView] ?? 0);
 
@@ -70,9 +70,6 @@ Item {
         id: overlay
 
         bar: root.bar
-        // Outer size follows the active view's footprint (implicit sizes stay
-        // live under anchors.fill) — height is floored at the nav rail height
-        // by DashboardContent's RowLayout and capped at maxHeight
         popupWidth: content.implicitWidth + Theming.panelPadding * 2
         popupHeight: Math.min(content.implicitHeight + Theming.panelPadding * 2, root.maxHeight)
         contentHeight: popupHeight
