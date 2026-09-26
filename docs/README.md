@@ -62,7 +62,7 @@ This directory contains the authoritative developer documentation, architecture 
 | Document | Primary Focus | Key Constraints & Rules |
 | :--- | :--- | :--- |
 | **[performance.md](constraints/performance.md)** | Strict 8ms frame budget, GPU layer/FBO rules, process costs | 8ms frame budget, zero-FBO `ClippingRectangle`, timer throttling, retain/release lifecycle, process limits |
-| **[gotchas.md](constraints/gotchas.md)** | Quickshell, Wayland, and Qt Quick failure modes & workarounds | 26 numbered failure modes: `IdleMonitor` seat grabs, `FileView` JSON parse corruption, input masks, event loops |
+| **[gotchas.md](constraints/gotchas.md)** | Quickshell, Wayland, and Qt Quick failure modes & workarounds | 25 numbered failure modes: `IdleMonitor` seat grabs, `FileView` JSON parse corruption, input masks, event loops |
 
 ---
 

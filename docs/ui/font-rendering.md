@@ -1,14 +1,14 @@
-# Font Rendering Strategy
+# Font & Shape Rendering Strategy
 
 <!--
 Agent Navigation Card:
-- Domain: Font Rendering Pipeline, Native FreeType Rasterization, Variable Axes, and MatusIcon
+- Domain: Font & Shape Rendering, Native FreeType Rasterization, Scaling Text, and Shape.CurveRenderer
 - Primary Code Locations: `shell.qml`, `Core/Theming.qml`, `Components/Visual/MatusIcon.qml`, `dots/fontconfig/fonts.conf`
-- Key Symbols: `NativeTextRendering`, `Google Sans Flex`, `Material Symbols Rounded`, `font.variableAxes`
-- Related Docs: docs/ui/design-tokens.md, docs/ui/components.md
+- Key Rules: Default NativeRendering, QtRendering for scaling text (no layers), Shape.CurveRenderer for smooth shapes
+- Related Docs: docs/ui/design-tokens.md, docs/ui/components.md, docs/constraints/performance.md
 -->
 
-Matushell uses a multi-layer font rendering strategy to achieve crisp, good-looking text. Every decision is intentional and documented here — do not change these settings without understanding the trade-offs.
+Matushell uses a multi-layer font and vector shape rendering strategy to achieve crisp, good-looking typography and perfectly smooth geometry across high-DPI displays.
 
 ---
 
@@ -16,63 +16,109 @@ Matushell uses a multi-layer font rendering strategy to achieve crisp, good-look
 
 **Pragma:** `//@ pragma NativeTextRendering` in `shell.qml`
 
-This calls `QQuickWindow::setTextRenderType(NativeTextRendering)`, flipping the global default so all `Text` / `TextInput` elements use **FreeType** rasterization (via Qt's `QFreeTypeFontEngine`) instead of Qt's default distance-field texture pipeline.
+This calls `QQuickWindow::setTextRenderType(NativeTextRendering)`, setting the global default so all `Text` / `TextInput` elements use **FreeType** rasterization (via Qt's `QFreeTypeFontEngine`) instead of Qt's default distance-field pipeline.
 
-| Pipeline | Crispness | Transforms | Fontconfig hinting |
-|----------|-----------|------------|-------------------|
-| `QtRendering` (default) | Soft at small sizes | Survives scaling/rotation | Ignored |
-| `NativeRendering` (Matushell) | Crisp at small sizes | Blurs if scaled/rotated | Honored |
+| Pipeline | Crispness | Transforms & Scaling | Fontconfig Hinting | Default In Matushell |
+|---|---|---|---|---|
+| **`NativeRendering`** | **Ultra-crisp** at small UI sizes (10–16px) | Blurs if scaled/rotated dynamically | **Honored** | **YES (Global Default)** |
+| **`QtRendering`** | Soft at small sizes | **Survives smooth scaling & rotation** | Ignored | **Only when text scales** |
 
-Native rendering is the right choice for a desktop shell where text is static and axis-aligned. It honors the fontconfig hinting policy (§2) and produces sharper glyphs at 10–16px UI sizes.
+Native rendering is the optimal default for a desktop shell where text is static and axis-aligned. It honors the system fontconfig hinting policy (§2) and produces sharper glyph stems.
 
 ---
 
-## 2. Fontconfig Policy
+## 2. Dynamic Scaling Text (`renderType: Text.QtRendering`)
+
+### The Scaling Text Rule
+When a `Text` element or its parent container undergoes **continuous dynamic scaling, rotation, or zoom transitions**:
+- Explicitly set `renderType: Text.QtRendering` on the `Text` item.
+- Distance-field vector textures scale smoothly across any fractional scale without rasterization blur.
+
+```qml
+Text {
+    text: "Scaling Label"
+    font.family: Theming.fontFamily
+    renderType: Text.QtRendering  // Use distance-field rendering for scaling text
+}
+```
+
+### ⚠️ Never Use `layer.enabled` on `QtRendering` Text
+- **RULE:** Do NOT set `layer.enabled: true` on text using `QtRendering` (or on its immediate container).
+- **Reason:** Distance-field rendering evaluates vectors directly in the shader at screen resolution. Wrapping it in `layer.enabled` captures it into an offscreen fixed-resolution FBO texture, destroying vector sharpness, forcing continuous FBO reallocations during scale animations, and introducing blur.
+
+---
+
+## 3. Shape Rendering & Smooth Curves (`preferredRendererType: Shape.CurveRenderer`)
+
+For all QtQuick `Shape` elements (e.g. curved fillets, custom polygon paths, arcs, or wave paths):
+- **ALWAYS declare `preferredRendererType: Shape.CurveRenderer`**.
+
+```qml
+import QtQuick.Shapes
+
+Shape {
+    anchors.fill: parent
+    preferredRendererType: Shape.CurveRenderer  // Enforce GPU analytic curve evaluation
+
+    ShapePath {
+        strokeWidth: 2
+        strokeColor: Theming.primary
+        fillColor: "transparent"
+        // Smooth path curves...
+    }
+}
+```
+
+### Why `Shape.CurveRenderer`?
+1. **Analytic Anti-Aliasing:** `CurveRenderer` evaluates mathematical quadratic and cubic Bézier curves directly on the GPU without pre-tessellating into polygon approximations.
+2. **Zero Jagged Edges:** Prevents stepped polygon artifacts on high-DPI displays and during scale/morph animations.
+3. **High Performance:** Offloads curve evaluation to the fragment shader, eliminating CPU path tessellation stalls.
+
+---
+
+## 4. Fontconfig Policy
 
 **File:** `dots/fontconfig/fonts.conf`
 
 | Setting | Value | Rationale |
-|---------|-------|-----------|
+|---|---|---|
 | `rgba` | `none` (grayscale AA) | Subpixel rendering breaks under fractional Wayland scaling, `layer.enabled` FBOs, and Hyprland blur — colored fringes smear into halos. Grayscale stays clean across all compositing paths. |
 | `hinting` | `true` | Enables FreeType hinting for stem-grid alignment. |
 | `hintstyle` | `hintslight` | Enough grid snap for sharp stems, no shape distortion on modern high-DPI displays. `hintfull` mangles glyphs on 150+ DPI panels. |
 | `lcdfilter` | `lcddefault` | Standard LCD filter, harmless under grayscale AA. |
 | `antialias` | `true` | Enables anti-aliased glyph edges. |
 
-> **RULE:** Never switch `rgba` to `rgb`/`bgr`. The colored subpixel fringes survive through Hyprland blur and layer FBO compositing as visible orange-blue edges.
+> **RULE:** Never switch `rgba` to `rgb`/`bgr`. Colored subpixel fringes survive through Hyprland blur and layer FBO compositing as visible orange-blue halos.
 
 ---
 
-## 3. Variable Font Axes (Google Sans Flex)
+## 5. Variable Font Axes (Google Sans Flex)
 
 Google Sans Flex is a variable font with `wght`, `wdth`, and `GRAD` axes. Matushell uses `font.variableAxes` (Qt 6.7+) instead of `font.weight` for all Google Sans Flex text elements.
 
-### Token mapping
+### Token Mapping
 
 | Token | `wght` | Purpose |
-|-------|--------|---------|
+|---|---|---|
 | `Theming.fontAxesLight` | 300 | Light text |
 | `Theming.fontAxesRegular` | **450** | Body text (Font.Normal=400 cannot reach 450) |
 | `Theming.fontAxesMedium` | 500 | Labels, values |
 | `Theming.fontAxesDemiBold` | **550** | Titles (Font.DemiBold=600 cannot reach 550) |
 | `Theming.fontAxesBold` | 700 | Headers, emphasis |
 
-> **Why axes over enums:** Qt's `Font.Normal` is fixed at 400, but Google Sans Flex is designed for 450 as the regular weight. Only `font.variableAxes` can express the true intermediate weights. The old `fontWeight*` tokens remain for non-variable fonts (mono, nerd fonts).
-
-### Usage pattern
 ```qml
 Text {
     font.family: Theming.fontFamily
-    font.variableAxes: Theming.fontAxesMedium  // NOT font.weight
+    font.variableAxes: Theming.fontAxesMedium  // Use axes, NOT font.weight
 }
 ```
 
-### Dark-mode grade compensation
+### Dark-Mode Grade Compensation
 `Theming.fontIconGrad` returns `-25` in dark mode, `0` in light mode. This is used by `MatusIcon` to lighten icon strokes so they read as the same visual weight on dark backgrounds.
 
 ---
 
-## 4. MatusIcon Component
+## 6. MatusIcon Component
 
 **File:** `Components/Visual/MatusIcon.qml`
 
@@ -98,20 +144,6 @@ MatusIcon {
 
 ---
 
-## 6. Text Inside `layer.enabled` Subtrees
-
-When `layer.enabled: true` is set on an item, its entire subtree renders to an offscreen FBO texture. `NativeRendering` text inside an FBO can lose crispness if the FBO is subsequently scaled or transformed.
-
-**Current architecture (no overrides needed):**
-- `MatusCenteredModal` — background/shadow separated from content (content renders directly, not in the shadow FBO)
-- `BarPopout` / `BarPopoutBackground` — popout background shapes (rendered inside `ShellBackgrounds`) are separate from the content slot
-- `MediaPlayer` — layers are for album art masking only
-- `LockscreenSurface` — `mainCard` layer is shadow-only (no scaling), FBO at correct DPR = pixel-identical text
-
-**Future rule:** If you add text inside a `layer.enabled` container that applies scaling, rotation, or fractional-size animation, set `renderType: Text.QtRendering` on that text — distance-field text survives texture resampling better than native glyphs.
-
----
-
 ## 7. Font Loading
 
 Google Sans Flex is loaded via `FontLoader` from bundled `assets/fonts/GoogleSansFlex.ttf`:
@@ -131,4 +163,4 @@ Material Symbols Rounded, Google Sans Code, and JetBrainsMono Nerd Font are syst
 
 ## 8. Mono / Nerd Font Exception
 
-Non-variable fonts (Google Sans Code, JetBrainsMono Nerd Font) do not support `font.variableAxes`. These text elements use `font.weight: Theming.fontWeight*` (the old enum-based tokens). This is correct — do not convert them to axes tokens.
+Non-variable fonts (Google Sans Code, JetBrainsMono Nerd Font) do not support `font.variableAxes`. These text elements use `font.weight: Theming.fontWeight*` (the enum-based tokens).

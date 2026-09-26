@@ -24,7 +24,7 @@ Setting `layer.enabled: true` allocates an offscreen GPU texture.
 ## 2. Masking & Clipping (`ClippingRectangle` vs `MultiEffect`)
 
 Offscreen `MultiEffect` mask pairs allocate two FBO textures per delegate, reallocating every frame if the item dimensions animate.
-*   **Preferred (Single-FBO Rounded Clipping):** For clipping children, images, or progress fills to a corner radius, use `Quickshell.Widgets.ClippingRectangle` or `MatusMaskedImage`. Internally they render children through a hidden `ShaderEffectSource` + clip-rect `ShaderEffect` — one content FBO per instance instead of the two-plus-mask of a `MultiEffect` mask pair, with no mask-threshold pass. Still reallocate on resize: prefer static-size content (see gotcha §26):
+*   **Preferred (Single-FBO Rounded Clipping):** For clipping children, images, or progress fills to a corner radius, use `Quickshell.Widgets.ClippingRectangle` or `MatusMaskedImage`. Internally they render children through a hidden `ShaderEffectSource` + clip-rect `ShaderEffect` — one content FBO per instance instead of the two-plus-mask of a `MultiEffect` mask pair, with no mask-threshold pass. Still reallocate on resize: prefer static-size content (see gotcha §25):
 ```qml
 import Quickshell.Widgets
 

@@ -231,23 +231,7 @@ function triggerLeap() {
 
 ---
 
-## 16. `HorizontalFlick` Flickable Ignores the Vertical Mouse Wheel
-*   **Problem:** A `Flickable` with `flickableDirection: Flickable.HorizontalFlick` never maps the mouse wheel's vertical delta (`angleDelta.y`) onto `contentX` — wheel scrolling is a silent no-op. Drag-flick and trackpad x-axis still work, so the surface looks correctly wired and the missing wheel support is only discovered by using it (hit in the dock preview card: overflow rows could not be scrolled).
-*   **Rule:** Any horizontal-only `Flickable` that must respond to a mouse wheel needs an explicit `WheelHandler` translating wheel deltas into clamped `contentX`. Vertical `Flickable`s are unaffected — this is the standard direction, so wheel works out of the box.
-*   **Pattern (summed-axis `WheelHandler` in `DockPreview.qml`):** sum `y + x` deltas so mouse wheel and both trackpad axes pan; the built-in drag-flick path stays native, and `event.accepted = true` keeps the (inert) Flickable wheel path out:
-```qml
-WheelHandler {
-    onWheel: event => {
-        const max = cardsFlickable.contentWidth - cardsFlickable.width;
-        cardsFlickable.contentX = Math.max(0, Math.min(cardsFlickable.contentX - (event.angleDelta.y + event.angleDelta.x), max));
-        event.accepted = true;
-    }
-}
-```
-
----
-
-## 17. Async `FileView` Load vs Early Event Writers (Empty-Base Overwrite)
+## 16. Async `FileView` Load vs Early Event Writers (Empty-Base Overwrite)
 *   **Problem:** `FileView` loads asynchronously (`blockLoading: false` default). During scene boot **and every hot reload**, event-driven writers (notification ingest, IPC handlers) can fire *before* `onLoaded` populates state. The first write then persists the empty initial value — silently wiping the file (hit in `MatusNotificationService`: a notification arriving mid-rebuild overwrote `notification_history.json` with a 1-entry list, losing all loaded history).
 *   **Rule:** Gate writers on a `loaded` flag set in both `onLoaded` and `onLoadFailed`. Events arriving pre-load are buffered, then concatenated after load. Never save before the flag is set.
 *   **Pattern (`MatusNotificationService.qml`):**
@@ -280,14 +264,16 @@ FileView {
 ```
 *   **Note:** `MatusConfig` is immune — it uses `blockLoading: true` (sync load) and no event-driven writes. For new service-owned files, prefer the buffer pattern over `blockLoading` to keep boot non-blocking.
 
-## 18. matugen's Image Cache Ignores `--source-color-index`
+---
+
+## 17. matugen's Image Cache Ignores `--source-color-index`
 *   **Problem:** With `caching = true` in the user's matugen config, matugen caches generated palettes per image at `~/.cache/matugen/images/<name>.<content-hash>.<SchemeType>.<x>.<x>.<x>.json`. On a cache hit it skips the extraction **and generation pipeline entirely** — and the cache key does **not** include the source color index. Every run with a different `--source-color-index` therefore silently returns the originally-cached palette (verified empirically: identical output for indices 0–3 on a cached image; distinct palettes once the cache entries are removed). This affects real runs and `--dry-run` runs alike — and a dry run re-caches its result, so it can also *poison* the next real run at a different index.
 *   **Rule:** Every shell-driven matugen invocation goes through `MatusMatugenService.cachedMatugenCommand()` — a single `sh -c` chain that `rm -f`s the image's cache entries (`<dir>/<filename>.*.json`, glob left unquoted so the shell expands it; the path prefix is `shq`-quoted) before `exec`-ing the real command. One process, no clear/run race, exit codes propagate through `exec`.
 *   **Cost:** shell-driven runs always regenerate (~1s) instead of hitting matugen's cache. Correctness beats the latency; if it ever matters, track the cached index per image and skip the clear only on a match.
 
 ---
 
-## 19. `Variants` Delegates: Never Redeclare `required property modelData` Inside the Component File
+## 18. `Variants` Delegates: Never Redeclare `required property modelData` Inside the Component File
 *   **Problem:** A `Variants` delegate whose root component *also* declares `required property var modelData` in its own file fails creation with `Required property modelData was not initialized` followed by `failed to create variant` — even though `Variants` passes `modelData` in `createWithInitialProperties` (verified in `src/core/variants.cpp`: the initial-property map is `{modelData: variant}`). Quickshell reports the failure as a bare qWarning at boot; the affected per-screen surface silently never exists (hit in the ScreenSnip overlay, since refactored into `Modules/AreaPicker/Common/AreaPickerOverlay.qml` — no overlay mapped, no shortcut feedback).
 *   **Root Cause:** `modelData` must be declared exactly once. The outer delegate instance (in the host file, e.g. `ShellWindow { required property var modelData ... }`) is the declaration site; redeclaring it in the component's own root is a duplicate property, and Qt reports it as an unsatisfied required property instead of the real error.
 *   **Rule:** For per-screen/`Quickshell.screens` modules, declare `required property var modelData` ONLY in the host file's delegate. The component file binds nothing to it directly — the host passes what the component needs (`screen: modelData`, `host: root`) as ordinary bindings.
@@ -308,39 +294,39 @@ Variants {
 
 ---
 
-## 20. `MultiEffect` Snapshots the Source in Local Coordinates (Rotation Ghosting)
+## 19. `MultiEffect` Snapshots the Source in Local Coordinates (Rotation Ghosting)
 *   **Problem:** In the cookie clock, the drop-shadow `MultiEffect` sat outside the rotating container (`source: cookieContainer`) with `RotationAnimation` on the container. Enabling constant rotation rendered a second, static cookie "in the back" while the live shape rotated on top — a ghost/desync instead of one rotating shape.
 *   **Cause:** `MultiEffect` wraps its source in an internal `QQuickShaderEffectSource` (see `qgfxsourceproxy.cpp`; `hideSource` is never set, so the real item still draws on top of the effect copy). The texture is grabbed in the source item's **own local coordinates** — the item's own `rotation`/`scale` are transforms applied when the quad is drawn, never baked into the texture. An effect declared outside the rotating subtree therefore keeps drawing an unrotated snapshot while the live item moves.
 *   **Rule:** Any `MultiEffect`/`ShaderEffectSource` shadowing (or texturing) a transforming item must live in the same transformed space — put the effect inside the rotating/scaling container and point `source` at the inner shape. The shadow then rotates with the item (its blur offset swings around too; accepted, matches end4's DropShadow-in-rotating-container). If a screen-fixed light direction is ever needed, the only correct route is re-grabbing per frame (expensive) — don't.
 
 ---
 
-## 21. Wallpaper Apply Flashes the Old Palette (Two-Phase Color Handoff)
+## 20. Wallpaper Apply Flashes the Old Palette (Two-Phase Color Handoff)
 *   **Problem:** Applying a wallpaper is a two-palette event. The live preview palette (a ~40ms dry-run) is already on the shell, but the real recolor is a full matugen run — the user's own templates, `post_hook`s, and the failure-fallback retry can all stretch it well past the preview handoff. If apply clears `previewPath` naively, the preview palette reverts to the OLD applied palette instantly and the shell visibly flashes `preview → old → new` as the recolor lands seconds later.
 *   **Rule:** Never let a live override palette revert before its replacement is actually loaded. Order matters: `applyWallpaper` calls `MatusMatugenService.holdPreview()` FIRST (`previewHold` makes `updatePreviewRun` defer the empty-key revert), then clears `previewPath`/updates the path, then recolors.
 *   **Pattern (hold → release-on-arrival → timeout backstop):**
-    1.  **Release on arrival:** `Theming.appliedPaletteChanged` fires only when the new palette file has actually been reloaded — that is the one safe swap moment. Since preview and applied palettes are both thumb-derived (see gotcha §18 / system-services §2.11), the handoff is visually a no-op.
+    1.  **Release on arrival:** `Theming.appliedPaletteChanged` fires only when the new palette file has actually been reloaded — that is the one safe swap moment. Since preview and applied palettes are both thumb-derived (see gotcha §17 / system-services §2.11), the handoff is visually a no-op.
     2.  **Timeout backstop:** a 5s `previewHoldTimer` covers paths where the applied palette never changes (double recolor failure, palette write failure, custom generator that never writes) so stale preview colors can't stick forever.
     3.  **Re-entrancy:** the release re-evaluates the current `previewKey` instead of blindly clearing, so re-entering the launcher mid-hold and previewing a different wallpaper is safe — a fresh preview run takes over.
 *   **Reference:** caelestia guards the same race with `previewColourLock`/`pendingPreviewClear` (deferred preview-clear until the persisted scheme file reloads). Full mechanism: system-services.md §2.11 "Apply-time palette hold".
 
 ---
 
-## 22. Layouts Overwrite Explicit `implicitWidth`/`implicitHeight` Bindings
+## 21. Layouts Overwrite Explicit `implicitWidth`/`implicitHeight` Bindings
 *   **Problem:** Declaring `implicitWidth: <expr>` directly on a `RowLayout`/`ColumnLayout` root (e.g. `ClockProgress`) is silently ignored — the layout recomputes its implicit size from its children and overwrites the binding. If the children declare no width (`Rectangle` defaults to 0), the whole column collapses to zero and the hosting popout sizes around only the siblings.
 *   **Rule:** Never rely on an explicit `implicitWidth`/`implicitHeight` binding on a `Layout` type. Declare the footprint through the children instead.
 *   **Pattern:** Put the intended width in a `readonly property int columnWidth` and give every top-level child `Layout.preferredWidth: root.columnWidth`. The layout's computed implicit size then derives from the children and propagates to parents reading `.implicitWidth` (e.g. `DashboardContent` sizing the popout). Plain `Item`/`Rectangle` roots (e.g. `ClockTools`) are unaffected — explicit `implicit*` bindings are safe there.
 
 ---
 
-## 23. Qt Timers Are Monotonic — Long One-Shots Miss Wall-Clock Deadlines Across Suspend
+## 22. Qt Timers Are Monotonic — Long One-Shots Miss Wall-Clock Deadlines Across Suspend
 *   **Problem:** Scheduling a QML `Timer` with `interval = target - Date.now()` (hours or days out) silently misfires after system suspend. Qt timers run on the monotonic clock, which freezes while suspended, while the target timestamp came from the wall clock — an alarm set for 07:00 on a laptop suspended overnight rings hours after resume (found in `MatusAlarmService`).
 *   **Rule:** Never trust a long `Timer.interval` to hit a wall-clock deadline. Cap the interval (~60s) and re-check `Date.now()` on every expiry, re-arming until the deadline actually passes.
 *   **Pattern:** `MatusAlarmService.scheduleNext()` + `fireTimer.onTriggered`. Countdown-style services (Timer/Stopwatch/Pomodoro) are immune: they recompute from `Date.now()` on every short tick, so they jump to the true remaining/elapsed time after resume.
 
 ---
 
-## 24. Interactive UI Trapped in Root FBO Shadow Layers (Whole-Surface Rerenders on Keystroke/Tick)
+## 23. Interactive UI Trapped in Root FBO Shadow Layers (Whole-Surface Rerenders on Keystroke/Tick)
 *   **Problem:** Placing `layer.enabled: true` with a `MultiEffect` shadow on a root card container (`mainCard`) that encloses dynamic child components (live clocks, password dots, avatar, power buttons) causes severe CPU/GPU stalls. Every keystroke, mouse hover, or clock tick marks the child dirty, forcing Qt to re-render the entire window-sized offscreen FBO texture and re-blur the drop shadow.
 *   **Rule:** Decouple drop shadows into a sibling background rectangle behind the interactive content.
 *   **Pattern (`LockscreenSurface.qml`):**
@@ -366,7 +352,7 @@ Rectangle {
 
 ---
 
-## 25. Double Retain Leaks High-Frequency Service Timers Across Initial Tab Open
+## 24. Double Retain Leaks High-Frequency Service Timers Across Initial Tab Open
 *   **Problem:** When a view component checks `isOpen` in both `onIsOpenChanged` and `Component.onCompleted`, opening directly to that tab triggers both handlers and calls `service.retain()` twice (`retainedCount = 2`). On close or tab switch, `onIsOpenChanged` decrements only once (`retainedCount = 1`), permanently leaking the background timer in its high-frequency (~30 FPS) active loop.
 *   **Rule:** Always guard `retain()` / `release()` calls in consuming tab views with a local `retained` boolean.
 *   **Pattern (`StopwatchTab.qml`, `TimerTab.qml`):**
@@ -390,7 +376,7 @@ Component.onDestruction: if (retained) MatusStopwatchService.release()
 
 ---
 
-## 26. MultiEffect Mask FBO Churn During Resizing / Carousel Animations
+## 25. MultiEffect Mask FBO Churn During Resizing / Carousel Animations
 *   **Problem:** Continuous resizing (e.g. wallpaper carousel width animations in `WallpaperView` or `WallpaperPicker`) while holding active `MultiEffect` mask pairs forces Qt Scene Graph to reallocate GPU offscreen framebuffer textures every single frame across visible delegates, causing visible micro-stutters during scrolling.
 *   **Rule:** Replace `MultiEffect` rounded mask pairs with `Quickshell.Widgets.ClippingRectangle` or `MatusMaskedImage`. `ClippingRectangle` grabs children through a single internal `ShaderEffectSource` FBO (~half the mask-pair cost, no mask-threshold pass) — but still reallocates when resized, so keep the same static-size-content discipline.
 
