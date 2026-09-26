@@ -64,20 +64,13 @@ Item {
         if (!bar || isOpen || isPendingBarReveal)
             return;
 
-        // Skip double-incrementing if the popout is already mapping.
-        if (popoutHost.visible) {
-            Qt.callLater(performOpen);
-            return;
-        }
-
-        MatusOverlays.activePopups++;
-
         if (bar.effectiveAutoHide && bar.revealProgress < 1) {
             isPendingBarReveal = true;
+            MatusOverlays.activePopups++;
             return;
         }
 
-        Qt.callLater(performOpen);
+        performOpen();
     }
 
     // Horizontal anchor math shared by performOpen and dynamic-width
@@ -134,6 +127,9 @@ Item {
         popoutHost.x = Math.round(computeTargetX());
         popoutHost.y = Math.round(root.isConnected ? bar.barBottomY : (bar.barBottomY + Theming.barPadding - root.shadowMargin));
 
+        if (!popoutHost.visible)
+            MatusOverlays.activePopups++;
+
         clickScrim.visible = true;
         popoutHost.visible = true;
         isOpen = true;
@@ -149,7 +145,7 @@ Item {
     function close() {
         if (isPendingBarReveal) {
             isPendingBarReveal = false;
-            MatusOverlays.activePopups--;
+            MatusOverlays.activePopups = Math.max(0, MatusOverlays.activePopups - 1);
             return;
         }
         isOpen = false;
@@ -169,9 +165,11 @@ Item {
         if (isOpen)
             return;
 
-        popoutHost.visible = false;
-        clickScrim.visible = false;
-        MatusOverlays.activePopups--;
+        if (popoutHost.visible) {
+            popoutHost.visible = false;
+            clickScrim.visible = false;
+            MatusOverlays.activePopups = Math.max(0, MatusOverlays.activePopups - 1);
+        }
         if (MatusOverlays.activeOverlay === root) {
             MatusOverlays.activeOverlay = null;
         }
