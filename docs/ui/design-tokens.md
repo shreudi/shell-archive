@@ -1,5 +1,12 @@
 # Design System & Material 3 Tokens
-`Keywords: tokens, fonts, spacing, padding, radius, sizes, colors, variable axes, scale multiplier, MatusConfig, Material 3, M3`
+
+<!--
+Agent Navigation Card:
+- Domain: Design Tokens, Scale Multipliers, Typography, Radii, Color Roles, and Shadow Recipes
+- Primary Code Locations: `Core/Theming.qml`, `Core/MatusConfig.qml`, `Core/MatusMotion.qml`
+- Key Symbols: `Theming`, `fontMultiplier`, `paddingMultiplier`, `spacingMultiplier`, `radiusMultiplier`, `fallbackPalette`
+- Related Docs: docs/ui/colours-hierarchy.md, docs/ui/components.md, docs/ui/motion-and-shapes.md
+-->
 
 Every visual property in Matushell (fonts, spacing, sizes, margins, corner radius, opacity, colors) must resolve from a `Theming` token, and every animation curve/duration from a `MatusMotion` token. Hardcoded visual constants are strictly forbidden.
 

@@ -1,5 +1,12 @@
 # Quickshell & Wayland Gotchas
-`Keywords: gotchas, IdleMonitor, seat grab, dpms, session lock, FileView, JsonAdapter, Region, ScriptModel, binding loop, hyprctl eval, reload, ignore_alpha, HoverHandler, MouseArea, hover shadow, z-order, activePopups, mid-close reversal, special workspace, workspace anchoring, LazyLoader, incubation, force-complete, hover synthesis, velocity tracker, flick momentum, epoch timestamp, QEventPoint, stationary cursor, wifiEnabled, rfkill, optimistic echo, NetworkManager, double edge, edge-triggered animation, HorizontalFlick, WheelHandler, contentX, mouse wheel, Variants, delegate, required property, modelData, duplicate declaration, freeze-frame, grim, ppm, snipper, MultiEffect, shadow, ShaderEffectSource, rotation ghost, local coordinates, texture snapshot, constantlyRotate, preview palette, palette hold, apply flash, two-phase handoff, matugen recolor, post_hook`
+
+<!--
+Agent Navigation Card:
+- Domain: Quickshell, Wayland, and Qt Quick Gotchas, Failure Modes, and Battle-Tested Workarounds
+- Categorized Topics: Wayland Layer Shell, Seat Grabs & Idle, Qt Scene Graph & FBOs, Input Regions & Masks, Hot-Reload & JSON
+- Key Symbols: `IdleMonitor`, `WlSessionLock`, `Region`, `JsonAdapter`, `MultiEffect`, `LazyLoader`
+- Related Docs: docs/constraints/performance.md, docs/architecture/unified-shell.md, docs/ui/advanced-masking.md
+-->
 
 This document captures critical architectural quirks, race conditions, and silent failures within Quickshell and Wayland APIs, along with proven workarounds.
 

@@ -1,5 +1,11 @@
 # Performance Constraints & Guidelines
-`Keywords: performance, budget, 8ms, layer.enabled, MultiEffect, process spawn, FileView, SystemClock, JSON.parse, pragma library, ListModel, debounce, updateOnRelease, margins`
+
+<!--
+Agent Navigation Card:
+- Domain: Strict 8ms Frame Budget, GPU Layer/FBO Rules, Process Spawns, and Memory Bounds
+- Key Constraints: 8ms frame budget, zero-FBO `ClippingRectangle`, timer throttling, retain/release lifecycle
+- Related Docs: docs/constraints/gotchas.md, docs/architecture/system-services.md, docs/ui/advanced-masking.md
+-->
 
 The QML event loop is single-threaded. Any operation taking longer than **8ms** drops frames, causing visual jank. Follow these strict performance limits.
 

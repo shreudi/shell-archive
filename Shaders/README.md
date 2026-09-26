@@ -1,13 +1,25 @@
-# Shaders
+# GPU Fragment Shaders (`Shaders/`)
 
-GLSL fragment shaders (`frag/*.frag`) compiled to Qt shader binaries (`qsb/*.frag.qsb`) and consumed by `ShaderEffect` items. Pipeline rationale lives in `docs/architecture/zesis-optimizations.md`.
+<!--
+Agent Navigation Card:
+- Domain: GLSL Fragment Shaders & Qt Shader Binary Compilation (.qsb)
+- Compilation Script: `./scripts/internal/compile-shaders.sh`
+- Compiler: `qsb` (Qt Shader Baker)
+- Related Docs: docs/constraints/performance.md, docs/ui/components.md, docs/architecture/capture-and-overlays.md
+-->
+
+## 1. Shader Catalog
+
+GLSL fragment shaders (`frag/*.frag`) are compiled to Qt shader binaries (`qsb/*.frag.qsb`) and consumed by `ShaderEffect` items across the shell.
 
 | Shader | Consumer | Purpose |
-|--------|----------|---------|
+| :--- | :--- | :--- |
 | `cava.frag` | `Modules/Background/BackgroundWidgets/Visualiser/BackgroundVisualiser.qml` | Audio visualiser: bars / outlined wave / pure wave styles |
+| `grid.frag` | `Modules/Background/BackgroundWidgets/Components/WidgetGridLines.qml` | Interactive desktop widget grid snapping overlay |
+| `loupe.frag` | `Modules/AreaPicker/ColorPicker/ColorPickerOverlay.qml` | Magnifying loupe and pixel crosshairs for color picking |
 | `ripple.frag` | `Components/Visual/MatusRipple.qml` | Expanding press ripple clipped to per-corner rounded rect |
-| `snipdim.frag` | `Modules/AreaPicker/Common/AreaPickerOverlay.qml` | Dim scrim with a rounded selection cutout |
-| `waveslider.frag` | `Components/Sliders/MatusWaveSlider.qml` | Wave-shaped media seek track |
+| `snipdim.frag` | `Modules/AreaPicker/Common/AreaPickerOverlay.qml` | Dim scrim with rounded selection cutout for screen snipping |
+| `waveslider.frag` | `Components/Sliders/MatusWaveSlider.qml` | Single-pass GPU wave seek track with flatten-on-pause |
 | `liquidshape.frag` | `Modules/Bar/Popout/SystemMonitor/Components/LiquidShape.qml` | Liquid fill inside an M3 shape (mask texture) |
 | `wavegauge.frag` | `Modules/Bar/Popout/PowerProfile/Components/WaveBatteryGauge.qml` | Battery wave fill inside a rounded rect |
 | `spokehalo.frag` | `Modules/Bar/Popout/Dashboard/Home/HomeVisualiser.qml` | Audio-reactive radial spoke halo |
@@ -15,15 +27,21 @@ GLSL fragment shaders (`frag/*.frag`) compiled to Qt shader binaries (`qsb/*.fra
 | `wavydivider.frag` | `Components/Visual/MatusWavyDivider.qml` | Flowing sinusoidal divider line (animated SDF wave) |
 | `wavyprogress.frag` | `Components/Visual/MatusCircularProgress.qml` (`Type.Wavy`) | Wavy circular progress ring (SDF arc, sine-modulated radius) |
 
-Rebuild all binaries after editing any `.frag` (also run by `install.sh`):
+---
+
+## 2. Compilation Instructions
+
+Rebuild all `.qsb` binaries after editing any `.frag` file:
 
 ```bash
 ./scripts/internal/compile-shaders.sh
 ```
 
-Gotchas:
+---
 
-- Every `.frag` starts with `mat4 qt_Matrix; float qt_Opacity;` in its uniform block — Qt injects those two; all custom uniforms follow.
-- **QML `color` uniforms arrive premultiplied** (see Qt's `ShaderEffect` docs). Never multiply `.rgb` by `.a` again; scale the whole vec4 by coverage instead.
-- Output must be premultiplied alpha, with `blending: true` on the consuming `ShaderEffect`.
-- GLSL ES 1.00 (a compile target) lacks `min`/`max` integer overloads — use ternaries for int math.
+## 3. Shader Development Rules & Gotchas
+
+1. **Header Uniforms:** Every `.frag` must start with `mat4 qt_Matrix; float qt_Opacity;` in its uniform block. Qt injects those two; all custom uniforms follow.
+2. **Premultiplied Colors:** QML `color` uniforms arrive already premultiplied by their alpha. Never multiply `.rgb` by `.a` again; scale the whole `vec4` by coverage instead.
+3. **Premultiplied Output:** Output fragment color must be premultiplied alpha, with `blending: true` on the consuming `ShaderEffect`.
+4. **GLSL ES 1.00 Compatibility:** GLSL ES 1.00 lacks `min`/`max` integer overloads — use ternary operators for integer comparisons.

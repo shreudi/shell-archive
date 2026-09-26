@@ -1,5 +1,13 @@
 # Surface Colour Hierarchy for Matushell (Caelestia-Aligned)
 
+<!--
+Agent Navigation Card:
+- Domain: Caelestia-Aligned 6-Tier Tonal Color Hierarchy
+- Primary Code Locations: `Core/Theming.qml`, `Core/MatusConfig.qml`
+- Key Tokens: `Theming.surface` (Tone 6), `Theming.surfaceContainer` (Tone 12), `Theming.surfaceContainerHighest` (Tone 22), `Theming.primary`
+- Related Docs: docs/ui/design-tokens.md, docs/ui/components.md, docs/ui/advanced-masking.md
+-->
+
 Matushell follows the **Caelestia Shell Surface Hierarchy**, staying 100% faithful to Material 3 Expressive color token specs while optimizing for desktop shell transparency, blur, and visual contrast.
 
 ---

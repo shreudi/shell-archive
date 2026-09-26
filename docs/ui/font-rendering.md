@@ -1,5 +1,12 @@
 # Font Rendering Strategy
-`Keywords: fonts, NativeTextRendering, fontconfig, variable axes, variableAxes, Google Sans Flex, Material Symbols, MatusIcon, hinting, hintslight, grayscale, renderType, NativeRendering, QtRendering`
+
+<!--
+Agent Navigation Card:
+- Domain: Font Rendering Pipeline, Native FreeType Rasterization, Variable Axes, and MatusIcon
+- Primary Code Locations: `shell.qml`, `Core/Theming.qml`, `Components/Visual/MatusIcon.qml`, `dots/fontconfig/fonts.conf`
+- Key Symbols: `NativeTextRendering`, `Google Sans Flex`, `Material Symbols Rounded`, `font.variableAxes`
+- Related Docs: docs/ui/design-tokens.md, docs/ui/components.md
+-->
 
 Matushell uses a multi-layer font rendering strategy to achieve crisp, good-looking text. Every decision is intentional and documented here — do not change these settings without understanding the trade-offs.
 

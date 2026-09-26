@@ -1,47 +1,84 @@
-# Desktop Widgets (BackgroundWidgets)
+# Desktop Widgets Architecture (`Modules/Background/BackgroundWidgets`)
 
-Interactive widgets on a click-through bottom-layer canvas (`matushell:bgwidgets`), ported from end4's widget system but simplified.
+<!--
+Agent Navigation Card:
+- Domain: Desktop Background Widgets, Canvas Drag Protocol, and Grid Snapping
+- Primary Surface: `matushell:bgwidgets` (WlrLayer.Background, Fullscreen, No Input Mask)
+- Primary Code Locations: `Modules/Background/BackgroundWidgets/`, `Modules/Background/BackgroundWidgets/Clock/`, `Modules/Background/BackgroundWidgets/Visualiser/`
+- Key Symbols: `BackgroundWidgets`, `BackgroundWidgetWrapper`, `WidgetGridLines`, `PixelClock`, `AnalogClock`, `DigitalClock`, `CookieClock`
+- Related Docs: docs/architecture/settings-hub.md, docs/ui/components.md, docs/constraints/gotchas.md
+-->
 
-## Drag mechanism — imperative position, canvas protocol (end4 AbstractWidget style)
+## 1. Overview & Canvas Architecture
 
-The wrapper applies position **imperatively** (`applyConfigPosition()` in `Component.onCompleted`, snap+commit on release) and the child MouseArea drags the holder directly (`drag.target: holder`, clamped via `drag.minimum/maximumX/Y`). There is deliberately **no declarative x/y binding** on the wrapper — early ports had `x: clampX(initialX)` and drag-proxy `Binding { when: dragging }` machinery, and x silently never moved.
+The Desktop Widgets system renders interactive, draggable desktop elements directly on the desktop wallpaper canvas (`matushell:bgwidgets`, `WlrLayer.Background`).
 
-Gotchas that caused this design, all verified via MatusLogger traces:
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ matushell:bgwidgets (Fullscreen Layer Surface on WlrLayer.Background)       │
+│                                                                             │
+│ ┌──────────────────────┐  ┌──────────────────────┐  ┌────────────────────┐ │
+│ │ Analog / CookieClock │  │ Pixel / StackedClock │  │ Weather Widget     │ │
+│ │ (Morphing Shapes)    │  │ (Pixel Font Digits)  │  │ (1x1, 1x2, 1x3)    │ │
+│ └──────────────────────┘  └──────────────────────┘  └────────────────────┘ │
+│                                                                             │
+│ ┌────────────────────────────────────────────────────────────────────────┐ │
+│ │ Desktop Audio Visualizer (CAVA Stream Canvas / Shader Bars)            │ │
+│ └────────────────────────────────────────────────────────────────────────┘ │
+│                                                                             │
+│ ┌────────────────────────────────────────────────────────────────────────┐ │
+│ │ WidgetGridLines (GPU Fragment Shader Snapping Guide: Shaders/grid.frag)│ │
+│ └────────────────────────────────────────────────────────────────────────┘ │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
 
-- **An anchored `Loader` force-stretches its loaded root item** (`anchors.fill` on the Loader wrote the wrapper's width to the full canvas, sometimes sticking, destroying declarative bindings). The widget Loader must stay unanchored — it sizes to the widget's implicit size, so wrapper coords equal canvas coords.
-- Clamping uses the host canvas, not `parent` (a proxied parent can't be trusted for bounds).
-- Positions are imperative, so they are only clamped at creation and drag end — the wrapper re-runs `applyConfigPosition()` on canvas width/height changes, or a resolution shrink leaves the widget permanently off-screen and ungrabbable.
-- Never divide a `Theming.*Multiplier` token by the raw config scale — the multipliers are already normalized to ~1.0 at default (`0.6 + scale * 0.08`). The first CookieClock port rendered at 46px instead of 230px this way.
+---
 
-## Canvas protocol (end4 WidgetCanvas-lite)
+## 2. Canvas Drag Protocol & Imperative Coordinates
 
-`gridCanvas` exposes `isWidgetCanvas: true` plus `setDragging(active)` / `setCenterActive(xActive, yActive)`. Wrappers find it by walking up parents (`findCanvas`), report drag state (drives grid-line visibility) and center-snap proximity (drives the guide highlight). Position persistence flows through `positionCommitted` → `MatusConfig.backgroundWidgets.clock.analog.x/y`, `clock.digital.x/y`, or `atAGlance.x/y` — end4's `leastBusy`/placementStrategy wallpaper-analysis machinery is intentionally not ported.
+Widgets use `BackgroundWidgetWrapper.qml` to handle positioning, drag handles, and coordinate persistence:
 
-Lock state is **runtime-only** on the canvas (`gridCanvas.locked`, default unlocked; right-click a widget toggles it for all widgets) — deliberately not in config; grid snapping size is single-sourced on `gridCanvas.gridSize` (default 24px) and consumed by both `BackgroundWidgetWrapper` and `WidgetGridLines`. Widget configuration and styling are managed via the Hub's Style subpages (`AnalogClockSettings`, `DigitalClockSettings`, `AtAGlanceSettings`, `VisualiserSettings`). Cookie rotation is runtime-only: disabling continuous rotation settles the cookie back to upright, so no separate reset action exists.
+### 2.1 Imperative Positioning (No Declarative Binding Loops)
+- The wrapper applies positions **imperatively** via `applyConfigPosition()` on `Component.onCompleted`.
+- The child `MouseArea` directly drives `drag.target: holder`, clamped within the screen bounds.
+- **Why no declarative x/y binding?** Declarative bindings fight dragging operations and collapse to (0,0) when canvas dimensions resize. Imperative updates persist cleanly into `MatusConfig.backgroundWidgets.*`.
 
-## Input — no mask, ever
+### 2.2 Grid Snapping & Lock State
+- Snaps to a single-sourced `gridCanvas.gridSize` (default: 24px).
+- While dragging, `WidgetGridLines.qml` displays GPU-rendered alignment guides (`Shaders/qsb/grid.frag.qsb`).
+- **Runtime Lock:** Right-clicking any widget toggles the canvas lock state (`gridCanvas.locked`) to prevent accidental movement.
 
-The window is fullscreen on `WlrLayer.Bottom` with **no input mask**. The first port invented a `Region`-tree mask (passthrough everywhere except the active widget) — it never delivered a single pointer event to the surface (widget completely inert: no drag, no right-click unlock), while logging zero errors. end4 and notchshell both ship the same layer with fullscreen input and no mask; windows above this layer get clicks first, so the only swallowed clicks are on the empty desktop, which has no handler in Hyprland anyway.
+---
 
-Grid lines are visible only mid-drag (`gridCanvas.dragging`), never as a persistent "edit mode" — a permanent grid overlay reads as a broken desktop.
+## 3. Clock Widget Catalog (`Clock/`)
 
-## Widget position sentinel
+| Widget | Component File | Description |
+| :--- | :--- | :--- |
+| **Analog Clock** | `AnalogClock.qml` | Classic radial analog clock with animated hands, customizable dial marks, and color accents. |
+| **Cookie Clock** | `CookieClock.qml` | M3 Expressive morphing cookie shape (`MaterialShape`) with animated rotation on state changes. |
+| **Digital Clock** | `DigitalClock.qml` | Clean digital typography clock with customizable date display and M3 color pairings. |
+| **Pixel Clock** | `PixelClock.qml` | Google Pixel-style overlapping large digits rendered in heavyweight display typography. |
+| **Stacked Clock** | `StackedClock.qml` | Vertical two-row digital clock (Hours on top, Minutes on bottom) with accent pill highlights. |
 
-`MatusConfig.backgroundWidgets.clock.analog.x/y` defaults to a fixed top-left placement (`194`/`144`), while `clock.digital.x/y` defaults to `0`/`0`. The host's `x > 0` check treats 0/negative as "unset" and centers instead — a self-heal path for stale garbage values or unpositioned widgets. Known quirk: parking a widget at exactly snapped (0,0) re-centers it on reload — accepted, not worth config surgery.
+---
 
-## Port gotcha — double-scaled sizes
+## 4. Weather & Audio Visualizer
 
-`Theming.*Multiplier` tokens are **normalized to ~1.0 at default** (`0.6 + scale * 0.08`, config scale default 5). The first CookieClock port divided by the raw scale again (`230 * Theming.paddingMultiplier / 5` → 46px instead of 230px, `/ 5` on every font size). Correct form is always `base * Theming.multiplier` with no normalization division.
+### 4.1 Weather Card & Weather Pill (`Weather/`)
+- **Weather Card (`Weather.qml`):** Supports three responsive size presets:
+  - `1x1` (Compact temperature + glyph),
+  - `1x2` (Temperature, condition text, sunrise/sunset, high/low),
+  - `1x3` (Full 6-metric weather grid with humidity, UV index, wind speed, precipitation, pressure, cloud cover).
+- **Weather Pill (`WeatherPill.qml`):** Vertical stadium-shaped weather pill with 9-sided cookie shape condition icon.
 
-## Weather card + pill (end4-pC / pedro ports)
+### 4.2 Background Visualizer (`Visualiser/`)
+- Renders live audio frequency waveforms directly on the desktop canvas backed by `MatusCavaService`.
+- Supports wave interpolation, mirror reflection modes, and dynamic Material You theme tints.
 
-`Weather/Weather.qml` (card) ports end4-pC's `modules/ii/background/widgets/weather/WeatherWidget.qml`: a primary-container card with size modes 1x1/1x2/1x3 (widths 132/276/420, 12px gap, 120px card height) plus an expanded 2x3 six-tile metric grid on 1x3 (`weather.card.expanded`). Port decisions:
+---
 
-- **Data**: end4 reads OpenWeather via a hardcoded-key service; here everything comes from the shared `MatusWeatherService` (Open-Meteo), extended with `is_day,precipitation,cloud_cover,surface_pressure` + `daily=sunrise,sunset` (all additive — bar widget/AtAGlance unaffected). The service also swaps `clear_day`/`partly_cloudy_day` to their `_night` variants at night (end4-style day/night glyphs).
-- **Visibility metric dropped**: Open-Meteo only exposes `visibility` in the hourly block, not `current`; the 1x3 metric row uses cloud cover + pressure instead, and the 2x3 grid's sixth tile is cloud cover (keeps the 3x2 grid even).
-- **Resize**: the wrapper's horizontal handle emits `widthResized`; the host snaps the width to the nearest mode at midpoints 204/348. end4's vertical drag-to-expand gesture needs dy tracking the wrapper doesn't provide, so expand lives in the Hub settings row (`WeatherSettings`) instead.
-- **Geometry/typography unscaled** like the other desktop widgets (port constants preserved: radius 30 card / 20 tiles, 40px header temp).
-- **Colors**: each mode exposes `backgroundColor` + `accentColor` picked from `Theming.singleRoles` (primary / primaryContainer / surface / inverseSurface) via `ColorPaletteGrid`; on-colors are derived with `Theming.roleOnColor` (M3 pairing — text always contrasts its container), and tile tints re-derive from the picked roles.
-- Mode contents are direct children toggled by `visible`, NOT a `Loader` with `sourceComponent:` — inline `component` declarations are types, not referencable objects, so bare identifiers in a `sourceComponent` binding throw `ReferenceError` at runtime (only `Component { id: ... }` works there).
+## 5. Input Masking Contract
 
-`Weather/WeatherPill.qml` (pill) ports pedro's default `WeatherWidget.qml` (240x240 vertical stadium, black-weight temperature top-right with the unit sign stripped, condition glyph bottom-left) but replaces pedro's PNG icon with a Cookie9Sided shape + static `MatusIcon` (no settle anim); entrance is `PopAnim`, colors config-picked like the card (default `surface`).
+- The `matushell:bgwidgets` window is fullscreen on `WlrLayer.Background` with **no input mask** (`mask: null`).
+- Because it lives on the background layer, standard desktop windows, the status bar, and dock receive pointer events before they can reach the widget layer.
+- Empty desktop clicks interact directly with the widget canvas (allowing drag and right-click lock toggling).
