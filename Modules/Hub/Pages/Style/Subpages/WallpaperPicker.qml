@@ -88,7 +88,7 @@ HubPageBase {
                             placeholderText: "Search wallpapers..."
                             showUnfocusedBorder: true
                             text: root.typedQuery
-                            textInput.anchors.rightMargin: root.typedQuery !== "" ? Math.round(36 * Theming.paddingMultiplier) : searchInput.horizontalPadding
+                            rightPadding: root.typedQuery !== "" ? Math.round(36 * Theming.paddingMultiplier) : searchInput.horizontalPadding
                             onTextEdited: function (newText) {
                                 root.typedQuery = newText;
                                 searchDebounce.schedule();

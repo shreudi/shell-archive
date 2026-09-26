@@ -23,6 +23,7 @@ Item {
 
     // Converted to standard 'radius' property so consumers can use it naturally
     property real radius: Theming.radiusSm
+    property real rightPadding: root.passwordToggle ? Math.round(44 * Theming.paddingMultiplier) : root.horizontalPadding
 
     readonly property bool acceptableInput: inputField.acceptableInput
     property alias textInput: inputField
@@ -33,10 +34,10 @@ Item {
     readonly property real labelScale: Theming.fontSizeSmaller / Theming.fontSizeNormal
 
     // Clamped radius ensuring valid arcs within item bounds
-    readonly property real clampedRadius: Math.min(root.radius, (height - path.strokeWidth) / 2, (width - path.strokeWidth) / 2)
+    readonly property real clampedRadius: Math.max(0, Math.min(root.radius, (height - path.strokeWidth) / 2, (width - path.strokeWidth) / 2))
     readonly property real horizontalPadding: Math.max(Theming.spacingMd, clampedRadius + Theming.spacingSm)
     readonly property real gapX: horizontalPadding - Theming.spacingSm
-    readonly property real gapWidth: placeholderText.length > 0 ? label.implicitWidth * labelScale + Theming.spacingSm * 2 : 0
+    readonly property real gapWidth: placeholderText.length > 0 ? Math.min(Math.max(0, width - gapX - clampedRadius - path.strokeWidth), label.implicitWidth * labelScale + Theming.spacingSm * 2) : 0
 
     // --- Signals ---
     signal textEdited(string text)
@@ -66,10 +67,7 @@ Item {
 
         anchors.fill: parent
 
-        // Anti-aliasing fixes for Android/Hardware rendering
         antialiasing: true
-        layer.enabled: true
-        layer.samples: 4
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {
@@ -204,7 +202,7 @@ Item {
             enabled: root.inputEnabled
             opacity: root.inputEnabled ? 1 : Theming.opacityDisabled
             x: root.horizontalPadding
-            width: inputScroll.width - x - (root.passwordToggle ? Math.round(44 * Theming.paddingMultiplier) : root.horizontalPadding)
+            width: inputScroll.width - x - root.rightPadding
             y: root.alignTop ? root.horizontalPadding : Math.round((root.height - inputField.height) / 2)
             color: Theming.surfaceOn
             font.family: Theming.fontFamily
@@ -245,7 +243,9 @@ Item {
         id: label
 
         anchors.left: parent.left
-        anchors.verticalCenter: root.alignTop ? inputField.verticalCenter : parent.verticalCenter
+        anchors.top: root.alignTop ? parent.top : undefined
+        anchors.topMargin: root.alignTop ? root.horizontalPadding : 0
+        anchors.verticalCenter: root.alignTop ? undefined : parent.verticalCenter
         anchors.leftMargin: root.labelFloated ? (root.horizontalPadding - Theming.spacingXs) : root.horizontalPadding
         transformOrigin: Item.Left
 
@@ -266,6 +266,7 @@ Item {
 
                 AnchorChanges {
                     target: label
+                    anchors.top: undefined
                     anchors.verticalCenter: parent.top
                 }
             }

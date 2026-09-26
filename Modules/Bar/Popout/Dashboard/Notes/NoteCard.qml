@@ -91,6 +91,8 @@ Rectangle {
                 glyph: "close"
                 glyphColor: Theming.error
                 opacity: hover.hovered ? 0.85 : 0.0
+                visible: opacity > 0.01
+                enabled: hover.hovered
                 onClicked: root.removeRequested(root.note.id)
             }
         }

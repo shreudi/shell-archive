@@ -333,7 +333,7 @@ Rectangle {
                         }
 
                         Behavior on opacity {
-                            MatusColorAnim {
+                            MatusAnim {
                                 type: MatusAnim.FastEffects
                             }
                         }
@@ -363,6 +363,8 @@ Rectangle {
             RowLayout {
                 spacing: 2
                 opacity: rowHover.hovered ? 1.0 : 0.0
+                visible: opacity > 0.01
+                enabled: rowHover.hovered
 
                 Behavior on opacity {
                     NumberAnimation {

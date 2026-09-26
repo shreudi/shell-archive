@@ -74,7 +74,7 @@ Item {
                         target: notesHeader
                         trigger: root.isOpen
                         slide: headerSlide
-                        offset: -Math.round(24 * Theming.paddingMultiplier)
+                        offset: Math.round(24 * Theming.paddingMultiplier)
                         delayBase: 60
                     }
 

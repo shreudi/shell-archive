@@ -44,16 +44,17 @@ Item {
     }
 
     function updateNote(id, title, body, color) {
-        const note = root.notes.find(n => n.id === id);
-        if (!note)
-            return;
-        note.title = title;
-        note.body = body;
-        if (color !== undefined)
-            note.color = color;
-        note.updatedAt = new Date().toISOString();
-        // Slice — reassignment is what re-triggers bindings (card previews)
-        root.notes = root.notes.slice();
+        root.notes = root.notes.map(n => {
+            if (n.id !== id)
+                return n;
+            return {
+                id: n.id,
+                title: title,
+                body: body,
+                color: color !== undefined ? color : n.color,
+                updatedAt: new Date().toISOString()
+            };
+        });
         save();
     }
 

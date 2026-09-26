@@ -108,6 +108,7 @@ Rectangle {
 
     property real buttonHeight: root._sizeHeight
     property real iconSize: root._sizeIconSize
+    property bool ready: false
     readonly property real contentWidth: contentRow.implicitWidth + Theming.spacingLg * 2
     readonly property real _stateOpacity: ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
     readonly property real _targetRadius: {
@@ -130,6 +131,8 @@ Rectangle {
     bottomRightRadius: root._targetRadius
     color: root.customColor !== null ? root.customColor : (root.active ? Theming.primary : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency))
     opacity: root.enabled ? 1 : Theming.opacityDisabled
+
+    Component.onCompleted: Qt.callLater(() => ready = true)
 
     Rectangle {
         anchors.fill: parent
@@ -197,6 +200,7 @@ Rectangle {
             font.pixelSize: root._sizeFontSize
             font.variableAxes: Theming.fontAxesDemiBold
             Layout.fillHeight: true
+            Layout.maximumWidth: Math.max(0, root.width - (root.showIcon && root.iconName !== "" ? root.iconSize + contentRow.spacing : 0) - Theming.spacingLg * 2)
             elide: Text.ElideRight
             verticalAlignment: Text.AlignVCenter
         }
@@ -247,6 +251,8 @@ Rectangle {
 
     // Width morphs are utilitarian layout shifts — standard family, no bounce.
     Behavior on implicitWidth {
+        enabled: root.ready
+
         MatusAnim {
             type: MatusAnim.StandardSmall
         }

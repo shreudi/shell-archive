@@ -21,8 +21,10 @@ SequentialAnimation {
 
     function reset() {
         stop();
-        target.opacity = 0.0;
-        target.scale = fromScale;
+        if (target) {
+            target.opacity = 0.0;
+            target.scale = fromScale;
+        }
         if (slide) {
             if (vertical)
                 slide.y = offset;
@@ -70,7 +72,7 @@ SequentialAnimation {
             property: "scale"
             from: root.fromScale
             to: 1.0
-            duration: MatusMotion.durationFastSpatial
+            duration: root.fromScale !== 1.0 ? MatusMotion.durationFastSpatial : 0
             easing.type: Easing.BezierSpline
             easing.bezierCurve: MatusMotion.curveFastSpatial
         }

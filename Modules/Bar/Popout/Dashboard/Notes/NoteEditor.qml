@@ -46,7 +46,7 @@ Item {
             return;
         seeding = true;
         titleInput.text = note.title;
-        bodyInput.text = note.body;
+        bodyArea.text = note.body;
         selectedColor = note.color;
         seeding = false;
         root.dirty = false;
@@ -79,28 +79,81 @@ Item {
                 placeholderText: "Note title…"
                 fontAxes: Theming.fontAxesMedium
                 onTextEdited: root.markDirty()
-                onAccepted: bodyInput.forceActiveFocus()
-                onTabPressed: event => bodyInput.forceActiveFocus()
+                onAccepted: bodyArea.forceActiveFocus()
+                onTabPressed: event => bodyArea.forceActiveFocus()
                 // BackTab stays put — backwards from the title means leaving
                 // the editor, which is not what cycling expects
                 onBacktabPressed: event => event.accepted = true
             }
         }
 
-        // Body input — border-on-focus styling mirrors StyledTextInput
-        StyledTextInput {
-            id: bodyInput
+        // Body input — border-on-focus styling with multiline TextEdit
+        Rectangle {
+            id: bodyContainer
 
             Layout.fillWidth: true
             Layout.fillHeight: true
-            alignTop: true
-            wrapMode: TextEdit.WordWrap
-            placeholderText: "Note Body…"
-            fontAxes: Theming.fontAxesMedium
-            onTextEdited: root.markDirty()
-            onAccepted: titleInput.forceActiveFocus()
-            onTabPressed: event => titleInput.forceActiveFocus()
-            onBacktabPressed: event => event.accepted = true
+            radius: Theming.radiusSm
+            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+            border.color: bodyArea.activeFocus ? Theming.primary : Theming.outlineVariant
+            border.width: bodyArea.activeFocus ? Math.max(1, Math.round(2 * Theming.paddingMultiplier)) : Math.max(1, Math.round(1 * Theming.paddingMultiplier))
+
+            TapHandler {
+                cursorShape: Qt.IBeamCursor
+                onTapped: bodyArea.forceActiveFocus()
+            }
+
+            Flickable {
+                id: bodyScroll
+
+                function ensureCursorVisible() {
+                    const cursor = bodyArea.cursorRectangle;
+                    if (contentY >= cursor.y)
+                        contentY = cursor.y;
+                    else if (contentY + height <= cursor.y + cursor.height)
+                        contentY = cursor.y + cursor.height - height;
+                }
+
+                anchors.fill: parent
+                anchors.margins: Theming.spacingMd
+                contentWidth: width
+                contentHeight: bodyArea.height
+                clip: true
+
+                TextEdit {
+                    id: bodyArea
+
+                    width: bodyScroll.width
+                    height: Math.max(bodyScroll.height, implicitHeight)
+                    color: Theming.surfaceOn
+                    selectionColor: Theming.withAlpha(Theming.primary, 0.4)
+                    selectedTextColor: Theming.surfaceOn
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSmall
+                    font.variableAxes: Theming.fontAxesRegular
+                    wrapMode: TextEdit.Wrap
+                    textFormat: TextEdit.PlainText
+                    onCursorRectangleChanged: bodyScroll.ensureCursorVisible()
+                    cursorDelegate: Rectangle {
+                        visible: bodyArea.cursorVisible
+                        color: Theming.primary
+                        radius: Theming.radiusTrack
+                        width: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
+                    }
+                    Keys.onTabPressed: event => titleInput.forceActiveFocus()
+                    Keys.onBacktabPressed: event => titleInput.forceActiveFocus()
+                    onTextChanged: root.markDirty()
+
+                    Text {
+                        anchors.top: parent.top
+                        anchors.left: parent.left
+                        visible: bodyArea.text === "" && !bodyArea.activeFocus
+                        text: "Note body…"
+                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                        font: bodyArea.font
+                    }
+                }
+            }
         }
 
         // Editor footer: last-edited date + color palette + save/delete
@@ -151,7 +204,7 @@ Item {
                 iconName: "check"
                 onClicked: {
                     root.dirty = false;
-                    root.saved(titleInput.text, bodyInput.text, root.selectedColor);
+                    root.saved(titleInput.text, bodyArea.text, root.selectedColor);
                 }
             }
 
