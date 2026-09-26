@@ -46,7 +46,7 @@ Item {
     function confirmPick(screenItem, monitorName, pixelX, pixelY) {
         root.closeInstant();
         MatusLogger.log("Pick", "Sampling color on " + monitorName + " at (" + pixelX + ", " + pixelY + ")");
-        MatusSoundService.play("camera-shutter");
+        MatusSoundService.play("color-picker");
         MatusDaemonService.send("pick_color", {
             "monitor": monitorName,
             "x": pixelX,
