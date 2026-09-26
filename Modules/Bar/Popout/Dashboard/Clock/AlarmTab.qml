@@ -200,6 +200,9 @@ Item {
 
                 Repeater {
                     model: ScriptModel {
+                        // Track by id so toggling an alarm updates its delegate in
+                        // place instead of recreating it (which would kill Behaviors).
+                        objectProp: "id"
                         values: MatusAlarmService.alarms
                     }
 
