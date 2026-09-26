@@ -41,12 +41,13 @@ SequentialAnimation {
 
     // Cold construction while already triggered: the open edge may not arrive
     // after synchronous incubation (same safety net as the warm-loader restart
-    // pattern — see StopwatchTab)
+    // pattern — see StopwatchTab). Reset always runs first — initial binding
+    // evaluation fires no change signal, so targets would otherwise sit at
+    // full opacity until the deferred start, flashing before the reveal.
     Component.onCompleted: {
+        reset();
         if (trigger)
             Qt.callLater(start);
-        else
-            reset();
     }
 
     PauseAnimation {
