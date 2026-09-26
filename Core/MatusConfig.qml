@@ -35,9 +35,9 @@ Item {
         var isTransparent = appearance.baseTransparency > 0 && appearance.baseTransparency < 1.0;
         var effectiveBlur = appearance.blurEnabled && isTransparent;
         var ignoreVal = Math.max(0, appearance.baseTransparency - 0.03).toFixed(2);
-        var luaScript = "hl.layer_rule({ name = 'matushell-blur', match = { namespace = '^matushell:shell$' }, blur = " + (effectiveBlur ? "true" : "false") + " }); ";
+        var luaScript = "hl.layer_rule({ name = 'matushell-blur', match = { namespace = '^matushell:.*' }, blur = " + (effectiveBlur ? "true" : "false") + " }); ";
         if (effectiveBlur) {
-            luaScript += "hl.layer_rule({ name = 'matushell-ignore-alpha', match = { namespace = '^matushell:shell$' }, ignore_alpha = " + ignoreVal + " }); ";
+            luaScript += "hl.layer_rule({ name = 'matushell-ignore-alpha', match = { namespace = '^matushell:.*' }, ignore_alpha = " + ignoreVal + " }); ";
         }
         luaScript += "hl.layer_rule({ name = 'matushell-nonblur', match = { namespace = '^matushell:(reservation|wallpaper|screencorners|bgwidgets|snip|colorpicker)$' }, blur = false });";
         Quickshell.execDetached(["hyprctl", "eval", luaScript]);
