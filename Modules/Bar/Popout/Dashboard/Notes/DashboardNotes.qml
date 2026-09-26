@@ -64,10 +64,18 @@ Item {
                     Layout.fillWidth: true
                     spacing: Theming.spacing
 
-                    MatusIcon {
-                        text: "edit_note"
-                        color: Theming.primary
-                        font.pixelSize: Theming.iconSizeLg
+                    Rectangle {
+                        Layout.preferredWidth: Theming.iconCircleSize
+                        Layout.preferredHeight: Theming.iconCircleSize
+                        radius: Theming.iconCircleSize / 2
+                        color: Theming.primaryContainer
+
+                        MatusIcon {
+                            anchors.centerIn: parent
+                            text: "edit_note"
+                            color: Theming.primary
+                            font.pixelSize: Theming.iconSizeMd
+                        }
                     }
 
                     Text {

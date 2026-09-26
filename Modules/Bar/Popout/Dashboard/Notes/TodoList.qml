@@ -41,10 +41,18 @@ Rectangle {
             Layout.fillWidth: true
             spacing: Theming.spacing
 
-            MatusIcon {
-                text: "checklist"
-                color: Theming.primary
-                font.pixelSize: Theming.iconSizeLg
+            Rectangle {
+                Layout.preferredWidth: Theming.iconCircleSize
+                Layout.preferredHeight: Theming.iconCircleSize
+                radius: Theming.iconCircleSize / 2
+                color: Theming.primaryContainer
+
+                MatusIcon {
+                    anchors.centerIn: parent
+                    text: "checklist"
+                    color: Theming.primary
+                    font.pixelSize: Theming.iconSizeMd
+                }
             }
 
             Text {
@@ -59,12 +67,24 @@ Rectangle {
                 Layout.fillWidth: true
             }
 
-            Text {
+            // Done count pill (same treatment as NoteCard's date pill)
+            Rectangle {
                 visible: MatusTodoService.tasks.length > 0
-                text: MatusTodoService.doneCount + "/" + MatusTodoService.tasks.length
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmallie
+                implicitWidth: countText.implicitWidth + Theming.spacingMd
+                implicitHeight: Theming.iconCircleSize
+                radius: Theming.radiusPill
+                color: Theming.withAlpha(Theming.surfaceOn, 0.07)
+
+                Text {
+                    id: countText
+
+                    anchors.centerIn: parent
+                    text: MatusTodoService.doneCount + "/" + MatusTodoService.tasks.length
+                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    font.family: Theming.fontFamily
+                    font.pixelSize: Theming.fontSizeSmallie
+                    font.variableAxes: Theming.fontAxesMedium
+                }
             }
         }
 
@@ -233,20 +253,21 @@ Rectangle {
         }
 
         // Height grows with wrapped text; floor keeps short rows comfortable
-        implicitHeight: Math.max(Math.round(36 * Theming.paddingMultiplier), rowLayout.implicitHeight + Theming.spacing)
+        implicitHeight: Math.max(Math.round(40 * Theming.paddingMultiplier), rowLayout.implicitHeight + Theming.spacingSm * 2)
         radius: Theming.radiusSm
-        color: Theming.withAlpha(Theming.surfaceContainerHigh, rowHover.hovered ? MatusConfig.appearance.layerTransparency : 0)
+        color: Theming.withAlpha(Theming.surfaceContainerHigh, rowHover.hovered ? MatusConfig.appearance.layerTransparency : (rowRoot.done ? 0.3 : 0.6))
 
         Behavior on color {
-            MatusBarColorAnimation {}
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
+            }
         }
 
         HoverHandler {
             id: rowHover
         }
 
-        // Whole row toggles done — declared first so the delete glyph above
-        // still wins the press
+        // Whole row toggles done — declared first so the delete glyph above still wins the press
         MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
@@ -261,11 +282,78 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             anchors.leftMargin: Theming.spacing
             anchors.rightMargin: Theming.spacing
-            spacing: Theming.spacing
+            spacing: Theming.spacingSm
 
-            // Reorder rail — fixed left slot so rows never reflow
+            // Check box with springy animated checkmark
+            Item {
+                Layout.preferredWidth: rowRoot.checkBoxSize
+                Layout.preferredHeight: rowRoot.checkBoxSize
+                Layout.alignment: Qt.AlignVCenter
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: Math.round(7 * Theming.radiusMultiplier)
+                    color: rowRoot.done ? Theming.primary : Theming.surfaceContainerHighest
+
+                    Behavior on color {
+                        MatusColorAnim {
+                            type: MatusAnim.FastEffects
+                        }
+                    }
+
+                    MatusIcon {
+                        anchors.centerIn: parent
+                        text: "check"
+                        color: Theming.primaryOn
+                        font.pixelSize: Math.round(rowRoot.checkBoxSize * 0.7)
+                        scale: rowRoot.done ? 1.0 : 0.0
+                        opacity: rowRoot.done ? 1.0 : 0.0
+
+                        Behavior on scale {
+                            MatusAnim {
+                                type: MatusAnim.FastSpatial
+                            }
+                        }
+
+                        Behavior on opacity {
+                            MatusColorAnim {
+                                type: MatusAnim.FastEffects
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Task text with strikethrough transition
+            Text {
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
+                text: rowRoot.task.text
+                color: Theming.withAlpha(Theming.surfaceOn, rowRoot.done ? Theming.opacityHint : 1)
+                font.family: Theming.fontFamily
+                font.pixelSize: Theming.fontSizeSmall
+                font.strikeout: rowRoot.done
+                wrapMode: Text.Wrap
+
+                Behavior on color {
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
+            }
+
+            // Action icons cluster: Up, Down, Delete (smoothly reveals on row hover)
             RowLayout {
-                spacing: Theming.spacingSm
+                spacing: 2
+                opacity: rowHover.hovered ? 1.0 : 0.0
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: MatusMotion.durationFastEffects
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: MatusMotion.curveFastEffects
+                    }
+                }
 
                 RowGlyph {
                     glyph: "keyboard_arrow_up"
@@ -276,51 +364,12 @@ Rectangle {
                     glyph: "keyboard_arrow_down"
                     onClicked: rowRoot.moveRequested(rowRoot.task.id, 1)
                 }
-            }
 
-            // Check box (visual — the row click does the toggling)
-            Item {
-                Layout.preferredWidth: rowRoot.checkBoxSize
-                Layout.preferredHeight: rowRoot.checkBoxSize
-
-                Rectangle {
-                    anchors.fill: parent
-                    radius: Math.round(6 * Theming.radiusMultiplier)
-                    color: rowRoot.done ? Theming.primary : Theming.surfaceContainerHighest
-
-                    Behavior on color {
-                        MatusBarColorAnimation {}
-                    }
-
-                    MatusIcon {
-                        anchors.centerIn: parent
-                        text: "check"
-                        color: Theming.primaryOn
-                        font.pixelSize: rowRoot.checkBoxSize * 0.7
-                        visible: rowRoot.done
-                    }
+                RowGlyph {
+                    glyph: "close"
+                    hoverColor: Theming.error
+                    onClicked: rowRoot.remove()
                 }
-            }
-
-            Text {
-                Layout.fillWidth: true
-                text: rowRoot.task.text
-                color: Theming.withAlpha(Theming.surfaceOn, rowRoot.done ? Theming.opacityHint : 1)
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmall
-                font.strikeout: rowRoot.done
-                wrapMode: Text.Wrap
-
-                Behavior on color {
-                    MatusBarColorAnimation {}
-                }
-            }
-
-            // Remove — fixed right slot so the text width never changes
-            RowGlyph {
-                glyph: "close"
-                hoverColor: Theming.error
-                onClicked: rowRoot.remove()
             }
         }
 
@@ -355,8 +404,20 @@ Rectangle {
 
         signal clicked
 
-        implicitWidth: Theming.iconSizeSm + Theming.spacingSm * 2
+        implicitWidth: Math.round(22 * Theming.paddingMultiplier)
         implicitHeight: implicitWidth
+
+        Rectangle {
+            anchors.fill: parent
+            radius: Theming.radiusPill
+            color: glyphHover.containsMouse ? Theming.withAlpha(Theming.surfaceOn, 0.12) : "transparent"
+
+            Behavior on color {
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+        }
 
         MouseArea {
             id: glyphHover
@@ -371,10 +432,12 @@ Rectangle {
             anchors.centerIn: parent
             text: parent.glyph
             color: glyphHover.containsMouse ? hoverColor : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-            font.pixelSize: Theming.iconSizeSm
+            font.pixelSize: Math.round(15 * Theming.fontMultiplier)
 
             Behavior on color {
-                MatusBarColorAnimation {}
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
+                }
             }
         }
     }
