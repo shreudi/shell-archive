@@ -43,6 +43,10 @@ Rectangle {
             return "photo_camera";
         if (ic.includes("camera-video") || ap.includes("record"))
             return "screen_record";
+        if (ap.includes("alarm"))
+            return "alarm";
+        if (ap.includes("timer") || ap.includes("pomodoro"))
+            return "timer";
         if (ic.includes("dialog-error") || ic.includes("error"))
             return "error_outline";
         if (ic.includes("bluetooth"))

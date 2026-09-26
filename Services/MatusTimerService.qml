@@ -43,7 +43,7 @@ Item {
             if (root.remainingMs <= 0 && !root.overflowing) {
                 root.overflowing = true;
                 MatusSoundService.play("complete");
-                MatusNotificationService.sendNotification("timer", "Timer Finished", "Your " + root.formatTime(root.setSeconds * 1000) + " timer has elapsed!", false, "Matushell");
+                MatusNotificationService.sendNotification("", "Timer Finished", "Your " + root.formatTime(root.setSeconds * 1000) + " timer has elapsed!", false, "Timer");
             }
         }
     }

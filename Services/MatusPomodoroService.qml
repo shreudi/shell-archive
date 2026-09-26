@@ -96,7 +96,7 @@ Item {
         const wasFocus = mode === 0;
 
         MatusSoundService.play("complete");
-        MatusNotificationService.sendNotification("timer", wasFocus ? "Focus session completed!" : "Break finished!", wasFocus ? "Time for a short break." : "Ready to focus again?", false, "Matushell");
+        MatusNotificationService.sendNotification("", wasFocus ? "Focus session completed!" : "Break finished!", wasFocus ? "Time for a short break." : "Ready to focus again?", false, "Pomodoro");
 
         if (wasFocus) {
             mode = 1;
