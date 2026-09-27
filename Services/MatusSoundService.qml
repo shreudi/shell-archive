@@ -3,16 +3,13 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.Core
 
 // Sound effect service: maps semantic event names to system/custom sound files
 // and executes playback via pw-play with volume scaling.
 Item {
     id: root
-
-    // --- Public API ---
-    property bool soundEnabled: MatusConfig.services.sound.enabled
-    property int soundVolume: MatusConfig.services.sound.volume
 
     // --- Functions ---
     function resolveSoundPath(nameOrPath) {
@@ -55,23 +52,26 @@ Item {
         return soundMap[nameOrPath] || ("/usr/share/sounds/freedesktop/stereo/" + nameOrPath + ".oga");
     }
 
-    function play(nameOrPath, volumeOverride) {
-        if (!soundEnabled || soundVolume <= 0)
+    function play(nameOrPath) {
+        if (!MatusConfig.services.sound.enabled || MatusConfig.services.sound.volume <= 0)
             return;
 
         const path = resolveSoundPath(nameOrPath);
         if (!path)
             return;
 
-        const vol = (volumeOverride !== undefined ? volumeOverride : (soundVolume / 100.0));
-        if (vol <= 0)
-            return;
-
-        const volClamped = Math.max(0.01, Math.min(1.0, vol)).toFixed(2);
-        Quickshell.execDetached(["pw-play", "--volume", volClamped, "--media-role=event", path]);
+        const vol = Math.max(0.01, Math.min(1.0, MatusConfig.services.sound.volume / 100.0)).toFixed(2);
+        Quickshell.execDetached(["pw-play", "--volume", vol, "--media-role=event", path]);
     }
 
-    function sound(nameOrPath) {
-        play(nameOrPath);
+    // One-time pw-play presence probe at service instantiation: old MatusAlerts
+    // had a paplay fallback; without pw-play every sound would silently no-op.
+    Process {
+        command: ["sh", "-c", "command -v pw-play"]
+        onExited: function (exitCode, exitStatus) {
+            if (exitCode !== 0)
+                MatusLogger.warn("Snd", "pw-play not found — sound effects will not play");
+        }
+        Component.onCompleted: running = true
     }
 }

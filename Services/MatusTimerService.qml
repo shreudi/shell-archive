@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
+import qs.Services
 
 // Timer service: countdown timer with negative overrun tracking, +1m extension,
 // audio completion alert and notifications.

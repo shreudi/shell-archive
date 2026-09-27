@@ -48,6 +48,7 @@ Column {
     MatusSliderRow {
         first: false
         last: true
+        updateOnRelease: true
         iconName: value === 0 ? "volume_off" : "volume_up"
         title: "Sound effects volume"
         subtitle: value === 0 ? "Sound effects muted" : "System and notification sound level"

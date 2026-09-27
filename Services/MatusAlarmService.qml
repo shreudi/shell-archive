@@ -6,6 +6,7 @@ import QtCore
 import Quickshell
 import Quickshell.Io
 import qs.Core
+import qs.Services
 
 // Alarm service: standalone alarms with persistent JSON storage, scheduled
 // firing timer, audio alerts, and notifications.

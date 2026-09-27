@@ -60,10 +60,6 @@ Item {
         Quickshell.execDetached(args);
     }
 
-    function notify(icon, title, body, critical, appName, timeout) {
-        sendNotification(icon, title, body, critical, appName, timeout);
-    }
-
     // Interactive notification: actions are [key, label] pairs rendered as
     // clickable chips (both in the fdo client and our own popup cards). The
     // persistent notify-send client reports the invoked key through onAction;
