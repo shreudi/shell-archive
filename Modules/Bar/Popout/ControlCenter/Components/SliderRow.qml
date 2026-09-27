@@ -95,13 +95,12 @@ Rectangle {
 
                 // Live value readout — CC values are always 0–100%, so a fixed
                 // width scaled with the font can never clip
-                Text {
+                MatusText {
                     Layout.alignment: Qt.AlignVCenter
                     text: Math.round(slider.value) + "%"
                     color: Theming.surfaceVariantOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeNormal
-                    font.variableAxes: Theming.fontAxesDemiBold
+                    size: Theming.fontSizeNormal
+                    weight: MatusText.Weight.DemiBold
                     horizontalAlignment: Text.AlignRight
                     Layout.preferredWidth: Math.round(44 * Theming.fontMultiplier)
                 }

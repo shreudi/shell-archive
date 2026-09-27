@@ -120,17 +120,15 @@ Rectangle {
         visible: root.squircle && !root.usesSymbol && !root.hasImage && appIconImage.status !== Image.Ready
     }
 
-    Text {
+    MatusText {
         anchors.centerIn: parent
         anchors.verticalCenterOffset: Math.round(Theming.fontSizeSmall * 0.10)
         horizontalAlignment: Text.AlignHCenter
-        verticalAlignment: Text.AlignVCenter
         visible: !root.squircle && !root.usesSymbol && !root.hasImage && appIconImage.status !== Image.Ready
         text: root.notifData ? root.notifData.displayAppName.charAt(0).toUpperCase() : "?"
         color: root.isCritical ? Theming.error : Theming.primary
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeSmall
-        font.variableAxes: Theming.fontAxesMedium
+        size: Theming.fontSizeSmall
+        weight: MatusText.Weight.Medium
     }
 
     // App icon badge overlay (shown when image preview exists alongside app icon in circular mode)

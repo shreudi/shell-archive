@@ -172,15 +172,14 @@ Item {
                 width: percentageLabel.implicitWidth
                 height: percentageLabel.implicitHeight
 
-                Text {
+                MatusText {
                     id: percentageLabel
 
                     anchors.fill: parent
                     text: MatusBatteryService.percentage
                     color: Theming.surfaceVariantOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Math.round(11 * Theming.fontMultiplier)
-                    font.variableAxes: Theming.fontAxesBold
+                    size: Theming.fontSizeSmaller
+                    weight: MatusText.Weight.Bold
                     font.features: {
                         "tnum": 1
                     }
@@ -198,14 +197,13 @@ Item {
                     clip: true
                     width: Math.max(0, Math.min(parent.width, root.batteryBodyWidth * (MatusBatteryService.percentage / 100) - (root.batteryBodyWidth - percentageText.width) / 2))
 
-                    Text {
+                    MatusText {
                         width: percentageText.width
                         height: percentageText.height
                         text: percentageLabel.text
                         color: Qt.colorEqual(root.batteryIconColor, Theming.error) ? Theming.errorOn : Theming.primaryOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Math.round(11 * Theming.fontMultiplier)
-                        font.variableAxes: Theming.fontAxesBold
+                        size: Theming.fontSizeSmaller
+                        weight: MatusText.Weight.Bold
                         font.features: {
                             "tnum": 1
                         }

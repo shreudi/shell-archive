@@ -127,15 +127,12 @@ StackView {
                             Layout.alignment: Qt.AlignVCenter
                         }
 
-                        Text {
+                        MatusText {
                             text: "Back"
-                            color: Theming.surfaceOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmall
-                            font.variableAxes: Theming.fontAxesMedium
+                            size: Theming.fontSizeSmall
+                            weight: MatusText.Weight.Medium
                             Layout.fillWidth: true
                             Layout.alignment: Qt.AlignVCenter
-                            verticalAlignment: Text.AlignVCenter
                         }
                     }
 
@@ -170,15 +167,12 @@ StackView {
                             asynchronous: true
                         }
 
-                        Text {
+                        MatusText {
                             text: root.trayTitle
-                            color: Theming.surfaceOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmall
-                            font.variableAxes: Theming.fontAxesDemiBold
+                            size: Theming.fontSizeSmall
+                            weight: MatusText.Weight.DemiBold
                             Layout.fillWidth: true
                             Layout.alignment: Qt.AlignVCenter
-                            verticalAlignment: Text.AlignVCenter
                             elide: Text.ElideRight
                         }
                     }
@@ -264,15 +258,10 @@ StackView {
                                     }
                                 }
 
-                                Text {
+                                MatusText {
                                     text: itemBg.modelData.text
-                                    color: Theming.surfaceOn
-                                    font.family: Theming.fontFamily
-                                    font.pixelSize: Theming.fontSizeSmall
-                                    font.variableAxes: Theming.fontAxesRegular
                                     Layout.fillWidth: true
                                     Layout.alignment: Qt.AlignVCenter
-                                    verticalAlignment: Text.AlignVCenter
                                     elide: Text.ElideRight
                                 }
 

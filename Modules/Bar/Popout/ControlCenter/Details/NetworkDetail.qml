@@ -243,41 +243,38 @@ Rectangle {
                     opacity: MatusNetworkService.ethernetConnected ? 1 : Theming.opacityHint
                 }
 
-                Text {
+                MatusText {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: MatusNetworkService.ethernetConnected ? "Ethernet Connected" : "Ethernet Disconnected"
                     color: Theming.surfaceVariantOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeNormal
+                    size: Theming.fontSizeNormal
                 }
 
-                Text {
+                MatusText {
                     visible: MatusNetworkService.ethernetConnected && MatusNetworkService.ethernetName
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: MatusNetworkService.ethernetName || ""
                     color: Theming.surfaceVariantOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmall
+                    size: Theming.fontSizeSmall
                     opacity: Theming.opacitySecondary
                 }
 
-                Text {
+                MatusText {
                     visible: MatusNetworkService.ethernetConnected && MatusNetworkService.ethernetIP
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: MatusNetworkService.ethernetIP || ""
                     color: Theming.surfaceVariantOn
                     font.family: Theming.fontFamilyMono
-                    font.pixelSize: Theming.fontSizeSmall
+                    size: Theming.fontSizeSmall
                     opacity: Theming.opacitySecondary
                 }
 
-                Text {
+                MatusText {
                     visible: !MatusNetworkService.ethernetConnected
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: "Connect an Ethernet cable"
                     color: Theming.surfaceVariantOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmall
+                    size: Theming.fontSizeSmall
                     opacity: Theming.opacitySecondary
                 }
             }

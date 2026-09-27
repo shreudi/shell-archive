@@ -28,41 +28,40 @@ MatusBarPillWidget {
     }
 
     // Plain Text (not StyledText): rich/styled text captures hover events and breaks the pill hover.
-    Text {
+    MatusText {
         Layout.alignment: Qt.AlignVCenter
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeSmall
+        size: Theming.fontSizeSmall
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         text: "No media playing"
         visible: !root.hasTrack
     }
 
-    Text {
+    MatusText {
         Layout.alignment: Qt.AlignVCenter
         Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeSmall
+        size: Theming.fontSizeSmall
         color: Theming.surfaceOn
         elide: Text.ElideRight
         text: root.hasTrack ? (root.player.trackTitle || "") : ""
         visible: root.hasTrack && root.player.trackTitle
     }
 
-    Text {
+    MatusText {
         Layout.alignment: Qt.AlignVCenter
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeSmall
-        font.weight: Font.Black
+        size: Theming.fontSizeSmall
+        axes: ({
+                "wght": 900,
+                "wdth": 100
+            })
         color: Theming.surfaceOn
         text: "· "
         visible: root.hasTrack && root.player.trackTitle && root.player.trackArtist
     }
 
-    Text {
+    MatusText {
         Layout.alignment: Qt.AlignVCenter
         Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeSmall
+        size: Theming.fontSizeSmall
         color: Theming.surfaceOn
         elide: Text.ElideRight
         text: root.hasTrack ? (root.player.trackArtist || "") : ""

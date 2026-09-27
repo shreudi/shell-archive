@@ -113,15 +113,13 @@ Item {
                 Layout.alignment: Qt.AlignCenter
                 spacing: Theming.spacingSm
 
-                Text {
+                MatusText {
                     id: titleText
 
                     text: root.player ? (root.player.trackTitle || "Unknown Track") : "No Player"
-                    color: Theming.surfaceOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeHuge
+                    size: Theming.fontSizeHuge
                     // wght 800 — same maximum-bold axes as the dashboard clock digits
-                    font.variableAxes: ({
+                    axes: ({
                             "wght": 800,
                             "wdth": 100
                         })
@@ -138,13 +136,12 @@ Item {
                     }
                 }
 
-                Text {
+                MatusText {
                     id: artistText
 
                     text: root.player ? (root.player.trackArtist || "Unknown Artist") : ""
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeLarge
+                    size: Theming.fontSizeLarge
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                     visible: text.length > 0
@@ -165,13 +162,12 @@ Item {
                     }
                 }
 
-                Text {
+                MatusText {
                     id: albumText
 
                     text: root.player ? (root.player.trackAlbum || "") : ""
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeNormal
+                    size: Theming.fontSizeNormal
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                     visible: text.length > 0
@@ -198,11 +194,10 @@ Item {
             width: parent.width
             spacing: Theming.spacingMd
 
-            Text {
+            MatusText {
                 text: MatusMprisService.lengthStr(root.player ? root.player.position : 0)
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmall
+                size: Theming.fontSizeSmall
                 Layout.topMargin: 1 // move slightly down
                 Layout.alignment: Qt.AlignVCenter
             }
@@ -222,11 +217,10 @@ Item {
                 }
             }
 
-            Text {
+            MatusText {
                 text: MatusMprisService.lengthStr(root.player && root.player.lengthSupported ? root.player.length : 0)
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmall
+                size: Theming.fontSizeSmall
                 Layout.alignment: Qt.AlignVCenter
                 Layout.topMargin: 1 // move slightly down
             }

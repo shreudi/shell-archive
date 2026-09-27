@@ -303,16 +303,15 @@ Item {
                     radius: Theming.radiusLg
                     implicitHeight: Math.round(36 * Theming.paddingMultiplier)
 
-                    Text {
+                    MatusText {
                         id: notifCountText
 
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.verticalCenter: parent.verticalCenter
                         text: root.activeTab === 0 ? "Notifications (" + MatusNotificationService.notificationCount + ")" : "History (" + MatusNotificationService.historyCount + ")"
                         color: Theming.surfaceOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: 14 * Theming.fontMultiplier // for some reason 14 best so its centered
-                        font.variableAxes: Theming.fontAxesDemiBold
+                        size: 14 * Theming.fontMultiplier // for some reason 14 best so its centered
+                        weight: MatusText.Weight.DemiBold
                         onTextChanged: {
                             if (root.isOpen && !headerTextAnim.running)
                                 headerChangeAnim.restart();
@@ -598,15 +597,13 @@ Item {
                     anchors.horizontalCenter: emptyCookie.horizontalCenter
                     spacing: Theming.spacingSm
 
-                    Text {
+                    MatusText {
                         id: emptyTitle
 
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: tab.isHistory ? "No History" : "No Notifications"
-                        color: Theming.surfaceOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeLarger
-                        font.variableAxes: ({
+                        size: Theming.fontSizeLarger
+                        axes: ({
                                 "wght": 800,
                                 "wdth": 100
                             })
@@ -619,14 +616,13 @@ Item {
                         }
                     }
 
-                    Text {
+                    MatusText {
                         id: emptyCaption
 
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: tab.isHistory ? "Nothing here yet" : "You're all caught up"
                         color: Theming.surfaceOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmallie
+                        size: Theming.fontSizeSmallie
                         opacity: Theming.opacityHint
 
                         transform: Translate {

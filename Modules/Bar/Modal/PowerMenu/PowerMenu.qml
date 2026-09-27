@@ -388,12 +388,11 @@ Item {
                                 }
                             }
 
-                            Text {
+                            MatusText {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: cell.actionData.label
                                 color: cell.textColor
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSmallie
+                                size: Theming.fontSizeSmallie
 
                                 Behavior on color {
                                     MatusColorAnim {
@@ -409,12 +408,11 @@ Item {
                                 radius: Theming.radiusTrack
                                 color: Theming.withAlpha(Theming.surfaceOn, 0.1)
 
-                                Text {
+                                MatusText {
                                     anchors.centerIn: parent
                                     text: cell.actionData.key
                                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                                    font.family: Theming.fontFamily
-                                    font.pixelSize: Theming.fontSizeSmallie
+                                    size: Theming.fontSizeSmallie
                                 }
                             }
                         }
@@ -449,7 +447,7 @@ Item {
                     font.pixelSize: Theming.fontSizeSmallie
                 }
 
-                Text {
+                MatusText {
                     anchors.verticalCenter: parent.verticalCenter
                     text: {
                         if (root.holdProgress > 0)
@@ -458,8 +456,7 @@ Item {
                         return "Hold destructive actions to confirm";
                     }
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallie
+                    size: Theming.fontSizeSmallie
                 }
 
                 Behavior on opacity {

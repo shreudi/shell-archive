@@ -171,30 +171,27 @@ Item {
                             Layout.fillWidth: true
                             spacing: Theming.spacingSm
 
-                            Text {
+                            MatusText {
                                 text: root.groupData ? root.groupData.appName : ""
                                 color: root.isCritical ? Theming.error : Theming.primary
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeNormal
-                                font.variableAxes: Theming.fontAxesDemiBold
+                                size: Theming.fontSizeNormal
+                                weight: MatusText.Weight.DemiBold
                                 elide: Text.ElideRight
                             }
 
-                            Text {
+                            MatusText {
                                 text: "\u00B7"
                                 color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSmall
+                                size: Theming.fontSizeSmall
                             }
 
-                            Text {
+                            MatusText {
                                 text: {
                                     root.timeTick;
                                     return root.formatTimeAgo(root.latestTime);
                                 }
                                 color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSmall
+                                size: Theming.fontSizeSmall
                             }
                         }
                     }
@@ -313,13 +310,12 @@ Item {
                         }
                     }
 
-                    Text {
+                    MatusText {
                         anchors.verticalCenter: parent.verticalCenter
                         text: root.expanded ? "Show less" : ("+ " + (root.notificationCount - 2) + " more")
                         color: Theming.withAlpha(root.contentColor, Theming.opacitySecondary)
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmaller
-                        font.variableAxes: Theming.fontAxesMedium
+                        size: Theming.fontSizeSmaller
+                        weight: MatusText.Weight.Medium
                     }
                 }
 
@@ -522,26 +518,24 @@ Item {
                     spacing: Theming.spacingSm
                     visible: itemRoot.hasSummary
 
-                    Text {
+                    MatusText {
                         Layout.fillWidth: true
                         text: itemRoot.notifData ? itemRoot.notifData.summary : ""
                         color: itemRoot.contentColor
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmall
-                        font.variableAxes: Theming.fontAxesDemiBold
+                        size: Theming.fontSizeSmall
+                        weight: MatusText.Weight.DemiBold
                         elide: Text.ElideRight
                         maximumLineCount: 1
                     }
 
-                    Text {
+                    MatusText {
                         visible: !itemRoot.isSingle && itemRoot.notifTime > 0
                         text: {
                             itemRoot.timeTick;
                             return root.formatTimeAgo(itemRoot.notifTime);
                         }
                         color: Theming.withAlpha(itemRoot.contentColor, Theming.opacityHint)
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmaller
+                        size: Theming.fontSizeSmaller
                     }
 
                     // Item dismiss button (shown on multi-item groups)
@@ -561,14 +555,13 @@ Item {
                     spacing: Theming.spacingSm
                     visible: itemRoot.hasBody || itemRoot.hasPreviewImage
 
-                    Text {
+                    MatusText {
                         Layout.fillWidth: true
                         Layout.alignment: Qt.AlignTop
                         text: itemRoot.notifData ? itemRoot.notifData.body : ""
                         visible: itemRoot.hasBody
                         color: Theming.withAlpha(itemRoot.contentColor, Theming.opacitySecondary)
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmall
+                        size: Theming.fontSizeSmall
                         wrapMode: Text.WordWrap
                         maximumLineCount: root.expanded ? 10 : 3
                         elide: Text.ElideRight

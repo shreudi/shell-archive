@@ -150,13 +150,12 @@ MouseArea {
             sourceComponent: MatusConfig.bar.widgets.monitors.ringStyle === "outline" ? outlineComp : filledComp
         }
 
-        Text {
+        MatusText {
             visible: MatusConfig.bar.widgets.monitors.showValue
             text: Math.round(slot.value * 100) + slot.labelSuffix
             color: slot.accent
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeNormal
-            font.variableAxes: Theming.fontAxesMedium
+            size: Theming.fontSizeNormal
+            weight: MatusText.Weight.Medium
         }
 
         // Hover replay delay, first ring trigger

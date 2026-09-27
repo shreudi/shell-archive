@@ -151,12 +151,12 @@ Item {
                     }
                 }
 
-                Text {
+                MatusText {
                     Layout.alignment: Qt.AlignVCenter
                     text: MatusRecorderService.formattedElapsed
                     font.family: Theming.fontFamilyMono
-                    font.pixelSize: Theming.fontSizeSmall
-                    font.weight: Font.DemiBold
+                    size: Theming.fontSizeSmall
+                    weight: MatusText.Weight.DemiBold
                     color: root.recordWhite
                 }
             }

@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Core
 import qs.Services
+import qs.Components.Visual
 import qs.Modules.Bar.Components
 
 MatusBarIconWidget {
@@ -29,15 +30,14 @@ MatusBarIconWidget {
         color: Theming.error
         z: 2
 
-        Text {
+        MatusText {
             id: badgeText
 
             anchors.centerIn: parent
             text: MatusNotificationService.notificationCount > 99 ? "99+" : MatusNotificationService.notificationCount
             color: Theming.errorOn
-            font.family: Theming.fontFamily
-            font.pixelSize: Math.round(10 * Theming.fontMultiplier)
-            font.variableAxes: Theming.fontAxesBold
+            size: Theming.fontSizeSmallest
+            weight: MatusText.Weight.Bold
         }
     }
 }

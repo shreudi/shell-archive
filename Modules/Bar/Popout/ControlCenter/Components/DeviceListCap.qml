@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
+import qs.Components.Visual
 
 // Bottom cap of a CC device list: closes the rounded container when the
 // active row's full-pill radius would float without a bottom closure, and
@@ -22,12 +23,11 @@ Rectangle {
     bottomLeftRadius: height / 2
     bottomRightRadius: height / 2
 
-    Text {
+    MatusText {
         anchors.centerIn: parent
         text: root.text
         color: Theming.surfaceVariantOn
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeSmaller
+        size: Theming.fontSizeSmaller
         opacity: Theming.opacityHint
     }
 }

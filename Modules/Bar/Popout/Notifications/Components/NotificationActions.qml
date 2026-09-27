@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Animations
+import qs.Components.Visual
 
 // Notification action buttons row Google Android style
 RowLayout {
@@ -43,7 +44,7 @@ RowLayout {
                 }
             }
 
-            Text {
+            MatusText {
                 id: actionLabel
 
                 anchors.verticalCenter: parent.verticalCenter
@@ -52,9 +53,8 @@ RowLayout {
                 elide: Text.ElideRight
                 text: actionChip.modelData ? actionChip.modelData.text : ""
                 color: actionArea.containsPress ? Theming.withAlpha(root.actionColor, Theming.opacitySecondary) : actionArea.containsMouse ? Theming.withAlpha(root.actionColor, Theming.opacityNearFull) : root.actionColor
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmall
-                font.variableAxes: Theming.fontAxesDemiBold
+                size: Theming.fontSizeSmall
+                weight: MatusText.Weight.DemiBold
 
                 Behavior on color {
                     MatusColorAnim {

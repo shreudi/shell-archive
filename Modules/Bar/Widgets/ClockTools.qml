@@ -128,12 +128,11 @@ MatusBarPillWidget {
     }
 
     // Time readout with tabular numbers (digit widths 0-9 stay constant)
-    Text {
+    MatusText {
         Layout.alignment: Qt.AlignVCenter
         visible: root.isRunning
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeSmall
-        font.variableAxes: Theming.fontAxesBold
+        size: Theming.fontSizeSmall
+        weight: MatusText.Weight.Bold
         font.features: {
             "tnum": 1
         }
@@ -143,24 +142,20 @@ MatusBarPillWidget {
     }
 
     // Mode name (Focus / Break / Timer / Stopwatch)
-    Text {
+    MatusText {
         Layout.alignment: Qt.AlignVCenter
         visible: root.isRunning && root.modeLabel !== ""
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeSmall
-        font.variableAxes: Theming.fontAxesRegular
+        size: Theming.fontSizeSmall
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
         text: "· " + root.modeLabel
         renderType: Text.QtRendering
     }
 
     // Idle label when no tool is active
-    Text {
+    MatusText {
         Layout.alignment: Qt.AlignVCenter
         visible: !root.isRunning
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeSmall
-        font.variableAxes: Theming.fontAxesRegular
+        size: Theming.fontSizeSmall
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         text: root.hasScheduledAlarm ? ("Alarm " + (root.nextAlarm?.time ?? "")) : "Clock tools"
         renderType: Text.QtRendering
