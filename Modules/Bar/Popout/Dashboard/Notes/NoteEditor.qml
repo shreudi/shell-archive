@@ -144,6 +144,8 @@ Item {
                     Keys.onBacktabPressed: event => titleInput.forceActiveFocus()
                     onTextChanged: root.markDirty()
 
+                    // matus-text-keep: mirrors the TextArea font via whole-group `font:` passthrough —
+                    // must pixel-match the editor text; MatusText's internal font bindings would fight the group assignment.
                     Text {
                         anchors.top: parent.top
                         anchors.left: parent.left
@@ -167,11 +169,10 @@ Item {
                 font.pixelSize: Theming.iconSizeSm
             }
 
-            Text {
+            MatusText {
                 text: root.note !== null ? Qt.formatDateTime(new Date(root.note.updatedAt), "d MMM, hh:mm") : ""
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmallie
+                size: Theming.fontSizeSmallie
             }
 
             Item {

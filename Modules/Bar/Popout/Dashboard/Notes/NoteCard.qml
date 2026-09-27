@@ -67,7 +67,7 @@ Rectangle {
             width: parent.width
             height: Math.max(titleText.implicitHeight, deleteBtn.implicitHeight)
 
-            Text {
+            MatusText {
                 id: titleText
 
                 anchors.left: parent.left
@@ -75,10 +75,8 @@ Rectangle {
                 anchors.rightMargin: Theming.spacingSm
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.note.title !== "" ? root.note.title : "Untitled"
-                color: Theming.surfaceOn
-                font.family: Theming.fontFamily
-                font.variableAxes: Theming.fontAxesBold
-                font.pixelSize: Theming.fontSizeNormal
+                size: Theming.fontSizeNormal
+                weight: MatusText.Weight.Bold
                 renderType: Text.QtRendering
                 elide: Text.ElideRight
             }
@@ -104,13 +102,12 @@ Rectangle {
         }
 
         // Body preview
-        Text {
+        MatusText {
             width: parent.width
             visible: root.hasBody
             text: root.note.body
             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeSmallie
+            size: Theming.fontSizeSmallie
             renderType: Text.QtRendering
             elide: Text.ElideRight
             wrapMode: Text.Wrap
@@ -145,13 +142,12 @@ Rectangle {
                         font.pixelSize: Math.round(12 * Theming.fontMultiplier)
                     }
 
-                    Text {
+                    MatusText {
                         anchors.verticalCenter: parent.verticalCenter
                         text: Qt.formatDateTime(new Date(root.note.updatedAt), "d MMM, hh:mm")
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmallest
-                        font.variableAxes: Theming.fontAxesMedium
+                        size: Theming.fontSizeSmallest
+                        weight: MatusText.Weight.Medium
                         renderType: Text.QtRendering
                     }
                 }

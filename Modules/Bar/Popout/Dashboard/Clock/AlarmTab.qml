@@ -167,12 +167,11 @@ Item {
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                 }
 
-                Text {
+                MatusText {
                     Layout.alignment: Qt.AlignHCenter
                     text: "No alarms configured"
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmall
-                    font.variableAxes: Theming.fontAxesMedium
+                    size: Theming.fontSizeSmall
+                    weight: MatusText.Weight.Medium
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                 }
             }
@@ -243,28 +242,26 @@ Item {
                                 Layout.fillWidth: true
                                 spacing: Theming.spacing
 
-                                Text {
+                                MatusText {
                                     text: alarmCard.modelData.time || "07:00"
-                                    font.family: Theming.fontFamily
-                                    font.pixelSize: Math.round(26 * Theming.fontMultiplier)
-                                    font.variableAxes: Theming.fontAxesBold
+                                    size: Theming.fontSizeTitle
+                                    weight: MatusText.Weight.Bold
                                     color: Theming.surfaceOn
                                 }
 
-                                Text {
+                                MatusText {
                                     visible: alarmCard.hasLabel
                                     text: "•"
-                                    font.pixelSize: Theming.fontSizeSmaller
+                                    size: Theming.fontSizeSmaller
                                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                                 }
 
-                                Text {
+                                MatusText {
                                     Layout.fillWidth: true
                                     visible: alarmCard.hasLabel
                                     text: alarmCard.modelData.label || ""
-                                    font.family: Theming.fontFamily
-                                    font.pixelSize: Theming.fontSizeLarge
-                                    font.variableAxes: Theming.fontAxesDemiBold
+                                    size: Theming.fontSizeLarge
+                                    weight: MatusText.Weight.DemiBold
                                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                                     elide: Text.ElideRight
                                 }
@@ -285,12 +282,11 @@ Item {
                                 Layout.fillWidth: true
                                 spacing: Theming.spacingSm
 
-                                Text {
+                                MatusText {
                                     Layout.fillWidth: true
                                     text: MatusAlarmService.daysSummary(alarmCard.modelData.days)
-                                    font.family: Theming.fontFamily
-                                    font.pixelSize: Theming.fontSizeSmallie
-                                    font.variableAxes: Theming.fontAxesDemiBold
+                                    size: Theming.fontSizeSmallie
+                                    weight: MatusText.Weight.DemiBold
                                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                                     elide: Text.ElideRight
                                 }
@@ -393,14 +389,12 @@ Item {
                         anchors.centerIn: parent
                         spacing: 0
 
-                        Text {
+                        MatusText {
                             Layout.alignment: Qt.AlignHCenter
                             text: String(root.newHour).padStart(2, "0")
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Math.round(36 * Theming.fontMultiplier)
-                            font.variableAxes: Theming.fontAxesBold
+                            size: Math.round(36 * Theming.fontMultiplier)
+                            weight: MatusText.Weight.Bold
                             color: Theming.primaryContainerOn
-                            renderType: Text.NativeRendering
                         }
                     }
 
@@ -417,11 +411,10 @@ Item {
                     }
                 }
 
-                Text {
+                MatusText {
                     text: ":"
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Math.round(36 * Theming.fontMultiplier)
-                    font.variableAxes: Theming.fontAxesBold
+                    size: Math.round(36 * Theming.fontMultiplier)
+                    weight: MatusText.Weight.Bold
                     color: Theming.surfaceOn
                 }
 
@@ -436,14 +429,12 @@ Item {
                         anchors.centerIn: parent
                         spacing: 0
 
-                        Text {
+                        MatusText {
                             Layout.alignment: Qt.AlignHCenter
                             text: String(root.newMinute).padStart(2, "0")
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Math.round(36 * Theming.fontMultiplier)
-                            font.variableAxes: Theming.fontAxesBold
+                            size: Math.round(36 * Theming.fontMultiplier)
+                            weight: MatusText.Weight.Bold
                             color: Theming.primaryContainerOn
-                            renderType: Text.NativeRendering
                         }
                     }
 

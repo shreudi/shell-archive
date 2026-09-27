@@ -92,12 +92,10 @@ Item {
                         }
                     }
 
-                    Text {
+                    MatusText {
                         text: "Notes"
-                        color: Theming.surfaceOn
-                        font.family: Theming.fontFamily
-                        font.variableAxes: Theming.fontAxesMedium
-                        font.pixelSize: Theming.fontSizeLarge
+                        size: Theming.fontSizeLarge
+                        weight: MatusText.Weight.Medium
                     }
 
                     Item {
@@ -267,12 +265,11 @@ Item {
                                 font.pixelSize: Theming.iconSizeXXl
                             }
 
-                            Text {
+                            MatusText {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: "No notes yet"
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeNormal
+                                size: Theming.fontSizeNormal
                             }
                         }
                     }

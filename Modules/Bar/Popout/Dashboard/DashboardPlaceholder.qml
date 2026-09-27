@@ -34,12 +34,11 @@ Rectangle {
             font.pixelSize: Theming.iconSizeXXl
         }
 
-        Text {
+        MatusText {
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.title
             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeNormal
+            size: Theming.fontSizeNormal
         }
     }
 }

@@ -6,6 +6,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Buttons
+import qs.Components.Visual
 
 // Stopwatch view: chronograph hero dial (primary face, rotating tick ring,
 // sweeping tertiary needle, digital time centered on the face) pushed down so
@@ -185,22 +186,20 @@ Item {
 
             // Digital time, on the upper face — clear of the pivot dot and
             // needle sweep at the center
-            Text {
+            MatusText {
                 id: timeText
 
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.top: parent.top
                 anchors.topMargin: Math.round(dial.height * 0.3)
                 text: MatusStopwatchService.timeString
-                font.family: Theming.fontFamily
-                font.pixelSize: Math.min(Math.round(38 * Theming.fontMultiplier), Math.round(dial.width * 0.24))
+                size: Math.min(Math.round(38 * Theming.fontMultiplier), Math.round(dial.width * 0.24))
                 // wght 800 — the reference's maximum-bold digits (house Bold token is 700)
-                font.variableAxes: ({
+                axes: ({
                         "wght": 800,
                         "wdth": 100
                     })
                 color: Theming.primaryOn
-                renderType: Text.NativeRendering
                 opacity: 0.0
                 scale: 0.9
 

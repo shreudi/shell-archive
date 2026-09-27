@@ -63,20 +63,18 @@ ColumnLayout {
                     color: Theming.primaryContainerOn
                 }
 
-                Text {
+                MatusText {
                     text: "Sunrise"
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeNormal
-                    font.weight: Theming.fontWeightMedium
+                    size: Theming.fontSizeNormal
+                    weight: MatusText.Weight.Medium
                     color: Theming.withAlpha(Theming.primaryContainerOn, 0.70)
                 }
             }
 
-            Text {
+            MatusText {
                 text: MatusWeatherService.sunrise || "--:--"
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeNormal
-                font.weight: Theming.fontWeightBold
+                size: Theming.fontSizeNormal
+                weight: MatusText.Weight.Bold
                 color: Theming.primaryContainerOn
             }
         }
@@ -94,20 +92,18 @@ ColumnLayout {
                     color: Theming.primaryContainerOn
                 }
 
-                Text {
+                MatusText {
                     text: "Sunset"
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeNormal
-                    font.weight: Theming.fontWeightMedium
+                    size: Theming.fontSizeNormal
+                    weight: MatusText.Weight.Medium
                     color: Theming.withAlpha(Theming.primaryContainerOn, 0.70)
                 }
             }
 
-            Text {
+            MatusText {
                 text: MatusWeatherService.sunset || "--:--"
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeNormal
-                font.weight: Theming.fontWeightBold
+                size: Theming.fontSizeNormal
+                weight: MatusText.Weight.Bold
                 color: Theming.primaryContainerOn
             }
         }

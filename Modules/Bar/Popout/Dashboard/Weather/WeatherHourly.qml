@@ -48,12 +48,11 @@ ColumnLayout {
     }
 
     // Empty-state hint while no forecast data has arrived
-    Text {
+    MatusText {
         visible: MatusWeatherService.hourlyForecast.length === 0
         text: MatusWeatherService.loading ? "Loading forecast…" : "Forecast unavailable"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeSmall
+        size: Theming.fontSizeSmall
     }
 
     MatusFadeFlickable {
@@ -113,13 +112,12 @@ ColumnLayout {
                         anchors.centerIn: parent
                         spacing: Theming.spacingSm
 
-                        Text {
+                        MatusText {
                             Layout.alignment: Qt.AlignHCenter
                             text: hourCell.isNow ? "Now" : hourCell.modelData.time
                             color: hourCell.isNow ? Theming.primary : Theming.surfaceVariantOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmall
-                            font.variableAxes: hourCell.isNow ? Theming.fontAxesBold : Theming.fontAxesRegular
+                            size: Theming.fontSizeSmall
+                            weight: hourCell.isNow ? MatusText.Weight.Bold : MatusText.Weight.Regular
                         }
 
                         MatusIcon {
@@ -130,13 +128,12 @@ ColumnLayout {
                             font.pixelSize: Theming.iconSizeXXl
                         }
 
-                        Text {
+                        MatusText {
                             Layout.alignment: Qt.AlignHCenter
                             text: hourCell.modelData.temp
                             color: Theming.surfaceOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmall
-                            font.variableAxes: Theming.fontAxesDemiBold
+                            size: Theming.fontSizeSmall
+                            weight: MatusText.Weight.DemiBold
                         }
                     }
                 }

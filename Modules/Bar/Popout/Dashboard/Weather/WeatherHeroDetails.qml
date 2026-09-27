@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Services
 import qs.Components.Animations
+import qs.Components.Visual
 
 // Hero right column: condition description plus detail metrics (feels like,
 // high/low, precipitation, humidity, clouds, wind). Row heights and spacing
@@ -122,7 +123,7 @@ ColumnLayout {
     // Shared detail line: icon-size row with a staggered slide-in entrance.
     // Default styling is the dimmed metric tier; the condition line overrides
     // color and font size.
-    component DetailText: Text {
+    component DetailText: MatusText {
         id: detail
 
         property int slideDelay: 0
@@ -136,11 +137,9 @@ ColumnLayout {
         }
 
         Layout.preferredHeight: Theming.iconSizeMd
-        verticalAlignment: Text.AlignVCenter
         color: Theming.withAlpha(Theming.surfaceOn, 0.75)
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeNormal
-        font.variableAxes: Theming.fontAxesMedium
+        size: Theming.fontSizeNormal
+        weight: MatusText.Weight.Medium
         opacity: 0.0
 
         transform: Translate {

@@ -142,22 +142,20 @@ ColumnLayout {
                     delayBase: 60
                 }
 
-                Text {
+                MatusText {
                     Layout.alignment: Qt.AlignHCenter
                     text: root.hourStr
                     color: Theming.primaryContainerOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Math.round(42 * Theming.fontMultiplier)
-                    font.variableAxes: Theming.fontAxesBold
+                    size: Math.round(42 * Theming.fontMultiplier)
+                    weight: MatusText.Weight.Bold
                 }
 
-                Text {
+                MatusText {
                     Layout.alignment: Qt.AlignHCenter
                     text: root.minStr
                     color: Theming.primaryContainerOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Math.round(42 * Theming.fontMultiplier)
-                    font.variableAxes: Theming.fontAxesBold
+                    size: Math.round(42 * Theming.fontMultiplier)
+                    weight: MatusText.Weight.Bold
                 }
             }
         }
@@ -177,15 +175,14 @@ ColumnLayout {
                 spacing: 0
 
                 // Top: Full date
-                Text {
+                MatusText {
                     id: dateText
 
                     Layout.alignment: Qt.AlignHCenter
                     text: Qt.formatDate(root.now, "ddd, MMM d")
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeNormal
-                    font.variableAxes: Theming.fontAxesDemiBold
+                    size: Theming.fontSizeNormal
+                    weight: MatusText.Weight.DemiBold
 
                     transform: Translate {
                         id: dateSlide
@@ -205,15 +202,14 @@ ColumnLayout {
                 }
 
                 // Center: Big weekday abbreviation
-                Text {
+                MatusText {
                     id: weekdayText
 
                     Layout.alignment: Qt.AlignHCenter
                     text: Qt.formatDate(root.now, "ddd").toUpperCase()
                     color: Theming.primary
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Math.round(48 * Theming.fontMultiplier)
-                    font.variableAxes: Theming.fontAxesBold
+                    size: Math.round(48 * Theming.fontMultiplier)
+                    weight: MatusText.Weight.Bold
 
                     RevealAnim {
                         target: weekdayText
@@ -241,13 +237,12 @@ ColumnLayout {
                         delayBase: 170
                     }
 
-                    Text {
+                    MatusText {
                         Layout.alignment: Qt.AlignHCenter
                         text: Math.round(root.dayFraction * 100) + "%"
                         color: Theming.withAlpha(Theming.surfaceOn, 0.75)
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeNormal
-                        font.variableAxes: Theming.fontAxesBold
+                        size: Theming.fontSizeNormal
+                        weight: MatusText.Weight.Bold
                     }
 
                     // 24-hour segment strip
@@ -334,12 +329,10 @@ ColumnLayout {
                     delayBase: 190
                 }
 
-                Text {
+                MatusText {
                     text: "World Clock"
-                    color: Theming.surfaceOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeLarge
-                    font.variableAxes: Theming.fontAxesBold
+                    size: Theming.fontSizeLarge
+                    weight: MatusText.Weight.Bold
                 }
 
                 Item {
@@ -397,24 +390,20 @@ ColumnLayout {
                     RowLayout {
                         Layout.fillWidth: true
 
-                        Text {
+                        MatusText {
                             text: cityCol.modelData.name
-                            color: Theming.surfaceOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmall
-                            font.variableAxes: Theming.fontAxesMedium
+                            size: Theming.fontSizeSmall
+                            weight: MatusText.Weight.Medium
                         }
 
                         Item {
                             Layout.fillWidth: true
                         }
 
-                        Text {
+                        MatusText {
                             text: root.getCityTime(cityCol.modelData.timeZone)
-                            color: Theming.surfaceOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmall
-                            font.variableAxes: Theming.fontAxesBold
+                            size: Theming.fontSizeSmall
+                            weight: MatusText.Weight.Bold
                         }
                     }
 

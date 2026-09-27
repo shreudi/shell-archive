@@ -72,12 +72,10 @@ Rectangle {
                 }
             }
 
-            Text {
+            MatusText {
                 text: "To-do"
-                color: Theming.surfaceOn
-                font.family: Theming.fontFamily
-                font.variableAxes: Theming.fontAxesMedium
-                font.pixelSize: Theming.fontSizeLarge
+                size: Theming.fontSizeLarge
+                weight: MatusText.Weight.Medium
             }
 
             Item {
@@ -92,15 +90,14 @@ Rectangle {
                 radius: Theming.radiusPill
                 color: Theming.withAlpha(Theming.surfaceOn, 0.07)
 
-                Text {
+                MatusText {
                     id: countText
 
                     anchors.centerIn: parent
                     text: MatusTodoService.doneCount + "/" + MatusTodoService.tasks.length
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallie
-                    font.variableAxes: Theming.fontAxesMedium
+                    size: Theming.fontSizeSmallie
+                    weight: MatusText.Weight.Medium
                 }
             }
         }
@@ -210,12 +207,11 @@ Rectangle {
                         font.pixelSize: Theming.iconSizeXXl
                     }
 
-                    Text {
+                    MatusText {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: "Nothing to do"
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeNormal
+                        size: Theming.fontSizeNormal
                     }
                 }
             }
@@ -344,13 +340,12 @@ Rectangle {
             }
 
             // Task text with strikethrough transition
-            Text {
+            MatusText {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
                 text: rowRoot.task.text
                 color: Theming.withAlpha(Theming.surfaceOn, rowRoot.done ? Theming.opacityHint : 1)
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmall
+                size: Theming.fontSizeSmall
                 font.strikeout: rowRoot.done
                 wrapMode: Text.Wrap
 
