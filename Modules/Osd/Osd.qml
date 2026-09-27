@@ -289,7 +289,7 @@ Item {
                 // the notification history panel. Routes through Matushell's own
                 // NotificationServer via D-Bus (fire-and-forget).
                 if (fired <= 10) {
-                    Quickshell.execDetached(["notify-send", "--urgency=critical", "--icon=battery_alert", "Critical Battery", "Battery at " + pct + "% — connect charger"]);
+                    MatusNotificationService.sendNotification("battery_alert", "Critical Battery", "Battery at " + pct + "% — connect charger", true, "Matushell");
                 }
             }
         }

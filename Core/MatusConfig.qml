@@ -410,6 +410,11 @@ Item {
                     property string style: "material"
                 }
 
+                property JsonObject sound: JsonObject {
+                    property bool enabled: true
+                    property int volume: 100
+                }
+
                 property JsonObject gamemode: JsonObject {
                     property bool dnd: true
                     property bool keepAwake: true

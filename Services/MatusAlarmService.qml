@@ -6,6 +6,7 @@ import QtCore
 import Quickshell
 import Quickshell.Io
 import qs.Core
+import qs.Services
 
 // Alarm service: standalone alarms with persistent JSON storage, scheduled
 // firing timer, audio alerts, and notifications.
@@ -108,8 +109,12 @@ Item {
         const label = alarm && alarm.label ? alarm.label : "Alarm";
         const timeStr = alarm && alarm.time ? alarm.time : "";
 
-        MatusAlerts.sound("/usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga");
-        MatusAlerts.notify("alarm", label, timeStr, true);
+        MatusSoundService.play("alarm");
+        MatusNotificationService.sendNotificationActions("", label, timeStr, true, "Alarm", [["view", "View"], ["dismiss", "Dismiss"]], key => {
+            if (key === "view")
+                MatusOverlays.toggleDashboard("clock", null);
+            root.stop();
+        });
         autoStopTimer.restart();
         MatusLogger.log("Alarm", "Ringing alarm: " + label + " (" + timeStr + ")");
     }

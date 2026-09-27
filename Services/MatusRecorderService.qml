@@ -53,6 +53,7 @@ Item {
         const geom = evenW + "x" + evenH + "+" + Math.round(x) + "+" + Math.round(y);
 
         MatusLogger.log("Rec", "Starting region recording on " + (monitorName || "focused") + ": " + geom);
+        MatusSoundService.play("recording-start");
         var params = Object.assign({
             "mode": "region",
             "region": geom,
@@ -70,6 +71,7 @@ Item {
             return;
 
         MatusLogger.log("Rec", "Starting fullscreen recording on " + (monitorName || "screen"));
+        MatusSoundService.play("recording-start");
         var params = Object.assign({
             "mode": "fullscreen",
             "monitor": monitorName || ""
@@ -101,6 +103,7 @@ Item {
             return;
 
         MatusLogger.log("Rec", "Stopping recording");
+        MatusSoundService.play("recording-stop");
         MatusDaemonService.send("record_stop");
     }
 

@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
+import qs.Services
 
 // Pomodoro timer service: manages focus/break countdown cycles, auto-continue,
 // session completion sound and notifications.
@@ -95,8 +96,13 @@ Item {
         active = false;
         const wasFocus = mode === 0;
 
-        MatusAlerts.sound("/usr/share/sounds/freedesktop/stereo/complete.oga");
-        MatusAlerts.notify("timer", wasFocus ? "Focus session completed!" : "Break finished!", wasFocus ? "Time for a short break." : "Ready to focus again?", false);
+        MatusSoundService.play("complete");
+        MatusNotificationService.sendNotificationActions("", wasFocus ? "Focus session completed!" : "Break finished!", wasFocus ? "Time for a short break." : "Ready to focus again?", false, "Pomodoro", [["start", wasFocus ? "Start break" : "Start focus"], ["view", "View"], ["dismiss", "Dismiss"]], key => {
+            if (key === "start")
+                root.start();
+            else if (key === "view")
+                MatusOverlays.toggleDashboard("clock", null);
+        });
 
         if (wasFocus) {
             mode = 1;

@@ -76,7 +76,7 @@ Item {
         root.lastSnipScreen = screenItem;
         root.closeInstant();
         MatusLogger.log("Snip", "Capturing " + monitorName + " " + cropWidth + "x" + cropHeight + "+" + cropX + "+" + cropY);
-        Quickshell.execDetached(["paplay", "/usr/share/sounds/freedesktop/stereo/camera-shutter.oga"]);
+        MatusSoundService.play("screen-capture");
         MatusDaemonService.send("snip_region", {
             "monitor": monitorName,
             "x": cropX,
@@ -121,7 +121,7 @@ Item {
         root.lastSnipScreen = targetScreen;
         root.initialized = true;
         MatusLogger.log("Snip", "Immediate fullscreen capture on " + monName);
-        Quickshell.execDetached(["paplay", "/usr/share/sounds/freedesktop/stereo/camera-shutter.oga"]);
+        MatusSoundService.play("screen-capture");
         MatusDaemonService.send("snip_fullscreen", {
             "monitor": monName,
             "copy": true

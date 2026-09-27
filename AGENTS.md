@@ -103,7 +103,7 @@ Matushell/
 ├── backend/            # Go backend daemon & CLI (matus) — $XDG_RUNTIME_DIR/matus.sock IPC & metrics (see "Go backend" section)
 │   ├── cmd/matus/          # Entry point (run, shell, version, help)
 │   └── internal/           # Daemon subsystems (server, supervisor, metrics, etc.)
-├── Core/               # Global singletons (Theming, MatusConfig, MatusMotion, MatusState, MatusLogger, MatusDebounce, MatusOverlays, MatusAlerts, MatusTime) — qs.Core
+├── Core/               # Global singletons (Theming, MatusConfig, MatusMotion, MatusState, MatusLogger, MatusDebounce, MatusOverlays, MatusTime) — qs.Core
 ├── Services/           # System service singletons (Audio, Network, Polkit, Daemon, etc.) + MatusStartService boot anchor — qs.Services
 ├── Components/         # Shared reusable UI building blocks — qs.Components.* (per-subfolder modules)
 │   ├── Animations/           # Entrance animation presets (unprefixed) + MatusAnim/MatusColorAnim primitives
@@ -296,7 +296,7 @@ Services are `pragma Singleton` and only instantiated when first referenced. Boo
 - **Daemon**: `MatusDaemonService` connects to the Go daemon Unix socket and dispatches broadcast metrics/events.
 - **Audio**: referenced by `Osd.qml` (always loaded — a `Connections { target: ... }` binding; JS-only references do NOT instantiate singletons)
 - **Weather, Resources**: referenced by bar widgets (always loaded)
-- **Network, Bluetooth, Mpris, Battery, PowerProfile, Idle, NightLight, Display, Face, System, Gpu**: anchored by `MatusStartService.qml` (their panels — ControlCenter, MediaPlayer, PowerProfile, SystemMonitor — are warm/destroy-on-close, so they'd otherwise construct mid-open: Display's ddcutil detection chain and Face/System reads were visibly stalling CC's first open; Gpu also pre-warms its detection and history buffers before the monitor popout's first open).
+- **Network, Bluetooth, Mpris, Battery, PowerProfile, Idle, NightLight, Display, Face, System, Gpu, Wallpaper**: anchored by `MatusStartService.qml` (their panels — ControlCenter, MediaPlayer, PowerProfile, SystemMonitor — are warm/destroy-on-close, so they'd otherwise construct mid-open: Display's ddcutil detection chain and Face/System reads were visibly stalling CC's first open; Gpu also pre-warms its detection and history buffers before the monitor popout's first open).
 - **Alarm, Timer, Stopwatch, Pomodoro**: anchored by `MatusStartService.qml` — they must run with their Dashboard popout closed: alarms fire at boot without the clock view ever being opened, and running timers/stopwatch/pomodoro keep counting while it's closed (tabs rehydrate from service bindings on reopen). `MatusNetworkUsageService` is currently dormant (no UI consumer since the SystemMonitor revamp) and therefore NOT anchored.
 
 When adding a new service that needs to run at startup, add a reference to it in `Services/MatusStartService.qml`.

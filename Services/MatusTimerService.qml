@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
+import qs.Services
 
 // Timer service: countdown timer with negative overrun tracking, +1m extension,
 // audio completion alert and notifications.
@@ -42,8 +43,13 @@ Item {
 
             if (root.remainingMs <= 0 && !root.overflowing) {
                 root.overflowing = true;
-                MatusAlerts.sound("/usr/share/sounds/freedesktop/stereo/complete.oga");
-                MatusAlerts.notify("timer", "Timer Finished", "Your " + root.formatTime(root.setSeconds * 1000) + " timer has elapsed!", false);
+                MatusSoundService.play("complete");
+                MatusNotificationService.sendNotificationActions("", "Timer Finished", "Your " + root.formatTime(root.setSeconds * 1000) + " timer has elapsed!", false, "Timer", [["view", "View"], ["dismiss", "Dismiss"]], key => {
+                    if (key === "view")
+                        MatusOverlays.toggleDashboard("clock", null);
+                    else if (key === "dismiss")
+                        root.stop();
+                });
             }
         }
     }
