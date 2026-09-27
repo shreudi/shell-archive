@@ -96,7 +96,13 @@ Item {
         const wasFocus = mode === 0;
 
         MatusSoundService.play("complete");
-        MatusNotificationService.sendNotification("", wasFocus ? "Focus session completed!" : "Break finished!", wasFocus ? "Time for a short break." : "Ready to focus again?", false, "Pomodoro");
+        MatusSoundService.play("complete");
+        MatusNotificationService.sendNotificationActions("", wasFocus ? "Focus session completed!" : "Break finished!", wasFocus ? "Time for a short break." : "Ready to focus again?", false, "Pomodoro", [["start", wasFocus ? "Start break" : "Start focus"], ["view", "View"], ["dismiss", "Dismiss"]], key => {
+            if (key === "start")
+                root.start();
+            else if (key === "view")
+                MatusOverlays.toggleDashboard("clock", null);
+        });
 
         if (wasFocus) {
             mode = 1;

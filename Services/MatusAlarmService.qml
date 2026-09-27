@@ -109,7 +109,11 @@ Item {
         const timeStr = alarm && alarm.time ? alarm.time : "";
 
         MatusSoundService.play("alarm");
-        MatusNotificationService.sendNotification("", label, timeStr, true, "Alarm");
+        MatusNotificationService.sendNotificationActions("", label, timeStr, true, "Alarm", [["view", "View"], ["dismiss", "Dismiss"]], key => {
+            if (key === "view")
+                MatusOverlays.toggleDashboard("clock", null);
+            root.stop();
+        });
         autoStopTimer.restart();
         MatusLogger.log("Alarm", "Ringing alarm: " + label + " (" + timeStr + ")");
     }

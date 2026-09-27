@@ -43,7 +43,12 @@ Item {
             if (root.remainingMs <= 0 && !root.overflowing) {
                 root.overflowing = true;
                 MatusSoundService.play("complete");
-                MatusNotificationService.sendNotification("", "Timer Finished", "Your " + root.formatTime(root.setSeconds * 1000) + " timer has elapsed!", false, "Timer");
+                MatusNotificationService.sendNotificationActions("", "Timer Finished", "Your " + root.formatTime(root.setSeconds * 1000) + " timer has elapsed!", false, "Timer", [["view", "View"], ["dismiss", "Dismiss"]], key => {
+                    if (key === "view")
+                        MatusOverlays.toggleDashboard("clock", null);
+                    else if (key === "dismiss")
+                        root.stop();
+                });
             }
         }
     }

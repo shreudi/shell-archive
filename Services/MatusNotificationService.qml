@@ -64,6 +64,26 @@ Item {
         sendNotification(icon, title, body, critical, appName, timeout);
     }
 
+    // Interactive notification: actions are [key, label] pairs rendered as
+    // clickable chips (both in the fdo client and our own popup cards). The
+    // persistent notify-send client reports the invoked key through onAction;
+    // "view" handlers typically open the matching dashboard view.
+    function sendNotificationActions(icon, title, body, critical, appName, actions, onAction) {
+        const args = ["notify-send", "-a", appName || "Matushell"];
+        if (critical)
+            args.push("-u", "critical");
+        if (icon)
+            args.push("-i", icon);
+        for (let i = 0; i < actions.length; i++)
+            args.push("-A", actions[i][0] + "=" + actions[i][1]);
+        args.push(title || "", body || "");
+
+        const proc = actionProcessComp.createObject(root, {
+            "command": args
+        });
+        proc.actionTriggered.connect(onAction);
+    }
+
     function shouldShowPopup(urgency) {
         if (urgency === NotificationUrgency.Critical && MatusConfig.appearance.showCriticalAlways)
             return true;
@@ -535,6 +555,12 @@ Item {
         id: notifDataComp
 
         NotifData {}
+    }
+
+    Component {
+        id: actionProcessComp
+
+        NotifActionProcess {}
     }
 
     Connections {
