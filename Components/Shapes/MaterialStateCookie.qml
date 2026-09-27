@@ -118,13 +118,12 @@ MaterialShape {
             opacity: Theming.opacityNearFull
         }
 
-        Text {
+        MatusText {
             anchors.horizontalCenter: parent.horizontalCenter
             visible: root.contentMode !== MaterialStateCookie.ContentMode.IconOnly
             text: root.labelText
             color: root.textColor
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeNormal
+            size: Theming.fontSizeNormal
             opacity: Theming.opacityNearFull
         }
     }

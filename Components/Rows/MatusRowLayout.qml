@@ -65,27 +65,24 @@ RowLayout {
         Layout.alignment: Qt.AlignVCenter
         spacing: (titleText.visible || subtitleText.visible) ? 2 : 0
 
-        Text {
+        MatusText {
             id: titleText
 
             visible: root.title !== ""
             text: root.title
-            color: Theming.surfaceOn
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeNormal
-            font.variableAxes: Theming.fontAxesDemiBold
+            size: Theming.fontSizeNormal
+            weight: MatusText.Weight.DemiBold
             Layout.fillWidth: true
             elide: Text.ElideRight
         }
 
-        Text {
+        MatusText {
             id: subtitleText
 
             visible: root.subtitle !== ""
             text: root.subtitle
             color: Theming.surfaceVariantOn
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeSmall
+            size: Theming.fontSizeSmall
             Layout.fillWidth: true
             elide: Text.ElideRight
         }

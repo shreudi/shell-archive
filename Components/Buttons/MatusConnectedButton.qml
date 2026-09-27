@@ -101,17 +101,15 @@ Item {
                         }
                     }
 
-                    Text {
+                    MatusText {
                         id: label
 
                         visible: segment._showText
                         text: segment._labelText
                         color: segment.isSelected ? Theming.primaryOn : Theming.secondaryContainerOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: root.fontSize
-                        font.variableAxes: Theming.fontAxesDemiBold
+                        size: root.fontSize
+                        weight: MatusText.Weight.DemiBold
                         horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
                         Layout.alignment: Qt.AlignVCenter
 
                         Behavior on color {

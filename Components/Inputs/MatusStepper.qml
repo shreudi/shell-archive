@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
+import qs.Components.Visual
 
 // No root-level disabled dimming — the embedding row owns the standardized
 // dimming, and a second opacity here would compound it (0.38 x 0.38).
@@ -58,14 +59,12 @@ Rectangle {
             onClicked: root.decrement()
         }
 
-        Text {
+        MatusText {
             text: (Math.round(root.value * 100000) / 100000) + (root.suffix.trim() !== "" ? " " + root.suffix.trim() : "")
             color: Theming.secondaryContainerOn
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeNormal
-            font.variableAxes: Theming.fontAxesDemiBold
+            size: Theming.fontSizeNormal
+            weight: MatusText.Weight.DemiBold
             horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
             Layout.fillWidth: true
             Layout.fillHeight: true
             elide: Text.ElideRight
