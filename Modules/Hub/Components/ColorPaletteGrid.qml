@@ -81,13 +81,12 @@ Column {
                             colors: swatchTile.modelData.colors
                         }
 
-                        Text {
+                        MatusText {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: swatchTile.modelData.text
                             color: swatchTile.active ? Theming.secondaryContainerOn : Theming.surfaceOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmallest
-                            font.variableAxes: Theming.fontAxesMedium
+                            size: Theming.fontSizeSmallest
+                            weight: MatusText.Weight.Medium
                         }
                     }
                 }

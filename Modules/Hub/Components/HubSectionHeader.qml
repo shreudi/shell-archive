@@ -3,11 +3,12 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Components.Visual
 
 // Section title above a group of rows. Uses Text padding instead of Layout
 // margins so spacing works inside both positioner (Column) sections and
 // Layout parents — attached Layout.* properties are ignored by positioners.
-Text {
+MatusText {
     id: root
 
     // --- Public API ---
@@ -24,7 +25,6 @@ Text {
 
     // --- Bindings ---
     color: Theming.primary
-    font.family: Theming.fontFamily
-    font.pixelSize: Theming.fontSizeNormal
-    font.variableAxes: Theming.fontAxesDemiBold
+    size: Theming.fontSizeNormal
+    weight: MatusText.Weight.DemiBold
 }

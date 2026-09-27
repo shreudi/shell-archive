@@ -110,12 +110,11 @@ HubPageBase {
                         Layout.alignment: Qt.AlignHCenter
                     }
 
-                    Text {
+                    MatusText {
                         text: "Wallpaper manager is disabled"
                         color: Theming.surfaceVariantOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmall
-                        font.variableAxes: Theming.fontAxesMedium
+                        size: Theming.fontSizeSmall
+                        weight: MatusText.Weight.Medium
                         Layout.alignment: Qt.AlignHCenter
                     }
                 }
@@ -196,20 +195,19 @@ HubPageBase {
                     Layout.alignment: Qt.AlignHCenter
                     spacing: Theming.spacingSm
 
-                    Text {
+                    MatusText {
                         text: "palette"
                         color: Theming.surfaceVariantOn
                         font.family: Theming.fontFamilyIcon
-                        font.pixelSize: Theming.fontSizeNormal
-                        font.variableAxes: Theming.fontAxesDemiBold
+                        size: Theming.fontSizeNormal
+                        weight: MatusText.Weight.DemiBold
                     }
 
-                    Text {
+                    MatusText {
                         text: "Source Color"
                         color: Theming.surfaceVariantOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeNormal
-                        font.variableAxes: Theming.fontAxesDemiBold
+                        size: Theming.fontSizeNormal
+                        weight: MatusText.Weight.DemiBold
                     }
                 }
 

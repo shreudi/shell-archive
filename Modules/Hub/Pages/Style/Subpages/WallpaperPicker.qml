@@ -183,20 +183,17 @@ HubPageBase {
                                 Layout.alignment: Qt.AlignHCenter
                             }
 
-                            Text {
+                            MatusText {
                                 text: "Wallpaper manager is disabled"
-                                color: Theming.surfaceOn
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeLarge
-                                font.variableAxes: Theming.fontAxesDemiBold
+                                size: Theming.fontSizeLarge
+                                weight: MatusText.Weight.DemiBold
                                 Layout.alignment: Qt.AlignHCenter
                             }
 
-                            Text {
+                            MatusText {
                                 text: "Enable the wallpaper manager in Style & Theming settings"
                                 color: Theming.surfaceVariantOn
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSmall
+                                size: Theming.fontSizeSmall
                                 Layout.alignment: Qt.AlignHCenter
                             }
                         }
@@ -390,18 +387,15 @@ HubPageBase {
                                         opacity: 0.0
                                         visible: opacity > 0.01
 
-                                        Text {
+                                        MatusText {
                                             id: nameText
 
                                             anchors.fill: parent
                                             anchors.leftMargin: Theming.spacing
                                             anchors.rightMargin: Theming.spacing
-                                            verticalAlignment: Text.AlignVCenter
                                             text: wpDelegate.fileName
-                                            color: Theming.surfaceOn
                                             elide: Text.ElideMiddle
-                                            font.family: Theming.fontFamily
-                                            font.pixelSize: Theming.fontSizeSmaller
+                                            size: Theming.fontSizeSmaller
                                         }
 
                                         FadeAnim {
@@ -503,14 +497,13 @@ HubPageBase {
                         }
 
                         // Empty-state label when no images found
-                        Text {
+                        MatusText {
                             anchors.centerIn: parent
                             visible: grid.count === 0 && MatusConfig.wallpaper.enabled
                             text: root.searchQuery.trim() !== "" ? "No wallpapers match \"" + root.searchQuery + "\"" : "No images found in\n" + MatusWallpaperService.effectiveDirectory
                             color: Theming.surfaceVariantOn
                             horizontalAlignment: Text.AlignHCenter
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmall
+                            size: Theming.fontSizeSmall
                         }
                     }
                 }
@@ -557,20 +550,17 @@ HubPageBase {
                 Layout.alignment: Qt.AlignHCenter
             }
 
-            Text {
+            MatusText {
                 text: "Work in Progress"
-                color: Theming.surfaceOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeLarge
-                font.variableAxes: Theming.fontAxesDemiBold
+                size: Theming.fontSizeLarge
+                weight: MatusText.Weight.DemiBold
                 Layout.alignment: Qt.AlignHCenter
             }
 
-            Text {
+            MatusText {
                 text: wip.description
                 color: Theming.surfaceVariantOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmall
+                size: Theming.fontSizeSmall
                 Layout.alignment: Qt.AlignHCenter
             }
         }

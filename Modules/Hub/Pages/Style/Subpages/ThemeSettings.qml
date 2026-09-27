@@ -144,14 +144,13 @@ HubPageBase {
                         }
                     }
 
-                    Text {
+                    MatusText {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "Dark"
                         color: darkTile.active ? Theming.secondaryContainerOn : Theming.surfaceOn
                         renderType: Text.QtRendering
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeHuge
-                        font.variableAxes: Theming.fontAxesDemiBold
+                        size: Theming.fontSizeHuge
+                        weight: MatusText.Weight.DemiBold
 
                         Behavior on color {
                             MatusColorAnim {
@@ -189,14 +188,13 @@ HubPageBase {
                         }
                     }
 
-                    Text {
+                    MatusText {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "Light"
                         color: lightTile.active ? Theming.secondaryContainerOn : Theming.surfaceOn
                         renderType: Text.QtRendering
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeHuge
-                        font.variableAxes: Theming.fontAxesDemiBold
+                        size: Theming.fontSizeHuge
+                        weight: MatusText.Weight.DemiBold
 
                         Behavior on color {
                             MatusColorAnim {
@@ -234,14 +232,13 @@ HubPageBase {
                         }
                     }
 
-                    Text {
+                    MatusText {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "Smart"
                         color: smartTile.active ? Theming.secondaryContainerOn : Theming.surfaceOn
                         renderType: Text.QtRendering
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeHuge
-                        font.variableAxes: Theming.fontAxesDemiBold
+                        size: Theming.fontSizeHuge
+                        weight: MatusText.Weight.DemiBold
 
                         Behavior on color {
                             MatusColorAnim {

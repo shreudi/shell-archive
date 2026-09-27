@@ -26,20 +26,17 @@ Rectangle {
             Layout.alignment: Qt.AlignHCenter
         }
 
-        Text {
+        MatusText {
             text: root.title
-            color: Theming.surfaceOn
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeHuge
-            font.variableAxes: Theming.fontAxesDemiBold
+            size: Theming.fontSizeHuge
+            weight: MatusText.Weight.DemiBold
             Layout.alignment: Qt.AlignHCenter
         }
 
-        Text {
+        MatusText {
             text: "This settings section is currently under development."
             color: Theming.surfaceVariantOn
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeSmall
+            size: Theming.fontSizeSmall
             Layout.alignment: Qt.AlignHCenter
         }
     }
