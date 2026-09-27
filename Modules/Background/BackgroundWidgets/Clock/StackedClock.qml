@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
+import qs.Components.Visual
 
 // Stacked clock widget — day name + ordinal date stacked above a large time
 // line, meridian tag below in 12h mode.
@@ -74,55 +75,47 @@ Item {
         spacing: 0
 
         // Day name ("mon")
-        Text {
+        MatusText {
             visible: root.cfg.showDate
             text: root.dayName
             color: root.labelColor
             opacity: 0.8
-            renderType: Text.NativeRendering
-            font.family: Theming.fontFamily
-            font.pixelSize: root.cfg.labelFontSize
-            font.variableAxes: root.weightAxes(root.cfg.labelFontWeight)
+            size: root.cfg.labelFontSize
+            axes: root.weightAxes(root.cfg.labelFontWeight)
             Layout.alignment: root.layoutAlignment()
             Layout.topMargin: -(root.cfg.labelFontSize * 0.22)
         }
 
         // Ordinal day number ("08th") — pulled up into the day name
-        Text {
+        MatusText {
             visible: root.cfg.showDate
             text: root.dayNumber
             color: root.labelColor
-            renderType: Text.NativeRendering
-            font.family: Theming.fontFamily
-            font.pixelSize: root.cfg.fontSize
-            font.variableAxes: root.weightAxes(root.cfg.labelFontWeight)
+            size: root.cfg.fontSize
+            axes: root.weightAxes(root.cfg.labelFontWeight)
             Layout.alignment: root.layoutAlignment()
             Layout.topMargin: -(root.cfg.fontSize * 0.2)
         }
 
         // Time line
-        Text {
+        MatusText {
             text: root.displayHours + ":" + root.displayMinutes
             color: root.timeColor
-            renderType: Text.NativeRendering
-            font.family: Theming.fontFamily
-            font.pixelSize: root.cfg.fontSize
-            font.variableAxes: root.weightAxes(root.cfg.fontWeight)
+            size: root.cfg.fontSize
+            axes: root.weightAxes(root.cfg.fontWeight)
             Layout.alignment: root.layoutAlignment()
             Layout.topMargin: -(root.cfg.fontSize * 0.22)
             Layout.bottomMargin: root.cfg.hour12 ? 0 : -(root.cfg.fontSize * 0.15)
         }
 
         // Meridian tag — 12h only
-        Text {
+        MatusText {
             visible: root.cfg.hour12
             text: root.meridian
             color: root.labelColor
             opacity: 0.8
-            renderType: Text.NativeRendering
-            font.family: Theming.fontFamily
-            font.pixelSize: root.cfg.labelFontSize + 6
-            font.variableAxes: root.weightAxes(root.cfg.labelFontWeight)
+            size: root.cfg.labelFontSize + 6
+            axes: root.weightAxes(root.cfg.labelFontWeight)
             Layout.alignment: root.layoutAlignment()
             Layout.topMargin: -(root.cfg.labelFontSize * 0.3)
             Layout.bottomMargin: -(root.cfg.labelFontSize * 0.15)

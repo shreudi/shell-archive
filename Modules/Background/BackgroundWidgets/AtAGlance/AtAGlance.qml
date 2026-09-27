@@ -7,6 +7,7 @@ import Quickshell.Io
 import qs.Core
 import qs.Services
 import qs.Components.Animations
+import qs.Components.Visual
 
 // "At a glance" desktop widget — greeting, date line and a rotating content
 // line (Bluetooth battery when a device reports it, else a time-of-day quote),
@@ -242,14 +243,12 @@ Item {
         spacing: 8
 
         // Greeting line
-        Text {
+        MatusText {
             visible: root.cfg.showGreeting
             text: root.mediaMode ? "Now Playing" : root.greeting + "."
             color: root.greetingColor
-            renderType: Text.NativeRendering
-            font.family: Theming.fontFamily
-            font.pixelSize: root.cfg.fontSize * 1.2
-            font.variableAxes: Theming.fontAxesDemiBold
+            size: root.cfg.fontSize * 1.2
+            weight: MatusText.Weight.DemiBold
             wrapMode: Text.WordWrap
             Layout.fillWidth: root.cfg.customWidth > 0
             Layout.alignment: root.layoutAlignment()
@@ -257,14 +256,11 @@ Item {
         }
 
         // Date line
-        Text {
+        MatusText {
             visible: root.cfg.showDate
             text: root.mediaMode ? root.mediaTitle : "It's " + root.dateString
             color: root.dateColor
-            renderType: Text.NativeRendering
-            font.family: Theming.fontFamily
-            font.pixelSize: root.cfg.fontSize
-            font.variableAxes: Theming.fontAxesRegular
+            size: root.cfg.fontSize
             wrapMode: Text.WordWrap
             Layout.fillWidth: root.cfg.customWidth > 0
             Layout.alignment: root.layoutAlignment()
@@ -304,7 +300,7 @@ Item {
             Layout.fillWidth: root.cfg.customWidth > 0
             Layout.alignment: root.layoutAlignment()
 
-            Text {
+            MatusText {
                 id: mediaLine
 
                 width: parent.width
@@ -312,10 +308,7 @@ Item {
                 opacity: parent.mediaVisible ? 1.0 : 0.0
                 visible: opacity > 0.0
                 color: root.contentColor
-                renderType: Text.NativeRendering
-                font.family: Theming.fontFamily
-                font.pixelSize: root.cfg.fontSize * 0.8
-                font.variableAxes: Theming.fontAxesRegular
+                size: root.cfg.fontSize * 0.8
                 wrapMode: Text.WordWrap
                 horizontalAlignment: root.textAlignment()
 
@@ -327,7 +320,7 @@ Item {
                 }
             }
 
-            Text {
+            MatusText {
                 id: weatherLine
 
                 width: parent.width
@@ -335,10 +328,7 @@ Item {
                 opacity: parent.weatherVisible ? 1.0 : 0.0
                 visible: opacity > 0.0
                 color: root.contentColor
-                renderType: Text.NativeRendering
-                font.family: Theming.fontFamily
-                font.pixelSize: root.cfg.fontSize * 0.8
-                font.variableAxes: Theming.fontAxesRegular
+                size: root.cfg.fontSize * 0.8
                 wrapMode: Text.WordWrap
                 horizontalAlignment: root.textAlignment()
 
@@ -350,7 +340,7 @@ Item {
                 }
             }
 
-            Text {
+            MatusText {
                 id: btLine
 
                 width: parent.width
@@ -358,10 +348,7 @@ Item {
                 opacity: parent.bluetoothVisible ? root.bluetoothTextOpacity : 0.0
                 visible: opacity > 0.0
                 color: root.contentColor
-                renderType: Text.NativeRendering
-                font.family: Theming.fontFamily
-                font.pixelSize: root.cfg.fontSize * 0.8
-                font.variableAxes: Theming.fontAxesRegular
+                size: root.cfg.fontSize * 0.8
                 wrapMode: Text.WordWrap
                 horizontalAlignment: root.textAlignment()
 
@@ -373,7 +360,7 @@ Item {
                 }
             }
 
-            Text {
+            MatusText {
                 id: quoteLine
 
                 width: parent.width
@@ -381,10 +368,7 @@ Item {
                 opacity: parent.quoteVisible ? root.quoteTextOpacity : 0.0
                 visible: opacity > 0.0
                 color: root.contentColor
-                renderType: Text.NativeRendering
-                font.family: Theming.fontFamily
-                font.pixelSize: root.cfg.fontSize * 0.8
-                font.variableAxes: Theming.fontAxesRegular
+                size: root.cfg.fontSize * 0.8
                 wrapMode: Text.WordWrap
                 horizontalAlignment: root.textAlignment()
 

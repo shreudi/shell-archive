@@ -37,13 +37,9 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
         }
 
-        Text {
+        MatusText {
             visible: root.showText && root.text !== ""
             text: root.text
-            color: Theming.surfaceOn
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeNormal
-            font.variableAxes: Theming.fontAxesDemiBold
             anchors.verticalCenter: parent.verticalCenter
         }
     }

@@ -48,13 +48,9 @@ Rectangle {
             bottomPadding: 0
         }
 
-        Text {
+        MatusText {
             visible: root.showLabel && root.label !== ""
             text: root.label
-            color: Theming.surfaceOn
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeNormal
-            font.variableAxes: Theming.fontAxesDemiBold
             Layout.alignment: Qt.AlignVCenter
             Layout.minimumWidth: implicitWidth
             horizontalAlignment: Text.AlignHCenter

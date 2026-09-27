@@ -44,17 +44,15 @@ Item {
     }
 
     // Temperature Text
-    Text {
+    MatusText {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.rightMargin: 36
         anchors.topMargin: 42
         text: MatusWeatherService.temperature.replace("°C", "°").replace("°F", "°")
         color: root.accentColor
-        renderType: Text.NativeRendering
-        font.family: Theming.fontFamily
-        font.pixelSize: 76
-        font.variableAxes: ({
+        size: 76
+        axes: ({
                 "wght": 700,
                 "wdth": 100
             })

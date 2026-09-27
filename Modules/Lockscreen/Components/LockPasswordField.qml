@@ -56,10 +56,9 @@ Rectangle {
             x: 0
         }
 
-        Text {
+        MatusText {
             anchors.centerIn: parent
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeNormal
+            size: Theming.fontSizeNormal
             text: "Enter your password"
             color: Theming.surfaceVariantOn
             opacity: root.buffer === "" ? 1 : 0

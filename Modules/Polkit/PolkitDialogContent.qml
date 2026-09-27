@@ -7,6 +7,7 @@ import qs.Services
 import qs.Components.Buttons
 import qs.Components.Inputs
 import qs.Components.Overlays
+import qs.Components.Visual
 
 Item {
     id: root
@@ -82,25 +83,22 @@ Item {
                 Layout.fillWidth: true
                 spacing: Theming.spacingSm
 
-                Text {
+                MatusText {
                     Layout.fillWidth: true
                     text: root.title
-                    color: Theming.surfaceOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeHuge
-                    font.variableAxes: Theming.fontAxesDemiBold
+                    size: Theming.fontSizeHuge
+                    weight: MatusText.Weight.DemiBold
                     wrapMode: Text.WordWrap
                 }
             }
 
-            Text {
+            MatusText {
                 Layout.fillWidth: true
                 visible: root.description !== ""
                 text: root.description
                 textFormat: Text.PlainText
                 color: Theming.surfaceVariantOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmallie
+                size: Theming.fontSizeSmallie
                 wrapMode: Text.WordWrap
             }
 
@@ -108,13 +106,12 @@ Item {
                 Layout.fillWidth: true
                 spacing: Theming.spacingSm
 
-                Text {
+                MatusText {
                     Layout.fillWidth: true
                     visible: root.inputLabel !== ""
                     text: root.inputLabel
                     color: Theming.surfaceVariantOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallie
+                    size: Theming.fontSizeSmallie
                 }
 
                 StyledTextInput {
@@ -134,13 +131,12 @@ Item {
                 }
             }
 
-            Text {
+            MatusText {
                 Layout.fillWidth: true
                 visible: root.errorText !== ""
                 text: root.errorText
                 color: Theming.error
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmallie
+                size: Theming.fontSizeSmallie
                 wrapMode: Text.WordWrap
             }
 

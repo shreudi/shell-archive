@@ -240,25 +240,23 @@ WlSessionLockSurface {
                     Layout.alignment: Qt.AlignHCenter
                     spacing: Theming.spacingSm
 
-                    Text {
+                    MatusText {
                         Layout.alignment: Qt.AlignHCenter
                         text: {
                             var time = Qt.formatTime(systemClock.date, "hh:mm");
                             return time.replace(":", "<span style='color:" + Theming.primary + "'>:</span>");
                         }
                         textFormat: Text.RichText
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Math.round(Theming.fontSizeTitle * 4)
-                        font.variableAxes: Theming.fontAxesDemiBold
+                        size: Math.round(Theming.fontSizeTitle * 4)
+                        weight: MatusText.Weight.DemiBold
                         color: Theming.secondary
                     }
 
-                    Text {
+                    MatusText {
                         Layout.alignment: Qt.AlignHCenter
                         text: Qt.formatDate(systemClock.date, "dddd, d MMMM yyyy")
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeHuge
                         color: Theming.primary
+                        size: Theming.fontSizeHuge
                     }
                 }
 
@@ -292,12 +290,10 @@ WlSessionLockSurface {
                 }
 
                 // Username
-                Text {
+                MatusText {
                     Layout.alignment: Qt.AlignHCenter
                     text: root.lockModule.userName ? root.lockModule.userName : "User"
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Math.round(Theming.fontSizeNormal * 1.67)
-                    color: Theming.surfaceOn
+                    size: Math.round(Theming.fontSizeNormal * 1.67)
                 }
 
                 // Password input
@@ -377,11 +373,10 @@ WlSessionLockSurface {
                         anchors.verticalCenter: parent.verticalCenter
                     }
 
-                    Text {
+                    MatusText {
                         text: root.anyHolding ? "Hold to confirm..." : "Hold destructive actions to confirm"
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmallie
+                        size: Theming.fontSizeSmallie
                         anchors.verticalCenter: parent.verticalCenter
                     }
 
