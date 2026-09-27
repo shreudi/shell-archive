@@ -229,12 +229,10 @@ Item {
         height: Theming.fontSizeLarger + Theming.spacingMd
         spacing: Theming.spacingMd
 
-        Text {
+        MatusText {
             text: "Clipboard"
-            color: Theming.surfaceOn
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeLarger
-            font.variableAxes: Theming.fontAxesMedium
+            size: Theming.fontSizeLarger
+            weight: MatusText.Weight.Medium
             Layout.alignment: Qt.AlignVCenter
         }
 
@@ -243,13 +241,12 @@ Item {
         }
 
         // Clear All button — wipes entire clipboard history (destructive).
-        Text {
+        MatusText {
             id: clearAllBtn
 
             text: "Clear All"
             color: Theming.withAlpha(Theming.error, Theming.opacitySecondary)
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeSmallie
+            size: Theming.fontSizeSmallie
             Layout.alignment: Qt.AlignVCenter
 
             MouseArea {
@@ -350,7 +347,7 @@ Item {
                     }
                 }
 
-                Text {
+                MatusText {
                     text: {
                         if (clipDelegate.modelData.isImage) {
                             if (clipDelegate.hasImage)
@@ -362,8 +359,7 @@ Item {
                     }
                     visible: text.length > 0
                     color: clipDelegate.index === clipList.currentIndex ? Theming.primary : Theming.surfaceOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeNormal
+                    size: Theming.fontSizeNormal
                     elide: Text.ElideRight
                     wrapMode: Text.Wrap
                     maximumLineCount: 2
@@ -430,7 +426,7 @@ Item {
     }
 
     // Empty state label — shown when no history or no search matches.
-    Text {
+    MatusText {
         id: emptyText
 
         anchors.left: parent.left
@@ -441,9 +437,7 @@ Item {
         visible: filteredEntries.length === 0
         text: entries.length === 0 ? "No clipboard history" : "No matches found"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeLarger
+        size: Theming.fontSizeLarger
         horizontalAlignment: Text.AlignHCenter
-        verticalAlignment: Text.AlignVCenter
     }
 }

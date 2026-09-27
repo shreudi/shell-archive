@@ -197,12 +197,10 @@ Item {
             Layout.alignment: Qt.AlignVCenter
         }
 
-        Text {
+        MatusText {
             text: "Calculator"
-            color: Theming.surfaceOn
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeLarger
-            font.variableAxes: Theming.fontAxesMedium
+            size: Theming.fontSizeLarger
+            weight: MatusText.Weight.Medium
             Layout.alignment: Qt.AlignVCenter
         }
 
@@ -258,7 +256,7 @@ Item {
                 Layout.alignment: Qt.AlignVCenter
                 spacing: 0
 
-                Text {
+                MatusText {
                     text: {
                         if (root.expression.length === 0)
                             return "Type a math expression...";
@@ -271,19 +269,17 @@ Item {
                         return "Calculating...";
                     }
                     color: root.hasError ? Theming.error : Theming.surfaceOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeNormal
-                    font.variableAxes: Theming.fontAxesDemiBold
+                    size: Theming.fontSizeNormal
+                    weight: MatusText.Weight.DemiBold
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                 }
 
-                Text {
+                MatusText {
                     text: "Press Enter to copy"
                     visible: !root.busy && !root.hasError && root.rawResult.length > 0
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallie
+                    size: Theming.fontSizeSmallie
                     Layout.fillWidth: true
                 }
             }
