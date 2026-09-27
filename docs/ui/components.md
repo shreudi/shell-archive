@@ -414,7 +414,20 @@ Styled xdg toplevel window (`Components/Overlays/MatusFloatingWindow.qml`) used 
 
 ## 6. Visual (`Components/Visual/`)
 
-### 6.0 `MatusIcon`
+### 6.0 `MatusText`
+Standard text primitive for every UI label. Extends `Text` with Google Sans Flex variable-axis weight handling and shell-wide defaults. Bare `Text` in new UI is a review failure — intentional exceptions (Titan One display digits, TextArea font-passthrough placeholders, icon-as-text) carry a `// matus-text-keep: <reason>` marker so audits can grep them. See [font-rendering.md](font-rendering.md).
+*   **Defaults:** `renderType: NativeRendering`, `verticalAlignment: AlignVCenter`, `font.family: Theming.fontFamily`, `size: Theming.fontSizeSmall`, `color: Theming.surfaceOn`, `linkColor: Theming.primary`.
+*   **Public API:**
+    *   `weight` (`enum Weight`, Default: `Regular`): `Light`(300) / `Regular`(450) / `Medium`(500) / `DemiBold`(550) / `Bold`(700). Resolves `font.variableAxes` for Flex and enum `font.weight` for mono/nerd fonts automatically.
+    *   `size` (alias → `font.pixelSize`): set from `Theming.fontSize*` tokens.
+    *   `axes` (`var`, Default: `null`): raw `variableAxes` override for off-ladder values (e.g. `{ "wght": 900, "wdth": 100 }` hero digits); wins over `weight`.
+    *   `autoNumberFont` (`bool`, Default: `true`): digit-only text (`^\d+$`) drops `wdth` as a numeric-glyph optimization.
+    *   `animateChange` (`bool`, Default: `false`) + `animationDistanceX/Y` (0/6): transform-safe slide+fade when `text` changes.
+*   **Standard `Text` properties still apply:** `font.features: { "tnum": 1 }` for tabular digits, `font.family: Theming.fontFamilyMono` overrides, `elide`, `wrapMode`, `textFormat`, `Layout.*`.
+*   **Scaling/rotating text:** override `renderType: Text.QtRendering` on the instance (font-rendering.md §2).
+*   **Size mapping policy:** call-site sizes map to the nearest `Theming.fontSize*` token within ~12%; display heroes beyond the ladder (36–76px) keep raw `× Theming.fontMultiplier` expressions.
+
+### 6.1 `MatusIcon`
 Material Symbols icon text element with variable-font axes. Extends `Text`. All icons must use `MatusIcon` instead of bare `Text` — see [font-rendering.md](font-rendering.md).
 *   **Properties:**
     *   `fill` (`real`, Default: `0`): 0 = outlined, 1 = filled icon variant.
@@ -422,7 +435,7 @@ Material Symbols icon text element with variable-font axes. Extends `Text`. All 
 *   **Built-in:** Sets `font.family: Theming.fontFamilyIcon`, `font.hintingPreference: Font.PreferNoHinting`, and `font.variableAxes` with `FILL`/`GRAD`/`opsz`/`wght` (opsz tracks pixel size, wght mirrors inherited weight).
 *   **Usage:** Override `text`, `color`, `font.pixelSize`, `Layout.*` as needed. Use `fill: 1` for filled icons.
 
-### 6.1 `RoundCorner`
+### 6.2 `RoundCorner`
 Shape that renders a precise 90-degree quarter circle. Used for hugging panels.
 *   **Properties:**
     *   `corner` (`enum`, Options: `TopLeft`, `TopRight`, `BottomLeft`, `BottomRight`).
@@ -430,17 +443,17 @@ Shape that renders a precise 90-degree quarter circle. Used for hugging panels.
     *   `color` (`color`): Fill color.
 *   **Rule:** Always uses `Shape.CurveRenderer` for anti-aliasing. Do not use `layer.enabled` to clip corners.
 
-### 6.2 `MatusRipple`
+### 6.3 `MatusRipple`
 Shader-driven circular ink ripple overlay.
 *   **Pattern:** Attach as `anchors.fill: parent`, call `triggerRipple(mouse.x, mouse.y)` on click. Uses `Shaders/qsb/ripple.frag.qsb`.
 
-### 6.3 `MatusCircularProgress`
+### 6.4 `MatusCircularProgress`
 Determinate or indeterminate circular progress indicator.
 *   **Features:** Uses anti-aliased SVG arc parsing. Indeterminate mode uses infinite spinning loop. Center slot customizable via `contentItem` alias (or the lighter built-in `iconName` Material Symbol).
 *   **Wavy mode (`type: Type.Wavy`):** Replaces the `Shape` arcs with a GPU procedural fragment shader (`wavyprogress.frag`, SDF arc with a sine-modulated radius — see `Shaders/README.md`). Extra properties: `frequency` (wave count around the ring), `amplitudeMultiplier` (wave depth relative to `thickness`), `phase` (static phase offset), `animated` (gates the looping phase flow). The `revealActive`/`revealDelay` reveal gate plays the wavy sweep the same way. No consumer yet — kept as a library primitive like `MatusProgressIndicator`.
 *   **Open reveal (`revealActive`, Default: `true`):** Slider-style reveal gate — while `false` the sweep holds at 0; flipping `true` sweeps the arc to its value with the fast spatial spring (`Behavior on _sweepAngle`, overshoots in the Expressive scheme), the same reveal `MatusSlider` plays via `revealActive` when its holder popout opens. Pass the holder's `isOpen` to replay the sweep on every open (used by the SystemMonitor rings). **`revealDelay` (`int`, Default: `0`):** ms (scaled by `MatusConfig.animation.speedScale`) the gate waits after `revealActive` flips true before the sweep plays — set it past the hosting popout's open duration so the panel is visibly on screen first (SystemMonitor cards use `200`); `0` gates instantly. Also handles construction-while-open (delayed hosts kick the timer from `Component.onCompleted`).
 
-### 6.4 `MatusLoadingIndicator`
+### 6.5 `MatusLoadingIndicator`
 Linear **indeterminate** loading indicator — the Material Android "disjoint" linear progress (matching MDC-Android's `LinearIndeterminateDisjointAnimatorDelegate`, the same look Caelestia's nexus Wi-Fi page uses). Two `primary` segments sweep left→right with staggered timing over an 1800ms cycle on a `secondaryContainer` track. Used for the Control Center Wi-Fi/Bluetooth scanning state.
 *   **Properties:**
     *   `running` (`bool`, Default: `false`): Gates the master 0→1 progress animation and fades the content out when `false`. Height is a constant `barHeight` slot (the surrounding layout never shifts when scanning starts/stops).
@@ -449,7 +462,7 @@ Linear **indeterminate** loading indicator — the Material Android "disjoint" l
     *   `barHeight` (`real`, Default: `Theming.spacingSm` = 4px): Track/segment height.
 *   **Implementation:** A single `NumberAnimation` drives `_progress` 0→1 (1800ms, linear, looping). Each of the four segment edges (seg1 left/right, seg2 left/right) is computed per-frame from `_progress` via a JS cubic-bezier solver (WebKit `UnitBezier` Newton-Raphson) using the exact MDC constants — durations `[533, 567, 850, 750]`, delays `[1267, 1000, 333, 0]`, curves `[(0.2,0,0.8,1), (0.4,0,1,1), (0.0,0,0.65,1), (0.1,0,0.45,1)]`. This is a pure-QML port (no native plugin). Set `Layout.fillWidth: true` at the use site.
 
-### 6.5 `MatusProgressIndicator`
+### 6.6 `MatusProgressIndicator`
 Determinate M3 linear progress indicator (MDC `LinearProgressIndicator` with `gapSize` + stop indicator): active capsule left, `gapSize` gap, remaining track capsule, second gap, and a round stop dot pinned at the right end. As `progress` grows, the active capsule consumes the track — both gaps and the dot collapse naturally near 1.0 with no special-casing. Currently unused (the notification popup timeout bar that consumed it is disabled); kept as a library primitive.
 *   **Properties:**
     *   `progress` (`real`, Default: `0.0`): 0–1 fill level.
@@ -461,16 +474,16 @@ Determinate M3 linear progress indicator (MDC `LinearProgressIndicator` with `ga
     *   `dotSize` (`real`, Default: `thickness`): Stop dot diameter.
     *   `animate` (`bool`, Default: `true`) / `animationDuration` (`int`, Default: `100`): Linear `Behavior on _progress` smoothing discrete progress steps (e.g. `NotifData`'s 100ms countdown ticks interpolate into a continuous sweep). Set `animate: false` for instant jumps.
 
-### 6.6 `MatusSpinner`
+### 6.7 `MatusSpinner`
 Rotating "sync" icon for loading/scanning states. Inherits from `Text`, so `color`, `font.pixelSize`, `opacity`, and `Layout.*` properties can be overridden directly.
 *   **Properties:**
     *   `running` (`bool`, Default: `true`): Starts/stops the rotation animation.
     *   `speed` (`int`, Default: `1500`): Full rotation duration in ms.
 
-### 6.7 `MatusDivider`
+### 6.8 `MatusDivider`
 Thin visual divider line. A `Rectangle` at `1px` height using `Theming.outlineVariant`. Override `width` or `visible` for special cases. Used between sections in the Control Center and Hub.
 
-### 6.8 `MatusWavyDivider`
+### 6.9 `MatusWavyDivider`
 Sinusoidal flowing divider line rendered by a GPU SDF shader (`wavydivider.frag`): the phase loops continuously so the wave appears to flow along the line (2200 ms cycle, speed-scale aware). Sole consumer: the dashboard weather hero.
 *   **Properties:**
     *   `running` (`bool`, Default: `true`): Gates the phase flow animation.
@@ -479,7 +492,7 @@ Sinusoidal flowing divider line rendered by a GPU SDF shader (`wavydivider.frag`
     *   `thickness` / `amplitude` (Defaults: `2` / `5` × `Theming.paddingMultiplier`): Stroke width and wave height.
     *   `frequency` (`real`, Default: `3.5`): Wave cycles along the line.
 
-### 6.9 `MatusMaskedImage`
+### 6.10 `MatusMaskedImage`
 Image clipped to a rounded shape via a native `ClippingRectangle` (single FBO allocation — replaced the old multi-pass `MultiEffect` mask workaround). Exists because plain `Item` clipping ignores `radius` — aspect-**crop** images bleed past rounded/circular container corners. Use for any cropped image inside a shaped container (notification previews, avatars, thumbnails). Aspect-*fit* images never bleed and don't need it.
 *   **Properties:**
     *   `source` / `sourceSize` / `cache` (aliases to the inner `Image`).
@@ -488,22 +501,22 @@ Image clipped to a rounded shape via a native `ClippingRectangle` (single FBO al
     *   `fallbackIcon` (`string`, Default: `""`): Material Symbol shown centered while the image is absent/loading (`status !== Ready`). Styled by `fallbackIconColor` (Default: `Theming.surfaceOn`), `fallbackIconSize` (Default: `Theming.iconSize`), `fallbackIconFill` (Default: `1`).
 *   **Behavior:** Always `PreserveAspectCrop`, `asynchronous`, `smooth` + `mipmap`. Fill and anchor like a plain `Image`; set `background` via the native `ClippingRectangle` `color` (Default: `"transparent"`).
 
-### 6.10 `MatusConcavedRect`
+### 6.11 `MatusConcavedRect`
 Single-silhouette concave card container (`Components/Visual/MatusConcavedRect.qml`). Composes a `ClippingRectangle` central body with concave `RoundCorner` fillets at connection joints (`TopLeft`, `TopRight`, `BottomLeft`, `BottomRight`).
 *   **Properties:** `color`, `fillets` array, `radius`, `connectLeft` / `connectRight` / `connectTop` / `connectBottom` seam bleed flags.
 *   **Usage:** Used across `BarBackground`, `DrawerBackground`, `DockPreviewBackground`, and `BarPopoutBackground` to seamlessly bridge rectangular cards into edge frame rings or status bars without anti-aliasing seams.
 
-### 6.11 `MatusScrollBar`
+### 6.12 `MatusScrollBar`
 Styled M3 scrollbar indicator (`Components/Visual/MatusScrollBar.qml`) with animated handle fade-in on user scrolling and custom track geometry.
 
-### 6.12 `MatusFadeEffect` (`Components/Visual/`)
+### 6.13 `MatusFadeEffect` (`Components/Visual/`)
 Top and bottom alpha gradient fade shader for scrollable containers. Blends viewport edge boundaries cleanly to transparent, preventing sharp clipping of scrollable list rows.
 *   **Properties:**
     *   `source`: Target Item or Flickable to apply edge fading to.
     *   `topFade` / `bottomFade` (`bool`, Default: `true`): Toggle per-edge fade effects.
     *   `fadeSize` (`real`, Default: `32`): Height of the gradient transition in pixels.
 
-### 6.13 `MatusFadeFlickable` (`Components/Visual/`)
+### 6.14 `MatusFadeFlickable` (`Components/Visual/`)
 Composite wrapper combining `Flickable` with `MatusFadeEffect` and `MatusScrollBar` into an out-of-the-box scrollable container with soft top/bottom edge fading.
 
 ---

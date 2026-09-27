@@ -52,7 +52,8 @@ Agent skills (`.pi/skills/`) provide specialized workflows. Load the relevant sk
 | `docs/architecture/imports-and-vfs.md`      | Adding new modules/directories, fixing "module not installed" errors, or understanding how Quickshell's scanner resolves imports                          |
 | `docs/ui/design-tokens.md`                  | Creating any new UI, altering spacing/padding/radius/colors, or editing theme configuration                                                               |
 | `docs/ui/colours-hierarchy.md`              | Choosing surface colors — the Caelestia-aligned tonal hierarchy (which tier a surface belongs to)                                                         |
-| `docs/ui/components.md`                     | Using or modifying existing shared elements (buttons, sliders, confirm popup, details host)                                                               |
+| `docs/ui/components.md`                     | Using or modifying existing shared elements (text/icon primitives, buttons, sliders, confirm popup, details host)                                        |
+| `docs/ui/font-rendering.md`                 | Adding text or icon elements, choosing weights/axes, or handling scaled/animated text (Native vs Qt rendering)                                          |
 | `docs/ui/motion-and-shapes.md`              | Adding visual transitions, height animations, swipe buffers, or edge curves                                                                               |
 
 ### Research & reference
@@ -93,6 +94,7 @@ Rules:
 ### Core principles
 
 - **Composability over complexity**: Build small, focused pieces that compose at higher levels. Avoid monolithic components that do too much.
+- **MatusText for text, MatusIcon for icons**: Every UI label uses `MatusText` (`Components/Visual/MatusText.qml`) — never a bare `Text`. Every Material Symbols glyph uses `MatusIcon` — never bare text with `fontFamilyIcon`. Intentional bare-`Text` survivors (Titan One display fonts, TextArea font-passthrough placeholders) carry a `// matus-text-keep: <reason>` marker. See `docs/ui/components.md` §6.0 and `docs/ui/font-rendering.md`.
 - **Consistent patterns**: Follow existing conventions for naming, structure, animation, and data flow. When a pattern exists, use it — don't reinvent.
 - **Hardcoded over token-soup**: Use a hardcoded base value times a scaling multiplier (e.g. `40 * Theming.paddingMultiplier`) — easier to read than tokens multiplied and added together. Use `Theming.*`/`MatusMotion.*` tokens when it genuinely makes sense (colors, durations, curves); never hardcode a value without applying the relevant scaling multiplier.
 
@@ -152,6 +154,7 @@ Matushell/
 │       ├── MatusMaskedImage        # Image clipped to a rounded shape (native ClippingRectangle + fallback icon)
 │       ├── MatusScrollBar          # Styled scrollbar
 │       ├── MatusSpinner            # Rotating sync-icon spinner for loading/scanning states
+│       ├── MatusText               # Standard text primitive (variable-axis weights, axes override, animateChange) — use for ALL text
 │       └── RoundCorner             # Quarter-circle corner decorator for panels
 ├── docs/               # Best practices and implementation patterns
 ├── Shaders/            # GLSL fragment shaders (compiled to .qsb)

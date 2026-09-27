@@ -3,7 +3,7 @@
 <!--
 Agent Navigation Card:
 - Domain: Typography Modernization & Global StyledText (MatusText) Migration
-- Status: Active Migration Plan
+- Status: COMPLETED (all phases landed; MatusText is the standard text primitive — see docs/ui/components.md §6.0 and docs/ui/font-rendering.md §6)
 - Primary Component: `Components/Visual/MatusText.qml` (qs.Components.Visual)
 - Primary References: pctrade/end4-pC (`modules/common/widgets/StyledText.qml`, `modules/common/Appearance.qml`)
 - Related Docs: docs/ui/font-rendering.md, docs/ui/design-tokens.md, docs/ui/components.md, docs/constraints/performance.md
@@ -58,6 +58,8 @@ Agent Navigation Card:
 ---
 
 ## 3. Migration Roadmap (Phased Execution)
+
+> **OUTCOME (completed):** ~250 call sites migrated across all phases; 15 intentional bare-`Text` survivors keep-marked (`// matus-text-keep:`) — Titan One display digits (bar Clock, PixelClock, CookieClock), `MatusIcon`, and a whole-group `font:` placeholder in `NoteEditor`. Size policy: call-site sizes map to the nearest `Theming.fontSize*` token within ~12%; display heroes beyond the ladder (36–76px) keep raw `× Theming.fontMultiplier` expressions. The Dashboard popout (`Modules/Bar/Popout/Dashboard/`) was scoped into Phase 2 (missing from the original lists). Known leftover: `HomeClockBak.qml` is unreferenced dead code awaiting deletion.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
