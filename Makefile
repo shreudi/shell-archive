@@ -17,7 +17,7 @@ build:
 	$(GO) build -o bin/matus ./cmd/matus
 
 run: build
-	$(BINARY) run -p .
+	$(BINARY) run -p . -v
 
 fmt:
 	$(GO) fmt ./...
