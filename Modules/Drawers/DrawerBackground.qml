@@ -53,6 +53,8 @@ Item {
         width: pillWidth + 2 * Theming.bulgeSizeSm
         // Float mode keeps full height and slides rigidly; connected mode grows a clip curtain.
         height: root.isFloat ? root.drawerShapeHeight : (root.drawerShapeHeight + Theming.bulgeSizeSm) * root.drawerRevealProgress
+        // Bezel mode renders the connected silhouette opaque; float stays user-faded
+        opacity: root.isFloat ? MatusConfig.appearance.baseTransparency : Theming.connectedSurfaceOpacity
         anchors.bottom: parent.bottom
         // 1px overlap only in connected mode to fuse with the frame ring/edge
         anchors.bottomMargin: root.isFloat ? root.frameInset : root.frameInset - 1
@@ -87,7 +89,7 @@ Item {
             MatusConcavedRect {
                 visible: !root.isFloat
                 anchors.fill: parent
-                color: Theming.surface
+                color: Theming.connectedSurface
                 connectBottom: true
                 connectLeft: true
                 connectRight: true

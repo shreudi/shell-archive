@@ -25,7 +25,7 @@ Item {
 
     anchors.fill: parent
     visible: opacity > 0.01
-    opacity: previewVisible ? 1 : 0
+    opacity: (root.previewVisible ? 1 : 0) * (root.isFloat ? MatusConfig.appearance.baseTransparency : Theming.connectedSurfaceOpacity)
 
     Behavior on opacity {
         MatusAnim {
@@ -63,7 +63,7 @@ Item {
         // Connected-mode card (single Clipping Rect body + RoundCorners)
         MatusConcavedRect {
             anchors.fill: parent
-            color: Theming.surface
+            color: Theming.connectedSurface
             connectBottom: true
             connectLeft: true
             connectRight: true

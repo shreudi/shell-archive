@@ -45,6 +45,20 @@ HubPageBase {
         }
     }
 
+    MatusToggleRow {
+        first: false
+        last: false
+        iconName: "fullscreen"
+        title: "Bezel mode"
+        subtitle: "Connected bar, drawer, and popout silhouettes render as pure black bezel shadow"
+        active: MatusConfig.appearance.bezelMode
+        checked: MatusConfig.appearance.bezelMode
+        onToggled: {
+            MatusConfig.appearance.bezelMode = !MatusConfig.appearance.bezelMode;
+            MatusLogger.log("Set", "Bezel mode: " + MatusConfig.appearance.bezelMode);
+        }
+    }
+
     MatusConnectedRow {
         first: false
         last: !cornerRadiusSlider.visible

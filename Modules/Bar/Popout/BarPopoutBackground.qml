@@ -19,6 +19,7 @@ Item {
     // Clip so the rounded corners also clip during the close animation
     clip: true
     visible: hasOverlay
+    opacity: (root.activeOverlay !== null && root.activeOverlay.isConnected) ? Theming.connectedSurfaceOpacity : MatusConfig.appearance.baseTransparency
     x: hasOverlay ? activeOverlay.bgX : 0
     y: hasOverlay ? activeOverlay.bgY : 0
     width: hasOverlay ? activeOverlay.bgWidth : 0
@@ -52,7 +53,7 @@ Item {
 
         MatusConcavedRect {
             anchors.fill: parent
-            color: Theming.surface
+            color: Theming.connectedSurface
             connectTop: true
             connectLeft: connectedBg.flareLeft
             connectRight: connectedBg.flareRight
@@ -95,7 +96,7 @@ Item {
             height: connectedBg.filletSize
             implicitSize: connectedBg.filletSize
             corner: RoundCorner.CornerEnum.TopLeft
-            color: Theming.surface
+            color: Theming.connectedSurface
         }
 
         // Extra concave corner for Hugging mode: bottom-right corner when anchored to right section
@@ -107,7 +108,7 @@ Item {
             height: connectedBg.filletSize
             implicitSize: connectedBg.filletSize
             corner: RoundCorner.CornerEnum.TopRight
-            color: Theming.surface
+            color: Theming.connectedSurface
         }
     }
 }
