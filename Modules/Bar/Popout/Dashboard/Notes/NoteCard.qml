@@ -6,8 +6,10 @@ import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Bar.Components
 
-// Expressive sticky-note card: colorful accent badge/strip, rich typography,
-// smooth hover lift, integrated date badge and quick reorder/delete actions.
+// Expressive sticky-note card, M3 style: a fully tonal container tinted by
+// the note colour (pinned cards sit one tier up), a hover/press state layer
+// + ripple instead of recolouring, and a stable layout where every glyph
+// keeps its slot — idle controls just dim, card hover brightens them.
 Rectangle {
     id: root
 
@@ -18,6 +20,7 @@ Rectangle {
     readonly property bool hasBody: note !== null && note.body !== ""
     readonly property bool tinted: note !== null && note.color !== ""
     readonly property color tintColor: tinted ? Qt.color(note.color) : Theming.primary
+    readonly property real stateOpacity: cardMa.containsPress ? Theming.opacityPress : hover.hovered ? Theming.opacityHover : 0
 
     signal openRequested(string id)
     signal pinRequested(string id)
@@ -26,7 +29,7 @@ Rectangle {
 
     implicitHeight: cardColumn.implicitHeight + Theming.panelPadding * 2
     radius: Theming.radiusMd
-    color: root.tinted ? Theming.withAlpha(root.tintColor, hover.hovered ? 0.28 : 0.18) : (hover.hovered ? Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency))
+    color: root.tinted ? Theming.withAlpha(root.tintColor, root.note.pinned ? 0.28 : 0.18) : Theming.withAlpha(root.note.pinned ? Theming.surfaceContainerHighest : Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
 
     Behavior on color {
         MatusColorAnim {
@@ -34,26 +37,37 @@ Rectangle {
         }
     }
 
+    // Hover/press state layer — container tone never changes on hover
+    Rectangle {
+        anchors.fill: parent
+        radius: parent.radius
+        color: Theming.withAlpha(Theming.surfaceOn, root.stateOpacity)
+
+        Behavior on color {
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
+    }
+
+    MatusRipple {
+        id: cardRipple
+
+        anchors.fill: parent
+        cornerRadius: root.radius
+    }
+
     HoverHandler {
         id: hover
     }
 
     MouseArea {
+        id: cardMa
+
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
+        onPressed: mouse => cardRipple.triggerRipple(mouse.x, mouse.y)
         onClicked: root.openRequested(root.note.id)
-    }
-
-    // Colored accent pill on top-left edge
-    Rectangle {
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.leftMargin: Theming.panelPadding
-        width: Math.round(36 * Theming.paddingMultiplier)
-        height: Math.round(4 * Theming.paddingMultiplier)
-        radius: height / 2
-        color: root.tintColor
-        opacity: root.tinted ? 0.9 : 0.4
     }
 
     Column {
@@ -63,10 +77,11 @@ Rectangle {
         anchors.margins: Theming.panelPadding
         spacing: Theming.spacingSm
 
-        // Title + Pin/Delete button header
+        // Header: title + pin toggle (filled + tinted when pinned, always
+        // in the same slot so nothing shifts between states)
         Item {
             width: parent.width
-            height: Math.max(titleText.implicitHeight, deleteBtn.implicitHeight)
+            height: Math.max(titleText.implicitHeight, pinBtn.height)
 
             MatusText {
                 id: titleText
@@ -85,36 +100,14 @@ Rectangle {
             CardGlyph {
                 id: pinBtn
 
-                anchors.right: deleteBtn.left
-                anchors.rightMargin: Theming.spacingSm
+                anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 glyph: "push_pin"
                 glyphFill: root.note.pinned ? 1 : 0
-                glyphColor: root.note.pinned ? Theming.primary : Theming.surfaceOn
-                // Pinned cards keep their pin visible; unpinned reveal it on hover
-                opacity: root.note.pinned ? 0.9 : (hover.hovered ? 0.85 : 0.0)
-                visible: opacity > 0.01
-                enabled: root.note.pinned || hover.hovered
+                glyphColor: root.note.pinned ? (root.tinted ? root.tintColor : Theming.primary) : Theming.surfaceOn
+                // Pinned stays prominent; unpinned rests dimmed as affordance
+                opacity: root.note.pinned ? 1.0 : Theming.opacityHint
                 onClicked: root.pinRequested(root.note.id)
-
-                Behavior on opacity {
-                    MatusAnim {
-                        type: MatusAnim.FastEffects
-                    }
-                }
-            }
-
-            CardGlyph {
-                id: deleteBtn
-
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                glyph: "close"
-                glyphColor: Theming.error
-                opacity: hover.hovered ? 0.85 : 0.0
-                visible: opacity > 0.01
-                enabled: hover.hovered
-                onClicked: root.removeRequested(root.note.id)
 
                 Behavior on opacity {
                     MatusAnim {
@@ -138,7 +131,8 @@ Rectangle {
             lineHeight: 1.2
         }
 
-        // Footer: Date pill badge + Reorder arrows
+        // Footer: date pill left, reorder/delete cluster right — cluster
+        // always occupies its space, dimming to rest and brightening on hover
         Item {
             width: parent.width
             height: Math.round(22 * Theming.paddingMultiplier)
@@ -176,18 +170,15 @@ Rectangle {
                 }
             }
 
-            // Reorder arrows
             Row {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 2
-                opacity: hover.hovered ? 1.0 : 0.35
+                opacity: hover.hovered ? 1.0 : Theming.opacityHint
 
                 Behavior on opacity {
-                    NumberAnimation {
-                        duration: MatusMotion.durationFastEffects
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveFastEffects
+                    MatusAnim {
+                        type: MatusAnim.FastEffects
                     }
                 }
 
@@ -201,6 +192,12 @@ Rectangle {
                     glyph: "chevron_right"
                     glyphColor: Theming.surfaceOn
                     onClicked: root.moveRequested(root.note.id, 1)
+                }
+
+                CardGlyph {
+                    glyph: "close"
+                    glyphColor: Theming.error
+                    onClicked: root.removeRequested(root.note.id)
                 }
             }
         }

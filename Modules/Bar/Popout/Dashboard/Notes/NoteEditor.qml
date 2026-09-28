@@ -104,7 +104,7 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             radius: Theming.radiusSm
-            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+            color: "transparent"
             border.color: bodyArea.activeFocus ? Theming.primary : Theming.outlineVariant
             border.width: bodyArea.activeFocus ? Math.max(1, Math.round(2 * Theming.paddingMultiplier)) : Math.max(1, Math.round(1 * Theming.paddingMultiplier))
 
