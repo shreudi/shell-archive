@@ -16,6 +16,7 @@ Item {
     readonly property real cornerRadius: Theming.bulgeSizeSm
     // Float card when styled as float, or connected concaved card when styled as connected
     readonly property bool isFloat: MatusConfig.dock.previewMode === "float"
+    readonly property bool dockConnected: MatusConfig.dock.mode === "connected"
 
     // --- Contract Mappings ---
     readonly property real contentX: drawers ? drawers.previewBgX : 0
@@ -25,7 +26,7 @@ Item {
 
     anchors.fill: parent
     visible: opacity > 0.01
-    opacity: (root.previewVisible ? 1 : 0) * (root.isFloat ? MatusConfig.appearance.baseTransparency : Theming.connectedSurfaceOpacity)
+    opacity: (root.previewVisible ? 1 : 0) * ((root.isFloat || !root.dockConnected) ? MatusConfig.appearance.baseTransparency : Theming.connectedSurfaceOpacity)
 
     Behavior on opacity {
         MatusAnim {
@@ -63,7 +64,7 @@ Item {
         // Connected-mode card (single Clipping Rect body + RoundCorners)
         MatusConcavedRect {
             anchors.fill: parent
-            color: Theming.connectedSurface
+            color: root.dockConnected ? Theming.connectedSurface : Theming.surface
             connectBottom: true
             connectLeft: true
             connectRight: true

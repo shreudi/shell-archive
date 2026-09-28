@@ -15,11 +15,12 @@ Item {
     // Popouts only load on the primary screen (overlaysLoader gate);
     readonly property var activeOverlay: MatusOverlays.activeOverlay
     readonly property bool hasOverlay: activeOverlay !== null && root.hasBar
+    readonly property bool barConnected: MatusConfig.bar.mode === "connected"
 
     // Clip so the rounded corners also clip during the close animation
     clip: true
     visible: hasOverlay
-    opacity: (root.activeOverlay !== null && root.activeOverlay.isConnected) ? Theming.connectedSurfaceOpacity : MatusConfig.appearance.baseTransparency
+    opacity: (root.activeOverlay !== null && root.activeOverlay.isConnected && root.barConnected) ? Theming.connectedSurfaceOpacity : MatusConfig.appearance.baseTransparency
     x: hasOverlay ? activeOverlay.bgX : 0
     y: hasOverlay ? activeOverlay.bgY : 0
     width: hasOverlay ? activeOverlay.bgWidth : 0
@@ -53,7 +54,7 @@ Item {
 
         MatusConcavedRect {
             anchors.fill: parent
-            color: Theming.connectedSurface
+            color: root.barConnected ? Theming.connectedSurface : Theming.surface
             connectTop: true
             connectLeft: connectedBg.flareLeft
             connectRight: connectedBg.flareRight
@@ -96,7 +97,7 @@ Item {
             height: connectedBg.filletSize
             implicitSize: connectedBg.filletSize
             corner: RoundCorner.CornerEnum.TopLeft
-            color: Theming.connectedSurface
+            color: root.barConnected ? Theming.connectedSurface : Theming.surface
         }
 
         // Extra concave corner for Hugging mode: bottom-right corner when anchored to right section
@@ -108,7 +109,7 @@ Item {
             height: connectedBg.filletSize
             implicitSize: connectedBg.filletSize
             corner: RoundCorner.CornerEnum.TopRight
-            color: Theming.connectedSurface
+            color: root.barConnected ? Theming.connectedSurface : Theming.surface
         }
     }
 }
