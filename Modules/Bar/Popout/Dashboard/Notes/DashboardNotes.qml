@@ -177,11 +177,11 @@ Item {
                     }
 
                     // Note card flow — stays hidden while the card width animates
-                    // (exit edit) so the 1↔2 column reflow happens invisibly; the
-                    // reveal below plays once the geometry has settled
+                    // (exit edit) so the 1↔2 column reflow happens invisibly; it
+                    // crossfades back once the geometry has settled
                     ViewStage {
                         anchors.fill: parent
-                        active: root.currentNote === null && MatusNotesService.notes.length > 0
+                        active: root.currentNote === null && MatusNotesService.notes.length > 0 && !cardWidthAnim.running
 
                         Flickable {
                             id: noteFlickable
@@ -195,8 +195,7 @@ Item {
                             contentWidth: width
                             contentHeight: noteFlow.implicitHeight
 
-                            // Focus catcher — clicks on empty card space drop input focus
-                            // (Flickable grab blocks ancestor handlers, see components.md §4.2)
+                            // Focus catcher
                             MouseArea {
                                 anchors.fill: parent
                                 onClicked: noteFlickable.forceActiveFocus()
@@ -207,6 +206,16 @@ Item {
 
                                 width: noteFlickable.width
                                 spacing: Theming.spacing
+
+                                // Glide cards into place when a sibling is added/removed
+                                move: Transition {
+                                    NumberAnimation {
+                                        properties: "x,y"
+                                        duration: MatusMotion.durationMedium2
+                                        easing.type: Easing.BezierSpline
+                                        easing.bezierCurve: MatusMotion.curveStandard
+                                    }
+                                }
 
                                 Repeater {
                                     // ScriptModel diffs the array reassignment so
@@ -230,9 +239,12 @@ Item {
                                         onRemoveRequested: id => MatusNotesService.removeNote(id)
                                         onMoveRequested: (id, offset) => MatusNotesService.moveNote(id, offset)
 
+                                        // Staggered entrance on popout open only —
+                                        // editor exits crossfade the whole stage
+                                        // instead of replaying every card
                                         RevealAnim {
                                             target: noteDelegate
-                                            trigger: root.isOpen && !root.editing && !cardWidthAnim.running
+                                            trigger: root.isOpen
                                         }
                                     }
                                 }

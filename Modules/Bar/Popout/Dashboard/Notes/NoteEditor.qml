@@ -93,8 +93,6 @@ Item {
                 onTextEdited: root.markDirty()
                 onAccepted: bodyArea.forceActiveFocus()
                 onTabPressed: event => bodyArea.forceActiveFocus()
-                // BackTab stays put — backwards from the title means leaving
-                // the editor, which is not what cycling expects
                 onBacktabPressed: event => event.accepted = true
             }
         }
@@ -156,8 +154,6 @@ Item {
                     Keys.onBacktabPressed: event => titleInput.forceActiveFocus()
                     onTextChanged: root.markDirty()
 
-                    // matus-text-keep: mirrors the TextArea font via whole-group `font:` passthrough —
-                    // must pixel-match the editor text; MatusText's internal font bindings would fight the group assignment.
                     Text {
                         anchors.top: parent.top
                         anchors.left: parent.left

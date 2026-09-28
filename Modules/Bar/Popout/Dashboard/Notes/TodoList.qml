@@ -356,11 +356,11 @@ Rectangle {
                 }
             }
 
-            // Action icons cluster: Up, Down, Delete (smoothly reveals on row hover)
+            // Action icons cluster: Up, Down, Delete (fades in on row hover;
+            // space is always reserved so hovering never reflows the text)
             RowLayout {
                 spacing: 2
                 opacity: rowHover.hovered ? 1.0 : 0.0
-                visible: opacity > 0.01
                 enabled: rowHover.hovered
 
                 Behavior on opacity {
