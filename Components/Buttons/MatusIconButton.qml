@@ -10,6 +10,8 @@ Rectangle {
 
     // --- Public API ---
     property string iconName: ""
+    // Variable-font fill axis for the icon (0 outlined → 1 filled)
+    property real iconFill: 0
     property bool active: false
     property int restShape: MaterialShape.Shape.Circle
     property int morphShape: MaterialShape.Shape.Cookie9Sided
@@ -140,6 +142,7 @@ Rectangle {
         width: parent.width
         height: parent.height
         text: root.iconName
+        fill: root.iconFill
         color: root.flat ? (root.active ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)) : root.active ? Theming.primaryOn : (root.showCookie ? (root.customIcon !== null ? root.customIcon : (root.customBgColor === null && root.customHover === null ? Theming.primaryContainerOn : root.iconColor)) : root.iconColor)
         font.pixelSize: root.iconSize
         horizontalAlignment: Text.AlignHCenter

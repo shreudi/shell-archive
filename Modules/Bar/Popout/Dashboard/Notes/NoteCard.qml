@@ -20,6 +20,7 @@ Rectangle {
     readonly property color tintColor: tinted ? Qt.color(note.color) : Theming.primary
 
     signal openRequested(string id)
+    signal pinRequested(string id)
     signal removeRequested(string id)
     signal moveRequested(string id, int offset)
 
@@ -62,7 +63,7 @@ Rectangle {
         anchors.margins: Theming.panelPadding
         spacing: Theming.spacingSm
 
-        // Title + Delete button header
+        // Title + Pin/Delete button header
         Item {
             width: parent.width
             height: Math.max(titleText.implicitHeight, deleteBtn.implicitHeight)
@@ -71,7 +72,7 @@ Rectangle {
                 id: titleText
 
                 anchors.left: parent.left
-                anchors.right: deleteBtn.left
+                anchors.right: pinBtn.left
                 anchors.rightMargin: Theming.spacingSm
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.note.title !== "" ? root.note.title : "Untitled"
@@ -79,6 +80,28 @@ Rectangle {
                 weight: MatusText.Weight.DemiBold
                 renderType: Text.QtRendering
                 elide: Text.ElideRight
+            }
+
+            CardGlyph {
+                id: pinBtn
+
+                anchors.right: deleteBtn.left
+                anchors.rightMargin: Theming.spacingSm
+                anchors.verticalCenter: parent.verticalCenter
+                glyph: "push_pin"
+                glyphFill: root.note.pinned ? 1 : 0
+                glyphColor: root.note.pinned ? Theming.primary : Theming.surfaceOn
+                // Pinned cards keep their pin visible; unpinned reveal it on hover
+                opacity: root.note.pinned ? 0.9 : (hover.hovered ? 0.85 : 0.0)
+                visible: opacity > 0.01
+                enabled: root.note.pinned || hover.hovered
+                onClicked: root.pinRequested(root.note.id)
+
+                Behavior on opacity {
+                    MatusAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
             }
 
             CardGlyph {
@@ -186,6 +209,7 @@ Rectangle {
     component CardGlyph: Item {
         property string glyph
         property color glyphColor
+        property real glyphFill: 0
 
         signal clicked
 
@@ -217,6 +241,7 @@ Rectangle {
             anchors.centerIn: parent
             text: parent.glyph
             color: parent.glyphColor
+            fill: parent.glyphFill
             font.pixelSize: Math.round(14 * Theming.fontMultiplier)
         }
     }
