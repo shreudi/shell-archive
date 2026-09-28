@@ -105,7 +105,7 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     radius: width / 2
-                    color: Theming.withAlpha(MatusPomodoroService.mode === 0 ? Theming.primaryContainer : Theming.tertiaryContainer, 0.4)
+                    color: Theming.withAlpha(MatusPomodoroService.mode === 0 ? Theming.primaryContainer : Theming.tertiaryContainer)
 
                     Behavior on color {
                         MatusColorAnim {
@@ -199,10 +199,10 @@ Item {
                 morphShape: MaterialShape.Shape.Cookie9Sided
                 engage: MatusIconButton.Engage.Morph
                 iconName: MatusPomodoroService.active ? "stop" : "restart_alt"
-                customBgColor: Theming.tertiaryContainer
-                customHover: Theming.tertiary
-                iconColor: Theming.tertiaryContainerOn
-                customIcon: Theming.tertiaryOn
+                customBgColor: MatusPomodoroService.mode === 0 ? Theming.tertiaryContainer : Theming.primaryContainer
+                customHover: MatusPomodoroService.mode === 0 ? Theming.tertiary : Theming.primary
+                iconColor: MatusPomodoroService.mode === 0 ? Theming.tertiaryContainerOn : Theming.primaryContainerOn
+                customIcon: MatusPomodoroService.mode === 0 ? Theming.tertiaryOn : Theming.primaryOn
                 z: 2
                 onClicked: {
                     if (MatusPomodoroService.active)
@@ -234,9 +234,9 @@ Item {
                 engage: MatusIconButton.Engage.Morph
                 iconName: MatusPomodoroService.active ? "pause" : "play_arrow"
                 active: MatusPomodoroService.active
-                customBgColor: MatusPomodoroService.active ? Theming.primary : Theming.primaryContainer
+                customBgColor: MatusPomodoroService.active ? Theming.primary : Theming.secondaryContainer
                 customHover: Theming.primary
-                iconColor: MatusPomodoroService.active ? Theming.primaryOn : Theming.primaryContainerOn
+                iconColor: MatusPomodoroService.active ? Theming.primaryOn : Theming.secondaryContainerOn
                 customIcon: Theming.primaryOn
                 z: 2
                 onClicked: {

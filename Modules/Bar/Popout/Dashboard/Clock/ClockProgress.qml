@@ -127,7 +127,7 @@ ColumnLayout {
             Layout.preferredWidth: Math.round(84 * Theming.paddingMultiplier)
             Layout.fillHeight: true
             radius: Theming.radiusPill
-            color: Theming.withAlpha(Theming.primaryContainer, MatusConfig.appearance.layerTransparency)
+            color: Theming.primaryContainer
 
             ColumnLayout {
                 id: pillReadout
