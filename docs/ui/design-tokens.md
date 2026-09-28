@@ -148,6 +148,8 @@ All raw JSON color keys from the internal palette file are exposed as `Theming.*
 *   `outline`, `outlineVariant`
 *   `error`, `errorOn`, `errorContainer`, `errorContainerOn`
 *   `scrim`, `shadow`, `background`, `backgroundOn`
+*   `connectedSurface` (config-derived, not matugen): Silhouette color of connected chrome (frame ring, waterdrop/hugging bar, connected drawer/popouts/dock previews). Bezel mode (`MatusConfig.appearance.bezelMode`) renders it as opaque `#000000` matching the screen bezel; otherwise the themed `surface`.
+*   `connectedSurfaceOpacity` (config-derived): Matching Item opacity for connected chrome — equals `baseTransparency`, forced to `1` in bezel mode so silhouettes stay opaque. Kept as Item opacity (not color alpha) so Hyprland blur/ignore_alpha rules keep working. Applied per chrome container in `ShellBackgrounds`/background files.
 
 ### 4.1 Fixed Opacities
 *   `opacityHover` (0.08): Mouse hover tint.

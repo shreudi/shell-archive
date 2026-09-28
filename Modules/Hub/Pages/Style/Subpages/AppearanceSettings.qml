@@ -45,6 +45,20 @@ HubPageBase {
         }
     }
 
+    MatusToggleRow {
+        first: false
+        last: false
+        iconName: "fullscreen"
+        title: "Bezel mode"
+        subtitle: "Connected frame ring, bar, drawer, popouts, and dock previews render as pure black bezel"
+        active: MatusConfig.appearance.bezelMode
+        checked: MatusConfig.appearance.bezelMode
+        onToggled: {
+            MatusConfig.appearance.bezelMode = !MatusConfig.appearance.bezelMode;
+            MatusLogger.log("Set", "Bezel mode: " + MatusConfig.appearance.bezelMode);
+        }
+    }
+
     MatusConnectedRow {
         first: false
         last: !cornerRadiusSlider.visible

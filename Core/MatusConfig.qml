@@ -245,6 +245,7 @@ Item {
                 property bool dndEnabled: false
                 property bool blurEnabled: false
                 property bool shadowsEnabled: true
+                property bool bezelMode: false
                 property bool notifFullscreenPopups: false
                 property bool showCriticalAlways: true
                 property int screenCornerMode: 2

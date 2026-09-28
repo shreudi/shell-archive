@@ -90,6 +90,16 @@ Item {
     // layer transparency like every other bar layer.
     readonly property color barGroupColor: resolveBarGroupColor(MatusConfig.bar.groupColor)
 
+    // Connected sillhoute MatusConcavedRect (waterdrop bar, connected drawer, connected
+    // popouts, connected dock previews). Bezel mode renders it as opaque black
+    // matching the screen bezel otherwise the themed surface.
+    readonly property color connectedSurface: MatusConfig.appearance.bezelMode ? "#000000" : surface
+
+    // Matching Item opacity for connected chrome — bezel mode ignores the user's
+    // base transparency so the silhouette stays an opaque bezel shadow. Kept as
+    // opacity (not color alpha) so Hyprland blur/ignore_alpha rules keep working.
+    readonly property real connectedSurfaceOpacity: MatusConfig.appearance.bezelMode ? 1 : MatusConfig.appearance.baseTransparency
+
     // --- Public API: Typography ---
 
     readonly property string fontFamily: flexLoader.name

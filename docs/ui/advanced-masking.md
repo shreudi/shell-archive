@@ -27,13 +27,13 @@ Used by the unified shell background (`shellBackground` in `Modules/UnifiedShell
 1. **Draw all shapes fully opaque** (`Theming.surfaceContainer` / `Theming.surface`). Never `Theming.withAlpha` on the shapes themselves — semi-transparent edges destroy the anti-aliasing gradient when the FBO is later composited (see `gotchas.md`).
 2. **Group them under one `Item` with `layer.enabled: true`.** This flattens every child shape into a single FBO, eliminating double-blend seams at shared edges in one GPU pass.
 3. **Apply a shadow-only `MultiEffect` as `layer.effect`** — no `maskEnabled`, no `maskSource`. The flattened FBO's own alpha silhouette is what the shadow is cast from.
-4. **Apply `opacity: MatusConfig.baseTransparency` to the grouped `Item`** (the parent), *not* to the individual shapes. Because `layer.enabled` captures the scene *before* parent opacity, the FBO holds the opaque 1.0-alpha shapes; Qt then fades the already-shadowed composite as one unit. This is what keeps anti-aliased edges clean under Hyprland blur.
+4. **Apply the user fade per chrome container** — *not* one parent fade and *not* to the individual shapes. Each hosted background that owns visuals (`frameFill`, bar/drawer/popout/dock-preview backgrounds) binds its own `opacity` (`Theming.connectedSurfaceOpacity`, which resolves to `baseTransparency`, or `1` in bezel mode), while the shapes inside stay fully opaque. Each container's layer still captures 1.0-alpha shapes, so masks and shadows stay clean. Bezel mode is why the fade must be per container: connected chrome goes opaque inside the FBO while float chrome keeps the user fade. (Known cost: ~1px denser alpha where containers overlap at junctions when `baseTransparency` < 1.)
 
 ```qml
 Item {
     id: shellBackground
 
-    opacity: MatusConfig.baseTransparency   // ← fade the whole composite, AFTER the FBO capture
+    // No parent opacity — each hosted background applies the user fade itself (step 4)
     anchors.fill: parent
     layer.enabled: true
     layer.smooth: true
@@ -47,8 +47,8 @@ Item {
     }
 
     // Opaque shapes only — the frame ring fill, bar backgrounds, dock body, MatusConcavedRect shapes, RoundCorner swoops.
-    Rectangle { color: Theming.surfaceContainer; /* ... */ }
-    MatusConcavedRect { color: Theming.surface; /* ... */ }
+    Rectangle { color: Theming.surfaceContainer; opacity: Theming.connectedSurfaceOpacity; /* ... */ }
+    MatusConcavedRect { color: Theming.surface; opacity: MatusConfig.appearance.baseTransparency; /* ... */ }
 }
 ```
 

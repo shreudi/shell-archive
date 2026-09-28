@@ -16,6 +16,11 @@ Item {
     readonly property real cornerRadius: Theming.bulgeSizeSm
     // Float card when styled as float, or connected concaved card when styled as connected
     readonly property bool isFloat: MatusConfig.dock.previewMode === "float"
+    readonly property bool dockConnected: MatusConfig.dock.mode === "connected"
+    // Float or float-styled previews keep the user fade; only a truly connected preview goes bezel-opaque
+    readonly property real chromeOpacity: (root.isFloat || !root.dockConnected) ? MatusConfig.appearance.baseTransparency : Theming.connectedSurfaceOpacity
+    // Chrome color follows the dock: bezel black only when the dock itself is connected
+    readonly property color chromeColor: root.dockConnected ? Theming.connectedSurface : Theming.surface
 
     // --- Contract Mappings ---
     readonly property real contentX: drawers ? drawers.previewBgX : 0
@@ -25,7 +30,7 @@ Item {
 
     anchors.fill: parent
     visible: opacity > 0.01
-    opacity: previewVisible ? 1 : 0
+    opacity: (root.previewVisible ? 1 : 0) * root.chromeOpacity
 
     Behavior on opacity {
         MatusAnim {
@@ -63,7 +68,7 @@ Item {
         // Connected-mode card (single Clipping Rect body + RoundCorners)
         MatusConcavedRect {
             anchors.fill: parent
-            color: Theming.surface
+            color: root.chromeColor
             connectBottom: true
             connectLeft: true
             connectRight: true

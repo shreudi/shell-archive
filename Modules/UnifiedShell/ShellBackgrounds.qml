@@ -84,7 +84,6 @@ Item {
     Item {
         id: shellBackground
 
-        opacity: MatusConfig.appearance.baseTransparency
         anchors.fill: parent
         layer.enabled: true
         layer.smooth: true
@@ -102,7 +101,8 @@ Item {
             id: frameFill
 
             anchors.fill: parent
-            color: Theming.surface
+            color: Theming.connectedSurface
+            opacity: Theming.connectedSurfaceOpacity
             visible: root.frameRingVisible
             layer.enabled: true
 

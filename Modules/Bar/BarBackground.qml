@@ -46,6 +46,7 @@ Item {
         id: floatBarBg
 
         visible: root.hasBar && root.isFloatFree
+        opacity: MatusConfig.appearance.baseTransparency
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         anchors.topMargin: root.barInset + root.barTopPad
@@ -68,6 +69,7 @@ Item {
         id: isolatedBarBg
 
         visible: root.hasBar && root.isFloatIsolated
+        opacity: MatusConfig.appearance.baseTransparency
         anchors.fill: parent
 
         transform: Translate {
@@ -123,6 +125,7 @@ Item {
         id: waterdropBarBgContainer
 
         visible: root.hasBar && root.isWaterdrop
+        opacity: Theming.connectedSurfaceOpacity
         anchors.fill: parent
 
         Item {
@@ -143,7 +146,7 @@ Item {
             MatusConcavedRect {
                 width: parent.width
                 height: root.barContentHeight
-                color: root.barColor
+                color: Theming.connectedSurface
                 connectTop: true
                 connectLeft: true
                 connectRight: true
@@ -175,6 +178,7 @@ Item {
         id: huggingBarBg
 
         visible: root.hasBar && root.isHugging && !root.frameRingVisible
+        opacity: Theming.connectedSurfaceOpacity
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
@@ -189,7 +193,7 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            color: root.barColor
+            color: Theming.connectedSurface
         }
     }
 }

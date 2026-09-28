@@ -15,10 +15,14 @@ Item {
     // Popouts only load on the primary screen (overlaysLoader gate);
     readonly property var activeOverlay: MatusOverlays.activeOverlay
     readonly property bool hasOverlay: activeOverlay !== null && root.hasBar
+    readonly property bool barConnected: MatusConfig.bar.mode === "connected"
+    // Chrome fade follows the bar: bezel-opaque only when the bar itself is connected
+    readonly property real chromeOpacity: (root.hasOverlay && root.activeOverlay.isConnected && root.barConnected) ? Theming.connectedSurfaceOpacity : MatusConfig.appearance.baseTransparency
 
     // Clip so the rounded corners also clip during the close animation
     clip: true
     visible: hasOverlay
+    opacity: root.chromeOpacity
     x: hasOverlay ? activeOverlay.bgX : 0
     y: hasOverlay ? activeOverlay.bgY : 0
     width: hasOverlay ? activeOverlay.bgWidth : 0
@@ -46,13 +50,15 @@ Item {
         // Height eaten by the hugging-mode outer bottom corner as it grows in
         readonly property real bottomInset: popout ? popout.bottomCornerSize * popout.contentSpatialProgress : 0
         readonly property real bodyHeight: Math.max(0, connectedBg.height - connectedBg.bottomInset)
+        // Chrome follows the bar: bezel black only when the bar itself is connected
+        readonly property color chromeColor: root.barConnected ? Theming.connectedSurface : Theming.surface
 
         visible: root.hasOverlay && root.activeOverlay.isConnected
         anchors.fill: parent
 
         MatusConcavedRect {
             anchors.fill: parent
-            color: Theming.surface
+            color: connectedBg.chromeColor
             connectTop: true
             connectLeft: connectedBg.flareLeft
             connectRight: connectedBg.flareRight
@@ -95,7 +101,7 @@ Item {
             height: connectedBg.filletSize
             implicitSize: connectedBg.filletSize
             corner: RoundCorner.CornerEnum.TopLeft
-            color: Theming.surface
+            color: connectedBg.chromeColor
         }
 
         // Extra concave corner for Hugging mode: bottom-right corner when anchored to right section
@@ -107,7 +113,7 @@ Item {
             height: connectedBg.filletSize
             implicitSize: connectedBg.filletSize
             corner: RoundCorner.CornerEnum.TopRight
-            color: Theming.surface
+            color: connectedBg.chromeColor
         }
     }
 }
