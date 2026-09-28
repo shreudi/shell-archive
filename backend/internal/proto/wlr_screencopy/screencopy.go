@@ -60,6 +60,11 @@ func NewZwlrScreencopyManagerV1(ctx *client.Context) *ZwlrScreencopyManagerV1 {
 //	overlayCursor: composite cursor onto the frame
 func (i *ZwlrScreencopyManagerV1) CaptureOutput(overlayCursor int32, output *client.Output) (*ZwlrScreencopyFrameV1, error) {
 	frame := NewZwlrScreencopyFrameV1(i.Context())
+	return frame, i.CaptureOutputWithProxy(frame, overlayCursor, output)
+}
+
+// CaptureOutputWithProxy : capture an output, using pre-created proxies
+func (i *ZwlrScreencopyManagerV1) CaptureOutputWithProxy(frame *ZwlrScreencopyFrameV1, overlayCursor int32, output *client.Output) error {
 	const opcode = 0
 	const _reqBufLen = 8 + 4 + 4 + 4
 	var _reqBuf [_reqBufLen]byte
@@ -75,7 +80,7 @@ func (i *ZwlrScreencopyManagerV1) CaptureOutput(overlayCursor int32, output *cli
 	client.PutUint32(_reqBuf[l:l+4], output.ID())
 	l += 4
 	err := i.Context().WriteMsg(_reqBuf[:], nil)
-	return frame, err
+	return err
 }
 
 // CaptureOutputRegion : capture an output's region
@@ -89,6 +94,11 @@ func (i *ZwlrScreencopyManagerV1) CaptureOutput(overlayCursor int32, output *cli
 //	overlayCursor: composite cursor onto the frame
 func (i *ZwlrScreencopyManagerV1) CaptureOutputRegion(overlayCursor int32, output *client.Output, x, y, width, height int32) (*ZwlrScreencopyFrameV1, error) {
 	frame := NewZwlrScreencopyFrameV1(i.Context())
+	return frame, i.CaptureOutputRegionWithProxy(frame, overlayCursor, output, x, y, width, height)
+}
+
+// CaptureOutputRegionWithProxy : capture an output's region, using pre-created proxies
+func (i *ZwlrScreencopyManagerV1) CaptureOutputRegionWithProxy(frame *ZwlrScreencopyFrameV1, overlayCursor int32, output *client.Output, x, y, width, height int32) error {
 	const opcode = 1
 	const _reqBufLen = 8 + 4 + 4 + 4 + 4 + 4 + 4 + 4
 	var _reqBuf [_reqBufLen]byte
@@ -112,7 +122,7 @@ func (i *ZwlrScreencopyManagerV1) CaptureOutputRegion(overlayCursor int32, outpu
 	client.PutUint32(_reqBuf[l:l+4], uint32(height))
 	l += 4
 	err := i.Context().WriteMsg(_reqBuf[:], nil)
-	return frame, err
+	return err
 }
 
 // Destroy : destroy the manager

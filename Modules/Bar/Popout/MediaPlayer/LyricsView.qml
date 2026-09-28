@@ -1,133 +1,158 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import qs.Core
 import qs.Services
 import qs.Components.Animations
+import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
+import qs.Modules.Bar.Popout.MediaPlayer.Components
 
+// Lyrics transcript, ported from DMS's LyricsOverlay: header/footer third-height
+// spacers so any group can center, distance-based emphasis falloff, per-word
+// karaoke via LyricsVocal, follow-pause on user scroll, and provider attribution.
 ListView {
-    id: root
+    id: view
 
     // --- Local State ---
-    readonly property bool isPlaying: MatusMprisService.activePlayer ? MatusMprisService.activePlayer.isPlaying : false
-    readonly property color scrimColor: Theming.withAlpha(Theming.surface, MatusConfig.appearance.baseTransparency * 0.75) // kept for the disabled edge-fade scrims below
-    readonly property real delegateHeight: Math.max(20, (height - topMargin - bottomMargin - 4 * spacing) / 5)
-    // 5-line layout puts line 2's center exactly at view-center when contentY=0
-    // (topMargin + 2*(dh+spacing) + dh/2 == height/2 by the delegateHeight formula above).
-    // So we only enforce centering from index 2 onward — before that, NoHighlightRange
-    // keeps the view pinned at the top while the current-line highlight moves through
-    // lines 0 and 1. The mode switch at index 2 needs zero scroll pixels, so no jump.
-    readonly property bool centerCurrent: MatusLyricsService.currentIndex >= 2
+    readonly property bool synced: MatusLyricsService.synced
+    readonly property bool following: MatusLyricsService.following
+    readonly property bool hasContent: MatusLyricsService.lines.length > 0
+    // Representative single-line group height — drives the centering band without
+    // binding to currentItem (which loops through the view's own layout)
+    readonly property real lineHeight: Math.ceil(leadFontSize * 1.25) + Theming.spacing
+    readonly property real leadFontSize: Math.max(Theming.fontSizeHuge, Math.min(Theming.fontSizeDisplay, height / 12, width / 11))
 
     function repositionCurrent() {
-        if (model && model.count > 0)
-            // match the active mode so the initial position is consistent with highlightRangeMode
-            Qt.callLater(function () {
-                positionViewAtIndex(currentIndex, centerCurrent ? ListView.Center : ListView.Beginning);
-            });
+        // Let the model settle before positioning
+        Qt.callLater(function () {
+            if (synced && count > 0)
+                positionViewAtIndex(Math.max(0, MatusLyricsService.activeIndex), ListView.Center);
+        });
     }
 
-    model: MatusLyricsService.model
-    preferredHighlightBegin: height / 2 - delegateHeight / 2
-    preferredHighlightEnd: height / 2 + delegateHeight / 2
-    highlightRangeMode: centerCurrent ? ListView.StrictlyEnforceRange : ListView.NoHighlightRange
-    highlightFollowsCurrentItem: true
-    highlightMoveDuration: MatusLyricsService.isManualSeeking ? 0 : MatusMotion.durationMedium2
+    // Per-voice accent: distinct singers cycle matugen accents, choruses tertiary
+    function accentFor(part) {
+        if (part.chorus)
+            return Theming.tertiary;
+        const accents = [Theming.primary, Theming.secondary, Theming.tertiary];
+        return accents[part.voiceIndex % accents.length];
+    }
+
+    model: MatusLyricsService.lines
     spacing: Theming.spacing
-    topMargin: Theming.spacingLg
-    bottomMargin: Theming.spacingLg
     clip: true
+    reuseItems: true
+    highlightMoveDuration: MatusMotion.durationMedium2
+    // Strict centering only while following — browsing must scroll freely
+    highlightRangeMode: synced && following ? ListView.StrictlyEnforceRange : ListView.NoHighlightRange
+    preferredHighlightBegin: height / 2 - lineHeight / 2
+    preferredHighlightEnd: height / 2 + lineHeight / 2
+    highlightFollowsCurrentItem: following
 
-    Component.onCompleted: repositionCurrent()
+    // Third-height spacers let the first/last groups reach the vertical center
+    header: Item {
+        width: view.width
+        height: view.height / 3
+    }
 
-    onIsPlayingChanged: if (isPlaying)
-        repositionCurrent()
-
-    onModelChanged: repositionCurrent()
+    footer: Item {
+        width: view.width
+        height: view.height / 3
+    }
 
     delegate: Item {
         id: delegateRoot
 
-        required property string lyricLine
-        required property real time
+        required property var modelData
         required property int index
-        readonly property bool hasContent: lyricLine && lyricLine.trim().length > 0
-        readonly property bool isCurrent: ListView.isCurrentItem
+        readonly property bool isPlain: modelData.parts.length === 0
+        readonly property int distance: Math.abs(index - MatusLyricsService.activeIndex)
+        readonly property bool inViewport: y + height >= view.contentY && y <= view.contentY + view.height
 
-        width: ListView.view.width
-        height: hasContent ? Math.max(root.delegateHeight, lyricText.implicitHeight + Theming.spacing) : 0
-        visible: hasContent
+        width: view.width
+        height: groupColumn.implicitHeight
 
+        // One lyric group: lead vocal + optional backing vocals stacked
+        Column {
+            id: groupColumn
+
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: parent.width * 0.9
+            spacing: Theming.spacing
+
+            Repeater {
+                model: delegateRoot.modelData.parts
+
+                LyricsVocal {
+                    required property var modelData
+
+                    // parent is briefly null while the view recycles delegates
+                    width: parent ? parent.width : 0
+                    service: MatusLyricsService
+                    part: modelData
+                    accent: view.accentFor(modelData)
+                    synced: view.synced
+                    following: view.following
+                    distance: delegateRoot.distance
+                    inViewport: delegateRoot.inViewport
+                    leadFontSize: view.leadFontSize
+                }
+            }
+        }
+
+        // Plain (unsynced) lyrics render as static centered text
         MatusText {
-            id: lyricText
-
-            property real effectScale: delegateRoot.isCurrent ? 1.0 : 0.0
-
-            text: delegateRoot.lyricLine ? delegateRoot.lyricLine.replace(/\u00A0/g, " ") : ""
+            anchors.horizontalCenter: parent.horizontalCenter
             width: parent.width * 0.85
-            anchors.centerIn: parent
+            visible: delegateRoot.isPlain
+            text: delegateRoot.modelData.x
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
             size: Theming.fontSizeLarge
-            renderType: Text.QtRendering // qt rendering because it's scaled and animated
-            scale: delegateRoot.isCurrent ? 1.05 : 0.85
-            transformOrigin: Item.Center
-            color: delegateRoot.isCurrent ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityScrim)
-            weight: delegateRoot.isCurrent ? MatusText.Weight.DemiBold : MatusText.Weight.Regular
-            layer.enabled: effectScale > 0.0
-            layer.effect: MultiEffect {
-                shadowEnabled: true
-                shadowColor: Theming.primary
-                shadowOpacity: 0.5 * lyricText.effectScale
-                shadowBlur: 0.6 * lyricText.effectScale
-                blur: 0.4 * lyricText.effectScale
-            }
-
-            Behavior on color {
-                MatusColorAnim {
-                    type: MatusAnim.SlowEffects
-                }
-            }
-
-            Behavior on scale {
-                NumberAnimation {
-                    duration: MatusMotion.durationDefaultSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: MatusMotion.curveFastEffects
-                }
-            }
-
-            Behavior on effectScale {
-                NumberAnimation {
-                    duration: MatusMotion.durationDefaultSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: MatusMotion.curveFastEffects
-                }
-            }
+            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityScrim)
         }
 
         MouseArea {
             anchors.fill: parent
+            enabled: view.synced
             cursorShape: Qt.PointingHandCursor
-            onClicked: MatusLyricsService.jumpTo(delegateRoot.index, delegateRoot.time)
+            onClicked: MatusLyricsService.jumpTo(delegateRoot.index, delegateRoot.modelData.t)
         }
     }
 
+    // User scroll pauses follow mode; the button below resumes it
+    onDragStarted: MatusLyricsService.following = false
+    onFlickStarted: MatusLyricsService.following = false
+
+    Component.onCompleted: repositionCurrent()
+
     Binding {
-        target: root
+        target: view
         property: "currentIndex"
-        value: MatusLyricsService.currentIndex
+        value: MatusLyricsService.activeIndex
     }
 
-    // Pinned to root so it doesn't shift if the ListView content area moves
+    Connections {
+        function onRepositionRequested() {
+            view.repositionCurrent();
+        }
+
+        target: MatusLyricsService
+    }
+
+    WheelHandler {
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        onWheel: event => MatusLyricsService.following = false
+    }
+
+    // Loading indicator while the daemon races providers
     Column {
-        parent: root
+        parent: view
         anchors.centerIn: parent
         spacing: Theming.spacingMd
-        visible: MatusLyricsService.loading && root.model && root.model.count === 0
+        visible: MatusLyricsService.loading && !view.hasContent
         bottomPadding: Theming.spacingLg // some padding so the loading indicator looks centered
 
         MaterialLoadingIndicator {
@@ -145,7 +170,7 @@ ListView {
     }
 
     MatusText {
-        parent: root
+        parent: view
         anchors.centerIn: parent
         text: "Nothing playing"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
@@ -155,55 +180,55 @@ ListView {
     }
 
     MatusText {
-        parent: root
+        parent: view
         anchors.centerIn: parent
         text: "No lyrics found :("
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         size: Theming.fontSizeLarge
         horizontalAlignment: Text.AlignHCenter
-        visible: MatusLyricsService.hasPlayer && !MatusLyricsService.loading && root.model && root.model.count === 0
+        visible: MatusLyricsService.hasPlayer && MatusLyricsService.state === "none"
     }
 
-    // Edge fade scrims — disabled: album art backdrop makes any solid-color scrim
-    // show a visible band. Revisit if the lyrics ever sit on a flat background.
-    // scrimColor above is kept so this can be re-enabled as-is.
-    /*
-    Rectangle {
-        parent: root
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: parent.top
-        height: 40 * Theming.paddingMultiplier
-        z: 1
-        gradient: Gradient {
-            GradientStop {
-                position: 0.0
-                color: root.scrimColor
-            }
-            GradientStop {
-                position: 1.0
-                color: "transparent"
-            }
-        }
+    MatusText {
+        parent: view
+        anchors.centerIn: parent
+        text: "Instrumental track"
+        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+        size: Theming.fontSizeLarge
+        horizontalAlignment: Text.AlignHCenter
+        visible: MatusLyricsService.state === "instrumental"
     }
 
-    Rectangle {
-        parent: root
-        anchors.left: parent.left
+    // Shown after the user scrolls away from the playing line
+    MatusButton {
+        parent: view
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: Theming.spacingMd
+        visible: view.synced && view.hasContent && !view.following
+        text: "Follow playback"
+        iconName: "visibility"
+        onClicked: MatusLyricsService.resumeFollow()
+    }
+
+    // Provider attribution (name links out)
+    MatusText {
+        parent: view
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        height: 40 * Theming.paddingMultiplier
-        z: 1
-        gradient: Gradient {
-            GradientStop {
-                position: 0.0
-                color: "transparent"
-            }
-            GradientStop {
-                position: 1.0
-                color: root.scrimColor
+        anchors.margins: Theming.spacingSm
+        visible: MatusLyricsService.state === "ready" && MatusLyricsService.attributionName !== ""
+        text: MatusLyricsService.attributionName
+        size: Theming.fontSizeSmallest
+        color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
+
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: {
+                if (MatusLyricsService.attributionUrl !== "")
+                    Qt.openUrlExternally(MatusLyricsService.attributionUrl);
             }
         }
     }
-    */
 }
