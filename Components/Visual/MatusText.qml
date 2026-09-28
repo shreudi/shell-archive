@@ -22,6 +22,10 @@ Text {
     property alias size: root.font.pixelSize
     property var axes: null
 
+    // Tracked outside the font group: a binding that reads font.* while writing
+    // font.variableAxes depends on its own write (fontChanged) -> binding loop.
+    property string family: Theming.fontFamily
+
     // --- Helper Functions ---
     function resolvedAxes() {
         if (axes !== null)
@@ -29,7 +33,7 @@ Text {
 
         // Non-variable families (mono/nerd/icon): empty map clears Flex axes
         // without tripping a binding error from an undefined QVariantMap.
-        if (font.family !== Theming.fontFamily)
+        if (family !== Theming.fontFamily)
             return ({});
 
         switch (weight) {
@@ -68,7 +72,7 @@ Text {
     // --- Layout & Styling ---
     renderType: Text.NativeRendering
     verticalAlignment: Text.AlignVCenter
-    font.family: Theming.fontFamily
+    font.family: root.family
     font.pixelSize: Theming.fontSizeSmall
     font.variableAxes: resolvedAxes()
     font.weight: resolvedWeight()

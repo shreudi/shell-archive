@@ -132,7 +132,7 @@ Rectangle {
                     MatusText {
                         text: MatusRecorderService.formattedElapsed
                         color: root.paused ? Theming.withAlpha(Theming.secondaryContainerOn, Theming.opacitySecondary) : root.recordWhite
-                        font.family: Theming.fontFamilyMono
+                        family: Theming.fontFamilyMono
                         size: Theming.fontSizeSmall
                         weight: MatusText.Weight.DemiBold
 

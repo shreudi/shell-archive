@@ -154,7 +154,7 @@ Item {
                 MatusText {
                     Layout.alignment: Qt.AlignVCenter
                     text: MatusRecorderService.formattedElapsed
-                    font.family: Theming.fontFamilyMono
+                    family: Theming.fontFamilyMono
                     size: Theming.fontSizeSmall
                     weight: MatusText.Weight.DemiBold
                     color: root.recordWhite

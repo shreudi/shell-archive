@@ -218,7 +218,7 @@ PanelWindow {
                     // Coordinates display
                     MatusText {
                         text: Math.round(inputArea.mouseX * root.monitorScale) + ", " + Math.round(inputArea.mouseY * root.monitorScale)
-                        font.family: Theming.fontFamilyMono
+                        family: Theming.fontFamilyMono
                         size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.DemiBold
                         color: Theming.primaryContainerOn
