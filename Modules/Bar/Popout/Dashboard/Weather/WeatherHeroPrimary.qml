@@ -108,7 +108,7 @@ RowLayout {
             text: root.greeting
             color: Theming.withAlpha(Theming.primaryContainerOn, 0.65)
             size: Theming.fontSizeHugeass
-            weight: MatusText.Weight.Bold
+            weight: MatusText.Weight.DemiBold
             opacity: 0.0
 
             transform: Translate {

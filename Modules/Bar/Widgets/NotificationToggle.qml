@@ -37,7 +37,7 @@ MatusBarIconWidget {
             text: MatusNotificationService.notificationCount > 99 ? "99+" : MatusNotificationService.notificationCount
             color: Theming.errorOn
             size: Theming.fontSizeSmallest
-            weight: MatusText.Weight.Bold
+            weight: MatusText.Weight.DemiBold
         }
     }
 }

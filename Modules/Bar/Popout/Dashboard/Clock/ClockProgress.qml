@@ -147,7 +147,7 @@ ColumnLayout {
                     text: root.hourStr
                     color: Theming.primaryContainerOn
                     size: Math.round(42 * Theming.fontMultiplier)
-                    weight: MatusText.Weight.Bold
+                    weight: MatusText.Weight.DemiBold
                 }
 
                 MatusText {
@@ -155,7 +155,7 @@ ColumnLayout {
                     text: root.minStr
                     color: Theming.primaryContainerOn
                     size: Math.round(42 * Theming.fontMultiplier)
-                    weight: MatusText.Weight.Bold
+                    weight: MatusText.Weight.DemiBold
                 }
             }
         }
@@ -209,7 +209,7 @@ ColumnLayout {
                     text: Qt.formatDate(root.now, "ddd").toUpperCase()
                     color: Theming.primary
                     size: Math.round(48 * Theming.fontMultiplier)
-                    weight: MatusText.Weight.Bold
+                    weight: MatusText.Weight.DemiBold
 
                     RevealAnim {
                         target: weekdayText
@@ -242,7 +242,7 @@ ColumnLayout {
                         text: Math.round(root.dayFraction * 100) + "%"
                         color: Theming.withAlpha(Theming.surfaceOn, 0.75)
                         size: Theming.fontSizeNormal
-                        weight: MatusText.Weight.Bold
+                        weight: MatusText.Weight.DemiBold
                     }
 
                     // 24-hour segment strip
@@ -332,7 +332,7 @@ ColumnLayout {
                 MatusText {
                     text: "World Clock"
                     size: Theming.fontSizeLarge
-                    weight: MatusText.Weight.Bold
+                    weight: MatusText.Weight.DemiBold
                 }
 
                 Item {
@@ -403,7 +403,7 @@ ColumnLayout {
                         MatusText {
                             text: root.getCityTime(cityCol.modelData.timeZone)
                             size: Theming.fontSizeSmall
-                            weight: MatusText.Weight.Bold
+                            weight: MatusText.Weight.DemiBold
                         }
                     }
 

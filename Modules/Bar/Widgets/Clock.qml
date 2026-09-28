@@ -221,7 +221,6 @@ MouseArea {
                             font.features: {
                                 "tnum": 1
                             }
-                            renderType: Text.QtRendering
                         }
                     }
 

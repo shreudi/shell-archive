@@ -436,7 +436,7 @@ PanelWindow {
 
                     anchors.centerIn: parent
                     text: root.activeClient ? (root.activeClient.clientClass || root.activeClient.title) : ""
-                    font.family: Theming.fontFamilyMono
+                    family: Theming.fontFamilyMono
                     size: Theming.fontSizeSmaller
                     weight: MatusText.Weight.DemiBold
                     color: Theming.primaryOn
@@ -460,7 +460,7 @@ PanelWindow {
 
                     anchors.centerIn: parent
                     text: (root.pickerMode === 1 ? "Fullscreen " : "") + Math.round(root.targetW) + " × " + Math.round(root.targetH)
-                    font.family: Theming.fontFamilyMono
+                    family: Theming.fontFamilyMono
                     size: Theming.fontSizeSmaller
                     weight: MatusText.Weight.DemiBold
                     color: Theming.primaryOn
@@ -790,9 +790,9 @@ PanelWindow {
                     anchors.centerIn: parent
                     text: tab.key
                     color: tab.activeTab ? Theming.primaryContainer : Theming.surfaceVariantOn
-                    font.family: Theming.fontFamilyMono
+                    family: Theming.fontFamilyMono
                     size: Theming.fontSizeSmaller
-                    weight: MatusText.Weight.Bold
+                    weight: MatusText.Weight.DemiBold
                 }
             }
         }

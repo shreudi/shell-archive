@@ -455,9 +455,9 @@ Item {
 
                 anchors.centerIn: parent
                 text: hint.key
-                font.family: Theming.fontFamilyMono
+                family: Theming.fontFamilyMono
                 size: Theming.fontSizeSmallest
-                weight: MatusText.Weight.Bold
+                weight: MatusText.Weight.DemiBold
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
             }
         }
