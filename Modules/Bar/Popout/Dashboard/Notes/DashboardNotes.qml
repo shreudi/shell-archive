@@ -27,15 +27,12 @@ Item {
     // --- Local State ---
     property string editingId: ""
     readonly property bool editing: root.editingId !== ""
-    // True from New-note until the first save — discard then removes the
-    // note instead of leaving empty stubs behind
     property bool noteIsNew: false
 
     // --- Layout & Geometry ---
     readonly property int viewHeight: Math.round(460 * Theming.paddingMultiplier)
     readonly property int notesWidth: Math.round(520 * Theming.paddingMultiplier)
     readonly property int todoWidth: Math.round(360 * Theming.paddingMultiplier)
-    // Two note cards per flow row
     readonly property int noteCardWidth: Math.round((notesWidth - Theming.spacingMd * 2 - Theming.spacing) / 2)
 
     // Currently open note — same object reference while typing (mutations are
@@ -50,8 +47,7 @@ Item {
         spacing: Theming.spacingMd
 
         // Notes card: header + new-note action, flow of note cards or inline
-        // editor. While editing it stretches over the checklist's half so the
-        // editor gets the full view width.
+        // editor. While editing it stretches full width
         Rectangle {
             id: notesCard
 
@@ -166,7 +162,6 @@ Item {
                                 if (hasUnsaved) {
                                     discardPopup.show("Discard changes?", "", "Your changes haven't been saved yet.", "Discard");
                                 } else if (root.noteIsNew && root.currentNote?.title === "" && root.currentNote?.body === "") {
-                                    // Untouched new note — nothing to keep
                                     MatusNotesService.removeNote(root.editingId);
                                     root.editingId = "";
                                 } else {
@@ -181,7 +176,9 @@ Item {
                         }
                     }
 
-                    // Note card flow
+                    // Note card flow — stays hidden while the card width animates
+                    // (exit edit) so the 1↔2 column reflow happens invisibly; the
+                    // reveal below plays once the geometry has settled
                     ViewStage {
                         anchors.fill: parent
                         active: root.currentNote === null && MatusNotesService.notes.length > 0
@@ -211,24 +208,6 @@ Item {
                                 width: noteFlickable.width
                                 spacing: Theming.spacing
 
-                                // Reordered cards glide to their new slot; both
-                                // axes animate — a Flow move can change row too
-                                move: Transition {
-                                    NumberAnimation {
-                                        property: "x"
-                                        duration: MatusMotion.durationMedium2
-                                        easing.type: Easing.BezierSpline
-                                        easing.bezierCurve: MatusMotion.curveStandard
-                                    }
-
-                                    NumberAnimation {
-                                        property: "y"
-                                        duration: MatusMotion.durationMedium2
-                                        easing.type: Easing.BezierSpline
-                                        easing.bezierCurve: MatusMotion.curveStandard
-                                    }
-                                }
-
                                 Repeater {
                                     // ScriptModel diffs the array reassignment so
                                     // moves keep delegates alive for the transitions
@@ -252,8 +231,7 @@ Item {
 
                                         RevealAnim {
                                             target: noteDelegate
-                                            trigger: root.isOpen
-                                            delayBase: 140 + noteDelegate.index * 45
+                                            trigger: root.isOpen && !root.editing && !cardWidthAnim.running
                                         }
                                     }
                                 }
