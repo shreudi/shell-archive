@@ -38,7 +38,7 @@ User configuration adjusts four dynamic layout multipliers stored in `MatusConfi
 | Axes Token | Weight Token (mono only) | wght | wdth |
 |---|---|---|---|
 | `fontAxesLight` | `fontWeightLight` | 300 | 100 |
-| `fontAxesRegular` | `fontWeightNormal` | **450** | 100 |
+| `fontAxesRegular` | `fontWeightNormal` | **400** | 100 |
 | `fontAxesMedium` | `fontWeightMedium` | 500 | 100 |
 | `fontAxesDemiBold` | `fontWeightDemiBold` | **550** | 100 |
 | `fontAxesBold` | `fontWeightBold` | 700 | 100 |

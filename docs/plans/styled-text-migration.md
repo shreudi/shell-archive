@@ -30,15 +30,12 @@ Agent Navigation Card:
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `weight` | `enum Weight` | `MatusText.Weight.Regular` | Semantic weight: `Light` (300), `Regular` (450), `Medium` (500), `DemiBold` (550), `Bold` (700). Maps to `font.variableAxes` for Google Sans Flex, or `font.weight` for fixed fonts. |
+| `weight` | `enum Weight` | `MatusText.Weight.Regular` | Semantic weight: `Light` (300), `Regular` (400), `Medium` (500), `DemiBold` (550), `Bold` (700). Maps to `font.variableAxes` for Google Sans Flex, or `font.weight` for fixed fonts. |
 | `size` | `int` (alias) | `Theming.fontSizeSmall` | Direct alias to `font.pixelSize`. Scales automatically with `Theming.fontMultiplier`. |
 | `color` | `color` | `Theming.surfaceOn` | Default on-surface text color. |
 | `linkColor` | `color` | `Theming.primary` | Accent color for rich-text links. |
 | `axes` | `var` | `null` | Custom OpenType variable axes override (`{ "wght": ..., "wdth": ... }`). |
 | `autoNumberFont` | `bool` | `true` | When `true` and `text` matches `/^\d+$/`, applies numeric glyph axis optimizations. |
-| `animateChange` | `bool` | `false` | When `true`, animates text changes with smooth M3 slide/fade transitions. |
-| `animationDistanceX` | `real` | `0` | Horizontal slide offset for change animations. |
-| `animationDistanceY` | `real` | `6` | Vertical slide offset for change animations. |
 
 ### Property Mapping Cheat-Sheet
 
@@ -213,3 +210,8 @@ Agent Navigation Card:
   - **A:** For `Google Sans Code` or `JetBrainsMono`, set `font.family: Theming.fontFamilyMono` (or `fontFamilyNerd`). `MatusText` will automatically switch from `fontAxes` to integer `Theming.fontWeight*` enums. For `Titan One`, set `font.family: Theming.fontFamilyDisplay`.
 - **Q: What if `import qs.Components.Visual` creates a name clash?**
   - **A:** Use import aliases: `import qs.Components.Visual as Visual` and instantiate `Visual.MatusText { ... }`.
+
+---
+
+> **See Also**: For future weight softening (`DemiBold` over `Bold`) and sizing ladder alignment inspired by `nandoroid-shell`, see [`docs/plans/typography-refinement.md`](typography-refinement.md).
+

@@ -154,7 +154,7 @@ Matushell/
 │       ├── MatusMaskedImage        # Image clipped to a rounded shape (native ClippingRectangle + fallback icon)
 │       ├── MatusScrollBar          # Styled scrollbar
 │       ├── MatusSpinner            # Rotating sync-icon spinner for loading/scanning states
-│       ├── MatusText               # Standard text primitive (variable-axis weights, axes override, animateChange) — use for ALL text
+│       ├── MatusText               # Standard text primitive (variable-axis weights, axes override, number font optimization) — use for ALL text
 │       └── RoundCorner             # Quarter-circle corner decorator for panels
 ├── docs/               # Best practices and implementation patterns
 ├── Shaders/            # GLSL fragment shaders (compiled to .qsb)

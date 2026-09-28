@@ -104,7 +104,7 @@ Google Sans Flex is a variable font with `wght`, `wdth`, and `GRAD` axes. Matush
 | Token | `wght` | Purpose |
 |---|---|---|
 | `Theming.fontAxesLight` | 300 | Light text |
-| `Theming.fontAxesRegular` | **450** | Body text (Font.Normal=400 cannot reach 450) |
+| `Theming.fontAxesRegular` | **400** | Body text (matches standard Regular) |
 | `Theming.fontAxesMedium` | 500 | Labels, values |
 | `Theming.fontAxesDemiBold` | **550** | Titles (Font.DemiBold=600 cannot reach 550) |
 | `Theming.fontAxesBold` | 700 | Headers, emphasis |
@@ -132,11 +132,10 @@ All body and label text uses `MatusText` instead of bare `Text`. The primitive e
 
 | Property | Default | Purpose |
 |---|---|---|
-| `weight` | `Weight.Regular` (450) | `Light` 300 / `Regular` 450 / `Medium` 500 / `DemiBold` 550 / `Bold` 700 — resolves `variableAxes` (Flex) or enum `font.weight` (mono/nerd) automatically |
+| `weight` | `Weight.Regular` (400) | `Light` 300 / `Regular` 400 / `Medium` 500 / `DemiBold` 550 / `Bold` 700 — resolves `variableAxes` (Flex) or enum `font.weight` (mono/nerd) automatically |
 | `size` | `Theming.fontSizeSmall` | Alias to `font.pixelSize`; set from `Theming.fontSize*` tokens |
 | `axes` | `null` | Raw `variableAxes` override for off-ladder values (`{"wght": 900, "wdth": 100}` heroes); wins over `weight` |
 | `autoNumberFont` | `true` | Digit-only text (`^\d+$`) drops `wdth` for numeric glyph optimization |
-| `animateChange` | `false` | Translate-based slide+fade on text change (`animationDistanceX/Y`, MatusMotion effect tokens — never layout `x`/`y`) |
 
 Standard `Text` properties (elide, wrap, `font.features: {"tnum": 1}`, family overrides, `textFormat`) still work on instances. Scaling/animated text overrides `renderType: Text.QtRendering` (§2). Intentional bare-`Text` survivors (Titan One display digits, whole-group `font:` placeholders, icon-as-text) are marked `// matus-text-keep: <reason>`.
 
