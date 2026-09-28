@@ -139,7 +139,7 @@ Rectangle {
                                 Layout.alignment: Qt.AlignHCenter
                                 text: tab.modelData.name
                                 size: Theming.fontSizeSmaller
-                                weight: tab.isActive ? MatusText.Weight.Bold : MatusText.Weight.Medium
+                                weight: tab.isActive ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
                                 color: tab.isActive ? Theming.primaryOn : tab.isHovered ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
 
                                 Behavior on color {

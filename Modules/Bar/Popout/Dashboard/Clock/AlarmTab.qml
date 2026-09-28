@@ -245,7 +245,7 @@ Item {
                                 MatusText {
                                     text: alarmCard.modelData.time || "07:00"
                                     size: Theming.fontSizeTitle
-                                    weight: MatusText.Weight.Bold
+                                    weight: MatusText.Weight.DemiBold
                                 }
 
                                 MatusText {
@@ -392,7 +392,7 @@ Item {
                             Layout.alignment: Qt.AlignHCenter
                             text: String(root.newHour).padStart(2, "0")
                             size: Math.round(36 * Theming.fontMultiplier)
-                            weight: MatusText.Weight.Bold
+                            weight: MatusText.Weight.DemiBold
                             color: Theming.primaryContainerOn
                         }
                     }
@@ -413,7 +413,7 @@ Item {
                 MatusText {
                     text: ":"
                     size: Math.round(36 * Theming.fontMultiplier)
-                    weight: MatusText.Weight.Bold
+                    weight: MatusText.Weight.DemiBold
                     color: Theming.surfaceOn
                 }
 
@@ -432,7 +432,7 @@ Item {
                             Layout.alignment: Qt.AlignHCenter
                             text: String(root.newMinute).padStart(2, "0")
                             size: Math.round(36 * Theming.fontMultiplier)
-                            weight: MatusText.Weight.Bold
+                            weight: MatusText.Weight.DemiBold
                             color: Theming.primaryContainerOn
                         }
                     }

@@ -792,7 +792,7 @@ PanelWindow {
                     color: tab.activeTab ? Theming.primaryContainer : Theming.surfaceVariantOn
                     font.family: Theming.fontFamilyMono
                     size: Theming.fontSizeSmaller
-                    weight: MatusText.Weight.Bold
+                    weight: MatusText.Weight.DemiBold
                 }
             }
         }

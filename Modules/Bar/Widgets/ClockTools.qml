@@ -132,7 +132,7 @@ MatusBarPillWidget {
         Layout.alignment: Qt.AlignVCenter
         visible: root.isRunning
         size: Theming.fontSizeSmall
-        weight: MatusText.Weight.Bold
+        weight: MatusText.Weight.DemiBold
         font.features: {
             "tnum": 1
         }

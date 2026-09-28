@@ -179,7 +179,7 @@ Item {
                     text: MatusBatteryService.percentage
                     color: Theming.surfaceVariantOn
                     size: Theming.fontSizeSmaller
-                    weight: MatusText.Weight.Bold
+                    weight: MatusText.Weight.DemiBold
                     font.features: {
                         "tnum": 1
                     }
@@ -203,7 +203,7 @@ Item {
                         text: percentageLabel.text
                         color: Qt.colorEqual(root.batteryIconColor, Theming.error) ? Theming.errorOn : Theming.primaryOn
                         size: Theming.fontSizeSmaller
-                        weight: MatusText.Weight.Bold
+                        weight: MatusText.Weight.DemiBold
                         font.features: {
                             "tnum": 1
                         }

@@ -140,7 +140,7 @@ Item {
                         horizontalAlignment: Text.AlignLeft
                         text: MatusPomodoroService.mode === 0 ? "POMODORO" : "SHORT BREAK"
                         size: Theming.fontSizeSmall
-                        weight: MatusText.Weight.Bold
+                        weight: MatusText.Weight.Medium
                         font.letterSpacing: 1.5
                         color: MatusPomodoroService.mode === 0 ? Theming.primary : Theming.tertiary
 

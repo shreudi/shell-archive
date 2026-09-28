@@ -74,7 +74,7 @@ ColumnLayout {
             MatusText {
                 text: MatusWeatherService.sunrise || "--:--"
                 size: Theming.fontSizeNormal
-                weight: MatusText.Weight.Bold
+                weight: MatusText.Weight.DemiBold
                 color: Theming.primaryContainerOn
             }
         }
@@ -103,7 +103,7 @@ ColumnLayout {
             MatusText {
                 text: MatusWeatherService.sunset || "--:--"
                 size: Theming.fontSizeNormal
-                weight: MatusText.Weight.Bold
+                weight: MatusText.Weight.DemiBold
                 color: Theming.primaryContainerOn
             }
         }

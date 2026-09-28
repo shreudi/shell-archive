@@ -215,7 +215,7 @@ Item {
                     opacity: 0.7
                     color: root.accentColorOn
                     size: Theming.fontSizeSmall
-                    weight: MatusText.Weight.Bold
+                    weight: MatusText.Weight.DemiBold
                 }
             }
         }

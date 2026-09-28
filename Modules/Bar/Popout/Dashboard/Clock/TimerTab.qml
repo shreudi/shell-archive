@@ -166,7 +166,7 @@ Item {
                 anchors.centerIn: parent
                 text: root.inputDigits.length > 0 ? root.inputDisplay : "00h 00m 00s"
                 size: Theming.fontSizeDisplay
-                weight: MatusText.Weight.Bold
+                weight: MatusText.Weight.DemiBold
                 color: root.inputDigits.length > 0 ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
             }
         }
@@ -276,7 +276,7 @@ Item {
                     Layout.alignment: Qt.AlignHCenter
                     text: MatusTimerService.timeString
                     size: Math.round(38 * Theming.fontMultiplier)
-                    weight: MatusText.Weight.Bold
+                    weight: MatusText.Weight.DemiBold
                     color: MatusTimerService.isNegative ? Theming.error : Theming.surfaceOn
                 }
 

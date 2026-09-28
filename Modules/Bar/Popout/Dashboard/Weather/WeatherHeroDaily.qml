@@ -106,7 +106,7 @@ ColumnLayout {
                 text: textRow.modelData.label
                 color: Theming.primaryContainerOn
                 size: Theming.fontSizeSmall
-                weight: textRow.isToday ? MatusText.Weight.Bold : MatusText.Weight.Medium
+                weight: textRow.isToday ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
                 Layout.preferredWidth: Math.round(44 * Theming.paddingMultiplier)
             }
 
@@ -127,7 +127,7 @@ ColumnLayout {
                 text: textRow.modelData.high
                 color: Theming.primaryContainerOn
                 size: Theming.fontSizeSmall
-                weight: MatusText.Weight.Bold
+                weight: MatusText.Weight.DemiBold
             }
         }
     }

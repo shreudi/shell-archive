@@ -117,7 +117,7 @@ ColumnLayout {
                             text: hourCell.isNow ? "Now" : hourCell.modelData.time
                             color: hourCell.isNow ? Theming.primary : Theming.surfaceVariantOn
                             size: Theming.fontSizeSmall
-                            weight: hourCell.isNow ? MatusText.Weight.Bold : MatusText.Weight.Regular
+                            weight: hourCell.isNow ? MatusText.Weight.DemiBold : MatusText.Weight.Regular
                         }
 
                         MatusIcon {

@@ -390,7 +390,7 @@ Item {
                     text: Qt.formatDate(systemClock.date, "dddd")
                     color: Theming.primaryContainerOn
                     size: Theming.fontSizeSmallie
-                    weight: MatusText.Weight.Bold
+                    weight: MatusText.Weight.Medium
                 }
             }
         }
@@ -446,7 +446,7 @@ Item {
                     text: root.meridian.toUpperCase()
                     color: Theming.primaryContainerOn
                     size: Theming.fontSizeSmallest
-                    weight: MatusText.Weight.Bold
+                    weight: MatusText.Weight.Medium
                 }
             }
         }

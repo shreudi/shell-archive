@@ -76,7 +76,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.note.title !== "" ? root.note.title : "Untitled"
                 size: Theming.fontSizeNormal
-                weight: MatusText.Weight.Bold
+                weight: MatusText.Weight.DemiBold
                 renderType: Text.QtRendering
                 elide: Text.ElideRight
             }
