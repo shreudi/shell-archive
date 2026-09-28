@@ -50,7 +50,7 @@ HubPageBase {
         last: false
         iconName: "fullscreen"
         title: "Bezel mode"
-        subtitle: "Connected bar, drawer, and popout silhouettes render as pure black bezel shadow"
+        subtitle: "Connected frame ring, bar, drawer, popouts, and dock previews render as pure black bezel"
         active: MatusConfig.appearance.bezelMode
         checked: MatusConfig.appearance.bezelMode
         onToggled: {
