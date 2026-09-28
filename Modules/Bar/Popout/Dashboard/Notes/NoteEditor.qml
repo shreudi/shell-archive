@@ -55,9 +55,14 @@ Item {
 
     // Only reseeds clean editors — a service-side note swap while dirty (pin
     // toggle reorders the array, replacing the note object) must never wipe
-    // the user's unsaved typing
+    // the user's unsaved typing. Closing (note → null) drops a stale dirty
+    // flag so the next note always seeds fresh — the fade-out keeps visible
+    // true long enough for a fast card click to land before onVisibleChanged
+    // can fire.
     onNoteChanged: {
-        if (!root.dirty)
+        if (note === null)
+            root.dirty = false;
+        else if (!root.dirty)
             root.seed();
     }
     onVisibleChanged: {
@@ -211,6 +216,7 @@ Item {
             TintedIconButton {
                 iconName: "push_pin"
                 active: root.note !== null && root.note.pinned === true
+                iconFill: active ? 1 : 0
                 onClicked: root.pinRequested(root.note.id)
             }
 

@@ -28,8 +28,8 @@ Item {
     property bool canSave: false
 
     // --- Functions ---
-    // Creates an empty note at the top of the list, persists it and returns
-    // its id so the caller can jump straight into the editor.
+    // Creates an empty note at the top of the unpinned group, persists it and
+    // returns its id so the caller can jump straight into the editor.
     function addNote() {
         const note = {
             id: makeId(),
@@ -39,7 +39,11 @@ Item {
             pinned: false,
             updatedAt: new Date().toISOString()
         };
-        root.notes = [note].concat(root.notes);
+        const firstFree = root.notes.findIndex(n => n.pinned !== true);
+        const at = firstFree === -1 ? root.notes.length : firstFree;
+        const arr = root.notes.slice();
+        arr.splice(at, 0, note);
+        root.notes = arr;
         save();
         return note.id;
     }
@@ -65,8 +69,16 @@ Item {
         const to = idx + offset;
         if (idx === -1 || to < 0 || to >= root.notes.length)
             return;
+        // Pin groups are hard boundaries — a move may reorder within its own
+        // group but never cross it (togglePin owns the pinned-float layout)
+        const pinnedCount = root.notes.filter(n => n.pinned === true).length;
+        const lo = root.notes[idx].pinned === true ? 0 : pinnedCount;
+        const hi = root.notes[idx].pinned === true ? pinnedCount - 1 : root.notes.length - 1;
+        const at = Math.min(Math.max(to, lo), hi);
+        if (at === idx)
+            return;
         const arr = root.notes.slice();
-        arr.splice(to, 0, arr.splice(idx, 1)[0]);
+        arr.splice(at, 0, arr.splice(idx, 1)[0]);
         root.notes = arr;
         save();
     }

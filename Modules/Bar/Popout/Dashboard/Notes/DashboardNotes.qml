@@ -210,7 +210,8 @@ Item {
 
                                 Repeater {
                                     // ScriptModel diffs the array reassignment so
-                                    // moves keep delegates alive for the transitions
+                                    // moves keep delegates alive — togglePin's
+                                    // flip-then-reorder split depends on it
                                     model: ScriptModel {
                                         objectProp: "id"
                                         values: MatusNotesService.notes
