@@ -51,6 +51,8 @@ Rectangle {
         MatusText {
             visible: root.showLabel && root.label !== ""
             text: root.label
+            size: Theming.fontSizeNormal
+            weight: MatusText.Weight.DemiBold
             Layout.alignment: Qt.AlignVCenter
             Layout.minimumWidth: implicitWidth
             horizontalAlignment: Text.AlignHCenter

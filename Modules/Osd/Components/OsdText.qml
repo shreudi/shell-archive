@@ -40,6 +40,8 @@ Rectangle {
         MatusText {
             visible: root.showText && root.text !== ""
             text: root.text
+            size: Theming.fontSizeNormal
+            weight: MatusText.Weight.DemiBold
             anchors.verticalCenter: parent.verticalCenter
         }
     }

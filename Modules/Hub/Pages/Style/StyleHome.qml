@@ -195,12 +195,10 @@ HubPageBase {
                     Layout.alignment: Qt.AlignHCenter
                     spacing: Theming.spacingSm
 
-                    MatusText {
+                    MatusIcon {
                         text: "palette"
                         color: Theming.surfaceVariantOn
-                        font.family: Theming.fontFamilyIcon
-                        size: Theming.fontSizeNormal
-                        weight: MatusText.Weight.DemiBold
+                        font.pixelSize: Theming.fontSizeNormal
                     }
 
                     MatusText {

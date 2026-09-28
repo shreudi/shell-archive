@@ -421,7 +421,6 @@ Standard text primitive for every UI label. Extends `Text` with Google Sans Flex
     *   `weight` (`enum Weight`, Default: `Regular`): `Light`(300) / `Regular`(400) / `Medium`(500) / `DemiBold`(550) / `Bold`(700). Resolves `font.variableAxes` for Flex and enum `font.weight` for mono/nerd fonts automatically.
     *   `size` (alias → `font.pixelSize`): set from `Theming.fontSize*` tokens.
     *   `axes` (`var`, Default: `null`): raw `variableAxes` override for off-ladder values (e.g. `{ "wght": 900, "wdth": 100 }` hero digits); wins over `weight`.
-    *   `autoNumberFont` (`bool`, Default: `true`): digit-only text (`^\d+$`) drops `wdth` as a numeric-glyph optimization.
 *   **Standard `Text` properties still apply:** `font.features: { "tnum": 1 }` for tabular digits, `font.family: Theming.fontFamilyMono` overrides, `elide`, `wrapMode`, `textFormat`, `Layout.*`.
 *   **Scaling/rotating text:** override `renderType: Text.QtRendering` on the instance (font-rendering.md §2).
 *   **Size mapping policy:** call-site sizes map to the nearest `Theming.fontSize*` token within ~12%; display heroes beyond the ladder (36–76px) keep raw `× Theming.fontMultiplier` expressions.

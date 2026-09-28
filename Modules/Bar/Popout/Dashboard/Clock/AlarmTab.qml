@@ -246,7 +246,6 @@ Item {
                                     text: alarmCard.modelData.time || "07:00"
                                     size: Theming.fontSizeTitle
                                     weight: MatusText.Weight.Bold
-                                    color: Theming.surfaceOn
                                 }
 
                                 MatusText {

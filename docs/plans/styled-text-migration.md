@@ -35,7 +35,6 @@ Agent Navigation Card:
 | `color` | `color` | `Theming.surfaceOn` | Default on-surface text color. |
 | `linkColor` | `color` | `Theming.primary` | Accent color for rich-text links. |
 | `axes` | `var` | `null` | Custom OpenType variable axes override (`{ "wght": ..., "wdth": ... }`). |
-| `autoNumberFont` | `bool` | `true` | When `true` and `text` matches `/^\d+$/`, applies numeric glyph axis optimizations. |
 
 ### Property Mapping Cheat-Sheet
 
@@ -56,7 +55,7 @@ Agent Navigation Card:
 
 ## 3. Migration Roadmap (Phased Execution)
 
-> **OUTCOME (completed):** ~250 call sites migrated across all phases; 15 intentional bare-`Text` survivors keep-marked (`// matus-text-keep:`) — Titan One display digits (bar Clock, PixelClock, CookieClock), `MatusIcon`, and a whole-group `font:` placeholder in `NoteEditor`. Size policy: call-site sizes map to the nearest `Theming.fontSize*` token within ~12%; display heroes beyond the ladder (36–76px) keep raw `× Theming.fontMultiplier` expressions. The Dashboard popout (`Modules/Bar/Popout/Dashboard/`) was scoped into Phase 2 (missing from the original lists). Known leftover: `HomeClockBak.qml` is unreferenced dead code awaiting deletion.
+> **OUTCOME (completed):** ~250 call sites migrated across all phases; 15 intentional bare-`Text` survivors keep-marked (`// matus-text-keep:`) — Titan One display digits (bar Clock, PixelClock, CookieClock), `MatusIcon`, and a whole-group `font:` placeholder in `NoteEditor`. Size policy: call-site sizes map to the nearest `Theming.fontSize*` token within ~12%; display heroes beyond the ladder (36–76px) keep raw `× Theming.fontMultiplier` expressions. The Dashboard popout (`Modules/Bar/Popout/Dashboard/`) was scoped into Phase 2 (missing from the original lists).
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -127,7 +126,7 @@ Agent Navigation Card:
 *Target: Unify status bar widgets and complex Control Center popout panels.*
 
 1. **`Modules/Bar/Widgets/`**:
-   - `Clock.qml`, `Date.qml`: Migrate time/date labels (set `autoNumberFont: true` on clock digits).
+   - `Clock.qml`, `Date.qml`: Migrate time/date labels.
    - `Battery.qml`, `Volume.qml`, `Brightness.qml`, `Network.qml`, `Bluetooth.qml`, `Workspaces.qml`, `Weather.qml`, `Cpu.qml`, `Memory.qml`, `Media.qml`, `Tray.qml`.
 2. **`Modules/Bar/Popout/ControlCenter/`**:
    - `ControlCenterContent.qml`, `ControlRow.qml`, `ControlSliderRow.qml`.

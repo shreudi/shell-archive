@@ -103,6 +103,7 @@ MouseArea {
                     color: Theming.primary
                     size: Theming.fontSizeNormal
                     weight: MatusText.Weight.Medium
+                    renderType: Text.QtRendering
                 }
 
                 MatusText {
@@ -114,6 +115,7 @@ MouseArea {
                     color: Theming.primary
                     size: Theming.fontSizeNormal
                     weight: MatusText.Weight.Medium
+                    renderType: Text.QtRendering
                 }
 
                 MatusText {
@@ -123,6 +125,7 @@ MouseArea {
                     color: Theming.primary
                     size: Theming.fontSizeNormal
                     weight: MatusText.Weight.Medium
+                    renderType: Text.QtRendering
                 }
 
                 // Hover pop — staggered cascade across date → dot → time on the
@@ -190,6 +193,7 @@ MouseArea {
                     color: Theming.primary
                     size: Theming.fontSizeSmall
                     weight: MatusText.Weight.Medium
+                    renderType: Text.QtRendering
                 }
 
                 RowLayout {
@@ -217,6 +221,7 @@ MouseArea {
                             font.features: {
                                 "tnum": 1
                             }
+                            renderType: Text.QtRendering
                         }
                     }
 
