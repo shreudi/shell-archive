@@ -7,7 +7,7 @@ import Quickshell
 import Quickshell.Io
 import qs.Core
 
-// Persistent user notes ({ id, title, body, color, updatedAt }). This service is the
+// Persistent user notes ({ id, title, body, color, pinned, updatedAt }). This service is the
 // sole writer of the backing file (no watchChanges — hot-reload parse-wipe
 // gotcha); updateNote() mutates entries in place and the save timer coalesces
 // keystroke bursts into a single disk write.
@@ -36,6 +36,7 @@ Item {
             title: "",
             body: "",
             color: "",
+            pinned: false,
             updatedAt: new Date().toISOString()
         };
         root.notes = [note].concat(root.notes);
@@ -52,6 +53,7 @@ Item {
                 title: title,
                 body: body,
                 color: color !== undefined ? color : n.color,
+                pinned: n.pinned === true,
                 updatedAt: new Date().toISOString()
             };
         });
@@ -71,6 +73,20 @@ Item {
 
     function removeNote(id) {
         root.notes = root.notes.filter(n => n.id !== id);
+        save();
+    }
+
+    // Flips the pin and floats pinned notes above unpinned ones (stable sort —
+    // relative order inside each group is kept).
+    // Two reassignments, deliberately: quickshell's ScriptModel diff drops
+    // value updates that land together with a row move (it moves the stale
+    // object and never emits dataChanged — scriptmodel.cpp updateValuesUnique).
+    // Flip first (aligned index → dataChanged), then reorder refs (pure move).
+    function togglePin(id) {
+        root.notes = root.notes.map(n => n.id === id ? Object.assign({}, n, {
+                pinned: !n.pinned
+            }) : n);
+        root.notes = root.notes.slice().sort((a, b) => (b.pinned === true) - (a.pinned === true));
         save();
     }
 
@@ -109,7 +125,8 @@ Item {
             root.notes = (notesAdapter.notes || []).map(n => Object.assign({
                     title: "",
                     body: "",
-                    color: ""
+                    color: "",
+                    pinned: false
                 }, n));
         }
         onLoadFailed: function (error) {

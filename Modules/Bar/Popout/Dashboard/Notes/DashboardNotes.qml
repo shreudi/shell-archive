@@ -15,7 +15,8 @@ import qs.Modules.Bar.Popout.Dashboard.Notes
 // Combined notes + checklist dashboard view: sticky-note card flow on the
 // left, to-do checklist card on the right. Publishes a fixed footprint (the
 // popout resizes around view footprints); both columns scroll internally.
-// A non-empty editingId swaps the note flow for the inline note editor.
+// A non-empty editingId swaps the note flow for the inline note editor,
+// which claims the full view width (the checklist hides while editing).
 Item {
     id: root
 
@@ -25,6 +26,7 @@ Item {
 
     // --- Local State ---
     property string editingId: ""
+    readonly property bool editing: root.editingId !== ""
     // True from New-note until the first save — discard then removes the
     // note instead of leaving empty stubs behind
     property bool noteIsNew: false
@@ -47,12 +49,24 @@ Item {
         anchors.fill: parent
         spacing: Theming.spacingMd
 
-        // Notes card: header + new-note action, flow of note cards or inline editor
+        // Notes card: header + new-note action, flow of note cards or inline
+        // editor. While editing it stretches over the checklist's half so the
+        // editor gets the full view width.
         Rectangle {
-            Layout.preferredWidth: root.notesWidth
+            id: notesCard
+
+            Layout.preferredWidth: root.editing ? root.notesWidth + Theming.spacingMd + root.todoWidth : root.notesWidth
             Layout.fillHeight: true
             radius: Theming.radiusLg
             color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+
+            Behavior on Layout.preferredWidth {
+                MatusAnim {
+                    id: cardWidthAnim
+
+                    type: MatusAnim.DefaultSpatial
+                }
+            }
 
             ColumnLayout {
                 anchors.fill: parent
@@ -159,6 +173,7 @@ Item {
                                     root.editingId = "";
                                 }
                             }
+                            onPinRequested: id => MatusNotesService.togglePin(id)
                             onRemoveRequested: {
                                 MatusNotesService.removeNote(root.editingId);
                                 root.editingId = "";
@@ -176,7 +191,7 @@ Item {
 
                             anchors.fill: parent
                             clip: true
-                            layer.enabled: true
+                            layer.enabled: !cardWidthAnim.running
                             layer.effect: MatusFadeEffect {
                                 view: noteFlickable
                             }
@@ -231,6 +246,7 @@ Item {
                                         width: root.noteCardWidth
                                         note: modelData
                                         onOpenRequested: id => root.editingId = id
+                                        onPinRequested: id => MatusNotesService.togglePin(id)
                                         onRemoveRequested: id => MatusNotesService.removeNote(id)
                                         onMoveRequested: (id, offset) => MatusNotesService.moveNote(id, offset)
 
@@ -277,8 +293,9 @@ Item {
             }
         }
 
-        // Checklist card
+        // Checklist card — hidden while the editor owns the full width
         TodoList {
+            visible: !root.editing
             Layout.preferredWidth: root.todoWidth
             Layout.fillHeight: true
             isOpen: root.isOpen

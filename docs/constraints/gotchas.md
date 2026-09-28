@@ -81,6 +81,7 @@ ListView {
 }
 ```
 *   **Note (QObject lists):** For lists of QObject wrappers (e.g. `BluetoothDevice`), use `comparisonMode: ObjectComparison.Identity` instead of `objectProp`/`Structure` mode — structural comparison walks every exposed property, so a `name`/`connected` flip registers as remove+insert and recreates delegates. Identity mode diffs by QObject pointer: delegates are reused, moved, or updated in place. See `MatusBluetoothService.pairedDevicesModel`.
+*   **Note (change + move combos):** The diff (`scriptmodel.cpp updateValuesUnique`) silently drops a value update that lands together with a row move — the move branch relocates the *stale* object, and `dataChanged` only fires for objects whose index is unchanged in the diff walk. A `map`+`sort` toggle (flip a flag + float to top in one reassignment) therefore shows stale delegate state, position-dependently. Split it into two reassignments: first the new object at its *original* index (aligned → `dataChanged`), then a reordered copy of the same references (pure move → glide transitions still work). See `MatusNotesService.togglePin`.
 
 ---
 

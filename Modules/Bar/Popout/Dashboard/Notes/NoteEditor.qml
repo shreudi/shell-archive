@@ -32,6 +32,7 @@ Item {
     signal saved(string title, string body, string color)
     signal closeRequested(bool hasUnsaved)
     signal removeRequested
+    signal pinRequested(string id)
 
     // --- Functions ---
     function markDirty() {
@@ -52,7 +53,13 @@ Item {
         root.dirty = false;
     }
 
-    onNoteChanged: root.seed()
+    // Only reseeds clean editors — a service-side note swap while dirty (pin
+    // toggle reorders the array, replacing the note object) must never wipe
+    // the user's unsaved typing
+    onNoteChanged: {
+        if (!root.dirty)
+            root.seed();
+    }
     onVisibleChanged: {
         if (visible)
             root.seed();
@@ -199,6 +206,12 @@ Item {
                         }
                     }
                 }
+            }
+
+            TintedIconButton {
+                iconName: "push_pin"
+                active: root.note !== null && root.note.pinned === true
+                onClicked: root.pinRequested(root.note.id)
             }
 
             TintedIconButton {
