@@ -71,13 +71,11 @@ Rectangle {
             Layout.fillWidth: true
             spacing: 0
 
-            Text {
+            MatusText {
                 visible: root.title !== ""
                 text: root.title
-                color: root.active ? Theming.primaryContainerOn : Theming.surfaceOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeNormal
-                font.variableAxes: root.active ? Theming.fontAxesMedium : Theming.fontAxesRegular
+                size: Theming.fontSizeNormal
+                weight: root.active ? MatusText.Weight.Medium : MatusText.Weight.Regular
                 Layout.fillWidth: true
                 elide: Text.ElideRight
             }
@@ -87,12 +85,11 @@ Rectangle {
 
                 spacing: Theming.spacing
 
-                Text {
+                MatusText {
                     visible: root.subtitle !== ""
                     text: root.subtitle
                     color: root.busy ? Theming.primary : (root.active ? Theming.primaryContainerOn : Theming.surfaceVariantOn)
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmall
+                    size: Theming.fontSizeSmall
                 }
             }
         }

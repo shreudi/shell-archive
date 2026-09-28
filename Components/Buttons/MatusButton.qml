@@ -190,18 +190,16 @@ Rectangle {
             }
         }
 
-        Text {
+        MatusText {
             id: labelText
 
             visible: root.showText && root.text !== ""
             text: root.text
             color: root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryOn : Theming.surfaceOn)
-            font.family: Theming.fontFamily
-            font.pixelSize: root._sizeFontSize
-            font.variableAxes: Theming.fontAxesDemiBold
+            size: root._sizeFontSize
+            weight: MatusText.Weight.DemiBold
             Layout.fillHeight: true
             elide: Text.ElideRight
-            verticalAlignment: Text.AlignVCenter
         }
 
         Item {

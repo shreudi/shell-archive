@@ -102,14 +102,13 @@ MouseArea {
                     }
                 }
 
-                Text {
+                MatusText {
                     Layout.alignment: Qt.AlignVCenter
 
                     text: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature
                     color: Theming.primary
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmall
-                    font.variableAxes: Theming.fontAxesMedium
+                    size: Theming.fontSizeSmall
+                    weight: MatusText.Weight.Medium
                 }
             }
 
@@ -168,16 +167,15 @@ MouseArea {
                 RowLayout {
                     Layout.alignment: Qt.AlignVCenter
 
-                    Text {
+                    MatusText {
                         Layout.alignment: Qt.AlignVCenter
                         // optical centering move abit down because font dont look centered
                         Layout.topMargin: Math.round(2 * Theming.fontMultiplier)
 
                         text: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature
                         color: Theming.primary
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeNormal
-                        font.variableAxes: Theming.fontAxesMedium
+                        size: Theming.fontSizeNormal
+                        weight: MatusText.Weight.Medium
                     }
                 }
 

@@ -60,31 +60,27 @@ DeviceListRow {
 
     // Metadata spans after the status subtitle
     subtitleSpans: [
-        Text {
+        MatusText {
             visible: root.saved
             text: "\u2022"
             color: root.isConnected ? Theming.primaryContainerOn : Theming.surfaceVariantOn
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeSmall
+            size: Theming.fontSizeSmall
         },
-        Text {
+        MatusText {
             visible: root.saved
             text: "Saved"
             color: root.isConnected ? Theming.primaryContainerOn : Theming.primary
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeSmall
+            size: Theming.fontSizeSmall
         },
-        Text {
+        MatusText {
             text: "\u2022"
             color: root.isConnected ? Theming.primaryContainerOn : Theming.surfaceVariantOn
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeSmall
+            size: Theming.fontSizeSmall
         },
-        Text {
+        MatusText {
             text: root.signal + "%"
             color: root.isConnected ? Theming.primaryContainerOn : Theming.surfaceVariantOn
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeSmall
+            size: Theming.fontSizeSmall
         }
     ]
 

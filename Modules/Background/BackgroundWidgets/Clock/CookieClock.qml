@@ -296,6 +296,7 @@ Item {
                         width: 60
                         height: 60
 
+                        // matus-text-keep: Titan One clock numeral (font.bold on display font).
                         Text {
                             anchors.centerIn: parent
                             rotation: -numRotator.rotation
@@ -397,6 +398,7 @@ Item {
 
         spacing: -8
 
+        // matus-text-keep: Titan One clock numeral (font.bold on display font).
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: ("0" + (colRoot.hour === 0 ? 12 : colRoot.hour)).slice(-2)
@@ -406,6 +408,7 @@ Item {
             font.bold: true
         }
 
+        // matus-text-keep: Titan One clock numeral (font.bold on display font).
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: ("0" + colRoot.minute).slice(-2)
@@ -586,6 +589,7 @@ Item {
                     color: Theming.tertiaryContainer
                 }
 
+                // matus-text-keep: Titan One clock numeral (font.bold on display font).
                 Text {
                     anchors.centerIn: parent
                     text: Qt.formatDate(dateRoot.date, "d")
@@ -612,6 +616,7 @@ Item {
                     color: Theming.secondaryContainer
                 }
 
+                // matus-text-keep: Titan One clock numeral (font.bold on display font).
                 Text {
                     anchors.centerIn: parent
                     text: Qt.formatDate(dateRoot.date, "MM")
@@ -639,6 +644,7 @@ Item {
                 border.color: dateRoot.style === "border" ? dateRoot.color : "transparent"
                 border.width: dateRoot.style === "border" ? 2 : 0
 
+                // matus-text-keep: Titan One clock numeral (font.bold on display font).
                 Text {
                     anchors.centerIn: parent
                     text: Qt.formatDate(dateRoot.date, "d")

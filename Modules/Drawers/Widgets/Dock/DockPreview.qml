@@ -163,7 +163,7 @@ Item {
                                 height: Math.max(titleText.implicitHeight, closeButton.height)
 
                                 // Title
-                                Text {
+                                MatusText {
                                     id: titleText
 
                                     anchors.left: parent.left
@@ -173,8 +173,7 @@ Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: card.toplevel?.title ?? ""
                                     elide: Text.ElideRight
-                                    font.pixelSize: Theming.fontSizeSmall
-                                    color: Theming.surfaceOn
+                                    size: Theming.fontSizeSmall
                                 }
 
                                 // Close button

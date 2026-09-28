@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Shapes
+import qs.Components.Visual
 
 Rectangle {
     id: card
@@ -76,14 +77,13 @@ Rectangle {
             Layout.bottomMargin: Math.round(5 * Theming.spacingMultiplier) // slightly higher so it appears more centered
             spacing: 0
 
-            Text {
+            MatusText {
                 id: valueText
 
                 text: card.valueText
                 color: card.isWarning ? Theming.errorContainerOn : Theming.primaryContainerOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Math.round(32 * Theming.fontMultiplier)
-                font.variableAxes: ({
+                size: Theming.fontSizeDisplay
+                axes: ({
                         "wght": 900,
                         "wdth": 100
                     })
@@ -93,14 +93,13 @@ Rectangle {
                 Layout.alignment: Qt.AlignLeft
             }
 
-            Text {
+            MatusText {
                 id: labelText
 
                 text: card.label
                 color: Theming.withAlpha(card.isWarning ? Theming.errorContainerOn : Theming.primaryContainerOn, 0.7)
-                font.family: Theming.fontFamily
-                font.pixelSize: Math.round(11 * Theming.fontMultiplier)
-                font.variableAxes: ({
+                size: Theming.fontSizeSmaller
+                axes: ({
                         "wght": 900,
                         "wdth": 100
                     })

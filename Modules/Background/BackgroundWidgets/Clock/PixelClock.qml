@@ -297,6 +297,7 @@ Item {
         // Meridian tag — 12h only
         // hangs right of the minute digits (horizontal)
         // or sits centered below the grid (vertical)
+        // matus-text-keep: Titan One display font, hand-positioned against glyph-tile mask geometry.
         Text {
             visible: root.is12Hour
             // Vertical: left edge lands at the bold digit's right ink edge (~0.75 of its tile)
@@ -314,6 +315,8 @@ Item {
     // --- Inline Component Definitions ---
 
     // Single digit cell: ultra-black Google Sans Flex or Titan One, centered in its tile
+    // matus-text-keep: conditional Titan One/Flex family with whole-group font block and wght 1000 —
+    // pixel-clock glyph system; MatusText's weight/axes resolution would fight the font group.
     component GlyphTile: Text {
         width: root.tileW
         height: root.tileH

@@ -162,14 +162,12 @@ Item {
             radius: Theming.radiusLg
             color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
 
-            Text {
+            MatusText {
                 anchors.centerIn: parent
                 text: root.inputDigits.length > 0 ? root.inputDisplay : "00h 00m 00s"
-                font.family: Theming.fontFamily
-                font.pixelSize: Math.round(28 * Theming.fontMultiplier)
-                font.variableAxes: Theming.fontAxesBold
+                size: Theming.fontSizeDisplay
+                weight: MatusText.Weight.Bold
                 color: root.inputDigits.length > 0 ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                renderType: Text.NativeRendering
             }
         }
 
@@ -274,22 +272,19 @@ Item {
                 anchors.centerIn: parent
                 spacing: Theming.spacingXs
 
-                Text {
+                MatusText {
                     Layout.alignment: Qt.AlignHCenter
                     text: MatusTimerService.timeString
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Math.round(38 * Theming.fontMultiplier)
-                    font.variableAxes: Theming.fontAxesBold
+                    size: Math.round(38 * Theming.fontMultiplier)
+                    weight: MatusText.Weight.Bold
                     color: MatusTimerService.isNegative ? Theming.error : Theming.surfaceOn
-                    renderType: Text.NativeRendering
                 }
 
-                Text {
+                MatusText {
                     Layout.alignment: Qt.AlignHCenter
                     text: MatusTimerService.overflowing ? "Overrun" : (MatusTimerService.active ? "Counting down" : "Paused")
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmall
-                    font.variableAxes: Theming.fontAxesMedium
+                    size: Theming.fontSizeSmall
+                    weight: MatusText.Weight.Medium
                     color: MatusTimerService.isNegative ? Theming.error : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                 }
             }

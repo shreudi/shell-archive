@@ -6,6 +6,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Shapes
+import qs.Components.Visual
 
 ListView {
     id: root
@@ -60,7 +61,7 @@ ListView {
         height: hasContent ? Math.max(root.delegateHeight, lyricText.implicitHeight + Theming.spacing) : 0
         visible: hasContent
 
-        Text {
+        MatusText {
             id: lyricText
 
             property real effectScale: delegateRoot.isCurrent ? 1.0 : 0.0
@@ -70,13 +71,12 @@ ListView {
             anchors.centerIn: parent
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeLarge
+            size: Theming.fontSizeLarge
             renderType: Text.QtRendering // qt rendering because it's scaled and animated
             scale: delegateRoot.isCurrent ? 1.05 : 0.85
             transformOrigin: Item.Center
             color: delegateRoot.isCurrent ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityScrim)
-            font.variableAxes: delegateRoot.isCurrent ? Theming.fontAxesDemiBold : Theming.fontAxesRegular
+            weight: delegateRoot.isCurrent ? MatusText.Weight.DemiBold : MatusText.Weight.Regular
             layer.enabled: effectScale > 0.0
             layer.effect: MultiEffect {
                 shadowEnabled: true
@@ -136,33 +136,30 @@ ListView {
             loading: MatusLyricsService.loading
         }
 
-        Text {
+        MatusText {
             anchors.horizontalCenter: parent.horizontalCenter
             text: "Loading Lyrics..."
             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeLarge
+            size: Theming.fontSizeLarge
         }
     }
 
-    Text {
+    MatusText {
         parent: root
         anchors.centerIn: parent
         text: "Nothing playing"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeLarge
+        size: Theming.fontSizeLarge
         horizontalAlignment: Text.AlignHCenter
         visible: !MatusLyricsService.hasPlayer
     }
 
-    Text {
+    MatusText {
         parent: root
         anchors.centerIn: parent
         text: "No lyrics found :("
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeLarge
+        size: Theming.fontSizeLarge
         horizontalAlignment: Text.AlignHCenter
         visible: MatusLyricsService.hasPlayer && !MatusLyricsService.loading && root.model && root.model.count === 0
     }

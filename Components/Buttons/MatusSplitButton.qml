@@ -133,13 +133,12 @@ Item {
                     }
                 }
 
-                Text {
+                MatusText {
                     visible: root._showCurrentText
                     text: root._currentText
                     color: root.enabled ? root._fg : root._disabledFg
-                    font.family: Theming.fontFamily
-                    font.pixelSize: root.fontSize
-                    font.variableAxes: Theming.fontAxesDemiBold
+                    size: root.fontSize
+                    weight: MatusText.Weight.DemiBold
                     Layout.alignment: Qt.AlignVCenter
                     Layout.fillWidth: root.customWidth > 0
                     elide: root.customWidth > 0 ? Text.ElideRight : Text.ElideNone
@@ -332,13 +331,12 @@ Item {
                         menuScale.yScale = 1;
                     }
 
-                    Text {
+                    MatusText {
                         id: widestText
 
                         visible: false
-                        font.family: Theming.fontFamily
-                        font.pixelSize: root.fontSize
-                        font.variableAxes: Theming.fontAxesMedium
+                        size: root.fontSize
+                        weight: MatusText.Weight.Medium
                         text: {
                             var widest = "";
                             for (var i = 0; i < root.model.length; i++) {
@@ -409,12 +407,11 @@ Item {
                                         visible: text !== ""
                                     }
 
-                                    Text {
+                                    MatusText {
                                         text: menuItem._text
                                         color: menuItem.isSelected ? Theming.secondaryContainerOn : Theming.surfaceOn
-                                        font.family: Theming.fontFamily
-                                        font.pixelSize: root.fontSize
-                                        font.variableAxes: Theming.fontAxesMedium
+                                        size: root.fontSize
+                                        weight: MatusText.Weight.Medium
                                         Layout.fillWidth: true
                                         elide: Text.ElideRight
                                     }

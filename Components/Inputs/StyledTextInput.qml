@@ -3,6 +3,7 @@ import QtQuick.Shapes
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Buttons
+import qs.Components.Visual
 
 Item {
     id: root
@@ -236,7 +237,7 @@ Item {
     }
 
     // Floating label: rests as the placeholder, shrinks onto the top border gap when floated
-    Text {
+    MatusText {
         id: label
 
         anchors.left: parent.left
@@ -250,9 +251,8 @@ Item {
         text: root.placeholderText
         visible: root.placeholderText.length > 0
         color: root.fieldFocused ? Theming.primary : (root.labelFloated ? Theming.outline : Theming.surfaceVariantOn)
-        font.family: Theming.fontFamily
-        font.variableAxes: root.fontAxes
-        font.pixelSize: Theming.fontSizeNormal
+        axes: root.fontAxes
+        size: Theming.fontSizeNormal
         renderType: Text.QtRendering
         scale: root.labelFloated ? root.labelScale : 1
 

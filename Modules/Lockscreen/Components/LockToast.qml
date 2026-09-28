@@ -46,10 +46,9 @@ Rectangle {
             color: Theming.errorOn
         }
 
-        Text {
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeLarger
-            font.variableAxes: Theming.fontAxesMedium
+        MatusText {
+            size: Theming.fontSizeLarger
+            weight: MatusText.Weight.Medium
             text: "Incorrect password"
             color: Theming.errorOn
         }

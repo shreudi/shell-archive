@@ -43,6 +43,8 @@ Text {
 }
 ```
 
+With `MatusText` the same override applies on the instance — the primitive defaults to NativeRendering, so scaling text sets `renderType: Text.QtRendering` explicitly (e.g. `StyledTextInput`'s floating label, `LyricsView`'s scaled current line).
+
 ### ⚠️ Never Use `layer.enabled` on `QtRendering` Text
 - **RULE:** Do NOT set `layer.enabled: true` on text using `QtRendering` (or on its immediate container).
 - **Reason:** Distance-field rendering evaluates vectors directly in the shader at screen resolution. Wrapping it in `layer.enabled` captures it into an offscreen fixed-resolution FBO texture, destroying vector sharpness, forcing continuous FBO reallocations during scale animations, and introducing blur.
@@ -102,24 +104,43 @@ Google Sans Flex is a variable font with `wght`, `wdth`, and `GRAD` axes. Matush
 | Token | `wght` | Purpose |
 |---|---|---|
 | `Theming.fontAxesLight` | 300 | Light text |
-| `Theming.fontAxesRegular` | **450** | Body text (Font.Normal=400 cannot reach 450) |
+| `Theming.fontAxesRegular` | **400** | Body text (matches standard Regular) |
 | `Theming.fontAxesMedium` | 500 | Labels, values |
 | `Theming.fontAxesDemiBold` | **550** | Titles (Font.DemiBold=600 cannot reach 550) |
 | `Theming.fontAxesBold` | 700 | Headers, emphasis |
 
 ```qml
-Text {
-    font.family: Theming.fontFamily
-    font.variableAxes: Theming.fontAxesMedium  // Use axes, NOT font.weight
+MatusText {
+    text: "Label"                     // family, size, color, vCenter default in
+    size: Theming.fontSizeNormal      // alias to font.pixelSize
+    weight: MatusText.Weight.Medium   // resolves fontAxesMedium (wght 500) + enum weight
 }
 ```
+
+> **RULE:** Never set `font.variableAxes` or raw `font.weight` on Flex text directly — use the `MatusText.weight` enum (or the `axes` override for off-ladder values). Bare-`Text` exceptions carry a `// matus-text-keep:` marker.
 
 ### Dark-Mode Grade Compensation
 `Theming.fontIconGrad` returns `-25` in dark mode, `0` in light mode. This is used by `MatusIcon` to lighten icon strokes so they read as the same visual weight on dark backgrounds.
 
 ---
 
-## 6. MatusIcon Component
+## 6. MatusText — Standard Text Primitive
+
+**File:** `Components/Visual/MatusText.qml`
+
+All body and label text uses `MatusText` instead of bare `Text`. The primitive encapsulates the global NativeRendering default (§1), the Flex family + variable-axis ladder (§5), vCenter alignment, on-surface color, and link color — so call sites declare only what differs.
+
+| Property | Default | Purpose |
+|---|---|---|
+| `weight` | `Weight.Regular` (400) | `Light` 300 / `Regular` 400 / `Medium` 500 / `DemiBold` 550 / `Bold` 700 — resolves `variableAxes` (Flex) or enum `font.weight` (mono/nerd) automatically |
+| `size` | `Theming.fontSizeSmall` | Alias to `font.pixelSize`; set from `Theming.fontSize*` tokens |
+| `axes` | `null` | Raw `variableAxes` override for off-ladder values (`{"wght": 900, "wdth": 100}` heroes); wins over `weight` |
+
+Standard `Text` properties (elide, wrap, `font.features: {"tnum": 1}`, family overrides, `textFormat`) still work on instances. Scaling/animated text overrides `renderType: Text.QtRendering` (§2). Intentional bare-`Text` survivors (Titan One display digits, whole-group `font:` placeholders, icon-as-text) are marked `// matus-text-keep: <reason>`.
+
+---
+
+## 7. MatusIcon Component
 
 **File:** `Components/Visual/MatusIcon.qml`
 
@@ -145,7 +166,7 @@ MatusIcon {
 
 ---
 
-## 7. Font Loading
+## 8. Font Loading
 
 Google Sans Flex is loaded via `FontLoader` from bundled `assets/fonts/GoogleSansFlex.ttf`:
 ```qml
@@ -162,6 +183,6 @@ Material Symbols Rounded, Google Sans Code, and JetBrainsMono Nerd Font are syst
 
 ---
 
-## 8. Mono / Nerd Font Exception
+## 9. Mono / Nerd Font Exception
 
-Non-variable fonts (Google Sans Code, JetBrainsMono Nerd Font) do not support `font.variableAxes`. These text elements use `font.weight: Theming.fontWeight*` (the enum-based tokens).
+Non-variable fonts (Google Sans Code, JetBrainsMono Nerd Font) do not support `font.variableAxes`. With `MatusText` this is automatic: the `weight` enum resolves to `Theming.fontWeight*` enums when the family override is a non-variable font — just set `font.family: Theming.fontFamilyMono` (or `fontFamilyNerd`) and `weight` as usual.

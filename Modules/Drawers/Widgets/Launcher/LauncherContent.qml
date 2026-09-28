@@ -6,6 +6,7 @@ import Quickshell
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Buttons
+import qs.Components.Visual
 import qs.Modules.Drawers.Widgets.Launcher.Views
 
 // Launcher body: search field, apps/command mode switching, and the Loader
@@ -449,24 +450,23 @@ Item {
             border.width: 1
             anchors.verticalCenter: parent.verticalCenter
 
-            Text {
+            MatusText {
                 id: keyLabel
 
                 anchors.centerIn: parent
                 text: hint.key
                 font.family: Theming.fontFamilyMono
-                font.pixelSize: Theming.fontSizeSmallest
-                font.weight: Theming.fontWeightBold
+                size: Theming.fontSizeSmallest
+                weight: MatusText.Weight.Bold
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
             }
         }
 
-        Text {
+        MatusText {
             anchors.verticalCenter: parent.verticalCenter
             text: hint.label
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeSmaller
-            font.variableAxes: Theming.fontAxesMedium
+            size: Theming.fontSizeSmaller
+            weight: MatusText.Weight.Medium
             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         }
     }

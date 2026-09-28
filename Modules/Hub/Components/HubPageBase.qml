@@ -102,12 +102,11 @@ ColumnLayout {
                     Layout.alignment: Qt.AlignVCenter
                 }
 
-                Text {
+                MatusText {
                     text: root.title
                     color: Theming.primary
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeHuge
-                    font.variableAxes: Theming.fontAxesDemiBold
+                    size: Theming.fontSizeHuge
+                    weight: MatusText.Weight.DemiBold
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
                 }

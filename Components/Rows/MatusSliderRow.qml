@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
 import qs.Components.Sliders
+import qs.Components.Visual
 
 // Hub settings slider row: icon + title/subtitle, live value readout and an
 // optional reset button, optionally grouped via MatusConnectedRect. CC has
@@ -65,31 +66,28 @@ MatusConnectedRect {
                 active: root.active
                 showIcon: root.iconName !== ""
                 rightChildren: [
-                    Text {
+                    MatusText {
                         id: maxValMeasure
 
                         visible: false
                         text: Math.round(root.maxValue) + root.unit
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeNormal
-                        font.variableAxes: Theming.fontAxesDemiBold
+                        size: Theming.fontSizeNormal
+                        weight: MatusText.Weight.DemiBold
                     },
-                    Text {
+                    MatusText {
                         id: minValMeasure
 
                         visible: false
                         text: Math.round(root.minValue) + root.unit
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeNormal
-                        font.variableAxes: Theming.fontAxesDemiBold
+                        size: Theming.fontSizeNormal
+                        weight: MatusText.Weight.DemiBold
                     },
-                    Text {
+                    MatusText {
                         Layout.alignment: Qt.AlignVCenter
                         text: Math.round(slider.value) + root.unit
                         color: Theming.surfaceVariantOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeNormal
-                        font.variableAxes: Theming.fontAxesDemiBold
+                        size: Theming.fontSizeNormal
+                        weight: MatusText.Weight.DemiBold
                         horizontalAlignment: Text.AlignRight
                         Layout.preferredWidth: Math.max(Math.round(44 * Theming.fontMultiplier), maxValMeasure.implicitWidth, minValMeasure.implicitWidth)
                         Layout.fillWidth: false

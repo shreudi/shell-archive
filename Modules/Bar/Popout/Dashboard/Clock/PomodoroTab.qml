@@ -135,16 +135,14 @@ Item {
                     width: Math.round(160 * Theming.paddingMultiplier)
                     spacing: Theming.spacingXs
 
-                    Text {
+                    MatusText {
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignLeft
                         text: MatusPomodoroService.mode === 0 ? "POMODORO" : "SHORT BREAK"
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmall
-                        font.variableAxes: Theming.fontAxesBold
+                        size: Theming.fontSizeSmall
+                        weight: MatusText.Weight.Bold
                         font.letterSpacing: 1.5
                         color: MatusPomodoroService.mode === 0 ? Theming.primary : Theming.tertiary
-                        renderType: Text.NativeRendering
 
                         Behavior on color {
                             MatusColorAnim {
@@ -153,13 +151,12 @@ Item {
                         }
                     }
 
-                    Text {
+                    MatusText {
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignHCenter
                         text: MatusPomodoroService.timeString
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Math.round(48 * Theming.fontMultiplier)
-                        font.variableAxes: ({
+                        size: Math.round(48 * Theming.fontMultiplier)
+                        axes: ({
                                 "wght": 800,
                                 "wdth": 105
                             })
@@ -167,19 +164,16 @@ Item {
                             "tnum": 1
                         }
                         color: Theming.surfaceOn
-                        renderType: Text.NativeRendering
                     }
 
-                    Text {
+                    MatusText {
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
                         text: "SESSION : " + (MatusPomodoroService.rotations + 1)
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmallie
-                        font.variableAxes: Theming.fontAxesMedium
+                        size: Theming.fontSizeSmallie
+                        weight: MatusText.Weight.Medium
                         font.letterSpacing: 1.0
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                        renderType: Text.NativeRendering
                     }
                 }
 

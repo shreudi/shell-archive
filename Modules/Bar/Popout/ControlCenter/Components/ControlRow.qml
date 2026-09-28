@@ -99,16 +99,14 @@ Rectangle {
                     Layout.fillWidth: true
                     spacing: 2
 
-                    Text {
+                    MatusText {
                         id: titleText
 
                         Layout.fillWidth: true
                         visible: root.title !== ""
                         text: root.title
-                        color: Theming.surfaceOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeNormal
-                        font.variableAxes: Theming.fontAxesDemiBold
+                        size: Theming.fontSizeNormal
+                        weight: MatusText.Weight.DemiBold
                         elide: Text.ElideRight
 
                         transform: Translate {
@@ -127,15 +125,14 @@ Rectangle {
                         }
                     }
 
-                    Text {
+                    MatusText {
                         id: subtitleText
 
                         Layout.fillWidth: true
                         visible: root.subtitle !== ""
                         text: root.subtitle
                         color: Theming.surfaceVariantOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmall
+                        size: Theming.fontSizeSmall
                         elide: Text.ElideRight
 
                         FadeAnim {

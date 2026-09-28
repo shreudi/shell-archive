@@ -103,26 +103,23 @@ HubPageBase {
             }
 
             // Username title
-            Text {
+            MatusText {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignHCenter
                 horizontalAlignment: Text.AlignHCenter
                 text: MatusSystemService.username
-                color: Theming.surfaceOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeDisplay
-                font.variableAxes: Theming.fontAxesDemiBold
+                size: Theming.fontSizeDisplay
+                weight: MatusText.Weight.DemiBold
             }
 
             // Uptime + distro subtitle
-            Text {
+            MatusText {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignHCenter
                 horizontalAlignment: Text.AlignHCenter
                 text: "Uptime: " + MatusSystemService.uptimeString + " • " + MatusSystemService.distroName
                 color: Theming.surfaceVariantOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmall
+                size: Theming.fontSizeSmall
             }
         }
     }

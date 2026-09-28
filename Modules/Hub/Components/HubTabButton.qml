@@ -102,22 +102,20 @@ Rectangle {
         ColumnLayout {
             spacing: 0
 
-            Text {
+            MatusText {
                 Layout.fillWidth: true
                 text: root.showAvatar ? MatusSystemService.username : root.title
                 color: root.active ? Theming.primaryContainerOn : Theming.surfaceOn
-                font.family: Theming.fontFamily
-                font.pixelSize: root.showAvatar ? Theming.fontSizeLarge : Theming.fontSizeNormal
-                font.variableAxes: root.showAvatar ? Theming.fontAxesDemiBold : (root.active ? Theming.fontAxesMedium : Theming.fontAxesRegular)
+                size: root.showAvatar ? Theming.fontSizeLarge : Theming.fontSizeNormal
+                weight: root.showAvatar ? MatusText.Weight.DemiBold : (root.active ? MatusText.Weight.Medium : MatusText.Weight.Regular)
                 elide: Text.ElideRight
             }
 
-            Text {
+            MatusText {
                 Layout.fillWidth: true
                 text: root.showAvatar ? "up " + MatusSystemService.uptimeString : root.subtitle
                 color: root.active ? Theming.primaryContainerOn : Theming.surfaceVariantOn
-                font.family: Theming.fontFamily
-                font.pixelSize: root.showAvatar ? Theming.fontSizeSmall : Theming.fontSizeSmaller
+                size: root.showAvatar ? Theming.fontSizeSmall : Theming.fontSizeSmaller
                 elide: Text.ElideRight
             }
         }

@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import Quickshell.Io
 import qs.Core
 import qs.Components.Animations
+import qs.Components.Visual
 import qs.Modules.Drawers.Widgets.Launcher.Components
 
 // Emoji/symbol search view — copies the selected entry with wl-copy.
@@ -144,7 +145,7 @@ Item {
                     Layout.preferredWidth: Theming.iconSizeXXl * 1.5
                     Layout.fillHeight: true
 
-                    Text {
+                    MatusText {
                         anchors.centerIn: parent
                         text: emojiDelegate.modelData ? emojiDelegate.modelData.u : ""
                         color: Theming.surfaceOn
@@ -171,21 +172,19 @@ Item {
                     Layout.alignment: Qt.AlignVCenter
                     spacing: 0
 
-                    Text {
+                    MatusText {
                         text: emojiDelegate.modelData ? emojiDelegate.modelData.n : ""
                         color: emojiDelegate.index === emojiList.currentIndex ? Theming.primary : Theming.surfaceOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeNormal
-                        font.variableAxes: Theming.fontAxesDemiBold
+                        size: Theming.fontSizeNormal
+                        weight: MatusText.Weight.DemiBold
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                     }
 
-                    Text {
+                    MatusText {
                         text: emojiDelegate.modelData && emojiDelegate.modelData.t ? emojiDelegate.modelData.t.join(", ") : ""
                         color: emojiDelegate.index === emojiList.currentIndex ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmallie
+                        size: Theming.fontSizeSmallie
                         elide: Text.ElideRight
                         visible: text.length > 0
                         Layout.fillWidth: true
@@ -215,7 +214,7 @@ Item {
     }
 
     // Empty state label — shown while the emoji DB loads or on no matches.
-    Text {
+    MatusText {
         id: emptyText
 
         anchors.left: parent.left
@@ -225,9 +224,7 @@ Item {
         visible: root.filteredEmojis.length === 0
         text: EmojiDB.data.length === 0 ? "Loading emojis..." : "No emojis found"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeLarger
+        size: Theming.fontSizeLarger
         horizontalAlignment: Text.AlignHCenter
-        verticalAlignment: Text.AlignVCenter
     }
 }

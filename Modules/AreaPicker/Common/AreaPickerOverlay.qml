@@ -431,14 +431,14 @@ PanelWindow {
                 color: Theming.primary
                 visible: root.pickerMode === 0 && root.activeClient !== null && (root.activeClient.clientClass || root.activeClient.title) !== ""
 
-                Text {
+                MatusText {
                     id: titleText
 
                     anchors.centerIn: parent
                     text: root.activeClient ? (root.activeClient.clientClass || root.activeClient.title) : ""
                     font.family: Theming.fontFamilyMono
-                    font.pixelSize: 11 * Theming.fontMultiplier
-                    font.weight: Font.DemiBold
+                    size: Theming.fontSizeSmaller
+                    weight: MatusText.Weight.DemiBold
                     color: Theming.primaryOn
                 }
             }
@@ -455,14 +455,14 @@ PanelWindow {
                 color: Theming.primary
                 visible: root.animW > 16 && root.animH > 16
 
-                Text {
+                MatusText {
                     id: dimText
 
                     anchors.centerIn: parent
                     text: (root.pickerMode === 1 ? "Fullscreen " : "") + Math.round(root.targetW) + " × " + Math.round(root.targetH)
                     font.family: Theming.fontFamilyMono
-                    font.pixelSize: 11 * Theming.fontMultiplier
-                    font.weight: Font.DemiBold
+                    size: Theming.fontSizeSmaller
+                    weight: MatusText.Weight.DemiBold
                     color: Theming.primaryOn
                 }
             }
@@ -760,13 +760,11 @@ PanelWindow {
                 }
             }
 
-            Text {
+            MatusText {
                 text: tab.label
                 color: tab.activeTab ? Theming.primaryContainerOn : (tab.isHovered ? Theming.surfaceOn : Theming.surfaceVariantOn)
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeNormal
-                font.weight: tab.activeTab ? Font.DemiBold : Font.Medium
-                font.variableAxes: tab.activeTab ? Theming.fontAxesDemiBold : Theming.fontAxesMedium
+                size: Theming.fontSizeNormal
+                weight: tab.activeTab ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
 
                 Behavior on color {
                     MatusColorAnim {
@@ -788,13 +786,13 @@ PanelWindow {
                     }
                 }
 
-                Text {
+                MatusText {
                     anchors.centerIn: parent
                     text: tab.key
                     color: tab.activeTab ? Theming.primaryContainer : Theming.surfaceVariantOn
                     font.family: Theming.fontFamilyMono
-                    font.pixelSize: Theming.fontSizeSmaller
-                    font.weight: Font.Bold
+                    size: Theming.fontSizeSmaller
+                    weight: MatusText.Weight.Bold
                 }
             }
         }

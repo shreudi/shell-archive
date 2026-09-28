@@ -105,15 +105,13 @@ Item {
     readonly property int fontWeightDemiBold: Font.DemiBold
     readonly property int fontWeightBold: Font.Bold
 
-    // Qt 6.7+ Font.variableAxes. These provide true intermediate weights that
-    // Font.* enums cannot (Font.Normal=400 but design wants 450; Font.DemiBold=600
-    // but design wants 550). Use these instead of font.weight for Flex text.
+    // Qt 6.7+ Font.variableAxes. Variable axis mappings for Google Sans Flex text.
     readonly property var fontAxesLight: ({
             "wght": 300,
             "wdth": 100
         })
     readonly property var fontAxesRegular: ({
-            "wght": 450,
+            "wght": 400,
             "wdth": 100
         })
     readonly property var fontAxesMedium: ({

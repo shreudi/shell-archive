@@ -74,7 +74,7 @@ Check `Components/` (imported as `qs.Components.<Subfolder>`) before building cu
 | **Sliders** (`qs.Components.Sliders`) | `MatusSlider`, `MatusWaveSlider` (single-pass GPU fragment shader) |
 | **Overlays** (`qs.Components.Overlays`) | `MatusCenteredModal`, `MatusConfirmPopup`, `MatusDestroyableLoader`, `MatusDetailHost`, `MatusFloatingWindow` |
 | **Shapes** (`qs.Components.Shapes`) | `MaterialShape` (35 M3 presets via `M3Shapes` plugin), `MaterialStateCookie`, `MaterialLoadingIndicator`, `MaterialWatermark` |
-| **Visuals** (`qs.Components.Visual`) | `MatusCircularProgress`, `MatusConcavedRect`, `MatusDivider`, `MatusWavyDivider`, `MatusFadeEffect`, `MatusFadeFlickable`, `MatusIcon`, `MatusLoadingIndicator`, `MatusProgressIndicator`, `MatusRipple`, `MatusMaskedImage`, `MatusScrollBar`, `MatusSpinner`, `RoundCorner` |
+| **Visuals** (`qs.Components.Visual`) | `MatusText` (standard text primitive — all labels), `MatusCircularProgress`, `MatusConcavedRect`, `MatusDivider`, `MatusWavyDivider`, `MatusFadeEffect`, `MatusFadeFlickable`, `MatusIcon` (all icons), `MatusLoadingIndicator`, `MatusProgressIndicator`, `MatusRipple`, `MatusMaskedImage`, `MatusScrollBar`, `MatusSpinner`, `RoundCorner` |
 
 ---
 

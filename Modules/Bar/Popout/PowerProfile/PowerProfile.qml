@@ -157,14 +157,13 @@ Item {
                         RowLayout {
                             spacing: Theming.spacingLg
 
-                            Text {
+                            MatusText {
                                 id: percentageText
 
                                 text: MatusBatteryService.percentage + "%"
                                 color: batterySection.iconColor
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Math.round(34 * Theming.fontMultiplier)
-                                font.variableAxes: ({
+                                size: Theming.fontSizeDisplay
+                                axes: ({
                                         "wght": 900,
                                         "wdth": 100
                                     })
@@ -177,14 +176,13 @@ Item {
                                 }
                             }
 
-                            Text {
+                            MatusText {
                                 id: timeText
 
                                 visible: MatusBatteryService.timeRemaining === "Charged" || (MatusBatteryService.timeRemaining !== "--" && MatusBatteryService.timeRemaining !== "")
                                 text: MatusBatteryService.timeRemaining === "Charged" ? "Fully charged" : MatusBatteryService.timeRemaining + " left"
                                 color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSmall
+                                size: Theming.fontSizeSmall
                                 Layout.alignment: Qt.AlignBaseline
 
                                 transform: Translate {
@@ -208,14 +206,13 @@ Item {
                         RowLayout {
                             spacing: Theming.spacingLg
 
-                            Text {
+                            MatusText {
                                 id: statusText
 
                                 text: MatusBatteryService.status
                                 color: Theming.withAlpha(batterySection.iconColor, Theming.opacitySecondary)
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Math.round(14 * Theming.fontMultiplier)
-                                font.variableAxes: ({
+                                size: Theming.fontSizeSmall
+                                axes: ({
                                         "wght": 900,
                                         "wdth": 100
                                     })
@@ -228,14 +225,13 @@ Item {
                                 }
                             }
 
-                            Text {
+                            MatusText {
                                 id: healthText
 
                                 visible: MatusBatteryService.healthSupported
                                 text: "Health: " + MatusBatteryService.healthPercentage + "%"
                                 color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSmall
+                                size: Theming.fontSizeSmall
                                 Layout.alignment: Qt.AlignBaseline
 
                                 transform: Translate {
@@ -271,17 +267,15 @@ Item {
                 spacing: Theming.spacing
                 visible: MatusPowerProfileService.available
 
-                Text {
+                MatusText {
                     id: profileTitle
 
                     anchors.horizontalCenter: parent.horizontalCenter
                     visible: !MatusBatteryService.isPresent
                     text: MatusPowerProfileService.activeProfile === "power-saver" ? "Power Saver" : MatusPowerProfileService.activeProfile === "performance" ? "Performance" : "Balanced"
-                    color: Theming.surfaceOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeLarger
+                    size: Theming.fontSizeLarger
                     // wght 800 — same maximum-bold axes as the dashboard clock digits
-                    font.variableAxes: ({
+                    axes: ({
                             "wght": 800,
                             "wdth": 100
                         })

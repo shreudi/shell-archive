@@ -386,12 +386,11 @@ Item {
                     Layout.alignment: Qt.AlignVCenter
                 }
 
-                Text {
+                MatusText {
                     text: Qt.formatDate(systemClock.date, "dddd")
                     color: Theming.primaryContainerOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallie
-                    font.variableAxes: Theming.fontAxesBold
+                    size: Theming.fontSizeSmallie
+                    weight: MatusText.Weight.Bold
                 }
             }
         }
@@ -400,14 +399,13 @@ Item {
         RowLayout {
             spacing: Math.round(6 * Theming.fontMultiplier)
 
-            Text {
+            MatusText {
                 id: timeText
 
                 text: root.displayTime
                 color: Theming.primaryContainerOn
-                font.family: Theming.fontFamily
-                font.pixelSize: root.timeSize
-                font.variableAxes: ({
+                size: root.timeSize
+                axes: ({
                         "wght": 800,
                         "wdth": 100
                     })
@@ -441,15 +439,14 @@ Item {
                     delayBase: 240
                 }
 
-                Text {
+                MatusText {
                     id: ampmText
 
                     anchors.centerIn: parent
                     text: root.meridian.toUpperCase()
                     color: Theming.primaryContainerOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmallest
-                    font.variableAxes: Theming.fontAxesBold
+                    size: Theming.fontSizeSmallest
+                    weight: MatusText.Weight.Bold
                 }
             }
         }
@@ -476,15 +473,14 @@ Item {
                 delayBase: 300
             }
 
-            Text {
+            MatusText {
                 id: dateText
 
                 text: Qt.formatDate(systemClock.date, "dd MMMM yyyy")
                 color: Theming.primaryContainerOn
                 opacity: 0.85
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmaller
-                font.variableAxes: Theming.fontAxesMedium
+                size: Theming.fontSizeSmaller
+                weight: MatusText.Weight.Medium
             }
         }
     }

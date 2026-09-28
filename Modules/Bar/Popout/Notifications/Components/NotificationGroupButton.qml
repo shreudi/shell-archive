@@ -67,14 +67,13 @@ Rectangle {
             }
         }
 
-        Text {
+        MatusText {
             visible: root.text !== ""
             anchors.verticalCenter: parent.verticalCenter
             text: root.text
             color: Theming.withAlpha(root.contentColor, Theming.opacitySecondary)
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeSmaller
-            font.variableAxes: Theming.fontAxesMedium
+            size: Theming.fontSizeSmaller
+            weight: MatusText.Weight.Medium
         }
     }
 

@@ -68,12 +68,10 @@ Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                     }
 
-                    Text {
+                    MatusText {
                         text: pill.addName
-                        color: Theming.surfaceOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmall
-                        font.variableAxes: Theming.fontAxesMedium
+                        size: Theming.fontSizeSmall
+                        weight: MatusText.Weight.Medium
                         elide: Text.ElideRight
                         anchors.verticalCenter: parent.verticalCenter
                     }
@@ -97,11 +95,10 @@ Rectangle {
         }
 
         // Empty state
-        Text {
+        MatusText {
             text: "No widgets available"
             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeNormal
+            size: Theming.fontSizeNormal
             visible: root.availableWidgets.length === 0
         }
     }

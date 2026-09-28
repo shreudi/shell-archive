@@ -86,14 +86,12 @@ Rectangle {
                     }
                 }
 
-                Text {
+                MatusText {
                     id: ramTitle
 
                     text: "RAM"
-                    color: Theming.surfaceOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeLarge
-                    font.variableAxes: ({
+                    size: Theming.fontSizeLarge
+                    axes: ({
                             "wght": 900,
                             "wdth": 100
                         })
@@ -102,13 +100,12 @@ Rectangle {
                     Layout.alignment: Qt.AlignHCenter
                 }
 
-                Text {
+                MatusText {
                     id: ramValue
 
                     text: card.getMemoryText()
                     color: Theming.withAlpha(Theming.surfaceOn, 0.7)
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmaller
+                    size: Theming.fontSizeSmaller
                     opacity: 0.0
                     Layout.alignment: Qt.AlignHCenter
                 }
@@ -147,14 +144,12 @@ Rectangle {
                     }
                 }
 
-                Text {
+                MatusText {
                     id: diskTitle
 
                     text: "DISK"
-                    color: Theming.surfaceOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeLarge
-                    font.variableAxes: ({
+                    size: Theming.fontSizeLarge
+                    axes: ({
                             "wght": 900,
                             "wdth": 100
                         })
@@ -163,13 +158,12 @@ Rectangle {
                     Layout.alignment: Qt.AlignHCenter
                 }
 
-                Text {
+                MatusText {
                     id: diskValue
 
                     text: card.getDiskText()
                     color: Theming.withAlpha(Theming.surfaceOn, 0.7)
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmaller
+                    size: Theming.fontSizeSmaller
                     opacity: 0.0
                     Layout.alignment: Qt.AlignHCenter
                 }

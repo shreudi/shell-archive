@@ -102,14 +102,13 @@ RowLayout {
         spacing: Theming.spacingXs
 
         // Greeting kicker
-        Text {
+        MatusText {
             id: greetingText
 
             text: root.greeting
             color: Theming.withAlpha(Theming.primaryContainerOn, 0.65)
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeHugeass
-            font.variableAxes: Theming.fontAxesBold
+            size: Theming.fontSizeHugeass
+            weight: MatusText.Weight.Bold
             opacity: 0.0
 
             transform: Translate {
@@ -129,14 +128,13 @@ RowLayout {
         }
 
         // Temperature — hero display
-        Text {
+        MatusText {
             id: tempText
 
             text: MatusWeatherService.loading ? "--" : MatusWeatherService.temperature
             color: Theming.primaryContainerOn
-            font.family: Theming.fontFamily
-            font.pixelSize: Math.round(44 * Theming.fontMultiplier)
-            font.variableAxes: ({
+            size: Math.round(44 * Theming.fontMultiplier)
+            axes: ({
                     "wght": 900,
                     "wdth": 100
                 })
@@ -152,14 +150,13 @@ RowLayout {
         }
 
         // Location
-        Text {
+        MatusText {
             id: locText
 
             text: MatusWeatherService.location !== "" ? MatusWeatherService.location : "Local"
             color: Theming.primaryContainerOn
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeHugeass
-            font.variableAxes: Theming.fontAxesDemiBold
+            size: Theming.fontSizeHugeass
+            weight: MatusText.Weight.DemiBold
             elide: Text.ElideRight
             Layout.fillWidth: true
             opacity: 0.0

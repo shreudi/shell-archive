@@ -58,15 +58,13 @@ MaterialShape {
         visible: !root.isFaded && !root.isToday
     }
 
-    Text {
+    MatusText {
         anchors.fill: parent
         horizontalAlignment: Text.AlignHCenter
-        verticalAlignment: Text.AlignVCenter
         text: root.day
         color: root.isToday ? Theming.primaryOn : root.isFaded ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint) : Theming.surfaceOn
-        font.family: Theming.fontFamily
-        font.pixelSize: root.isToday ? Theming.fontSizeSmall : Theming.fontSizeNormal
-        font.variableAxes: root.isToday ? Theming.fontAxesDemiBold : Theming.fontAxesMedium
+        size: root.isToday ? Theming.fontSizeSmall : Theming.fontSizeNormal
+        weight: root.isToday ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
         renderType: Text.NativeRendering
 
         Behavior on color {

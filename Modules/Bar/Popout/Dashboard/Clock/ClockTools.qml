@@ -135,12 +135,11 @@ Rectangle {
                                 }
                             }
 
-                            Text {
+                            MatusText {
                                 Layout.alignment: Qt.AlignHCenter
                                 text: tab.modelData.name
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSmaller
-                                font.variableAxes: tab.isActive ? Theming.fontAxesBold : Theming.fontAxesMedium
+                                size: Theming.fontSizeSmaller
+                                weight: tab.isActive ? MatusText.Weight.Bold : MatusText.Weight.Medium
                                 color: tab.isActive ? Theming.primaryOn : tab.isHovered ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
 
                                 Behavior on color {

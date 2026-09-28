@@ -216,11 +216,11 @@ PanelWindow {
                     }
 
                     // Coordinates display
-                    Text {
+                    MatusText {
                         text: Math.round(inputArea.mouseX * root.monitorScale) + ", " + Math.round(inputArea.mouseY * root.monitorScale)
                         font.family: Theming.fontFamilyMono
-                        font.pixelSize: 12 * Theming.fontMultiplier
-                        font.weight: Font.DemiBold
+                        size: Theming.fontSizeSmaller
+                        weight: MatusText.Weight.DemiBold
                         color: Theming.primaryContainerOn
                     }
 
@@ -234,11 +234,10 @@ PanelWindow {
                     }
 
                     // Action hint
-                    Text {
+                    MatusText {
                         text: "Click to copy"
-                        font.family: Theming.fontFamily
-                        font.pixelSize: 11 * Theming.fontMultiplier
-                        font.weight: Font.Medium
+                        size: Theming.fontSizeSmaller
+                        weight: MatusText.Weight.Medium
                         color: Theming.primaryContainerOn
                     }
                 }

@@ -36,11 +36,10 @@ Rectangle {
             Layout.alignment: Qt.AlignVCenter
         }
 
-        Text {
+        MatusText {
             text: root.statusText
             color: root.isError ? Theming.error : Theming.primary
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeSmall
+            size: Theming.fontSizeSmall
             Layout.alignment: Qt.AlignVCenter
             Layout.topMargin: 2
         }

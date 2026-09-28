@@ -324,18 +324,15 @@ Item {
                         }
                     }
 
-                    Text {
+                    MatusText {
                         id: nameText
 
                         anchors.fill: parent
                         anchors.leftMargin: Theming.spacing
                         anchors.rightMargin: Theming.spacing
-                        verticalAlignment: Text.AlignVCenter
                         text: wpCard.fileName
                         elide: Text.ElideMiddle
-                        color: Theming.surfaceOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmaller
+                        size: Theming.fontSizeSmaller
                     }
                 }
 
@@ -464,7 +461,7 @@ Item {
             font.pixelSize: Theming.iconSizeXXl
         }
 
-        Text {
+        MatusText {
             anchors.horizontalCenter: parent.horizontalCenter
             text: {
                 if (!MatusConfig.wallpaper.enabled)
@@ -475,8 +472,7 @@ Item {
             }
             horizontalAlignment: Text.AlignHCenter
             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-            font.family: Theming.fontFamily
-            font.pixelSize: Theming.fontSizeSmall
+            size: Theming.fontSizeSmall
         }
     }
 }

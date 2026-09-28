@@ -103,14 +103,12 @@ Item {
         Layout.fillWidth: true
         spacing: 12
 
-        Text {
+        MatusText {
             Layout.alignment: Qt.AlignTop
             text: root.wx.temperature
             color: root.accentColor
-            renderType: Text.NativeRendering
-            font.family: Theming.fontFamily
-            font.pixelSize: 40
-            font.variableAxes: Theming.fontAxesBold
+            size: 40
+            weight: MatusText.Weight.Bold
         }
 
         ColumnLayout {
@@ -118,26 +116,22 @@ Item {
             Layout.fillWidth: true
             spacing: -2
 
-            Text {
+            MatusText {
                 Layout.fillWidth: true
                 text: root.wx.description
                 elide: Text.ElideRight
                 color: root.bgColorOn
-                renderType: Text.NativeRendering
-                font.family: Theming.fontFamily
-                font.pixelSize: 13
-                font.variableAxes: Theming.fontAxesDemiBold
+                size: Theming.fontSizeSmallie
+                weight: MatusText.Weight.DemiBold
             }
 
-            Text {
+            MatusText {
                 Layout.fillWidth: true
                 text: root.wx.location
                 opacity: 0.6
                 elide: Text.ElideRight
                 color: root.bgColorOn
-                renderType: Text.NativeRendering
-                font.family: Theming.fontFamily
-                font.pixelSize: 11
+                size: Theming.fontSizeSmaller
             }
         }
 
@@ -167,24 +161,20 @@ Item {
             Layout.fillHeight: true
         }
 
-        Text {
+        MatusText {
             text: root.wx.temperature
             color: root.bgColorOn
-            renderType: Text.NativeRendering
-            font.family: Theming.fontFamily
-            font.pixelSize: 32
-            font.variableAxes: Theming.fontAxesBold
+            size: Theming.fontSizeDisplay
+            weight: MatusText.Weight.Bold
         }
 
-        Text {
+        MatusText {
             Layout.fillWidth: true
             text: root.wx.location
             opacity: 0.6
             elide: Text.ElideRight
             color: root.bgColorOn
-            renderType: Text.NativeRendering
-            font.family: Theming.fontFamily
-            font.pixelSize: 11
+            size: Theming.fontSizeSmaller
         }
     }
 
@@ -219,15 +209,13 @@ Item {
                     font.pixelSize: 42
                 }
 
-                Text {
+                MatusText {
                     Layout.alignment: Qt.AlignHCenter
                     text: root.wx.temperature
                     opacity: 0.7
                     color: root.accentColorOn
-                    renderType: Text.NativeRendering
-                    font.family: Theming.fontFamily
-                    font.pixelSize: 15
-                    font.variableAxes: Theming.fontAxesBold
+                    size: Theming.fontSizeSmall
+                    weight: MatusText.Weight.Bold
                 }
             }
         }
@@ -239,26 +227,22 @@ Item {
             Layout.leftMargin: 12
             spacing: 4
 
-            Text {
+            MatusText {
                 Layout.fillWidth: true
                 text: root.wx.location
                 elide: Text.ElideRight
                 color: root.bgColorOn
-                renderType: Text.NativeRendering
-                font.family: Theming.fontFamily
-                font.pixelSize: 13
-                font.variableAxes: Theming.fontAxesDemiBold
+                size: Theming.fontSizeSmallie
+                weight: MatusText.Weight.DemiBold
             }
 
-            Text {
+            MatusText {
                 Layout.fillWidth: true
                 text: root.wx.description
                 opacity: 0.6
                 elide: Text.ElideRight
                 color: root.bgColorOn
-                renderType: Text.NativeRendering
-                font.family: Theming.fontFamily
-                font.pixelSize: 11
+                size: Theming.fontSizeSmaller
             }
 
             Item {
@@ -474,13 +458,11 @@ Item {
             font.pixelSize: 11
         }
 
-        Text {
+        MatusText {
             text: chip.value
             opacity: 0.6
             color: root.bgColorOn
-            renderType: Text.NativeRendering
-            font.family: Theming.fontFamily
-            font.pixelSize: 11
+            size: Theming.fontSizeSmaller
         }
     }
 
@@ -509,24 +491,20 @@ Item {
                 font.pixelSize: 20
             }
 
-            Text {
+            MatusText {
                 Layout.alignment: Qt.AlignHCenter
                 text: tile.value
                 color: root.bgColorOn
-                renderType: Text.NativeRendering
-                font.family: Theming.fontFamily
-                font.pixelSize: 12
-                font.variableAxes: Theming.fontAxesDemiBold
+                size: Theming.fontSizeSmaller
+                weight: MatusText.Weight.DemiBold
             }
 
-            Text {
+            MatusText {
                 Layout.alignment: Qt.AlignHCenter
                 text: tile.label
                 opacity: 0.6
                 color: root.bgColorOn
-                renderType: Text.NativeRendering
-                font.family: Theming.fontFamily
-                font.pixelSize: 11
+                size: Theming.fontSizeSmaller
             }
         }
     }

@@ -116,12 +116,11 @@ Rectangle {
                 ColumnLayout {
                     spacing: 0
 
-                    Text {
+                    MatusText {
                         text: root.paused ? "Paused" : "Recording"
                         color: root.paused ? Theming.secondaryContainerOn : root.recordWhite
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmallie
-                        font.variableAxes: Theming.fontAxesDemiBold
+                        size: Theming.fontSizeSmallie
+                        weight: MatusText.Weight.DemiBold
 
                         Behavior on color {
                             MatusColorAnim {
@@ -130,12 +129,12 @@ Rectangle {
                         }
                     }
 
-                    Text {
+                    MatusText {
                         text: MatusRecorderService.formattedElapsed
                         color: root.paused ? Theming.withAlpha(Theming.secondaryContainerOn, Theming.opacitySecondary) : root.recordWhite
                         font.family: Theming.fontFamilyMono
-                        font.pixelSize: Theming.fontSizeSmall
-                        font.weight: Font.DemiBold
+                        size: Theming.fontSizeSmall
+                        weight: MatusText.Weight.DemiBold
 
                         Behavior on color {
                             MatusColorAnim {

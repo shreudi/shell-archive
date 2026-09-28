@@ -55,12 +55,11 @@ MatusConnectedRect {
             width: parent.width
             spacing: Theming.spacing
 
-            Text {
+            MatusText {
                 text: root.sectionTitle
                 color: Theming.primary
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeNormal
-                font.variableAxes: Theming.fontAxesDemiBold
+                size: Theming.fontSizeNormal
+                weight: MatusText.Weight.DemiBold
                 Layout.leftMargin: Theming.spacing
                 Layout.alignment: Qt.AlignVCenter
             }
@@ -234,12 +233,10 @@ MatusConnectedRect {
                                         Layout.alignment: Qt.AlignVCenter
                                     }
 
-                                    Text {
+                                    MatusText {
                                         text: chip.name
-                                        color: Theming.surfaceOn
-                                        font.family: Theming.fontFamily
-                                        font.pixelSize: Theming.fontSizeSmall
-                                        font.variableAxes: Theming.fontAxesMedium
+                                        size: Theming.fontSizeSmall
+                                        weight: MatusText.Weight.Medium
                                         elide: Text.ElideRight
                                         Layout.maximumWidth: Math.round(140 * Theming.paddingMultiplier)
                                         Layout.alignment: Qt.AlignVCenter

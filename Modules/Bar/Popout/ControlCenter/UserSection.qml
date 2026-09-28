@@ -91,15 +91,13 @@ Rectangle {
             Layout.fillWidth: true
             spacing: 0
 
-            Text {
+            MatusText {
                 id: usernameText
 
                 Layout.fillWidth: true
                 text: MatusSystemService.username
-                color: Theming.surfaceOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeLarge
-                font.weight: Theming.fontWeightDemiBold
+                size: Theming.fontSizeLarge
+                weight: MatusText.Weight.DemiBold
 
                 PopAnim {
                     id: usernameAnim
@@ -109,14 +107,13 @@ Rectangle {
                 }
             }
 
-            Text {
+            MatusText {
                 id: uptimeText
 
                 Layout.fillWidth: true
                 text: "up " + MatusSystemService.uptimeString
                 color: Theming.surfaceVariantOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeSmall
+                size: Theming.fontSizeSmall
 
                 transform: Translate {
                     id: uptimeTranslate

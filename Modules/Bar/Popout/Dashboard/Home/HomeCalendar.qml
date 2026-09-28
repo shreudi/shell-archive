@@ -121,15 +121,13 @@ Item {
                     color: Theming.withAlpha(Theming.primary, titleButton.hovered ? Theming.opacityHover : 0)
                 }
 
-                Text {
+                MatusText {
                     id: titleText
 
                     anchors.centerIn: parent
                     text: root.monthYearLabel
-                    color: Theming.surfaceOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeLarger
-                    font.variableAxes: Theming.fontAxesDemiBold
+                    size: Theming.fontSizeLarger
+                    weight: MatusText.Weight.DemiBold
                 }
 
                 MouseArea {
@@ -184,16 +182,15 @@ Item {
             Repeater {
                 model: root.weekDayLabels
 
-                delegate: Text {
+                delegate: MatusText {
                     required property string modelData
 
                     Layout.preferredWidth: root.cellSize
                     horizontalAlignment: Text.AlignHCenter
                     text: modelData
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmaller
-                    font.variableAxes: Theming.fontAxesDemiBold
+                    size: Theming.fontSizeSmaller
+                    weight: MatusText.Weight.DemiBold
                 }
             }
         }

@@ -94,38 +94,38 @@ MouseArea {
                 anchors.verticalCenterOffset: Math.round(1.2 * Theming.fontMultiplier)
                 spacing: Theming.spacingSm
 
-                Text {
+                MatusText {
                     id: dateText
 
                     visible: MatusConfig.bar.widgets.clock.showDate
 
                     text: root.dateString
                     color: Theming.primary
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeNormal
-                    font.variableAxes: Theming.fontAxesMedium
+                    size: Theming.fontSizeNormal
+                    weight: MatusText.Weight.Medium
+                    renderType: Text.QtRendering
                 }
 
-                Text {
+                MatusText {
                     id: dateDot
 
                     visible: MatusConfig.bar.widgets.clock.showDate
 
                     text: "•"
                     color: Theming.primary
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeNormal
-                    font.variableAxes: Theming.fontAxesMedium
+                    size: Theming.fontSizeNormal
+                    weight: MatusText.Weight.Medium
+                    renderType: Text.QtRendering
                 }
 
-                Text {
+                MatusText {
                     id: timeText
 
                     text: root.timeString
                     color: Theming.primary
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeNormal
-                    font.variableAxes: Theming.fontAxesMedium
+                    size: Theming.fontSizeNormal
+                    weight: MatusText.Weight.Medium
+                    renderType: Text.QtRendering
                 }
 
                 // Hover pop — staggered cascade across date → dot → time on the
@@ -183,7 +183,7 @@ MouseArea {
                 spacing: Theming.spacingSm
                 layoutDirection: parent.timeFirst ? Qt.RightToLeft : Qt.LeftToRight
 
-                Text {
+                MatusText {
                     id: dateText
 
                     visible: MatusConfig.bar.widgets.clock.showDate
@@ -191,9 +191,9 @@ MouseArea {
                     Layout.alignment: Qt.AlignVCenter
                     text: root.dateString
                     color: Theming.primary
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmall
-                    font.variableAxes: Theming.fontAxesMedium
+                    size: Theming.fontSizeSmall
+                    weight: MatusText.Weight.Medium
+                    renderType: Text.QtRendering
                 }
 
                 RowLayout {
@@ -210,18 +210,18 @@ MouseArea {
                         radius: Theming.radiusPill
                         color: Theming.primary
 
-                        Text {
+                        MatusText {
                             id: timeText
 
                             anchors.centerIn: parent
                             text: root.pillTime
                             color: Theming.primaryOn
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmallie
-                            font.variableAxes: Theming.fontAxesDemiBold
+                            size: Theming.fontSizeSmallie
+                            weight: MatusText.Weight.DemiBold
                             font.features: {
                                 "tnum": 1
                             }
+                            renderType: Text.QtRendering
                         }
                     }
 
@@ -237,15 +237,14 @@ MouseArea {
                         radius: Theming.radiusPill
                         color: Theming.tertiaryContainer
 
-                        Text {
+                        MatusText {
                             id: meridianText
 
                             anchors.centerIn: parent
                             text: root.meridian
                             color: Theming.primary
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmaller
-                            font.variableAxes: Theming.fontAxesMedium
+                            size: Theming.fontSizeSmaller
+                            weight: MatusText.Weight.Medium
                         }
                     }
                 }
@@ -310,6 +309,7 @@ MouseArea {
                     digit2: root.hourDigits.charAt(1)
                 }
 
+                // matus-text-keep: Titan One display digits with Raised style — specialized clock face.
                 Text {
                     Layout.leftMargin: Math.round(2 * Theming.fontMultiplier)
                     Layout.rightMargin: Math.round(2 * Theming.fontMultiplier)
@@ -328,6 +328,7 @@ MouseArea {
                     digit2: root.minuteDigits.charAt(1)
                 }
 
+                // matus-text-keep: Titan One display font with Raised style — specialized clock face.
                 Text {
                     visible: root.meridian !== ""
 
@@ -365,6 +366,7 @@ MouseArea {
         implicitHeight: firstText.implicitHeight
 
         // Source digit — never rendered directly; only feeds the MultiEffect
+        // matus-text-keep: Titan One display digit feeding a MultiEffect mask — specialized clock face.
         Text {
             id: firstText
 
@@ -381,6 +383,7 @@ MouseArea {
 
         // Mask — oversized digit2 glyph in white (alpha only), overlapping
         // digit1's right edge; carves the notch the visible digit2 sits in
+        // matus-text-keep: Titan One display mask glyph (alpha-only) — specialized clock face.
         Item {
             id: maskItem
 
@@ -412,6 +415,7 @@ MouseArea {
         }
 
         // Second digit — visible, tucked into the carved notch
+        // matus-text-keep: Titan One display digit with Raised style — specialized clock face.
         Text {
             id: secondText
 

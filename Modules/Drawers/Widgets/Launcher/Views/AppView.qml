@@ -147,7 +147,7 @@ Item {
     }
 
     // Empty state when a query matches nothing.
-    Text {
+    MatusText {
         id: noResultsText
 
         anchors.left: parent.left
@@ -157,11 +157,9 @@ Item {
         visible: !root.commandMode && root.foundEntries.length === 0 && root.filterText.length > 0
         text: "No applications found"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeNormal
-        font.variableAxes: Theming.fontAxesDemiBold
+        size: Theming.fontSizeNormal
+        weight: MatusText.Weight.DemiBold
         horizontalAlignment: Text.AlignHCenter
-        verticalAlignment: Text.AlignVCenter
     }
 
     // ">command" suggestions.
@@ -247,21 +245,19 @@ Item {
                 spacing: 0
 
                 // Name and subtitle
-                Text {
+                MatusText {
                     text: row.modelData ? row.modelData.name : ""
                     color: row.list && row.index === row.list.currentIndex ? Theming.primary : Theming.surfaceOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeNormal
-                    font.variableAxes: Theming.fontAxesDemiBold
+                    size: Theming.fontSizeNormal
+                    weight: MatusText.Weight.DemiBold
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                 }
 
-                Text {
+                MatusText {
                     text: row.subtitleText
                     color: row.list && row.index === row.list.currentIndex ? Theming.secondary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Theming.fontSizeSmall
+                    size: Theming.fontSizeSmall
                     elide: Text.ElideRight
                     visible: text.length > 0
                     Layout.fillWidth: true

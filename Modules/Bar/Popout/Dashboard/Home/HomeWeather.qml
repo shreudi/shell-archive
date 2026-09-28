@@ -88,14 +88,13 @@ Item {
             Layout.fillWidth: true
 
             // Location pill
-            Text {
+            MatusText {
                 id: locText
 
                 text: MatusWeatherService.location !== "" ? MatusWeatherService.location : "Local"
                 color: Theming.primaryContainerOn
-                font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeLarger
-                font.variableAxes: Theming.fontAxesDemiBold
+                size: Theming.fontSizeLarger
+                weight: MatusText.Weight.DemiBold
                 elide: Text.ElideRight
                 Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)
 
@@ -156,12 +155,11 @@ Item {
                         opacity: 0.8
                     }
 
-                    Text {
+                    MatusText {
                         text: "Feels " + (MatusWeatherService.feelsLike !== "" ? MatusWeatherService.feelsLike : MatusWeatherService.temperature)
                         color: Theming.primaryContainerOn
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Theming.fontSizeSmallie
-                        font.variableAxes: Theming.fontAxesDemiBold
+                        size: Theming.fontSizeSmallie
+                        weight: MatusText.Weight.DemiBold
                     }
                 }
             }
@@ -181,15 +179,14 @@ Item {
                 spacing: Math.round(2 * Theming.paddingMultiplier)
 
                 // Temperature digits
-                Text {
+                MatusText {
                     id: titleText
 
                     text: MatusWeatherService.loading ? "--" : MatusWeatherService.temperature
                     color: Theming.primaryContainerOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Math.round(44 * Theming.fontMultiplier)
+                    size: Math.round(44 * Theming.fontMultiplier)
                     // wght 900 — maximum bold expressive glyph
-                    font.variableAxes: ({
+                    axes: ({
                             "wght": 900,
                             "wdth": 100
                         })
@@ -207,14 +204,13 @@ Item {
                 }
 
                 // Condition description
-                Text {
+                MatusText {
                     id: subtitleText
 
                     text: MatusWeatherService.description
                     color: Theming.primaryContainerOn
-                    font.family: Theming.fontFamily
-                    font.pixelSize: Math.round(15 * Theming.fontMultiplier)
-                    font.variableAxes: Theming.fontAxesDemiBold
+                    size: Theming.fontSizeSmall
+                    weight: MatusText.Weight.DemiBold
                     opacity: 0.0
                     elide: Text.ElideRight
                     Layout.fillWidth: true
@@ -256,13 +252,11 @@ Item {
                             font.pixelSize: Math.round(13 * Theming.fontMultiplier)
                         }
 
-                        Text {
+                        MatusText {
                             text: MatusWeatherService.windSpeed !== "" ? MatusWeatherService.windSpeed : "--"
                             color: Theming.primaryContainerOn
                             opacity: 0.75
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmallie
-                            font.variableAxes: Theming.fontAxesRegular
+                            size: Theming.fontSizeSmallie
                         }
                     }
 
@@ -286,13 +280,11 @@ Item {
                             font.pixelSize: Math.round(13 * Theming.fontMultiplier)
                         }
 
-                        Text {
+                        MatusText {
                             text: MatusWeatherService.humidity !== "" ? MatusWeatherService.humidity : "--"
                             color: Theming.primaryContainerOn
                             opacity: 0.75
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmallie
-                            font.variableAxes: Theming.fontAxesRegular
+                            size: Theming.fontSizeSmallie
                         }
                     }
                 }

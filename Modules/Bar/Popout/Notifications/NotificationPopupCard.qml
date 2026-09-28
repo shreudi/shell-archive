@@ -7,6 +7,7 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Shapes
+import qs.Components.Visual
 import qs.Modules.Bar.Popout.Notifications.Components
 
 // Notification popup toast card supporting deck-stack peeking, smooth body & action expansion,
@@ -302,38 +303,34 @@ Item {
                             Layout.fillWidth: true
                             spacing: Theming.spacing
 
-                            Text {
+                            MatusText {
                                 text: root.notifData ? root.notifData.displayAppName : ""
                                 color: root.isCritical ? Theming.error : Theming.primary
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSmall
-                                font.variableAxes: Theming.fontAxesDemiBold
+                                size: Theming.fontSizeSmall
+                                weight: MatusText.Weight.DemiBold
                                 elide: Text.ElideRight
                             }
 
-                            Text {
+                            MatusText {
                                 text: "\u00B7"
                                 color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSmallie
+                                size: Theming.fontSizeSmallie
                             }
 
-                            Text {
+                            MatusText {
                                 text: root.relativeTime
                                 color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
-                                font.family: Theming.fontFamily
-                                font.pixelSize: Theming.fontSizeSmall
+                                size: Theming.fontSizeSmall
                             }
                         }
 
                         // Summary title
-                        Text {
+                        MatusText {
                             Layout.fillWidth: true
                             text: root.notifData ? root.notifData.summary : ""
                             color: root.contentColor
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmall
-                            font.variableAxes: Theming.fontAxesDemiBold
+                            size: Theming.fontSizeSmall
+                            weight: MatusText.Weight.DemiBold
                             elide: Text.ElideRight
                             maximumLineCount: 1
                         }
@@ -383,15 +380,14 @@ Item {
                         width: parent.width
                         spacing: Theming.spacingSm
 
-                        Text {
+                        MatusText {
                             id: bodyText
 
                             width: parent.width
                             visible: root.hasBody
                             text: root.notifData ? root.notifData.body : ""
                             color: Theming.withAlpha(root.contentColor, Theming.opacitySecondary)
-                            font.family: Theming.fontFamily
-                            font.pixelSize: Theming.fontSizeSmall
+                            size: Theming.fontSizeSmall
                             wrapMode: Text.WordWrap
                             maximumLineCount: 10
                             elide: Text.ElideRight
