@@ -305,7 +305,8 @@ Item {
     // --- Playback Clock (anchor + rate extrapolation) ---
     function updatePlaybackClock() {
         const predicted = currentTime();
-        const sampled = (player?.position ?? 0) + (anchorPlaying ? (Date.now() - positionWall) * anchorRate / 1000 : 0);
+        const elapsed = (anchorPlaying && positionWall > 0) ? Math.max(0, (Date.now() - positionWall) * anchorRate / 1000) : 0;
+        const sampled = (player?.position ?? 0) + elapsed;
         const pendingSeek = !stopped && anchorUpdate.running && Math.abs(sampled - predicted) >= 0.05;
         anchorUpdate.stop();
         anchorPosition = pendingSeek ? sampled : predicted;
@@ -370,6 +371,20 @@ Item {
     Component.onCompleted: {
         if (player)
             loadLyrics();
+    }
+
+    onLyricsVisibleChanged: {
+        if (!lyricsVisible) {
+            tick.stop();
+            anchorUpdate.stop();
+            return;
+        }
+        if (state === "ready" || state === "instrumental") {
+            reanchor(true);
+            repositionRequested();
+        } else {
+            loadLyrics();
+        }
     }
 
     // --- Listeners & Timers ---

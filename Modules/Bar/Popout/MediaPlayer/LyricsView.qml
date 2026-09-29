@@ -51,15 +51,15 @@ ListView {
     preferredHighlightEnd: height / 2 + lineHeight / 2
     highlightFollowsCurrentItem: following
 
-    // Third-height spacers let the first/last groups reach the vertical center
+    // Half-height spacers let the first/last groups reach the vertical center
     header: Item {
         width: view.width
-        height: view.height / 3
+        height: view.height / 2 - view.lineHeight / 2
     }
 
     footer: Item {
         width: view.width
-        height: view.height / 3
+        height: view.height / 2 - view.lineHeight / 2
     }
 
     delegate: Item {
@@ -72,7 +72,7 @@ ListView {
         readonly property bool inViewport: y + height >= view.contentY && y <= view.contentY + view.height
 
         width: view.width
-        height: groupColumn.implicitHeight
+        height: isPlain ? (plainText.implicitHeight + Theming.spacing) : groupColumn.implicitHeight
 
         // One lyric group: lead vocal + optional backing vocals stacked
         Column {
@@ -104,6 +104,8 @@ ListView {
 
         // Plain (unsynced) lyrics render as static centered text
         MatusText {
+            id: plainText
+
             anchors.horizontalCenter: parent.horizontalCenter
             width: parent.width * 0.85
             visible: delegateRoot.isPlain
