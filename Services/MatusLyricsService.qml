@@ -18,9 +18,6 @@ Item {
 
     // --- Public API ---
     property var player: MatusMprisService.activePlayer
-    // The Dashboard music stage consumes lyrics; being open keeps the clock alive.
-    property bool dashboardOpen: false
-    readonly property bool viewerActive: dashboardOpen
     property string state: "idle" // idle | loading | ready | instrumental | none
     readonly property bool loading: state === "loading"
     readonly property bool hasPlayer: !!player
@@ -74,24 +71,7 @@ Item {
     }
 
     function loadLyrics() {
-        if (!viewerActive)
-            return;
         requestDelay.restart();
-    }
-
-    // Shared open/close transition for both viewers (toggle + dashboard stage)
-    function syncViewer() {
-        if (!viewerActive) {
-            tick.stop();
-            anchorUpdate.stop();
-            return;
-        }
-        if (state === "ready" || state === "instrumental") {
-            reanchor(true);
-            repositionRequested();
-        } else {
-            loadLyrics();
-        }
     }
 
     function jumpTo(index, time) {
@@ -341,7 +321,7 @@ Item {
 
     function scheduleAnchor() {
         positionWall = Date.now();
-        if (viewerActive && synced && !stopped && !anchorUpdate.running)
+        if (synced && !stopped && !anchorUpdate.running)
             anchorUpdate.start();
     }
 
@@ -360,7 +340,7 @@ Item {
 
     function resync() {
         tick.stop();
-        if (!viewerActive || !synced || lines.length === 0)
+        if (!synced || lines.length === 0)
             return;
         const at = currentTime();
         sampleTime = at;
@@ -395,8 +375,6 @@ Item {
         if (player)
             loadLyrics();
     }
-
-    onDashboardOpenChanged: syncViewer()
 
     // --- Listeners & Timers ---
     Timer {

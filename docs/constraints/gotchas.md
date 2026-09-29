@@ -383,3 +383,9 @@ Component.onDestruction: if (retained) MatusStopwatchService.release()
 *   **Problem:** Continuous resizing (e.g. wallpaper carousel width animations in `WallpaperView` or `WallpaperPicker`) while holding active `MultiEffect` mask pairs forces Qt Scene Graph to reallocate GPU offscreen framebuffer textures every single frame across visible delegates, causing visible micro-stutters during scrolling.
 *   **Rule:** Replace `MultiEffect` rounded mask pairs with `Quickshell.Widgets.ClippingRectangle` or `MatusMaskedImage`. `ClippingRectangle` grabs children through a single internal `ShaderEffectSource` FBO (~half the mask-pair cost, no mask-threshold pass) — but still reallocates when resized, so keep the same static-size-content discipline.
 
+
+---
+
+## 26. Warm Loaders Construct While Already Open — Change Handlers Miss the Initial State
+*   **Problem:** A warm `MatusDestroyableLoader` can finish incubating its content *after* the host panel's `isOpen` already flipped true. A `revealActive: isOpen` binding then evaluates `true` at construction, so `onRevealActiveChanged` **never fires** and initial-state setup is silently skipped (`MatusWaveSlider._revealFactor` stayed 0 → wave progress pinned at zero until an open/close cycle happened to fire the handler).
+*   **Rule:** Any behavior gated on a property *change* that can be `true` at construction needs a `Component.onCompleted: if (prop) samePath()` safety net. Factor the open-time logic into a function and call it from both handlers. Existing nets: `MediaPlayerContent` entrance (`Qt.callLater(startEntrance)`), `MatusWaveSlider.startReveal()`. The inverse trap (both handlers firing on a real change + completion) is §24 — guard idempotently.
