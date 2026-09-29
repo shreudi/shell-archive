@@ -147,6 +147,9 @@ ListView {
 
     WheelHandler {
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        // blocking would eat the wheel event and kill native scrolling; let it
+        // reach the ListView, we only want to pause follow mode
+        blocking: false
         onWheel: event => MatusLyricsService.following = false
     }
 

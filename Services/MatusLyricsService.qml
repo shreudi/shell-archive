@@ -43,6 +43,7 @@ Item {
     property real positionWall: 0
     property var cueTimes: []
     property string requestedKey: ""
+    property int requestSerial: 0
 
     // Emitted when new lyrics land so the view can re-center
     signal repositionRequested
@@ -84,6 +85,11 @@ Item {
 
     function jumpTo(index, time) {
         following = true;
+        // Optimistic highlight so StrictlyEnforceRange targets the clicked line
+        // immediately instead of scrolling to the stale activeIndex; resync()
+        // corrects it from the real position right after the seek.
+        activeIndex = index;
+        sampleTime = time;
         if (player)
             player.position = time + 0.01;
     }
@@ -134,6 +140,7 @@ Item {
         if (key === requestedKey && (state === "ready" || state === "instrumental"))
             return;
         requestedKey = key;
+        requestSerial++;
 
         state = "loading";
         synced = false;
@@ -149,7 +156,8 @@ Item {
             "title": meta.title,
             "album": meta.album,
             "duration": meta.duration,
-            "fileUrl": meta.fileUrl
+            "fileUrl": meta.fileUrl,
+            "serial": root.requestSerial
         });
     }
 
@@ -157,7 +165,11 @@ Item {
         const meta = getMetadata();
         if (!meta || !data)
             return;
-        // Discard stale responses if the track changed in flight
+        // Discard replies from superseded requests: the daemon echoes our serial,
+        // so late replies from a previous track can never win
+        if (data.serial !== root.requestSerial)
+            return;
+        // Discard responses while the track changed but no new request shipped yet
         if (trackKey(meta) !== requestedKey)
             return;
 

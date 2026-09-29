@@ -25,6 +25,13 @@ type Service struct {
 	client *lyrics.Client
 }
 
+// lyricsReply wraps a dankgo Result with the caller's correlation serial so
+// stale in-flight replies can be discarded QML-side.
+type lyricsReply struct {
+	*lyrics.Result
+	Serial uint64 `json:"serial"`
+}
+
 // New creates and initializes the lyrics service.
 func New(srv *server.Server) *Service {
 	home, err := os.UserHomeDir()
@@ -68,11 +75,11 @@ func (s *Service) registerHandlers() {
 			})
 			if err != nil {
 				logger.Warnf("Lyrics", "Lookup failed for %s - %s: %v", req.Artist, req.Title, err)
-				// Reply found:false so QML resets its loading state
-				_ = s.srv.Reply(client, "lyrics", &lyrics.Result{})
+				// Reply found:false (with serial) so QML resets its loading state
+				_ = s.srv.Reply(client, "lyrics", &lyricsReply{Result: &lyrics.Result{}, Serial: req.Serial})
 				return
 			}
-			_ = s.srv.Reply(client, "lyrics", result)
+			_ = s.srv.Reply(client, "lyrics", &lyricsReply{Result: result, Serial: req.Serial})
 			// Prune stale cache entries in the background, like DMS does
 			go s.client.Prune()
 		}()

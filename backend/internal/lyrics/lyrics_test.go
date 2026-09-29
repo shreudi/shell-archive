@@ -14,15 +14,17 @@ func TestFetchRequestUnmarshal(t *testing.T) {
 		album    string
 		duration int
 		fileURL  string
+		serial   uint64
 	}{
 		{
 			name:     "string metadata with fileUrl",
-			payload:  `{"artist":"The Weeknd","title":"Starboy","album":"Starboy","duration":230,"fileUrl":"file:///music/starboy.flac"}`,
+			payload:  `{"artist":"The Weeknd","title":"Starboy","album":"Starboy","duration":230,"serial":7,"fileUrl":"file:///music/starboy.flac"}`,
 			artist:   "The Weeknd",
 			title:    "Starboy",
 			album:    "Starboy",
 			duration: 230,
 			fileURL:  "file:///music/starboy.flac",
+			serial:   7,
 		},
 		{
 			name:     "artist as array joins",
@@ -58,6 +60,9 @@ func TestFetchRequestUnmarshal(t *testing.T) {
 			}
 			if req.FileURL != tt.fileURL {
 				t.Errorf("fileUrl = %q, want %q", req.FileURL, tt.fileURL)
+			}
+			if req.Serial != tt.serial {
+				t.Errorf("serial = %d, want %d", req.Serial, tt.serial)
 			}
 		})
 	}

@@ -441,16 +441,18 @@ Looks up lyrics for the specified track metadata via `github.com/AvengeMedia/dan
     "title": "Starboy",
     "album": "Starboy",
     "duration": 230,
+    "serial": 7,
     "fileUrl": "file:///music/starboy.flac"
   }
   ```
-  `artist`/`title`/`album` accept a string or an array of strings. `duration` is seconds (0 = unknown). `fileUrl` enables sidecar lookup; omit for streams.
+  `artist`/`title`/`album` accept a string or an array of strings. `duration` is seconds (0 = unknown). `fileUrl` enables sidecar lookup; omit for streams. `serial` is a caller-chosen correlation id echoed verbatim in the reply so stale in-flight replies can be discarded.
 - **Response Reply (`"lyrics"`):** dankgo `Result` — word-synced lines carry per-word timings:
   ```json
   {
     "type": "lyrics",
     "data": {
       "found": true,
+      "serial": 7,
       "source": "betterlyrics",
       "cached": false,
       "attribution": { "name": "Better Lyrics", "url": "https://...", "text": "..." },
@@ -462,7 +464,7 @@ Looks up lyrics for the specified track metadata via `github.com/AvengeMedia/dan
             { "t": 12.4, "e": 12.9, "x": "I'm " },
             { "t": 12.9, "e": 13.4, "x": "tryna " }
           ],
-          "voice": "a", "background": false, "group": 0
+          "voice": "a"
         }
       ],
       "plain": "full unsynced text when no timing exists",
@@ -470,7 +472,7 @@ Looks up lyrics for the specified track metadata via `github.com/AvengeMedia/dan
     }
   }
   ```
-  Not-found replies have `"found": false`. Line/word times (`t`) and ends (`e`) are float seconds; `voices` maps `voice` ids to singer metadata for duet/group rendering.
+  Not-found replies have `"found": false`. Line/word times (`t`) and ends (`e`) are float seconds; `voices` maps `voice` ids to singer metadata for duet/group rendering. `w`, `voice`, `voices` and zero `e`/`background: false`/`group: 0` values are omitted from the wire (dankgo `omitempty`/`omitzero`), so clients must default them. Per-track user offset preferences (`save_lyrics_pref`) are no longer supported; LRC `[offset:]` tags are honored by the parser itself.
 
 ---
 

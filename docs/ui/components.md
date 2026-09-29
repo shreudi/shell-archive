@@ -418,7 +418,7 @@ Styled xdg toplevel window (`Components/Overlays/MatusFloatingWindow.qml`) used 
 Standard text primitive for every UI label. Extends `Text` with Google Sans Flex variable-axis weight handling and shell-wide defaults. Bare `Text` in new UI is a review failure — intentional exceptions (Titan One display digits, TextArea font-passthrough placeholders, icon-as-text) carry a `// matus-text-keep: <reason>` marker so audits can grep them. See [font-rendering.md](font-rendering.md).
 *   **Defaults:** `renderType: NativeRendering`, `verticalAlignment: AlignVCenter`, `font.family: Theming.fontFamily`, `size: Theming.fontSizeSmall`, `color: Theming.surfaceOn`, `linkColor: Theming.primary`.
 *   **Public API:**
-    *   `weight` (`enum Weight`, Default: `Regular`): `Light`(300) / `Regular`(400) / `Medium`(500) / `DemiBold`(550) / `Bold`(700). Resolves `font.variableAxes` for Flex and enum `font.weight` for mono/nerd fonts automatically.
+    *   `weight` (`enum Weight`, Default: `Regular`): `Light`(300) / `Regular`(400) / `Medium`(500) / `DemiBold`(550) / `Bold`(600). Resolves `font.variableAxes` for Flex (`fontAxesBold` = 600) and enum `font.weight` for mono/nerd fonts (`Bold` = 700) automatically.
     *   `size` (alias → `font.pixelSize`): set from `Theming.fontSize*` tokens.
     *   `axes` (`var`, Default: `null`): raw `variableAxes` override for off-ladder values (e.g. `{ "wght": 900, "wdth": 100 }` hero digits); wins over `weight`.
 *   **Standard `Text` properties still apply:** `font.features: { "tnum": 1 }` for tabular digits, `font.family: Theming.fontFamilyMono` overrides, `elide`, `wrapMode`, `textFormat`, `Layout.*`.

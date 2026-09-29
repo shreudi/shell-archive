@@ -44,4 +44,8 @@ type FetchRequest struct {
 	// FileURL is the track's file:// URL; a .lrc/.ttml/.lyricsfile.yaml sidecar
 	// next to it beats every online provider.
 	FileURL string `json:"fileUrl"`
+	// Serial is the caller's correlation id, echoed verbatim in the reply so
+	// QML can discard replies from superseded requests (dankgo's Result carries
+	// no track identity).
+	Serial uint64 `json:"serial"`
 }
