@@ -338,8 +338,23 @@ Item {
 
         // Bottom area: Symmetrical CAVA Spectrum Bars
         Item {
+            id: spectrumArea
+
             Layout.fillWidth: true
             Layout.preferredHeight: root.maxBarHeight + Math.round(12 * Theming.paddingMultiplier)
+
+            transform: Translate {
+                id: spectrumSlide
+            }
+
+            RevealAnim {
+                target: spectrumArea
+                trigger: root.isOpen
+                slide: spectrumSlide
+                vertical: true
+                offset: Math.round(16 * Theming.paddingMultiplier)
+                delayBase: 100
+            }
 
             RowLayout {
                 anchors.centerIn: parent

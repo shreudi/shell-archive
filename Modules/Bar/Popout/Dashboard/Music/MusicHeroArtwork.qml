@@ -70,10 +70,24 @@ Rectangle {
 
         // Left inner card: Vinyl record sleeve
         Rectangle {
+            id: sleeveContainer
+
             Layout.preferredWidth: root.sleeveWidth
             Layout.fillHeight: true
             radius: Theming.radiusLg
             color: Theming.primary
+
+            transform: Translate {
+                id: sleeveSlide
+            }
+
+            RevealAnim {
+                target: sleeveContainer
+                trigger: root.isOpen
+                slide: sleeveSlide
+                offset: -Math.round(20 * Theming.paddingMultiplier)
+                delayBase: 40
+            }
 
             Item {
                 anchors.centerIn: parent
@@ -286,9 +300,23 @@ Rectangle {
 
             // Listening from <AppName>
             RowLayout {
+                id: listeningRow
+
                 Layout.fillWidth: true
                 spacing: Math.round(4 * Theming.spacingMultiplier)
                 Layout.bottomMargin: Math.round(10 * Theming.paddingMultiplier)
+
+                transform: Translate {
+                    id: listeningSlide
+                }
+
+                RevealAnim {
+                    target: listeningRow
+                    trigger: root.isOpen
+                    slide: listeningSlide
+                    offset: Math.round(16 * Theming.paddingMultiplier)
+                    delayBase: 260
+                }
 
                 MatusText {
                     text: "Listening from"

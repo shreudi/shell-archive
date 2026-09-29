@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell.Services.Mpris
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Sliders
 import qs.Components.Visual
@@ -29,8 +30,23 @@ Rectangle {
 
         // Sinusoidal Wave Seek Slider Row
         RowLayout {
+            id: seekbarRow
+
             Layout.fillWidth: true
             spacing: Theming.spacingMd
+
+            transform: Translate {
+                id: seekbarSlide
+            }
+
+            RevealAnim {
+                target: seekbarRow
+                trigger: root.isOpen
+                slide: seekbarSlide
+                vertical: true
+                offset: -Math.round(14 * Theming.paddingMultiplier)
+                delayBase: 60
+            }
 
             MatusText {
                 text: MatusMprisService.lengthStr(root.player ? root.player.position : 0)
@@ -78,6 +94,13 @@ Rectangle {
                 anchors.centerIn: parent
                 width: controlsRow.implicitWidth
                 height: controlsContainer.pillHeight
+
+                RevealAnim {
+                    target: controlsContainer
+                    trigger: root.isOpen
+                    fromScale: 0.85
+                    delayBase: 120
+                }
 
                 // Pill background container
                 Rectangle {

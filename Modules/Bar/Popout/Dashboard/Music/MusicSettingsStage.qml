@@ -77,10 +77,24 @@ Item {
 
             // Top Card: Audio Sources / Media Players (compact height)
             Rectangle {
+                id: sourcesCard
+
                 Layout.fillWidth: true
                 Layout.preferredHeight: Math.round(124 * Theming.paddingMultiplier)
                 radius: Theming.radiusLg
                 color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+
+                transform: Translate {
+                    id: sourcesSlide
+                }
+
+                RevealAnim {
+                    target: sourcesCard
+                    trigger: root.isOpen
+                    slide: sourcesSlide
+                    offset: -Math.round(14 * Theming.paddingMultiplier)
+                    delayBase: 40
+                }
 
                 ColumnLayout {
                     anchors.fill: parent
@@ -188,10 +202,24 @@ Item {
 
             // Bottom Card: Audio Output Devices (expanded height)
             Rectangle {
+                id: outputCard
+
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 radius: Theming.radiusLg
                 color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+
+                transform: Translate {
+                    id: outputSlide
+                }
+
+                RevealAnim {
+                    target: outputCard
+                    trigger: root.isOpen
+                    slide: outputSlide
+                    offset: -Math.round(14 * Theming.paddingMultiplier)
+                    delayBase: 90
+                }
 
                 ColumnLayout {
                     anchors.fill: parent
@@ -299,8 +327,22 @@ Item {
 
         // Right Column: Vertical MatusSlider for App Volume
         Item {
+            id: sliderContainer
+
             Layout.preferredWidth: Math.round(52 * Theming.paddingMultiplier)
             Layout.fillHeight: true
+
+            transform: Translate {
+                id: sliderSlide
+            }
+
+            RevealAnim {
+                target: sliderContainer
+                trigger: root.isOpen
+                slide: sliderSlide
+                offset: Math.round(16 * Theming.paddingMultiplier)
+                delayBase: 110
+            }
 
             MatusSlider {
                 anchors.fill: parent

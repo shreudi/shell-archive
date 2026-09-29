@@ -152,6 +152,19 @@ ClippingRectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: root.tabHeight + root.pillPadding * 2
 
+            transform: Translate {
+                id: headerSlide
+            }
+
+            RevealAnim {
+                target: headerTrack
+                trigger: root.isOpen
+                slide: headerSlide
+                vertical: true
+                offset: -Math.round(18 * Theming.paddingMultiplier)
+                delayBase: 40
+            }
+
             Rectangle {
                 anchors.fill: parent
                 radius: Theming.radiusPill
@@ -289,9 +302,18 @@ ClippingRectangle {
 
         // Viewport containing the active stage
         Item {
+            id: stageViewport
+
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
+
+            RevealAnim {
+                target: stageViewport
+                trigger: root.isOpen
+                fromScale: 0.96
+                delayBase: 80
+            }
 
             MusicVisualiserStage {
                 anchors.fill: parent
