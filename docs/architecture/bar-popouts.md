@@ -121,13 +121,13 @@ Expandable detail rows inside popouts (e.g. Network and Bluetooth sub-views in C
 - **Structure:** Tabbed navigation (`DashboardNav.qml`) switching across 5 primary domains:
   1. **Home:** `Home/HomeCalendar.qml`, `Home/HomeClock.qml`, `Home/HomeProfile.qml`, `Home/HomeVisualiser.qml`, `Home/HomeWeather.qml`.
   2. **Weather:** Extended forecast card (`Weather/Weather.qml`) with `MatusWavyDivider`.
-  3. **Music:** `Music/DashboardMusic.qml` hosting `MusicStageCard.qml` (segmented stage header with trailing pill glides) across three stages: Visualiser (`MusicVisualiserStage.qml` — shared `VinylDisc.qml` vinyl + spoke-halo shader plus CAVA spectrum bars), Lyrics (`MusicLyricsStage.qml` — reuses the MediaPlayer `LyricsView`; syncs `MatusLyricsService.dashboardOpen`), and Settings (`MusicSettingsStage.qml` — MPRIS source list, PipeWire output routing, per-app vertical volume slider).
+  3. **Music:** `Music/DashboardMusic.qml` hosting `MusicStageCard.qml` (segmented stage header with trailing pill glides) across three stages: Visualiser (`MusicVisualiserStage.qml` — shared `VinylDisc.qml` vinyl + spoke-halo shader plus CAVA spectrum bars), Lyrics (`MusicLyricsStage.qml` — reuses the MediaPlayer `LyricsView`; the `MatusLyricsService` clock runs globally once lyrics are loaded, so stages need no lifecycle syncing), and Settings (`MusicSettingsStage.qml` — MPRIS source list, PipeWire output routing, per-app vertical volume slider).
   4. **Clock Tools:** `Clock/AlarmTab.qml`, `Clock/TimerTab.qml`, `Clock/StopwatchTab.qml`, `Clock/PomodoroTab.qml` (live background services).
   5. **Notes:** Markdown `Notes/NoteEditor.qml`, `Notes/TodoList.qml`, `Notes/NoteCard.qml`.
 - **Dynamic Size Morphing:** `BarPopout` animates `popupWidth` and `popupHeight` dynamically via `Behavior` (`enabled: root.isOpen || root.contentSpatialProgress > 0`) using `duration: MatusMotion.durationFastSpatial` and `easing.bezierCurve: MatusMotion.curveStandard`, continuously re-anchoring horizontally via `computeTargetX()`.
 
 ### 6.3 Media Player (`Modules/Bar/Popout/MediaPlayer/`)
-- **Features:** Track title, artist, album art with disc crop shader (`discart.frag`), playback controls, GPU wave slider seek bar (`waveslider.frag`), and synchronized lyrics view (`MatusLyricsService`).
+- **Features:** Track title, artist, album art, playback controls, and GPU wave slider seek bar (`waveslider.frag`). No lyrics here — lyrics live only in the Dashboard music stage (`Dashboard/Music/`, `LyricsView` + `MatusLyricsService`, whose clock runs globally once lyrics exist).
 
 ### 6.4 Notification Panel (`Modules/Bar/Popout/Notifications/`)
 - **Features:** Dismissible notification card deck with swipe gestures, Do Not Disturb toggle, and clear-all action.

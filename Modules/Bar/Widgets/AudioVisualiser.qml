@@ -68,8 +68,11 @@ MatusBarPillWidget {
     Component.onDestruction: MatusCavaService.release()
 
     onClicked: {
-        if (MatusConfig.visualiser.opensMediaPlayer)
+        const action = MatusConfig.visualiser.clickAction;
+        if (action === "mediaPlayer")
             MatusOverlays.toggleMediaPlayer(root);
+        else if (action === "dashboard")
+            MatusOverlays.toggleDashboard("music", root);
     }
 
     // Each delegate is a fixed-height slot (maxBarHeight) so the row stays vertically stable;

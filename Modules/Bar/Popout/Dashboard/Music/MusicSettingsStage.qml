@@ -23,6 +23,8 @@ Item {
 
     // --- Local State ---
     readonly property var availablePlayers: MatusMprisService.availablePlayers
+    readonly property bool hasArt: root.player ? (root.player.trackArtUrl || "") !== "" : false
+    readonly property color cardColor: Theming.withAlpha(root.hasArt ? Theming.surfaceContainer : Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
     readonly property var sinkNodes: {
         if (!Pipewire.ready)
             return [];
@@ -64,9 +66,10 @@ Item {
         return "volume_up";
     }
 
-    // Registry nodes stay unbound (volume reads 0, writes rejected) until tracked
+    // Tracker tracks sink and stream audio nodes rather than all OS nodes to
+    // avoid signal flooding and binding loops.
     PwObjectTracker {
-        objects: root.appStreamNode ? [root.appStreamNode] : []
+        objects: Pipewire.ready ? Pipewire.nodes.values.filter(n => n.isSink || n.isStream) : []
     }
 
     RowLayout {
@@ -87,7 +90,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Math.round(124 * Theming.paddingMultiplier)
                 radius: Theming.radiusLg
-                color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+                color: root.cardColor
 
                 transform: Translate {
                     id: sourcesSlide
@@ -214,7 +217,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 radius: Theming.radiusLg
-                color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+                color: root.cardColor
 
                 transform: Translate {
                     id: outputSlide

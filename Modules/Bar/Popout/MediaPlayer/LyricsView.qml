@@ -23,9 +23,6 @@ ListView {
     // binding to currentItem (which loops through the view's own layout)
     readonly property real lineHeight: Math.ceil(leadFontSize * 1.25) + Theming.spacingSm
     readonly property real leadFontSize: Math.max(Theming.fontSizeLarger, Math.min(Theming.fontSizeHuge, Math.round(18 * Theming.fontMultiplier)))
-    // Empty-state overlays sit slightly below true center to optically balance
-    // the artwork hero above the view
-    readonly property int emptyStateYOffset: Math.round(24 * Theming.paddingMultiplier)
 
     function repositionCurrent() {
         // Let the model settle before positioning
@@ -160,7 +157,6 @@ ListView {
     Column {
         parent: view
         anchors.centerIn: parent
-        anchors.verticalCenterOffset: view.emptyStateYOffset
         spacing: Theming.spacingMd
         visible: MatusLyricsService.loading && !view.hasContent
         bottomPadding: Theming.spacingLg // some padding so the loading indicator looks centered
@@ -186,7 +182,6 @@ ListView {
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         size: Theming.fontSizeLarge
         horizontalAlignment: Text.AlignHCenter
-        anchors.verticalCenterOffset: view.emptyStateYOffset
         visible: !MatusLyricsService.hasPlayer
     }
 
@@ -197,7 +192,6 @@ ListView {
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         size: Theming.fontSizeLarge
         horizontalAlignment: Text.AlignHCenter
-        anchors.verticalCenterOffset: view.emptyStateYOffset
         visible: MatusLyricsService.hasPlayer && MatusLyricsService.state === "none"
     }
 
@@ -208,7 +202,6 @@ ListView {
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         size: Theming.fontSizeLarge
         horizontalAlignment: Text.AlignHCenter
-        anchors.verticalCenterOffset: view.emptyStateYOffset
         visible: MatusLyricsService.state === "instrumental"
     }
 
@@ -223,26 +216,5 @@ ListView {
         text: "Follow playback"
         textAlignment: Qt.AlignHCenter
         onClicked: MatusLyricsService.resumeFollow()
-    }
-
-    // Provider attribution (name links out)
-    MatusText {
-        parent: view
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        anchors.margins: Theming.spacingSm
-        visible: MatusLyricsService.state === "ready" && MatusLyricsService.attributionName !== ""
-        text: MatusLyricsService.attributionName
-        size: Theming.fontSizeSmallest
-        color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
-
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: {
-                if (MatusLyricsService.attributionUrl !== "")
-                    Qt.openUrlExternally(MatusLyricsService.attributionUrl);
-            }
-        }
     }
 }

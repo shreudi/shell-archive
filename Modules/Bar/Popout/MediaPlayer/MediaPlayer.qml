@@ -19,14 +19,15 @@ Item {
     readonly property int popupWidth: 580
     readonly property int popupMaxMargin: 80
     readonly property real maxHeight: !bar || !bar.screen ? 700 : Math.max(400, bar.screen.height - popupMaxMargin)
-    property real collapsedContentHeight: 320
     // Vertical content padding — taller than panelPadding so the media popout breathes
     readonly property real contentPadding: 18 * Theming.paddingMultiplier
-    readonly property real lyricsDetailHeight: 260 * Theming.paddingMultiplier // matches MatusDetailHost.detailHeight in MediaPlayerContent.qml
-    readonly property real sessionMaxHeight: Math.min(maxHeight, collapsedContentHeight + lyricsDetailHeight + contentPadding * 2)
+    readonly property int popupHeight: Math.min(maxHeight, contentInner.implicitHeight + contentPadding * 2)
 
     // --- Local State ---
     readonly property var player: MatusMprisService.activePlayer
+    readonly property bool barConnected: MatusConfig.bar.mode === "connected"
+    readonly property color chromeColor: root.barConnected ? Theming.connectedSurface : Theming.surface
+    readonly property real chromeOpacity: root.barConnected ? Theming.connectedSurfaceOpacity : MatusConfig.appearance.baseTransparency
 
     signal closeFinished
 
@@ -59,7 +60,7 @@ Item {
 
         bar: root.bar
         popupWidth: root.popupWidth
-        popupHeight: root.sessionMaxHeight
+        popupHeight: root.popupHeight
         contentHeight: contentInner.implicitHeight + root.contentPadding * 2
         onCloseRequested: root.close()
         onCloseFinished: root.closeFinished()
@@ -81,7 +82,7 @@ Item {
             Item {
                 anchors.fill: parent
                 layer.enabled: root.player && root.player.trackArtUrl.length > 0
-                opacity: MatusConfig.appearance.baseTransparency
+                opacity: root.chromeOpacity
                 layer.effect: MultiEffect {
                     maskEnabled: true
                     maskSource: bgArtMask
@@ -115,7 +116,7 @@ Item {
 
             Rectangle {
                 anchors.fill: parent
-                color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.baseTransparency * 0.75)
+                color: Theming.withAlpha(root.chromeColor, root.chromeOpacity * 0.70)
                 radius: Theming.radiusLg
                 visible: root.player && root.player.trackArtUrl.length > 0
             }
@@ -137,17 +138,10 @@ Item {
                         event.accepted = true;
                     }
                 }
-                // Recalibrate collapsed height, debounced so the timer only fires after the
-                // lyrics expand/collapse animation settles. The active lyrics detail height is
-                // subtracted so this also calibrates when lyrics are persisted open across
-                // shell restarts (the detail host jumps straight to detailHeight with no
-                // animation on cold start). Mirrors ControlCenter's heightUpdateTimer pattern.
-                onImplicitHeightChanged: heightUpdateTimer.restart()
 
                 MediaPlayerContent {
                     width: parent.width
                     revealActive: root.isOpen
-                    holderOpen: root.isOpen
                     isOpen: root.isOpen
                     onFocusRequested: {
                         if (root.isOpen)
@@ -155,17 +149,6 @@ Item {
                     }
                 }
             }
-        }
-    }
-
-    Timer {
-        id: heightUpdateTimer
-
-        interval: 200
-        repeat: false
-        onTriggered: {
-            if (contentInner)
-                root.collapsedContentHeight = contentInner.implicitHeight - (MatusLyricsService.lyricsVisible ? root.lyricsDetailHeight : 0);
         }
     }
 }

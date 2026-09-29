@@ -15,7 +15,6 @@ Item {
     // --- Public API ---
 
     property alias idleInhibited: adapter.idleInhibited
-    property alias lyricsVisible: adapter.lyricsVisible
     property alias lastPlayerIdentity: adapter.lastPlayerIdentity
     property alias disableShellOnFullscreen: adapter.disableShellOnFullscreen
 
@@ -70,7 +69,6 @@ Item {
             id: adapter
 
             property bool idleInhibited: false
-            property bool lyricsVisible: false
             property string lastPlayerIdentity: ""
             property bool disableShellOnFullscreen: false
         }

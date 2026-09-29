@@ -18,11 +18,6 @@ Item {
 
     // --- Public API ---
     property var player: MatusMprisService.activePlayer
-    property bool lyricsVisible: MatusState.lyricsVisible
-    // The Dashboard music stage consumes lyrics independently of the
-    // MediaPlayer popout toggle; either viewer being open keeps the clock alive.
-    property bool dashboardOpen: false
-    readonly property bool viewerActive: lyricsVisible || dashboardOpen
     property string state: "idle" // idle | loading | ready | instrumental | none
     readonly property bool loading: state === "loading"
     readonly property bool hasPlayer: !!player
@@ -75,31 +70,8 @@ Item {
         };
     }
 
-    function toggleVisibility() {
-        MatusState.lyricsVisible = !MatusState.lyricsVisible;
-        if (MatusState.lyricsVisible)
-            loadLyrics();
-    }
-
     function loadLyrics() {
-        if (!viewerActive)
-            return;
         requestDelay.restart();
-    }
-
-    // Shared open/close transition for both viewers (toggle + dashboard stage)
-    function syncViewer() {
-        if (!viewerActive) {
-            tick.stop();
-            anchorUpdate.stop();
-            return;
-        }
-        if (state === "ready" || state === "instrumental") {
-            reanchor(true);
-            repositionRequested();
-        } else {
-            loadLyrics();
-        }
     }
 
     function jumpTo(index, time) {
@@ -325,6 +297,7 @@ Item {
 
     function clearContent() {
         state = "idle";
+        synced = false;
         lines = [];
         activeIndex = -1;
         cueTimes = [];
@@ -349,7 +322,7 @@ Item {
 
     function scheduleAnchor() {
         positionWall = Date.now();
-        if (viewerActive && synced && !stopped && !anchorUpdate.running)
+        if (synced && !stopped && !anchorUpdate.running)
             anchorUpdate.start();
     }
 
@@ -368,7 +341,7 @@ Item {
 
     function resync() {
         tick.stop();
-        if (!viewerActive || !synced || lines.length === 0)
+        if (!synced || lines.length === 0)
             return;
         const at = currentTime();
         sampleTime = at;
@@ -403,10 +376,6 @@ Item {
         if (player)
             loadLyrics();
     }
-
-    onLyricsVisibleChanged: syncViewer()
-
-    onDashboardOpenChanged: syncViewer()
 
     // --- Listeners & Timers ---
     Timer {

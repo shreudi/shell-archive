@@ -5,35 +5,29 @@ import QtQuick.Layouts
 import Quickshell.Services.Mpris
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Shapes
 
 // M3 Expressive media control pill shared by the Media popout and the
-// Dashboard music deck: shuffle / previous / play-pause / next / repeat /
-// lyrics shape-morph buttons bound to an MPRIS player. Play/pause morphs
+// Dashboard music deck: shuffle / previous / play-pause / next / repeat
+// shape-morph buttons bound to an MPRIS player. Play/pause morphs
 // Square (paused) ↔ SoftBurst (playing) with a Cookie-style spring rotation
 // leap on toggle. Skip buttons (Circle) morph Square on press; shuffle/repeat
 // (Square) morph Circle on press. Morphs use the M3Shapes plugin's built-in
-// M3 morph (skips at the 350ms default; shuffle/repeat/lyrics pinned to
-// durationShort4). Sizing and pill chrome are overridable per surface;
-// the lyrics button shape and action are caller-defined.
+// M3 morph (skips at the 350ms default; shuffle/repeat pinned to
+// durationShort4). Sizing and pill chrome are overridable per surface.
 Rectangle {
     id: root
 
     // --- Public API ---
     property var player: null
     property bool revealActive: false
-    property bool lyricsActive: false
-    property var lyricsShape: MaterialShape.Shape.Cookie6Sided
     property real buttonSize: 60 * Theming.paddingMultiplier
     property real buttonSpacing: Math.round(-10 * Theming.spacingMultiplier)
     // PlayPauseButton sizing passthrough (base values are padding-scaled internally)
     property real pausedBaseSize: 65
     property real playingBaseSize: 100
     property real playPauseIconSize: Theming.iconSizeLg
-
-    // --- Signals ---
-    // Emitted by the lyrics toggle button; each surface wires its own action
-    signal lyricsToggled
 
     radius: height / 2
     implicitWidth: controlsRow.implicitWidth
@@ -78,7 +72,8 @@ Rectangle {
             }
         }
 
-        // Main Play / Pause spring morph button
+        // Main Play / Pause morph button — size tween + shape morph are
+        // Behavior-driven inside the button, so the row glides on toggle
         PlayPauseButton {
             id: playPauseBtn
 
@@ -131,20 +126,6 @@ Rectangle {
                         root.player.loopState = MprisLoopState.None;
                 }
             }
-        }
-
-        // Lyrics toggle button
-        MediaShapeButton {
-            shape: root.lyricsShape
-            pressedShape: MaterialShape.Shape.Circle
-            iconName: "lyrics"
-            buttonSize: root.buttonSize
-            iconSize: Theming.iconSizeMd
-            active: root.lyricsActive
-            pressedRevertInterval: MatusMotion.durationShort4
-            morphDuration: MatusMotion.durationShort4
-            Layout.alignment: Qt.AlignVCenter
-            onClicked: root.lyricsToggled()
         }
     }
 }

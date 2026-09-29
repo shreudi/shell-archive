@@ -43,8 +43,19 @@ void main() {
     float capX = ubuf.capX;
     float endX = ubuf.endX;
 
-    // Left Cap (Full circle centered at capX)
-    float d_left = length(vec2(px - capX, py - waveY(capX))) - r;
+    // Left Cap Tangent Space Math (mirror of the right cap): cut perpendicular
+    // to the wave at capX so the cap circle meets the band edge-to-edge — a
+    // vertical cut would pinch the joint on slopes (band is r·√(1+s²) tall)
+    float s_cap = waveSlope(capX);
+    float theta_c = atan(s_cap);
+    vec2 relC = vec2(px - capX, py - waveY(capX));
+
+    // Tangent space (u1 = forward/back, v1 = up/down relative to the wave)
+    float u1 = dot(relC, vec2(cos(theta_c), sin(theta_c)));
+    float v1 = dot(relC, vec2(-sin(theta_c), cos(theta_c)));
+
+    // Left Cap: full circle centered on the wave point (rotation-invariant)
+    float d_left = length(vec2(u1, v1)) - r;
 
     // Right Cap Tangent Space Math
     float s_end = waveSlope(endX);
@@ -59,12 +70,12 @@ void main() {
     float tcR = clamp(ubuf.tcR, 1.0, r);
     float d_right = length(vec2(u2, max(abs(v2) - (r - tcR), 0.0))) - tcR;
 
-    // Main Wave Band clipped to [capX, endX]
+    // Main Wave Band clipped between the perpendicular cuts at both caps
     float yCurve = waveY(px);
     float s = waveSlope(px);
     float dy = py - yCurve;
     float d_band = abs(dy) / sqrt(1.0 + s * s) - r;
-    float d_band_clipped = max(d_band, max(capX - px, u2));
+    float d_band_clipped = max(d_band, max(-u1, u2));
 
     // Combine Shapes continuously (union = min)
     float d;

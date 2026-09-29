@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Core
+import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
 
@@ -40,17 +41,25 @@ HubPageBase {
         }
     }
 
-    MatusToggleRow {
+    MatusConnectedRow {
         first: false
         last: true
+        interactive: false
         iconName: "graphic_eq"
-        title: "Visualiser opens media player"
-        active: MatusConfig.visualiser.opensMediaPlayer
-        subtitle: MatusConfig.visualiser.opensMediaPlayer ? "Clicking the visualiser toggles the media player" : "Visualiser is purely visual"
-        checked: MatusConfig.visualiser.opensMediaPlayer
-        onToggled: {
-            MatusConfig.visualiser.opensMediaPlayer = !MatusConfig.visualiser.opensMediaPlayer;
-            MatusLogger.log("Set", "Visualiser opens media player: " + MatusConfig.visualiser.opensMediaPlayer);
-        }
+        title: "Click action"
+        subtitle: ["Purely visual", "Toggles the media player", "Opens the dashboard music view"][MatusConfig.visualiser.clickAction === "mediaPlayer" ? 1 : MatusConfig.visualiser.clickAction === "dashboard" ? 2 : 0]
+
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["None", "Media Player", "Dashboard"]
+                currentIndex: MatusConfig.visualiser.clickAction === "mediaPlayer" ? 1 : MatusConfig.visualiser.clickAction === "dashboard" ? 2 : 0
+                onSelected: function (index) {
+                    const action = index === 1 ? "mediaPlayer" : index === 2 ? "dashboard" : "none";
+                    MatusConfig.visualiser.clickAction = action;
+                    MatusLogger.log("Set", "Visualiser click action: " + action);
+                }
+            }
+        ]
     }
 }

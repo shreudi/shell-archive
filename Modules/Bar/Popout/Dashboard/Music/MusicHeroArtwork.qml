@@ -78,7 +78,7 @@ Rectangle {
             Layout.preferredWidth: root.sleeveWidth
             Layout.fillHeight: true
             radius: Theming.radiusLg
-            color: Theming.primary
+            color: Theming.withAlpha(Theming.primary, MatusConfig.appearance.layerTransparency)
 
             transform: Translate {
                 id: sleeveSlide

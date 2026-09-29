@@ -85,17 +85,12 @@ Item {
 
     signal seekRequested(real position)
 
-    implicitHeight: Math.max(amplitude * 2 + lineWidth, _handleBaseHeight)
-
-    onRevealActiveChanged: {
-        if (!root.revealActive) {
-            // Hidden — reset state so the next open re-reveals.
-            if (_revealAnimation.running)
-                _revealAnimation.stop();
-            root._revealComplete = false;
-            root._revealFactor = 0;
-            return;
-        }
+    // --- Functions ---
+    // Reveal path for a freshly-shown slider. Warm loaders can construct the
+    // slider while the panel is already open, so onRevealActiveChanged alone
+    // never fires; Component.onCompleted runs the same path (change handlers
+    // miss the initial state).
+    function startReveal() {
         if (root.isPlaying) {
             // Already waving — skip the reveal, jump straight to current.
             root._revealFactor = 1;
@@ -106,6 +101,25 @@ Item {
             _revealAnimation.start();
         }
     }
+
+    onRevealActiveChanged: {
+        if (!root.revealActive) {
+            // Hidden — reset state so the next open re-reveals.
+            if (_revealAnimation.running)
+                _revealAnimation.stop();
+            root._revealComplete = false;
+            root._revealFactor = 0;
+            return;
+        }
+        startReveal();
+    }
+
+    Component.onCompleted: {
+        if (revealActive)
+            startReveal();
+    }
+
+    implicitHeight: Math.max(amplitude * 2 + lineWidth, _handleBaseHeight)
 
     Behavior on currentAmp {
         NumberAnimation {
