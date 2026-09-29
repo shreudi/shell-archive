@@ -124,6 +124,10 @@ Column {
     // --- Internal State ---
     property string expandedSection: ""
 
+    // Spacing steppers apply when any section uses the matching style (respects unify)
+    readonly property bool usePillSpacing: MatusConfig.bar.unifyGroupStyle ? MatusConfig.bar.groupStyle === "pills" : [MatusConfig.bar.leftGroupStyle, MatusConfig.bar.middleGroupStyle, MatusConfig.bar.rightGroupStyle].includes("pills")
+    readonly property bool useNoneSpacing: MatusConfig.bar.unifyGroupStyle ? MatusConfig.bar.groupStyle === "none" : [MatusConfig.bar.leftGroupStyle, MatusConfig.bar.middleGroupStyle, MatusConfig.bar.rightGroupStyle].includes("none")
+
     // Color roles offered for bar widget-group chrome (Theming.barGroupColor)
     readonly property var groupColorRoles: [
         {
@@ -186,6 +190,14 @@ Column {
             return w.id === id;
         });
         return w ? w.icon : "";
+    }
+
+    function groupStyleSubtitle(style) {
+        return style === "segmented" ? "Neighbouring widgets fuse, ChromeOS style" : style === "none" ? "No widget backgrounds at all" : "Each widget is its own floating pill";
+    }
+
+    function groupStyleIndex(style) {
+        return style === "segmented" ? 1 : style === "none" ? 2 : 0;
     }
 
     function pickOsIcon() {
@@ -470,23 +482,106 @@ Column {
     }
 
     MatusConnectedRow {
+        visible: MatusConfig.bar.unifyGroupStyle
         first: false
         last: false
         interactive: false
         iconName: "workspaces"
         title: "Widget grouping"
         active: MatusConfig.bar.groupStyle !== "pills"
-        subtitle: MatusConfig.bar.groupStyle === "segmented" ? "Neighbouring widgets fuse, ChromeOS style" : MatusConfig.bar.groupStyle === "none" ? "No widget backgrounds at all" : "Each widget is its own floating pill"
+        subtitle: root.groupStyleSubtitle(MatusConfig.bar.groupStyle)
 
         rightChildren: [
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
                 model: ["Pills", "Segmented", "None"]
-                currentIndex: MatusConfig.bar.groupStyle === "segmented" ? 1 : MatusConfig.bar.groupStyle === "none" ? 2 : 0
+                currentIndex: root.groupStyleIndex(MatusConfig.bar.groupStyle)
                 onSelected: function (index) {
-                    const style = index === 1 ? "segmented" : index === 2 ? "none" : "pills";
-                    MatusConfig.bar.groupStyle = style;
-                    MatusLogger.log("Set", "Bar group style: " + style);
+                    MatusConfig.bar.groupStyle = index === 1 ? "segmented" : index === 2 ? "none" : "pills";
+                    MatusLogger.log("Set", "Bar group style: " + MatusConfig.bar.groupStyle);
+                }
+            }
+        ]
+    }
+
+    MatusToggleRow {
+        first: false
+        last: false
+        iconName: "auto_awesome_mosaic"
+        title: "Unify group style"
+        active: MatusConfig.bar.unifyGroupStyle
+        subtitle: MatusConfig.bar.unifyGroupStyle ? "All sections share one grouping mode" : "Each bar section has its own grouping mode"
+        checked: MatusConfig.bar.unifyGroupStyle
+        onToggled: {
+            MatusConfig.bar.unifyGroupStyle = !MatusConfig.bar.unifyGroupStyle;
+            MatusLogger.log("Set", "Unify bar group style: " + MatusConfig.bar.unifyGroupStyle);
+        }
+    }
+
+    MatusConnectedRow {
+        visible: !MatusConfig.bar.unifyGroupStyle
+        first: false
+        last: false
+        interactive: false
+        iconName: "align_horizontal_left"
+        title: "Left section widget grouping"
+        active: MatusConfig.bar.leftGroupStyle !== "pills"
+        subtitle: root.groupStyleSubtitle(MatusConfig.bar.leftGroupStyle)
+
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["Pills", "Segmented", "None"]
+                currentIndex: root.groupStyleIndex(MatusConfig.bar.leftGroupStyle)
+                onSelected: function (index) {
+                    MatusConfig.bar.leftGroupStyle = index === 1 ? "segmented" : index === 2 ? "none" : "pills";
+                    MatusLogger.log("Set", "Left bar group style: " + MatusConfig.bar.leftGroupStyle);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: !MatusConfig.bar.unifyGroupStyle
+        first: false
+        last: false
+        interactive: false
+        iconName: "align_horizontal_center"
+        title: "Middle section widget grouping"
+        active: MatusConfig.bar.middleGroupStyle !== "pills"
+        subtitle: root.groupStyleSubtitle(MatusConfig.bar.middleGroupStyle)
+
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["Pills", "Segmented", "None"]
+                currentIndex: root.groupStyleIndex(MatusConfig.bar.middleGroupStyle)
+                onSelected: function (index) {
+                    MatusConfig.bar.middleGroupStyle = index === 1 ? "segmented" : index === 2 ? "none" : "pills";
+                    MatusLogger.log("Set", "Middle bar group style: " + MatusConfig.bar.middleGroupStyle);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: !MatusConfig.bar.unifyGroupStyle
+        first: false
+        last: false
+        interactive: false
+        iconName: "align_horizontal_right"
+        title: "Right section widget grouping"
+        active: MatusConfig.bar.rightGroupStyle !== "pills"
+        subtitle: root.groupStyleSubtitle(MatusConfig.bar.rightGroupStyle)
+
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["Pills", "Segmented", "None"]
+                currentIndex: root.groupStyleIndex(MatusConfig.bar.rightGroupStyle)
+                onSelected: function (index) {
+                    MatusConfig.bar.rightGroupStyle = index === 1 ? "segmented" : index === 2 ? "none" : "pills";
+                    MatusLogger.log("Set", "Right bar group style: " + MatusConfig.bar.rightGroupStyle);
                 }
             }
         ]
@@ -651,7 +746,7 @@ Column {
     MatusStepperRow {
         id: groupPillSpacingStepper
 
-        visible: MatusConfig.bar.groupStyle === "pills"
+        visible: root.usePillSpacing
         first: false
         last: false
         title: "Pill spacing"
@@ -671,7 +766,7 @@ Column {
     MatusStepperRow {
         id: groupNoneSpacingStepper
 
-        visible: MatusConfig.bar.groupStyle === "none"
+        visible: root.useNoneSpacing
         first: false
         last: false
         title: "Widget spacing"

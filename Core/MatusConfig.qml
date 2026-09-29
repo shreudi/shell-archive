@@ -135,6 +135,10 @@ Item {
                 property int connectedFrameThickness: 2
                 property string autoHide: "smart"
                 property string groupStyle: "pills"
+                property bool unifyGroupStyle: true
+                property string leftGroupStyle: "pills"
+                property string middleGroupStyle: "pills"
+                property string rightGroupStyle: "pills"
                 property string groupColor: "primaryContainer"
                 property bool unifyGroupColors: true
                 property string leftGroupColor: "primaryContainer"

@@ -2,8 +2,10 @@ import QtQuick
 import qs.Core
 
 // Group container wrapping every bar widget slot. Owns the slot's group chrome,
-// derived entirely from bar.groupStyle — widgets are content-only and never
-// paint their own pill (the group is equally input-free, end4 BarGroup port):
+// derived from its groupStyle (master bar.groupStyle by default; MatusBarSection
+// pushes the per-section resolved style when bar.unifyGroupStyle is off) —
+// widgets are content-only and never paint their own pill (the group is equally
+// input-free, end4 BarGroup port):
 //   "pills"   — every slot renders as its own full-radius floating pill
 //   "segmented" — ChromeOS-style fusion: inner seam corners flatten toward the
 //               neighbour, outer corners keep the full pill radius (height/2)
@@ -13,6 +15,10 @@ Item {
 
     // --- Public API ---
     property color groupColor: Theming.barGroupColor
+    // Grouping mode "pills" | "segmented" | "none". Defaults to the master
+    // bar.groupStyle; MatusBarSection overrides with the per-section resolved
+    // style when bar.unifyGroupStyle is off.
+    property string groupStyle: MatusConfig.bar.groupStyle
     // Duck-typed by MatusBarSection off the loaded widget: true when the widget
     // paints its own chrome (icon-widget cookies) and should only receive the
     // group pill in the fused "segmented" mode.
@@ -26,7 +32,6 @@ Item {
     default property alias content: contentHost.data
 
     // --- Local State ---
-    readonly property string groupStyle: MatusConfig.bar.groupStyle
     readonly property bool merged: groupStyle === "segmented"
     // Self-chrome widgets (standalone cookies) only take the group pill when fused.
     readonly property bool chromeActive: !root.noChrome && (root.selfChrome ? root.merged : root.groupStyle !== "none")

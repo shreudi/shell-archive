@@ -19,7 +19,10 @@ MouseArea {
 
     // Same content breathing room the old base shell provided
     readonly property int padH: Math.round(4 * Theming.paddingMultiplier)
-    readonly property bool isPillMode: MatusConfig.bar.groupStyle === "pills"
+    // Slot grouping mode — defaults to the master bar.groupStyle; MatusBarSection
+    // rebinds it to the per-section resolved style on load.
+    property string groupStyle: MatusConfig.bar.groupStyle
+    readonly property bool isPillMode: groupStyle === "pills"
 
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
