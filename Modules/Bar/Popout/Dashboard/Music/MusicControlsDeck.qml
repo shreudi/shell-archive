@@ -89,7 +89,7 @@ Rectangle {
                 anchors.centerIn: parent
                 player: root.player
                 revealActive: root.isOpen
-                buttonSize: Math.round(62 * Theming.paddingMultiplier)
+                buttonSize: Math.round(66 * Theming.paddingMultiplier)
                 buttonSpacing: Math.round(-8 * Theming.spacingMultiplier)
                 pausedBaseSize: Math.round(mediaPill.buttonSize / Theming.paddingMultiplier * 1.05)
                 playingBaseSize: Math.round(mediaPill.buttonSize / Theming.paddingMultiplier * 1.55)

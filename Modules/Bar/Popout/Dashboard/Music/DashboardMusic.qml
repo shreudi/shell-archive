@@ -45,7 +45,6 @@ Item {
         rightColWidth: root.rightColWidth
         topRowHeight: root.topRowHeight
         bottomRowHeight: root.bottomRowHeight
-        stageY: stageTabs.height + Theming.spacingMd
         stageHeight: root.totalHeight - stageTabs.height - Theming.spacingMd
     }
 
@@ -85,6 +84,14 @@ Item {
             Layout.fillHeight: true
             spacing: Theming.spacingMd
 
+            MusicStageCard {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                isOpen: root.isOpen
+                player: root.player
+                activeTab: root.activeStageTab
+            }
+
             MusicStageTabs {
                 id: stageTabs
 
@@ -92,14 +99,6 @@ Item {
                 isOpen: root.isOpen
                 activeTab: root.activeStageTab
                 onTabSelected: tab => root.activeStageTab = tab
-            }
-
-            MusicStageCard {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                isOpen: root.isOpen
-                player: root.player
-                activeTab: root.activeStageTab
             }
         }
     }

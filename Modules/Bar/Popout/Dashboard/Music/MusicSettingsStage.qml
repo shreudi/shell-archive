@@ -23,6 +23,8 @@ Item {
 
     // --- Local State ---
     readonly property var availablePlayers: MatusMprisService.availablePlayers
+    readonly property bool hasArt: root.player ? (root.player.trackArtUrl || "") !== "" : false
+    readonly property color cardColor: Theming.withAlpha(root.hasArt ? Theming.surfaceContainer : Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
     readonly property var sinkNodes: {
         if (!Pipewire.ready)
             return [];
@@ -87,7 +89,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Math.round(124 * Theming.paddingMultiplier)
                 radius: Theming.radiusLg
-                color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+                color: root.cardColor
 
                 transform: Translate {
                     id: sourcesSlide
@@ -214,7 +216,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 radius: Theming.radiusLg
-                color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+                color: root.cardColor
 
                 transform: Translate {
                     id: outputSlide

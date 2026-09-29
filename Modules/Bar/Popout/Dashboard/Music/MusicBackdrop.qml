@@ -16,8 +16,7 @@ Item {
     property int rightColWidth: 0
     property int topRowHeight: 0
     property int bottomRowHeight: 0
-    // Stage card sits below the external MusicStageTabs strip
-    property int stageY: 0
+    // Stage card height: fills the right column above the tabs strip
     property int stageHeight: 0
 
     // --- Local State ---
@@ -56,7 +55,7 @@ Item {
 
         Rectangle {
             x: root.leftColWidth + Theming.spacingMd
-            y: root.stageY
+            y: 0
             width: root.rightColWidth
             height: root.stageHeight
             radius: Theming.radiusLg

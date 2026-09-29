@@ -74,7 +74,7 @@ Item {
         hoverFollow = root.hoverTargetIndex;
     }
 
-    // Slide-in from the top on open (directional shared-axis)
+    // Slide-in from the bottom on open (strip sits under the stage card)
     transform: Translate {
         id: headerSlide
     }
@@ -118,7 +118,7 @@ Item {
         trigger: root.isOpen
         slide: headerSlide
         vertical: true
-        offset: -Math.round(18 * Theming.paddingMultiplier)
+        offset: Math.round(18 * Theming.paddingMultiplier)
         delayBase: 40
     }
 
@@ -226,7 +226,7 @@ Item {
                     MatusText {
                         text: tabItem.modelData.title
                         color: tabItem.isActive ? Theming.primaryOn : (tabItem.isHovered ? Theming.surfaceOn : Theming.surfaceVariantOn)
-                        size: Theming.fontSizeNormal
+                        size: Theming.fontSizeSmall
                         weight: tabItem.isActive ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
 
                         Behavior on color {
