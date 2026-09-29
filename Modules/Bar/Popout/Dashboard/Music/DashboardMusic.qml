@@ -18,18 +18,13 @@ RowLayout {
 
     // --- Local State ---
     property int activeStageTab: 0
-
     readonly property var player: MatusMprisService.activePlayer
 
     // --- Layout & Geometry ---
     readonly property int leftColWidth: Math.round(420 * Theming.paddingMultiplier)
-
     readonly property int rightColWidth: Math.round(410 * Theming.paddingMultiplier)
-
     readonly property int topRowHeight: Math.round(170 * Theming.paddingMultiplier)
-
-    readonly property int bottomRowHeight: Math.round(200 * Theming.paddingMultiplier)
-
+    readonly property int bottomRowHeight: Math.round(170 * Theming.paddingMultiplier)
     readonly property int totalHeight: topRowHeight + Theming.spacingMd + bottomRowHeight
 
     // --- Signals ---

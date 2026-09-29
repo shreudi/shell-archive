@@ -12,8 +12,9 @@ import qs.Components.Shapes
 // lyrics shape-morph buttons bound to an MPRIS player. Play/pause morphs
 // Square (paused) ↔ SoftBurst (playing) with a Cookie-style spring rotation
 // leap on toggle. Skip buttons (Circle) morph Square on press; shuffle/repeat
-// (Square) morph Circle on press. All morphs use the M3Shapes plugin's
-// built-in 350ms M3 morph. Sizing and pill chrome are overridable per surface;
+// (Square) morph Circle on press. Morphs use the M3Shapes plugin's built-in
+// M3 morph (skips at the 350ms default; shuffle/repeat/lyrics pinned to
+// durationShort4). Sizing and pill chrome are overridable per surface;
 // the lyrics button shape and action are caller-defined.
 Rectangle {
     id: root
@@ -54,8 +55,8 @@ Rectangle {
             iconSize: Theming.iconSizeMd
             active: root.player ? root.player.shuffle : false
             visible: root.player ? root.player.shuffleSupported : false
-            pressedRevertInterval: 200
-            morphDuration: 200
+            pressedRevertInterval: MatusMotion.durationShort4
+            morphDuration: MatusMotion.durationShort4
             Layout.alignment: Qt.AlignVCenter
             onClicked: {
                 if (root.player)
@@ -117,8 +118,8 @@ Rectangle {
             iconSize: Theming.iconSizeMd
             active: root.player ? root.player.loopState !== MprisLoopState.None : false
             visible: root.player ? root.player.loopSupported : false
-            pressedRevertInterval: 200
-            morphDuration: 200
+            pressedRevertInterval: MatusMotion.durationShort4
+            morphDuration: MatusMotion.durationShort4
             Layout.alignment: Qt.AlignVCenter
             onClicked: {
                 if (root.player) {
@@ -140,8 +141,8 @@ Rectangle {
             buttonSize: root.buttonSize
             iconSize: Theming.iconSizeMd
             active: root.lyricsActive
-            pressedRevertInterval: 200
-            morphDuration: 200
+            pressedRevertInterval: MatusMotion.durationShort4
+            morphDuration: MatusMotion.durationShort4
             Layout.alignment: Qt.AlignVCenter
             onClicked: root.lyricsToggled()
         }

@@ -72,7 +72,7 @@ MatusMotion.curveEmphasizedDecel  // [0.05, 0.7, 0.1, 1, 1, 1] - Overshoot sprin
 MatusMotion.curveEmphasizedAccel  // [0.3, 0, 0.8, 0.15, 1, 1] - Snappy exit
 
 // Glide (Zero Overshoot)
-MatusMotion.curveGlide            // [0.37, 0, 0.63, 1, 1, 1] - Trailing indicator glides (ease-out sine)
+MatusMotion.curveGlide            // [0.37, 0, 0.63, 1, 1, 1] - Trailing indicator glides (ease-in-out sine)
 ```
 
 ---

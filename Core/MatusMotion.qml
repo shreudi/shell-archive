@@ -66,7 +66,7 @@ Item {
     readonly property var curveEmphasizedDecel: [0.05, 0.7, 0.1, 1, 1, 1]
     readonly property var curveEmphasizedAccel: [0.3, 0, 0.8, 0.15, 1, 1]
 
-    // Trailing-indicator glide (ease-out sine)
+    // Trailing-indicator glide (ease-in-out sine)
     readonly property var curveGlide: [0.37, 0, 0.63, 1, 1, 1]
 
     // --- Public API: Overshoot Geometry Tokens ---

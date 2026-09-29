@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Widgets
 import Quickshell.Services.Mpris
 import qs.Core
 import qs.Services
@@ -171,7 +170,7 @@ Rectangle {
                 }
 
                 // Cover art jacket
-                ClippingRectangle {
+                MatusMaskedImage {
                     id: jacket
 
                     anchors.left: parent.left
@@ -181,26 +180,12 @@ Rectangle {
                     radius: Theming.radiusMd
                     color: Theming.surfaceContainerHigh
                     z: 2
-
-                    Image {
-                        id: artImg
-
-                        anchors.fill: parent
-                        source: root.artUrl
-                        sourceSize: Qt.size(240, 240)
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                        cache: false
-                        visible: status === Image.Ready
-                    }
-
-                    MatusIcon {
-                        anchors.centerIn: parent
-                        text: "album"
-                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                        font.pixelSize: Theming.iconSizeXXl
-                        visible: artImg.status !== Image.Ready
-                    }
+                    source: root.artUrl
+                    sourceSize: Qt.size(240, 240)
+                    cache: false
+                    fallbackIcon: "album"
+                    fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                    fallbackIconSize: Theming.iconSizeXXl
 
                     MouseArea {
                         anchors.fill: parent

@@ -24,13 +24,20 @@ Item {
 
     // Downsampled Cava spectrum heights
     readonly property var spectrumHeights: {
-        const data = MatusCavaService.cavaData;
         const count = root.spectrumBarCount;
         const minH = root.minBarHeight;
         const maxH = root.maxBarHeight;
+
+        // Guard before reading cavaData: an early read registers the binding
+        // dependency, re-evaluating (and allocating) at every cava tick while
+        // the stage is hidden on the warm loader
+        if (!root.isOpen)
+            return new Array(count).fill(minH);
+
+        const data = MatusCavaService.cavaData;
         const dataLen = data.length;
 
-        if (dataLen === 0 || !root.isOpen)
+        if (dataLen === 0)
             return new Array(count).fill(minH);
 
         const heights = new Array(count);
@@ -67,7 +74,7 @@ Item {
                 player: root.player
                 // move it abit down so looks centered
                 transform: Translate {
-                    y: Math.round(14 * Theming.paddingMultiplier)
+                    y: Math.round(12 * Theming.paddingMultiplier)
                 }
                 discSize: Math.round(180 * Theming.paddingMultiplier)
                 ringGap: Math.round(3 * Theming.paddingMultiplier)

@@ -50,6 +50,13 @@ ClippingRectangle {
     property real hoverLead: root.hoverTargetIndex
     property real hoverFollow: root.hoverTargetIndex
 
+    // --- Local State ---
+    // Lyrics/Settings stages lazy-load on first tab visit, then stay warm so
+    // repeated tab switches never re-incubate (same warm-loader philosophy as
+    // the popout shell)
+    property bool lyricsVisited: false
+    property bool settingsVisited: false
+
     // --- Layout & Geometry ---
     readonly property int pillPadding: Math.round(4 * Theming.paddingMultiplier)
     readonly property int tabHeight: Math.round(36 * Theming.paddingMultiplier)
@@ -77,6 +84,10 @@ ClippingRectangle {
     onActiveTabChanged: {
         activeLead = root.activeTab;
         activeFollow = root.activeTab;
+        if (activeTab === 1)
+            lyricsVisited = true;
+        else if (activeTab === 2)
+            settingsVisited = true;
     }
 
     onHoverTargetIndexChanged: {
@@ -187,29 +198,41 @@ ClippingRectangle {
             }
         }
 
-        MusicLyricsStage {
+        // Lyrics stage: lazy-loads on first tab visit, then stays warm
+        Loader {
             anchors.fill: parent
-            isOpen: root.isOpen && root.activeTab === 1
-            opacity: root.activeTab === 1 ? 1 : 0
-            visible: opacity > 0.01
+            active: root.lyricsVisited
 
-            Behavior on opacity {
-                MatusAnim {
-                    type: MatusAnim.Emphasized
+            sourceComponent: MusicLyricsStage {
+                anchors.fill: parent
+                isOpen: root.isOpen && root.activeTab === 1
+                opacity: root.activeTab === 1 ? 1 : 0
+                visible: opacity > 0.01
+
+                Behavior on opacity {
+                    MatusAnim {
+                        type: MatusAnim.Emphasized
+                    }
                 }
             }
         }
 
-        MusicSettingsStage {
+        // Settings stage: lazy-loads on first tab visit, then stays warm
+        Loader {
             anchors.fill: parent
-            isOpen: root.isOpen && root.activeTab === 2
-            player: root.player
-            opacity: root.activeTab === 2 ? 1 : 0
-            visible: opacity > 0.01
+            active: root.settingsVisited
 
-            Behavior on opacity {
-                MatusAnim {
-                    type: MatusAnim.Emphasized
+            sourceComponent: MusicSettingsStage {
+                anchors.fill: parent
+                isOpen: root.isOpen && root.activeTab === 2
+                player: root.player
+                opacity: root.activeTab === 2 ? 1 : 0
+                visible: opacity > 0.01
+
+                Behavior on opacity {
+                    MatusAnim {
+                        type: MatusAnim.Emphasized
+                    }
                 }
             }
         }

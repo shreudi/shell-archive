@@ -211,7 +211,7 @@ Curves and durations live in `MatusMotion.qml` and automatically toggle behavior
 *   `MatusMotion.curveEmphasized`: `[0.05, 0, 0.133, 0.06, 0.166, 0.4, 0.208, 0.82, 0.25, 1, 1, 1]` (2-segment cubic spline)
 *   `MatusMotion.curveEmphasizedDecel`: `[0.05, 0.7, 0.1, 1.0, 1.0, 1.0]`
 *   `MatusMotion.curveEmphasizedAccel`: `[0.3, 0.0, 0.8, 0.15, 1.0, 1.0]`
-*   `MatusMotion.curveGlide`: `[0.37, 0.0, 0.63, 1.0, 1.0, 1.0]` (Trailing indicator glides, ease-out sine)
+*   `MatusMotion.curveGlide`: `[0.37, 0.0, 0.63, 1.0, 1.0, 1.0]` (Trailing indicator glides, ease-in-out sine)
 
 ---
 

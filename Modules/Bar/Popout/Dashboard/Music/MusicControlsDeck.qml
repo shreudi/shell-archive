@@ -95,7 +95,7 @@ Rectangle {
                 revealActive: root.isOpen
                 lyricsActive: root.lyricsActive
                 lyricsShape: MaterialShape.Shape.Square
-                buttonSize: Math.round(68 * Theming.paddingMultiplier)
+                buttonSize: Math.round(67 * Theming.paddingMultiplier)
                 buttonSpacing: Math.round(-8 * Theming.spacingMultiplier)
                 pausedBaseSize: Math.round(mediaPill.buttonSize / Theming.paddingMultiplier * 1.05)
                 playingBaseSize: Math.round(mediaPill.buttonSize / Theming.paddingMultiplier * 1.55)
