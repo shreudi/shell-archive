@@ -84,33 +84,37 @@ ClippingRectangle {
         hoverFollow = root.hoverTargetIndex;
     }
 
-    // Dual-speed trailing glide (100/300ms): custom OutSine pair, not in the
-    // MatusAnim preset grid — same indicator motion as DashboardNav
+    // Dual-speed trailing glide: shared curveGlide token, same indicator
+    // motion as DashboardNav
     Behavior on activeLead {
         NumberAnimation {
             duration: MatusMotion.durationShort2
-            easing.type: Easing.OutSine
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveGlide
         }
     }
 
     Behavior on activeFollow {
         NumberAnimation {
             duration: MatusMotion.durationMedium2
-            easing.type: Easing.OutSine
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveGlide
         }
     }
 
     Behavior on hoverLead {
         NumberAnimation {
             duration: MatusMotion.durationShort2
-            easing.type: Easing.OutSine
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveGlide
         }
     }
 
     Behavior on hoverFollow {
         NumberAnimation {
             duration: MatusMotion.durationMedium2
-            easing.type: Easing.OutSine
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveGlide
         }
     }
 
@@ -250,7 +254,7 @@ ClippingRectangle {
             width: Math.round(root.pillWidth(root.hoverLead, root.hoverFollow))
             height: root.tabHeight
             radius: height / 2
-            color: Theming.withAlpha(Theming.primary, 0.14)
+            color: Theming.withAlpha(Theming.primary, Theming.opacityPress)
             opacity: root.hoveredIndex >= 0 ? 1 : 0
 
             Behavior on opacity {
@@ -341,6 +345,7 @@ ClippingRectangle {
                             color: tabItem.isActive ? Theming.primaryOn : (tabItem.isHovered ? Theming.surfaceOn : Theming.surfaceVariantOn)
                             size: Theming.fontSizeNormal
                             weight: tabItem.isActive ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
+
                             Behavior on color {
                                 MatusColorAnim {
                                     type: MatusAnim.FastEffects

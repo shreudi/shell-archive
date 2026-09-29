@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Services
-import qs.Components.Visual
+import qs.Modules.Bar.Popout.Dashboard
 
 // Audio visualiser card content: full-art disc in an audio-reactive spoke halo.
 Item {
@@ -11,7 +11,7 @@ Item {
     // --- Public API ---
     property bool isOpen: false
 
-    MatusVinylDisc {
+    VinylDisc {
         anchors.fill: parent
         isOpen: root.isOpen
         player: MatusMprisService.activePlayer

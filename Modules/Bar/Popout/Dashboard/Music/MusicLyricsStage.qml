@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 import qs.Services
-import qs.Components.Animations
 import qs.Modules.Bar.Popout.MediaPlayer
 
 // Dedicated Lyrics Stage for Dashboard Music view:

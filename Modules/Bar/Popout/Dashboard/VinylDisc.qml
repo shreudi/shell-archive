@@ -167,7 +167,7 @@ Item {
 
             anchors.fill: parent
             blending: true
-            fragmentShader: Qt.resolvedUrl("../../Shaders/qsb/spokehalo.frag.qsb")
+            fragmentShader: Qt.resolvedUrl("../../../../Shaders/qsb/spokehalo.frag.qsb")
 
             onStatusChanged: {
                 if (status === ShaderEffect.Error)
@@ -249,7 +249,7 @@ Item {
             anchors.fill: parent
             visible: root.hasArt
             blending: true
-            fragmentShader: Qt.resolvedUrl("../../Shaders/qsb/discart.frag.qsb")
+            fragmentShader: Qt.resolvedUrl("../../../../Shaders/qsb/discart.frag.qsb")
 
             onStatusChanged: {
                 if (status === ShaderEffect.Error)

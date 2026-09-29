@@ -91,7 +91,7 @@ Rectangle {
             Item {
                 id: controlsContainer
 
-                readonly property real buttonSize: Math.round(64 * Theming.paddingMultiplier)
+                readonly property real buttonSize: Math.round(68 * Theming.paddingMultiplier)
                 readonly property real pillHeight: controlsContainer.buttonSize
                 readonly property real buttonSpacing: Math.round(-8 * Theming.spacingMultiplier)
 

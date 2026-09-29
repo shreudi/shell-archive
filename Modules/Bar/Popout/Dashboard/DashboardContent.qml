@@ -13,8 +13,10 @@ import qs.Modules.Bar.Popout.Dashboard.Weather
 
 // Dashboard content shell: navigation rail on the left, active view to its
 // right. Home stays warm as direct content; the remaining views lazy-load
-// behind warm MatusDestroyableLoaders on first visit and are flushed when the
-// popout closes (closeSession). The active view's footprint sizes this shell,
+// behind warm MatusDestroyableLoaders on first visit. closeSession returns to
+// Home; cold views evict via each loader's inactivity timer, and sleep/lock/
+// screen-off flush the whole popout loader (ShellOverlays), which destroys the
+// inner views transitively. The active view's footprint sizes this shell,
 // so the popout dynamically resizes around view switches.
 RowLayout {
     id: root
@@ -44,12 +46,6 @@ RowLayout {
     // Reset to home view when the popout closes without destroying warm instances
     function closeSession() {
         activeIndex = 0;
-    }
-
-    function flushAll() {
-        activeIndex = 0;
-        for (let i = 1; i < views.length; i++)
-            views[i].flush();
     }
 
     spacing: Theming.spacingMd

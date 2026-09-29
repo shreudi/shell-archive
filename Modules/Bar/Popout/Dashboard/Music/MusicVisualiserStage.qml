@@ -5,7 +5,7 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Services
 import qs.Components.Animations
-import qs.Components.Visual
+import qs.Modules.Bar.Popout.Dashboard
 
 // Audio Visualiser Studio stage for Dashboard Music view:
 // features an enlarged, full-fidelity rotating vinyl disc with spoke halo shader
@@ -61,7 +61,7 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
 
-            MatusVinylDisc {
+            VinylDisc {
                 anchors.fill: parent
                 isOpen: root.isOpen
                 player: root.player

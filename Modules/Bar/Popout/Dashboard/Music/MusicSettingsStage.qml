@@ -148,7 +148,7 @@ Item {
                                     Rectangle {
                                         anchors.fill: parent
                                         radius: Theming.radiusMd
-                                        color: playerRow.isSelected ? Theming.primaryContainer : (playerMa.containsMouse ? Theming.withAlpha(Theming.surfaceOn, 0.06) : "transparent")
+                                        color: playerRow.isSelected ? Theming.primaryContainer : (playerMa.containsMouse ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent")
 
                                         Behavior on color {
                                             MatusColorAnim {
@@ -274,7 +274,7 @@ Item {
                                     Rectangle {
                                         anchors.fill: parent
                                         radius: Theming.radiusMd
-                                        color: sinkRow.isSelected ? Theming.primaryContainer : (sinkMa.containsMouse ? Theming.withAlpha(Theming.surfaceOn, 0.06) : "transparent")
+                                        color: sinkRow.isSelected ? Theming.primaryContainer : (sinkMa.containsMouse ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent")
 
                                         Behavior on color {
                                             MatusColorAnim {
@@ -354,6 +354,8 @@ Item {
             }
 
             MatusSlider {
+                id: volumeSlider
+
                 anchors.fill: parent
                 orientation: Qt.Vertical
                 variant: MatusSlider.Variant.M
@@ -362,10 +364,20 @@ Item {
                 iconClickable: true
                 from: 0
                 to: 100
-                value: Math.round(root.appVolume * 100)
                 revealActive: root.isOpen
                 onMoved: root.setAppVolume(value / 100)
                 onIconClicked: root.setAppVolume(root.appVolume > 0 ? 0 : 0.8)
+
+                // Re-assert the external volume while not dragging; a plain
+                // value binding would be destroyed by the first drag and the
+                // slider would never resync (same guarded pattern as CC SliderRow)
+                Binding {
+                    target: volumeSlider
+                    property: "value"
+                    value: Math.round(root.appVolume * 100)
+                    when: !volumeSlider.pressed
+                    delayed: true
+                }
             }
         }
     }

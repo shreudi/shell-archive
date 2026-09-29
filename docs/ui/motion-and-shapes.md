@@ -70,6 +70,9 @@ MatusMotion.curveStandardAccel    // [0.3, 0, 1, 1, 1, 1] - Leaving screen
 MatusMotion.curveEmphasized       // [0.05, 0, 0.133, 0.06, 0.166, 0.4, 0.208, 0.82, 0.25, 1, 1, 1] (2-segment cubic spline)
 MatusMotion.curveEmphasizedDecel  // [0.05, 0.7, 0.1, 1, 1, 1] - Overshoot spring settle
 MatusMotion.curveEmphasizedAccel  // [0.3, 0, 0.8, 0.15, 1, 1] - Snappy exit
+
+// Glide (Zero Overshoot)
+MatusMotion.curveGlide            // [0.37, 0, 0.63, 1, 1, 1] - Trailing indicator glides (ease-out sine)
 ```
 
 ---

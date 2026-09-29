@@ -118,11 +118,12 @@ Expandable detail rows inside popouts (e.g. Network and Bluetooth sub-views in C
 - **Audio/Brightness Sliders:** Compact sliders with `suppressOsd()` integration to prevent redundant OSD popups.
 
 ### 6.2 Multi-View Dashboard (`Modules/Bar/Popout/Dashboard/`)
-- **Structure:** Tabbed navigation (`DashboardNav.qml`) switching across 4 primary domains:
+- **Structure:** Tabbed navigation (`DashboardNav.qml`) switching across 5 primary domains:
   1. **Home:** `Home/HomeCalendar.qml`, `Home/HomeClock.qml`, `Home/HomeProfile.qml`, `Home/HomeVisualiser.qml`, `Home/HomeWeather.qml`.
-  2. **Clock Tools:** `Clock/AlarmTab.qml`, `Clock/TimerTab.qml`, `Clock/StopwatchTab.qml`, `Clock/PomodoroTab.qml` (live background services).
-  3. **Notes:** Markdown `Notes/NoteEditor.qml`, `Notes/TodoList.qml`, `Notes/NoteCard.qml`.
-  4. **Weather:** Extended forecast card (`Weather/Weather.qml`) with `MatusWavyDivider`.
+  2. **Weather:** Extended forecast card (`Weather/Weather.qml`) with `MatusWavyDivider`.
+  3. **Music:** `Music/DashboardMusic.qml` hosting `MusicStageCard.qml` (segmented stage header with trailing pill glides) across three stages: Visualiser (`MusicVisualiserStage.qml` — shared `VinylDisc.qml` vinyl + spoke-halo shader plus CAVA spectrum bars), Lyrics (`MusicLyricsStage.qml` — reuses the MediaPlayer `LyricsView`; syncs `MatusLyricsService.dashboardOpen`), and Settings (`MusicSettingsStage.qml` — MPRIS source list, PipeWire output routing, per-app vertical volume slider).
+  4. **Clock Tools:** `Clock/AlarmTab.qml`, `Clock/TimerTab.qml`, `Clock/StopwatchTab.qml`, `Clock/PomodoroTab.qml` (live background services).
+  5. **Notes:** Markdown `Notes/NoteEditor.qml`, `Notes/TodoList.qml`, `Notes/NoteCard.qml`.
 - **Dynamic Size Morphing:** `BarPopout` animates `popupWidth` and `popupHeight` dynamically via `Behavior` (`enabled: root.isOpen || root.contentSpatialProgress > 0`) using `duration: MatusMotion.durationFastSpatial` and `easing.bezierCurve: MatusMotion.curveStandard`, continuously re-anchoring horizontally via `computeTargetX()`.
 
 ### 6.3 Media Player (`Modules/Bar/Popout/MediaPlayer/`)
