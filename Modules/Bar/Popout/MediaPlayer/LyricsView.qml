@@ -96,6 +96,7 @@ ListView {
                     synced: view.synced
                     following: view.following
                     distance: delegateRoot.distance
+                    isPassed: view.synced && MatusLyricsService.activeIndex >= 0 && delegateRoot.index < MatusLyricsService.activeIndex
                     inViewport: delegateRoot.inViewport
                     leadFontSize: view.leadFontSize
                 }

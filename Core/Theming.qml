@@ -133,7 +133,7 @@ Item {
             "wdth": 100
         })
     readonly property var fontAxesBold: ({
-            "wght": 650,
+            "wght": 600,
             "wdth": 100
         })
 

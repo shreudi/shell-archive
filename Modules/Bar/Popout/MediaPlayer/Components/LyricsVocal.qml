@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
@@ -22,6 +23,7 @@ Item {
     property bool synced: true
     property bool following: true
     property int distance: 0
+    property bool isPassed: false
     property bool smoothHighlight: true
     property bool inViewport: false
     property real leadFontSize: Theming.fontSizeLarger
@@ -40,6 +42,8 @@ Item {
     readonly property bool animateWords: current && timedWords && sweep && service.playing && visible && inViewport
     readonly property int alignment: part.side === 0 ? Text.AlignHCenter : part.side < 0 ? Text.AlignLeft : Text.AlignRight
     readonly property real fontPixelSize: part.background || !emphasize ? Math.round(leadFontSize * Theming.fontSizeLarge / Theming.fontSizeHuge) : Math.round(leadFontSize)
+    readonly property color unsungColor: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityDisabled)
+    readonly property real blurAmount: (synced && following && inViewport && isPassed && distance > 0) ? Math.min(0.6, 0.4 + distance * 0.05) : 0.0
     property real wordStart: -1
     property real wordProgress: 1
 
@@ -56,7 +60,7 @@ Item {
             if (activeOnly)
                 return active ? text : '<font color="transparent">' + text + '</font>';
             const sung = highlighted && word.t < wordStart;
-            const color = sung || (active && !sweep) ? accent : active ? "transparent" : Theming.surfaceVariantOn;
+            const color = sung || (active && !sweep) ? accent : active ? "transparent" : unsungColor;
             return '<font color="' + color + '">' + text + '</font>';
         }).join("");
     }
@@ -80,7 +84,7 @@ Item {
     }
 
     implicitHeight: Math.ceil(line.implicitHeight * textScale) + Theming.spacing
-    opacity: reach === 0 || !emphasize ? 1 : reach === 1 ? 0.55 : reach === 2 ? 0.3 : 0
+    opacity: reach === 0 || !emphasize ? 1 : reach === 1 ? (isPassed ? 0.45 : 0.6) : reach === 2 ? (isPassed ? 0.25 : 0.35) : 0
     onWordRevisionChanged: updateWordProgress()
     onAnimateWordsChanged: updateWordProgress()
     onSweepChanged: updateWordProgress()
@@ -119,8 +123,14 @@ Item {
         transformOrigin: root.alignment === Text.AlignLeft ? Item.Left : root.alignment === Text.AlignRight ? Item.Right : Item.Center
         size: root.fontPixelSize
         weight: root.synced && !root.part.background ? MatusText.Weight.Bold : MatusText.Weight.Medium
-        color: root.highlighted ? root.accent : Theming.surfaceVariantOn
+        color: root.highlighted ? root.accent : root.unsungColor
         scale: root.textScale
+        layer.enabled: root.blurAmount > 0
+        layer.effect: MultiEffect {
+            blurEnabled: true
+            blur: root.blurAmount
+            blurMax: 16
+        }
 
         Behavior on color {
             enabled: root.sweep
@@ -154,7 +164,7 @@ Item {
             wrapMode: parent.wrapMode
             size: parent.size
             weight: parent.weight
-            color: Qt.tint(Theming.surfaceVariantOn, Theming.withAlpha(root.accent, root.wordProgress))
+            color: Qt.tint(root.unsungColor, Theming.withAlpha(root.accent, root.wordProgress))
         }
     }
 }

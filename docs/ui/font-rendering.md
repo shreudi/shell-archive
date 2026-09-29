@@ -107,7 +107,7 @@ Google Sans Flex is a variable font with `wght`, `wdth`, and `GRAD` axes. Matush
 | `Theming.fontAxesRegular` | **400** | Body text (matches standard Regular) |
 | `Theming.fontAxesMedium` | 500 | Labels, values |
 | `Theming.fontAxesDemiBold` | **550** | Titles (Font.DemiBold=600 cannot reach 550) |
-| `Theming.fontAxesBold` | 700 | Headers, emphasis |
+| `Theming.fontAxesBold` | 600 | Headers, emphasis |
 
 ```qml
 MatusText {

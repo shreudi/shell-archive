@@ -41,7 +41,7 @@ User configuration adjusts four dynamic layout multipliers stored in `MatusConfi
 | `fontAxesRegular` | `fontWeightNormal` | **400** | 100 |
 | `fontAxesMedium` | `fontWeightMedium` | 500 | 100 |
 | `fontAxesDemiBold` | `fontWeightDemiBold` | **550** | 100 |
-| `fontAxesBold` | `fontWeightBold` | 700 | 100 |
+| `fontAxesBold` | `fontWeightBold` | 600 | 100 |
 
 > `fontWeight*` tokens remain for non-variable fonts (mono, nerd). `fontIconGrad` provides theme-aware icon grade (`-25` dark / `0` light).
 
