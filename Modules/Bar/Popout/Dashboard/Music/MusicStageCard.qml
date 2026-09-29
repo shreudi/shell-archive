@@ -1,0 +1,338 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Effects
+import QtQuick.Layouts
+import Quickshell.Widgets
+import qs.Core
+import qs.Components.Animations
+import qs.Components.Shapes
+import qs.Components.Visual
+
+// Full-height Stage showcase card for Dashboard Music view:
+// hosts the segmented Stage header with dual-speed trailing indicator animations
+// and M3 shape-backed tab icons, dynamically cross-fading the active stage.
+ClippingRectangle {
+    id: root
+
+    // --- Public API ---
+    property bool isOpen: false
+    property var player: null
+    property int activeTab: 0
+
+    // Destination tabs metadata (Visualiser default)
+    readonly property var tabs: [
+        {
+            "icon": "graphic_eq",
+            "title": "Visualiser",
+            "shape": MaterialShape.Shape.Cookie4Sided
+        },
+        {
+            "icon": "lyrics",
+            "title": "Lyrics",
+            "shape": MaterialShape.Shape.Cookie6Sided
+        },
+        {
+            "icon": "settings",
+            "title": "Settings",
+            "shape": MaterialShape.Shape.Gem
+        }
+    ]
+
+    readonly property string artUrl: root.player ? (root.player.trackArtUrl || "") : ""
+
+    // --- Hover & Trailing State for Header Tabs ---
+    property int hoveredIndex: -1
+    readonly property real hoverTargetIndex: root.hoveredIndex >= 0 ? root.hoveredIndex : root.activeTab
+
+    property real activeLead: root.activeTab
+    property real activeFollow: root.activeTab
+    property real hoverLead: root.hoverTargetIndex
+    property real hoverFollow: root.hoverTargetIndex
+
+    // --- Layout & Geometry ---
+    readonly property int pillPadding: Math.round(4 * Theming.paddingMultiplier)
+    readonly property int tabHeight: Math.round(36 * Theming.paddingMultiplier)
+    readonly property int tabSpacing: Math.round(4 * Theming.spacingMultiplier)
+    readonly property real tabWidth: Math.max(1, (headerTrack.width - pillPadding * 2 - tabSpacing * (tabs.length - 1)) / tabs.length)
+
+    // --- Signals ---
+    signal tabSelected(int tab)
+
+    // --- Functions ---
+    function pillX(lead, follow) {
+        return root.pillPadding + Math.min(lead, follow) * (root.tabWidth + root.tabSpacing);
+    }
+
+    function pillWidth(lead, follow) {
+        return Math.abs(lead - follow) * (root.tabWidth + root.tabSpacing) + root.tabWidth;
+    }
+
+    radius: Theming.radiusLg
+    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+
+    onActiveTabChanged: {
+        activeLead = root.activeTab;
+        activeFollow = root.activeTab;
+    }
+
+    onHoverTargetIndexChanged: {
+        hoverLead = root.hoverTargetIndex;
+        hoverFollow = root.hoverTargetIndex;
+    }
+
+    Behavior on activeLead {
+        NumberAnimation {
+            duration: 100
+            easing.type: Easing.OutSine
+        }
+    }
+
+    Behavior on activeFollow {
+        NumberAnimation {
+            duration: 300
+            easing.type: Easing.OutSine
+        }
+    }
+
+    Behavior on hoverLead {
+        NumberAnimation {
+            duration: 100
+            easing.type: Easing.OutSine
+        }
+    }
+
+    Behavior on hoverFollow {
+        NumberAnimation {
+            duration: 300
+            easing.type: Easing.OutSine
+        }
+    }
+
+    // Blurred album artwork background
+    Image {
+        id: bgArt
+
+        anchors.fill: parent
+        source: root.artUrl
+        sourceSize.height: 300
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: true
+        cache: false
+        visible: false
+    }
+
+    MultiEffect {
+        anchors.fill: parent
+        source: bgArt
+        blurEnabled: true
+        blur: 1
+        saturation: 0.3
+        brightness: -0.25
+        visible: root.artUrl.length > 0
+        opacity: MatusConfig.appearance.baseTransparency
+    }
+
+    // Tinted overlay for legible foreground content
+    Rectangle {
+        anchors.fill: parent
+        color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.baseTransparency * 0.65)
+        visible: root.artUrl.length > 0
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: Theming.spacingSm
+        spacing: Theming.spacingSm
+
+        // Segmented Stage Header Tabs with trailing pill indicators
+        Item {
+            id: headerTrack
+
+            Layout.fillWidth: true
+            Layout.preferredHeight: root.tabHeight + root.pillPadding * 2
+
+            Rectangle {
+                anchors.fill: parent
+                radius: Theming.radiusPill
+                color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+            }
+
+            // Hover trailing pill
+            Rectangle {
+                id: hoverPill
+
+                x: Math.round(root.pillX(root.hoverLead, root.hoverFollow))
+                y: root.pillPadding
+                width: Math.round(root.pillWidth(root.hoverLead, root.hoverFollow))
+                height: root.tabHeight
+                radius: height / 2
+                color: Theming.withAlpha(Theming.primary, 0.14)
+                opacity: root.hoveredIndex >= 0 ? 1 : 0
+
+                Behavior on opacity {
+                    MatusAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
+            }
+
+            // Active trailing pill
+            Rectangle {
+                id: activePill
+
+                x: Math.round(root.pillX(root.activeLead, root.activeFollow))
+                y: root.pillPadding
+                width: Math.round(root.pillWidth(root.activeLead, root.activeFollow))
+                height: root.tabHeight
+                radius: height / 2
+                color: Theming.primary
+            }
+
+            // Tabs Row
+            Row {
+                x: root.pillPadding
+                y: root.pillPadding
+                spacing: root.tabSpacing
+
+                Repeater {
+                    model: root.tabs
+
+                    Item {
+                        id: tabItem
+
+                        required property int index
+                        required property var modelData
+                        readonly property bool isActive: root.activeTab === tabItem.index
+                        readonly property bool isHovered: tabMa.containsMouse
+
+                        width: root.tabWidth
+                        height: root.tabHeight
+
+                        RowLayout {
+                            anchors.centerIn: parent
+                            spacing: Math.round(6 * Theming.spacingMultiplier)
+
+                            // Icon container with animated Material shape backdrop
+                            Item {
+                                implicitWidth: Math.round(24 * Theming.paddingMultiplier)
+                                implicitHeight: Math.round(24 * Theming.paddingMultiplier)
+
+                                MaterialShape {
+                                    anchors.centerIn: parent
+                                    implicitSize: parent.width
+                                    shape: tabItem.modelData.shape
+                                    scale: tabItem.isActive ? 1.0 : 0.0
+                                    color: Theming.primaryOn
+                                    opacity: tabItem.isActive ? 0.22 : 0.0
+
+                                    Behavior on scale {
+                                        MatusAnim {
+                                            type: MatusAnim.FastSpatial
+                                        }
+                                    }
+
+                                    Behavior on opacity {
+                                        MatusAnim {
+                                            type: MatusAnim.FastEffects
+                                        }
+                                    }
+                                }
+
+                                MatusIcon {
+                                    anchors.centerIn: parent
+                                    text: tabItem.modelData.icon
+                                    color: tabItem.isActive ? Theming.primaryOn : (tabItem.isHovered ? Theming.surfaceOn : Theming.surfaceVariantOn)
+                                    font.pixelSize: Theming.iconSizeSm
+
+                                    Behavior on color {
+                                        MatusColorAnim {
+                                            type: MatusAnim.FastEffects
+                                        }
+                                    }
+                                }
+                            }
+
+                            MatusText {
+                                text: tabItem.modelData.title
+                                color: tabItem.isActive ? Theming.primaryOn : (tabItem.isHovered ? Theming.surfaceOn : Theming.surfaceVariantOn)
+                                size: Theming.fontSizeSmall
+                                axes: ({
+                                        "wght": tabItem.isActive ? 700 : 500
+                                    })
+
+                                Behavior on color {
+                                    MatusColorAnim {
+                                        type: MatusAnim.FastEffects
+                                    }
+                                }
+                            }
+                        }
+
+                        MouseArea {
+                            id: tabMa
+
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onEntered: root.hoveredIndex = tabItem.index
+                            onExited: {
+                                if (root.hoveredIndex === tabItem.index)
+                                    root.hoveredIndex = -1;
+                            }
+                            onClicked: root.tabSelected(tabItem.index)
+                        }
+                    }
+                }
+            }
+        }
+
+        // Viewport containing the active stage
+        Item {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            clip: true
+
+            MusicVisualiserStage {
+                anchors.fill: parent
+                isOpen: root.isOpen && root.activeTab === 0
+                player: root.player
+                opacity: root.activeTab === 0 ? 1 : 0
+                visible: opacity > 0.01
+
+                Behavior on opacity {
+                    MatusAnim {
+                        type: MatusAnim.Emphasized
+                    }
+                }
+            }
+
+            MusicLyricsStage {
+                anchors.fill: parent
+                isOpen: root.isOpen && root.activeTab === 1
+                opacity: root.activeTab === 1 ? 1 : 0
+                visible: opacity > 0.01
+
+                Behavior on opacity {
+                    MatusAnim {
+                        type: MatusAnim.Emphasized
+                    }
+                }
+            }
+
+            MusicSettingsStage {
+                anchors.fill: parent
+                isOpen: root.isOpen && root.activeTab === 2
+                player: root.player
+                opacity: root.activeTab === 2 ? 1 : 0
+                visible: opacity > 0.01
+
+                Behavior on opacity {
+                    MatusAnim {
+                        type: MatusAnim.Emphasized
+                    }
+                }
+            }
+        }
+    }
+}

@@ -7,6 +7,7 @@ import qs.Components.Animations
 import qs.Components.Overlays
 import qs.Modules.Bar.Popout.Dashboard.Clock
 import qs.Modules.Bar.Popout.Dashboard.Home
+import qs.Modules.Bar.Popout.Dashboard.Music
 import qs.Modules.Bar.Popout.Dashboard.Notes
 import qs.Modules.Bar.Popout.Dashboard.Weather
 
@@ -104,11 +105,9 @@ RowLayout {
             opacity: root.activeIndex === 2 ? 1 : 0
             visible: opacity > 0.01
 
-            sourceComponent: DashboardPlaceholder {
-                icon: "music_note"
-                title: "Music"
-                baseWidth: 320
-                baseHeight: 280
+            sourceComponent: DashboardMusic {
+                isOpen: root.isOpen && root.activeIndex === 2
+                bar: root.bar
             }
 
             Behavior on opacity {

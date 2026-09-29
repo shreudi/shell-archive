@@ -1,0 +1,321 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Services.Mpris
+import Quickshell.Services.Pipewire
+import qs.Core
+import qs.Services
+import qs.Components.Animations
+import qs.Components.Sliders
+import qs.Components.Visual
+
+// Audio Source & Output Device settings stage for Dashboard Music view:
+// allows switching between media players, routing output devices,
+// and adjusting the active app's volume with a vertical MatusSlider.
+Item {
+    id: root
+
+    // --- Public API ---
+    property bool isOpen: false
+    property var player: null
+
+    // --- Local State ---
+    readonly property var availablePlayers: MatusMprisService.availablePlayers
+    readonly property var sinkNodes: {
+        if (!Pipewire.ready)
+            return [];
+        return Pipewire.nodes.values.filter(n => n.audio !== null && n.isSink && !n.isStream);
+    }
+    readonly property var appStreamNode: {
+        if (!Pipewire.ready || !root.player || !root.player.identity)
+            return null;
+        const targetId = root.player.identity.toLowerCase();
+        return Pipewire.nodes.values.find(n => n.audio !== null && n.isStream && n.isSink && (n.properties?.["application.name"]?.toLowerCase() === targetId || n.name?.toLowerCase().includes(targetId))) ?? null;
+    }
+
+    // App volume: reads from MPRIS player if supported, otherwise from the app's PipeWire stream
+    readonly property real appVolume: {
+        if (root.player && root.player.volumeSupported)
+            return Math.max(0, Math.min(1, root.player.volume));
+        if (root.appStreamNode && root.appStreamNode.audio)
+            return Math.max(0, Math.min(1, root.appStreamNode.audio.volume));
+        return 1.0;
+    }
+
+    // --- Functions ---
+    function setAppVolume(val) {
+        const clamped = Math.max(0, Math.min(1, val));
+        if (root.player && root.player.volumeSupported)
+            root.player.volume = clamped;
+        if (root.appStreamNode && root.appStreamNode.audio)
+            root.appStreamNode.audio.volume = clamped;
+    }
+
+    function sinkIconName(sink) {
+        if (!sink)
+            return "volume_up";
+        const desc = (sink.description || sink.name || "").toLowerCase();
+        if (desc.includes("headphone") || desc.includes("headset") || desc.includes("wh-") || desc.includes("airpod") || desc.includes("buds"))
+            return "headphones";
+        if (desc.includes("speaker") || desc.includes("hdmi") || desc.includes("displayport"))
+            return "speaker";
+        return "volume_up";
+    }
+
+    RowLayout {
+        anchors.fill: parent
+        anchors.margins: Theming.spacingSm
+        spacing: Theming.spacingSm
+
+        // Left Column: Source Apps & Output Devices Cards
+        ColumnLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            spacing: Theming.spacingMd
+
+            // Top Card: Audio Sources / Media Players (compact height)
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: Math.round(124 * Theming.paddingMultiplier)
+                radius: Theming.radiusLg
+                color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: Theming.spacingMd
+                    spacing: Theming.spacingXs
+
+                    MatusText {
+                        text: "Audio Sources"
+                        size: Theming.fontSizeSmall
+                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                        axes: ({
+                                "wght": 700
+                            })
+                    }
+
+                    MatusFadeFlickable {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        contentWidth: width
+                        contentHeight: playerListCol.implicitHeight
+                        clip: true
+                        fadeTop: false
+
+                        ColumnLayout {
+                            id: playerListCol
+
+                            width: parent.width
+                            spacing: Math.round(3 * Theming.spacingMultiplier)
+
+                            Repeater {
+                                model: root.availablePlayers
+
+                                Item {
+                                    id: playerRow
+
+                                    required property var modelData
+                                    required property int index
+
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: Math.round(32 * Theming.paddingMultiplier)
+
+                                    readonly property bool isSelected: root.player === modelData
+
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        radius: Theming.radiusMd
+                                        color: playerRow.isSelected ? Theming.primaryContainer : (playerMa.containsMouse ? Theming.withAlpha(Theming.surfaceOn, 0.06) : "transparent")
+
+                                        Behavior on color {
+                                            MatusColorAnim {
+                                                type: MatusAnim.FastEffects
+                                            }
+                                        }
+                                    }
+
+                                    RowLayout {
+                                        anchors.fill: parent
+                                        anchors.margins: Theming.spacingSm
+                                        spacing: Theming.spacingSm
+
+                                        MatusIcon {
+                                            text: "music_note"
+                                            color: playerRow.isSelected ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                                            font.pixelSize: Theming.iconSizeSm
+                                        }
+
+                                        MatusText {
+                                            text: playerRow.modelData.identity || ("Player " + playerRow.index)
+                                            color: playerRow.isSelected ? Theming.primary : Theming.surfaceOn
+                                            size: Theming.fontSizeSmall
+                                            weight: MatusText.Weight.Medium
+                                            elide: Text.ElideRight
+                                            Layout.fillWidth: true
+                                        }
+
+                                        MatusIcon {
+                                            text: "check"
+                                            color: Theming.primary
+                                            font.pixelSize: Theming.iconSizeSm
+                                            visible: playerRow.isSelected
+                                        }
+                                    }
+
+                                    MouseArea {
+                                        id: playerMa
+
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: MatusMprisService.setActivePlayer(playerRow.modelData)
+                                    }
+                                }
+                            }
+
+                            MatusText {
+                                text: "No players available"
+                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                                size: Theming.fontSizeSmall
+                                visible: root.availablePlayers.length === 0
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Bottom Card: Audio Output Devices (expanded height)
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                radius: Theming.radiusLg
+                color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: Theming.spacingMd
+                    spacing: Theming.spacingXs
+
+                    MatusText {
+                        text: "Audio Output"
+                        size: Theming.fontSizeSmall
+                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                        axes: ({
+                                "wght": 700
+                            })
+                    }
+
+                    MatusFadeFlickable {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        contentWidth: width
+                        contentHeight: sinkListCol.implicitHeight
+                        clip: true
+
+                        ColumnLayout {
+                            id: sinkListCol
+
+                            width: parent.width
+                            spacing: Math.round(3 * Theming.spacingMultiplier)
+
+                            Repeater {
+                                model: root.sinkNodes
+
+                                Item {
+                                    id: sinkRow
+
+                                    required property var modelData
+                                    required property int index
+
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: Math.round(32 * Theming.paddingMultiplier)
+
+                                    readonly property bool isSelected: Pipewire.defaultAudioSink === modelData
+
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        radius: Theming.radiusMd
+                                        color: sinkRow.isSelected ? Theming.primaryContainer : (sinkMa.containsMouse ? Theming.withAlpha(Theming.surfaceOn, 0.06) : "transparent")
+
+                                        Behavior on color {
+                                            MatusColorAnim {
+                                                type: MatusAnim.FastEffects
+                                            }
+                                        }
+                                    }
+
+                                    RowLayout {
+                                        anchors.fill: parent
+                                        anchors.margins: Theming.spacingSm
+                                        spacing: Theming.spacingSm
+
+                                        MatusIcon {
+                                            text: root.sinkIconName(sinkRow.modelData)
+                                            color: sinkRow.isSelected ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                                            font.pixelSize: Theming.iconSizeSm
+                                        }
+
+                                        MatusText {
+                                            text: sinkRow.modelData.description || sinkRow.modelData.name || "Output Device"
+                                            color: sinkRow.isSelected ? Theming.primary : Theming.surfaceOn
+                                            size: Theming.fontSizeSmall
+                                            weight: MatusText.Weight.Medium
+                                            elide: Text.ElideRight
+                                            Layout.fillWidth: true
+                                        }
+
+                                        MatusIcon {
+                                            text: "check"
+                                            color: Theming.primary
+                                            font.pixelSize: Theming.iconSizeSm
+                                            visible: sinkRow.isSelected
+                                        }
+                                    }
+
+                                    MouseArea {
+                                        id: sinkMa
+
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: MatusAudioService.setDefaultSink(sinkRow.modelData)
+                                    }
+                                }
+                            }
+
+                            MatusText {
+                                text: "No output devices found"
+                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                                size: Theming.fontSizeSmall
+                                visible: root.sinkNodes.length === 0
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Right Column: Vertical MatusSlider for App Volume
+        Item {
+            Layout.preferredWidth: Math.round(52 * Theming.paddingMultiplier)
+            Layout.fillHeight: true
+
+            MatusSlider {
+                anchors.fill: parent
+                orientation: Qt.Vertical
+                variant: MatusSlider.Variant.M
+                iconMode: MatusSlider.IconMode.Inset
+                icon: root.appVolume > 0.5 ? "volume_up" : (root.appVolume > 0 ? "volume_down" : "volume_mute")
+                iconClickable: true
+                from: 0
+                to: 100
+                value: Math.round(root.appVolume * 100)
+                revealActive: root.isOpen
+                onMoved: root.setAppVolume(value / 100)
+                onIconClicked: root.setAppVolume(root.appVolume > 0 ? 0 : 0.8)
+            }
+        }
+    }
+}

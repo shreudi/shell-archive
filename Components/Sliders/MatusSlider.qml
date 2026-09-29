@@ -92,7 +92,7 @@ T.Slider {
         }
     }
 
-    property real _animPosition: revealActive ? root.visualPosition : 0.0
+    property real _animPosition: revealActive ? (horizontal ? root.visualPosition : root.position) : 0.0
 
     readonly property real _remainingOpacity: Math.min(_emptyLength, 12) / 12
 
@@ -114,7 +114,7 @@ T.Slider {
 
     readonly property color _activeColor: root.active ? Theming.primary : Theming.outlineVariant
 
-    readonly property color _inactiveColor: root.inactiveColor // should not be fully transparent, otherwise the track will be invisible when the slider is disabled
+    readonly property color _inactiveColor: root.inactiveColor
 
     readonly property color _disabledColor: Theming.outlineVariant
 
@@ -181,10 +181,10 @@ T.Slider {
 
             color: root.enabled ? root._activeColor : root._disabledColor
 
-            topLeftRadius: root._shape
-            bottomLeftRadius: root.horizontal ? root._shape : 2
-            topRightRadius: root.horizontal ? 2 : root._shape
-            bottomRightRadius: 2
+            topLeftRadius: root.horizontal ? root._shape : 2
+            bottomLeftRadius: root.horizontal ? root._shape : root._shape
+            topRightRadius: 2
+            bottomRightRadius: root.horizontal ? 2 : root._shape
         }
 
         Rectangle {
@@ -200,7 +200,7 @@ T.Slider {
 
             topLeftRadius: root.horizontal ? 2 : root._shape
             bottomLeftRadius: 2
-            topRightRadius: root._shape
+            topRightRadius: root.horizontal ? root._shape : root._shape
             bottomRightRadius: root.horizontal ? root._shape : 2
         }
 
@@ -226,10 +226,10 @@ T.Slider {
     handle: Rectangle {
         width: root.horizontal ? root._thickness : root._handleSize
         height: root.horizontal ? root._handleSize : root._thickness
-        x: root.horizontal ? root._handlePos - (width / 2) : 0
-        y: root.horizontal ? (root.availableHeight - height) / 2 : root._handlePos - (height / 2)
+        x: root.horizontal ? root._handlePos - (width / 2) : (root.availableWidth - width) / 2
+        y: root.horizontal ? (root.availableHeight - height) / 2 : root.availableHeight - root._handlePos - (height / 2)
         color: root.enabled ? root._activeColor : root._disabledColor
-        radius: width / 2
+        radius: (root.horizontal ? width : height) / 2
 
         Behavior on width {
             MatusAnim {

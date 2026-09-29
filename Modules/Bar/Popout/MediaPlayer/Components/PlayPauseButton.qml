@@ -17,6 +17,8 @@ Item {
     property bool clickable: true
     property bool revealActive: true
     property real paddingMultiplier: Theming.paddingMultiplier
+    property real pausedBaseSize: 65
+    property real playingBaseSize: 100
 
     // --- Spring Model ---
     readonly property real stiffness: 180
@@ -32,9 +34,9 @@ Item {
     readonly property real slowSpinDurationSec: 10.0
 
     // --- Local State ---
-    // Base button dimensions: 65 when paused, 100 when playing
-    readonly property real buttonSize: (root.isPlaying ? 100 : 65) * root.paddingMultiplier
-    property real animSize: 65 * root.paddingMultiplier
+    // Base button dimensions: pausedBaseSize when paused, playingBaseSize when playing
+    readonly property real buttonSize: (root.isPlaying ? root.playingBaseSize : root.pausedBaseSize) * root.paddingMultiplier
+    property real animSize: root.pausedBaseSize * root.paddingMultiplier
 
     // Constant icon size: Lg (22px)
     property real iconSize: Theming.iconSizeLg
@@ -46,10 +48,10 @@ Item {
 
     // Shape texture size (display size minus spacing). The spring animates scale
     // instead of geometry, so this layer-backed texture never resizes mid-animation.
-    readonly property real baseTextureSize: (root.isPlaying ? 100 : 65) * root.paddingMultiplier - 2 * Theming.spacing
+    readonly property real baseTextureSize: (root.isPlaying ? root.playingBaseSize : root.pausedBaseSize) * root.paddingMultiplier - 2 * Theming.spacing
 
-    property real startSize: 65 * root.paddingMultiplier
-    property real targetSize: 65 * root.paddingMultiplier
+    property real startSize: root.pausedBaseSize * root.paddingMultiplier
+    property real targetSize: root.pausedBaseSize * root.paddingMultiplier
     property real startRotation: 0
     property real targetRotation: 0
 
@@ -75,7 +77,7 @@ Item {
         root.startSize = root.animSize;
 
         // Calculate target directly to bypass QML's lazy binding queue delay
-        root.targetSize = (root.isPlaying ? 100 : 65) * root.paddingMultiplier;
+        root.targetSize = (root.isPlaying ? root.playingBaseSize : root.pausedBaseSize) * root.paddingMultiplier;
 
         root.startRotation = shapeBg.rotation;
 
