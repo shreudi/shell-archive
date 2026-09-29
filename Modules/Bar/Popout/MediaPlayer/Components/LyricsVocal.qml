@@ -24,7 +24,7 @@ Item {
     property int distance: 0
     property bool smoothHighlight: true
     property bool inViewport: false
-    property real leadFontSize: Theming.fontSizeHuge
+    property real leadFontSize: Theming.fontSizeLarger
 
     // --- Local State ---
     readonly property bool current: synced && service.sampleTime >= part.t && service.sampleTime < part.e

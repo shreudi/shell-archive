@@ -22,7 +22,7 @@ ListView {
     // Representative single-line group height — drives the centering band without
     // binding to currentItem (which loops through the view's own layout)
     readonly property real lineHeight: Math.ceil(leadFontSize * 1.25) + Theming.spacing
-    readonly property real leadFontSize: Math.max(Theming.fontSizeHuge, Math.min(Theming.fontSizeDisplay, height / 12, width / 11))
+    readonly property real leadFontSize: Math.max(Theming.fontSizeLarge, Math.min(Theming.fontSizeLarger, height / 12, width / 11))
 
     function repositionCurrent() {
         // Let the model settle before positioning
