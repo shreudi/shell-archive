@@ -16,6 +16,9 @@ Item {
     property int rightColWidth: 0
     property int topRowHeight: 0
     property int bottomRowHeight: 0
+    // Stage card sits below the external MusicStageTabs strip
+    property int stageY: 0
+    property int stageHeight: 0
 
     // --- Local State ---
     readonly property string artUrl: root.player ? (root.player.trackArtUrl || "") : ""
@@ -30,7 +33,7 @@ Item {
         maskThresholdMin: 0.5
     }
 
-    // Dual-card mask: controls deck (bottom-left) + stage (full-height right)
+    // Dual-card mask: controls deck (bottom-left) + stage (right, below tabs)
     Item {
         id: cardMask
 
@@ -50,9 +53,9 @@ Item {
 
         Rectangle {
             x: root.leftColWidth + Theming.spacingMd
-            y: 0
+            y: root.stageY
             width: root.rightColWidth
-            height: root.topRowHeight + Theming.spacingMd + root.bottomRowHeight
+            height: root.stageHeight
             radius: Theming.radiusLg
             color: "black"
         }

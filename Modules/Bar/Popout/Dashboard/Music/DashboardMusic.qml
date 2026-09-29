@@ -26,7 +26,7 @@ Item {
     readonly property int leftColWidth: Math.round(420 * Theming.paddingMultiplier)
     readonly property int rightColWidth: Math.round(410 * Theming.paddingMultiplier)
     readonly property int topRowHeight: Math.round(170 * Theming.paddingMultiplier)
-    readonly property int bottomRowHeight: Math.round(170 * Theming.paddingMultiplier)
+    readonly property int bottomRowHeight: Math.round(200 * Theming.paddingMultiplier)
     readonly property int totalHeight: topRowHeight + Theming.spacingMd + bottomRowHeight
 
     // --- Signals ---
@@ -45,6 +45,8 @@ Item {
         rightColWidth: root.rightColWidth
         topRowHeight: root.topRowHeight
         bottomRowHeight: root.bottomRowHeight
+        stageY: stageTabs.height + Theming.spacingMd
+        stageHeight: root.totalHeight - stageTabs.height - Theming.spacingMd
     }
 
     RowLayout {
@@ -76,15 +78,29 @@ Item {
             }
         }
 
-        // Right Column: Full-Height Showcase Stage
-        MusicStageCard {
+        // Right Column: Stage Tabs strip + Showcase Stage card
+        ColumnLayout {
             Layout.preferredWidth: root.rightColWidth
             Layout.preferredHeight: root.totalHeight
             Layout.fillHeight: true
-            isOpen: root.isOpen
-            player: root.player
-            activeTab: root.activeStageTab
-            onTabSelected: tab => root.activeStageTab = tab
+            spacing: Theming.spacingMd
+
+            MusicStageTabs {
+                id: stageTabs
+
+                Layout.fillWidth: true
+                isOpen: root.isOpen
+                activeTab: root.activeStageTab
+                onTabSelected: tab => root.activeStageTab = tab
+            }
+
+            MusicStageCard {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                isOpen: root.isOpen
+                player: root.player
+                activeTab: root.activeStageTab
+            }
         }
     }
 }
