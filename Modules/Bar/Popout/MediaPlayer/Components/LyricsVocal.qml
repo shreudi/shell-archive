@@ -35,18 +35,11 @@ Item {
     readonly property bool emphasize: synced && following
     readonly property bool lead: current || (distance === 0 && !part.background)
     readonly property int reach: lead ? 0 : Math.max(1, distance)
-    // Emphasis scale: active is full size (1.0), upcoming is slightly smaller (~0.90),
-    // and passed lines scale down moderately (~0.72-0.85)
+    // Emphasis scale: active is full size (1.0), everything else shrinks with
+    // distance (0.90/0.85/0.82) — same rule for passed and upcoming lines
     readonly property real textScale: {
         if (!emphasize || reach === 0)
             return 1.0;
-        if (isPassed) {
-            if (reach === 1)
-                return 0.85;
-            if (reach === 2)
-                return 0.78;
-            return 0.72;
-        }
         if (reach === 1)
             return 0.90;
         if (reach === 2)
@@ -62,8 +55,6 @@ Item {
     readonly property real blurAmount: {
         if (!synced || !following || !inViewport || distance === 0)
             return 0.0;
-        if (isPassed)
-            return Math.min(0.6, 0.25 + distance * 0.1);
         if (distance === 2)
             return 0.2;
         if (distance >= 3)
@@ -73,15 +64,6 @@ Item {
     readonly property real targetOpacity: {
         if (!emphasize || reach === 0)
             return 1.0;
-        if (isPassed) {
-            if (reach === 1)
-                return 0.40;
-            if (reach === 2)
-                return 0.22;
-            if (reach === 3)
-                return 0.10;
-            return 0;
-        }
         if (reach === 1)
             return 0.60;
         if (reach === 2)
