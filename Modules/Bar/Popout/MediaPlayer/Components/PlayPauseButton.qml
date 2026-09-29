@@ -1,7 +1,7 @@
 // PlayPauseButton — dedicated play/pause button for the MediaPlayer control bar.
-// Morphs between Cookie6Sided (paused, size 65) and SoftBurst (playing, size 100)
-// using a single unified underdamped spring physics model.
-// ponytail: PlayPauseButton uses an analytical spring solver for smooth morph and rotation.
+// Morphs between Cookie6Sided (paused) and SoftBurst (playing) with a 180°
+// rotation leap per toggle and a slow continuous spin while playing. All
+// motion is Motion-system animations — no per-frame solvers.
 import QtQuick
 import QtQuick.Effects
 import qs.Core
@@ -19,165 +19,104 @@ Item {
     property real paddingMultiplier: Theming.paddingMultiplier
     property real pausedBaseSize: 65
     property real playingBaseSize: 100
-
-    // --- Spring Model ---
-    readonly property real stiffness: 180
-    readonly property real dampingRatio: 0.99
-    readonly property real visibilityThreshold: 0.005
-
-    readonly property real springWn: Math.sqrt(stiffness)
-    readonly property real springWd: springWn * Math.sqrt(1 - dampingRatio * dampingRatio)
-    readonly property real springZa: dampingRatio * springWn
-    readonly property real springR: springZa / springWd
-    readonly property real springDuration: Math.log(visibilityThreshold * Math.sqrt(1 - dampingRatio * dampingRatio)) / (-springZa)
-
-    readonly property real slowSpinDurationSec: 10.0
-
-    // --- Local State ---
-    // Base button dimensions: pausedBaseSize when paused, playingBaseSize when playing
-    readonly property real buttonSize: (root.isPlaying ? root.playingBaseSize : root.pausedBaseSize) * root.paddingMultiplier
-    property real animSize: root.pausedBaseSize * root.paddingMultiplier
-
-    // Constant icon size: Lg (22px)
     property real iconSize: Theming.iconSizeLg
 
+    // --- Local State ---
+    // Layout size — tweens once per state change, so hosts reading
+    // implicitWidth glide instead of tracking per-frame motion
+    readonly property real buttonSize: (root.isPlaying ? root.playingBaseSize : root.pausedBaseSize) * root.paddingMultiplier
     // Morph target shape — derived from isPlaying so it can never be momentarily
-    // stale on init (avoids a spurious Cookie6Sided→SoftBurst morph on first
-    // show when the button is created with isPlaying: true).
+    // stale on init (avoids a spurious morph on first show when created playing)
     readonly property var playTransitionShape: root.isPlaying ? MaterialShape.Shape.SoftBurst : MaterialShape.Shape.Cookie6Sided
 
-    // Shape texture size (display size minus spacing). The spring animates scale
-    // instead of geometry, so this layer-backed texture never resizes mid-animation.
-    readonly property real baseTextureSize: (root.isPlaying ? root.playingBaseSize : root.pausedBaseSize) * root.paddingMultiplier - 2 * Theming.spacing
-
-    property real startSize: root.pausedBaseSize * root.paddingMultiplier
-    property real targetSize: root.pausedBaseSize * root.paddingMultiplier
-    property real startRotation: 0
-    property real targetRotation: 0
-
-    property bool springSettled: true
+    readonly property real slowSpinDurationSec: 10.0
     property real lastSpinTime: 0
+    // Rotation target kept on the 180° grid — the slow spin drifts the live
+    // angle, so toggles fly from wherever it is back to a perfectly aligned
+    // multiple of 180° (the spring version's rest guarantee)
+    property real targetRotation: 0
 
     signal clicked
 
-    // 360° rotation reveal — no size change, no shape morph. Used by window-visible
-    // (gated on isPlaying) and by external callers (e.g. skip buttons in the host).
+    // --- Functions ---
+    // Rotation leap — no size change, no shape morph. Used by the play/pause
+    // toggle (180°) and window-visible/skip reveals (360°).
+    function startRotation(extra) {
+        if (rotateAnim.running)
+            rotateAnim.stop();
+        targetRotation += extra;
+        rotateAnim.from = shapeBg.rotation;
+        rotateAnim.to = targetRotation;
+        rotateAnim.start();
+    }
+
     function playReveal() {
-        if (revealRotation.running)
-            revealRotation.stop();
-        revealRotation.from = shapeBg.rotation;
-        revealRotation.to = shapeBg.rotation + 360;
-        revealRotation.start();
+        startRotation(360);
     }
 
-    onIsPlayingChanged: {
-        if (revealRotation.running)
-            revealRotation.stop();
-
-        root.startSize = root.animSize;
-
-        // Calculate target directly to bypass QML's lazy binding queue delay
-        root.targetSize = (root.isPlaying ? root.playingBaseSize : root.pausedBaseSize) * root.paddingMultiplier;
-
-        root.startRotation = shapeBg.rotation;
-
-        // Increment by 180 from the exact previous target to prevent drift on rapid clicks
-        root.targetRotation = root.targetRotation + 180;
-
-        root.springSettled = false;
-    }
-
-    Component.onCompleted: {
-        root.animSize = root.buttonSize;
-        root.startSize = root.buttonSize;
-        root.targetSize = root.buttonSize;
-    }
+    onIsPlayingChanged: startRotation(180)
 
     onRevealActiveChanged: {
         // Open while playing — fire a 360° rotation reveal. No size/shape change.
         if (root.revealActive && root.isPlaying)
-            root.playReveal();
+            playReveal();
     }
 
-    implicitWidth: animSize
-    implicitHeight: animSize
-    width: animSize
-    height: animSize
-    transformOrigin: Item.Center
+    implicitWidth: buttonSize
+    implicitHeight: buttonSize
 
-    // Spring solver — animSize/rotation written per frame from the analytical
-    // underdamped response, so no Behaviors are involved.
-    FrameAnimation {
-        id: springAnim
-
-        running: !root.springSettled
-        onTriggered: {
-            // Built-in elapsedTime gives guaranteed seconds and auto-resets to 0 when stopped
-            const t = springAnim.elapsedTime;
-
-            if (t >= root.springDuration) {
-                root.animSize = root.targetSize;
-
-                // Cap the rotation to prevent it from growing infinitely in the background
-                shapeBg.rotation = root.targetRotation % 360;
-                root.targetRotation = root.targetRotation % 360;
-
-                root.springSettled = true;
-                return;
-            }
-
-            const decay = Math.exp(-root.springZa * t);
-            const pos = 1 - decay * (Math.cos(root.springWd * t) + root.springR * Math.sin(root.springWd * t));
-
-            root.animSize = root.startSize + pos * (root.targetSize - root.startSize);
-            shapeBg.rotation = root.startRotation + pos * (root.targetRotation - root.startRotation);
+    // Size tween once per state change — Motion-system easing, no spring solver
+    Behavior on implicitWidth {
+        MatusAnim {
+            type: MatusAnim.DefaultSpatial
         }
     }
 
-    // Continuous rotation while playing. Gated on revealActive so it never ticks
-    // while the popout is hidden (FrameAnimation ignores visibility).
+    Behavior on implicitHeight {
+        MatusAnim {
+            type: MatusAnim.DefaultSpatial
+        }
+    }
+
+    // Continuous rotation while playing. Gated on revealActive so it never
+    // ticks while the popout is hidden (FrameAnimation ignores visibility).
     FrameAnimation {
         id: slowSpin
 
-        running: root.revealActive && root.isPlaying && root.springSettled && !revealRotation.running
+        running: root.revealActive && root.isPlaying && !rotateAnim.running
         onRunningChanged: if (running)
             root.lastSpinTime = 0
         onTriggered: {
-            const dt = slowSpin.elapsedTime - root.lastSpinTime;
+            shapeBg.rotation += (slowSpin.elapsedTime - root.lastSpinTime) * (360.0 / root.slowSpinDurationSec);
             root.lastSpinTime = slowSpin.elapsedTime;
-            shapeBg.rotation += dt * (360.0 / root.slowSpinDurationSec);
         }
     }
 
-    // Open-while-playing rotation reveal — writes shapeBg.rotation only (no size, no morph).
-    // Stopped by onIsPlayingChanged so the spring takes over cleanly if toggled mid-spin.
+    // Toggle leap (180°) and open/skip reveal (360°) — snapped to the grid
+    // target on natural completion so the shape always rests perfectly aligned
     NumberAnimation {
-        id: revealRotation
+        id: rotateAnim
 
         target: shapeBg
         property: "rotation"
         duration: MatusMotion.durationSlowSpatial
         easing.type: Easing.BezierSpline
         easing.bezierCurve: MatusMotion.curveDefaultSpatial
+
+        onFinished: {
+            shapeBg.rotation = targetRotation % 360;
+            targetRotation %= 360;
+        }
     }
 
-    // Background shape — the plugin's analytic AA keeps edges crisp under
-    // scale/rotation, so no supersampling or multisampling is needed; the
-    // spring animates a GPU-side scale factor instead of the geometry.
-    // Layout stays pinned via x/y centering.
+    // Background shape — the plugin's analytic AA keeps edges crisp while the
+    // geometry animates; the built-in M3 morph handles the shape swap
     MaterialShape {
         id: shapeBg
 
-        width: root.baseTextureSize
-        height: width
+        anchors.fill: parent
+        anchors.margins: Theming.spacing
 
-        scale: (root.animSize - 2 * Theming.spacing) / root.baseTextureSize
-
-        x: (root.width - width) / 2
-        y: (root.height - height) / 2
-
-        // Layer kept only when ripple is active because the ripple's MultiEffect
-        // uses this item as maskSource, which Qt requires to be a flattened texture.
         layer.enabled: ripple.running
         layer.smooth: true
 
@@ -200,10 +139,6 @@ Item {
             }
         }
 
-        // Override the default morph duration if it fights the spring scale
-        animationDuration: 250
-        animationEasing.type: Easing.OutCubic
-
         Behavior on color {
             MatusColorAnim {
                 type: MatusAnim.FastEffects
@@ -215,7 +150,6 @@ Item {
         id: ripple
 
         anchors.fill: shapeBg
-        scale: shapeBg.scale
         rotation: shapeBg.rotation
         transformOrigin: Item.Center
         rippleColor: root.isPlaying ? Theming.primaryOn : Theming.secondaryContainerOn

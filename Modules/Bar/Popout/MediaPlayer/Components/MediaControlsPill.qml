@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell.Services.Mpris
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Shapes
 
 // M3 Expressive media control pill shared by the Media popout and the
@@ -71,7 +72,8 @@ Rectangle {
             }
         }
 
-        // Main Play / Pause spring morph button
+        // Main Play / Pause morph button — size tween + shape morph are
+        // Behavior-driven inside the button, so the row glides on toggle
         PlayPauseButton {
             id: playPauseBtn
 
