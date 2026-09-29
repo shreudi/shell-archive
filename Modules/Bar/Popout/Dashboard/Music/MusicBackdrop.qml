@@ -23,6 +23,9 @@ Item {
     // --- Local State ---
     readonly property string artUrl: root.player ? (root.player.trackArtUrl || "") : ""
     readonly property bool hasArt: root.artUrl.length > 0
+    readonly property bool barConnected: MatusConfig.bar.mode === "connected"
+    readonly property color chromeColor: root.barConnected ? Theming.connectedSurface : Theming.surface
+    readonly property real chromeOpacity: root.barConnected ? Theming.connectedSurfaceOpacity : MatusConfig.appearance.baseTransparency
 
     layer.enabled: true
     layer.smooth: true
@@ -94,7 +97,7 @@ Item {
     // Tinted scrim above the art for legible foreground content (popout pattern)
     Rectangle {
         anchors.fill: parent
-        color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.baseTransparency * 0.75)
+        color: Theming.withAlpha(root.chromeColor, root.chromeOpacity * 0.75)
         visible: root.hasArt
     }
 }

@@ -25,6 +25,9 @@ Item {
 
     // --- Local State ---
     readonly property var player: MatusMprisService.activePlayer
+    readonly property bool barConnected: MatusConfig.bar.mode === "connected"
+    readonly property color chromeColor: root.barConnected ? Theming.connectedSurface : Theming.surface
+    readonly property real chromeOpacity: root.barConnected ? Theming.connectedSurfaceOpacity : MatusConfig.appearance.baseTransparency
 
     signal closeFinished
 
@@ -79,7 +82,7 @@ Item {
             Item {
                 anchors.fill: parent
                 layer.enabled: root.player && root.player.trackArtUrl.length > 0
-                opacity: MatusConfig.appearance.baseTransparency
+                opacity: root.chromeOpacity
                 layer.effect: MultiEffect {
                     maskEnabled: true
                     maskSource: bgArtMask
@@ -113,7 +116,7 @@ Item {
 
             Rectangle {
                 anchors.fill: parent
-                color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.baseTransparency * 0.75)
+                color: Theming.withAlpha(root.chromeColor, root.chromeOpacity * 0.75)
                 radius: Theming.radiusLg
                 visible: root.player && root.player.trackArtUrl.length > 0
             }
