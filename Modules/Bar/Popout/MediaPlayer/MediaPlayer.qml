@@ -116,7 +116,7 @@ Item {
 
             Rectangle {
                 anchors.fill: parent
-                color: Theming.withAlpha(root.chromeColor, root.chromeOpacity * 0.75)
+                color: Theming.withAlpha(root.chromeColor, root.chromeOpacity * 0.70)
                 radius: Theming.radiusLg
                 visible: root.player && root.player.trackArtUrl.length > 0
             }

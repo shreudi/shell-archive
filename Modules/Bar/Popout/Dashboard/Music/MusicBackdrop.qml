@@ -96,7 +96,7 @@ Item {
     // Tinted scrim above the art for legible foreground content (popout pattern)
     Rectangle {
         anchors.fill: parent
-        color: Theming.withAlpha(root.chromeColor, root.chromeOpacity * 0.75)
+        color: Theming.withAlpha(root.chromeColor, root.chromeOpacity * 0.70)
         visible: root.hasArt
     }
 }
