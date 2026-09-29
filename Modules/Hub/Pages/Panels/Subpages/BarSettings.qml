@@ -513,6 +513,13 @@ Column {
         subtitle: MatusConfig.bar.unifyGroupStyle ? "All sections share one grouping mode" : "Each bar section has its own grouping mode"
         checked: MatusConfig.bar.unifyGroupStyle
         onToggled: {
+            // Seed per-section styles from the master first so toggling off
+            // keeps every section at the current look instead of jumping to defaults
+            if (MatusConfig.bar.unifyGroupStyle) {
+                MatusConfig.bar.leftGroupStyle = MatusConfig.bar.groupStyle;
+                MatusConfig.bar.middleGroupStyle = MatusConfig.bar.groupStyle;
+                MatusConfig.bar.rightGroupStyle = MatusConfig.bar.groupStyle;
+            }
             MatusConfig.bar.unifyGroupStyle = !MatusConfig.bar.unifyGroupStyle;
             MatusLogger.log("Set", "Unify bar group style: " + MatusConfig.bar.unifyGroupStyle);
         }
