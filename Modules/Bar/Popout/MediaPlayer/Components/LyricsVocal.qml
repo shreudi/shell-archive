@@ -65,11 +65,11 @@ Item {
         if (!emphasize || reach === 0)
             return 1.0;
         if (reach === 1)
-            return 0.60;
+            return 0.45;
         if (reach === 2)
-            return 0.38;
+            return 0.35;
         if (reach === 3)
-            return 0.20;
+            return 0.15;
         return 0;
     }
     property real wordStart: -1
