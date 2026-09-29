@@ -182,7 +182,7 @@ T.Slider {
             color: root.enabled ? root._activeColor : root._disabledColor
 
             topLeftRadius: root.horizontal ? root._shape : 2
-            bottomLeftRadius: root.horizontal ? root._shape : root._shape
+            bottomLeftRadius: root._shape
             topRightRadius: 2
             bottomRightRadius: root.horizontal ? 2 : root._shape
         }
@@ -200,7 +200,7 @@ T.Slider {
 
             topLeftRadius: root.horizontal ? 2 : root._shape
             bottomLeftRadius: 2
-            topRightRadius: root.horizontal ? root._shape : root._shape
+            topRightRadius: root._shape
             bottomRightRadius: root.horizontal ? root._shape : 2
         }
 

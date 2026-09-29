@@ -64,6 +64,11 @@ Item {
         return "volume_up";
     }
 
+    // Registry nodes stay unbound (volume reads 0, writes rejected) until tracked
+    PwObjectTracker {
+        objects: root.appStreamNode ? [root.appStreamNode] : []
+    }
+
     RowLayout {
         anchors.fill: parent
         anchors.margins: Theming.spacingSm

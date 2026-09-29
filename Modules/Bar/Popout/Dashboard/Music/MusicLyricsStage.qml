@@ -15,14 +15,18 @@ Item {
     // --- Public API ---
     property bool isOpen: false
 
-    onIsOpenChanged: {
-        if (isOpen)
-            MatusLyricsService.loadLyrics();
-    }
+    // Service gates load/anchor on dashboardOpen, so keep it in sync with the
+    // stage lifecycle (same guarded pattern as the cava retain/release)
+    onIsOpenChanged: MatusLyricsService.dashboardOpen = isOpen
 
     Component.onCompleted: {
         if (isOpen)
-            MatusLyricsService.loadLyrics();
+            MatusLyricsService.dashboardOpen = true;
+    }
+
+    Component.onDestruction: {
+        if (isOpen)
+            MatusLyricsService.dashboardOpen = false;
     }
 
     LyricsView {

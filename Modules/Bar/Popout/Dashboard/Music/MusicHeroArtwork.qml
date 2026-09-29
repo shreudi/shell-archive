@@ -113,7 +113,7 @@ Rectangle {
                     Rectangle {
                         anchors.fill: parent
                         radius: width / 2
-                        color: "#16161a"
+                        color: Theming.shadow
                         border.color: Theming.withAlpha(Theming.surfaceOn, 0.15)
                         border.width: 1
 
@@ -124,7 +124,7 @@ Rectangle {
                             height: width
                             radius: width / 2
                             color: "transparent"
-                            border.color: Theming.withAlpha("#ffffff", 0.05)
+                            border.color: Theming.withAlpha(Theming.surfaceOn, 0.05)
                             border.width: 1
                         }
 
@@ -134,7 +134,7 @@ Rectangle {
                             height: width
                             radius: width / 2
                             color: "transparent"
-                            border.color: Theming.withAlpha("#ffffff", 0.06)
+                            border.color: Theming.withAlpha(Theming.surfaceOn, 0.06)
                             border.width: 1
                         }
 
@@ -159,7 +159,8 @@ Rectangle {
                     RotationAnimation on rotation {
                         from: 0
                         to: 360
-                        duration: 6000
+                        // Ambient spin, not in the preset ladder; scaled for user speed
+                        duration: MatusMotion.scaledMs(6000)
                         loops: Animation.Infinite
                         running: root.isPlaying && root.isOpen
                     }

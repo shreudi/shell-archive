@@ -107,7 +107,6 @@ RowLayout {
 
             sourceComponent: DashboardMusic {
                 isOpen: root.isOpen && root.activeIndex === 2
-                bar: root.bar
             }
 
             Behavior on opacity {

@@ -81,30 +81,32 @@ ClippingRectangle {
         hoverFollow = root.hoverTargetIndex;
     }
 
+    // Dual-speed trailing glide (100/300ms): custom OutSine pair, not in the
+    // MatusAnim preset grid — same indicator motion as DashboardNav
     Behavior on activeLead {
         NumberAnimation {
-            duration: 100
+            duration: MatusMotion.durationShort2
             easing.type: Easing.OutSine
         }
     }
 
     Behavior on activeFollow {
         NumberAnimation {
-            duration: 300
+            duration: MatusMotion.durationMedium2
             easing.type: Easing.OutSine
         }
     }
 
     Behavior on hoverLead {
         NumberAnimation {
-            duration: 100
+            duration: MatusMotion.durationShort2
             easing.type: Easing.OutSine
         }
     }
 
     Behavior on hoverFollow {
         NumberAnimation {
-            duration: 300
+            duration: MatusMotion.durationMedium2
             easing.type: Easing.OutSine
         }
     }

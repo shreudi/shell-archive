@@ -15,7 +15,6 @@ RowLayout {
 
     // --- Public API ---
     property bool isOpen: false
-    property var bar: null
 
     // --- Local State ---
     property int activeStageTab: 0
