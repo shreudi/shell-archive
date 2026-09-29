@@ -18,14 +18,23 @@ RowLayout {
 
     // --- Local State ---
     property int activeStageTab: 0
+
     readonly property var player: MatusMprisService.activePlayer
 
     // --- Layout & Geometry ---
     readonly property int leftColWidth: Math.round(420 * Theming.paddingMultiplier)
+
     readonly property int rightColWidth: Math.round(410 * Theming.paddingMultiplier)
+
     readonly property int topRowHeight: Math.round(170 * Theming.paddingMultiplier)
+
     readonly property int bottomRowHeight: Math.round(200 * Theming.paddingMultiplier)
+
     readonly property int totalHeight: topRowHeight + Theming.spacingMd + bottomRowHeight
+
+    // --- Signals ---
+    // Bubble-up from the hero "Listening from" link so the popout can close
+    signal focusRequested
 
     implicitWidth: leftColWidth + Theming.spacingMd + rightColWidth
     implicitHeight: totalHeight
@@ -44,6 +53,7 @@ RowLayout {
             Layout.preferredHeight: root.topRowHeight
             isOpen: root.isOpen
             player: root.player
+            onFocusRequested: root.focusRequested()
         }
 
         // Bottom: Controls Deck Card
@@ -52,6 +62,8 @@ RowLayout {
             Layout.preferredHeight: root.bottomRowHeight
             isOpen: root.isOpen
             player: root.player
+            lyricsActive: root.activeStageTab === 1
+            onLyricsToggled: root.activeStageTab = root.activeStageTab === 1 ? 0 : 1
         }
     }
 

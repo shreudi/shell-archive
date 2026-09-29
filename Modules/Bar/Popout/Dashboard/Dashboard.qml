@@ -86,6 +86,10 @@ Item {
             isOpen: overlay.isOpen
             bar: root.bar
             anchors.fill: parent
+            onFocusRequested: {
+                if (overlay.isOpen)
+                    root.close();
+            }
             anchors.margins: Theming.panelPadding
         }
     }

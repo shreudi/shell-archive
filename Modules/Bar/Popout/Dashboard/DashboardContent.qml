@@ -28,6 +28,10 @@ RowLayout {
     readonly property var views: [homeView, weatherLoader, musicLoader, clockLoader, notesLoader]
     readonly property Item activeView: views[activeIndex].item ?? views[activeIndex]
 
+    // --- Signals ---
+    // Bubble-up from the Music view's "Listening from" link so the popout host can close
+    signal focusRequested
+
     // --- Functions ---
     function selectView(index) {
         if (index === activeIndex)
@@ -107,6 +111,7 @@ RowLayout {
 
             sourceComponent: DashboardMusic {
                 isOpen: root.isOpen && root.activeIndex === 2
+                onFocusRequested: root.focusRequested()
             }
 
             Behavior on opacity {

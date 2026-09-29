@@ -19,6 +19,10 @@ Rectangle {
     // --- Public API ---
     property bool isOpen: false
     property var player: null
+    property bool lyricsActive: false
+
+    // --- Signals ---
+    signal lyricsToggled
 
     radius: Theming.radiusLg
     color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
@@ -87,8 +91,8 @@ Rectangle {
             Item {
                 id: controlsContainer
 
-                readonly property real buttonSize: Math.round(72 * Theming.paddingMultiplier)
-                readonly property real pillHeight: Math.round(72 * Theming.paddingMultiplier)
+                readonly property real buttonSize: Math.round(64 * Theming.paddingMultiplier)
+                readonly property real pillHeight: controlsContainer.buttonSize
                 readonly property real buttonSpacing: Math.round(-8 * Theming.spacingMultiplier)
 
                 anchors.centerIn: parent
@@ -200,6 +204,20 @@ Rectangle {
                                     root.player.loopState = MprisLoopState.None;
                             }
                         }
+                    }
+
+                    // Lyrics stage toggle
+                    MediaShapeButton {
+                        shape: MaterialShape.Shape.Square
+                        pressedShape: MaterialShape.Shape.Circle
+                        iconName: "lyrics"
+                        buttonSize: controlsContainer.buttonSize
+                        iconSize: Theming.iconSizeMd
+                        active: root.lyricsActive
+                        pressedRevertInterval: 200
+                        morphDuration: 200
+                        Layout.alignment: Qt.AlignVCenter
+                        onClicked: root.lyricsToggled()
                     }
                 }
             }

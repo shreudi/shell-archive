@@ -33,6 +33,10 @@ Rectangle {
     readonly property int artSize: Math.round(104 * Theming.paddingMultiplier)
     readonly property int vinylSize: Math.round(100 * Theming.paddingMultiplier)
 
+    // --- Signals ---
+    // Fired with player.raise() so the host can close the popout (MediaPlayer pattern)
+    signal focusRequested
+
     // --- Functions ---
     function resetEntrance() {
         titleAnim.reset();
@@ -337,8 +341,10 @@ Rectangle {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
-                            if (root.player)
+                            if (root.player) {
                                 root.player.raise();
+                                root.focusRequested();
+                            }
                         }
                     }
                 }

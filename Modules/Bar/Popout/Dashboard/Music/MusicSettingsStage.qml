@@ -118,9 +118,11 @@ Item {
                     MatusFadeFlickable {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
+                        Layout.topMargin: Math.round(8 * Theming.paddingMultiplier)
                         contentWidth: width
                         contentHeight: playerListCol.implicitHeight
                         clip: true
+                        boundsBehavior: Flickable.StopAtBounds
                         fadeTop: false
 
                         ColumnLayout {
@@ -243,9 +245,11 @@ Item {
                     MatusFadeFlickable {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
+                        Layout.topMargin: Math.round(8 * Theming.paddingMultiplier)
                         contentWidth: width
                         contentHeight: sinkListCol.implicitHeight
                         clip: true
+                        boundsBehavior: Flickable.StopAtBounds
 
                         ColumnLayout {
                             id: sinkListCol
