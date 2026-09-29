@@ -66,9 +66,12 @@ Item {
         return "volume_up";
     }
 
-    // Registry nodes stay unbound (volume reads 0, writes rejected) until tracked
+    // Tracker must not depend on the appStreamNode binding: tracking a node
+    // refreshes its properties, which re-runs the finder and rebinds the
+    // tracker (binding loop). Track the whole node set once instead — its
+    // deps (ready + topology) are unaffected by tracking.
     PwObjectTracker {
-        objects: root.appStreamNode ? [root.appStreamNode] : []
+        objects: Pipewire.ready ? Pipewire.nodes.values : []
     }
 
     RowLayout {
