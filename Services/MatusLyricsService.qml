@@ -18,11 +18,9 @@ Item {
 
     // --- Public API ---
     property var player: MatusMprisService.activePlayer
-    property bool lyricsVisible: MatusState.lyricsVisible
-    // The Dashboard music stage consumes lyrics independently of the
-    // MediaPlayer popout toggle; either viewer being open keeps the clock alive.
+    // The Dashboard music stage consumes lyrics; being open keeps the clock alive.
     property bool dashboardOpen: false
-    readonly property bool viewerActive: lyricsVisible || dashboardOpen
+    readonly property bool viewerActive: dashboardOpen
     property string state: "idle" // idle | loading | ready | instrumental | none
     readonly property bool loading: state === "loading"
     readonly property bool hasPlayer: !!player
@@ -73,12 +71,6 @@ Item {
             "t": word.t,
             "e": Math.min(part.e, cues[index + 1]?.t ?? Infinity, word.e)
         };
-    }
-
-    function toggleVisibility() {
-        MatusState.lyricsVisible = !MatusState.lyricsVisible;
-        if (MatusState.lyricsVisible)
-            loadLyrics();
     }
 
     function loadLyrics() {
@@ -403,8 +395,6 @@ Item {
         if (player)
             loadLyrics();
     }
-
-    onLyricsVisibleChanged: syncViewer()
 
     onDashboardOpenChanged: syncViewer()
 

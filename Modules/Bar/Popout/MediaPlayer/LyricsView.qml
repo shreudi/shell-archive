@@ -224,25 +224,4 @@ ListView {
         textAlignment: Qt.AlignHCenter
         onClicked: MatusLyricsService.resumeFollow()
     }
-
-    // Provider attribution (name links out)
-    MatusText {
-        parent: view
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        anchors.margins: Theming.spacingSm
-        visible: MatusLyricsService.state === "ready" && MatusLyricsService.attributionName !== ""
-        text: MatusLyricsService.attributionName
-        size: Theming.fontSizeSmallest
-        color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
-
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: {
-                if (MatusLyricsService.attributionUrl !== "")
-                    Qt.openUrlExternally(MatusLyricsService.attributionUrl);
-            }
-        }
-    }
 }

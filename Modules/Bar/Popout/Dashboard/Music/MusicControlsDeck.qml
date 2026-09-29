@@ -5,7 +5,6 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Services
 import qs.Components.Animations
-import qs.Components.Shapes
 import qs.Components.Sliders
 import qs.Components.Visual
 import qs.Modules.Bar.Popout.MediaPlayer.Components
@@ -18,10 +17,6 @@ Rectangle {
     // --- Public API ---
     property bool isOpen: false
     property var player: null
-    property bool lyricsActive: false
-
-    // --- Signals ---
-    signal lyricsToggled
 
     radius: Theming.radiusLg
     color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
@@ -93,15 +88,12 @@ Rectangle {
                 anchors.centerIn: parent
                 player: root.player
                 revealActive: root.isOpen
-                lyricsActive: root.lyricsActive
-                lyricsShape: MaterialShape.Shape.Square
-                buttonSize: Math.round(67 * Theming.paddingMultiplier)
+                buttonSize: Math.round(62 * Theming.paddingMultiplier)
                 buttonSpacing: Math.round(-8 * Theming.spacingMultiplier)
                 pausedBaseSize: Math.round(mediaPill.buttonSize / Theming.paddingMultiplier * 1.05)
                 playingBaseSize: Math.round(mediaPill.buttonSize / Theming.paddingMultiplier * 1.55)
                 playPauseIconSize: Theming.iconSizeXl
                 color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
-                onLyricsToggled: root.lyricsToggled()
 
                 RevealAnim {
                     target: mediaPill

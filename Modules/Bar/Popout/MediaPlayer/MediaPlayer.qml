@@ -19,11 +19,9 @@ Item {
     readonly property int popupWidth: 580
     readonly property int popupMaxMargin: 80
     readonly property real maxHeight: !bar || !bar.screen ? 700 : Math.max(400, bar.screen.height - popupMaxMargin)
-    property real collapsedContentHeight: 320
     // Vertical content padding — taller than panelPadding so the media popout breathes
     readonly property real contentPadding: 18 * Theming.paddingMultiplier
-    readonly property real lyricsDetailHeight: 260 * Theming.paddingMultiplier // matches MatusDetailHost.detailHeight in MediaPlayerContent.qml
-    readonly property real sessionMaxHeight: Math.min(maxHeight, collapsedContentHeight + lyricsDetailHeight + contentPadding * 2)
+    readonly property int popupHeight: Math.min(maxHeight, contentInner.implicitHeight + contentPadding * 2)
 
     // --- Local State ---
     readonly property var player: MatusMprisService.activePlayer
@@ -59,7 +57,7 @@ Item {
 
         bar: root.bar
         popupWidth: root.popupWidth
-        popupHeight: root.sessionMaxHeight
+        popupHeight: root.popupHeight
         contentHeight: contentInner.implicitHeight + root.contentPadding * 2
         onCloseRequested: root.close()
         onCloseFinished: root.closeFinished()
@@ -137,17 +135,10 @@ Item {
                         event.accepted = true;
                     }
                 }
-                // Recalibrate collapsed height, debounced so the timer only fires after the
-                // lyrics expand/collapse animation settles. The active lyrics detail height is
-                // subtracted so this also calibrates when lyrics are persisted open across
-                // shell restarts (the detail host jumps straight to detailHeight with no
-                // animation on cold start). Mirrors ControlCenter's heightUpdateTimer pattern.
-                onImplicitHeightChanged: heightUpdateTimer.restart()
 
                 MediaPlayerContent {
                     width: parent.width
                     revealActive: root.isOpen
-                    holderOpen: root.isOpen
                     isOpen: root.isOpen
                     onFocusRequested: {
                         if (root.isOpen)
@@ -155,17 +146,6 @@ Item {
                     }
                 }
             }
-        }
-    }
-
-    Timer {
-        id: heightUpdateTimer
-
-        interval: 200
-        repeat: false
-        onTriggered: {
-            if (contentInner)
-                root.collapsedContentHeight = contentInner.implicitHeight - (MatusLyricsService.lyricsVisible ? root.lyricsDetailHeight : 0);
         }
     }
 }

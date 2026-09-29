@@ -127,7 +127,7 @@ Expandable detail rows inside popouts (e.g. Network and Bluetooth sub-views in C
 - **Dynamic Size Morphing:** `BarPopout` animates `popupWidth` and `popupHeight` dynamically via `Behavior` (`enabled: root.isOpen || root.contentSpatialProgress > 0`) using `duration: MatusMotion.durationFastSpatial` and `easing.bezierCurve: MatusMotion.curveStandard`, continuously re-anchoring horizontally via `computeTargetX()`.
 
 ### 6.3 Media Player (`Modules/Bar/Popout/MediaPlayer/`)
-- **Features:** Track title, artist, album art with disc crop shader (`discart.frag`), playback controls, GPU wave slider seek bar (`waveslider.frag`), and synchronized lyrics view (`MatusLyricsService`).
+- **Features:** Track title, artist, album art, playback controls, and GPU wave slider seek bar (`waveslider.frag`). No lyrics here — lyrics live only in the Dashboard music stage (`Dashboard/Music/`, `LyricsView` + `MatusLyricsService` gated on `dashboardOpen`).
 
 ### 6.4 Notification Panel (`Modules/Bar/Popout/Notifications/`)
 - **Features:** Dismissible notification card deck with swipe gestures, Do Not Disturb toggle, and clear-all action.

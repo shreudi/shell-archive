@@ -7,7 +7,6 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Buttons
-import qs.Components.Overlays
 import qs.Components.Sliders
 import qs.Components.Visual
 import qs.Modules.Bar.Popout.MediaPlayer.Components
@@ -18,16 +17,9 @@ Item {
     // --- Local State ---
     readonly property var player: MatusMprisService.activePlayer
     readonly property string artUrl: player ? player.trackArtUrl : ""
-    readonly property bool lyricsActive: MatusLyricsService.lyricsVisible
     property bool revealActive: true
-    // Open state of the media player popout, forwarded to the warm lyrics host.
-    property bool holderOpen: true
     // Open state used to replay the metadata entrance on every popout open.
     property bool isOpen: false
-    // Trailing dead space under the last real content: the anti-clip spacer plus the
-    // column spacing that is only a real gap while lyrics are open. Eased against the
-    // detail host's animated height so the popout height never snaps mid close/open.
-    readonly property real trailingSlack: 1 + contentColumn.spacing * (1 - lyricsDetailHost.height / Math.max(1, lyricsDetailHost.effectiveDetailHeight))
 
     signal focusRequested
 
@@ -59,7 +51,7 @@ Item {
             Qt.callLater(startEntrance);
     }
 
-    implicitHeight: contentColumn.implicitHeight - trailingSlack
+    implicitHeight: contentColumn.implicitHeight
 
     // Content column fills the full parent; outer padding is handled by contentInner
     // in MediaPlayer.qml (anchors+margins here previously overflowed the Column bounds)
@@ -281,39 +273,6 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 player: root.player
                 revealActive: root.revealActive
-                lyricsActive: root.lyricsActive
-                onLyricsToggled: MatusLyricsService.toggleVisibility()
-            }
-        }
-
-        // Wrap the lyrics host in an Item tracking childrenRect via implicitHeight so the
-        // outer MediaPlayer window height grows as the lyrics expand without a layout jump
-        // when the host becomes invisible during collapse.
-        Item {
-            width: parent.width
-            height: childrenRect.height
-            implicitHeight: childrenRect.height
-
-            Column {
-                width: parent.width
-                spacing: 0
-
-                MatusDetailHost {
-                    id: lyricsDetailHost
-
-                    width: parent.width
-                    expanded: root.lyricsActive
-                    detailHeight: 260 * Theming.paddingMultiplier
-                    holderOpen: root.holderOpen
-                    source: Qt.resolvedUrl("LyricsView.qml")
-                }
-
-                // Bottom spacer: prevents the last pixel of content from being
-                // clipped by the contentRect edge
-                Item {
-                    width: parent.width
-                    height: 1
-                }
             }
         }
     }
