@@ -19,7 +19,8 @@ Rectangle {
     property var player: null
 
     radius: Theming.radiusLg
-    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+    // Backdrop (MusicBackdrop) supplies the card surface + album art
+    color: "transparent"
 
     ColumnLayout {
         anchors.fill: parent

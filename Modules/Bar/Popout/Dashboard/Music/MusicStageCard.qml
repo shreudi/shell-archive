@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell.Widgets
 import qs.Core
@@ -38,8 +37,6 @@ ClippingRectangle {
             "shape": MaterialShape.Shape.Gem
         }
     ]
-
-    readonly property string artUrl: root.player ? (root.player.trackArtUrl || "") : ""
 
     // --- Hover & Trailing State for Header Tabs ---
     property int hoveredIndex: -1
@@ -79,7 +76,7 @@ ClippingRectangle {
     }
 
     radius: Theming.radiusLg
-    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+    color: "transparent"
 
     onActiveTabChanged: {
         activeLead = root.activeTab;
@@ -127,37 +124,6 @@ ClippingRectangle {
             easing.type: Easing.BezierSpline
             easing.bezierCurve: MatusMotion.curveGlide
         }
-    }
-
-    // Blurred album artwork background
-    Image {
-        id: bgArt
-
-        anchors.fill: parent
-        source: root.artUrl
-        sourceSize.height: 300
-        fillMode: Image.PreserveAspectCrop
-        asynchronous: true
-        cache: false
-        visible: false
-    }
-
-    MultiEffect {
-        anchors.fill: parent
-        source: bgArt
-        blurEnabled: true
-        blur: 1
-        saturation: 0.3
-        brightness: -0.25
-        visible: root.artUrl.length > 0
-        opacity: MatusConfig.appearance.baseTransparency
-    }
-
-    // Tinted overlay for legible foreground content
-    Rectangle {
-        anchors.fill: parent
-        color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.baseTransparency * 0.65)
-        visible: root.artUrl.length > 0
     }
 
     // Viewport containing the active stage
