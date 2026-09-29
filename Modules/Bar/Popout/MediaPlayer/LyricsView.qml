@@ -208,8 +208,9 @@ ListView {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Theming.spacingMd
         visible: view.synced && view.hasContent && !view.following
+        iconName: "keyboard_arrow_right"
         text: "Follow playback"
-        iconName: "visibility"
+        textAlignment: Qt.AlignHCenter
         onClicked: MatusLyricsService.resumeFollow()
     }
 
