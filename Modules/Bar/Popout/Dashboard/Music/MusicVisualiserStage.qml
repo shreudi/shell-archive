@@ -65,6 +65,10 @@ Item {
                 anchors.fill: parent
                 isOpen: root.isOpen
                 player: root.player
+                // move it abit down so looks centered
+                transform: Translate {
+                    y: Math.round(14 * Theming.paddingMultiplier)
+                }
                 discSize: Math.round(180 * Theming.paddingMultiplier)
                 ringGap: Math.round(3 * Theming.paddingMultiplier)
                 hubSize: Math.round(64 * Theming.paddingMultiplier)

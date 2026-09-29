@@ -157,6 +157,8 @@ ListView {
     Column {
         parent: view
         anchors.centerIn: parent
+        // move abit down to make it looks centered
+        anchors.verticalCenterOffset: Math.round(24 * Theming.paddingMultiplier) // sit below the artwork hero, not dead-center
         spacing: Theming.spacingMd
         visible: MatusLyricsService.loading && !view.hasContent
         bottomPadding: Theming.spacingLg // some padding so the loading indicator looks centered
