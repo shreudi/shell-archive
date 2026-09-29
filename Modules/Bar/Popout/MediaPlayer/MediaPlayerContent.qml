@@ -69,7 +69,7 @@ Item {
         id: contentColumn
 
         width: parent.width
-        spacing: Theming.spacingLg + Theming.spacingSm
+        spacing: Theming.spacingLg
 
         RowLayout {
             width: parent.width
@@ -289,7 +289,7 @@ Item {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 width: controlsRow.implicitWidth
-                height: 70 * Theming.paddingMultiplier
+                height: 60 * Theming.paddingMultiplier
 
                 // Pill background: primaryContainer, vertically centered, spans control row
                 Rectangle {
@@ -426,7 +426,7 @@ Item {
 
                     width: parent.width
                     expanded: root.lyricsActive
-                    detailHeight: 250 * Theming.paddingMultiplier
+                    detailHeight: 260 * Theming.paddingMultiplier
                     holderOpen: root.holderOpen
                     source: Qt.resolvedUrl("LyricsView.qml")
                 }

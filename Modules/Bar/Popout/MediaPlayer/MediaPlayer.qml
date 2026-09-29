@@ -22,7 +22,7 @@ Item {
     property real collapsedContentHeight: 320
     // Vertical content padding — taller than panelPadding so the media popout breathes
     readonly property real contentPadding: 18 * Theming.paddingMultiplier
-    readonly property real lyricsDetailHeight: 250 * Theming.paddingMultiplier // matches MatusDetailHost.detailHeight in MediaPlayerContent.qml
+    readonly property real lyricsDetailHeight: 260 * Theming.paddingMultiplier // matches MatusDetailHost.detailHeight in MediaPlayerContent.qml
     readonly property real sessionMaxHeight: Math.min(maxHeight, collapsedContentHeight + lyricsDetailHeight + contentPadding * 2)
 
     // --- Local State ---

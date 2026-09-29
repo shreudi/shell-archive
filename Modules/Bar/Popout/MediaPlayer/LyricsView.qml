@@ -21,8 +21,8 @@ ListView {
     readonly property bool hasContent: MatusLyricsService.lines.length > 0
     // Representative single-line group height — drives the centering band without
     // binding to currentItem (which loops through the view's own layout)
-    readonly property real lineHeight: Math.ceil(leadFontSize * 1.25) + Theming.spacing
-    readonly property real leadFontSize: Math.max(Theming.fontSizeLarge, Math.min(Theming.fontSizeLarger, height / 12, width / 11))
+    readonly property real lineHeight: Math.ceil(leadFontSize * 1.25) + Theming.spacingSm
+    readonly property real leadFontSize: Math.max(Theming.fontSizeLarger, Math.min(Theming.fontSizeHuge, Math.round(18 * Theming.fontMultiplier)))
 
     function repositionCurrent() {
         // Let the model settle before positioning
@@ -41,7 +41,7 @@ ListView {
     }
 
     model: MatusLyricsService.lines
-    spacing: Theming.spacing
+    spacing: Theming.spacingSm
     clip: true
     reuseItems: true
     highlightMoveDuration: MatusMotion.durationMedium2
@@ -80,7 +80,7 @@ ListView {
 
             anchors.horizontalCenter: parent.horizontalCenter
             width: parent.width * 0.9
-            spacing: Theming.spacing
+            spacing: Theming.spacingSm
 
             Repeater {
                 model: delegateRoot.modelData.parts

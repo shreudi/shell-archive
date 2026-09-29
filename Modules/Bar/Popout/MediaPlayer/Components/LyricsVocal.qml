@@ -35,15 +35,61 @@ Item {
     readonly property bool emphasize: synced && following
     readonly property bool lead: current || (distance === 0 && !part.background)
     readonly property int reach: lead ? 0 : Math.max(1, distance)
-    // Emphasis falloff by distance from the active line: scale + opacity steps
-    readonly property real textScale: reach === 0 || !emphasize ? 1 : reach === 1 ? (Theming.fontSizeNormal + Theming.fontSizeLarge) / (Theming.fontSizeHuge * 2) : Theming.fontSizeSmall / Theming.fontSizeHuge
+    // Emphasis scale: active is full size (1.0), upcoming is slightly smaller (~0.90),
+    // and passed lines scale down moderately (~0.72-0.85)
+    readonly property real textScale: {
+        if (!emphasize || reach === 0)
+            return 1.0;
+        if (isPassed) {
+            if (reach === 1)
+                return 0.85;
+            if (reach === 2)
+                return 0.78;
+            return 0.72;
+        }
+        if (reach === 1)
+            return 0.90;
+        if (reach === 2)
+            return 0.85;
+        return 0.82;
+    }
     readonly property int wordRevision: highlighted ? service.wordRevision : -1
     readonly property bool sweep: smoothHighlight
     readonly property bool animateWords: current && timedWords && sweep && service.playing && visible && inViewport
     readonly property int alignment: part.side === 0 ? Text.AlignHCenter : part.side < 0 ? Text.AlignLeft : Text.AlignRight
-    readonly property real fontPixelSize: part.background || !emphasize ? Math.round(leadFontSize * Theming.fontSizeLarge / Theming.fontSizeHuge) : Math.round(leadFontSize)
-    readonly property color unsungColor: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityDisabled)
-    readonly property real blurAmount: (synced && following && inViewport && isPassed && distance > 0) ? Math.min(0.6, 0.4 + distance * 0.05) : 0.0
+    readonly property real fontPixelSize: part.background ? Math.round(leadFontSize * Theming.fontSizeLarge / Theming.fontSizeHuge) : Math.round(leadFontSize)
+    readonly property color unsungColor: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+    readonly property real blurAmount: {
+        if (!synced || !following || !inViewport || distance === 0)
+            return 0.0;
+        if (isPassed)
+            return Math.min(0.6, 0.25 + distance * 0.1);
+        if (distance === 2)
+            return 0.2;
+        if (distance >= 3)
+            return 0.45;
+        return 0.0;
+    }
+    readonly property real targetOpacity: {
+        if (!emphasize || reach === 0)
+            return 1.0;
+        if (isPassed) {
+            if (reach === 1)
+                return 0.40;
+            if (reach === 2)
+                return 0.22;
+            if (reach === 3)
+                return 0.10;
+            return 0;
+        }
+        if (reach === 1)
+            return 0.60;
+        if (reach === 2)
+            return 0.38;
+        if (reach === 3)
+            return 0.20;
+        return 0;
+    }
     property real wordStart: -1
     property real wordProgress: 1
 
@@ -83,8 +129,8 @@ Item {
         wordMotion.start();
     }
 
-    implicitHeight: Math.ceil(line.implicitHeight * textScale) + Theming.spacing
-    opacity: reach === 0 || !emphasize ? 1 : reach === 1 ? (isPassed ? 0.45 : 0.6) : reach === 2 ? (isPassed ? 0.25 : 0.35) : 0
+    implicitHeight: Math.ceil(line.implicitHeight * textScale) + Theming.spacingSm
+    opacity: root.part.background ? targetOpacity * 0.85 : targetOpacity
     onWordRevisionChanged: updateWordProgress()
     onAnimateWordsChanged: updateWordProgress()
     onSweepChanged: updateWordProgress()
@@ -122,7 +168,7 @@ Item {
         horizontalAlignment: root.alignment
         transformOrigin: root.alignment === Text.AlignLeft ? Item.Left : root.alignment === Text.AlignRight ? Item.Right : Item.Center
         size: root.fontPixelSize
-        weight: root.synced && !root.part.background ? MatusText.Weight.Bold : MatusText.Weight.Medium
+        weight: root.synced && !root.part.background ? (root.highlighted ? MatusText.Weight.Bold : (root.isPassed ? MatusText.Weight.Medium : MatusText.Weight.DemiBold)) : MatusText.Weight.Medium
         color: root.highlighted ? root.accent : root.unsungColor
         scale: root.textScale
         layer.enabled: root.blurAmount > 0
