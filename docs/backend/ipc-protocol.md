@@ -431,9 +431,9 @@ Queries sysfs input LED states for Caps Lock and Num Lock.
 
 ### 3.8 Synchronized Lyrics (`lyrics`)
 
-#### `fetch_lyrics` / `save_lyrics_pref` / `get_lyrics_map`
-Queries LRCLIB / NetEase for synced LRC lyrics for the specified track metadata, or saves user provider preferences.
-- **Request (fetch):**
+#### `fetch_lyrics`
+Looks up lyrics for the specified track metadata via `github.com/AvengeMedia/dankgo/lyrics`: sidecar files (`.lrc`/`.ttml`/`.lyricsfile.yaml` next to the track), then six providers raced in parallel (lrclib, Better Lyrics, Unison, LyricsPlus, KuGou, YouTube Music) with word-synced results outranking provider priority. Results are disk-cached under `~/.cache/matushell/lyrics/` (SHA-256 track key, 14d negative TTL, 14d word-sync upgrade retry, 90d prune).
+- **Request:**
   ```json
   {
     "action": "fetch_lyrics",
@@ -441,39 +441,38 @@ Queries LRCLIB / NetEase for synced LRC lyrics for the specified track metadata,
     "title": "Starboy",
     "album": "Starboy",
     "duration": 230,
-    "force": false
+    "serial": 7,
+    "fileUrl": "file:///music/starboy.flac"
   }
   ```
-- **Response Reply (`"lyrics"`):**
+  `artist`/`title`/`album` accept a string or an array of strings. `duration` is seconds (0 = unknown). `fileUrl` enables sidecar lookup; omit for streams. `serial` is a caller-chosen correlation id echoed verbatim in the reply so stale in-flight replies can be discarded.
+- **Response Reply (`"lyrics"`):** dankgo `Result` — word-synced lines carry per-word timings:
   ```json
   {
     "type": "lyrics",
     "data": {
-      "artist": "The Weeknd",
-      "title": "Starboy",
-      "backend": "lrclib",
-      "id": "12345",
-      "offset": 0.0,
-      "lines": [
-        { "time": 12.4, "lyricLine": "I'm tryna put you in the worst mood, ah" },
-        { "time": 15.8, "lyricLine": "P1 cleaner than your church shoes, ah" }
+      "found": true,
+      "serial": 7,
+      "source": "betterlyrics",
+      "cached": false,
+      "attribution": { "name": "Better Lyrics", "url": "https://...", "text": "..." },
+      "instrumental": false,
+      "synced": [
+        {
+          "t": 12.4, "e": 15.8, "x": "I'm tryna put you in the worst mood, ah",
+          "w": [
+            { "t": 12.4, "e": 12.9, "x": "I'm " },
+            { "t": 12.9, "e": 13.4, "x": "tryna " }
+          ],
+          "voice": "a"
+        }
       ],
-      "rawLrc": "[00:12.40]I'm tryna put you in the worst mood, ah\n[00:15.80]P1 cleaner than your church shoes, ah"
+      "plain": "full unsynced text when no timing exists",
+      "voices": { "a": { "name": "The Weeknd", "type": "person" } }
     }
   }
   ```
-- **Save Preference:**
-  ```json
-  {
-    "action": "save_lyrics_pref",
-    "artist": "The Weeknd",
-    "title": "Starboy",
-    "offset": 0.5,
-    "backend": "lrclib",
-    "id": "12345"
-  }
-  ```
-- **Get Map:** `{"action": "get_lyrics_map"}`
+  Not-found replies have `"found": false`. Line/word times (`t`) and ends (`e`) are float seconds; `voices` maps `voice` ids to singer metadata for duet/group rendering. `w`, `voice`, `voices` and zero `e`/`background: false`/`group: 0` values are omitted from the wire (dankgo `omitempty`/`omitzero`), so clients must default them. Per-track user offset preferences (`save_lyrics_pref`) are no longer supported; LRC `[offset:]` tags are honored by the parser itself.
 
 ---
 
