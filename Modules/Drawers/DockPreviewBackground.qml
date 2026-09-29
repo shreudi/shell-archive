@@ -17,8 +17,9 @@ Item {
     // Float card when styled as float, or connected concaved card when styled as connected
     readonly property bool isFloat: MatusConfig.dock.previewMode === "float"
     readonly property bool dockConnected: MatusConfig.dock.mode === "connected"
-    // Float or float-styled previews keep the user fade; only a truly connected preview goes bezel-opaque
-    readonly property real chromeOpacity: (root.isFloat || !root.dockConnected) ? MatusConfig.appearance.baseTransparency : Theming.connectedSurfaceOpacity
+    // Chrome fade follows the dock: bezel-opaque only when the dock itself is
+    // connected (local 1 = fade applied once by the shellBackground layer)
+    readonly property real chromeOpacity: (root.isFloat || !root.dockConnected) ? Theming.floatSurfaceOpacity : 1
     // Chrome color follows the dock: bezel black only when the dock itself is connected
     readonly property color chromeColor: root.dockConnected ? Theming.connectedSurface : Theming.surface
 

@@ -56,6 +56,15 @@ The popout renders as an independent floating card detached from the bar:
 - Uses full outer corner rounding (`Theming.radiusLg`) and an independent drop shadow.
 - **Automatic Float Override:** If the status bar is in isolated float mode (`bar.isFloatIsolated`), popouts are automatically forced to float mode regardless of the `popoutMode` user setting.
 
+### 2.3 Chrome Fade & Color — Popouts Follow the Bar
+
+`BarPopoutBackground` never decides its own look; both bindings follow the bar so a connected-styled popout hanging off a float bar keeps its parent's translucency and color instead of becoming a foreign opaque card:
+
+- **Color:** `chromeColor = barConnected ? Theming.connectedSurface : Theming.surface` — bezel black only when the bar itself is connected (and `Theming.bezelActive`, which also requires a connected bar or dock).
+- **Opacity:** `chromeOpacity = (overlay is connected && barConnected) ? 1 : Theming.floatSurfaceOpacity`. Local `1` means the shared `shellBackground` layer applies the fade once — the popout's 2px `connectTop` bleed overlaps the bar by design, and fading either piece individually would double-blend that overlap into a dark junction line (full rationale: [bar-panels.md](bar-panels.md) §1.3). `Theming.floatSurfaceOpacity` self-fades float popouts and keeps the user fade in bezel mode.
+- **Content mirrors the background:** popout content chrome that must visually match the card (`MediaPlayer.qml`, `Dashboard/Music/MusicBackdrop.qml`) binds the same split: `barConnected ? Theming.connectedSurfaceOpacity : MatusConfig.appearance.baseTransparency`.
+- **Residual caveat:** bezel active via the dock while the bar is float → the connected-styled popout follows its float parent's translucency and a faint band shows at the `connectTop` overlap. Accepted; see [bar-panels.md](bar-panels.md) §1.3.
+
 ---
 
 ## 3. Horizontal Anchoring & Dynamic Geometry Math

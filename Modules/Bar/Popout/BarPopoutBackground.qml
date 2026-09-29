@@ -17,7 +17,8 @@ Item {
     readonly property bool hasOverlay: activeOverlay !== null && root.hasBar
     readonly property bool barConnected: MatusConfig.bar.mode === "connected"
     // Chrome fade follows the bar: bezel-opaque only when the bar itself is connected
-    readonly property real chromeOpacity: (root.hasOverlay && root.activeOverlay.isConnected && root.barConnected) ? Theming.connectedSurfaceOpacity : MatusConfig.appearance.baseTransparency
+    // (local 1 = fade applied once by the shellBackground layer, avoiding junction seams)
+    readonly property real chromeOpacity: (root.hasOverlay && root.activeOverlay.isConnected && root.barConnected) ? 1 : Theming.floatSurfaceOpacity
 
     // Clip so the rounded corners also clip during the close animation
     clip: true

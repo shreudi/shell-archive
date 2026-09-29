@@ -99,7 +99,7 @@ ListView {
 *   **Rule:** Never apply `Theming.withAlpha` to shapes participating in a `MultiEffect` mask. 
 *   **Pattern:** 
     1. Draw all shapes **fully opaque** (so their anti-aliased edges reach 1.0 alpha).
-    2. Apply the user fade (`Theming.connectedSurfaceOpacity` / `MatusConfig.appearance.baseTransparency`) to the **container that owns the mask/layer**, never to the individual shapes. `ShaderEffectSource` reads local opacity (meaning it captures the 1.0 opaque shapes), allowing `MultiEffect` to cut a perfect mask, and then Qt fades the final result. The fade is applied per chrome container (frame ring, bar/drawer/popout/dock-preview backgrounds), not as one parent fade, because bezel mode forces connected containers to opaque `1` while float containers keep the user fade.
+    2. Apply the user fade to the **container that owns the mask/layer**, never to the individual shapes. `ShaderEffectSource` reads local opacity (meaning it captures the 1.0 opaque shapes), allowing `MultiEffect` to cut a perfect mask, and then Qt fades the final result. The connected-chrome fade is applied ONCE at the shared `shellBackground` layer (`Theming.connectedSurfaceOpacity`, which resolves to `1` in bezel mode) — never per chrome container: the deliberate 1–2px connect bleeds between frame/bar/drawer/popout/dock-preview would double-blend into dark 1px junction seams. Float/detached chrome sits outside that single silhouette and self-fades with `Theming.floatSurfaceOpacity` (user fade, also kept in bezel mode).
     3. Dynamically set Hyprland's `ignore_alpha` rule to exactly match `baseTransparency` so the compositor skips blurring the thin anti-aliased edge altogether.
 
 ---

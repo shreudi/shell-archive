@@ -84,6 +84,11 @@ Item {
     Item {
         id: shellBackground
 
+        // One fade for the whole connected silhouette — applied here ONCE so the
+        // deliberate 1-2px connect bleeds between frame/bar/drawer/popout composite
+        // opaquely inside the FBO instead of double-blending into dark 1px junction
+        // seams (resolves to 1 in bezel mode, baseTransparency otherwise).
+        opacity: Theming.connectedSurfaceOpacity
         anchors.fill: parent
         layer.enabled: true
         layer.smooth: true
@@ -102,7 +107,6 @@ Item {
 
             anchors.fill: parent
             color: Theming.connectedSurface
-            opacity: Theming.connectedSurfaceOpacity
             visible: root.frameRingVisible
             layer.enabled: true
 
