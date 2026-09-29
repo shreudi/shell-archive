@@ -136,7 +136,7 @@ Item {
                                 const frac = barSlot.index / Math.max(1, root.spectrumBarCount - 1);
                                 if (frac < 0.5)
                                     return Theming.mix(Theming.primary, Theming.secondary, frac * 2);
-                                return Theming.mix(Theming.secondary, Theming.tertiary, (frac - 0.5) * 2);
+                                return Theming.mix(Theming.primary, Theming.primaryContainer, (frac - 0.5) * 2);
                             }
                             opacity: MatusCavaService.isSilent ? 0.35 : 0.95
                         }
