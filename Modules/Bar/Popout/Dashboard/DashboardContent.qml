@@ -7,13 +7,16 @@ import qs.Components.Animations
 import qs.Components.Overlays
 import qs.Modules.Bar.Popout.Dashboard.Clock
 import qs.Modules.Bar.Popout.Dashboard.Home
+import qs.Modules.Bar.Popout.Dashboard.Music
 import qs.Modules.Bar.Popout.Dashboard.Notes
 import qs.Modules.Bar.Popout.Dashboard.Weather
 
 // Dashboard content shell: navigation rail on the left, active view to its
 // right. Home stays warm as direct content; the remaining views lazy-load
-// behind warm MatusDestroyableLoaders on first visit and are flushed when the
-// popout closes (closeSession). The active view's footprint sizes this shell,
+// behind warm MatusDestroyableLoaders on first visit. closeSession returns to
+// Home; cold views evict via each loader's inactivity timer, and sleep/lock/
+// screen-off flush the whole popout loader (ShellOverlays), which destroys the
+// inner views transitively. The active view's footprint sizes this shell,
 // so the popout dynamically resizes around view switches.
 RowLayout {
     id: root
@@ -27,6 +30,10 @@ RowLayout {
     readonly property var views: [homeView, weatherLoader, musicLoader, clockLoader, notesLoader]
     readonly property Item activeView: views[activeIndex].item ?? views[activeIndex]
 
+    // --- Signals ---
+    // Bubble-up from the Music view's "Listening from" link so the popout host can close
+    signal focusRequested
+
     // --- Functions ---
     function selectView(index) {
         if (index === activeIndex)
@@ -39,12 +46,6 @@ RowLayout {
     // Reset to home view when the popout closes without destroying warm instances
     function closeSession() {
         activeIndex = 0;
-    }
-
-    function flushAll() {
-        activeIndex = 0;
-        for (let i = 1; i < views.length; i++)
-            views[i].flush();
     }
 
     spacing: Theming.spacingMd
@@ -104,11 +105,9 @@ RowLayout {
             opacity: root.activeIndex === 2 ? 1 : 0
             visible: opacity > 0.01
 
-            sourceComponent: DashboardPlaceholder {
-                icon: "music_note"
-                title: "Music"
-                baseWidth: 320
-                baseHeight: 280
+            sourceComponent: DashboardMusic {
+                isOpen: root.isOpen && root.activeIndex === 2
+                onFocusRequested: root.focusRequested()
             }
 
             Behavior on opacity {

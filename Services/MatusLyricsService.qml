@@ -19,6 +19,10 @@ Item {
     // --- Public API ---
     property var player: MatusMprisService.activePlayer
     property bool lyricsVisible: MatusState.lyricsVisible
+    // The Dashboard music stage consumes lyrics independently of the
+    // MediaPlayer popout toggle; either viewer being open keeps the clock alive.
+    property bool dashboardOpen: false
+    readonly property bool viewerActive: lyricsVisible || dashboardOpen
     property string state: "idle" // idle | loading | ready | instrumental | none
     readonly property bool loading: state === "loading"
     readonly property bool hasPlayer: !!player
@@ -78,9 +82,24 @@ Item {
     }
 
     function loadLyrics() {
-        if (!MatusState.lyricsVisible)
+        if (!viewerActive)
             return;
         requestDelay.restart();
+    }
+
+    // Shared open/close transition for both viewers (toggle + dashboard stage)
+    function syncViewer() {
+        if (!viewerActive) {
+            tick.stop();
+            anchorUpdate.stop();
+            return;
+        }
+        if (state === "ready" || state === "instrumental") {
+            reanchor(true);
+            repositionRequested();
+        } else {
+            loadLyrics();
+        }
     }
 
     function jumpTo(index, time) {
@@ -330,7 +349,7 @@ Item {
 
     function scheduleAnchor() {
         positionWall = Date.now();
-        if (lyricsVisible && synced && !stopped && !anchorUpdate.running)
+        if (viewerActive && synced && !stopped && !anchorUpdate.running)
             anchorUpdate.start();
     }
 
@@ -349,7 +368,7 @@ Item {
 
     function resync() {
         tick.stop();
-        if (!lyricsVisible || !synced || lines.length === 0)
+        if (!viewerActive || !synced || lines.length === 0)
             return;
         const at = currentTime();
         sampleTime = at;
@@ -385,19 +404,9 @@ Item {
             loadLyrics();
     }
 
-    onLyricsVisibleChanged: {
-        if (!lyricsVisible) {
-            tick.stop();
-            anchorUpdate.stop();
-            return;
-        }
-        if (state === "ready" || state === "instrumental") {
-            reanchor(true);
-            repositionRequested();
-        } else {
-            loadLyrics();
-        }
-    }
+    onLyricsVisibleChanged: syncViewer()
+
+    onDashboardOpenChanged: syncViewer()
 
     // --- Listeners & Timers ---
     Timer {
