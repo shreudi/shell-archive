@@ -293,7 +293,8 @@ Item {
                 property string color: "primary"
                 property int rounding: 6
                 property int spacing: 4
-                property bool opensMediaPlayer: false
+                // Bar visualiser click action: none | mediaPlayer | dashboard
+                property string clickAction: "none"
             }
 
             property JsonObject backgroundWidgets: JsonObject {
