@@ -11,9 +11,12 @@ MatusIconButton {
     id: root
 
     // --- Mode State ---
-    readonly property bool grouped: MatusConfig.bar.groupStyle === "segmented"
-    readonly property bool ungrouped: MatusConfig.bar.groupStyle === "none"
-    readonly property int padH: MatusConfig.bar.groupStyle === "none" ? Math.round(4 * Theming.paddingMultiplier) : 0
+    // Slot grouping mode — defaults to the master bar.groupStyle; MatusBarSection
+    // rebinds it to the per-section resolved style on load.
+    property string groupStyle: MatusConfig.bar.groupStyle
+    readonly property bool grouped: groupStyle === "segmented"
+    readonly property bool ungrouped: groupStyle === "none"
+    readonly property int padH: groupStyle === "none" ? Math.round(4 * Theming.paddingMultiplier) : 0
     readonly property bool selfChrome: true
 
     buttonSize: Math.round(MatusConfig.bar.iconButtonSize * Theming.paddingMultiplier)

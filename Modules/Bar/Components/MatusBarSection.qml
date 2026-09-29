@@ -4,9 +4,9 @@ import qs.Core
 // Repeater-based bar section that loads widgets from a layout model.
 // The caller sets anchors (left/right/horizontalCenter) and verticalCenter.
 // bar must provide isWidgetVisible(widgetId) and getWidgetUrl(widgetId).
-// Each slot is wrapped in a MatusBarGroup; inter-group spacing follows
-// MatusConfig.bar.groupStyle (positive pill gap, or near-touching for the
-// fused "segmented" and bare "none" modes).
+// Each slot is wrapped in a MatusBarGroup; inter-group spacing follows the
+// section's resolved group style (master bar.groupStyle, or per-section when
+// bar.unifyGroupStyle is off).
 Item {
     id: section
 
@@ -34,7 +34,15 @@ Item {
 
         return Theming.resolveBarGroupColor(role);
     }
-    readonly property string groupStyle: MatusConfig.bar.groupStyle
+    readonly property string groupStyle: {
+        if (MatusConfig.bar.unifyGroupStyle)
+            return MatusConfig.bar.groupStyle;
+        if (section.sectionName === "left")
+            return MatusConfig.bar.leftGroupStyle;
+        if (section.sectionName === "middle")
+            return MatusConfig.bar.middleGroupStyle;
+        return MatusConfig.bar.rightGroupStyle;
+    }
     // Inter-group spacing: configured pill gap, none spacing, or near-touching for segmented.
     readonly property real groupSpacing: {
         if (groupStyle === "pills")
@@ -116,6 +124,7 @@ Item {
         id: middleGroup
 
         groupColor: section.sectionGroupColor
+        groupStyle: section.groupStyle
         visible: section.centerPinned
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter
@@ -128,6 +137,8 @@ Item {
             onLoaded: {
                 middleGroup.selfChrome = item && ("selfChrome" in item) ? item.selfChrome : false;
                 middleGroup.noChrome = item && ("noChrome" in item) ? item.noChrome : false;
+                if (item && ("groupStyle" in item))
+                    item.groupStyle = Qt.binding(() => section.groupStyle);
             }
         }
     }
@@ -164,6 +175,7 @@ Item {
         property int runCount: 1
 
         groupColor: section.sectionGroupColor
+        groupStyle: section.groupStyle
         positionIndex: slot.index
         positionCount: slot.runCount
         y: (parent.height - height) / 2
@@ -174,6 +186,8 @@ Item {
             onLoaded: {
                 slot.selfChrome = item && ("selfChrome" in item) ? item.selfChrome : false;
                 slot.noChrome = item && ("noChrome" in item) ? item.noChrome : false;
+                if (item && ("groupStyle" in item))
+                    item.groupStyle = Qt.binding(() => section.groupStyle);
             }
         }
     }

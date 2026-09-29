@@ -68,6 +68,8 @@ The Status Bar renders its interactive widgets, hover hitboxes, and layout secti
 - **`"segmented"`:** ChromeOS-style fused pill group; inner meeting edges flatten while outer corners retain full radius.
 - **`"none"`:** Unstyled slot with minimal spacing.
 
+**Per-section styles:** `bar.unifyGroupStyle` (default `true`) masters every section with `groupStyle`; when `false`, `bar.leftGroupStyle` / `bar.middleGroupStyle` / `bar.rightGroupStyle` override per section (mirroring the group-color trio). `MatusBarSection.groupStyle` resolves the effective mode — it drives `groupSpacing`, is set on each slot's `MatusBarGroup`, and is reactively pushed (`Qt.binding` in the slot `Loader.onLoaded`, duck-typed on a `groupStyle` property) into style-aware widgets (`MatusBarIconWidget`, `OsIcon`) so their own chrome flattening stays correct in mixed configs.
+
 ---
 
 ## 3. Dynamic Widget Catalog (`Modules/Bar/Widgets/`)
