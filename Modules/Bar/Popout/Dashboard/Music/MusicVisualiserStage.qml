@@ -71,8 +71,8 @@ Item {
                 }
                 discSize: Math.round(180 * Theming.paddingMultiplier)
                 ringGap: Math.round(3 * Theming.paddingMultiplier)
-                hubSize: Math.round(64 * Theming.paddingMultiplier)
-                hubToothWidth: Math.max(2, Math.round(5 * Theming.paddingMultiplier))
+                hubSize: Math.round(68 * Theming.paddingMultiplier)
+                hubToothWidth: Math.round(6 * Theming.paddingMultiplier)
                 axleSize: Math.round(14 * Theming.paddingMultiplier)
                 artSourceSize: 384
                 haloDelayBase: 250
