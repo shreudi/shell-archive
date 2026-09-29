@@ -47,7 +47,7 @@ HubPageBase {
         interactive: false
         iconName: "graphic_eq"
         title: "Click action"
-        subtitle: ["Purely visual", "Toggles the media player", "Opens the dashboard music view"][MatusConfig.visualiser.clickAction === "none" ? 0 : MatusConfig.visualiser.clickAction === "mediaPlayer" ? 1 : 2]
+        subtitle: ["Purely visual", "Toggles the media player", "Opens the dashboard music view"][MatusConfig.visualiser.clickAction === "mediaPlayer" ? 1 : MatusConfig.visualiser.clickAction === "dashboard" ? 2 : 0]
 
         rightChildren: [
             MatusConnectedButton {

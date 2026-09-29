@@ -11,6 +11,7 @@ Item {
     id: root
 
     // --- Public API ---
+    property bool isOpen: false
     property var player: null
     property int leftColWidth: 0
     property int rightColWidth: 0
@@ -26,7 +27,7 @@ Item {
     readonly property color chromeColor: root.barConnected ? Theming.connectedSurface : Theming.surface
     readonly property real chromeOpacity: root.barConnected ? Theming.connectedSurfaceOpacity : MatusConfig.appearance.baseTransparency
 
-    layer.enabled: true
+    layer.enabled: root.isOpen && root.hasArt
     layer.smooth: true
     layer.effect: MultiEffect {
         maskEnabled: true
@@ -41,7 +42,7 @@ Item {
 
         anchors.fill: parent
         visible: false
-        layer.enabled: true
+        layer.enabled: root.isOpen && root.hasArt
         layer.smooth: true
 
         Rectangle {

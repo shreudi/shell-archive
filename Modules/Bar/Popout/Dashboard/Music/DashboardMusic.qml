@@ -40,12 +40,13 @@ Item {
     // reading through their translucent fills (not the hero card)
     MusicBackdrop {
         anchors.fill: parent
+        isOpen: root.isOpen
         player: root.player
         leftColWidth: root.leftColWidth
         rightColWidth: root.rightColWidth
         topRowHeight: root.topRowHeight
         bottomRowHeight: root.bottomRowHeight
-        stageHeight: root.totalHeight - stageTabs.height - Theming.spacingMd
+        stageHeight: root.totalHeight - stageTabs.implicitHeight - Theming.spacingMd
     }
 
     RowLayout {

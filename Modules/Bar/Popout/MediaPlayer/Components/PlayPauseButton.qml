@@ -44,8 +44,9 @@ Item {
     function startRotation(extra) {
         if (rotateAnim.running)
             rotateAnim.stop();
-        targetRotation += extra;
-        rotateAnim.from = shapeBg.rotation;
+        const current = shapeBg.rotation;
+        targetRotation = (Math.floor(current / 180) * 180) + extra;
+        rotateAnim.from = current;
         rotateAnim.to = targetRotation;
         rotateAnim.start();
     }
@@ -58,6 +59,11 @@ Item {
 
     onRevealActiveChanged: {
         // Open while playing — fire a 360° rotation reveal. No size/shape change.
+        if (root.revealActive && root.isPlaying)
+            playReveal();
+    }
+
+    Component.onCompleted: {
         if (root.revealActive && root.isPlaying)
             playReveal();
     }

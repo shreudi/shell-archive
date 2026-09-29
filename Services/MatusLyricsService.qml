@@ -297,6 +297,7 @@ Item {
 
     function clearContent() {
         state = "idle";
+        synced = false;
         lines = [];
         activeIndex = -1;
         cueTimes = [];

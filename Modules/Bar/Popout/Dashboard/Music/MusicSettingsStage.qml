@@ -66,12 +66,10 @@ Item {
         return "volume_up";
     }
 
-    // Tracker must not depend on the appStreamNode binding: tracking a node
-    // refreshes its properties, which re-runs the finder and rebinds the
-    // tracker (binding loop). Track the whole node set once instead — its
-    // deps (ready + topology) are unaffected by tracking.
+    // Tracker tracks sink and stream audio nodes rather than all OS nodes to
+    // avoid signal flooding and binding loops.
     PwObjectTracker {
-        objects: Pipewire.ready ? Pipewire.nodes.values : []
+        objects: Pipewire.ready ? Pipewire.nodes.values.filter(n => n.isSink || n.isStream) : []
     }
 
     RowLayout {
