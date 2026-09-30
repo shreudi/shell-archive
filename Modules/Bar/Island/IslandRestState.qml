@@ -43,7 +43,7 @@ Item {
 
     // Media state
     readonly property var activePlayer: MatusMprisService.activePlayer
-    readonly property bool hasMedia: activePlayer !== null && (activePlayer.isPlaying || (activePlayer.trackTitle && activePlayer.trackTitle.length > 0))
+    readonly property bool hasMedia: activePlayer !== null && activePlayer.isPlaying
     readonly property string mediaTitle: activePlayer ? (activePlayer.trackTitle || "Playing") : ""
     readonly property string mediaArtist: activePlayer ? (activePlayer.trackArtist || "") : ""
     readonly property string mediaText: mediaArtist !== "" ? (mediaTitle + " • " + mediaArtist) : mediaTitle
@@ -297,6 +297,11 @@ Item {
             }
             root.capslockOn = newCaps;
             root.numlockOn = newNum;
+        }
+
+        function onIsConnectedChanged() {
+            if (MatusDaemonService.isConnected)
+                MatusDaemonService.send("get_keyboard_locks");
         }
 
         target: MatusDaemonService

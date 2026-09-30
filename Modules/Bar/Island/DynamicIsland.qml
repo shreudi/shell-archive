@@ -49,6 +49,9 @@ Item {
     }
 
     function open() {
+        if (MatusOverlays.activeOverlay && MatusOverlays.activeOverlay !== root)
+            MatusOverlays.activeOverlay.close();
+        MatusOverlays.activeOverlay = root;
         registerPopup();
         openTimer.stop();
         closeTimer.stop();
@@ -56,6 +59,8 @@ Item {
     }
 
     function close() {
+        if (MatusOverlays.activeOverlay === root)
+            MatusOverlays.activeOverlay = null;
         unregisterPopup();
         openTimer.stop();
         closeTimer.stop();
@@ -117,7 +122,11 @@ Item {
         }
     }
 
-    Component.onDestruction: unregisterPopup()
+    Component.onDestruction: {
+        if (MatusOverlays.activeOverlay === root)
+            MatusOverlays.activeOverlay = null;
+        unregisterPopup();
+    }
 
     Behavior on width {
         MatusAnim {

@@ -48,8 +48,8 @@ Item {
     readonly property color barColor: Theming.surface
 
     // Island Mode Geometry
-    readonly property real islandWidth: dynamicIsland ? dynamicIsland.currentWidth : 0
-    readonly property real islandHeight: dynamicIsland ? dynamicIsland.currentHeight : 0
+    readonly property real islandWidth: dynamicIsland ? dynamicIsland.width : 0
+    readonly property real islandHeight: dynamicIsland ? dynamicIsland.height : 0
     readonly property bool islandExpanded: dynamicIsland ? dynamicIsland.expanded : false
     readonly property bool needsKeyboardFocus: isIsland && islandExpanded
 
@@ -277,7 +277,7 @@ Item {
             visible: root.isIsland
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
-            anchors.topMargin: dynamicIsland ? dynamicIsland.anchors.topMargin : 0
+            anchors.topMargin: root.isIslandNotch ? -Math.floor(Theming.barPadding / 2) : 0
             width: root.islandWidth
             height: root.islandHeight > 0 ? root.islandHeight : (root.isIslandNotch ? root.contentHeight : Theming.barHeight)
         }
