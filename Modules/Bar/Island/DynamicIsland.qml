@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
@@ -239,9 +240,22 @@ Item {
     Item {
         id: islandViewport
 
+        // morph frost: the whole viewport blurs while a content
+        // crossfade is mid-flight (expand/close/auth) and sharpens once it
+        // settles
+        readonly property real contentBlur: 1 - Math.max(restState.opacity, dashboardContent.opacity, authContent.opacity)
+
         anchors.fill: parent
         clip: true
         z: 1
+
+        layer.enabled: contentBlur > 0.001
+        layer.smooth: true
+        layer.effect: MultiEffect {
+            blurEnabled: true
+            blurMax: 24
+            blur: islandViewport.contentBlur
+        }
 
         HoverHandler {
             id: contentHoverHandler

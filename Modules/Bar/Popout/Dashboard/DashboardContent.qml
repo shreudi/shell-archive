@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Animations
@@ -74,6 +75,19 @@ RowLayout {
     // Active view slot — sizes to the active view's footprint
     Item {
         id: viewArea
+
+        // morph frost on view navigation (same treatment as the island
+        // viewport): blurs while the view crossfade is mid-flight, sharpens
+        // at settle. Layer gated to the transition window only
+        readonly property real viewBlur: 1 - Math.max(homeView.opacity, weatherLoader.opacity, musicLoader.opacity, clockLoader.opacity, notesLoader.opacity)
+
+        layer.enabled: viewBlur > 0.001
+        layer.smooth: true
+        layer.effect: MultiEffect {
+            blurEnabled: true
+            blurMax: 24
+            blur: viewArea.viewBlur
+        }
 
         implicitWidth: root.activeView ? root.activeView.implicitWidth : 0
         implicitHeight: root.activeView ? root.activeView.implicitHeight : 0
