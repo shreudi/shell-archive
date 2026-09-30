@@ -55,8 +55,8 @@ Item {
 
         title: "Authentication"
         visible: false
-        implicitWidth: 460
-        implicitHeight: Math.max(220, contentLayout.implicitHeight + Theming.spacingXl * 2)
+        implicitWidth: 460 * Theming.paddingMultiplier
+        implicitHeight: contentLayout.implicitHeight + Theming.spacingXl * 2
 
         ColumnLayout {
             id: contentLayout
@@ -79,17 +79,12 @@ Item {
                 }
             }
 
-            ColumnLayout {
+            MatusText {
                 Layout.fillWidth: true
-                spacing: Theming.spacingSm
-
-                MatusText {
-                    Layout.fillWidth: true
-                    text: root.title
-                    size: Theming.fontSizeHuge
-                    weight: MatusText.Weight.DemiBold
-                    wrapMode: Text.WordWrap
-                }
+                text: root.title
+                size: Theming.fontSizeHuge
+                weight: MatusText.Weight.DemiBold
+                wrapMode: Text.WordWrap
             }
 
             MatusText {
@@ -102,51 +97,53 @@ Item {
                 wrapMode: Text.WordWrap
             }
 
-            ColumnLayout {
+            StyledTextInput {
+                id: inputField
+
                 Layout.fillWidth: true
-                spacing: Theming.spacingSm
-
-                MatusText {
-                    Layout.fillWidth: true
-                    visible: root.inputLabel !== ""
-                    text: root.inputLabel
-                    color: Theming.surfaceVariantOn
-                    size: Theming.fontSizeSmallie
-                }
-
-                StyledTextInput {
-                    id: inputField
-
-                    Layout.fillWidth: true
-                    passwordToggle: root.inputPasswordToggle
-                    passwordVisible: root.inputPasswordVisible
-                    onPasswordVisibleChanged: root.inputPasswordVisible = passwordVisible
-                    onAccepted: {
-                        var f = MatusPolkitService.activeFlow;
-                        var enabled = inputField.text.length > 0 && f && f.isResponseRequired;
-                        if (enabled && f) {
-                            f.submit(inputField.text);
-                        }
+                Layout.topMargin: Theming.spacingSm
+                placeholderText: root.inputLabel !== "" ? root.inputLabel : "Password"
+                passwordToggle: root.inputPasswordToggle
+                passwordVisible: root.inputPasswordVisible
+                onPasswordVisibleChanged: root.inputPasswordVisible = passwordVisible
+                onAccepted: {
+                    var f = MatusPolkitService.activeFlow;
+                    var enabled = inputField.text.length > 0 && f && f.isResponseRequired;
+                    if (enabled && f) {
+                        f.submit(inputField.text);
                     }
                 }
             }
 
-            MatusText {
+            RowLayout {
                 Layout.fillWidth: true
                 visible: root.errorText !== ""
-                text: root.errorText
-                color: Theming.error
-                size: Theming.fontSizeSmallie
-                wrapMode: Text.WordWrap
+                spacing: Theming.spacingSm
+
+                MatusIcon {
+                    Layout.alignment: Qt.AlignTop
+                    text: "error"
+                    color: Theming.error
+                    font.pixelSize: Theming.fontSizeSmallie
+                }
+
+                MatusText {
+                    Layout.fillWidth: true
+                    text: root.errorText
+                    color: Theming.error
+                    size: Theming.fontSizeSmallie
+                    wrapMode: Text.WordWrap
+                }
             }
 
             RowLayout {
                 Layout.alignment: Qt.AlignRight
+                Layout.topMargin: Theming.spacingSm
                 spacing: Theming.spacingSm
 
                 MatusButton {
                     text: "Cancel"
-                    buttonHeight: 32
+                    size: MatusButton.Size.S
                     textAlignment: Text.AlignHCenter
                     onClicked: {
                         var f = MatusPolkitService.activeFlow;
@@ -162,7 +159,7 @@ Item {
                     enabled: inputField.text.length > 0 && MatusPolkitService.activeFlow && MatusPolkitService.activeFlow.isResponseRequired
                     customColor: Theming.primary
                     customTextColor: Theming.primaryOn
-                    buttonHeight: 32
+                    size: MatusButton.Size.S
                     textAlignment: Text.AlignHCenter
                     onClicked: {
                         var f = MatusPolkitService.activeFlow;
