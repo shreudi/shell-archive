@@ -46,7 +46,7 @@ Item {
         id: floatBarBg
 
         visible: root.hasBar && root.isFloatFree
-        opacity: MatusConfig.appearance.baseTransparency
+        opacity: Theming.floatSurfaceOpacity
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         anchors.topMargin: root.barInset + root.barTopPad
@@ -69,7 +69,7 @@ Item {
         id: isolatedBarBg
 
         visible: root.hasBar && root.isFloatIsolated
-        opacity: MatusConfig.appearance.baseTransparency
+        opacity: Theming.floatSurfaceOpacity
         anchors.fill: parent
 
         transform: Translate {
@@ -125,7 +125,8 @@ Item {
         id: waterdropBarBgContainer
 
         visible: root.hasBar && root.isWaterdrop
-        opacity: Theming.connectedSurfaceOpacity
+        // Faded once by the shellBackground layer — fading here double-blends the
+        // connect bleeds into dark 1px junction seams
         anchors.fill: parent
 
         Item {
@@ -177,8 +178,8 @@ Item {
     Item {
         id: huggingBarBg
 
+        // Faded once by the shellBackground layer overlaps the frame ring
         visible: root.hasBar && root.isHugging && !root.frameRingVisible
-        opacity: Theming.connectedSurfaceOpacity
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top

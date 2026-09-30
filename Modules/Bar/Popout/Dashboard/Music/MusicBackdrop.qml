@@ -25,7 +25,7 @@ Item {
     readonly property bool hasArt: root.artUrl.length > 0
     readonly property bool barConnected: MatusConfig.bar.mode === "connected"
     readonly property color chromeColor: root.barConnected ? Theming.connectedSurface : Theming.surface
-    readonly property real chromeOpacity: root.barConnected ? Theming.connectedSurfaceOpacity : MatusConfig.appearance.baseTransparency
+    readonly property real chromeOpacity: root.barConnected && Theming.bezelActive ? 1 : MatusConfig.appearance.baseTransparency
 
     layer.enabled: root.isOpen && root.hasArt
     layer.smooth: true
@@ -87,10 +87,11 @@ Item {
     MultiEffect {
         anchors.fill: bgArt
         source: bgArt
+        opacity: root.chromeOpacity
         blurEnabled: true
         blur: 1
         saturation: 0.3
-        brightness: -0.25
+        brightness: -0.3
         visible: root.hasArt
     }
 

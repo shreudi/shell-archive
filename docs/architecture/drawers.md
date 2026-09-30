@@ -38,6 +38,8 @@ The **Drawer** is Matushell's bottom-anchored container unifying the **Dock** an
 - **Content (`DrawersContent.qml`):** Renders on `matushell:shell` at z4 (stacked above the status bar at z2 to give launcher search and outside-click scrim priority).
 - **Background (`DrawerBackground.qml`):** Rendered inside `ShellBackgrounds.qml` at z1, sharing the single blur/shadow pass with the frame ring and bar.
 
+**Drawer chrome fade (`DrawerBackground`):** follows the dock mode, per the shell-wide chrome fade model (canonical doc: [bar-panels.md](bar-panels.md) §1.3). Connected mode (`dock.mode = "connected"`) stays at local opacity `1` so the shared `shellBackground` layer applies the user fade once — its `bottomMargin: frameInset - 1` tuck deliberately overlaps the frame ring by 1px, and a local fade would double-blend that overlap into a dark seam. Float mode self-fades with `Theming.floatSurfaceOpacity`, keeping the user fade even when bezel is active.
+
 ---
 
 ## 2. Window Tracking & App Management (`MatusTaskbarService.qml`)
@@ -64,7 +66,7 @@ The Dock is driven by `Services/MatusTaskbarService.qml`, which interfaces with 
 
 Hovering over a running application icon in the dock summons a live window preview card:
 - **`DockPreview.qml`:** Anchors directly above the target app icon.
-- **`DockPreviewBackground.qml`:** Provides an M3 elevation card with drop shadow and rounded corners.
+- **`DockPreviewBackground.qml`:** Provides an M3 elevation card with drop shadow and rounded corners. Its chrome follows the dock, mirroring the popout contract (see [bar-popouts.md](bar-popouts.md) §2.3): `chromeColor = dockConnected ? Theming.connectedSurface : Theming.surface` and `chromeOpacity = (previewMode = "float" || !dockConnected) ? Theming.floatSurfaceOpacity : 1`. Connected-styled previews stay at local `1` so their connect bleeds composite opaquely under the single layer fade; float-styled previews self-fade and keep the user fade in bezel mode.
 - Displays window title, close button, and activation on click.
 
 ---

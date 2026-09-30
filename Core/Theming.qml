@@ -90,15 +90,20 @@ Item {
     // layer transparency like every other bar layer.
     readonly property color barGroupColor: resolveBarGroupColor(MatusConfig.bar.groupColor)
 
-    // Connected sillhoute MatusConcavedRect (waterdrop bar, connected drawer, connected
-    // popouts, connected dock previews). Bezel mode renders it as opaque black
-    // matching the screen bezel otherwise the themed surface.
-    readonly property color connectedSurface: MatusConfig.appearance.bezelMode ? "#000000" : surface
+    // --- Public API: Chrome Fade & Bezel ---
 
-    // Matching Item opacity for connected chrome — bezel mode ignores the user's
-    // base transparency so the silhouette stays an opaque bezel shadow. Kept as
-    // opacity (not color alpha) so Hyprland blur/ignore_alpha rules keep working.
-    readonly property real connectedSurfaceOpacity: MatusConfig.appearance.bezelMode ? 1 : MatusConfig.appearance.baseTransparency
+    // Chrome fade & bezel model — canonical doc: docs/architecture/bar-panels.md §1.3.
+    readonly property bool bezelActive: MatusConfig.appearance.bezelMode && (MatusConfig.bar.mode === "connected" || MatusConfig.dock.mode === "connected")
+
+    // Silhouette color of connected chrome — opaque black bezel when active.
+    readonly property color connectedSurface: bezelActive ? "#000000" : surface
+
+    // The ONE user fade for the connected silhouette, applied at the shellBackground
+    // layer (never per container — junction bleed double-blend). Item opacity, not
+    // color alpha, so Hyprland blur/ignore_alpha rules keep working. Detached chrome
+    // self-fades with floatSurfaceOpacity instead.
+    readonly property real connectedSurfaceOpacity: bezelActive ? 1 : MatusConfig.appearance.baseTransparency
+    readonly property real floatSurfaceOpacity: bezelActive ? MatusConfig.appearance.baseTransparency : 1
 
     // --- Public API: Typography ---
 

@@ -148,8 +148,10 @@ All raw JSON color keys from the internal palette file are exposed as `Theming.*
 *   `outline`, `outlineVariant`
 *   `error`, `errorOn`, `errorContainer`, `errorContainerOn`
 *   `scrim`, `shadow`, `background`, `backgroundOn`
-*   `connectedSurface` (config-derived, not matugen): Silhouette color of connected chrome (frame ring, waterdrop/hugging bar, connected drawer/popouts/dock previews). Bezel mode (`MatusConfig.appearance.bezelMode`) renders it as opaque `#000000` matching the screen bezel; otherwise the themed `surface`.
-*   `connectedSurfaceOpacity` (config-derived): Matching Item opacity for connected chrome — equals `baseTransparency`, forced to `1` in bezel mode so silhouettes stay opaque. Kept as Item opacity (not color alpha) so Hyprland blur/ignore_alpha rules keep working. Applied per chrome container in `ShellBackgrounds`/background files.
+*   `connectedSurface` (config-derived, not matugen): Silhouette color of connected chrome (frame ring, waterdrop/hugging bar, connected drawer/popouts/dock previews). Bezel mode renders it as opaque `#000000` matching the screen bezel; otherwise the themed `surface`.
+*   `bezelActive` (config-derived): `appearance.bezelMode` AND (bar mode connected OR dock mode connected). Bezel styling only applies to chrome whose parent is actually connected, so mixed setups (e.g. bezel on, float bar, connected-styled popout) keep parent-following opacity and color instead of a surprise opaque black card.
+*   `connectedSurfaceOpacity` (config-derived): Matching Item opacity for connected chrome — equals `baseTransparency`, forced to `1` when `bezelActive` so silhouettes stay opaque. Kept as Item opacity (not color alpha) so Hyprland blur/ignore_alpha rules keep working. Applied ONCE at the shared `shellBackground` layer in `ShellBackgrounds` so the connect bleeds between chrome pieces don't double-blend into dark junction seams.
+*   `floatSurfaceOpacity` (config-derived): Matching Item opacity for float/detached chrome (float/isolated bar, float drawer, float-styled popouts/dock previews) — `baseTransparency` when `bezelActive` (only the connected silhouette goes opaque), `1` otherwise because the shared `shellBackground` layer already applies the fade.
 
 ### 4.1 Fixed Opacities
 *   `opacityHover` (0.08): Mouse hover tint.

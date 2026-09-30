@@ -6,7 +6,7 @@ Agent Navigation Card:
 - Primary Surfaces: `matushell:shell` (BarContent at z2, BarBackground at z1)
 - Primary Code Locations: `Modules/Bar/BarContent.qml`, `Modules/Bar/BarBackground.qml`, `Modules/Bar/Components/`, `Modules/Bar/Widgets/`
 - Key Symbols: `BarContent`, `BarBackground`, `MatusBarGroup`, `MatusBarChrome`, `MatusBarPillWidget`, `MatusBarIconWidget`, `MatusBarSection`
-- Related Docs: docs/architecture/bar-popouts.md, docs/architecture/unified-shell.md, docs/ui/components.md
+- Related Docs: docs/architecture/bar-popouts.md, docs/architecture/unified-shell.md, docs/ui/components.md, docs/ui/advanced-masking.md
 - Relevant Skills: code-structure, frontend-design
 -->
 
@@ -37,6 +37,27 @@ The Status Bar renders its interactive widgets, hover hitboxes, and layout secti
 ### 1.2 Connected Mode (`bar.mode = "connected"`)
 - **Waterdrop (`bar.connectedShape = "waterdrop"`):** Centered pill flush with top screen bezel, blended into the bezel via concave flare fillets (`MatusConcavedRect`).
 - **Hugging (`bar.connectedShape = "hugging"`):** Full-width status bar merged into the top edge of the screen frame ring.
+
+### 1.3 Chrome Fade & Bezel Model (`BarBackground` + `Theming`)
+
+The connected bar, drawer, popouts, dock previews, and frame ring form **one visual silhouette** whose pieces deliberately overlap by 1–2px: the `MatusConcavedRect` connect bleeds (`connectTop` = 2px vertical, `connectLeft/Right` = 1px horizontal), the waterdrop fillets' `y: topThickness - 1` frame overlap, the drawer's `bottomMargin: frameInset - 1` tuck, and the popout's `connectTop` bleed onto the bar. Those overlaps are seamless **only if every piece composites at full local opacity inside the single `shellBackground` FBO and the user fade is applied exactly once to the whole layer**.
+
+| Chrome | Opacity binding | Why |
+| :--- | :--- | :--- |
+| `shellBackground` layer (`ShellBackgrounds.qml`) | `Theming.connectedSurfaceOpacity` | The ONE fade for the whole connected silhouette. |
+| `waterdropBarBgContainer`, `huggingBarBg` | *(none — local `1`)* | Their bleeds overlap the frame ring; a local fade would double-blend those pixels into dark 1px junction lines. |
+| `floatBarBg`, `isolatedBarBg` | `Theming.floatSurfaceOpacity` | Detached pieces with no bleeds — nothing ever overlaps them, so they self-fade. |
+
+> ### ⚠️ MANDATORY RULE: Never fade connected chrome containers individually
+> A translucent shape drawn over another translucent shape always double-blends (alpha `1-(1-α)²`), so per-container fades produce a darker 1–2px band at every junction (the PR #201 regression: the fade moved from the `shellBackground` layer onto each background container and every connection point grew a 1px dark line). Masks are unaffected by the layer-level fade: `ShaderEffectSource` captures local opacity, so children stay at local `1` and `MultiEffect` still cuts clean silhouettes. Full pattern: [advanced-masking.md](../ui/advanced-masking.md) Pattern 1, [gotchas.md](../constraints/gotchas.md) §7.
+
+**Bezel gating (`Theming.bezelActive`):** bezel styling requires the parent chain to actually be connected — `appearance.bezelMode && (bar.mode === "connected" || dock.mode === "connected")`. Without this gate, mixed setups (bezel on, float bar, connected-styled popout) rendered the popout as a surprise opaque black card instead of following its float parent. When `bezelActive` is false every token resolves to plain-mode values (`connectedSurface = surface`, `connectedSurfaceOpacity = baseTransparency`, `floatSurfaceOpacity = 1`), so the whole shell renders as one layer-faded silhouette regardless of the bezel preference.
+
+- `connectedSurface` (`#000000` when bezel is active, else `surface`): silhouette color of connected chrome.
+- `connectedSurfaceOpacity` (`1` when bezel is active, else `baseTransparency`): the single layer fade. Kept as Item opacity, not color alpha, so Hyprland `blur`/`ignore_alpha` rules keep working.
+- `floatSurfaceOpacity` (`baseTransparency` when bezel is active, else `1`): self-fade for detached chrome — it must stay user-faded in bezel mode while the connected silhouette goes opaque.
+
+**Residual caveat (accepted):** bezel active via the dock while the *bar* is float and a connected-styled popout hangs off it — the popout follows its float parent's translucency, and a faint junction band appears at the 2px overlap. Translucent-over-translucent overlap cannot composite seamlessly without restructuring both pieces into a shared fade subgroup; not worth it for one config.
 
 ---
 

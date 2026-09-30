@@ -27,13 +27,14 @@ Used by the unified shell background (`shellBackground` in `Modules/UnifiedShell
 1. **Draw all shapes fully opaque** (`Theming.surfaceContainer` / `Theming.surface`). Never `Theming.withAlpha` on the shapes themselves — semi-transparent edges destroy the anti-aliasing gradient when the FBO is later composited (see `gotchas.md`).
 2. **Group them under one `Item` with `layer.enabled: true`.** This flattens every child shape into a single FBO, eliminating double-blend seams at shared edges in one GPU pass.
 3. **Apply a shadow-only `MultiEffect` as `layer.effect`** — no `maskEnabled`, no `maskSource`. The flattened FBO's own alpha silhouette is what the shadow is cast from.
-4. **Apply the user fade per chrome container** — *not* one parent fade and *not* to the individual shapes. Each hosted background that owns visuals (`frameFill`, bar/drawer/popout/dock-preview backgrounds) binds its own `opacity` (`Theming.connectedSurfaceOpacity`, which resolves to `baseTransparency`, or `1` in bezel mode), while the shapes inside stay fully opaque. Each container's layer still captures 1.0-alpha shapes, so masks and shadows stay clean. Bezel mode is why the fade must be per container: connected chrome goes opaque inside the FBO while float chrome keeps the user fade. (Known cost: ~1px denser alpha where containers overlap at junctions when `baseTransparency` < 1.)
+4. **Apply the connected-chrome user fade once at the group `Item`** (`shellBackground` binds `opacity: Theming.connectedSurfaceOpacity`, which resolves to `baseTransparency`, or `1` in bezel mode) — *not* per chrome container and *not* to the individual shapes. The shapes and their hosted backgrounds (`frameFill`, bar/drawer/popout/dock-preview backgrounds) stay at local opacity `1`, so every layer still captures 1.0-alpha shapes and masks/shadows stay clean, and the deliberate 1–2px connect bleeds between chrome pieces composite opaquely inside the FBO instead of double-blending into dark 1px junction seams. Float/detached chrome (float/isolated bar, float drawer, float-styled popouts/previews) is not part of that single silhouette and self-fades with `Theming.floatSurfaceOpacity` (user fade, kept in bezel mode while connected chrome goes opaque).
 
 ```qml
 Item {
     id: shellBackground
 
-    // No parent opacity — each hosted background applies the user fade itself (step 4)
+    // One fade for the whole connected silhouette (step 4) — never per hosted background
+    opacity: Theming.connectedSurfaceOpacity
     anchors.fill: parent
     layer.enabled: true
     layer.smooth: true
@@ -47,8 +48,9 @@ Item {
     }
 
     // Opaque shapes only — the frame ring fill, bar backgrounds, dock body, MatusConcavedRect shapes, RoundCorner swoops.
-    Rectangle { color: Theming.surfaceContainer; opacity: Theming.connectedSurfaceOpacity; /* ... */ }
-    MatusConcavedRect { color: Theming.surface; opacity: MatusConfig.appearance.baseTransparency; /* ... */ }
+    // (Float/detached chrome outside this group self-fades with Theming.floatSurfaceOpacity.)
+    Rectangle { color: Theming.surfaceContainer; /* ... */ }
+    MatusConcavedRect { color: Theming.surface; /* ... */ }
 }
 ```
 
