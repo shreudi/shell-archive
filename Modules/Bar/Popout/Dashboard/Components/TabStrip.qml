@@ -198,7 +198,7 @@ Item {
                         MatusIcon {
                             anchors.centerIn: parent
                             text: tabItem.modelData.icon
-                            color: tabItem.isActive ? Theming.primaryOn : (tabItem.isHovered ? Theming.surfaceOn : Theming.surfaceVariantOn)
+                            color: tabItem.isActive ? Theming.primaryOn : (tabItem.isHovered ? Theming.surfaceOn : Theming.primaryContainerOn)
                             font.pixelSize: Theming.iconSizeSm
 
                             Behavior on color {

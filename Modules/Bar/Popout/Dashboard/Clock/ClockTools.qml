@@ -20,7 +20,7 @@ Item {
     property int currentTab: 0
 
     // --- Layout & Geometry ---
-    implicitWidth: Math.round(430 * Theming.paddingMultiplier)
+    implicitWidth: Math.round(480 * Theming.paddingMultiplier)
     implicitHeight: Math.round(400 * Theming.paddingMultiplier)
 
     ColumnLayout {

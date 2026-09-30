@@ -237,6 +237,7 @@ Item {
                 customBgColor: MatusPomodoroService.active ? (MatusPomodoroService.mode === 0 ? Theming.primary : Theming.tertiary) : Theming.secondaryContainer
                 customHover: MatusPomodoroService.mode === 0 ? Theming.primary : Theming.tertiary
                 customIcon: MatusPomodoroService.mode === 0 ? Theming.primaryOn : Theming.tertiaryOn
+                iconColor: MatusPomodoroService.active ? (MatusPomodoroService.mode === 0 ? Theming.primaryOn : Theming.tertiaryOn) : Theming.secondaryContainerOn
                 z: 2
                 onClicked: {
                     if (MatusPomodoroService.active)

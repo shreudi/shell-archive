@@ -26,6 +26,8 @@ Item {
     readonly property bool barConnected: MatusConfig.bar.mode === "connected"
     readonly property color chromeColor: root.barConnected ? Theming.connectedSurface : Theming.surface
     readonly property real chromeOpacity: root.barConnected && Theming.bezelActive ? 1 : MatusConfig.appearance.baseTransparency
+    readonly property int deckY: root.topRowHeight + Theming.spacingMd
+    readonly property int tabX: root.leftColWidth + Theming.spacingMd
 
     layer.enabled: root.isOpen && root.hasArt
     layer.smooth: true
@@ -47,14 +49,14 @@ Item {
 
         CardRect {
             x: 0
-            y: root.topRowHeight + Theming.spacingMd
+            y: root.deckY
             width: root.leftColWidth
             height: root.bottomRowHeight
             color: "black"
         }
 
         CardRect {
-            x: root.leftColWidth + Theming.spacingMd
+            x: root.tabX
             y: 0
             width: root.rightColWidth
             height: root.cardHeight
@@ -66,13 +68,13 @@ Item {
     // card paints itself)
     CardRect {
         x: 0
-        y: root.topRowHeight + Theming.spacingMd
+        y: root.deckY
         width: root.leftColWidth
         height: root.bottomRowHeight
     }
 
     CardRect {
-        x: root.leftColWidth + Theming.spacingMd
+        x: root.tabX
         y: 0
         width: root.rightColWidth
         height: root.cardHeight

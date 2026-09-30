@@ -22,8 +22,8 @@ GLSL fragment shaders (`frag/*.frag`) are compiled to Qt shader binaries (`qsb/*
 | `waveslider.frag` | `Components/Sliders/MatusWaveSlider.qml` | Single-pass GPU wave seek track with flatten-on-pause |
 | `liquidshape.frag` | `Modules/Bar/Popout/SystemMonitor/Components/LiquidShape.qml` | Liquid fill inside an M3 shape (mask texture) |
 | `wavegauge.frag` | `Modules/Bar/Popout/PowerProfile/Components/WaveBatteryGauge.qml` | Battery wave fill inside a rounded rect |
-| `spokehalo.frag` | `Modules/Bar/Popout/Dashboard/VinylDisc.qml` | Audio-reactive radial spoke halo |
-| `discart.frag` | `Modules/Bar/Popout/Dashboard/VinylDisc.qml` | Circular album art crop |
+| `spokehalo.frag` | `Modules/Bar/Popout/Dashboard/Components/VinylDisc.qml` | Audio-reactive radial spoke halo |
+| `discart.frag` | `Modules/Bar/Popout/Dashboard/Components/VinylDisc.qml` | Circular album art crop |
 | `wavydivider.frag` | `Components/Visual/MatusWavyDivider.qml` | Flowing sinusoidal divider line (animated SDF wave) |
 | `wavyprogress.frag` | `Components/Visual/MatusCircularProgress.qml` (`Type.Wavy`) | Wavy circular progress ring (SDF arc, sine-modulated radius) |
 

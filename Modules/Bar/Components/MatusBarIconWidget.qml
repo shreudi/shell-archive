@@ -32,7 +32,7 @@ MatusIconButton {
     bottomLeftRadius: root.slotStartRadius
     topRightRadius: root.slotEndRadius
     bottomRightRadius: root.slotEndRadius
-    customBgColor: Theming.withAlpha(Theming.primary, 0.15)
+    customBgColor: root.active ? Theming.primary : Theming.withAlpha(Theming.primary, 0.15)
     customHover: Theming.primary
     customIcon: Theming.primaryOn
     customRipple: Theming.primaryOn
