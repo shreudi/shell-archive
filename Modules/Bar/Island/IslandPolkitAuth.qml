@@ -125,11 +125,12 @@ Item {
         }
 
         RowLayout {
-            Layout.alignment: Qt.AlignRight
+            Layout.fillWidth: true
             Layout.topMargin: Theming.spacingSm
             spacing: Theming.spacingSm
 
             MatusButton {
+                Layout.fillWidth: true
                 text: "Cancel"
                 size: MatusButton.Size.S
                 textAlignment: Text.AlignHCenter
@@ -141,6 +142,7 @@ Item {
             }
 
             MatusButton {
+                Layout.fillWidth: true
                 text: "Authenticate"
                 enabled: inputField.text.length > 0 && MatusPolkitService.activeFlow && MatusPolkitService.activeFlow.isResponseRequired
                 customColor: Theming.primary
