@@ -9,7 +9,7 @@ import qs.Modules.Bar.Popout.Dashboard.Music
 
 // Full-height tab showcase card for Dashboard Music view: hosts the
 // cross-fading active tab (Visualiser / Lyrics / Settings) below the
-// MusicTabs strip that lives outside this card.
+// shared TabStrip that lives outside this card.
 ClippingRectangle {
     id: root
 

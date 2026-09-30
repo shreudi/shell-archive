@@ -99,7 +99,7 @@ Item {
         anchors.fill: parent
         anchors.leftMargin: Theming.panelPadding
         anchors.rightMargin: Theming.panelPadding
-        anchors.topMargin: Theming.spacingXs
+        anchors.topMargin: Theming.panelPadding
         anchors.bottomMargin: Theming.panelPadding
         spacing: Theming.spacingSm
         visible: !root.isRunningOrPaused
@@ -118,7 +118,7 @@ Item {
         // Quick Preset Chips
         RowLayout {
             Layout.alignment: Qt.AlignHCenter
-            spacing: Theming.spacingSm
+            spacing: Theming.spacing
 
             Repeater {
                 model: [
@@ -150,6 +150,7 @@ Item {
                     size: MatusButton.Size.S
                     showIcon: false
                     text: modelData.label
+                    textAlignment: Text.AlignHCenter
                     onClicked: root.setPreset(modelData.sec)
                 }
             }
@@ -189,6 +190,7 @@ Item {
                     iconName: modelData === "DEL" ? "backspace" : ""
                     showText: modelData !== "DEL"
                     text: modelData !== "DEL" ? modelData : ""
+                    textAlignment: Text.AlignHCenter
                     Layout.preferredWidth: Math.round(86 * Theming.paddingMultiplier)
                     Layout.preferredHeight: Math.round(38 * Theming.paddingMultiplier)
                     onClicked: {
@@ -199,6 +201,11 @@ Item {
                     }
                 }
             }
+        }
+
+        // Keep the start action pinned to the card's bottom edge
+        Item {
+            Layout.fillHeight: true
         }
 
         // Start Button
@@ -231,7 +238,7 @@ Item {
         anchors.fill: parent
         anchors.leftMargin: Theming.panelPadding
         anchors.rightMargin: Theming.panelPadding
-        anchors.topMargin: Theming.spacingXs
+        anchors.topMargin: Theming.panelPadding
         anchors.bottomMargin: Theming.panelPadding
         spacing: Theming.spacingMd
         visible: root.isRunningOrPaused

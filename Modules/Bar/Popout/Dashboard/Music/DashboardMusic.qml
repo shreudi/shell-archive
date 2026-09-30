@@ -4,6 +4,8 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
+import qs.Components.Shapes
+import qs.Modules.Bar.Popout.Dashboard.Components
 import qs.Modules.Bar.Popout.Dashboard.Music
 
 // Full Music dashboard view:
@@ -93,13 +95,30 @@ Item {
                 activeTab: root.activeTab
             }
 
-            MusicTabs {
+            TabStrip {
                 id: tabs
 
                 Layout.fillWidth: true
                 isOpen: root.isOpen
                 activeTab: root.activeTab
                 onTabSelected: tab => root.activeTab = tab
+                tabs: [
+                    {
+                        "icon": "graphic_eq",
+                        "title": "Visualiser",
+                        "shape": MaterialShape.Shape.Cookie4Sided
+                    },
+                    {
+                        "icon": "lyrics",
+                        "title": "Lyrics",
+                        "shape": MaterialShape.Shape.Cookie6Sided
+                    },
+                    {
+                        "icon": "settings",
+                        "title": "Settings",
+                        "shape": MaterialShape.Shape.Gem
+                    }
+                ]
             }
         }
     }
