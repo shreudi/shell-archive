@@ -237,6 +237,19 @@ Item {
         color: Theming.primaryContainer
         implicitHeight: controlsCol.implicitHeight + Theming.panelPadding * 2
 
+        transform: Translate {
+            id: controlSlide
+        }
+
+        RevealAnim {
+            target: controlsCard
+            trigger: root.isOpen
+            slide: controlSlide
+            vertical: true
+            offset: Math.round(18 * Theming.paddingMultiplier)
+            delayBase: 40
+        }
+
         ColumnLayout {
             id: controlsCol
 
