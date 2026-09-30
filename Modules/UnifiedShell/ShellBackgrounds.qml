@@ -6,6 +6,7 @@ import Quickshell.Hyprland
 import qs.Core
 import qs.Modules.Bar
 import qs.Modules.Drawers
+import qs.Modules.Bar.Island
 import qs.Modules.Bar.Popout
 
 // The whole unified shell backgrounds, renders the bar, drawers, popup and frame shape.
@@ -157,7 +158,13 @@ Item {
             topThickness: root.topThickness
         }
 
-        // === 3. Drawer Background ===
+        // === 3. Island Background ===
+        IslandBackground {
+            bar: root.bar
+            topThickness: root.topThickness
+        }
+
+        // === 4. Drawer Background ===
         DrawerBackground {
             id: drawerBg
 

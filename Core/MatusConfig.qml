@@ -131,6 +131,7 @@ Item {
                 property int groupNoneSpacing: 4
                 property string mode: "float"
                 property string floatStyle: "free"
+                property string islandStyle: "pill"
                 property string connectedShape: "hugging"
                 property int connectedFrameThickness: 2
                 property string autoHide: "smart"

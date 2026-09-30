@@ -20,6 +20,12 @@ RowLayout {
     readonly property int topRowHeight: Math.round(160 * Theming.paddingMultiplier)
     readonly property int bottomRowHeight: Math.round(160 * Theming.paddingMultiplier)
 
+    // --- Public API ---
+    signal clockClicked
+    signal weatherClicked
+    signal musicClicked
+    signal notesClicked
+
     implicitWidth: Theming.spacingMd * 2 + wideCardMinWidth + narrowCardWidth + calendar.implicitWidth + Theming.panelPadding * 2
     implicitHeight: topRowHeight + Theming.spacingMd + bottomRowHeight
 
@@ -50,6 +56,13 @@ RowLayout {
                     isOpen: root.isOpen
 
                     anchors.fill: parent
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.clockClicked()
                 }
             }
 
@@ -89,6 +102,13 @@ RowLayout {
 
                     anchors.fill: parent
                 }
+
+                MouseArea {
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.musicClicked()
+                }
             }
 
             Rectangle {
@@ -104,6 +124,13 @@ RowLayout {
                     isOpen: root.isOpen
 
                     anchors.fill: parent
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.weatherClicked()
                 }
             }
         }
@@ -124,6 +151,18 @@ RowLayout {
 
             anchors.fill: parent
             anchors.margins: Theming.panelPadding
+
+            onDayClicked: function (day) {
+                root.notesClicked();
+            }
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            z: -1
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.notesClicked()
         }
     }
 }

@@ -227,17 +227,41 @@ Column {
         iconName: "crop_square"
         title: "Bar shape"
         active: true
-        subtitle: MatusConfig.bar.mode === "connected" ? "Connected to screen frame" : "Floating pill"
+        subtitle: MatusConfig.bar.mode === "connected" ? "Connected to screen frame" : (MatusConfig.bar.mode === "island" || MatusConfig.bar.mode === "dynamic_island") ? "Dynamic morphing island pill" : "Floating pill"
 
         rightChildren: [
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Float", "Connected"]
-                currentIndex: MatusConfig.bar.mode === "connected" ? 1 : 0
+                model: ["Float", "Connected", "Dynamic Island"]
+                currentIndex: MatusConfig.bar.mode === "connected" ? 1 : (MatusConfig.bar.mode === "island" || MatusConfig.bar.mode === "dynamic_island") ? 2 : 0
                 onSelected: function (index) {
-                    const mode = index === 0 ? "float" : "connected";
+                    const mode = index === 0 ? "float" : index === 1 ? "connected" : "island";
                     MatusConfig.bar.mode = mode;
                     MatusLogger.log("Set", "Bar mode: " + mode);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.bar.mode === "island" || MatusConfig.bar.mode === "dynamic_island"
+        first: false
+        last: false
+        interactive: false
+        iconName: "category"
+        title: "Island style"
+        active: true
+        subtitle: MatusConfig.bar.islandStyle === "notch" ? "Flush with top screen bezel notch" : "Floating dynamic island pill"
+
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["Pill", "Notch"]
+                currentIndex: MatusConfig.bar.islandStyle === "notch" ? 1 : 0
+                onSelected: function (index) {
+                    const style = index === 0 ? "pill" : "notch";
+                    MatusConfig.bar.islandStyle = style;
+                    MatusLogger.log("Set", "Bar island style: " + style);
                 }
             }
         ]
@@ -376,7 +400,7 @@ Column {
     MatusStepperRow {
         id: barTopMarginStepper
 
-        visible: MatusConfig.bar.mode === "float"
+        visible: MatusConfig.bar.mode === "float" || (MatusConfig.bar.mode === "island" && MatusConfig.bar.islandStyle !== "notch")
         first: false
         last: false
         title: "Top margin"
@@ -396,7 +420,7 @@ Column {
     MatusStepperRow {
         id: barSideMarginStepper
 
-        visible: MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated"
+        visible: (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") || MatusConfig.bar.mode === "island" || MatusConfig.bar.mode === "dynamic_island"
         first: false
         last: false
         title: "Side margin"
@@ -416,7 +440,7 @@ Column {
     MatusStepperRow {
         id: barBottomMarginStepper
 
-        visible: MatusConfig.bar.mode === "float"
+        visible: MatusConfig.bar.mode === "float" || (MatusConfig.bar.mode === "island" && MatusConfig.bar.islandStyle !== "notch")
         first: false
         last: false
         title: "Bottom margin"
@@ -464,15 +488,15 @@ Column {
         interactive: false
         iconName: "splitscreen"
         title: "Widget popout mode"
-        active: !(MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated")
-        subtitle: (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") ? "Floating (Connected Popout Mode is unavailable in floating isolated)" : (MatusConfig.appearance.popoutMode === "connected" ? "Popouts emerge from the bar edge" : "Popouts float below the bar")
+        active: !(MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") && !(MatusConfig.bar.mode === "island" || MatusConfig.bar.mode === "dynamic_island")
+        subtitle: (MatusConfig.bar.mode === "island" || MatusConfig.bar.mode === "dynamic_island") ? "Floating (Connected Popout Mode is unavailable in Dynamic Island)" : (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") ? "Floating (Connected Popout Mode is unavailable in floating isolated)" : (MatusConfig.appearance.popoutMode === "connected" ? "Popouts emerge from the bar edge" : "Popouts float below the bar")
 
         rightChildren: [
             MatusConnectedButton {
-                enabled: !(MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated")
+                enabled: !(MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") && !(MatusConfig.bar.mode === "island" || MatusConfig.bar.mode === "dynamic_island")
                 mode: MatusConnectedButton.Mode.TextOnly
-                model: (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") ? ["Float"] : ["Float", "Connected"]
-                currentIndex: (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") ? 0 : (MatusConfig.appearance.popoutMode === "connected" ? 1 : 0)
+                model: ((MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") || MatusConfig.bar.mode === "island" || MatusConfig.bar.mode === "dynamic_island") ? ["Float"] : ["Float", "Connected"]
+                currentIndex: ((MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") || MatusConfig.bar.mode === "island" || MatusConfig.bar.mode === "dynamic_island") ? 0 : (MatusConfig.appearance.popoutMode === "connected" ? 1 : 0)
                 onSelected: function (index) {
                     MatusConfig.appearance.popoutMode = index === 1 ? "connected" : "float";
                     MatusLogger.log("Set", "Popout mode: " + MatusConfig.appearance.popoutMode);

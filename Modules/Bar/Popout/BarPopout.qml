@@ -26,7 +26,7 @@ Item {
     readonly property bool isRight: root.anchorWidget === null && anchorSection === "right"
     readonly property bool isLeft: root.anchorWidget === null && anchorSection === "left"
     readonly property bool isMiddle: root.anchorWidget !== null || anchorSection === "middle"
-    readonly property bool isConnected: connectedMode && !(bar && bar.isFloatIsolated)
+    readonly property bool isConnected: connectedMode && !(bar && (bar.isFloatIsolated || bar.isIsland))
     readonly property int roundedCornerRadius: Theming.bulgeSize
     readonly property bool doubleRoundedCorners: root.isConnected && (root.anchorWidget !== null || root.isMiddle || (bar && !bar.isHugging))
     readonly property int connectionPadding: isConnected ? (doubleRoundedCorners ? root.roundedCornerRadius * 2 : root.roundedCornerRadius) : 0
@@ -103,7 +103,7 @@ Item {
         // - Isolated float: panels align with the section islands
         // - Float free and waterdrop: the bar is centered, and the popout is centered abit to the left/right
         // to give more space as they now have two rounded corners next to the ClippingRectangle
-        const isIsolated = bar.isFloatIsolated;
+        const isIsolated = bar.isFloatIsolated || bar.isIsland;
         const barLeft = !bar.isHugging ? ((bar.width - bar.barWidth) / 2) : bar.frameInset;
         const sideMargin = isIsolated ? (bar.frameInset + bar.islandSideMargin) : (barLeft + Theming.barPadding);
         const safeFloatMargin = isIsolated ? (bar.frameInset + bar.islandSideMargin + MatusConfig.bar.floatRadius) : (barLeft + (bar.isWaterdrop ? bar.contentHeight / 2 : MatusConfig.bar.floatRadius));

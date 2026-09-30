@@ -1,0 +1,247 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Hyprland
+import qs.Core
+import qs.Components.Animations
+import qs.Modules.Bar.Popout.Dashboard
+
+// Dynamic Island component for the Status Bar:
+// Rest state presents dynamic text-based widgets (OSD / Media / Clock).
+// Hovering or clicking expands/morphs the island into the Dashboard panel.
+Item {
+    id: root
+
+    // --- Public API ---
+    property var bar: null
+    property bool expanded: false
+
+    // --- Local State ---
+    property bool popupRegistered: false
+    readonly property bool isHomeView: dashboardContent ? dashboardContent.activeIndex === 0 : true
+    readonly property bool isHovered: islandHoverHandler.hovered || (expanded && contentHoverHandler.hovered)
+
+    // --- Layout & Geometry ---
+    readonly property real compactHeight: root.bar ? (root.bar.isIslandNotch ? root.bar.contentHeight : Theming.barHeight) : Theming.barHeight
+    readonly property real compactWidth: Math.max(Math.round(180 * Theming.paddingMultiplier), restState.implicitWidth)
+    readonly property real expandedWidth: dashboardContent.implicitWidth + Theming.panelPadding * 2
+    readonly property real expandedHeight: Math.min(dashboardContent.implicitHeight + Theming.panelPadding * 2, root.bar && root.bar.screen ? Math.max(300, root.bar.screen.height - 80) : 480)
+    readonly property real targetWidth: expanded ? expandedWidth : compactWidth
+    readonly property real targetHeight: expanded ? expandedHeight : compactHeight
+    readonly property real currentWidth: expanded ? expandedWidth : compactWidth
+    readonly property real currentHeight: expanded ? expandedHeight : compactHeight
+
+    // --- Functions ---
+    function registerPopup() {
+        if (!popupRegistered) {
+            popupRegistered = true;
+            MatusOverlays.activePopups++;
+        }
+    }
+
+    function unregisterPopup() {
+        if (popupRegistered) {
+            popupRegistered = false;
+            MatusOverlays.activePopups = Math.max(0, MatusOverlays.activePopups - 1);
+        }
+    }
+
+    function open() {
+        registerPopup();
+        openTimer.stop();
+        closeTimer.stop();
+        expanded = true;
+    }
+
+    function close() {
+        unregisterPopup();
+        openTimer.stop();
+        closeTimer.stop();
+        expanded = false;
+        dashboardContent.closeSession();
+    }
+
+    function toggle() {
+        if (expanded)
+            root.close();
+        else
+            root.open();
+    }
+
+    function toggleWithView(viewIndexOrName) {
+        const targetView = viewIndexOrName || "home";
+        const viewMap = {
+            "home": 0,
+            "weather": 1,
+            "music": 2,
+            "clock": 3,
+            "notes": 4
+        };
+        const idx = typeof targetView === "number" ? targetView : (viewMap[targetView] ?? 0);
+
+        if (expanded) {
+            if (dashboardContent.activeIndex === idx) {
+                root.close();
+            } else {
+                dashboardContent.selectView(idx);
+            }
+        } else {
+            root.open();
+            dashboardContent.selectView(idx);
+        }
+    }
+
+    width: currentWidth
+    height: currentHeight
+
+    onExpandedChanged: {
+        if (expanded) {
+            Qt.callLater(() => {
+                focusCatcher.forceActiveFocus();
+            });
+        }
+    }
+
+    onIsHoveredChanged: {
+        if (isHovered) {
+            closeTimer.stop();
+            if (!expanded)
+                openTimer.restart();
+        } else {
+            openTimer.stop();
+            // Only auto-close on hover out when in Home view (sub-views stay open until Esc or click-outside)
+            if (expanded && root.isHomeView)
+                closeTimer.restart();
+        }
+    }
+
+    Component.onDestruction: unregisterPopup()
+
+    Behavior on width {
+        MatusAnim {
+            type: MatusAnim.SlowEffects
+        }
+    }
+
+    Behavior on height {
+        MatusAnim {
+            type: MatusAnim.DefaultSpatial
+        }
+    }
+
+    // Hover delay timers
+    Timer {
+        id: openTimer
+
+        interval: 150
+        onTriggered: root.open()
+    }
+
+    Timer {
+        id: closeTimer
+
+        interval: 250
+        onTriggered: {
+            if (!root.isHovered && root.isHomeView)
+                root.close();
+        }
+    }
+
+    // External Dashboard trigger listener
+    Connections {
+        function onToggleDashboard(view, anchorWidget) {
+            if (root.bar && root.bar.isIsland)
+                root.toggleWithView(view || "home");
+        }
+
+        target: MatusOverlays
+    }
+
+    // Input focus grabber: routes compositor keyboard focus to the island on open
+    HyprlandFocusGrab {
+        active: root.expanded
+        windows: (root.bar && root.bar.shellPanel) ? [root.bar.shellPanel] : []
+        onCleared: {
+            if (root.expanded)
+                root.close();
+        }
+    }
+
+    // Clipped viewport container: keeps content within the morphing silhouette
+    Item {
+        id: islandViewport
+
+        anchors.fill: parent
+        clip: true
+
+        HoverHandler {
+            id: contentHoverHandler
+        }
+
+        // Focus and Escape key catcher
+        Item {
+            id: focusCatcher
+
+            anchors.fill: parent
+            focus: root.expanded
+
+            Keys.onEscapePressed: event => {
+                root.close();
+                event.accepted = true;
+            }
+        }
+
+        // Rest state pill: dynamic text widgets
+        IslandRestState {
+            id: restState
+
+            anchors.top: parent.top
+            anchors.horizontalCenter: parent.horizontalCenter
+            height: root.compactHeight
+            isHovered: root.isHovered
+            expanded: root.expanded
+            opacity: root.expanded ? 0 : 1
+            visible: opacity > 0.01
+
+            HoverHandler {
+                id: islandHoverHandler
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.toggle()
+            }
+
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+        }
+
+        // Expanded state: Dashboard content
+        DashboardContent {
+            id: dashboardContent
+
+            anchors.fill: parent
+            anchors.margins: Theming.panelPadding
+            isOpen: root.expanded
+            bar: root.bar
+            showNav: false
+            opacity: root.expanded ? 1 : 0
+            visible: opacity > 0.01
+
+            onFocusRequested: root.close()
+
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+        }
+    }
+}

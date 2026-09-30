@@ -196,6 +196,9 @@ Item {
         }
 
         function onToggleDashboard(view, anchorWidget) {
+            if (root.bar && root.bar.isIsland)
+                return;
+
             dashboardLoader.toggleAs("toggleWithView", [view || "home", anchorWidget || null]);
         }
 

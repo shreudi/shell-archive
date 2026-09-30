@@ -24,6 +24,7 @@ RowLayout {
     // --- Public API ---
     property bool isOpen: false
     property var bar: null
+    property bool showNav: true
 
     // --- Local State ---
     property int activeIndex: 0
@@ -52,6 +53,7 @@ RowLayout {
 
     // Vertical navigation rail
     DashboardNav {
+        visible: root.showNav
         activeIndex: root.activeIndex
         onNavigate: index => root.selectView(index)
         Layout.alignment: Qt.AlignVCenter
@@ -72,6 +74,11 @@ RowLayout {
             height: implicitHeight
             opacity: root.activeIndex === 0 ? 1 : 0
             visible: opacity > 0.01
+
+            onClockClicked: root.selectView(3)
+            onWeatherClicked: root.selectView(1)
+            onMusicClicked: root.selectView(2)
+            onNotesClicked: root.selectView(4)
 
             Behavior on opacity {
                 ViewFade {}

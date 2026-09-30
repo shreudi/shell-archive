@@ -22,11 +22,15 @@ Item {
     property string textOsdText: ""
     property bool capslockOn: false
     property bool numlockOn: true
+    readonly property bool isIslandMode: MatusConfig.bar.mode === "island" || MatusConfig.bar.mode === "dynamic_island"
     // Suppresses reactive OSD during startup while services read initial values.
     // Prevents OSD from firing when Pipewire/backlight report initial state.
     property bool suppressOsd: true
 
     function showOsd(icon, value, muted) {
+        if (root.isIslandMode)
+            return;
+
         root.osdIcon = icon;
         root.osdValue = value;
         root.osdMuted = muted;
@@ -38,6 +42,9 @@ Item {
     }
 
     function showTextOsd(icon, text) {
+        if (root.isIslandMode)
+            return;
+
         root.textOsdIcon = icon;
         root.textOsdText = text;
         root.shouldShowText = true;
