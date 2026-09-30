@@ -74,10 +74,9 @@ Item {
 
                 text: MatusWeatherService.location !== "" ? MatusWeatherService.location : "Local"
                 color: Theming.primaryContainerOn
-                size: Theming.fontSizeLarger
+                size: Theming.fontSizeHuge
                 weight: MatusText.Weight.DemiBold
                 elide: Text.ElideRight
-                Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)
 
                 transform: Translate {
                     id: locTranslate
