@@ -27,7 +27,7 @@ Item {
     readonly property var player: MatusMprisService.activePlayer
     readonly property bool barConnected: MatusConfig.bar.mode === "connected"
     readonly property color chromeColor: root.barConnected ? Theming.connectedSurface : Theming.surface
-    readonly property real chromeOpacity: root.barConnected ? Theming.connectedSurfaceOpacity : MatusConfig.appearance.baseTransparency
+    readonly property real chromeOpacity: root.barConnected && Theming.bezelActive ? 1 : MatusConfig.appearance.baseTransparency
 
     signal closeFinished
 

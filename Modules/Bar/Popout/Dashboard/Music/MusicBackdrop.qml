@@ -25,7 +25,7 @@ Item {
     readonly property bool hasArt: root.artUrl.length > 0
     readonly property bool barConnected: MatusConfig.bar.mode === "connected"
     readonly property color chromeColor: root.barConnected ? Theming.connectedSurface : Theming.surface
-    readonly property real chromeOpacity: root.barConnected ? Theming.connectedSurfaceOpacity : MatusConfig.appearance.baseTransparency
+    readonly property real chromeOpacity: root.barConnected && Theming.bezelActive ? 1 : MatusConfig.appearance.baseTransparency
 
     layer.enabled: root.isOpen && root.hasArt
     layer.smooth: true
