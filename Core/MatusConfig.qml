@@ -132,6 +132,10 @@ Item {
                 property string mode: "float"
                 property string floatStyle: "free"
                 property string islandStyle: "pill"
+                // Island mode covers the current "island" spelling plus the legacy
+                // "dynamic_island" alias found in hand-edited configs. All consumers
+                // must read this — never compare raw mode strings.
+                readonly property bool isIsland: mode === "island" || mode === "dynamic_island"
                 property string connectedShape: "hugging"
                 property int connectedFrameThickness: 2
                 property string autoHide: "smart"

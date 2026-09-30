@@ -26,10 +26,10 @@ Item {
     readonly property alias rightHitbox: rightIslandHitbox
     readonly property alias islandHitbox: dynamicIslandHitbox
     readonly property alias islandOutsideHitbox: islandOutsideClickCatcher
-    readonly property alias dynamicIsland: dynamicIsland
+    readonly property alias dynamicIsland: dynamicIslandLoader.item
 
     // --- Layout & Geometry ---
-    readonly property bool isIsland: MatusConfig.bar.mode === "island" || MatusConfig.bar.mode === "dynamic_island"
+    readonly property bool isIsland: MatusConfig.bar.isIsland
     readonly property bool isIslandPill: isIsland && MatusConfig.bar.islandStyle !== "notch"
     readonly property bool isIslandNotch: isIsland && MatusConfig.bar.islandStyle === "notch"
     readonly property real topPad: (MatusConfig.bar.mode === "float" || isIslandPill) ? MatusConfig.bar.floatTopMargin : 0
@@ -341,19 +341,26 @@ Item {
         }
     }
 
-    // Dynamic Island: standalone surface element uncoupled from the middle bar section
-    DynamicIsland {
-        id: dynamicIsland
+    // Dynamic Island: standalone surface element uncoupled from the middle bar section.
+    // Loader-gated: the island subtree (dashboard grid, service Connections, shadow
+    // layer) must not construct in float/connected modes where it can never show.
+    Loader {
+        id: dynamicIslandLoader
 
-        bar: root
-        visible: root.isIsland
+        active: root.isIsland
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         anchors.topMargin: root.isIslandNotch ? 0 : (root.topPad + Math.floor(Theming.barPadding / 2))
         z: 10
 
-        transform: Translate {
-            y: root.revealTranslateY
+        sourceComponent: DynamicIsland {
+            bar: root
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.top: parent.top
+
+            transform: Translate {
+                y: root.revealTranslateY
+            }
         }
     }
 

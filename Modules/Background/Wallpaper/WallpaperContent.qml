@@ -68,7 +68,7 @@ Variants {
         // Follows the overlay's logical open state, not the registry slot (which
         // survives until finishSlide() for the close animation) — isOpen flips at
         // close-start so the settle runs while the panel slides away.
-        readonly property bool parallaxOverlayEngaged: MatusOverlays.activeOverlay !== null && MatusOverlays.activeOverlay.isOpen
+        readonly property bool parallaxOverlayEngaged: MatusOverlays.activeOverlay !== null && MatusOverlays.activeOverlay.isOpen === true
 
         // Depth rule: wallpaper shifts opposite to the panel's entry edge — right
         // popout +X, left -X, middle +Y, launcher -Y — from the centered 0.5 Y

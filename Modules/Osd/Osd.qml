@@ -22,7 +22,7 @@ Item {
     property string textOsdText: ""
     property bool capslockOn: false
     property bool numlockOn: true
-    readonly property bool isIslandMode: MatusConfig.bar.mode === "island" || MatusConfig.bar.mode === "dynamic_island"
+    readonly property bool isIslandMode: MatusConfig.bar.isIsland
     // Suppresses reactive OSD during startup while services read initial values.
     // Prevents OSD from firing when Pipewire/backlight report initial state.
     property bool suppressOsd: true
@@ -101,7 +101,7 @@ Item {
     // See docs/system-integration.md section 5.8 for the full OSD architecture.
     Connections {
         function onOutputVolumeChanged() {
-            if (MatusAudioService._osdSuppressed)
+            if (MatusAudioService.osdSuppressed)
                 return;
 
             root.showOsd("volume_up", MatusAudioService.outputVolume, MatusAudioService.outputMuted);
@@ -109,7 +109,7 @@ Item {
         }
 
         function onOutputMutedChanged() {
-            if (MatusAudioService._osdSuppressed)
+            if (MatusAudioService.osdSuppressed)
                 return;
 
             root.showOsd("volume_up", MatusAudioService.outputVolume, MatusAudioService.outputMuted);
@@ -126,7 +126,7 @@ Item {
     // calls suppressOsd().
     Connections {
         function onBrightnessChanged() {
-            if (MatusDisplayService._osdSuppressed)
+            if (MatusDisplayService.osdSuppressed)
                 return;
 
             root.showOsd("brightness_high", MatusDisplayService.brightness, false);

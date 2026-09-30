@@ -12,7 +12,12 @@ Item {
     property Item anchorWidget: null
     property var bar: MatusOverlays.barContent
     property string toggleWidgetId: ""
+    // --- Public API ---
     property bool isOpen: false
+    // Registry marker: MatusOverlays.activeOverlay consumers (BarPopoutBackground,
+    // WallpaperContent) read popout-contract properties (bg*, isConnected, isOpen)
+    // that only BarPopout implements — non-popout publishers must be ignored.
+    readonly property bool isPopout: true
     property int popupWidth: 380
     property int popupHeight: 500
     property int contentHeight: 400

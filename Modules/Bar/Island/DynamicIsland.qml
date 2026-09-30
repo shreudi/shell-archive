@@ -28,8 +28,6 @@ Item {
     readonly property real compactWidth: Math.max(Math.round(180 * Theming.paddingMultiplier), restState.implicitWidth)
     readonly property real expandedWidth: dashboardContent.implicitWidth + Theming.panelPadding * 2
     readonly property real expandedHeight: Math.min(dashboardContent.implicitHeight + Theming.panelPadding * 2, root.bar && root.bar.screen ? Math.max(300, root.bar.screen.height - 80) : 480)
-    readonly property real targetWidth: expanded ? expandedWidth : compactWidth
-    readonly property real targetHeight: expanded ? expandedHeight : compactHeight
     readonly property real currentWidth: expanded ? expandedWidth : compactWidth
     readonly property real currentHeight: expanded ? expandedHeight : compactHeight
 
@@ -182,6 +180,8 @@ Item {
     IslandBackground {
         bar: root.bar
         expanded: root.expanded
+        maxWidth: root.expandedWidth
+        maxHeight: root.expandedHeight
         z: 0
     }
 

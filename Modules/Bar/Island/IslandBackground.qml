@@ -15,6 +15,11 @@ Item {
     // --- Public API ---
     property var bar: null
     property bool expanded: false
+    // Largest island footprint — the shadow layer renders at this fixed size so
+    // the width/height morph never re-allocates its FBO (perf.md §1: never put
+    // layers on size-animating items).
+    property real maxWidth: 0
+    property real maxHeight: 0
 
     // --- Island Geometry Mappings ---
     readonly property bool isIsland: bar && bar.isIsland
@@ -28,12 +33,14 @@ Item {
 
     anchors.fill: parent
 
-    // Shadow host container: extended by shadowMargin to allow blur spread
+    // Shadow host container: fixed max-bounding-box (island max footprint plus
+    // blur margin) allocated once, with the morphing shape centered inside it.
     Item {
         id: shadowHost
 
-        anchors.fill: parent
-        anchors.margins: -root.shadowMargin
+        width: Math.max(root.width, root.maxWidth) + 2 * root.shadowMargin
+        height: Math.max(root.height, root.maxHeight) + 2 * root.shadowMargin
+        anchors.centerIn: parent
         layer.enabled: MatusConfig.appearance.shadowsEnabled
         layer.smooth: true
 
@@ -49,8 +56,9 @@ Item {
             id: pillShape
 
             visible: root.isPill
-            anchors.fill: parent
-            anchors.margins: root.shadowMargin
+            anchors.centerIn: parent
+            width: root.width
+            height: root.height
             radius: root.effectiveRadius
             color: Theming.surface
             opacity: Theming.floatSurfaceOpacity
@@ -67,16 +75,18 @@ Item {
             id: notchShape
 
             visible: root.isNotch
-            x: root.shadowMargin - root.roundedCornerRadius
-            y: root.shadowMargin
-            width: parent.width - 2 * root.shadowMargin + 2 * root.roundedCornerRadius
-            height: parent.height - 2 * root.shadowMargin
+            // Glued to the island's top edge (bezel seam), centered horizontally
+            // with one fillet overhang per side.
+            x: (parent.width - width) / 2
+            y: (parent.height - root.height) / 2
+            width: root.width + 2 * root.roundedCornerRadius
+            height: root.height
             color: Theming.connectedSurface
             connectTop: true
             connectLeft: true
             connectRight: true
             bodyX: root.roundedCornerRadius
-            bodyWidth: parent.width - 2 * root.shadowMargin
+            bodyWidth: root.width
             bottomLeftRadius: root.effectiveRadius
             bottomRightRadius: root.effectiveRadius
             fillets: [

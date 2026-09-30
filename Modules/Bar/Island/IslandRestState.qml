@@ -122,7 +122,7 @@ Item {
     // 1. Audio Volume / Mute
     Connections {
         function onOutputVolumeChanged() {
-            if (root.suppressOsd || MatusAudioService._osdSuppressed)
+            if (root.suppressOsd || MatusAudioService.osdSuppressed)
                 return;
             const vol = MatusAudioService.outputVolume;
             const muted = MatusAudioService.outputMuted;
@@ -132,7 +132,7 @@ Item {
         }
 
         function onOutputMutedChanged() {
-            if (root.suppressOsd || MatusAudioService._osdSuppressed)
+            if (root.suppressOsd || MatusAudioService.osdSuppressed)
                 return;
             const vol = MatusAudioService.outputVolume;
             const muted = MatusAudioService.outputMuted;
@@ -147,7 +147,7 @@ Item {
     // 2. Display Brightness
     Connections {
         function onBrightnessChanged() {
-            if (root.suppressOsd || MatusDisplayService._osdSuppressed || !MatusDisplayService.available)
+            if (root.suppressOsd || MatusDisplayService.osdSuppressed || !MatusDisplayService.available)
                 return;
             const bri = MatusDisplayService.brightness;
             const icon = bri > 60 ? "brightness_high" : bri > 25 ? "brightness_medium" : "brightness_low";
@@ -234,6 +234,17 @@ Item {
                 networkConn.prevSSID = ssid;
                 if (!root.suppressOsd && MatusNetworkService.networkStatus === "wifi")
                     root.showTextOsd("network_wifi", "Connected: " + ssid);
+            }
+        }
+
+        function onConnectionResult(status) {
+            if (root.suppressOsd)
+                return;
+
+            if (status === "failed" || status === "timeout" || status === "invalid_password") {
+                const ssid = MatusNetworkService.connectingSSID;
+                const msg = status === "invalid_password" ? "Wrong password" : "Failed to connect";
+                root.showTextOsd("signal_wifi_off", msg + (ssid ? ": " + ssid : ""));
             }
         }
 
