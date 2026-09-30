@@ -169,12 +169,20 @@ Item {
         }
     }
 
+    // Island background shape (pill / notch) — rendered behind content
+    IslandBackground {
+        bar: root.bar
+        expanded: root.expanded
+        z: 0
+    }
+
     // Clipped viewport container: keeps content within the morphing silhouette
     Item {
         id: islandViewport
 
         anchors.fill: parent
         clip: true
+        z: 1
 
         HoverHandler {
             id: contentHoverHandler
