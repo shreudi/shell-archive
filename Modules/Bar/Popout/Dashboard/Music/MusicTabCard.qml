@@ -7,9 +7,9 @@ import qs.Core
 import qs.Components.Animations
 import qs.Modules.Bar.Popout.Dashboard.Music
 
-// Full-height Stage showcase card for Dashboard Music view: hosts the
-// cross-fading active stage (Visualiser / Lyrics / Settings) below the
-// MusicStageTabs strip that lives outside this card.
+// Full-height tab showcase card for Dashboard Music view: hosts the
+// cross-fading active tab (Visualiser / Lyrics / Settings) below the
+// shared TabStrip that lives outside this card.
 ClippingRectangle {
     id: root
 
@@ -19,7 +19,7 @@ ClippingRectangle {
     property int activeTab: 0
 
     // --- Local State ---
-    // Lyrics/Settings stages lazy-load on first tab visit, then stay warm so
+    // Lyrics/Settings tabs lazy-load on first tab visit, then stay warm so
     // repeated tab switches never re-incubate (same warm-loader philosophy as
     // the popout shell)
     property bool lyricsVisited: false
@@ -36,22 +36,22 @@ ClippingRectangle {
             settingsVisited = true;
     }
 
-    // Viewport containing the active stage
+    // Viewport containing the active tab
     Item {
-        id: stageViewport
+        id: tabViewport
 
         anchors.fill: parent
         anchors.margins: Theming.spacingSm
         clip: true
 
         RevealAnim {
-            target: stageViewport
+            target: tabViewport
             trigger: root.isOpen
             fromScale: 0.96
             delayBase: 80
         }
 
-        MusicVisualiserStage {
+        MusicVisualiserTab {
             anchors.fill: parent
             isOpen: root.isOpen && root.activeTab === 0
             player: root.player
@@ -65,12 +65,12 @@ ClippingRectangle {
             }
         }
 
-        // Lyrics stage: lazy-loads on first tab visit, then stays warm
+        // Lyrics tab: lazy-loads on first tab visit, then stays warm
         Loader {
             anchors.fill: parent
             active: root.lyricsVisited
 
-            sourceComponent: MusicLyricsStage {
+            sourceComponent: MusicLyricsTab {
                 anchors.fill: parent
                 isOpen: root.isOpen && root.activeTab === 1
                 opacity: root.activeTab === 1 ? 1 : 0
@@ -84,12 +84,12 @@ ClippingRectangle {
             }
         }
 
-        // Settings stage: lazy-loads on first tab visit, then stays warm
+        // Settings tab: lazy-loads on first tab visit, then stays warm
         Loader {
             anchors.fill: parent
             active: root.settingsVisited
 
-            sourceComponent: MusicSettingsStage {
+            sourceComponent: MusicSettingsTab {
                 anchors.fill: parent
                 isOpen: root.isOpen && root.activeTab === 2
                 player: root.player

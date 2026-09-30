@@ -7,7 +7,7 @@ import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Shared vinyl disc + spoke-halo visualiser (Home tab & Music visualiser stage):
+// Shared vinyl disc + spoke-halo visualiser (Home tab & Music visualiser tab):
 // a 1-pixel cava level texture feeds the GPU spokehalo shader ringed around a
 // rotating full-art disc (discart shader), with entrance fade/pop.
 // Owns its cava retain lifecycle while open; consumers pass isOpen + player
@@ -167,7 +167,7 @@ Item {
 
             anchors.fill: parent
             blending: true
-            fragmentShader: Qt.resolvedUrl("../../../../Shaders/qsb/spokehalo.frag.qsb")
+            fragmentShader: Qt.resolvedUrl("../../../../../Shaders/qsb/spokehalo.frag.qsb")
 
             onStatusChanged: {
                 if (status === ShaderEffect.Error)
@@ -249,7 +249,7 @@ Item {
             anchors.fill: parent
             visible: root.hasArt
             blending: true
-            fragmentShader: Qt.resolvedUrl("../../../../Shaders/qsb/discart.frag.qsb")
+            fragmentShader: Qt.resolvedUrl("../../../../../Shaders/qsb/discart.frag.qsb")
 
             onStatusChanged: {
                 if (status === ShaderEffect.Error)

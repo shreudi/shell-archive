@@ -23,6 +23,9 @@ MouseArea {
     // rebinds it to the per-section resolved style on load.
     property string groupStyle: MatusConfig.bar.groupStyle
     readonly property bool isPillMode: groupStyle === "pills"
+    // Segmented seam corners — MatusBarSection injects group radii into these
+    property alias slotStartRadius: ripple.slotStartRadius
+    property alias slotEndRadius: ripple.slotEndRadius
 
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
@@ -36,11 +39,10 @@ MouseArea {
     }
     onClicked: MatusOverlays.toggleLauncher()
 
-    MatusRipple {
+    MatusSlotRipple {
         id: ripple
 
         anchors.fill: parent
-        cornerRadius: height / 2
     }
 
     Item {

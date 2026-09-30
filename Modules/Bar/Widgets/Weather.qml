@@ -12,6 +12,10 @@ import qs.Modules.Bar.Components
 MouseArea {
     id: root
 
+    // Segmented seam corners — MatusBarSection injects group radii into these
+    property alias slotStartRadius: ripple.slotStartRadius
+    property alias slotEndRadius: ripple.slotEndRadius
+
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     implicitWidth: loader.implicitWidth
@@ -24,11 +28,10 @@ MouseArea {
     }
     onClicked: MatusOverlays.toggleDashboard("weather", root)
 
-    MatusRipple {
+    MatusSlotRipple {
         id: ripple
 
         anchors.fill: parent
-        cornerRadius: height / 2
     }
 
     Loader {

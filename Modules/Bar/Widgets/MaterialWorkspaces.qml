@@ -98,14 +98,14 @@ Item {
     Component.onCompleted: updateGroupOffset()
     onActiveWsNumberChanged: updateGroupOffset()
 
-    // Trailing glides
-    // These uses CUSTOM anim not in tokens
+    // Dual-speed trailing glides
     Behavior on activeLead {
         enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
 
         NumberAnimation {
-            duration: 100
-            easing.type: Easing.OutSine
+            duration: MatusMotion.durationShort2
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveGlide
         }
     }
 
@@ -113,8 +113,9 @@ Item {
         enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
 
         NumberAnimation {
-            duration: 300
-            easing.type: Easing.OutSine
+            duration: MatusMotion.durationMedium2
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveGlide
         }
     }
 
@@ -122,8 +123,9 @@ Item {
         enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
 
         NumberAnimation {
-            duration: 100
-            easing.type: Easing.OutSine
+            duration: MatusMotion.durationShort2
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveGlide
         }
     }
 
@@ -131,8 +133,9 @@ Item {
         enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
 
         NumberAnimation {
-            duration: 300
-            easing.type: Easing.OutSine
+            duration: MatusMotion.durationMedium2
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveGlide
         }
     }
 

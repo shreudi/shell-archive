@@ -77,9 +77,9 @@ Item {
         anchors.fill: parent
         anchors.leftMargin: Theming.panelPadding
         anchors.rightMargin: Theming.panelPadding
-        anchors.topMargin: Theming.spacingXs
+        anchors.topMargin: Theming.panelPadding
         anchors.bottomMargin: Theming.panelPadding
-        spacing: Theming.spacingMd
+        spacing: Theming.spacing
 
         Item {
             Layout.fillHeight: true
@@ -234,10 +234,10 @@ Item {
                 engage: MatusIconButton.Engage.Morph
                 iconName: MatusPomodoroService.active ? "pause" : "play_arrow"
                 active: MatusPomodoroService.active
-                customBgColor: MatusPomodoroService.active ? Theming.primary : Theming.secondaryContainer
-                customHover: Theming.primary
-                iconColor: MatusPomodoroService.active ? Theming.primaryOn : Theming.secondaryContainerOn
-                customIcon: Theming.primaryOn
+                customBgColor: MatusPomodoroService.active ? (MatusPomodoroService.mode === 0 ? Theming.primary : Theming.tertiary) : Theming.secondaryContainer
+                customHover: MatusPomodoroService.mode === 0 ? Theming.primary : Theming.tertiary
+                customIcon: MatusPomodoroService.mode === 0 ? Theming.primaryOn : Theming.tertiaryOn
+                iconColor: MatusPomodoroService.active ? (MatusPomodoroService.mode === 0 ? Theming.primaryOn : Theming.tertiaryOn) : Theming.secondaryContainerOn
                 z: 2
                 onClicked: {
                     if (MatusPomodoroService.active)
@@ -260,7 +260,7 @@ Item {
             id: bottomChips
 
             Layout.alignment: Qt.AlignHCenter
-            spacing: Theming.spacingSm
+            spacing: Theming.spacing
 
             MatusButton {
                 size: MatusButton.Size.M

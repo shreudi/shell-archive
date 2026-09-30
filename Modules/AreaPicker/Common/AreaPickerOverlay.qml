@@ -242,31 +242,36 @@ PanelWindow {
         id: emptyRegion
     }
 
+    // Dual-speed trailing glides
     Behavior on activeLead {
         NumberAnimation {
-            duration: 100
-            easing.type: Easing.OutSine
+            duration: MatusMotion.durationShort2
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveGlide
         }
     }
 
     Behavior on activeFollow {
         NumberAnimation {
-            duration: 300
-            easing.type: Easing.OutSine
+            duration: MatusMotion.durationMedium2
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveGlide
         }
     }
 
     Behavior on hoverLead {
         NumberAnimation {
-            duration: 100
-            easing.type: Easing.OutSine
+            duration: MatusMotion.durationShort2
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveGlide
         }
     }
 
     Behavior on hoverFollow {
         NumberAnimation {
-            duration: 300
-            easing.type: Easing.OutSine
+            duration: MatusMotion.durationMedium2
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveGlide
         }
     }
 

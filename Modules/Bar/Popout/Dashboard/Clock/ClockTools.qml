@@ -3,13 +3,13 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
-import qs.Components.Animations
-import qs.Components.Visual
+import qs.Components.Shapes
+import qs.Modules.Bar.Popout.Dashboard.Components
 
-// Tool suite card for the Clock dashboard: primary container chrome with a
-// sliding primary pill tab bar (Pomodoro, Stopwatch, Timer, Alarm) on top and
-// an inset surface "screen" panel hosting the active tool viewport.
-Rectangle {
+// Tool suite for the Clock dashboard: shared segmented tab strip (Pomodoro,
+// Stopwatch, Timer, Alarm) floating above a surface "screen" card hosting the
+// active tool viewport — same separated strip + card layering as DashboardMusic.
+Item {
     id: root
 
     // --- Public API ---
@@ -19,184 +19,82 @@ Rectangle {
     // --- Local State ---
     property int currentTab: 0
 
-    readonly property var tabModel: [
-        {
-            "icon": "av_timer",
-            "name": "Pomodoro"
-        },
-        {
-            "icon": "timer",
-            "name": "Stopwatch"
-        },
-        {
-            "icon": "hourglass_bottom",
-            "name": "Timer"
-        },
-        {
-            "icon": "access_alarms",
-            "name": "Alarm"
-        }
-    ]
-
     // --- Layout & Geometry ---
-    readonly property int tabWidth: tabStrip.width / root.tabModel.length
-    readonly property int pillInset: Math.round(4 * Theming.paddingMultiplier)
-
-    implicitWidth: Math.round(430 * Theming.paddingMultiplier)
+    implicitWidth: Math.round(480 * Theming.paddingMultiplier)
     implicitHeight: Math.round(400 * Theming.paddingMultiplier)
-    radius: Theming.radiusLg
-    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
-    clip: true
 
     ColumnLayout {
         anchors.fill: parent
-        spacing: Theming.spacingSm
+        spacing: Theming.spacingMd
 
-        // ── Tab strip: sliding primary pill over primary container chrome ──
-        Item {
+        // ── Tab strip: shared segmented strip with sliding primary pill ──
+        TabStrip {
             id: tabStrip
 
             Layout.fillWidth: true
-            Layout.preferredHeight: Math.round(52 * Theming.paddingMultiplier)
-
-            transform: Translate {
-                id: stripSlide
-            }
-
-            RevealAnim {
-                target: tabStrip
-                trigger: root.isOpen
-                slide: stripSlide
-                vertical: true
-                offset: -Math.round(32 * Theming.paddingMultiplier)
-            }
-
-            // Sliding active-tab pill (spring overshoot in expressive mode)
-            Rectangle {
-                id: pill
-
-                width: root.tabWidth - root.pillInset * 2
-                height: parent.height - root.pillInset * 2
-                x: root.currentTab * root.tabWidth + root.pillInset
-                y: root.pillInset
-                radius: height / 2
-                color: Theming.primary
-
-                RevealAnim {
-                    target: pill
-                    trigger: root.isOpen
-                    fromScale: 0.6
-                    delayBase: 100
+            isOpen: root.isOpen
+            activeTab: root.currentTab
+            onTabSelected: tab => root.currentTab = tab
+            tabs: [
+                {
+                    "icon": "av_timer",
+                    "title": "Pomodoro",
+                    "shape": MaterialShape.Shape.Flower
+                },
+                {
+                    "icon": "timer",
+                    "title": "Stopwatch",
+                    "shape": MaterialShape.Shape.Oval
+                },
+                {
+                    "icon": "hourglass_bottom",
+                    "title": "Timer",
+                    "shape": MaterialShape.Shape.Cookie12Sided
+                },
+                {
+                    "icon": "access_alarms",
+                    "title": "Alarm",
+                    "shape": MaterialShape.Shape.Boom
                 }
-
-                Behavior on x {
-                    NumberAnimation {
-                        duration: MatusMotion.durationDefaultSpatial
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveDefaultSpatial
-                    }
-                }
-            }
-
-            RowLayout {
-                anchors.fill: parent
-                spacing: 0
-                z: 1
-
-                Repeater {
-                    model: root.tabModel
-
-                    delegate: Item {
-                        id: tab
-
-                        required property int index
-                        required property var modelData
-
-                        readonly property bool isActive: root.currentTab === index
-                        readonly property bool isHovered: tabMa.containsMouse
-
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-
-                        ColumnLayout {
-                            anchors.centerIn: parent
-                            spacing: Theming.spacingXs
-
-                            MatusIcon {
-                                Layout.alignment: Qt.AlignHCenter
-                                text: tab.modelData.icon
-                                font.pixelSize: Theming.iconSizeSm
-                                color: tab.isActive ? Theming.primaryOn : tab.isHovered ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-
-                                Behavior on color {
-                                    MatusColorAnim {
-                                        type: MatusAnim.FastEffects
-                                    }
-                                }
-                            }
-
-                            MatusText {
-                                Layout.alignment: Qt.AlignHCenter
-                                text: tab.modelData.name
-                                size: Theming.fontSizeSmaller
-                                weight: tab.isActive ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
-                                color: tab.isActive ? Theming.primaryOn : tab.isHovered ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-
-                                Behavior on color {
-                                    MatusColorAnim {
-                                        type: MatusAnim.FastEffects
-                                    }
-                                }
-                            }
-                        }
-
-                        MouseArea {
-                            id: tabMa
-
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.currentTab = tab.index
-                        }
-
-                        RevealAnim {
-                            target: tab
-                            trigger: root.isOpen
-                            delayBase: 60 + tab.index * 40
-                        }
-                    }
-                }
-            }
+            ]
         }
 
-        // ── Active viewport: tools fill the card edge-to-edge ──
-        Item {
+        // ── Tool card: inset surface panel, tools fill it edge-to-edge ──
+        Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
+            radius: Theming.radiusLg
+            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+            clip: true
 
-            PomodoroTab {
+            // Active viewport
+            Item {
                 anchors.fill: parent
-                isOpen: root.isOpen && root.currentTab === 0
-                visible: root.currentTab === 0
-            }
 
-            StopwatchTab {
-                anchors.fill: parent
-                isOpen: root.isOpen && root.currentTab === 1
-                visible: root.currentTab === 1
-            }
+                PomodoroTab {
+                    anchors.fill: parent
+                    isOpen: root.isOpen && root.currentTab === 0
+                    visible: root.currentTab === 0
+                }
 
-            TimerTab {
-                anchors.fill: parent
-                isOpen: root.isOpen && root.currentTab === 2
-                visible: root.currentTab === 2
-            }
+                StopwatchTab {
+                    anchors.fill: parent
+                    isOpen: root.isOpen && root.currentTab === 1
+                    visible: root.currentTab === 1
+                }
 
-            AlarmTab {
-                anchors.fill: parent
-                isOpen: root.isOpen && root.currentTab === 3
-                visible: root.currentTab === 3
-                bar: root.bar
+                TimerTab {
+                    anchors.fill: parent
+                    isOpen: root.isOpen && root.currentTab === 2
+                    visible: root.currentTab === 2
+                }
+
+                AlarmTab {
+                    anchors.fill: parent
+                    isOpen: root.isOpen && root.currentTab === 3
+                    visible: root.currentTab === 3
+                    bar: root.bar
+                }
             }
         }
     }

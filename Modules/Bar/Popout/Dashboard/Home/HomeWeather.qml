@@ -7,6 +7,7 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
+import qs.Modules.Bar.Popout.Dashboard.Components
 
 // Dashboard home weather card content (Material 3 Expressive / Pixel Weather
 // design): hero temperature, condition badge, location + feels-like chips, and
@@ -22,26 +23,6 @@ Item {
     // --- Layout & Geometry ---
     readonly property int cardMargin: Math.round(14 * Theming.paddingMultiplier)
     readonly property int heroIconSize: Math.round(76 * Theming.paddingMultiplier)
-
-    // Material 3 Expressive shape preset mapped to weather condition
-    readonly property var heroShapePreset: {
-        switch (MatusWeatherService.weatherEffect) {
-        case "clear":
-            return MatusWeatherService.isDay ? MaterialShape.Shape.Sunny : MaterialShape.Shape.Pill;
-        case "clouds":
-            return MaterialShape.Shape.Puffy;
-        case "rain":
-            return MaterialShape.Shape.Pentagon;
-        case "snow":
-            return MaterialShape.Shape.Cookie6Sided;
-        case "thunderstorm":
-            return MaterialShape.Shape.Boom;
-        case "fog":
-            return MaterialShape.Shape.Puffy;
-        default:
-            return MaterialShape.Shape.Cookie9Sided;
-        }
-    }
 
     // --- Functions ---
     // Reset every element to its pre-entrance state — the warm loader keeps
@@ -93,10 +74,9 @@ Item {
 
                 text: MatusWeatherService.location !== "" ? MatusWeatherService.location : "Local"
                 color: Theming.primaryContainerOn
-                size: Theming.fontSizeLarger
+                size: Theming.fontSizeHuge
                 weight: MatusText.Weight.DemiBold
                 elide: Text.ElideRight
-                Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)
 
                 transform: Translate {
                     id: locTranslate
@@ -303,7 +283,7 @@ Item {
 
                     anchors.centerIn: parent
                     implicitSize: root.heroIconSize
-                    shape: root.heroShapePreset
+                    shape: WeatherShapes.heroPreset()
                     color: Theming.primary
                     scale: 0.8
                     rotation: -15

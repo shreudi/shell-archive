@@ -16,6 +16,10 @@ Item {
     // Horizontal breathing room; the visualiser slot math reads this.
     readonly property int padH: Math.round(12 * Theming.paddingMultiplier)
 
+    // Segmented seam corners — MatusBarSection injects group radii into these
+    property alias slotStartRadius: ripple.slotStartRadius
+    property alias slotEndRadius: ripple.slotEndRadius
+
     signal clicked
     signal pressed(real mouseX, real mouseY)
 
@@ -36,11 +40,12 @@ Item {
         z: 1
     }
 
-    MatusRipple {
+    MatusSlotRipple {
         id: ripple
 
         anchors.fill: parent
-        cornerRadius: Theming.radiusPill
+        slotStartRadius: Theming.radiusPill
+        slotEndRadius: Theming.radiusPill
     }
 
     MouseArea {

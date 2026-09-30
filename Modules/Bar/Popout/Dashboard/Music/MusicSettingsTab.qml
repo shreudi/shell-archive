@@ -11,7 +11,7 @@ import qs.Components.Animations
 import qs.Components.Sliders
 import qs.Components.Visual
 
-// Audio Source & Output Device settings stage for Dashboard Music view:
+// Audio Source & Output Device settings tab for Dashboard Music view:
 // allows switching between media players, routing output devices,
 // and adjusting the active app's volume with a vertical MatusSlider.
 Item {

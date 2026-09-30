@@ -7,10 +7,10 @@ import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Segmented stage header tabs for the Dashboard music view: Visualiser /
-// Lyrics / Settings with dual-speed trailing pill indicators (shared
-// curveGlide token, same motion as DashboardNav) and M3 shape-backed tab
-// icons. Lives outside the stage card as its own pill strip.
+// Shared segmented tab strip for Dashboard views: one pill strip with icon-
+// next-to-label tabs, M3 shape-backed icon backdrops, and dual-speed trailing
+// pill indicators (shared curveGlide token, same motion as DashboardNav).
+// The tabs model entries need { icon, title, shape }.
 Item {
     id: root
 
@@ -18,24 +18,10 @@ Item {
     property bool isOpen: false
     property int activeTab: 0
 
-    // --- Local State ---
-    readonly property var tabs: [
-        {
-            "icon": "graphic_eq",
-            "title": "Visualiser",
-            "shape": MaterialShape.Shape.Cookie4Sided
-        },
-        {
-            "icon": "lyrics",
-            "title": "Lyrics",
-            "shape": MaterialShape.Shape.Cookie6Sided
-        },
-        {
-            "icon": "settings",
-            "title": "Settings",
-            "shape": MaterialShape.Shape.Gem
-        }
-    ]
+    // Tab entries: { "icon": string, "title": string, "shape": MaterialShape.Shape }
+    property var tabs: []
+
+    // --- Layout & Geometry ---
     readonly property int pillPadding: Math.round(4 * Theming.paddingMultiplier)
     readonly property int tabHeight: Math.round(36 * Theming.paddingMultiplier)
     readonly property int tabSpacing: Math.round(4 * Theming.spacingMultiplier)
@@ -74,7 +60,7 @@ Item {
         hoverFollow = root.hoverTargetIndex;
     }
 
-    // Slide-in from the bottom on open (strip sits under the stage card)
+    // Slide-in from the bottom on open
     transform: Translate {
         id: headerSlide
     }
@@ -212,7 +198,7 @@ Item {
                         MatusIcon {
                             anchors.centerIn: parent
                             text: tabItem.modelData.icon
-                            color: tabItem.isActive ? Theming.primaryOn : (tabItem.isHovered ? Theming.surfaceOn : Theming.surfaceVariantOn)
+                            color: tabItem.isActive ? Theming.primaryOn : (tabItem.isHovered ? Theming.surfaceOn : Theming.primaryContainerOn)
                             font.pixelSize: Theming.iconSizeSm
 
                             Behavior on color {
@@ -225,7 +211,7 @@ Item {
 
                     MatusText {
                         text: tabItem.modelData.title
-                        color: tabItem.isActive ? Theming.primaryOn : (tabItem.isHovered ? Theming.surfaceOn : Theming.surfaceVariantOn)
+                        color: tabItem.isActive ? Theming.primaryOn : (tabItem.isHovered ? Theming.surfaceOn : Theming.primaryContainerOn)
                         size: Theming.fontSizeSmall
                         weight: tabItem.isActive ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
 

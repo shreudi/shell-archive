@@ -139,6 +139,13 @@ Item {
                 middleGroup.noChrome = item && ("noChrome" in item) ? item.noChrome : false;
                 if (item && ("groupStyle" in item))
                     item.groupStyle = Qt.binding(() => section.groupStyle);
+                if (item && ("slotStartRadius" in item)) {
+                    item.slotStartRadius = Qt.binding(() => middleGroup.startRadius);
+                    item.slotEndRadius = Qt.binding(() => middleGroup.endRadius);
+                } else if (item && ("slotStartRadius" in item) !== ("slotEndRadius" in item)) {
+                    // Half-declared seam contract would silently clip one side wrong
+                    MatusLogger.warn("Bar", "Center widget declares only one of slotStartRadius/slotEndRadius");
+                }
             }
         }
     }
@@ -188,6 +195,15 @@ Item {
                 slot.noChrome = item && ("noChrome" in item) ? item.noChrome : false;
                 if (item && ("groupStyle" in item))
                     item.groupStyle = Qt.binding(() => section.groupStyle);
+                // Seam-aware slot corners so the widget's press ripple clips to
+                // the chrome shape instead of a full pill (segmented seams).
+                if (item && ("slotStartRadius" in item)) {
+                    item.slotStartRadius = Qt.binding(() => slot.startRadius);
+                    item.slotEndRadius = Qt.binding(() => slot.endRadius);
+                } else if (item && ("slotStartRadius" in item) !== ("slotEndRadius" in item)) {
+                    // Half-declared seam contract would silently clip one side wrong
+                    MatusLogger.warn("Bar", slot.modelData + " declares only one of slotStartRadius/slotEndRadius");
+                }
             }
         }
     }

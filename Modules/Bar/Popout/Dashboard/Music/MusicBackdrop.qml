@@ -5,7 +5,7 @@ import QtQuick.Effects
 import qs.Core
 
 // Blurred album artwork backdrop for the Dashboard music view: one art
-// surface masked to the controls deck + stage card shapes (not the hero
+// surface masked to the controls deck + tab card shapes (not the hero
 // card)
 Item {
     id: root
@@ -17,8 +17,8 @@ Item {
     property int rightColWidth: 0
     property int topRowHeight: 0
     property int bottomRowHeight: 0
-    // Stage card height: fills the right column above the tabs strip
-    property int stageHeight: 0
+    // tab card height: fills the right column above the tabs strip
+    property int cardHeight: 0
 
     // --- Local State ---
     readonly property string artUrl: root.player ? (root.player.trackArtUrl || "") : ""
@@ -26,6 +26,8 @@ Item {
     readonly property bool barConnected: MatusConfig.bar.mode === "connected"
     readonly property color chromeColor: root.barConnected ? Theming.connectedSurface : Theming.surface
     readonly property real chromeOpacity: root.barConnected && Theming.bezelActive ? 1 : MatusConfig.appearance.baseTransparency
+    readonly property int deckY: root.topRowHeight + Theming.spacingMd
+    readonly property int tabX: root.leftColWidth + Theming.spacingMd
 
     layer.enabled: root.isOpen && root.hasArt
     layer.smooth: true
@@ -36,7 +38,7 @@ Item {
         maskThresholdMin: 0.5
     }
 
-    // Dual-card mask: controls deck (bottom-left) + stage (right, below tabs)
+    // Dual-card mask: controls deck (bottom-left) + tab (right, below tabs)
     Item {
         id: cardMask
 
@@ -45,29 +47,37 @@ Item {
         layer.enabled: root.isOpen && root.hasArt
         layer.smooth: true
 
-        Rectangle {
+        CardRect {
             x: 0
-            y: root.topRowHeight + Theming.spacingMd
+            y: root.deckY
             width: root.leftColWidth
             height: root.bottomRowHeight
-            radius: Theming.radiusLg
             color: "black"
         }
 
-        Rectangle {
-            x: root.leftColWidth + Theming.spacingMd
+        CardRect {
+            x: root.tabX
             y: 0
             width: root.rightColWidth
-            height: root.stageHeight
-            radius: Theming.radiusLg
+            height: root.cardHeight
             color: "black"
         }
     }
 
-    // Base card surface: keeps the plain look when no art is available
-    Rectangle {
-        anchors.fill: parent
-        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+    // Card surfaces: drawn at the deck + tab card geometry only (the hero
+    // card paints itself)
+    CardRect {
+        x: 0
+        y: root.deckY
+        width: root.leftColWidth
+        height: root.bottomRowHeight
+    }
+
+    CardRect {
+        x: root.tabX
+        y: 0
+        width: root.rightColWidth
+        height: root.cardHeight
     }
 
     // Album art: source for the blur MultiEffect only, never rendered directly.
@@ -100,5 +110,11 @@ Item {
         anchors.fill: parent
         color: Theming.withAlpha(root.chromeColor, root.chromeOpacity * 0.70)
         visible: root.hasArt
+    }
+
+    // Card-shaped surface shared by the visible backdrops and the mask source
+    component CardRect: Rectangle {
+        radius: Theming.radiusLg
+        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
     }
 }
