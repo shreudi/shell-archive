@@ -23,6 +23,8 @@ MouseArea {
     // rebinds it to the per-section resolved style on load.
     property string groupStyle: MatusConfig.bar.groupStyle
     readonly property bool isPillMode: groupStyle === "pills"
+    property real slotStartRadius: height / 2
+    property real slotEndRadius: height / 2
 
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
@@ -40,7 +42,10 @@ MouseArea {
         id: ripple
 
         anchors.fill: parent
-        cornerRadius: height / 2
+        topLeftRadius: root.slotStartRadius
+        bottomLeftRadius: root.slotStartRadius
+        topRightRadius: root.slotEndRadius
+        bottomRightRadius: root.slotEndRadius
     }
 
     Item {

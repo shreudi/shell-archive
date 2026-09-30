@@ -46,6 +46,9 @@ Item {
     readonly property bool isRecording: MatusRecorderService.isRecording
     readonly property bool hasActiveActions: isRecording || MatusNightLightService.nightLightEnabled || MatusIdleService.idleInhibited || MatusNotificationService.dndEnabled
 
+    property real slotStartRadius: height / 2
+    property real slotEndRadius: height / 2
+
     implicitWidth: pillRow.implicitWidth + pad * 2
     implicitHeight: Theming.barPillHeight
     width: implicitWidth
@@ -232,7 +235,10 @@ Item {
         id: ripple
 
         anchors.fill: parent
-        cornerRadius: height / 2
+        topLeftRadius: root.slotStartRadius
+        bottomLeftRadius: root.slotStartRadius
+        topRightRadius: root.slotEndRadius
+        bottomRightRadius: root.slotEndRadius
     }
 
     MouseArea {

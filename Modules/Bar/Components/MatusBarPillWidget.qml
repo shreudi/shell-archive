@@ -16,6 +16,9 @@ Item {
     // Horizontal breathing room; the visualiser slot math reads this.
     readonly property int padH: Math.round(12 * Theming.paddingMultiplier)
 
+    property real slotStartRadius: Theming.radiusPill
+    property real slotEndRadius: Theming.radiusPill
+
     signal clicked
     signal pressed(real mouseX, real mouseY)
 
@@ -40,7 +43,10 @@ Item {
         id: ripple
 
         anchors.fill: parent
-        cornerRadius: Theming.radiusPill
+        topLeftRadius: root.slotStartRadius
+        bottomLeftRadius: root.slotStartRadius
+        topRightRadius: root.slotEndRadius
+        bottomRightRadius: root.slotEndRadius
     }
 
     MouseArea {

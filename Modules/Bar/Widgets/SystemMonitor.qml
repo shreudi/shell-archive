@@ -26,6 +26,8 @@ MouseArea {
 
     // Content breathing room — the slot pill is painted by the group chrome
     readonly property int padH: Math.round(4 * Theming.paddingMultiplier)
+    property real slotStartRadius: height / 2
+    property real slotEndRadius: height / 2
 
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
@@ -43,7 +45,10 @@ MouseArea {
         id: ripple
 
         anchors.fill: parent
-        cornerRadius: height / 2
+        topLeftRadius: root.slotStartRadius
+        bottomLeftRadius: root.slotStartRadius
+        topRightRadius: root.slotEndRadius
+        bottomRightRadius: root.slotEndRadius
     }
 
     // Resource monitor slots — rings plus optional percentage readouts.

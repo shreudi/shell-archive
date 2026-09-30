@@ -41,6 +41,9 @@ MouseArea {
     }
     readonly property string minuteDigits: ("0" + systemClock.date.getMinutes()).slice(-2)
 
+    property real slotStartRadius: height / 2
+    property real slotEndRadius: height / 2
+
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     implicitWidth: loader.implicitWidth
@@ -57,7 +60,10 @@ MouseArea {
         id: ripple
 
         anchors.fill: parent
-        cornerRadius: height / 2
+        topLeftRadius: root.slotStartRadius
+        bottomLeftRadius: root.slotStartRadius
+        topRightRadius: root.slotEndRadius
+        bottomRightRadius: root.slotEndRadius
     }
 
     SystemClock {

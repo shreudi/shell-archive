@@ -132,6 +132,12 @@ Rectangle {
 
         anchors.fill: parent
         cornerRadius: root.radius
+        // Per-corner overrides (Rectangle built-ins, 0 = unset) for hosts that
+        // need seam-aware clipping; fall back to the uniform circle radius.
+        topLeftRadius: root.topLeftRadius > 0 ? root.topLeftRadius : root.radius
+        topRightRadius: root.topRightRadius > 0 ? root.topRightRadius : root.radius
+        bottomLeftRadius: root.bottomLeftRadius > 0 ? root.bottomLeftRadius : root.radius
+        bottomRightRadius: root.bottomRightRadius > 0 ? root.bottomRightRadius : root.radius
         rippleColor: root.customRipple !== null ? root.customRipple : (root.active ? Theming.primaryOn : Theming.primary)
         z: 1
     }

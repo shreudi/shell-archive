@@ -51,6 +51,8 @@ Item {
     readonly property bool hasBattery: MatusBatteryService.isPresent
     readonly property bool hasProfile: root.profileIcon !== ""
     readonly property real pad: Math.round(12 * Theming.paddingMultiplier)
+    property real slotStartRadius: height / 2
+    property real slotEndRadius: height / 2
 
     implicitWidth: pillRow.implicitWidth + pad * 2
     implicitHeight: Theming.barPillHeight
@@ -249,7 +251,10 @@ Item {
         id: ripple
 
         anchors.fill: parent
-        cornerRadius: height / 2
+        topLeftRadius: root.slotStartRadius
+        bottomLeftRadius: root.slotStartRadius
+        topRightRadius: root.slotEndRadius
+        bottomRightRadius: root.slotEndRadius
     }
 
     MouseArea {
