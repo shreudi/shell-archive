@@ -66,7 +66,7 @@ The Dock is driven by `Services/MatusTaskbarService.qml`, which interfaces with 
 
 Hovering over a running application icon in the dock summons a live window preview card:
 - **`DockPreview.qml`:** Anchors directly above the target app icon.
-- **`DockPreviewBackground.qml`:** Provides an M3 elevation card with drop shadow and rounded corners. Its chrome follows the dock, mirroring the popout contract (see [bar-popouts.md](bar-popouts.md) §2.3): `chromeColor = dockConnected ? Theming.connectedSurface : Theming.surface` and `chromeOpacity = (previewMode = "float" \|\| !dockConnected) ? Theming.floatSurfaceOpacity : 1`. Connected-styled previews stay at local `1` so their connect bleeds composite opaquely under the single layer fade; float-styled previews self-fade and keep the user fade in bezel mode.
+- **`DockPreviewBackground.qml`:** Provides an M3 elevation card with drop shadow and rounded corners. Its chrome follows the dock, mirroring the popout contract (see [bar-popouts.md](bar-popouts.md) §2.3): `chromeColor = dockConnected ? Theming.connectedSurface : Theming.surface` and `chromeOpacity = (previewMode = "float" || !dockConnected) ? Theming.floatSurfaceOpacity : 1`. Connected-styled previews stay at local `1` so their connect bleeds composite opaquely under the single layer fade; float-styled previews self-fade and keep the user fade in bezel mode.
 - Displays window title, close button, and activation on click.
 
 ---

@@ -90,6 +90,8 @@ Item {
     // layer transparency like every other bar layer.
     readonly property color barGroupColor: resolveBarGroupColor(MatusConfig.bar.groupColor)
 
+    // --- Public API: Chrome Fade & Bezel ---
+
     // Chrome fade & bezel model — canonical doc: docs/architecture/bar-panels.md §1.3.
     readonly property bool bezelActive: MatusConfig.appearance.bezelMode && (MatusConfig.bar.mode === "connected" || MatusConfig.dock.mode === "connected")
 

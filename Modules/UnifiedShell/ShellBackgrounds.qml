@@ -84,10 +84,8 @@ Item {
     Item {
         id: shellBackground
 
-        // One fade for the whole connected silhouette — applied here ONCE so the
-        // deliberate 1-2px connect bleeds between frame/bar/drawer/popout composite
-        // opaquely inside the FBO instead of double-blending into dark 1px junction
-        // seams (resolves to 1 in bezel mode, baseTransparency otherwise).
+        // The ONE fade for the whole connected silhouette (resolves to 1 in bezel
+        // mode, baseTransparency otherwise) — never per container, see bar-panels.md §1.3.
         opacity: Theming.connectedSurfaceOpacity
         anchors.fill: parent
         layer.enabled: true

@@ -178,6 +178,7 @@ Item {
     Item {
         id: huggingBarBg
 
+        // Faded once by the shellBackground layer overlaps the frame ring
         visible: root.hasBar && root.isHugging && !root.frameRingVisible
         anchors.left: parent.left
         anchors.right: parent.right
