@@ -41,8 +41,9 @@ MouseArea {
     }
     readonly property string minuteDigits: ("0" + systemClock.date.getMinutes()).slice(-2)
 
-    property real slotStartRadius: height / 2
-    property real slotEndRadius: height / 2
+    // Segmented seam corners — MatusBarSection injects group radii into these
+    property alias slotStartRadius: ripple.slotStartRadius
+    property alias slotEndRadius: ripple.slotEndRadius
 
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
@@ -56,14 +57,10 @@ MouseArea {
     }
     onClicked: MatusOverlays.toggleDashboard("home", root)
 
-    MatusRipple {
+    MatusSlotRipple {
         id: ripple
 
         anchors.fill: parent
-        topLeftRadius: root.slotStartRadius
-        bottomLeftRadius: root.slotStartRadius
-        topRightRadius: root.slotEndRadius
-        bottomRightRadius: root.slotEndRadius
     }
 
     SystemClock {

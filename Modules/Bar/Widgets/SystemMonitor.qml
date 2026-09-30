@@ -26,8 +26,9 @@ MouseArea {
 
     // Content breathing room — the slot pill is painted by the group chrome
     readonly property int padH: Math.round(4 * Theming.paddingMultiplier)
-    property real slotStartRadius: height / 2
-    property real slotEndRadius: height / 2
+    // Segmented seam corners — MatusBarSection injects group radii into these
+    property alias slotStartRadius: ripple.slotStartRadius
+    property alias slotEndRadius: ripple.slotEndRadius
 
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
@@ -41,14 +42,10 @@ MouseArea {
     }
     onClicked: MatusOverlays.toggleSystemMonitor()
 
-    MatusRipple {
+    MatusSlotRipple {
         id: ripple
 
         anchors.fill: parent
-        topLeftRadius: root.slotStartRadius
-        bottomLeftRadius: root.slotStartRadius
-        topRightRadius: root.slotEndRadius
-        bottomRightRadius: root.slotEndRadius
     }
 
     // Resource monitor slots — rings plus optional percentage readouts.

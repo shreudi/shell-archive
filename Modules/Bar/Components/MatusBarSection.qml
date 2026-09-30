@@ -142,6 +142,9 @@ Item {
                 if (item && ("slotStartRadius" in item)) {
                     item.slotStartRadius = Qt.binding(() => middleGroup.startRadius);
                     item.slotEndRadius = Qt.binding(() => middleGroup.endRadius);
+                } else if (item && ("slotStartRadius" in item) !== ("slotEndRadius" in item)) {
+                    // Half-declared seam contract would silently clip one side wrong
+                    MatusLogger.warn("Bar", "Center widget declares only one of slotStartRadius/slotEndRadius");
                 }
             }
         }
@@ -197,6 +200,9 @@ Item {
                 if (item && ("slotStartRadius" in item)) {
                     item.slotStartRadius = Qt.binding(() => slot.startRadius);
                     item.slotEndRadius = Qt.binding(() => slot.endRadius);
+                } else if (item && ("slotStartRadius" in item) !== ("slotEndRadius" in item)) {
+                    // Half-declared seam contract would silently clip one side wrong
+                    MatusLogger.warn("Bar", slot.modelData + " declares only one of slotStartRadius/slotEndRadius");
                 }
             }
         }

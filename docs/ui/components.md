@@ -77,7 +77,7 @@ General-purpose action button that handles and animates its width dynamically.
 Compact, icon-only circle button. Inherits standard hover overlays and ripple effects.
 *   **Properties:**
     *   `iconName` (`string`, Default: `""`): Material Symbols icon identifier.
-    *   `active` (`bool`, Default: `false`): Toggles between active (`primaryContainer` background) and inactive styling.
+    *   `active` (`bool`, Default: `false`): Toggles between active (`primary` background — `customBgColor` wins when overridden) and inactive styling.
     *   `restShape` (`enum`, Default: `MaterialShape.Shape.Circle`): Shape at rest.
     *   `morphShape` (`enum`, Default: `MaterialShape.Shape.Cookie9Sided`): Shape shown when hover/active (`showCookie`). Behavior is derived from the pair: differing shapes play the plugin's shape morph + spring leap on engage; equal shapes keep one steady shape and spring-leap on every `showCookie` engage (e.g. hover while inactive). Any of the 35 `MaterialShape.Shape` values composes freely (e.g. `Sunny`, `Clover8Leaf`).
     *   `engage` (`enum`, Default: `MatusIconButton.Engage.Leap`): `Leap` plays the spring-leap rotation on every showCookie engage; `Morph` skips the rotation and keeps only the plugin's 350ms shape morph — for surfaces where the spin reads as noise (FAB menus).
@@ -85,7 +85,7 @@ Compact, icon-only circle button. Inherits standard hover overlays and ripple ef
     *   Leap coalescing: `triggerLeap()` is a no-op while a previous leap is still settling (~550ms) — backend properties that bounce their enabled-state (NM's rfkill-coupled `wifiEnabled`, see [gotchas §15](../constraints/gotchas.md)) produce echo rising edges that must not double-spin the button. The shape morph itself still plays independently (plugin-driven), so state stays honest.
     *   `buttonSize` (`int`, Default: `Theming.iconCircleSize`): Circle background diameter.
     *   `iconSize` (`int`, Default: `Theming.iconSizeSm`): Size of the inner icon.
-    *   `iconColor` (`color`, Default: `root.active ? Theming.primaryContainerOn : Theming.primary`): Dynamic color for the inner icon when not filled. Can be overridden (e.g., inside `MatusBarIconWidget` to bind to bar config).
+    *   `iconColor` (`color`, Default: `root.active && !flat ? Theming.primaryOn : Theming.primary`): Dynamic color for the inner icon when not filled. Flat mode (segmented bar slots) always resolves `primary` so the wrapping group pill carries the active state; can be overridden (e.g., inside `MatusBarIconWidget` to bind to bar config).
     *   `spinning` (`bool`, Default: `false`): Rotates the icon infinitely when active.
 *   **Signals:**
     *   `clicked()`: Click event.
@@ -444,6 +444,7 @@ Shape that renders a precise 90-degree quarter circle. Used for hugging panels.
 ### 6.3 `MatusRipple`
 Shader-driven circular ink ripple overlay.
 *   **Pattern:** Attach as `anchors.fill: parent`, call `triggerRipple(mouse.x, mouse.y)` on click. Uses `Shaders/qsb/ripple.frag.qsb`.
+*   **Slot variant (`MatusSlotRipple`):** Bar-widget subclass owning the seam-aware corner contract — `slotStartRadius`/`slotEndRadius` (height/2 pill defaults) map to the per-corner radii, and `MatusBarSection` injects segmented group radii into the host widget's aliases of them. Widgets never repeat the corner mapping inline.
 
 ### 6.4 `MatusCircularProgress`
 Determinate or indeterminate circular progress indicator.

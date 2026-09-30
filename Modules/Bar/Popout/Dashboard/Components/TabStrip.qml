@@ -60,7 +60,7 @@ Item {
         hoverFollow = root.hoverTargetIndex;
     }
 
-    // Slide-in from the bottom on open (strip sits under the tab card)
+    // Slide-in from the bottom on open
     transform: Translate {
         id: headerSlide
     }
