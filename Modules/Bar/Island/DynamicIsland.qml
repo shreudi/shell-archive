@@ -44,6 +44,11 @@ Item {
     readonly property real currentWidth: authActive ? authWidth : (expanded ? expandedWidth : compactWidth)
     readonly property real currentHeight: authActive ? authHeight : (expanded ? expandedHeight : compactHeight)
 
+    // --- Animation State ---
+    // Direction-dependent island morph
+    property int morphDuration: MatusMotion.durationFastSpatial
+    property var morphCurve: MatusMotion.curveStandard
+
     // --- Functions ---
     function registerPopup() {
         if (!popupRegistered) {
@@ -108,6 +113,9 @@ Item {
     height: currentHeight
 
     onExpandedChanged: {
+        // dont overshoot on expand
+        root.morphDuration = expanded ? MatusMotion.durationFastSpatial : MatusMotion.durationDefaultSpatial;
+        root.morphCurve = expanded ? MatusMotion.curveStandard : MatusMotion.curveDefaultSpatial;
         if (expanded) {
             Qt.callLater(() => {
                 focusCatcher.forceActiveFocus();
@@ -142,9 +150,14 @@ Item {
             keyboardEngaged = true;
             openTimer.stop();
             closeTimer.stop();
+            // Auth grows the island like an expand with same no-overshoot rule
+            root.morphDuration = MatusMotion.durationFastSpatial;
+            root.morphCurve = MatusMotion.curveStandard;
         } else {
             unregisterPopup();
             keyboardEngaged = false;
+            root.morphDuration = MatusMotion.durationDefaultSpatial;
+            root.morphCurve = MatusMotion.curveDefaultSpatial;
         }
     }
 
@@ -154,15 +167,20 @@ Item {
         unregisterPopup();
     }
 
+    // Raw curve/duration per direction
     Behavior on width {
-        MatusAnim {
-            type: MatusAnim.SlowEffects
+        NumberAnimation {
+            duration: root.morphDuration
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: root.morphCurve
         }
     }
 
     Behavior on height {
-        MatusAnim {
-            type: MatusAnim.DefaultSpatial
+        NumberAnimation {
+            duration: root.morphDuration
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: root.morphCurve
         }
     }
 
@@ -213,6 +231,7 @@ Item {
         expanded: root.expanded || root.authActive
         maxWidth: Math.max(root.expandedWidth, root.authWidth)
         maxHeight: Math.max(root.expandedHeight, root.authHeight)
+        morphCurve: root.morphCurve
         z: 0
     }
 

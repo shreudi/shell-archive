@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import qs.Core
-import qs.Components.Animations
 import qs.Components.Visual
 
 // Dynamic Island background renderer (pill and notch modes):
@@ -20,6 +19,7 @@ Item {
     // layers on size-animating items).
     property real maxWidth: 0
     property real maxHeight: 0
+    property var morphCurve: MatusMotion.curveStandard
 
     // --- Island Geometry Mappings ---
     readonly property bool isIsland: bar && bar.isIsland
@@ -64,8 +64,10 @@ Item {
             opacity: Theming.floatSurfaceOpacity
 
             Behavior on radius {
-                MatusAnim {
-                    type: MatusAnim.FastSpatial
+                NumberAnimation {
+                    duration: MatusMotion.durationFastSpatial
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: root.morphCurve
                 }
             }
         }
@@ -105,14 +107,18 @@ Item {
             ]
 
             Behavior on bottomLeftRadius {
-                MatusAnim {
-                    type: MatusAnim.FastSpatial
+                NumberAnimation {
+                    duration: MatusMotion.durationFastSpatial
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: root.morphCurve
                 }
             }
 
             Behavior on bottomRightRadius {
-                MatusAnim {
-                    type: MatusAnim.FastSpatial
+                NumberAnimation {
+                    duration: MatusMotion.durationFastSpatial
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: root.morphCurve
                 }
             }
         }
