@@ -27,6 +27,10 @@ The Status Bar renders its interactive widgets, hover hitboxes, and layout secti
 │ 2. Connected Mode (bar.mode = "connected"):                                 │
 │    • Waterdrop: Centered pill flush with top bezel + concave swoop fillets  │
 │    • Hugging: Full-width bar merged seamlessly into the screen frame ring   │
+│                                                                             │
+│ 3. Island Mode (bar.mode = "island"):                                       │
+│    • Pill: morphing capsule — OSD/media/clock face ↔ full Dashboard panel   │
+│    • Notch (islandStyle = "notch"): fused flush to the top screen bezel     │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -38,7 +42,21 @@ The Status Bar renders its interactive widgets, hover hitboxes, and layout secti
 - **Waterdrop (`bar.connectedShape = "waterdrop"`):** Centered pill flush with top screen bezel, blended into the bezel via concave flare fillets (`MatusConcavedRect`).
 - **Hugging (`bar.connectedShape = "hugging"`):** Full-width status bar merged into the top edge of the screen frame ring.
 
-### 1.3 Chrome Fade & Bezel Model (`BarBackground` + `Theming`)
+### 1.3 Island Mode (`bar.mode = "island"`)
+- **Pill (`bar.islandStyle = "pill"`):** Morphing capsule (rest width `max(180 × paddingMultiplier, rest-state content)`, `Theming.barHeight` tall) floating centered with the float margins.
+- **Notch (`bar.islandStyle = "notch"`):** The same capsule fused flush to the top screen bezel — `frameInset` and `mergedWithFrame` engage so it hugs the frame edge like connected chrome.
+
+The island face is `Modules/Bar/Island/DynamicIsland.qml` (+ `IslandBackground`, `IslandRestState`), hosted by `BarContent` behind `Loader { active: isIsland }` — the dashboard grid, service Connections, and shadow layer must not construct in float/connected modes. It renders on the primary screen only (`ShellWindow` gates non-primary bar loaders).
+
+**Rest ↔ expanded morph.** The rest state cycles OSD (from the shared `MatusOsdModel` watcher — see [system-services.md](system-services.md) §3), the playing-media pill, and a clock/date pill; a 150ms hover dwell or a click expands it into the full `DashboardContent` panel (width/height morph via `MatusMotion` Behaviors). The `IslandBackground` shadow layer renders at a **fixed max-bounding-box** (expanded footprint + `shellShadowBlurMax` margin, shape centered inside) — never put the layer on the size-animating island itself (per-frame FBO reallocation; perf.md §1).
+
+**Input contract.** `ShellMask` routes a centered `islandHitbox` sized to the *target* (pre-animation) footprint, so the Wayland input region commits once per morph rather than per frame; while expanded, a fullscreen outside-click catcher (`islandOutsideHitbox`) closes on empty-space clicks and sits below the island/dock/launcher regions in z-order.
+
+**Keyboard focus.** The `HyprlandFocusGrab` engages only after a click (island pill or widget toggle). Hover-open deliberately does not grab — a pointer crossing the top-center must not silently steal keyboard focus from the focused app.
+
+**Chrome coupling.** Popouts always float (`BarPopout.isConnected` excludes island; connected popout mode is disabled in the Hub). In notch style, `Theming.bezelActive`/`dockConnected` engage (opaque bezel chrome, dock dot-strip math) — but `ShellBackgrounds.frameRingVisible` stays connected-only, so the notch renders bezel-black chrome *without* a frame ring (accepted standalone-notch look; extend `frameRingVisible` if a fused ring is ever wanted).
+
+### 1.4 Chrome Fade & Bezel Model (`BarBackground` + `Theming`)
 
 The connected bar, drawer, popouts, dock previews, and frame ring form **one visual silhouette** whose pieces deliberately overlap by 1–2px: the `MatusConcavedRect` connect bleeds (`connectTop` = 2px vertical, `connectLeft/Right` = 1px horizontal), the waterdrop fillets' `y: topThickness - 1` frame overlap, the drawer's `bottomMargin: frameInset - 1` tuck, and the popout's `connectTop` bleed onto the bar. Those overlaps are seamless **only if every piece composites at full local opacity inside the single `shellBackground` FBO and the user fade is applied exactly once to the whole layer**.
 
@@ -51,7 +69,7 @@ The connected bar, drawer, popouts, dock previews, and frame ring form **one vis
 > ### ⚠️ MANDATORY RULE: Never fade connected chrome containers individually
 > A translucent shape drawn over another translucent shape always double-blends (alpha `1-(1-α)²`), so per-container fades produce a darker 1–2px band at every junction (the PR #201 regression: the fade moved from the `shellBackground` layer onto each background container and every connection point grew a 1px dark line). Masks are unaffected by the layer-level fade: `ShaderEffectSource` captures local opacity, so children stay at local `1` and `MultiEffect` still cuts clean silhouettes. Full pattern: [advanced-masking.md](../ui/advanced-masking.md) Pattern 1, [gotchas.md](../constraints/gotchas.md) §7.
 
-**Bezel gating (`Theming.bezelActive`):** bezel styling requires the parent chain to actually be connected — `appearance.bezelMode && (bar.mode === "connected" || dock.mode === "connected")`. Without this gate, mixed setups (bezel on, float bar, connected-styled popout) rendered the popout as a surprise opaque black card instead of following its float parent. When `bezelActive` is false every token resolves to plain-mode values (`connectedSurface = surface`, `connectedSurfaceOpacity = baseTransparency`, `floatSurfaceOpacity = 1`), so the whole shell renders as one layer-faded silhouette regardless of the bezel preference.
+**Bezel gating (`Theming.bezelActive`):** bezel styling requires the parent chain to actually be connected — `appearance.bezelMode && (bar.mode === "connected" || (bar.isIsland && bar.islandStyle === "notch") || dock.mode === "connected")`. Without this gate, mixed setups (bezel on, float bar, connected-styled popout) rendered the popout as a surprise opaque black card instead of following its float parent. When `bezelActive` is false every token resolves to plain-mode values (`connectedSurface = surface`, `connectedSurfaceOpacity = baseTransparency`, `floatSurfaceOpacity = 1`), so the whole shell renders as one layer-faded silhouette regardless of the bezel preference.
 
 - `connectedSurface` (`#000000` when bezel is active, else `surface`): silhouette color of connected chrome.
 - `connectedSurfaceOpacity` (`1` when bezel is active, else `baseTransparency`): the single layer fade. Kept as Item opacity, not color alpha, so Hyprland `blur`/`ignore_alpha` rules keep working.

@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Services.Mpris
 import qs.Core
 import qs.Services
@@ -17,6 +16,8 @@ import qs.Components.Visual
 // 2. Text OSD (Network / Bluetooth / Caps Lock / Layout / Theme / Overlays) matching OsdText styling
 // 3. Media Player (when audio is playing)
 // 4. Clock / Date / Weather (default idle home state)
+// OSD state comes from MatusOsdModel — the single reactive watcher shared with
+// the standalone OSD window; this file is presentation only.
 Item {
     id: root
 
@@ -25,22 +26,6 @@ Item {
     property bool expanded: false
 
     // --- Local State ---
-    // Progress OSD State
-    property bool progressOsdActive: false
-    property string osdIcon: "volume_up"
-    property real osdValue: 0
-    property string osdLabel: "0%"
-
-    // Text OSD State
-    property bool textOsdActive: false
-    property string textOsdIcon: ""
-    property string textOsdText: ""
-
-    // Startup grace state
-    property bool suppressOsd: true
-    property bool capslockOn: false
-    property bool numlockOn: true
-
     // Media state
     readonly property var activePlayer: MatusMprisService.activePlayer
     readonly property bool hasMedia: activePlayer !== null && activePlayer.isPlaying
@@ -52,30 +37,11 @@ Item {
     readonly property string timeString: Qt.formatTime(systemClock.date, MatusConfig.bar.widgets.clock.format)
     readonly property string dateString: Qt.formatDate(systemClock.date, "ddd, MMM d")
 
+    // OSD state (shared model) — derived label for the progress pill
+    readonly property string osdLabel: MatusOsdModel.progressMuted ? "Mute" : Math.round(MatusOsdModel.progressValue) + "%"
+
     // Active mode: 0 = Progress OSD, 1 = Text OSD, 2 = Media, 3 = Clock/Home
-    readonly property int activeMode: progressOsdActive ? 0 : (textOsdActive ? 1 : (hasMedia ? 2 : 3))
-
-    // --- Functions ---
-    function showProgressOsd(icon, value, label) {
-        if (root.suppressOsd)
-            return;
-        root.textOsdActive = false;
-        root.osdIcon = icon;
-        root.osdValue = Math.max(0, Math.min(100, value));
-        root.osdLabel = label;
-        root.progressOsdActive = true;
-        osdHideTimer.restart();
-    }
-
-    function showTextOsd(icon, text) {
-        if (root.suppressOsd)
-            return;
-        root.progressOsdActive = false;
-        root.textOsdIcon = icon;
-        root.textOsdText = text;
-        root.textOsdActive = true;
-        osdHideTimer.restart();
-    }
+    readonly property int activeMode: MatusOsdModel.progressActive ? 0 : (MatusOsdModel.textActive ? 1 : (hasMedia ? 2 : 3))
 
     // --- Layout & Geometry ---
     implicitWidth: {
@@ -89,263 +55,11 @@ Item {
     }
     implicitHeight: Theming.barHeight
 
-    Component.onCompleted: {
-        if (MatusDaemonService.isConnected)
-            MatusDaemonService.send("get_keyboard_locks");
-    }
-
     // System clock for time/date updates
     SystemClock {
         id: systemClock
 
         precision: SystemClock.Minutes
-    }
-
-    Timer {
-        interval: 2000
-        running: true
-        repeat: false
-        onTriggered: root.suppressOsd = false
-    }
-
-    Timer {
-        id: osdHideTimer
-
-        interval: 2000
-        repeat: false
-        onTriggered: {
-            root.progressOsdActive = false;
-            root.textOsdActive = false;
-        }
-    }
-
-    // 1. Audio Volume / Mute
-    Connections {
-        function onOutputVolumeChanged() {
-            if (root.suppressOsd || MatusAudioService.osdSuppressed)
-                return;
-            const vol = MatusAudioService.outputVolume;
-            const muted = MatusAudioService.outputMuted;
-            const icon = muted ? "volume_off" : (vol === 0 ? "volume_mute" : vol < 50 ? "volume_down" : "volume_up");
-            const label = muted ? "Mute" : vol + "%";
-            root.showProgressOsd(icon, muted ? 0 : vol, label);
-        }
-
-        function onOutputMutedChanged() {
-            if (root.suppressOsd || MatusAudioService.osdSuppressed)
-                return;
-            const vol = MatusAudioService.outputVolume;
-            const muted = MatusAudioService.outputMuted;
-            const icon = muted ? "volume_off" : (vol === 0 ? "volume_mute" : vol < 50 ? "volume_down" : "volume_up");
-            const label = muted ? "Mute" : vol + "%";
-            root.showProgressOsd(icon, muted ? 0 : vol, label);
-        }
-
-        target: MatusAudioService
-    }
-
-    // 2. Display Brightness
-    Connections {
-        function onBrightnessChanged() {
-            if (root.suppressOsd || MatusDisplayService.osdSuppressed || !MatusDisplayService.available)
-                return;
-            const bri = MatusDisplayService.brightness;
-            const icon = bri > 60 ? "brightness_high" : bri > 25 ? "brightness_medium" : "brightness_low";
-            root.showProgressOsd(icon, bri, bri + "%");
-        }
-
-        target: MatusDisplayService
-    }
-
-    // 3. Battery Events
-    Connections {
-        id: batteryConn
-
-        property bool prevCharging: false
-        property int lastThresholdFired: -1
-
-        function onIsChargingChanged() {
-            if (root.suppressOsd || MatusBatteryService.testActive || !MatusBatteryService.isPresent)
-                return;
-            const charging = MatusBatteryService.isCharging;
-            if (charging) {
-                root.showProgressOsd("battery_charging_full", MatusBatteryService.percentage, MatusBatteryService.percentage + "%");
-                batteryConn.lastThresholdFired = -1;
-            } else if (batteryConn.prevCharging) {
-                root.showProgressOsd("battery_full", MatusBatteryService.percentage, MatusBatteryService.percentage + "%");
-            }
-            batteryConn.prevCharging = charging;
-        }
-
-        function onPercentageChanged() {
-            if (root.suppressOsd || MatusBatteryService.testActive || !MatusBatteryService.isPresent || MatusBatteryService.isCharging)
-                return;
-            const pct = MatusBatteryService.percentage;
-            const thresholds = [20, 15, 10];
-            let fired = -1;
-            for (let i = thresholds.length - 1; i >= 0; i--) {
-                if (pct <= thresholds[i]) {
-                    fired = thresholds[i];
-                    break;
-                }
-            }
-            if (fired !== -1 && fired !== batteryConn.lastThresholdFired) {
-                batteryConn.lastThresholdFired = fired;
-                const icon = fired <= 10 ? "battery_alert" : "battery_1_bar";
-                root.showTextOsd(icon, "Low Battery: " + pct + "%");
-            }
-        }
-
-        target: MatusBatteryService
-        Component.onCompleted: batteryConn.prevCharging = MatusBatteryService.isCharging
-    }
-
-    // 4. Network Status
-    Connections {
-        id: networkConn
-
-        property string prevStatus: MatusNetworkService.networkStatus
-        property string prevSSID: MatusNetworkService.currentWifiSSID
-
-        function onNetworkStatusChanged() {
-            const current = MatusNetworkService.networkStatus;
-            if (root.suppressOsd) {
-                networkConn.prevStatus = current;
-                return;
-            }
-            if (current === "wifi") {
-                const ssid = MatusNetworkService.currentWifiSSID;
-                if (ssid !== "")
-                    root.showTextOsd("network_wifi", "Connected: " + ssid);
-            } else if (current === "ethernet") {
-                root.showTextOsd("lan", "Connected: Ethernet");
-            } else if (current === "disconnected") {
-                if (networkConn.prevStatus === "wifi")
-                    root.showTextOsd("signal_wifi_off", "Disconnected: " + networkConn.prevSSID);
-                else if (networkConn.prevStatus === "ethernet")
-                    root.showTextOsd("signal_wifi_off", "Disconnected: Ethernet");
-            }
-            networkConn.prevStatus = current;
-        }
-
-        function onCurrentWifiSSIDChanged() {
-            const ssid = MatusNetworkService.currentWifiSSID;
-            if (ssid !== "") {
-                networkConn.prevSSID = ssid;
-                if (!root.suppressOsd && MatusNetworkService.networkStatus === "wifi")
-                    root.showTextOsd("network_wifi", "Connected: " + ssid);
-            }
-        }
-
-        function onConnectionResult(status) {
-            if (root.suppressOsd)
-                return;
-
-            if (status === "failed" || status === "timeout" || status === "invalid_password") {
-                const ssid = MatusNetworkService.connectingSSID;
-                const msg = status === "invalid_password" ? "Wrong password" : "Failed to connect";
-                root.showTextOsd("signal_wifi_off", msg + (ssid ? ": " + ssid : ""));
-            }
-        }
-
-        target: MatusNetworkService
-    }
-
-    // 5. Bluetooth Status
-    Connections {
-        id: bluetoothConn
-
-        property string prevDevice: ""
-
-        function onConnectionStatusChanged() {
-            const status = MatusBluetoothService.connectionStatus;
-            const device = MatusBluetoothService.connectingDevice;
-            if (device !== "")
-                bluetoothConn.prevDevice = device;
-            if (root.suppressOsd)
-                return;
-            if (status === "connected")
-                root.showTextOsd("bluetooth", "Connected: " + (device || bluetoothConn.prevDevice));
-            else if (status === "disconnected")
-                root.showTextOsd("bluetooth_disabled", "Disconnected: " + (device || bluetoothConn.prevDevice));
-            else if (status === "failed")
-                root.showTextOsd("bluetooth_disabled", "Connection failed: " + (device || bluetoothConn.prevDevice));
-        }
-
-        target: MatusBluetoothService
-    }
-
-    // 6. Keyboard Layout & Locks
-    Connections {
-        function onRawEvent(event) {
-            if (event.name === "activelayout") {
-                const parts = event.data.split(",");
-                if (parts.length >= 2) {
-                    const layout = parts[1].trim();
-                    root.showTextOsd("keyboard", layout);
-                }
-            }
-        }
-
-        target: Hyprland
-    }
-
-    Connections {
-        property bool initialized: false
-
-        function onKeyboardLocksReceived(data) {
-            if (!data)
-                return;
-            const newCaps = data.capsLock ?? false;
-            const newNum = data.numLock ?? false;
-            if (initialized) {
-                if (root.capslockOn !== newCaps)
-                    root.showTextOsd(newCaps ? "shift_lock" : "shift_lock_off", "Caps Lock: " + (newCaps ? "On" : "Off"));
-                if (root.numlockOn !== newNum)
-                    root.showTextOsd("keyboard_lock", "Num Lock: " + (newNum ? "On" : "Off"));
-            } else {
-                initialized = true;
-            }
-            root.capslockOn = newCaps;
-            root.numlockOn = newNum;
-        }
-
-        function onIsConnectedChanged() {
-            if (MatusDaemonService.isConnected)
-                MatusDaemonService.send("get_keyboard_locks");
-        }
-
-        target: MatusDaemonService
-    }
-
-    // 7. Text OSD requests from MatusOverlays (e.g. ColorPicker, theme mode)
-    Connections {
-        function onShowTextOsd(icon, text) {
-            root.showTextOsd(icon, text);
-        }
-
-        target: MatusOverlays
-    }
-
-    Connections {
-        function onThemeModeChanged() {
-            if (root.suppressOsd)
-                return;
-            const icon = Theming.currentTheme === "dark" ? "dark_mode" : "light_mode";
-            const label = Theming.currentTheme === "dark" ? "Dark Theme" : "Light Theme";
-            root.showTextOsd(icon, label);
-        }
-
-        target: Theming
-    }
-
-    Connections {
-        function onConfigReloadedExternally() {
-            if (!root.suppressOsd)
-                root.showTextOsd("sync", "Config Reloaded");
-        }
-
-        target: MatusConfig
     }
 
     // Centered content container hosting all modes
@@ -366,7 +80,7 @@ Item {
             visible: opacity > 0.01
 
             MatusIcon {
-                text: root.osdIcon
+                text: MatusOsdModel.progressIcon
                 color: Theming.surfaceOn
                 font.pixelSize: Theming.fontSizeTitle
                 Layout.alignment: Qt.AlignVCenter
@@ -374,7 +88,7 @@ Item {
             }
 
             MatusSlider {
-                value: root.osdValue / 100
+                value: MatusOsdModel.progressValue / 100
                 variant: MatusSlider.Variant.XXS
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
@@ -412,14 +126,14 @@ Item {
             visible: opacity > 0.01
 
             MatusIcon {
-                text: root.textOsdIcon
+                text: MatusOsdModel.textIcon
                 color: Theming.primary
                 font.pixelSize: Theming.fontSizeTitle
                 Layout.alignment: Qt.AlignVCenter
             }
 
             MatusText {
-                text: root.textOsdText
+                text: MatusOsdModel.textText
                 color: Theming.surfaceOn
                 size: Theming.fontSizeNormal
                 weight: MatusText.Weight.DemiBold
@@ -534,12 +248,6 @@ Item {
                     color: Theming.primary
                     size: Theming.fontSizeSmall
                     weight: MatusText.Weight.Medium
-                }
-            }
-
-            Behavior on opacity {
-                MatusAnim {
-                    type: MatusAnim.FastEffects
                 }
             }
         }

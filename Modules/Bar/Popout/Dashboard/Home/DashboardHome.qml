@@ -24,7 +24,7 @@ RowLayout {
     signal clockClicked
     signal weatherClicked
     signal musicClicked
-    signal notesClicked
+    signal calendarClicked
 
     implicitWidth: Theming.spacingMd * 2 + wideCardMinWidth + narrowCardWidth + calendar.implicitWidth + Theming.panelPadding * 2
     implicitHeight: topRowHeight + Theming.spacingMd + bottomRowHeight
@@ -153,7 +153,7 @@ RowLayout {
             anchors.margins: Theming.panelPadding
 
             onDayClicked: function (day) {
-                root.notesClicked();
+                root.calendarClicked();
             }
         }
 
@@ -162,7 +162,7 @@ RowLayout {
             z: -1
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: root.notesClicked()
+            onClicked: root.calendarClicked()
         }
     }
 }

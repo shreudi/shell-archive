@@ -20,6 +20,10 @@ Item {
 
     // --- Local State ---
     property bool popupRegistered: false
+    // Keyboard focus intent: the HyprlandFocusGrab only engages once the user
+    // actually clicks (island pill or a widget toggle) — a mere hover-open must
+    // not silently steal keyboard focus from the focused app.
+    property bool keyboardEngaged: false
     readonly property bool isHomeView: dashboardContent ? dashboardContent.activeIndex === 0 : true
     readonly property bool isHovered: islandHoverHandler.hovered || (expanded && contentHoverHandler.hovered)
 
@@ -63,6 +67,7 @@ Item {
         openTimer.stop();
         closeTimer.stop();
         expanded = false;
+        keyboardEngaged = false;
         dashboardContent.closeSession();
     }
 
@@ -74,15 +79,9 @@ Item {
     }
 
     function toggleWithView(viewIndexOrName) {
-        const targetView = viewIndexOrName || "home";
-        const viewMap = {
-            "home": 0,
-            "weather": 1,
-            "music": 2,
-            "clock": 3,
-            "notes": 4
-        };
-        const idx = typeof targetView === "number" ? targetView : (viewMap[targetView] ?? 0);
+        const idx = dashboardContent.viewIndex(viewIndexOrName || "home");
+
+        keyboardEngaged = true;
 
         if (expanded) {
             if (dashboardContent.activeIndex === idx) {
@@ -166,9 +165,10 @@ Item {
         target: MatusOverlays
     }
 
-    // Input focus grabber: routes compositor keyboard focus to the island on open
+    // Input focus grabber: routes compositor keyboard focus to the island once
+    // the user has clicked into it (keyboardEngaged) — hover-open alone never grabs.
     HyprlandFocusGrab {
-        active: root.expanded
+        active: root.expanded && root.keyboardEngaged
         windows: (root.bar && root.bar.shellPanel) ? [root.bar.shellPanel] : []
         onCleared: {
             if (root.expanded)
@@ -230,7 +230,10 @@ Item {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: root.toggle()
+                onClicked: {
+                    root.keyboardEngaged = true;
+                    root.toggle();
+                }
             }
 
             Behavior on opacity {

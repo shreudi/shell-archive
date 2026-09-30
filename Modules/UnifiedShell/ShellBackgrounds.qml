@@ -85,7 +85,7 @@ Item {
         id: shellBackground
 
         // The ONE fade for the whole connected silhouette (resolves to 1 in bezel
-        // mode, baseTransparency otherwise) — never per container, see bar-panels.md §1.3.
+        // mode, baseTransparency otherwise) — never per container, see bar-panels.md §1.4.
         opacity: Theming.connectedSurfaceOpacity
         anchors.fill: parent
         layer.enabled: true

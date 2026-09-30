@@ -36,6 +36,18 @@ RowLayout {
     signal focusRequested
 
     // --- Functions ---
+    // Maps view names (bar widgets / DynamicIsland) to indices — shared by both hosts.
+    function viewIndex(view) {
+        const viewMap = {
+            "home": 0,
+            "weather": 1,
+            "music": 2,
+            "clock": 3,
+            "notes": 4
+        };
+        return typeof view === "number" ? view : (viewMap[view] ?? 0);
+    }
+
     function selectView(index) {
         if (index === activeIndex)
             return;
@@ -75,10 +87,10 @@ RowLayout {
             opacity: root.activeIndex === 0 ? 1 : 0
             visible: opacity > 0.01
 
-            onClockClicked: root.selectView(3)
-            onWeatherClicked: root.selectView(1)
-            onMusicClicked: root.selectView(2)
-            onNotesClicked: root.selectView(4)
+            onClockClicked: root.selectView(root.viewIndex("clock"))
+            onWeatherClicked: root.selectView(root.viewIndex("weather"))
+            onMusicClicked: root.selectView(root.viewIndex("music"))
+            onCalendarClicked: root.selectView(root.viewIndex("clock"))
 
             Behavior on opacity {
                 ViewFade {}
