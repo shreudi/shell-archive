@@ -45,29 +45,37 @@ Item {
         layer.enabled: root.isOpen && root.hasArt
         layer.smooth: true
 
-        Rectangle {
+        CardRect {
             x: 0
             y: root.topRowHeight + Theming.spacingMd
             width: root.leftColWidth
             height: root.bottomRowHeight
-            radius: Theming.radiusLg
             color: "black"
         }
 
-        Rectangle {
+        CardRect {
             x: root.leftColWidth + Theming.spacingMd
             y: 0
             width: root.rightColWidth
             height: root.cardHeight
-            radius: Theming.radiusLg
             color: "black"
         }
     }
 
-    // Base card surface: keeps the plain look when no art is available
-    Rectangle {
-        anchors.fill: parent
-        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+    // Card surfaces: drawn at the deck + tab card geometry only (the hero
+    // card paints itself)
+    CardRect {
+        x: 0
+        y: root.topRowHeight + Theming.spacingMd
+        width: root.leftColWidth
+        height: root.bottomRowHeight
+    }
+
+    CardRect {
+        x: root.leftColWidth + Theming.spacingMd
+        y: 0
+        width: root.rightColWidth
+        height: root.cardHeight
     }
 
     // Album art: source for the blur MultiEffect only, never rendered directly.
@@ -100,5 +108,11 @@ Item {
         anchors.fill: parent
         color: Theming.withAlpha(root.chromeColor, root.chromeOpacity * 0.70)
         visible: root.hasArt
+    }
+
+    // Card-shaped surface shared by the visible backdrops and the mask source
+    component CardRect: Rectangle {
+        radius: Theming.radiusLg
+        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
     }
 }
