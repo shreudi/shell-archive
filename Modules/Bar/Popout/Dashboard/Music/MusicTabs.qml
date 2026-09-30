@@ -7,10 +7,10 @@ import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Segmented stage header tabs for the Dashboard music view: Visualiser /
+// Segmented header tabs for the Dashboard music view: Visualiser /
 // Lyrics / Settings with dual-speed trailing pill indicators (shared
 // curveGlide token, same motion as DashboardNav) and M3 shape-backed tab
-// icons. Lives outside the stage card as its own pill strip.
+// icons. Lives outside the tab card as its own pill strip.
 Item {
     id: root
 
@@ -74,7 +74,7 @@ Item {
         hoverFollow = root.hoverTargetIndex;
     }
 
-    // Slide-in from the bottom on open (strip sits under the stage card)
+    // Slide-in from the bottom on open (strip sits under the tab card)
     transform: Translate {
         id: headerSlide
     }

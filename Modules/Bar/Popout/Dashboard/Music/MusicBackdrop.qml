@@ -5,7 +5,7 @@ import QtQuick.Effects
 import qs.Core
 
 // Blurred album artwork backdrop for the Dashboard music view: one art
-// surface masked to the controls deck + stage card shapes (not the hero
+// surface masked to the controls deck + tab card shapes (not the hero
 // card)
 Item {
     id: root
@@ -17,8 +17,8 @@ Item {
     property int rightColWidth: 0
     property int topRowHeight: 0
     property int bottomRowHeight: 0
-    // Stage card height: fills the right column above the tabs strip
-    property int stageHeight: 0
+    // tab card height: fills the right column above the tabs strip
+    property int cardHeight: 0
 
     // --- Local State ---
     readonly property string artUrl: root.player ? (root.player.trackArtUrl || "") : ""
@@ -36,7 +36,7 @@ Item {
         maskThresholdMin: 0.5
     }
 
-    // Dual-card mask: controls deck (bottom-left) + stage (right, below tabs)
+    // Dual-card mask: controls deck (bottom-left) + tab (right, below tabs)
     Item {
         id: cardMask
 
@@ -58,7 +58,7 @@ Item {
             x: root.leftColWidth + Theming.spacingMd
             y: 0
             width: root.rightColWidth
-            height: root.stageHeight
+            height: root.cardHeight
             radius: Theming.radiusLg
             color: "black"
         }

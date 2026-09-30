@@ -7,7 +7,7 @@ import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Shared vinyl disc + spoke-halo visualiser (Home tab & Music visualiser stage):
+// Shared vinyl disc + spoke-halo visualiser (Home tab & Music visualiser tab):
 // a 1-pixel cava level texture feeds the GPU spokehalo shader ringed around a
 // rotating full-art disc (discart shader), with entrance fade/pop.
 // Owns its cava retain lifecycle while open; consumers pass isOpen + player

@@ -8,8 +8,8 @@ import qs.Modules.Bar.Popout.Dashboard.Music
 
 // Full Music dashboard view:
 // combines Hero album art + vinyl presentation and M3 Wave controls deck on the left,
-// paired with a multi-mode Stage card (synced lyrics, audio visualiser, track specs) on the right.
-// A blurred album backdrop flows through the controls deck and stage card fills,
+// paired with a multi-mode tab card (synced lyrics, audio visualiser, track specs) on the right.
+// A blurred album backdrop flows through the controls deck and tab card fills,
 // masked to those two shapes only (same layering as the weather hero).
 // Publishes its own footprint so DashboardContent morphs around it.
 Item {
@@ -19,7 +19,7 @@ Item {
     property bool isOpen: false
 
     // --- Local State ---
-    property int activeStageTab: 0
+    property int activeTab: 0
     readonly property var player: MatusMprisService.activePlayer
 
     // --- Layout & Geometry ---
@@ -36,7 +36,7 @@ Item {
     implicitWidth: leftColWidth + Theming.spacingMd + rightColWidth
     implicitHeight: totalHeight
 
-    // Blurred album backdrop: masked to the controls deck + stage card shapes,
+    // Blurred album backdrop: masked to the controls deck + tab card shapes,
     // reading through their translucent fills (not the hero card)
     MusicBackdrop {
         anchors.fill: parent
@@ -46,7 +46,7 @@ Item {
         rightColWidth: root.rightColWidth
         topRowHeight: root.topRowHeight
         bottomRowHeight: root.bottomRowHeight
-        stageHeight: root.totalHeight - stageTabs.implicitHeight - Theming.spacingMd
+        cardHeight: root.totalHeight - tabs.implicitHeight - Theming.spacingMd
     }
 
     RowLayout {
@@ -78,28 +78,28 @@ Item {
             }
         }
 
-        // Right Column: Stage Tabs strip + Showcase Stage card
+        // Right Column: Music tabs strip + showcase tab card
         ColumnLayout {
             Layout.preferredWidth: root.rightColWidth
             Layout.preferredHeight: root.totalHeight
             Layout.fillHeight: true
             spacing: Theming.spacingMd
 
-            MusicStageCard {
+            MusicTabCard {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 isOpen: root.isOpen
                 player: root.player
-                activeTab: root.activeStageTab
+                activeTab: root.activeTab
             }
 
-            MusicStageTabs {
-                id: stageTabs
+            MusicTabs {
+                id: tabs
 
                 Layout.fillWidth: true
                 isOpen: root.isOpen
-                activeTab: root.activeStageTab
-                onTabSelected: tab => root.activeStageTab = tab
+                activeTab: root.activeTab
+                onTabSelected: tab => root.activeTab = tab
             }
         }
     }

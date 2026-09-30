@@ -7,7 +7,7 @@ import qs.Services
 import qs.Components.Animations
 import qs.Modules.Bar.Popout.Dashboard.Components
 
-// Audio Visualiser Studio stage for Dashboard Music view:
+// Audio Visualiser Studio tab for Dashboard Music view:
 // features an enlarged, full-fidelity rotating vinyl disc with spoke halo shader
 // paired with reactive multi-band CAVA frequency spectrum bars below.
 Item {
@@ -30,7 +30,7 @@ Item {
 
         // Guard before reading cavaData: an early read registers the binding
         // dependency, re-evaluating (and allocating) at every cava tick while
-        // the stage is hidden on the warm loader
+        // the tab is hidden on the warm loader
         if (!root.isOpen)
             return new Array(count).fill(minH);
 
