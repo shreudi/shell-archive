@@ -5,12 +5,15 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Modules.Bar.Popout.Dashboard
 
 // Dynamic Island component for the Status Bar:
 // Rest state presents dynamic text-based widgets (OSD / Media / Clock).
 // Hovering or clicking expands/morphs the island into the Dashboard panel.
+// An active polkit request auto-morphs the island into the inline
+// IslandPolkitAuth prompt, taking priority over both rest and dashboard states.
 Item {
     id: root
 
@@ -20,9 +23,13 @@ Item {
 
     // --- Local State ---
     property bool popupRegistered: false
+    // Inline polkit authentication: auto-opens on request (never via hover/click)
+    readonly property bool authActive: MatusPolkitService.isActive
     // Keyboard focus intent: the HyprlandFocusGrab only engages once the user
     // actually clicks (island pill or a widget toggle) — a mere hover-open must
-    // not silently steal keyboard focus from the focused app.
+    // not silently steal keyboard focus from the focused app. Polkit auth is
+    // the exception: it engages the grab immediately (a password prompt must
+    // be typeable without a prior click).
     property bool keyboardEngaged: false
     readonly property bool isHomeView: dashboardContent ? dashboardContent.activeIndex === 0 : true
     readonly property bool isHovered: islandHoverHandler.hovered || (expanded && contentHoverHandler.hovered)
@@ -32,8 +39,10 @@ Item {
     readonly property real compactWidth: Math.max(Math.round(180 * Theming.paddingMultiplier), restState.implicitWidth)
     readonly property real expandedWidth: dashboardContent.implicitWidth + Theming.panelPadding * 2
     readonly property real expandedHeight: Math.min(dashboardContent.implicitHeight + Theming.panelPadding * 2, root.bar && root.bar.screen ? Math.max(300, root.bar.screen.height - 80) : 480)
-    readonly property real currentWidth: expanded ? expandedWidth : compactWidth
-    readonly property real currentHeight: expanded ? expandedHeight : compactHeight
+    readonly property real authWidth: authContent.implicitWidth + Theming.panelPadding * 2
+    readonly property real authHeight: authContent.implicitHeight + Theming.panelPadding * 2
+    readonly property real currentWidth: authActive ? authWidth : (expanded ? expandedWidth : compactWidth)
+    readonly property real currentHeight: authActive ? authHeight : (expanded ? expandedHeight : compactHeight)
 
     // --- Functions ---
     function registerPopup() {
@@ -107,6 +116,9 @@ Item {
     }
 
     onIsHoveredChanged: {
+        if (authActive)
+            return;
+
         if (isHovered) {
             closeTimer.stop();
             if (!expanded)
@@ -116,6 +128,23 @@ Item {
             // Only auto-close on hover out when in Home view (sub-views stay open until Esc or click-outside)
             if (expanded && root.isHomeView)
                 closeTimer.restart();
+        }
+    }
+
+    // Auth morph: closes the dashboard if open, claims popup registration
+    // (drops the shell input mask + engages keyboardFocus OnDemand) and focuses
+    // the password field. Reverting releases all of it.
+    onAuthActiveChanged: {
+        if (authActive) {
+            if (expanded)
+                close();
+            registerPopup();
+            keyboardEngaged = true;
+            openTimer.stop();
+            closeTimer.stop();
+        } else {
+            unregisterPopup();
+            keyboardEngaged = false;
         }
     }
 
@@ -150,7 +179,7 @@ Item {
 
         interval: 250
         onTriggered: {
-            if (!root.isHovered && root.isHomeView)
+            if (!root.isHovered && root.isHomeView && !root.authActive)
                 root.close();
         }
     }
@@ -168,10 +197,12 @@ Item {
     // Input focus grabber: routes compositor keyboard focus to the island once
     // the user has clicked into it (keyboardEngaged) — hover-open alone never grabs.
     HyprlandFocusGrab {
-        active: root.expanded && root.keyboardEngaged
+        active: root.authActive || (root.expanded && root.keyboardEngaged)
         windows: (root.bar && root.bar.shellPanel) ? [root.bar.shellPanel] : []
         onCleared: {
-            if (root.expanded)
+            // Auth stays open on outside clicks — a password prompt must not
+            // cancel itself on a stray click; only explicit Cancel/Esc ends it.
+            if (root.expanded && !root.authActive)
                 root.close();
         }
     }
@@ -179,9 +210,9 @@ Item {
     // Island background shape (pill / notch) — rendered behind content
     IslandBackground {
         bar: root.bar
-        expanded: root.expanded
-        maxWidth: root.expandedWidth
-        maxHeight: root.expandedHeight
+        expanded: root.expanded || root.authActive
+        maxWidth: Math.max(root.expandedWidth, root.authWidth)
+        maxHeight: Math.max(root.expandedHeight, root.authHeight)
         z: 0
     }
 
@@ -219,7 +250,7 @@ Item {
             height: root.compactHeight
             isHovered: root.isHovered
             expanded: root.expanded
-            opacity: root.expanded ? 0 : 1
+            opacity: (root.expanded || root.authActive) ? 0 : 1
             visible: opacity > 0.01
 
             HoverHandler {
@@ -256,6 +287,23 @@ Item {
             visible: opacity > 0.01
 
             onFocusRequested: root.close()
+
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+        }
+
+        // Polkit auth prompt: island morphs into it automatically on request
+        IslandPolkitAuth {
+            id: authContent
+
+            anchors.fill: parent
+            anchors.margins: Theming.panelPadding
+            isOpen: root.authActive
+            opacity: root.authActive ? 1 : 0
+            visible: opacity > 0.01
 
             Behavior on opacity {
                 MatusAnim {

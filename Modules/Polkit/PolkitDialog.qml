@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import qs.Core
 import qs.Services
 import qs.Components.Overlays
 
@@ -27,7 +28,10 @@ Item {
 
     Connections {
         function onAuthenticationRequestStarted() {
-            polkitLoader.active = true;
+            // Island bar mode hosts auth inline in the Dynamic Island;
+            // the floating window is the fallback for float/connected modes.
+            if (!MatusConfig.bar.isIsland)
+                polkitLoader.active = true;
         }
 
         target: MatusPolkitService.agent
