@@ -87,10 +87,11 @@ Item {
     MultiEffect {
         anchors.fill: bgArt
         source: bgArt
+        opacity: root.chromeOpacity
         blurEnabled: true
         blur: 1
         saturation: 0.3
-        brightness: -0.25
+        brightness: -0.3
         visible: root.hasArt
     }
 
