@@ -212,6 +212,7 @@ Rectangle {
 
                 text: root.title
                 size: Theming.fontSizeHuge
+                color: Theming.primaryContainerOn
                 axes: ({
                         "wght": 800,
                         "wdth": 100

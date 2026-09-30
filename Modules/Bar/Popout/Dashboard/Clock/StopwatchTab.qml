@@ -234,7 +234,7 @@ Item {
 
         bottomLeftRadius: Theming.radiusLg
         bottomRightRadius: Theming.radiusLg
-        color: Theming.surfaceContainer
+        color: Theming.primaryContainer
         implicitHeight: controlsCol.implicitHeight + Theming.panelPadding * 2
 
         ColumnLayout {
@@ -275,8 +275,8 @@ Item {
                 showIcon: false
                 text: "Reset"
                 textAlignment: Text.AlignHCenter
-                customColor: Theming.primaryContainer
-                customTextColor: Theming.primaryContainerOn
+                customColor: Theming.primary
+                customTextColor: Theming.primaryOn
                 onClicked: MatusStopwatchService.reset()
 
                 Behavior on Layout.preferredHeight {

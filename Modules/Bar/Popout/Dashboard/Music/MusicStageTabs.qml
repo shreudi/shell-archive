@@ -225,7 +225,7 @@ Item {
 
                     MatusText {
                         text: tabItem.modelData.title
-                        color: tabItem.isActive ? Theming.primaryOn : (tabItem.isHovered ? Theming.surfaceOn : Theming.surfaceVariantOn)
+                        color: tabItem.isActive ? Theming.primaryOn : (tabItem.isHovered ? Theming.surfaceOn : Theming.primaryContainerOn)
                         size: Theming.fontSizeSmall
                         weight: tabItem.isActive ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
 
