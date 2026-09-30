@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Services
-import qs.Modules.Bar.Popout.Dashboard
+import qs.Modules.Bar.Popout.Dashboard.Components
 
 // Audio visualiser card content: full-art disc in an audio-reactive spoke halo.
 Item {

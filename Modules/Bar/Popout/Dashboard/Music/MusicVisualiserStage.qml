@@ -5,7 +5,7 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Services
 import qs.Components.Animations
-import qs.Modules.Bar.Popout.Dashboard
+import qs.Modules.Bar.Popout.Dashboard.Components
 
 // Audio Visualiser Studio stage for Dashboard Music view:
 // features an enlarged, full-fidelity rotating vinyl disc with spoke halo shader

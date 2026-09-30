@@ -8,6 +8,7 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
+import qs.Modules.Bar.Popout.Dashboard.Components
 
 // Hero left column: time-of-day greeting, temperature, location, condition icon,
 // and the sunrise/sunset column. Elements enter with staggered animations each time the dashboard opens.
@@ -18,26 +19,6 @@ RowLayout {
     property bool isOpen: false
 
     // --- Local State ---
-    // Hero shape mapped to the weather condition (same preset table as HomeWeather)
-    readonly property var heroShapePreset: {
-        switch (MatusWeatherService.weatherEffect) {
-        case "clear":
-            return MatusWeatherService.isDay ? MaterialShape.Shape.Sunny : MaterialShape.Shape.Cookie9Sided;
-        case "clouds":
-            return MaterialShape.Shape.Puffy;
-        case "rain":
-            return MaterialShape.Shape.Pentagon;
-        case "snow":
-            return MaterialShape.Shape.Cookie6Sided;
-        case "thunderstorm":
-            return MaterialShape.Shape.Boom;
-        case "fog":
-            return MaterialShape.Shape.Puffy;
-        default:
-            return MaterialShape.Shape.Cookie9Sided;
-        }
-    }
-
     // Time-of-day greeting (mirrors AtAGlance timePeriod)
     readonly property string greeting: {
         const h = clock.hours;
@@ -190,7 +171,7 @@ RowLayout {
 
                 anchors.centerIn: parent
                 implicitSize: root.heroIconSize
-                shape: root.heroShapePreset
+                shape: WeatherShapes.heroPreset()
                 color: Theming.primary
                 scale: 0.85
                 rotation: -12
