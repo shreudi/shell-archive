@@ -20,6 +20,7 @@ Text {
 
     property int weight: MatusText.Weight.Regular
     property alias size: root.font.pixelSize
+    property alias features: root.font.features
     property var axes: null
 
     // Tracked outside the font group: a binding that reads font.* while writing

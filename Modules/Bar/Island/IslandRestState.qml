@@ -14,8 +14,9 @@ import qs.Components.Visual
 // Dynamically cycles across:
 // 1. Progress OSD (Volume / Brightness / Battery) matching exact OsdProgress styling
 // 2. Text OSD (Network / Bluetooth / Caps Lock / Layout / Theme / Overlays) matching OsdText styling
-// 3. Media Player (when audio is playing)
-// 4. Clock / Date / Weather (default idle home state)
+// 3. Media: rounded album art + elided title
+// 4. Clock & glances (Bare bold time, weather and
+//    battery glance chips beside it no icon, no separators, no date)
 // OSD state comes from MatusOsdModel — the single reactive watcher shared with
 // the standalone OSD window; this file is presentation only.
 Item {
@@ -30,12 +31,10 @@ Item {
     readonly property var activePlayer: MatusMprisService.activePlayer
     readonly property bool hasMedia: activePlayer !== null && activePlayer.isPlaying
     readonly property string mediaTitle: activePlayer ? (activePlayer.trackTitle || "Playing") : ""
-    readonly property string mediaArtist: activePlayer ? (activePlayer.trackArtist || "") : ""
-    readonly property string mediaText: mediaArtist !== "" ? (mediaTitle + " • " + mediaArtist) : mediaTitle
 
     // Clock state
     readonly property string timeString: Qt.formatTime(systemClock.date, MatusConfig.bar.widgets.clock.format)
-    readonly property string dateString: Qt.formatDate(systemClock.date, "ddd, MMM d")
+    readonly property bool batteryLow: MatusBatteryService.isPresent && !MatusBatteryService.isCharging && MatusBatteryService.percentage <= 15
 
     // OSD state (shared model) — derived label for the progress pill
     readonly property string osdLabel: MatusOsdModel.progressMuted ? "Mute" : Math.round(MatusOsdModel.progressValue) + "%"
@@ -115,12 +114,11 @@ Item {
             }
         }
 
-        // Mode 1: Text OSD (Network, Bluetooth, Caps Lock, Layout) — exact OsdText styling
+        // Mode 1: Text OSD (Network, Bluetooth, Caps Lock, Layout) exact OsdText styling
         RowLayout {
             id: textOsdRow
 
             anchors.centerIn: parent
-            anchors.verticalCenterOffset: Math.round(1.2 * Theming.fontMultiplier)
             spacing: Theming.spacing
             opacity: root.activeMode === 1 ? 1 : 0
             visible: opacity > 0.01
@@ -147,31 +145,37 @@ Item {
             }
         }
 
-        // Mode 2: Media Player Pill
+        // Mode 2: Media
         RowLayout {
             id: mediaRow
 
             anchors.centerIn: parent
-            anchors.verticalCenterOffset: Math.round(1.2 * Theming.fontMultiplier)
-            spacing: Theming.spacingSm
+            spacing: Theming.spacing
             opacity: root.activeMode === 2 ? 1 : 0
             visible: opacity > 0.01
 
-            MatusIcon {
-                text: (root.activePlayer && root.activePlayer.isPlaying) ? "graphic_eq" : "music_note"
-                color: Theming.primary
-                font.pixelSize: Theming.iconSizeSm
+            // Album art (rounded-rect crop, music_note placeholder)
+            MatusMaskedImage {
+                source: root.activePlayer ? root.activePlayer.trackArtUrl : ""
+                sourceSize: Qt.size(width, height)
+                Layout.preferredWidth: Math.round(30 * Theming.paddingMultiplier)
+                Layout.preferredHeight: Math.round(20 * Theming.paddingMultiplier)
+                radius: Theming.radiusSm
+                color: Theming.surfaceVariant
+                fallbackIcon: "music_note"
+                fallbackIconColor: Theming.primary
+                fallbackIconSize: Math.round(width * 0.46)
                 Layout.alignment: Qt.AlignVCenter
             }
 
             MatusText {
-                text: root.mediaText
-                color: Theming.primary
+                text: root.mediaTitle
+                color: Theming.surfaceOn
                 size: Theming.fontSizeSmall
                 weight: MatusText.Weight.Medium
                 elide: Text.ElideRight
                 Layout.alignment: Qt.AlignVCenter
-                Layout.maximumWidth: Math.round(220 * Theming.paddingMultiplier)
+                Layout.maximumWidth: Math.round(240 * Theming.paddingMultiplier)
             }
 
             Behavior on opacity {
@@ -181,73 +185,77 @@ Item {
             }
         }
 
-        // Mode 3: Clock & Date / Weather Home Pill
+        // Mode 3: Clock & glances — bare time, weather / battery beside it
         RowLayout {
             id: clockRow
 
             anchors.centerIn: parent
-            anchors.verticalCenterOffset: Math.round(1.2 * Theming.fontMultiplier)
-            spacing: Theming.spacingSm
+            spacing: Theming.spacingMd
             opacity: root.activeMode === 3 ? 1 : 0
             visible: opacity > 0.01
 
-            MatusIcon {
-                text: "schedule"
-                color: Theming.primary
-                font.pixelSize: Theming.iconSizeSm
-                Layout.alignment: Qt.AlignVCenter
-            }
-
             MatusText {
                 text: root.timeString
-                color: Theming.primary
-                size: Theming.fontSizeNormal
+                color: Theming.surfaceOn
+                size: Theming.fontSizeSmall
                 weight: MatusText.Weight.DemiBold
+                features: ({
+                        "tnum": 1
+                    })
                 Layout.alignment: Qt.AlignVCenter
             }
 
             MatusText {
                 text: "•"
-                color: Theming.primary
+                color: Theming.surfaceOn
                 opacity: 0.5
                 size: Theming.fontSizeSmall
                 weight: MatusText.Weight.Medium
                 Layout.alignment: Qt.AlignVCenter
             }
 
+            // Weather glance
+            RowLayout {
+                visible: MatusWeatherService.temperature !== ""
+                spacing: Math.round(6 * Theming.spacingMultiplier)
+                Layout.alignment: Qt.AlignVCenter
+
+                MatusText {
+                    text: MatusWeatherService.temperature
+                    color: Theming.surfaceOn
+                    size: Theming.fontSizeSmall
+                    weight: MatusText.Weight.DemiBold
+                }
+
+                MatusIcon {
+                    text: MatusWeatherService.iconName
+                    color: Theming.surfaceOn
+                    font.pixelSize: Theming.iconSize
+                }
+            }
+
             MatusText {
-                text: root.dateString
-                color: Theming.primary
+                visible: MatusBatteryService.isPresent
+
+                text: "•"
+                color: Theming.surfaceOn
+                opacity: 0.5
                 size: Theming.fontSizeSmall
                 weight: MatusText.Weight.Medium
                 Layout.alignment: Qt.AlignVCenter
             }
 
-            // Weather chip if available
+            // Battery glance
             RowLayout {
-                visible: MatusWeatherService.temperature !== ""
-                spacing: Math.round(3 * Theming.fontMultiplier)
+                visible: MatusBatteryService.isPresent
+                spacing: Theming.spacingXs
                 Layout.alignment: Qt.AlignVCenter
 
                 MatusText {
-                    text: "•"
-                    color: Theming.primary
-                    opacity: 0.5
+                    text: MatusBatteryService.percentage + "%"
+                    color: root.batteryLow ? Theming.error : Theming.surfaceOn
                     size: Theming.fontSizeSmall
-                    weight: MatusText.Weight.Medium
-                }
-
-                MatusIcon {
-                    text: MatusWeatherService.iconName
-                    color: Theming.primary
-                    font.pixelSize: Theming.iconSizeSm
-                }
-
-                MatusText {
-                    text: MatusWeatherService.temperature
-                    color: Theming.primary
-                    size: Theming.fontSizeSmall
-                    weight: MatusText.Weight.Medium
+                    weight: MatusText.Weight.DemiBold
                 }
             }
         }
