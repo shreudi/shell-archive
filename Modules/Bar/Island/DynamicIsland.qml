@@ -10,7 +10,8 @@ import qs.Components.Animations
 import qs.Modules.Bar.Popout.Dashboard
 
 // Dynamic Island component for the Status Bar:
-// Rest state presents dynamic text-based widgets (OSD / Media / Clock).
+// Rest state presents dynamic text-based widgets (OSD / Media / transient
+// Workspaces / Clock).
 // Hovering or clicking expands/morphs the island into the Dashboard panel.
 // An active polkit request auto-morphs the island into the inline
 // IslandPolkitAuth prompt, taking priority over both rest and dashboard states.
@@ -36,7 +37,9 @@ Item {
 
     // --- Layout & Geometry ---
     readonly property real compactHeight: root.bar ? (root.bar.isIslandNotch ? root.bar.contentHeight : Theming.barHeight) : Theming.barHeight
-    readonly property real compactWidth: Math.max(Math.round(180 * Theming.paddingMultiplier), restState.implicitWidth)
+    // While the flash is up it owns the width — the hidden rest pill's width
+    // must not pin the island via max() when it happens to be wider
+    readonly property real compactWidth: wsLayer.active ? Math.max(Math.round(180 * Theming.paddingMultiplier), wsLayer.implicitWidth) : Math.max(Math.round(180 * Theming.paddingMultiplier), restState.implicitWidth)
     readonly property real expandedWidth: dashboardContent.implicitWidth + Theming.panelPadding * 2
     readonly property real expandedHeight: Math.min(dashboardContent.implicitHeight + Theming.panelPadding * 2, root.bar && root.bar.screen ? Math.max(300, root.bar.screen.height - 80) : 480)
     readonly property real authWidth: authContent.implicitWidth + Theming.panelPadding * 2
@@ -240,7 +243,11 @@ Item {
     FrostMorph {
         id: islandViewport
 
-        progress: Math.max(restState.opacity, dashboardContent.opacity, authContent.opacity)
+        // Content opacity crossfades double as the frost clock: both the
+        // flash-in and flash-out directions pulse the viewport frost exactly
+        // like the dashboard/auth swaps. ws counts as settled content (1 when
+        // visible) so the viewport never frosts for its whole TTL
+        progress: Math.max(restState.opacity, dashboardContent.opacity, authContent.opacity, wsLayer.opacity)
 
         anchors.fill: parent
         clip: true
@@ -272,7 +279,7 @@ Item {
             height: root.compactHeight
             isHovered: root.isHovered
             expanded: root.expanded
-            opacity: (root.expanded || root.authActive) ? 0 : 1
+            opacity: (root.expanded || root.authActive || wsLayer.active) ? 0 : 1
             visible: opacity > 0.01
 
             HoverHandler {
@@ -293,6 +300,23 @@ Item {
                 MatusAnim {
                     type: MatusAnim.FastEffects
                 }
+            }
+        }
+
+        // Transient workspace flash: takes the island center on workspace
+        // switches, declared above the rest pill so pager cells stay clickable
+        IslandWorkspaces {
+            id: wsLayer
+
+            anchors.centerIn: parent
+            suppressed: root.expanded || root.authActive
+
+            // Flash morphs stay snappy regardless of the last dashboard/auth
+            // morph direction, grow with the fast spatial pair, settle back
+            // with the default one (same pairing as expand/close)
+            onActiveChanged: {
+                root.morphDuration = wsLayer.active ? MatusMotion.durationFastSpatial : MatusMotion.durationDefaultSpatial;
+                root.morphCurve = wsLayer.active ? MatusMotion.curveStandard : MatusMotion.curveDefaultSpatial;
             }
         }
 
