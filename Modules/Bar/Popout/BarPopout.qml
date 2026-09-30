@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.Core
+import qs.Components.Animations
 
 // Bar popout host: renders bar popout panels
 Item {
@@ -314,8 +315,13 @@ Item {
                     height: Math.max(0, root.contentHeight * root.contentSpatialProgress)
                     clip: true
 
-                    Item {
+                    // Sliding content host, frosted mid-slide (arrives
+                    // frosted and sharpens on open, frosts out on close)
+                    FrostMorph {
                         id: contentSlot
+
+                        progress: root.contentSpatialProgress
+                        blurMax: 12
 
                         width: root.popupWidth
                         height: root.contentHeight
