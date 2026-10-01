@@ -131,6 +131,7 @@ function getWidgetUrl(widgetId) {
 
 | Widget ID | Component File | Description |
 | :--- | :--- | :--- |
+| `"activeWindow"` | `Widgets/ActiveWindow.qml` | Passive active-window indicator: app class + title, no icon (end4 port) |
 | `"workspaces"` | `Widgets/Workspaces.qml` | Workspace pager supporting `"gnome"` dots and `"material"` morphing shapes |
 | `"materialWorkspaces"` | `Widgets/MaterialWorkspaces.qml` | Standalone M3 shape morphing workspace pager |
 | `"clock"` | `Widgets/Clock.qml` | Clock with date, 12h/24h formats, material pill or Google Pixel digits (triggers Dashboard) |
