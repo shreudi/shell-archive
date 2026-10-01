@@ -77,7 +77,7 @@ RowLayout {
         id: viewArea
 
         progress: Math.max(homeView.opacity, weatherLoader.opacity, musicLoader.opacity, clockLoader.opacity, notesLoader.opacity)
-        blurMax: 12
+        blurMax: 6
 
         implicitWidth: root.activeView ? root.activeView.implicitWidth : 0
         implicitHeight: root.activeView ? root.activeView.implicitHeight : 0
@@ -177,8 +177,8 @@ RowLayout {
         }
     }
 
-    // Dashboard view crossfade — tab switches ride the M3 Emphasized spline
+    // Dashboard view crossfade
     component ViewFade: MatusAnim {
-        type: MatusAnim.Emphasized
+        type: MatusAnim.DefaultEffects
     }
 }
