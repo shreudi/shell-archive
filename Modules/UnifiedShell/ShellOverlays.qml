@@ -181,6 +181,11 @@ Item {
         }
 
         function onTogglePowerMenu() {
+            // The island bar draws the session grid itself (DynamicIsland);
+            // the centered modal serves non-island bar styles, or island with
+            // the power add-on opted out.
+            if (root.bar && root.bar.isIsland && MatusConfig.bar.island.power)
+                return;
             powerMenuLoader.toggle();
         }
 
@@ -196,6 +201,9 @@ Item {
         }
 
         function onToggleDashboard(view, anchorWidget) {
+            if (root.bar && root.bar.isIsland)
+                return;
+
             dashboardLoader.toggleAs("toggleWithView", [view || "home", anchorWidget || null]);
         }
 

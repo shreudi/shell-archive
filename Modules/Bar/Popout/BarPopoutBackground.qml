@@ -14,7 +14,7 @@ Item {
     // --- Active Overlay State ---
     // Popouts only load on the primary screen (overlaysLoader gate);
     readonly property var activeOverlay: MatusOverlays.activeOverlay
-    readonly property bool hasOverlay: activeOverlay !== null && root.hasBar
+    readonly property bool hasOverlay: activeOverlay !== null && root.hasBar && activeOverlay.isPopout === true
     readonly property bool barConnected: MatusConfig.bar.mode === "connected"
     // Chrome fade follows the bar: bezel-opaque only when the bar itself is connected
     // (local 1 = fade applied once by the shellBackground layer, avoiding junction seams)
@@ -42,7 +42,7 @@ Item {
         id: connectedBg
 
         // --- Derived Overlay Geometry ---
-        readonly property var popout: root.activeOverlay
+        readonly property var popout: root.hasOverlay ? root.activeOverlay : null
         readonly property real filletSize: popout ? popout.roundedCornerRadius : 0
         readonly property bool flareLeft: !!popout && (popout.isRight || popout.doubleRoundedCorners)
         readonly property bool flareRight: !!popout && (popout.isLeft || popout.doubleRoundedCorners)

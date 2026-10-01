@@ -110,6 +110,11 @@ Singleton {
                 Component {
                     AudioVisualiserSettings {}
                 }
+
+                // id: 9
+                Component {
+                    IslandSettings {}
+                }
             }
         },
         // 5 — Services

@@ -24,6 +24,7 @@ RowLayout {
     // --- Public API ---
     property bool isOpen: false
     property var bar: null
+    property bool showNav: true
 
     // --- Local State ---
     property int activeIndex: 0
@@ -35,6 +36,18 @@ RowLayout {
     signal focusRequested
 
     // --- Functions ---
+    // Maps view names (bar widgets / DynamicIsland) to indices — shared by both hosts.
+    function viewIndex(view) {
+        const viewMap = {
+            "home": 0,
+            "weather": 1,
+            "music": 2,
+            "clock": 3,
+            "notes": 4
+        };
+        return typeof view === "number" ? view : (viewMap[view] ?? 0);
+    }
+
     function selectView(index) {
         if (index === activeIndex)
             return;
@@ -52,14 +65,19 @@ RowLayout {
 
     // Vertical navigation rail
     DashboardNav {
+        visible: root.showNav
         activeIndex: root.activeIndex
         onNavigate: index => root.selectView(index)
         Layout.alignment: Qt.AlignVCenter
     }
 
-    // Active view slot — sizes to the active view's footprint
-    Item {
+    // Active view slot — sizes to the active view's footprint; frosted while
+    // a view crossfade is mid-flight
+    FrostMorph {
         id: viewArea
+
+        progress: Math.max(homeView.opacity, weatherLoader.opacity, musicLoader.opacity, clockLoader.opacity, notesLoader.opacity)
+        blurMax: 6
 
         implicitWidth: root.activeView ? root.activeView.implicitWidth : 0
         implicitHeight: root.activeView ? root.activeView.implicitHeight : 0
@@ -72,6 +90,11 @@ RowLayout {
             height: implicitHeight
             opacity: root.activeIndex === 0 ? 1 : 0
             visible: opacity > 0.01
+
+            onClockClicked: root.selectView(root.viewIndex("clock"))
+            onWeatherClicked: root.selectView(root.viewIndex("weather"))
+            onMusicClicked: root.selectView(root.viewIndex("music"))
+            onCalendarClicked: root.selectView(root.viewIndex("clock"))
 
             Behavior on opacity {
                 ViewFade {}
@@ -154,8 +177,8 @@ RowLayout {
         }
     }
 
-    // Dashboard view crossfade — tab switches ride the M3 Emphasized spline
+    // Dashboard view crossfade
     component ViewFade: MatusAnim {
-        type: MatusAnim.Emphasized
+        type: MatusAnim.DefaultEffects
     }
 }

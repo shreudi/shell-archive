@@ -1,0 +1,176 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import Quickshell
+import Quickshell.Services.Mpris
+import qs.Core
+import qs.Services
+import qs.Components.Animations
+import qs.Modules.Osd.Components
+import qs.Modules.Bar.Island.Widgets
+
+// Dedicated Rest State for the Dynamic Island:
+// Dynamically cycles across compact resting modes:
+// 1. Workspace: show workspace switch
+// 2. Progress OSD: Volume / Brightness / Battery reusing OsdProgress
+// 3. Text OSD: Network / Bluetooth / Caps Lock / Layout reusing OsdText
+// 4. Media: rounded album art, track title, and mini cava visualiser
+// 5. Clock: bare time with weather and battery glance chips
+// Transitions between all rest modes use fast-effects crossfades without full-viewport frost.
+Item {
+    id: root
+
+    enum Mode {
+        Clock,
+        Media,
+        OsdText,
+        OsdProgress,
+        Workspace
+    }
+
+    // --- Public API ---
+    property var bar: null
+    property bool isHovered: false
+    property bool expanded: false
+    property bool suppressed: false
+    readonly property bool isWorkspaceActive: wsItem.active
+
+    // Active mode priority: Workspace → Progress OSD → Text OSD → Media → Clock
+    readonly property int activeMode: {
+        if (root.suppressed)
+            return IslandRestState.Mode.Clock;
+        if (wsItem.active)
+            return IslandRestState.Mode.Workspace;
+        if (MatusConfig.bar.island.osd && MatusOsdModel.progressActive)
+            return IslandRestState.Mode.OsdProgress;
+        if (MatusConfig.bar.island.osd && MatusOsdModel.textActive)
+            return IslandRestState.Mode.OsdText;
+        if (hasMedia)
+            return IslandRestState.Mode.Media;
+        return IslandRestState.Mode.Clock;
+    }
+
+    // --- Local State ---
+    // Media state
+    readonly property var activePlayer: MatusMprisService.activePlayer
+    readonly property bool hasMedia: activePlayer !== null && activePlayer.isPlaying
+
+    // OSD state (shared model)
+    readonly property string osdLabel: MatusOsdModel.progressMuted ? "Mute" : Math.round(MatusOsdModel.progressValue) + "%"
+
+    signal clicked
+
+    // --- Layout & Geometry ---
+    implicitWidth: {
+        if (activeMode === IslandRestState.Mode.Workspace)
+            return Math.max(Math.round(180 * Theming.paddingMultiplier), wsItem.implicitWidth);
+        if (activeMode === IslandRestState.Mode.OsdProgress)
+            return Math.max(Math.round(180 * Theming.paddingMultiplier), progressOsd.implicitWidth);
+        if (activeMode === IslandRestState.Mode.OsdText)
+            return Math.max(Math.round(180 * Theming.paddingMultiplier), textOsd.implicitWidth);
+        if (activeMode === IslandRestState.Mode.Media)
+            return Math.max(Math.round(180 * Theming.paddingMultiplier), mediaItem.implicitWidth + Math.round(32 * Theming.paddingMultiplier));
+        return Math.max(Math.round(180 * Theming.paddingMultiplier), clockItem.implicitWidth + Math.round(32 * Theming.paddingMultiplier));
+    }
+    implicitHeight: Theming.barHeight
+
+    // Interaction mouse area: delegates clicks to expand when not in workspace mode
+    MouseArea {
+        anchors.fill: parent
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        enabled: root.activeMode !== IslandRestState.Mode.Workspace
+        onClicked: root.clicked()
+    }
+
+    // Centered content container hosting all rest modes
+    Item {
+        id: contentStack
+
+        anchors.fill: parent
+
+        // Mode 0: Transient workspace flash
+        IslandWorkspaces {
+            id: wsItem
+
+            anchors.centerIn: parent
+            suppressed: root.suppressed
+            opacity: root.activeMode === IslandRestState.Mode.Workspace ? 1 : 0
+            visible: opacity > 0.01
+
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+        }
+
+        // Mode 1: Progress OSD (Volume, Brightness, Battery)
+        OsdProgress {
+            id: progressOsd
+
+            anchors.fill: parent
+            color: "transparent"
+            iconName: MatusOsdModel.progressIcon
+            value: MatusOsdModel.progressValue / 100
+            label: root.osdLabel
+            opacity: root.activeMode === IslandRestState.Mode.OsdProgress ? 1 : 0
+            visible: opacity > 0.01
+
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+        }
+
+        // Mode 2: Text OSD (Network, Bluetooth, Caps Lock, Layout)
+        OsdText {
+            id: textOsd
+
+            anchors.centerIn: parent
+            color: "transparent"
+            iconName: MatusOsdModel.textIcon
+            text: MatusOsdModel.textText
+            opacity: root.activeMode === IslandRestState.Mode.OsdText ? 1 : 0
+            visible: opacity > 0.01
+
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+        }
+
+        // Mode 3: Media playback
+        IslandMedia {
+            id: mediaItem
+
+            anchors.centerIn: parent
+            active: !root.suppressed && root.activeMode === IslandRestState.Mode.Media
+            opacity: root.activeMode === IslandRestState.Mode.Media ? 1 : 0
+            visible: opacity > 0.01
+
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+        }
+
+        // Mode 4: Clock & glances — bare time, weather / battery beside it
+        IslandClock {
+            id: clockItem
+
+            anchors.centerIn: parent
+            opacity: root.activeMode === IslandRestState.Mode.Clock ? 1 : 0
+            visible: opacity > 0.01
+
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+        }
+    }
+}

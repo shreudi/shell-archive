@@ -131,9 +131,13 @@ Item {
                 property int groupNoneSpacing: 4
                 property string mode: "float"
                 property string floatStyle: "free"
+                property string islandStyle: "pill"
+                readonly property bool isIsland: mode === "island"
                 property string connectedShape: "hugging"
                 property int connectedFrameThickness: 2
                 property string autoHide: "smart"
+                property bool shadow: false
+                property int shadowStrength: 85
                 property string groupStyle: "pills"
                 property bool unifyGroupStyle: true
                 property string leftGroupStyle: "pills"
@@ -188,6 +192,17 @@ Item {
                         property int pillWidth: 104
                         property real pillGain: 2.0
                     }
+                }
+
+                // Island add-on widgets: each merges into the island's rest/expanded
+                // faces and can be opted out — falling back to its standalone surface
+                // (OSD window, power modal, polkit dialog) or silence (workspace flash).
+                // Media, weather+clock, and the dashboard are internal faces — always on.
+                property JsonObject island: JsonObject {
+                    property bool osd: true
+                    property bool power: true
+                    property bool polkit: true
+                    property bool workspaces: true
                 }
 
                 // Gate connected frame thickness to (2-10) range with logging if out of range

@@ -3,6 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.Core
+import qs.Services
+import qs.Components.Animations
 
 // Bar popout host: renders bar popout panels
 Item {
@@ -12,7 +14,12 @@ Item {
     property Item anchorWidget: null
     property var bar: MatusOverlays.barContent
     property string toggleWidgetId: ""
+    // --- Public API ---
     property bool isOpen: false
+    // Registry marker: MatusOverlays.activeOverlay consumers (BarPopoutBackground,
+    // WallpaperContent) read popout-contract properties (bg*, isConnected, isOpen)
+    // that only BarPopout implements — non-popout publishers must be ignored.
+    readonly property bool isPopout: true
     property int popupWidth: 380
     property int popupHeight: 500
     property int contentHeight: 400
@@ -26,7 +33,7 @@ Item {
     readonly property bool isRight: root.anchorWidget === null && anchorSection === "right"
     readonly property bool isLeft: root.anchorWidget === null && anchorSection === "left"
     readonly property bool isMiddle: root.anchorWidget !== null || anchorSection === "middle"
-    readonly property bool isConnected: connectedMode && !(bar && bar.isFloatIsolated)
+    readonly property bool isConnected: connectedMode && !(bar && (bar.isFloatIsolated || bar.isIsland))
     readonly property int roundedCornerRadius: Theming.bulgeSize
     readonly property bool doubleRoundedCorners: root.isConnected && (root.anchorWidget !== null || root.isMiddle || (bar && !bar.isHugging))
     readonly property int connectionPadding: isConnected ? (doubleRoundedCorners ? root.roundedCornerRadius * 2 : root.roundedCornerRadius) : 0
@@ -76,7 +83,9 @@ Item {
     }
 
     function open() {
-        if (!bar || isOpen || isPendingBarReveal)
+        // Never open over an active Polkit prompt: the auth input owns the
+        // keyboard grab; a popout appearing mid-auth would steal keystrokes.
+        if (MatusPolkitService.isActive || !bar || isOpen || isPendingBarReveal)
             return;
 
         if (bar.effectiveAutoHide && bar.revealProgress < 1) {
@@ -103,7 +112,7 @@ Item {
         // - Isolated float: panels align with the section islands
         // - Float free and waterdrop: the bar is centered, and the popout is centered abit to the left/right
         // to give more space as they now have two rounded corners next to the ClippingRectangle
-        const isIsolated = bar.isFloatIsolated;
+        const isIsolated = bar.isFloatIsolated || bar.isIsland;
         const barLeft = !bar.isHugging ? ((bar.width - bar.barWidth) / 2) : bar.frameInset;
         const sideMargin = isIsolated ? (bar.frameInset + bar.islandSideMargin) : (barLeft + Theming.barPadding);
         const safeFloatMargin = isIsolated ? (bar.frameInset + bar.islandSideMargin + MatusConfig.bar.floatRadius) : (barLeft + (bar.isWaterdrop ? bar.contentHeight / 2 : MatusConfig.bar.floatRadius));
@@ -309,8 +318,13 @@ Item {
                     height: Math.max(0, root.contentHeight * root.contentSpatialProgress)
                     clip: true
 
-                    Item {
+                    // Sliding content host, frosted mid-slide (arrives
+                    // frosted and sharpens on open, frosts out on close)
+                    FrostMorph {
                         id: contentSlot
+
+                        progress: root.contentSpatialProgress
+                        blurMax: 12
 
                         width: root.popupWidth
                         height: root.contentHeight

@@ -14,11 +14,11 @@ Item {
     property int brightness: 0
     property bool available: false
     property string backend: "none"
-    property bool _osdSuppressed: false
+    property bool osdSuppressed: false
 
     // --- Public Functions ---
     function suppressOsd() {
-        root._osdSuppressed = true;
+        root.osdSuppressed = true;
         osdSuppressTimer.restart();
     }
 
@@ -44,7 +44,7 @@ Item {
         id: osdSuppressTimer
 
         interval: 500
-        onTriggered: root._osdSuppressed = false
+        onTriggered: root.osdSuppressed = false
     }
 
     Connections {

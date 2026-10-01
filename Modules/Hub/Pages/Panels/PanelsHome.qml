@@ -27,6 +27,17 @@ HubPageBase {
     }
 
     HubNavRow {
+        id: islandRow
+
+        first: false
+        last: false
+        iconName: "pill"
+        title: "Dynamic Island Settings"
+        subtitle: "Configure island add-on widgets"
+        onClicked: root.hubState.openSubPage(9)
+    }
+
+    HubNavRow {
         id: clockRow
 
         first: false

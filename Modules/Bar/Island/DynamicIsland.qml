@@ -1,0 +1,373 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Hyprland
+import qs.Core
+import qs.Services
+import qs.Components.Animations
+
+// Dynamic Island coordinator for the Status Bar:
+// Rest state presents compact text-based glances (Workspaces / OSDs / Media / Clock).
+// Expanding morphs the island into the Dashboard, Power Menu, or Polkit Auth states.
+// FrostMorph provides seamless blur transitions between rest and expanded states.
+Item {
+    id: root
+
+    // --- Public API ---
+    property var bar: null
+    property bool expanded: false
+
+    // --- Local State ---
+    property bool popupRegistered: false
+    // Inline polkit authentication: auto-opens on request (highest priority).
+    // Opt-out falls back to the floating PolkitDialog window.
+    readonly property bool authActive: MatusPolkitService.isActive && MatusConfig.bar.island.polkit
+    // Inline session power grid: opens via shortcuts or control center
+    property bool powerActive: false
+    readonly property bool isExpanded: expanded || authActive || powerActive
+    // Keyboard focus intent: engages only when clicked, opened via shortcut, or during Polkit auth
+    property bool keyboardEngaged: false
+    readonly property bool isHomeView: expandedState ? expandedState.isHomeView : true
+    readonly property bool isHovered: islandHoverHandler.hovered || (isExpanded && contentHoverHandler.hovered)
+    readonly property int expandedMode: {
+        if (authActive)
+            return IslandExpandedState.Mode.Polkit;
+        if (powerActive)
+            return IslandExpandedState.Mode.PowerMenu;
+        if (expanded)
+            return IslandExpandedState.Mode.Dashboard;
+        return IslandExpandedState.Mode.None;
+    }
+
+    // --- Layout & Geometry ---
+    readonly property real compactHeight: root.bar ? (root.bar.isIslandNotch ? root.bar.contentHeight : Theming.barHeight) : Theming.barHeight
+    readonly property real compactWidth: restState.implicitWidth
+    readonly property real expandedWidth: expandedState.implicitWidth + Theming.panelPadding * 2
+    readonly property real expandedHeight: Math.min(expandedState.implicitHeight + Theming.panelPadding * 2, root.bar && root.bar.screen ? Math.max(300, root.bar.screen.height - 80) : 480)
+    readonly property real currentWidth: root.isExpanded ? root.expandedWidth : root.compactWidth
+    readonly property real currentHeight: root.isExpanded ? root.expandedHeight : root.compactHeight
+
+    // --- Animation State ---
+    property int morphDuration: MatusMotion.durationFastSpatial
+    property var morphCurve: MatusMotion.curveStandard
+
+    // --- Functions ---
+    function registerPopup() {
+        if (!popupRegistered) {
+            popupRegistered = true;
+            MatusOverlays.activePopups++;
+        }
+    }
+
+    function unregisterPopup() {
+        if (popupRegistered) {
+            popupRegistered = false;
+            MatusOverlays.activePopups = Math.max(0, MatusOverlays.activePopups - 1);
+        }
+    }
+
+    function open() {
+        if (authActive)
+            return;
+        if (powerActive)
+            closePower();
+        if (MatusOverlays.activeOverlay && MatusOverlays.activeOverlay !== root)
+            MatusOverlays.activeOverlay.close();
+        MatusOverlays.activeOverlay = root;
+        registerPopup();
+        openTimer.stop();
+        closeTimer.stop();
+        expanded = true;
+    }
+
+    function close() {
+        if (authActive)
+            return;
+        if (MatusOverlays.activeOverlay === root)
+            MatusOverlays.activeOverlay = null;
+        unregisterPopup();
+        openTimer.stop();
+        closeTimer.stop();
+        expanded = false;
+        keyboardEngaged = false;
+        powerActive = false;
+        root.morphDuration = MatusMotion.durationDefaultSpatial;
+        root.morphCurve = MatusMotion.curveDefaultSpatial;
+        expandedState.closeSession();
+    }
+
+    function openPower() {
+        if (authActive)
+            return;
+        if (expanded)
+            close();
+        if (MatusOverlays.activeOverlay && MatusOverlays.activeOverlay !== root)
+            MatusOverlays.activeOverlay.close();
+        MatusOverlays.activeOverlay = root;
+        registerPopup();
+        openTimer.stop();
+        closeTimer.stop();
+        keyboardEngaged = true;
+        root.morphDuration = MatusMotion.durationFastSpatial;
+        root.morphCurve = MatusMotion.curveStandard;
+        powerActive = true;
+        Qt.callLater(() => {
+            expandedState.forceFocus();
+        });
+    }
+
+    function closePower() {
+        if (!powerActive)
+            return;
+        root.close();
+    }
+
+    function toggle() {
+        if (expanded)
+            root.close();
+        else
+            root.open();
+    }
+
+    function toggleWithView(viewIndexOrName) {
+        const idx = expandedState.getDashboardViewIndex(viewIndexOrName || "home");
+
+        keyboardEngaged = true;
+
+        if (expanded) {
+            if (expandedState.getDashboardActiveIndex() === idx) {
+                root.close();
+            } else {
+                expandedState.selectDashboardView(idx);
+            }
+        } else {
+            root.open();
+            expandedState.selectDashboardView(idx);
+        }
+    }
+
+    width: currentWidth
+    height: currentHeight
+
+    onExpandedChanged: {
+        root.morphDuration = expanded ? MatusMotion.durationFastSpatial : MatusMotion.durationDefaultSpatial;
+        root.morphCurve = expanded ? MatusMotion.curveStandard : MatusMotion.curveDefaultSpatial;
+        if (expanded) {
+            Qt.callLater(() => {
+                focusCatcher.forceActiveFocus();
+            });
+        }
+    }
+
+    onIsHoveredChanged: {
+        if (authActive || powerActive)
+            return;
+
+        if (isHovered) {
+            closeTimer.stop();
+            if (!expanded)
+                openTimer.restart();
+        } else {
+            openTimer.stop();
+            if (expanded && root.isHomeView)
+                closeTimer.restart();
+        }
+    }
+
+    onAuthActiveChanged: {
+        if (authActive) {
+            // Collapse dashboard/power states directly: close()/closePower()
+            // no-op here because their authActive guards fire first.
+            expanded = false;
+            expandedState.closeSession();
+            powerActive = false;
+            if (MatusOverlays.activeOverlay && MatusOverlays.activeOverlay !== root)
+                MatusOverlays.activeOverlay.close();
+            MatusOverlays.activeOverlay = root;
+            registerPopup();
+            keyboardEngaged = true;
+            openTimer.stop();
+            closeTimer.stop();
+            root.morphDuration = MatusMotion.durationFastSpatial;
+            root.morphCurve = MatusMotion.curveStandard;
+            Qt.callLater(() => {
+                expandedState.forceFocus();
+            });
+        } else {
+            if (MatusOverlays.activeOverlay === root)
+                MatusOverlays.activeOverlay = null;
+            unregisterPopup();
+            keyboardEngaged = false;
+            root.morphDuration = MatusMotion.durationDefaultSpatial;
+            root.morphCurve = MatusMotion.curveDefaultSpatial;
+        }
+    }
+
+    Component.onDestruction: {
+        if (MatusOverlays.activeOverlay === root)
+            MatusOverlays.activeOverlay = null;
+        unregisterPopup();
+    }
+
+    Behavior on width {
+        NumberAnimation {
+            duration: root.morphDuration
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: root.morphCurve
+        }
+    }
+
+    Behavior on height {
+        NumberAnimation {
+            duration: root.morphDuration
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: root.morphCurve
+        }
+    }
+
+    // Hover delay timers
+    Timer {
+        id: openTimer
+
+        interval: 150
+        onTriggered: root.open()
+    }
+
+    Timer {
+        id: closeTimer
+
+        interval: 250
+        onTriggered: {
+            if (!root.isHovered && root.isHomeView && !root.authActive && !root.powerActive)
+                root.close();
+        }
+    }
+
+    // External Dashboard / PowerMenu trigger listener
+    Connections {
+        function onToggleDashboard(view, anchorWidget) {
+            if (root.bar && root.bar.isIsland)
+                root.toggleWithView(view || "home");
+        }
+
+        function onTogglePowerMenu() {
+            if (root.bar && root.bar.isIsland && MatusConfig.bar.island.power) {
+                if (root.powerActive)
+                    root.closePower();
+                else
+                    root.openPower();
+            }
+        }
+
+        target: MatusOverlays
+    }
+
+    // Watch for rest state workspace pager activation to adjust spatial morph speed
+    Connections {
+        function onIsWorkspaceActiveChanged() {
+            if (!root.isExpanded) {
+                root.morphDuration = restState.isWorkspaceActive ? MatusMotion.durationFastSpatial : MatusMotion.durationDefaultSpatial;
+                root.morphCurve = restState.isWorkspaceActive ? MatusMotion.curveStandard : MatusMotion.curveDefaultSpatial;
+            }
+        }
+
+        target: restState
+    }
+
+    // Input focus grabber: routes compositor keyboard focus to the island
+    HyprlandFocusGrab {
+        active: root.authActive || root.powerActive || (root.expanded && root.keyboardEngaged)
+        windows: (root.bar && root.bar.shellPanel) ? [root.bar.shellPanel] : []
+        onCleared: {
+            if ((root.expanded && !root.authActive) || root.powerActive)
+                root.close();
+        }
+    }
+
+    // Island background shape (pill / notch) — rendered behind content
+    IslandBackground {
+        bar: root.bar
+        expanded: root.isExpanded
+        maxWidth: Math.max(Math.round(640 * Theming.paddingMultiplier), root.compactWidth)
+        maxHeight: Math.max(root.bar && root.bar.screen ? Math.max(300, root.bar.screen.height - 80) : 480, root.compactHeight)
+        morphCurve: root.morphCurve
+        z: 0
+    }
+
+    // Clipped viewport container: frosted during rest ↔ expand and view crossfades
+    FrostMorph {
+        id: islandViewport
+
+        progress: Math.max(restState.opacity, root.isExpanded ? expandedState.activeViewProgress : expandedState.opacity)
+        anchors.fill: parent
+        clip: true
+        z: 1
+
+        HoverHandler {
+            id: contentHoverHandler
+        }
+
+        // Focus and Escape key catcher
+        Item {
+            id: focusCatcher
+
+            anchors.fill: parent
+            focus: root.isExpanded
+
+            Keys.onEscapePressed: event => {
+                root.close();
+                event.accepted = true;
+            }
+        }
+
+        // Dedicated Rest State: dynamic text glances and transient workspace pager
+        IslandRestState {
+            id: restState
+
+            bar: root.bar
+            anchors.top: parent.top
+            anchors.horizontalCenter: parent.horizontalCenter
+            height: root.compactHeight
+            isHovered: root.isHovered
+            expanded: root.isExpanded
+            suppressed: root.isExpanded
+            opacity: root.isExpanded ? 0 : 1
+            visible: opacity > 0.01
+            onClicked: {
+                root.keyboardEngaged = true;
+                root.toggle();
+            }
+
+            HoverHandler {
+                id: islandHoverHandler
+            }
+
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+        }
+
+        // Dedicated Expanded State: Dashboard, Power Menu, and Polkit Auth
+        IslandExpandedState {
+            id: expandedState
+
+            bar: root.bar
+            anchors.fill: parent
+            mode: root.expandedMode
+            opacity: root.isExpanded ? 1 : 0
+            visible: opacity > 0.01
+            onFocusRequested: root.close()
+            onCloseRequested: root.close()
+
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+        }
+    }
+}

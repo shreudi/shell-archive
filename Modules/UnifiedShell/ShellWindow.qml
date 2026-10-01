@@ -46,6 +46,9 @@ PanelWindow {
         if (drawersContentLoader.item && drawersContentLoader.item.needsKeyboardFocus)
             return WlrKeyboardFocus.OnDemand;
 
+        if (barContentLoader.item && barContentLoader.item.needsKeyboardFocus)
+            return WlrKeyboardFocus.OnDemand;
+
         // Popouts need OnDemand even on an empty
         // workspace, otherwise Esc-to-close doesnt work when on empty workspace
         if (MatusOverlays.activePopups > 0)
@@ -118,6 +121,7 @@ PanelWindow {
         anchors.fill: parent
         z: 2
         opacity: shellWindow.revealOpacity
+        onLoaded: item.shellPanel = shellWindow
 
         sourceComponent: BarContent {
             anchors.fill: parent

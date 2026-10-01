@@ -81,6 +81,10 @@ Item {
 
     // --- Functions ---
     function toggleLauncher() {
+        // Never toggle over an active Polkit prompt: the launcher focus grab
+        // would steal keystrokes from the auth input.
+        if (MatusPolkitService.isActive)
+            return;
         launcherLoader.toggle();
     }
 

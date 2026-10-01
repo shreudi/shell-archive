@@ -32,7 +32,6 @@ Item {
 
     // --- Local State ---
     property string pendingAction: ""
-    property string pendingSleepAction: ""
 
     signal closeFinished
 
@@ -64,55 +63,10 @@ Item {
 
     // Runs after the overlay close animation finishes, so the lock screen
     // background doesn't capture the power menu still being on-screen.
-    function runPendingAction(action) {
-        switch (action) {
-        case "poweroff":
-            MatusLogger.log("PM", "Executing: poweroff");
-            Quickshell.execDetached(["systemctl", "poweroff"]);
-            break;
-        case "reboot":
-            MatusLogger.log("PM", "Executing: reboot");
-            Quickshell.execDetached(["systemctl", "reboot"]);
-            break;
-        case "suspend":
-            MatusLogger.log("PM", "Executing: suspend");
-            MatusIdleService.sleepRequested();
-            if (MatusConfig.services.idle.lockBeforeSleep) {
-                Hyprland.dispatch("hl.dsp.global('matushell:lock')");
-                root.pendingSleepAction = "suspend";
-                pmSuspendDelayTimer.start();
-            } else {
-                Quickshell.execDetached(["systemctl", "suspend"]);
-            }
-            break;
-        case "hibernate":
-            MatusLogger.log("PM", "Executing: hibernate");
-            MatusIdleService.sleepRequested();
-            if (MatusConfig.services.idle.lockBeforeSleep) {
-                Hyprland.dispatch("hl.dsp.global('matushell:lock')");
-                root.pendingSleepAction = "hibernate";
-                pmSuspendDelayTimer.start();
-            } else {
-                Quickshell.execDetached(["systemctl", "hibernate"]);
-            }
-            break;
-        case "logout":
-            MatusLogger.log("PM", "Executing: logout");
-            Hyprland.dispatch("hl.dsp.exit()");
-            break;
-        case "lock":
-            MatusLogger.log("PM", "Executing: lock");
-            Hyprland.dispatch("hl.dsp.global('matushell:lock')");
-            break;
-        }
-    }
-
-    function actionNeedsConfirm(action) {
-        return action === "poweroff" || action === "reboot" || action === "logout";
-    }
+    // Execution lives in MatusSessionService (shared with the island grid).
 
     function startHold(action) {
-        if (!actionNeedsConfirm(action)) {
+        if (!MatusSessionService.needsConfirm(action)) {
             executeAction(action);
             return;
         }
@@ -137,53 +91,6 @@ Item {
         holdAction = "";
         holdProgress = 0;
         executeAction(action);
-    }
-
-    function getActionData(action) {
-        switch (action) {
-        case "poweroff":
-            return {
-                "icon": "power_settings_new",
-                "label": "Power Off",
-                "key": "P"
-            };
-        case "reboot":
-            return {
-                "icon": "restart_alt",
-                "label": "Reboot",
-                "key": "R"
-            };
-        case "suspend":
-            return {
-                "icon": "bedtime",
-                "label": "Suspend",
-                "key": "S"
-            };
-        case "hibernate":
-            return {
-                "icon": "mode_standby",
-                "label": "Hibernate",
-                "key": "H"
-            };
-        case "lock":
-            return {
-                "icon": "lock",
-                "label": "Lock",
-                "key": "L"
-            };
-        case "logout":
-            return {
-                "icon": "logout",
-                "label": "Log Out",
-                "key": "X"
-            };
-        default:
-            return {
-                "icon": "help",
-                "label": action,
-                "key": "?"
-            };
-        }
     }
 
     function handleKeyAction(key) {
@@ -229,23 +136,6 @@ Item {
         }
     }
 
-    // 200ms delay allows WlSessionLock to establish before systemctl suspend/hibernate
-    // Hyprland.dispatch is async — the compositor needs time to set up lock surfaces
-    Timer {
-        id: pmSuspendDelayTimer
-
-        interval: 200
-        repeat: false
-        onTriggered: {
-            const action = root.pendingSleepAction;
-            root.pendingSleepAction = "";
-            if (action === "suspend")
-                Quickshell.execDetached(["systemctl", "suspend"]);
-            else if (action === "hibernate")
-                Quickshell.execDetached(["systemctl", "hibernate"]);
-        }
-    }
-
     MatusCenteredModal {
         id: overlay
 
@@ -259,13 +149,10 @@ Item {
                 const action = root.pendingAction;
                 root.pendingAction = "";
                 Qt.callLater(function () {
-                    root.runPendingAction(action);
+                    MatusSessionService.run(action);
                 });
-                // Keep this instance alive until the deferred action (and its
-                // suspend/hibernate delay timer) completes; a later clean close destroys.
-            } else {
-                root.closeFinished();
             }
+            root.closeFinished();
         }
 
         Item {
@@ -319,7 +206,7 @@ Item {
                         id: cell
 
                         required property string modelData
-                        readonly property var actionData: root.getActionData(modelData)
+                        readonly property var actionData: MatusSessionService.actionData(modelData)
                         readonly property bool isHolding: root.holdAction === modelData && root.holdProgress > 0
                         readonly property bool showWarning: modelData === "poweroff" || modelData === "reboot" || modelData === "logout"
                         readonly property bool isActive: (root.isOpen && cellMouse.containsMouse) || root.keyboardActiveAction === modelData
@@ -403,8 +290,8 @@ Item {
 
                             Rectangle {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                width: 20
-                                height: 16
+                                width: Math.round(20 * Theming.fontMultiplier)
+                                height: Math.round(16 * Theming.fontMultiplier)
                                 radius: Theming.radiusTrack
                                 color: Theming.withAlpha(Theming.surfaceOn, 0.1)
 
