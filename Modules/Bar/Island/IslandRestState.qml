@@ -37,6 +37,8 @@ Item {
 
     // Active mode priority: Workspace → Progress OSD → Text OSD → Media → Clock
     readonly property int activeMode: {
+        if (root.suppressed)
+            return IslandRestState.Mode.Clock;
         if (wsItem.active)
             return IslandRestState.Mode.Workspace;
         if (MatusOsdModel.progressActive)
@@ -145,7 +147,7 @@ Item {
             id: mediaItem
 
             anchors.centerIn: parent
-            active: root.activeMode === IslandRestState.Mode.Media
+            active: !root.suppressed && root.activeMode === IslandRestState.Mode.Media
             opacity: root.activeMode === IslandRestState.Mode.Media ? 1 : 0
             visible: opacity > 0.01
 

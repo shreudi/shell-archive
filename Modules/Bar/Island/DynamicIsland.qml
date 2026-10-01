@@ -303,7 +303,7 @@ Item {
             id: focusCatcher
 
             anchors.fill: parent
-            focus: root.expanded
+            focus: root.isExpanded
 
             Keys.onEscapePressed: event => {
                 root.close();
@@ -320,7 +320,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             height: root.compactHeight
             isHovered: root.isHovered
-            expanded: root.expanded
+            expanded: root.isExpanded
             suppressed: root.isExpanded
             opacity: root.isExpanded ? 0 : 1
             visible: opacity > 0.01

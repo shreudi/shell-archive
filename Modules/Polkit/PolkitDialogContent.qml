@@ -34,7 +34,6 @@ Item {
             isOpen: authWindow.visible
 
             onCancelled: authWindow.close()
-            onAuthenticated: authWindow.close()
         }
     }
 

@@ -25,7 +25,6 @@ Item {
     property bool failurePending: false
 
     signal cancelled
-    signal authenticated
 
     // --- JavaScript Functions ---
     function forceFocusInput() {
@@ -51,10 +50,8 @@ Item {
 
     function submit() {
         const f = MatusPolkitService.activeFlow;
-        if (inputField.text.length > 0 && f && f.isResponseRequired) {
+        if (inputField.text.length > 0 && f && f.isResponseRequired)
             f.submit(inputField.text);
-            root.authenticated();
-        }
     }
 
     // --- Layout & Geometry ---

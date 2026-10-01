@@ -48,7 +48,7 @@ Item {
     readonly property color barColor: Theming.surface
 
     // Island Mode Geometry
-    readonly property bool islandExpanded: dynamicIsland ? dynamicIsland.expanded : false
+    readonly property bool islandExpanded: dynamicIsland ? dynamicIsland.isExpanded : false
     readonly property bool needsKeyboardFocus: isIsland && islandExpanded
 
     // Isolated Float Mode Geometry
@@ -276,8 +276,11 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
             anchors.topMargin: root.isIslandNotch ? -Math.floor(Theming.barPadding / 2) : 2
-            width: dynamicIsland ? (dynamicIsland.expanded ? dynamicIsland.expandedWidth : dynamicIsland.compactWidth) : 0
-            height: dynamicIsland ? (dynamicIsland.expanded ? dynamicIsland.expandedHeight : dynamicIsland.compactHeight) : 0
+            width: dynamicIsland ? dynamicIsland.width : 0
+            height: dynamicIsland ? dynamicIsland.height : 0
+            transform: Translate {
+                y: root.revealTranslateY
+            }
         }
 
         Item {

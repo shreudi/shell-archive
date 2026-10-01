@@ -17,72 +17,18 @@ Item {
     id: root
 
     property var barRef: null
-    property bool shouldShow: false
-    property string osdIcon: "volume_up"
-    property real osdValue: 0
-    property bool osdMuted: false
-    property bool shouldShowText: false
-    property string textOsdIcon: ""
-    property string textOsdText: ""
     readonly property bool isIslandMode: MatusConfig.bar.isIsland
+    readonly property bool showProgressOsd: !isIslandMode && MatusOsdModel.progressActive
+    readonly property bool showTextOsd: !isIslandMode && MatusOsdModel.textActive
 
-    function showOsd(icon, value, muted) {
-        if (root.isIslandMode)
-            return;
-
-        root.osdIcon = icon;
-        root.osdValue = value;
-        root.osdMuted = muted;
-        root.shouldShow = true;
-        if (!osdProgressLoader.active)
+    onShowProgressOsdChanged: {
+        if (showProgressOsd && !osdProgressLoader.active)
             osdProgressLoader.active = true;
-
-        hideTimer.restart();
     }
 
-    function showTextOsd(icon, text) {
-        if (root.isIslandMode)
-            return;
-
-        root.textOsdIcon = icon;
-        root.textOsdText = text;
-        root.shouldShowText = true;
-        if (!osdTextLoader.active)
+    onShowTextOsdChanged: {
+        if (showTextOsd && !osdTextLoader.active)
             osdTextLoader.active = true;
-
-        textHideTimer.restart();
-    }
-
-    // Auto-hide countdowns for each OSD kind
-    Timer {
-        id: hideTimer
-
-        interval: 1500
-        onTriggered: root.shouldShow = false
-    }
-
-    Timer {
-        id: textHideTimer
-
-        interval: 1500
-        onTriggered: root.shouldShowText = false
-    }
-
-    // Model-fed rendering: MatusOsdModel is the single reactive watcher; in
-    // island mode the DynamicIsland rest state renders its state instead, so
-    // the windows here stay down.
-    Connections {
-        function onProgressActiveChanged() {
-            if (MatusOsdModel.progressActive)
-                root.showOsd(MatusOsdModel.progressIcon, MatusOsdModel.progressValue, MatusOsdModel.progressMuted);
-        }
-
-        function onTextActiveChanged() {
-            if (MatusOsdModel.textActive)
-                root.showTextOsd(MatusOsdModel.textIcon, MatusOsdModel.textText);
-        }
-
-        target: MatusOsdModel
     }
 
     // Volume/brightness GlobalShortcuts — volume binds are the PC fallback
@@ -156,18 +102,18 @@ Item {
             barRef: root.barRef
             implicitWidth: osdBar.implicitWidth
             implicitHeight: osdBar.implicitHeight + Theming.spacingMd
-            visible: root.shouldShow || osdBar.showProgress > 0
+            visible: root.showProgressOsd || osdBar.showProgress > 0
 
             OsdProgress {
                 id: osdBar
 
                 property bool ready: false
-                property real showProgress: (ready && root.shouldShow) ? 1 : 0
+                property real showProgress: (ready && root.showProgressOsd) ? 1 : 0
 
-                iconName: root.osdMuted ? "volume_off" : root.osdIcon
-                value: root.osdMuted ? 0 : root.osdValue / 100
-                label: root.osdMuted ? "Mute" : Math.round(root.osdValue) + "%"
-                opacity: root.shouldShow ? 1 : showProgress
+                iconName: MatusOsdModel.progressIcon
+                value: MatusOsdModel.progressMuted ? 0 : MatusOsdModel.progressValue / 100
+                label: MatusOsdModel.progressMuted ? "Mute" : Math.round(MatusOsdModel.progressValue) + "%"
+                opacity: root.showProgressOsd ? 1 : showProgress
                 transformOrigin: Item.Top
                 scale: showProgress * 0.08 + 0.92
                 y: Theming.spacingMd + (1 - showProgress) * -Theming.spacingMd
@@ -197,17 +143,17 @@ Item {
             barRef: root.barRef
             implicitWidth: textOsdInner.implicitWidth
             implicitHeight: textOsdInner.implicitHeight + Theming.spacingMd
-            visible: root.shouldShowText || textOsdInner.showProgress > 0
+            visible: root.showTextOsd || textOsdInner.showProgress > 0
 
             OsdText {
                 id: textOsdInner
 
                 property bool ready: false
-                property real showProgress: (ready && root.shouldShowText) ? 1 : 0
+                property real showProgress: (ready && root.showTextOsd) ? 1 : 0
 
-                iconName: root.textOsdIcon
-                text: root.textOsdText
-                opacity: root.shouldShowText ? 1 : showProgress
+                iconName: MatusOsdModel.textIcon
+                text: MatusOsdModel.textText
+                opacity: root.showTextOsd ? 1 : showProgress
                 transformOrigin: Item.Top
                 scale: showProgress * 0.08 + 0.92
                 y: Theming.spacingMd + (1 - showProgress) * -Theming.spacingMd
