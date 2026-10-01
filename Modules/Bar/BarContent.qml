@@ -223,6 +223,53 @@ Item {
         }
     }
 
+    // Bar background shadow: soft top-edge gradient providing contrast for
+    // group-style "none" widgets without pills (mimics macOS menu bar style).
+    Rectangle {
+        id: barShadow
+
+        readonly property real shadowFactor: Math.max(0, Math.min(100, MatusConfig.bar.shadowStrength ?? 85)) / 100.0
+
+        visible: MatusConfig.bar.shadow && opacity > 0.001
+        opacity: root.revealProgress
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: Math.round(Theming.barHeight + (root.isFloat || root.isIslandPill ? root.topPad : 0) + 48 * Theming.paddingMultiplier)
+        z: 0
+
+        transform: Translate {
+            y: root.revealTranslateY
+        }
+
+        gradient: Gradient {
+            GradientStop {
+                position: 0.0
+                color: Theming.withAlpha(Theming.surfaceContainerLowest, 1.0 * barShadow.shadowFactor)
+            }
+            GradientStop {
+                position: 0.25
+                color: Theming.withAlpha(Theming.surfaceContainerLowest, 0.70 * barShadow.shadowFactor)
+            }
+            GradientStop {
+                position: 0.50
+                color: Theming.withAlpha(Theming.surfaceContainerLowest, 0.35 * barShadow.shadowFactor)
+            }
+            GradientStop {
+                position: 0.72
+                color: Theming.withAlpha(Theming.surfaceContainerLowest, 0.12 * barShadow.shadowFactor)
+            }
+            GradientStop {
+                position: 0.88
+                color: Theming.withAlpha(Theming.surfaceContainerLowest, 0.03 * barShadow.shadowFactor)
+            }
+            GradientStop {
+                position: 1.0
+                color: "transparent"
+            }
+        }
+    }
+
     // Fullscreen click-outside catcher for Dynamic Island
     MouseArea {
         id: islandOutsideClickCatcher

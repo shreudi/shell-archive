@@ -164,8 +164,8 @@ Column {
         }
     ]
 
-    readonly property bool barHeightStepperLast: !barWidthStepper.visible && !barTopMarginStepper.visible && !barSideMarginStepper.visible && !barBottomMarginStepper.visible && !barFloatRadiusStepper.visible
-    readonly property bool barWidthStepperLast: !barTopMarginStepper.visible && !barSideMarginStepper.visible && !barBottomMarginStepper.visible && !barFloatRadiusStepper.visible
+    readonly property bool barHeightStepperLast: !barWidthStepper.visible && !barTopMarginStepper.visible && !barSideMarginStepper.visible && !barBottomMarginStepper.visible && !barFloatRadiusStepper.visible && !barBackgroundShadowToggle.visible && !barShadowStrengthStepper.visible
+    readonly property bool barWidthStepperLast: !barTopMarginStepper.visible && !barSideMarginStepper.visible && !barBottomMarginStepper.visible && !barFloatRadiusStepper.visible && !barBackgroundShadowToggle.visible && !barShadowStrengthStepper.visible
 
     function availableFor() {
         var used = [].concat(MatusConfig.bar.leftLayout, MatusConfig.bar.middleLayout, MatusConfig.bar.rightLayout);
@@ -462,7 +462,7 @@ Column {
 
         visible: MatusConfig.bar.mode === "float"
         first: false
-        last: true
+        last: false
         title: "Corner radius"
         subtitle: "Rounding size of the bar corners"
         iconName: "rounded_corner"
@@ -474,6 +474,42 @@ Column {
         onValueModified: function (newValue) {
             MatusConfig.bar.floatRadius = newValue;
             MatusLogger.log("Set", "Bar float corner radius: " + newValue + "px");
+        }
+    }
+
+    MatusToggleRow {
+        id: barBackgroundShadowToggle
+
+        first: false
+        last: !barShadowStrengthStepper.visible
+        iconName: "shadow"
+        title: "Bar background shadow"
+        subtitle: MatusConfig.bar.shadow ? "Soft gradient shadow behind the bar" : "Disabled"
+        active: MatusConfig.bar.shadow
+        checked: MatusConfig.bar.shadow
+        onToggled: {
+            MatusConfig.bar.shadow = !MatusConfig.bar.shadow;
+            MatusLogger.log("Set", "Bar background shadow: " + (MatusConfig.bar.shadow ? "enabled" : "disabled"));
+        }
+    }
+
+    MatusStepperRow {
+        id: barShadowStrengthStepper
+
+        visible: MatusConfig.bar.shadow
+        first: false
+        last: true
+        title: "Shadow strength"
+        subtitle: "Opacity percentage of the background gradient"
+        iconName: "opacity"
+        value: MatusConfig.bar.shadowStrength
+        from: 10
+        to: 100
+        stepSize: 5
+        suffix: "%"
+        onValueModified: function (newValue) {
+            MatusConfig.bar.shadowStrength = newValue;
+            MatusLogger.log("Set", "Bar shadow strength: " + newValue + "%");
         }
     }
 

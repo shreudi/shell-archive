@@ -139,6 +139,8 @@ Item {
                 property string connectedShape: "hugging"
                 property int connectedFrameThickness: 2
                 property string autoHide: "smart"
+                property bool shadow: false
+                property int shadowStrength: 85
                 property string groupStyle: "pills"
                 property bool unifyGroupStyle: true
                 property string leftGroupStyle: "pills"
