@@ -18,7 +18,6 @@ Rectangle {
     // --- Local State ---
     readonly property real paddingHorizontal: Math.round(18 * Theming.paddingMultiplier)
     readonly property real paddingVertical: Math.round(10 * Theming.paddingMultiplier)
-    readonly property real iconTextSpacing: Theming.spacing
 
     implicitWidth: contentRow.implicitWidth + paddingHorizontal * 2
     implicitHeight: Theming.barHeight
@@ -29,13 +28,13 @@ Rectangle {
         id: contentRow
 
         anchors.centerIn: parent
-        spacing: root.iconTextSpacing
+        spacing: Theming.spacing
 
         MatusIcon {
             visible: root.showIcon && root.iconName !== ""
             text: root.iconName
             color: Theming.primary
-            font.pixelSize: Theming.fontSizeTitle
+            font.pixelSize: Theming.iconSizeLg
             anchors.verticalCenter: parent.verticalCenter
         }
 
@@ -43,7 +42,7 @@ Rectangle {
             visible: root.showText && root.text !== ""
             text: root.text
             color: Theming.surfaceOn
-            size: Theming.fontSizeNormal
+            size: Theming.fontSizeSmall
             weight: MatusText.Weight.DemiBold
             anchors.verticalCenter: parent.verticalCenter
         }

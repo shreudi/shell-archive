@@ -33,7 +33,7 @@ Rectangle {
             visible: root.showIcon && root.iconName !== ""
             text: root.iconName
             color: Theming.surfaceOn
-            font.pixelSize: Theming.fontSizeTitle
+            font.pixelSize: Theming.iconSizeXl
             Layout.alignment: Qt.AlignVCenter
             Layout.rightMargin: Theming.spacingXs
         }
@@ -52,11 +52,11 @@ Rectangle {
         MatusText {
             visible: root.showLabel && root.label !== ""
             text: root.label
-            size: Theming.fontSizeNormal
+            size: Theming.fontSizeSmall
             weight: MatusText.Weight.DemiBold
             color: Theming.surfaceOn
             Layout.alignment: Qt.AlignVCenter
-            Layout.minimumWidth: Math.round(44 * Theming.fontMultiplier)
+            Layout.minimumWidth: Math.round(35 * Theming.fontMultiplier)
             horizontalAlignment: Text.AlignRight
         }
     }
