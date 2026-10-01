@@ -20,7 +20,7 @@ HubPageBase {
         iconName: "pill"
         title: "Island mode"
         active: true
-        subtitle: MatusConfig.bar.isIsland ? "Enabled — widgets merge into one morphing face" : "Inactive — switch the bar shape to Dynamic Island in Bar Settings"
+        subtitle: MatusConfig.bar.mode === "island" ? "Enabled — widgets merge into one morphing face" : "Inactive — switch the bar shape to Dynamic Island in Bar Settings"
     }
 
     MatusToggleRow {

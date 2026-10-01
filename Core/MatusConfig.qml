@@ -132,7 +132,6 @@ Item {
                 property string mode: "float"
                 property string floatStyle: "free"
                 property string islandStyle: "pill"
-                readonly property bool isIsland: mode === "island"
                 property string connectedShape: "hugging"
                 property int connectedFrameThickness: 2
                 property string autoHide: "smart"

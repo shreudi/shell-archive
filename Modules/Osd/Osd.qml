@@ -18,7 +18,7 @@ Item {
     id: root
 
     property var barRef: null
-    readonly property bool isIslandMode: MatusConfig.bar.isIsland && MatusConfig.bar.island.osd
+    readonly property bool isIslandMode: MatusConfig.bar.mode === "island" && MatusConfig.bar.island.osd
     readonly property bool showProgressOsd: !isIslandMode && MatusOsdModel.progressActive
     readonly property bool showTextOsd: !isIslandMode && MatusOsdModel.textActive
 

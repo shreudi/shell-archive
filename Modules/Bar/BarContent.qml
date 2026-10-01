@@ -29,7 +29,7 @@ Item {
     readonly property alias dynamicIsland: dynamicIslandLoader.item
 
     // --- Layout & Geometry ---
-    readonly property bool isIsland: MatusConfig.bar.isIsland
+    readonly property bool isIsland: MatusConfig.bar.mode === "island"
     readonly property bool isIslandPill: isIsland && MatusConfig.bar.islandStyle !== "notch"
     readonly property bool isIslandNotch: isIsland && MatusConfig.bar.islandStyle === "notch"
     readonly property real topPad: (MatusConfig.bar.mode === "float" || isIslandPill) ? MatusConfig.bar.floatTopMargin : 0

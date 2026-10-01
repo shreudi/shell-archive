@@ -93,7 +93,7 @@ Item {
     // --- Public API: Chrome Fade & Bezel ---
 
     // Chrome fade & bezel model — canonical doc: docs/architecture/bar-panels.md §1.4.
-    readonly property bool bezelActive: MatusConfig.appearance.bezelMode && (MatusConfig.bar.mode === "connected" || (MatusConfig.bar.isIsland && MatusConfig.bar.islandStyle === "notch") || MatusConfig.dock.mode === "connected")
+    readonly property bool bezelActive: MatusConfig.appearance.bezelMode && (MatusConfig.bar.mode === "connected" || (MatusConfig.bar.mode === "island" && MatusConfig.bar.islandStyle === "notch") || MatusConfig.dock.mode === "connected")
 
     // Silhouette color of connected chrome — opaque black bezel when active.
     readonly property color connectedSurface: bezelActive ? "#000000" : surface
@@ -223,7 +223,7 @@ Item {
 
     readonly property int dockIconSize: Math.round(MatusConfig.dock.iconSize * paddingMultiplier)
     // Dock dot strip/overhang only applies when the dock itself is connected to the frame ring
-    readonly property bool dockConnected: (MatusConfig.bar.mode === "connected" || (MatusConfig.bar.isIsland && MatusConfig.bar.islandStyle === "notch")) && MatusConfig.dock.mode === "connected"
+    readonly property bool dockConnected: (MatusConfig.bar.mode === "connected" || (MatusConfig.bar.mode === "island" && MatusConfig.bar.islandStyle === "notch")) && MatusConfig.dock.mode === "connected"
     readonly property int dockDotStripBase: dockConnected ? Math.round(MatusConfig.bar.connectedFrameThickness / 4 + 1) : 0
     // Grows past the 58px base so large icons never clip
     readonly property int dockBaseHeight: Math.max(58, MatusConfig.dock.iconSize + 22)
