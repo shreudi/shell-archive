@@ -462,7 +462,7 @@ Column {
 
         visible: MatusConfig.bar.mode === "float"
         first: false
-        last: false
+        last: !barBackgroundShadowToggle.visible
         title: "Corner radius"
         subtitle: "Rounding size of the bar corners"
         iconName: "rounded_corner"
@@ -480,6 +480,7 @@ Column {
     MatusToggleRow {
         id: barBackgroundShadowToggle
 
+        visible: MatusConfig.bar.isIsland
         first: false
         last: !barShadowStrengthStepper.visible
         iconName: "shadow"
@@ -496,7 +497,7 @@ Column {
     MatusStepperRow {
         id: barShadowStrengthStepper
 
-        visible: MatusConfig.bar.shadow
+        visible: MatusConfig.bar.isIsland && MatusConfig.bar.shadow
         first: false
         last: true
         title: "Shadow strength"

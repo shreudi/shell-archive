@@ -225,12 +225,13 @@ Item {
 
     // Bar background shadow: soft top-edge gradient providing contrast for
     // group-style "none" widgets without pills (mimics macOS menu bar style).
+    // Island-only: float/connected bars already have pills or frame chrome for contrast.
     Rectangle {
         id: barShadow
 
         readonly property real shadowFactor: Math.max(0, Math.min(100, MatusConfig.bar.shadowStrength ?? 85)) / 100.0
 
-        visible: MatusConfig.bar.shadow && opacity > 0.001
+        visible: root.isIsland && MatusConfig.bar.shadow && opacity > 0.001
         opacity: root.revealProgress
         anchors.top: parent.top
         anchors.left: parent.left
