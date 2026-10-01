@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 
 // Bar popout host: renders bar popout panels
@@ -82,7 +83,9 @@ Item {
     }
 
     function open() {
-        if (!bar || isOpen || isPendingBarReveal)
+        // Never open over an active Polkit prompt: the auth input owns the
+        // keyboard grab; a popout appearing mid-auth would steal keystrokes.
+        if (MatusPolkitService.isActive || !bar || isOpen || isPendingBarReveal)
             return;
 
         if (bar.effectiveAutoHide && bar.revealProgress < 1) {

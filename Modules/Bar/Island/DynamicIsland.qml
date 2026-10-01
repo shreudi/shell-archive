@@ -68,6 +68,8 @@ Item {
     }
 
     function open() {
+        if (authActive)
+            return;
         if (powerActive)
             closePower();
         if (MatusOverlays.activeOverlay && MatusOverlays.activeOverlay !== root)
@@ -175,10 +177,11 @@ Item {
 
     onAuthActiveChanged: {
         if (authActive) {
-            if (powerActive)
-                closePower();
-            if (expanded)
-                close();
+            // Collapse dashboard/power states directly: close()/closePower()
+            // no-op here because their authActive guards fire first.
+            expanded = false;
+            expandedState.closeSession();
+            powerActive = false;
             if (MatusOverlays.activeOverlay && MatusOverlays.activeOverlay !== root)
                 MatusOverlays.activeOverlay.close();
             MatusOverlays.activeOverlay = root;

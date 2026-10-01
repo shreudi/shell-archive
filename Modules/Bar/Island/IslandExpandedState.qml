@@ -75,6 +75,14 @@ Item {
         return dashboardContent.implicitHeight;
     }
 
+    // Full-surface hover sink
+    MouseArea {
+        anchors.fill: parent
+        hoverEnabled: true
+        acceptedButtons: Qt.NoButton
+        z: -1
+    }
+
     // Dashboard expanded state: quick tools, glances, and sub-views
     DashboardContent {
         id: dashboardContent
