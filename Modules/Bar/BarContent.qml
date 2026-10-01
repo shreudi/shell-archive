@@ -275,7 +275,7 @@ Item {
             visible: root.isIsland
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
-            anchors.topMargin: root.isIslandNotch ? -Math.floor(Theming.barPadding / 2) : 0
+            anchors.topMargin: root.isIslandNotch ? -Math.floor(Theming.barPadding / 2) : 2
             width: dynamicIsland ? (dynamicIsland.expanded ? dynamicIsland.expandedWidth : dynamicIsland.compactWidth) : 0
             height: dynamicIsland ? (dynamicIsland.expanded ? dynamicIsland.expandedHeight : dynamicIsland.compactHeight) : 0
         }
@@ -348,7 +348,7 @@ Item {
         active: root.isIsland
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        anchors.topMargin: root.isIslandNotch ? 0 : (root.topPad + Math.floor(Theming.barPadding / 2))
+        anchors.topMargin: root.isIslandNotch ? 0 : (root.topPad + Math.floor(Theming.barPadding / 2) + 2)
         z: 10
 
         sourceComponent: DynamicIsland {
