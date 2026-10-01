@@ -21,8 +21,9 @@ Item {
 
     // --- Local State ---
     property bool popupRegistered: false
-    // Inline polkit authentication: auto-opens on request (highest priority)
-    readonly property bool authActive: MatusPolkitService.isActive
+    // Inline polkit authentication: auto-opens on request (highest priority).
+    // Opt-out falls back to the floating PolkitDialog window.
+    readonly property bool authActive: MatusPolkitService.isActive && MatusConfig.bar.island.polkit
     // Inline session power grid: opens via shortcuts or control center
     property bool powerActive: false
     readonly property bool isExpanded: expanded || authActive || powerActive
@@ -252,7 +253,7 @@ Item {
         }
 
         function onTogglePowerMenu() {
-            if (root.bar && root.bar.isIsland) {
+            if (root.bar && root.bar.isIsland && MatusConfig.bar.island.power) {
                 if (root.powerActive)
                     root.closePower();
                 else

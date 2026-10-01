@@ -23,6 +23,9 @@ Item {
 
     // --- Functions ---
     function announce() {
+        // Add-on opt-out: the flash is pure feedback, disabled means silent switches
+        if (!MatusConfig.bar.island.workspaces)
+            return;
         root.announcing = true;
         hideTimer.restart();
         MatusLogger.log("Island", "Workspace switch → " + root.currentWsName);

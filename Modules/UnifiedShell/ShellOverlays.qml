@@ -182,8 +182,9 @@ Item {
 
         function onTogglePowerMenu() {
             // The island bar draws the session grid itself (DynamicIsland);
-            // the centered modal serves non-island bar styles only.
-            if (root.bar && root.bar.isIsland)
+            // the centered modal serves non-island bar styles, or island with
+            // the power add-on opted out.
+            if (root.bar && root.bar.isIsland && MatusConfig.bar.island.power)
                 return;
             powerMenuLoader.toggle();
         }

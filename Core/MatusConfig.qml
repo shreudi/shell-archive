@@ -132,10 +132,7 @@ Item {
                 property string mode: "float"
                 property string floatStyle: "free"
                 property string islandStyle: "pill"
-                // Island mode covers the current "island" spelling plus the legacy
-                // "dynamic_island" alias found in hand-edited configs. All consumers
-                // must read this — never compare raw mode strings.
-                readonly property bool isIsland: mode === "island" || mode === "dynamic_island"
+                readonly property bool isIsland: mode === "island"
                 property string connectedShape: "hugging"
                 property int connectedFrameThickness: 2
                 property string autoHide: "smart"
@@ -195,6 +192,17 @@ Item {
                         property int pillWidth: 104
                         property real pillGain: 2.0
                     }
+                }
+
+                // Island add-on widgets: each merges into the island's rest/expanded
+                // faces and can be opted out — falling back to its standalone surface
+                // (OSD window, power modal, polkit dialog) or silence (workspace flash).
+                // Media, weather+clock, and the dashboard are internal faces — always on.
+                property JsonObject island: JsonObject {
+                    property bool osd: true
+                    property bool power: true
+                    property bool polkit: true
+                    property bool workspaces: true
                 }
 
                 // Gate connected frame thickness to (2-10) range with logging if out of range

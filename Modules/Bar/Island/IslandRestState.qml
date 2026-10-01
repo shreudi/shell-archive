@@ -41,9 +41,9 @@ Item {
             return IslandRestState.Mode.Clock;
         if (wsItem.active)
             return IslandRestState.Mode.Workspace;
-        if (MatusOsdModel.progressActive)
+        if (MatusConfig.bar.island.osd && MatusOsdModel.progressActive)
             return IslandRestState.Mode.OsdProgress;
-        if (MatusOsdModel.textActive)
+        if (MatusConfig.bar.island.osd && MatusOsdModel.textActive)
             return IslandRestState.Mode.OsdText;
         if (hasMedia)
             return IslandRestState.Mode.Media;

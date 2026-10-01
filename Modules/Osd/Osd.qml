@@ -11,13 +11,14 @@ import qs.Modules.Osd.Components
 // Standalone OSD window host: progress (volume/brightness/battery) and text
 // OSD surfaces anchored to the top bar, plus the volume/brightness
 // GlobalShortcuts. Reactive OSD detection lives in MatusOsdModel (shared with
-// the DynamicIsland rest state) — this file renders its state and suppresses
-// the windows in island mode, where the island shows OSD instead.
+// the DynamicIsland rest state) — this file renders its state. The windows are
+// suppressed when the island's OSD add-on owns display (island bar mode +
+// bar.island.osd); disabling the add-on falls back to this standalone surface.
 Item {
     id: root
 
     property var barRef: null
-    readonly property bool isIslandMode: MatusConfig.bar.isIsland
+    readonly property bool isIslandMode: MatusConfig.bar.isIsland && MatusConfig.bar.island.osd
     readonly property bool showProgressOsd: !isIslandMode && MatusOsdModel.progressActive
     readonly property bool showTextOsd: !isIslandMode && MatusOsdModel.textActive
 
