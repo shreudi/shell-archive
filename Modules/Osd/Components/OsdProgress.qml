@@ -56,7 +56,7 @@ Rectangle {
             weight: MatusText.Weight.DemiBold
             color: Theming.surfaceOn
             Layout.alignment: Qt.AlignVCenter
-            Layout.minimumWidth: Math.round(38 * Theming.paddingMultiplier)
+            Layout.minimumWidth: Math.round(44 * Theming.fontMultiplier)
             horizontalAlignment: Text.AlignRight
         }
     }

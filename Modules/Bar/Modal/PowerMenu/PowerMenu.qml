@@ -293,8 +293,8 @@ Item {
 
                             Rectangle {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                width: 20
-                                height: 16
+                                width: Math.round(20 * Theming.fontMultiplier)
+                                height: Math.round(16 * Theming.fontMultiplier)
                                 radius: Theming.radiusTrack
                                 color: Theming.withAlpha(Theming.surfaceOn, 0.1)
 

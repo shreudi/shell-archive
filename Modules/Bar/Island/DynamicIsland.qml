@@ -279,8 +279,8 @@ Item {
     IslandBackground {
         bar: root.bar
         expanded: root.isExpanded
-        maxWidth: Math.max(root.expandedWidth, root.compactWidth)
-        maxHeight: Math.max(root.expandedHeight, root.compactHeight)
+        maxWidth: Math.max(Math.round(640 * Theming.paddingMultiplier), root.compactWidth)
+        maxHeight: Math.max(root.bar && root.bar.screen ? Math.max(300, root.bar.screen.height - 80) : 480, root.compactHeight)
         morphCurve: root.morphCurve
         z: 0
     }
