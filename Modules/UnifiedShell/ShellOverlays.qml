@@ -181,6 +181,10 @@ Item {
         }
 
         function onTogglePowerMenu() {
+            // The island bar draws the session grid itself (DynamicIsland);
+            // the centered modal serves non-island bar styles only.
+            if (root.bar && root.bar.isIsland)
+                return;
             powerMenuLoader.toggle();
         }
 

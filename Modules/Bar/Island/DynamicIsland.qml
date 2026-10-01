@@ -26,6 +26,10 @@ Item {
     property bool popupRegistered: false
     // Inline polkit authentication: auto-opens on request (never via hover/click)
     readonly property bool authActive: MatusPolkitService.isActive
+    // Inline session power grid: opens via the shared power-menu entry points
+    // (shortcut / Control Center) when the island bar is active — the island
+    // owns the session menu, the centered modal serves non-island bar styles
+    property bool powerActive: false
     // Keyboard focus intent: the HyprlandFocusGrab only engages once the user
     // actually clicks (island pill or a widget toggle) — a mere hover-open must
     // not silently steal keyboard focus from the focused app. Polkit auth is
@@ -44,8 +48,10 @@ Item {
     readonly property real expandedHeight: Math.min(dashboardContent.implicitHeight + Theming.panelPadding * 2, root.bar && root.bar.screen ? Math.max(300, root.bar.screen.height - 80) : 480)
     readonly property real authWidth: authContent.implicitWidth + Theming.panelPadding * 2
     readonly property real authHeight: authContent.implicitHeight + Theming.panelPadding * 2
-    readonly property real currentWidth: authActive ? authWidth : (expanded ? expandedWidth : compactWidth)
-    readonly property real currentHeight: authActive ? authHeight : (expanded ? expandedHeight : compactHeight)
+    readonly property real powerWidth: powerContent.implicitWidth + Theming.panelPadding * 2
+    readonly property real powerHeight: powerContent.implicitHeight + Theming.panelPadding * 2
+    readonly property real currentWidth: authActive ? authWidth : (powerActive ? powerWidth : (expanded ? expandedWidth : compactWidth))
+    readonly property real currentHeight: authActive ? authHeight : (powerActive ? powerHeight : (expanded ? expandedHeight : compactHeight))
 
     // --- Animation State ---
     // Direction-dependent island morph
@@ -68,6 +74,8 @@ Item {
     }
 
     function open() {
+        if (powerActive)
+            closePower();
         if (MatusOverlays.activeOverlay && MatusOverlays.activeOverlay !== root)
             MatusOverlays.activeOverlay.close();
         MatusOverlays.activeOverlay = root;
@@ -85,7 +93,35 @@ Item {
         closeTimer.stop();
         expanded = false;
         keyboardEngaged = false;
+        powerActive = false;
+        root.morphDuration = MatusMotion.durationDefaultSpatial;
+        root.morphCurve = MatusMotion.curveDefaultSpatial;
         dashboardContent.closeSession();
+    }
+
+    // Session grid morph: claims popup registration + keyboard focus like the
+    // auth prompt (it is clicked/shortcut-opened, never hover-opened)
+    function openPower() {
+        if (authActive)
+            return;
+        if (expanded)
+            close();
+        if (MatusOverlays.activeOverlay && MatusOverlays.activeOverlay !== root)
+            MatusOverlays.activeOverlay.close();
+        MatusOverlays.activeOverlay = root;
+        registerPopup();
+        openTimer.stop();
+        closeTimer.stop();
+        keyboardEngaged = true;
+        root.morphDuration = MatusMotion.durationFastSpatial;
+        root.morphCurve = MatusMotion.curveStandard;
+        powerActive = true;
+    }
+
+    function closePower() {
+        if (!powerActive)
+            return;
+        root.close();
     }
 
     function toggle() {
@@ -127,7 +163,7 @@ Item {
     }
 
     onIsHoveredChanged: {
-        if (authActive)
+        if (authActive || powerActive)
             return;
 
         if (isHovered) {
@@ -147,6 +183,8 @@ Item {
     // the password field. Reverting releases all of it.
     onAuthActiveChanged: {
         if (authActive) {
+            if (powerActive)
+                closePower();
             if (expanded)
                 close();
             registerPopup();
@@ -200,7 +238,7 @@ Item {
 
         interval: 250
         onTriggered: {
-            if (!root.isHovered && root.isHomeView && !root.authActive)
+            if (!root.isHovered && root.isHomeView && !root.authActive && !root.powerActive)
                 root.close();
         }
     }
@@ -212,18 +250,28 @@ Item {
                 root.toggleWithView(view || "home");
         }
 
+        function onTogglePowerMenu() {
+            if (root.bar && root.bar.isIsland) {
+                if (root.powerActive)
+                    root.closePower();
+                else
+                    root.openPower();
+            }
+        }
+
         target: MatusOverlays
     }
 
     // Input focus grabber: routes compositor keyboard focus to the island once
     // the user has clicked into it (keyboardEngaged) — hover-open alone never grabs.
     HyprlandFocusGrab {
-        active: root.authActive || (root.expanded && root.keyboardEngaged)
+        active: root.authActive || root.powerActive || (root.expanded && root.keyboardEngaged)
         windows: (root.bar && root.bar.shellPanel) ? [root.bar.shellPanel] : []
         onCleared: {
             // Auth stays open on outside clicks — a password prompt must not
             // cancel itself on a stray click; only explicit Cancel/Esc ends it.
-            if (root.expanded && !root.authActive)
+            // The power grid closes like the dashboard: outside click ends it.
+            if ((root.expanded && !root.authActive) || root.powerActive)
                 root.close();
         }
     }
@@ -231,9 +279,9 @@ Item {
     // Island background shape (pill / notch) — rendered behind content
     IslandBackground {
         bar: root.bar
-        expanded: root.expanded || root.authActive
-        maxWidth: Math.max(root.expandedWidth, root.authWidth)
-        maxHeight: Math.max(root.expandedHeight, root.authHeight)
+        expanded: root.expanded || root.authActive || root.powerActive
+        maxWidth: Math.max(root.expandedWidth, root.authWidth, root.powerWidth)
+        maxHeight: Math.max(root.expandedHeight, root.authHeight, root.powerHeight)
         morphCurve: root.morphCurve
         z: 0
     }
@@ -247,7 +295,7 @@ Item {
         // flash-in and flash-out directions pulse the viewport frost exactly
         // like the dashboard/auth swaps. ws counts as settled content (1 when
         // visible) so the viewport never frosts for its whole TTL
-        progress: Math.max(restState.opacity, dashboardContent.opacity, authContent.opacity, wsLayer.opacity)
+        progress: Math.max(restState.opacity, dashboardContent.opacity, authContent.opacity, powerContent.opacity, wsLayer.opacity)
 
         anchors.fill: parent
         clip: true
@@ -279,7 +327,7 @@ Item {
             height: root.compactHeight
             isHovered: root.isHovered
             expanded: root.expanded
-            opacity: (root.expanded || root.authActive || wsLayer.active) ? 0 : 1
+            opacity: (root.expanded || root.authActive || root.powerActive || wsLayer.active) ? 0 : 1
             visible: opacity > 0.01
 
             HoverHandler {
@@ -309,7 +357,7 @@ Item {
             id: wsLayer
 
             anchors.centerIn: parent
-            suppressed: root.expanded || root.authActive
+            suppressed: root.expanded || root.authActive || root.powerActive
 
             // Flash morphs stay snappy regardless of the last dashboard/auth
             // morph direction, grow with the fast spatial pair, settle back
@@ -350,6 +398,26 @@ Item {
             isOpen: root.authActive
             opacity: root.authActive ? 1 : 0
             visible: opacity > 0.01
+
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+        }
+
+        // Session power grid: island morphs into it via the shared power-menu
+        // entry points; closes on Esc, outside click, or a completed action
+        IslandPowerMenu {
+            id: powerContent
+
+            anchors.fill: parent
+            anchors.margins: Theming.panelPadding
+            active: root.powerActive
+            opacity: root.powerActive ? 1 : 0
+            visible: opacity > 0.01
+
+            onCloseRequested: root.closePower()
 
             Behavior on opacity {
                 MatusAnim {
