@@ -179,6 +179,9 @@ Item {
                 closePower();
             if (expanded)
                 close();
+            if (MatusOverlays.activeOverlay && MatusOverlays.activeOverlay !== root)
+                MatusOverlays.activeOverlay.close();
+            MatusOverlays.activeOverlay = root;
             registerPopup();
             keyboardEngaged = true;
             openTimer.stop();
@@ -189,6 +192,8 @@ Item {
                 expandedState.forceFocus();
             });
         } else {
+            if (MatusOverlays.activeOverlay === root)
+                MatusOverlays.activeOverlay = null;
             unregisterPopup();
             keyboardEngaged = false;
             root.morphDuration = MatusMotion.durationDefaultSpatial;
