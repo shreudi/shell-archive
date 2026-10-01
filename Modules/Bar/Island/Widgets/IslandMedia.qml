@@ -50,15 +50,28 @@ RowLayout {
     // reference only while media mode shows so the daemon stream sleeps
     // in every other island mode.
     MatusCavaBars {
+        id: cavaBars
+
+        property bool retained: false
+
+        function syncRetain() {
+            if (visible && !retained) {
+                retained = true;
+                MatusCavaService.retain();
+            } else if (!visible && retained) {
+                retained = false;
+                MatusCavaService.release();
+            }
+        }
+
         visible: root.active
         barCount: 5
         maxBarHeight: Math.round(16 * Theming.paddingMultiplier)
         Layout.alignment: Qt.AlignVCenter
 
-        onVisibleChanged: visible ? MatusCavaService.retain() : MatusCavaService.release()
-        Component.onCompleted: if (visible)
-            MatusCavaService.retain()
-        Component.onDestruction: if (visible)
+        onVisibleChanged: syncRetain()
+        Component.onCompleted: syncRetain()
+        Component.onDestruction: if (retained)
             MatusCavaService.release()
     }
 }

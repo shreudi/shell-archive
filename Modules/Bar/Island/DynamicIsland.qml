@@ -80,6 +80,8 @@ Item {
     }
 
     function close() {
+        if (authActive)
+            return;
         if (MatusOverlays.activeOverlay === root)
             MatusOverlays.activeOverlay = null;
         unregisterPopup();

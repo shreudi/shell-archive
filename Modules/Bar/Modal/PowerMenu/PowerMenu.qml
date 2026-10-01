@@ -151,11 +151,8 @@ Item {
                 Qt.callLater(function () {
                     MatusSessionService.run(action);
                 });
-                // Keep this instance alive until the deferred action (and its
-                // suspend/hibernate delay timer) completes; a later clean close destroys.
-            } else {
-                root.closeFinished();
             }
+            root.closeFinished();
         }
 
         Item {
