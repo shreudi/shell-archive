@@ -9,6 +9,7 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Sliders
 import qs.Components.Visual
+import qs.Modules.Bar.Components
 
 // Compact rest state for the Dynamic Island:
 // Dynamically cycles across:
@@ -176,6 +177,22 @@ Item {
                 elide: Text.ElideRight
                 Layout.alignment: Qt.AlignVCenter
                 Layout.maximumWidth: Math.round(240 * Theming.paddingMultiplier)
+            }
+
+            // Mini frequency visualiser beside the track title. Holds a cava
+            // reference only while media mode shows so the daemon stream sleeps
+            // in every other island mode.
+            MatusCavaBars {
+                visible: root.activeMode === 2
+                barCount: 5
+                maxBarHeight: Math.round(16 * Theming.paddingMultiplier)
+                Layout.alignment: Qt.AlignVCenter
+
+                onVisibleChanged: visible ? MatusCavaService.retain() : MatusCavaService.release()
+                Component.onCompleted: if (visible)
+                    MatusCavaService.retain()
+                Component.onDestruction: if (visible)
+                    MatusCavaService.release()
             }
 
             Behavior on opacity {
