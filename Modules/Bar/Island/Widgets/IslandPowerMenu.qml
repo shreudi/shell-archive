@@ -24,6 +24,7 @@ Item {
     // --- Hold-to-Confirm State ---
     property string holdAction: ""
     property real holdProgress: 0
+    property real holdStartMs: 0
     property string keyboardActiveAction: ""
     readonly property int holdDurationMs: 1000
 
@@ -44,6 +45,7 @@ Item {
         }
         holdAction = action;
         holdProgress = 0;
+        holdStartMs = Date.now();
         holdTimer.start();
     }
 
@@ -143,7 +145,7 @@ Item {
         interval: 16
         repeat: true
         onTriggered: {
-            root.holdProgress = Math.min(1, root.holdProgress + (interval / root.holdDurationMs));
+            root.holdProgress = Math.min(1, (Date.now() - root.holdStartMs) / root.holdDurationMs);
             if (root.holdProgress >= 1) {
                 stop();
                 root.completeHold();
