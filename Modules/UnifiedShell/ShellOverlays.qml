@@ -7,6 +7,7 @@ import qs.Services
 import qs.Components.Overlays
 import qs.Modules.Hub
 import qs.Modules.Bar.Modal.PowerMenu
+import qs.Modules.Bar.Popout.ActiveWindow
 import qs.Modules.Bar.Popout.ControlCenter
 import qs.Modules.Bar.Popout.Dashboard
 import qs.Modules.Bar.Popout.MediaPlayer
@@ -123,6 +124,17 @@ Item {
     }
 
     MatusDestroyableLoader {
+        id: activeWindowLoader
+
+        anchors.fill: parent
+        asynchronous: true
+
+        sourceComponent: ActiveWindow {
+            bar: root.bar
+        }
+    }
+
+    MatusDestroyableLoader {
         id: systemTrayLoader
 
         // Store args so they can be forwarded once the component finishes loading.
@@ -213,6 +225,10 @@ Item {
 
         function onToggleSystemMonitor() {
             systemMonitorLoader.toggle();
+        }
+
+        function onToggleActiveWindow(anchorWidget) {
+            activeWindowLoader.toggleAs("toggleWithAnchor", [anchorWidget || null]);
         }
 
         function onToggleHub() {

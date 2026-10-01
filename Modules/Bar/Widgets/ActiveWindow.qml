@@ -6,10 +6,11 @@ import Quickshell.Hyprland
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
+import qs.Modules.Bar.Components
 
 // Active-window indicator (end4 port): app class + window title, no icon (matches their horizontal layout).
-// Display-only — no pill chrome, no MouseArea; the wrapping MatusBarGroup owns chrome.
-Item {
+// Clicking it toggles the ActiveWindow popout; the wrapping MatusBarGroup owns chrome.
+MouseArea {
     id: root
 
     // --- Local State ---
@@ -21,14 +22,26 @@ Item {
     readonly property int swapShift: Math.round(6 * Theming.paddingMultiplier)
     readonly property int padH: Math.round(12 * Theming.paddingMultiplier)
 
+    // Segmented seam corners — MatusBarSection injects group radii into these
+    property alias slotStartRadius: ripple.slotStartRadius
+    property alias slotEndRadius: ripple.slotEndRadius
+
     function beginSwap() {
         if (root.appId === root.shownAppId && root.title === root.shownTitle)
             return;
         swapAnim.restart();
     }
 
+    hoverEnabled: true
+    cursorShape: Qt.PointingHandCursor
+
     onAppIdChanged: root.beginSwap()
     onTitleChanged: root.beginSwap()
+
+    onPressed: function (mouse) {
+        ripple.triggerRipple(mouse.x, mouse.y);
+    }
+    onClicked: MatusOverlays.toggleActiveWindow(root)
 
     implicitWidth: colLayout.implicitWidth + root.padH * 2
     implicitHeight: Theming.barPillHeight
@@ -36,6 +49,12 @@ Item {
     Component.onCompleted: {
         root.shownAppId = root.appId;
         root.shownTitle = root.title;
+    }
+
+    MatusSlotRipple {
+        id: ripple
+
+        anchors.fill: parent
     }
 
     // Pill width morph — the group chrome follows the widget (input mask is a fixed-width area).

@@ -12,7 +12,7 @@ Agent Navigation Card:
 
 ## 1. Overview & Two-Part Render Contract
 
-The Bar Popout system powers all drop-down and pop-out panels anchored to the status bar (Control Center, Dashboard, Media Player, Notifications Panel, Power Profile, System Monitor, System Tray).
+The Bar Popout system powers all drop-down and pop-out panels anchored to the status bar (Control Center, Dashboard, Media Player, Notifications Panel, Power Profile, System Monitor, System Tray, Active Window).
 
 To maintain seamless compositor blur under Wayland while allowing interactive content to layer above other shell elements, rendering is split into two synchronized parts inside the single `matushell:shell` surface:
 
@@ -112,7 +112,7 @@ Popouts follow explicit lifecycle tiers to balance instantaneous interaction aga
 | :--- | :--- | :--- | :--- |
 | **Boot-Preloaded** | Notification Toasts | `LazyLoader { loading: true }` | Preloaded during idle startup frames to catch boot toasts. |
 | **Warm Retained** | Control Center, Dashboard, Notifications Panel, Media Player, Power Profile | `MatusDestroyableLoader { retainOnClose: true, asynchronous: true }` | Instantiated on first toggle, kept warm in RAM for 0ms subsequent opens. Flushed on system sleep/screen-off via `ShellOverlays.flushWarmLoaders()`. |
-| **Cold Destroyed** | System Monitor Popout, System Tray Menu | `MatusDestroyableLoader { retainOnClose: false }` | Instantiated on demand; destroyed immediately on close to free memory. |
+| **Cold Destroyed** | System Monitor Popout, Active Window Popout, System Tray Menu | `MatusDestroyableLoader { retainOnClose: false }` | Instantiated on demand; destroyed immediately on close to free memory. |
 
 ### Detail Viewport Host (`MatusDetailHost`)
 Expandable detail rows inside popouts (e.g. Network and Bluetooth sub-views in Control Center) wrap their heavy sub-views inside `MatusDetailHost`. The detail sub-view remains warm while the parent popout is open, but automatically flushes its memory when the parent popout closes.
@@ -149,3 +149,6 @@ Expandable detail rows inside popouts (e.g. Network and Bluetooth sub-views in C
 
 ### 6.7 System Tray (`Modules/Bar/Popout/SystemTray/`)
 - **Features:** StatusNotifierItem (SNI) tray icon grid and context menu popups.
+
+### 6.8 Active Window (`Modules/Bar/Popout/ActiveWindow/`)
+- **Features:** Focused-window info card behind the `activeWindow` bar widget (ii-p3drovfx inspired): desktop-entry app icon hero, app-class chip in `primaryContainer`, wrapped window title, metadata footer (monitor · workspace · Hyprland `0x` address via the `HyprlandToplevel` attached property), and window action buttons (minimize / maximize / fullscreen / close) driven by `Toplevel` state properties. Falls back to a "Workspace N" desktop state when nothing is focused; actions row hides in that case. Anchored to the clicked widget via `toggleWithAnchor`.

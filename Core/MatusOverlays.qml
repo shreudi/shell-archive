@@ -28,6 +28,7 @@ QtObject {
     signal toggleSystemTray(var anchorWidget, var trayItemData)
     signal toggleMediaPlayer(var anchorWidget)
     signal toggleDashboard(var view, var anchorWidget)
+    signal toggleActiveWindow(var anchorWidget)
     signal toggleControlCenter
     signal togglePowerMenu
     signal toggleNotifPanel
