@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Wayland
 import Quickshell.Hyprland
+import Quickshell.Wayland
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
@@ -21,6 +21,12 @@ MouseArea {
     property string shownTitle: ""
     readonly property int swapShift: Math.round(6 * Theming.paddingMultiplier)
     readonly property int padH: Math.round(12 * Theming.paddingMultiplier)
+
+    // Label alignment mapped from Hub config (applies when one line is wider than the other)
+    readonly property int textAlign: {
+        const a = MatusConfig.bar.widgets.activeWindow.alignment;
+        return a === "center" ? Text.AlignHCenter : a === "right" ? Text.AlignRight : Text.AlignLeft;
+    }
 
     // Segmented seam corners — MatusBarSection injects group radii into these
     property alias slotStartRadius: ripple.slotStartRadius
@@ -79,8 +85,13 @@ MouseArea {
         MatusText {
             Layout.fillWidth: true
             Layout.maximumWidth: Math.round(180 * Theming.paddingMultiplier)
-            size: Theming.fontSizeSmallie
-            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+            Layout.alignment: Qt.AlignVCenter
+            readonly property bool appOnly: MatusConfig.bar.widgets.activeWindow.showMode === "app"
+
+            visible: MatusConfig.bar.widgets.activeWindow.showMode !== "title"
+            horizontalAlignment: root.textAlign
+            size: appOnly ? Theming.fontSizeSmall : Theming.fontSizeSmallie
+            color: appOnly ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
             elide: Text.ElideRight
             text: root.shownAppId || "Desktop"
         }
@@ -88,6 +99,9 @@ MouseArea {
         MatusText {
             Layout.fillWidth: true
             Layout.maximumWidth: Math.round(180 * Theming.paddingMultiplier)
+            Layout.alignment: Qt.AlignVCenter
+            visible: MatusConfig.bar.widgets.activeWindow.showMode !== "app"
+            horizontalAlignment: root.textAlign
             size: Theming.fontSizeSmall
             color: Theming.surfaceOn
             elide: Text.ElideRight
