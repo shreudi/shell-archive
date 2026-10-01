@@ -6,6 +6,8 @@ import qs.Core
 import qs.Components.Sliders
 import qs.Components.Visual
 
+// Progress OSD component for Volume, Brightness, and Battery indicators:
+// Reused by both standalone OsdPanelWindow and DynamicIsland rest state.
 Rectangle {
     id: root
 
@@ -16,16 +18,15 @@ Rectangle {
     property bool showIcon: true
     property bool showLabel: true
 
-    // Raw-pixel panel size convention
-    implicitWidth: 400
-    implicitHeight: 50
+    implicitWidth: Math.round(360 * Theming.paddingMultiplier)
+    implicitHeight: Theming.barHeight
     radius: height / 2
     color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.baseTransparency)
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: Theming.spacingMd
-        anchors.rightMargin: Theming.spacingMd
+        anchors.leftMargin: Theming.spacingLg
+        anchors.rightMargin: Theming.spacingLg
         spacing: Theming.spacingSm
 
         MatusIcon {
@@ -34,14 +35,14 @@ Rectangle {
             color: Theming.surfaceOn
             font.pixelSize: Theming.fontSizeTitle
             Layout.alignment: Qt.AlignVCenter
-            Layout.rightMargin: Theming.spacingSm
+            Layout.rightMargin: Theming.spacingXs
         }
 
         MatusSlider {
-            Layout.fillWidth: true
-            Layout.alignment: Qt.AlignVCenter
             value: root.value
             variant: MatusSlider.Variant.XXS
+            Layout.fillWidth: true
+            Layout.alignment: Qt.AlignVCenter
             leftPadding: 0
             rightPadding: 0
             topPadding: 0
@@ -53,9 +54,10 @@ Rectangle {
             text: root.label
             size: Theming.fontSizeNormal
             weight: MatusText.Weight.DemiBold
+            color: Theming.surfaceOn
             Layout.alignment: Qt.AlignVCenter
-            Layout.minimumWidth: implicitWidth
-            horizontalAlignment: Text.AlignHCenter
+            Layout.minimumWidth: Math.round(38 * Theming.paddingMultiplier)
+            horizontalAlignment: Text.AlignRight
         }
     }
 }

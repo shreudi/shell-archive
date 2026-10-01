@@ -4,6 +4,8 @@ import QtQuick
 import qs.Core
 import qs.Components.Visual
 
+// Text OSD component for Network, Bluetooth, Keyboard locks, and Layout:
+// Reused by both standalone OsdPanelWindow and DynamicIsland rest state.
 Rectangle {
     id: root
 
@@ -18,8 +20,8 @@ Rectangle {
     readonly property real paddingVertical: Math.round(10 * Theming.paddingMultiplier)
     readonly property real iconTextSpacing: Theming.spacing
 
-    implicitHeight: contentRow.implicitHeight + paddingVertical * 2
     implicitWidth: contentRow.implicitWidth + paddingHorizontal * 2
+    implicitHeight: Theming.barHeight
     radius: height / 2
     color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.baseTransparency)
 
@@ -40,6 +42,7 @@ Rectangle {
         MatusText {
             visible: root.showText && root.text !== ""
             text: root.text
+            color: Theming.surfaceOn
             size: Theming.fontSizeNormal
             weight: MatusText.Weight.DemiBold
             anchors.verticalCenter: parent.verticalCenter

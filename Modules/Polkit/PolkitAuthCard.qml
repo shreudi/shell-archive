@@ -8,10 +8,9 @@ import qs.Components.Buttons
 import qs.Components.Inputs
 import qs.Components.Visual
 
-// Inline polkit authentication state for the Dynamic Island:
-// the island morphs into a compact password prompt when a polkit request
-// starts. Keyboard focus is engaged by DynamicIsland's popup registration;
-// the PolkitDialog floating window is the fallback for non-island bar modes.
+// Reusable Polkit authentication credential form:
+// Shared between the floating PolkitDialog window and DynamicIsland expanded state.
+// Reacts to async D-Bus flow updates from MatusPolkitService.
 Item {
     id: root
 
@@ -19,14 +18,14 @@ Item {
     property bool isOpen: false
 
     // --- Local State ---
-    // Reactive flow bindings: polkit D-Bus data (message, identity, prompt)
-    // arrives async after isActive flips — bindings self-update when it lands,
-    // so the island always shows full context (unlike a sync-on-open copy).
     readonly property var flow: MatusPolkitService.activeFlow
     readonly property string flowUser: (flow && flow.selectedIdentity) ? (flow.selectedIdentity.displayName || flow.selectedIdentity.string) : ""
     property string errorText: ""
     property bool inputPasswordVisible: flow ? flow.responseVisible : false
     property bool failurePending: false
+
+    signal cancelled
+    signal authenticated
 
     // --- JavaScript Functions ---
     function forceFocusInput() {
@@ -43,9 +42,22 @@ Item {
         errorClearTimer.stop();
     }
 
+    function cancel() {
+        const f = MatusPolkitService.activeFlow;
+        if (f)
+            f.cancelAuthenticationRequest();
+        root.cancelled();
+    }
+
+    function submit() {
+        const f = MatusPolkitService.activeFlow;
+        if (inputField.text.length > 0 && f && f.isResponseRequired) {
+            f.submit(inputField.text);
+            root.authenticated();
+        }
+    }
+
     // --- Layout & Geometry ---
-    // Fixed-width morph target (like the phone-island auth card): content-driven
-    // width would feed wrapping text's natural width back into the island size.
     implicitWidth: Math.round(400 * Theming.paddingMultiplier)
     implicitHeight: authColumn.implicitHeight
 
@@ -57,9 +69,7 @@ Item {
     }
 
     Keys.onEscapePressed: event => {
-        var f = MatusPolkitService.activeFlow;
-        if (f)
-            f.cancelAuthenticationRequest();
+        root.cancel();
         event.accepted = true;
     }
 
@@ -96,11 +106,7 @@ Item {
             passwordToggle: root.flow ? !root.flow.responseVisible : true
             passwordVisible: root.inputPasswordVisible
             onPasswordVisibleChanged: root.inputPasswordVisible = passwordVisible
-            onAccepted: {
-                var f = MatusPolkitService.activeFlow;
-                if (inputField.text.length > 0 && f && f.isResponseRequired)
-                    f.submit(inputField.text);
-            }
+            onAccepted: root.submit()
         }
 
         RowLayout {
@@ -134,11 +140,7 @@ Item {
                 text: "Cancel"
                 size: MatusButton.Size.S
                 textAlignment: Text.AlignHCenter
-                onClicked: {
-                    var f = MatusPolkitService.activeFlow;
-                    if (f)
-                        f.cancelAuthenticationRequest();
-                }
+                onClicked: root.cancel()
             }
 
             MatusButton {
@@ -149,11 +151,7 @@ Item {
                 customTextColor: Theming.primaryOn
                 size: MatusButton.Size.S
                 textAlignment: Text.AlignHCenter
-                onClicked: {
-                    var f = MatusPolkitService.activeFlow;
-                    if (f)
-                        f.submit(inputField.text);
-                }
+                onClicked: root.submit()
             }
         }
     }
@@ -171,7 +169,7 @@ Item {
             if (root.failurePending)
                 return;
 
-            var f = MatusPolkitService.activeFlow;
+            const f = MatusPolkitService.activeFlow;
             if (f && f.supplementaryMessage) {
                 errorClearTimer.stop();
                 root.errorText = f.supplementaryMessage;
@@ -181,13 +179,13 @@ Item {
         }
 
         function onInputPromptChanged() {
-            var f = MatusPolkitService.activeFlow;
+            const f = MatusPolkitService.activeFlow;
             if (f && f.inputPrompt)
                 inputField.text = "";
         }
 
         function onIsResponseRequiredChanged() {
-            var f = MatusPolkitService.activeFlow;
+            const f = MatusPolkitService.activeFlow;
             if (f && f.isResponseRequired)
                 root.forceFocusInput();
         }
@@ -208,7 +206,7 @@ Item {
         interval: 3000
         onTriggered: {
             root.failurePending = false;
-            var f = MatusPolkitService.activeFlow;
+            const f = MatusPolkitService.activeFlow;
             root.errorText = (f && f.supplementaryMessage) ? f.supplementaryMessage : "";
         }
     }

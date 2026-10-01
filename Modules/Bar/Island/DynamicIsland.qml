@@ -7,14 +7,11 @@ import Quickshell.Hyprland
 import qs.Core
 import qs.Services
 import qs.Components.Animations
-import qs.Modules.Bar.Popout.Dashboard
 
-// Dynamic Island component for the Status Bar:
-// Rest state presents dynamic text-based widgets (OSD / Media / transient
-// Workspaces / Clock).
-// Hovering or clicking expands/morphs the island into the Dashboard panel.
-// An active polkit request auto-morphs the island into the inline
-// IslandPolkitAuth prompt, taking priority over both rest and dashboard states.
+// Dynamic Island coordinator for the Status Bar:
+// Rest state presents compact text-based glances (Workspaces / OSDs / Media / Clock).
+// Expanding morphs the island into the Dashboard, Power Menu, or Polkit Auth states.
+// FrostMorph provides seamless blur transitions between rest and expanded states.
 Item {
     id: root
 
@@ -24,37 +21,34 @@ Item {
 
     // --- Local State ---
     property bool popupRegistered: false
-    // Inline polkit authentication: auto-opens on request (never via hover/click)
+    // Inline polkit authentication: auto-opens on request (highest priority)
     readonly property bool authActive: MatusPolkitService.isActive
-    // Inline session power grid: opens via the shared power-menu entry points
-    // (shortcut / Control Center) when the island bar is active — the island
-    // owns the session menu, the centered modal serves non-island bar styles
+    // Inline session power grid: opens via shortcuts or control center
     property bool powerActive: false
-    // Keyboard focus intent: the HyprlandFocusGrab only engages once the user
-    // actually clicks (island pill or a widget toggle) — a mere hover-open must
-    // not silently steal keyboard focus from the focused app. Polkit auth is
-    // the exception: it engages the grab immediately (a password prompt must
-    // be typeable without a prior click).
+    readonly property bool isExpanded: expanded || authActive || powerActive
+    // Keyboard focus intent: engages only when clicked, opened via shortcut, or during Polkit auth
     property bool keyboardEngaged: false
-    readonly property bool isHomeView: dashboardContent ? dashboardContent.activeIndex === 0 : true
-    readonly property bool isHovered: islandHoverHandler.hovered || (expanded && contentHoverHandler.hovered)
+    readonly property bool isHomeView: expandedState ? expandedState.isHomeView : true
+    readonly property bool isHovered: islandHoverHandler.hovered || (isExpanded && contentHoverHandler.hovered)
+    readonly property int expandedMode: {
+        if (authActive)
+            return IslandExpandedState.Mode.Polkit;
+        if (powerActive)
+            return IslandExpandedState.Mode.PowerMenu;
+        if (expanded)
+            return IslandExpandedState.Mode.Dashboard;
+        return IslandExpandedState.Mode.None;
+    }
 
     // --- Layout & Geometry ---
     readonly property real compactHeight: root.bar ? (root.bar.isIslandNotch ? root.bar.contentHeight : Theming.barHeight) : Theming.barHeight
-    // While the flash is up it owns the width — the hidden rest pill's width
-    // must not pin the island via max() when it happens to be wider
-    readonly property real compactWidth: wsLayer.active ? Math.max(Math.round(180 * Theming.paddingMultiplier), wsLayer.implicitWidth) : Math.max(Math.round(180 * Theming.paddingMultiplier), restState.implicitWidth)
-    readonly property real expandedWidth: dashboardContent.implicitWidth + Theming.panelPadding * 2
-    readonly property real expandedHeight: Math.min(dashboardContent.implicitHeight + Theming.panelPadding * 2, root.bar && root.bar.screen ? Math.max(300, root.bar.screen.height - 80) : 480)
-    readonly property real authWidth: authContent.implicitWidth + Theming.panelPadding * 2
-    readonly property real authHeight: authContent.implicitHeight + Theming.panelPadding * 2
-    readonly property real powerWidth: powerContent.implicitWidth + Theming.panelPadding * 2
-    readonly property real powerHeight: powerContent.implicitHeight + Theming.panelPadding * 2
-    readonly property real currentWidth: authActive ? authWidth : (powerActive ? powerWidth : (expanded ? expandedWidth : compactWidth))
-    readonly property real currentHeight: authActive ? authHeight : (powerActive ? powerHeight : (expanded ? expandedHeight : compactHeight))
+    readonly property real compactWidth: restState.implicitWidth
+    readonly property real expandedWidth: expandedState.implicitWidth + Theming.panelPadding * 2
+    readonly property real expandedHeight: Math.min(expandedState.implicitHeight + Theming.panelPadding * 2, root.bar && root.bar.screen ? Math.max(300, root.bar.screen.height - 80) : 480)
+    readonly property real currentWidth: root.isExpanded ? root.expandedWidth : root.compactWidth
+    readonly property real currentHeight: root.isExpanded ? root.expandedHeight : root.compactHeight
 
     // --- Animation State ---
-    // Direction-dependent island morph
     property int morphDuration: MatusMotion.durationFastSpatial
     property var morphCurve: MatusMotion.curveStandard
 
@@ -96,11 +90,9 @@ Item {
         powerActive = false;
         root.morphDuration = MatusMotion.durationDefaultSpatial;
         root.morphCurve = MatusMotion.curveDefaultSpatial;
-        dashboardContent.closeSession();
+        expandedState.closeSession();
     }
 
-    // Session grid morph: claims popup registration + keyboard focus like the
-    // auth prompt (it is clicked/shortcut-opened, never hover-opened)
     function openPower() {
         if (authActive)
             return;
@@ -116,6 +108,9 @@ Item {
         root.morphDuration = MatusMotion.durationFastSpatial;
         root.morphCurve = MatusMotion.curveStandard;
         powerActive = true;
+        Qt.callLater(() => {
+            expandedState.forceFocus();
+        });
     }
 
     function closePower() {
@@ -132,19 +127,19 @@ Item {
     }
 
     function toggleWithView(viewIndexOrName) {
-        const idx = dashboardContent.viewIndex(viewIndexOrName || "home");
+        const idx = expandedState.getDashboardViewIndex(viewIndexOrName || "home");
 
         keyboardEngaged = true;
 
         if (expanded) {
-            if (dashboardContent.activeIndex === idx) {
+            if (expandedState.getDashboardActiveIndex() === idx) {
                 root.close();
             } else {
-                dashboardContent.selectView(idx);
+                expandedState.selectDashboardView(idx);
             }
         } else {
             root.open();
-            dashboardContent.selectView(idx);
+            expandedState.selectDashboardView(idx);
         }
     }
 
@@ -152,7 +147,6 @@ Item {
     height: currentHeight
 
     onExpandedChanged: {
-        // dont overshoot on expand
         root.morphDuration = expanded ? MatusMotion.durationFastSpatial : MatusMotion.durationDefaultSpatial;
         root.morphCurve = expanded ? MatusMotion.curveStandard : MatusMotion.curveDefaultSpatial;
         if (expanded) {
@@ -172,15 +166,11 @@ Item {
                 openTimer.restart();
         } else {
             openTimer.stop();
-            // Only auto-close on hover out when in Home view (sub-views stay open until Esc or click-outside)
             if (expanded && root.isHomeView)
                 closeTimer.restart();
         }
     }
 
-    // Auth morph: closes the dashboard if open, claims popup registration
-    // (drops the shell input mask + engages keyboardFocus OnDemand) and focuses
-    // the password field. Reverting releases all of it.
     onAuthActiveChanged: {
         if (authActive) {
             if (powerActive)
@@ -191,9 +181,11 @@ Item {
             keyboardEngaged = true;
             openTimer.stop();
             closeTimer.stop();
-            // Auth grows the island like an expand with same no-overshoot rule
             root.morphDuration = MatusMotion.durationFastSpatial;
             root.morphCurve = MatusMotion.curveStandard;
+            Qt.callLater(() => {
+                expandedState.forceFocus();
+            });
         } else {
             unregisterPopup();
             keyboardEngaged = false;
@@ -208,7 +200,6 @@ Item {
         unregisterPopup();
     }
 
-    // Raw curve/duration per direction
     Behavior on width {
         NumberAnimation {
             duration: root.morphDuration
@@ -243,7 +234,7 @@ Item {
         }
     }
 
-    // External Dashboard trigger listener
+    // External Dashboard / PowerMenu trigger listener
     Connections {
         function onToggleDashboard(view, anchorWidget) {
             if (root.bar && root.bar.isIsland)
@@ -262,15 +253,23 @@ Item {
         target: MatusOverlays
     }
 
-    // Input focus grabber: routes compositor keyboard focus to the island once
-    // the user has clicked into it (keyboardEngaged) — hover-open alone never grabs.
+    // Watch for rest state workspace pager activation to adjust spatial morph speed
+    Connections {
+        function onIsWorkspaceActiveChanged() {
+            if (!root.isExpanded) {
+                root.morphDuration = restState.isWorkspaceActive ? MatusMotion.durationFastSpatial : MatusMotion.durationDefaultSpatial;
+                root.morphCurve = restState.isWorkspaceActive ? MatusMotion.curveStandard : MatusMotion.curveDefaultSpatial;
+            }
+        }
+
+        target: restState
+    }
+
+    // Input focus grabber: routes compositor keyboard focus to the island
     HyprlandFocusGrab {
         active: root.authActive || root.powerActive || (root.expanded && root.keyboardEngaged)
         windows: (root.bar && root.bar.shellPanel) ? [root.bar.shellPanel] : []
         onCleared: {
-            // Auth stays open on outside clicks — a password prompt must not
-            // cancel itself on a stray click; only explicit Cancel/Esc ends it.
-            // The power grid closes like the dashboard: outside click ends it.
             if ((root.expanded && !root.authActive) || root.powerActive)
                 root.close();
         }
@@ -279,24 +278,18 @@ Item {
     // Island background shape (pill / notch) — rendered behind content
     IslandBackground {
         bar: root.bar
-        expanded: root.expanded || root.authActive || root.powerActive
-        maxWidth: Math.max(root.expandedWidth, root.authWidth, root.powerWidth)
-        maxHeight: Math.max(root.expandedHeight, root.authHeight, root.powerHeight)
+        expanded: root.isExpanded
+        maxWidth: Math.max(root.expandedWidth, root.compactWidth)
+        maxHeight: Math.max(root.expandedHeight, root.compactHeight)
         morphCurve: root.morphCurve
         z: 0
     }
 
-    // Clipped viewport container: keeps content within the morphing silhouette;
-    // frosted while a content crossfade (expand/close/auth) is mid-flight
+    // Clipped viewport container: frosted during rest ↔ expand and view crossfades
     FrostMorph {
         id: islandViewport
 
-        // Content opacity crossfades double as the frost clock: both the
-        // flash-in and flash-out directions pulse the viewport frost exactly
-        // like the dashboard/auth swaps. ws counts as settled content (1 when
-        // visible) so the viewport never frosts for its whole TTL
-        progress: Math.max(restState.opacity, dashboardContent.opacity, authContent.opacity, powerContent.opacity, wsLayer.opacity)
-
+        progress: Math.max(restState.opacity, root.isExpanded ? expandedState.activeViewProgress : expandedState.opacity)
         anchors.fill: parent
         clip: true
         z: 1
@@ -318,32 +311,28 @@ Item {
             }
         }
 
-        // Rest state pill: dynamic text widgets
+        // Dedicated Rest State: dynamic text glances and transient workspace pager
         IslandRestState {
             id: restState
 
+            bar: root.bar
             anchors.top: parent.top
             anchors.horizontalCenter: parent.horizontalCenter
             height: root.compactHeight
             isHovered: root.isHovered
             expanded: root.expanded
-            opacity: (root.expanded || root.authActive || root.powerActive || wsLayer.active) ? 0 : 1
+            suppressed: root.isExpanded
+            opacity: root.isExpanded ? 0 : 1
             visible: opacity > 0.01
+            onClicked: {
+                root.keyboardEngaged = true;
+                root.toggle();
+            }
 
             HoverHandler {
                 id: islandHoverHandler
             }
 
-            MouseArea {
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    root.keyboardEngaged = true;
-                    root.toggle();
-                }
-            }
-
             Behavior on opacity {
                 MatusAnim {
                     type: MatusAnim.FastEffects
@@ -351,73 +340,17 @@ Item {
             }
         }
 
-        // Transient workspace flash: takes the island center on workspace
-        // switches, declared above the rest pill so pager cells stay clickable
-        IslandWorkspaces {
-            id: wsLayer
+        // Dedicated Expanded State: Dashboard, Power Menu, and Polkit Auth
+        IslandExpandedState {
+            id: expandedState
 
-            anchors.centerIn: parent
-            suppressed: root.expanded || root.authActive || root.powerActive
-
-            // Flash morphs stay snappy regardless of the last dashboard/auth
-            // morph direction, grow with the fast spatial pair, settle back
-            // with the default one (same pairing as expand/close)
-            onActiveChanged: {
-                root.morphDuration = wsLayer.active ? MatusMotion.durationFastSpatial : MatusMotion.durationDefaultSpatial;
-                root.morphCurve = wsLayer.active ? MatusMotion.curveStandard : MatusMotion.curveDefaultSpatial;
-            }
-        }
-
-        // Expanded state: Dashboard content
-        DashboardContent {
-            id: dashboardContent
-
-            anchors.fill: parent
-            anchors.margins: Theming.panelPadding
-            isOpen: root.expanded
             bar: root.bar
-            showNav: false
-            opacity: root.expanded ? 1 : 0
+            anchors.fill: parent
+            mode: root.expandedMode
+            opacity: root.isExpanded ? 1 : 0
             visible: opacity > 0.01
-
             onFocusRequested: root.close()
-
-            Behavior on opacity {
-                MatusAnim {
-                    type: MatusAnim.FastEffects
-                }
-            }
-        }
-
-        // Polkit auth prompt: island morphs into it automatically on request
-        IslandPolkitAuth {
-            id: authContent
-
-            anchors.fill: parent
-            anchors.margins: Theming.panelPadding
-            isOpen: root.authActive
-            opacity: root.authActive ? 1 : 0
-            visible: opacity > 0.01
-
-            Behavior on opacity {
-                MatusAnim {
-                    type: MatusAnim.FastEffects
-                }
-            }
-        }
-
-        // Session power grid: island morphs into it via the shared power-menu
-        // entry points; closes on Esc, outside click, or a completed action
-        IslandPowerMenu {
-            id: powerContent
-
-            anchors.fill: parent
-            anchors.margins: Theming.panelPadding
-            active: root.powerActive
-            opacity: root.powerActive ? 1 : 0
-            visible: opacity > 0.01
-
-            onCloseRequested: root.closePower()
+            onCloseRequested: root.close()
 
             Behavior on opacity {
                 MatusAnim {
