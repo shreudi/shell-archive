@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"matus/internal/server"
 )
@@ -83,6 +84,26 @@ func TestReadSysfsStateMock(t *testing.T) {
 	}
 }
 
+func TestClaimToggleDedupesRapidPresses(t *testing.T) {
+	svc := &Service{lastToggle: make(map[uint16]time.Time)}
+
+	if !svc.claimToggle(keyCapslock) {
+		t.Fatalf("expected first claim to be admitted")
+	}
+	if svc.claimToggle(keyCapslock) {
+		t.Errorf("expected duplicate claim within dedupe window to be rejected")
+	}
+	if !svc.claimToggle(keyNumlock) {
+		t.Errorf("expected claim for a different key to be admitted")
+	}
+
+	// Simulate the dedupe window elapsing
+	svc.lastToggle[keyCapslock] = time.Now().Add(-toggleDedupeWindow)
+	if !svc.claimToggle(keyCapslock) {
+		t.Errorf("expected claim after dedupe window to be admitted")
+	}
+}
+
 func TestProbeCurrentStateAndRefresh(t *testing.T) {
 	tmpDir := t.TempDir()
 	capsDir := filepath.Join(tmpDir, "input0::capslock")
@@ -99,13 +120,14 @@ func TestProbeCurrentStateAndRefresh(t *testing.T) {
 		devices:   make(map[string]*os.File),
 	}
 
-	svc.refreshLockStates()
-	data := svc.Data()
-
-	if !data.CapsLock {
-		t.Errorf("expected CapsLock=true, got %v", data.CapsLock)
+	capsOn, numOn, ok := svc.probeCurrentState()
+	if !ok {
+		t.Fatalf("expected probeCurrentState to fall back to sysfs and return ok=true")
 	}
-	if !data.NumLock {
-		t.Errorf("expected NumLock=true, got %v", data.NumLock)
+	if !capsOn {
+		t.Errorf("expected capsOn=true, got %v", capsOn)
+	}
+	if !numOn {
+		t.Errorf("expected numOn=true, got %v", numOn)
 	}
 }

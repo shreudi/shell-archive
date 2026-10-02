@@ -26,9 +26,13 @@ const (
 	ledCaps       = 0x01
 	keyStatePress = 1
 
+	// some delay so it doesnt detect multiple presses from the same physical keypress on multiple devices
+	toggleDedupeWindow = 80 * time.Millisecond
+
 	// Linux ioctl constants for evdev
-	ioctlEvBit0 = 0x80044520 // EVIOCGBIT(0, 4)
-	ioctlLedBit = 0x80014519 // EVIOCGLED(1)
+	ioctlEvBit0      = 0x80044520 // EVIOCGBIT(0, 4)
+	ioctlLedBit      = 0x80014519 // EVIOCGLED(1)
+	ioctlLedBitQuery = 0x80014531 // EVIOCGBIT(EV_LED, 1)
 )
 
 func ioctl(fd int, req uint, arg unsafe.Pointer) error {
@@ -48,6 +52,7 @@ type Service struct {
 	numLock     bool
 	devices     map[string]*os.File
 	devicePaths map[string]bool
+	lastToggle  map[uint16]time.Time
 	stopFd      int
 	mu          sync.RWMutex
 	quit        chan struct{}
@@ -68,6 +73,7 @@ func New(srv *server.Server) *Service {
 		sysfsPath:   "/sys/class/leds",
 		devices:     make(map[string]*os.File),
 		devicePaths: make(map[string]bool),
+		lastToggle:  make(map[uint16]time.Time),
 		stopFd:      stopFd,
 		quit:        make(chan struct{}),
 	}
@@ -188,26 +194,39 @@ func (s *Service) init() {
 	go s.watchHotplugAndSysfs()
 }
 
-func (s *Service) refreshLockStates() {
-	caps, num, ok := s.probeCurrentState()
-	if ok {
-		s.updateLocks(caps, num)
+// claimToggle admits one optimistic toggle per lock key within the dedupe
+// window so the same physical press can arrive on several evdev nodes at once.
+func (s *Service) claimToggle(code uint16) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	now := time.Now()
+	if now.Sub(s.lastToggle[code]) < toggleDedupeWindow {
+		return false
 	}
+	s.lastToggle[code] = now
+	return true
 }
 
 func (s *Service) probeCurrentState() (caps, num, ok bool) {
 	// 1. Try reading LED state from open evdev devices
 	s.mu.RLock()
+	defer s.mu.RUnlock()
+
 	for _, f := range s.devices {
+		// Only trust nodes that actually expose the caps/num LED bits, otherwise a
+		// random LED-less device (map order) reports false state every probe.
+		var ledBits byte
+		if err := ioctl(int(f.Fd()), ioctlLedBitQuery, unsafe.Pointer(&ledBits)); err != nil {
+			continue
+		}
+		if ledBits&(1<<ledCaps) == 0 && ledBits&(1<<ledNumLock) == 0 {
+			continue
+		}
 		var ledByte byte
 		if err := ioctl(int(f.Fd()), ioctlLedBit, unsafe.Pointer(&ledByte)); err == nil {
-			c := (ledByte & (1 << ledCaps)) != 0
-			n := (ledByte & (1 << ledNumLock)) != 0
-			s.mu.RUnlock()
-			return c, n, true
+			return (ledByte & (1 << ledCaps)) != 0, (ledByte & (1 << ledNumLock)) != 0, true
 		}
 	}
-	s.mu.RUnlock()
 
 	// 2. Fallback to sysfs
 	return s.readSysfsState()
@@ -397,18 +416,24 @@ func (s *Service) monitorDevice(devPath string, f *os.File, fd int) {
 			if evType == evKeyType && evVal == keyStatePress {
 				switch evCode {
 				case keyCapslock:
-					// Immediate optimistic toggle for 0ms latency, then reconcile with hardware state
+					if !s.claimToggle(evCode) {
+						continue
+					}
+					// Immediate optimistic toggle for 0ms latency; Do NOT reconcile
+					// with a delayed probe: with several LED-capable keyboards the
+					// probe can read the wrong device's LED and flip the state back.
 					s.mu.RLock()
 					next := !s.capsLock
 					s.mu.RUnlock()
 					s.updateCapsLock(next)
-					s.asyncRefreshLockStates()
 				case keyNumlock:
+					if !s.claimToggle(evCode) {
+						continue
+					}
 					s.mu.RLock()
 					next := !s.numLock
 					s.mu.RUnlock()
 					s.updateNumLock(next)
-					s.asyncRefreshLockStates()
 				}
 			} else if evType == evLedType {
 				switch evCode {
@@ -420,17 +445,6 @@ func (s *Service) monitorDevice(devPath string, f *os.File, fd int) {
 			}
 		}
 	}
-}
-
-func (s *Service) asyncRefreshLockStates() {
-	go func() {
-		select {
-		case <-s.quit:
-			return
-		case <-time.After(30 * time.Millisecond):
-			s.refreshLockStates()
-		}
-	}()
 }
 
 func (s *Service) watchHotplugAndSysfs() {
