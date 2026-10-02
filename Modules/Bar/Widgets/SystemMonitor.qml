@@ -9,7 +9,7 @@ import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Bar.Components
 
-MouseArea {
+MatusBarPillWidget {
     id: root
 
     // --- Local State ---
@@ -25,80 +25,50 @@ MouseArea {
     readonly property color gpuTempAccent: gpuTempWarning ? Theming.error : Theming.primary
 
     // Content breathing room — the slot pill is painted by the group chrome
-    readonly property int padH: Math.round(4 * Theming.paddingMultiplier)
-    // Segmented seam corners — MatusBarSection injects group radii into these
-    property alias slotStartRadius: ripple.slotStartRadius
-    property alias slotEndRadius: ripple.slotEndRadius
-
-    hoverEnabled: true
-    cursorShape: Qt.PointingHandCursor
-    implicitWidth: slotsRow.implicitWidth + padH * 2
-    implicitHeight: Theming.barPillHeight
-    width: implicitWidth
-    height: implicitHeight
-
-    onPressed: function (mouse) {
-        ripple.triggerRipple(mouse.x, mouse.y);
-    }
+    padH: Math.round(4 * Theming.paddingMultiplier)
+    spacing: Math.round(6 * Theming.spacingMultiplier)
     onClicked: MatusOverlays.toggleSystemMonitor()
 
-    MatusSlotRipple {
-        id: ripple
-
-        anchors.fill: parent
+    MonitorSlot {
+        slotIndex: 0
+        shown: MatusConfig.bar.widgets.monitors.showCpu
+        value: MatusResourceService.cpuUsage / 100
+        iconName: "memory"
+        accent: root.cpuAccent
     }
 
-    // Resource monitor slots — rings plus optional percentage readouts.
-    // The disk ring was retired when GPU metrics landed; MatusResourceService
-    // still tracks diskUsage for a future revival.
-    RowLayout {
-        id: slotsRow
+    MonitorSlot {
+        slotIndex: 1
+        shown: MatusConfig.bar.widgets.monitors.showMemory
+        value: MatusResourceService.memUsage / 100
+        iconName: "memory_alt"
+        accent: root.memoryAccent
+    }
 
-        x: root.padH
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: Math.round(6 * Theming.spacingMultiplier)
+    MonitorSlot {
+        slotIndex: 2
+        shown: MatusConfig.bar.widgets.monitors.showTemp
+        value: MatusResourceService.cpuTemp / 100
+        iconName: "thermostat"
+        accent: root.tempAccent
+        labelSuffix: "°"
+    }
 
-        MonitorSlot {
-            slotIndex: 0
-            shown: MatusConfig.bar.widgets.monitors.showCpu
-            value: MatusResourceService.cpuUsage / 100
-            iconName: "memory"
-            accent: root.cpuAccent
-        }
+    MonitorSlot {
+        slotIndex: 3
+        shown: MatusConfig.bar.widgets.monitors.showGpu
+        value: MatusGpuService.gpuUsage / 100
+        iconName: "developer_board"
+        accent: root.gpuAccent
+    }
 
-        MonitorSlot {
-            slotIndex: 1
-            shown: MatusConfig.bar.widgets.monitors.showMemory
-            value: MatusResourceService.memUsage / 100
-            iconName: "memory_alt"
-            accent: root.memoryAccent
-        }
-
-        MonitorSlot {
-            slotIndex: 2
-            shown: MatusConfig.bar.widgets.monitors.showTemp
-            value: MatusResourceService.cpuTemp / 100
-            iconName: "thermostat"
-            accent: root.tempAccent
-            labelSuffix: "°"
-        }
-
-        MonitorSlot {
-            slotIndex: 3
-            shown: MatusConfig.bar.widgets.monitors.showGpu
-            value: MatusGpuService.gpuUsage / 100
-            iconName: "developer_board"
-            accent: root.gpuAccent
-        }
-
-        MonitorSlot {
-            slotIndex: 4
-            shown: MatusConfig.bar.widgets.monitors.showGpuTemp
-            value: MatusGpuService.gpuTemp / 100
-            iconName: "device_thermostat"
-            accent: root.gpuTempAccent
-            labelSuffix: "°"
-        }
+    MonitorSlot {
+        slotIndex: 4
+        shown: MatusConfig.bar.widgets.monitors.showGpuTemp
+        value: MatusGpuService.gpuTemp / 100
+        iconName: "device_thermostat"
+        accent: root.gpuTempAccent
+        labelSuffix: "°"
     }
 
     // One metric slot: style-switchable ring + optional usage label
@@ -135,8 +105,8 @@ MouseArea {
         Component.onCompleted: replayReveal()
 
         Connections {
-            function onContainsMouseChanged() {
-                if (root.containsMouse) {
+            function onHoveredChanged() {
+                if (root.hovered) {
                     replayTimer.restart();
                 } else {
                     replayTimer.stop();
@@ -152,7 +122,7 @@ MouseArea {
             sourceComponent: MatusConfig.bar.widgets.monitors.ringStyle === "outline" ? outlineComp : filledComp
         }
 
-        MatusText {
+        MatusSwapText {
             visible: MatusConfig.bar.widgets.monitors.showValue
             text: Math.round(slot.value * 100) + slot.labelSuffix
             color: slot.accent

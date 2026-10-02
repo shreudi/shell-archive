@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 
 // Pill-shaped bar widget shell: MouseArea + inner RowLayout + press ripple.
@@ -11,10 +12,13 @@ Item {
     // --- Public API ---
     // Child items are placed directly into the inner RowLayout.
     default property alias contentData: rowLayout.data
+    property alias spacing: rowLayout.spacing
+    property alias hovered: ma.containsMouse
+    property bool clickable: true
 
     // --- Layout ---
-    // Horizontal breathing room; the visualiser slot math reads this.
-    readonly property int padH: Math.round(12 * Theming.paddingMultiplier)
+    // Horizontal breathing room; customizable per widget, defaults to 12 * paddingMultiplier.
+    property int padH: Math.round(12 * Theming.paddingMultiplier)
 
     // Segmented seam corners — MatusBarSection injects group radii into these
     property alias slotStartRadius: ripple.slotStartRadius
@@ -23,19 +27,27 @@ Item {
     signal clicked
     signal pressed(real mouseX, real mouseY)
 
-    // Width scales with content; height is fixed to barPillHeight so all pills
-    // in the bar stay uniformly sized regardless of child font sizes.
+    clip: true
     implicitWidth: rowLayout.implicitWidth + padH * 2
     implicitHeight: Theming.barPillHeight
     width: implicitWidth
     height: implicitHeight
     Layout.alignment: Qt.AlignVCenter
 
+    // Pill width morph — the group chrome follows the widget
+    Behavior on implicitWidth {
+        MatusAnim {
+            type: MatusAnim.Standard
+        }
+    }
+
     // Inner layout — children land here via contentData alias
     RowLayout {
         id: rowLayout
 
-        anchors.centerIn: parent
+        anchors.left: parent.left
+        anchors.leftMargin: root.padH
+        anchors.verticalCenter: parent.verticalCenter
         spacing: Theming.spacingSm
         z: 1
     }
@@ -53,11 +65,18 @@ Item {
 
         anchors.fill: parent
         hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
+        cursorShape: root.clickable ? Qt.PointingHandCursor : Qt.ArrowCursor
         onPressed: function (mouse) {
-            ripple.triggerRipple(mouse.x, mouse.y);
-            root.pressed(mouse.x, mouse.y);
+            if (root.clickable) {
+                ripple.triggerRipple(mouse.x, mouse.y);
+                root.pressed(mouse.x, mouse.y);
+            } else {
+                mouse.accepted = false;
+            }
         }
-        onClicked: root.clicked()
+        onClicked: {
+            if (root.clickable)
+                root.clicked();
+        }
     }
 }

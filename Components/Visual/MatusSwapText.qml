@@ -1,0 +1,118 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Layouts
+import qs.Core
+import qs.Components.Animations
+
+// Expressive text label with animated vertical slide + fade transition on text swap.
+// Wraps MatusText and swaps content via standard M3 motion curves.
+Item {
+    id: root
+
+    // --- Public API ---
+    property string text: ""
+    property color color: Theming.surfaceOn
+    property int weight: MatusText.Weight.Regular
+    property int size: Theming.fontSizeSmall
+    property string family: Theming.fontFamily
+    property var axes: null
+    property int elide: Text.ElideNone
+    property int horizontalAlignment: Text.AlignLeft
+    property int renderType: Text.NativeRendering
+    property real swapShift: Math.round(6 * Theming.paddingMultiplier)
+
+    // --- Local State ---
+    property string shownText: ""
+
+    function beginSwap() {
+        if (root.text === root.shownText)
+            return;
+        if (!root.visible || root.shownText === "") {
+            root.shownText = root.text;
+            return;
+        }
+        swapAnim.restart();
+    }
+
+    onTextChanged: root.beginSwap()
+
+    implicitWidth: Math.min(Layout.maximumWidth > 0 ? Layout.maximumWidth : Infinity, label.implicitWidth)
+    implicitHeight: label.implicitHeight
+    clip: true
+
+    Component.onCompleted: {
+        root.shownText = root.text;
+    }
+
+    MatusText {
+        id: label
+
+        anchors.fill: parent
+        text: root.shownText
+        color: root.color
+        weight: root.weight
+        size: root.size
+        family: root.family
+        axes: root.axes
+        elide: root.elide
+        horizontalAlignment: root.horizontalAlignment
+        renderType: root.renderType
+        transform: Translate {
+            id: swapSlide
+        }
+    }
+
+    SequentialAnimation {
+        id: swapAnim
+
+        // Exit — old text slides upward and fades out
+        ParallelAnimation {
+            NumberAnimation {
+                target: swapSlide
+                property: "y"
+                to: -root.swapShift
+                duration: MatusMotion.durationFastEffects
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: MatusMotion.curveStandardAccel
+            }
+
+            NumberAnimation {
+                target: label
+                property: "opacity"
+                to: 0
+                duration: MatusMotion.durationFastEffects
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: MatusMotion.curveStandardAccel
+            }
+        }
+
+        ScriptAction {
+            script: {
+                root.shownText = root.text;
+            }
+        }
+
+        // Enter — new text slides in from below and fades in
+        ParallelAnimation {
+            NumberAnimation {
+                target: swapSlide
+                property: "y"
+                from: root.swapShift
+                to: 0
+                duration: MatusMotion.durationDefaultEffects
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: MatusMotion.curveStandardDecel
+            }
+
+            NumberAnimation {
+                target: label
+                property: "opacity"
+                to: 1
+                duration: MatusMotion.durationDefaultEffects
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: MatusMotion.curveStandardDecel
+            }
+        }
+    }
+}
