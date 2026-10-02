@@ -94,7 +94,7 @@ MouseArea {
 
                 x: parent.hPad
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: Math.round(1.2 * Theming.fontMultiplier)
+                anchors.verticalCenterOffset: Math.round(1.4 * Theming.fontMultiplier)
                 spacing: Theming.spacingSm
 
                 MatusText {
@@ -103,10 +103,8 @@ MouseArea {
                     visible: MatusConfig.bar.widgets.clock.showDate
 
                     text: root.dateString
-                    color: Theming.primary
+                    color: Theming.surfaceOn
                     size: Theming.fontSizeNormal
-                    weight: MatusText.Weight.Medium
-                    renderType: Text.QtRendering
                 }
 
                 MatusText {
@@ -115,20 +113,16 @@ MouseArea {
                     visible: MatusConfig.bar.widgets.clock.showDate
 
                     text: "•"
-                    color: Theming.primary
+                    color: Theming.surfaceOn
                     size: Theming.fontSizeNormal
-                    weight: MatusText.Weight.Medium
-                    renderType: Text.QtRendering
                 }
 
                 MatusText {
                     id: timeText
 
                     text: root.timeString
-                    color: Theming.primary
+                    color: Theming.surfaceOn
                     size: Theming.fontSizeNormal
-                    weight: MatusText.Weight.Medium
-                    renderType: Text.QtRendering
                 }
 
                 // Hover pop — staggered cascade across date → dot → time on the

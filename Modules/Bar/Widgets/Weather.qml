@@ -167,19 +167,14 @@ MouseArea {
                     font.pixelSize: Theming.iconSize
                 }
 
-                RowLayout {
+                MatusText {
                     Layout.alignment: Qt.AlignVCenter
+                    // optical centering move abit down because font dont look centered
+                    Layout.topMargin: Math.round(2.5 * Theming.fontMultiplier)
 
-                    MatusText {
-                        Layout.alignment: Qt.AlignVCenter
-                        // optical centering move abit down because font dont look centered
-                        Layout.topMargin: Math.round(2 * Theming.fontMultiplier)
-
-                        text: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature
-                        color: Theming.primary
-                        size: Theming.fontSizeNormal
-                        weight: MatusText.Weight.Medium
-                    }
+                    text: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature
+                    color: Theming.surfaceOn
+                    size: Theming.fontSizeNormal
                 }
 
                 // Weather refresh — glyph pops in with the shared entrance preset
