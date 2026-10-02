@@ -115,7 +115,7 @@ ColumnLayout {
                         MatusText {
                             Layout.alignment: Qt.AlignHCenter
                             text: hourCell.isNow ? "Now" : hourCell.modelData.time
-                            color: hourCell.isNow ? Theming.primary : Theming.surfaceVariantOn
+                            color: hourCell.isNow ? Theming.primaryContainerOn : Theming.surfaceVariantOn
                             size: Theming.fontSizeSmall
                             weight: hourCell.isNow ? MatusText.Weight.DemiBold : MatusText.Weight.Regular
                         }
@@ -124,14 +124,14 @@ ColumnLayout {
                             Layout.alignment: Qt.AlignHCenter
                             text: hourCell.modelData.icon
                             fill: 1
-                            color: hourCell.isNow ? Theming.primary : Theming.surfaceOn
+                            color: hourCell.isNow ? Theming.primaryContainerOn : Theming.surfaceOn
                             font.pixelSize: Theming.iconSizeXXl
                         }
 
                         MatusText {
                             Layout.alignment: Qt.AlignHCenter
                             text: hourCell.modelData.temp
-                            color: Theming.surfaceOn
+                            color: hourCell.isNow ? Theming.primaryContainerOn : Theming.surfaceOn
                             size: Theming.fontSizeSmall
                             weight: MatusText.Weight.DemiBold
                         }

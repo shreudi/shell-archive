@@ -74,6 +74,7 @@ Rectangle {
             MatusText {
                 visible: root.title !== ""
                 text: root.title
+                color: root.active ? Theming.primaryContainerOn : Theming.surfaceOn
                 size: Theming.fontSizeNormal
                 weight: root.active ? MatusText.Weight.Medium : MatusText.Weight.Regular
                 Layout.fillWidth: true

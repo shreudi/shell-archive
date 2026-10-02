@@ -67,7 +67,7 @@ ColumnLayout {
                     text: "Sunrise"
                     size: Theming.fontSizeNormal
                     weight: MatusText.Weight.Medium
-                    color: Theming.withAlpha(Theming.primaryContainerOn, 0.70)
+                    color: Theming.primaryContainerOn
                 }
             }
 
@@ -96,7 +96,7 @@ ColumnLayout {
                     text: "Sunset"
                     size: Theming.fontSizeNormal
                     weight: MatusText.Weight.Medium
-                    color: Theming.withAlpha(Theming.primaryContainerOn, 0.70)
+                    color: Theming.primaryContainerOn
                 }
             }
 

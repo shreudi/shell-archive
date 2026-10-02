@@ -236,7 +236,7 @@ Rectangle {
                 id: artistText
 
                 text: root.artist
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                color: Theming.withAlpha(Theming.primaryContainerOn, Theming.opacitySecondary)
                 size: Theming.fontSizeLarge
                 elide: Text.ElideRight
                 Layout.fillWidth: true
@@ -263,7 +263,7 @@ Rectangle {
                 id: albumText
 
                 text: root.album
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                color: Theming.withAlpha(Theming.primaryContainerOn, Theming.opacityHint)
                 size: Theming.fontSizeNormal
                 elide: Text.ElideRight
                 Layout.fillWidth: true
@@ -311,13 +311,13 @@ Rectangle {
 
                 MatusText {
                     text: "Listening from"
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    color: Theming.withAlpha(Theming.primaryContainerOn, Theming.opacitySecondary)
                     size: Theming.fontSizeSmall
                 }
 
                 MatusText {
                     text: root.identity
-                    color: Theming.primary
+                    color: Theming.primaryContainerOn
                     size: Theming.fontSizeSmall
                     axes: ({
                             "wght": 700
