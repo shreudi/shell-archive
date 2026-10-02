@@ -135,6 +135,28 @@ Item {
         return "right";
     }
 
+    function getWidgetItem(widgetId) {
+        if (!widgetId)
+            return null;
+
+        if (leftSection) {
+            const item = leftSection.getWidgetItem(widgetId);
+            if (item)
+                return item;
+        }
+        if (middleSection) {
+            const item = middleSection.getWidgetItem(widgetId);
+            if (item)
+                return item;
+        }
+        if (rightSection) {
+            const item = rightSection.getWidgetItem(widgetId);
+            if (item)
+                return item;
+        }
+        return null;
+    }
+
     // Resolve which bar section a widget Item belongs to by walking its parent
     // chain — layout-config lookup can't distinguish repeatable widgets (e.g.
     // multiple visualisers placed across sections).

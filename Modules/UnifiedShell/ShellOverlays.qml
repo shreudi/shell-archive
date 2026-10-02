@@ -219,8 +219,11 @@ Item {
             dashboardLoader.toggleAs("toggleWithView", [view || "home", anchorWidget || null]);
         }
 
-        function onTogglePowerProfile() {
-            powerProfileLoader.toggle();
+        function onTogglePowerProfile(anchorWidget) {
+            if (anchorWidget)
+                powerProfileLoader.toggleAs("toggleWithAnchor", [anchorWidget]);
+            else
+                powerProfileLoader.toggle();
         }
 
         function onToggleSystemMonitor() {

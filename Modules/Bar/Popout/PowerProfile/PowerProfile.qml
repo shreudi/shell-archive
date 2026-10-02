@@ -46,6 +46,11 @@ Item {
     }
 
     function toggle() {
+        toggleWithAnchor(null);
+    }
+
+    function toggleWithAnchor(widget) {
+        overlay.anchorWidget = widget || null;
         overlay.toggle();
     }
 
@@ -105,6 +110,7 @@ Item {
     BarPopout {
         id: overlay
 
+        sizeMode: BarPopout.SizeMode.Small
         bar: root.bar
         toggleWidgetId: "powerProfileToggle"
         popupWidth: root.popupWidth
@@ -112,7 +118,10 @@ Item {
         contentHeight: contentInner.implicitHeight + Theming.panelPadding * 2
         fastOpen: true
         onCloseRequested: root.close()
-        onCloseFinished: root.closeFinished()
+        onCloseFinished: {
+            overlay.anchorWidget = null;
+            root.closeFinished();
+        }
 
         Column {
             id: contentInner

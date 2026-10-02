@@ -36,13 +36,6 @@ Item {
     function toggleWithView(viewIndexOrName, anchorWidget) {
         const idx = content.viewIndex(viewIndexOrName || "home");
 
-        if (anchorWidget && bar) {
-            overlay.anchorSection = bar.getSectionForWidgetItem(anchorWidget);
-        } else if (bar) {
-            const widgetId = idx === 1 ? "weather" : "clock";
-            overlay.anchorSection = bar.getSectionForWidget(widgetId);
-        }
-
         if (overlay.isOpen) {
             if (content.activeIndex === idx) {
                 overlay.close();
@@ -57,10 +50,11 @@ Item {
 
     anchors.fill: parent
 
-    // Panel overlay anchored to the triggering bar section
+    // Big panel overlay always anchored to the middle bar section
     BarPopout {
         id: overlay
 
+        sizeMode: BarPopout.SizeMode.Big
         bar: root.bar
         popupWidth: content.implicitWidth + Theming.panelPadding * 2
         popupHeight: Math.min(content.implicitHeight + Theming.panelPadding * 2, root.maxHeight)
