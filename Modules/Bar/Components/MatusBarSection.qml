@@ -78,11 +78,8 @@ Item {
         if (!section.centerPinned) {
             for (let i = 0; i < normalRepeater.count; i++) {
                 const slot = normalRepeater.itemAt(i);
-                if (slot && slot.modelData === widgetId && slot.children.length > 0) {
-                    const loader = slot.children[0];
-                    if (loader && loader.item)
-                        return loader.item;
-                }
+                if (slot && slot.modelData === widgetId && slot.widgetItem)
+                    return slot.widgetItem;
             }
         } else {
             if (section.visibleLayout.length > section.midIndex && section.visibleLayout[section.midIndex] === widgetId) {
@@ -91,19 +88,13 @@ Item {
             }
             for (let i = 0; i < leftRepeater.count; i++) {
                 const slot = leftRepeater.itemAt(i);
-                if (slot && slot.modelData === widgetId && slot.children.length > 0) {
-                    const loader = slot.children[0];
-                    if (loader && loader.item)
-                        return loader.item;
-                }
+                if (slot && slot.modelData === widgetId && slot.widgetItem)
+                    return slot.widgetItem;
             }
             for (let i = 0; i < rightRepeater.count; i++) {
                 const slot = rightRepeater.itemAt(i);
-                if (slot && slot.modelData === widgetId && slot.children.length > 0) {
-                    const loader = slot.children[0];
-                    if (loader && loader.item)
-                        return loader.item;
-                }
+                if (slot && slot.modelData === widgetId && slot.widgetItem)
+                    return slot.widgetItem;
             }
         }
         return null;
@@ -216,6 +207,7 @@ Item {
         required property int index
         // Slot count of the containing run — drives the seam radii
         property int runCount: 1
+        readonly property Item widgetItem: slotLoader.item
 
         groupColor: section.sectionGroupColor
         groupStyle: section.groupStyle
@@ -224,6 +216,8 @@ Item {
         y: (parent.height - height) / 2
 
         Loader {
+            id: slotLoader
+
             active: section.bar ? section.bar.isWidgetVisible(slot.modelData) : true
             source: section.bar ? section.bar.getWidgetUrl(slot.modelData) : ""
             onLoaded: {

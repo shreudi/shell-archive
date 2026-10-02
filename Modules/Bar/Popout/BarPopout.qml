@@ -51,7 +51,7 @@ Item {
             return "middle";
         return root.anchorSection;
     }
-    readonly property bool isHugging: bar && bar.isHugging
+    readonly property bool isHugging: bar ? bar.isHugging : false
     readonly property bool isDockedLeft: isHugging && isConnected && (isAnchored ? (popoutHost.x <= (bar ? bar.frameInset : 0) - shadowMargin + 1) : effectiveAnchorSection === "left")
     readonly property bool isDockedRight: isHugging && isConnected && (isAnchored ? (bar && bar.screen && popoutHost.x >= bar.screen.width - bar.frameInset - shadowMargin - popupWidth - roundedCornerRadius - 1) : effectiveAnchorSection === "right")
 
@@ -151,8 +151,16 @@ Item {
 
             const calculatedLeft = widgetCenterX - centerOffset;
             const limitLeft = targetMargin;
-            const padding = root.isConnected ? (root.isHugging ? root.roundedCornerRadius : root.connectionPadding) : 0;
 
+            if (root.isHugging && root.isConnected) {
+                const maxRightDocked = screen.width - limitLeft - root.shadowMargin - root.popupWidth - root.roundedCornerRadius;
+                const maxRightUndocked = screen.width - limitLeft - root.shadowMargin - root.popupWidth - 2 * root.roundedCornerRadius;
+                if (calculatedLeft >= maxRightUndocked)
+                    return maxRightDocked;
+                return Math.max(limitLeft - root.shadowMargin, calculatedLeft);
+            }
+
+            const padding = root.isConnected ? root.connectionPadding : 0;
             return Math.max(limitLeft - root.shadowMargin, Math.min(calculatedLeft, screen.width - limitLeft - root.shadowMargin - root.popupWidth - padding));
         }
 
