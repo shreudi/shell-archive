@@ -67,7 +67,7 @@ Rectangle {
                 MatusIcon {
                     anchors.centerIn: parent
                     text: "checklist"
-                    color: Theming.primary
+                    color: Theming.primaryContainerOn
                     font.pixelSize: Theming.iconSizeMd
                 }
             }

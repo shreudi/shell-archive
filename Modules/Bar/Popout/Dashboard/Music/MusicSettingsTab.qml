@@ -167,13 +167,13 @@ Item {
 
                                         MatusIcon {
                                             text: "music_note"
-                                            color: playerRow.isSelected ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                                            color: playerRow.isSelected ? Theming.primaryContainerOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                                             font.pixelSize: Theming.iconSizeSm
                                         }
 
                                         MatusText {
                                             text: playerRow.modelData.identity || ("Player " + playerRow.index)
-                                            color: playerRow.isSelected ? Theming.primary : Theming.surfaceOn
+                                            color: playerRow.isSelected ? Theming.primaryContainerOn : Theming.surfaceOn
                                             size: Theming.fontSizeSmall
                                             weight: MatusText.Weight.Medium
                                             elide: Text.ElideRight
@@ -182,7 +182,7 @@ Item {
 
                                         MatusIcon {
                                             text: "check"
-                                            color: Theming.primary
+                                            color: Theming.primaryContainerOn
                                             font.pixelSize: Theming.iconSizeSm
                                             visible: playerRow.isSelected
                                         }
@@ -293,13 +293,13 @@ Item {
 
                                         MatusIcon {
                                             text: root.sinkIconName(sinkRow.modelData)
-                                            color: sinkRow.isSelected ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                                            color: sinkRow.isSelected ? Theming.primaryContainerOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                                             font.pixelSize: Theming.iconSizeSm
                                         }
 
                                         MatusText {
                                             text: sinkRow.modelData.description || sinkRow.modelData.name || "Output Device"
-                                            color: sinkRow.isSelected ? Theming.primary : Theming.surfaceOn
+                                            color: sinkRow.isSelected ? Theming.primaryContainerOn : Theming.surfaceOn
                                             size: Theming.fontSizeSmall
                                             weight: MatusText.Weight.Medium
                                             elide: Text.ElideRight
@@ -308,7 +308,7 @@ Item {
 
                                         MatusIcon {
                                             text: "check"
-                                            color: Theming.primary
+                                            color: Theming.primaryContainerOn
                                             font.pixelSize: Theming.iconSizeSm
                                             visible: sinkRow.isSelected
                                         }

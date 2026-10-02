@@ -97,7 +97,7 @@ Item {
                         MatusIcon {
                             anchors.centerIn: parent
                             text: "edit_note"
-                            color: Theming.primary
+                            color: Theming.primaryContainerOn
                             font.pixelSize: Theming.iconSizeMd
                         }
                     }

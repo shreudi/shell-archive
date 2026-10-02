@@ -123,7 +123,7 @@ Item {
         width: Math.round(root.pillWidth(root.hoverLead, root.hoverFollow))
         height: root.tabHeight
         radius: height / 2
-        color: Theming.withAlpha(Theming.primary, Theming.opacityPress)
+        color: Theming.withAlpha(Theming.primaryContainerOn, Theming.opacityPress)
         opacity: root.hoveredIndex >= 0 ? 1 : 0
 
         Behavior on opacity {
@@ -198,7 +198,7 @@ Item {
                         MatusIcon {
                             anchors.centerIn: parent
                             text: tabItem.modelData.icon
-                            color: tabItem.isActive ? Theming.primaryOn : (tabItem.isHovered ? Theming.surfaceOn : Theming.primaryContainerOn)
+                            color: tabItem.isActive ? Theming.primaryOn : Theming.primaryContainerOn
                             font.pixelSize: Theming.iconSizeSm
 
                             Behavior on color {
@@ -211,7 +211,7 @@ Item {
 
                     MatusText {
                         text: tabItem.modelData.title
-                        color: tabItem.isActive ? Theming.primaryOn : (tabItem.isHovered ? Theming.surfaceOn : Theming.primaryContainerOn)
+                        color: tabItem.isActive ? Theming.primaryOn : Theming.primaryContainerOn
                         size: Theming.fontSizeSmall
                         weight: tabItem.isActive ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
 

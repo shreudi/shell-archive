@@ -142,7 +142,7 @@ Item {
                         size: Theming.fontSizeSmall
                         weight: MatusText.Weight.Medium
                         font.letterSpacing: 1.5
-                        color: MatusPomodoroService.mode === 0 ? Theming.primary : Theming.tertiary
+                        color: MatusPomodoroService.mode === 0 ? Theming.primaryContainerOn : Theming.tertiaryContainerOn
 
                         Behavior on color {
                             MatusColorAnim {
@@ -163,7 +163,7 @@ Item {
                         font.features: {
                             "tnum": 1
                         }
-                        color: Theming.surfaceOn
+                        color: MatusPomodoroService.mode === 0 ? Theming.primaryContainerOn : Theming.tertiaryContainerOn
                     }
 
                     MatusText {
@@ -173,7 +173,7 @@ Item {
                         size: Theming.fontSizeSmallie
                         weight: MatusText.Weight.Medium
                         font.letterSpacing: 1.0
-                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                        color: MatusPomodoroService.mode === 0 ? Theming.withAlpha(Theming.primaryContainerOn, Theming.opacitySecondary) : Theming.withAlpha(Theming.tertiaryContainerOn, Theming.opacitySecondary)
                     }
                 }
 

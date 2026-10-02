@@ -46,7 +46,7 @@ Item {
         iconName: root.expanded ? "close" : root.iconName
         customBgColor: root.expanded ? Theming.primary : Theming.primaryContainer
         customHover: root.expanded ? Theming.mix(Theming.primaryOn, Theming.primary, Theming.opacityHover) : Theming.mix(Theming.primaryContainerOn, Theming.primaryContainer, Theming.opacityHover)
-        iconColor: root.expanded ? Theming.primaryOn : Theming.primary
+        iconColor: root.expanded ? Theming.primaryOn : Theming.primaryContainerOn
         customRipple: root.expanded ? Theming.primaryOn : Theming.primary
         restShape: root.restShape
         morphShape: root.morphShape

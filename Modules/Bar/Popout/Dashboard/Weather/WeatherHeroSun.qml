@@ -60,14 +60,14 @@ ColumnLayout {
                 MatusIcon {
                     text: "wb_twilight"
                     font.pixelSize: Theming.iconSizeLg
-                    color: Theming.primaryContainerOn
+                    color: Theming.withAlpha(Theming.primaryContainerOn, Theming.opacitySecondary)
                 }
 
                 MatusText {
                     text: "Sunrise"
                     size: Theming.fontSizeNormal
                     weight: MatusText.Weight.Medium
-                    color: Theming.withAlpha(Theming.primaryContainerOn, 0.70)
+                    color: Theming.withAlpha(Theming.primaryContainerOn, Theming.opacitySecondary)
                 }
             }
 
@@ -89,14 +89,14 @@ ColumnLayout {
                 MatusIcon {
                     text: "nights_stay"
                     font.pixelSize: Theming.iconSizeLg
-                    color: Theming.primaryContainerOn
+                    color: Theming.withAlpha(Theming.primaryContainerOn, Theming.opacitySecondary)
                 }
 
                 MatusText {
                     text: "Sunset"
                     size: Theming.fontSizeNormal
                     weight: MatusText.Weight.Medium
-                    color: Theming.withAlpha(Theming.primaryContainerOn, 0.70)
+                    color: Theming.withAlpha(Theming.primaryContainerOn, Theming.opacitySecondary)
                 }
             }
 

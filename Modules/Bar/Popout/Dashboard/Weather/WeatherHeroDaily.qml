@@ -49,7 +49,7 @@ ColumnLayout {
     MatusText {
         visible: MatusWeatherService.dailyForecast.length === 0
         text: MatusWeatherService.loading ? "Loading forecast…" : "Forecast unavailable"
-        color: Theming.withAlpha(Theming.primaryContainerOn, Theming.opacityHint)
+        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         size: Theming.fontSizeSmall
     }
 
@@ -96,7 +96,7 @@ ColumnLayout {
             MatusIcon {
                 text: textRow.modelData.icon
                 fill: 1
-                color: Theming.withAlpha(Theming.primaryContainerOn, 0.80)
+                color: Theming.withAlpha(Theming.surfaceOn, 0.80)
                 font.pixelSize: Theming.iconSizeMd
                 Layout.preferredWidth: Theming.iconSizeMd
             }
@@ -104,7 +104,7 @@ ColumnLayout {
             // Day label
             MatusText {
                 text: textRow.modelData.label
-                color: Theming.primaryContainerOn
+                color: Theming.surfaceOn
                 size: Theming.fontSizeSmall
                 weight: textRow.isToday ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
                 Layout.preferredWidth: Math.round(44 * Theming.paddingMultiplier)
@@ -117,7 +117,7 @@ ColumnLayout {
             // Low temperature
             MatusText {
                 text: textRow.modelData.low
-                color: Theming.withAlpha(Theming.primaryContainerOn, 0.70)
+                color: Theming.withAlpha(Theming.surfaceOn, 0.70)
                 size: Theming.fontSizeSmall
                 weight: MatusText.Weight.Medium
             }
@@ -125,7 +125,7 @@ ColumnLayout {
             // High temperature
             MatusText {
                 text: textRow.modelData.high
-                color: Theming.primaryContainerOn
+                color: Theming.surfaceOn
                 size: Theming.fontSizeSmall
                 weight: MatusText.Weight.DemiBold
             }
