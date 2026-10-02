@@ -5,8 +5,9 @@ import qs.Components.Shapes
 
 // Icon-only bar widget with bar sizing preset.
 // Extends MatusIconButton with the standard bar icon dimensions.
-// Chrome split: pills/none modes show the standalone cookie; segmented mode
-// goes flat so the group pill paints the slot and the icon rides it.
+// Chrome split: pills/none modes show the standalone cookie (or circle in simple mode);
+// segmented mode goes flat so the group pill paints the slot and the icon rides it.
+// In simple mode with groupStyle "none", the circle background is rendered invisible.
 MatusIconButton {
     id: root
 
@@ -16,26 +17,30 @@ MatusIconButton {
     property string groupStyle: MatusConfig.bar.groupStyle
     readonly property bool grouped: groupStyle === "segmented"
     readonly property bool ungrouped: groupStyle === "none"
+    readonly property bool isSimple: MatusConfig.bar.iconStyle === "simple"
     readonly property int padH: groupStyle === "none" ? Math.round(4 * Theming.paddingMultiplier) : 0
     readonly property bool selfChrome: true
     property real slotStartRadius: height / 2
     property real slotEndRadius: height / 2
 
+    active: true
     buttonSize: Math.round(MatusConfig.bar.iconButtonSize * Theming.paddingMultiplier)
     iconSize: Theming.fontSizeNormal
-    restShape: MaterialShape.Shape.Cookie9Sided
-    morphShape: MaterialShape.Shape.Cookie9Sided
+    restShape: root.isSimple ? MaterialShape.Shape.Circle : MaterialShape.Shape.Cookie9Sided
+    morphShape: root.isSimple ? MaterialShape.Shape.Circle : MaterialShape.Shape.Cookie9Sided
+    engage: root.isSimple ? MatusIconButton.Engage.Morph : MatusIconButton.Engage.Leap
+    leapOnActiveHover: !root.isSimple
 
-    // in segmented mode no background cookie drawn
-    flat: root.grouped
+    // In segmented mode, or simple style with none grouping, no background shape is drawn
+    flat: root.grouped || (root.isSimple && root.ungrouped)
     topLeftRadius: root.slotStartRadius
     bottomLeftRadius: root.slotStartRadius
     topRightRadius: root.slotEndRadius
     bottomRightRadius: root.slotEndRadius
     customBgColor: root.active ? Theming.primary : Theming.withAlpha(Theming.primary, 0.15)
     customHover: Theming.primary
-    customIcon: Theming.primaryOn
-    customRipple: Theming.primaryOn
+    customIcon: root.flat ? (root.active ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)) : Theming.primaryOn
+    customRipple: root.flat ? Theming.primary : Theming.primaryOn
     width: buttonSize + root.padH * 2
     implicitWidth: width
     height: root.grouped ? Theming.barPillHeight : buttonSize
