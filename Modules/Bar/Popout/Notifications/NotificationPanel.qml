@@ -286,6 +286,7 @@ Item {
                     iconSize: Theming.iconSizeLg
                     showIcon: true
                     customColor: Theming.withAlpha(Theming.primaryContainer, MatusConfig.appearance.layerTransparency)
+                    customTextColor: Theming.primaryContainerOn
                     onClicked: {
                         if (root.activeTab === 1) {
                             MatusNotificationService.clearHistory();
@@ -309,7 +310,7 @@ Item {
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.verticalCenter: parent.verticalCenter
                         text: root.activeTab === 0 ? "Notifications (" + MatusNotificationService.notificationCount + ")" : "History (" + MatusNotificationService.historyCount + ")"
-                        color: Theming.surfaceOn
+                        color: Theming.primaryContainerOn
                         size: 14 * Theming.fontMultiplier // for some reason 14 best so its centered
                         weight: MatusText.Weight.DemiBold
                         onTextChanged: {
@@ -356,6 +357,7 @@ Item {
                     iconName: root.activeTab === 0 ? "history" : "arrow_back"
                     iconSize: Theming.iconSizeLg
                     customColor: Theming.withAlpha(Theming.primaryContainer, MatusConfig.appearance.layerTransparency)
+                    customTextColor: Theming.primaryContainerOn
                     onClicked: root.setTab(root.activeTab === 0 ? 1 : 0)
                 }
             }
