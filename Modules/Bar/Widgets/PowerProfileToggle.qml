@@ -12,7 +12,7 @@ import qs.Modules.Bar.Components
 
 // Battery gauge + power profile icon housed in an expressive segmented pill.
 // Sized with fatter Android-style battery capsule geometry.
-Item {
+MatusBarPillWidget {
     id: root
 
     // --- Public API ---
@@ -50,137 +50,146 @@ Item {
     readonly property real batteryBodyHeight: Math.round(20 * Theming.paddingMultiplier)
     readonly property bool hasBattery: MatusBatteryService.isPresent
     readonly property bool hasProfile: root.profileIcon !== ""
-    readonly property real pad: Math.round(12 * Theming.paddingMultiplier)
-    // Segmented seam corners — MatusBarSection injects group radii into these
-    property alias slotStartRadius: ripple.slotStartRadius
-    property alias slotEndRadius: ripple.slotEndRadius
 
-    implicitWidth: pillRow.implicitWidth + pad * 2
-    implicitHeight: Theming.barPillHeight
-    width: implicitWidth
-    height: implicitHeight
+    spacing: Math.round(6 * Theming.spacingMultiplier)
+    onClicked: MatusOverlays.togglePowerProfile()
 
-    // Battery gauge + power profile chip
-    RowLayout {
-        id: pillRow
+    // Custom Android-style fatter battery gauge
+    Item {
+        id: batteryGauge
 
-        anchors.left: parent.left
-        anchors.leftMargin: root.pad
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: Math.round(6 * Theming.spacingMultiplier)
+        readonly property real gaugeWidth: MatusBatteryService.isCharging ? root.batteryBodyWidth + Math.round(6 * Theming.paddingMultiplier) : root.batteryBodyWidth + Math.round(2 * Theming.paddingMultiplier)
 
-        // Custom Android-style fatter battery gauge
-        Item {
-            id: batteryGauge
+        visible: root.hasBattery
+        Layout.preferredWidth: gaugeWidth
+        Layout.preferredHeight: root.batteryBodyHeight
 
-            readonly property real gaugeWidth: MatusBatteryService.isCharging ? root.batteryBodyWidth + Math.round(6 * Theming.paddingMultiplier) : root.batteryBodyWidth + Math.round(2 * Theming.paddingMultiplier)
+        ClippingRectangle {
+            id: roundedBattery
 
-            visible: root.hasBattery
-            Layout.preferredWidth: gaugeWidth
-            Layout.preferredHeight: root.batteryBodyHeight
+            width: root.batteryBodyWidth
+            height: root.batteryBodyHeight
+            radius: Theming.radiusSm
+            color: Theming.withAlpha(Theming.surfaceVariant, 0.75)
 
-            ClippingRectangle {
-                id: roundedBattery
-
-                width: root.batteryBodyWidth
-                height: root.batteryBodyHeight
-                radius: Theming.radiusSm
-                color: Theming.withAlpha(Theming.surfaceVariant, 0.75)
-
-                // Battery fill
-                Rectangle {
-                    anchors.left: parent.left
-                    anchors.top: parent.top
-                    anchors.bottom: parent.bottom
-                    width: root.batteryBodyWidth * (MatusBatteryService.percentage / 100)
-                    color: root.batteryIconColor
-
-                    Behavior on color {
-                        MatusBarColorAnimation {}
-                    }
-                }
-            }
-
-            // Battery tip (nipple) — standalone rounded cap on the right edge
+            // Battery fill
             Rectangle {
-                id: batteryNipple
+                anchors.left: parent.left
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                width: root.batteryBodyWidth * (MatusBatteryService.percentage / 100)
+                color: root.batteryIconColor
 
-                anchors.left: roundedBattery.right
-                anchors.leftMargin: Math.round(1 * Theming.paddingMultiplier)
-                anchors.verticalCenter: parent.verticalCenter
-                width: Math.round(2 * Theming.paddingMultiplier)
-                height: Math.round(8 * Theming.paddingMultiplier)
-                color: Theming.withAlpha(Theming.outline, 0.4)
-                radius: 1
-                visible: !MatusBatteryService.isCharging
+                Behavior on color {
+                    MatusBarColorAnimation {}
+                }
             }
+        }
 
-            // Custom lightning bolt shape
-            Shape {
-                id: boltShape
+        // Battery tip (nipple) — standalone rounded cap on the right edge
+        Rectangle {
+            id: batteryNipple
 
-                visible: MatusBatteryService.isCharging
-                anchors.left: roundedBattery.right
-                anchors.leftMargin: Math.round(-6 * Theming.paddingMultiplier)
-                anchors.verticalCenter: parent.verticalCenter
-                width: Math.round(10 * Theming.paddingMultiplier)
-                height: Math.round(10 * Theming.paddingMultiplier)
-                antialiasing: true
-                preferredRendererType: Shape.CurveRenderer
+            anchors.left: roundedBattery.right
+            anchors.leftMargin: Math.round(1 * Theming.paddingMultiplier)
+            anchors.verticalCenter: parent.verticalCenter
+            width: Math.round(2 * Theming.paddingMultiplier)
+            height: Math.round(8 * Theming.paddingMultiplier)
+            color: Theming.withAlpha(Theming.outline, 0.4)
+            radius: 1
+            visible: !MatusBatteryService.isCharging
+        }
 
-                ShapePath {
-                    joinStyle: ShapePath.RoundJoin
-                    capStyle: ShapePath.RoundCap
-                    strokeColor: root.boltColor
-                    strokeWidth: Math.round(1.5 * Theming.paddingMultiplier)
-                    fillColor: root.boltColor
+        // Custom lightning bolt shape
+        Shape {
+            id: boltShape
 
-                    startX: boltShape.width * 0.65
-                    startY: 0
+            visible: MatusBatteryService.isCharging
+            anchors.left: roundedBattery.right
+            anchors.leftMargin: Math.round(-6 * Theming.paddingMultiplier)
+            anchors.verticalCenter: parent.verticalCenter
+            width: Math.round(10 * Theming.paddingMultiplier)
+            height: Math.round(10 * Theming.paddingMultiplier)
+            antialiasing: true
+            preferredRendererType: Shape.CurveRenderer
 
-                    PathLine {
-                        x: boltShape.width * 0.2
-                        y: boltShape.height * 0.55
-                    }
-                    PathLine {
-                        x: boltShape.width * 0.55
-                        y: boltShape.height * 0.55
-                    }
-                    PathLine {
-                        x: boltShape.width * 0.35
-                        y: boltShape.height
-                    }
-                    PathLine {
-                        x: boltShape.width * 0.8
-                        y: boltShape.height * 0.45
-                    }
-                    PathLine {
-                        x: boltShape.width * 0.45
-                        y: boltShape.height * 0.45
-                    }
-                    PathLine {
-                        x: boltShape.width * 0.65
-                        y: 0
-                    }
+            ShapePath {
+                joinStyle: ShapePath.RoundJoin
+                capStyle: ShapePath.RoundCap
+                strokeColor: root.boltColor
+                strokeWidth: Math.round(1.5 * Theming.paddingMultiplier)
+                fillColor: root.boltColor
+
+                startX: boltShape.width * 0.65
+                startY: 0
+
+                PathLine {
+                    x: boltShape.width * 0.2
+                    y: boltShape.height * 0.55
+                }
+                PathLine {
+                    x: boltShape.width * 0.55
+                    y: boltShape.height * 0.55
+                }
+                PathLine {
+                    x: boltShape.width * 0.35
+                    y: boltShape.height
+                }
+                PathLine {
+                    x: boltShape.width * 0.8
+                    y: boltShape.height * 0.45
+                }
+                PathLine {
+                    x: boltShape.width * 0.45
+                    y: boltShape.height * 0.45
+                }
+                PathLine {
+                    x: boltShape.width * 0.65
+                    y: 0
+                }
+            }
+        }
+
+        // Percentage — dual-color progress text: the portion over the fill uses
+        // the fill's on-color, the portion over the track uses the track's
+        // on-color, so digits stay readable while straddling the fill edge.
+        Item {
+            id: percentageText
+
+            anchors.centerIn: roundedBattery
+            width: percentageLabel.implicitWidth
+            height: percentageLabel.implicitHeight
+
+            MatusText {
+                id: percentageLabel
+
+                anchors.fill: parent
+                text: MatusBatteryService.percentage
+                color: Theming.surfaceVariantOn
+                size: Theming.fontSizeSmaller
+                weight: MatusText.Weight.DemiBold
+                font.features: {
+                    "tnum": 1
+                }
+
+                Behavior on color {
+                    MatusBarColorAnimation {}
                 }
             }
 
-            // Percentage — dual-color progress text: the portion over the fill uses
-            // the fill's on-color, the portion over the track uses the track's
-            // on-color, so digits stay readable while straddling the fill edge.
+            // Fill-covered copy, clipped exactly at the fill edge
             Item {
-                id: percentageText
-
-                anchors.centerIn: roundedBattery
-                width: percentageLabel.implicitWidth
-                height: percentageLabel.implicitHeight
+                anchors.left: parent.left
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                clip: true
+                width: Math.max(0, Math.min(parent.width, root.batteryBodyWidth * (MatusBatteryService.percentage / 100) - (root.batteryBodyWidth - percentageText.width) / 2))
 
                 MatusText {
-                    id: percentageLabel
-
-                    anchors.fill: parent
-                    text: MatusBatteryService.percentage
-                    color: Theming.surfaceVariantOn
+                    width: percentageText.width
+                    height: percentageText.height
+                    text: percentageLabel.text
+                    color: Qt.colorEqual(root.batteryIconColor, Theming.error) ? Theming.errorOn : Theming.primaryOn
                     size: Theming.fontSizeSmaller
                     weight: MatusText.Weight.DemiBold
                     font.features: {
@@ -191,77 +200,34 @@ Item {
                         MatusBarColorAnimation {}
                     }
                 }
-
-                // Fill-covered copy, clipped exactly at the fill edge
-                Item {
-                    anchors.left: parent.left
-                    anchors.top: parent.top
-                    anchors.bottom: parent.bottom
-                    clip: true
-                    width: Math.max(0, Math.min(parent.width, root.batteryBodyWidth * (MatusBatteryService.percentage / 100) - (root.batteryBodyWidth - percentageText.width) / 2))
-
-                    MatusText {
-                        width: percentageText.width
-                        height: percentageText.height
-                        text: percentageLabel.text
-                        color: Qt.colorEqual(root.batteryIconColor, Theming.error) ? Theming.errorOn : Theming.primaryOn
-                        size: Theming.fontSizeSmaller
-                        weight: MatusText.Weight.DemiBold
-                        font.features: {
-                            "tnum": 1
-                        }
-
-                        Behavior on color {
-                            MatusBarColorAnimation {}
-                        }
-                    }
-                }
             }
         }
+    }
 
-        // Expressive power profile chip — tonal circular container reacting to active profile
-        Rectangle {
-            id: profileChip
+    // Expressive power profile chip — tonal circular container reacting to active profile
+    Rectangle {
+        id: profileChip
 
-            visible: root.hasProfile
-            Layout.alignment: Qt.AlignVCenter
-            implicitWidth: Math.round(24 * Theming.paddingMultiplier)
-            implicitHeight: Math.round(24 * Theming.paddingMultiplier)
-            radius: Theming.radiusPill
-            color: root.profileChipBg
-            scale: mouseArea.containsMouse ? 1.06 : 1
+        visible: root.hasProfile
+        Layout.alignment: Qt.AlignVCenter
+        implicitWidth: Math.round(24 * Theming.paddingMultiplier)
+        implicitHeight: Math.round(24 * Theming.paddingMultiplier)
+        radius: Theming.radiusPill
+        color: root.profileChipBg
+
+        Behavior on color {
+            MatusBarColorAnimation {}
+        }
+
+        MatusIcon {
+            anchors.centerIn: parent
+            font.pixelSize: Theming.iconSizeSm
+            text: root.profileIcon
+            color: root.profileIconColor
 
             Behavior on color {
                 MatusBarColorAnimation {}
             }
-
-            MatusIcon {
-                anchors.centerIn: parent
-                font.pixelSize: Theming.iconSizeSm
-                text: root.profileIcon
-                color: root.profileIconColor
-
-                Behavior on color {
-                    MatusBarColorAnimation {}
-                }
-            }
-        }
-    }
-
-    MatusSlotRipple {
-        id: ripple
-
-        anchors.fill: parent
-    }
-
-    MouseArea {
-        id: mouseArea
-
-        anchors.fill: parent
-        hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
-        onPressed: function (mouse) {
-            ripple.triggerRipple(mouse.x, mouse.y);
         }
         onClicked: MatusOverlays.togglePowerProfile(root)
     }

@@ -9,7 +9,7 @@ import qs.Modules.Bar.Components
 // Status bar widget: network/bluetooth/audio icons on the left, active
 // quick-action indicators (recording / Night Light / Keep Awake / DND) housed
 // in an expressive segmented chip on the right.
-Item {
+MatusBarPillWidget {
     id: root
 
     // --- Icon State ---
@@ -38,215 +38,166 @@ Item {
     readonly property string bluetoothIcon: MatusBluetoothService.connected ? "bluetooth_connected" : MatusBluetoothService.btEnabled ? "bluetooth" : "bluetooth_disabled"
 
     // --- Layout & Geometry ---
-    // Purposely hardcoded
     readonly property color recordRed: "#e53935"
     readonly property color recordWhite: "#ffffff"
-    readonly property real pad: Math.round(12 * Theming.paddingMultiplier)
     readonly property int actionGap: Math.round(6 * Theming.spacingMultiplier)
     readonly property bool isRecording: MatusRecorderService.isRecording
     readonly property bool hasActiveActions: isRecording || MatusNightLightService.nightLightEnabled || MatusIdleService.idleInhibited || MatusNotificationService.dndEnabled
 
-    // Segmented seam corners — MatusBarSection injects group radii into these
-    property alias slotStartRadius: ripple.slotStartRadius
-    property alias slotEndRadius: ripple.slotEndRadius
+    spacing: root.hasActiveActions ? root.actionGap : 0
+    onClicked: MatusOverlays.toggleControlCenter()
 
-    implicitWidth: pillRow.implicitWidth + pad * 2
-    implicitHeight: Theming.barPillHeight
-    width: implicitWidth
-    height: implicitHeight
-
-    // Status icons + quick-action indicators
+    // Status icons — network, bluetooth, audio
     RowLayout {
-        id: pillRow
+        id: statusRow
 
-        anchors.left: parent.left
-        anchors.leftMargin: root.pad
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: root.hasActiveActions ? root.actionGap : 0
+        Layout.alignment: Qt.AlignVCenter
+        spacing: Math.round(8 * Theming.spacingMultiplier)
 
-        // Status icons — network, bluetooth, audio
+        // Network status
+        MatusIcon {
+            Layout.alignment: Qt.AlignVCenter
+            font.pixelSize: Theming.iconSizeMd
+            text: root.wifiIcon
+            color: (MatusNetworkService.wifiConnected || MatusNetworkService.ethernetConnected) ? Theming.primary : Theming.outline
+
+            Behavior on color {
+                MatusBarColorAnimation {}
+            }
+        }
+
+        // Bluetooth status
+        MatusIcon {
+            Layout.alignment: Qt.AlignVCenter
+            font.pixelSize: Theming.iconSizeMd
+            text: root.bluetoothIcon
+            color: MatusBluetoothService.btEnabled ? Theming.primary : Theming.outline
+
+            Behavior on color {
+                MatusBarColorAnimation {}
+            }
+        }
+
+        // Audio status
+        MatusIcon {
+            Layout.alignment: Qt.AlignVCenter
+            font.pixelSize: Theming.iconSizeMd
+            text: MatusAudioService.outputMuted || MatusAudioService.outputVolume === 0 ? "volume_off" : "volume_up"
+            color: (MatusAudioService.outputMuted || MatusAudioService.outputVolume === 0) ? Theming.outline : Theming.primary
+
+            Behavior on color {
+                MatusBarColorAnimation {}
+            }
+        }
+    }
+
+    // Active recording chip — high-visibility alert container with pulsing dot
+    Rectangle {
+        id: recordingChip
+
+        visible: root.isRecording
+        Layout.alignment: Qt.AlignVCenter
+        implicitWidth: recordingRow.implicitWidth + Math.round(12 * Theming.paddingMultiplier)
+        implicitHeight: Math.round(24 * Theming.paddingMultiplier)
+        radius: Theming.radiusPill
+        color: Theming.withAlpha(root.recordRed, 0.16)
+
         RowLayout {
-            id: statusRow
+            id: recordingRow
 
-            spacing: Math.round(8 * Theming.spacingMultiplier)
+            anchors.centerIn: parent
+            spacing: Math.round(4 * Theming.spacingMultiplier)
 
-            // Network status
             MatusIcon {
                 Layout.alignment: Qt.AlignVCenter
-                font.pixelSize: Theming.iconSizeMd
-                text: root.wifiIcon
-                color: (MatusNetworkService.wifiConnected || MatusNetworkService.ethernetConnected) ? Theming.primary : Theming.outline
+                font.pixelSize: Theming.iconSizeSm
+                text: MatusRecorderService.isPaused ? "pause" : "radio_button_checked"
+                color: root.recordRed
 
-                Behavior on color {
-                    MatusBarColorAnimation {}
+                SequentialAnimation on opacity {
+                    running: root.isRecording && !MatusRecorderService.isPaused
+                    loops: Animation.Infinite
+
+                    NumberAnimation {
+                        to: Theming.opacityDisabled
+                        duration: MatusMotion.durationLong2
+                        easing.type: Easing.InOutQuad
+                    }
+
+                    NumberAnimation {
+                        to: 1.0
+                        duration: MatusMotion.durationLong2
+                        easing.type: Easing.InOutQuad
+                    }
                 }
             }
 
-            // Bluetooth status
-            MatusIcon {
+            MatusText {
                 Layout.alignment: Qt.AlignVCenter
-                font.pixelSize: Theming.iconSizeMd
-                text: root.bluetoothIcon
-                color: MatusBluetoothService.btEnabled ? Theming.primary : Theming.outline
-
-                Behavior on color {
-                    MatusBarColorAnimation {}
-                }
-            }
-
-            // Audio status
-            MatusIcon {
-                Layout.alignment: Qt.AlignVCenter
-                font.pixelSize: Theming.iconSizeMd
-                text: MatusAudioService.outputMuted || MatusAudioService.outputVolume === 0 ? "volume_off" : "volume_up"
-                color: (MatusAudioService.outputMuted || MatusAudioService.outputVolume === 0) ? Theming.outline : Theming.primary
-
-                Behavior on color {
-                    MatusBarColorAnimation {}
-                }
-            }
-        }
-
-        // Active recording chip — high-visibility alert container with pulsing dot
-        Rectangle {
-            id: recordingChip
-
-            visible: root.isRecording
-            Layout.alignment: Qt.AlignVCenter
-            implicitWidth: recordingRow.implicitWidth + Math.round(12 * Theming.paddingMultiplier)
-            implicitHeight: Math.round(24 * Theming.paddingMultiplier)
-            radius: Theming.radiusPill
-            color: Theming.withAlpha(root.recordRed, 0.16)
-            scale: mouseArea.containsMouse ? 1.06 : 1
-
-            Behavior on scale {
-                MatusAnim {
-                    type: MatusAnim.FastEffects
-                }
-            }
-
-            RowLayout {
-                id: recordingRow
-
-                anchors.centerIn: parent
-                spacing: Math.round(4 * Theming.spacingMultiplier)
-
-                MatusIcon {
-                    Layout.alignment: Qt.AlignVCenter
-                    font.pixelSize: Theming.iconSizeSm
-                    text: MatusRecorderService.isPaused ? "pause" : "radio_button_checked"
-                    color: root.recordRed
-
-                    SequentialAnimation on opacity {
-                        running: root.isRecording && !MatusRecorderService.isPaused
-                        loops: Animation.Infinite
-
-                        NumberAnimation {
-                            to: Theming.opacityDisabled
-                            duration: MatusMotion.durationLong2
-                            easing.type: Easing.InOutQuad
-                        }
-
-                        NumberAnimation {
-                            to: 1.0
-                            duration: MatusMotion.durationLong2
-                            easing.type: Easing.InOutQuad
-                        }
-                    }
-                }
-
-                MatusText {
-                    Layout.alignment: Qt.AlignVCenter
-                    text: MatusRecorderService.formattedElapsed
-                    family: Theming.fontFamilyMono
-                    size: Theming.fontSizeSmall
-                    weight: MatusText.Weight.DemiBold
-                    color: root.recordWhite
-                }
-            }
-        }
-
-        // Active quick-action chip — tonal container grouping active system toggles
-        Rectangle {
-            id: quickActionsChip
-
-            visible: !root.isRecording && root.hasActiveActions
-            Layout.alignment: Qt.AlignVCenter
-            implicitWidth: quickActionsRow.implicitWidth + Math.round(12 * Theming.paddingMultiplier)
-            implicitHeight: Math.round(24 * Theming.paddingMultiplier)
-            radius: Theming.radiusPill
-            color: Theming.withAlpha(Theming.primary, 0.14)
-            scale: mouseArea.containsMouse ? 1.06 : 1
-
-            Behavior on scale {
-                MatusAnim {
-                    type: MatusAnim.FastEffects
-                }
-            }
-
-            RowLayout {
-                id: quickActionsRow
-
-                anchors.centerIn: parent
-                spacing: Math.round(6 * Theming.spacingMultiplier)
-
-                // Night Light indicator
-                MatusIcon {
-                    visible: MatusNightLightService.nightLightEnabled
-                    Layout.alignment: Qt.AlignVCenter
-                    font.pixelSize: Theming.iconSizeSm
-                    text: "bedtime"
-                    color: Theming.primary
-
-                    Behavior on color {
-                        MatusBarColorAnimation {}
-                    }
-                }
-
-                // Keep Awake indicator
-                MatusIcon {
-                    visible: MatusIdleService.idleInhibited
-                    Layout.alignment: Qt.AlignVCenter
-                    font.pixelSize: Theming.iconSizeSm
-                    text: "coffee"
-                    color: Theming.primary
-
-                    Behavior on color {
-                        MatusBarColorAnimation {}
-                    }
-                }
-
-                // DND indicator
-                MatusIcon {
-                    visible: MatusNotificationService.dndEnabled
-                    Layout.alignment: Qt.AlignVCenter
-                    font.pixelSize: Theming.iconSizeSm
-                    text: "notifications_paused"
-                    color: Theming.primary
-
-                    Behavior on color {
-                        MatusBarColorAnimation {}
-                    }
-                }
+                text: MatusRecorderService.formattedElapsed
+                family: Theming.fontFamilyMono
+                size: Theming.fontSizeSmall
+                weight: MatusText.Weight.DemiBold
+                color: root.recordWhite
             }
         }
     }
 
-    MatusSlotRipple {
-        id: ripple
+    // Active quick-action chip — tonal container grouping active system toggles
+    Rectangle {
+        id: quickActionsChip
 
-        anchors.fill: parent
-    }
+        visible: !root.isRecording && root.hasActiveActions
+        Layout.alignment: Qt.AlignVCenter
+        implicitWidth: quickActionsRow.implicitWidth + Math.round(12 * Theming.paddingMultiplier)
+        implicitHeight: Math.round(24 * Theming.paddingMultiplier)
+        radius: Theming.radiusPill
+        color: Theming.withAlpha(Theming.primary, 0.14)
 
-    MouseArea {
-        id: mouseArea
+        RowLayout {
+            id: quickActionsRow
 
-        anchors.fill: parent
-        hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
-        onPressed: function (mouse) {
-            ripple.triggerRipple(mouse.x, mouse.y);
+            anchors.centerIn: parent
+            spacing: Math.round(6 * Theming.spacingMultiplier)
+
+            // Night Light indicator
+            MatusIcon {
+                visible: MatusNightLightService.nightLightEnabled
+                Layout.alignment: Qt.AlignVCenter
+                font.pixelSize: Theming.iconSizeSm
+                text: "bedtime"
+                color: Theming.primary
+
+                Behavior on color {
+                    MatusBarColorAnimation {}
+                }
+            }
+
+            // Keep Awake indicator
+            MatusIcon {
+                visible: MatusIdleService.idleInhibited
+                Layout.alignment: Qt.AlignVCenter
+                font.pixelSize: Theming.iconSizeSm
+                text: "coffee"
+                color: Theming.primary
+
+                Behavior on color {
+                    MatusBarColorAnimation {}
+                }
+            }
+
+            // DND indicator
+            MatusIcon {
+                visible: MatusNotificationService.dndEnabled
+                Layout.alignment: Qt.AlignVCenter
+                font.pixelSize: Theming.iconSizeSm
+                text: "notifications_paused"
+                color: Theming.primary
+
+                Behavior on color {
+                    MatusBarColorAnimation {}
+                }
+            }
         }
-        onClicked: MatusOverlays.toggleControlCenter()
     }
 }

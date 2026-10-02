@@ -127,6 +127,7 @@ Item {
                 property int height: 40
                 property int pillHeight: 32
                 property int iconButtonSize: 30
+                property string iconStyle: "material"
                 property int groupPillSpacing: 6
                 property int groupNoneSpacing: 4
                 property string mode: "float"

@@ -36,7 +36,7 @@ MatusBarPillWidget {
         visible: !root.hasTrack
     }
 
-    MatusText {
+    MatusSwapText {
         Layout.alignment: Qt.AlignVCenter
         Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)
         size: Theming.fontSizeSmall
@@ -58,7 +58,7 @@ MatusBarPillWidget {
         visible: root.hasTrack && root.player.trackTitle && root.player.trackArtist
     }
 
-    MatusText {
+    MatusSwapText {
         Layout.alignment: Qt.AlignVCenter
         Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)
         size: Theming.fontSizeSmall
