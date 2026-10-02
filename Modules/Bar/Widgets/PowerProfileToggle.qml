@@ -6,7 +6,6 @@ import QtQuick.Shapes
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
-import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Bar.Components
 
@@ -52,7 +51,7 @@ MatusBarPillWidget {
     readonly property bool hasProfile: root.profileIcon !== ""
 
     spacing: Math.round(6 * Theming.spacingMultiplier)
-    onClicked: MatusOverlays.togglePowerProfile()
+    onClicked: MatusOverlays.togglePowerProfile(root)
 
     // Custom Android-style fatter battery gauge
     Item {
@@ -229,6 +228,5 @@ MatusBarPillWidget {
                 MatusBarColorAnimation {}
             }
         }
-        onClicked: MatusOverlays.togglePowerProfile(root)
     }
 }

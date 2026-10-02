@@ -17,7 +17,7 @@ Item {
     property int size: Theming.fontSizeSmall
     property string family: Theming.fontFamily
     property var axes: null
-    property var features: null
+    property var features: ({})
     property int elide: Text.ElideNone
     property int horizontalAlignment: Text.AlignLeft
     property int verticalAlignment: Text.AlignVCenter
