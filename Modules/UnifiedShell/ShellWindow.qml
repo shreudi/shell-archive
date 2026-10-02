@@ -24,7 +24,7 @@ PanelWindow {
     // Direct scanout handling: when disableShellOnFullscreen is enabled and this monitor has a fullscreen window,
     // switch layer to Top and hide the surface so Hyprland's solitary direct scanout can engage.
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(shellScreen)
-    readonly property bool fullscreen: MatusOverlays.isMonitorFullscreen(Hyprland.workspaces.values, monitor ? monitor.name : "")
+    readonly property bool fullscreen: MatusOverlays.isMonitorFullscreen(monitor)
     readonly property bool fullscreenDisabled: MatusState.disableShellOnFullscreen && fullscreen
 
     // gate content reveal on shellReady, content is opacity-0 until config and

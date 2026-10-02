@@ -26,7 +26,7 @@ Variants {
         // --- Monitor & Screen State ---
         readonly property HyprlandMonitor monitor: Hyprland.monitorFor(modelData)
         readonly property bool isPrimary: modelData === Quickshell.screens[0]
-        readonly property bool fullscreen: MatusOverlays.isMonitorFullscreen(Hyprland.workspaces.values, monitor ? monitor.name : "")
+        readonly property bool fullscreen: MatusOverlays.isMonitorFullscreen(monitor)
 
         visible: !fullscreen && (isPrimary || visLoader.active)
         screen: modelData

@@ -19,7 +19,7 @@ Item {
 
     // --- Screen & Monitor State ---
     property HyprlandMonitor monitor: targetScreen ? Hyprland.monitorFor(targetScreen) : null
-    readonly property bool fullscreen: MatusOverlays.isMonitorFullscreen(Hyprland.workspaces.values, monitor ? monitor.name : "")
+    readonly property bool fullscreen: MatusOverlays.isMonitorFullscreen(monitor)
 
     // --- Frame Ring Geometry ---
     readonly property int baseThickness: MatusConfig.bar.connectedFrameThickness

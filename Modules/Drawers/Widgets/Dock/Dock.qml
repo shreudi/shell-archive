@@ -203,17 +203,6 @@ Item {
         }
     }
 
-    // Hyprland fires activespecial in bursts during workspace animations
-    // debounce to avoid redundant IPC refreshes.
-    Connections {
-        function onRawEvent(event) {
-            if (event.name === "activespecial" || event.name === "activespecialv2")
-                workspaceRefreshDebounce.schedule();
-        }
-
-        target: Hyprland
-    }
-
     // Preview feature toggled off in the Hub: tear down open state so the
     // card doesn't stay until the next hover cycle.
     Connections {
@@ -225,16 +214,6 @@ Item {
         }
 
         target: MatusConfig.dock
-    }
-
-    MatusDebounce {
-        id: workspaceRefreshDebounce
-
-        interval: 150
-        onTriggered: {
-            Hyprland.refreshMonitors();
-            Hyprland.refreshWorkspaces();
-        }
     }
 
     // the preview card is shown after a 600ms delay
