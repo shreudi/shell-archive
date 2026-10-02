@@ -12,6 +12,11 @@ Column {
     // --- Public API ---
     property var allWidgets: [
         {
+            "id": "activeWindow",
+            "name": "Active Window",
+            "icon": "desktop_windows"
+        },
+        {
             "id": "powerMenuToggle",
             "name": "Power Menu",
             "icon": "power_settings_new"

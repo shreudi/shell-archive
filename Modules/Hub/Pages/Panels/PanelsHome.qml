@@ -93,6 +93,17 @@ HubPageBase {
     }
 
     HubNavRow {
+        id: activeWindowRow
+
+        first: false
+        last: false
+        iconName: "desktop_windows"
+        title: "Active Window Settings"
+        subtitle: "Configure active window label display mode and text alignment"
+        onClicked: root.hubState.openSubPage(10)
+    }
+
+    HubNavRow {
         id: visualiserRow
 
         first: false

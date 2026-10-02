@@ -192,6 +192,11 @@ Item {
                         property int pillWidth: 104
                         property real pillGain: 2.0
                     }
+
+                    property JsonObject activeWindow: JsonObject {
+                        property string showMode: "both"
+                        property string alignment: "left"
+                    }
                 }
 
                 // Island add-on widgets: each merges into the island's rest/expanded

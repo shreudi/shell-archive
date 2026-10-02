@@ -115,6 +115,11 @@ Singleton {
                 Component {
                     IslandSettings {}
                 }
+
+                // id: 10
+                Component {
+                    ActiveWindowSettings {}
+                }
             }
         },
         // 5 — Services
