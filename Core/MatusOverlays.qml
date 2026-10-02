@@ -1,6 +1,7 @@
 pragma Singleton
 
 import QtQuick
+import Quickshell
 import Quickshell.Hyprland
 
 // Cross-module coordination hub for the unified shell. Three concerns:
@@ -10,8 +11,8 @@ import Quickshell.Hyprland
 //      activeOverlay to render the popout background).
 //   2. TOGGLE SIGNALS — bar widgets and GlobalShortcuts emit; ShellOverlays /
 //      DrawersContent consume. Emitters never hold overlay references.
-//   3. HELPERS — fullscreen detection shared by BarContent and ReservationWindows.
-QtObject {
+//   3. HELPERS — fullscreen detection shared by all shell surfaces.
+Singleton {
     // --- Registry (written by content modules, read by shell hosts) ---
     property int activePopups: 0
     property var barContent: null
@@ -47,6 +48,8 @@ QtObject {
     signal flushOverlays
 
     // --- Helpers ---
+    // workspace.active is always false for special workspaces, so visibility
+    // comes from lastIpcObject.specialWorkspace, kept fresh by the wiring below.
     function isMonitorFullscreen(monitor) {
         if (!monitor)
             return false;
@@ -66,5 +69,26 @@ QtObject {
                 return (toplevel.wayland && toplevel.wayland.fullscreen) || (toplevel.lastIpcObject && toplevel.lastIpcObject.fullscreen > 0);
             });
         });
+    }
+
+    // Keeps lastIpcObject.specialWorkspace fresh for isMonitorFullscreen.
+    // Load-bearing do not move behind a lazy component.
+    Connections {
+        function onRawEvent(event) {
+            if (event.name === "activespecial" || event.name === "activespecialv2")
+                specialWsRefresh.schedule();
+        }
+
+        target: Hyprland
+    }
+
+    MatusDebounce {
+        id: specialWsRefresh
+
+        interval: 150
+        onTriggered: {
+            Hyprland.refreshMonitors();
+            Hyprland.refreshWorkspaces();
+        }
     }
 }

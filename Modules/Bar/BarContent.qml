@@ -435,8 +435,6 @@ Item {
         }
     }
 
-    BarAutoHideEvents {}
-
     Behavior on revealProgress {
         MatusAnim {
             type: MatusAnim.SlowEffects
