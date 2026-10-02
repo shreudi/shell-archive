@@ -17,8 +17,10 @@ Item {
     property int size: Theming.fontSizeSmall
     property string family: Theming.fontFamily
     property var axes: null
+    property var features: null
     property int elide: Text.ElideNone
     property int horizontalAlignment: Text.AlignLeft
+    property int verticalAlignment: Text.AlignVCenter
     property int renderType: Text.NativeRendering
     property real swapShift: Math.round(6 * Theming.paddingMultiplier)
 
@@ -29,6 +31,9 @@ Item {
         if (root.text === root.shownText)
             return;
         if (!root.visible || root.shownText === "") {
+            swapAnim.stop();
+            swapSlide.y = 0;
+            label.opacity = 1;
             root.shownText = root.text;
             return;
         }
@@ -55,8 +60,10 @@ Item {
         size: root.size
         family: root.family
         axes: root.axes
+        features: root.features
         elide: root.elide
         horizontalAlignment: root.horizontalAlignment
+        verticalAlignment: root.verticalAlignment
         renderType: root.renderType
         transform: Translate {
             id: swapSlide

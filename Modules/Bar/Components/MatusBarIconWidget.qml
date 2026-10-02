@@ -39,8 +39,8 @@ MatusIconButton {
     bottomRightRadius: root.slotEndRadius
     customBgColor: root.active ? Theming.primary : Theming.withAlpha(Theming.primary, 0.15)
     customHover: Theming.primary
-    customIcon: root.flat ? (root.active ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)) : Theming.primaryOn
-    customRipple: root.flat ? Theming.primary : Theming.primaryOn
+    customIcon: root.flat ? (root.active ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)) : (root.active ? Theming.primaryOn : Theming.primary)
+    customRipple: root.flat ? Theming.primary : (root.active ? Theming.primaryOn : Theming.primary)
     width: buttonSize + root.padH * 2
     implicitWidth: width
     height: root.grouped ? Theming.barPillHeight : buttonSize
