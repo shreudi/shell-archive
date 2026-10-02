@@ -292,13 +292,11 @@ build_backend() {
     info "Building Go backend daemon (matus)..."
     if make -C "$PROJECT_ROOT" build; then
       ok "Go backend built successfully (backend/bin/matus)"
-      
-      # Optional convenience link to ~/.local/bin if directory exists
-      if [ -d "$HOME/.local/bin" ]; then
-        mkdir -p "$HOME/.local/bin"
-        ln -sf "$PROJECT_ROOT/backend/bin/matus" "$HOME/.local/bin/matus"
-        ok "Symlinked matus CLI -> ~/.local/bin/matus"
-      fi
+
+      # link into /usr/local/bin
+      sudo mkdir -p /usr/local/bin
+      sudo ln -sfn "$PROJECT_ROOT/backend/bin/matus" /usr/local/bin/matus
+      ok "Symlinked matus CLI -> /usr/local/bin/matus"
     else
       warn "Go backend build had errors"
     fi
