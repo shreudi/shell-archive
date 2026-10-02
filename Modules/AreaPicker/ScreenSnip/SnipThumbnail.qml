@@ -288,7 +288,7 @@ PanelWindow {
                     engage: MatusIconButton.Engage.Morph
                     customBgColor: hovered ? Theming.primary : Theming.primaryContainer
                     customHover: hovered ? Theming.mix(Theming.primaryOn, Theming.primary, Theming.opacityHover) : Theming.mix(Theming.primaryContainerOn, Theming.primaryContainer, Theming.opacityHover)
-                    iconColor: hovered ? Theming.primaryOn : Theming.primary
+                    iconColor: hovered ? Theming.primaryOn : Theming.primaryContainerOn
                     customRipple: hovered ? Theming.primaryOn : Theming.primary
                 }
             }
