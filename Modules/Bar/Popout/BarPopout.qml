@@ -51,15 +51,18 @@ Item {
             return "middle";
         return root.anchorSection;
     }
-    readonly property bool isRight: !root.isAnchored && root.effectiveAnchorSection === "right"
-    readonly property bool isLeft: !root.isAnchored && root.effectiveAnchorSection === "left"
-    readonly property bool isMiddle: root.isAnchored || root.effectiveAnchorSection === "middle"
+    readonly property bool isHugging: bar && bar.isHugging
+    readonly property bool isDockedLeft: isHugging && isConnected && (isAnchored ? (popoutHost.x <= (bar ? bar.frameInset : 0) - shadowMargin + 1) : effectiveAnchorSection === "left")
+    readonly property bool isDockedRight: isHugging && isConnected && (isAnchored ? (bar && bar.screen && popoutHost.x >= bar.screen.width - bar.frameInset - shadowMargin - popupWidth - roundedCornerRadius - 1) : effectiveAnchorSection === "right")
+
+    readonly property bool isRight: !isDockedLeft && (isDockedRight || (!isAnchored && effectiveAnchorSection === "right"))
+    readonly property bool isLeft: isDockedLeft || (!isAnchored && effectiveAnchorSection === "left")
+    readonly property bool isMiddle: !isLeft && !isRight
     readonly property bool isConnected: connectedMode && !(bar && (bar.isFloatIsolated || bar.isIsland))
     readonly property int roundedCornerRadius: Theming.bulgeSize
-    readonly property bool doubleRoundedCorners: root.isConnected && (root.isAnchored || root.isMiddle || (bar && !bar.isHugging))
+    readonly property bool doubleRoundedCorners: root.isConnected && !root.isLeft && !root.isRight && (root.isMiddle || (bar && !bar.isHugging))
     readonly property int connectionPadding: isConnected ? (doubleRoundedCorners ? root.roundedCornerRadius * 2 : root.roundedCornerRadius) : 0
-    readonly property bool isBarHugging: MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "hugging"
-    readonly property bool hasBottomCorner: isBarHugging && isConnected && (isRight || isLeft)
+    readonly property bool hasBottomCorner: isHugging && isConnected && (isRight || isLeft)
     readonly property int bottomCornerSize: hasBottomCorner ? roundedCornerRadius : 0
 
     // Frame tuck: exact-edge adjacency leaves both AA'd
@@ -148,8 +151,9 @@ Item {
 
             const calculatedLeft = widgetCenterX - centerOffset;
             const limitLeft = targetMargin;
+            const padding = root.isConnected ? (root.isHugging ? root.roundedCornerRadius : root.connectionPadding) : 0;
 
-            return Math.max(limitLeft - root.shadowMargin, Math.min(calculatedLeft, screen.width - limitLeft - root.shadowMargin - root.popupWidth - root.connectionPadding));
+            return Math.max(limitLeft - root.shadowMargin, Math.min(calculatedLeft, screen.width - limitLeft - root.shadowMargin - root.popupWidth - padding));
         }
 
         if (root.sizeMode === BarPopout.SizeMode.Big || root.effectiveAnchorSection === "middle") {
