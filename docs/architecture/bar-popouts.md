@@ -83,11 +83,17 @@ Popout placement is calculated dynamically in `computeTargetX()` within `BarPopo
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-### 3.1 Anchor Calculation Steps
-1. **Section Alignment:** If `anchorWidget` is null, the popout aligns with its section (`left`, `middle`, `right`) based on `bar.getSectionForWidget(toggleWidgetId)`.
-2. **Widget-Specific Centering:** When `anchorWidget` is provided, `anchorWidget.QsWindow.mapFromItem` resolves the exact screen coordinates of the trigger widget, centering the popout directly beneath the trigger icon.
+### 3.1 Popout Size & Anchoring Modes (`BarPopout.SizeMode`)
+Popouts declare their sizing and placement strategy via `sizeMode: BarPopout.SizeMode.*`:
+- **`SizeMode.Small` (Widget Anchored):** Used by compact popouts (`ActiveWindow`, `SystemTrayPopup`, `PowerProfile`). Centers directly beneath the triggering widget item (`anchorWidget` or resolved via `bar.getWidgetItem(toggleWidgetId)`). Renders double concave flare fillets (`doubleRoundedCorners = true`).
+- **`SizeMode.Normal` (Section Anchored):** Default mode used by standard-sized popouts (`ControlCenter`, `NotificationPanel`, `MediaPlayer`, `SystemMonitor`). Aligns horizontally with the widget's bar section (`left`, `middle`, `right`).
+- **`SizeMode.Big` (Middle Anchored):** Used by wide multi-view popouts (`Dashboard`). Always centers in the middle section of the bar regardless of triggering widget location, maintaining clean geometry and symmetric fillets during width morphs.
+
+### 3.2 Anchor Calculation Steps
+1. **Size Mode Resolution:** Evaluates `sizeMode` — `Big` forces middle section; `Small` / anchored resolves the widget item; `Normal` resolves the section.
+2. **Widget-Specific Centering:** When anchored to a widget, `widget.QsWindow.mapFromItem` resolves screen coordinates, centering the popout directly beneath the widget and clamping within safe screen margins.
 3. **Float Bar Safe Margins:** When connecting to a floating bar capsule, `BarPopout` forces an inset margin (`barLeft + MatusConfig.bar.floatRadius`) to ensure the popout connects only to the flat horizontal segment of the bar, avoiding curved corner intersections.
-4. **Double Rounded Corners (`doubleRoundedCorners`):** When safe margins push the popout away from screen edges, concave fillets are rendered on *both* left and right sides.
+4. **Double Rounded Corners (`doubleRoundedCorners`):** When safe margins or middle/anchored placement push the popout away from screen edges, concave fillets are rendered on *both* left and right sides.
 5. **Overshoot Direction Buffers:** Panels set `transformOrigin` based on section (`TopRight` for right, `TopLeft` for left, `Top` for middle) and apply `overshootBuffer` to prevent spring animations from clipping off-screen.
 
 ---

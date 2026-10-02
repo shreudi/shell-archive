@@ -263,6 +263,6 @@ Item {
         onPressed: function (mouse) {
             ripple.triggerRipple(mouse.x, mouse.y);
         }
-        onClicked: MatusOverlays.togglePowerProfile()
+        onClicked: MatusOverlays.togglePowerProfile(root)
     }
 }

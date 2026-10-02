@@ -11,10 +11,16 @@ Item {
     id: root
 
     // --- Public API ---
+    enum SizeMode {
+        Small,
+        Normal,
+        Big
+    }
+
+    property int sizeMode: BarPopout.SizeMode.Normal
     property Item anchorWidget: null
     property var bar: MatusOverlays.barContent
     property string toggleWidgetId: ""
-    // --- Public API ---
     property bool isOpen: false
     // Registry marker: MatusOverlays.activeOverlay consumers (BarPopoutBackground,
     // WallpaperContent) read popout-contract properties (bg*, isConnected, isOpen)
@@ -30,12 +36,27 @@ Item {
 
     // --- Anchoring & Layout State ---
     property string anchorSection: "right"
-    readonly property bool isRight: root.anchorWidget === null && anchorSection === "right"
-    readonly property bool isLeft: root.anchorWidget === null && anchorSection === "left"
-    readonly property bool isMiddle: root.anchorWidget !== null || anchorSection === "middle"
+    readonly property Item effectiveAnchorWidget: {
+        if (root.anchorWidget !== null)
+            return root.anchorWidget;
+        if (root.sizeMode === BarPopout.SizeMode.Small && root.toggleWidgetId !== "" && root.bar)
+            return root.bar.getWidgetItem(root.toggleWidgetId);
+        return null;
+    }
+    readonly property bool isAnchored: root.effectiveAnchorWidget !== null
+    readonly property string effectiveAnchorSection: {
+        if (root.sizeMode === BarPopout.SizeMode.Big)
+            return "middle";
+        if (root.isAnchored)
+            return "middle";
+        return root.anchorSection;
+    }
+    readonly property bool isRight: !root.isAnchored && root.effectiveAnchorSection === "right"
+    readonly property bool isLeft: !root.isAnchored && root.effectiveAnchorSection === "left"
+    readonly property bool isMiddle: root.isAnchored || root.effectiveAnchorSection === "middle"
     readonly property bool isConnected: connectedMode && !(bar && (bar.isFloatIsolated || bar.isIsland))
     readonly property int roundedCornerRadius: Theming.bulgeSize
-    readonly property bool doubleRoundedCorners: root.isConnected && (root.anchorWidget !== null || root.isMiddle || (bar && !bar.isHugging))
+    readonly property bool doubleRoundedCorners: root.isConnected && (root.isAnchored || root.isMiddle || (bar && !bar.isHugging))
     readonly property int connectionPadding: isConnected ? (doubleRoundedCorners ? root.roundedCornerRadius * 2 : root.roundedCornerRadius) : 0
     readonly property bool isBarHugging: MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "hugging"
     readonly property bool hasBottomCorner: isBarHugging && isConnected && (isRight || isLeft)
@@ -119,9 +140,10 @@ Item {
 
         const targetMargin = root.isConnected ? (bar.isHugging ? barLeft : safeFloatMargin) : (sideMargin - root.overshootBuffer);
 
-        if (root.anchorWidget !== null && anchorWidget.QsWindow) {
-            const pos = anchorWidget.QsWindow.mapFromItem(anchorWidget, 0, 0);
-            const widgetCenterX = pos.x + anchorWidget.width / 2;
+        if (root.isAnchored && root.effectiveAnchorWidget && root.effectiveAnchorWidget.QsWindow) {
+            const widget = root.effectiveAnchorWidget;
+            const pos = widget.QsWindow.mapFromItem(widget, 0, 0);
+            const widgetCenterX = pos.x + widget.width / 2;
             const centerOffset = root.shadowMargin + (root.isConnected ? root.roundedCornerRadius : 0) + root.popupWidth / 2;
 
             const calculatedLeft = widgetCenterX - centerOffset;
@@ -130,13 +152,18 @@ Item {
             return Math.max(limitLeft - root.shadowMargin, Math.min(calculatedLeft, screen.width - limitLeft - root.shadowMargin - root.popupWidth - root.connectionPadding));
         }
 
-        if (root.anchorSection === "left")
+        if (root.sizeMode === BarPopout.SizeMode.Big || root.effectiveAnchorSection === "middle") {
+            const middleAnchor = bar.getSectionAnchorX("middle", root.popupWidth, root.isConnected ? root.roundedCornerRadius : root.overshootBuffer);
+            return middleAnchor - root.shadowMargin;
+        }
+
+        if (root.effectiveAnchorSection === "left")
             return targetMargin - root.shadowMargin;
-        if (root.anchorSection === "right")
+        if (root.effectiveAnchorSection === "right")
             return screen.width - (root.popupWidth + root.connectionPadding + 2 * root.shadowMargin) - (targetMargin - root.shadowMargin);
 
-        const middleAnchor = bar.getSectionAnchorX("middle", root.popupWidth, root.isConnected ? root.roundedCornerRadius : root.overshootBuffer);
-        return middleAnchor - root.shadowMargin;
+        const fallbackMiddle = bar.getSectionAnchorX("middle", root.popupWidth, root.isConnected ? root.roundedCornerRadius : root.overshootBuffer);
+        return fallbackMiddle - root.shadowMargin;
     }
 
     function performOpen() {
@@ -144,7 +171,9 @@ Item {
         if (!screen)
             return;
 
-        if (root.anchorWidget === null && toggleWidgetId !== "") {
+        if (root.sizeMode === BarPopout.SizeMode.Big) {
+            anchorSection = "middle";
+        } else if (!root.isAnchored && toggleWidgetId !== "") {
             anchorSection = bar.getSectionForWidget(toggleWidgetId);
         }
 

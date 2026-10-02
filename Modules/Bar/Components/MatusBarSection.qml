@@ -73,6 +73,42 @@ Item {
         return 2 * Math.max(leftW, rightW) + middleGroup.implicitWidth;
     }
 
+    // --- Functions ---
+    function getWidgetItem(widgetId) {
+        if (!section.centerPinned) {
+            for (let i = 0; i < normalRepeater.count; i++) {
+                const slot = normalRepeater.itemAt(i);
+                if (slot && slot.modelData === widgetId && slot.children.length > 0) {
+                    const loader = slot.children[0];
+                    if (loader && loader.item)
+                        return loader.item;
+                }
+            }
+        } else {
+            if (section.visibleLayout.length > section.midIndex && section.visibleLayout[section.midIndex] === widgetId) {
+                if (middleLoader && middleLoader.item)
+                    return middleLoader.item;
+            }
+            for (let i = 0; i < leftRepeater.count; i++) {
+                const slot = leftRepeater.itemAt(i);
+                if (slot && slot.modelData === widgetId && slot.children.length > 0) {
+                    const loader = slot.children[0];
+                    if (loader && loader.item)
+                        return loader.item;
+                }
+            }
+            for (let i = 0; i < rightRepeater.count; i++) {
+                const slot = rightRepeater.itemAt(i);
+                if (slot && slot.modelData === widgetId && slot.children.length > 0) {
+                    const loader = slot.children[0];
+                    if (loader && loader.item)
+                        return loader.item;
+                }
+            }
+        }
+        return null;
+    }
+
     // --- Geometry ---
     // In pinned mode the section collapses to zero width so its horizontal
     // center (where the caller anchors) coincides with the middle widget; the
