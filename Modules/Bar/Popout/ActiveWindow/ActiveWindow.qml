@@ -68,6 +68,10 @@ Item {
         overlay.close();
     }
 
+    function toggle() {
+        toggleWithAnchor(null);
+    }
+
     // Anchors to the clicked widget; without one, resolves the section from
     // the layout config's "activeWindow" entry.
     function toggleWithAnchor(widget) {

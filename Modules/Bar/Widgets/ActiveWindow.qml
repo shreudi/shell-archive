@@ -51,6 +51,8 @@ MouseArea {
 
     implicitWidth: colLayout.implicitWidth + root.padH * 2
     implicitHeight: Theming.barPillHeight
+    width: implicitWidth
+    height: implicitHeight
 
     Component.onCompleted: {
         root.shownAppId = root.appId;
@@ -76,7 +78,7 @@ MouseArea {
 
         anchors.centerIn: parent
         width: root.implicitWidth - root.padH * 2
-        spacing: -4
+        spacing: -Math.round(4 * Theming.spacingMultiplier)
         opacity: 1
         transform: Translate {
             id: swapSlide
