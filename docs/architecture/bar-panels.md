@@ -115,6 +115,8 @@ The connected bar, drawer, popouts, dock previews, and frame ring form **one vis
 
 **Per-section styles:** `bar.unifyGroupStyle` (default `true`) masters every section with `groupStyle`; when `false`, `bar.leftGroupStyle` / `bar.middleGroupStyle` / `bar.rightGroupStyle` override per section (mirroring the group-color trio). `MatusBarSection.groupStyle` resolves the effective mode — it drives `groupSpacing`, is set on each slot's `MatusBarGroup`, and is reactively pushed (`Qt.binding` in the slot `Loader.onLoaded`, duck-typed on a `groupStyle` property) into style-aware widgets (`MatusBarIconWidget`, `OsIcon`) so their own chrome flattening stays correct in mixed configs.
 
+**Icon button style (`bar.iconStyle`):** `"material"` (default) renders `MatusBarIconWidget` as expressive Cookie9Sided shapes with the spring-leap engage; `"simple"` renders plain circles with a pure shape-morph engage, and drops the icon background entirely in `groupStyle "none"` setups (bare icons). Toggled in the Hub (Panels → Bar Settings → "Icon button style"); see [components.md §1.4](../ui/components.md).
+
 ---
 
 ## 3. Dynamic Widget Catalog (`Modules/Bar/Widgets/`)
@@ -131,7 +133,7 @@ function getWidgetUrl(widgetId) {
 
 | Widget ID | Component File | Description |
 | :--- | :--- | :--- |
-| `"activeWindow"` | `Widgets/ActiveWindow.qml` | Passive active-window indicator: app class + title, no icon (end4 port) |
+| `"activeWindow"` | `Widgets/ActiveWindow.qml` | Two-line active-window pill: app class + window title with animated text swap (`MatusSwapText`) |
 | `"workspaces"` | `Widgets/Workspaces.qml` | Workspace pager supporting `"gnome"` dots and `"material"` morphing shapes |
 | `"materialWorkspaces"` | `Widgets/MaterialWorkspaces.qml` | Standalone M3 shape morphing workspace pager |
 | `"clock"` | `Widgets/Clock.qml` | Clock with date, 12h/24h formats, material pill or Google Pixel digits (triggers Dashboard) |
