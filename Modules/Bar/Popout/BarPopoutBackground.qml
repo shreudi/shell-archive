@@ -66,8 +66,8 @@ Item {
             bodyX: connectedBg.bodyX
             bodyWidth: parent.width - connectedBg.bodyX - (connectedBg.flareRight ? connectedBg.filletSize : 0)
             bodyHeight: connectedBg.bodyHeight
-            bottomLeftRadius: (connectedBg.popout && connectedBg.popout.isLeft && connectedBg.popout.isBarHugging) ? 0 : Theming.radiusLg
-            bottomRightRadius: (connectedBg.popout && connectedBg.popout.isRight && connectedBg.popout.isBarHugging) ? 0 : Theming.radiusLg
+            bottomLeftRadius: (connectedBg.popout && connectedBg.popout.isLeft && connectedBg.popout.isHugging) ? 0 : Theming.radiusLg
+            bottomRightRadius: (connectedBg.popout && connectedBg.popout.isRight && connectedBg.popout.isHugging) ? 0 : Theming.radiusLg
             fillets: {
                 // Top concave corners connecting to the bar (static positions)
                 const p = connectedBg.popout;
@@ -95,7 +95,7 @@ Item {
 
         // Extra concave corner for Hugging mode: bottom-left corner when anchored to left section
         RoundCorner {
-            visible: !!connectedBg.popout && connectedBg.popout.isLeft && connectedBg.popout.isBarHugging
+            visible: !!connectedBg.popout && connectedBg.popout.isLeft && connectedBg.popout.isHugging
             x: 0
             y: connectedBg.bodyHeight
             width: connectedBg.filletSize
@@ -107,7 +107,7 @@ Item {
 
         // Extra concave corner for Hugging mode: bottom-right corner when anchored to right section
         RoundCorner {
-            visible: !!connectedBg.popout && connectedBg.popout.isRight && connectedBg.popout.isBarHugging
+            visible: !!connectedBg.popout && connectedBg.popout.isRight && connectedBg.popout.isHugging
             x: connectedBg.width - connectedBg.filletSize
             y: connectedBg.bodyHeight
             width: connectedBg.filletSize

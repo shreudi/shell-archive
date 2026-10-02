@@ -229,5 +229,6 @@ MatusBarPillWidget {
                 MatusBarColorAnimation {}
             }
         }
+        onClicked: MatusOverlays.togglePowerProfile(root)
     }
 }

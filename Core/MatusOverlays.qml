@@ -32,7 +32,7 @@ QtObject {
     signal toggleControlCenter
     signal togglePowerMenu
     signal toggleNotifPanel
-    signal togglePowerProfile
+    signal togglePowerProfile(var anchorWidget)
     signal toggleSystemMonitor
     signal toggleLauncher
     signal toggleWallpaperPicker
