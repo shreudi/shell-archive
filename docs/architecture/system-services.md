@@ -148,7 +148,7 @@ Matushell separates system interactions across an explicit 5-tier integration la
 | `MatusConfig` | `Core/MatusConfig.qml` | Persistent configuration, JSON schema, Hyprland ignore_alpha injector. |
 | `MatusMotion` | `Core/MatusMotion.qml` | M3 duration tiers, standard/emphasized easing curves, spring constants. |
 | `MatusOverlays` | `Core/MatusOverlays.qml` | Module registry, popup counter (`activePopups`), toggle signals. |
-| `MatusOsdModel` | `Services/MatusOsdModel.qml` | Single reactive OSD watcher (audio/brightness/battery/network/bt/layout/locks/theme/external) — both the OSD window and the DynamicIsland rest state render its state. |
+| `MatusOsdModel` | `Services/MatusOsdModel.qml` | Single reactive OSD watcher (audio/brightness/battery/network/bt/layout/locks/theme/external) — both the OSD window and the DynamicIsland rest state render its state. Gates all shows on fullscreen suppression (`appearance.osdFullscreenPopups` toggle + Game Mode `disableShellOnFullscreen`). |
 | `MatusTime` | `Core/MatusTime.qml` | Time, timestamp, and duration formatting utilities (`formatSeconds`, `formatClock`). |
 | `MatusDebounce` | `Core/MatusDebounce.qml` | Centralized debounce timers for window listeners and IPC bursts. |
 | `MatusLogger` | `Core/MatusLogger.qml` | Leveled logging utility (`log`, `warn`, `error`). |

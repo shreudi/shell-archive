@@ -271,6 +271,7 @@ Item {
                 property bool shadowsEnabled: true
                 property bool bezelMode: false
                 property bool notifFullscreenPopups: false
+                property bool osdFullscreenPopups: true
                 property bool showCriticalAlways: true
                 property int screenCornerMode: 2
                 property int screenCornerRadius: 23
