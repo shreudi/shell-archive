@@ -19,7 +19,7 @@ Item {
 
             required property ShellScreen modelData
             readonly property HyprlandMonitor monitor: Hyprland.monitorFor(modelData)
-            readonly property bool fullscreen: MatusOverlays.isMonitorFullscreen(Hyprland.workspaces.values, monitor.name)
+            readonly property bool fullscreen: MatusOverlays.isMonitorFullscreen(monitor)
 
             CornerPanelWindow {
                 screen: monitorScope.modelData

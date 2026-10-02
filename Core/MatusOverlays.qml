@@ -1,6 +1,7 @@
 pragma Singleton
 
 import QtQuick
+import Quickshell.Hyprland
 
 // Cross-module coordination hub for the unified shell. Three concerns:
 //   1. REGISTRY — content modules publish themselves here during construction
@@ -46,12 +47,19 @@ QtObject {
     signal flushOverlays
 
     // --- Helpers ---
-    function isMonitorFullscreen(workspaces, monitorName) {
-        return workspaces.some(function (workspace) {
-            if (!workspace.active)
+    function isMonitorFullscreen(monitor) {
+        if (!monitor)
+            return false;
+
+        const sp = monitor.lastIpcObject ? monitor.lastIpcObject.specialWorkspace : null;
+        const visibleSpecialName = (sp && sp.name) ? sp.name : "";
+
+        return Hyprland.workspaces.values.some(function (workspace) {
+            if (!workspace.monitor || workspace.monitor.name !== monitor.name)
                 return false;
 
-            if (!workspace.monitor || workspace.monitor.name !== monitorName)
+            const isVisible = workspace.active || (visibleSpecialName !== "" && workspace.name === visibleSpecialName);
+            if (!isVisible)
                 return false;
 
             return workspace.toplevels.values.some(function (toplevel) {
