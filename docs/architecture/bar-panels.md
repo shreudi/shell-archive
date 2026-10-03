@@ -27,6 +27,8 @@ The Status Bar renders its interactive widgets, hover hitboxes, and layout secti
 │ 2. Connected Mode (bar.mode = "connected"):                                 │
 │    • Waterdrop: Centered pill flush with top bezel + concave swoop fillets  │
 │    • Hugging: Full-width bar merged seamlessly into the screen frame ring   │
+│    • Isolated (M3-hug): 3 section islands flush with the top bezel, hanging │
+│      off the frame ring with concave flare fillets (end4 material-hug look) │
 │                                                                             │
 │ 3. Island Mode (bar.mode = "island"):                                       │
 │    • Pill: morphing capsule — OSD/media/clock face ↔ full Dashboard panel   │
@@ -41,6 +43,7 @@ The Status Bar renders its interactive widgets, hover hitboxes, and layout secti
 ### 1.2 Connected Mode (`bar.mode = "connected"`)
 - **Waterdrop (`bar.connectedShape = "waterdrop"`):** Centered pill flush with top screen bezel, blended into the bezel via concave flare fillets (`MatusConcavedRect`).
 - **Hugging (`bar.connectedShape = "hugging"`):** Full-width status bar merged into the top edge of the screen frame ring.
+- **Isolated / M3-hug (`bar.connectedShape = "isolated"`):** Three section islands (left/middle/right, same layout engine as float-isolated) flush with the top bezel. Corner islands hug the frame ring edges flush (square outer bottom, no outer bottom radius) and drip below the bar at the outer bottom via a standalone concave `TopLeft`/`TopRight` corner — the same pattern as a hugging-mode docked popout's bottom corner (`BarPopoutBackground`). Inner tops flare to the bezel (waterdrop-style) and inner bottoms round with `appearance.screenCornerRadius` (shared by flare size and radius — end4's material-hug look). Islands replace the top frame strip via per-island cutouts in the `ShellBackgrounds` frame mask (same contract as the waterdrop notch). Hide melts each island into the frame edge via an animated-height `clip` container (waterdrop pattern; pad `+hugRadius + 2` so the corner drip fillets and AA survive at full reveal) — islands never translate on hide. Popouts are forced to float (`BarPopout.isConnected` excludes it; Hub locks the popout toggle), and `islandSideMargin` resolves to 0 so islands hug the frame edges.
 
 ### 1.3 Island Mode (`bar.mode = "island"`)
 - **Pill (`bar.islandStyle = "pill"`):** Morphing capsule (rest width `max(180 × paddingMultiplier, rest-state content)`, `Theming.barHeight` tall) floating centered with the float margins.

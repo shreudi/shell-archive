@@ -58,7 +58,7 @@ Item {
     readonly property bool isRight: !isDockedLeft && (isDockedRight || (!isAnchored && effectiveAnchorSection === "right"))
     readonly property bool isLeft: isDockedLeft || (!isAnchored && effectiveAnchorSection === "left")
     readonly property bool isMiddle: !isLeft && !isRight
-    readonly property bool isConnected: connectedMode && !(bar && (bar.isFloatIsolated || bar.isIsland))
+    readonly property bool isConnected: connectedMode && !(bar && (bar.isFloatIsolated || bar.isConnectedIsolated || bar.isIsland))
     readonly property int roundedCornerRadius: Theming.bulgeSize
     readonly property bool doubleRoundedCorners: root.isConnected && !root.isLeft && !root.isRight && (root.isMiddle || (bar && !bar.isHugging))
     readonly property int connectionPadding: isConnected ? (doubleRoundedCorners ? root.roundedCornerRadius * 2 : root.roundedCornerRadius) : 0
@@ -136,9 +136,11 @@ Item {
         // - Isolated float: panels align with the section islands
         // - Float free and waterdrop: the bar is centered, and the popout is centered abit to the left/right
         // to give more space as they now have two rounded corners next to the ClippingRectangle
-        const isIsolated = bar.isFloatIsolated || bar.isIsland;
+        const isIsolated = bar.isFloatIsolated || bar.isConnectedIsolated || bar.isIsland;
         const barLeft = !bar.isHugging ? ((bar.width - bar.barWidth) / 2) : bar.frameInset;
-        const sideMargin = isIsolated ? (bar.frameInset + bar.islandSideMargin) : (barLeft + Theming.barPadding);
+        // Connected-isolated floats keep a barPadding gap off the frame ring so
+        // they never sit on (or cast their shadow onto) the ring edges.
+        const sideMargin = isIsolated ? (bar.frameInset + bar.islandSideMargin + (bar.isConnectedIsolated ? Theming.barPadding : 0)) : (barLeft + Theming.barPadding);
         const safeFloatMargin = isIsolated ? (bar.frameInset + bar.islandSideMargin + MatusConfig.bar.floatRadius) : (barLeft + (bar.isWaterdrop ? bar.contentHeight / 2 : MatusConfig.bar.floatRadius));
 
         const targetMargin = root.isConnected ? (bar.isHugging ? barLeft : safeFloatMargin) : (sideMargin - root.overshootBuffer);
@@ -190,6 +192,9 @@ Item {
         }
 
         popoutHost.x = Math.round(computeTargetX());
+        // Floating popouts (incl. connected-isolated, forced to float) keep a
+        // barPadding gap below the bar so the card never sits flush on (or
+        // shadow-blends into) the islands; connected popouts merge in (-1 tuck).
         popoutHost.y = Math.round(root.isConnected ? bar.barBottomY : (bar.barBottomY + Theming.barPadding - root.shadowMargin));
 
         registerPopup();

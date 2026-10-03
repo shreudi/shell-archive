@@ -44,15 +44,18 @@ Item {
     readonly property bool isFloatIsolated: isFloat && MatusConfig.bar.floatStyle === "isolated"
     readonly property bool isWaterdrop: MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "waterdrop"
     readonly property bool isHugging: MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "hugging"
-    readonly property bool mergedWithFrame: (isHugging || isWaterdrop || isIslandNotch) && frameInset > 0
+    readonly property bool isConnectedIsolated: MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "isolated"
+    readonly property bool mergedWithFrame: (isHugging || isWaterdrop || isConnectedIsolated || isIslandNotch) && frameInset > 0
     readonly property color barColor: Theming.surface
 
     // Island Mode Geometry
     readonly property bool islandExpanded: dynamicIsland ? dynamicIsland.isExpanded : false
     readonly property bool needsKeyboardFocus: isIsland && islandExpanded
 
-    // Isolated Float Mode Geometry
-    readonly property real islandSideMargin: MatusConfig.bar.floatSideMargin
+    // Isolated Layout Geometry — float.isolated/island float free of the screen
+    // edges; connected.isolated (M3-hug) hangs its islands off the frame ring
+    // edges like end4's material hug.
+    readonly property real islandSideMargin: isConnectedIsolated ? 0 : MatusConfig.bar.floatSideMargin
     readonly property real islandPadding: Theming.spacingMd
     readonly property real leftSectionWidth: leftSection ? leftSection.contentWidth : 0
     readonly property real middleSectionWidth: middleSection ? middleSection.contentWidth : 0
@@ -101,7 +104,7 @@ Item {
 
     // --- Functions ---
     function getSectionAnchorX(section, panelWidth, overshootBuffer) {
-        if (isFloatIsolated || isIsland) {
+        if (isFloatIsolated || isConnectedIsolated || isIsland) {
             const sideMargin = frameInset + islandSideMargin;
             if (section === "right") {
                 const rightIslandRight = root.width - sideMargin;
@@ -315,14 +318,14 @@ Item {
         anchors.top: parent.top
         anchors.topMargin: (root.mergedWithFrame ? 0 : root.frameInset) + root.topPad + Math.floor(Theming.barPadding / 2)
         anchors.horizontalCenter: parent.horizontalCenter
-        width: (root.isFloatIsolated || root.isIsland) ? (root.width - 2 * (root.frameInset + root.islandSideMargin)) : (root.barWidth - 2 * Theming.barPadding)
+        width: (root.isFloatIsolated || root.isConnectedIsolated || root.isIsland) ? (root.width - 2 * (root.frameInset + root.islandSideMargin)) : (root.barWidth - 2 * Theming.barPadding)
         height: Theming.barHeight
 
         // Hitboxes for isolated / island mode (consumed by ShellMask)
         Item {
             id: leftIslandHitbox
 
-            visible: (root.isFloatIsolated || root.isIsland) && root.hasLeftSection
+            visible: (root.isFloatIsolated || root.isConnectedIsolated || root.isIsland) && root.hasLeftSection
             x: 0
             y: -Math.floor(Theming.barPadding / 2)
             width: root.leftIslandWidth
@@ -332,7 +335,7 @@ Item {
         Item {
             id: middleIslandHitbox
 
-            visible: root.isFloatIsolated && root.hasMiddleSection
+            visible: (root.isFloatIsolated || root.isConnectedIsolated) && root.hasMiddleSection
             anchors.horizontalCenter: parent.horizontalCenter
             y: -Math.floor(Theming.barPadding / 2)
             width: root.middleIslandWidth
@@ -356,7 +359,7 @@ Item {
         Item {
             id: rightIslandHitbox
 
-            visible: (root.isFloatIsolated || root.isIsland) && root.hasRightSection
+            visible: (root.isFloatIsolated || root.isConnectedIsolated || root.isIsland) && root.hasRightSection
             anchors.right: parent.right
             y: -Math.floor(Theming.barPadding / 2)
             width: root.rightIslandWidth
@@ -383,7 +386,7 @@ Item {
                 sectionName: "left"
                 layout: MatusConfig.bar.leftLayout
                 anchors.left: parent.left
-                anchors.leftMargin: root.isIsland ? 0 : (root.isFloatIsolated ? root.islandPadding : Theming.spacingMd)
+                anchors.leftMargin: root.isIsland ? 0 : ((root.isFloatIsolated || root.isConnectedIsolated) ? root.islandPadding : Theming.spacingMd)
                 anchors.verticalCenter: parent.verticalCenter
             }
 
@@ -406,7 +409,7 @@ Item {
                 sectionName: "right"
                 layout: MatusConfig.bar.rightLayout
                 anchors.right: parent.right
-                anchors.rightMargin: root.isIsland ? 0 : (root.isFloatIsolated ? root.islandPadding : Theming.spacingMd)
+                anchors.rightMargin: root.isIsland ? 0 : ((root.isFloatIsolated || root.isConnectedIsolated) ? root.islandPadding : Theming.spacingMd)
                 anchors.verticalCenter: parent.verticalCenter
             }
         }

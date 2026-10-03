@@ -75,6 +75,7 @@ Item {
     readonly property real barContentHeight: bar ? bar.contentHeight : 0
     readonly property bool isWaterdrop: bar && bar.isWaterdrop
     readonly property bool isHugging: bar && bar.isHugging
+    readonly property bool isConnectedIsolated: bar ? bar.isConnectedIsolated : false
 
     // --- Drawer Geometry Mappings ---
     readonly property bool drawerHovered: drawers && drawers.reveal
@@ -147,6 +148,40 @@ Item {
                 height: active ? root.barContentHeight * root.barRevealProgress : 0
                 color: "white"
             }
+
+            // Connected-isolated (M3-hug) island masks: same replace-the-strip
+            // contract as the waterdrop, one cutout per section island.
+            Rectangle {
+                readonly property bool active: root.hasBar && root.isConnectedIsolated && root.frameRingVisible
+
+                x: root.barInset + (root.bar ? root.bar.islandSideMargin : 0)
+                y: 0
+                width: active ? (root.bar ? root.bar.leftIslandWidth : 0) : 0
+                height: active ? root.barContentHeight * root.barRevealProgress : 0
+                color: "white"
+            }
+
+            Rectangle {
+                readonly property bool active: root.hasBar && root.isConnectedIsolated && root.frameRingVisible
+
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: 0
+                width: active ? (root.bar ? root.bar.middleIslandWidth : 0) : 0
+                height: active ? root.barContentHeight * root.barRevealProgress : 0
+                color: "white"
+            }
+
+            Rectangle {
+                readonly property bool active: root.hasBar && root.isConnectedIsolated && root.frameRingVisible
+
+                x: parent.width - root.barInset - (root.bar ? root.bar.islandSideMargin : 0) - (root.bar ? root.bar.rightIslandWidth : 0)
+                y: 0
+                width: active ? (root.bar ? root.bar.rightIslandWidth : 0) : 0
+                height: active ? root.barContentHeight * root.barRevealProgress : 0
+                color: "white"
+            }
+            // (No cutouts for the corner islands' bottom drips: they hang below the
+            // islands inside the frame's inner region where no frame fill exists.)
         }
 
         // === 2. Bar Background ===
