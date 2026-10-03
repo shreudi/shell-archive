@@ -289,6 +289,7 @@ Item {
                 property string osIconPath: ""
                 property bool osIconTint: false
                 property string osIconLook: "simple"
+                property string powerMenuLook: "simple"
             }
 
             property JsonObject animation: JsonObject {

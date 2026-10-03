@@ -107,11 +107,22 @@ HubPageBase {
         id: visualiserRow
 
         first: false
-        last: true
+        last: false
         iconName: "graphic_eq"
         title: "Visualiser Settings"
         subtitle: "Configure bar audio visualiser pill width"
         onClicked: root.hubState.openSubPage(8)
+    }
+
+    HubNavRow {
+        id: powerMenuRow
+
+        first: false
+        last: true
+        iconName: "power_settings_new"
+        title: "Power Menu Settings"
+        subtitle: "Configure the bar power toggle look style"
+        onClicked: root.hubState.openSubPage(11)
     }
 
     // Drawer Section

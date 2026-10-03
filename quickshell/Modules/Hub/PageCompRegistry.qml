@@ -120,6 +120,11 @@ Singleton {
                 Component {
                     ActiveWindowSettings {}
                 }
+
+                // id: 11
+                Component {
+                    PowerMenuSettings {}
+                }
             }
         },
         // 5 — Services
