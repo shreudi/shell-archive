@@ -140,8 +140,7 @@ Item {
 
         visible: root.dockHoverZoneActive
         z: 9999
-        anchors.bottom: !root.dockAtTop ? parent.bottom : undefined
-        anchors.top: root.dockAtTop ? parent.top : undefined
+        y: !root.dockAtTop ? (parent.height - height) : 0
         anchors.horizontalCenter: parent.horizontalCenter
         width: root.targetWidth
         height: root.reveal ? root.frameInset : (root.frameInset + 6)
@@ -161,10 +160,7 @@ Item {
 
         width: root.targetWidth
         height: drawerContent.height + (root.isFloat ? 0 : root.overshootBuffer + root.dotOverhangBuffer)
-        anchors.bottom: !root.dockAtTop ? parent.bottom : undefined
-        anchors.bottomMargin: !root.dockAtTop ? (root.frameInset - root.dotOverhangBuffer) : 0
-        anchors.top: root.dockAtTop ? parent.top : undefined
-        anchors.topMargin: root.dockAtTop ? (root.frameInset - root.dotOverhangBuffer) : 0
+        y: !root.dockAtTop ? (parent.height - height - (root.frameInset - root.dotOverhangBuffer)) : (root.frameInset - root.dotOverhangBuffer)
         anchors.horizontalCenter: parent.horizontalCenter
         clip: true // always clip so content doesnt overflow the bg morph changes
         focus: true
@@ -247,8 +243,7 @@ Item {
 
         visible: root.dockHoverZoneActive && root.reveal
         z: 9999
-        anchors.bottom: !root.dockAtTop ? drawerViewport.top : undefined
-        anchors.top: root.dockAtTop ? drawerViewport.bottom : undefined
+        y: !root.dockAtTop ? (drawerViewport.y - height) : (drawerViewport.y + drawerViewport.height)
         anchors.horizontalCenter: parent.horizontalCenter
         width: root.targetWidth
         height: Math.round(Theming.dockHeight / 2)

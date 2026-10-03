@@ -217,8 +217,7 @@ Item {
 
         visible: root.hoverZoneActive
         z: 9999
-        anchors.top: !root.isBottom ? parent.top : undefined
-        anchors.bottom: root.isBottom ? parent.bottom : undefined
+        y: !root.isBottom ? 0 : (parent.height - height)
         anchors.left: parent.left
         anchors.right: parent.right
         // Decoupled from pad while hidden: a thin strip at the very screen edge
@@ -239,8 +238,7 @@ Item {
 
         visible: root.hoverZoneActive && root.reveal
         z: 9999
-        anchors.top: !root.isBottom ? contentArea.bottom : undefined
-        anchors.bottom: root.isBottom ? contentArea.top : undefined
+        y: !root.isBottom ? (contentArea.y + contentArea.height) : (contentArea.y - height)
         anchors.left: parent.left
         anchors.right: parent.right
         height: Theming.barHeight // extra zone same size as bar
@@ -260,8 +258,7 @@ Item {
 
         visible: root.isIsland && MatusConfig.bar.shadow && opacity > 0.001
         opacity: root.revealProgress
-        anchors.top: !root.isBottom ? parent.top : undefined
-        anchors.bottom: root.isBottom ? parent.bottom : undefined
+        y: !root.isBottom ? 0 : (parent.height - height)
         anchors.left: parent.left
         anchors.right: parent.right
         height: Math.round(Theming.barHeight + (root.isFloat || root.isIslandPill ? (root.isBottom ? root.bottomPad : root.topPad) : 0) + 48 * Theming.paddingMultiplier)
@@ -318,10 +315,7 @@ Item {
 
         z: 2
         visible: !root.effectiveAutoHide || root.reveal || root.revealProgress > 0
-        anchors.top: !root.isBottom ? parent.top : undefined
-        anchors.bottom: root.isBottom ? parent.bottom : undefined
-        anchors.topMargin: !root.isBottom ? ((root.mergedWithFrame ? 0 : root.frameInset) + root.topPad + Math.floor(Theming.barPadding / 2)) : 0
-        anchors.bottomMargin: root.isBottom ? ((root.mergedWithFrame ? 0 : root.frameInset) + root.bottomPad + Math.floor(Theming.barPadding / 2)) : 0
+        y: !root.isBottom ? ((root.mergedWithFrame ? 0 : root.frameInset) + root.topPad + Math.floor(Theming.barPadding / 2)) : (parent.height - height - ((root.mergedWithFrame ? 0 : root.frameInset) + root.bottomPad + Math.floor(Theming.barPadding / 2)))
         anchors.horizontalCenter: parent.horizontalCenter
         width: (root.isFloatIsolated || root.isConnectedIsolated || root.isIsland) ? (root.width - 2 * (root.frameInset + root.islandSideMargin)) : (root.barWidth - 2 * Theming.barPadding)
         height: Theming.barHeight
@@ -352,10 +346,7 @@ Item {
 
             visible: root.isIsland
             anchors.horizontalCenter: parent.horizontalCenter
-            anchors.top: !root.isBottom ? parent.top : undefined
-            anchors.bottom: root.isBottom ? parent.bottom : undefined
-            anchors.topMargin: !root.isBottom ? (root.isIslandNotch ? -Math.floor(Theming.barPadding / 2) : 2) : 0
-            anchors.bottomMargin: root.isBottom ? (root.isIslandNotch ? -Math.floor(Theming.barPadding / 2) : 2) : 0
+            y: !root.isBottom ? (root.isIslandNotch ? -Math.floor(Theming.barPadding / 2) : 2) : (parent.height - height - (root.isIslandNotch ? -Math.floor(Theming.barPadding / 2) : 2))
             width: dynamicIsland ? dynamicIsland.width : 0
             height: dynamicIsland ? dynamicIsland.height : 0
             transform: Translate {
@@ -430,17 +421,12 @@ Item {
 
         active: root.isIsland
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.top: !root.isBottom ? parent.top : undefined
-        anchors.bottom: root.isBottom ? parent.bottom : undefined
-        anchors.topMargin: !root.isBottom ? (root.isIslandNotch ? 0 : (root.topPad + Math.floor(Theming.barPadding / 2) + 2)) : 0
-        anchors.bottomMargin: root.isBottom ? (root.isIslandNotch ? 0 : (root.bottomPad + Math.floor(Theming.barPadding / 2) + 2)) : 0
+        y: !root.isBottom ? (root.isIslandNotch ? 0 : (root.topPad + Math.floor(Theming.barPadding / 2) + 2)) : (parent.height - height - (root.isIslandNotch ? 0 : (root.bottomPad + Math.floor(Theming.barPadding / 2) + 2)))
         z: 10
 
         sourceComponent: DynamicIsland {
             bar: root
             anchors.horizontalCenter: parent.horizontalCenter
-            anchors.top: !root.isBottom ? parent.top : undefined
-            anchors.bottom: root.isBottom ? parent.bottom : undefined
 
             transform: Translate {
                 y: root.revealTranslateY

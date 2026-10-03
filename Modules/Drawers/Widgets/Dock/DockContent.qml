@@ -117,10 +117,7 @@ Button {
             // macOS-style running dot — primary when active, dimmed when merely running
             Rectangle {
                 visible: root.showIndicators
-                anchors.top: root.dockAtTop ? parent.top : undefined
-                anchors.bottom: !root.dockAtTop ? parent.bottom : undefined
-                anchors.topMargin: root.dockAtTop ? -Theming.dockConnectedYOffset : 0
-                anchors.bottomMargin: !root.dockAtTop ? -Theming.dockConnectedYOffset : 0
+                y: root.dockAtTop ? -Theming.dockConnectedYOffset : (parent.height - height + Theming.dockConnectedYOffset)
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: root.dotSize
                 height: root.dotSize

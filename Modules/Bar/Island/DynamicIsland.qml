@@ -327,8 +327,7 @@ Item {
             id: restState
 
             bar: root.bar
-            anchors.top: (root.bar && root.bar.isBottom) ? undefined : parent.top
-            anchors.bottom: (root.bar && root.bar.isBottom) ? parent.bottom : undefined
+            y: (root.bar && root.bar.isBottom) ? (parent.height - height) : 0
             anchors.horizontalCenter: parent.horizontalCenter
             height: root.compactHeight
             isHovered: root.isHovered

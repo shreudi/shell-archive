@@ -51,10 +51,7 @@ Item {
         visible: root.hasBar && root.isFloatFree
         opacity: Theming.floatSurfaceOpacity
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.top: !root.isBottom ? parent.top : undefined
-        anchors.bottom: root.isBottom ? parent.bottom : undefined
-        anchors.topMargin: !root.isBottom ? (root.barInset + root.barTopPad) : 0
-        anchors.bottomMargin: root.isBottom ? (root.barInset + root.barTopPad) : 0
+        y: !root.isBottom ? (root.barInset + root.barTopPad) : (parent.height - height - (root.barInset + root.barTopPad))
         width: root.barWidth
         height: root.barContentHeight
 
@@ -86,10 +83,7 @@ Item {
             id: leftIslandBg
 
             visible: root.bar ? root.bar.hasLeftSection : false
-            anchors.top: !root.isBottom ? parent.top : undefined
-            anchors.bottom: root.isBottom ? parent.bottom : undefined
-            anchors.topMargin: !root.isBottom ? (root.barInset + root.barTopPad) : 0
-            anchors.bottomMargin: root.isBottom ? (root.barInset + root.barTopPad) : 0
+            y: !root.isBottom ? (root.barInset + root.barTopPad) : (parent.height - height - (root.barInset + root.barTopPad))
             x: root.barInset + (root.bar ? root.bar.islandSideMargin : 0)
             width: root.bar ? root.bar.leftIslandWidth : 0
             height: root.barContentHeight
@@ -102,10 +96,7 @@ Item {
             id: middleIslandBg
 
             visible: root.bar ? root.bar.hasMiddleSection : false
-            anchors.top: !root.isBottom ? parent.top : undefined
-            anchors.bottom: root.isBottom ? parent.bottom : undefined
-            anchors.topMargin: !root.isBottom ? (root.barInset + root.barTopPad) : 0
-            anchors.bottomMargin: root.isBottom ? (root.barInset + root.barTopPad) : 0
+            y: !root.isBottom ? (root.barInset + root.barTopPad) : (parent.height - height - (root.barInset + root.barTopPad))
             anchors.horizontalCenter: parent.horizontalCenter
             width: root.bar ? root.bar.middleIslandWidth : 0
             height: root.barContentHeight
@@ -118,10 +109,7 @@ Item {
             id: rightIslandBg
 
             visible: root.bar ? root.bar.hasRightSection : false
-            anchors.top: !root.isBottom ? parent.top : undefined
-            anchors.bottom: root.isBottom ? parent.bottom : undefined
-            anchors.topMargin: !root.isBottom ? (root.barInset + root.barTopPad) : 0
-            anchors.bottomMargin: root.isBottom ? (root.barInset + root.barTopPad) : 0
+            y: !root.isBottom ? (root.barInset + root.barTopPad) : (parent.height - height - (root.barInset + root.barTopPad))
             anchors.right: parent.right
             anchors.rightMargin: root.barInset + (root.bar ? root.bar.islandSideMargin : 0)
             width: root.bar ? root.bar.rightIslandWidth : 0
@@ -156,8 +144,7 @@ Item {
             // Full-height concaved card pinned at the top/bottom of the animated clip —
             // the shape never moves. The clipping hides it when hiding.
             MatusConcavedRect {
-                anchors.top: !root.isBottom ? parent.top : undefined
-                anchors.bottom: root.isBottom ? parent.bottom : undefined
+                y: !root.isBottom ? 0 : (parent.height - height)
                 width: parent.width
                 height: root.barContentHeight
                 color: Theming.connectedSurface
@@ -223,8 +210,7 @@ Item {
             clip: true
 
             MatusConcavedRect {
-                anchors.top: !root.isBottom ? parent.top : undefined
-                anchors.bottom: root.isBottom ? parent.bottom : undefined
+                y: !root.isBottom ? 0 : (parent.height - height)
                 x: root.barInset + (root.bar ? root.bar.islandSideMargin : 0)
                 width: (root.bar ? root.bar.leftIslandWidth : 0) + connectedIsolatedBarBg.hugRadius
                 height: root.barContentHeight
@@ -282,8 +268,7 @@ Item {
 
             MatusConcavedRect {
                 anchors.horizontalCenter: parent.horizontalCenter
-                anchors.top: !root.isBottom ? parent.top : undefined
-                anchors.bottom: root.isBottom ? parent.bottom : undefined
+                y: !root.isBottom ? 0 : (parent.height - height)
                 width: (root.bar ? root.bar.middleIslandWidth : 0) + 2 * connectedIsolatedBarBg.hugRadius
                 height: root.barContentHeight
                 color: Theming.connectedSurface
@@ -341,8 +326,7 @@ Item {
             MatusConcavedRect {
                 anchors.right: parent.right
                 anchors.rightMargin: root.barInset + (root.bar ? root.bar.islandSideMargin : 0)
-                anchors.top: !root.isBottom ? parent.top : undefined
-                anchors.bottom: root.isBottom ? parent.bottom : undefined
+                y: !root.isBottom ? 0 : (parent.height - height)
                 width: (root.bar ? root.bar.rightIslandWidth : 0) + connectedIsolatedBarBg.hugRadius
                 height: root.barContentHeight
                 color: Theming.connectedSurface
@@ -395,12 +379,9 @@ Item {
         visible: root.hasBar && root.isHugging && !root.frameRingVisible
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.top: !root.isBottom ? parent.top : undefined
-        anchors.bottom: root.isBottom ? parent.bottom : undefined
         anchors.leftMargin: root.barInset
         anchors.rightMargin: root.barInset
-        anchors.topMargin: !root.isBottom ? root.barInset : 0
-        anchors.bottomMargin: root.isBottom ? root.barInset : 0
+        y: !root.isBottom ? root.barInset : (parent.height - height - root.barInset)
         height: root.barContentHeight
 
         transform: Translate {

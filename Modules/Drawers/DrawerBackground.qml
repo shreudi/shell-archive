@@ -58,10 +58,7 @@ Item {
         // Float self-fades (keeps the user fade in bezel mode); connected is faded
         // once by the shellBackground layer so its 1px edge bleed doesn't double-blend
         opacity: root.isFloat ? Theming.floatSurfaceOpacity : 1
-        anchors.bottom: !root.dockAtTop ? parent.bottom : undefined
-        anchors.bottomMargin: !root.dockAtTop ? (root.isFloat ? root.frameInset : root.frameInset - 1) : 0
-        anchors.top: root.dockAtTop ? parent.top : undefined
-        anchors.topMargin: root.dockAtTop ? (root.isFloat ? root.frameInset : root.frameInset - 1) : 0
+        y: !root.dockAtTop ? (parent.height - height - (root.isFloat ? root.frameInset : root.frameInset - 1)) : (root.isFloat ? root.frameInset : root.frameInset - 1)
         anchors.horizontalCenter: parent.horizontalCenter
 
         // use clipping to hide (connected curtain only — float hides by translating off-screen)
@@ -76,14 +73,12 @@ Item {
 
             width: parent.width
             height: root.drawerShapeHeight
-            anchors.bottom: !root.dockAtTop ? parent.bottom : undefined
-            anchors.top: root.dockAtTop ? parent.top : undefined
+            y: !root.dockAtTop ? (parent.height - height) : 0
 
             // Float mode: plain rounded capsule, detached from the screen edge
             Rectangle {
                 visible: root.isFloat
-                anchors.bottom: !root.dockAtTop ? parent.bottom : undefined
-                anchors.top: root.dockAtTop ? parent.top : undefined
+                y: !root.dockAtTop ? (parent.height - height) : 0
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: root.drawerWidth
                 height: root.drawerHeight

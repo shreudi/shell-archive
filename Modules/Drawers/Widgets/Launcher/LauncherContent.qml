@@ -179,9 +179,7 @@ Item {
     Row {
         id: controlHints
 
-        anchors.top: root.dockAtTop ? viewContainer.bottom : undefined
-        anchors.topMargin: root.dockAtTop ? Theming.spacing : 0
-        anchors.bottom: !root.dockAtTop ? parent.bottom : undefined
+        y: root.dockAtTop ? (viewContainer.y + viewContainer.height + Theming.spacing) : (searchField.y + searchField.height + Theming.spacing)
         anchors.horizontalCenter: parent.horizontalCenter
         height: 22 * Theming.spacingMultiplier
         spacing: Theming.spacingLg
@@ -214,9 +212,7 @@ Item {
 
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.top: root.dockAtTop ? parent.top : undefined
-        anchors.bottom: !root.dockAtTop ? controlHints.top : undefined
-        anchors.bottomMargin: !root.dockAtTop ? Theming.spacing : 0
+        y: root.dockAtTop ? 0 : (viewContainer.y + viewContainer.height + Theming.spacingMd)
         height: Theming.rowHeight // search sits slightly shorter than entries for visual hierarchy
         placeholderText: {
             if (root.mode === "commands")
@@ -361,10 +357,7 @@ Item {
 
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.top: root.dockAtTop ? searchField.bottom : undefined
-        anchors.topMargin: root.dockAtTop ? Theming.spacingMd : 0
-        anchors.bottom: !root.dockAtTop ? searchField.top : undefined
-        anchors.bottomMargin: !root.dockAtTop ? Theming.spacingMd : 0
+        y: root.dockAtTop ? (searchField.y + searchField.height + Theming.spacingMd) : 0
         height: root.activeItem ? root.activeItem.implicitHeight : 0
         transform: Translate {
             id: listTranslate

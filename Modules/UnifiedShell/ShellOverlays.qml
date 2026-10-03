@@ -279,4 +279,15 @@ Item {
 
         target: MatusIdleService
     }
+
+    // Flush warm loaders and close any open popouts when bar position changes at runtime
+    Connections {
+        function onPositionChanged() {
+            if (MatusOverlays.activeOverlay)
+                MatusOverlays.activeOverlay.close();
+            root.flushWarmLoaders();
+        }
+
+        target: MatusConfig.bar
+    }
 }

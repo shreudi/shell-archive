@@ -179,6 +179,19 @@ Item {
         return fallbackMiddle - root.shadowMargin;
     }
 
+    function computeTargetY() {
+        if (!bar)
+            return popoutHost.y;
+        return Math.round(root.isBottom ? (root.isConnected ? (bar.barTopY - root.contentHeight) : (bar.barTopY - Theming.barPadding - root.contentHeight - root.shadowMargin)) : (root.isConnected ? bar.barBottomY : (bar.barBottomY + Theming.barPadding - root.shadowMargin)));
+    }
+
+    function reanchor() {
+        if (isOpen && popoutHost.visible && bar) {
+            popoutHost.x = Math.round(computeTargetX());
+            popoutHost.y = computeTargetY();
+        }
+    }
+
     function performOpen() {
         const screen = bar.screen;
         if (!screen)
@@ -191,7 +204,7 @@ Item {
         }
 
         popoutHost.x = Math.round(computeTargetX());
-        popoutHost.y = Math.round(root.isBottom ? (root.isConnected ? (bar.barTopY - root.contentHeight) : (bar.barTopY - Theming.barPadding - root.contentHeight - root.shadowMargin)) : (root.isConnected ? bar.barBottomY : (bar.barBottomY + Theming.barPadding - root.shadowMargin)));
+        popoutHost.y = computeTargetY();
 
         registerPopup();
 
@@ -247,20 +260,9 @@ Item {
 
     anchors.fill: parent
 
-    onPopupWidthChanged: {
-        // Dynamic-width popouts: re-anchor x on every frame of the resize
-        // morph so the anchor edge stays aligned and clamped to the screen.
-        if (isOpen && popoutHost.visible) {
-            popoutHost.x = Math.round(computeTargetX());
-            if (root.isBottom && bar)
-                popoutHost.y = Math.round(root.isConnected ? (bar.barTopY - root.contentHeight) : (bar.barTopY - Theming.barPadding - root.contentHeight - root.shadowMargin));
-        }
-    }
-
-    onContentHeightChanged: {
-        if (isOpen && popoutHost.visible && root.isBottom && bar)
-            popoutHost.y = Math.round(root.isConnected ? (bar.barTopY - root.contentHeight) : (bar.barTopY - Theming.barPadding - root.contentHeight - root.shadowMargin));
-    }
+    onPopupWidthChanged: root.reanchor()
+    onContentHeightChanged: root.reanchor()
+    onIsBottomChanged: root.reanchor()
 
     onIsOpenChanged: {
         if (isOpen) {
@@ -313,7 +315,7 @@ Item {
 
         visible: false
         width: root.popupWidth + root.connectionPadding + 2 * root.shadowMargin
-        height: root.popupHeight + 2 * root.shadowMargin
+        height: (root.isBottom ? root.contentHeight : root.popupHeight) + 2 * root.shadowMargin
 
         Item {
             id: contentHost
@@ -387,10 +389,11 @@ Item {
             }
 
             MouseArea {
-                anchors.top: !root.isBottom ? animatedWrapper.bottom : parent.top
-                anchors.bottom: root.isBottom ? animatedWrapper.top : parent.bottom
+                anchors.top: animatedWrapper.bottom
+                anchors.bottom: parent.bottom
                 anchors.left: parent.left
                 anchors.right: parent.right
+                visible: !root.isBottom
                 onClicked: root.closeRequested()
             }
         }
