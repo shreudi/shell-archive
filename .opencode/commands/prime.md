@@ -1,1 +1,0 @@
-../../.pi/skills/prime/SKILL.md

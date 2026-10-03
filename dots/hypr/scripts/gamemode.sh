@@ -1,3 +1,3 @@
 #!/bin/bash
 # Toggle Game Mode via Matushell IPC
-qs -c matushell ipc call gamemode toggle
+qs -p "$HOME/.config/quickshell/matushell/quickshell/shell.qml" ipc call gamemode toggle

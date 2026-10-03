@@ -1,13 +1,13 @@
 #!/bin/bash
-# Used by: install.sh (compile_shaders function) & shader build workflow
+# Used by: Makefile (make build) & install.sh (compile_shaders function)
 #
-# Compiles GLSL fragment shaders (Shaders/frag/*.frag) to Qt Shader
-# Binary format (Shaders/qsb/*.frag.qsb) using Qt's qsb tool.
+# Compiles GLSL fragment shaders (quickshell/Shaders/frag/*.frag) to Qt Shader
+# Binary format (quickshell/Shaders/qsb/*.frag.qsb) using Qt's qsb tool.
 
 QSB="/usr/lib/qt6/bin/qsb"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-SHADERS_DIR="$REPO_ROOT/Shaders"
+SHADERS_DIR="$REPO_ROOT/quickshell/Shaders"
 
 if [ ! -f "$QSB" ]; then
     echo "Error: qsb not found at $QSB"

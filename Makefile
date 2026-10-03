@@ -14,10 +14,12 @@ generate:
 
 build:
 	@mkdir -p $(BIN_DIR)
+	@echo "Compiling shaders..."
+	@./scripts/internal/compile-shaders.sh
 	$(GO) build -o bin/matus ./cmd/matus
 
 run: build
-	$(BINARY) run -p . -v
+	$(BINARY) run -p $(CURDIR)/quickshell/shell.qml -v
 
 fmt:
 	$(GO) fmt ./...

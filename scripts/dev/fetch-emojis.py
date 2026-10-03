@@ -5,7 +5,7 @@ import os
 
 URL_EMOJI = "https://raw.githubusercontent.com/milesj/emojibase/master/packages/data/en/compact.raw.json"
 
-ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "assets")
+ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "quickshell", "assets")
 OUTPUT = os.path.join(ASSETS_DIR, "emojis.js")
 
 result = []
