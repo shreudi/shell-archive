@@ -59,4 +59,6 @@ HubPageBase {
     }
 
     NotificationSettings {}
+
+    OsdSettings {}
 }

@@ -27,6 +27,9 @@ Item {
     property string textIcon: ""
     property string textText: ""
 
+    readonly property bool fullscreenActive: Hyprland.focusedWorkspace?.hasFullscreen ?? false
+    readonly property bool fullscreenSuppressed: fullscreenActive && (!MatusConfig.appearance.osdFullscreenPopups || MatusState.disableShellOnFullscreen)
+
     // --- Local State ---
     // 2-second startup grace — Pipewire and backlight report initial values
     // which would trigger false OSD popups; services' own osdSuppressed flags
@@ -37,7 +40,7 @@ Item {
 
     // --- Functions ---
     function showProgressOsd(icon, value, muted) {
-        if (root.suppressOsd)
+        if (root.suppressOsd || root.fullscreenSuppressed)
             return;
         root.textActive = false;
         root.progressIcon = icon;
@@ -48,7 +51,7 @@ Item {
     }
 
     function showTextOsd(icon, text) {
-        if (root.suppressOsd)
+        if (root.suppressOsd || root.fullscreenSuppressed)
             return;
         root.progressActive = false;
         root.textIcon = icon;
@@ -65,6 +68,15 @@ Item {
     Component.onCompleted: {
         if (MatusDaemonService.isConnected)
             MatusDaemonService.send("get_keyboard_locks");
+    }
+
+    // Entering a suppressed fullscreen dismisses an already-visible OSD
+    onFullscreenSuppressedChanged: {
+        if (root.fullscreenSuppressed) {
+            root.progressActive = false;
+            root.textActive = false;
+            MatusLogger.log("OSD", "Fullscreen suppressed, dismissing OSD");
+        }
     }
 
     // 2-second startup grace period (needed)
