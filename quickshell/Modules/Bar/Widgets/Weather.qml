@@ -106,6 +106,8 @@ MouseArea {
                 }
 
                 MatusText {
+                    id: tempText
+
                     Layout.alignment: Qt.AlignVCenter
 
                     text: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature
@@ -121,6 +123,18 @@ MouseArea {
                 id: refreshPop
 
                 target: weatherIcon
+            }
+
+            // Hover pop — staggered icon → temperature cascade on the shared preset
+            PopAnim {
+                id: tempPop
+
+                delayBase: 40
+                target: tempText
+            }
+
+            HoverCascade {
+                pops: [refreshPop, tempPop]
             }
 
             Connections {
@@ -168,6 +182,8 @@ MouseArea {
                 }
 
                 MatusText {
+                    id: tempText
+
                     Layout.alignment: Qt.AlignVCenter
                     // optical centering move abit down because font dont look centered
                     Layout.topMargin: Math.round(2.5 * Theming.fontMultiplier)
@@ -183,6 +199,18 @@ MouseArea {
 
                     target: textIcon
                 }
+
+                // Hover pop — staggered icon → temperature cascade on the shared preset
+                PopAnim {
+                    id: tempPop
+
+                    delayBase: 40
+                    target: tempText
+                }
+
+                HoverCascade {
+                    pops: [refreshPop, tempPop]
+                }
             }
 
             Connections {
@@ -194,5 +222,22 @@ MouseArea {
                 target: MatusWeatherService
             }
         }
+    }
+
+    // Hover cascade — replays a staggered PopAnim set when the pointer enters
+    component HoverCascade: Connections {
+        property var pops: []
+
+        function onContainsMouseChanged() {
+            if (!root.containsMouse)
+                return;
+
+            for (let i = 0; i < pops.length; i++) {
+                pops[i].reset();
+                pops[i].start();
+            }
+        }
+
+        target: root
     }
 }
