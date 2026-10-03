@@ -6,7 +6,7 @@ Incremental: files whose content hash matches .qmlformat.cache are skipped,
 so the common edit-check cycle only pays for the files actually touched.
 Parallel: large batches are split across several qmlls clients — qmlls is
 single-threaded and long single sessions segfault nondeterministically
-(observed around Modules/Drawers/Widgets/Launcher), so short parallel
+(observed around Modules/Drawers/Launcher), so short parallel
 sessions are both faster and more stable.
 
 Usage: qmlformat.py [--check] [--all] file.qml ...

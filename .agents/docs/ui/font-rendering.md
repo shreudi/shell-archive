@@ -48,7 +48,7 @@ With `MatusText` the same override applies on the instance — the primitive def
 ### ⚠️ Never Use `layer.enabled` on `QtRendering` Text
 - **RULE:** Do NOT set `layer.enabled: true` on text using `QtRendering` (or on its immediate container).
 - **Reason:** Distance-field rendering evaluates vectors directly in the shader at screen resolution. Wrapping it in `layer.enabled` captures it into an offscreen fixed-resolution FBO texture, destroying vector sharpness, forcing continuous FBO reallocations during scale animations, and introducing blur.
-- **Documented exception:** `LyricsVocal` (`quickshell/Modules/Bar/Popout/MediaPlayer/Components/LyricsVocal.qml`) intentionally pairs `QtRendering` with `layer.enabled` + `MultiEffect` to blur passed lyric lines (the blur-past look). Accepted trade-off: the line rasterizes into a fixed-resolution FBO that re-renders and re-blurs on word-boundary text rebuilds; only the few in-viewport passed/highlighted lines pay it. Do not extend this pattern to continuously scaling text.
+- **Documented exception:** `LyricsVocal` (`quickshell/Modules/Bar/Popout/Dashboard/Music/LyricsVocal.qml`) intentionally pairs `QtRendering` with `layer.enabled` + `MultiEffect` to blur passed lyric lines (the blur-past look). Accepted trade-off: the line rasterizes into a fixed-resolution FBO that re-renders and re-blurs on word-boundary text rebuilds; only the few in-viewport passed/highlighted lines pay it. Do not extend this pattern to continuously scaling text.
 
 ---
 

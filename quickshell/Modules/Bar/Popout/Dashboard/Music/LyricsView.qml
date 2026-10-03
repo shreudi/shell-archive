@@ -7,7 +7,6 @@ import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
-import qs.Modules.Bar.Popout.MediaPlayer.Components
 
 // Lyrics transcript, ported from DMS's LyricsOverlay: header/footer third-height
 // spacers so any group can center, distance-based emphasis falloff, per-word

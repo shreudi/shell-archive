@@ -7,7 +7,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
-import qs.Modules.Drawers.Widgets.Launcher.Components
+import qs.Modules.Drawers.Launcher.Components
 
 // Clipboard history viewer integrated with the launcher.
 // Enumeration, decoding, and actions are delegated to the Go daemon (matus)

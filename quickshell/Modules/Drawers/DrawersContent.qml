@@ -4,8 +4,8 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Overlays
-import qs.Modules.Drawers.Widgets.Dock
-import qs.Modules.Drawers.Widgets.Launcher
+import qs.Modules.Drawers.Dock
+import qs.Modules.Drawers.Launcher
 
 // Dock + launcher drawer content on the unified "matushell:shell" surface.
 // Owns reveal geometry and exposes hover hitboxes consumed by ShellMask.
