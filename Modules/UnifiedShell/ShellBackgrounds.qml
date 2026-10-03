@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Effects
 import Quickshell.Hyprland
 import qs.Core
+import qs.Components.Animations
 import qs.Modules.Bar
 import qs.Modules.Drawers
 import qs.Modules.Bar.Popout
@@ -153,6 +154,10 @@ Item {
                 width: notchW
                 height: active ? root.barContentHeight * root.barRevealProgress : 0
                 color: "white"
+
+                transform: Translate {
+                    x: root.bar ? root.bar.orientationOffsetX : 0
+                }
             }
 
             // Connected-isolated island frame cutouts
@@ -164,6 +169,10 @@ Item {
                 width: active ? (root.bar ? root.bar.leftIslandWidth : 0) : 0
                 height: active ? root.barContentHeight * root.barRevealProgress : 0
                 color: "white"
+
+                transform: Translate {
+                    x: root.bar ? root.bar.orientationOffsetX : 0
+                }
             }
 
             Rectangle {
@@ -174,6 +183,10 @@ Item {
                 width: active ? (root.bar ? root.bar.middleIslandWidth : 0) : 0
                 height: active ? root.barContentHeight * root.barRevealProgress : 0
                 color: "white"
+
+                transform: Translate {
+                    x: root.bar ? root.bar.orientationOffsetX : 0
+                }
             }
 
             Rectangle {
@@ -184,6 +197,10 @@ Item {
                 width: active ? (root.bar ? root.bar.rightIslandWidth : 0) : 0
                 height: active ? root.barContentHeight * root.barRevealProgress : 0
                 color: "white"
+
+                transform: Translate {
+                    x: root.bar ? root.bar.orientationOffsetX : 0
+                }
             }
         }
 

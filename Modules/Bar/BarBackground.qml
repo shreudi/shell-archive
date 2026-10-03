@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 
 // Status bar background renderer: handles float (free & isolated), waterdrop,
@@ -56,6 +57,7 @@ Item {
         height: root.barContentHeight
 
         transform: Translate {
+            x: root.bar ? root.bar.orientationOffsetX : 0
             y: root.barTranslateY
         }
 
@@ -75,6 +77,7 @@ Item {
         anchors.fill: parent
 
         transform: Translate {
+            x: root.bar ? root.bar.orientationOffsetX : 0
             y: root.barTranslateY
         }
 
@@ -127,6 +130,10 @@ Item {
         // Faded once by the shellBackground layer — fading here double-blends the
         // connect bleeds into dark 1px junction seams
         anchors.fill: parent
+
+        transform: Translate {
+            x: root.bar ? root.bar.orientationOffsetX : 0
+        }
 
         Item {
             id: waterdropBarClip
@@ -197,6 +204,10 @@ Item {
 
         visible: root.hasBar && root.isConnectedIsolated
         anchors.fill: parent
+
+        transform: Translate {
+            x: root.bar ? root.bar.orientationOffsetX : 0
+        }
 
         // Left island
         Item {
@@ -385,6 +396,7 @@ Item {
         height: root.barContentHeight
 
         transform: Translate {
+            x: root.bar ? root.bar.orientationOffsetX : 0
             y: root.barTranslateY
         }
 

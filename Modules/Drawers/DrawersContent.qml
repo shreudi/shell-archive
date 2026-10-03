@@ -67,6 +67,7 @@ Item {
     readonly property bool reveal: launcherActive || showDock
     property real revealProgress: 0
     readonly property real targetRevealProgress: reveal ? 1 : 0
+    property real orientationOffsetX: 0
     // Launcher views may declare implicitWidth (wallpaper carousel); clamp to
     // the screen so wide views can't overflow the monitor.
     readonly property int targetWidth: {
@@ -105,6 +106,14 @@ Item {
         revealProgress = reveal ? 1 : 0;
     }
 
+    onIsBottomChanged: {
+        if (MatusOverlays.shellReady) {
+            orientationAnim.stop();
+            root.orientationOffsetX = -Math.round(root.width > 0 ? root.width : 1920);
+            orientationTimer.restart();
+        }
+    }
+
     Component.onCompleted: {
         MatusOverlays.drawersContent = root;
     }
@@ -122,6 +131,25 @@ Item {
             if (launcherLoader.item)
                 launcherLoader.item.close();
         }
+    }
+
+    Timer {
+        id: orientationTimer
+
+        interval: MatusMotion.durationShort2
+        onTriggered: orientationAnim.restart()
+    }
+
+    NumberAnimation {
+        id: orientationAnim
+
+        target: root
+        property: "orientationOffsetX"
+        from: -Math.round(root.width > 0 ? root.width : 1920)
+        to: 0
+        duration: MatusMotion.durationDefaultSpatial
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: MatusMotion.curveDefaultSpatial
     }
 
     // Input focus grabber: routes compositor keyboard focus to the launcher on open
@@ -145,6 +173,10 @@ Item {
         width: root.targetWidth
         height: root.reveal ? root.frameInset : (root.frameInset + 6)
 
+        transform: Translate {
+            x: root.orientationOffsetX
+        }
+
         HoverHandler {
             id: bottomEdgeZone
         }
@@ -166,6 +198,7 @@ Item {
         focus: true
 
         transform: Translate {
+            x: root.orientationOffsetX
             y: root.isFloat ? root.floatTranslateY : 0
         }
 

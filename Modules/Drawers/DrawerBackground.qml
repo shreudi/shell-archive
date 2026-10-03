@@ -65,6 +65,7 @@ Item {
         clip: !root.isFloat
 
         transform: Translate {
+            x: root.drawers ? root.drawers.orientationOffsetX : 0
             y: root.isFloat ? ((root.dockAtTop ? -1 : 1) * (1 - root.drawerRevealProgress) * (root.drawerHeight + root.frameInset + Math.round(10 * Theming.paddingMultiplier))) : 0
         }
 

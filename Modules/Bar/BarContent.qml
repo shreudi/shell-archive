@@ -101,6 +101,7 @@ Item {
     property real revealProgress: 1
     readonly property bool reveal: !effectiveAutoHide || (hoverZoneActive && (topHoverZone.hovered || contentHoverZone.hovered || bottomHoverZone.hovered)) || MatusOverlays.activePopups > 0 || (isIsland && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive))
     readonly property real revealTranslateY: (1 - Math.min(1, revealProgress)) * (isBottom ? 1 : -1) * (root.contentHeight + (isBottom ? root.bottomPad : root.topPad) + Math.round(10 * Theming.paddingMultiplier))
+    property real orientationOffsetX: 0
 
     // --- Functions ---
     function getSectionAnchorX(section, panelWidth, overshootBuffer) {
@@ -205,11 +206,28 @@ Item {
         revealProgress = reveal ? 1 : 0;
     }
 
+    onIsBottomChanged: {
+        if (MatusOverlays.shellReady)
+            orientationAnim.restart();
+    }
+
     Component.onCompleted: {
         MatusOverlays.barContent = root;
     }
 
     // --- Child Objects ---
+    NumberAnimation {
+        id: orientationAnim
+
+        target: root
+        property: "orientationOffsetX"
+        from: -Math.round(root.width > 0 ? root.width : 1920)
+        to: 0
+        duration: MatusMotion.durationDefaultSpatial
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: MatusMotion.curveDefaultSpatial
+    }
+
     // Top edge hover zone — triggers bar reveal when auto-hide is active.
     // Sized to stop exactly where contentArea starts (no overlap with widgets below).
     Item {
@@ -350,6 +368,7 @@ Item {
             width: dynamicIsland ? dynamicIsland.width : 0
             height: dynamicIsland ? dynamicIsland.height : 0
             transform: Translate {
+                x: root.orientationOffsetX
                 y: root.revealTranslateY
             }
         }
@@ -369,6 +388,7 @@ Item {
         Item {
             id: contentLayout
 
+            x: root.orientationOffsetX
             width: parent.width
             height: parent.height
             y: root.revealTranslateY
@@ -429,6 +449,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
 
             transform: Translate {
+                x: root.orientationOffsetX
                 y: root.revealTranslateY
             }
         }
