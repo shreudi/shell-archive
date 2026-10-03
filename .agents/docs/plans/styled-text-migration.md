@@ -132,7 +132,7 @@ Agent Navigation Card:
    - `ControlCenterContent.qml`, `ControlRow.qml`, `ControlSliderRow.qml`.
    - Sub-details: `NetworkDetail.qml`, `BluetoothDetail.qml`, `AudioDetail.qml`, `DisplayDetail.qml`, `NightLightDetail.qml`, `BatteryDetail.qml`.
 3. **`quickshell/Modules/Bar/Popout/MediaPlayer/`**:
-   - Track title, artist, album, duration timestamps, and synced lyrics view (`LyricsView.qml`).
+   - Track title, artist, album, duration timestamps, and synced lyrics view (`Dashboard/Music/LyricsView.qml`).
 4. **`quickshell/Modules/Bar/Popout/Notifications/`**:
    - Notification toast headers, body text, app names, action buttons, panel history cards.
 5. **`quickshell/Modules/Bar/Popout/SystemMonitor/` & `PowerProfile/` & `SystemTray/`**:
@@ -146,11 +146,11 @@ Agent Navigation Card:
 ### Phase 3: Drawers & Launcher Migration (`quickshell/Modules/Drawers/`)
 *Target: Migrate application search, app pins, and launcher sub-views.*
 
-1. **`quickshell/Modules/Drawers/Widgets/Dock/`**:
+1. **`quickshell/Modules/Drawers/Dock/`**:
    - App tooltip labels, dock badges, window title preview chips.
-2. **`quickshell/Modules/Drawers/Widgets/Launcher/`**:
+2. **`quickshell/Modules/Drawers/Launcher/`**:
    - `LauncherList.qml`: Result title, description, category chips.
-   - Views: `AppView.qml`, `CalculatorView.qml` (expression + result texts), `ClipboardView.qml` (clip snippets, metadata), `EmojisView.qml`.
+   - Views: `AppView.qml`, `CalculatorView.qml` (expression + result texts), `ClipboardView.qml` (clip snippets, metadata), `EmojiView.qml`.
 3. **Validation**: Run `make qml-lint`.
 
 ---
