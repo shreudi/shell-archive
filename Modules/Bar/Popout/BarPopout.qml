@@ -379,7 +379,7 @@ Item {
 
                         width: root.popupWidth
                         height: root.contentHeight
-                        y: (root.isBottom ? 1 : -1) * root.contentHeight * (1 - root.contentSpatialProgress)
+                        y: root.isBottom ? 0 : (-root.contentHeight * (1 - root.contentSpatialProgress))
                         opacity: root.isOpen ? 1 : root.contentSpatialProgress
                         visible: opacity > 0
                     }
