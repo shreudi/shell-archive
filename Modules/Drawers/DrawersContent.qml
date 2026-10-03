@@ -258,7 +258,7 @@ Item {
         }
     }
 
-    // Dock hover preview content, appear above the dock and looks like connected popout
+    // Dock hover preview content, appear above/below the dock and looks like connected popout
     DockPreview {
         id: dockPreview
 
@@ -267,7 +267,7 @@ Item {
         y: {
             const gap = MatusConfig.dock.previewMode === "float" ? Theming.spacing : 0;
             if (root.dockAtTop) {
-                return drawerViewport.y + drawerContent.y + (root.isFloat ? root.floatTranslateY : 0) + drawerViewport.height + gap;
+                return drawerViewport.y + drawerContent.y + (root.isFloat ? root.floatTranslateY : 0) + drawerContent.height + gap;
             }
             return drawerViewport.y + drawerContent.y + (root.isFloat ? root.floatTranslateY : 0) - height - gap;
         }
