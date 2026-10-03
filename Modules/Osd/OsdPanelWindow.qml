@@ -10,6 +10,7 @@ PanelWindow {
     id: root
 
     property var barRef: null
+    readonly property bool isBottom: barRef ? barRef.isBottom : (MatusConfig.bar.position === "bottom")
 
     signal closeFinished
 
@@ -19,8 +20,10 @@ PanelWindow {
     WlrLayershell.namespace: "matushell:osd"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-    anchors.top: true
-    margins.top: (root.barRef ? root.barRef.barBottomY : (Theming.barHeight + Theming.barPadding)) + Theming.spacingMd
+    anchors.top: !root.isBottom
+    anchors.bottom: root.isBottom
+    margins.top: !root.isBottom ? ((root.barRef ? root.barRef.barBottomY : (Theming.barHeight + Theming.barPadding)) + Theming.spacingMd) : 0
+    margins.bottom: root.isBottom ? ((root.barRef && root.barRef.screen ? (root.barRef.screen.height - root.barRef.barTopY) : (Theming.barHeight + Theming.barPadding)) + Theming.spacingMd) : 0
 
     onVisibleChanged: if (!visible)
         closeFinished()

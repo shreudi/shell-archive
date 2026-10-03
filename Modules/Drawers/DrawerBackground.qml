@@ -12,6 +12,8 @@ Item {
     property var drawers: null
 
     // --- Drawer Geometry Mappings ---
+    readonly property bool isBottom: drawers ? drawers.isBottom : (MatusConfig.bar.position === "bottom")
+    readonly property bool dockAtTop: isBottom
     readonly property int frameInset: drawers ? drawers.frameInset : 0
     readonly property real roundedCornerRadius: drawers ? drawers.roundedCornerRadius : Theming.bulgeSizeSm
     readonly property real drawerRadius: Theming.radiusLg
@@ -56,16 +58,17 @@ Item {
         // Float self-fades (keeps the user fade in bezel mode); connected is faded
         // once by the shellBackground layer so its 1px edge bleed doesn't double-blend
         opacity: root.isFloat ? Theming.floatSurfaceOpacity : 1
-        anchors.bottom: parent.bottom
-        // 1px overlap only in connected mode to fuse with the frame ring/edge
-        anchors.bottomMargin: root.isFloat ? root.frameInset : root.frameInset - 1
+        anchors.bottom: !root.dockAtTop ? parent.bottom : undefined
+        anchors.bottomMargin: !root.dockAtTop ? (root.isFloat ? root.frameInset : root.frameInset - 1) : 0
+        anchors.top: root.dockAtTop ? parent.top : undefined
+        anchors.topMargin: root.dockAtTop ? (root.isFloat ? root.frameInset : root.frameInset - 1) : 0
         anchors.horizontalCenter: parent.horizontalCenter
 
         // use clipping to hide (connected curtain only — float hides by translating off-screen)
         clip: !root.isFloat
 
         transform: Translate {
-            y: root.isFloat ? (1 - root.drawerRevealProgress) * (root.drawerHeight + root.frameInset + Math.round(10 * Theming.paddingMultiplier)) : 0
+            y: root.isFloat ? ((root.dockAtTop ? -1 : 1) * (1 - root.drawerRevealProgress) * (root.drawerHeight + root.frameInset + Math.round(10 * Theming.paddingMultiplier))) : 0
         }
 
         Item {
@@ -73,12 +76,14 @@ Item {
 
             width: parent.width
             height: root.drawerShapeHeight
-            anchors.bottom: parent.bottom
+            anchors.bottom: !root.dockAtTop ? parent.bottom : undefined
+            anchors.top: root.dockAtTop ? parent.top : undefined
 
             // Float mode: plain rounded capsule, detached from the screen edge
             Rectangle {
                 visible: root.isFloat
-                anchors.bottom: parent.bottom
+                anchors.bottom: !root.dockAtTop ? parent.bottom : undefined
+                anchors.top: root.dockAtTop ? parent.top : undefined
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: root.drawerWidth
                 height: root.drawerHeight
@@ -91,14 +96,17 @@ Item {
                 visible: !root.isFloat
                 anchors.fill: parent
                 color: Theming.connectedSurface
-                connectBottom: true
+                connectBottom: !root.dockAtTop
+                connectTop: root.dockAtTop
                 connectLeft: true
                 connectRight: true
                 bodyX: root.roundedCornerRadius
                 bodyWidth: parent.width - 2 * root.roundedCornerRadius
-                topLeftRadius: root.drawerRadius
-                topRightRadius: root.drawerRadius
-                fillets: [
+                topLeftRadius: !root.dockAtTop ? root.drawerRadius : 0
+                topRightRadius: !root.dockAtTop ? root.drawerRadius : 0
+                bottomLeftRadius: root.dockAtTop ? root.drawerRadius : 0
+                bottomRightRadius: root.dockAtTop ? root.drawerRadius : 0
+                fillets: !root.dockAtTop ? [
                     {
                         "x": 0,
                         "y": parent.height - root.roundedCornerRadius,
@@ -110,6 +118,19 @@ Item {
                         "y": parent.height - root.roundedCornerRadius,
                         "size": root.roundedCornerRadius,
                         "corner": MatusConcavedRect.CornerEnum.BottomLeft
+                    }
+                ] : [
+                    {
+                        "x": 0,
+                        "y": 0,
+                        "size": root.roundedCornerRadius,
+                        "corner": MatusConcavedRect.CornerEnum.TopRight
+                    },
+                    {
+                        "x": parent.width - root.roundedCornerRadius,
+                        "y": 0,
+                        "size": root.roundedCornerRadius,
+                        "corner": MatusConcavedRect.CornerEnum.TopLeft
                     }
                 ]
             }

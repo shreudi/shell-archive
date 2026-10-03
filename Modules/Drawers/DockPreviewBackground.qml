@@ -12,6 +12,8 @@ Item {
     // --- Public API ---
     property var drawers: null
 
+    readonly property bool isBottom: drawers ? drawers.isBottom : (MatusConfig.bar.position === "bottom")
+    readonly property bool dockAtTop: isBottom
     readonly property bool previewVisible: drawers ? drawers.previewBgVisible : false
     readonly property real cornerRadius: Theming.bulgeSizeSm
     // Float card when styled as float, or connected concaved card when styled as connected
@@ -55,14 +57,14 @@ Item {
     }
 
     // Connected silhouette: content rect widened by one corner radius per side
-    // and extended 1px down to tuck under so they look properly connected.
+    // and extended 1px down/up to tuck under so they look properly connected.
     // The dock's AA softening is 1px.
     Item {
         id: previewShapes
 
         visible: !root.isFloat
         x: Math.round(root.contentX - root.cornerRadius)
-        y: Math.round(root.contentY)
+        y: Math.round(root.contentY - (root.dockAtTop ? 1 : 0))
         width: root.contentWidth + 2 * root.cornerRadius
         height: root.contentHeight + 1
 
@@ -70,14 +72,17 @@ Item {
         MatusConcavedRect {
             anchors.fill: parent
             color: root.chromeColor
-            connectBottom: true
+            connectBottom: !root.dockAtTop
+            connectTop: root.dockAtTop
             connectLeft: true
             connectRight: true
             bodyX: root.cornerRadius
             bodyWidth: width - 2 * root.cornerRadius
-            topLeftRadius: Theming.radiusLg
-            topRightRadius: Theming.radiusLg
-            fillets: [
+            topLeftRadius: !root.dockAtTop ? Theming.radiusLg : 0
+            topRightRadius: !root.dockAtTop ? Theming.radiusLg : 0
+            bottomLeftRadius: root.dockAtTop ? Theming.radiusLg : 0
+            bottomRightRadius: root.dockAtTop ? Theming.radiusLg : 0
+            fillets: !root.dockAtTop ? [
                 {
                     "x": 0,
                     "y": height - root.cornerRadius,
@@ -89,6 +94,19 @@ Item {
                     "y": height - root.cornerRadius,
                     "size": root.cornerRadius,
                     "corner": MatusConcavedRect.CornerEnum.BottomLeft
+                }
+            ] : [
+                {
+                    "x": 0,
+                    "y": 0,
+                    "size": root.cornerRadius,
+                    "corner": MatusConcavedRect.CornerEnum.TopRight
+                },
+                {
+                    "x": width - root.cornerRadius,
+                    "y": 0,
+                    "size": root.cornerRadius,
+                    "corner": MatusConcavedRect.CornerEnum.TopLeft
                 }
             ]
         }

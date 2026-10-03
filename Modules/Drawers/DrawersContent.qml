@@ -43,15 +43,17 @@ Item {
     // --- Layout & Reveal State ---
     // Lifts the drawer off the screen edge: frame-ring clearance in connected
     // mode, float bottom margin in float mode.
+    readonly property bool isBottom: MatusConfig.bar.position === "bottom"
+    readonly property bool dockAtTop: isBottom
     readonly property int frameInset: (MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0) + (MatusConfig.dock.mode === "float" ? MatusConfig.dock.floatBottomMargin : 0)
     // Hidden travel below the visible drawer so overshoot animations never clip.
     readonly property int overshootBuffer: MatusConfig.animation.overshootEnabled ? MatusMotion.panelOvershootBuffer : 0
     readonly property bool isFloat: MatusConfig.dock.mode === "float"
-    // Float mode reveal: rigid slide below the screen edge (mirrors bar float revealTranslateY).
+    // Float mode reveal: rigid slide below/above the screen edge (mirrors bar float revealTranslateY).
     // Consumes the animated drawerContent.height (not instant targetHeight) so content and the
     // background capsule — which translates by the identically-animated drawerHeight — stay glued
     // during launcher open/close height transitions.
-    readonly property real floatTranslateY: (1 - Math.min(1, revealProgress)) * (drawerContent.height + frameInset + Math.round(10 * Theming.paddingMultiplier))
+    readonly property real floatTranslateY: (dockAtTop ? -1 : 1) * (1 - Math.min(1, revealProgress)) * (drawerContent.height + frameInset + Math.round(10 * Theming.paddingMultiplier))
     // Bottom paint headroom so connected-mode running dots can overhang the
     // dock's bottom edge without being clipped by the viewport.
     readonly property int dotOverhangBuffer: Theming.dockConnectedYOffset
@@ -132,13 +134,14 @@ Item {
         }
     }
 
-    // Bottom-edge reveal trigger strip, sized to the frame-ring zone only.
+    // Screen-edge reveal trigger strip, sized to the frame-ring zone only.
     Item {
         id: bottomEdgeArea
 
         visible: root.dockHoverZoneActive
         z: 9999
-        anchors.bottom: parent.bottom
+        anchors.bottom: !root.dockAtTop ? parent.bottom : undefined
+        anchors.top: root.dockAtTop ? parent.top : undefined
         anchors.horizontalCenter: parent.horizontalCenter
         width: root.targetWidth
         height: root.reveal ? root.frameInset : (root.frameInset + 6)
@@ -158,8 +161,10 @@ Item {
 
         width: root.targetWidth
         height: drawerContent.height + (root.isFloat ? 0 : root.overshootBuffer + root.dotOverhangBuffer)
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: root.frameInset - root.dotOverhangBuffer
+        anchors.bottom: !root.dockAtTop ? parent.bottom : undefined
+        anchors.bottomMargin: !root.dockAtTop ? (root.frameInset - root.dotOverhangBuffer) : 0
+        anchors.top: root.dockAtTop ? parent.top : undefined
+        anchors.topMargin: root.dockAtTop ? (root.frameInset - root.dotOverhangBuffer) : 0
         anchors.horizontalCenter: parent.horizontalCenter
         clip: true // always clip so content doesnt overflow the bg morph changes
         focus: true
@@ -181,7 +186,7 @@ Item {
             id: drawerContent
 
             x: 0
-            y: root.isFloat ? 0 : root.overshootBuffer + (drawerContent.height + root.dotOverhangBuffer) * (1 - root.revealProgress)
+            y: root.isFloat ? 0 : (root.dockAtTop ? (-(drawerContent.height + root.dotOverhangBuffer) * (1 - root.revealProgress)) : (root.overshootBuffer + (drawerContent.height + root.dotOverhangBuffer) * (1 - root.revealProgress)))
             width: parent.width
             height: root.targetHeight
 
@@ -236,13 +241,14 @@ Item {
         }
     }
 
-    // Anti-close buffer above the dock — prevents accidental close on upward drift.
+    // Anti-close buffer — prevents accidental close on cursor drift.
     Item {
         id: topBufferArea
 
         visible: root.dockHoverZoneActive && root.reveal
         z: 9999
-        anchors.bottom: drawerViewport.top
+        anchors.bottom: !root.dockAtTop ? drawerViewport.top : undefined
+        anchors.top: root.dockAtTop ? drawerViewport.bottom : undefined
         anchors.horizontalCenter: parent.horizontalCenter
         width: root.targetWidth
         height: Math.round(Theming.dockHeight / 2)
@@ -257,9 +263,12 @@ Item {
         id: dockPreview
 
         z: 10001
-        // Float preview mode lifts the card off the dock top edge by one spacing
+        // Float preview mode lifts the card off the dock edge by one spacing
         y: {
             const gap = MatusConfig.dock.previewMode === "float" ? Theming.spacing : 0;
+            if (root.dockAtTop) {
+                return drawerViewport.y + drawerContent.y + (root.isFloat ? root.floatTranslateY : 0) + drawerViewport.height + gap;
+            }
             return drawerViewport.y + drawerContent.y + (root.isFloat ? root.floatTranslateY : 0) - height - gap;
         }
         x: {

@@ -130,6 +130,7 @@ Item {
                 property string iconStyle: "material"
                 property int groupPillSpacing: 6
                 property int groupNoneSpacing: 4
+                property string position: "top"
                 property string mode: "float"
                 property string floatStyle: "free"
                 property string islandStyle: "pill"

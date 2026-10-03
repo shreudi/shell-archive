@@ -26,10 +26,11 @@ Item {
 
         return bar.screen === targetScreen;
     }
+    readonly property bool isBottom: bar ? bar.isBottom : (MatusConfig.bar.position === "bottom")
     readonly property int barInset: MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0
     readonly property real barContentHeight: bar ? bar.contentHeight : 0
     readonly property real barWidth: bar ? bar.barWidth : 0
-    readonly property real barTopPad: bar ? bar.topPad : 0
+    readonly property real barTopPad: bar ? (isBottom ? bar.bottomPad : bar.topPad) : 0
     readonly property real barTranslateY: bar ? bar.revealTranslateY : 0
     readonly property bool isFloat: bar && bar.isFloat
     readonly property bool isFloatFree: bar && bar.isFloatFree
@@ -50,8 +51,10 @@ Item {
         visible: root.hasBar && root.isFloatFree
         opacity: Theming.floatSurfaceOpacity
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.top: parent.top
-        anchors.topMargin: root.barInset + root.barTopPad
+        anchors.top: !root.isBottom ? parent.top : undefined
+        anchors.bottom: root.isBottom ? parent.bottom : undefined
+        anchors.topMargin: !root.isBottom ? (root.barInset + root.barTopPad) : 0
+        anchors.bottomMargin: root.isBottom ? (root.barInset + root.barTopPad) : 0
         width: root.barWidth
         height: root.barContentHeight
 
@@ -83,8 +86,10 @@ Item {
             id: leftIslandBg
 
             visible: root.bar ? root.bar.hasLeftSection : false
-            anchors.top: parent.top
-            anchors.topMargin: root.barInset + root.barTopPad
+            anchors.top: !root.isBottom ? parent.top : undefined
+            anchors.bottom: root.isBottom ? parent.bottom : undefined
+            anchors.topMargin: !root.isBottom ? (root.barInset + root.barTopPad) : 0
+            anchors.bottomMargin: root.isBottom ? (root.barInset + root.barTopPad) : 0
             x: root.barInset + (root.bar ? root.bar.islandSideMargin : 0)
             width: root.bar ? root.bar.leftIslandWidth : 0
             height: root.barContentHeight
@@ -97,8 +102,10 @@ Item {
             id: middleIslandBg
 
             visible: root.bar ? root.bar.hasMiddleSection : false
-            anchors.top: parent.top
-            anchors.topMargin: root.barInset + root.barTopPad
+            anchors.top: !root.isBottom ? parent.top : undefined
+            anchors.bottom: root.isBottom ? parent.bottom : undefined
+            anchors.topMargin: !root.isBottom ? (root.barInset + root.barTopPad) : 0
+            anchors.bottomMargin: root.isBottom ? (root.barInset + root.barTopPad) : 0
             anchors.horizontalCenter: parent.horizontalCenter
             width: root.bar ? root.bar.middleIslandWidth : 0
             height: root.barContentHeight
@@ -111,8 +118,10 @@ Item {
             id: rightIslandBg
 
             visible: root.bar ? root.bar.hasRightSection : false
-            anchors.top: parent.top
-            anchors.topMargin: root.barInset + root.barTopPad
+            anchors.top: !root.isBottom ? parent.top : undefined
+            anchors.bottom: root.isBottom ? parent.bottom : undefined
+            anchors.topMargin: !root.isBottom ? (root.barInset + root.barTopPad) : 0
+            anchors.bottomMargin: root.isBottom ? (root.barInset + root.barTopPad) : 0
             anchors.right: parent.right
             anchors.rightMargin: root.barInset + (root.bar ? root.bar.islandSideMargin : 0)
             width: root.bar ? root.bar.rightIslandWidth : 0
@@ -122,7 +131,7 @@ Item {
         }
     }
 
-    // Waterdrop mode: centered pill merging into the frame ring flush at y=0.
+    // Waterdrop mode: centered pill merging into the frame ring flush at y=0 or bottom.
     Item {
         id: waterdropBarBgContainer
 
@@ -137,27 +146,32 @@ Item {
             readonly property real pillWidth: root.barWidth + 2
 
             width: pillWidth + 2 * Theming.bulgeSizeSm
-            // add Theming.bulgeSizeSm padding so bottom rounded corners aren't clipped by FBO boundaries when fully revealed
+            // add Theming.bulgeSizeSm padding so bottom/top rounded corners aren't clipped by FBO boundaries when fully revealed
             height: (root.barContentHeight + Theming.bulgeSizeSm) * root.barRevealProgress
             x: (parent.width - width) / 2
-            y: 0
+            y: !root.isBottom ? 0 : (parent.height - height)
             // same as drawer use clipping to hide it
             clip: true
 
-            // Full-height concaved card pinned at the top of the animated clip —
+            // Full-height concaved card pinned at the top/bottom of the animated clip —
             // the shape never moves. The clipping hides it when hiding.
             MatusConcavedRect {
+                anchors.top: !root.isBottom ? parent.top : undefined
+                anchors.bottom: root.isBottom ? parent.bottom : undefined
                 width: parent.width
                 height: root.barContentHeight
                 color: Theming.connectedSurface
-                connectTop: true
+                connectTop: !root.isBottom
+                connectBottom: root.isBottom
                 connectLeft: true
                 connectRight: true
                 bodyX: Theming.bulgeSizeSm
                 bodyWidth: width - 2 * Theming.bulgeSizeSm
-                bottomLeftRadius: root.barContentHeight / 2
-                bottomRightRadius: root.barContentHeight / 2
-                fillets: [
+                bottomLeftRadius: !root.isBottom ? (root.barContentHeight / 2) : 0
+                bottomRightRadius: !root.isBottom ? (root.barContentHeight / 2) : 0
+                topLeftRadius: root.isBottom ? (root.barContentHeight / 2) : 0
+                topRightRadius: root.isBottom ? (root.barContentHeight / 2) : 0
+                fillets: !root.isBottom ? [
                     {
                         "x": 0,
                         "y": root.topThickness - 1,
@@ -169,6 +183,19 @@ Item {
                         "y": root.topThickness - 1,
                         "size": Theming.bulgeSizeSm,
                         "corner": MatusConcavedRect.CornerEnum.TopLeft
+                    }
+                ] : [
+                    {
+                        "x": 0,
+                        "y": height - Theming.bulgeSizeSm,
+                        "size": Theming.bulgeSizeSm,
+                        "corner": MatusConcavedRect.CornerEnum.BottomRight
+                    },
+                    {
+                        "x": width - Theming.bulgeSizeSm,
+                        "y": height - Theming.bulgeSizeSm,
+                        "size": Theming.bulgeSizeSm,
+                        "corner": MatusConcavedRect.CornerEnum.BottomLeft
                     }
                 ]
             }
@@ -191,24 +218,28 @@ Item {
             visible: root.bar ? root.bar.hasLeftSection : false
             anchors.left: parent.left
             anchors.right: parent.right
-            y: 0
+            y: !root.isBottom ? 0 : (parent.height - height)
             height: (root.barContentHeight + connectedIsolatedBarBg.hugRadius + 2) * root.barRevealProgress
             clip: true
 
             MatusConcavedRect {
+                anchors.top: !root.isBottom ? parent.top : undefined
+                anchors.bottom: root.isBottom ? parent.bottom : undefined
                 x: root.barInset + (root.bar ? root.bar.islandSideMargin : 0)
-                y: 0
                 width: (root.bar ? root.bar.leftIslandWidth : 0) + connectedIsolatedBarBg.hugRadius
                 height: root.barContentHeight
                 color: Theming.connectedSurface
-                connectTop: true
+                connectTop: !root.isBottom
+                connectBottom: root.isBottom
                 connectLeft: true
                 connectRight: true
                 bodyX: 0
                 bodyWidth: width - connectedIsolatedBarBg.hugRadius
+                topLeftRadius: 0
+                topRightRadius: root.isBottom ? connectedIsolatedBarBg.hugRadius : 0
                 bottomLeftRadius: 0
-                bottomRightRadius: connectedIsolatedBarBg.hugRadius
-                fillets: [
+                bottomRightRadius: !root.isBottom ? connectedIsolatedBarBg.hugRadius : 0
+                fillets: !root.isBottom ? [
                     {
                         "x": width - connectedIsolatedBarBg.hugRadius,
                         "y": root.topThickness - 1,
@@ -220,6 +251,19 @@ Item {
                         "y": height,
                         "size": connectedIsolatedBarBg.hugRadius,
                         "corner": MatusConcavedRect.CornerEnum.TopLeft
+                    }
+                ] : [
+                    {
+                        "x": width - connectedIsolatedBarBg.hugRadius,
+                        "y": height - connectedIsolatedBarBg.hugRadius,
+                        "size": connectedIsolatedBarBg.hugRadius,
+                        "corner": MatusConcavedRect.CornerEnum.BottomLeft
+                    },
+                    {
+                        "x": 0,
+                        "y": -connectedIsolatedBarBg.hugRadius,
+                        "size": connectedIsolatedBarBg.hugRadius,
+                        "corner": MatusConcavedRect.CornerEnum.BottomLeft
                     }
                 ]
             }
@@ -232,24 +276,28 @@ Item {
             visible: root.bar ? root.bar.hasMiddleSection : false
             anchors.left: parent.left
             anchors.right: parent.right
-            y: 0
+            y: !root.isBottom ? 0 : (parent.height - height)
             height: (root.barContentHeight + connectedIsolatedBarBg.hugRadius + 2) * root.barRevealProgress
             clip: true
 
             MatusConcavedRect {
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: 0
+                anchors.top: !root.isBottom ? parent.top : undefined
+                anchors.bottom: root.isBottom ? parent.bottom : undefined
                 width: (root.bar ? root.bar.middleIslandWidth : 0) + 2 * connectedIsolatedBarBg.hugRadius
                 height: root.barContentHeight
                 color: Theming.connectedSurface
-                connectTop: true
+                connectTop: !root.isBottom
+                connectBottom: root.isBottom
                 connectLeft: true
                 connectRight: true
                 bodyX: connectedIsolatedBarBg.hugRadius
                 bodyWidth: width - 2 * connectedIsolatedBarBg.hugRadius
-                bottomLeftRadius: connectedIsolatedBarBg.hugRadius
-                bottomRightRadius: connectedIsolatedBarBg.hugRadius
-                fillets: [
+                topLeftRadius: root.isBottom ? connectedIsolatedBarBg.hugRadius : 0
+                topRightRadius: root.isBottom ? connectedIsolatedBarBg.hugRadius : 0
+                bottomLeftRadius: !root.isBottom ? connectedIsolatedBarBg.hugRadius : 0
+                bottomRightRadius: !root.isBottom ? connectedIsolatedBarBg.hugRadius : 0
+                fillets: !root.isBottom ? [
                     {
                         "x": 0,
                         "y": root.topThickness - 1,
@@ -262,6 +310,19 @@ Item {
                         "size": connectedIsolatedBarBg.hugRadius,
                         "corner": MatusConcavedRect.CornerEnum.TopLeft
                     }
+                ] : [
+                    {
+                        "x": 0,
+                        "y": height - connectedIsolatedBarBg.hugRadius,
+                        "size": connectedIsolatedBarBg.hugRadius,
+                        "corner": MatusConcavedRect.CornerEnum.BottomRight
+                    },
+                    {
+                        "x": width - connectedIsolatedBarBg.hugRadius,
+                        "y": height - connectedIsolatedBarBg.hugRadius,
+                        "size": connectedIsolatedBarBg.hugRadius,
+                        "corner": MatusConcavedRect.CornerEnum.BottomLeft
+                    }
                 ]
             }
         }
@@ -273,25 +334,29 @@ Item {
             visible: root.bar ? root.bar.hasRightSection : false
             anchors.left: parent.left
             anchors.right: parent.right
-            y: 0
+            y: !root.isBottom ? 0 : (parent.height - height)
             height: (root.barContentHeight + connectedIsolatedBarBg.hugRadius + 2) * root.barRevealProgress
             clip: true
 
             MatusConcavedRect {
                 anchors.right: parent.right
                 anchors.rightMargin: root.barInset + (root.bar ? root.bar.islandSideMargin : 0)
-                y: 0
+                anchors.top: !root.isBottom ? parent.top : undefined
+                anchors.bottom: root.isBottom ? parent.bottom : undefined
                 width: (root.bar ? root.bar.rightIslandWidth : 0) + connectedIsolatedBarBg.hugRadius
                 height: root.barContentHeight
                 color: Theming.connectedSurface
-                connectTop: true
+                connectTop: !root.isBottom
+                connectBottom: root.isBottom
                 connectLeft: true
                 connectRight: true
                 bodyX: connectedIsolatedBarBg.hugRadius
                 bodyWidth: width - connectedIsolatedBarBg.hugRadius
-                bottomLeftRadius: connectedIsolatedBarBg.hugRadius
+                topLeftRadius: root.isBottom ? connectedIsolatedBarBg.hugRadius : 0
+                topRightRadius: 0
+                bottomLeftRadius: !root.isBottom ? connectedIsolatedBarBg.hugRadius : 0
                 bottomRightRadius: 0
-                fillets: [
+                fillets: !root.isBottom ? [
                     {
                         "x": 0,
                         "y": root.topThickness - 1,
@@ -303,6 +368,19 @@ Item {
                         "y": height,
                         "size": connectedIsolatedBarBg.hugRadius,
                         "corner": MatusConcavedRect.CornerEnum.TopRight
+                    }
+                ] : [
+                    {
+                        "x": 0,
+                        "y": height - connectedIsolatedBarBg.hugRadius,
+                        "size": connectedIsolatedBarBg.hugRadius,
+                        "corner": MatusConcavedRect.CornerEnum.BottomRight
+                    },
+                    {
+                        "x": width - connectedIsolatedBarBg.hugRadius,
+                        "y": -connectedIsolatedBarBg.hugRadius,
+                        "size": connectedIsolatedBarBg.hugRadius,
+                        "corner": MatusConcavedRect.CornerEnum.BottomRight
                     }
                 ]
             }
@@ -317,10 +395,12 @@ Item {
         visible: root.hasBar && root.isHugging && !root.frameRingVisible
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.top: parent.top
+        anchors.top: !root.isBottom ? parent.top : undefined
+        anchors.bottom: root.isBottom ? parent.bottom : undefined
         anchors.leftMargin: root.barInset
         anchors.rightMargin: root.barInset
-        anchors.topMargin: root.barInset
+        anchors.topMargin: !root.isBottom ? root.barInset : 0
+        anchors.bottomMargin: root.isBottom ? root.barInset : 0
         height: root.barContentHeight
 
         transform: Translate {

@@ -68,13 +68,14 @@ Item {
         id: clipContainer
 
         readonly property bool isFloat: MatusConfig.dock.previewMode === "float"
+        readonly property bool dockAtTop: MatusConfig.bar.position === "bottom"
 
         anchors.fill: parent
         color: "transparent"
-        topLeftRadius: isFloat ? MatusConfig.dock.floatRadius : Theming.radiusLg
-        topRightRadius: isFloat ? MatusConfig.dock.floatRadius : Theming.radiusLg
-        bottomLeftRadius: isFloat ? MatusConfig.dock.floatRadius : 0
-        bottomRightRadius: isFloat ? MatusConfig.dock.floatRadius : 0
+        topLeftRadius: isFloat ? MatusConfig.dock.floatRadius : (dockAtTop ? 0 : Theming.radiusLg)
+        topRightRadius: isFloat ? MatusConfig.dock.floatRadius : (dockAtTop ? 0 : Theming.radiusLg)
+        bottomLeftRadius: isFloat ? MatusConfig.dock.floatRadius : (dockAtTop ? Theming.radiusLg : 0)
+        bottomRightRadius: isFloat ? MatusConfig.dock.floatRadius : (dockAtTop ? Theming.radiusLg : 0)
 
         // uses flickable for each of the cards
         // so can scroll through the cards if there are more than 1
