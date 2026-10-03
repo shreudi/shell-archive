@@ -202,6 +202,14 @@ Item {
                         property string showMode: "both"
                         property string alignment: "left"
                     }
+
+                    property JsonObject powerProfile: JsonObject {
+                        // "simple" (bare glyphs) | "material" (capsule gauge + shape-morphing chip)
+                        property string style: "material"
+                        // "both" | "auto" (one indicator: battery on laptops, profile circle on desktops)
+                        property string display: "both"
+                        property bool showPercentage: true
+                    }
                 }
 
                 // Island add-on widgets: each merges into the island's rest/expanded

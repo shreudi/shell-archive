@@ -130,6 +130,11 @@ Singleton {
                 Component {
                     MediaPlayerSettings {}
                 }
+
+                // id: 13
+                Component {
+                    PowerProfileSettings {}
+                }
             }
         },
         // 5 — Services

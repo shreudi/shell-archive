@@ -126,6 +126,17 @@ HubPageBase {
     }
 
     HubNavRow {
+        id: powerProfileRow
+
+        first: false
+        last: false
+        iconName: "battery_charging_full"
+        title: "Power Profile Settings"
+        subtitle: "Configure widget style and battery/profile indicator display"
+        onClicked: root.hubState.openSubPage(13)
+    }
+
+    HubNavRow {
         id: powerMenuRow
 
         first: false
