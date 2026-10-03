@@ -29,7 +29,7 @@ return {
 	blurPopups = true,
 	blurInputMethods = true,
 	blurSize = 10,
-	blurPasses = 2,
+	blurPasses = 3,
 	blurXray = false,
 	blurNoise = 0.04,
 	blurBrightness = 1,
