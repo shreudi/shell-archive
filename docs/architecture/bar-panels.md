@@ -60,7 +60,7 @@ The island face is `Modules/Bar/Island/DynamicIsland.qml` (+ `IslandBackground`,
 
 **Keyboard focus.** The `HyprlandFocusGrab` engages only after a click (island pill or widget toggle). Hover-open deliberately does not grab — a pointer crossing the top-center must not silently steal keyboard focus from the focused app.
 
-**Chrome coupling.** Popouts always float (`BarPopout.isConnected` excludes island; connected popout mode is disabled in the Hub). In notch style, `Theming.bezelActive`/`dockConnected` engage (opaque bezel chrome, dock dot-strip math) — but `ShellBackgrounds.frameRingVisible` stays connected-only, so the notch renders bezel-black chrome *without* a frame ring (accepted standalone-notch look; extend `frameRingVisible` if a fused ring is ever wanted).
+**Chrome coupling.** Popouts always float (`BarPopout.isConnected` excludes island; connected popout mode is disabled in the Hub). In notch style, `Theming.bezelActive` engages (opaque bezel chrome) — but `ShellBackgrounds.frameRingVisible` stays connected-only, so the notch renders bezel-black chrome *without* a frame ring (accepted standalone-notch look; extend `frameRingVisible` if a fused ring is ever wanted). `Theming.dockConnected` is also connected-only: island modes never draw a bottom frame ring, so a connected dock follows float sizing there (full height, centered icons, no dot-strip overhang).
 
 ### 1.4 Chrome Fade & Bezel Model (`BarBackground` + `Theming`)
 
