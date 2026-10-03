@@ -6,6 +6,8 @@ import QtQuick.Shapes
 import qs.Core
 import qs.Services
 import qs.Components.Animations
+import qs.Components.Buttons
+import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Bar.Components
 
@@ -32,7 +34,7 @@ MatusBarPillWidget {
     property real sweep: 0
     property bool hoverActive: false
 
-    readonly property string iconName: root.isPlaying ? "music_note" : (root.hasTrack ? "pause" : "music_off")
+    readonly property string iconName: root.isPlaying ? "music_note" : (root.hasTrack ? "play_arrow" : "music_off")
     readonly property color accent: root.hasTrack || root.isPlaying ? Theming.primary : Theming.withAlpha(Theming.primary, 0.4)
     readonly property color iconColor: root.hasTrack || root.isPlaying ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
 
@@ -86,7 +88,7 @@ MatusBarPillWidget {
 
     Loader {
         Layout.alignment: Qt.AlignVCenter
-        sourceComponent: root.ringStyle === "filled" ? filledComp : outlineComp
+        sourceComponent: root.ringStyle === "material" ? materialComp : (root.ringStyle === "filled" ? filledComp : outlineComp)
     }
 
     // Plain Text (not StyledText): rich/styled text captures hover events and breaks the pill hover.
@@ -98,6 +100,8 @@ MatusBarPillWidget {
         visible: !root.hasTrack
     }
 
+    // Single-line title/artist only for the ring modes — the material mode
+    // stacks them inside MaterialMedia instead.
     MatusSwapText {
         Layout.alignment: Qt.AlignVCenter
         Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)
@@ -105,7 +109,7 @@ MatusBarPillWidget {
         color: Theming.surfaceOn
         elide: Text.ElideRight
         text: root.hasTrack ? (root.player.trackTitle || "") : ""
-        visible: root.hasTrack && root.player.trackTitle
+        visible: root.hasTrack && root.player.trackTitle && root.ringStyle !== "material"
     }
 
     MatusText {
@@ -114,7 +118,7 @@ MatusBarPillWidget {
         weight: MatusText.Weight.Bold
         color: Theming.surfaceOn
         text: "· "
-        visible: root.hasTrack && root.player.trackTitle && root.player.trackArtist
+        visible: root.hasTrack && root.player.trackTitle && root.player.trackArtist && root.ringStyle !== "material"
     }
 
     MatusSwapText {
@@ -124,7 +128,7 @@ MatusBarPillWidget {
         color: Theming.surfaceOn
         elide: Text.ElideRight
         text: root.hasTrack ? (root.player.trackArtist || "") : ""
-        visible: root.hasTrack && root.player.trackArtist
+        visible: root.hasTrack && root.player.trackArtist && root.ringStyle !== "material"
     }
 
     Component {
@@ -148,6 +152,81 @@ MatusBarPillWidget {
             iconName: root.iconName
             accent: root.accent
             iconColor: root.iconColor
+        }
+    }
+
+    Component {
+        id: materialComp
+
+        MaterialMedia {}
+    }
+
+    // Material mode
+    component MaterialMedia: RowLayout {
+        spacing: Theming.spacingSm
+        visible: root.hasTrack
+
+        MatusMaskedImage {
+            implicitWidth: Math.round(26 * Theming.paddingMultiplier)
+            implicitHeight: Math.round(26 * Theming.paddingMultiplier)
+            radius: width / 2
+            color: Theming.withAlpha(Theming.primary, Theming.opacityHint)
+            source: root.hasPlayer ? root.player.trackArtUrl : ""
+            sourceSize: Qt.size(Math.round(52 * Theming.paddingMultiplier), Math.round(52 * Theming.paddingMultiplier))
+            fallbackIcon: "music_note"
+            fallbackIconColor: Theming.surfaceOn
+            fallbackIconSize: Theming.iconSizeSm
+            Layout.alignment: Qt.AlignVCenter
+        }
+
+        ColumnLayout {
+            spacing: 0
+            Layout.alignment: Qt.AlignVCenter
+
+            MatusSwapText {
+                Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)
+                size: Theming.fontSizeSmallest
+                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                elide: Text.ElideRight
+                text: root.hasTrack ? (root.player.trackArtist || "") : ""
+                visible: root.player.trackArtist !== ""
+            }
+
+            MatusSwapText {
+                Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)
+                size: Theming.fontSizeSmallie
+                color: Theming.surfaceOn
+                elide: Text.ElideRight
+                text: root.hasTrack ? (root.player.trackTitle || "") : ""
+            }
+        }
+
+        MatusIconButton {
+            iconName: root.isPlaying ? "pause" : "play_arrow"
+            buttonSize: Math.round(28 * Theming.paddingMultiplier)
+            iconSize: Theming.iconSizeSm
+            restShape: MaterialShape.Shape.Cookie9Sided
+            morphShape: MaterialShape.Shape.Cookie9Sided
+            customBgColor: Theming.primary
+            iconColor: Theming.primaryOn
+            customRipple: Theming.withAlpha(Theming.primaryOn, Theming.opacityHint)
+            clickable: root.hasPlayer
+            Layout.alignment: Qt.AlignVCenter
+            onClicked: root.player.togglePlaying()
+        }
+
+        MatusIconButton {
+            iconName: "skip_next"
+            buttonSize: Math.round(28 * Theming.paddingMultiplier)
+            iconSize: Theming.iconSizeSm
+            restShape: MaterialShape.Shape.Cookie9Sided
+            morphShape: MaterialShape.Shape.Cookie9Sided
+            customBgColor: Theming.primary
+            iconColor: Theming.primaryOn
+            customRipple: Theming.withAlpha(Theming.primaryOn, Theming.opacityHint)
+            clickable: root.hasPlayer
+            onClicked: root.player.next()
+            Layout.alignment: Qt.AlignVCenter
         }
     }
 
