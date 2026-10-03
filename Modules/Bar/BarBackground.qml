@@ -14,7 +14,7 @@ Item {
     property var bar: null
     property var targetScreen: null
     property bool frameRingVisible: false
-    property real topThickness: 0
+    property real frameThickness: 0
 
     // --- Bar Geometry Mappings ---
     readonly property bool hasBar: {
@@ -174,26 +174,26 @@ Item {
                 fillets: !root.isBottom ? [
                     {
                         "x": 0,
-                        "y": root.topThickness - 1,
+                        "y": root.frameThickness - 1,
                         "size": Theming.bulgeSizeSm,
                         "corner": MatusConcavedRect.CornerEnum.TopRight
                     },
                     {
                         "x": width - Theming.bulgeSizeSm,
-                        "y": root.topThickness - 1,
+                        "y": root.frameThickness - 1,
                         "size": Theming.bulgeSizeSm,
                         "corner": MatusConcavedRect.CornerEnum.TopLeft
                     }
                 ] : [
                     {
                         "x": 0,
-                        "y": height - Theming.bulgeSizeSm,
+                        "y": height - root.frameThickness - Theming.bulgeSizeSm + 1,
                         "size": Theming.bulgeSizeSm,
                         "corner": MatusConcavedRect.CornerEnum.BottomRight
                     },
                     {
                         "x": width - Theming.bulgeSizeSm,
-                        "y": height - Theming.bulgeSizeSm,
+                        "y": height - root.frameThickness - Theming.bulgeSizeSm + 1,
                         "size": Theming.bulgeSizeSm,
                         "corner": MatusConcavedRect.CornerEnum.BottomLeft
                     }
@@ -242,7 +242,7 @@ Item {
                 fillets: !root.isBottom ? [
                     {
                         "x": width - connectedIsolatedBarBg.hugRadius,
-                        "y": root.topThickness - 1,
+                        "y": root.frameThickness - 1,
                         "size": connectedIsolatedBarBg.hugRadius,
                         "corner": MatusConcavedRect.CornerEnum.TopLeft
                     },
@@ -255,7 +255,7 @@ Item {
                 ] : [
                     {
                         "x": width - connectedIsolatedBarBg.hugRadius,
-                        "y": height - connectedIsolatedBarBg.hugRadius,
+                        "y": height - root.frameThickness - connectedIsolatedBarBg.hugRadius + 1,
                         "size": connectedIsolatedBarBg.hugRadius,
                         "corner": MatusConcavedRect.CornerEnum.BottomLeft
                     },
@@ -300,26 +300,26 @@ Item {
                 fillets: !root.isBottom ? [
                     {
                         "x": 0,
-                        "y": root.topThickness - 1,
+                        "y": root.frameThickness - 1,
                         "size": connectedIsolatedBarBg.hugRadius,
                         "corner": MatusConcavedRect.CornerEnum.TopRight
                     },
                     {
                         "x": width - connectedIsolatedBarBg.hugRadius,
-                        "y": root.topThickness - 1,
+                        "y": root.frameThickness - 1,
                         "size": connectedIsolatedBarBg.hugRadius,
                         "corner": MatusConcavedRect.CornerEnum.TopLeft
                     }
                 ] : [
                     {
                         "x": 0,
-                        "y": height - connectedIsolatedBarBg.hugRadius,
+                        "y": height - root.frameThickness - connectedIsolatedBarBg.hugRadius + 1,
                         "size": connectedIsolatedBarBg.hugRadius,
                         "corner": MatusConcavedRect.CornerEnum.BottomRight
                     },
                     {
                         "x": width - connectedIsolatedBarBg.hugRadius,
-                        "y": height - connectedIsolatedBarBg.hugRadius,
+                        "y": height - root.frameThickness - connectedIsolatedBarBg.hugRadius + 1,
                         "size": connectedIsolatedBarBg.hugRadius,
                         "corner": MatusConcavedRect.CornerEnum.BottomLeft
                     }
@@ -359,7 +359,7 @@ Item {
                 fillets: !root.isBottom ? [
                     {
                         "x": 0,
-                        "y": root.topThickness - 1,
+                        "y": root.frameThickness - 1,
                         "size": connectedIsolatedBarBg.hugRadius,
                         "corner": MatusConcavedRect.CornerEnum.TopRight
                     },
@@ -372,7 +372,7 @@ Item {
                 ] : [
                     {
                         "x": 0,
-                        "y": height - connectedIsolatedBarBg.hugRadius,
+                        "y": height - root.frameThickness - connectedIsolatedBarBg.hugRadius + 1,
                         "size": connectedIsolatedBarBg.hugRadius,
                         "corner": MatusConcavedRect.CornerEnum.BottomRight
                     },

@@ -192,7 +192,7 @@ Item {
             bar: root.bar
             targetScreen: root.targetScreen
             frameRingVisible: root.frameRingVisible
-            topThickness: root.topThickness
+            frameThickness: root.isBottom ? root.bottomThickness : root.topThickness
         }
 
         // === 3. Drawer Background ===

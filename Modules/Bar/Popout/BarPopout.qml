@@ -56,12 +56,12 @@ Item {
     readonly property bool isDockedLeft: isHugging && isConnected && (isAnchored ? (popoutHost.x <= (bar ? bar.frameInset : 0) - shadowMargin + 1) : effectiveAnchorSection === "left")
     readonly property bool isDockedRight: isHugging && isConnected && (isAnchored ? (bar && bar.screen && popoutHost.x >= bar.screen.width - bar.frameInset - shadowMargin - popupWidth - roundedCornerRadius - 1) : effectiveAnchorSection === "right")
 
-    readonly property bool isRight: !isDockedLeft && (isDockedRight || (!isAnchored && effectiveAnchorSection === "right"))
-    readonly property bool isLeft: isDockedLeft || (!isAnchored && effectiveAnchorSection === "left")
+    readonly property bool isRight: isHugging && !isDockedLeft && (isDockedRight || (!isAnchored && effectiveAnchorSection === "right"))
+    readonly property bool isLeft: isHugging && (isDockedLeft || (!isAnchored && effectiveAnchorSection === "left"))
     readonly property bool isMiddle: !isLeft && !isRight
     readonly property bool isConnected: connectedMode && !(bar && (bar.isFloatIsolated || bar.isConnectedIsolated || bar.isIsland))
     readonly property int roundedCornerRadius: Theming.bulgeSize
-    readonly property bool doubleRoundedCorners: root.isConnected && !root.isLeft && !root.isRight && (root.isMiddle || (bar && !bar.isHugging))
+    readonly property bool doubleRoundedCorners: root.isConnected && (!root.isHugging || (!root.isLeft && !root.isRight))
     readonly property int connectionPadding: isConnected ? (doubleRoundedCorners ? root.roundedCornerRadius * 2 : root.roundedCornerRadius) : 0
     readonly property bool hasBottomCorner: isHugging && isConnected && (isRight || isLeft)
     readonly property int bottomCornerSize: hasBottomCorner ? roundedCornerRadius : 0
