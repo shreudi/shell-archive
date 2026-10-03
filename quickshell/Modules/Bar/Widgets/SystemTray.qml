@@ -35,11 +35,10 @@ Item {
 
     // --- Layout & Geometry ---
     readonly property real s: Theming.paddingMultiplier
-    readonly property int padH: Math.round(Theming.spacingMd * s)
+    readonly property int padH: Math.round(4 * Theming.paddingMultiplier)
     // Tighter pill padding in compact mode (both arrow and items sides).
     readonly property int compactPad: Math.round(padH * 0.5)
-    readonly property int padV: Math.round(Theming.spacingSm * s)
-    readonly property int itemSpacing: Math.round(Theming.spacingSm * s)
+    readonly property int itemSpacing: Math.round(Theming.spacingXs * s)
     // Width of the tray items row alone (without pill padding or arrow)
     readonly property real itemsWidth: SystemTray.items.values.length === 0 ? 0 : SystemTray.items.values.length * (Theming.barPillHeight + itemSpacing) - itemSpacing
     readonly property real targetWidth: {
