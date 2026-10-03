@@ -8,15 +8,15 @@ Matushell is a custom Quickshell-based desktop shell for Hyprland. The core arch
 
 Work through these three steps on every task:
 
-1. **Load the relevant skill** (`.pi/skills/<name>/SKILL.md`) — see the Skills table below.
-2. **Read the relevant `docs/` files** — always `docs/constraints/performance.md` and `docs/constraints/gotchas.md`, plus any doc whose domain you touch (see the Local docs table below).
+1. **Load the relevant skill** (`.agents/skills/<name>/SKILL.md`) — see the Skills table below.
+2. **Read the relevant `.agents/docs/` files** — always `.agents/docs/constraints/performance.md` and `.agents/docs/constraints/gotchas.md`, plus any doc whose domain you touch (see the Local docs table below).
 3. **Research external references** via `opensrc` when unsure about Quickshell APIs or how other shells solved the problem — see the Research section below.
 
 Do not guess the architecture, visual tokens, or motion system. Everything is documented — read first, then write.
 
 ### Skills
 
-Agent skills (`.pi/skills/`) provide specialized workflows. Load the relevant skill before starting a task:
+Agent skills (`.agents/skills/`) provide specialized workflows. Load the relevant skill before starting a task:
 
 | Skill                  | When to load                                                                                                                                                                                  |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -24,37 +24,38 @@ Agent skills (`.pi/skills/`) provide specialized workflows. Load the relevant sk
 | `frontend-design`      | Creating new UI components, choosing design tokens & multipliers, Material 3 Expressive aesthetics (ii-p3drovfx, end4-pC, Caelestia), component catalog reuse, M3 motion ladder              |
 | `backend-dev`          | Developing or refactoring Go daemon subsystems in `backend/`, Unix socket IPC (`matus.sock`), DankMaterialShell/dankgo Wayland proto patterns, POSIX shm screencopy, process supervision    |
 | `code-review`          | Reviewing code quality against Qt conventions, no `_` prefixes, token multipliers, strict 8ms performance budget, Wayland gotchas, bar widget chrome rules, and Go backend standards         |
-| `docs-writer`          | Solved a non-obvious problem, discovered a reusable pattern, or made a design decision worth capturing for future reference in `docs/` (with Agent Navigation Cards)                        |
+| `docs-writer`          | Solved a non-obvious problem, discovered a reusable pattern, or made a design decision worth capturing for future reference in `.agents/docs/` (with Agent Navigation Cards)                        |
 | `refactor-readability` | Writing or refactoring QML code — naming, comment style, section ordering, separation of concerns. Its rules are **authoritative** for new and refactored code (see Code write styling below) |
 | `prime`                | Initializing context for a new agent session by reviewing codebase structure, master docs index, backend architecture, and core constraints                                                  |
 
 ### Local docs
 
-`docs/` encodes the author's design decisions and findings specific to Matushell — they explain _why_ things are done a certain way. These are NOT suggestions. Read the relevant doc before modifying any code it covers; never remove inline comments (`//`) that carry this rationale unless the code is actually changed with user approval.
+`.agents/docs/` encodes the author's design decisions and findings specific to Matushell — they explain _why_ things are done a certain way. These are NOT suggestions. Read the relevant doc before modifying any code it covers; never remove inline comments (`//`) that carry this rationale unless the code is actually changed with user approval.
 
 | Doc                                         | Read before                                                                                                                                               |
 | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs/constraints/performance.md`           | **ALWAYS (mandatory for every task)**: 8ms frame budget, GPU layer/FBO rules, single-FBO `ClippingRectangle`, timer throttling, JSON parsing, process costs |
-| `docs/constraints/gotchas.md`               | **ALWAYS (mandatory for every task)**: Critical Wayland, Qt Scene Graph, FBO shadow trapping, `activePopups` lifecycle, seat grabs, and idle gotchas      |
-| `docs/backend/architecture.md`              | Modifying or adding Go daemon subsystems, process supervisor lifecycle, or native Wayland (`dankgo` / `wlr-screencopy`) integrations                      |
-| `docs/backend/ipc-protocol.md`              | Adding or changing daemon IPC JSON actions, outbound events, parameter schemas, or socket message framing                                                 |
-| `docs/backend/cli-reference.md`             | Modifying CLI commands, flags, environment variables, or Quickshell IPC forwarding                                                                        |
-| `docs/architecture/unified-shell.md`        | Modifying the unified shell surface, z-stack, input mask, overlays hosting, popout render contract, or reservation windows                                |
-| `docs/architecture/bar-panels.md`           | Modifying status bar layout, widget engine, grouping chrome (`MatusBarGroup`/`MatusBarChrome`), or auto-hide                                              |
-| `docs/architecture/bar-popouts.md`          | Modifying or adding bar popouts (Control Center, Dashboard, Media, Tray), two-part render contract, or anchoring math                                     |
-| `docs/architecture/drawers.md`              | Modifying Dock, app launcher, launcher views, taskbar tracking (`MatusTaskbarService`), command registry, or drawer morph transitions                     |
-| `docs/architecture/settings-hub.md`         | Modifying Settings Hub window, page/component registries, subpages navigation, or settings rows                                                           |
-| `docs/architecture/capture-and-overlays.md` | Modifying Screen Snipper, Screen Recorder, Loupe Color Picker, Lockscreen (`WlSessionLock`), Polkit agent, or centered modals                             |
-| `docs/architecture/system-services.md`      | Adding or refactoring background services, process execution, hardware integrations, or the OSD split architecture (section 3)                            |
-| `docs/architecture/ipc-and-cli.md`          | Adding or modifying Quickshell IPC handlers (`Modules/Ipc/`) callable via `matus shell`                                                                   |
-| `docs/architecture/background-widgets.md`   | Modifying desktop canvas widgets (`bgwidgets`), imperative drag/snap protocol, clocks, weather, or background visualiser                                  |
-| `docs/architecture/startup-and-boot.md`     | Modifying startup readiness gate (`shellReady`), opacity/visible gating, or service boot anchoring (`MatusStartService`)                                  |
-| `docs/architecture/imports-and-vfs.md`      | Adding new modules/directories, fixing "module not installed" errors, or understanding how Quickshell's scanner resolves imports                          |
-| `docs/ui/design-tokens.md`                  | Creating any new UI, altering spacing/padding/radius/colors, or editing theme configuration                                                               |
-| `docs/ui/colours-hierarchy.md`              | Choosing surface colors — the Caelestia-aligned tonal hierarchy (which tier a surface belongs to)                                                         |
-| `docs/ui/components.md`                     | Using or modifying existing shared elements (text/icon primitives, buttons, sliders, confirm popup, details host)                                        |
-| `docs/ui/font-rendering.md`                 | Adding text or icon elements, choosing weights/axes, or handling scaled/animated text (Native vs Qt rendering)                                          |
-| `docs/ui/motion-and-shapes.md`              | Adding visual transitions, height animations, swipe buffers, or edge curves                                                                               |
+| `.agents/docs/constraints/performance.md`           | **ALWAYS (mandatory for every task)**: 8ms frame budget, GPU layer/FBO rules, single-FBO `ClippingRectangle`, timer throttling, JSON parsing, process costs |
+| `.agents/docs/constraints/gotchas.md`               | **ALWAYS (mandatory for every task)**: Critical Wayland, Qt Scene Graph, FBO shadow trapping, `activePopups` lifecycle, seat grabs, and idle gotchas      |
+| `.agents/docs/backend/architecture.md`              | Modifying or adding Go daemon subsystems, process supervisor lifecycle, or native Wayland (`dankgo` / `wlr-screencopy`) integrations                      |
+| `.agents/docs/backend/ipc-protocol.md`              | Adding or changing daemon IPC JSON actions, outbound events, parameter schemas, or socket message framing                                                 |
+| `.agents/docs/backend/cli-reference.md`             | Modifying CLI commands, flags, environment variables, or Quickshell IPC forwarding                                                                        |
+| `.agents/docs/architecture/unified-shell.md`        | Modifying the unified shell surface, z-stack, input mask, overlays hosting, popout render contract, or reservation windows                                |
+| `.agents/docs/architecture/bar-panels.md`           | Modifying status bar layout, widget engine, grouping chrome (`MatusBarGroup`/`MatusBarChrome`), or auto-hide                                              |
+| `.agents/docs/architecture/bar-popouts.md`          | Modifying or adding bar popouts (Control Center, Dashboard, Media, Tray), two-part render contract, or anchoring math                                     |
+| `.agents/docs/architecture/drawers.md`              | Modifying Dock, app launcher, launcher views, taskbar tracking (`MatusTaskbarService`), command registry, or drawer morph transitions                     |
+| `.agents/docs/architecture/settings-hub.md`         | Modifying Settings Hub window, page/component registries, subpages navigation, or settings rows                                                           |
+| `.agents/docs/architecture/capture-and-overlays.md` | Modifying Screen Snipper, Screen Recorder, Loupe Color Picker, Lockscreen (`WlSessionLock`), Polkit agent, or centered modals                             |
+| `.agents/docs/architecture/system-services.md`      | Adding or refactoring background services, process execution, hardware integrations, or the OSD split architecture (section 3)                            |
+| `.agents/docs/architecture/ipc-and-cli.md`          | Adding or modifying Quickshell IPC handlers (`quickshell/Modules/Ipc/`) callable via `matus shell`                                                                   |
+| `.agents/docs/architecture/background-widgets.md`   | Modifying desktop canvas widgets (`bgwidgets`), imperative drag/snap protocol, clocks, weather, or background visualiser                                  |
+| `.agents/docs/architecture/startup-and-boot.md`     | Modifying startup readiness gate (`shellReady`), opacity/visible gating, or service boot anchoring (`MatusStartService`)                                  |
+| `.agents/docs/architecture/imports-and-vfs.md`      | Adding new modules/directories, fixing "module not installed" errors, or understanding how Quickshell's scanner resolves imports                          |
+| `.agents/docs/ui/design-tokens.md`                  | Creating any new UI, altering spacing/padding/radius/colors, or editing theme configuration                                                               |
+| `.agents/docs/ui/colours-hierarchy.md`              | Choosing surface colors — the Caelestia-aligned tonal hierarchy (which tier a surface belongs to)                                                         |
+| `.agents/docs/ui/components.md`                     | Using or modifying existing shared elements (text/icon primitives, buttons, sliders, confirm popup, details host)                                        |
+| `.agents/docs/ui/font-rendering.md`                 | Adding text or icon elements, choosing weights/axes, or handling scaled/animated text (Native vs Qt rendering)                                          |
+| `.agents/docs/ui/motion-and-shapes.md`              | Adding visual transitions, height animations, swipe buffers, or edge curves                                                                               |
+| `.agents/docs/ui/advanced-masking.md`               | Fixing seams/white-fringing on layered transparent surfaces, or using MultiEffect shadow-flatten / hole-cut masking                                       |
 
 ### Research & reference
 
@@ -94,7 +95,7 @@ Rules:
 ### Core principles
 
 - **Composability over complexity**: Build small, focused pieces that compose at higher levels. Avoid monolithic components that do too much.
-- **MatusText for text, MatusIcon for icons**: Every UI label uses `MatusText` (`Components/Visual/MatusText.qml`) — never a bare `Text`. Every Material Symbols glyph uses `MatusIcon` — never bare text with `fontFamilyIcon`. Intentional bare-`Text` survivors (Titan One display fonts, TextArea font-passthrough placeholders) carry a `// matus-text-keep: <reason>` marker. See `docs/ui/components.md` §6.0 and `docs/ui/font-rendering.md`.
+- **MatusText for text, MatusIcon for icons**: Every UI label uses `MatusText` (`quickshell/Components/Visual/MatusText.qml`) — never a bare `Text`. Every Material Symbols glyph uses `MatusIcon` — never bare text with `fontFamilyIcon`. Intentional bare-`Text` survivors (Titan One display fonts, TextArea font-passthrough placeholders) carry a `// matus-text-keep: <reason>` marker. See `.agents/docs/ui/components.md` §6.0 and `.agents/docs/ui/font-rendering.md`.
 - **Consistent patterns**: Follow existing conventions for naming, structure, animation, and data flow. When a pattern exists, use it — don't reinvent.
 - **Hardcoded over token-soup**: Use a hardcoded base value times a scaling multiplier (e.g. `40 * Theming.paddingMultiplier`) — easier to read than tokens multiplied and added together. Use `Theming.*`/`MatusMotion.*` tokens when it genuinely makes sense (colors, durations, curves); never hardcode a value without applying the relevant scaling multiplier.
 
@@ -105,116 +106,122 @@ Matushell/
 ├── backend/            # Go backend daemon & CLI (matus) — $XDG_RUNTIME_DIR/matus.sock IPC & metrics (see "Go backend" section)
 │   ├── cmd/matus/          # Entry point (run, shell, version, help)
 │   └── internal/           # Daemon subsystems (server, supervisor, metrics, etc.)
-├── Core/               # Global singletons (Theming, MatusConfig, MatusMotion, MatusState, MatusLogger, MatusDebounce, MatusOverlays, MatusTime) — qs.Core
-├── Services/           # System service singletons (Audio, Network, Polkit, Daemon, etc.) + MatusStartService boot anchor — qs.Services
-├── Components/         # Shared reusable UI building blocks — qs.Components.* (per-subfolder modules)
-│   ├── Animations/           # Entrance animation presets (unprefixed) + MatusAnim/MatusColorAnim primitives
-│   │   ├── PopAnim                # Opacity fade + scale settle pop-in
-│   │   ├── SlideAnim              # Opacity fade + Translate slide-in
-│   │   ├── ShapeSettleAnim        # Long expressive shape scale + rotate settle
-│   │   ├── FadeAnim               # Opacity-only fade-in
-│   │   └── RevealAnim             # Trigger-driven fade + slide reveal (auto replay on flip)
-│   ├── Buttons/              # Clickable primitives
-│   │   ├── MatusButton           # Icon + text button with active state
-│   │   ├── MatusIconButton       # Icon-only button
-│   │   ├── MatusResetButton      # Reset-to-default button
-│   │   ├── MatusConnectedButton  # M3 connected segmented button group
-│   │   ├── MatusSplitButton      # M3 split button (action half + flyout menu half)
-│   │   └── MatusToggleSwitch     # Animated toggle switch
-│   ├── Inputs/               # StyledTextInput — styled text input with border-on-focus
-│   ├── Sliders/              # Slider primitives
-│   │   ├── MatusSlider           # M3 Android-style slider primitive
-│   │   └── MatusWaveSlider       # Wave-shaped media player seek bar
-│   ├── Rows/                 # Row-layout primitives + settings rows
-│   │   ├── MatusRowLayout        # Shared icon-circle + title/subtitle + right-slot row primitive
-│   │   ├── MatusConnectedRow     # Clickable connected card row button (base of toggle/stepper/text-input rows)
-│   │   ├── MatusSliderRow        # Hub settings row: label + slider + reset (connected-group style)
-│   │   ├── MatusToggleRow        # Connected card row with a toggle switch
-│   │   ├── MatusStepperRow       # Connected card row with a value stepper
-│   │   └── MatusTextInputRow     # Settings row with styled text input + reset button
-│   ├── Overlays/             # Overlay hosts & animators
-│   │   ├── MatusCenteredModal    # Own-PanelWindow centered modal (confirm popup, power menu)
-│   │   ├── MatusConfirmPopup     # Unified, highly configurable modal dialog (lazy body, destroyed after close)
-│   │   ├── MatusDestroyableLoader # Loader with toggle/pending/timer pattern + retainOnClose modes
-│   │   ├── MatusDetailHost       # Warm detail viewport host (warm loader, flushes on holder close)
-│   │   └── MatusFloatingWindow   # Styled xdg toplevel window (Hub) with focus-restore handling
-│   ├── Shapes/              # M3 Expressive shape library
-│   │   ├── MaterialShape         # Wrapper exposing 35 shape presets (M3Shapes plugin, AUR qt6-m3shapes-git)
-│   │   ├── MaterialStateCookie   # State morphing cookie shape
-│   │   ├── MaterialLoadingIndicator # Morphing M3 shape loading
-│   │   └── MaterialWatermark     # Decorative empty-state shape cluster
-│   └── Visual/               # Decorators & indicators
-│       ├── MatusCircularProgress   # M3-style circular progress indicator
-│       ├── MatusConcavedRect       # Single-silhouette concaved card (ClippingRectangle body + RoundCorner fillets)
-│       ├── MatusDivider            # Thin visual divider line
-│       ├── MatusIcon               # Material Symbols icon text with variable-font axes
-│       ├── MatusLoadingIndicator   # Indeterminate M3 disjoint linear loading
-│       ├── MatusProgressIndicator  # Determinate M3 linear progress (gap + stop dot)
-│       ├── MatusRipple             # Shared ripple overlay component
-│       ├── MatusSlotRipple         # Bar-widget slot ripple (seam-aware corners)
-│       ├── MatusMaskedImage        # Image clipped to a rounded shape (native ClippingRectangle + fallback icon)
-│       ├── MatusScrollBar          # Styled scrollbar
-│       ├── MatusSpinner            # Rotating sync-icon spinner for loading/scanning states
-│       ├── MatusText               # Standard text primitive (variable-axis weights, axes override) — use for ALL text
-│       └── RoundCorner             # Quarter-circle corner decorator for panels
-├── docs/               # Best practices and implementation patterns
-├── Shaders/            # GLSL fragment shaders (compiled to .qsb)
-├── Modules/
-│   ├── Background/     # Background surfaces (bottom layers, separate windows)
-│   │   ├── Wallpaper/          # Wallpaper manager (Wallpaper host + WallpaperContent)
-│   │   └── BackgroundWidgets/  # BackgroundWidgets canvas (host + Components/ + Visualiser/ + Clock/)
-│   ├── Bar/            # Status bar
-│   │   ├── BarContent.qml      # Bar host: widgets, sections, auto-hide (z2 in unified shell)
-│   │   ├── BarAutoHideEvents.qml # Hyprland event handlers for the bar (smart auto-hide debounce)
-│   │   ├── BarBackground.qml   # All bar-mode backgrounds (float/waterdrop/hugging), rendered inside ShellBackgrounds
-│   │   ├── Components/         # Bar widget shells (MatusBarChrome, MatusBarGroup, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, MatusBarColorAnimation)
-│   │   ├── Modal/              # Centered-modal panels (PowerMenu: hold-to-confirm power options)
-│   │   ├── Popout/             # Bar popout system
-│   │   │   ├── BarPopout.qml           # Popout host: content part of bar-widget panels (z3 in unified shell)
-│   │   │   ├── BarPopoutBackground.qml # Connected-mode background of the active popout (rendered inside ShellBackgrounds)
-│   │   │   ├── ControlCenter/  # Control center (ControlRow/SliderRow rows, detail rows + detail panels)
-│   │   │   ├── MediaPlayer/    # Media player controller and lyrics viewer
-│   │   │   ├── Notifications/  # Notification toasts (own popup window) + notification panel
-│   │   │   ├── PowerProfile/   # CPU governor and power profiles manager
-│   │   │   ├── SystemMonitor/  # Resource monitor popout (liquid + ring metric cards)
-│   │   │   └── SystemTray/     # System tray popup
-│   │   └── Widgets/            # Bar-specific widgets (Clock, Date, Workspaces, etc.)
-│   ├── Drawers/        # Dock + launcher drawer
-│   │   ├── DrawersContent.qml  # Drawer host: reveal geometry + hitboxes (z4 in unified shell)
-│   │   ├── DrawerBackground.qml # Drawer background shape, rendered inside ShellBackgrounds
-│   │   └── Widgets/            # Drawer widgets (each is a self-contained content module)
-│   │       ├── Dock/                # Dock widget (app pins, running apps, reveal logic)
-│   │       └── Launcher/            # Launcher widget (app search + commands)
-│   │           ├── Components/      # Launcher sub-components (LauncherList)
-│   │           └── Views/           # Dedicated view modes (App, Calculator, Clipboard, Emojis)
-│   ├── Hub/            # Settings hub (regular xdg toplevel window; Pages/<Page>/{Home + Subpages/} + Components/)
-│   ├── Lockscreen/     # Lock screen (WlSessionLock + PAM authentication)
-│   ├── Osd/            # On-screen display (volume, brightness)
-│   │   └── Components/     # OSD content cards (OsdProgress, OsdText)
-│   ├── Polkit/         # Polkit authentication dialog (wraps Quickshell PolkitAgent)
-│   ├── ScreenCorners/  # Screen corner rounding overlay (laptop bezel simulation)
-│   ├── AreaPicker/     # Area selection & capture tools
-│   │   ├── Common/         # Shared area selection overlay, mode picker, and visual indicators
-│   │   ├── ScreenSnip/     # Screen snipper (freeze-frame region/window/fullscreen picker + preview thumbnail)
-│   │   └── ScreenRecorder/ # Screen recorder (live region/window/fullscreen picker + gpu-screen-recorder)
-│   └── UnifiedShell/   # Single matushell:shell surface (caelestia-style: one window, everything else is an Item)
-│       ├── UnifiedShell.qml       # Thin entry: Variants over screens → ShellWindow
-│       ├── ShellWindow.qml        # The ONE PanelWindow (namespace/layer/focus/mask + z-stack)
-│       ├── ShellMask.qml          # Input Region tree over bar/drawers hitboxes
-│       ├── ShellBackgrounds.qml   # Frame ring + hosts BarBackground/DrawerBackground/BarPopoutBackground (one blur layer)
-│       ├── ShellOverlays.qml      # Hosted overlay panels (CC, notifications, media, tray, power menu, Hub)
-│       ├── ShellShortcuts.qml     # All global shortcuts
-│       └── ReservationWindows.qml # Invisible edge-space reservation windows
+├── quickshell/         # Shell surface — entry shell.qml, qs.* import root
+│   ├── assets/               # Fonts, wallpapers, emoji DB (referenced via relative QML paths)
+│   ├── Core/                 # Global singletons (Theming, MatusConfig, MatusMotion, MatusState, MatusLogger, MatusDebounce, MatusOverlays, MatusTime) — qs.Core
+│   ├── Services/             # System service singletons (Audio, Network, Polkit, Daemon, etc.) + MatusStartService boot anchor — qs.Services
+│   ├── Components/           # Shared reusable UI building blocks — qs.Components.* (per-subfolder modules)
+│   │   ├── Animations/           # Entrance animation presets (unprefixed) + MatusAnim/MatusColorAnim primitives
+│   │   │   ├── PopAnim                # Opacity fade + scale settle pop-in
+│   │   │   ├── SlideAnim              # Opacity fade + Translate slide-in
+│   │   │   ├── ShapeSettleAnim        # Long expressive shape scale + rotate settle
+│   │   │   ├── FadeAnim               # Opacity-only fade-in
+│   │   │   └── RevealAnim             # Trigger-driven fade + slide reveal (auto replay on flip)
+│   │   ├── Buttons/              # Clickable primitives
+│   │   │   ├── MatusButton           # Icon + text button with active state
+│   │   │   ├── MatusIconButton       # Icon-only button
+│   │   │   ├── MatusResetButton      # Reset-to-default button
+│   │   │   ├── MatusConnectedButton  # M3 connected segmented button group
+│   │   │   ├── MatusSplitButton      # M3 split button (action half + flyout menu half)
+│   │   │   └── MatusToggleSwitch     # Animated toggle switch
+│   │   ├── Inputs/               # StyledTextInput — styled text input with border-on-focus
+│   │   ├── Sliders/              # Slider primitives
+│   │   │   ├── MatusSlider           # M3 Android-style slider primitive
+│   │   │   └── MatusWaveSlider       # Wave-shaped media player seek bar
+│   │   ├── Rows/                 # Row-layout primitives + settings rows
+│   │   │   ├── MatusRowLayout        # Shared icon-circle + title/subtitle + right-slot row primitive
+│   │   │   ├── MatusConnectedRow     # Clickable connected card row button (base of toggle/stepper/text-input rows)
+│   │   │   ├── MatusSliderRow        # Hub settings row: label + slider + reset (connected-group style)
+│   │   │   ├── MatusToggleRow        # Connected card row with a toggle switch
+│   │   │   ├── MatusStepperRow       # Connected card row with a value stepper
+│   │   │   └── MatusTextInputRow     # Settings row with styled text input + reset button
+│   │   ├── Overlays/             # Overlay hosts & animators
+│   │   │   ├── MatusCenteredModal    # Own-PanelWindow centered modal (confirm popup, power menu)
+│   │   │   ├── MatusConfirmPopup     # Unified, highly configurable modal dialog (lazy body, destroyed after close)
+│   │   │   ├── MatusDestroyableLoader # Loader with toggle/pending/timer pattern + retainOnClose modes
+│   │   │   ├── MatusDetailHost       # Warm detail viewport host (warm loader, flushes on holder close)
+│   │   │   └── MatusFloatingWindow   # Styled xdg toplevel window (Hub) with focus-restore handling
+│   │   ├── Shapes/              # M3 Expressive shape library
+│   │   │   ├── MaterialShape         # Wrapper exposing 35 shape presets (M3Shapes plugin, AUR qt6-m3shapes-git)
+│   │   │   ├── MaterialStateCookie   # State morphing cookie shape
+│   │   │   ├── MaterialLoadingIndicator # Morphing M3 shape loading
+│   │   │   └── MaterialWatermark     # Decorative empty-state shape cluster
+│   │   └── Visual/               # Decorators & indicators
+│   │       ├── MatusCircularProgress   # M3-style circular progress indicator
+│   │       ├── MatusConcavedRect       # Single-silhouette concaved card (ClippingRectangle body + RoundCorner fillets)
+│   │       ├── MatusDivider            # Thin visual divider line
+│   │       ├── MatusIcon               # Material Symbols icon text with variable-font axes
+│   │       ├── MatusLoadingIndicator   # Indeterminate M3 disjoint linear loading
+│   │       ├── MatusProgressIndicator  # Determinate M3 linear progress (gap + stop dot)
+│   │       ├── MatusRipple             # Shared ripple overlay component
+│   │       ├── MatusSlotRipple         # Bar-widget slot ripple (seam-aware corners)
+│   │       ├── MatusMaskedImage        # Image clipped to a rounded shape (native ClippingRectangle + fallback icon)
+│   │       ├── MatusScrollBar          # Styled scrollbar
+│   │       ├── MatusSpinner            # Rotating sync-icon spinner for loading/scanning states
+│   │       ├── MatusText               # Standard text primitive (variable-axis weights, axes override) — use for ALL text
+│   │       └── RoundCorner             # Quarter-circle corner decorator for panels
+│   ├── Shaders/              # GLSL fragment shaders (compiled to .qsb)
+│   ├── Modules/
+│   │   ├── Background/       # Background surfaces (bottom layers, separate windows)
+│   │   │   ├── Wallpaper/          # Wallpaper manager (Wallpaper host + WallpaperContent)
+│   │   │   └── BackgroundWidgets/  # BackgroundWidgets canvas (host + Components/ + Visualiser/ + Clock/)
+│   │   ├── Bar/              # Status bar
+│   │   │   ├── BarContent.qml      # Bar host: widgets, sections, auto-hide (z2 in unified shell)
+│   │   │   ├── BarAutoHideEvents.qml # Hyprland event handlers for the bar (smart auto-hide debounce)
+│   │   │   ├── BarBackground.qml   # All bar-mode backgrounds (float/waterdrop/hugging), rendered inside ShellBackgrounds
+│   │   │   ├── Components/         # Bar widget shells (MatusBarChrome, MatusBarGroup, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, MatusBarColorAnimation)
+│   │   │   ├── Modal/              # Centered-modal panels (PowerMenu: hold-to-confirm power options)
+│   │   │   ├── Popout/             # Bar popout system
+│   │   │   │   ├── BarPopout.qml           # Popout host: content part of bar-widget panels (z3 in unified shell)
+│   │   │   │   ├── BarPopoutBackground.qml # Connected-mode background of the active popout (rendered inside ShellBackgrounds)
+│   │   │   │   ├── ActiveWindow/   # Active window details popout
+│   │   │   │   ├── ControlCenter/  # Control center (ControlRow/SliderRow rows, detail rows + detail panels)
+│   │   │   │   ├── Dashboard/      # Dashboard popout (home, clock/timer, music, notes, weather views)
+│   │   │   │   ├── MediaPlayer/    # Media player controller and lyrics viewer
+│   │   │   │   ├── Notifications/  # Notification toasts (own popup window) + notification panel
+│   │   │   │   ├── PowerProfile/   # CPU governor and power profiles manager
+│   │   │   │   ├── SystemMonitor/  # Resource monitor popout (liquid + ring metric cards)
+│   │   │   │   └── SystemTray/     # System tray popup
+│   │   │   └── Widgets/            # Bar-specific widgets (Clock, Date, Workspaces, etc.)
+│   │   ├── Drawers/          # Dock + launcher drawer
+│   │   │   ├── DrawersContent.qml  # Drawer host: reveal geometry + hitboxes (z4 in unified shell)
+│   │   │   ├── DrawerBackground.qml # Drawer background shape, rendered inside ShellBackgrounds
+│   │   │   └── Widgets/            # Drawer widgets (each is a self-contained content module)
+│   │   │       ├── Dock/                # Dock widget (app pins, running apps, reveal logic)
+│   │   │       └── Launcher/            # Launcher widget (app search + commands)
+│   │   │           ├── Components/      # Launcher sub-components (LauncherList)
+│   │   │           └── Views/           # Dedicated view modes (App, Calculator, Clipboard, Emojis)
+│   │   ├── Hub/              # Settings hub (regular xdg toplevel window; Pages/<Page>/{Home + Subpages/} + Components/)
+│   │   ├── Lockscreen/       # Lock screen (WlSessionLock + PAM authentication)
+│   │   ├── Osd/              # On-screen display (volume, brightness)
+│   │   │   └── Components/         # OSD content cards (OsdProgress, OsdText)
+│   │   ├── Polkit/           # Polkit authentication dialog (wraps Quickshell PolkitAgent)
+│   │   ├── ScreenCorners/    # Screen corner rounding overlay (laptop bezel simulation)
+│   │   ├── AreaPicker/       # Area selection & capture tools
+│   │   │   ├── Common/         # Shared area selection overlay, mode picker, and visual indicators
+│   │   │   ├── ScreenSnip/     # Screen snipper (freeze-frame region/window/fullscreen picker + preview thumbnail)
+│   │   │   └── ScreenRecorder/ # Screen recorder (live region/window/fullscreen picker + gpu-screen-recorder)
+│   │   └── UnifiedShell/     # Single matushell:shell surface (caelestia-style: one window, everything else is an Item)
+│   │       ├── UnifiedShell.qml       # Thin entry: Variants over screens → ShellWindow
+│   │       ├── ShellWindow.qml        # The ONE PanelWindow (namespace/layer/focus/mask + z-stack)
+│   │       ├── ShellMask.qml          # Input Region tree over bar/drawers hitboxes
+│   │       ├── ShellBackgrounds.qml   # Frame ring + hosts BarBackground/DrawerBackground/BarPopoutBackground (one blur layer)
+│   │       ├── ShellOverlays.qml      # Hosted overlay panels (CC, notifications, media, tray, power menu, Hub)
+│   │       ├── ShellShortcuts.qml     # All global shortcuts
+│   │       └── ReservationWindows.qml # Invisible edge-space reservation windows
+│   └── shell.qml             # Entry point (run via `qs -p <repo>/quickshell/shell.qml`)
+├── .agents/            # Agent context (skills + project docs)
+│   ├── skills/         # Specialized agent workflows (SKILL.md per skill)
+│   └── docs/           # Best practices and implementation patterns
 ├── dots/               # Hyprland config snippets (keybinds for Matushell)
-├── scripts/            # Shell backend & dev scripts
-│   ├── internal/             # Shell runtime backend scripts (compile-shaders)
-│   └── dev/                  # Development & CI tooling (check, fix, qmlformat, qml-lint-conventions, test-shortcuts)
-└── shell.qml           # Entry point
+└── scripts/            # Shell backend & dev scripts
+    ├── internal/             # Shell runtime backend scripts (compile-shaders)
+    └── dev/                  # Development & CI tooling (check, fix, qmlformat, qml-lint-conventions, test-shortcuts)
 ```
 
 ### Go backend (`matus` daemon & CLI)
 
-The Go side lives entirely under `backend/` — entry point `cmd/matus/main.go`, subsystems in `internal/`. The daemon owns everything that must outlive or offload from the QML thread, and QML talks to it only via `Services/MatusDaemonService` (Unix socket, newline-delimited JSON).
+The Go side lives entirely under `backend/` — entry point `cmd/matus/main.go`, subsystems in `internal/`. The daemon owns everything that must outlive or offload from the QML thread, and QML talks to it only via `quickshell/Services/MatusDaemonService` (Unix socket, newline-delimited JSON).
 
 **CLI commands** (`matus <command>`): `run` (start daemon + supervise Quickshell; `-d` detach, `--no-qs` daemon-only), `kill`, `logs` (`-f` follow, `-o` previous session), `shell <target> <method>` (invoke QML IPC handlers directly from the CLI), `wallpaper`, `theme`, and toggles `dnd`/`gamemode`/`keepawake`/`cava` (`enable|disable|toggle|status`), `version`.
 
@@ -245,19 +252,19 @@ The Go side lives entirely under `backend/` — entry point `cmd/matus/main.go`,
 
 ### Architecture conventions
 
-- Name global types with `Matus` prefix (Components/, Services/). Module files use plain descriptive names (e.g. `ConnectivitySection`, `BluetoothDetail`).
+- Name global types with `Matus` prefix (quickshell/Components/, quickshell/Services/). Module files use plain descriptive names (e.g. `ConnectivitySection`, `BluetoothDetail`).
 - Components accept props and emit signals — they do not access services directly.
 - When a pattern repeats in 3+ places, extract it. See `code-structure` skill for the full four-tier component hierarchy and extraction decision flowchart.
-- Keep modules scoped to a single feature; compose them at higher levels. Prefer flat, shallow module structures over deep folder nesting (`Modules/Bar`, `Modules/Drawers` rather than `Modules/Foo/Bar/Baz`).
+- Keep modules scoped to a single feature; compose them at higher levels. Prefer flat, shallow module structures over deep folder nesting (`quickshell/Modules/Bar`, `quickshell/Modules/Drawers` rather than `quickshell/Modules/Foo/Bar/Baz`).
 - All `PanelWindow` instances must set `WlrLayershell.namespace: "matushell:<component>"` via `Quickshell.Wayland` (see Wayland namespaces below).
 - Import group order: QtQuick > Qt* > Quickshell > M3Shapes > qs.Core > qs.Services > qs.Components.* > qs.Modules.* > relative imports (`.js` files only). Within each group, less-nested modules come first (e.g. `qs.Modules.Bar` before `qs.Modules.Bar.Components`).
-- No `qmldir` files — Quickshell synthesizes module names from directory paths (`Core/` → `qs.Core`, `Components/Buttons/` → `qs.Components.Buttons`). Never create qmldir files; they break qmlls VFS resolution. All imports are absolute dotted `qs.*` paths; relative imports are only for `.js` files.
+- No `qmldir` files — Quickshell synthesizes module names from directory paths (`quickshell/Core/` → `qs.Core`, `quickshell/Components/Buttons/` → `qs.Components.Buttons`). Never create qmldir files; they break qmlls VFS resolution. All imports are absolute dotted `qs.*` paths; relative imports are only for `.js` files.
 - `.qmlls.ini` is gitignored and auto-generated by Quickshell on first run. It enables qmlls (VSCode QML language server) to resolve `qs.*` imports.
-- **Scanner anchor imports** — Quickshell's VFS scanner is import-driven (follows `import` statements, NOT Loader source strings or Repeater models). Directories loaded dynamically are invisible to the scanner and get no synthesized qmldir, causing "module not installed" errors at runtime. Fix: add an `import qs.Modules.X.Y as XY` to the parent file that loads them dynamically. The `as` alias is mandatory to prevent type name conflicts (e.g. `qs.Modules.Bar.Widgets` exports `MediaPlayer` which shadows `qs.Modules.Bar.Popout.MediaPlayer`). See `docs/architecture/imports-and-vfs.md` for full details.
+- **Scanner anchor imports** — Quickshell's VFS scanner is import-driven (follows `import` statements, NOT Loader source strings or Repeater models). Directories loaded dynamically are invisible to the scanner and get no synthesized qmldir, causing "module not installed" errors at runtime. Fix: add an `import qs.Modules.X.Y as XY` to the parent file that loads them dynamically. The `as` alias is mandatory to prevent type name conflicts (e.g. `qs.Modules.Bar.Widgets` exports `MediaPlayer` which shadows `qs.Modules.Bar.Popout.MediaPlayer`). See `.agents/docs/architecture/imports-and-vfs.md` for full details.
 
 ### Code write styling
 
-QML code MUST follow the `refactor-readability` skill (`.pi/skills/refactor-readability/SKILL.md`) — its rules are authoritative for new and refactored code:
+QML code MUST follow the `refactor-readability` skill (`.agents/skills/refactor-readability/SKILL.md`) — its rules are authoritative for new and refactored code:
 
 - **Separation of concerns**: Layout components focus purely on layout and presentation — keep logic out of them. Do not inline popup/overlay instantiations, their toggle connections, complex input masks, or `GlobalShortcut`/event bindings inside layout files. Centralize each concern in a dedicated sibling file (e.g. a `<Module>Overlays`, `<Module>Shortcuts`, or `<Module>Mask` file) — pick the split that matches the module's shape.
 - **No underscore prefix**: NEVER prefix properties or functions with `_`, public or private. Distinguish private vs public API through grouping and comments (`// --- Local State ---`), not naming conventions.
@@ -270,32 +277,32 @@ QML code MUST follow the `refactor-readability` skill (`.pi/skills/refactor-read
 
 ### Design tokens
 
-Visual properties use tokens from `Core/Theming.qml` or hardcoded base values scaled by the relevant `Theming.*Multiplier` — never raw unscaled values. See `frontend-design` skill and `docs/ui/design-tokens.md` / `docs/ui/colours-hierarchy.md` for the complete reference.
+Visual properties use tokens from `quickshell/Core/Theming.qml` or hardcoded base values scaled by the relevant `Theming.*Multiplier` — never raw unscaled values. See `frontend-design` skill and `.agents/docs/ui/design-tokens.md` / `.agents/docs/ui/colours-hierarchy.md` for the complete reference.
 
-- **Adding tokens**: New tokens go in `Core/Theming.qml` with correct multiplier, documented in `docs/ui/design-tokens.md`
+- **Adding tokens**: New tokens go in `quickshell/Core/Theming.qml` with correct multiplier, documented in `.agents/docs/ui/design-tokens.md`
 - **Scale multipliers**: `fontMultiplier`, `paddingMultiplier`, `spacingMultiplier`, `radiusMultiplier` (all 0–10, default 5)
 - **Colors**: from `matugen`, not scaled. Use `Theming.withAlpha(color, opacity)` for transparency
 - **Specific values (preferred over token decomposition)**: When a dimension is highly context-specific (e.g., a row base of `50 * Theming.paddingMultiplier`, a detail viewport height like `228 * Theming.paddingMultiplier`), use a hardcoded base number multiplied by the relevant `Theming.*Multiplier` — do NOT decompose it into a sum of individual tokens. The multiplier must always be applied so the value still scales with the user's config.
 
 ### Motion & animation (Material 3)
 
-Animations speak M3 motion language — spatial (position/size, may overshoot in the Expressive scheme) vs effects (opacity/color/blur, never overshoot), standard vs emphasized easing. Every animation must resolve to tokens from `Core/MatusMotion.qml` — never a raw millisecond value or an `Easing.*` type. Climb this ladder in order:
+Animations speak M3 motion language — spatial (position/size, may overshoot in the Expressive scheme) vs effects (opacity/color/blur, never overshoot), standard vs emphasized easing. Every animation must resolve to tokens from `quickshell/Core/MatusMotion.qml` — never a raw millisecond value or an `Easing.*` type. Climb this ladder in order:
 
-1. **Entrance presets** (`Components/Animations/`, always first choice): `PopAnim` (fade + scale settle), `SlideAnim` (fade + slide-in), `FadeAnim` (opacity only), `RevealAnim` (trigger-driven fade + slide, auto-replays on flip), `ShapeSettleAnim` (long expressive shape settle). If an entrance matches a preset, use it — don't rebuild it.
-2. **`MatusAnim`** (`Components/Animations/MatusAnim.qml`) for transitions that are individually different from the presets: a `NumberAnimation` with M3 preset `type:` (`Standard*`, `Emphasized*`, `FastSpatial`…`SlowEffects`) that maps to the right `MatusMotion` duration + curve pair. Pick the semantic preset, not arbitrary numbers.
+1. **Entrance presets** (`quickshell/Components/Animations/`, always first choice): `PopAnim` (fade + scale settle), `SlideAnim` (fade + slide-in), `FadeAnim` (opacity only), `RevealAnim` (trigger-driven fade + slide, auto-replays on flip), `ShapeSettleAnim` (long expressive shape settle). If an entrance matches a preset, use it — don't rebuild it.
+2. **`MatusAnim`** (`quickshell/Components/Animations/MatusAnim.qml`) for transitions that are individually different from the presets: a `NumberAnimation` with M3 preset `type:` (`Standard*`, `Emphasized*`, `FastSpatial`…`SlowEffects`) that maps to the right `MatusMotion` duration + curve pair. Pick the semantic preset, not arbitrary numbers.
 3. **`MatusColorAnim`** for animating colors.
 4. **Direct `MatusMotion.duration*`/`curve*` tokens** only when `MatusAnim`'s preset grid genuinely doesn't fit (e.g., chained/sequenced timelines). Use the semantic tokens (`durationFastSpatial`, `curveEmphasizedDecel`, …) over the raw ladder (`durationShort1`–`durationExtraLong4` + `curveStandard*`/`curveEmphasized*`).
 
-Curve signatures and duration tiers: `docs/ui/motion-and-shapes.md` and `docs/ui/design-tokens.md`.
+Curve signatures and duration tiers: `.agents/docs/ui/motion-and-shapes.md` and `.agents/docs/ui/design-tokens.md`.
 
 ### Lazy loading
 
-- Rarely accessed modules (Hub) use a `Loader` with `active: false`, a `pendingToggle` flag, and a short `Timer` (100ms) to handle the async lifecycle — see `Components/Overlays/MatusDestroyableLoader.qml` for the reference pattern.
+- Rarely accessed modules (Hub) use a `Loader` with `active: false`, a `pendingToggle` flag, and a short `Timer` (100ms) to handle the async lifecycle — see `quickshell/Components/Overlays/MatusDestroyableLoader.qml` for the reference pattern.
 - Notification toasts are preloaded asynchronously during idle frames at startup using Quickshell `LazyLoader` with `loading: true` (they must catch incoming events on boot). Frequently-toggled panels (ControlCenter, NotificationPanel, MediaPlayer, PowerProfile) use warm `MatusDestroyableLoader { retainOnClose: true }` — loaded on first toggle, retained on close, flushed on sleep/screen-off. The ControlCenter loader sets `asynchronous: true` (it is the known slow case) so incubation spreads across frames instead of blocking one.
 
 ### Service startup
 
-Services are `pragma Singleton` and only instantiated when first referenced. Boot-critical services (those whose hosting panels are destroy-on-close) are force-instantiated in one place — `Services/MatusStartService.qml` — referenced from `shell.qml`:
+Services are `pragma Singleton` and only instantiated when first referenced. Boot-critical services (those whose hosting panels are destroy-on-close) are force-instantiated in one place — `quickshell/Services/MatusStartService.qml` — referenced from `quickshell/shell.qml`:
 
 - **Daemon**: `MatusDaemonService` connects to the Go daemon Unix socket and dispatches broadcast metrics/events.
 - **Audio**: referenced by `Osd.qml` (always loaded — a `Connections { target: ... }` binding; JS-only references do NOT instantiate singletons)
@@ -303,7 +310,7 @@ Services are `pragma Singleton` and only instantiated when first referenced. Boo
 - **Network, Bluetooth, Mpris, Battery, PowerProfile, Idle, NightLight, Display, Face, System, Gpu, Wallpaper**: anchored by `MatusStartService.qml` (their panels — ControlCenter, MediaPlayer, PowerProfile, SystemMonitor — are warm/destroy-on-close, so they'd otherwise construct mid-open: Display's ddcutil detection chain and Face/System reads were visibly stalling CC's first open; Gpu also pre-warms its detection and history buffers before the monitor popout's first open).
 - **Alarm, Timer, Stopwatch, Pomodoro**: anchored by `MatusStartService.qml` — they must run with their Dashboard popout closed: alarms fire at boot without the clock view ever being opened, and running timers/stopwatch/pomodoro keep counting while it's closed (tabs rehydrate from service bindings on reopen). `MatusNetworkUsageService` is currently dormant (no UI consumer since the SystemMonitor revamp) and therefore NOT anchored.
 
-When adding a new service that needs to run at startup, add a reference to it in `Services/MatusStartService.qml`.
+When adding a new service that needs to run at startup, add a reference to it in `quickshell/Services/MatusStartService.qml`.
 
 ### Logging
 
@@ -314,7 +321,7 @@ When adding a new service that needs to run at startup, add a reference to it in
 
 ### Performance considerations
 
-The QML thread is single-threaded (~8ms frame budget). Full guidelines in **`docs/constraints/performance.md`** — covering `layer.enabled` usage, Process spawn costs, `FileView` vs Process, JS engine limitations, JSON.parse patterns, lazy loading, incremental model updates, and more. Read before adding new services, animations, or frequently-updating components.
+The QML thread is single-threaded (~8ms frame budget). Full guidelines in **`.agents/docs/constraints/performance.md`** — covering `layer.enabled` usage, Process spawn costs, `FileView` vs Process, JS engine limitations, JSON.parse patterns, lazy loading, incremental model updates, and more. Read before adding new services, animations, or frequently-updating components.
 
 ### Linting, formatting & build (root Makefile)
 
@@ -346,7 +353,7 @@ Everything goes through the root `Makefile` — never invoke `scripts/dev/*.sh` 
   - Shell-specific binds (matushell globals, gestures): `dots/hypr/shell/matus.lua` (loaded only when `current-shell == "matus"`)
   - Syntax: `hl.bind("<keyspec>", hl.dsp.global("matushell:<name>"))` or `hl.bind("<keyspec>", hl.dsp.exec_cmd("<cmd>"), { locked = true })`
 - When adding new GlobalShortcuts or OSD types: add the shortcut in the relevant module, add the keybind in the appropriate `.lua` file, and add a test case in `scripts/dev/test-shortcuts.sh`, but DO NOT RUN THEM LET USER MANUALLY RUN AND TEST AND NEVER RUN THIS YOURSELF.
-- OSD architecture uses a split approach — see `docs/architecture/system-services.md` section 3 for details:
+- OSD architecture uses a split approach — see `.agents/docs/architecture/system-services.md` section 3 for details:
   - **Audio**: XF86Audio Hyprland binds intentionally omitted (wireplumber handles natively, causes double-step). OSD reacts to Pipewire changes via `Connections` on `MatusAudioService`. PC users bind volume to non-XF86 keys (Super+up/down) via `GlobalShortcut`.
   - **Brightness**: GlobalShortcut-based (no double-fire issue on laptops). Both XF86 and fallback binds use GlobalShortcuts.
   - **CC sliders**: call `suppressOsd()` on the service before changing values to prevent redundant OSD when user is already interacting with a visible control.
@@ -371,7 +378,7 @@ All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLaye
 | Wallpaper                                                       | `matushell:wallpaper`                                             |
 | Background Widgets & Visualiser                                 | `matushell:bgwidgets`                                             |
 
-> Control Center, Media Player, Notification Panel, Power Profile, and System Tray are no longer separate `PanelWindow` surfaces — they render as `Item` children inside the unified `matushell:shell` surface via `BarPopout` (`Modules/Bar/Popout/`). Only `MatusCenteredModal` (Confirm popup, Power Menu) still creates its own `PanelWindow` and consumes a `windowNamespace`. Hub is a regular toplevel window matched by Hyprland window rules (class + title), not a layer surface.
+> Control Center, Media Player, Notification Panel, Power Profile, and System Tray are no longer separate `PanelWindow` surfaces — they render as `Item` children inside the unified `matushell:shell` surface via `BarPopout` (`quickshell/Modules/Bar/Popout/`). Only `MatusCenteredModal` (Confirm popup, Power Menu) still creates its own `PanelWindow` and consumes a `windowNamespace`. Hub is a regular toplevel window matched by Hyprland window rules (class + title), not a layer surface.
 
 Layer rules are defined in `dots/hypr/shell/matus.lua` (static rules) and dynamically injected by `MatusConfig.updateHyprlandIgnoreAlpha` (blur/ignore_alpha based on user config). Both target the `^matushell:.*` regex pattern. When adding a new `PanelWindow`, always:
 

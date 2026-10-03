@@ -1,6 +1,6 @@
 # matus — Go backend
 
-The `matus` daemon: a Unix-socket IPC server (`$XDG_RUNTIME_DIR/matus.sock`, newline-delimited JSON) plus the Quickshell process supervisor. QML talks to it only via `Services/MatusDaemonService`.
+The `matus` daemon: a Unix-socket IPC server (`$XDG_RUNTIME_DIR/matus.sock`, newline-delimited JSON) plus the Quickshell process supervisor. QML talks to it only via `quickshell/Services/MatusDaemonService`.
 
 ```
 backend/

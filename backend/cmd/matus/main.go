@@ -40,6 +40,36 @@ func defaultSocketPath() string {
 	return filepath.Join(os.TempDir(), "matus.sock")
 }
 
+// qsTargetArgs returns the quickshell flags identifying the matushell shell
+// instance: an explicit entry-file path (shell code lives in <config>/quickshell/)
+// when resolvable on disk, the config name otherwise.
+func qsTargetArgs() []string {
+	if configDir, err := os.UserConfigDir(); err == nil {
+		for _, name := range []string{"matushell", "Matushell"} {
+			shellPath := filepath.Join(configDir, "quickshell", name, "quickshell", "shell.qml")
+			if _, err := os.Stat(shellPath); err == nil {
+				return []string{"-p", shellPath}
+			}
+		}
+	}
+	if cwd, err := os.Getwd(); err == nil {
+		shellPath := filepath.Join(cwd, "quickshell", "shell.qml")
+		if _, err := os.Stat(shellPath); err == nil {
+			return []string{"-p", shellPath}
+		}
+	}
+	// Last resort: documented install location (mirrors the dots/hypr scripts).
+	// '-c matushell' cannot resolve anymore since shell.qml no longer sits at
+	// the config root after the quickshell/ layout move.
+	if home, err := os.UserHomeDir(); err == nil {
+		shellPath := filepath.Join(home, ".config", "quickshell", "matushell", "quickshell", "shell.qml")
+		if _, err := os.Stat(shellPath); err == nil {
+			return []string{"-p", shellPath}
+		}
+	}
+	return []string{"-c", "matushell"}
+}
+
 func getCacheDir() string {
 	home, err := os.UserHomeDir()
 	if err != nil {
@@ -406,16 +436,16 @@ func handleRun(args []string) {
 		_ = os.Remove(getPidPath())
 	}()
 
-	// If no explicit config or path flag is supplied, default to '-c matushell'
+	// If no explicit config or path flag is supplied, default to the entry shell.qml
 	hasExplicitTarget := false
 	for _, arg := range qsArgs {
-		if arg == "-c" || arg == "--config" || arg == "-p" || arg == "--path" || arg == "-d" || arg == "--dir" {
+		if arg == "-c" || arg == "--config" || arg == "-p" || arg == "--path" {
 			hasExplicitTarget = true
 			break
 		}
 	}
 	if !hasExplicitTarget {
-		qsArgs = append([]string{"-c", "matushell"}, qsArgs...)
+		qsArgs = append(qsTargetArgs(), qsArgs...)
 	}
 
 	logger.Debugf("Main", "Initializing matus daemon %s (socket: %s, qs-args: %v)", version, socketPath, qsArgs)
@@ -653,7 +683,7 @@ func handleKill(args []string) {
 	// Also kill running quickshell instance if any
 	qsBin, errQs := exec.LookPath("qs")
 	if errQs == nil {
-		_ = exec.Command(qsBin, "-c", "matushell", "kill").Run()
+		_ = exec.Command(qsBin, append(qsTargetArgs(), "kill")...).Run()
 	}
 
 	// Clean up stale pid and socket
@@ -675,7 +705,8 @@ func runQuickshellIpc(subcmd string, extraArgs ...string) ([]byte, error) {
 		return nil, fmt.Errorf("qs binary not found in PATH: %w", err)
 	}
 
-	cmdArgs := append([]string{"-c", "matushell", "ipc", subcmd}, extraArgs...)
+	cmdArgs := append(qsTargetArgs(), "ipc", subcmd)
+	cmdArgs = append(cmdArgs, extraArgs...)
 	cmd := exec.Command(qsBin, cmdArgs...)
 	cmd.Stdin = os.Stdin
 

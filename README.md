@@ -18,9 +18,9 @@ Install all dependencies (Arch Linux): `./install.sh -d`
 Clone, then run the full installer (deps + symlinks + shaders + emojis):
 
 ```bash
-git clone https://github.com/haikalllp/Matushell-Shell-priv ~/.config/quickshell/Matushell
+git clone https://github.com/haikalllp/Matushell-Shell-priv ~/.config/quickshell/matushell
 ./install.sh
-quickshell -p ~/.config/quickshell/Matushell
+qs -p ~/.config/quickshell/matushell/quickshell/shell.qml
 ```
 
 The installer symlinks `dots/hypr` → `~/.config/hypr`, making `hyprland.lua`

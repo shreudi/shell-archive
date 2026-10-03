@@ -3,7 +3,6 @@
 *.cache
 *.log
 quickshell.log
-/.qmlls.ini
 
 # QML compilation
 *.qmlc
@@ -45,5 +44,3 @@ backend/bin/
 .sandbox-*/
 .clawd-todos.json
 
-# Pi artifacts
-.pi/plans/
