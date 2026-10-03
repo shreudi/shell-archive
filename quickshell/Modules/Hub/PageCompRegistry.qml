@@ -125,6 +125,11 @@ Singleton {
                 Component {
                     PowerMenuSettings {}
                 }
+
+                // id: 12
+                Component {
+                    MediaPlayerSettings {}
+                }
             }
         },
         // 5 — Services

@@ -183,6 +183,10 @@ Item {
                         property int gpuTempWarningThreshold: 80
                     }
 
+                    property JsonObject mediaPlayer: JsonObject {
+                        property string ringStyle: "outline"
+                    }
+
                     property JsonObject tray: JsonObject {
                         property bool compact: true
                         property bool clickExpand: false

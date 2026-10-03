@@ -115,6 +115,17 @@ HubPageBase {
     }
 
     HubNavRow {
+        id: mediaPlayerRow
+
+        first: false
+        last: false
+        iconName: "music_note"
+        title: "Media Player Settings"
+        subtitle: "Configure media player progress ring style"
+        onClicked: root.hubState.openSubPage(12)
+    }
+
+    HubNavRow {
         id: powerMenuRow
 
         first: false
