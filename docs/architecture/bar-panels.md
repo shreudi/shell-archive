@@ -27,6 +27,8 @@ The Status Bar renders its interactive widgets, hover hitboxes, and layout secti
 │ 2. Connected Mode (bar.mode = "connected"):                                 │
 │    • Waterdrop: Centered pill flush with top bezel + concave swoop fillets  │
 │    • Hugging: Full-width bar merged seamlessly into the screen frame ring   │
+│    • Isolated (M3-hug): 3 section islands flush with the top bezel, hanging │
+│      off the frame ring with concave flare fillets (end4 material-hug look) │
 │                                                                             │
 │ 3. Island Mode (bar.mode = "island"):                                       │
 │    • Pill: morphing capsule — OSD/media/clock face ↔ full Dashboard panel   │
@@ -35,14 +37,38 @@ The Status Bar renders its interactive widgets, hover hitboxes, and layout secti
 ```
 
 ### 1.1 Float Mode (`bar.mode = "float"`)
+
 - **Free (`bar.floatStyle = "free"`):** Continuous floating capsule centered on screen. Top margin (`floatTopMargin`), bottom margin (`floatBottomMargin`), and corner radius (`floatRadius`).
 - **Isolated (`bar.floatStyle = "isolated"`):** 3 independent floating islands. Left island anchors to screen left, middle island centers, right island anchors to screen right. Spaces between islands pass clicks through to desktop windows via `ShellMask`.
 
 ### 1.2 Connected Mode (`bar.mode = "connected"`)
+
 - **Waterdrop (`bar.connectedShape = "waterdrop"`):** Centered pill flush with top screen bezel, blended into the bezel via concave flare fillets (`MatusConcavedRect`).
 - **Hugging (`bar.connectedShape = "hugging"`):** Full-width status bar merged into the top edge of the screen frame ring.
+- **Isolated (`bar.connectedShape = "isolated"`):** Three section islands (left/middle/right, leveraging the same underlying layout engine as float-isolated) flush with the top bezel and fused to the screen frame ring.
+
+#### Connected Isolated (M3-Hug) Architecture Details
+
+1. **Geometry & Curvature Language:**
+   - **Curvature synchronization:** Flare size and bottom corner rounding strictly track `MatusConfig.appearance.screenCornerRadius` (`hugRadius`), ensuring island curves match the physical or simulated screen bezel rounding (the end4-pC M3-hug aesthetic).
+   - **Corner Islands:** Outer edges hug the frame ring flush (`islandSideMargin = 0`, square outer bottom with `0` radius). Outer bottom corners drip below the bar via concave corner fillets (`CornerEnum.TopLeft` on the left island at `x: 0, y: height`; `CornerEnum.TopRight` on the right island at `x: width - hugRadius, y: height`), extending the frame ring contour downward. Inner top edges flare to the top bezel (`TopLeft` for left, `TopRight` for right) at `y: root.topThickness - 1`, and inner bottom corners round with `hugRadius`.
+   - **Middle Island:** Centered capsule with dual top flare fillets (`TopRight` at `x: 0`, `TopLeft` at `x: width - hugRadius`) and dual bottom rounded corners (`hugRadius`).
+2. **Frame Mask Cutouts (`ShellBackgrounds.qml`):**
+   - The top frame strip is replaced by individual island cutouts in the `frameMask` rectangle tree (`x: barInset`, `width: leftIslandWidth`, etc.), seamlessly merging the islands into the frame ring without double-blending seams.
+   - Side frame ring borders remain untouched. Bottom drip fillets hang below the bar into the inner transparent viewport area, where no frame fill exists.
+3. **Melt-Hide Clipping Container (Anti-Detachment):**
+   - In connected mode, applying a Y-translation on auto-hide would visibly tear the island and its drip fillets away from the frame ring edge.
+   - Instead, the geometry stays fixed at `y = 0`, and an animated-height clip container (`leftIslandClip`, `middleIslandClip`, `rightIslandClip`) melts each island into the top bezel: `height: (root.barContentHeight + hugRadius + 2) * root.barRevealProgress`. The `+hugRadius` preserves the bottom drip fillets at full reveal, while `+2` provides antialiasing bleed headroom.
+4. **Hitbox & Input Region Masking (`ShellMask.qml`):**
+   - The continuous `contentHitbox` is disabled.
+   - `ShellMask` exposes disjoint per-island regions (`leftHitbox`, `middleHitbox`, `rightHitbox`), allowing mouse clicks in the empty desktop space between islands to pass cleanly through to client windows underneath.
+5. **Popout Decoupling & Floating Override (`BarPopout.qml`):**
+   - Popouts are automatically forced to floating mode (`BarPopout.isConnected` evaluates to `false`), preventing connected popout cards from attempting to fuse into non-continuous concave island bodies.
+   - `sideMargin` adds `Theming.barPadding` clearance so floating cards and their drop shadows never sit flush on or clip into the frame ring edges.
+   - Hub settings (`BarSettings.qml`) lock the popout mode selector to `Float` and display an explanatory subtitle.
 
 ### 1.3 Island Mode (`bar.mode = "island"`)
+
 - **Pill (`bar.islandStyle = "pill"`):** Morphing capsule (rest width `max(180 × paddingMultiplier, rest-state content)`, `Theming.barHeight` tall) floating centered with the float margins.
 - **Notch (`bar.islandStyle = "notch"`):** The same capsule fused flush to the top screen bezel — `frameInset` and `mergedWithFrame` engage so it hugs the frame edge like connected chrome.
 
@@ -56,23 +82,24 @@ The island face is `Modules/Bar/Island/DynamicIsland.qml` (+ `IslandBackground`,
 
 **Polkit auth state.** When `MatusPolkitService.isActive` turns true, the island auto-morphs into the shared `PolkitAuthCard` password prompt (fixed width `400 × paddingMultiplier`, height content-driven) — taking priority over rest and dashboard states (an open dashboard is closed first). It registers as a popup (drops the shell input mask, engages `keyboardFocus: OnDemand`) and grabs keyboard immediately — unlike dashboard expansion, a password prompt must be typeable without a click. Outside clicks deliberately do NOT cancel auth (the `HyprlandFocusGrab.onCleared` close is suppressed); only Cancel/Esc (which calls `cancelAuthenticationRequest`) ends it. In non-island bar modes the floating `PolkitDialog` window remains the fallback (`PolkitDialog` gates its loader on `!MatusConfig.bar.isIsland`).
 
-**Input contract.** `ShellMask` routes a centered `islandHitbox` sized to the *target* (pre-animation) footprint, so the Wayland input region commits once per morph rather than per frame; while expanded, a fullscreen outside-click catcher (`islandOutsideHitbox`) closes on empty-space clicks and sits below the island/dock/launcher regions in z-order.
+**Input contract.** `ShellMask` routes a centered `islandHitbox` sized to the _target_ (pre-animation) footprint, so the Wayland input region commits once per morph rather than per frame; while expanded, a fullscreen outside-click catcher (`islandOutsideHitbox`) closes on empty-space clicks and sits below the island/dock/launcher regions in z-order.
 
 **Keyboard focus.** The `HyprlandFocusGrab` engages only after a click (island pill or widget toggle). Hover-open deliberately does not grab — a pointer crossing the top-center must not silently steal keyboard focus from the focused app.
 
-**Chrome coupling.** Popouts always float (`BarPopout.isConnected` excludes island; connected popout mode is disabled in the Hub). In notch style, `Theming.bezelActive` engages (opaque bezel chrome) — but `ShellBackgrounds.frameRingVisible` stays connected-only, so the notch renders bezel-black chrome *without* a frame ring (accepted standalone-notch look; extend `frameRingVisible` if a fused ring is ever wanted). `Theming.dockConnected` is also connected-only: island modes never draw a bottom frame ring, so a connected dock follows float sizing there (full height, centered icons, no dot-strip overhang).
+**Chrome coupling.** Popouts always float (`BarPopout.isConnected` excludes island; connected popout mode is disabled in the Hub). In notch style, `Theming.bezelActive` engages (opaque bezel chrome) — but `ShellBackgrounds.frameRingVisible` stays connected-only, so the notch renders bezel-black chrome _without_ a frame ring (accepted standalone-notch look; extend `frameRingVisible` if a fused ring is ever wanted). `Theming.dockConnected` is also connected-only: island modes never draw a bottom frame ring, so a connected dock follows float sizing there (full height, centered icons, no dot-strip overhang).
 
 ### 1.4 Chrome Fade & Bezel Model (`BarBackground` + `Theming`)
 
 The connected bar, drawer, popouts, dock previews, and frame ring form **one visual silhouette** whose pieces deliberately overlap by 1–2px: the `MatusConcavedRect` connect bleeds (`connectTop` = 2px vertical, `connectLeft/Right` = 1px horizontal), the waterdrop fillets' `y: topThickness - 1` frame overlap, the drawer's `bottomMargin: frameInset - 1` tuck, and the popout's `connectTop` bleed onto the bar. Those overlaps are seamless **only if every piece composites at full local opacity inside the single `shellBackground` FBO and the user fade is applied exactly once to the whole layer**.
 
-| Chrome | Opacity binding | Why |
-| :--- | :--- | :--- |
-| `shellBackground` layer (`ShellBackgrounds.qml`) | `Theming.connectedSurfaceOpacity` | The ONE fade for the whole connected silhouette. |
-| `waterdropBarBgContainer`, `huggingBarBg` | *(none — local `1`)* | Their bleeds overlap the frame ring; a local fade would double-blend those pixels into dark 1px junction lines. |
-| `floatBarBg`, `isolatedBarBg` | `Theming.floatSurfaceOpacity` | Detached pieces with no bleeds — nothing ever overlaps them, so they self-fade. |
+| Chrome                                                              | Opacity binding                   | Why                                                                                                             |
+| :------------------------------------------------------------------ | :-------------------------------- | :-------------------------------------------------------------------------------------------------------------- |
+| `shellBackground` layer (`ShellBackgrounds.qml`)                    | `Theming.connectedSurfaceOpacity` | The ONE fade for the whole connected silhouette.                                                                |
+| `waterdropBarBgContainer`, `connectedIsolatedBarBg`, `huggingBarBg` | _(none — local `1`)_              | Their bleeds overlap the frame ring; a local fade would double-blend those pixels into dark 1px junction lines. |
+| `floatBarBg`, `isolatedBarBg`                                       | `Theming.floatSurfaceOpacity`     | Detached pieces with no bleeds — nothing ever overlaps them, so they self-fade.                                 |
 
 > ### ⚠️ MANDATORY RULE: Never fade connected chrome containers individually
+>
 > A translucent shape drawn over another translucent shape always double-blends (alpha `1-(1-α)²`), so per-container fades produce a darker 1–2px band at every junction (the PR #201 regression: the fade moved from the `shellBackground` layer onto each background container and every connection point grew a 1px dark line). Masks are unaffected by the layer-level fade: `ShaderEffectSource` captures local opacity, so children stay at local `1` and `MultiEffect` still cuts clean silhouettes. Full pattern: [advanced-masking.md](../ui/advanced-masking.md) Pattern 1, [gotchas.md](../constraints/gotchas.md) §7.
 
 **Bezel gating (`Theming.bezelActive`):** bezel styling requires the parent chain to actually be connected — `appearance.bezelMode && (bar.mode === "connected" || (bar.isIsland && bar.islandStyle === "notch") || dock.mode === "connected")`. Without this gate, mixed setups (bezel on, float bar, connected-styled popout) rendered the popout as a surprise opaque black card instead of following its float parent. When `bezelActive` is false every token resolves to plain-mode values (`connectedSurface = surface`, `connectedSurfaceOpacity = baseTransparency`, `floatSurfaceOpacity = 1`), so the whole shell renders as one layer-faded silhouette regardless of the bezel preference.
@@ -81,14 +108,16 @@ The connected bar, drawer, popouts, dock previews, and frame ring form **one vis
 - `connectedSurfaceOpacity` (`1` when bezel is active, else `baseTransparency`): the single layer fade. Kept as Item opacity, not color alpha, so Hyprland `blur`/`ignore_alpha` rules keep working.
 - `floatSurfaceOpacity` (`baseTransparency` when bezel is active, else `1`): self-fade for detached chrome — it must stay user-faded in bezel mode while the connected silhouette goes opaque.
 
-**Residual caveat (accepted):** bezel active via the dock while the *bar* is float and a connected-styled popout hangs off it — the popout follows its float parent's translucency, and a faint junction band appears at the 2px overlap. Translucent-over-translucent overlap cannot composite seamlessly without restructuring both pieces into a shared fade subgroup; not worth it for one config.
+**Residual caveat (accepted):** bezel active via the dock while the _bar_ is float and a connected-styled popout hangs off it — the popout follows its float parent's translucency, and a faint junction band appears at the 2px overlap. Translucent-over-translucent overlap cannot composite seamlessly without restructuring both pieces into a shared fade subgroup; not worth it for one config.
 
 ---
 
 ## 2. Widget Engine & Grouping Chrome Rules
 
 > ### ⚠️ MANDATORY RULE: Bar Widgets Hold NO Chrome of Their Own
+>
 > When creating or modifying a bar widget:
+>
 > 1. **Widgets must NEVER draw their own background pill, borders, or hover layers.**
 > 2. **All slot chrome is owned exclusively by `MatusBarGroup` and `MatusBarChrome`** (the end4 grouping model).
 > 3. Widget primitives MUST inherit either `MatusBarPillWidget` (for pill buttons with text/icons) or `MatusBarIconWidget` (for circular cookie icon buttons).
@@ -109,6 +138,7 @@ The connected bar, drawer, popouts, dock previews, and frame ring form **one vis
 ```
 
 ### 2.1 Grouping Modes (`MatusConfig.bar.groupStyle`)
+
 - **`"pills"` (default):** Every widget slot renders as a standalone rounded pill (`height/2`).
 - **`"segmented"`:** ChromeOS-style fused pill group; inner meeting edges flatten while outer corners retain full radius.
 - **`"none"`:** Unstyled slot with minimal spacing.
@@ -131,33 +161,33 @@ function getWidgetUrl(widgetId) {
 }
 ```
 
-| Widget ID | Component File | Description |
-| :--- | :--- | :--- |
-| `"activeWindow"` | `Widgets/ActiveWindow.qml` | Two-line active-window pill: app class + window title with animated text swap (`MatusSwapText`) |
-| `"workspaces"` | `Widgets/Workspaces.qml` | Workspace pager supporting `"gnome"` dots and `"material"` morphing shapes |
-| `"materialWorkspaces"` | `Widgets/MaterialWorkspaces.qml` | Standalone M3 shape morphing workspace pager |
-| `"clock"` | `Widgets/Clock.qml` | Clock with date, 12h/24h formats, material pill or Google Pixel digits (triggers Dashboard) |
-| `"clockTools"` | `Widgets/ClockTools.qml` | Quick status & trigger buttons for Active Alarms, Timers, and Stopwatch (triggers Dashboard tools) |
-| `"controlCenterToggle"` | `Widgets/ControlCenterToggle.qml` | Control Center toggle button with quick status indicators |
-| `"mediaPlayer"` | `Widgets/MediaPlayer.qml` | Track title, artist, playback controls, and wave progress |
-| `"monitors"` | `Widgets/SystemMonitor.qml` | CPU, RAM, GPU, and temperature meters (ring or liquid meters) |
-| `"notes"` | `Widgets/Notes.qml` | Quick notes toggle button (triggers Dashboard notes view) |
-| `"powerProfileToggle"` | `Widgets/PowerProfileToggle.qml` | Power profile toggle (performance, balanced, power-saver) |
-| `"powerMenuToggle"` | `Widgets/PowerMenuToggle.qml` | Centered power modal toggle |
-| `"notificationToggle"` | `Widgets/NotificationToggle.qml` | Notification panel toggle with DND badge and unread counter |
-| `"systemTray"` | `Widgets/SystemTray.qml` | SNI system tray icons with compact collapse/expand |
-| `"weather"` | `Widgets/Weather.qml` | Temperature pill with Open-Meteo weather condition icon (triggers Dashboard weather) |
-| `"audioVisualiser"` | `Widgets/AudioVisualiser.qml` | Compact status bar CAVA frequency visualizer pill |
-| `"colorPicker"` | `Widgets/ColorPicker.qml` | Quick-trigger button for Loupe Color Picker overlay |
-| `"idleToggle"` | `Widgets/IdleToggle.qml` | Keep-awake / Wayland idle inhibitor toggle button |
-| `"osIcon"` | `Widgets/OsIcon.qml` | Distro logo pill button (quick launcher or menu trigger) |
-| `"settingsToggle"` | `Widgets/SettingsToggle.qml` | Settings Hub window launcher |
-| `"themeToggle"` | `Widgets/ThemeToggle.qml` | Dark/light theme mode and wallpaper picker toggle |
-| `"wallpaperToggle"` | `Widgets/WallpaperToggle.qml` | Wallpaper switcher quick action |
-| `"dotSpacer"` | `Widgets/DotSpacer.qml` | Decorative dot separator |
-| `"verticalSpacer"` | `Widgets/VerticalSpacer.qml`| Flexible expanding spacer |
+| Widget ID               | Component File                    | Description                                                                                        |
+| :---------------------- | :-------------------------------- | :------------------------------------------------------------------------------------------------- |
+| `"activeWindow"`        | `Widgets/ActiveWindow.qml`        | Two-line active-window pill: app class + window title with animated text swap (`MatusSwapText`)    |
+| `"workspaces"`          | `Widgets/Workspaces.qml`          | Workspace pager supporting `"gnome"` dots and `"material"` morphing shapes                         |
+| `"materialWorkspaces"`  | `Widgets/MaterialWorkspaces.qml`  | Standalone M3 shape morphing workspace pager                                                       |
+| `"clock"`               | `Widgets/Clock.qml`               | Clock with date, 12h/24h formats, material pill or Google Pixel digits (triggers Dashboard)        |
+| `"clockTools"`          | `Widgets/ClockTools.qml`          | Quick status & trigger buttons for Active Alarms, Timers, and Stopwatch (triggers Dashboard tools) |
+| `"controlCenterToggle"` | `Widgets/ControlCenterToggle.qml` | Control Center toggle button with quick status indicators                                          |
+| `"mediaPlayer"`         | `Widgets/MediaPlayer.qml`         | Track title, artist, playback controls, and wave progress                                          |
+| `"monitors"`            | `Widgets/SystemMonitor.qml`       | CPU, RAM, GPU, and temperature meters (ring or liquid meters)                                      |
+| `"notes"`               | `Widgets/Notes.qml`               | Quick notes toggle button (triggers Dashboard notes view)                                          |
+| `"powerProfileToggle"`  | `Widgets/PowerProfileToggle.qml`  | Power profile toggle (performance, balanced, power-saver)                                          |
+| `"powerMenuToggle"`     | `Widgets/PowerMenuToggle.qml`     | Centered power modal toggle                                                                        |
+| `"notificationToggle"`  | `Widgets/NotificationToggle.qml`  | Notification panel toggle with DND badge and unread counter                                        |
+| `"systemTray"`          | `Widgets/SystemTray.qml`          | SNI system tray icons with compact collapse/expand                                                 |
+| `"weather"`             | `Widgets/Weather.qml`             | Temperature pill with Open-Meteo weather condition icon (triggers Dashboard weather)               |
+| `"audioVisualiser"`     | `Widgets/AudioVisualiser.qml`     | Compact status bar CAVA frequency visualizer pill                                                  |
+| `"colorPicker"`         | `Widgets/ColorPicker.qml`         | Quick-trigger button for Loupe Color Picker overlay                                                |
+| `"idleToggle"`          | `Widgets/IdleToggle.qml`          | Keep-awake / Wayland idle inhibitor toggle button                                                  |
+| `"osIcon"`              | `Widgets/OsIcon.qml`              | Distro logo pill button (quick launcher or menu trigger)                                           |
+| `"settingsToggle"`      | `Widgets/SettingsToggle.qml`      | Settings Hub window launcher                                                                       |
+| `"themeToggle"`         | `Widgets/ThemeToggle.qml`         | Dark/light theme mode and wallpaper picker toggle                                                  |
+| `"wallpaperToggle"`     | `Widgets/WallpaperToggle.qml`     | Wallpaper switcher quick action                                                                    |
+| `"dotSpacer"`           | `Widgets/DotSpacer.qml`           | Decorative dot separator                                                                           |
+| `"verticalSpacer"`      | `Widgets/VerticalSpacer.qml`      | Flexible expanding spacer                                                                          |
 
-> *Note on Dashboard:* The multi-view Dashboard popout is toggled with view arguments from `Clock.qml`, `ClockTools.qml`, `Notes.qml`, and `Weather.qml` via `MatusOverlays.toggleDashboard(tab)`.
+> _Note on Dashboard:_ The multi-view Dashboard popout is toggled with view arguments from `Clock.qml`, `ClockTools.qml`, `Notes.qml`, and `Weather.qml` via `MatusOverlays.toggleDashboard(tab)`.
 
 ---
 
@@ -165,7 +195,8 @@ function getWidgetUrl(widgetId) {
 
 All drop-down panels, control center, dashboards, and popouts anchored to the status bar are governed by the **Bar Popout Architecture**.
 
-👉 **For the complete Bar Popout specification, see [bar-popouts.md](bar-popouts.md)** covering:
+**For the complete Bar Popout specification, see [bar-popouts.md](bar-popouts.md)** covering:
+
 - The two-part render contract (Content at z3 vs Background Blur at z1).
 - Connected vs Float popout modes and concave flare fillets.
 - Horizontal anchoring mathematics (`computeTargetX()`, section alignment, safe margins).
@@ -177,11 +208,13 @@ All drop-down panels, control center, dashboards, and popouts anchored to the st
 ## 5. Auto-Hide & Hover Zones
 
 The bar supports three auto-hide modes (`MatusConfig.bar.autoHide`):
+
 - `"off"`: Always visible, reserves exclusive tiling space.
 - `"always"`: Slides up to retract; reveals when cursor enters hover zone.
 - `"smart"`: Stays visible on empty workspaces; slides up when application windows or special workspaces are present.
 
 ### Three Non-Overlapping Hover Zones
+
 1. **`topHoverArea` (z: 9999):** Thin top bezel strip catching cursor entry without overlapping widgets.
 2. **`contentHoverZone`:** Covers active widget area; tracks sliding translateY.
 3. **`bottomHoverArea`:** Buffer zone below bar preventing accidental retraction during click interactions.

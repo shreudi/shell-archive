@@ -54,7 +54,7 @@ The popout physically emerges from the bottom edge of the status bar, creating a
 The popout renders as an independent floating card detached from the bar:
 - Detached from the bar edge with a top margin.
 - Uses full outer corner rounding (`Theming.radiusLg`) and an independent drop shadow.
-- **Automatic Float Override:** If the status bar is in isolated float mode (`bar.isFloatIsolated`), popouts are automatically forced to float mode regardless of the `popoutMode` user setting.
+- **Automatic Float Override:** If the status bar is in isolated float mode (`bar.isFloatIsolated`) or M3-hug connected mode (`bar.isConnectedIsolated`), popouts are automatically forced to float mode regardless of the `popoutMode` user setting.
 
 ### 2.3 Chrome Fade & Color — Popouts Follow the Bar
 

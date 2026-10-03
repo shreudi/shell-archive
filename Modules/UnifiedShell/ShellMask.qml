@@ -25,15 +25,15 @@ Region {
     // the open panel or select another widget).
     // Continuous for non-isolated modes; split into per-island hitboxes for isolated / dynamic island modes.
     Region {
-        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && !root.barContent.isFloatIsolated && !root.barContent.isIsland) ? root.barContent.contentHitbox : null
+        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && !root.barContent.isFloatIsolated && !root.barContent.isConnectedIsolated && !root.barContent.isIsland) ? root.barContent.contentHitbox : null
     }
 
     Region {
-        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && (root.barContent.isFloatIsolated || root.barContent.isIsland) && root.barContent.hasLeftSection) ? root.barContent.leftHitbox : null
+        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && (root.barContent.isFloatIsolated || root.barContent.isConnectedIsolated || root.barContent.isIsland) && root.barContent.hasLeftSection) ? root.barContent.leftHitbox : null
     }
 
     Region {
-        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && root.barContent.isFloatIsolated && root.barContent.hasMiddleSection) ? root.barContent.middleHitbox : null
+        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && (root.barContent.isFloatIsolated || root.barContent.isConnectedIsolated) && root.barContent.hasMiddleSection) ? root.barContent.middleHitbox : null
     }
 
     Region {
@@ -41,7 +41,7 @@ Region {
     }
 
     Region {
-        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && (root.barContent.isFloatIsolated || root.barContent.isIsland) && root.barContent.hasRightSection) ? root.barContent.rightHitbox : null
+        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && (root.barContent.isFloatIsolated || root.barContent.isConnectedIsolated || root.barContent.isIsland) && root.barContent.hasRightSection) ? root.barContent.rightHitbox : null
     }
 
     // 3. Bar Bottom Hover Zone (anti-close buffer below the bar)

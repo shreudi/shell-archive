@@ -4,7 +4,8 @@ import QtQuick
 import qs.Core
 import qs.Components.Visual
 
-// Status bar background renderer: handles float (free & isolated), waterdrop, and hugging modes.
+// Status bar background renderer: handles float (free & isolated), waterdrop,
+// connected-isolated (M3-hug), and hugging modes.
 // Positioned via the bar content property mappings.
 Item {
     id: root
@@ -35,6 +36,7 @@ Item {
     readonly property bool isFloatIsolated: bar && bar.isFloatIsolated
     readonly property bool isWaterdrop: bar && bar.isWaterdrop
     readonly property bool isHugging: bar && bar.isHugging
+    readonly property bool isConnectedIsolated: bar && bar.isConnectedIsolated
     readonly property real barRevealProgress: bar ? bar.revealProgress : 1
     readonly property color barColor: Theming.surface
 
@@ -173,8 +175,141 @@ Item {
         }
     }
 
-    // Hugging (connected) mode: bar IS the top strip of the frame ring.
-    // This bg is only needed when there is no frame ring active.
+    // 3. Connected Isolated
+    Item {
+        id: connectedIsolatedBarBg
+
+        readonly property real hugRadius: MatusConfig.appearance.screenCornerRadius
+
+        visible: root.hasBar && root.isConnectedIsolated
+        anchors.fill: parent
+
+        // Left island
+        Item {
+            id: leftIslandClip
+
+            visible: root.bar ? root.bar.hasLeftSection : false
+            anchors.left: parent.left
+            anchors.right: parent.right
+            y: 0
+            height: (root.barContentHeight + connectedIsolatedBarBg.hugRadius + 2) * root.barRevealProgress
+            clip: true
+
+            MatusConcavedRect {
+                x: root.barInset + (root.bar ? root.bar.islandSideMargin : 0)
+                y: 0
+                width: (root.bar ? root.bar.leftIslandWidth : 0) + connectedIsolatedBarBg.hugRadius
+                height: root.barContentHeight
+                color: Theming.connectedSurface
+                connectTop: true
+                connectLeft: true
+                connectRight: true
+                bodyX: 0
+                bodyWidth: width - connectedIsolatedBarBg.hugRadius
+                bottomLeftRadius: 0
+                bottomRightRadius: connectedIsolatedBarBg.hugRadius
+                fillets: [
+                    {
+                        "x": width - connectedIsolatedBarBg.hugRadius,
+                        "y": root.topThickness - 1,
+                        "size": connectedIsolatedBarBg.hugRadius,
+                        "corner": MatusConcavedRect.CornerEnum.TopLeft
+                    },
+                    {
+                        "x": 0,
+                        "y": height,
+                        "size": connectedIsolatedBarBg.hugRadius,
+                        "corner": MatusConcavedRect.CornerEnum.TopLeft
+                    }
+                ]
+            }
+        }
+
+        // Middle island
+        Item {
+            id: middleIslandClip
+
+            visible: root.bar ? root.bar.hasMiddleSection : false
+            anchors.left: parent.left
+            anchors.right: parent.right
+            y: 0
+            height: (root.barContentHeight + connectedIsolatedBarBg.hugRadius + 2) * root.barRevealProgress
+            clip: true
+
+            MatusConcavedRect {
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: 0
+                width: (root.bar ? root.bar.middleIslandWidth : 0) + 2 * connectedIsolatedBarBg.hugRadius
+                height: root.barContentHeight
+                color: Theming.connectedSurface
+                connectTop: true
+                connectLeft: true
+                connectRight: true
+                bodyX: connectedIsolatedBarBg.hugRadius
+                bodyWidth: width - 2 * connectedIsolatedBarBg.hugRadius
+                bottomLeftRadius: connectedIsolatedBarBg.hugRadius
+                bottomRightRadius: connectedIsolatedBarBg.hugRadius
+                fillets: [
+                    {
+                        "x": 0,
+                        "y": root.topThickness - 1,
+                        "size": connectedIsolatedBarBg.hugRadius,
+                        "corner": MatusConcavedRect.CornerEnum.TopRight
+                    },
+                    {
+                        "x": width - connectedIsolatedBarBg.hugRadius,
+                        "y": root.topThickness - 1,
+                        "size": connectedIsolatedBarBg.hugRadius,
+                        "corner": MatusConcavedRect.CornerEnum.TopLeft
+                    }
+                ]
+            }
+        }
+
+        // Right island
+        Item {
+            id: rightIslandClip
+
+            visible: root.bar ? root.bar.hasRightSection : false
+            anchors.left: parent.left
+            anchors.right: parent.right
+            y: 0
+            height: (root.barContentHeight + connectedIsolatedBarBg.hugRadius + 2) * root.barRevealProgress
+            clip: true
+
+            MatusConcavedRect {
+                anchors.right: parent.right
+                anchors.rightMargin: root.barInset + (root.bar ? root.bar.islandSideMargin : 0)
+                y: 0
+                width: (root.bar ? root.bar.rightIslandWidth : 0) + connectedIsolatedBarBg.hugRadius
+                height: root.barContentHeight
+                color: Theming.connectedSurface
+                connectTop: true
+                connectLeft: true
+                connectRight: true
+                bodyX: connectedIsolatedBarBg.hugRadius
+                bodyWidth: width - connectedIsolatedBarBg.hugRadius
+                bottomLeftRadius: connectedIsolatedBarBg.hugRadius
+                bottomRightRadius: 0
+                fillets: [
+                    {
+                        "x": 0,
+                        "y": root.topThickness - 1,
+                        "size": connectedIsolatedBarBg.hugRadius,
+                        "corner": MatusConcavedRect.CornerEnum.TopRight
+                    },
+                    {
+                        "x": width - connectedIsolatedBarBg.hugRadius,
+                        "y": height,
+                        "size": connectedIsolatedBarBg.hugRadius,
+                        "corner": MatusConcavedRect.CornerEnum.TopRight
+                    }
+                ]
+            }
+        }
+    }
+
+    // 4. Hugging
     Item {
         id: huggingBarBg
 
