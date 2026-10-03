@@ -149,8 +149,7 @@ Item {
                 color: "white"
             }
 
-            // Connected-isolated (M3-hug) island masks: same replace-the-strip
-            // contract as the waterdrop, one cutout per section island.
+            // Connected-isolated island frame cutouts
             Rectangle {
                 readonly property bool active: root.hasBar && root.isConnectedIsolated && root.frameRingVisible
 
@@ -180,8 +179,6 @@ Item {
                 height: active ? root.barContentHeight * root.barRevealProgress : 0
                 color: "white"
             }
-            // (No cutouts for the corner islands' bottom drips: they hang below the
-            // islands inside the frame's inner region where no frame fill exists.)
         }
 
         // === 2. Bar Background ===

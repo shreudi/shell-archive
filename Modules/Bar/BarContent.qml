@@ -52,9 +52,7 @@ Item {
     readonly property bool islandExpanded: dynamicIsland ? dynamicIsland.isExpanded : false
     readonly property bool needsKeyboardFocus: isIsland && islandExpanded
 
-    // Isolated Layout Geometry — float.isolated/island float free of the screen
-    // edges; connected.isolated (M3-hug) hangs its islands off the frame ring
-    // edges like end4's material hug.
+    // Isolated Layout Geometry
     readonly property real islandSideMargin: isConnectedIsolated ? 0 : MatusConfig.bar.floatSideMargin
     readonly property real islandPadding: Theming.spacingMd
     readonly property real leftSectionWidth: leftSection ? leftSection.contentWidth : 0

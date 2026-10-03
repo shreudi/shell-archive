@@ -175,27 +175,16 @@ Item {
         }
     }
 
-    // Connected isolated mode (end4 M3-hug): three section islands flush with
-    // the top bezel, hanging off the frame ring with concave flare fillets and
-    // screen-rounded bottom corners. Each island hides by waterdrop-style
-    // clipping — the shape stays fused at y=0 and an animated-height clip
-    // container melts it into the frame edge (never a translate, which would
-    // visibly detach the island from the frame).
+    // 3. Connected Isolated
     Item {
         id: connectedIsolatedBarBg
 
-        // Flare size & bottom corner radius share the screen corner rounding
-        // (end4's material-hug look: island curves match the screen corners).
         readonly property real hugRadius: MatusConfig.appearance.screenCornerRadius
 
         visible: root.hasBar && root.isConnectedIsolated
-        // Faded once by the shellBackground layer — the connectTop bleed overlaps
-        // the frame ring strip; a local fade would double-blend the junction
         anchors.fill: parent
 
-        // Left island — outer (left) edge hugs the frame ring flush; inner top
-        // flares to the top bezel, and the bottom-left drips below the bar via a
-        // TopLeft concave corner (same pattern as a hugging-mode docked popout).
+        // Left island
         Item {
             id: leftIslandClip
 
@@ -203,7 +192,6 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             y: 0
-            // +hugRadius: drip fillets hang that far below the bar; +2 AA room
             height: (root.barContentHeight + connectedIsolatedBarBg.hugRadius + 2) * root.barRevealProgress
             clip: true
 
@@ -278,8 +266,7 @@ Item {
             }
         }
 
-        // Right island — mirror of the left: outer (right) edge hugs the frame
-        // ring flush, inner top flare, bottom-right drip via TopRight corner.
+        // Right island
         Item {
             id: rightIslandClip
 
@@ -322,8 +309,7 @@ Item {
         }
     }
 
-    // Hugging (connected) mode: bar IS the top strip of the frame ring.
-    // This bg is only needed when there is no frame ring active.
+    // 4. Hugging
     Item {
         id: huggingBarBg
 

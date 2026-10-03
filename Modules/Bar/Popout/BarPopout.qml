@@ -138,8 +138,6 @@ Item {
         // to give more space as they now have two rounded corners next to the ClippingRectangle
         const isIsolated = bar.isFloatIsolated || bar.isConnectedIsolated || bar.isIsland;
         const barLeft = !bar.isHugging ? ((bar.width - bar.barWidth) / 2) : bar.frameInset;
-        // Connected-isolated floats keep a barPadding gap off the frame ring so
-        // they never sit on (or cast their shadow onto) the ring edges.
         const sideMargin = isIsolated ? (bar.frameInset + bar.islandSideMargin + (bar.isConnectedIsolated ? Theming.barPadding : 0)) : (barLeft + Theming.barPadding);
         const safeFloatMargin = isIsolated ? (bar.frameInset + bar.islandSideMargin + MatusConfig.bar.floatRadius) : (barLeft + (bar.isWaterdrop ? bar.contentHeight / 2 : MatusConfig.bar.floatRadius));
 
@@ -192,9 +190,6 @@ Item {
         }
 
         popoutHost.x = Math.round(computeTargetX());
-        // Floating popouts (incl. connected-isolated, forced to float) keep a
-        // barPadding gap below the bar so the card never sits flush on (or
-        // shadow-blends into) the islands; connected popouts merge in (-1 tuck).
         popoutHost.y = Math.round(root.isConnected ? bar.barBottomY : (bar.barBottomY + Theming.barPadding - root.shadowMargin));
 
         registerPopup();
