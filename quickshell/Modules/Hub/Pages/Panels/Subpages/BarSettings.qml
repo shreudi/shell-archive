@@ -172,6 +172,10 @@ Column {
     readonly property bool barHeightStepperLast: !barWidthStepper.visible && !barTopMarginStepper.visible && !barSideMarginStepper.visible && !barBottomMarginStepper.visible && !barFloatRadiusStepper.visible && !barBackgroundShadowToggle.visible && !barShadowStrengthStepper.visible
     readonly property bool barWidthStepperLast: !barTopMarginStepper.visible && !barSideMarginStepper.visible && !barBottomMarginStepper.visible && !barFloatRadiusStepper.visible && !barBackgroundShadowToggle.visible && !barShadowStrengthStepper.visible
 
+    // --- OS icon ---
+    readonly property var osIconModes: ["auto", "gemini", "antigravity", "custom"]
+    readonly property bool osIconIsPreset: MatusConfig.appearance.osIconMode === "gemini" || MatusConfig.appearance.osIconMode === "antigravity"
+
     function availableFor() {
         var used = [].concat(MatusConfig.bar.leftLayout, MatusConfig.bar.middleLayout, MatusConfig.bar.rightLayout);
         return root.allWidgets.filter(function (w) {
@@ -203,6 +207,17 @@ Column {
 
     function groupStyleIndex(style) {
         return style === "segmented" ? 1 : style === "none" ? 2 : 0;
+    }
+
+    function osIconSubtitle() {
+        const mode = MatusConfig.appearance.osIconMode;
+        if (mode === "custom")
+            return "Custom icon path";
+        if (mode === "gemini")
+            return "Bundled Gemini logo";
+        if (mode === "antigravity")
+            return "Bundled Antigravity logo";
+        return "Auto-detect from distro";
     }
 
     function pickOsIcon() {
@@ -906,20 +921,20 @@ Column {
         id: osIconRow
 
         first: false
-        last: MatusConfig.appearance.osIconMode !== "custom"
+        last: MatusConfig.appearance.osIconMode === "auto"
         interactive: false
         iconName: "dvr"
         title: "OS icon"
         active: true
-        subtitle: MatusConfig.appearance.osIconMode === "custom" ? "Custom icon path" : "Auto-detect from distro"
+        subtitle: root.osIconSubtitle()
 
         rightChildren: [
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Auto", "Custom"]
-                currentIndex: MatusConfig.appearance.osIconMode === "custom" ? 1 : 0
+                model: root.osIconModes
+                currentIndex: root.osIconModes.indexOf(MatusConfig.appearance.osIconMode)
                 onSelected: function (index) {
-                    MatusConfig.appearance.osIconMode = index === 1 ? "custom" : "auto";
+                    MatusConfig.appearance.osIconMode = root.osIconModes[index];
                     MatusLogger.log("Set", "OS icon mode: " + MatusConfig.appearance.osIconMode);
                 }
             }
@@ -953,7 +968,7 @@ Column {
     MatusToggleRow {
         id: tintIconRow
 
-        visible: MatusConfig.appearance.osIconMode === "custom" && MatusConfig.appearance.osIconPath !== ""
+        visible: root.osIconIsPreset || (MatusConfig.appearance.osIconMode === "custom" && MatusConfig.appearance.osIconPath !== "")
         first: false
         last: true
         iconName: "format_color_fill"

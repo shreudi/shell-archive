@@ -17,6 +17,17 @@ MouseArea {
         return p.startsWith("~") ? Quickshell.env("HOME") + p.substring(1) : p;
     }
 
+    // Bundled brand icons (gemini/antigravity) — pre-rasterized PNGs because
+    // the source SVGs rely on SVG filters Qt's renderer doesn't support.
+    readonly property bool isPresetIcon: MatusConfig.appearance.osIconMode === "gemini" || MatusConfig.appearance.osIconMode === "antigravity"
+    readonly property url presetIconSource: {
+        if (MatusConfig.appearance.osIconMode === "gemini")
+            return Qt.resolvedUrl("../../../assets/icons/gemini.png");
+        if (MatusConfig.appearance.osIconMode === "antigravity")
+            return Qt.resolvedUrl("../../../assets/icons/antigravity.png");
+        return "";
+    }
+
     // Same content breathing room the old base shell provided
     readonly property int padH: Math.round(4 * Theming.paddingMultiplier)
     // Slot grouping mode — defaults to the master bar.groupStyle; MatusBarSection
@@ -67,15 +78,15 @@ MouseArea {
             }
         }
 
-        // Custom mode: full-color image, optionally tinted to theme color.
+        // Preset & custom mode: full-color image, optionally tinted to theme color.
         Image {
             id: customImage
 
             anchors.fill: parent
             anchors.topMargin: -0.3
 
-            visible: MatusConfig.appearance.osIconMode === "custom" && MatusConfig.appearance.osIconPath !== ""
-            source: root.resolvedIconPath
+            visible: root.isPresetIcon || (MatusConfig.appearance.osIconMode === "custom" && MatusConfig.appearance.osIconPath !== "")
+            source: root.isPresetIcon ? root.presetIconSource : root.resolvedIconPath
             fillMode: Image.PreserveAspectFit
             asynchronous: true
             sourceSize: Qt.size(root.iconSize * 2, root.iconSize * 2)
