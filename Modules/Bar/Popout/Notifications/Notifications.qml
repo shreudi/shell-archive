@@ -26,7 +26,7 @@ PanelWindow {
 
     // --- Positioning & Clearance ---
     // Anchored at bottom-right corner, clearing frame insets, bar padding, and screen corner radius
-    readonly property real baseBottomMargin: Theming.barPadding + ((bar && bar.frameInset > 0 && !bar.fullscreen) ? bar.frameInset : 0) + (MatusConfig.appearance.screenCornerRadius > 0 ? Math.round(MatusConfig.appearance.screenCornerRadius / 2) : 0)
+    readonly property real baseBottomMargin: Theming.barPadding + ((bar && !bar.fullscreen) ? (bar.isBottom ? (bar.contentHeight + bar.bottomPad + (bar.mergedWithFrame ? 0 : bar.frameInset)) : (bar.frameInset > 0 ? bar.frameInset : 0)) : 0) + (MatusConfig.appearance.screenCornerRadius > 0 ? Math.round(MatusConfig.appearance.screenCornerRadius / 2) : 0)
     readonly property real baseRightMargin: Theming.barPadding + ((bar && bar.frameInset > 0 && !bar.fullscreen) ? bar.frameInset : 0) + (MatusConfig.appearance.screenCornerRadius > 0 ? Math.round(MatusConfig.appearance.screenCornerRadius / 2) : 0)
 
     // --- Live & Exit Queue Management ---

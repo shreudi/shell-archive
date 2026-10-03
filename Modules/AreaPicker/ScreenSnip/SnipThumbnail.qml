@@ -26,7 +26,10 @@ PanelWindow {
     readonly property bool isHovered: cardHoverSink.containsMouse || saveMa.containsMouse || editBtn.hovered || dismissMa.containsMouse
 
     // --- Layout & Geometry ---
+    readonly property bool isBarBottom: MatusConfig.bar.position === "bottom"
+    readonly property int barClearance: isBarBottom ? Math.round(Theming.barHeight + Theming.barPadding + ((MatusConfig.bar.mode === "float" || (MatusConfig.bar.mode === "island" && MatusConfig.bar.islandStyle !== "notch")) ? (MatusConfig.bar.floatBottomMargin > 0 ? MatusConfig.bar.floatBottomMargin : MatusConfig.bar.floatTopMargin) : 0)) : 0
     readonly property int edgeMargin: Theming.spacingLg + (MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0)
+    readonly property int bottomMargin: root.edgeMargin + root.barClearance
     readonly property int overshootBuffer: 40 * Theming.paddingMultiplier
     readonly property int maxPreviewWidth: Math.round(320 * Theming.paddingMultiplier)
     readonly property int maxPreviewHeight: Math.round(220 * Theming.paddingMultiplier)
@@ -61,7 +64,7 @@ PanelWindow {
     anchors.bottom: true
     anchors.left: true
     margins.left: 0
-    margins.bottom: root.edgeMargin
+    margins.bottom: root.bottomMargin
 
     implicitWidth: card.implicitWidth + root.edgeMargin + root.overshootBuffer
     implicitHeight: card.implicitHeight
