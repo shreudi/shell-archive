@@ -26,10 +26,10 @@ Item {
     property real collapsedContentHeight: 400
     readonly property real maxHeight: !bar || !bar.screen ? 600 : Math.max(300, bar.screen.height - popupMaxMargin)
     // Headroom for detail-host expand overshoot during rapid crossfade.
-    // See docs/ui/motion-and-shapes.md section 3.5.
+    // See .agents/docs/ui/motion-and-shapes.md section 3.5.
     readonly property real detailCrossOvershootBuffer: Theming.panelPaddingLg * 4
     // Recording-row dead space parked in contentInner (1px floor + column gap above
-    // it), eased out of the panel height — docs/ui/components.md §5.4 Pattern C.
+    // it), eased out of the panel height — .agents/docs/ui/components.md §5.4 Pattern C.
     readonly property real recordingTrailingSlack: 1 + Theming.spacingMd * (1 - recordingHost.height / Math.max(1, recordingHost.effectiveDetailHeight))
     readonly property real sessionMaxHeight: Math.min(maxHeight, collapsedContentHeight + getDetailHeightForSection("network") + detailCrossOvershootBuffer + overlay.overshootBuffer)
 
@@ -207,7 +207,7 @@ Item {
             // Recording controls
             Item {
                 width: parent.width
-                // +1px anti-snap floor — docs/ui/components.md §5.4 Pattern C
+                // +1px anti-snap floor — .agents/docs/ui/components.md §5.4 Pattern C
                 height: recordingCol.implicitHeight + 1
                 implicitHeight: height
 

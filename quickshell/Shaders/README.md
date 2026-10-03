@@ -5,7 +5,7 @@ Agent Navigation Card:
 - Domain: GLSL Fragment Shaders & Qt Shader Binary Compilation (.qsb)
 - Compilation Script: `./scripts/internal/compile-shaders.sh`
 - Compiler: `qsb` (Qt Shader Baker)
-- Related Docs: docs/constraints/performance.md, docs/ui/components.md, docs/architecture/capture-and-overlays.md
+- Related Docs: .agents/docs/constraints/performance.md, .agents/docs/ui/components.md, .agents/docs/architecture/capture-and-overlays.md
 -->
 
 ## 1. Shader Catalog

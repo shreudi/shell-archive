@@ -92,7 +92,7 @@ Item {
 
     // --- Public API: Chrome Fade & Bezel ---
 
-    // Chrome fade & bezel model — canonical doc: docs/architecture/bar-panels.md §1.4.
+    // Chrome fade & bezel model — canonical doc: .agents/docs/architecture/bar-panels.md §1.4.
     readonly property bool bezelActive: MatusConfig.appearance.bezelMode && (MatusConfig.bar.mode === "connected" || (MatusConfig.bar.mode === "island" && MatusConfig.bar.islandStyle === "notch") || MatusConfig.dock.mode === "connected")
 
     // Silhouette color of connected chrome — opaque black bezel when active.

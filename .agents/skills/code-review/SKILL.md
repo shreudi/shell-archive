@@ -37,7 +37,7 @@ This skill guides reviewing code changes, pull requests, or newly written module
 
 ---
 
-## 3. Design Tokens & Layout Multipliers (`docs/ui/design-tokens.md`)
+## 3. Design Tokens & Layout Multipliers (`.agents/docs/ui/design-tokens.md`)
 
 - [ ] **Scale Multipliers Applied:** Ensure all dimensions, fonts, padding, spacing, and radii use the scaling multipliers:
   - Fonts: `* Theming.fontMultiplier`
@@ -49,7 +49,7 @@ This skill guides reviewing code changes, pull requests, or newly written module
 
 ---
 
-## 4. Performance & Frame Budget (`docs/constraints/performance.md`)
+## 4. Performance & Frame Budget (`.agents/docs/constraints/performance.md`)
 
 - [ ] **8ms Frame Budget:** Ensure heavy computation (JSON parsing, large file reads, image processing) is offloaded to the Go daemon or background worker pools.
 - [ ] **`layer.enabled` Gating:** Ensure `layer.enabled` is NOT enabled permanently on resizing containers. quickshell/Shaders/effects must gate `layer.enabled` strictly to active animation states (e.g. `layer.enabled: ripple.running`).
@@ -59,7 +59,7 @@ This skill guides reviewing code changes, pull requests, or newly written module
 
 ---
 
-## 5. Wayland & Quickshell Gotchas (`docs/constraints/gotchas.md`)
+## 5. Wayland & Quickshell Gotchas (`.agents/docs/constraints/gotchas.md`)
 
 - [ ] **Input Masks (`Region`):** Check that layer surfaces with transparent hitboxes provide a dynamic `mask: Region` and gate inactive zones to `null`.
 - [ ] **`activePopups` Counter:** Verify popout panels increment `MatusOverlays.activePopups` on open and decrement on close.
@@ -68,7 +68,7 @@ This skill guides reviewing code changes, pull requests, or newly written module
 
 ---
 
-## 6. Go Backend & IPC Standards (`docs/backend/`)
+## 6. Go Backend & IPC Standards (`.agents/docs/backend/`)
 
 - [ ] **Per-Connection Write Locks:** Ensure all socket responses and broadcasts in Go acquire `client.mu.Lock()` with write deadlines to prevent interleaved JSON lines.
 - [ ] **Subsystem Isolation:** Verify subsystems in `backend/internal/` do not import sibling subsystems directly.

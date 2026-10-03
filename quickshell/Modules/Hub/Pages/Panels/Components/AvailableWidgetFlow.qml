@@ -7,7 +7,7 @@ import qs.Components.Visual
 
 // Available-widget pill grid, loaded via source URL inside BarWidgetPicker's
 // warm detail host. Self-contained (own ids, required-property delegates) so
-// it loads safely through a Loader — see docs/components.md §5.4.
+// it loads safely through a Loader — see .agents/docs/components.md §5.4.
 Rectangle {
     id: root
 

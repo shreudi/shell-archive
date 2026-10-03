@@ -145,7 +145,7 @@ Item {
 
         // Only rebuild the model array when the app set/order changed. Focus shifts
         // and toplevel churn update cached entries in-place, avoiding delegate
-        // destruction/recreation (see docs/constraints/performance.md section 7).
+        // destruction/recreation (see .agents/docs/constraints/performance.md section 7).
         if (keysChanged) {
             var values = [];
             for (const key of newKeys) {

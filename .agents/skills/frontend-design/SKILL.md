@@ -25,7 +25,7 @@ When designing a new component, fetch and study how `ii-p3drovfx` or `end4-pC` s
 
 ## 2. Surface Colour Language (Caelestia 6-Tier Hierarchy)
 
-Speak Material 3 color role language. Never use raw hex colors or ad-hoc grayscale tints. Consult **`docs/ui/colours-hierarchy.md`**:
+Speak Material 3 color role language. Never use raw hex colors or ad-hoc grayscale tints. Consult **`.agents/docs/ui/colours-hierarchy.md`**:
 
 | Tier | Token | Standard Usage |
 | :--- | :--- | :--- |
@@ -80,7 +80,7 @@ Check `quickshell/Components/` (imported as `qs.Components.<Subfolder>`) before 
 
 ## 5. Material 3 Motion Ladder
 
-Never use raw millisecond literals or arbitrary `Easing.*` types. Follow the motion ladder in **`docs/ui/motion-and-shapes.md`**:
+Never use raw millisecond literals or arbitrary `Easing.*` types. Follow the motion ladder in **`.agents/docs/ui/motion-and-shapes.md`**:
 
 ```
 1. Entrance Presets    → PopAnim, SlideAnim, FadeAnim, RevealAnim, ShapeSettleAnim

@@ -35,7 +35,7 @@ Item {
     // Volume/brightness GlobalShortcuts — volume binds are the PC fallback
     // (Super+up/down/m). XF86Audio binds are intentionally NOT registered in
     // Hyprland config to avoid double-stepping on laptops where wireplumber
-    // also handles those keys. See binds-matus.conf and docs/system-integration.md 5.8.
+    // also handles those keys. See binds-matus.conf and .agents/docs/system-integration.md 5.8.
     GlobalShortcut {
         appid: "matushell"
         name: "volumeUp"

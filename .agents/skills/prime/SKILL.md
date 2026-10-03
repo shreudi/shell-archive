@@ -13,16 +13,16 @@ Run the commands under the `Execute` section to gather information about the pro
 
 ## Read
 - `AGENTS.md`
-- `docs/README.md`
-- `docs/constraints/performance.md`
-- `docs/constraints/gotchas.md`
-- `docs/backend/architecture.md`
-- `docs/architecture/unified-shell.md`
-- `docs/architecture/system-services.md`
-- `docs/ui/design-tokens.md`
-- `docs/ui/components.md`
+- `.agents/docs/README.md`
+- `.agents/docs/constraints/performance.md`
+- `.agents/docs/constraints/gotchas.md`
+- `.agents/docs/backend/architecture.md`
+- `.agents/docs/architecture/unified-shell.md`
+- `.agents/docs/architecture/system-services.md`
+- `.agents/docs/ui/design-tokens.md`
+- `.agents/docs/ui/components.md`
 
 ## Report
 
 - Provide a concise summary of your understanding of the project, architecture, backend daemon, and key constraints.
-- Note that this is only to prime initial understanding; consult specific docs in `docs/` and skills in `.agents/skills/` when working on specialized tasks.
+- Note that this is only to prime initial understanding; consult specific docs in `.agents/docs/` and skills in `.agents/skills/` when working on specialized tasks.

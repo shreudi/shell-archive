@@ -9,7 +9,7 @@ Matushell is a custom Quickshell-based desktop shell for Hyprland. The core arch
 Work through these three steps on every task:
 
 1. **Load the relevant skill** (`.agents/skills/<name>/SKILL.md`) — see the Skills table below.
-2. **Read the relevant `docs/` files** — always `docs/constraints/performance.md` and `docs/constraints/gotchas.md`, plus any doc whose domain you touch (see the Local docs table below).
+2. **Read the relevant `.agents/docs/` files** — always `.agents/docs/constraints/performance.md` and `.agents/docs/constraints/gotchas.md`, plus any doc whose domain you touch (see the Local docs table below).
 3. **Research external references** via `opensrc` when unsure about Quickshell APIs or how other shells solved the problem — see the Research section below.
 
 Do not guess the architecture, visual tokens, or motion system. Everything is documented — read first, then write.
@@ -24,37 +24,37 @@ Agent skills (`.agents/skills/`) provide specialized workflows. Load the relevan
 | `frontend-design`      | Creating new UI components, choosing design tokens & multipliers, Material 3 Expressive aesthetics (ii-p3drovfx, end4-pC, Caelestia), component catalog reuse, M3 motion ladder              |
 | `backend-dev`          | Developing or refactoring Go daemon subsystems in `backend/`, Unix socket IPC (`matus.sock`), DankMaterialShell/dankgo Wayland proto patterns, POSIX shm screencopy, process supervision    |
 | `code-review`          | Reviewing code quality against Qt conventions, no `_` prefixes, token multipliers, strict 8ms performance budget, Wayland gotchas, bar widget chrome rules, and Go backend standards         |
-| `docs-writer`          | Solved a non-obvious problem, discovered a reusable pattern, or made a design decision worth capturing for future reference in `docs/` (with Agent Navigation Cards)                        |
+| `docs-writer`          | Solved a non-obvious problem, discovered a reusable pattern, or made a design decision worth capturing for future reference in `.agents/docs/` (with Agent Navigation Cards)                        |
 | `refactor-readability` | Writing or refactoring QML code — naming, comment style, section ordering, separation of concerns. Its rules are **authoritative** for new and refactored code (see Code write styling below) |
 | `prime`                | Initializing context for a new agent session by reviewing codebase structure, master docs index, backend architecture, and core constraints                                                  |
 
 ### Local docs
 
-`docs/` encodes the author's design decisions and findings specific to Matushell — they explain _why_ things are done a certain way. These are NOT suggestions. Read the relevant doc before modifying any code it covers; never remove inline comments (`//`) that carry this rationale unless the code is actually changed with user approval.
+`.agents/docs/` encodes the author's design decisions and findings specific to Matushell — they explain _why_ things are done a certain way. These are NOT suggestions. Read the relevant doc before modifying any code it covers; never remove inline comments (`//`) that carry this rationale unless the code is actually changed with user approval.
 
 | Doc                                         | Read before                                                                                                                                               |
 | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs/constraints/performance.md`           | **ALWAYS (mandatory for every task)**: 8ms frame budget, GPU layer/FBO rules, single-FBO `ClippingRectangle`, timer throttling, JSON parsing, process costs |
-| `docs/constraints/gotchas.md`               | **ALWAYS (mandatory for every task)**: Critical Wayland, Qt Scene Graph, FBO shadow trapping, `activePopups` lifecycle, seat grabs, and idle gotchas      |
-| `docs/backend/architecture.md`              | Modifying or adding Go daemon subsystems, process supervisor lifecycle, or native Wayland (`dankgo` / `wlr-screencopy`) integrations                      |
-| `docs/backend/ipc-protocol.md`              | Adding or changing daemon IPC JSON actions, outbound events, parameter schemas, or socket message framing                                                 |
-| `docs/backend/cli-reference.md`             | Modifying CLI commands, flags, environment variables, or Quickshell IPC forwarding                                                                        |
-| `docs/architecture/unified-shell.md`        | Modifying the unified shell surface, z-stack, input mask, overlays hosting, popout render contract, or reservation windows                                |
-| `docs/architecture/bar-panels.md`           | Modifying status bar layout, widget engine, grouping chrome (`MatusBarGroup`/`MatusBarChrome`), or auto-hide                                              |
-| `docs/architecture/bar-popouts.md`          | Modifying or adding bar popouts (Control Center, Dashboard, Media, Tray), two-part render contract, or anchoring math                                     |
-| `docs/architecture/drawers.md`              | Modifying Dock, app launcher, launcher views, taskbar tracking (`MatusTaskbarService`), command registry, or drawer morph transitions                     |
-| `docs/architecture/settings-hub.md`         | Modifying Settings Hub window, page/component registries, subpages navigation, or settings rows                                                           |
-| `docs/architecture/capture-and-overlays.md` | Modifying Screen Snipper, Screen Recorder, Loupe Color Picker, Lockscreen (`WlSessionLock`), Polkit agent, or centered modals                             |
-| `docs/architecture/system-services.md`      | Adding or refactoring background services, process execution, hardware integrations, or the OSD split architecture (section 3)                            |
-| `docs/architecture/ipc-and-cli.md`          | Adding or modifying Quickshell IPC handlers (`quickshell/Modules/Ipc/`) callable via `matus shell`                                                                   |
-| `docs/architecture/background-widgets.md`   | Modifying desktop canvas widgets (`bgwidgets`), imperative drag/snap protocol, clocks, weather, or background visualiser                                  |
-| `docs/architecture/startup-and-boot.md`     | Modifying startup readiness gate (`shellReady`), opacity/visible gating, or service boot anchoring (`MatusStartService`)                                  |
-| `docs/architecture/imports-and-vfs.md`      | Adding new modules/directories, fixing "module not installed" errors, or understanding how Quickshell's scanner resolves imports                          |
-| `docs/ui/design-tokens.md`                  | Creating any new UI, altering spacing/padding/radius/colors, or editing theme configuration                                                               |
-| `docs/ui/colours-hierarchy.md`              | Choosing surface colors — the Caelestia-aligned tonal hierarchy (which tier a surface belongs to)                                                         |
-| `docs/ui/components.md`                     | Using or modifying existing shared elements (text/icon primitives, buttons, sliders, confirm popup, details host)                                        |
-| `docs/ui/font-rendering.md`                 | Adding text or icon elements, choosing weights/axes, or handling scaled/animated text (Native vs Qt rendering)                                          |
-| `docs/ui/motion-and-shapes.md`              | Adding visual transitions, height animations, swipe buffers, or edge curves                                                                               |
+| `.agents/docs/constraints/performance.md`           | **ALWAYS (mandatory for every task)**: 8ms frame budget, GPU layer/FBO rules, single-FBO `ClippingRectangle`, timer throttling, JSON parsing, process costs |
+| `.agents/docs/constraints/gotchas.md`               | **ALWAYS (mandatory for every task)**: Critical Wayland, Qt Scene Graph, FBO shadow trapping, `activePopups` lifecycle, seat grabs, and idle gotchas      |
+| `.agents/docs/backend/architecture.md`              | Modifying or adding Go daemon subsystems, process supervisor lifecycle, or native Wayland (`dankgo` / `wlr-screencopy`) integrations                      |
+| `.agents/docs/backend/ipc-protocol.md`              | Adding or changing daemon IPC JSON actions, outbound events, parameter schemas, or socket message framing                                                 |
+| `.agents/docs/backend/cli-reference.md`             | Modifying CLI commands, flags, environment variables, or Quickshell IPC forwarding                                                                        |
+| `.agents/docs/architecture/unified-shell.md`        | Modifying the unified shell surface, z-stack, input mask, overlays hosting, popout render contract, or reservation windows                                |
+| `.agents/docs/architecture/bar-panels.md`           | Modifying status bar layout, widget engine, grouping chrome (`MatusBarGroup`/`MatusBarChrome`), or auto-hide                                              |
+| `.agents/docs/architecture/bar-popouts.md`          | Modifying or adding bar popouts (Control Center, Dashboard, Media, Tray), two-part render contract, or anchoring math                                     |
+| `.agents/docs/architecture/drawers.md`              | Modifying Dock, app launcher, launcher views, taskbar tracking (`MatusTaskbarService`), command registry, or drawer morph transitions                     |
+| `.agents/docs/architecture/settings-hub.md`         | Modifying Settings Hub window, page/component registries, subpages navigation, or settings rows                                                           |
+| `.agents/docs/architecture/capture-and-overlays.md` | Modifying Screen Snipper, Screen Recorder, Loupe Color Picker, Lockscreen (`WlSessionLock`), Polkit agent, or centered modals                             |
+| `.agents/docs/architecture/system-services.md`      | Adding or refactoring background services, process execution, hardware integrations, or the OSD split architecture (section 3)                            |
+| `.agents/docs/architecture/ipc-and-cli.md`          | Adding or modifying Quickshell IPC handlers (`quickshell/Modules/Ipc/`) callable via `matus shell`                                                                   |
+| `.agents/docs/architecture/background-widgets.md`   | Modifying desktop canvas widgets (`bgwidgets`), imperative drag/snap protocol, clocks, weather, or background visualiser                                  |
+| `.agents/docs/architecture/startup-and-boot.md`     | Modifying startup readiness gate (`shellReady`), opacity/visible gating, or service boot anchoring (`MatusStartService`)                                  |
+| `.agents/docs/architecture/imports-and-vfs.md`      | Adding new modules/directories, fixing "module not installed" errors, or understanding how Quickshell's scanner resolves imports                          |
+| `.agents/docs/ui/design-tokens.md`                  | Creating any new UI, altering spacing/padding/radius/colors, or editing theme configuration                                                               |
+| `.agents/docs/ui/colours-hierarchy.md`              | Choosing surface colors — the Caelestia-aligned tonal hierarchy (which tier a surface belongs to)                                                         |
+| `.agents/docs/ui/components.md`                     | Using or modifying existing shared elements (text/icon primitives, buttons, sliders, confirm popup, details host)                                        |
+| `.agents/docs/ui/font-rendering.md`                 | Adding text or icon elements, choosing weights/axes, or handling scaled/animated text (Native vs Qt rendering)                                          |
+| `.agents/docs/ui/motion-and-shapes.md`              | Adding visual transitions, height animations, swipe buffers, or edge curves                                                                               |
 
 ### Research & reference
 
@@ -94,7 +94,7 @@ Rules:
 ### Core principles
 
 - **Composability over complexity**: Build small, focused pieces that compose at higher levels. Avoid monolithic components that do too much.
-- **MatusText for text, MatusIcon for icons**: Every UI label uses `MatusText` (`quickshell/Components/Visual/MatusText.qml`) — never a bare `Text`. Every Material Symbols glyph uses `MatusIcon` — never bare text with `fontFamilyIcon`. Intentional bare-`Text` survivors (Titan One display fonts, TextArea font-passthrough placeholders) carry a `// matus-text-keep: <reason>` marker. See `docs/ui/components.md` §6.0 and `docs/ui/font-rendering.md`.
+- **MatusText for text, MatusIcon for icons**: Every UI label uses `MatusText` (`quickshell/Components/Visual/MatusText.qml`) — never a bare `Text`. Every Material Symbols glyph uses `MatusIcon` — never bare text with `fontFamilyIcon`. Intentional bare-`Text` survivors (Titan One display fonts, TextArea font-passthrough placeholders) carry a `// matus-text-keep: <reason>` marker. See `.agents/docs/ui/components.md` §6.0 and `.agents/docs/ui/font-rendering.md`.
 - **Consistent patterns**: Follow existing conventions for naming, structure, animation, and data flow. When a pattern exists, use it — don't reinvent.
 - **Hardcoded over token-soup**: Use a hardcoded base value times a scaling multiplier (e.g. `40 * Theming.paddingMultiplier`) — easier to read than tokens multiplied and added together. Use `Theming.*`/`MatusMotion.*` tokens when it genuinely makes sense (colors, durations, curves); never hardcode a value without applying the relevant scaling multiplier.
 
@@ -207,7 +207,9 @@ Matushell/
 │   │       ├── ShellShortcuts.qml     # All global shortcuts
 │   │       └── ReservationWindows.qml # Invisible edge-space reservation windows
 │   └── shell.qml             # Entry point (run via `qs -p <repo>/quickshell/shell.qml`)
-├── docs/               # Best practices and implementation patterns
+├── .agents/            # Agent context (skills + project docs)
+│   ├── skills/         # Specialized agent workflows (SKILL.md per skill)
+│   └── docs/           # Best practices and implementation patterns
 ├── dots/               # Hyprland config snippets (keybinds for Matushell)
 └── scripts/            # Shell backend & dev scripts
     ├── internal/             # Shell runtime backend scripts (compile-shaders)
@@ -255,7 +257,7 @@ The Go side lives entirely under `backend/` — entry point `cmd/matus/main.go`,
 - Import group order: QtQuick > Qt* > Quickshell > M3Shapes > qs.Core > qs.Services > qs.Components.* > qs.Modules.* > relative imports (`.js` files only). Within each group, less-nested modules come first (e.g. `qs.Modules.Bar` before `qs.Modules.Bar.Components`).
 - No `qmldir` files — Quickshell synthesizes module names from directory paths (`quickshell/Core/` → `qs.Core`, `quickshell/Components/Buttons/` → `qs.Components.Buttons`). Never create qmldir files; they break qmlls VFS resolution. All imports are absolute dotted `qs.*` paths; relative imports are only for `.js` files.
 - `.qmlls.ini` is gitignored and auto-generated by Quickshell on first run. It enables qmlls (VSCode QML language server) to resolve `qs.*` imports.
-- **Scanner anchor imports** — Quickshell's VFS scanner is import-driven (follows `import` statements, NOT Loader source strings or Repeater models). Directories loaded dynamically are invisible to the scanner and get no synthesized qmldir, causing "module not installed" errors at runtime. Fix: add an `import qs.Modules.X.Y as XY` to the parent file that loads them dynamically. The `as` alias is mandatory to prevent type name conflicts (e.g. `qs.Modules.Bar.Widgets` exports `MediaPlayer` which shadows `qs.Modules.Bar.Popout.MediaPlayer`). See `docs/architecture/imports-and-vfs.md` for full details.
+- **Scanner anchor imports** — Quickshell's VFS scanner is import-driven (follows `import` statements, NOT Loader source strings or Repeater models). Directories loaded dynamically are invisible to the scanner and get no synthesized qmldir, causing "module not installed" errors at runtime. Fix: add an `import qs.Modules.X.Y as XY` to the parent file that loads them dynamically. The `as` alias is mandatory to prevent type name conflicts (e.g. `qs.Modules.Bar.Widgets` exports `MediaPlayer` which shadows `qs.Modules.Bar.Popout.MediaPlayer`). See `.agents/docs/architecture/imports-and-vfs.md` for full details.
 
 ### Code write styling
 
@@ -272,9 +274,9 @@ QML code MUST follow the `refactor-readability` skill (`.agents/skills/refactor-
 
 ### Design tokens
 
-Visual properties use tokens from `quickshell/Core/Theming.qml` or hardcoded base values scaled by the relevant `Theming.*Multiplier` — never raw unscaled values. See `frontend-design` skill and `docs/ui/design-tokens.md` / `docs/ui/colours-hierarchy.md` for the complete reference.
+Visual properties use tokens from `quickshell/Core/Theming.qml` or hardcoded base values scaled by the relevant `Theming.*Multiplier` — never raw unscaled values. See `frontend-design` skill and `.agents/docs/ui/design-tokens.md` / `.agents/docs/ui/colours-hierarchy.md` for the complete reference.
 
-- **Adding tokens**: New tokens go in `quickshell/Core/Theming.qml` with correct multiplier, documented in `docs/ui/design-tokens.md`
+- **Adding tokens**: New tokens go in `quickshell/Core/Theming.qml` with correct multiplier, documented in `.agents/docs/ui/design-tokens.md`
 - **Scale multipliers**: `fontMultiplier`, `paddingMultiplier`, `spacingMultiplier`, `radiusMultiplier` (all 0–10, default 5)
 - **Colors**: from `matugen`, not scaled. Use `Theming.withAlpha(color, opacity)` for transparency
 - **Specific values (preferred over token decomposition)**: When a dimension is highly context-specific (e.g., a row base of `50 * Theming.paddingMultiplier`, a detail viewport height like `228 * Theming.paddingMultiplier`), use a hardcoded base number multiplied by the relevant `Theming.*Multiplier` — do NOT decompose it into a sum of individual tokens. The multiplier must always be applied so the value still scales with the user's config.
@@ -288,7 +290,7 @@ Animations speak M3 motion language — spatial (position/size, may overshoot in
 3. **`MatusColorAnim`** for animating colors.
 4. **Direct `MatusMotion.duration*`/`curve*` tokens** only when `MatusAnim`'s preset grid genuinely doesn't fit (e.g., chained/sequenced timelines). Use the semantic tokens (`durationFastSpatial`, `curveEmphasizedDecel`, …) over the raw ladder (`durationShort1`–`durationExtraLong4` + `curveStandard*`/`curveEmphasized*`).
 
-Curve signatures and duration tiers: `docs/ui/motion-and-shapes.md` and `docs/ui/design-tokens.md`.
+Curve signatures and duration tiers: `.agents/docs/ui/motion-and-shapes.md` and `.agents/docs/ui/design-tokens.md`.
 
 ### Lazy loading
 
@@ -316,7 +318,7 @@ When adding a new service that needs to run at startup, add a reference to it in
 
 ### Performance considerations
 
-The QML thread is single-threaded (~8ms frame budget). Full guidelines in **`docs/constraints/performance.md`** — covering `layer.enabled` usage, Process spawn costs, `FileView` vs Process, JS engine limitations, JSON.parse patterns, lazy loading, incremental model updates, and more. Read before adding new services, animations, or frequently-updating components.
+The QML thread is single-threaded (~8ms frame budget). Full guidelines in **`.agents/docs/constraints/performance.md`** — covering `layer.enabled` usage, Process spawn costs, `FileView` vs Process, JS engine limitations, JSON.parse patterns, lazy loading, incremental model updates, and more. Read before adding new services, animations, or frequently-updating components.
 
 ### Linting, formatting & build (root Makefile)
 
@@ -348,7 +350,7 @@ Everything goes through the root `Makefile` — never invoke `scripts/dev/*.sh` 
   - Shell-specific binds (matushell globals, gestures): `dots/hypr/shell/matus.lua` (loaded only when `current-shell == "matus"`)
   - Syntax: `hl.bind("<keyspec>", hl.dsp.global("matushell:<name>"))` or `hl.bind("<keyspec>", hl.dsp.exec_cmd("<cmd>"), { locked = true })`
 - When adding new GlobalShortcuts or OSD types: add the shortcut in the relevant module, add the keybind in the appropriate `.lua` file, and add a test case in `scripts/dev/test-shortcuts.sh`, but DO NOT RUN THEM LET USER MANUALLY RUN AND TEST AND NEVER RUN THIS YOURSELF.
-- OSD architecture uses a split approach — see `docs/architecture/system-services.md` section 3 for details:
+- OSD architecture uses a split approach — see `.agents/docs/architecture/system-services.md` section 3 for details:
   - **Audio**: XF86Audio Hyprland binds intentionally omitted (wireplumber handles natively, causes double-step). OSD reacts to Pipewire changes via `Connections` on `MatusAudioService`. PC users bind volume to non-XF86 keys (Super+up/down) via `GlobalShortcut`.
   - **Brightness**: GlobalShortcut-based (no double-fire issue on laptops). Both XF86 and fallback binds use GlobalShortcuts.
   - **CC sliders**: call `suppressOsd()` on the service before changing values to prevent redundant OSD when user is already interacting with a visible control.

@@ -11,7 +11,7 @@ import qs.Services
 // config reload, external MatusOverlays requests). Both views — the standalone
 // OSD window (Modules/Osd) and the DynamicIsland rest state — bind to the state
 // below and render it their own way, so a new OSD source is added here once,
-// never per view. See docs/architecture/system-services.md §3 for the OSD split.
+// never per view. See .agents/docs/architecture/system-services.md §3 for the OSD split.
 Item {
     id: root
 

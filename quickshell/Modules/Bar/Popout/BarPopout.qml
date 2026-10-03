@@ -345,7 +345,7 @@ Item {
                 // synthesis, which stamps an epoch-SECONDS timestamp and
                 // permanently poisons the pointing device's velocity tracker —
                 // killing flick momentum shell-wide until restart.
-                // See docs/constraints/gotchas.md §14
+                // See .agents/docs/constraints/gotchas.md §14
                 // CRAZY QT BUG WHO WOULDA THOUGHT :>>
                 MouseArea {
                     anchors.fill: parent
