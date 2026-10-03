@@ -288,6 +288,7 @@ Item {
                 property string osIconMode: "auto"
                 property string osIconPath: ""
                 property bool osIconTint: false
+                property string osIconLook: "simple"
             }
 
             property JsonObject animation: JsonObject {

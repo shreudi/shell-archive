@@ -931,6 +931,15 @@ Column {
         rightChildren: [
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
+                model: ["Simple", "Material"]
+                currentIndex: MatusConfig.appearance.osIconLook === "material" ? 1 : 0
+                onSelected: function (index) {
+                    MatusConfig.appearance.osIconLook = index === 1 ? "material" : "simple";
+                    MatusLogger.log("Set", "OS icon look: " + MatusConfig.appearance.osIconLook);
+                }
+            },
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
                 model: root.osIconModes
                 currentIndex: root.osIconModes.indexOf(MatusConfig.appearance.osIconMode)
                 onSelected: function (index) {

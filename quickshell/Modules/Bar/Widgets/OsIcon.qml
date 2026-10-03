@@ -4,9 +4,13 @@ import Quickshell
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
+import qs.Components.Animations
+import qs.Components.Buttons
+import qs.Components.Shapes
 import qs.Components.Visual
+import qs.Modules.Bar.Components
 
-MouseArea {
+Item {
     id: root
 
     // --- Icon Resolution ---
@@ -28,89 +32,222 @@ MouseArea {
         return "";
     }
 
+    // Single readiness check both looks render from; fallback glyph covers
+    // auto-without-logo and custom-without-path.
+    readonly property bool hasResolvedIcon: root.isPresetIcon || (MatusConfig.appearance.osIconMode === "custom" && MatusConfig.appearance.osIconPath !== "") || (MatusConfig.appearance.osIconMode === "auto" && MatusSystemService.osLogoResolved)
+
+    // Look: "simple" = bare slot icon; "material" = ii-p3drovfx expressive
+    // policies-panel button (filled cookie chip, launcher-open palette swap).
+    readonly property bool materialLook: MatusConfig.appearance.osIconLook === "material"
+    readonly property bool launcherActive: MatusOverlays.drawersContent ? MatusOverlays.drawersContent.launcherActive : false
+
     // Same content breathing room the old base shell provided
     readonly property int padH: Math.round(4 * Theming.paddingMultiplier)
     // Slot grouping mode — defaults to the master bar.groupStyle; MatusBarSection
     // rebinds it to the per-section resolved style on load.
     property string groupStyle: MatusConfig.bar.groupStyle
-    readonly property bool isPillMode: groupStyle === "pills"
     // Segmented seam corners — MatusBarSection injects group radii into these
-    property alias slotStartRadius: ripple.slotStartRadius
-    property alias slotEndRadius: ripple.slotEndRadius
+    property real slotStartRadius: width / 2
+    property real slotEndRadius: width / 2
 
-    hoverEnabled: true
-    cursorShape: Qt.PointingHandCursor
-    implicitWidth: isPillMode ? Theming.barPillHeight : root.iconSize + root.padH * 2
-    implicitHeight: Theming.barPillHeight
+    implicitWidth: materialView.visible ? materialView.width : simpleView.implicitWidth
+    implicitHeight: materialView.visible ? materialView.height : simpleView.implicitHeight
     width: implicitWidth
     height: implicitHeight
 
-    onPressed: function (mouse) {
-        ripple.triggerRipple(mouse.x, mouse.y);
-    }
-    onClicked: MatusOverlays.toggleLauncher()
+    // Simple look: bare icon on the group slot, slot ripple on press.
+    MouseArea {
+        id: simpleView
 
-    MatusSlotRipple {
-        id: ripple
+        // Same content breathing room the old base shell provided
+        readonly property int padH: root.padH
+        readonly property bool isPillMode: root.groupStyle === "pills"
 
-        anchors.fill: parent
-    }
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        enabled: visible
+        visible: !root.materialLook
+        implicitWidth: isPillMode ? Theming.barPillHeight : root.iconSize + padH * 2
+        implicitHeight: Theming.barPillHeight
+        width: implicitWidth
+        height: implicitHeight
 
-    Item {
-        width: root.iconSize
-        height: root.iconSize
-        anchors.centerIn: parent
+        onPressed: function (mouse) {
+            ripple.triggerRipple(mouse.x, mouse.y);
+        }
+        onClicked: MatusOverlays.toggleLauncher()
 
-        // Auto mode: distro icon tinted to theme color.
-        Item {
-            id: tintedIcon
+        MatusSlotRipple {
+            id: ripple
 
             anchors.fill: parent
-            anchors.topMargin: -0.3
+            slotStartRadius: root.slotStartRadius
+            slotEndRadius: root.slotEndRadius
+        }
 
-            visible: MatusConfig.appearance.osIconMode === "auto" && MatusSystemService.osLogoResolved
+        Item {
+            width: root.iconSize
+            height: root.iconSize
+            anchors.centerIn: parent
 
-            IconImage {
+            // Auto mode: distro icon tinted to theme color.
+            Item {
+                id: tintedIcon
+
                 anchors.fill: parent
-                source: MatusSystemService.osLogo
-                layer.enabled: true
-                layer.effect: TintEffect {}
+                anchors.topMargin: -0.3
+
+                visible: MatusConfig.appearance.osIconMode === "auto" && MatusSystemService.osLogoResolved
+
+                IconImage {
+                    anchors.fill: parent
+                    source: MatusSystemService.osLogo
+                    layer.enabled: true
+                    layer.effect: OsIconTint {}
+                }
+            }
+
+            // Preset & custom mode: full-color image, optionally tinted to theme color.
+            Image {
+                id: customImage
+
+                anchors.fill: parent
+                anchors.topMargin: -0.3
+
+                visible: root.isPresetIcon || (MatusConfig.appearance.osIconMode === "custom" && MatusConfig.appearance.osIconPath !== "")
+                source: root.isPresetIcon ? root.presetIconSource : root.resolvedIconPath
+                fillMode: Image.PreserveAspectFit
+                asynchronous: true
+                sourceSize: Qt.size(root.iconSize * 2, root.iconSize * 2)
+                layer.enabled: MatusConfig.appearance.osIconTint
+                layer.effect: OsIconTint {}
+            }
+
+            // Fallback: Material Symbol glyph when auto has no icon or custom has no path.
+            MatusIcon {
+                anchors.fill: parent
+                visible: !tintedIcon.visible && !customImage.visible
+                text: "dvr"
+                color: Theming.primary
+                font.pixelSize: root.iconSize
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+            }
+        }
+    }
+
+    // Material look: ii-p3drovfx expressive policies-panel button — a plain
+    // circle chip with a smaller cookie button inside; the logo is knocked out
+    // in the chip color. Launcher-open settles the pair into the container palette.
+    Item {
+        id: materialView
+
+        readonly property bool grouped: root.groupStyle === "segmented"
+        readonly property int padH: root.groupStyle === "none" ? Math.round(4 * Theming.paddingMultiplier) : 0
+        readonly property int chipSize: Math.round(MatusConfig.bar.iconButtonSize * Theming.paddingMultiplier)
+        readonly property color chipColor: root.launcherActive ? Theming.primaryContainer : Theming.primary
+        readonly property color cookieColor: root.launcherActive ? Theming.primaryContainerOn : Theming.primaryOn
+        // Knockout tint: the chip color on the cookie; plain primary when flat
+        // on a segmented group pill.
+        readonly property color iconTint: grouped ? Theming.primary : chipColor
+
+        visible: root.materialLook
+        enabled: visible
+        width: chipSize + padH * 2
+        height: grouped ? Theming.barPillHeight : chipSize
+
+        // Circle chip
+        Rectangle {
+            anchors.centerIn: parent
+            width: parent.chipSize
+            height: width
+            radius: width / 2
+            visible: !parent.grouped
+            color: parent.chipColor
+
+            Behavior on color {
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
+                }
             }
         }
 
-        // Preset & custom mode: full-color image, optionally tinted to theme color.
+        // Cookie button riding the chip
+        MatusIconButton {
+            id: cookieButton
+
+            anchors.centerIn: parent
+            active: root.launcherActive
+            iconName: ""
+            buttonSize: Math.round(materialView.chipSize * 0.68)
+            iconSize: Theming.fontSizeNormal
+            restShape: MaterialShape.Shape.Cookie9Sided
+            morphShape: MaterialShape.Shape.Clover4Leaf
+            engage: MatusIconButton.Engage.Leap
+            leapOnActiveHover: false
+            flat: materialView.grouped
+            customBgColor: materialView.cookieColor
+            customHover: materialView.cookieColor
+            customRipple: materialView.chipColor
+            topLeftRadius: root.slotStartRadius
+            bottomLeftRadius: root.slotStartRadius
+            topRightRadius: root.slotEndRadius
+            bottomRightRadius: root.slotEndRadius
+            width: buttonSize + materialView.padH * 2
+            height: materialView.grouped ? Theming.barPillHeight : buttonSize
+            onClicked: MatusOverlays.toggleLauncher()
+        }
+
+        // Auto: distro icon via IconImage (the image://icon provider must not
+        // run through a plain async Image — it builds a QPixmap off-thread).
+        IconImage {
+            anchors.centerIn: cookieButton
+            width: Math.round(materialView.chipSize * 0.45)
+            height: width
+            visible: MatusConfig.appearance.osIconMode === "auto" && MatusSystemService.osLogoResolved
+            source: MatusSystemService.osLogo
+            layer.enabled: true
+            layer.effect: OsIconTint {
+                tint: materialView.iconTint
+            }
+            z: 1
+        }
+
+        // Preset & custom: full-color image knocked out in the chip color
         Image {
-            id: customImage
-
-            anchors.fill: parent
-            anchors.topMargin: -0.3
-
+            anchors.centerIn: cookieButton
+            width: Math.round(materialView.chipSize * 0.45)
+            height: width
             visible: root.isPresetIcon || (MatusConfig.appearance.osIconMode === "custom" && MatusConfig.appearance.osIconPath !== "")
             source: root.isPresetIcon ? root.presetIconSource : root.resolvedIconPath
             fillMode: Image.PreserveAspectFit
             asynchronous: true
-            sourceSize: Qt.size(root.iconSize * 2, root.iconSize * 2)
-            layer.enabled: MatusConfig.appearance.osIconTint
-            layer.effect: TintEffect {}
+            sourceSize: Qt.size(width * 2, height * 2)
+            layer.enabled: true
+            layer.effect: OsIconTint {
+                tint: materialView.iconTint
+            }
+            z: 1
         }
 
-        // Fallback: Material Symbol glyph when auto has no icon or custom has no path.
+        // Fallback glyph when auto has no icon or custom has no path.
         MatusIcon {
-            anchors.fill: parent
-            visible: !tintedIcon.visible && !customImage.visible
+            anchors.centerIn: cookieButton
+            visible: !root.hasResolvedIcon
             text: "dvr"
-            color: Theming.primary
-            font.pixelSize: root.iconSize
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
+            color: materialView.iconTint
+            font.pixelSize: Math.round(materialView.chipSize * 0.45)
+            z: 1
         }
     }
 
     // Shared theme tint — colorization preserves internal luminance/gradient
     // detail (vs an alpha-mask which flattens to a silhouette).
-    component TintEffect: MultiEffect {
+    component OsIconTint: MultiEffect {
+        property color tint: Theming.primary
+
         colorization: 1.0
-        colorizationColor: Theming.primary
+        colorizationColor: tint
         brightness: 0.5
     }
 }
