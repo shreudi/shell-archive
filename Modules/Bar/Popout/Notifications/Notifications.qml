@@ -7,7 +7,8 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 
-// Bottom-right anchored notification popup stack container with card deck peek and hover fan-out
+// Screen-corner anchored notification popup stack container with card deck peek and hover fan-out
+// (corner configurable via MatusConfig.appearance.notifPosition)
 PanelWindow {
     id: root
 
@@ -19,15 +20,33 @@ PanelWindow {
     readonly property int fanGap: Theming.spacingXs
 
     // --- Swipe & Headroom Geometry ---
+    // leftSwipeBuffer: drag/dismiss travel area (left half of the window, both sides)
+    // rightSwipeBuffer: entry overshoot room past the resting position (screen-edge side)
+    // verticalSwipeBuffer: same overshoot headroom along the anchored vertical edge
     readonly property int overshootBuffer: MatusConfig.animation.overshootEnabled ? MatusMotion.panelOvershootBuffer : 0
     readonly property int leftSwipeBuffer: Math.max(overshootBuffer * 4, popupWidth)
     readonly property int rightSwipeBuffer: overshootBuffer
-    readonly property int bottomSwipeBuffer: overshootBuffer
+    readonly property int verticalSwipeBuffer: overshootBuffer
 
     // --- Positioning & Clearance ---
-    // Anchored at bottom-right corner, clearing frame insets, bar padding, and screen corner radius
-    readonly property real baseBottomMargin: Theming.barPadding + ((bar && !bar.fullscreen) ? (bar.isBottom ? (bar.contentHeight + bar.bottomPad + (bar.mergedWithFrame ? 0 : bar.frameInset)) : (bar.frameInset > 0 ? bar.frameInset : 0)) : 0) + (MatusConfig.appearance.screenCornerRadius > 0 ? Math.round(MatusConfig.appearance.screenCornerRadius / 2) : 0)
-    readonly property real baseRightMargin: Theming.barPadding + ((bar && bar.frameInset > 0 && !bar.fullscreen) ? bar.frameInset : 0) + (MatusConfig.appearance.screenCornerRadius > 0 ? Math.round(MatusConfig.appearance.screenCornerRadius / 2) : 0)
+    // User-configurable screen corner: "top-left" | "top-right" | "bottom-left" | "bottom-right"
+    readonly property string anchorPosition: MatusConfig.appearance.notifPosition
+    readonly property bool atTop: root.anchorPosition.startsWith("top")
+    readonly property bool atLeft: root.anchorPosition.endsWith("left")
+    // Top-anchored stacks grow downward from the top edge (newest card at top)
+    readonly property bool growDown: root.atTop
+    // True when the bar shares the vertical edge the stack is anchored to
+    readonly property bool barOnSameSide: bar ? (bar.isBottom !== root.atTop) : false
+    // Clearance from the anchored vertical edge: full bar clearance when the bar shares
+    // that side, frame inset only otherwise; plus corner-radius rounding
+    readonly property real verticalMargin: Theming.barPadding + ((bar && !bar.fullscreen) ? (root.barOnSameSide ? (bar.contentHeight + (root.atTop ? bar.topPad : bar.bottomPad) + (bar.mergedWithFrame ? 0 : bar.frameInset)) : (bar.frameInset > 0 ? bar.frameInset : 0)) : 0) + (MatusConfig.appearance.screenCornerRadius > 0 ? Math.round(MatusConfig.appearance.screenCornerRadius / 2) : 0)
+    // Clearance from the anchored horizontal edge (the bar is centered, so both sides use the same formula)
+    readonly property real sideMargin: Theming.barPadding + ((bar && bar.frameInset > 0 && !bar.fullscreen) ? bar.frameInset : 0) + (MatusConfig.appearance.screenCornerRadius > 0 ? Math.round(MatusConfig.appearance.screenCornerRadius / 2) : 0)
+    // Card resting x inside the window. Right-anchored windows keep the swipe travel area on
+    // their left half with the right margin reduced by the overshoot buffer; left-anchored
+    // windows sit flush with the screen edge instead, so the card rests at sideMargin and
+    // swipe travel clips exactly at the screen edge
+    readonly property int contentX: root.atLeft ? Math.round(root.sideMargin) : root.leftSwipeBuffer
 
     // --- Live & Exit Queue Management ---
     // Removal lands right after the slide-out finishes so the stack reflows
@@ -57,7 +76,10 @@ PanelWindow {
     }
 
     readonly property bool hasPopups: root.visiblePopups.length > 0 || root.allPopups.length > 0
-    readonly property real stackTopY: Math.max(0, root.height - root.bottomSwipeBuffer - popupListView.contentHeight)
+    // Live region spanning the visible deck: top-anchored stacks grow downward from the
+    // buffered top edge, bottom-anchored ones upward from the buffered bottom edge
+    readonly property real stackTopY: root.atTop ? root.verticalSwipeBuffer : Math.max(0, root.height - root.verticalSwipeBuffer - popupListView.contentHeight)
+    readonly property real stackBottomY: root.atTop ? (root.verticalSwipeBuffer + popupListView.contentHeight) : (root.height - root.verticalSwipeBuffer)
     property real settledStackTopY: root.stackTopY
 
     // --- Fan & Hover State ---
@@ -82,7 +104,7 @@ PanelWindow {
     visible: root.hasPopups
     screen: bar ? bar.screen : null
     implicitWidth: popupWidth + leftSwipeBuffer + rightSwipeBuffer
-    implicitHeight: screen ? Math.round(screen.height - root.baseBottomMargin) : 800
+    implicitHeight: screen ? Math.round(screen.height - root.verticalMargin) : 800
 
     onAllPopupsChanged: {
         const all = root.allPopups;
@@ -133,20 +155,23 @@ PanelWindow {
     }
 
     mask: Region {
-        x: popupListView.dragActive ? 0 : root.leftSwipeBuffer
+        x: popupListView.dragActive ? 0 : root.contentX
         y: Math.round(root.settledStackTopY)
         width: popupListView.dragActive ? root.width : root.popupWidth
-        height: Math.round(Math.max(0, root.height - root.bottomSwipeBuffer - root.settledStackTopY))
+        height: Math.round(Math.max(0, root.stackBottomY - root.settledStackTopY))
     }
 
     anchors {
-        bottom: true
-        right: true
+        top: root.atTop
+        bottom: !root.atTop
+        left: root.atLeft
+        right: !root.atLeft
     }
 
     WlrLayershell.margins {
-        bottom: Math.round(root.baseBottomMargin - root.bottomSwipeBuffer)
-        right: Math.round(root.baseRightMargin - root.rightSwipeBuffer)
+        top: root.atTop ? Math.round(root.verticalMargin - root.verticalSwipeBuffer) : 0
+        bottom: root.atTop ? 0 : Math.round(root.verticalMargin - root.verticalSwipeBuffer)
+        right: root.atLeft ? 0 : Math.round(root.sideMargin - root.rightSwipeBuffer)
     }
 
     // Expiry timer for items transitioning through the exit queue
@@ -199,20 +224,21 @@ PanelWindow {
     MouseArea {
         id: hoverArea
 
-        x: root.leftSwipeBuffer
+        x: root.contentX
         y: root.stackTopY
         width: root.popupWidth
-        height: Math.round(root.height - root.stackTopY)
+        height: Math.round(root.stackBottomY - root.stackTopY)
         hoverEnabled: true
         acceptedButtons: Qt.NoButton
     }
 
-    // Bottom-to-top popup deck ListView container anchored to bottom
+    // Popup deck ListView growing from the anchored vertical edge (newest card at that edge)
     Item {
         id: listContainer
 
         anchors.fill: parent
-        anchors.bottomMargin: root.bottomSwipeBuffer
+        anchors.topMargin: root.atTop ? root.verticalSwipeBuffer : 0
+        anchors.bottomMargin: root.atTop ? 0 : root.verticalSwipeBuffer
 
         ListView {
             id: popupListView
@@ -220,6 +246,9 @@ PanelWindow {
             property real fanProgress: root.fanProgress
             property int peek: root.peek
             property int fanGap: root.fanGap
+            property bool atLeft: root.atLeft
+            property bool growDown: root.growDown
+            property int contentX: root.contentX
             property int activeDrags: 0
             property int hoveredCards: 0
             readonly property bool dragActive: activeDrags > 0
@@ -237,7 +266,7 @@ PanelWindow {
 
             anchors.fill: parent
             orientation: Qt.Vertical
-            verticalLayoutDirection: ListView.BottomToTop
+            verticalLayoutDirection: root.atTop ? ListView.TopToBottom : ListView.BottomToTop
             spacing: 0
             clip: false
             interactive: false
