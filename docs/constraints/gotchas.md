@@ -389,3 +389,29 @@ Component.onDestruction: if (retained) MatusStopwatchService.release()
 ## 26. Warm Loaders Construct While Already Open — Change Handlers Miss the Initial State
 *   **Problem:** A warm `MatusDestroyableLoader` can finish incubating its content *after* the host panel's `isOpen` already flipped true. A `revealActive: isOpen` binding then evaluates `true` at construction, so `onRevealActiveChanged` **never fires** and initial-state setup is silently skipped (`MatusWaveSlider._revealFactor` stayed 0 → wave progress pinned at zero until an open/close cycle happened to fire the handler).
 *   **Rule:** Any behavior gated on a property *change* that can be `true` at construction needs a `Component.onCompleted: if (prop) samePath()` safety net. Factor the open-time logic into a function and call it from both handlers. Existing nets: `MediaPlayerContent` entrance (`Qt.callLater(startEntrance)`), `MatusWaveSlider.startReveal()`. The inverse trap (both handlers firing on a real change + completion) is §24 — guard idempotently.
+
+---
+
+## 27. Opposing Anchor Flipping with `undefined` Causes Fullscreen Item Stretching & Anchor Loops
+*   **Problem:** Dynamically flipping an item's vertical anchoring between top and bottom using ternary bindings with `undefined` (e.g. `anchors.top: isTop ? parent.top : undefined; anchors.bottom: !isTop ? parent.bottom : undefined`) causes Qt Quick's `QQuickAnchors` engine to evaluate the incoming anchor before clearing the outgoing anchor during the property update pass. When both `anchors.top` and `anchors.bottom` are attached simultaneously, Qt Quick overrides the explicit `height` and stretches the item across the full parent height (e.g. 1080px). If children inside that item use `anchors.verticalCenter: parent.verticalCenter` (e.g. status bar sections in `contentArea`), they snap to the vertical center of the screen (`y = 540`). In drawer/dock background silhouettes (`drawerVisuals`, `drawerViewport`), this stretches the visual card across the entire monitor and breaks coordinate clipping. Furthermore, opposing ternary anchor chains between siblings (e.g. search field, list view, and hint row in `LauncherContent`) trigger circular dependency cycles that permanently break the anchor solver.
+*   **Rule:** Never toggle opposing anchors (`top` vs `bottom`, or `left` vs `right`) on the same `Item` using ternary `undefined` expressions when the item has an explicit/fixed dimension. Use deterministic, arithmetic `y` (or `x`) property bindings instead.
+*   **Pattern:**
+```qml
+// BAD (Stretches item to parent height during runtime isBottom toggle):
+Item {
+    id: contentArea
+    height: Theming.barHeight
+    anchors.top: !root.isBottom ? parent.top : undefined
+    anchors.bottom: root.isBottom ? parent.bottom : undefined
+    anchors.topMargin: !root.isBottom ? root.topPad : 0
+    anchors.bottomMargin: root.isBottom ? root.bottomPad : 0
+}
+
+// GOOD (Deterministic coordinate calculation, immune to anchor evaluation race):
+Item {
+    id: contentArea
+    height: Theming.barHeight
+    y: !root.isBottom ? root.topPad : (parent.height - height - root.bottomPad)
+    anchors.horizontalCenter: parent.horizontalCenter
+}
+```

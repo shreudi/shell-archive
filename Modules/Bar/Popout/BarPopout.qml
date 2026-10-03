@@ -52,15 +52,16 @@ Item {
         return root.anchorSection;
     }
     readonly property bool isHugging: bar ? bar.isHugging : false
+    readonly property bool isBottom: bar ? bar.isBottom : (MatusConfig.bar.position === "bottom")
     readonly property bool isDockedLeft: isHugging && isConnected && (isAnchored ? (popoutHost.x <= (bar ? bar.frameInset : 0) - shadowMargin + 1) : effectiveAnchorSection === "left")
     readonly property bool isDockedRight: isHugging && isConnected && (isAnchored ? (bar && bar.screen && popoutHost.x >= bar.screen.width - bar.frameInset - shadowMargin - popupWidth - roundedCornerRadius - 1) : effectiveAnchorSection === "right")
 
-    readonly property bool isRight: !isDockedLeft && (isDockedRight || (!isAnchored && effectiveAnchorSection === "right"))
-    readonly property bool isLeft: isDockedLeft || (!isAnchored && effectiveAnchorSection === "left")
+    readonly property bool isRight: isHugging && !isDockedLeft && (isDockedRight || (!isAnchored && effectiveAnchorSection === "right"))
+    readonly property bool isLeft: isHugging && (isDockedLeft || (!isAnchored && effectiveAnchorSection === "left"))
     readonly property bool isMiddle: !isLeft && !isRight
     readonly property bool isConnected: connectedMode && !(bar && (bar.isFloatIsolated || bar.isConnectedIsolated || bar.isIsland))
     readonly property int roundedCornerRadius: Theming.bulgeSize
-    readonly property bool doubleRoundedCorners: root.isConnected && !root.isLeft && !root.isRight && (root.isMiddle || (bar && !bar.isHugging))
+    readonly property bool doubleRoundedCorners: root.isConnected && (!root.isHugging || (!root.isLeft && !root.isRight))
     readonly property int connectionPadding: isConnected ? (doubleRoundedCorners ? root.roundedCornerRadius * 2 : root.roundedCornerRadius) : 0
     readonly property bool hasBottomCorner: isHugging && isConnected && (isRight || isLeft)
     readonly property int bottomCornerSize: hasBottomCorner ? roundedCornerRadius : 0
@@ -81,10 +82,10 @@ Item {
     property bool popupRegistered: false
 
     // --- Background Geometry (exposed for unified shellBackground) ---
-    // Connected mode applies the 1px tuck: bg slides under the bar's bottom edge
+    // Connected mode applies the 1px tuck: bg slides under the bar's edge
     // and, for hugging side sections, under the frame ring's inner edge.
     readonly property real bgX: popoutHost.x + root.shadowMargin - (tuckLeft ? 1 : 0)
-    readonly property real bgY: popoutHost.y + (isConnected ? -1 : root.shadowMargin)
+    readonly property real bgY: root.isBottom ? (bar ? (root.isConnected ? (bar.barTopY + 1 - bgHeight) : (bar.barTopY - Theming.barPadding - bgHeight)) : 0) : (popoutHost.y + (isConnected ? -1 : root.shadowMargin))
     readonly property real bgWidth: popupWidth + connectionPadding + ((tuckLeft || tuckRight) ? 1 : 0)
     readonly property real bgHeight: Math.max(0, (contentHeight + bottomCornerSize) * contentSpatialProgress) + (isConnected ? 1 : 0)
 
@@ -178,6 +179,19 @@ Item {
         return fallbackMiddle - root.shadowMargin;
     }
 
+    function computeTargetY() {
+        if (!bar)
+            return popoutHost.y;
+        return Math.round(root.isBottom ? (root.isConnected ? (bar.barTopY - root.contentHeight) : (bar.barTopY - Theming.barPadding - root.contentHeight - root.shadowMargin)) : (root.isConnected ? bar.barBottomY : (bar.barBottomY + Theming.barPadding - root.shadowMargin)));
+    }
+
+    function reanchor() {
+        if (isOpen && popoutHost.visible && bar) {
+            popoutHost.x = Math.round(computeTargetX());
+            popoutHost.y = computeTargetY();
+        }
+    }
+
     function performOpen() {
         const screen = bar.screen;
         if (!screen)
@@ -190,7 +204,7 @@ Item {
         }
 
         popoutHost.x = Math.round(computeTargetX());
-        popoutHost.y = Math.round(root.isConnected ? bar.barBottomY : (bar.barBottomY + Theming.barPadding - root.shadowMargin));
+        popoutHost.y = computeTargetY();
 
         registerPopup();
 
@@ -246,12 +260,9 @@ Item {
 
     anchors.fill: parent
 
-    onPopupWidthChanged: {
-        // Dynamic-width popouts: re-anchor x on every frame of the resize
-        // morph so the anchor edge stays aligned and clamped to the screen.
-        if (isOpen && popoutHost.visible)
-            popoutHost.x = Math.round(computeTargetX());
-    }
+    onPopupWidthChanged: root.reanchor()
+    onContentHeightChanged: root.reanchor()
+    onIsBottomChanged: root.reanchor()
 
     onIsOpenChanged: {
         if (isOpen) {
@@ -290,7 +301,8 @@ Item {
 
         visible: false
         anchors.fill: parent
-        anchors.topMargin: root.bar ? root.bar.barBottomY : 0
+        anchors.topMargin: !root.isBottom && root.bar ? root.bar.barBottomY : 0
+        anchors.bottomMargin: root.isBottom && root.bar && root.bar.screen ? (root.bar.screen.height - root.bar.barTopY) : 0
 
         MouseArea {
             anchors.fill: parent
@@ -303,7 +315,7 @@ Item {
 
         visible: false
         width: root.popupWidth + root.connectionPadding + 2 * root.shadowMargin
-        height: root.popupHeight + 2 * root.shadowMargin
+        height: (root.isBottom ? root.contentHeight : root.popupHeight) + 2 * root.shadowMargin
 
         Item {
             id: contentHost
@@ -320,7 +332,7 @@ Item {
                 id: animatedWrapper
 
                 x: root.shadowMargin
-                y: root.isConnected ? 0 : root.shadowMargin
+                y: root.isBottom ? ((root.isConnected ? 0 : root.shadowMargin) + root.contentHeight * (1 - root.contentSpatialProgress)) : (root.isConnected ? 0 : root.shadowMargin)
                 width: root.popupWidth + root.connectionPadding
                 height: Math.max(0, root.contentHeight * root.contentSpatialProgress)
 
@@ -369,7 +381,7 @@ Item {
 
                         width: root.popupWidth
                         height: root.contentHeight
-                        y: -root.contentHeight * (1 - root.contentSpatialProgress)
+                        y: root.isBottom ? 0 : (-root.contentHeight * (1 - root.contentSpatialProgress))
                         opacity: root.isOpen ? 1 : root.contentSpatialProgress
                         visible: opacity > 0
                     }
@@ -378,9 +390,10 @@ Item {
 
             MouseArea {
                 anchors.top: animatedWrapper.bottom
+                anchors.bottom: parent.bottom
                 anchors.left: parent.left
                 anchors.right: parent.right
-                anchors.bottom: parent.bottom
+                visible: !root.isBottom
                 onClicked: root.closeRequested()
             }
         }

@@ -23,6 +23,7 @@ Item {
 
     // --- Island Geometry Mappings ---
     readonly property bool isIsland: bar && bar.isIsland
+    readonly property bool isBottom: bar ? bar.isBottom : (MatusConfig.bar.position === "bottom")
     readonly property bool isPill: isIsland && bar.isIslandPill
     readonly property bool isNotch: isIsland && bar.isIslandNotch
     readonly property real roundedCornerRadius: Theming.bulgeSizeSm
@@ -72,26 +73,29 @@ Item {
             }
         }
 
-        // Notch mode: concaved shape fused to top screen bezel
+        // Notch mode: concaved shape fused to screen bezel
         MatusConcavedRect {
             id: notchShape
 
             visible: root.isNotch
-            // Glued to the island's top edge (bezel seam), centered horizontally
+            // Glued to the island's screen edge (bezel seam), centered horizontally
             // with one fillet overhang per side.
             x: (parent.width - width) / 2
             y: (parent.height - root.height) / 2
             width: root.width + 2 * root.roundedCornerRadius
             height: root.height
             color: Theming.connectedSurface
-            connectTop: true
+            connectTop: !root.isBottom
+            connectBottom: root.isBottom
             connectLeft: true
             connectRight: true
             bodyX: root.roundedCornerRadius
             bodyWidth: root.width
-            bottomLeftRadius: root.effectiveRadius
-            bottomRightRadius: root.effectiveRadius
-            fillets: [
+            topLeftRadius: root.isBottom ? root.effectiveRadius : 0
+            topRightRadius: root.isBottom ? root.effectiveRadius : 0
+            bottomLeftRadius: !root.isBottom ? root.effectiveRadius : 0
+            bottomRightRadius: !root.isBottom ? root.effectiveRadius : 0
+            fillets: !root.isBottom ? [
                 {
                     "x": 0,
                     "y": -1,
@@ -104,7 +108,36 @@ Item {
                     "size": root.roundedCornerRadius,
                     "corner": MatusConcavedRect.CornerEnum.TopLeft
                 }
+            ] : [
+                {
+                    "x": 0,
+                    "y": height - root.roundedCornerRadius + 1,
+                    "size": root.roundedCornerRadius,
+                    "corner": MatusConcavedRect.CornerEnum.BottomRight
+                },
+                {
+                    "x": width - root.roundedCornerRadius,
+                    "y": height - root.roundedCornerRadius + 1,
+                    "size": root.roundedCornerRadius,
+                    "corner": MatusConcavedRect.CornerEnum.BottomLeft
+                }
             ]
+
+            Behavior on topLeftRadius {
+                NumberAnimation {
+                    duration: MatusMotion.durationFastSpatial
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: root.morphCurve
+                }
+            }
+
+            Behavior on topRightRadius {
+                NumberAnimation {
+                    duration: MatusMotion.durationFastSpatial
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: root.morphCurve
+                }
+            }
 
             Behavior on bottomLeftRadius {
                 NumberAnimation {

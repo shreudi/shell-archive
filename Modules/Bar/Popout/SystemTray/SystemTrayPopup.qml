@@ -12,7 +12,7 @@ BarPopout {
 
     property var trayItemData: null
     readonly property real maxHeight: {
-        const available = !bar || !bar.screen ? 360 : Math.max(160, bar.screen.height - (bar.barBottomY + 80)); // Max height + 80px (fallback to 360)
+        const available = !bar || !bar.screen ? 360 : Math.max(160, bar.isBottom ? (bar.barTopY - 80) : (bar.screen.height - (bar.barBottomY + 80)));
         return Math.min(380 * Theming.paddingMultiplier, available); // capped to 380
     }
 

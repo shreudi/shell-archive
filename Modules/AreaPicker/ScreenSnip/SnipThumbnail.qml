@@ -11,7 +11,8 @@ import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Bottom-left post-snip preview
+// Post-snip preview toast; sits bottom-left by default and flips to the bottom-right
+// when notification popups occupy the bottom-left corner (MatusConfig.appearance.notifPosition)
 PanelWindow {
     id: root
 
@@ -26,7 +27,11 @@ PanelWindow {
     readonly property bool isHovered: cardHoverSink.containsMouse || saveMa.containsMouse || editBtn.hovered || dismissMa.containsMouse
 
     // --- Layout & Geometry ---
+    readonly property bool flipRight: MatusConfig.appearance.notifPosition === "bottom-left"
+    readonly property bool isBarBottom: MatusConfig.bar.position === "bottom"
+    readonly property int barClearance: isBarBottom ? Math.round(Theming.barHeight + Theming.barPadding + ((MatusConfig.bar.mode === "float" || (MatusConfig.bar.mode === "island" && MatusConfig.bar.islandStyle !== "notch")) ? (MatusConfig.bar.floatBottomMargin > 0 ? MatusConfig.bar.floatBottomMargin : MatusConfig.bar.floatTopMargin) : 0)) : 0
     readonly property int edgeMargin: Theming.spacingLg + (MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0)
+    readonly property int bottomMargin: root.edgeMargin + root.barClearance
     readonly property int overshootBuffer: 40 * Theming.paddingMultiplier
     readonly property int maxPreviewWidth: Math.round(320 * Theming.paddingMultiplier)
     readonly property int maxPreviewHeight: Math.round(220 * Theming.paddingMultiplier)
@@ -59,9 +64,11 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
     anchors.bottom: true
-    anchors.left: true
+    anchors.left: !root.flipRight
+    anchors.right: root.flipRight
     margins.left: 0
-    margins.bottom: root.edgeMargin
+    margins.right: 0
+    margins.bottom: root.bottomMargin
 
     implicitWidth: card.implicitWidth + root.edgeMargin + root.overshootBuffer
     implicitHeight: card.implicitHeight
@@ -104,7 +111,8 @@ PanelWindow {
         implicitWidth: Math.max(root.previewW + root.borderWidth * 2, toolbarContainer.Layout.preferredWidth + root.editBtnSize + Math.round(8 * Theming.paddingMultiplier))
         implicitHeight: root.previewH + root.borderWidth * 2 + root.cardSpacing + root.toolbarH
 
-        x: root.previewOpen && thumbImage.status === Image.Ready ? root.edgeMargin : -width - Theming.spacingLg
+        // Rests at edgeMargin from the anchored screen edge, slides out past it
+        x: root.previewOpen && thumbImage.status === Image.Ready ? (root.flipRight ? parent.width - width - root.edgeMargin : root.edgeMargin) : (root.flipRight ? parent.width + Theming.spacingLg : -width - Theming.spacingLg)
 
         Behavior on x {
             MatusAnim {

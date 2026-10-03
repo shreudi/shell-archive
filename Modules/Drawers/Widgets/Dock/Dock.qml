@@ -20,6 +20,7 @@ Item {
     property bool previewCardHovered: false
 
     // --- State Exposed to Host ---
+    readonly property bool dockAtTop: MatusConfig.bar.position === "bottom"
     readonly property bool isActive: MatusConfig.dock.enabled && MatusTaskbarService.apps.length > 0 && !fullscreenActive && ((MatusConfig.dock.pinned && !visHideDock) || root.hovered || (!hasWindows && !visHideDock))
     readonly property int desiredWidth: Math.max(Theming.dockMinWidth, dockRow.implicitWidth + Theming.spacingLg * 2)
     readonly property int desiredHeight: Theming.dockHeight
@@ -127,7 +128,7 @@ Item {
             morphShape: MaterialShape.Shape.Pill
             active: MatusConfig.dock.pinned
             Layout.alignment: Qt.AlignVCenter
-            Layout.topMargin: 2 * Theming.dockConnectedYOffset // in connected mode shift down abit
+            Layout.topMargin: (root.dockAtTop ? -2 : 2) * Theming.dockConnectedYOffset // in connected mode shift towards frame
 
             onClicked: {
                 MatusConfig.dock.pinned = !MatusConfig.dock.pinned;
@@ -139,7 +140,7 @@ Item {
         Rectangle {
             visible: pinButton.visible
             Layout.alignment: Qt.AlignVCenter
-            Layout.topMargin: 2 * Theming.dockConnectedYOffset // in connected mode shift down abit
+            Layout.topMargin: (root.dockAtTop ? -2 : 2) * Theming.dockConnectedYOffset // in connected mode shift towards frame
             implicitWidth: 2
             implicitHeight: Theming.dockIconSize * 0.6
             color: Theming.withAlpha(Theming.surfaceOn, 0.15)
@@ -181,7 +182,7 @@ Item {
         Rectangle {
             visible: launcherButton.visible
             Layout.alignment: Qt.AlignVCenter
-            Layout.topMargin: 2 * Theming.dockConnectedYOffset // in connected mode shift down abit
+            Layout.topMargin: (root.dockAtTop ? -2 : 2) * Theming.dockConnectedYOffset // in connected mode shift towards frame
             implicitWidth: 2
             implicitHeight: Theming.dockIconSize * 0.6
             color: Theming.withAlpha(Theming.surfaceOn, 0.15)
@@ -197,7 +198,7 @@ Item {
             restShape: MaterialShape.Shape.Square
             morphShape: MaterialShape.Shape.Slanted
             Layout.alignment: Qt.AlignVCenter
-            Layout.topMargin: 2 * Theming.dockConnectedYOffset // in connected mode shift down abit
+            Layout.topMargin: (root.dockAtTop ? -2 : 2) * Theming.dockConnectedYOffset // in connected mode shift towards frame
 
             onClicked: root.launcherRequested()
         }

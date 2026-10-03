@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Effects
 import Quickshell.Hyprland
 import qs.Core
+import qs.Components.Animations
 import qs.Modules.Bar
 import qs.Modules.Drawers
 import qs.Modules.Bar.Popout
@@ -39,16 +40,21 @@ Item {
         return 1;
     }
 
-    // Top: in hugging mode the bar IS the top frame strip so blend from bar height to base frame.
+    // Top / Bottom: in hugging mode the bar IS the frame strip so blend from bar height to base frame.
     readonly property real topThickness: {
-        if (root.isHugging && root.frameRingVisible)
+        if (!root.isBottom && root.isHugging && root.frameRingVisible)
             return root.barContentHeight * root.barRevealProgress + root.baseThickness * root.hoverProgress * (1 - root.barRevealProgress);
 
         return root.baseThickness * root.hoverProgress;
     }
     readonly property real leftThickness: root.baseThickness * root.hoverProgress
     readonly property real rightThickness: root.baseThickness * root.hoverProgress
-    readonly property real bottomThickness: root.baseThickness * root.hoverProgress
+    readonly property real bottomThickness: {
+        if (root.isBottom && root.isHugging && root.frameRingVisible)
+            return root.barContentHeight * root.barRevealProgress + root.baseThickness * root.hoverProgress * (1 - root.barRevealProgress);
+
+        return root.baseThickness * root.hoverProgress;
+    }
     readonly property real innerRadius: {
         if (fullscreen) {
             if (!barHovered && !drawerHovered)
@@ -60,6 +66,7 @@ Item {
     }
 
     // --- Bar Geometry Mappings ---
+    readonly property bool isBottom: bar ? bar.isBottom : (MatusConfig.bar.position === "bottom")
     readonly property bool barHovered: bar && bar.reveal
     readonly property real barRevealProgress: bar ? bar.revealProgress : 1
     readonly property bool hasBar: {
@@ -135,7 +142,7 @@ Item {
                 visible: width > 0 && height > 0
             }
 
-            // Waterdrop notch mask: replaces the top frame behind the pill so there is no visual overlap.
+            // Waterdrop notch mask: replaces the frame behind the pill so there is no visual overlap.
             // Hidden by setting width/height to 0 instead of `visible: false` so on startup the mask updates properly.
             Rectangle {
                 readonly property real pillWidth: (parent.width - 2 * root.barInset) * (MatusConfig.bar.width / 100)
@@ -143,10 +150,14 @@ Item {
                 readonly property real notchW: active ? pillWidth : 0
 
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: 0
+                y: root.isBottom ? parent.height - height : 0
                 width: notchW
                 height: active ? root.barContentHeight * root.barRevealProgress : 0
                 color: "white"
+
+                transform: Translate {
+                    x: root.bar ? root.bar.orientationOffsetX : 0
+                }
             }
 
             // Connected-isolated island frame cutouts
@@ -154,30 +165,42 @@ Item {
                 readonly property bool active: root.hasBar && root.isConnectedIsolated && root.frameRingVisible
 
                 x: root.barInset + (root.bar ? root.bar.islandSideMargin : 0)
-                y: 0
+                y: root.isBottom ? parent.height - height : 0
                 width: active ? (root.bar ? root.bar.leftIslandWidth : 0) : 0
                 height: active ? root.barContentHeight * root.barRevealProgress : 0
                 color: "white"
+
+                transform: Translate {
+                    x: root.bar ? root.bar.orientationOffsetX : 0
+                }
             }
 
             Rectangle {
                 readonly property bool active: root.hasBar && root.isConnectedIsolated && root.frameRingVisible
 
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: 0
+                y: root.isBottom ? parent.height - height : 0
                 width: active ? (root.bar ? root.bar.middleIslandWidth : 0) : 0
                 height: active ? root.barContentHeight * root.barRevealProgress : 0
                 color: "white"
+
+                transform: Translate {
+                    x: root.bar ? root.bar.orientationOffsetX : 0
+                }
             }
 
             Rectangle {
                 readonly property bool active: root.hasBar && root.isConnectedIsolated && root.frameRingVisible
 
                 x: parent.width - root.barInset - (root.bar ? root.bar.islandSideMargin : 0) - (root.bar ? root.bar.rightIslandWidth : 0)
-                y: 0
+                y: root.isBottom ? parent.height - height : 0
                 width: active ? (root.bar ? root.bar.rightIslandWidth : 0) : 0
                 height: active ? root.barContentHeight * root.barRevealProgress : 0
                 color: "white"
+
+                transform: Translate {
+                    x: root.bar ? root.bar.orientationOffsetX : 0
+                }
             }
         }
 
@@ -186,7 +209,7 @@ Item {
             bar: root.bar
             targetScreen: root.targetScreen
             frameRingVisible: root.frameRingVisible
-            topThickness: root.topThickness
+            frameThickness: root.isBottom ? root.bottomThickness : root.topThickness
         }
 
         // === 3. Drawer Background ===

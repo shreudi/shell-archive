@@ -29,11 +29,12 @@ Item {
     readonly property alias dynamicIsland: dynamicIslandLoader.item
 
     // --- Layout & Geometry ---
+    readonly property bool isBottom: MatusConfig.bar.position === "bottom"
     readonly property bool isIsland: MatusConfig.bar.mode === "island"
     readonly property bool isIslandPill: isIsland && MatusConfig.bar.islandStyle !== "notch"
     readonly property bool isIslandNotch: isIsland && MatusConfig.bar.islandStyle === "notch"
-    readonly property real topPad: (MatusConfig.bar.mode === "float" || isIslandPill) ? MatusConfig.bar.floatTopMargin : 0
-    readonly property real bottomPad: (MatusConfig.bar.mode === "float" || isIslandPill) ? MatusConfig.bar.floatBottomMargin : 0
+    readonly property real topPad: !isBottom ? ((MatusConfig.bar.mode === "float" || isIslandPill) ? MatusConfig.bar.floatTopMargin : 0) : 0
+    readonly property real bottomPad: isBottom ? ((MatusConfig.bar.mode === "float" || isIslandPill) ? (MatusConfig.bar.floatBottomMargin > 0 ? MatusConfig.bar.floatBottomMargin : MatusConfig.bar.floatTopMargin) : 0) : 0
     readonly property int frameInset: (MatusConfig.bar.mode === "connected" || isIslandNotch) ? MatusConfig.bar.connectedFrameThickness : 0
     readonly property real contentHeight: Theming.barHeight + Theming.barPadding
     readonly property real insetWidth: root.width - 2 * frameInset
@@ -65,9 +66,10 @@ Item {
     readonly property real middleIslandWidth: hasMiddleSection ? (middleSectionWidth + 2 * islandPadding) : 0
     readonly property real rightIslandWidth: hasRightSection ? (rightSectionWidth + 2 * islandPadding) : 0
 
-    // barBottomY: Y coordinate of the bar's bottom edge; used by overlays to anchor below the bar.
-    readonly property real barBottomY: (mergedWithFrame ? 0 : frameInset) + contentHeight + topPad
-    readonly property int barReservationZone: MatusConfig.bar.autoHide !== "off" ? -1 : ((mergedWithFrame ? 0 : frameInset) + contentHeight + topPad + bottomPad)
+    // barTopY / barBottomY: Y coordinates of the bar's top and bottom edges; used by overlays to anchor.
+    readonly property real barTopY: isBottom ? (root.height - ((mergedWithFrame ? 0 : frameInset) + contentHeight + bottomPad)) : ((mergedWithFrame ? 0 : frameInset) + topPad)
+    readonly property real barBottomY: isBottom ? (root.height - ((mergedWithFrame ? 0 : frameInset) + bottomPad)) : ((mergedWithFrame ? 0 : frameInset) + contentHeight + topPad)
+    readonly property int barReservationZone: MatusConfig.bar.autoHide !== "off" ? -1 : ((mergedWithFrame ? 0 : frameInset) + contentHeight + (isBottom ? bottomPad : topPad))
 
     // --- Screen & Monitor State ---
     readonly property HyprlandMonitor monitor: screen ? Hyprland.monitorFor(screen) : null
@@ -98,7 +100,8 @@ Item {
     readonly property bool hoverZoneActive: effectiveAutoHide && !fullscreen
     property real revealProgress: 1
     readonly property bool reveal: !effectiveAutoHide || (hoverZoneActive && (topHoverZone.hovered || contentHoverZone.hovered || bottomHoverZone.hovered)) || MatusOverlays.activePopups > 0 || (isIsland && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive))
-    readonly property real revealTranslateY: (1 - Math.min(1, revealProgress)) * -(root.contentHeight + root.topPad + Math.round(10 * Theming.paddingMultiplier))
+    readonly property real revealTranslateY: (1 - Math.min(1, revealProgress)) * (isBottom ? 1 : -1) * (root.contentHeight + (isBottom ? root.bottomPad : root.topPad) + Math.round(10 * Theming.paddingMultiplier))
+    property real orientationOffsetX: 0
 
     // --- Functions ---
     function getSectionAnchorX(section, panelWidth, overshootBuffer) {
@@ -203,11 +206,28 @@ Item {
         revealProgress = reveal ? 1 : 0;
     }
 
+    onIsBottomChanged: {
+        if (MatusOverlays.shellReady)
+            orientationAnim.restart();
+    }
+
     Component.onCompleted: {
         MatusOverlays.barContent = root;
     }
 
     // --- Child Objects ---
+    NumberAnimation {
+        id: orientationAnim
+
+        target: root
+        property: "orientationOffsetX"
+        from: -Math.round(root.width > 0 ? root.width : 1920)
+        to: 0
+        duration: MatusMotion.durationDefaultSpatial
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: MatusMotion.curveDefaultSpatial
+    }
+
     // Top edge hover zone — triggers bar reveal when auto-hide is active.
     // Sized to stop exactly where contentArea starts (no overlap with widgets below).
     Item {
@@ -215,15 +235,15 @@ Item {
 
         visible: root.hoverZoneActive
         z: 9999
-        anchors.top: parent.top
+        y: !root.isBottom ? 0 : (parent.height - height)
         anchors.left: parent.left
         anchors.right: parent.right
-        // Decoupled from topPad while hidden: a thin strip at the very top edge
-        // so the whole upper region isn't an accidental reveal trigger when float
-        // margin is large. Once revealed, topPad is added back so the zone bridges
-        // the gap down to the bar — the cursor can travel into the bar without the
+        // Decoupled from pad while hidden: a thin strip at the very screen edge
+        // so the whole region isn't an accidental reveal trigger when float
+        // margin is large. Once revealed, pad is added back so the zone bridges
+        // the gap to the bar — the cursor can travel into the bar without the
         // gap collapsing reveal mid-travel.
-        height: (root.mergedWithFrame ? 0 : root.frameInset) + (root.reveal ? root.topPad : 0) + Math.floor(Theming.barPadding / 2)
+        height: (root.mergedWithFrame ? 0 : root.frameInset) + (root.reveal ? (root.isBottom ? root.bottomPad : root.topPad) : 0) + Math.floor(Theming.barPadding / 2)
 
         HoverHandler {
             id: topHoverZone
@@ -236,7 +256,7 @@ Item {
 
         visible: root.hoverZoneActive && root.reveal
         z: 9999
-        anchors.top: contentArea.bottom
+        y: !root.isBottom ? (contentArea.y + contentArea.height) : (contentArea.y - height)
         anchors.left: parent.left
         anchors.right: parent.right
         height: Theming.barHeight // extra zone same size as bar
@@ -256,10 +276,10 @@ Item {
 
         visible: root.isIsland && MatusConfig.bar.shadow && opacity > 0.001
         opacity: root.revealProgress
-        anchors.top: parent.top
+        y: !root.isBottom ? 0 : (parent.height - height)
         anchors.left: parent.left
         anchors.right: parent.right
-        height: Math.round(Theming.barHeight + (root.isFloat || root.isIslandPill ? root.topPad : 0) + 48 * Theming.paddingMultiplier)
+        height: Math.round(Theming.barHeight + (root.isFloat || root.isIslandPill ? (root.isBottom ? root.bottomPad : root.topPad) : 0) + 48 * Theming.paddingMultiplier)
         z: 0
 
         transform: Translate {
@@ -269,27 +289,27 @@ Item {
         gradient: Gradient {
             GradientStop {
                 position: 0.0
-                color: Theming.withAlpha(Theming.surfaceContainerLowest, 1.0 * barShadow.shadowFactor)
+                color: root.isBottom ? "transparent" : Theming.withAlpha(Theming.surfaceContainerLowest, 1.0 * barShadow.shadowFactor)
             }
             GradientStop {
                 position: 0.25
-                color: Theming.withAlpha(Theming.surfaceContainerLowest, 0.70 * barShadow.shadowFactor)
+                color: root.isBottom ? Theming.withAlpha(Theming.surfaceContainerLowest, 0.03 * barShadow.shadowFactor) : Theming.withAlpha(Theming.surfaceContainerLowest, 0.70 * barShadow.shadowFactor)
             }
             GradientStop {
                 position: 0.50
-                color: Theming.withAlpha(Theming.surfaceContainerLowest, 0.35 * barShadow.shadowFactor)
+                color: root.isBottom ? Theming.withAlpha(Theming.surfaceContainerLowest, 0.12 * barShadow.shadowFactor) : Theming.withAlpha(Theming.surfaceContainerLowest, 0.35 * barShadow.shadowFactor)
             }
             GradientStop {
                 position: 0.72
-                color: Theming.withAlpha(Theming.surfaceContainerLowest, 0.12 * barShadow.shadowFactor)
+                color: root.isBottom ? Theming.withAlpha(Theming.surfaceContainerLowest, 0.35 * barShadow.shadowFactor) : Theming.withAlpha(Theming.surfaceContainerLowest, 0.12 * barShadow.shadowFactor)
             }
             GradientStop {
                 position: 0.88
-                color: Theming.withAlpha(Theming.surfaceContainerLowest, 0.03 * barShadow.shadowFactor)
+                color: root.isBottom ? Theming.withAlpha(Theming.surfaceContainerLowest, 0.70 * barShadow.shadowFactor) : Theming.withAlpha(Theming.surfaceContainerLowest, 0.03 * barShadow.shadowFactor)
             }
             GradientStop {
                 position: 1.0
-                color: "transparent"
+                color: root.isBottom ? Theming.withAlpha(Theming.surfaceContainerLowest, 1.0 * barShadow.shadowFactor) : "transparent"
             }
         }
     }
@@ -313,8 +333,7 @@ Item {
 
         z: 2
         visible: !root.effectiveAutoHide || root.reveal || root.revealProgress > 0
-        anchors.top: parent.top
-        anchors.topMargin: (root.mergedWithFrame ? 0 : root.frameInset) + root.topPad + Math.floor(Theming.barPadding / 2)
+        y: !root.isBottom ? ((root.mergedWithFrame ? 0 : root.frameInset) + root.topPad + Math.floor(Theming.barPadding / 2)) : (parent.height - height - ((root.mergedWithFrame ? 0 : root.frameInset) + root.bottomPad + Math.floor(Theming.barPadding / 2)))
         anchors.horizontalCenter: parent.horizontalCenter
         width: (root.isFloatIsolated || root.isConnectedIsolated || root.isIsland) ? (root.width - 2 * (root.frameInset + root.islandSideMargin)) : (root.barWidth - 2 * Theming.barPadding)
         height: Theming.barHeight
@@ -345,11 +364,11 @@ Item {
 
             visible: root.isIsland
             anchors.horizontalCenter: parent.horizontalCenter
-            anchors.top: parent.top
-            anchors.topMargin: root.isIslandNotch ? -Math.floor(Theming.barPadding / 2) : 2
+            y: !root.isBottom ? (root.isIslandNotch ? -Math.floor(Theming.barPadding / 2) : 2) : (parent.height - height - (root.isIslandNotch ? -Math.floor(Theming.barPadding / 2) : 2))
             width: dynamicIsland ? dynamicIsland.width : 0
             height: dynamicIsland ? dynamicIsland.height : 0
             transform: Translate {
+                x: root.orientationOffsetX
                 y: root.revealTranslateY
             }
         }
@@ -369,6 +388,7 @@ Item {
         Item {
             id: contentLayout
 
+            x: root.orientationOffsetX
             width: parent.width
             height: parent.height
             y: root.revealTranslateY
@@ -421,16 +441,15 @@ Item {
 
         active: root.isIsland
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.top: parent.top
-        anchors.topMargin: root.isIslandNotch ? 0 : (root.topPad + Math.floor(Theming.barPadding / 2) + 2)
+        y: !root.isBottom ? (root.isIslandNotch ? 0 : (root.topPad + Math.floor(Theming.barPadding / 2) + 2)) : (parent.height - height - (root.isIslandNotch ? 0 : (root.bottomPad + Math.floor(Theming.barPadding / 2) + 2)))
         z: 10
 
         sourceComponent: DynamicIsland {
             bar: root
             anchors.horizontalCenter: parent.horizontalCenter
-            anchors.top: parent.top
 
             transform: Translate {
+                x: root.orientationOffsetX
                 y: root.revealTranslateY
             }
         }

@@ -130,6 +130,7 @@ Item {
                 property string iconStyle: "material"
                 property int groupPillSpacing: 6
                 property int groupNoneSpacing: 4
+                property string position: "top"
                 property string mode: "float"
                 property string floatStyle: "free"
                 property string islandStyle: "pill"
@@ -271,6 +272,9 @@ Item {
                 property bool shadowsEnabled: true
                 property bool bezelMode: false
                 property bool notifFullscreenPopups: false
+                // Notification popup screen corner: "top-left" | "top-right" | "bottom-left" | "bottom-right"
+                // (bottom-left moves the snip preview thumbnail to the bottom-right to avoid overlap)
+                property string notifPosition: "bottom-right"
                 property bool osdFullscreenPopups: true
                 property bool showCriticalAlways: true
                 property int screenCornerMode: 2

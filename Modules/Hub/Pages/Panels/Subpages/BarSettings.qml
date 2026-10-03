@@ -249,6 +249,29 @@ Column {
     }
 
     MatusConnectedRow {
+        first: false
+        last: false
+        interactive: false
+        iconName: "vertical_align_center"
+        title: "Bar position"
+        active: true
+        subtitle: MatusConfig.bar.position === "bottom" ? "Placed at the bottom of the screen (dock moves to top)" : "Placed at the top of the screen (dock at bottom)"
+
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["Top", "Bottom"]
+                currentIndex: MatusConfig.bar.position === "bottom" ? 1 : 0
+                onSelected: function (index) {
+                    const pos = index === 1 ? "bottom" : "top";
+                    MatusConfig.bar.position = pos;
+                    MatusLogger.log("Set", "Bar position: " + pos);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
         visible: MatusConfig.bar.mode === "island"
         first: false
         last: false

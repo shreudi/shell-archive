@@ -38,12 +38,24 @@ Item {
     readonly property real fanProgress: ListView.view ? ListView.view.fanProgress : 0.0
     readonly property int peek: ListView.view ? ListView.view.peek : Math.round(6 * Theming.paddingMultiplier)
     readonly property int fanGap: ListView.view ? ListView.view.fanGap : Theming.spacingXs
+    // Side semantics from the host stack: atLeft mirrors entry/exit swipe travel,
+    // growDown flips which card edge (top/bottom) is the anchored leading edge
+    readonly property bool atLeft: ListView.view ? ListView.view.atLeft : false
+    readonly property bool growDown: ListView.view ? ListView.view.growDown : false
+    // Resting x of the visual card inside the window: left-anchored windows sit flush
+    // with the screen edge, so the card rests at the window's content offset instead of
+    // the swipe-travel buffer
+    readonly property int restX: ListView.view ? ListView.view.contentX : root.leftSwipeBuffer
     readonly property bool isBottom: root.index === 0
     readonly property bool isTop: ListView.view ? (root.index >= ListView.view.count - 1) : true
     readonly property real depart: (root.dragActive || root.removing || root.snapping) && root.swipeThreshold > 0 ? Math.min(1, Math.abs(contentItem.x) / root.swipeThreshold) : 0
     readonly property real groupAmount: ListView.view && ListView.view.count > 1 ? Math.min(1, root.fanProgress) : 0
-    readonly property real topFree: Math.max(root.depart, root.isTop ? 1.0 : (1.0 - root.groupAmount))
-    readonly property real bottomFree: Math.max(root.depart, root.isBottom ? 1.0 : (1.0 - root.groupAmount))
+    // Corner freedom: index 0 leads the deck at the anchored edge (bottom edge in the
+    // default upward stack, top edge when the stack grows downward)
+    readonly property real leadingFree: Math.max(root.depart, root.isBottom ? 1.0 : (1.0 - root.groupAmount))
+    readonly property real trailingFree: Math.max(root.depart, root.isTop ? 1.0 : (1.0 - root.groupAmount))
+    readonly property real topFree: root.growDown ? root.leadingFree : root.trailingFree
+    readonly property real bottomFree: root.growDown ? root.trailingFree : root.leadingFree
     readonly property bool dragActive: swipeHandler.active
 
     property bool removing: false
@@ -142,13 +154,13 @@ Item {
         onTriggered: root.relativeTime = root.computeRelativeTime(root.notifData ? root.notifData.createdAt : 0)
     }
 
-    // New notification arrival uses spatial overshoot curve
+    // New notification arrival slides in from the anchored horizontal screen edge
     MatusAnim {
         id: entryAnim
 
         target: contentItem
         property: "x"
-        from: root.cardWidth + root.leftSwipeBuffer + root.rightSwipeBuffer
+        from: (root.atLeft ? -1 : 1) * (root.cardWidth + root.leftSwipeBuffer + root.rightSwipeBuffer)
         to: 0
         type: MatusAnim.DefaultSpatial
     }
@@ -182,11 +194,12 @@ Item {
     ParallelAnimation {
         id: exitAnim
 
-        // Purposely always move to the right so doesnt look weird and overlap with drawer
+        // Exit toward the anchored screen edge (right stacks exit right, left stacks exit
+        // left) so the card never crosses into the centered drawer
         MatusAnim {
             target: contentItem
             property: "x"
-            to: root.cardWidth * 2 + root.leftSwipeBuffer + root.rightSwipeBuffer
+            to: (root.atLeft ? -1 : 1) * (root.cardWidth * 2 + root.leftSwipeBuffer + root.rightSwipeBuffer)
             type: MatusAnim.SlowEffects
         }
 
@@ -232,17 +245,21 @@ Item {
         when: !root.snapping && !root.removing
     }
 
-    // Sliding content wrapper offset by swipe buffers for gesture and entry/exit travel
+    // Sliding content wrapper offset by swipe buffers for gesture and entry/exit travel.
+    // Downward stacks anchor content to the slot top so peek overflow hides behind the
+    // cards below; upward-growing (top-anchored) stacks anchor to the slot bottom so the
+    // peek strip shows below the front card and the overflow hides behind it
     Item {
         id: contentItem
 
+        y: root.growDown ? root.height - height : 0
         width: root.cardWidth + root.leftSwipeBuffer + root.rightSwipeBuffer
         height: contentCard.height
 
         NotificationConnectedCard {
             id: contentCard
 
-            x: root.leftSwipeBuffer
+            x: root.restX
             width: root.cardWidth
             height: root.targetCardHeight
             topFree: root.topFree

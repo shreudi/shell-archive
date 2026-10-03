@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
+import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
 
@@ -16,8 +17,31 @@ Column {
         text: "Notifications"
     }
 
-    MatusToggleRow {
+    MatusConnectedRow {
         first: true
+        last: false
+        interactive: false
+        iconName: "open_with"
+        title: "Popup position"
+        active: true
+        subtitle: "Popups stack in the " + MatusConfig.appearance.notifPosition.replace("-", " ") + " screen corner"
+
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["Top Right", "Top Left", "Bottom Right", "Bottom Left"]
+                currentIndex: MatusConfig.appearance.notifPosition === "top-right" ? 0 : MatusConfig.appearance.notifPosition === "top-left" ? 1 : MatusConfig.appearance.notifPosition === "bottom-left" ? 3 : 2
+                onSelected: function (index) {
+                    const pos = index === 0 ? "top-right" : index === 1 ? "top-left" : index === 3 ? "bottom-left" : "bottom-right";
+                    MatusConfig.appearance.notifPosition = pos;
+                    MatusLogger.log("Set", "Notification popup position: " + pos);
+                }
+            }
+        ]
+    }
+
+    MatusToggleRow {
+        first: false
         last: false
         iconName: "fullscreen"
         title: "Show in fullscreen"

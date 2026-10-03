@@ -34,7 +34,7 @@ Item {
             readonly property bool frameVisible: MatusConfig.bar.mode === "connected" && !fullscreen
             readonly property int frameZone: frameVisible ? MatusConfig.bar.connectedFrameThickness : -1
 
-            // Top reservation — frame ring + bar (primary only).
+            // Top reservation — frame ring + bar/dock (primary only).
             PanelWindow {
                 screen: screenScope.screen
                 visible: MatusOverlays.shellReady && !screenScope.fullscreenDisabled && exclusiveZone > 0
@@ -46,8 +46,10 @@ Item {
                 anchors.left: true
                 anchors.right: true
                 exclusiveZone: {
-                    var bz = screenScope.isPrimary && MatusOverlays.barContent ? MatusOverlays.barContent.barReservationZone : -1;
-                    return Math.max(screenScope.frameZone, bz);
+                    var isBarTop = !MatusOverlays.barContent || !MatusOverlays.barContent.isBottom;
+                    var bz = (screenScope.isPrimary && isBarTop && MatusOverlays.barContent) ? MatusOverlays.barContent.barReservationZone : -1;
+                    var dz = (screenScope.isPrimary && !isBarTop && MatusOverlays.drawersContent) ? MatusOverlays.drawersContent.dockReservationZone : -1;
+                    return Math.max(screenScope.frameZone, Math.max(bz, dz));
                 }
 
                 mask: Region {
@@ -55,7 +57,7 @@ Item {
                 }
             }
 
-            // Bottom reservation — frame ring + dock (primary only).
+            // Bottom reservation — frame ring + dock/bar (primary only).
             PanelWindow {
                 screen: screenScope.screen
                 visible: MatusOverlays.shellReady && !screenScope.fullscreenDisabled && exclusiveZone > 0
@@ -67,8 +69,10 @@ Item {
                 anchors.left: true
                 anchors.right: true
                 exclusiveZone: {
-                    var dz = screenScope.isPrimary && MatusOverlays.drawersContent ? MatusOverlays.drawersContent.dockReservationZone : -1;
-                    return Math.max(screenScope.frameZone, dz);
+                    var isBarBottom = MatusOverlays.barContent && MatusOverlays.barContent.isBottom;
+                    var bz = (screenScope.isPrimary && isBarBottom && MatusOverlays.barContent) ? MatusOverlays.barContent.barReservationZone : -1;
+                    var dz = (screenScope.isPrimary && !isBarBottom && MatusOverlays.drawersContent) ? MatusOverlays.drawersContent.dockReservationZone : -1;
+                    return Math.max(screenScope.frameZone, Math.max(bz, dz));
                 }
 
                 mask: Region {
