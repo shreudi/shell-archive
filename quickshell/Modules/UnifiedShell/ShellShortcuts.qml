@@ -104,13 +104,6 @@ Item {
 
     GlobalShortcut {
         appid: "matushell"
-        name: "screenshotWindow"
-        description: "Open the screen snipper (window mode)"
-        onPressed: MatusOverlays.snipRequested(ScreenSnip.Mode.Window)
-    }
-
-    GlobalShortcut {
-        appid: "matushell"
         name: "screenshotFullscreen"
         description: "Open the screen snipper (fullscreen mode)"
         onPressed: MatusOverlays.snipRequested(ScreenSnip.Mode.Fullscreen)
@@ -128,13 +121,6 @@ Item {
         name: "recordRegion"
         description: "Open the screen recorder (region mode)"
         onPressed: MatusOverlays.recordRequested(ScreenRecorder.Mode.Region)
-    }
-
-    GlobalShortcut {
-        appid: "matushell"
-        name: "recordWindow"
-        description: "Open the screen recorder (window mode)"
-        onPressed: MatusOverlays.recordRequested(ScreenRecorder.Mode.Window)
     }
 
     GlobalShortcut {

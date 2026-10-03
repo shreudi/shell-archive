@@ -102,11 +102,6 @@ dispatch "screenshotRegion"
 sleep 3
 
 echo ""
-echo "--- Screen snipper - Window (interactive: click a window, or press Esc to cancel) ---"
-dispatch "screenshotWindow"
-sleep 3
-
-echo ""
 echo "--- Screen snipper - Fullscreen (interactive: click anywhere, or press Esc to cancel) ---"
 dispatch "screenshotFullscreen"
 sleep 3
@@ -119,11 +114,6 @@ sleep 3
 echo ""
 echo "--- Screen recorder - Region (interactive: drag a region, or press Esc to cancel) ---"
 dispatch "recordRegion"
-sleep 3
-
-echo ""
-echo "--- Screen recorder - Window (interactive: click a window, or press Esc to cancel) ---"
-dispatch "recordWindow"
 sleep 3
 
 echo ""
