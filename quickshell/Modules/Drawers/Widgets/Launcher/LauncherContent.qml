@@ -52,9 +52,9 @@ Item {
 
     // --- Mode Switching ---
     function playViewAnims() {
-        headerAnim.reset();
+        fieldAnim.reset();
+        fieldAnim.start();
         listAnim.reset();
-        headerAnim.start();
         listAnim.start();
     }
 
@@ -179,7 +179,7 @@ Item {
     Row {
         id: controlHints
 
-        y: root.dockAtTop ? (viewContainer.y + viewContainer.height + Theming.spacing) : (searchField.y + searchField.height + Theming.spacing)
+        y: root.dockAtTop ? 0 : (searchField.y + searchField.height + Theming.spacing)
         anchors.horizontalCenter: parent.horizontalCenter
         height: 22 * Theming.spacingMultiplier
         spacing: Theming.spacingLg
@@ -212,7 +212,7 @@ Item {
 
         anchors.left: parent.left
         anchors.right: parent.right
-        y: root.dockAtTop ? 0 : (viewContainer.y + viewContainer.height + Theming.spacingMd)
+        y: root.dockAtTop ? (controlHints.y + controlHints.height + Theming.spacing) : (root.height - height - Theming.spacing - controlHints.height)
         height: Theming.rowHeight // search sits slightly shorter than entries for visual hierarchy
         placeholderText: {
             if (root.mode === "commands")
@@ -229,7 +229,6 @@ Item {
         font.pixelSize: Theming.fontSizeNormal
         font.variableAxes: Theming.fontAxesDemiBold
         verticalAlignment: Text.AlignVCenter
-        transformOrigin: Item.Left // header pop grows from the leading icon edge
         leftPadding: Math.round(52 * Theming.spacingMultiplier)
         rightPadding: Math.round(12 * Theming.spacingMultiplier)
         selectedTextColor: Theming.primaryOn
@@ -346,18 +345,21 @@ Item {
         }
 
         PopAnim {
-            id: headerAnim
+            id: fieldAnim
 
             target: searchField
+            delayBase: 0
         }
     }
 
+    // Active view, lives on the card's morphing edge, glued to the field's
+    // far side (below on top-dock, above on bottom-dock).
     Item {
         id: viewContainer
 
         anchors.left: parent.left
         anchors.right: parent.right
-        y: root.dockAtTop ? (searchField.y + searchField.height + Theming.spacingMd) : 0
+        y: root.dockAtTop ? (searchField.y + searchField.height + Theming.spacingMd) : (searchField.y - Theming.spacingMd - height)
         height: root.activeItem ? root.activeItem.implicitHeight : 0
         transform: Translate {
             id: listTranslate
