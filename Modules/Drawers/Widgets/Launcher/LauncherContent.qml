@@ -46,6 +46,7 @@ Item {
         return appLoader;
     }
     readonly property Item activeItem: activeLoader.item
+    readonly property bool dockAtTop: MatusConfig.bar.position === "bottom"
 
     signal closeRequested
 
@@ -174,11 +175,13 @@ Item {
         return contentH + searchField.height + controlHints.height + Theming.spacing;
     }
 
-    // Bottom row of navigation/action hints.
+    // Row of navigation/action hints.
     Row {
         id: controlHints
 
-        anchors.bottom: parent.bottom
+        anchors.top: root.dockAtTop ? viewContainer.bottom : undefined
+        anchors.topMargin: root.dockAtTop ? Theming.spacing : 0
+        anchors.bottom: !root.dockAtTop ? parent.bottom : undefined
         anchors.horizontalCenter: parent.horizontalCenter
         height: 22 * Theming.spacingMultiplier
         spacing: Theming.spacingLg
@@ -211,8 +214,9 @@ Item {
 
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.bottom: controlHints.top
-        anchors.bottomMargin: Theming.spacing
+        anchors.top: root.dockAtTop ? parent.top : undefined
+        anchors.bottom: !root.dockAtTop ? controlHints.top : undefined
+        anchors.bottomMargin: !root.dockAtTop ? Theming.spacing : 0
         height: Theming.rowHeight // search sits slightly shorter than entries for visual hierarchy
         placeholderText: {
             if (root.mode === "commands")
@@ -357,8 +361,10 @@ Item {
 
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.bottom: searchField.top
-        anchors.bottomMargin: Theming.spacingMd
+        anchors.top: root.dockAtTop ? searchField.bottom : undefined
+        anchors.topMargin: root.dockAtTop ? Theming.spacingMd : 0
+        anchors.bottom: !root.dockAtTop ? searchField.top : undefined
+        anchors.bottomMargin: !root.dockAtTop ? Theming.spacingMd : 0
         height: root.activeItem ? root.activeItem.implicitHeight : 0
         transform: Translate {
             id: listTranslate
