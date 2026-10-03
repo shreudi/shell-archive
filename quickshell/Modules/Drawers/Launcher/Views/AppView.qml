@@ -6,8 +6,8 @@ import Quickshell
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
-import qs.Modules.Drawers.Widgets.Launcher
-import qs.Modules.Drawers.Widgets.Launcher.Components
+import qs.Modules.Drawers.Launcher
+import qs.Modules.Drawers.Launcher.Components
 
 // Apps view: application search results plus ">command" suggestions.
 Item {

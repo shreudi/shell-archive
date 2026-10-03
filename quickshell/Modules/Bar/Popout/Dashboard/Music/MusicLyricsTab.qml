@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 import qs.Services
-import qs.Modules.Bar.Popout.MediaPlayer
 
 // Dedicated Lyrics tab for Dashboard Music view:
 // wraps LyricsView with smooth container framing.

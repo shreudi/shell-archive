@@ -4,7 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 import qs.Components.Shapes
-import qs.Modules.Drawers.Widgets.Launcher.Views
+import qs.Modules.Drawers.Launcher.Views
 
 // Launcher command registry — the plugin point for ">commands".
 // Will be expanded in the future for plugins

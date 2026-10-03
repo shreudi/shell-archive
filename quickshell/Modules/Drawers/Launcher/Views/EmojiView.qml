@@ -1,13 +1,13 @@
 pragma ComponentBehavior: Bound
 
-import "../../../../../assets/emojis.js" as EmojiDB
+import "../../../../assets/emojis.js" as EmojiDB
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
-import qs.Modules.Drawers.Widgets.Launcher.Components
+import qs.Modules.Drawers.Launcher.Components
 
 // Emoji/symbol search view — copies the selected entry with wl-copy.
 Item {

@@ -7,7 +7,7 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Visual
-import qs.Modules.Drawers.Widgets.Launcher.Views
+import qs.Modules.Drawers.Launcher.Views
 
 // Launcher body: search field, apps/command mode switching, and the Loader
 // hosting the active view.

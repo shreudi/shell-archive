@@ -8,6 +8,7 @@ import qs.Components.Animations
 import qs.Modules.Bar
 import qs.Modules.Drawers
 import qs.Modules.Bar.Popout
+import qs.Modules.Drawers.Dock
 
 // The whole unified shell backgrounds, renders the bar, drawers, popup and frame shape.
 Item {

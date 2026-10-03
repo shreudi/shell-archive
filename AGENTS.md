@@ -186,11 +186,10 @@ Matushell/
 │   │   ├── Drawers/          # Dock + launcher drawer
 │   │   │   ├── DrawersContent.qml  # Drawer host: reveal geometry + hitboxes (z4 in unified shell)
 │   │   │   ├── DrawerBackground.qml # Drawer background shape, rendered inside ShellBackgrounds
-│   │   │   └── Widgets/            # Drawer widgets (each is a self-contained content module)
-│   │   │       ├── Dock/                # Dock widget (app pins, running apps, reveal logic)
-│   │   │       └── Launcher/            # Launcher widget (app search + commands)
-│   │   │           ├── Components/      # Launcher sub-components (LauncherList)
-│   │   │           └── Views/           # Dedicated view modes (App, Calculator, Clipboard, Emojis)
+│   │   │   ├── Dock/                # Dock widget (app pins, running apps, reveal logic)
+│   │   │   └── Launcher/            # Launcher widget (app search + commands)
+│   │   │       ├── Components/      # Launcher sub-components (LauncherList)
+│   │   │       └── Views/           # Dedicated view modes (App, Calculator, Clipboard, Emojis)
 │   │   ├── Hub/              # Settings hub (regular xdg toplevel window; Pages/<Page>/{Home + Subpages/} + Components/)
 │   │   ├── Lockscreen/       # Lock screen (WlSessionLock + PAM authentication)
 │   │   ├── Osd/              # On-screen display (volume, brightness)

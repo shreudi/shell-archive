@@ -4,7 +4,7 @@
 Agent Navigation Card:
 - Domain: Bottom Drawer, Dock, App Launcher, Window Tracking, and Command Registry
 - Primary Surface: `matushell:shell` (DrawersContent at z4, DrawerBackground at z1)
-- Primary Code Locations: `quickshell/Modules/Drawers/`, `quickshell/Modules/Drawers/Widgets/Dock/`, `quickshell/Modules/Drawers/Widgets/Launcher/`, `quickshell/Services/MatusTaskbarService.qml`
+- Primary Code Locations: `quickshell/Modules/Drawers/`, `quickshell/Modules/Drawers/Dock/`, `quickshell/Modules/Drawers/Launcher/`, `quickshell/Services/MatusTaskbarService.qml`
 - Key Symbols: `DrawersContent`, `DrawerBackground`, `Dock`, `DockPreview`, `Launcher`, `LauncherCommands`, `MatusTaskbarService`
 - Related Docs: .agents/docs/architecture/unified-shell.md, .agents/docs/architecture/bar-panels.md, .agents/docs/backend/architecture.md
 - Relevant Skills: code-structure, frontend-design

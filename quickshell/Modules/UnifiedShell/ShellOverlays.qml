@@ -6,7 +6,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Overlays
 import qs.Modules.Hub
-import qs.Modules.Bar.Modal.PowerMenu
+import qs.Modules.Bar.Modal
 import qs.Modules.Bar.Popout.ActiveWindow
 import qs.Modules.Bar.Popout.ControlCenter
 import qs.Modules.Bar.Popout.Dashboard
