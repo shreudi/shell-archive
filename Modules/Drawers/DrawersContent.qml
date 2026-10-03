@@ -186,7 +186,7 @@ Item {
             id: drawerContent
 
             x: 0
-            y: root.isFloat ? 0 : (root.dockAtTop ? (-(drawerContent.height + root.dotOverhangBuffer) * (1 - root.revealProgress)) : (root.overshootBuffer + (drawerContent.height + root.dotOverhangBuffer) * (1 - root.revealProgress)))
+            y: root.isFloat ? 0 : (root.dockAtTop ? (root.dotOverhangBuffer - (drawerContent.height + root.dotOverhangBuffer) * (1 - root.revealProgress)) : (root.overshootBuffer + (drawerContent.height + root.dotOverhangBuffer) * (1 - root.revealProgress)))
             width: parent.width
             height: root.targetHeight
 

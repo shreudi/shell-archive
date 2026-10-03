@@ -21,6 +21,7 @@ Button {
     property real dotSize: Math.round(5 * Theming.paddingMultiplier)
 
     // --- Derived Entry State ---
+    readonly property bool dockAtTop: MatusConfig.bar.position === "bottom"
     readonly property bool isSeparator: appToplevel?.appId === "SEPARATOR"
     readonly property var desktopEntry: (isSeparator || !appToplevel) ? null : DesktopEntries.heuristicLookup(appToplevel.appId)
     readonly property bool appIsActive: !isSeparator && (appToplevel?.toplevels?.some(t => t.activated === true) || false)
@@ -40,8 +41,8 @@ Button {
     implicitWidth: isSeparator ? Theming.spacing : iconSize + Theming.spacingMd
     implicitHeight: iconSize + Theming.spacingMd
     padding: 0
-    topInset: Theming.dockConnectedYOffset
-    bottomInset: -Theming.dockConnectedYOffset
+    topInset: root.dockAtTop ? -Theming.dockConnectedYOffset : Theming.dockConnectedYOffset
+    bottomInset: root.dockAtTop ? Theming.dockConnectedYOffset : -Theming.dockConnectedYOffset
 
     // Hover / press tint background.
     background: Rectangle {
@@ -71,7 +72,7 @@ Button {
             visible: root.isSeparator
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: Theming.dockConnectedYOffset
+            anchors.verticalCenterOffset: (root.dockAtTop ? -1 : 1) * Theming.dockConnectedYOffset
             width: 2
             height: root.iconSize * 0.6
             color: Theming.withAlpha(Theming.surfaceOn, 0.15)
@@ -81,7 +82,7 @@ Button {
             visible: !root.isSeparator
             anchors.fill: parent
             scale: btnHover.hovered ? 1.10 : 1.0
-            transformOrigin: Item.Bottom
+            transformOrigin: root.dockAtTop ? Item.Top : Item.Bottom
 
             Behavior on scale {
                 MatusAnim {
@@ -95,7 +96,7 @@ Button {
 
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: Theming.dockConnectedYOffset
+                anchors.verticalCenterOffset: (root.dockAtTop ? -1 : 1) * Theming.dockConnectedYOffset
                 width: root.iconSize
                 height: root.iconSize
                 source: root.iconSource
@@ -116,8 +117,10 @@ Button {
             // macOS-style running dot — primary when active, dimmed when merely running
             Rectangle {
                 visible: root.showIndicators
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: -Theming.dockConnectedYOffset
+                anchors.top: root.dockAtTop ? parent.top : undefined
+                anchors.bottom: !root.dockAtTop ? parent.bottom : undefined
+                anchors.topMargin: root.dockAtTop ? -Theming.dockConnectedYOffset : 0
+                anchors.bottomMargin: !root.dockAtTop ? -Theming.dockConnectedYOffset : 0
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: root.dotSize
                 height: root.dotSize
