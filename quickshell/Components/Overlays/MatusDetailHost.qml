@@ -17,7 +17,7 @@ Item {
     // Open state of the hosting panel — closing it flushes the warm content.
     property bool holderOpen: true
     // Set exactly one. Prefer source: (URL) over sourceComponent: to avoid
-    // Quickshell Loader scoping issues with Repeater delegates — see .agents/docs/components.md.
+    // Quickshell Loader scoping issues with Repeater delegates — see .agents/docs/ui/components.md.
     property url source: ""
     property Component sourceComponent: null
     readonly property alias item: detailLoader.item

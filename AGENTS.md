@@ -55,6 +55,7 @@ Agent skills (`.agents/skills/`) provide specialized workflows. Load the relevan
 | `.agents/docs/ui/components.md`                     | Using or modifying existing shared elements (text/icon primitives, buttons, sliders, confirm popup, details host)                                        |
 | `.agents/docs/ui/font-rendering.md`                 | Adding text or icon elements, choosing weights/axes, or handling scaled/animated text (Native vs Qt rendering)                                          |
 | `.agents/docs/ui/motion-and-shapes.md`              | Adding visual transitions, height animations, swipe buffers, or edge curves                                                                               |
+| `.agents/docs/ui/advanced-masking.md`               | Fixing seams/white-fringing on layered transparent surfaces, or using MultiEffect shadow-flatten / hole-cut masking                                       |
 
 ### Research & reference
 
@@ -173,7 +174,9 @@ Matushell/
 │   │   │   ├── Popout/             # Bar popout system
 │   │   │   │   ├── BarPopout.qml           # Popout host: content part of bar-widget panels (z3 in unified shell)
 │   │   │   │   ├── BarPopoutBackground.qml # Connected-mode background of the active popout (rendered inside ShellBackgrounds)
+│   │   │   │   ├── ActiveWindow/   # Active window details popout
 │   │   │   │   ├── ControlCenter/  # Control center (ControlRow/SliderRow rows, detail rows + detail panels)
+│   │   │   │   ├── Dashboard/      # Dashboard popout (home, clock/timer, music, notes, weather views)
 │   │   │   │   ├── MediaPlayer/    # Media player controller and lyrics viewer
 │   │   │   │   ├── Notifications/  # Notification toasts (own popup window) + notification panel
 │   │   │   │   ├── PowerProfile/   # CPU governor and power profiles manager

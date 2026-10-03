@@ -158,7 +158,7 @@ Agent Navigation Card:
 ### Phase 4: Settings Hub Migration (`quickshell/Modules/Hub/`)
 *Target: Standardize all configuration pages and navigation menus.*
 
-1. **`quickshell/Modules/Hub/quickshell/Components/`**:
+1. **`quickshell/Modules/Hub/Components/`**:
    - Hub sidebar navigation items, search bar, header breadcrumbs, category section titles.
 2. **`quickshell/Modules/Hub/Pages/`**:
    - `Appearance/`: Scheme pickers, scale sliders, font toggles.

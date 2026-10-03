@@ -31,7 +31,7 @@ When authoring or updating documentation, select the file matching the domain be
 | | `imports-and-vfs.md` | Quickshell VFS scanner, `qs.*` module imports, scanner anchor imports (`as` alias), no `qmldir` rule. |
 | **`.agents/docs/ui/`** | `design-tokens.md` | Scale multipliers, typography, spacing, radii, color roles, shadow recipes, motion tokens. |
 | | `colours-hierarchy.md` | Caelestia-aligned 6-tier tonal surface color hierarchy and elevation contrast rules. |
-| | `components.md` | Shared component library API catalog (`quickshell/Components/` and `quickshell/Modules/Bar/quickshell/Components/`). |
+| | `components.md` | Shared component library API catalog (`quickshell/Components/` and `quickshell/Modules/Bar/Components/`). |
 | | `motion-and-shapes.md` | Material 3 motion taxonomy, duration tiers, curve signatures, spring physics, sliding curtain. |
 | | `advanced-masking.md` | GPU masking, shadow-flatten, and hole-cutting patterns using `MultiEffect` and `layer.enabled`. |
 | | `font-rendering.md` | Font rendering pipeline (`NativeTextRendering`), FreeType rasterization, fontconfig, `MatusIcon`. |

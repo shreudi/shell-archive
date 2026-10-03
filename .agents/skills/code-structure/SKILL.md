@@ -44,7 +44,7 @@ New UI element needed?
 ├── Used across multiple feature modules?
 │   └── YES → Global Component (`quickshell/Components/<Subfolder>/Matus*.qml`, no service imports)
 ├── Used in 2+ places within a single module?
-│   └── YES → Module Component (`quickshell/Modules/<Feature>/quickshell/Components/*.qml`)
+│   └── YES → Module Component (`quickshell/Modules/<Feature>/Components/*.qml`)
 ├── Detail viewport loaded in MatusDetailHost?
 │   └── YES → Module Detail Panel (`quickshell/Modules/<Feature>/Details/*.qml`)
 └── Used in only one place?

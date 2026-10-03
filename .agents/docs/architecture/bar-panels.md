@@ -4,7 +4,7 @@
 Agent Navigation Card:
 - Domain: Top Status Bar Layout, Dynamic Widget Engine, Grouping Chrome, and Auto-Hide
 - Primary Surfaces: `matushell:shell` (BarContent at z2, BarBackground at z1)
-- Primary Code Locations: `quickshell/Modules/Bar/BarContent.qml`, `quickshell/Modules/Bar/BarBackground.qml`, `quickshell/Modules/Bar/quickshell/Components/`, `quickshell/Modules/Bar/Widgets/`
+- Primary Code Locations: `quickshell/Modules/Bar/BarContent.qml`, `quickshell/Modules/Bar/BarBackground.qml`, `quickshell/Modules/Bar/Components/`, `quickshell/Modules/Bar/Widgets/`
 - Key Symbols: `BarContent`, `BarBackground`, `MatusBarGroup`, `MatusBarChrome`, `MatusBarPillWidget`, `MatusBarIconWidget`, `MatusBarSection`
 - Related Docs: .agents/docs/architecture/bar-popouts.md, .agents/docs/architecture/unified-shell.md, .agents/docs/ui/components.md, .agents/docs/ui/advanced-masking.md
 - Relevant Skills: code-structure, frontend-design

@@ -111,7 +111,7 @@ install_user_font() {
   local display_name="$1"
   local font_file="$2"
   local dest_subdir="$3"
-  local src_font="$PROJECT_ROOT/assets/fonts/$font_file"
+  local src_font="$PROJECT_ROOT/quickshell/assets/fonts/$font_file"
   local dest_dir="$HOME/.local/share/fonts/$dest_subdir"
 
   if [ -f "$src_font" ]; then
@@ -121,7 +121,7 @@ install_user_font() {
     fc-cache -f "$dest_dir"
     ok "$display_name registered in font cache"
   else
-    warn "$font_file not found in assets/fonts/ (skipping system registration)"
+    warn "$font_file not found in quickshell/assets/fonts/ (skipping system registration)"
   fi
 }
 

@@ -40,7 +40,7 @@ Variants {
                 return "file://" + MatusWallpaperService.cleanPath(p);
             return defaultWallpaper;
         }
-        readonly property url defaultWallpaper: Qt.resolvedUrl("../../assets/wallpaper/matushell.png")
+        readonly property url defaultWallpaper: Qt.resolvedUrl("../../../assets/wallpaper/matushell.png")
         readonly property var transitionModes: ["fade", "zoomIn", "zoomOut"]
         // Newest wallpaper layer. Older layers self-destruct once a newer one is
         // Ready — a fresh Image per change means its Ready can never be mistaken

@@ -42,11 +42,30 @@ func defaultSocketPath() string {
 
 // qsTargetArgs returns the quickshell flags identifying the matushell shell
 // instance: an explicit entry-file path (shell code lives in <config>/quickshell/)
-// when resolvable, the config name otherwise.
+// when resolvable on disk, the config name otherwise.
 func qsTargetArgs() []string {
 	if configDir, err := os.UserConfigDir(); err == nil {
-		shellPath := filepath.Join(configDir, "quickshell", "matushell", "quickshell", "shell.qml")
-		return []string{"-p", shellPath}
+		for _, name := range []string{"matushell", "Matushell"} {
+			shellPath := filepath.Join(configDir, "quickshell", name, "quickshell", "shell.qml")
+			if _, err := os.Stat(shellPath); err == nil {
+				return []string{"-p", shellPath}
+			}
+		}
+	}
+	if cwd, err := os.Getwd(); err == nil {
+		shellPath := filepath.Join(cwd, "quickshell", "shell.qml")
+		if _, err := os.Stat(shellPath); err == nil {
+			return []string{"-p", shellPath}
+		}
+	}
+	// Last resort: documented install location (mirrors the dots/hypr scripts).
+	// '-c matushell' cannot resolve anymore since shell.qml no longer sits at
+	// the config root after the quickshell/ layout move.
+	if home, err := os.UserHomeDir(); err == nil {
+		shellPath := filepath.Join(home, ".config", "quickshell", "matushell", "quickshell", "shell.qml")
+		if _, err := os.Stat(shellPath); err == nil {
+			return []string{"-p", shellPath}
+		}
 	}
 	return []string{"-c", "matushell"}
 }
@@ -420,7 +439,7 @@ func handleRun(args []string) {
 	// If no explicit config or path flag is supplied, default to the entry shell.qml
 	hasExplicitTarget := false
 	for _, arg := range qsArgs {
-		if arg == "-c" || arg == "--config" || arg == "-p" || arg == "--path" || arg == "-d" || arg == "--dir" {
+		if arg == "-c" || arg == "--config" || arg == "-p" || arg == "--path" {
 			hasExplicitTarget = true
 			break
 		}

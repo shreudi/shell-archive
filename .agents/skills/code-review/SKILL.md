@@ -52,7 +52,7 @@ This skill guides reviewing code changes, pull requests, or newly written module
 ## 4. Performance & Frame Budget (`.agents/docs/constraints/performance.md`)
 
 - [ ] **8ms Frame Budget:** Ensure heavy computation (JSON parsing, large file reads, image processing) is offloaded to the Go daemon or background worker pools.
-- [ ] **`layer.enabled` Gating:** Ensure `layer.enabled` is NOT enabled permanently on resizing containers. quickshell/Shaders/effects must gate `layer.enabled` strictly to active animation states (e.g. `layer.enabled: ripple.running`).
+- [ ] **`layer.enabled` Gating:** Ensure `layer.enabled` is NOT enabled permanently on resizing containers. Shader effects must gate `layer.enabled` strictly to active animation states (e.g. `layer.enabled: ripple.running`).
 - [ ] **Clipping Primitives:** Ensure `Quickshell.Widgets.ClippingRectangle` or `MatusMaskedImage` is used for rounded image/child clipping instead of allocating full `MultiEffect` mask pairs.
 - [ ] **Process Spawns:** Zero `Process` or shell forks for tasks handled natively by Quickshell APIs or the Go daemon.
 - [ ] **Timer Throttling:** Ensure no high-frequency polling timers exist on the QML thread.

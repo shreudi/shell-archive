@@ -1,4 +1,4 @@
-# GPU Fragment Shaders (`Shaders/`)
+# GPU Fragment Shaders (`quickshell/Shaders/`)
 
 <!--
 Agent Navigation Card:
@@ -14,18 +14,18 @@ GLSL fragment shaders (`frag/*.frag`) are compiled to Qt shader binaries (`qsb/*
 
 | Shader | Consumer | Purpose |
 | :--- | :--- | :--- |
-| `cava.frag` | `Modules/Background/BackgroundWidgets/Visualiser/BackgroundVisualiser.qml` | Audio visualiser: bars / outlined wave / pure wave styles |
-| `grid.frag` | `Modules/Background/BackgroundWidgets/Components/WidgetGridLines.qml` | Interactive desktop widget grid snapping overlay |
-| `loupe.frag` | `Modules/AreaPicker/ColorPicker/ColorPickerOverlay.qml` | Magnifying loupe and pixel crosshairs for color picking |
-| `ripple.frag` | `Components/Visual/MatusRipple.qml` | Expanding press ripple clipped to per-corner rounded rect |
-| `snipdim.frag` | `Modules/AreaPicker/Common/AreaPickerOverlay.qml` | Dim scrim with rounded selection cutout for screen snipping |
-| `waveslider.frag` | `Components/Sliders/MatusWaveSlider.qml` | Single-pass GPU wave seek track with flatten-on-pause |
-| `liquidshape.frag` | `Modules/Bar/Popout/SystemMonitor/Components/LiquidShape.qml` | Liquid fill inside an M3 shape (mask texture) |
-| `wavegauge.frag` | `Modules/Bar/Popout/PowerProfile/Components/WaveBatteryGauge.qml` | Battery wave fill inside a rounded rect |
-| `spokehalo.frag` | `Modules/Bar/Popout/Dashboard/Components/VinylDisc.qml` | Audio-reactive radial spoke halo |
-| `discart.frag` | `Modules/Bar/Popout/Dashboard/Components/VinylDisc.qml` | Circular album art crop |
-| `wavydivider.frag` | `Components/Visual/MatusWavyDivider.qml` | Flowing sinusoidal divider line (animated SDF wave) |
-| `wavyprogress.frag` | `Components/Visual/MatusCircularProgress.qml` (`Type.Wavy`) | Wavy circular progress ring (SDF arc, sine-modulated radius) |
+| `cava.frag` | `quickshell/Modules/Background/BackgroundWidgets/Visualiser/BackgroundVisualiser.qml` | Audio visualiser: bars / outlined wave / pure wave styles |
+| `grid.frag` | `quickshell/Modules/Background/BackgroundWidgets/Components/WidgetGridLines.qml` | Interactive desktop widget grid snapping overlay |
+| `loupe.frag` | `quickshell/Modules/AreaPicker/ColorPicker/ColorPickerOverlay.qml` | Magnifying loupe and pixel crosshairs for color picking |
+| `ripple.frag` | `quickshell/Components/Visual/MatusRipple.qml` | Expanding press ripple clipped to per-corner rounded rect |
+| `snipdim.frag` | `quickshell/Modules/AreaPicker/Common/AreaPickerOverlay.qml` | Dim scrim with rounded selection cutout for screen snipping |
+| `waveslider.frag` | `quickshell/Components/Sliders/MatusWaveSlider.qml` | Single-pass GPU wave seek track with flatten-on-pause |
+| `liquidshape.frag` | `quickshell/Modules/Bar/Popout/SystemMonitor/Components/LiquidShape.qml` | Liquid fill inside an M3 shape (mask texture) |
+| `wavegauge.frag` | `quickshell/Modules/Bar/Popout/PowerProfile/Components/WaveBatteryGauge.qml` | Battery wave fill inside a rounded rect |
+| `spokehalo.frag` | `quickshell/Modules/Bar/Popout/Dashboard/Components/VinylDisc.qml` | Audio-reactive radial spoke halo |
+| `discart.frag` | `quickshell/Modules/Bar/Popout/Dashboard/Components/VinylDisc.qml` | Circular album art crop |
+| `wavydivider.frag` | `quickshell/Components/Visual/MatusWavyDivider.qml` | Flowing sinusoidal divider line (animated SDF wave) |
+| `wavyprogress.frag` | `quickshell/Components/Visual/MatusCircularProgress.qml` (`Type.Wavy`) | Wavy circular progress ring (SDF arc, sine-modulated radius) |
 
 ---
 
