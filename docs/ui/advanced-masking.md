@@ -3,7 +3,7 @@
 <!--
 Agent Navigation Card:
 - Domain: GPU Masking, MultiEffect, Shadow-Flatten, and Hole-Cutting Patterns
-- Primary Code Locations: `Modules/UnifiedShell/ShellBackgrounds.qml`, `Modules/AreaPicker/Common/AreaPickerOverlay.qml`
+- Primary Code Locations: `quickshell/Modules/UnifiedShell/ShellBackgrounds.qml`, `quickshell/Modules/AreaPicker/Common/AreaPickerOverlay.qml`
 - Key Techniques: `MultiEffect`, `layer.enabled`, `ClippingRectangle`, Single-Pass FBO Flattening
 - Related Docs: docs/constraints/performance.md, docs/constraints/gotchas.md, docs/architecture/unified-shell.md
 - Relevant Skills: frontend-design
@@ -20,7 +20,7 @@ To fix this uniformly, all shell surfaces use one of two `MultiEffect` masking p
 
 ## Pattern 1: Shadow-Flatten (the shell backgrounds)
 
-Used by the unified shell background (`shellBackground` in `Modules/UnifiedShell/ShellBackgrounds.qml`) and the connected-overlay panel background (`BarPopoutBackground` in `Modules/Bar/Popout/BarPopoutBackground.qml`, rendered inside `ShellBackgrounds`). This is the pattern for a group of opaque shapes that share one drop shadow and one user-transparency.
+Used by the unified shell background (`shellBackground` in `quickshell/Modules/UnifiedShell/ShellBackgrounds.qml`) and the connected-overlay panel background (`BarPopoutBackground` in `quickshell/Modules/Bar/Popout/BarPopoutBackground.qml`, rendered inside `ShellBackgrounds`). This is the pattern for a group of opaque shapes that share one drop shadow and one user-transparency.
 
 ### Steps
 
@@ -105,7 +105,7 @@ Item {
 
 ### Application: dim-with-selection-cutout (the screen snipper)
 
-The snip overlay (`AreaPickerOverlay.qml`) dims everything outside the selection cutout with a **single custom fragment shader** (`Shaders/frag/snipdim.frag` → `snipdim.frag.qsb`): a fullscreen pass whose uniforms carry the selection rect + corner radius, with an SDF rounded-rect test and `fwidth` anti-aliasing.
+The snip overlay (`AreaPickerOverlay.qml`) dims everything outside the selection cutout with a **single custom fragment shader** (`quickshell/Shaders/frag/snipdim.frag` → `snipdim.frag.qsb`): a fullscreen pass whose uniforms carry the selection rect + corner radius, with an SDF rounded-rect test and `fwidth` anti-aliasing.
 
 *   **Uniform-only hot path:** during a drag, every mouse-move updates scalar uniforms on one quad — no scene-graph geometry re-tessellation of four rects, and the rounded cutout falls out of the SDF for free. `MultiEffect`/OpacityMask remain rejected: their mask-source FBOs re-render every frame during high-frequency drags.
 *   **Idle state:** When no selection exists (`selW/selH <= 0`), the shader dims the entire surface uniformly.

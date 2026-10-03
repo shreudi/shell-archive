@@ -1,10 +1,10 @@
-# Desktop Widgets Architecture (`Modules/Background/BackgroundWidgets`)
+# Desktop Widgets Architecture (`quickshell/Modules/Background/BackgroundWidgets`)
 
 <!--
 Agent Navigation Card:
 - Domain: Desktop Background Widgets, Canvas Drag Protocol, and Grid Snapping
 - Primary Surface: `matushell:bgwidgets` (WlrLayer.Background, Fullscreen, No Input Mask)
-- Primary Code Locations: `Modules/Background/BackgroundWidgets/`, `Modules/Background/BackgroundWidgets/Clock/`, `Modules/Background/BackgroundWidgets/Visualiser/`, `Modules/Background/BackgroundWidgets/AtAGlance/`
+- Primary Code Locations: `quickshell/Modules/Background/BackgroundWidgets/`, `quickshell/Modules/Background/BackgroundWidgets/Clock/`, `quickshell/Modules/Background/BackgroundWidgets/Visualiser/`, `quickshell/Modules/Background/BackgroundWidgets/AtAGlance/`
 - Key Symbols: `BackgroundWidgets`, `BackgroundWidgetWrapper`, `WidgetGridLines`, `PixelClock`, `AnalogClock`, `DigitalClock`, `CookieClock`, `AtAGlance`
 - Related Docs: docs/architecture/settings-hub.md, docs/ui/components.md, docs/constraints/gotchas.md
 - Relevant Skills: code-structure, frontend-design
@@ -28,7 +28,7 @@ The Desktop Widgets system renders interactive, draggable desktop elements direc
 │ └────────────────────────────────────────────────────────────────────────┘ │
 │                                                                             │
 │ ┌────────────────────────────────────────────────────────────────────────┐ │
-│ │ WidgetGridLines (GPU Fragment Shader Snapping Guide: Shaders/grid.frag)│ │
+│ │ WidgetGridLines (GPU Fragment Shader Snapping Guide: quickshell/Shaders/grid.frag)│ │
 │ └────────────────────────────────────────────────────────────────────────┘ │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -46,7 +46,7 @@ Widgets use `BackgroundWidgetWrapper.qml` to handle positioning, drag handles, a
 
 ### 2.2 Grid Snapping & Lock State
 - Snaps to a single-sourced `gridCanvas.gridSize` (default: 24px).
-- While dragging, `WidgetGridLines.qml` displays GPU-rendered alignment guides (`Shaders/qsb/grid.frag.qsb`).
+- While dragging, `WidgetGridLines.qml` displays GPU-rendered alignment guides (`quickshell/Shaders/qsb/grid.frag.qsb`).
 - **Runtime Lock:** Right-clicking any widget toggles the canvas lock state (`gridCanvas.locked`) to prevent accidental movement.
 
 ---

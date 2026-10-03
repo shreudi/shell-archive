@@ -5,7 +5,7 @@ Agent Navigation Card:
 - Domain: Go CLI & Daemon Control
 - Primary Binary: `backend/bin/matus` (or system installed `matus`)
 - Socket: `$XDG_RUNTIME_DIR/matus.sock`
-- Shell IPC Interface: `quickshell -c matushell ipc call <target> <method>`
+- Shell IPC Interface: `qs -p ~/.config/quickshell/matushell/quickshell/shell.qml ipc call <target> <method>`
 - Related Docs: docs/backend/architecture.md, docs/backend/ipc-protocol.md, docs/architecture/ipc-and-cli.md
 - Relevant Skills: backend-dev
 -->
@@ -72,7 +72,7 @@ matus log [options]
 ---
 
 ### `matus shell` (alias `matus ipc`)
-Directly invokes Quickshell IPC handlers exported by `Modules/Ipc/`.
+Directly invokes Quickshell IPC handlers exported by `quickshell/Modules/Ipc/`.
 
 ```bash
 matus shell                              # List registered IPC targets

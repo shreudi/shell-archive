@@ -34,9 +34,9 @@ This document is Matushell's consolidated strategic engineering roadmap. It aggr
 - [x] **Hardware Brightness & D-Bus Power:** DDC/CI monitor scanning (`ddcutil`), unprivileged logind D-Bus brightness writes, and system D-Bus `net.hadess.PowerProfiles` integration.
 - [x] **Weather & Lyrics Engines:** 30-minute cached Open-Meteo client with IP-API geolocation; LRCLIB/NetEase synced lyrics parser with local `.lrc` caching.
 
-### 2.2 Bar Widget Containering & Chrome Architecture (`Modules/Bar/`)
+### 2.2 Bar Widget Containering & Chrome Architecture (`quickshell/Modules/Bar/`)
 - [x] **End4 Grouping Chrome Model:** Centralized all slot background, hover tints, and corner seams into `MatusBarGroup.qml` and `MatusBarChrome.qml`.
-- [x] **Widget Chrome Independence:** Bar widgets in `Modules/Bar/Widgets/` hold NO chrome of their own; interactive primitives inherit `MatusBarPillWidget` or `MatusBarIconWidget`.
+- [x] **Widget Chrome Independence:** Bar widgets in `quickshell/Modules/Bar/Widgets/` hold NO chrome of their own; interactive primitives inherit `MatusBarPillWidget` or `MatusBarIconWidget`.
 - [x] **Dynamic Layout & Group Styles:** Support for `"pills"`, `"segmented"` (ChromeOS-style fused seams), and `"none"` modes driven by `MatusConfig.bar.groupStyle`.
 - [x] **Two-Part Popout Render Contract:** Decoupled interactive popout content (`z3` in `ShellOverlays.qml`) from connected background blur (`z1` in `ShellBackgrounds.qml` via `BarPopoutBackground.qml`).
 
@@ -52,17 +52,17 @@ This document is Matushell's consolidated strategic engineering roadmap. It aggr
 
 ## 3. Open Work Packages (Pending / Future Implementation)
 
-### 3.1 Work Package 1: Fragment Shader Conversions (`Shaders/`)
+### 3.1 Work Package 1: Fragment Shader Conversions (`quickshell/Shaders/`)
 
 #### 1.1 `frameMask` Single-Pass Fragment Shader
-- **Current State:** `Modules/UnifiedShell/ShellBackgrounds.qml` allocates a full-screen mask FBO on every monitor consumed by an inverted `MultiEffect` to cut the frame ring. The waterdrop notch re-renders the full-screen texture every frame during bar reveals.
-- **Target:** Replace `frameFill` + `frameMask` with a single full-screen `ShaderEffect` (`Shaders/frag/framering.frag`):
+- **Current State:** `quickshell/Modules/UnifiedShell/ShellBackgrounds.qml` allocates a full-screen mask FBO on every monitor consumed by an inverted `MultiEffect` to cut the frame ring. The waterdrop notch re-renders the full-screen texture every frame during bar reveals.
+- **Target:** Replace `frameFill` + `frameMask` with a single full-screen `ShaderEffect` (`quickshell/Shaders/frag/framering.frag`):
   - Uniforms: frame color, per-edge thickness (`vec4`), corner radius, notch width/height/active, mode gates.
   - SDF: Rounded-rect hole minus rounded notch rect with `fwidth` analytic anti-aliasing.
   - **Gain:** Reclaims two full-screen RGBA8 FBOs per monitor (~28MB at 1440p, ~66MB at 4K) and eliminates per-frame texture re-captures during bar reveals.
 
 #### 1.2 `MatusConcavedRect` Internal SDF Conversion
-- **Current State:** `Components/Visual/MatusConcavedRect.qml` uses `ClippingRectangle` + `Repeater` of `RoundCorner` (`Shape { CurveRenderer }` path arcs) with 1px/2px bleed hacks to prevent anti-aliasing seams.
+- **Current State:** `quickshell/Components/Visual/MatusConcavedRect.qml` uses `ClippingRectangle` + `Repeater` of `RoundCorner` (`Shape { CurveRenderer }` path arcs) with 1px/2px bleed hacks to prevent anti-aliasing seams.
 - **Target:** Maintain public API unchanged (`color`, `fillets` array, `connect*` flags); replace internals with a single `ShaderEffect` quad evaluating an SDF union of the main body and concave flare fillets.
   - **Gain:** Eliminates path re-tessellation per morph frame across `BarBackground`, `DrawerBackground`, `DockPreviewBackground`, and `BarPopoutBackground`; eliminates bleed hacks.
 
@@ -93,9 +93,9 @@ This document is Matushell's consolidated strategic engineering roadmap. It aggr
 - **Target:** Add a 5-minute inactivity timer to `MatusDestroyableLoader` or `ShellOverlays.qml`. If a warm popout remains closed for 5 continuous minutes during active desktop use, automatically trigger its `flush()` method to reclaim heap memory.
 
 #### 3.2 `PixelClock` MultiEffect Mask Shader Migration
-- **Current State:** `Modules/Background/BackgroundWidgets/Clock/PixelClock.qml` uses 6 multi-effect FBO layers (`tileAFace`, `tileAPunch`, etc.) to punch overlapping Google Pixel display digits.
+- **Current State:** `quickshell/Modules/Background/BackgroundWidgets/Clock/PixelClock.qml` uses 6 multi-effect FBO layers (`tileAFace`, `tileAPunch`, etc.) to punch overlapping Google Pixel display digits.
 - **Target:** Migrate the punch effect to a small custom fragment shader or native `ClippingRectangle` layout, eliminating the 6 background FBO allocations.
 
 #### 3.3 Delegate Virtualization for Heavy Lists
-- **Current State:** `Modules/Bar/Popout/ControlCenter/Details/BluetoothDetail.qml` and `AudioDeviceList.qml` use `Repeater` inside `Flickable`.
+- **Current State:** `quickshell/Modules/Bar/Popout/ControlCenter/Details/BluetoothDetail.qml` and `AudioDeviceList.qml` use `Repeater` inside `Flickable`.
 - **Target:** Convert dynamic device lists from `Repeater` to `ListView` with recycling delegates to bound memory when scanning large Bluetooth device environments.

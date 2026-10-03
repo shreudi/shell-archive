@@ -1,11 +1,11 @@
-# Quickshell IPC & CLI Routing (`Modules/Ipc`)
+# Quickshell IPC & CLI Routing (`quickshell/Modules/Ipc`)
 
 <!--
 Agent Navigation Card:
 - Domain: Frontend IPC Handlers & CLI Method Dispatch
-- Primary Code Locations: `Modules/Ipc/`, `backend/cmd/matus/`
+- Primary Code Locations: `quickshell/Modules/Ipc/`, `backend/cmd/matus/`
 - CLI Entrypoint: `matus shell <target> <method> [args...]`
-- Native Quickshell Command: `quickshell -c matushell ipc call <target> <method>`
+- Native Quickshell Command: `qs -p ~/.config/quickshell/matushell/quickshell/shell.qml ipc call <target> <method>`
 - Key Symbols: `IpcHandler`, `ShellIpc`, `ThemeIpc`, `WallpaperIpc`, `CavaIpc`, `DndIpc`, `GamemodeIpc`, `KeepAwakeIpc`
 - Related Docs: docs/backend/cli-reference.md, docs/backend/ipc-protocol.md, docs/architecture/unified-shell.md
 - Relevant Skills: code-structure, backend-dev
@@ -20,11 +20,11 @@ Matushell exposes an IPC interface using Quickshell's native `IpcHandler` compon
 │                             CLI & Script Callers                            │
 │           matus wallpaper set ... / matus theme dark / matus dnd toggle     │
 └──────────────────────────────────────┬──────────────────────────────────────┘
-                                       │ (quickshell -c matushell ipc call ...)
+                                       │ (qs -p ~/.config/quickshell/matushell/quickshell/shell.qml ipc call ...)
                                        ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                          Quickshell QML IPC Root                            │
-│                             (Modules/Ipc/)                                  │
+│                             (quickshell/Modules/Ipc/)                                  │
 │                                                                             │
 │  ┌──────────────────────┐  ┌──────────────────────┐  ┌────────────────────┐ │
 │  │ WallpaperIpc         │  │ ThemeIpc             │  │ CavaIpc            │ │
@@ -43,7 +43,7 @@ Matushell exposes an IPC interface using Quickshell's native `IpcHandler` compon
 
 ## 2. Directory & Handler Map
 
-All IPC handlers live in `Modules/Ipc/`. `ShellIpc.qml` acts as the root container QML item that aggregates and instantiates all individual handlers on startup:
+All IPC handlers live in `quickshell/Modules/Ipc/`. `ShellIpc.qml` acts as the root container QML item that aggregates and instantiates all individual handlers on startup:
 
 | File | Target Name | Supported Methods | Description |
 | :--- | :--- | :--- | :--- |
@@ -53,7 +53,7 @@ All IPC handlers live in `Modules/Ipc/`. `ShellIpc.qml` acts as the root contain
 | `DndIpc.qml` | `dnd` | `enable()`, `disable()`, `toggle()`, `status()` | Controls Do Not Disturb notification suppression |
 | `GamemodeIpc.qml` | `gamemode` | `enable()`, `disable()`, `toggle()`, `status()` | Toggles Game Mode (disables animations & blur) |
 | `KeepAwakeIpc.qml` | `keepawake`| `enable()`, `disable()`, `toggle()`, `status()` | Controls Wayland idle inhibition |
-| `ShellIpc.qml` | *(container)*| *(hosts child handlers)* | Root container aggregating all `IpcHandler` components in `shell.qml` |
+| `ShellIpc.qml` | *(container)*| *(hosts child handlers)* | Root container aggregating all `IpcHandler` components in `quickshell/shell.qml` |
 
 ---
 
@@ -62,7 +62,7 @@ All IPC handlers live in `Modules/Ipc/`. `ShellIpc.qml` acts as the root contain
 Every handler wraps `Quickshell.IpcHandler` and exposes public methods callable via IPC:
 
 ```qml
-// Example: Modules/Ipc/WallpaperIpc.qml
+// Example: quickshell/Modules/Ipc/WallpaperIpc.qml
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -95,6 +95,6 @@ When a user runs a CLI command such as `matus wallpaper set ~/Pictures/bg.png`, 
 
 1. `matus` CLI intercepts the command in `backend/cmd/matus/main.go`.
 2. Resolves relative file paths (e.g. `~/...` to `/home/user/...`).
-3. Executes `quickshell -c matushell ipc call wallpaper set /home/user/Pictures/bg.png`.
+3. Executes `qs -p ~/.config/quickshell/matushell/quickshell/shell.qml ipc call wallpaper set /home/user/Pictures/bg.png`.
 4. Quickshell routes the call to the registered `IpcHandler { target: "wallpaper" }`.
 5. The method runs on the Qt Quick event loop and returns the string response to the caller.

@@ -20,7 +20,7 @@ Clone, then run the full installer (deps + symlinks + shaders + emojis):
 ```bash
 git clone https://github.com/haikalllp/Matushell-Shell-priv ~/.config/quickshell/Matushell
 ./install.sh
-quickshell -p ~/.config/quickshell/Matushell
+qs -p ~/.config/quickshell/Matushell/quickshell/shell.qml
 ```
 
 The installer symlinks `dots/hypr` → `~/.config/hypr`, making `hyprland.lua`

@@ -1,9 +1,9 @@
-# UI Motion & Dynamic Shapes (`Core/MatusMotion` & `Components/Animations`)
+# UI Motion & Dynamic Shapes (`quickshell/Core/MatusMotion` & `quickshell/Components/Animations`)
 
 <!--
 Agent Navigation Card:
 - Domain: Material 3 Motion System, Animation Primitives, Duration Tiers, and Shape Morphing
-- Primary Code Locations: `Core/MatusMotion.qml`, `Components/Animations/`, `Components/Shapes/`
+- Primary Code Locations: `quickshell/Core/MatusMotion.qml`, `quickshell/Components/Animations/`, `quickshell/Components/Shapes/`
 - Key Symbols: `MatusMotion`, `MatusAnim`, `MatusColorAnim`, `PopAnim`, `SlideAnim`, `FadeAnim`, `RevealAnim`, `ShapeSettleAnim`
 - Related Docs: docs/ui/design-tokens.md, docs/ui/components.md, docs/constraints/performance.md
 - Relevant Skills: frontend-design
@@ -77,7 +77,7 @@ MatusMotion.curveGlide            // [0.37, 0, 0.63, 1, 1, 1] - Trailing indicat
 
 ---
 
-## 4. Animation Building Blocks (`Components/Animations/`)
+## 4. Animation Building Blocks (`quickshell/Components/Animations/`)
 
 ### 4.1 Entrance Presets
 
@@ -89,7 +89,7 @@ MatusMotion.curveGlide            // [0.37, 0, 0.63, 1, 1, 1] - Trailing indicat
 | **`RevealAnim`** | `RevealAnim.qml` | Trigger-driven entrance animation that automatically replays when a toggle flips. |
 | **`ShapeSettleAnim`** | `ShapeSettleAnim.qml` | Expressive shape morph scale + rotational spring settle. |
 
-### 4.2 `MatusAnim` (`Components/Animations/MatusAnim.qml`)
+### 4.2 `MatusAnim` (`quickshell/Components/Animations/MatusAnim.qml`)
 A drop-in `NumberAnimation` wrapper with type-safe semantic presets:
 
 ```qml

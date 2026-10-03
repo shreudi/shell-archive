@@ -12,7 +12,7 @@ RESET="\033[0m"
 
 failed=0
 
-mapfile -t qml_files < <(find "$ROOT_DIR" -name "*.qml" -not -path "*/build/*" -not -path "*/.pi/*" -not -path "*/.opencode/*" -not -path "*/.agents/*" -not -path "*/.claude/*" -not -path "*/vendor/*" | sort)
+mapfile -t qml_files < <(find "$ROOT_DIR" -name "*.qml" -not -path "*/build/*"  -not -path "*/.agents/*" -not -path "*/.claude/*" -not -path "*/vendor/*" | sort)
 
 if [ ${#qml_files[@]} -eq 0 ]; then
     echo -e "${YELLOW}No QML files found.${RESET}"

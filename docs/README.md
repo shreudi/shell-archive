@@ -7,7 +7,7 @@ Agent Navigation Card:
 - Go Backend: docs/backend/ (Architecture, IPC Protocol, CLI Reference)
 - UI: docs/ui/ (Design Tokens, Colour Hierarchy, Shared Components, Motion & Shapes, Advanced Masking, Font Rendering)
 - Constraints: docs/constraints/ (Performance Guidelines, Quickshell & Wayland Gotchas)
-- Shaders: Shaders/README.md
+- Shaders: quickshell/Shaders/README.md
 - Relevant Skills: prime, docs-writer
 -->
 
@@ -27,8 +27,8 @@ This directory contains the authoritative developer documentation, architecture 
 | **[drawers.md](architecture/drawers.md)** | Bottom dock and app launcher drawer container | `DrawersContent`, `DrawerBackground`, `Dock`, `DockPreview`, `Launcher`, `LauncherCommands`, `MatusTaskbarService` |
 | **[settings-hub.md](architecture/settings-hub.md)** | Dedicated xdg toplevel Settings Hub window | `MatusFloatingWindow`, `HubState`, `PageRegistry`, `PageCompRegistry`, `HubPages`, settings rows |
 | **[capture-and-overlays.md](architecture/capture-and-overlays.md)** | Screen snip, screen recording, loupe color picker, Lockscreen, Polkit | `ScreenSnip`, `ScreenRecorder`, `ColorPicker`, `WlSessionLockSurface`, `PolkitDialog`, `MatusCenteredModal` |
-| **[system-services.md](architecture/system-services.md)** | Hybrid service integration (Native C++ vs Go socket) | `MatusDaemonService`, `MatusAudioService`, `MatusNetworkService`, `MatusTaskbarService`, `MatusResourceService`, `Core/` |
-| **[ipc-and-cli.md](architecture/ipc-and-cli.md)** | Quickshell frontend IPC handlers & CLI routing | `Quickshell.IpcHandler`, `Modules/Ipc/`, `WallpaperIpc`, `ThemeIpc`, `CavaIpc`, `DndIpc`, `matus shell` |
+| **[system-services.md](architecture/system-services.md)** | Hybrid service integration (Native C++ vs Go socket) | `MatusDaemonService`, `MatusAudioService`, `MatusNetworkService`, `MatusTaskbarService`, `MatusResourceService`, `quickshell/Core/` |
+| **[ipc-and-cli.md](architecture/ipc-and-cli.md)** | Quickshell frontend IPC handlers & CLI routing | `Quickshell.IpcHandler`, `quickshell/Modules/Ipc/`, `WallpaperIpc`, `ThemeIpc`, `CavaIpc`, `DndIpc`, `matus shell` |
 | **[background-widgets.md](architecture/background-widgets.md)** | Desktop wallpaper canvas & grid snapping | `matushell:bgwidgets`, `BackgroundWidgetWrapper`, `PixelClock`, `AnalogClock`, `CookieClock`, `Weather` |
 | **[startup-and-boot.md](architecture/startup-and-boot.md)** | Readiness gating, graceful boot, and service anchoring | `shellReady`, `revealOpacity`, baked defaults (`fallbackPalette`), `MatusStartService` |
 | **[imports-and-vfs.md](architecture/imports-and-vfs.md)** | Quickshell VFS scanner, `qs.*` imports, qmlls resolution | Import-driven scanner, anchor imports (`as` alias), no `qmldir` rule, canonical import ordering |
@@ -67,9 +67,9 @@ This directory contains the authoritative developer documentation, architecture 
 
 ---
 
-### 1.5 GPU Fragment Shaders (`Shaders/`)
+### 1.5 GPU Fragment Shaders (`quickshell/Shaders/`)
 
-- **[Shaders/README.md](../Shaders/README.md)**: GLSL fragment shaders (`frag/*.frag`), compilation pipeline via Qt Shader Baker (`qsb/*.frag.qsb`), uniform conventions, premultiplied alpha rules.
+- **[quickshell/Shaders/README.md](../quickshell/Shaders/README.md)**: GLSL fragment shaders (`frag/*.frag`), compilation pipeline via Qt Shader Baker (`qsb/*.frag.qsb`), uniform conventions, premultiplied alpha rules.
 
 ---
 

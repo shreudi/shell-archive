@@ -1,7 +1,7 @@
 <!--
 Agent Navigation Card:
 - Domain: Typography Refinement, Font Weights, Sizing Hierarchy, and Variable Axes Alignment
-- Primary Code Locations: `Core/Theming.qml`, `Components/Visual/MatusText.qml`, `docs/ui/font-rendering.md`, `docs/ui/design-tokens.md`
+- Primary Code Locations: `quickshell/Core/Theming.qml`, `quickshell/Components/Visual/MatusText.qml`, `docs/ui/font-rendering.md`, `docs/ui/design-tokens.md`
 - Key Symbols: `Theming.fontAxes*`, `Theming.fontSize*`, `MatusText.Weight`, `Google Sans Flex`
 - Related Docs: docs/ui/font-rendering.md, docs/ui/design-tokens.md, docs/ui/components.md, docs/plans/styled-text-migration.md
 - Relevant Skills: frontend-design, code-structure
@@ -66,10 +66,10 @@ Following the codebase-wide migration to the unified `MatusText` primitive, this
 ## 5. Migration & Execution Roadmap
 
 ### Phase 1: Audit and Transition `Weight.Bold` Call Sites
-- Audit all ~30 occurrences of `weight: MatusText.Weight.Bold` across `Modules/`:
-  - **Modules/Bar/Popout/Dashboard/**: Transition `NoteCard.qml`, `WeatherHero*.qml`, `ClockProgress.qml`, and `AlarmTab.qml` from `Weight.Bold` to `Weight.DemiBold` (titles) or `Weight.Medium` (subheads).
-  - **Modules/Bar/Widgets/**: Transition `NotificationToggle.qml` badge, `PowerProfileToggle.qml` percentage, and `ClockTools.qml` readout to `Weight.DemiBold`.
-  - **Modules/Drawers/**: Transition `LauncherContent.qml` shortcut keys to `Weight.DemiBold`.
+- Audit all ~30 occurrences of `weight: MatusText.Weight.Bold` across `quickshell/Modules/`:
+  - **quickshell/Modules/Bar/Popout/Dashboard/**: Transition `NoteCard.qml`, `WeatherHero*.qml`, `ClockProgress.qml`, and `AlarmTab.qml` from `Weight.Bold` to `Weight.DemiBold` (titles) or `Weight.Medium` (subheads).
+  - **quickshell/Modules/Bar/Widgets/**: Transition `NotificationToggle.qml` badge, `PowerProfileToggle.qml` percentage, and `ClockTools.qml` readout to `Weight.DemiBold`.
+  - **quickshell/Modules/Drawers/**: Transition `LauncherContent.qml` shortcut keys to `Weight.DemiBold`.
 - Verify that only true hero values retain `Weight.Bold` or explicit hero axes.
 
 ### Phase 2: Size Dominance Harmonization

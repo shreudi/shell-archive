@@ -1,10 +1,10 @@
-# Unified Shell Architecture (`Modules/UnifiedShell`)
+# Unified Shell Architecture (`quickshell/Modules/UnifiedShell`)
 
 <!--
 Agent Navigation Card:
 - Domain: Unified Single-Surface Layer Shell Architecture
 - Primary Surface: `matushell:shell` (WlrLayer.Overlay, ExclusionMode.Ignore)
-- Primary Code Locations: `Modules/UnifiedShell/`, `Modules/Bar/`, `Modules/Drawers/`
+- Primary Code Locations: `quickshell/Modules/UnifiedShell/`, `quickshell/Modules/Bar/`, `quickshell/Modules/Drawers/`
 - Key Symbols: `ShellWindow`, `ShellMask`, `ShellBackgrounds`, `ShellOverlays`, `MatusOverlays`, `BarPopout`
 - Related Docs: docs/architecture/bar-panels.md, docs/architecture/drawers.md, docs/architecture/capture-and-overlays.md
 - Relevant Skills: code-structure, frontend-design
@@ -46,13 +46,13 @@ Every primary desktop shell component — status bar, dock/launcher drawers, fra
 
 | File | Path | Responsibility |
 | :--- | :--- | :--- |
-| `UnifiedShell.qml` | `Modules/UnifiedShell/` | Thin root entry: Iterates `Variants` over `Quickshell.screens` to spawn a `ShellWindow` per monitor. Handles primary monitor detection (`barScreen`). |
-| `ShellWindow.qml` | `Modules/UnifiedShell/` | The `PanelWindow` definition: Sets `matushell:shell` namespace, `WlrLayer.Overlay`, `ExclusionMode.Ignore`, keyboard-focus escalation, dynamic input mask, and the z-stack of sub-loaders. |
-| `ShellMask.qml` | `Modules/UnifiedShell/` | Dynamic `Region` input mask: Union of interactive hitboxes exposed by `BarContent` and `DrawersContent`. When popups are closed, all other screen regions pass through to desktop windows. When popups open, mask drops to `null` to capture click-outside dismissal scrim. |
-| `ShellBackgrounds.qml` | `Modules/UnifiedShell/` | All visual background geometry in one multi-effect blurred layer: Frame ring, `BarBackground` (float/waterdrop/hugging), `DrawerBackground`, and `BarPopoutBackground`. |
-| `ShellOverlays.qml` | `Modules/UnifiedShell/` | Hosts overlay panels behind `MatusDestroyableLoader` instances (warm: CC, Dashboard, Media, PowerProfile, Notifications; cold: SystemMonitor, Tray) and connects to `MatusOverlays` toggle signals. |
-| `ShellShortcuts.qml` | `Modules/UnifiedShell/` | Global Hyprland shortcuts router (`appid: matushell`); triggers overlay toggles via `MatusOverlays`. |
-| `ReservationWindows.qml`| `Modules/UnifiedShell/` | 4 invisible `PanelWindow` strips per screen (`matushell:reservation`, `ExclusionMode.Normal`) reserving space for window tiling. |
+| `UnifiedShell.qml` | `quickshell/Modules/UnifiedShell/` | Thin root entry: Iterates `Variants` over `Quickshell.screens` to spawn a `ShellWindow` per monitor. Handles primary monitor detection (`barScreen`). |
+| `ShellWindow.qml` | `quickshell/Modules/UnifiedShell/` | The `PanelWindow` definition: Sets `matushell:shell` namespace, `WlrLayer.Overlay`, `ExclusionMode.Ignore`, keyboard-focus escalation, dynamic input mask, and the z-stack of sub-loaders. |
+| `ShellMask.qml` | `quickshell/Modules/UnifiedShell/` | Dynamic `Region` input mask: Union of interactive hitboxes exposed by `BarContent` and `DrawersContent`. When popups are closed, all other screen regions pass through to desktop windows. When popups open, mask drops to `null` to capture click-outside dismissal scrim. |
+| `ShellBackgrounds.qml` | `quickshell/Modules/UnifiedShell/` | All visual background geometry in one multi-effect blurred layer: Frame ring, `BarBackground` (float/waterdrop/hugging), `DrawerBackground`, and `BarPopoutBackground`. |
+| `ShellOverlays.qml` | `quickshell/Modules/UnifiedShell/` | Hosts overlay panels behind `MatusDestroyableLoader` instances (warm: CC, Dashboard, Media, PowerProfile, Notifications; cold: SystemMonitor, Tray) and connects to `MatusOverlays` toggle signals. |
+| `ShellShortcuts.qml` | `quickshell/Modules/UnifiedShell/` | Global Hyprland shortcuts router (`appid: matushell`); triggers overlay toggles via `MatusOverlays`. |
+| `ReservationWindows.qml`| `quickshell/Modules/UnifiedShell/` | 4 invisible `PanelWindow` strips per screen (`matushell:reservation`, `ExclusionMode.Normal`) reserving space for window tiling. |
 
 ---
 
@@ -74,7 +74,7 @@ A Qt Quick `Loader` does **not** automatically resize loaded items to its parent
 
 ---
 
-## 4. Coordination Hub (`Core/MatusOverlays.qml`)
+## 4. Coordination Hub (`quickshell/Core/MatusOverlays.qml`)
 
 `MatusOverlays` is the central singleton orchestrator:
 
@@ -86,7 +86,7 @@ A Qt Quick `Loader` does **not** automatically resize loaded items to its parent
 
 ## 5. Two-Part Popout Render Contract (`BarPopout`)
 
-Bar-anchored popouts (Control Center, Dashboard, Notifications, Media Player, Power Profile, System Monitor) utilize `Modules/Bar/Popout/BarPopout.qml`:
+Bar-anchored popouts (Control Center, Dashboard, Notifications, Media Player, Power Profile, System Monitor) utilize `quickshell/Modules/Bar/Popout/BarPopout.qml`:
 
 - **Interactive Content Slot (z3):** Houses the interactive UI, lists, buttons, and sliders.
 - **Connected Background Blur (z1):** Rendered by `BarPopoutBackground.qml` inside `ShellBackgrounds.qml` to share the unified blur layer.

@@ -4,7 +4,7 @@
 Agent Navigation Card:
 - Domain: Screen Snip, Screen Recording, Loupe Color Picker, Session Lock, and Polkit Auth
 - Primary Surfaces: `matushell:snip`, `matushell:snippreview`, `matushell:colorpicker`, `WlSessionLockSurface`, `matushell:cc:popup`, `matushell:powermenu`, `MatusFloatingWindow`
-- Primary Code Locations: `Modules/AreaPicker/`, `Modules/Lockscreen/`, `Modules/Polkit/`, `Components/Overlays/`
+- Primary Code Locations: `quickshell/Modules/AreaPicker/`, `quickshell/Modules/Lockscreen/`, `quickshell/Modules/Polkit/`, `quickshell/Components/Overlays/`
 - Key Symbols: `ScreenSnip`, `ScreenRecorder`, `ColorPicker`, `Lockscreen`, `PolkitDialogContent`, `MatusCenteredModal`, `MatusFloatingWindow`
 - Related Docs: docs/architecture/unified-shell.md, docs/backend/architecture.md, docs/ui/components.md
 - Relevant Skills: code-structure, backend-dev, frontend-design
@@ -29,7 +29,7 @@ While standard desktop chrome (bar, dock, launcher, notifications, popouts) runs
 
 ---
 
-## 2. AreaPicker Subsystem (`Modules/AreaPicker`)
+## 2. AreaPicker Subsystem (`quickshell/Modules/AreaPicker`)
 
 The AreaPicker module provides three specialized screen capture modes sharing a common selection overlay (`AreaPickerOverlay.qml`):
 
@@ -53,13 +53,13 @@ The AreaPicker module provides three specialized screen capture modes sharing a 
 ### 2.3 Loupe Color Picker (`ColorPicker.qml` & `ColorPickerOverlay.qml`)
 - **Pipeline:**
   1. Triggered via `Super+Shift+C` (`matushell:colorpicker`).
-  2. Renders a magnified GPU fragment shader loupe (`Shaders/frag/loupe.frag`) centered under the mouse cursor.
+  2. Renders a magnified GPU fragment shader loupe (`quickshell/Shaders/frag/loupe.frag`) centered under the mouse cursor.
   3. Computes live RGB, HEX, and HSL color values under the crosshairs.
   4. Clicking samples the pixel via `pick_color` in the Go daemon, copies HEX to clipboard, and plays an audio confirmation tone.
 
 ---
 
-## 3. Session Lockscreen (`Modules/Lockscreen`)
+## 3. Session Lockscreen (`quickshell/Modules/Lockscreen`)
 
 The lockscreen is built directly against the Wayland `ext-session-lock-v1` protocol via Quickshell's `WlSessionLock` and `WlSessionLockSurface`.
 
@@ -74,11 +74,11 @@ The lockscreen is built directly against the Wayland `ext-session-lock-v1` proto
 
 ---
 
-## 4. Polkit Privilege Escalation (`Modules/Polkit`)
+## 4. Polkit Privilege Escalation (`quickshell/Modules/Polkit`)
 
 Matushell provides a graphical authentication agent for system privilege escalation:
 
-- **Agent Host:** `Services/MatusPolkitService.qml` wraps `Quickshell.Services.Polkit.PolkitAgent`.
+- **Agent Host:** `quickshell/Services/MatusPolkitService.qml` wraps `Quickshell.Services.Polkit.PolkitAgent`.
 - **Dialog Surface:** `PolkitDialogContent.qml` embeds `MatusFloatingWindow` (a standard xdg toplevel window titled `"Authentication"`).
 - **Design Rationale:** Running as an xdg toplevel window guarantees immediate focus restoration across diverse Wayland compositors and prevents layer-surface seat grab conflicts during PAM authentication.
 - **Dialog Content:** Displays the requesting binary name, action description, identity selector (if multiple admin accounts exist), password entry field, and error reporting.
@@ -87,7 +87,7 @@ Matushell provides a graphical authentication agent for system privilege escalat
 
 ## 5. Centered Modals & Confirmation Popups
 
-Modal dialogs that demand focused keyboard interaction and seat coordination are hosted using `Components/Overlays/MatusCenteredModal.qml`:
+Modal dialogs that demand focused keyboard interaction and seat coordination are hosted using `quickshell/Components/Overlays/MatusCenteredModal.qml`:
 
 | Modal | Namespace | Behavior |
 | :--- | :--- | :--- |

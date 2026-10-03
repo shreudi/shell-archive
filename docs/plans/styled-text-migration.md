@@ -4,7 +4,7 @@
 Agent Navigation Card:
 - Domain: Typography Modernization & Global StyledText (MatusText) Migration
 - Status: COMPLETED (all phases landed; MatusText is the standard text primitive — see docs/ui/components.md §6.0 and docs/ui/font-rendering.md §6)
-- Primary Component: `Components/Visual/MatusText.qml` (qs.Components.Visual)
+- Primary Component: `quickshell/Components/Visual/MatusText.qml` (qs.Components.Visual)
 - Primary References: pctrade/end4-pC (`modules/common/widgets/StyledText.qml`, `modules/common/Appearance.qml`)
 - Related Docs: docs/ui/font-rendering.md, docs/ui/design-tokens.md, docs/ui/components.md, docs/constraints/performance.md
 - Relevant Skills: frontend-design, refactor-readability, code-structure
@@ -24,7 +24,7 @@ Agent Navigation Card:
 
 ## 2. Component Architecture & Standards (`MatusText`)
 
-`MatusText` lives in `Components/Visual/MatusText.qml` (imported via `import qs.Components.Visual` or `qs.Components.Visual as Visual`).
+`MatusText` lives in `quickshell/Components/Visual/MatusText.qml` (imported via `import qs.Components.Visual` or `qs.Components.Visual as Visual`).
 
 ### Public API & Defaults
 
@@ -55,11 +55,11 @@ Agent Navigation Card:
 
 ## 3. Migration Roadmap (Phased Execution)
 
-> **OUTCOME (completed):** ~250 call sites migrated across all phases; 15 intentional bare-`Text` survivors keep-marked (`// matus-text-keep:`) — Titan One display digits (bar Clock, PixelClock, CookieClock), `MatusIcon`, and a whole-group `font:` placeholder in `NoteEditor`. Size policy: call-site sizes map to the nearest `Theming.fontSize*` token within ~12%; display heroes beyond the ladder (36–76px) keep raw `× Theming.fontMultiplier` expressions. The Dashboard popout (`Modules/Bar/Popout/Dashboard/`) was scoped into Phase 2 (missing from the original lists).
+> **OUTCOME (completed):** ~250 call sites migrated across all phases; 15 intentional bare-`Text` survivors keep-marked (`// matus-text-keep:`) — Titan One display digits (bar Clock, PixelClock, CookieClock), `MatusIcon`, and a whole-group `font:` placeholder in `NoteEditor`. Size policy: call-site sizes map to the nearest `Theming.fontSize*` token within ~12%; display heroes beyond the ladder (36–76px) keep raw `× Theming.fontMultiplier` expressions. The Dashboard popout (`quickshell/Modules/Bar/Popout/Dashboard/`) was scoped into Phase 2 (missing from the original lists).
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│ Phase 0: Primitive Hardening (Components/Visual/MatusText.qml)  [COMPLETED] │
+│ Phase 0: Primitive Hardening (quickshell/Components/Visual/MatusText.qml)  [COMPLETED] │
 └──────────────────────────────────────┬──────────────────────────────────────┘
                                        │
                                        ▼
@@ -96,71 +96,71 @@ Agent Navigation Card:
 ---
 
 ### Phase 0: Primitive Hardening & Base Verification `[COMPLETED]`
-- [x] Create `Components/Visual/MatusText.qml` with variable axes presets, `Translate`-based safe transitions, auto-number detection, and `size` alias.
+- [x] Create `quickshell/Components/Visual/MatusText.qml` with variable axes presets, `Translate`-based safe transitions, auto-number detection, and `size` alias.
 - [x] Format & lint check (`make qml-fmt && make qml-lint`).
 
 ---
 
-### Phase 1: Shared Components Catalog Migration (`Components/`)
+### Phase 1: Shared Components Catalog Migration (`quickshell/Components/`)
 *Target: Standardize shared UI building blocks so downstream modules inherit `MatusText` automatically.*
 
-1. **`Components/Buttons/`**:
+1. **`quickshell/Components/Buttons/`**:
    - `MatusButton.qml`: Replace label `Text` with `MatusText`, bind `weight: MatusText.Weight.Medium`, respect button states.
    - `MatusSplitButton.qml`: Migrate main label and flyout labels.
    - `MatusConnectedButton.qml`: Migrate segment text labels.
    - `MatusResetButton.qml`: Inspect any text hints.
-2. **`Components/Rows/`**:
+2. **`quickshell/Components/Rows/`**:
    - `MatusRowLayout.qml`: Migrate title (`Weight.Medium` / `Weight.Regular`) and subtitle (`color: Theming.surfaceVariantOn`, `size: Theming.fontSizeSmaller`).
    - `MatusConnectedRow.qml`, `MatusToggleRow.qml`, `MatusStepperRow.qml`, `MatusSliderRow.qml`, `MatusTextInputRow.qml`.
-3. **`Components/Inputs/`**:
+3. **`quickshell/Components/Inputs/`**:
    - `StyledTextInput.qml`: Migrate placeholder text and any inline helper labels.
-4. **`Components/Overlays/`**:
+4. **`quickshell/Components/Overlays/`**:
    - `MatusConfirmPopup.qml`: Migrate dialog title (`Weight.DemiBold`, `fontSizeTitle`), message body, and action button labels.
    - `MatusFloatingWindow.qml`: Migrate header title and window subtitle.
    - `MatusCenteredModal.qml`: Migrate header/footer text.
-5. **Validation**: Run `make qml-lint` to confirm zero regressions in `Components/`.
+5. **Validation**: Run `make qml-lint` to confirm zero regressions in `quickshell/Components/`.
 
 ---
 
-### Phase 2: Bar & Popouts Migration (`Modules/Bar/`)
+### Phase 2: Bar & Popouts Migration (`quickshell/Modules/Bar/`)
 *Target: Unify status bar widgets and complex Control Center popout panels.*
 
-1. **`Modules/Bar/Widgets/`**:
+1. **`quickshell/Modules/Bar/Widgets/`**:
    - `Clock.qml`, `Date.qml`: Migrate time/date labels.
    - `Battery.qml`, `Volume.qml`, `Brightness.qml`, `Network.qml`, `Bluetooth.qml`, `Workspaces.qml`, `Weather.qml`, `Cpu.qml`, `Memory.qml`, `Media.qml`, `Tray.qml`.
-2. **`Modules/Bar/Popout/ControlCenter/`**:
+2. **`quickshell/Modules/Bar/Popout/ControlCenter/`**:
    - `ControlCenterContent.qml`, `ControlRow.qml`, `ControlSliderRow.qml`.
    - Sub-details: `NetworkDetail.qml`, `BluetoothDetail.qml`, `AudioDetail.qml`, `DisplayDetail.qml`, `NightLightDetail.qml`, `BatteryDetail.qml`.
-3. **`Modules/Bar/Popout/MediaPlayer/`**:
+3. **`quickshell/Modules/Bar/Popout/MediaPlayer/`**:
    - Track title, artist, album, duration timestamps, and synced lyrics view (`LyricsView.qml`).
-4. **`Modules/Bar/Popout/Notifications/`**:
+4. **`quickshell/Modules/Bar/Popout/Notifications/`**:
    - Notification toast headers, body text, app names, action buttons, panel history cards.
-5. **`Modules/Bar/Popout/SystemMonitor/` & `PowerProfile/` & `SystemTray/`**:
+5. **`quickshell/Modules/Bar/Popout/SystemMonitor/` & `PowerProfile/` & `SystemTray/`**:
    - Ring metric labels, CPU/GPU card titles, process table text, governor items.
-6. **`Modules/Bar/Modal/PowerMenu.qml`**:
+6. **`quickshell/Modules/Bar/Modal/PowerMenu.qml`**:
    - Power menu item titles, countdown prompt, confirm hold label.
 7. **Validation**: Run `make qml-lint`.
 
 ---
 
-### Phase 3: Drawers & Launcher Migration (`Modules/Drawers/`)
+### Phase 3: Drawers & Launcher Migration (`quickshell/Modules/Drawers/`)
 *Target: Migrate application search, app pins, and launcher sub-views.*
 
-1. **`Modules/Drawers/Widgets/Dock/`**:
+1. **`quickshell/Modules/Drawers/Widgets/Dock/`**:
    - App tooltip labels, dock badges, window title preview chips.
-2. **`Modules/Drawers/Widgets/Launcher/`**:
+2. **`quickshell/Modules/Drawers/Widgets/Launcher/`**:
    - `LauncherList.qml`: Result title, description, category chips.
    - Views: `AppView.qml`, `CalculatorView.qml` (expression + result texts), `ClipboardView.qml` (clip snippets, metadata), `EmojisView.qml`.
 3. **Validation**: Run `make qml-lint`.
 
 ---
 
-### Phase 4: Settings Hub Migration (`Modules/Hub/`)
+### Phase 4: Settings Hub Migration (`quickshell/Modules/Hub/`)
 *Target: Standardize all configuration pages and navigation menus.*
 
-1. **`Modules/Hub/Components/`**:
+1. **`quickshell/Modules/Hub/quickshell/Components/`**:
    - Hub sidebar navigation items, search bar, header breadcrumbs, category section titles.
-2. **`Modules/Hub/Pages/`**:
+2. **`quickshell/Modules/Hub/Pages/`**:
    - `Appearance/`: Scheme pickers, scale sliders, font toggles.
    - `Audio/`, `Bar/`, `Bluetooth/`, `Drawers/`, `Keybinds/`, `Network/`, `System/`, `Wallpaper/`, etc.
 3. **Validation**: Run `make qml-lint`.
@@ -170,15 +170,15 @@ Agent Navigation Card:
 ### Phase 5: Overlays & Background Widgets Migration
 *Target: Complete remaining shell overlays and desktop canvas widgets.*
 
-1. **`Modules/Osd/`**:
+1. **`quickshell/Modules/Osd/`**:
    - `OsdText.qml`, `OsdProgress.qml` (level percentages, device names).
-2. **`Modules/Polkit/`**:
+2. **`quickshell/Modules/Polkit/`**:
    - Authentication dialog title, password prompt label, error message.
-3. **`Modules/Lockscreen/`**:
+3. **`quickshell/Modules/Lockscreen/`**:
    - Clock time/date, auth prompt, user name, battery status.
-4. **`Modules/AreaPicker/`**:
+4. **`quickshell/Modules/AreaPicker/`**:
    - Screen Snipper & Screen Recorder mode chips, dimension overlays, thumbnail hints.
-5. **`Modules/Background/BackgroundWidgets/`**:
+5. **`quickshell/Modules/Background/BackgroundWidgets/`**:
    - Clocks (analog/digital widgets), weather badges, system metric tiles.
 6. **Validation**: Run `make qml-lint`.
 
@@ -189,7 +189,7 @@ Agent Navigation Card:
 1. **Search for Orphaned `Text` Elements**:
    - Grep the codebase for remaining bare `Text {` declarations:
      ```bash
-     rg "Text \{" Modules/ Components/
+     rg "Text \{" quickshell/Modules/ quickshell/Components/
      ```
    - Verify every remaining bare `Text` is intentional (e.g. `Titan One` single-weight display fonts, distance-field scaling text with `Text.QtRendering`, or internal low-level items).
 2. **Full Formatting & Convention Gate**:

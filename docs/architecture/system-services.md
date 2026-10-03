@@ -1,10 +1,10 @@
-# System Services Integration Architecture (`Services/` & `Core/`)
+# System Services Integration Architecture (`quickshell/Services/` & `quickshell/Core/`)
 
 <!--
 Agent Navigation Card:
 - Domain: System Services, Hardware Integrations, and Backend IPC Bridges
 - Socket: `$XDG_RUNTIME_DIR/matus.sock` (fallback `/tmp/matus.sock`)
-- Primary Code Locations: `Services/`, `Core/`, `backend/internal/`
+- Primary Code Locations: `quickshell/Services/`, `quickshell/Core/`, `backend/internal/`
 - Key Singletons: `MatusDaemonService`, `MatusAudioService`, `MatusNetworkService`, `MatusTaskbarService`, `MatusResourceService`, `MatusStartService`
 - Related Docs: docs/backend/architecture.md, docs/backend/ipc-protocol.md, docs/backend/cli-reference.md, docs/architecture/ipc-and-cli.md, docs/architecture/startup-and-boot.md
 - Relevant Skills: code-structure, backend-dev
@@ -140,16 +140,16 @@ Matushell separates system interactions across an explicit 5-tier integration la
 
 ---
 
-## 3. Core Helper Singletons (`Core/`)
+## 3. Core Helper Singletons (`quickshell/Core/`)
 
 | Singleton | Path | Purpose |
 | :--- | :--- | :--- |
-| `Theming` | `Core/Theming.qml` | Master design tokens, color roles, transparency helpers (`withAlpha`), scaling multipliers. |
-| `MatusConfig` | `Core/MatusConfig.qml` | Persistent configuration, JSON schema, Hyprland ignore_alpha injector. |
-| `MatusMotion` | `Core/MatusMotion.qml` | M3 duration tiers, standard/emphasized easing curves, spring constants. |
-| `MatusOverlays` | `Core/MatusOverlays.qml` | Module registry, popup counter (`activePopups`), toggle signals. |
-| `MatusOsdModel` | `Services/MatusOsdModel.qml` | Single reactive OSD watcher (audio/brightness/battery/network/bt/layout/locks/theme/external) — both the OSD window and the DynamicIsland rest state render its state. Gates all shows on fullscreen suppression (`appearance.osdFullscreenPopups` toggle + Game Mode `disableShellOnFullscreen`). |
-| `MatusTime` | `Core/MatusTime.qml` | Time, timestamp, and duration formatting utilities (`formatSeconds`, `formatClock`). |
-| `MatusDebounce` | `Core/MatusDebounce.qml` | Centralized debounce timers for window listeners and IPC bursts. |
-| `MatusLogger` | `Core/MatusLogger.qml` | Leveled logging utility (`log`, `warn`, `error`). |
-| `MatusState` | `Core/MatusState.qml` | Global state flags (`sessionLocked`, `overviewActive`, etc.). |
+| `Theming` | `quickshell/Core/Theming.qml` | Master design tokens, color roles, transparency helpers (`withAlpha`), scaling multipliers. |
+| `MatusConfig` | `quickshell/Core/MatusConfig.qml` | Persistent configuration, JSON schema, Hyprland ignore_alpha injector. |
+| `MatusMotion` | `quickshell/Core/MatusMotion.qml` | M3 duration tiers, standard/emphasized easing curves, spring constants. |
+| `MatusOverlays` | `quickshell/Core/MatusOverlays.qml` | Module registry, popup counter (`activePopups`), toggle signals. |
+| `MatusOsdModel` | `quickshell/Services/MatusOsdModel.qml` | Single reactive OSD watcher (audio/brightness/battery/network/bt/layout/locks/theme/external) — both the OSD window and the DynamicIsland rest state render its state. Gates all shows on fullscreen suppression (`appearance.osdFullscreenPopups` toggle + Game Mode `disableShellOnFullscreen`). |
+| `MatusTime` | `quickshell/Core/MatusTime.qml` | Time, timestamp, and duration formatting utilities (`formatSeconds`, `formatClock`). |
+| `MatusDebounce` | `quickshell/Core/MatusDebounce.qml` | Centralized debounce timers for window listeners and IPC bursts. |
+| `MatusLogger` | `quickshell/Core/MatusLogger.qml` | Leveled logging utility (`log`, `warn`, `error`). |
+| `MatusState` | `quickshell/Core/MatusState.qml` | Global state flags (`sessionLocked`, `overviewActive`, etc.). |

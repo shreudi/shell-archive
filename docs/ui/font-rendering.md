@@ -3,7 +3,7 @@
 <!--
 Agent Navigation Card:
 - Domain: Font & Shape Rendering, Native FreeType Rasterization, Scaling Text, and Shape.CurveRenderer
-- Primary Code Locations: `shell.qml`, `Core/Theming.qml`, `Components/Visual/MatusIcon.qml`, `dots/fontconfig/fonts.conf`
+- Primary Code Locations: `quickshell/shell.qml`, `quickshell/Core/Theming.qml`, `quickshell/Components/Visual/MatusIcon.qml`, `dots/fontconfig/fonts.conf`
 - Key Rules: Default NativeRendering, QtRendering for scaling text (no layers), Shape.CurveRenderer for smooth shapes
 - Related Docs: docs/ui/design-tokens.md, docs/ui/components.md, docs/constraints/performance.md
 - Relevant Skills: frontend-design
@@ -15,7 +15,7 @@ Matushell uses a multi-layer font and vector shape rendering strategy to achieve
 
 ## 1. Global Native Text Rendering
 
-**Pragma:** `//@ pragma NativeTextRendering` in `shell.qml`
+**Pragma:** `//@ pragma NativeTextRendering` in `quickshell/shell.qml`
 
 This calls `QQuickWindow::setTextRenderType(NativeTextRendering)`, setting the global default so all `Text` / `TextInput` elements use **FreeType** rasterization (via Qt's `QFreeTypeFontEngine`) instead of Qt's default distance-field pipeline.
 
@@ -48,7 +48,7 @@ With `MatusText` the same override applies on the instance — the primitive def
 ### ⚠️ Never Use `layer.enabled` on `QtRendering` Text
 - **RULE:** Do NOT set `layer.enabled: true` on text using `QtRendering` (or on its immediate container).
 - **Reason:** Distance-field rendering evaluates vectors directly in the shader at screen resolution. Wrapping it in `layer.enabled` captures it into an offscreen fixed-resolution FBO texture, destroying vector sharpness, forcing continuous FBO reallocations during scale animations, and introducing blur.
-- **Documented exception:** `LyricsVocal` (`Modules/Bar/Popout/MediaPlayer/Components/LyricsVocal.qml`) intentionally pairs `QtRendering` with `layer.enabled` + `MultiEffect` to blur passed lyric lines (the blur-past look). Accepted trade-off: the line rasterizes into a fixed-resolution FBO that re-renders and re-blurs on word-boundary text rebuilds; only the few in-viewport passed/highlighted lines pay it. Do not extend this pattern to continuously scaling text.
+- **Documented exception:** `LyricsVocal` (`quickshell/Modules/Bar/Popout/MediaPlayer/quickshell/Components/LyricsVocal.qml`) intentionally pairs `QtRendering` with `layer.enabled` + `MultiEffect` to blur passed lyric lines (the blur-past look). Accepted trade-off: the line rasterizes into a fixed-resolution FBO that re-renders and re-blurs on word-boundary text rebuilds; only the few in-viewport passed/highlighted lines pay it. Do not extend this pattern to continuously scaling text.
 
 ---
 
@@ -127,7 +127,7 @@ MatusText {
 
 ## 6. MatusText — Standard Text Primitive
 
-**File:** `Components/Visual/MatusText.qml`
+**File:** `quickshell/Components/Visual/MatusText.qml`
 
 All body and label text uses `MatusText` instead of bare `Text`. The primitive encapsulates the global NativeRendering default (§1), the Flex family + variable-axis ladder (§5), vCenter alignment, on-surface color, and link color — so call sites declare only what differs.
 
@@ -143,7 +143,7 @@ Standard `Text` properties (elide, wrap, `font.features: {"tnum": 1}`, family ov
 
 ## 7. MatusIcon Component
 
-**File:** `Components/Visual/MatusIcon.qml`
+**File:** `quickshell/Components/Visual/MatusIcon.qml`
 
 All Material Symbols icons must use `MatusIcon` instead of bare `Text`. It encapsulates:
 - `font.family: Theming.fontFamilyIcon` (Material Symbols Rounded)
@@ -169,11 +169,11 @@ MatusIcon {
 
 ## 8. Font Loading
 
-Google Sans Flex is loaded via `FontLoader` from bundled `assets/fonts/GoogleSansFlex.ttf`:
+Google Sans Flex is loaded via `FontLoader` from bundled `quickshell/assets/fonts/GoogleSansFlex.ttf`:
 ```qml
 FontLoader {
     id: flexLoader
-    source: Qt.resolvedUrl("../assets/fonts/GoogleSansFlex.ttf")
+    source: Qt.resolvedUrl("../quickshell/assets/fonts/GoogleSansFlex.ttf")
 }
 ```
 `Theming.fontFamily` binds to `flexLoader.name`. This registers the font application-private (not system-wide).

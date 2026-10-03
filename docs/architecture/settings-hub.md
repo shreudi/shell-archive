@@ -1,10 +1,10 @@
-# Settings Hub Architecture (`Modules/Hub`)
+# Settings Hub Architecture (`quickshell/Modules/Hub`)
 
 <!--
 Agent Navigation Card:
 - Domain: Desktop Settings Hub, Navigation Stack, and Page Registry
 - Primary Surface: Regular xdg toplevel window via `MatusFloatingWindow` (Title: `matushell:hub`)
-- Primary Code Locations: `Modules/Hub/`, `Modules/Hub/Pages/`, `Modules/Hub/Components/`
+- Primary Code Locations: `quickshell/Modules/Hub/`, `quickshell/Modules/Hub/Pages/`, `quickshell/Modules/Hub/quickshell/Components/`
 - Key Singletons & Types: `HubState`, `PageRegistry`, `PageCompRegistry`, `HubPages`, `HubSidebar`
 - Related Docs: docs/architecture/unified-shell.md, docs/ui/components.md, docs/ui/design-tokens.md
 - Relevant Skills: code-structure, frontend-design
@@ -12,7 +12,7 @@ Agent Navigation Card:
 
 ## 1. Overview & Window Contract
 
-The **Settings Hub** is Matushell's desktop configuration center. Unlike panels and popouts that live in the unified `matushell:shell` layer surface, the Hub is a standalone **xdg toplevel window** backed by `Components/Overlays/MatusFloatingWindow.qml`.
+The **Settings Hub** is Matushell's desktop configuration center. Unlike panels and popouts that live in the unified `matushell:shell` layer surface, the Hub is a standalone **xdg toplevel window** backed by `quickshell/Components/Overlays/MatusFloatingWindow.qml`.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -93,7 +93,7 @@ MatusOverlays.toggleWidgetSettings();
 
 ## 4. Settings Row Components Integration
 
-Hub pages compose reusable connected settings rows from `Components/Rows/`:
+Hub pages compose reusable connected settings rows from `quickshell/Components/Rows/`:
 
 | Component | Visual Pattern | Usage |
 | :--- | :--- | :--- |

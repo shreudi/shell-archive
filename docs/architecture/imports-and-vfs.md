@@ -17,9 +17,9 @@ Quickshell uses a **virtual file system (VFS)** to make `qs.*` imports work with
 
 The scanner does **not** recursively walk the directory tree. It is strictly import-driven:
 
-1. Starts at `shell.qml` (the entry point).
+1. Starts at `quickshell/shell.qml` (the entry point — the entry file's directory is the `qs.*` import root).
 2. Parses every `import qs.X.Y` statement.
-3. Resolves the module name to a directory path (`qs.Components.Buttons` → `Components/Buttons/`).
+3. Resolves the module name to a directory path (`qs.Components.Buttons` → `quickshell/Components/Buttons/`).
 4. Calls `scanDir()` on that directory — reads all `.qml` files, synthesizes a `qmldir`, and follows their imports recursively.
 
 **Directories that no scanned file imports are invisible.** They get no synthesized `qmldir` in the VFS, causing `"module not installed"` errors at runtime and unresolved types in qmlls.
@@ -51,7 +51,7 @@ Add an explicit scanner anchor import in a parent file that is already part of t
 **The `as` alias is mandatory** to avoid type name collisions.
 
 ```qml
-// Example in Modules/Bar/BarContent.qml:
+// Example in quickshell/Modules/Bar/BarContent.qml:
 import qs.Modules.Bar.Components
 import qs.Modules.Bar.Widgets as BarWidgets
 ```
@@ -60,9 +60,9 @@ import qs.Modules.Bar.Widgets as BarWidgets
 
 | File | Anchor Imports | Purpose |
 |:---|:---|:---|
-| `Modules/Bar/BarContent.qml` | `qs.Modules.Bar.Components`, `qs.Modules.Bar.Widgets as BarWidgets` | Dynamic bar widget resolution via `getWidgetUrl()` |
-| `Modules/Bar/Popout/ControlCenter/ControlCenter.qml` | `qs.Modules.Bar.Popout.ControlCenter.Details as CCDetails` | Detail panels loaded dynamically via `MatusDetailHost` |
-| `Modules/UnifiedShell/ShellOverlays.qml` | `qs.Modules.Bar.Popout.SystemTray as SystemTray` | System tray popout dynamically instantiated via loader |
+| `quickshell/Modules/Bar/BarContent.qml` | `qs.Modules.Bar.Components`, `qs.Modules.Bar.Widgets as BarWidgets` | Dynamic bar widget resolution via `getWidgetUrl()` |
+| `quickshell/Modules/Bar/Popout/ControlCenter/ControlCenter.qml` | `qs.Modules.Bar.Popout.ControlCenter.Details as CCDetails` | Detail panels loaded dynamically via `MatusDetailHost` |
+| `quickshell/Modules/UnifiedShell/ShellOverlays.qml` | `qs.Modules.Bar.Popout.SystemTray as SystemTray` | System tray popout dynamically instantiated via loader |
 
 ---
 

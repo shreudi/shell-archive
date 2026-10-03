@@ -3,7 +3,7 @@
 <!--
 Agent Navigation Card:
 - Domain: Go Backend Daemon & Supervisor Architecture
-- Primary Code Locations: `backend/cmd/matus/`, `backend/internal/`, `Services/MatusDaemonService.qml`
+- Primary Code Locations: `backend/cmd/matus/`, `backend/internal/`, `quickshell/Services/MatusDaemonService.qml`
 - Reference Implementations: `AvengeMedia/DankMaterialShell`, `AvengeMedia/dankgo`
 - Key Symbols: `matus`, `matus.sock`, `Server`, `Service`, `ZwlrScreencopyManagerV1`
 - Related Docs: docs/backend/ipc-protocol.md, docs/backend/cli-reference.md, docs/architecture/system-services.md

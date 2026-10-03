@@ -1,10 +1,10 @@
-# Bar Popouts Architecture (`Modules/Bar/Popout`)
+# Bar Popouts Architecture (`quickshell/Modules/Bar/Popout`)
 
 <!--
 Agent Navigation Card:
 - Domain: Bar Popout Panel System, Two-Part Render Contract, Anchoring Geometry, and Lifecycle
 - Primary Surface: `matushell:shell` (Interactive Content at z3, Connected Background Blur at z1)
-- Primary Code Locations: `Modules/Bar/Popout/BarPopout.qml`, `Modules/Bar/Popout/BarPopoutBackground.qml`, `Modules/UnifiedShell/ShellOverlays.qml`
+- Primary Code Locations: `quickshell/Modules/Bar/Popout/BarPopout.qml`, `quickshell/Modules/Bar/Popout/BarPopoutBackground.qml`, `quickshell/Modules/UnifiedShell/ShellOverlays.qml`
 - Key Symbols: `BarPopout`, `BarPopoutBackground`, `MatusOverlays.activeOverlay`, `isPendingBarReveal`, `MatusDetailHost`
 - Related Docs: docs/architecture/bar-panels.md, docs/architecture/unified-shell.md, docs/ui/components.md, docs/ui/motion-and-shapes.md
 - Relevant Skills: code-structure, frontend-design
@@ -21,7 +21,7 @@ To maintain seamless compositor blur under Wayland while allowing interactive co
 │ matushell:shell (Single Fullscreen PanelWindow)                             │
 │                                                                             │
 │  z3 ┌────────────────────────────────────────────────────────────────────┐  │
-│     │ Interactive Content Slot (Modules/Bar/Popout/BarPopout.qml)        │  │
+│     │ Interactive Content Slot (quickshell/Modules/Bar/Popout/BarPopout.qml)        │  │
 │     │ • Hosted in ShellOverlays.qml                                      │  │
 │     │ • Click scrims, buttons, sliders, list delegates, inputs           │  │
 │     │ • Exports live geometry: bgX, bgY, bgWidth, bgHeight, corner state │  │
@@ -128,35 +128,35 @@ Expandable detail rows inside popouts (e.g. Network and Bluetooth sub-views in C
 
 ## 6. Popout Catalog & Specific Architectures
 
-### 6.1 Control Center (`Modules/Bar/Popout/ControlCenter/`)
+### 6.1 Control Center (`quickshell/Modules/Bar/Popout/ControlCenter/`)
 - **Structure:** `ControlCenter.qml` with modular sections (`UserSection.qml`, `ConnectivitySection.qml`, `MediaSection.qml`, `QuickActions.qml`, `RecordingSection.qml`).
 - **Expandable Detail Rows:** `ControlRow` toggles inline sub-pages (`NetworkDetail.qml`, `BluetoothDetail.qml`) via `MatusDetailHost`.
 - **Audio/Brightness Sliders:** Compact sliders with `suppressOsd()` integration to prevent redundant OSD popups.
 
-### 6.2 Multi-View Dashboard (`Modules/Bar/Popout/Dashboard/`)
+### 6.2 Multi-View Dashboard (`quickshell/Modules/Bar/Popout/Dashboard/`)
 - **Structure:** Tabbed navigation (`DashboardNav.qml`) switching across 5 primary domains:
   1. **Home:** `Home/HomeCalendar.qml`, `Home/HomeClock.qml`, `Home/HomeProfile.qml`, `Home/HomeVisualiser.qml`, `Home/HomeWeather.qml`.
   2. **Weather:** Extended forecast card (`Weather/Weather.qml`) with `MatusWavyDivider`.
-  3. **Music:** `Music/DashboardMusic.qml` hosting `MusicTabCard.qml` above the shared tab strip (`Components/TabStrip.qml` — segmented icon+label tabs with trailing pill glides, also used by Clock Tools) across three tabs: Visualiser (`MusicVisualiserTab.qml` — shared `Components/VinylDisc.qml` vinyl + spoke-halo shader plus CAVA spectrum bars), Lyrics (`MusicLyricsTab.qml` — reuses the MediaPlayer `LyricsView`; the `MatusLyricsService` clock runs globally once lyrics are loaded, so tabs need no lifecycle syncing), and Settings (`MusicSettingsTab.qml` — MPRIS source list, PipeWire output routing, per-app vertical volume slider).
+  3. **Music:** `Music/DashboardMusic.qml` hosting `MusicTabCard.qml` above the shared tab strip (`quickshell/Components/TabStrip.qml` — segmented icon+label tabs with trailing pill glides, also used by Clock Tools) across three tabs: Visualiser (`MusicVisualiserTab.qml` — shared `quickshell/Components/VinylDisc.qml` vinyl + spoke-halo shader plus CAVA spectrum bars), Lyrics (`MusicLyricsTab.qml` — reuses the MediaPlayer `LyricsView`; the `MatusLyricsService` clock runs globally once lyrics are loaded, so tabs need no lifecycle syncing), and Settings (`MusicSettingsTab.qml` — MPRIS source list, PipeWire output routing, per-app vertical volume slider).
   4. **Clock Tools:** `Clock/AlarmTab.qml`, `Clock/TimerTab.qml`, `Clock/StopwatchTab.qml`, `Clock/PomodoroTab.qml` (live background services).
   5. **Notes:** Markdown `Notes/NoteEditor.qml`, `Notes/TodoList.qml`, `Notes/NoteCard.qml`.
 - **Dynamic Size Morphing:** `BarPopout` animates `popupWidth` and `popupHeight` dynamically via `Behavior` (`enabled: root.isOpen || root.contentSpatialProgress > 0`) using `duration: MatusMotion.durationFastSpatial` and `easing.bezierCurve: MatusMotion.curveStandard`, continuously re-anchoring horizontally via `computeTargetX()`.
 
-### 6.3 Media Player (`Modules/Bar/Popout/MediaPlayer/`)
+### 6.3 Media Player (`quickshell/Modules/Bar/Popout/MediaPlayer/`)
 - **Features:** Track title, artist, album art, playback controls, and GPU wave slider seek bar (`waveslider.frag`). No lyrics here — lyrics live only in the Dashboard Music tab card (`Dashboard/Music/`, `LyricsView` + `MatusLyricsService`, whose clock runs globally once lyrics exist).
 
-### 6.4 Notification Panel (`Modules/Bar/Popout/Notifications/`)
+### 6.4 Notification Panel (`quickshell/Modules/Bar/Popout/Notifications/`)
 - **Features:** Dismissible notification card deck with swipe gestures, Do Not Disturb toggle, and clear-all action.
 
-### 6.5 Power Profile (`Modules/Bar/Popout/PowerProfile/`)
+### 6.5 Power Profile (`quickshell/Modules/Bar/Popout/PowerProfile/`)
 - **Features:** D-Bus Power Profiles switcher (`performance`, `balanced`, `power-saver`) and battery wave gauge shader (`wavegauge.frag`).
 - **Anchoring:** Widget-anchored `SizeMode.Small` — `ShellOverlays` routes `togglePowerProfile(anchorWidget)` into `toggleWithAnchor(widget)` (the toggle widget passes itself; programmatic callers use the no-anchor `toggle()`). The anchor is cleared in `onCloseFinished` so a later open falls back to section anchoring if the widget is gone (e.g. hardware-guarded hidden).
 
-### 6.6 System Monitor (`Modules/Bar/Popout/SystemMonitor/`)
+### 6.6 System Monitor (`quickshell/Modules/Bar/Popout/SystemMonitor/`)
 - **Features:** Real-time telemetry cards with liquid morphing shaders (`liquidshape.frag`), CPU core meters, RAM/Disk gauges, and GPU temperature monitors.
 
-### 6.7 System Tray (`Modules/Bar/Popout/SystemTray/`)
+### 6.7 System Tray (`quickshell/Modules/Bar/Popout/SystemTray/`)
 - **Features:** StatusNotifierItem (SNI) tray icon grid and context menu popups.
 
-### 6.8 Active Window (`Modules/Bar/Popout/ActiveWindow/`)
+### 6.8 Active Window (`quickshell/Modules/Bar/Popout/ActiveWindow/`)
 - **Features:** Focused-window info card behind the `activeWindow` bar widget (ii-p3drovfx inspired): desktop-entry app icon hero, app-class chip in `primaryContainer`, wrapped window title, metadata footer (monitor · workspace · Hyprland `0x` address via the `HyprlandToplevel` attached property), and window action buttons (maximize / fullscreen / close) driven by `Toplevel` state properties. Falls back to a "Workspace N" desktop state when nothing is focused; actions row hides in that case. Anchored to the clicked widget via `toggleWithAnchor`.

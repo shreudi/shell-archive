@@ -3,7 +3,7 @@
 <!--
 Agent Navigation Card:
 - Domain: Design Tokens, Scale Multipliers, Typography, Radii, Color Roles, and Shadow Recipes
-- Primary Code Locations: `Core/Theming.qml`, `Core/MatusConfig.qml`, `Core/MatusMotion.qml`
+- Primary Code Locations: `quickshell/Core/Theming.qml`, `quickshell/Core/MatusConfig.qml`, `quickshell/Core/MatusMotion.qml`
 - Key Symbols: `Theming`, `fontMultiplier`, `paddingMultiplier`, `spacingMultiplier`, `radiusMultiplier`, `fallbackPalette`
 - Related Docs: docs/ui/colours-hierarchy.md, docs/ui/components.md, docs/ui/motion-and-shapes.md
 - Relevant Skills: frontend-design

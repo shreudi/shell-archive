@@ -1,10 +1,10 @@
-# Drawers & Dock Architecture (`Modules/Drawers`)
+# Drawers & Dock Architecture (`quickshell/Modules/Drawers`)
 
 <!--
 Agent Navigation Card:
 - Domain: Bottom Drawer, Dock, App Launcher, Window Tracking, and Command Registry
 - Primary Surface: `matushell:shell` (DrawersContent at z4, DrawerBackground at z1)
-- Primary Code Locations: `Modules/Drawers/`, `Modules/Drawers/Widgets/Dock/`, `Modules/Drawers/Widgets/Launcher/`, `Services/MatusTaskbarService.qml`
+- Primary Code Locations: `quickshell/Modules/Drawers/`, `quickshell/Modules/Drawers/Widgets/Dock/`, `quickshell/Modules/Drawers/Widgets/Launcher/`, `quickshell/Services/MatusTaskbarService.qml`
 - Key Symbols: `DrawersContent`, `DrawerBackground`, `Dock`, `DockPreview`, `Launcher`, `LauncherCommands`, `MatusTaskbarService`
 - Related Docs: docs/architecture/unified-shell.md, docs/architecture/bar-panels.md, docs/backend/architecture.md
 - Relevant Skills: code-structure, frontend-design
@@ -16,7 +16,7 @@ The **Drawer** is Matushell's bottom-anchored container unifying the **Dock** an
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│ Drawers Container States (Modules/Drawers/DrawersContent.qml)               │
+│ Drawers Container States (quickshell/Modules/Drawers/DrawersContent.qml)               │
 │                                                                             │
 │ 1. Hidden: Retracted below screen edge                                      │
 │                                                                             │
@@ -44,7 +44,7 @@ The **Drawer** is Matushell's bottom-anchored container unifying the **Dock** an
 
 ## 2. Window Tracking & App Management (`MatusTaskbarService.qml`)
 
-The Dock is driven by `Services/MatusTaskbarService.qml`, which interfaces with Wayland toplevels and system desktop files:
+The Dock is driven by `quickshell/Services/MatusTaskbarService.qml`, which interfaces with Wayland toplevels and system desktop files:
 
 ### 2.1 Foreign Toplevel Management
 - Integrates with `Quickshell.Wayland.ToplevelManager` to track all open application windows across workspaces.
@@ -73,7 +73,7 @@ Hovering over a running application icon in the dock summons a live window previ
 
 ## 4. Input Masking & Hitbox Zones
 
-Because `DrawersContent` lives on the fullscreen overlay window, `Modules/UnifiedShell/ShellMask.qml` uses a dynamic `Region` tree:
+Because `DrawersContent` lives on the fullscreen overlay window, `quickshell/Modules/UnifiedShell/ShellMask.qml` uses a dynamic `Region` tree:
 
 | Hitbox Region | Condition for Active Geometry | Purpose |
 | :--- | :--- | :--- |

@@ -6,7 +6,7 @@ Agent Navigation Card:
 - Socket Location: `$XDG_RUNTIME_DIR/matus.sock` (fallback `/tmp/matus.sock`)
 - Transport: Unix domain stream socket (`AF_UNIX`, `SOCK_STREAM`), permissions `0600`
 - Framing: Newline-delimited JSON (`\n`), buffer limit 1MB
-- QML Interface: `Services/MatusDaemonService.qml`
+- QML Interface: `quickshell/Services/MatusDaemonService.qml`
 - Related Docs: docs/backend/architecture.md, docs/backend/cli-reference.md, docs/architecture/system-services.md
 - Relevant Skills: backend-dev
 -->
@@ -602,7 +602,7 @@ Queries or sets the system power profile over D-Bus `net.hadess.PowerProfiles`.
 
 ## 4. QML Frontend Consumer Contract (`MatusDaemonService.qml`)
 
-In QML, `Services/MatusDaemonService.qml` wraps the socket connection using `Quickshell.Io.Socket` and `SplitParser`:
+In QML, `quickshell/Services/MatusDaemonService.qml` wraps the socket connection using `Quickshell.Io.Socket` and `SplitParser`:
 
 ```qml
 // Example: Sending an action from QML

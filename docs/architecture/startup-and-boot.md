@@ -3,7 +3,7 @@
 <!--
 Agent Navigation Card:
 - Domain: Shell Boot Sequence, Readiness Gating, and Service Anchoring
-- Primary Code Locations: `shell.qml`, `Core/MatusOverlays.qml`, `Services/MatusStartService.qml`, `Modules/UnifiedShell/ShellWindow.qml`
+- Primary Code Locations: `quickshell/shell.qml`, `quickshell/Core/MatusOverlays.qml`, `quickshell/Services/MatusStartService.qml`, `quickshell/Modules/UnifiedShell/ShellWindow.qml`
 - Key Symbols: `shellReady`, `revealOpacity`, `MatusStartService`, `fallbackPalette`, `fullscreenDisabled`
 - Related Docs: docs/architecture/unified-shell.md, docs/architecture/system-services.md, docs/backend/architecture.md
 - Relevant Skills: code-structure, backend-dev
@@ -11,7 +11,7 @@ Agent Navigation Card:
 
 ## 1. The `shellReady` Gate
 
-Matushell boots into a single graceful fade-in from a true black frame. Every visible surface gates its visual presentation on the `shellReady` readiness flag in `Core/MatusOverlays.qml`:
+Matushell boots into a single graceful fade-in from a true black frame. Every visible surface gates its visual presentation on the `shellReady` readiness flag in `quickshell/Core/MatusOverlays.qml`:
 
 ```qml
 readonly property bool shellReady: MatusConfig.configLoaded
@@ -35,15 +35,15 @@ readonly property bool shellReady: MatusConfig.configLoaded
 
 ## 3. Baked Theming Defaults
 
-`Core/Theming.qml` contains a pre-compiled M3 dark/light palette (`fallbackPalette`). Every color role resolves synchronously on frame 1.
+`quickshell/Core/Theming.qml` contains a pre-compiled M3 dark/light palette (`fallbackPalette`). Every color role resolves synchronously on frame 1.
 - `Theming.colorFile` (inotify `FileView`) asynchronously watches `~/.cache/matushell/colors.json`.
 - When custom Matugen colors load, properties rebind seamlessly with zero visual pop or layout shift.
 
 ---
 
-## 4. Boot-Anchored Singletons (`Services/MatusStartService.qml`)
+## 4. Boot-Anchored Singletons (`quickshell/Services/MatusStartService.qml`)
 
-In QML, `pragma Singleton` objects are only instantiated when first referenced. Services that must run in the background (even when their UI panels are closed or destroy-on-close) are anchored inside `Services/MatusStartService.qml`, which is instantiated in `shell.qml`:
+In QML, `pragma Singleton` objects are only instantiated when first referenced. Services that must run in the background (even when their UI panels are closed or destroy-on-close) are anchored inside `quickshell/Services/MatusStartService.qml`, which is instantiated in `quickshell/shell.qml`:
 
 ### Anchored Services List
 1. **Core Gateway:** `MatusDaemonService` (maintains `$XDG_RUNTIME_DIR/matus.sock` socket connection).

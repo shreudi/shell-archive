@@ -3,7 +3,7 @@
 <!--
 Agent Navigation Card:
 - Domain: Caelestia-Aligned 6-Tier Tonal Color Hierarchy
-- Primary Code Locations: `Core/Theming.qml`, `Core/MatusConfig.qml`
+- Primary Code Locations: `quickshell/Core/Theming.qml`, `quickshell/Core/MatusConfig.qml`
 - Key Tokens: `Theming.surface` (Tone 6), `Theming.surfaceContainer` (Tone 12), `Theming.surfaceContainerHighest` (Tone 22), `Theming.primary`
 - Related Docs: docs/ui/design-tokens.md, docs/ui/components.md, docs/ui/advanced-masking.md
 - Relevant Skills: frontend-design

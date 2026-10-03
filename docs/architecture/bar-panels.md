@@ -1,10 +1,10 @@
-# Status Bar & Widget Architecture (`Modules/Bar`)
+# Status Bar & Widget Architecture (`quickshell/Modules/Bar`)
 
 <!--
 Agent Navigation Card:
 - Domain: Top Status Bar Layout, Dynamic Widget Engine, Grouping Chrome, and Auto-Hide
 - Primary Surfaces: `matushell:shell` (BarContent at z2, BarBackground at z1)
-- Primary Code Locations: `Modules/Bar/BarContent.qml`, `Modules/Bar/BarBackground.qml`, `Modules/Bar/Components/`, `Modules/Bar/Widgets/`
+- Primary Code Locations: `quickshell/Modules/Bar/BarContent.qml`, `quickshell/Modules/Bar/BarBackground.qml`, `quickshell/Modules/Bar/quickshell/Components/`, `quickshell/Modules/Bar/Widgets/`
 - Key Symbols: `BarContent`, `BarBackground`, `MatusBarGroup`, `MatusBarChrome`, `MatusBarPillWidget`, `MatusBarIconWidget`, `MatusBarSection`
 - Related Docs: docs/architecture/bar-popouts.md, docs/architecture/unified-shell.md, docs/ui/components.md, docs/ui/advanced-masking.md
 - Relevant Skills: code-structure, frontend-design
@@ -72,7 +72,7 @@ The Status Bar renders its interactive widgets, hover hitboxes, and layout secti
 - **Pill (`bar.islandStyle = "pill"`):** Morphing capsule (rest width `max(180 × paddingMultiplier, rest-state content)`, `Theming.barHeight` tall) floating centered with the float margins.
 - **Notch (`bar.islandStyle = "notch"`):** The same capsule fused flush to the top screen bezel — `frameInset` and `mergedWithFrame` engage so it hugs the frame edge like connected chrome.
 
-The island face is `Modules/Bar/Island/DynamicIsland.qml` (+ `IslandBackground`, `IslandRestState`, `IslandExpandedState`, `IslandWorkspaces`, `IslandPowerMenu`), hosted by `BarContent` behind `Loader { active: isIsland }` — the dashboard grid, service Connections, and shadow layer must not construct in float/connected modes. It renders on the primary screen only (`ShellWindow` gates non-primary bar loaders).
+The island face is `quickshell/Modules/Bar/Island/DynamicIsland.qml` (+ `IslandBackground`, `IslandRestState`, `IslandExpandedState`, `IslandWorkspaces`, `IslandPowerMenu`), hosted by `BarContent` behind `Loader { active: isIsland }` — the dashboard grid, service Connections, and shadow layer must not construct in float/connected modes. It renders on the primary screen only (`ShellWindow` gates non-primary bar loaders).
 
 **Island widgets & add-ons (`bar.island.*`).** Media, weather+clock, and the dashboard are internal faces — always on, no config. Four add-on widgets are opt-out via `bar.island` (Hub → Panels → Dynamic Island Settings): `osd` (off → standalone OSD windows stop being suppressed), `power` (off → `MatusOverlays.togglePowerMenu` falls through to the centered modal), `polkit` (off → `PolkitDialog` floating window stops being loader-gated; the `MatusPolkitService.isActive` guards in BarPopout/DrawersContent stay active regardless — the auth keyboard grab owns input either way), and `workspaces` (off → silent switches, `announce()` early-returns). The bar-reveal-on-OSD rule in `BarContent` respects `osd` too.
 
@@ -149,12 +149,12 @@ The connected bar, drawer, popouts, dock previews, and frame ring form **one vis
 
 ---
 
-## 3. Dynamic Widget Catalog (`Modules/Bar/Widgets/`)
+## 3. Dynamic Widget Catalog (`quickshell/Modules/Bar/Widgets/`)
 
 Widgets are represented by ID strings stored in layout arrays in `MatusConfig.bar` (`leftLayout`, `middleLayout`, `rightLayout`):
 
 ```qml
-// Dynamic resolution in Modules/Bar/BarContent.qml
+// Dynamic resolution in quickshell/Modules/Bar/BarContent.qml
 function getWidgetUrl(widgetId) {
     const formatted = widgetId.charAt(0).toUpperCase() + widgetId.slice(1);
     return Qt.resolvedUrl("Widgets/" + formatted + ".qml");
