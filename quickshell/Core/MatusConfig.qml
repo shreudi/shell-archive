@@ -297,6 +297,10 @@ Item {
                 property string popoutMode: "connected"
                 property int wsMinCount: 3
                 property string wsStyle: "material"
+                // Index style: opacity of the active numeral, 0-100 (ii's activeIndicatorOpacity)
+                property int wsActiveOpacity: 100
+                // Index style: numeral preset, workspace n shows map[n-1] (ii's numberMap); [] = plain numbers
+                property var wsNumberMap: []
                 property string osIconMode: "auto"
                 property string osIconPath: ""
                 property bool osIconTint: false
