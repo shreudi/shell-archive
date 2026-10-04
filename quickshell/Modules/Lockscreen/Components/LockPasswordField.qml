@@ -4,12 +4,15 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Animations
+import qs.Components.Shapes
 import qs.Components.Visual
 
-// Password entry field with dots, blinking cursor, submit button, error shake and
-// auth-pulse border (from SDDM PasswordInput). Pixel sizes are deliberately unscaled
-// to keep the lockscreen look consistent.
-Rectangle {
+// Glass password entry field: the censored bullets are morphing M3
+// silhouettes that glide to the next curated preset on every keystroke
+// (GPU-side 350ms morph, zero QML animation cost). Only compact presets are
+// cycled so bullets stay dot-sized. Pixel sizes are deliberately unscaled to
+// keep the lockscreen look consistent.
+Item {
     id: root
 
     // --- Public API ---
@@ -17,21 +20,93 @@ Rectangle {
     property bool isError: false
     property bool isAuthenticating: false
 
+    // --- Local State ---
+    // Compact presets only, so bullets stay dot-sized. Bullet i always keeps
+    // shapeCycle[i], assigned once at spawn and never reshuffled.
+    readonly property var shapeCycle: ["Circle", "Diamond", "Cookie9Sided", "Flower", "Clover4Leaf", "Sunny", "Gem", "Oval"]
+
+    readonly property color dotColor: {
+        if (root.isError)
+            return Theming.errorContainerOn;
+        if (root.isAuthenticating)
+            return Theming.primaryOn;
+        if (root.buffer !== "")
+            return Theming.primaryContainerOn;
+        return Theming.surfaceOn;
+    }
+
     signal submitted
 
     implicitHeight: Math.round(Theming.rowHeight * 1.15)
-    radius: Math.min(Theming.radius * 2, Math.min(width, height) / 2)
-    color: Theming.withAlpha(Theming.surface, 0.5)
-    border.color: {
-        if (root.isError)
-            return Theming.error;
 
-        if (root.isAuthenticating || root.buffer !== "")
-            return Theming.primary;
+    // Glass pill background
+    Rectangle {
+        id: fieldBg
 
-        return Theming.outline;
+        anchors.fill: parent
+        radius: Math.min(Theming.radius * 2, Math.min(width, height) / 2)
+        color: {
+            if (root.isError)
+                return Theming.withAlpha(Theming.errorContainer, 0.45);
+            if (root.isAuthenticating)
+                return Theming.withAlpha(Theming.primary, 0.5);
+            if (root.buffer !== "")
+                return Theming.withAlpha(Theming.primaryContainer, 0.35);
+            return Theming.withAlpha(Theming.surface, 0.22);
+        }
+        border.color: {
+            if (root.isError)
+                return Theming.error;
+
+            if (root.isAuthenticating || root.buffer !== "")
+                return Theming.primary;
+
+            return Theming.outline;
+        }
+        border.width: 2
+
+        Behavior on color {
+            MatusColorAnim {
+                type: MatusAnim.DefaultEffects
+            }
+        }
+
+        Behavior on border.color {
+            MatusColorAnim {
+                type: MatusAnim.DefaultEffects
+            }
+        }
+
+        // Pulse border while authenticating
+        SequentialAnimation on border.color {
+            id: authPulseAnim
+
+            running: root.isAuthenticating && !root.isError
+            loops: Animation.Infinite
+
+            ColorAnimation {
+                to: Theming.primary
+                duration: 250
+                easing.type: Easing.InSine
+            }
+
+            ColorAnimation {
+                to: Qt.lighter(Theming.primary, 1.3)
+                duration: 400
+                easing.type: Easing.InOutSine
+            }
+
+            ColorAnimation {
+                to: Qt.darker(Theming.primary, 1.4)
+                duration: 500
+                easing.type: Easing.InOutSine
+            }
+
+            PauseAnimation {
+                duration: 500
+            }
+        }
     }
-    border.width: 2
 
     // Lock icon
     MatusIcon {
@@ -40,10 +115,10 @@ Rectangle {
         anchors.leftMargin: Theming.spacingMd
         font.pixelSize: Theming.iconSize
         text: "lock"
-        color: Theming.surfaceVariantOn
+        color: root.buffer === "" ? Theming.surfaceVariantOn : root.dotColor
     }
 
-    // Password area: placeholder, dots and cursor
+    // Password area: placeholder, morphing bullets and cursor
     Rectangle {
         anchors.centerIn: parent
         color: "transparent"
@@ -71,43 +146,65 @@ Rectangle {
         }
 
         RowLayout {
+            id: dotsRow
+
             anchors.centerIn: parent
             spacing: Theming.spacingSm
 
             Repeater {
                 model: root.buffer.length
 
-                Rectangle {
-                    radius: Math.min(Theming.radiusHandle, width / 2)
-                    width: 12
-                    height: 12
-                    color: Theming.surfaceOn
+                // Each bullet keeps its shape for life — assigned once by
+                // position, never reshuffled while typing.
+                delegate: MaterialShape {
+                    required property int index
+
+                    Layout.preferredWidth: 16
+                    Layout.preferredHeight: 16
+                    shapeString: root.shapeCycle[index % root.shapeCycle.length]
+                    color: root.dotColor
+
+                    Behavior on color {
+                        MatusColorAnim {
+                            type: MatusAnim.FastEffects
+                        }
+                    }
+                }
+            }
+        }
+
+        // Blinking cursor gliding behind the dots: overlay positioned at the
+        // row end with its own x glide, so it trails smoothly instead of
+        // jumping with the reflowing row.
+        Rectangle {
+            id: cursor
+
+            property bool blink: true
+
+            visible: root.buffer !== ""
+            width: 2
+            height: 25
+            anchors.verticalCenter: parent.verticalCenter
+            x: dotsRow.x + dotsRow.width + Theming.spacingSm
+            color: root.dotColor
+            opacity: cursor.blink ? 1 : 0
+
+            Timer {
+                running: cursor.visible
+                repeat: true
+                interval: 530
+                onTriggered: cursor.blink = !cursor.blink
+            }
+
+            Behavior on x {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
                 }
             }
 
-            // Blinking cursor
-            Rectangle {
-                id: cursor
-
-                property bool blink: true
-
-                visible: root.buffer !== ""
-                width: 2
-                height: 25
-                color: Theming.surfaceOn
-                opacity: cursor.blink ? 1 : 0
-
-                Timer {
-                    running: cursor.visible
-                    repeat: true
-                    interval: 530
-                    onTriggered: cursor.blink = !cursor.blink
-                }
-
-                Behavior on opacity {
-                    MatusAnim {
-                        type: MatusAnim.DefaultEffects
-                    }
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.DefaultEffects
                 }
             }
         }
@@ -183,42 +280,6 @@ Rectangle {
             property: "x"
             to: 0
             duration: 50
-        }
-    }
-
-    Behavior on border.color {
-        MatusColorAnim {
-            type: MatusAnim.DefaultEffects
-        }
-    }
-
-    // Pulse border while authenticating
-    SequentialAnimation on border.color {
-        id: authPulseAnim
-
-        running: root.isAuthenticating && !root.isError
-        loops: Animation.Infinite
-
-        ColorAnimation {
-            to: Theming.primary
-            duration: 250
-            easing.type: Easing.InSine
-        }
-
-        ColorAnimation {
-            to: Qt.lighter(Theming.primary, 1.3)
-            duration: 400
-            easing.type: Easing.InOutSine
-        }
-
-        ColorAnimation {
-            to: Qt.darker(Theming.primary, 1.4)
-            duration: 500
-            easing.type: Easing.InOutSine
-        }
-
-        PauseAnimation {
-            duration: 500
         }
     }
 }

@@ -73,26 +73,12 @@ Scope {
         value: root.locked
     }
 
-    // Force a load of a screencopy so the one in the lock works
-    // My guess is the ICC backend loads async on first request, which if the lock is
-    // the first request it fails to capture (because it's async and the compositor
-    // refuses capture when locked)
-    Loader {
-        asynchronous: true
-        active: true
-        onLoaded: active = false
-
-        sourceComponent: ScreencopyView {
-            captureSource: Quickshell.screens[0]
-        }
-    }
-
-    // Delay unlocking so the surface can play its exit transition (blur clear, card fade)
+    // Delay unlocking so the surface can play its exit fade
     // before WlSessionLock destroys the surface on locked = false
     Timer {
         id: unlockDelayTimer
 
-        interval: 450
+        interval: 200
         repeat: false
         onTriggered: {
             root.unlocking = false;
