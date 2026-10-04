@@ -108,8 +108,8 @@ RowLayout {
         id: thumbWrapper
 
         visible: root.hasPlayer
-        Layout.preferredWidth: root.hasPlayer ? Math.round(82 * Theming.paddingMultiplier) : 0
-        Layout.preferredHeight: Math.round(82 * Theming.paddingMultiplier)
+        Layout.preferredWidth: root.hasPlayer ? Math.round(86 * Theming.paddingMultiplier) : 0
+        Layout.preferredHeight: Math.round(86 * Theming.paddingMultiplier)
         width: Layout.preferredWidth
         height: Layout.preferredHeight
         Layout.alignment: Qt.AlignVCenter
