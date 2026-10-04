@@ -133,7 +133,7 @@ func New(srv *server.Server) *Service {
 | `lyrics` | Queries LRCLIB and NetEase API with cache fallback, parses `.lrc` files into millisecond timestamp structs | HTTP REST APIs, LRCLIB |
 | `nightlight` | Queries/sets display color temperature in Kelvin via Hyprland/Gammastep | Hyprland / gammastep |
 | `power` | Connects to `net.hadess.PowerProfiles` over system D-Bus (`performance`, `balanced`, `power-saver`), fallback to sysfs CPU governor | D-Bus, `sysfs` |
-| `recorder` | Wraps `gpu-screen-recorder` for window/region/fullscreen capture, tracks recording duration and emits state changes | `gpu-screen-recorder` |
+| `recorder` | Wraps `gpu-screen-recorder` for window/region/fullscreen capture, tracks recording duration and emits state changes; scans `/proc` (1Hz) to adopt externally started sessions so the shell indicator stays truthful | `gpu-screen-recorder` |
 | `weather` | Fetches Open-Meteo forecasts (hourly + daily) with IP-API geolocation, enforces 30m disk caching | Open-Meteo API, IP-API |
 | `logger` | Provides leveled logging (`[DBG]`, `[INF]`, `[WRN]`, `[ERR]`) with optional microsecond timestamps | `os.Stdout`, `matus.log` |
 
