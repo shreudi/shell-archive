@@ -18,7 +18,7 @@ MatusIconButton {
     readonly property bool grouped: groupStyle === "segmented"
     readonly property bool ungrouped: groupStyle === "none"
     readonly property bool isSimple: MatusConfig.bar.iconStyle === "simple"
-    readonly property int padH: groupStyle === "none" ? Math.round(4 * Theming.paddingMultiplier) : 0
+    readonly property int padH: (groupStyle === "none" && !isSimple) ? Math.round(4 * Theming.paddingMultiplier) : 0
     readonly property bool selfChrome: true
     property real slotStartRadius: height / 2
     property real slotEndRadius: height / 2
