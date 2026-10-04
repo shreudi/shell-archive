@@ -38,6 +38,14 @@ MatusBarPillWidget {
     readonly property color accent: root.hasTrack || root.isPlaying ? Theming.primary : Theming.withAlpha(Theming.primary, 0.4)
     readonly property color iconColor: root.hasTrack || root.isPlaying ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
 
+    // --- Material mode geometry ---
+    // Proportional to the pill height so the popped-out cookie never clips —
+    // MatusBarPillWidget clips its content.
+    readonly property real materialArtSize: Theming.barPillHeight - Math.round(4 * Theming.paddingMultiplier)
+    readonly property real materialCapsuleHeight: Math.round(Theming.barPillHeight * 0.75)
+    readonly property real materialCookieSize: Math.round(Theming.barPillHeight * 0.85)
+    readonly property real materialEndCap: Math.round(24 * Theming.paddingMultiplier)
+
     // --- Functions ---
     // Reset to zero with Behavior disabled, then animate to target degree.
     function replayReveal() {
@@ -92,12 +100,13 @@ MatusBarPillWidget {
     }
 
     // Plain Text (not StyledText): rich/styled text captures hover events and breaks the pill hover.
+    // Ring modes only — the material mode shows its own empty state instead.
     MatusText {
         Layout.alignment: Qt.AlignVCenter
         size: Theming.fontSizeSmall
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         text: "No media playing"
-        visible: !root.hasTrack
+        visible: !root.hasTrack && root.ringStyle !== "material"
     }
 
     // Single-line title/artist only for the ring modes — the material mode
@@ -163,19 +172,20 @@ MatusBarPillWidget {
 
     // Material mode
     component MaterialMedia: RowLayout {
-        spacing: Theming.spacingSm
-        visible: root.hasTrack
+        spacing: Theming.spacingMd
 
         MatusMaskedImage {
-            implicitWidth: Math.round(26 * Theming.paddingMultiplier)
-            implicitHeight: Math.round(26 * Theming.paddingMultiplier)
+            implicitWidth: root.materialArtSize
+            implicitHeight: root.materialArtSize
             radius: width / 2
             color: Theming.withAlpha(Theming.primary, Theming.opacityHint)
             source: root.hasPlayer ? root.player.trackArtUrl : ""
-            sourceSize: Qt.size(Math.round(52 * Theming.paddingMultiplier), Math.round(52 * Theming.paddingMultiplier))
+            sourceSize: Qt.size(root.materialArtSize * 2, root.materialArtSize * 2)
             fallbackIcon: "music_note"
             fallbackIconColor: Theming.surfaceOn
-            fallbackIconSize: Theming.iconSizeSm
+            fallbackIconSize: Theming.iconSizeMd
+            // move it closer to edge
+            Layout.leftMargin: -Math.round(4 * Theming.paddingMultiplier)
             Layout.alignment: Qt.AlignVCenter
         }
 
@@ -185,48 +195,87 @@ MatusBarPillWidget {
 
             MatusSwapText {
                 Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)
-                size: Theming.fontSizeSmallest
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                size: Theming.fontSizeSmallie
+                weight: MatusText.Weight.Medium
+                color: Theming.surfaceOn
                 elide: Text.ElideRight
-                text: root.hasTrack ? (root.player.trackArtist || "") : ""
-                visible: root.player.trackArtist !== ""
+                text: root.hasTrack ? (root.player.trackTitle || "") : "No Music Playing"
+                visible: root.hasTrack ? root.player.trackTitle !== "" : true
             }
 
             MatusSwapText {
                 Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)
-                size: Theming.fontSizeSmallie
-                color: Theming.surfaceOn
+                size: Theming.fontSizeSmallest
+                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                 elide: Text.ElideRight
-                text: root.hasTrack ? (root.player.trackTitle || "") : ""
+                text: root.hasTrack ? (root.player.trackArtist || "") : "Tap to Play"
+                visible: root.hasTrack ? root.player.trackArtist !== "" : true
             }
         }
 
-        MatusIconButton {
-            iconName: root.isPlaying ? "pause" : "play_arrow"
-            buttonSize: Math.round(28 * Theming.paddingMultiplier)
-            iconSize: Theming.iconSizeSm
-            restShape: MaterialShape.Shape.Cookie9Sided
-            morphShape: MaterialShape.Shape.Clover4Leaf
-            customBgColor: Theming.primary
-            iconColor: Theming.primaryOn
-            customRipple: Theming.withAlpha(Theming.primaryOn, Theming.opacityHint)
-            clickable: root.hasPlayer
+        // Control cluster
+        Item {
+            implicitWidth: capsule.width
+            implicitHeight: root.materialCookieSize
             Layout.alignment: Qt.AlignVCenter
-            onClicked: root.player.togglePlaying()
-        }
 
-        MatusIconButton {
-            iconName: "skip_next"
-            buttonSize: Math.round(28 * Theming.paddingMultiplier)
-            iconSize: Theming.iconSizeSm
-            restShape: MaterialShape.Shape.Cookie9Sided
-            morphShape: MaterialShape.Shape.Clover4Leaf
-            customBgColor: Theming.primary
-            iconColor: Theming.primaryOn
-            customRipple: Theming.withAlpha(Theming.primaryOn, Theming.opacityHint)
-            clickable: root.hasPlayer
-            onClicked: root.player.next()
-            Layout.alignment: Qt.AlignVCenter
+            Rectangle {
+                id: capsule
+
+                anchors.centerIn: parent
+                width: root.materialCookieSize + 2 * root.materialEndCap
+                height: root.materialCapsuleHeight
+                radius: height / 2
+                color: Theming.secondaryContainer
+
+                MatusIconButton {
+                    iconName: "skip_previous"
+                    buttonSize: Math.round(20 * Theming.paddingMultiplier)
+                    iconSize: Theming.iconSizeSm
+                    restShape: MaterialShape.Shape.Circle
+                    morphShape: MaterialShape.Shape.Cookie9Sided
+                    customBgColor: Theming.secondaryContainer
+                    customHover: Theming.withAlpha(Theming.secondaryContainerOn, Theming.opacityHover)
+                    customRipple: Theming.withAlpha(Theming.secondaryContainerOn, Theming.opacityPress)
+                    iconColor: Theming.secondaryContainerOn
+                    clickable: root.hasPlayer
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.left: parent.left
+                    anchors.leftMargin: (root.materialEndCap - width) / 2
+                    onClicked: root.player.previous()
+                }
+
+                MatusIconButton {
+                    iconName: "skip_next"
+                    buttonSize: Math.round(20 * Theming.paddingMultiplier)
+                    iconSize: Theming.iconSizeSm
+                    restShape: MaterialShape.Shape.Circle
+                    morphShape: MaterialShape.Shape.Cookie9Sided
+                    customBgColor: Theming.secondaryContainer
+                    customHover: Theming.withAlpha(Theming.secondaryContainerOn, Theming.opacityHover)
+                    customRipple: Theming.withAlpha(Theming.secondaryContainerOn, Theming.opacityPress)
+                    iconColor: Theming.secondaryContainerOn
+                    clickable: root.hasPlayer
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.right: parent.right
+                    anchors.rightMargin: (root.materialEndCap - width) / 2
+                    onClicked: root.player.next()
+                }
+            }
+
+            MatusIconButton {
+                anchors.centerIn: parent
+                iconName: root.isPlaying ? "pause" : "play_arrow"
+                buttonSize: root.materialCookieSize
+                iconSize: Theming.iconSizeMd
+                restShape: MaterialShape.Shape.Cookie9Sided
+                morphShape: MaterialShape.Shape.Clover4Leaf
+                customBgColor: Theming.primary
+                iconColor: Theming.primaryOn
+                customRipple: Theming.withAlpha(Theming.primaryOn, Theming.opacityHint)
+                clickable: root.hasPlayer
+                onClicked: root.player.togglePlaying()
+            }
         }
     }
 
