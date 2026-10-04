@@ -169,6 +169,8 @@ WlSessionLockSurface {
                 root.lockModule.clearBuffer();
                 return;
             }
+            if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)
+                return;
             if (event.key === Qt.Key_Backspace) {
                 if (root.lockModule.isError)
                     root.lockModule.isError = false;
@@ -180,6 +182,8 @@ WlSessionLockSurface {
                 return;
             }
             if (event.text && event.text !== "" && event.text.length === 1) {
+                if (event.text.charCodeAt(0) < 32)
+                    return;
                 if (root.lockModule.isError)
                     root.lockModule.isError = false;
                 root.lockModule.buffer += event.text;
@@ -264,7 +268,7 @@ WlSessionLockSurface {
                 id: passwordField
 
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: root.fieldWidth
+                maxWidth: root.fieldWidth
 
                 buffer: root.lockModule.buffer
                 isError: root.lockModule.isError
@@ -273,6 +277,7 @@ WlSessionLockSurface {
                     root.lockModule.submitPassword();
                     root.restoreFocus();
                 }
+                onFocusRequested: root.restoreFocus()
             }
 
             // Hold-to-confirm hint for the power buttons
