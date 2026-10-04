@@ -73,8 +73,6 @@ Item {
         anchors.fill: parent
         radius: height / 2
         color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.88)
-        border.width: 1
-        border.color: root.isError ? Theming.withAlpha(Theming.error, 0.6) : Theming.withAlpha(Theming.outlineVariant, 0.35)
 
         layer.enabled: MatusConfig.appearance.shadowsEnabled
         layer.smooth: true
@@ -85,12 +83,6 @@ Item {
             shadowColor: Theming.shadow
             shadowOpacity: 0.4
             shadowVerticalOffset: 2
-        }
-
-        Behavior on border.color {
-            MatusColorAnim {
-                type: MatusAnim.FastEffects
-            }
         }
 
         MouseArea {

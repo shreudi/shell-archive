@@ -57,14 +57,6 @@ Rectangle {
             return Theming.withAlpha(Theming.primaryContainer, 0.92);
         return Theming.withAlpha(Theming.surfaceContainerHigh, 0.88);
     }
-    border.width: 1
-    border.color: {
-        if (root.isError)
-            return Theming.withAlpha(Theming.error, 0.5);
-        if (root.isUnlocking)
-            return Theming.withAlpha(Theming.primary, 0.5);
-        return Theming.withAlpha(Theming.outlineVariant, 0.35);
-    }
 
     layer.enabled: MatusConfig.appearance.shadowsEnabled
     layer.smooth: true
@@ -88,12 +80,6 @@ Rectangle {
     }
 
     Behavior on color {
-        MatusColorAnim {
-            type: MatusAnim.FastEffects
-        }
-    }
-
-    Behavior on border.color {
         MatusColorAnim {
             type: MatusAnim.FastEffects
         }
