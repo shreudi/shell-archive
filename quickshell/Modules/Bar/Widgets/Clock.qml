@@ -187,7 +187,7 @@ MouseArea {
 
                     Layout.alignment: Qt.AlignVCenter
                     text: root.dateString
-                    color: Theming.primary
+                    color: Theming.surfaceOn
                     size: Theming.fontSizeSmall
                     weight: MatusText.Weight.Medium
                     renderType: Text.QtRendering

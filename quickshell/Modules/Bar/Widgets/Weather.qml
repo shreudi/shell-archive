@@ -111,7 +111,7 @@ MouseArea {
                     Layout.alignment: Qt.AlignVCenter
 
                     text: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature
-                    color: Theming.primary
+                    color: Theming.surfaceOn
                     size: Theming.fontSizeSmall
                     weight: MatusText.Weight.Medium
                 }
