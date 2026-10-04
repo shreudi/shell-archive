@@ -13,6 +13,7 @@ Item {
 
     // --- Look  ---
     readonly property bool materialLook: MatusConfig.bar.widgets.controlCenter.style === "material"
+    readonly property bool selfChrome: root.materialLook
     property string groupStyle: MatusConfig.bar.groupStyle
     property real slotStartRadius: width / 2
     property real slotEndRadius: width / 2
@@ -72,6 +73,8 @@ Item {
 
         visible: !root.materialLook
         enabled: visible
+        slotStartRadius: root.slotStartRadius
+        slotEndRadius: root.slotEndRadius
         spacing: root.hasActiveActions ? actionGap : 0
         onClicked: MatusOverlays.toggleControlCenter()
 

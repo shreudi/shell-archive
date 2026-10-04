@@ -41,14 +41,6 @@ Item {
     // Sticky pager base — the page of shownCount slots containing the active workspace
     property int groupOffset: 0
 
-    // Displayed names the pager window groupOffset+1 .. groupOffset+shownCount.
-    readonly property var wsNames: {
-        const names = [];
-        for (let i = 0; i < root.shownCount; i++)
-            names.push(String(root.groupOffset + i + 1));
-        return names;
-    }
-
     // Widest label across the visible page, for slot measurement — numeral
     // systems like Roman/counting rods write 10+ as multiple glyphs
     readonly property string widestLabel: {
@@ -80,7 +72,7 @@ Item {
     }
 
     function updateGroupOffset() {
-        if (root.activeWsNumber < 1)
+        if (root.shownCount <= 0 || root.activeWsNumber < 1)
             return;
         root.groupOffset = Math.floor((root.activeWsNumber - 1) / root.shownCount) * root.shownCount;
     }
@@ -92,6 +84,7 @@ Item {
 
     Component.onCompleted: updateGroupOffset()
     onActiveWsNumberChanged: updateGroupOffset()
+    onShownCountChanged: updateGroupOffset()
 
     // Hidden metrics text measuring the widest label at active size
     MatusText {
@@ -114,7 +107,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
 
         Repeater {
-            model: root.visible ? root.wsNames : []
+            model: root.visible ? root.shownCount : 0
 
             delegate: IndexSlot {}
         }
@@ -123,10 +116,11 @@ Item {
     component IndexSlot: Item {
         id: slot
 
-        required property string modelData
+        required property int index
 
-        readonly property var ws: root.wsMap[slot.modelData] ?? null
-        readonly property bool isActive: slot.modelData === root.activeWsName
+        readonly property string wsName: String(root.groupOffset + slot.index + 1)
+        readonly property var ws: root.wsMap[slot.wsName] ?? null
+        readonly property bool isActive: slot.wsName === root.activeWsName
         readonly property bool isOccupied: slot.ws ? (!slot.ws.active && slot.ws.toplevels?.values?.length > 0) : false
         readonly property bool hovered: slotMouse.containsMouse
 
@@ -143,7 +137,7 @@ Item {
             anchors.verticalCenterOffset: slot.hovered && !slot.isActive ? -root.hoverLift : 0
 
             renderType: Text.QtRendering
-            text: root.labelFor(slot.modelData)
+            text: root.labelFor(slot.wsName)
             size: slot.isActive ? root.activeSize : root.restSize
             weight: slot.isActive ? MatusText.Weight.Bold : slot.isOccupied ? MatusText.Weight.DemiBold : MatusText.Weight.Regular
             features: ({
@@ -188,7 +182,7 @@ Item {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: root.focusWorkspace(slot.modelData)
+            onClicked: root.focusWorkspace(slot.wsName)
         }
     }
 }

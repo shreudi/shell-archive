@@ -105,7 +105,7 @@ MatusBarPillWidget {
         id: simpleBattery
 
         RowLayout {
-            spacing: -2
+            spacing: -Math.round(2 * Theming.spacingMultiplier)
 
             MatusIcon {
                 Layout.alignment: Qt.AlignVCenter

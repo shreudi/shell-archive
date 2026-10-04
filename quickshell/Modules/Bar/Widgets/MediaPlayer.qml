@@ -181,6 +181,7 @@ MatusBarPillWidget {
             color: Theming.withAlpha(Theming.primary, Theming.opacityHint)
             source: root.hasPlayer ? root.player.trackArtUrl : ""
             sourceSize: Qt.size(root.materialArtSize * 2, root.materialArtSize * 2)
+            cache: false
             fallbackIcon: "music_note"
             fallbackIconColor: Theming.surfaceOn
             fallbackIconSize: Theming.iconSizeMd
@@ -195,8 +196,8 @@ MatusBarPillWidget {
             weight: MatusText.Weight.Medium
             color: Theming.surfaceOn
             elide: Text.ElideRight
-            text: root.hasTrack ? (root.player.trackTitle || "") : "No Music Playing"
-            visible: root.hasTrack ? root.player.trackTitle !== "" : true
+            text: root.hasTrack ? (root.player.trackTitle || root.player.trackArtist || "") : "No Music Playing"
+            visible: root.hasTrack ? (root.player.trackTitle !== "" || root.player.trackArtist !== "") : true
         }
 
         // Control cluster
