@@ -172,7 +172,7 @@ MatusBarPillWidget {
 
     // Material mode
     component MaterialMedia: RowLayout {
-        spacing: Theming.spacingMd
+        spacing: Theming.spacing
 
         MatusMaskedImage {
             implicitWidth: root.materialArtSize
@@ -189,28 +189,14 @@ MatusBarPillWidget {
             Layout.alignment: Qt.AlignVCenter
         }
 
-        ColumnLayout {
-            spacing: 0
-            Layout.alignment: Qt.AlignVCenter
-
-            MatusSwapText {
-                Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)
-                size: Theming.fontSizeSmallie
-                weight: MatusText.Weight.Medium
-                color: Theming.surfaceOn
-                elide: Text.ElideRight
-                text: root.hasTrack ? (root.player.trackTitle || "") : "No Music Playing"
-                visible: root.hasTrack ? root.player.trackTitle !== "" : true
-            }
-
-            MatusSwapText {
-                Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)
-                size: Theming.fontSizeSmallest
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                elide: Text.ElideRight
-                text: root.hasTrack ? (root.player.trackArtist || "") : "Tap to Play"
-                visible: root.hasTrack ? root.player.trackArtist !== "" : true
-            }
+        MatusSwapText {
+            Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)
+            size: Theming.fontSizeSmall
+            weight: MatusText.Weight.Medium
+            color: Theming.surfaceOn
+            elide: Text.ElideRight
+            text: root.hasTrack ? (root.player.trackTitle || "") : "No Music Playing"
+            visible: root.hasTrack ? root.player.trackTitle !== "" : true
         }
 
         // Control cluster
