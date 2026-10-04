@@ -11,7 +11,7 @@ import qs.Modules.Bar.Components
 // numerals, and the one you are on is simply much bigger than the rest. Weight,
 // size, color and opacity do all the work. State transitions ride ii's
 // elementMoveFast (200ms expressive-effects), which maps 1:1 to MatusAnim.DefaultEffects.
-// The numeral system is a preset map (appearance.wsNumberMap) copied from ii.
+// The numeral system is a preset map (workspaces.numberMap) copied from ii.
 Item {
     id: root
 
@@ -65,7 +65,7 @@ Item {
     // Numeral for a workspace: preset map entry (wsNumberMap[n-1]), falling
     // back to the plain number
     function labelFor(wsName) {
-        const map = MatusConfig.appearance.wsNumberMap;
+        const map = MatusConfig.bar.widgets.workspaces.numberMap;
         const n = parseInt(wsName, 10);
         if (!isNaN(n) && n >= 1 && n <= map.length && String(map[n - 1]).length > 0)
             return String(map[n - 1]);
@@ -150,7 +150,7 @@ Item {
                     "tnum": 1
                 })
             color: slot.isActive || slot.hovered ? Theming.primary : Theming.surfaceVariantOn
-            opacity: slot.isActive ? MatusConfig.appearance.wsActiveOpacity / 100 : slot.hovered ? 1 : slot.isOccupied ? 0.75 : 0.32
+            opacity: slot.isActive ? MatusConfig.bar.widgets.workspaces.activeOpacity / 100 : slot.hovered ? 1 : slot.isOccupied ? 0.75 : 0.32
 
             Behavior on font.pixelSize {
                 enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99

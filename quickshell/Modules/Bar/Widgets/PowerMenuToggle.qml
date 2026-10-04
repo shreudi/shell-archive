@@ -12,7 +12,7 @@ Item {
 
     // Look: "simple" = bare slot icon; "material" = ii-p3drovfx expressive
     // policies-panel button (circle chip + cookie button, glyph knocked out).
-    readonly property bool materialLook: MatusConfig.appearance.powerMenuLook === "material"
+    readonly property bool materialLook: MatusConfig.bar.widgets.powerMenu.look === "material"
 
     // Same content breathing room the old base shell provided
     readonly property int padH: Math.round(4 * Theming.paddingMultiplier)

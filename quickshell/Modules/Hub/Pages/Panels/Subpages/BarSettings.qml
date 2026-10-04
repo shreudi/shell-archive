@@ -174,7 +174,7 @@ Column {
 
     // --- OS icon ---
     readonly property var osIconModes: ["auto", "gemini", "antigravity", "custom"]
-    readonly property bool osIconIsPreset: MatusConfig.appearance.osIconMode === "gemini" || MatusConfig.appearance.osIconMode === "antigravity"
+    readonly property bool osIconIsPreset: MatusConfig.bar.widgets.osIcon.mode === "gemini" || MatusConfig.bar.widgets.osIcon.mode === "antigravity"
 
     function availableFor() {
         var used = [].concat(MatusConfig.bar.leftLayout, MatusConfig.bar.middleLayout, MatusConfig.bar.rightLayout);
@@ -210,7 +210,7 @@ Column {
     }
 
     function osIconSubtitle() {
-        const mode = MatusConfig.appearance.osIconMode;
+        const mode = MatusConfig.bar.widgets.osIcon.mode;
         if (mode === "custom")
             return "Custom icon path";
         if (mode === "gemini")
@@ -226,7 +226,7 @@ Column {
             "preview": true,
             "fileFilter": "Images | *.png *.svg *.svgz *.jpg *.jpeg *.webp"
         }, function (path) {
-            MatusConfig.appearance.osIconPath = path;
+            MatusConfig.bar.widgets.osIcon.path = path;
             MatusLogger.log("Set", "OS icon path: " + path);
         });
     }
@@ -921,7 +921,7 @@ Column {
         id: osIconRow
 
         first: false
-        last: MatusConfig.appearance.osIconMode === "auto"
+        last: MatusConfig.bar.widgets.osIcon.mode === "auto"
         interactive: false
         iconName: "dvr"
         title: "OS icon"
@@ -932,19 +932,19 @@ Column {
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
                 model: ["Simple", "Material"]
-                currentIndex: MatusConfig.appearance.osIconLook === "material" ? 1 : 0
+                currentIndex: MatusConfig.bar.widgets.osIcon.look === "material" ? 1 : 0
                 onSelected: function (index) {
-                    MatusConfig.appearance.osIconLook = index === 1 ? "material" : "simple";
-                    MatusLogger.log("Set", "OS icon look: " + MatusConfig.appearance.osIconLook);
+                    MatusConfig.bar.widgets.osIcon.look = index === 1 ? "material" : "simple";
+                    MatusLogger.log("Set", "OS icon look: " + MatusConfig.bar.widgets.osIcon.look);
                 }
             },
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
                 model: root.osIconModes
-                currentIndex: root.osIconModes.indexOf(MatusConfig.appearance.osIconMode)
+                currentIndex: root.osIconModes.indexOf(MatusConfig.bar.widgets.osIcon.mode)
                 onSelected: function (index) {
-                    MatusConfig.appearance.osIconMode = root.osIconModes[index];
-                    MatusLogger.log("Set", "OS icon mode: " + MatusConfig.appearance.osIconMode);
+                    MatusConfig.bar.widgets.osIcon.mode = root.osIconModes[index];
+                    MatusLogger.log("Set", "OS icon mode: " + MatusConfig.bar.widgets.osIcon.mode);
                 }
             }
         ]
@@ -953,14 +953,14 @@ Column {
     MatusConnectedRow {
         id: iconPathRow
 
-        visible: MatusConfig.appearance.osIconMode === "custom"
+        visible: MatusConfig.bar.widgets.osIcon.mode === "custom"
         first: false
-        last: MatusConfig.appearance.osIconPath === ""
+        last: MatusConfig.bar.widgets.osIcon.path === ""
         interactive: false
         iconName: "image"
         title: "Icon path"
-        active: MatusConfig.appearance.osIconPath !== ""
-        subtitle: MatusConfig.appearance.osIconPath.length > 0 ? MatusConfig.appearance.osIconPath : "Pick an SVG or PNG"
+        active: MatusConfig.bar.widgets.osIcon.path !== ""
+        subtitle: MatusConfig.bar.widgets.osIcon.path.length > 0 ? MatusConfig.bar.widgets.osIcon.path : "Pick an SVG or PNG"
 
         rightChildren: [
             MatusButton {
@@ -977,17 +977,17 @@ Column {
     MatusToggleRow {
         id: tintIconRow
 
-        visible: root.osIconIsPreset || (MatusConfig.appearance.osIconMode === "custom" && MatusConfig.appearance.osIconPath !== "")
+        visible: root.osIconIsPreset || (MatusConfig.bar.widgets.osIcon.mode === "custom" && MatusConfig.bar.widgets.osIcon.path !== "")
         first: false
         last: true
         iconName: "format_color_fill"
         title: "Tint icon"
-        active: MatusConfig.appearance.osIconTint
-        subtitle: MatusConfig.appearance.osIconTint ? "Colorized with theme primary color" : "Shown in original colors"
-        checked: MatusConfig.appearance.osIconTint
+        active: MatusConfig.bar.widgets.osIcon.tint
+        subtitle: MatusConfig.bar.widgets.osIcon.tint ? "Colorized with theme primary color" : "Shown in original colors"
+        checked: MatusConfig.bar.widgets.osIcon.tint
         onToggled: {
-            MatusConfig.appearance.osIconTint = !MatusConfig.appearance.osIconTint;
-            MatusLogger.log("Set", "OS icon tint: " + MatusConfig.appearance.osIconTint);
+            MatusConfig.bar.widgets.osIcon.tint = !MatusConfig.bar.widgets.osIcon.tint;
+            MatusLogger.log("Set", "OS icon tint: " + MatusConfig.bar.widgets.osIcon.tint);
         }
     }
 

@@ -17,28 +17,28 @@ Item {
     readonly property int iconSize: Theming.iconSizeLg
 
     readonly property string resolvedIconPath: {
-        const p = MatusConfig.appearance.osIconPath;
+        const p = MatusConfig.bar.widgets.osIcon.path;
         return p.startsWith("~") ? Quickshell.env("HOME") + p.substring(1) : p;
     }
 
     // Bundled brand icons (gemini/antigravity) — pre-rasterized PNGs because
     // the source SVGs rely on SVG filters Qt's renderer doesn't support.
-    readonly property bool isPresetIcon: MatusConfig.appearance.osIconMode === "gemini" || MatusConfig.appearance.osIconMode === "antigravity"
+    readonly property bool isPresetIcon: MatusConfig.bar.widgets.osIcon.mode === "gemini" || MatusConfig.bar.widgets.osIcon.mode === "antigravity"
     readonly property url presetIconSource: {
-        if (MatusConfig.appearance.osIconMode === "gemini")
+        if (MatusConfig.bar.widgets.osIcon.mode === "gemini")
             return Qt.resolvedUrl("../../../assets/icons/gemini.png");
-        if (MatusConfig.appearance.osIconMode === "antigravity")
+        if (MatusConfig.bar.widgets.osIcon.mode === "antigravity")
             return Qt.resolvedUrl("../../../assets/icons/antigravity.png");
         return "";
     }
 
     // Single readiness check both looks render from; fallback glyph covers
     // auto-without-logo and custom-without-path.
-    readonly property bool hasResolvedIcon: root.isPresetIcon || (MatusConfig.appearance.osIconMode === "custom" && MatusConfig.appearance.osIconPath !== "") || (MatusConfig.appearance.osIconMode === "auto" && MatusSystemService.osLogoResolved)
+    readonly property bool hasResolvedIcon: root.isPresetIcon || (MatusConfig.bar.widgets.osIcon.mode === "custom" && MatusConfig.bar.widgets.osIcon.path !== "") || (MatusConfig.bar.widgets.osIcon.mode === "auto" && MatusSystemService.osLogoResolved)
 
     // Look: "simple" = bare slot icon; "material" = ii-p3drovfx expressive
     // policies-panel button (filled cookie chip, launcher-open palette swap).
-    readonly property bool materialLook: MatusConfig.appearance.osIconLook === "material"
+    readonly property bool materialLook: MatusConfig.bar.widgets.osIcon.look === "material"
     readonly property bool launcherActive: MatusOverlays.drawersContent ? MatusOverlays.drawersContent.launcherActive : false
 
     // Same content breathing room the old base shell provided
@@ -97,7 +97,7 @@ Item {
                 anchors.fill: parent
                 anchors.topMargin: -0.3
 
-                visible: MatusConfig.appearance.osIconMode === "auto" && MatusSystemService.osLogoResolved
+                visible: MatusConfig.bar.widgets.osIcon.mode === "auto" && MatusSystemService.osLogoResolved
 
                 IconImage {
                     anchors.fill: parent
@@ -114,12 +114,12 @@ Item {
                 anchors.fill: parent
                 anchors.topMargin: -0.3
 
-                visible: root.isPresetIcon || (MatusConfig.appearance.osIconMode === "custom" && MatusConfig.appearance.osIconPath !== "")
+                visible: root.isPresetIcon || (MatusConfig.bar.widgets.osIcon.mode === "custom" && MatusConfig.bar.widgets.osIcon.path !== "")
                 source: root.isPresetIcon ? root.presetIconSource : root.resolvedIconPath
                 fillMode: Image.PreserveAspectFit
                 asynchronous: true
                 sourceSize: Qt.size(root.iconSize * 2, root.iconSize * 2)
-                layer.enabled: MatusConfig.appearance.osIconTint
+                layer.enabled: MatusConfig.bar.widgets.osIcon.tint
                 layer.effect: OsIconTint {}
             }
 
@@ -204,7 +204,7 @@ Item {
             anchors.centerIn: cookieButton
             width: Math.round(materialView.chipSize * 0.45)
             height: width
-            visible: MatusConfig.appearance.osIconMode === "auto" && MatusSystemService.osLogoResolved
+            visible: MatusConfig.bar.widgets.osIcon.mode === "auto" && MatusSystemService.osLogoResolved
             source: MatusSystemService.osLogo
             layer.enabled: true
             layer.effect: OsIconTint {
@@ -218,7 +218,7 @@ Item {
             anchors.centerIn: cookieButton
             width: Math.round(materialView.chipSize * 0.45)
             height: width
-            visible: root.isPresetIcon || (MatusConfig.appearance.osIconMode === "custom" && MatusConfig.appearance.osIconPath !== "")
+            visible: root.isPresetIcon || (MatusConfig.bar.widgets.osIcon.mode === "custom" && MatusConfig.bar.widgets.osIcon.path !== "")
             source: root.isPresetIcon ? root.presetIconSource : root.resolvedIconPath
             fillMode: Image.PreserveAspectFit
             asynchronous: true

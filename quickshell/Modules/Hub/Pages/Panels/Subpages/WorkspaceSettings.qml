@@ -42,10 +42,10 @@ HubPageBase {
         iconName: "palette"
         title: "Workspace indicator style"
         subtitle: {
-            if (MatusConfig.appearance.wsStyle === "material")
+            if (MatusConfig.bar.widgets.workspaces.style === "material")
                 return "Material-style shapes: workspace indicator slides across random M3 morphing shapes";
 
-            if (MatusConfig.appearance.wsStyle === "index")
+            if (MatusConfig.bar.widgets.workspaces.style === "index")
                 return "Index-style numerals: the active workspace is simply written larger";
 
             return "Gnome-style dots: active workspace expands as an active pill";
@@ -55,10 +55,10 @@ HubPageBase {
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
                 model: ["Material", "Gnome", "Index"]
-                currentIndex: MatusConfig.appearance.wsStyle === "material" ? 0 : MatusConfig.appearance.wsStyle === "index" ? 2 : 1
+                currentIndex: MatusConfig.bar.widgets.workspaces.style === "material" ? 0 : MatusConfig.bar.widgets.workspaces.style === "index" ? 2 : 1
                 onSelected: function (index) {
                     var value = index === 0 ? "material" : index === 2 ? "index" : "gnome";
-                    MatusConfig.appearance.wsStyle = value;
+                    MatusConfig.bar.widgets.workspaces.style = value;
                     MatusLogger.log("Set", "Workspace indicator style: " + value);
                 }
             }
@@ -67,7 +67,7 @@ HubPageBase {
 
     // Numeral system for the index style (ii's numberMap presets)
     MatusConnectedRow {
-        visible: MatusConfig.appearance.wsStyle === "index"
+        visible: MatusConfig.bar.widgets.workspaces.style === "index"
         first: false
         last: false
         interactive: false
@@ -80,12 +80,12 @@ HubPageBase {
                 mode: MatusConnectedButton.Mode.TextOnly
                 model: page.numberPresets.map(preset => preset.name)
                 currentIndex: {
-                    const current = JSON.stringify(MatusConfig.appearance.wsNumberMap);
+                    const current = JSON.stringify(MatusConfig.bar.widgets.workspaces.numberMap);
                     const idx = page.numberPresets.findIndex(preset => JSON.stringify(preset.map) === current);
                     return Math.max(0, idx);
                 }
                 onSelected: function (index) {
-                    MatusConfig.appearance.wsNumberMap = page.numberPresets[index].map;
+                    MatusConfig.bar.widgets.workspaces.numberMap = page.numberPresets[index].map;
                     MatusLogger.log("Set", "Workspace number style: " + page.numberPresets[index].name);
                 }
             }
@@ -94,24 +94,24 @@ HubPageBase {
 
     // Active numeral opacity, index style only (ii's activeIndicatorOpacity)
     MatusSliderRow {
-        visible: MatusConfig.appearance.wsStyle === "index"
+        visible: MatusConfig.bar.widgets.workspaces.style === "index"
         first: false
         last: false
         connected: true
         title: "Active indicator opacity"
         subtitle: "Opacity of the active workspace numeral"
         iconName: "contrast"
-        value: MatusConfig.appearance.wsActiveOpacity
+        value: MatusConfig.bar.widgets.workspaces.activeOpacity
         minValue: 0
         maxValue: 100
         unit: "%"
         defaultValue: 100
         onSliderValueChanged: function (newValue) {
-            MatusConfig.appearance.wsActiveOpacity = newValue;
+            MatusConfig.bar.widgets.workspaces.activeOpacity = newValue;
             MatusLogger.log("Set", "Workspace active indicator opacity: " + newValue + "%");
         }
         onResetClicked: {
-            MatusConfig.appearance.wsActiveOpacity = 100;
+            MatusConfig.bar.widgets.workspaces.activeOpacity = 100;
             MatusLogger.log("Set", "Workspace active indicator opacity reset to 100%");
         }
     }
@@ -120,14 +120,14 @@ HubPageBase {
         first: false
         last: true
         title: "Minimum workspaces"
-        subtitle: MatusConfig.appearance.wsStyle === "material" ? "Always-visible workspace slots (material style shows at most 6)" : "Always-visible workspace slots"
+        subtitle: MatusConfig.bar.widgets.workspaces.style === "material" ? "Always-visible workspace slots (material style shows at most 6)" : "Always-visible workspace slots"
         iconName: "apps"
-        value: MatusConfig.appearance.wsMinCount
+        value: MatusConfig.bar.widgets.workspaces.minCount
         from: 1
         to: 9
         stepSize: 1
         onValueModified: function (newValue) {
-            MatusConfig.appearance.wsMinCount = newValue;
+            MatusConfig.bar.widgets.workspaces.minCount = newValue;
             MatusLogger.log("Set", "Workspace min count: " + newValue);
         }
     }

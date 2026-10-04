@@ -15,16 +15,16 @@ HubPageBase {
         active: true
         iconName: "power_settings_new"
         title: "Bar toggle look"
-        subtitle: MatusConfig.appearance.powerMenuLook === "material" ? "Expressive circle chip with Material cookie button" : "Bare icon on the bar slot"
+        subtitle: MatusConfig.bar.widgets.powerMenu.look === "material" ? "Expressive circle chip with Material cookie button" : "Bare icon on the bar slot"
 
         rightChildren: [
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
                 model: ["Simple", "Material"]
-                currentIndex: MatusConfig.appearance.powerMenuLook === "material" ? 1 : 0
+                currentIndex: MatusConfig.bar.widgets.powerMenu.look === "material" ? 1 : 0
                 onSelected: function (index) {
-                    MatusConfig.appearance.powerMenuLook = index === 1 ? "material" : "simple";
-                    MatusLogger.log("Set", "Power menu look: " + MatusConfig.appearance.powerMenuLook);
+                    MatusConfig.bar.widgets.powerMenu.look = index === 1 ? "material" : "simple";
+                    MatusLogger.log("Set", "Power menu look: " + MatusConfig.bar.widgets.powerMenu.look);
                 }
             }
         ]

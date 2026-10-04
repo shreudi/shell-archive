@@ -204,11 +204,31 @@ Item {
                     }
 
                     property JsonObject powerProfile: JsonObject {
-                        // "simple" (bare glyphs) | "material" (capsule gauge + shape-morphing chip)
                         property string style: "material"
-                        // "both" | "auto" (one indicator: battery on laptops, profile circle on desktops)
                         property string display: "both"
                         property bool showPercentage: true
+                    }
+
+                    property JsonObject controlCenter: JsonObject {
+                        property string style: "simple"
+                    }
+
+                    property JsonObject workspaces: JsonObject {
+                        property int minCount: 3
+                        property string style: "material"
+                        property int activeOpacity: 100
+                        property var numberMap: []
+                    }
+
+                    property JsonObject osIcon: JsonObject {
+                        property string mode: "auto"
+                        property string path: ""
+                        property bool tint: false
+                        property string look: "simple"
+                    }
+
+                    property JsonObject powerMenu: JsonObject {
+                        property string look: "simple"
                     }
                 }
 
@@ -284,8 +304,6 @@ Item {
                 property bool shadowsEnabled: true
                 property bool bezelMode: false
                 property bool notifFullscreenPopups: false
-                // Notification popup screen corner: "top-left" | "top-right" | "bottom-left" | "bottom-right"
-                // (bottom-left moves the snip preview thumbnail to the bottom-right to avoid overlap)
                 property string notifPosition: "bottom-right"
                 property bool osdFullscreenPopups: true
                 property bool showCriticalAlways: true
@@ -295,17 +313,6 @@ Item {
                 property real baseTransparency: 1.0
                 property real layerTransparency: 1.0
                 property string popoutMode: "connected"
-                property int wsMinCount: 3
-                property string wsStyle: "material"
-                // Index style: opacity of the active numeral, 0-100 (ii's activeIndicatorOpacity)
-                property int wsActiveOpacity: 100
-                // Index style: numeral preset, workspace n shows map[n-1] (ii's numberMap); [] = plain numbers
-                property var wsNumberMap: []
-                property string osIconMode: "auto"
-                property string osIconPath: ""
-                property bool osIconTint: false
-                property string osIconLook: "simple"
-                property string powerMenuLook: "simple"
             }
 
             property JsonObject animation: JsonObject {

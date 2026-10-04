@@ -24,10 +24,10 @@ Item {
     property int maxWorkspaceNumber: 0
 
     // Material and index modes show a fixed number of slots (at most 6)
-    readonly property int wsShownCount: Math.min(6, Math.max(MatusConfig.appearance.wsMinCount, root.maxWorkspaceNumber))
+    readonly property int wsShownCount: Math.min(6, Math.max(MatusConfig.bar.widgets.workspaces.minCount, root.maxWorkspaceNumber))
 
     // The view matching the configured workspace style
-    readonly property Item activeView: MatusConfig.appearance.wsStyle === "material" ? materialView : MatusConfig.appearance.wsStyle === "index" ? indexView : gnomeView
+    readonly property Item activeView: MatusConfig.bar.widgets.workspaces.style === "material" ? materialView : MatusConfig.bar.widgets.workspaces.style === "index" ? indexView : gnomeView
 
     // --- Functions ---
     function updateWorkspaceData() {
@@ -71,7 +71,7 @@ Item {
         id: gnomeView
 
         anchors.fill: parent
-        visible: MatusConfig.appearance.wsStyle === "gnome"
+        visible: MatusConfig.bar.widgets.workspaces.style === "gnome"
 
         implicitWidth: row.implicitWidth + padH * 2
         implicitHeight: Theming.barPillHeight
@@ -85,7 +85,7 @@ Item {
 
             Repeater {
                 // Only create this style when in gnome mode
-                model: gnomeView.visible ? Math.max(MatusConfig.appearance.wsMinCount, root.maxWorkspaceNumber) : 0
+                model: gnomeView.visible ? Math.max(MatusConfig.bar.widgets.workspaces.minCount, root.maxWorkspaceNumber) : 0
 
                 Rectangle {
                     id: wsDot
@@ -99,7 +99,7 @@ Item {
                     property bool isActive: ws ? ws.active : false
                     property bool isOccupied: ws ? (!ws.active && ws.toplevels?.values?.length > 0) : false
 
-                    visible: wsDot.index + 1 <= MatusConfig.appearance.wsMinCount || isRelevant
+                    visible: wsDot.index + 1 <= MatusConfig.bar.widgets.workspaces.minCount || isRelevant
                     Layout.preferredWidth: visible ? (isActive ? Math.round(38 * root.s) : Math.round(8 * root.s)) : 0
                     Layout.preferredHeight: visible ? Math.round(8 * root.fs) : 0
                     Layout.alignment: Qt.AlignVCenter
@@ -136,7 +136,7 @@ Item {
         id: materialView
 
         anchors.fill: parent
-        visible: MatusConfig.appearance.wsStyle === "material"
+        visible: MatusConfig.bar.widgets.workspaces.style === "material"
         wsMap: root.wsMap
         shownCount: root.wsShownCount
     }
@@ -146,7 +146,7 @@ Item {
         id: indexView
 
         anchors.fill: parent
-        visible: MatusConfig.appearance.wsStyle === "index"
+        visible: MatusConfig.bar.widgets.workspaces.style === "index"
         wsMap: root.wsMap
         shownCount: root.wsShownCount
     }
@@ -160,7 +160,7 @@ Item {
         cursorShape: Qt.PointingHandCursor
 
         onWheel: wheel => {
-            if (MatusConfig.appearance.wsStyle === "gnome") {
+            if (MatusConfig.bar.widgets.workspaces.style === "gnome") {
                 let targetWs = WheelHelper.nextVisibleWorkspace(Hyprland.workspaces.values, wheel.angleDelta.y);
                 if (!targetWs)
                     return;
