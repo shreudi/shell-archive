@@ -15,6 +15,7 @@ Item {
     readonly property bool materialLook: MatusConfig.bar.widgets.controlCenter.style === "material"
     readonly property bool selfChrome: root.materialLook
     property string groupStyle: MatusConfig.bar.groupStyle
+    property color groupColor: Theming.barGroupColor
     property real slotStartRadius: width / 2
     property real slotEndRadius: width / 2
 
@@ -185,7 +186,7 @@ Item {
             id: chrome
 
             anchors.fill: parent
-            bgColor: root.ccOpen ? "transparent" : Theming.barGroupColor
+            bgColor: root.ccOpen ? "transparent" : root.groupColor
             hovered: ma.containsMouse && root.groupStyle === "none"
             radius: Theming.radiusPill
             topLeftRadius: root.slotStartRadius
