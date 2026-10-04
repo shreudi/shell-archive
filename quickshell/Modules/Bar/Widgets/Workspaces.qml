@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Hyprland
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Modules.Bar.Components
 import qs.Modules.Bar.Widgets as BarWidgets
@@ -34,10 +35,15 @@ Item {
         const all = Hyprland.workspaces.values;
         const map = {};
         let maxNumber = 0;
+        const tempValues = MatusLockService.temporaryWorkspaces ? Object.values(MatusLockService.temporaryWorkspaces) : [];
         for (let i = 0; i < all.length; i++) {
             const ws = all[i];
-            map[ws.name] = ws;
             const n = parseInt(ws.name, 10);
+            if (!isNaN(n) && tempValues.indexOf(n) !== -1)
+                continue;
+            if (ws.id > 1000000)
+                continue;
+            map[ws.name] = ws;
             if (!isNaN(n) && n > maxNumber)
                 maxNumber = n;
         }

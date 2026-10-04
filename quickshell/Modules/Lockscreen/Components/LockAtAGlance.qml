@@ -184,10 +184,9 @@ RowLayout {
     }
 
     // Tap to re-roll quote when idle
-    MouseArea {
-        anchors.fill: parent
+    TapHandler {
         enabled: !root.hasPlayer
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.pickQuote()
+        onTapped: root.pickQuote()
     }
 }

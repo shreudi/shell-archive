@@ -16,7 +16,6 @@ WlSessionLockSurface {
 
     // --- Public API ---
     required property WlSessionLock lock
-    required property Scope lockModule
 
     // --- Layout & Geometry ---
     readonly property real fieldWidth: Math.round(360 * Theming.paddingMultiplier)
@@ -26,11 +25,12 @@ WlSessionLockSurface {
     readonly property real edgeMargin: Math.round(48 * Theming.paddingMultiplier)
 
     // --- Local State ---
-    property real bgBlur: 1
+    property real bgBlur: 1.0
     property bool anyHolding: false
     readonly property var player: MatusMprisService.activePlayer
     readonly property bool hasPlayer: root.player !== null && !MatusMprisService.isIdle(root.player)
 
+    // --- Functions ---
     function restoreFocus() {
         if (!keyHandler.activeFocus)
             keyHandler.forceActiveFocus();
@@ -53,7 +53,7 @@ WlSessionLockSurface {
 
         ParallelAnimation {
             NumberAnimation {
-                target: background
+                target: blurContainer
                 property: "opacity"
                 to: 1
                 duration: MatusMotion.durationMedium4
@@ -83,7 +83,7 @@ WlSessionLockSurface {
         }
     }
 
-    // Exit animation: fade content fast so the compositor reveals the real desktop immediately
+    // Exit animation: fade content fast and dissolve blur while ripple wave expands
     SequentialAnimation {
         id: unlockAnim
 
@@ -98,53 +98,117 @@ WlSessionLockSurface {
                 easing.type: Easing.BezierSpline
                 easing.bezierCurve: MatusMotion.curveDefaultEffects
             }
+
+            NumberAnimation {
+                target: blurContainer
+                property: "opacity"
+                to: 0
+                duration: MatusMotion.durationMedium4
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: MatusMotion.curveDefaultEffects
+            }
         }
     }
 
-    // Refocus the key handler on outside clicks.
-    // hoverEnabled makes this a full-surface hover sink (gotchas §14)
+    // Refocus key handler on outside clicks (full-surface hover sink)
     MouseArea {
         anchors.fill: parent
         hoverEnabled: true
         onClicked: root.restoreFocus()
     }
 
-    // Opaque base so an unset wallpaper still reads as a solid surface
+    // Opaque base behind blur
     Rectangle {
         anchors.fill: parent
         color: Theming.surface
-        opacity: background.opacity
+        opacity: blurContainer.opacity
     }
 
-    // Light scrim so the desktop shows through the blur instead of hiding behind it
-    Rectangle {
-        anchors.fill: parent
-        color: Theming.withAlpha(Theming.surface, 0.35)
-        opacity: background.opacity
-    }
-
-    // Current wallpaper, held slightly zoomed while locked
+    // Wallpaper source texture (downsampled to 50% for 4x faster blur computation)
     Image {
-        id: background
+        id: wallpaperSource
 
         anchors.fill: parent
-        source: MatusWallpaperService.enabled && MatusWallpaperService.currentPath !== "" ? "file://" + MatusWallpaperService.cleanPath(MatusWallpaperService.currentPath) : ""
-        visible: source != ""
+        source: MatusWallpaperService.enabled && MatusWallpaperService.currentPath !== "" ? "file://" + MatusWallpaperService.cleanPath(MatusWallpaperService.currentPath) : Qt.resolvedUrl("../../../assets/wallpaper/matushell.png")
+        visible: false
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         cache: false
-        sourceSize: Qt.size(Math.round(width), Math.round(height))
-        opacity: 0
-        scale: 1.06
-        layer.enabled: root.lockModule.locked
+        sourceSize: Qt.size(Math.max(1, Math.round(width / 2)), Math.max(1, Math.round(height / 2)))
+    }
 
-        layer.effect: MultiEffect {
-            autoPaddingEnabled: false
+    // Downsampled Gaussian blur container + scrim + vignette
+    Item {
+        id: blurContainer
+
+        anchors.fill: parent
+        opacity: 0
+
+        ShaderEffectSource {
+            id: wallpaperSourceItem
+
+            anchors.fill: parent
+            sourceItem: wallpaperSource
+            textureSize: Qt.size(Math.max(1, Math.round(width / 2)), Math.max(1, Math.round(height / 2)))
+            smooth: true
+            visible: false
+        }
+
+        MultiEffect {
+            id: wallpaperBlur
+
+            anchors.fill: parent
+            source: wallpaperSourceItem
+            scale: 1.05
             blurEnabled: true
             blur: root.bgBlur
             blurMax: 64
-            blurMultiplier: 1
+            blurMultiplier: 1.0
+            autoPaddingEnabled: false
         }
+
+        // Color wash / scrim for enhanced contrast and readability
+        Rectangle {
+            anchors.fill: parent
+            color: Theming.withAlpha(Theming.surface, 0.42)
+        }
+
+        // Cinematic radial vignette for M3 Expressive depth
+        Canvas {
+            id: vignetteCanvas
+
+            anchors.fill: parent
+            opacity: 0.65
+            onPaint: {
+                const ctx = getContext("2d");
+                const w = width;
+                const h = height;
+                if (w <= 0 || h <= 0)
+                    return;
+                ctx.clearRect(0, 0, w, h);
+                const cx = w / 2;
+                const cy = h / 2;
+                const outerRadius = Math.hypot(cx, cy);
+                const innerRadius = outerRadius * 0.35;
+                const grad = ctx.createRadialGradient(cx, cy, innerRadius, cx, cy, outerRadius);
+                grad.addColorStop(0.0, "rgba(0, 0, 0, 0)");
+                grad.addColorStop(0.6, "rgba(0, 0, 0, 0.22)");
+                grad.addColorStop(1.0, "rgba(0, 0, 0, 0.60)");
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h);
+            }
+            onWidthChanged: requestPaint()
+            onHeightChanged: requestPaint()
+            Component.onCompleted: requestPaint()
+        }
+    }
+
+    // Unlocking radial ripple wave effect (rendered on top of blur & behind UI)
+    LockRippleEffect {
+        id: rippleEffect
+
+        anchors.fill: parent
+        z: 2
     }
 
     // Key handler: collects password keystrokes
@@ -155,41 +219,42 @@ WlSessionLockSurface {
         Component.onCompleted: forceActiveFocus()
         Keys.onPressed: function (event) {
             event.accepted = true;
-            if (root.lockModule.isAuthenticating)
+            if (MatusLockService.isAuthenticating)
                 return;
 
             if (event.key === Qt.Key_Escape) {
-                root.lockModule.clearBuffer();
+                MatusLockService.clearBuffer();
                 return;
             }
             if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)
                 return;
             if (event.key === Qt.Key_Backspace) {
-                if (root.lockModule.isError)
-                    root.lockModule.isError = false;
-                root.lockModule.buffer = root.lockModule.buffer.slice(0, -1);
+                if (MatusLockService.isError)
+                    MatusLockService.isError = false;
+                MatusLockService.buffer = MatusLockService.buffer.slice(0, -1);
                 return;
             }
             if (event.key === Qt.Key_Enter || event.key === Qt.Key_Return) {
-                root.lockModule.submitPassword();
+                MatusLockService.submitPassword();
                 return;
             }
             if (event.text && event.text !== "" && event.text.length === 1) {
                 if (event.text.charCodeAt(0) < 32)
                     return;
-                if (root.lockModule.isError)
-                    root.lockModule.isError = false;
-                root.lockModule.buffer += event.text;
+                if (MatusLockService.isError)
+                    MatusLockService.isError = false;
+                MatusLockService.buffer += event.text;
             }
         }
     }
 
-    // Transparent content layer: clock + now playing top-left, notifs top-right, auth bottom-center, tools bottom-left, power bottom-right
+    // Content layer: clock + now playing top-left, notifs top-right, auth bottom-center, tools bottom-left, power bottom-right
     Item {
         id: content
 
         anchors.fill: parent
         opacity: 0
+        z: 3
 
         transform: Translate {
             id: contentSlide
@@ -248,7 +313,7 @@ WlSessionLockSurface {
             // Username
             MatusText {
                 Layout.alignment: Qt.AlignHCenter
-                text: MatusSystemService.username || (root.lockModule.userName ? root.lockModule.userName : "User")
+                text: MatusSystemService.username || (MatusLockService.userName ? MatusLockService.userName : "User")
                 size: Math.round(Theming.fontSizeLarge * 1.25)
                 weight: MatusText.Weight.DemiBold
                 color: Theming.surfaceOn
@@ -260,12 +325,11 @@ WlSessionLockSurface {
 
                 Layout.alignment: Qt.AlignHCenter
                 maxWidth: root.fieldWidth
-
-                buffer: root.lockModule.buffer
-                isError: root.lockModule.isError
-                isAuthenticating: root.lockModule.isAuthenticating
+                buffer: MatusLockService.buffer
+                isError: MatusLockService.isError
+                isAuthenticating: MatusLockService.isAuthenticating
                 onSubmitted: {
-                    root.lockModule.submitPassword();
+                    MatusLockService.submitPassword();
                     root.restoreFocus();
                 }
                 onFocusRequested: root.restoreFocus()
@@ -330,36 +394,39 @@ WlSessionLockSurface {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         anchors.topMargin: root.edgeMargin
-        z: 1
+        z: 4
     }
 
     Connections {
         function onUnlockingChanged() {
-            if (root.lockModule.unlocking)
+            if (MatusLockService.unlocking) {
+                rippleEffect.startRipple(root.width / 2, root.height / 2);
                 unlockAnim.restart();
+            }
         }
 
         function onLockedChanged() {
-            if (root.lockModule.locked) {
-                root.bgBlur = 1;
-                background.scale = 1.06;
+            if (MatusLockService.locked) {
+                root.bgBlur = 1.0;
+                blurContainer.opacity = 1.0;
+            } else {
+                blurContainer.opacity = 0.0;
             }
-            background.opacity = root.lockModule.locked ? 1 : 0;
         }
 
         function onIsErrorChanged() {
-            if (root.lockModule.isError) {
+            if (MatusLockService.isError) {
                 toast.show();
-                root.lockModule.buffer = "";
+                MatusLockService.buffer = "";
                 root.restoreFocus();
             }
         }
 
         function onBufferChanged() {
-            if (root.lockModule.buffer !== "")
+            if (MatusLockService.buffer !== "")
                 toast.dismiss();
         }
 
-        target: root.lockModule
+        target: MatusLockService
     }
 }
