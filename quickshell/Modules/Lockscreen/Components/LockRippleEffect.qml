@@ -13,7 +13,7 @@ Item {
     property real centerY: height / 2
     property real maxRadius: 0
     property real rippleProgress: 0.0
-    property color rippleColor: "#ffffff"
+    property color rippleColor: Theming.surfaceOn
 
     // --- Signals & Triggers ---
     signal rippleFinished
@@ -51,7 +51,8 @@ Item {
             from: 0.0
             to: 1.0
             duration: MatusMotion.scaledMs(1500)
-            easing.type: Easing.OutQuart
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveEmphasizedDecel
         }
     }
 

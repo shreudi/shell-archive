@@ -25,8 +25,10 @@ Rectangle {
     signal holdStarted
     signal holdCancelled
 
-    width: 56
-    height: 56
+    implicitWidth: Math.round(56 * Theming.paddingMultiplier)
+    implicitHeight: Math.round(56 * Theming.paddingMultiplier)
+    width: implicitWidth
+    height: implicitHeight
     radius: width / 2
     color: Theming.withAlpha(Theming.surface, hoverMA.containsMouse ? 0.55 : 0.4)
 
@@ -112,7 +114,7 @@ Rectangle {
 
         from: 0
         to: 1
-        duration: 800
+        duration: MatusMotion.durationExtraLong2
         running: false
         onFinished: {
             if (hoverMA.holding) {

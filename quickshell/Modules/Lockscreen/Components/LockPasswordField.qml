@@ -423,10 +423,8 @@ Item {
         SequentialAnimation {
             id: removeAnim
 
-            PropertyAction {
-                target: charItem
-                property: "ListView.delayRemove"
-                value: true
+            ScriptAction {
+                script: charItem.ListView.delayRemove = true
             }
 
             ParallelAnimation {
@@ -449,10 +447,8 @@ Item {
                 }
             }
 
-            PropertyAction {
-                target: charItem
-                property: "ListView.delayRemove"
-                value: false
+            ScriptAction {
+                script: charItem.ListView.delayRemove = false
             }
         }
 

@@ -101,7 +101,7 @@ void main() {
 
                         // Particle size (0.3px to 1.0px radius, matching ii-p3drovfx)
                         float pSize = 0.35 + 0.65 * fract(pRand.x * 31.41);
-                        float pShape = smoothstep(pSize + 0.75, max(0.05, pSize - 0.35), dToPart);
+                        float pShape = 1.0 - smoothstep(max(0.05, pSize - 0.35), pSize + 0.75, dToPart);
 
                         // Twinkle sparkle phase & life
                         float twinkle = sin(pRand.y * 50.0 + ubuf.progress * 36.0) * 0.5 + 0.5;

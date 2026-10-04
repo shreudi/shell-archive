@@ -16,6 +16,7 @@ WlSessionLockSurface {
 
     // --- Public API ---
     required property WlSessionLock lock
+    property bool isPrimary: true
 
     // --- Layout & Geometry ---
     readonly property real fieldWidth: Math.round(360 * Theming.paddingMultiplier)
@@ -33,13 +34,14 @@ WlSessionLockSurface {
 
     // --- Functions ---
     function restoreFocus() {
-        if (!keyHandler.activeFocus)
+        if (root.isPrimary && !keyHandler.activeFocus)
             keyHandler.forceActiveFocus();
     }
 
     color: "transparent"
     Component.onCompleted: {
-        root.restoreFocus();
+        if (root.isPrimary)
+            root.restoreFocus();
     }
 
     // Intro animation: delay content appearance so blur background initializes first
@@ -178,33 +180,18 @@ WlSessionLockSurface {
             color: Theming.withAlpha(Theming.surface, 0.42)
         }
 
-        // Cinematic radial vignette for M3 Expressive depth
-        Canvas {
-            id: vignetteCanvas
+        // Cinematic radial vignette for M3 Expressive depth (GPU ShaderEffect)
+        ShaderEffect {
+            id: vignetteShader
+
+            readonly property color vignetteColor: "#000000"
+            readonly property real innerRadius: 0.35
+            readonly property real maxAlpha: 0.60
 
             anchors.fill: parent
             opacity: 0.65
-            onPaint: {
-                const ctx = getContext("2d");
-                const w = width;
-                const h = height;
-                if (w <= 0 || h <= 0)
-                    return;
-                ctx.clearRect(0, 0, w, h);
-                const cx = w / 2;
-                const cy = h / 2;
-                const outerRadius = Math.hypot(cx, cy);
-                const innerRadius = outerRadius * 0.35;
-                const grad = ctx.createRadialGradient(cx, cy, innerRadius, cx, cy, outerRadius);
-                grad.addColorStop(0.0, "rgba(0, 0, 0, 0)");
-                grad.addColorStop(0.6, "rgba(0, 0, 0, 0.22)");
-                grad.addColorStop(1.0, "rgba(0, 0, 0, 0.60)");
-                ctx.fillStyle = grad;
-                ctx.fillRect(0, 0, w, h);
-            }
-            onWidthChanged: requestPaint()
-            onHeightChanged: requestPaint()
-            Component.onCompleted: requestPaint()
+            blending: true
+            fragmentShader: Qt.resolvedUrl("../../../Shaders/qsb/lockvignette.frag.qsb")
         }
     }
 
@@ -213,6 +200,7 @@ WlSessionLockSurface {
         id: rippleEffect
 
         anchors.fill: parent
+        visible: root.isPrimary
         z: 2
     }
 
@@ -220,8 +208,12 @@ WlSessionLockSurface {
     FocusScope {
         id: keyHandler
 
-        focus: true
-        Component.onCompleted: forceActiveFocus()
+        enabled: root.isPrimary
+        focus: root.isPrimary
+        Component.onCompleted: {
+            if (root.isPrimary)
+                forceActiveFocus();
+        }
         Keys.onPressed: function (event) {
             event.accepted = true;
             if (MatusLockService.isAuthenticating)
@@ -259,6 +251,7 @@ WlSessionLockSurface {
 
         anchors.fill: parent
         opacity: 0
+        visible: root.isPrimary
         z: 3
 
         transform: Translate {
@@ -401,6 +394,7 @@ WlSessionLockSurface {
         anchors.topMargin: Math.round(24 * Theming.paddingMultiplier)
         z: 4
         opacity: 0
+        visible: root.isPrimary
 
         transform: Translate {
             id: toastSlide
@@ -409,7 +403,7 @@ WlSessionLockSurface {
 
     RevealAnim {
         target: toast
-        trigger: root.surfaceReady
+        trigger: root.surfaceReady && root.isPrimary
         slide: toastSlide
         vertical: true
         offset: -Math.round(18 * Theming.paddingMultiplier)

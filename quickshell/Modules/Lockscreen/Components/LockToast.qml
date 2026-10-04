@@ -10,7 +10,7 @@ import qs.Components.Visual
 
 // Dynamic lock pill at the top of the lockscreen: displays lock status and
 // morphs into an expressive error toast with shake animation on incorrect password.
-Rectangle {
+Item {
     id: root
 
     // --- Public API ---
@@ -48,26 +48,6 @@ Rectangle {
     }
     width: implicitWidth
     height: implicitHeight
-    radius: height / 2
-
-    color: {
-        if (root.isError)
-            return Theming.withAlpha(Theming.errorContainer, 0.92);
-        if (root.isUnlocking)
-            return Theming.withAlpha(Theming.primaryContainer, 0.92);
-        return Theming.withAlpha(Theming.surfaceContainerHigh, 0.88);
-    }
-
-    layer.enabled: MatusConfig.appearance.shadowsEnabled
-    layer.smooth: true
-    layer.effect: MultiEffect {
-        shadowEnabled: MatusConfig.appearance.shadowsEnabled
-        blurMax: 16
-        shadowBlur: 0.6
-        shadowColor: Theming.shadow
-        shadowOpacity: 0.3
-        shadowVerticalOffset: 2
-    }
 
     transform: Translate {
         id: shakeTransform
@@ -79,9 +59,35 @@ Rectangle {
         }
     }
 
-    Behavior on color {
-        MatusColorAnim {
-            type: MatusAnim.FastEffects
+    // Frosted glass background with MultiEffect blurred shadow (decoupled from spinning icon)
+    Rectangle {
+        id: bgRect
+
+        anchors.fill: parent
+        radius: height / 2
+        color: {
+            if (root.isError)
+                return Theming.withAlpha(Theming.errorContainer, 0.92);
+            if (root.isUnlocking)
+                return Theming.withAlpha(Theming.primaryContainer, 0.92);
+            return Theming.withAlpha(Theming.surfaceContainerHigh, 0.88);
+        }
+
+        layer.enabled: MatusConfig.appearance.shadowsEnabled
+        layer.smooth: true
+        layer.effect: MultiEffect {
+            shadowEnabled: MatusConfig.appearance.shadowsEnabled
+            blurMax: 16
+            shadowBlur: 0.6
+            shadowColor: Theming.shadow
+            shadowOpacity: 0.3
+            shadowVerticalOffset: 2
+        }
+
+        Behavior on color {
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
+            }
         }
     }
 
@@ -95,40 +101,45 @@ Rectangle {
             target: shakeTransform
             property: "x"
             to: -6
-            duration: 50
-            easing.type: Easing.OutQuad
+            duration: MatusMotion.durationShort1
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
 
         NumberAnimation {
             target: shakeTransform
             property: "x"
             to: 6
-            duration: 60
-            easing.type: Easing.InOutQuad
+            duration: MatusMotion.durationShort1
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
 
         NumberAnimation {
             target: shakeTransform
             property: "x"
             to: -4
-            duration: 60
-            easing.type: Easing.InOutQuad
+            duration: MatusMotion.durationShort1
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
 
         NumberAnimation {
             target: shakeTransform
             property: "x"
             to: 4
-            duration: 60
-            easing.type: Easing.InOutQuad
+            duration: MatusMotion.durationShort1
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
 
         NumberAnimation {
             target: shakeTransform
             property: "x"
             to: 0
-            duration: 50
-            easing.type: Easing.OutQuad
+            duration: MatusMotion.durationShort1
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
     }
 

@@ -15,11 +15,6 @@ IpcHandler {
         return "locked";
     }
 
-    function unlock(): string {
-        MatusLockService.unlock();
-        return "unlocked";
-    }
-
     function status(): string {
         return (MatusLockService.locked || MatusLockService.lockPending) ? "locked" : "unlocked";
     }
