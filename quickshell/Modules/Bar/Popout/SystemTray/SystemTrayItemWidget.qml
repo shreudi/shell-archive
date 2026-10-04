@@ -72,8 +72,8 @@ MouseArea {
 
     IconImage {
         anchors.centerIn: parent
-        width: Theming.iconSizeSm
-        height: Theming.iconSizeSm
+        width: Theming.iconSizeLg
+        height: Theming.iconSizeLg
         source: root.trayItemData ? root.trayItemData.icon : ""
         asynchronous: true
         layer.enabled: MatusConfig.bar.widgets.tray.iconStyle !== 0

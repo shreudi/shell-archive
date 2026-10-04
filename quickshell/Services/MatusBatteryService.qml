@@ -39,6 +39,14 @@ Item {
         return _device && _device.ready ? Math.round(_device.percentage * 100) : 0;
     }
 
+    // Reported model string of the laptop battery, with a generic fallback
+    property string modelName: {
+        if (testActive)
+            return "Matushell Test Cell";
+        var model = _device ? _device.model : "";
+        return model !== "" ? model : "System Battery";
+    }
+
     property bool isCharging: testActive ? testCharging : (_device ? _device.state === UPowerDeviceState.Charging : false)
 
     // Never fake "full" — no test mode targets that state today.

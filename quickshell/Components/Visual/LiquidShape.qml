@@ -56,8 +56,9 @@ Item {
         property: "splashAmplitude"
         from: 8 * Theming.paddingMultiplier
         to: 0
-        duration: 1500
-        easing.type: Easing.OutQuad
+        duration: MatusMotion.scaledMs(1500)
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: MatusMotion.curveStandardDecel
     }
 
     // Shape silhouette rendered offscreen as the mask texture.
@@ -93,11 +94,11 @@ Item {
 
         anchors.fill: parent
         blending: true
-        fragmentShader: Qt.resolvedUrl("../../../../../Shaders/qsb/liquidshape.frag.qsb")
+        fragmentShader: Qt.resolvedUrl("../../Shaders/qsb/liquidshape.frag.qsb")
 
         onStatusChanged: {
             if (status === ShaderEffect.Error)
-                MatusLogger.error("Mon", "LiquidShape shader error: " + log);
+                MatusLogger.error("Liq", "LiquidShape shader error: " + log);
         }
     }
 

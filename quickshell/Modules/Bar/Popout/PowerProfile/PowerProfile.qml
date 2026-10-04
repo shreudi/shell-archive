@@ -8,10 +8,15 @@ import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Visual
 import qs.Modules.Bar.Popout
-import qs.Modules.Bar.Popout.PowerProfile.Components
+import qs.Modules.Bar.Popout.PowerProfile.Components as PPC
 
-// Power profile popout: CPU governor / power profile management behind a
-// BarPopout. Loaded warm inside ShellOverlays.
+// Power profile popout: duotone battery hero + health fill pill + profile
+// picker behind a BarPopout, in the SystemMonitor card language. The battery
+// percentage renders as a container band inside the hero card; health reads as
+// a primary pill fill (HealthFillCard) that grows in like a slider track.
+// Card surfaces stay static on open — only inner texts, the disc, the pill
+// fill and the picker reveal (warm loader, so RevealAnim's isOpen trigger
+// replays every open). Loaded warm inside ShellOverlays.
 Item {
     id: root
 
@@ -20,18 +25,15 @@ Item {
     property alias isOpen: overlay.isOpen
 
     // --- Popup Geometry ---
-    readonly property int popupWidth: {
-        var baseMin = MatusBatteryService.isPresent ? 330 : 180;
-        var scaledMin = baseMin * Theming.paddingMultiplier;
-        if (contentInner && contentInner.implicitWidth !== undefined)
-            return Math.ceil(Math.max(scaledMin, contentInner.implicitWidth + Theming.panelPadding * 2));
-
-        return Math.ceil(scaledMin);
-    }
+    readonly property int popupWidth: Math.round((MatusBatteryService.isPresent ? 310 : 180) * Theming.paddingMultiplier)
     readonly property int popupMaxMargin: 80
     readonly property int verticalBuffer: Theming.panelPadding * 2 + overlay.overshootBuffer
     readonly property real maxHeight: !bar || !bar.screen ? 600 : Math.max(300, bar.screen.height - popupMaxMargin)
     readonly property real sessionMaxHeight: Math.min(maxHeight, estimateContentHeight() + verticalBuffer)
+
+    // --- Layout Constants ---
+    readonly property int cardHeight: Math.round(170 * Theming.paddingMultiplier)
+    readonly property int healthCardHeight: Math.round(68 * Theming.paddingMultiplier)
 
     signal closeFinished
 
@@ -55,54 +57,14 @@ Item {
     }
 
     function estimateContentHeight() {
-        var sections = 1;
         var h = Theming.panelPadding * 2;
-        h += Math.round(20 * Theming.fontMultiplier) + Theming.spacingMd + 1;
-        if (MatusBatteryService.isPresent) {
-            h += Theming.iconCircleSize * 2.5;
-            sections++;
-        }
-        if (MatusPowerProfileService.available) {
-            h += Theming.rowHeightSlim;
-            if (!MatusBatteryService.isPresent)
-                h += Theming.fontSizeNormal + Theming.spacing;
-
-            sections++;
-        }
-        h += Theming.spacingMd * Math.max(0, sections - 1);
+        if (MatusBatteryService.isPresent)
+            h += root.cardHeight + Theming.spacingMd;
+        if (MatusBatteryService.healthSupported)
+            h += root.healthCardHeight + Theming.spacingMd;
+        if (MatusPowerProfileService.available)
+            h += Theming.rowHeightSlim + (MatusBatteryService.isPresent ? 0 : Theming.fontSizeLarger + Theming.spacingMd);
         return h;
-    }
-
-    // --- Entrance ---
-    // Reset the hero texts to their pre-entrance state — the warm loader
-    // keeps this popout alive between opens, so each open must restart cleanly
-    function resetEntrance() {
-        percentageAnim.reset();
-        timeAnim.reset();
-        statusAnim.reset();
-        healthAnim.reset();
-        profileAnim.reset();
-    }
-
-    function startEntrance() {
-        percentageAnim.start();
-        timeAnim.start();
-        statusAnim.start();
-        healthAnim.start();
-        profileAnim.start();
-    }
-
-    onIsOpenChanged: {
-        if (!isOpen)
-            return;
-        resetEntrance();
-        Qt.callLater(startEntrance);
-    }
-
-    // Safety net in case construction happens while already open
-    Component.onCompleted: {
-        if (isOpen)
-            Qt.callLater(startEntrance);
     }
 
     anchors.fill: parent
@@ -123,199 +85,91 @@ Item {
             root.closeFinished();
         }
 
-        Column {
+        ColumnLayout {
             id: contentInner
 
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.margins: Theming.panelPadding
-            spacing: Theming.spacingMd
+            spacing: Theming.spacing
             focus: true
 
-            // Battery gauge section
-            Column {
-                id: batterySection
+            // Battery hero card — duotone device card, percentage IS the band fill
+            PPC.BatteryHeroCard {
+                id: heroCard
 
-                // Dynamic color by battery state, shared by gauge + percentage
-                readonly property color iconColor: MatusBatteryService.status === "Discharging" && MatusBatteryService.percentage < 20 ? Theming.error : MatusBatteryService.isFull ? Theming.tertiary : Theming.primary
-
-                width: parent.width
-                spacing: Theming.spacingSm
                 visible: MatusBatteryService.isPresent
+                active: root.isOpen
+                Layout.fillWidth: true
+                Layout.preferredHeight: root.cardHeight
+            }
+            // Health pill — primary fill grows with the health percentage,
+            // starting halfway through the popout open (CC SliderRow gate)
+            PPC.HealthFillCard {
+                id: healthCard
 
-                RowLayout {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    spacing: Theming.spacingLg
+                visible: MatusBatteryService.healthSupported
+                active: overlay.contentSpatialProgress >= 0.5
+                Layout.fillWidth: true
+                Layout.preferredHeight: root.healthCardHeight
+            }
 
-                    WaveBatteryGauge {
-                        Layout.alignment: Qt.AlignVCenter
-                        percentage: MatusBatteryService.percentage
-                        isCharging: MatusBatteryService.isCharging
-                        gaugeColor: batterySection.iconColor
-                        active: root.isOpen
-                    }
+            // Active profile headline
+            MatusText {
+                id: profileTitle
 
-                    // Battery details rows: percentage + time left over
-                    // status + health, baseline-aligned pairs
-                    ColumnLayout {
-                        spacing: Theming.spacingSm
-                        Layout.alignment: Qt.AlignVCenter
+                visible: MatusPowerProfileService.available && !MatusBatteryService.isPresent
+                Layout.alignment: Qt.AlignHCenter
+                text: MatusPowerProfileService.activeProfile === "power-saver" ? "Power Saver" : MatusPowerProfileService.activeProfile === "performance" ? "Performance" : "Balanced"
+                size: Theming.fontSizeLarger
+                // wght 800 — same maximum-bold axes as the dashboard clock digits
+                axes: ({
+                        "wght": 800,
+                        "wdth": 100
+                    })
+                opacity: 0.0
+                scale: 0.9
 
-                        // Row 1: percentage + time left
-                        RowLayout {
-                            spacing: Theming.spacingLg
-
-                            MatusText {
-                                id: percentageText
-
-                                text: MatusBatteryService.percentage + "%"
-                                color: batterySection.iconColor
-                                size: Theming.fontSizeDisplay
-                                axes: ({
-                                        "wght": 900,
-                                        "wdth": 100
-                                    })
-
-                                PopAnim {
-                                    id: percentageAnim
-
-                                    target: percentageText
-                                    delayBase: 160
-                                }
-                            }
-
-                            MatusText {
-                                id: timeText
-
-                                visible: MatusBatteryService.timeRemaining === "Charged" || (MatusBatteryService.timeRemaining !== "--" && MatusBatteryService.timeRemaining !== "")
-                                text: MatusBatteryService.timeRemaining === "Charged" ? "Fully charged" : MatusBatteryService.timeRemaining + " left"
-                                color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
-                                size: Theming.fontSizeSmall
-                                Layout.alignment: Qt.AlignBaseline
-
-                                transform: Translate {
-                                    id: timeTranslate
-
-                                    x: Math.round(20 * Theming.fontMultiplier)
-                                }
-
-                                SlideAnim {
-                                    id: timeAnim
-
-                                    target: timeText
-                                    slide: timeTranslate
-                                    offset: Math.round(20 * Theming.fontMultiplier)
-                                    delayBase: 220
-                                }
-                            }
-                        }
-
-                        // Row 2: status + health
-                        RowLayout {
-                            spacing: Theming.spacingLg
-
-                            MatusText {
-                                id: statusText
-
-                                text: MatusBatteryService.status
-                                color: Theming.withAlpha(batterySection.iconColor, Theming.opacitySecondary)
-                                size: Theming.fontSizeSmall
-                                axes: ({
-                                        "wght": 900,
-                                        "wdth": 100
-                                    })
-
-                                PopAnim {
-                                    id: statusAnim
-
-                                    target: statusText
-                                    delayBase: 200
-                                }
-                            }
-
-                            MatusText {
-                                id: healthText
-
-                                visible: MatusBatteryService.healthSupported
-                                text: "Health: " + MatusBatteryService.healthPercentage + "%"
-                                color: Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
-                                size: Theming.fontSizeSmall
-                                Layout.alignment: Qt.AlignBaseline
-
-                                transform: Translate {
-                                    id: healthTranslate
-
-                                    x: Math.round(20 * Theming.fontMultiplier)
-                                    // Optical nudge — baseline pairing sits small text high
-                                    y: Math.round(1.5 * Theming.fontMultiplier)
-                                }
-
-                                SlideAnim {
-                                    id: healthAnim
-
-                                    target: healthText
-                                    slide: healthTranslate
-                                    offset: Math.round(20 * Theming.fontMultiplier)
-                                    delayBase: 320
-                                }
-                            }
-                        }
-                    }
+                RevealAnim {
+                    target: profileTitle
+                    trigger: root.isOpen
+                    fromScale: 0.9
+                    delayBase: 160
                 }
             }
 
-            // Divider between battery and profiles
-            MatusDivider {
-                visible: MatusBatteryService.isPresent && MatusPowerProfileService.available
-            }
+            // Profile picker, fades in
+            // last so the headline lands before the controls
+            MatusConnectedButton {
+                id: profilePicker
 
-            // Power profile selector section
-            Column {
-                width: parent.width
-                spacing: Theming.spacing
                 visible: MatusPowerProfileService.available
-
-                MatusText {
-                    id: profileTitle
-
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    visible: !MatusBatteryService.isPresent
-                    text: MatusPowerProfileService.activeProfile === "power-saver" ? "Power Saver" : MatusPowerProfileService.activeProfile === "performance" ? "Performance" : "Balanced"
-                    size: Theming.fontSizeLarger
-                    // wght 800 — same maximum-bold axes as the dashboard clock digits
-                    axes: ({
-                            "wght": 800,
-                            "wdth": 100
-                        })
-
-                    PopAnim {
-                        id: profileAnim
-
-                        target: profileTitle
-                        delayBase: 160
+                Layout.alignment: Qt.AlignHCenter
+                opacity: 0.0
+                mode: MatusBatteryService.isPresent ? MatusConnectedButton.Mode.TextAndIcon : MatusConnectedButton.Mode.IconOnly
+                model: [
+                    {
+                        "text": MatusBatteryService.isPresent ? "Saver" : "",
+                        "icon": "energy_savings_leaf"
+                    },
+                    {
+                        "text": MatusBatteryService.isPresent ? "Balanced" : "",
+                        "icon": "airwave"
+                    },
+                    {
+                        "text": MatusBatteryService.isPresent ? "Perf" : "",
+                        "icon": "rocket_launch"
                     }
-                }
+                ]
+                currentIndex: MatusPowerProfileService.activeProfile === "power-saver" ? 0 : MatusPowerProfileService.activeProfile === "performance" ? 2 : 1
+                onSelected: index => MatusPowerProfileService.setProfile(["power-saver", "balanced", "performance"][index])
 
-                MatusConnectedButton {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    mode: MatusBatteryService.isPresent ? MatusConnectedButton.Mode.TextAndIcon : MatusConnectedButton.Mode.IconOnly
-                    model: [
-                        {
-                            "text": MatusBatteryService.isPresent ? "Saver" : "",
-                            "icon": "energy_savings_leaf"
-                        },
-                        {
-                            "text": MatusBatteryService.isPresent ? "Balanced" : "",
-                            "icon": "airwave"
-                        },
-                        {
-                            "text": MatusBatteryService.isPresent ? "Perf" : "",
-                            "icon": "rocket_launch"
-                        }
-                    ]
-                    currentIndex: MatusPowerProfileService.activeProfile === "power-saver" ? 0 : MatusPowerProfileService.activeProfile === "performance" ? 2 : 1
-                    onSelected: index => MatusPowerProfileService.setProfile(["power-saver", "balanced", "performance"][index])
+                RevealAnim {
+                    target: profilePicker
+                    trigger: root.isOpen
+                    fromScale: 0.9
+                    delayBase: 240
                 }
             }
         }

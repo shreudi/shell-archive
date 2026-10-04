@@ -107,11 +107,55 @@ HubPageBase {
         id: visualiserRow
 
         first: false
-        last: true
+        last: false
         iconName: "graphic_eq"
         title: "Visualiser Settings"
         subtitle: "Configure bar audio visualiser pill width"
         onClicked: root.hubState.openSubPage(8)
+    }
+
+    HubNavRow {
+        id: mediaPlayerRow
+
+        first: false
+        last: false
+        iconName: "music_note"
+        title: "Media Player Settings"
+        subtitle: "Configure media player progress ring style"
+        onClicked: root.hubState.openSubPage(12)
+    }
+
+    HubNavRow {
+        id: powerProfileRow
+
+        first: false
+        last: false
+        iconName: "battery_charging_full"
+        title: "Power Profile Settings"
+        subtitle: "Configure widget style and battery/profile indicator display"
+        onClicked: root.hubState.openSubPage(13)
+    }
+
+    HubNavRow {
+        id: powerMenuRow
+
+        first: false
+        last: false
+        iconName: "power_settings_new"
+        title: "Power Menu Settings"
+        subtitle: "Configure the bar power toggle look style"
+        onClicked: root.hubState.openSubPage(11)
+    }
+
+    HubNavRow {
+        id: controlCenterRow
+
+        first: false
+        last: true
+        iconName: "tune"
+        title: "Control Center Settings"
+        subtitle: "Configure the bar control center toggle look style"
+        onClicked: root.hubState.openSubPage(14)
     }
 
     // Drawer Section

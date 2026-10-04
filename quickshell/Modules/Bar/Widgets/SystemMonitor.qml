@@ -18,11 +18,6 @@ MatusBarPillWidget {
     readonly property bool tempWarning: MatusResourceService.cpuTemp >= MatusConfig.bar.widgets.monitors.tempWarningThreshold
     readonly property bool gpuWarning: MatusGpuService.gpuUsage >= MatusConfig.bar.widgets.monitors.gpuWarningThreshold
     readonly property bool gpuTempWarning: MatusGpuService.gpuTemp >= MatusConfig.bar.widgets.monitors.gpuTempWarningThreshold
-    readonly property color cpuAccent: cpuWarning ? Theming.error : Theming.primary
-    readonly property color memoryAccent: memoryWarning ? Theming.error : Theming.surfaceOn
-    readonly property color tempAccent: tempWarning ? Theming.error : Theming.primary
-    readonly property color gpuAccent: gpuWarning ? Theming.error : Theming.surfaceOn
-    readonly property color gpuTempAccent: gpuTempWarning ? Theming.error : Theming.primary
 
     // Content breathing room — the slot pill is painted by the group chrome
     padH: Math.round(4 * Theming.paddingMultiplier)
@@ -34,7 +29,7 @@ MatusBarPillWidget {
         shown: MatusConfig.bar.widgets.monitors.showCpu
         value: MatusResourceService.cpuUsage / 100
         iconName: "memory"
-        accent: root.cpuAccent
+        warning: root.cpuWarning
     }
 
     MonitorSlot {
@@ -42,7 +37,7 @@ MatusBarPillWidget {
         shown: MatusConfig.bar.widgets.monitors.showMemory
         value: MatusResourceService.memUsage / 100
         iconName: "memory_alt"
-        accent: root.memoryAccent
+        warning: root.memoryWarning
     }
 
     MonitorSlot {
@@ -50,7 +45,7 @@ MatusBarPillWidget {
         shown: MatusConfig.bar.widgets.monitors.showTemp
         value: MatusResourceService.cpuTemp / 100
         iconName: "thermostat"
-        accent: root.tempAccent
+        warning: root.tempWarning
         labelSuffix: "°"
     }
 
@@ -59,7 +54,7 @@ MatusBarPillWidget {
         shown: MatusConfig.bar.widgets.monitors.showGpu
         value: MatusGpuService.gpuUsage / 100
         iconName: "developer_board"
-        accent: root.gpuAccent
+        warning: root.gpuWarning
     }
 
     MonitorSlot {
@@ -67,7 +62,7 @@ MatusBarPillWidget {
         shown: MatusConfig.bar.widgets.monitors.showGpuTemp
         value: MatusGpuService.gpuTemp / 100
         iconName: "device_thermostat"
-        accent: root.gpuTempAccent
+        warning: root.gpuTempWarning
         labelSuffix: "°"
     }
 
@@ -80,8 +75,11 @@ MatusBarPillWidget {
         property bool shown: true
         property real value: 0
         property string iconName: ""
-        property color accent: Theming.primary
+        property bool warning: false
         property string labelSuffix: "%"
+
+        // Unified palette: ring carries the accent, icon/label stay neutral.
+        readonly property color accent: warning ? Theming.error : Theming.primary
 
         // --- Local State ---
         property real sweep: 0
@@ -119,15 +117,14 @@ MatusBarPillWidget {
 
         Loader {
             active: slot.shown
-            sourceComponent: MatusConfig.bar.widgets.monitors.ringStyle === "outline" ? outlineComp : filledComp
+            sourceComponent: MatusConfig.bar.widgets.monitors.style === "outline" ? outlineComp : filledComp
         }
 
         MatusSwapText {
             visible: MatusConfig.bar.widgets.monitors.showValue
             text: Math.round(slot.value * 100) + slot.labelSuffix
-            color: slot.accent
+            color: Theming.surfaceOn
             size: Theming.fontSizeNormal
-            weight: MatusText.Weight.Medium
         }
 
         // Hover replay delay, first ring trigger
@@ -185,7 +182,8 @@ MatusBarPillWidget {
         property color accent: Theming.primary
 
         // --- Geometry ---
-        readonly property real ringSize: Math.round(Theming.iconCircleSize * 0.82)
+        // Even size — integral center keeps the glyph raster off half-pixel boundaries
+        readonly property real ringSize: 2 * Math.round(Theming.iconCircleSize * 0.82 / 2)
         readonly property real lineWidth: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
         readonly property real arcRadius: ringSize / 2 - lineWidth / 2 - 0.5
         readonly property real center: ringSize / 2
@@ -236,7 +234,7 @@ MatusBarPillWidget {
         MatusIcon {
             text: ring.iconName
             fill: ring.hovered ? 1 : 0
-            color: ring.accent
+            color: Theming.surfaceOn
             font.pixelSize: Theming.fontSizeLarge
             anchors.centerIn: parent
             anchors.horizontalCenterOffset: ring.iconHOffset
@@ -264,7 +262,8 @@ MatusBarPillWidget {
         property color accent: Theming.primary
 
         // --- Geometry ---
-        readonly property real ringSize: Math.round(Theming.iconCircleSize * 0.82) // match matus bar icon widget size
+        // Even size — integral center keeps the glyph raster off half-pixel boundaries (matches matus bar icon widget size)
+        readonly property real ringSize: 2 * Math.round(Theming.iconCircleSize * 0.82 / 2)
         readonly property real lineWidth: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
         readonly property real arcRadius: ringSize / 2 - lineWidth / 2 - 0.5
         readonly property real center: ringSize / 2
@@ -318,7 +317,7 @@ MatusBarPillWidget {
         MatusIcon {
             text: outline.iconName
             fill: outline.hovered ? 1 : 0
-            color: outline.accent
+            color: Theming.surfaceOn
             font.pixelSize: Theming.fontSizeLarge
             anchors.centerIn: parent
             anchors.horizontalCenterOffset: outline.iconHOffset

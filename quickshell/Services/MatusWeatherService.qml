@@ -142,7 +142,7 @@ Item {
     // --- Public Functions ---
     function fetchWeather() {
         root.loading = true;
-        var loc = MatusConfig.services.weather.location.trim();
+        var loc = MatusConfig.bar.widgets.weather.location.trim();
         root.lastFetchedLocation = loc;
         MatusDaemonService.send("fetch_weather", {
             "location": loc,
@@ -155,7 +155,7 @@ Item {
             MatusLogger.warn("Wx", "Test mode active — weather data is fake");
         if (MatusDaemonService.isConnected)
             MatusDaemonService.send("get_weather", {
-                "location": MatusConfig.services.weather.location.trim()
+                "location": MatusConfig.bar.widgets.weather.location.trim()
             });
     }
 
@@ -195,7 +195,7 @@ Item {
         function onIsConnectedChanged() {
             if (MatusDaemonService.isConnected)
                 MatusDaemonService.send("get_weather", {
-                    "location": MatusConfig.services.weather.location.trim()
+                    "location": MatusConfig.bar.widgets.weather.location.trim()
                 });
         }
 
@@ -204,13 +204,13 @@ Item {
 
     Connections {
         function onLocationChanged() {
-            var loc = MatusConfig.services.weather.location.trim();
+            var loc = MatusConfig.bar.widgets.weather.location.trim();
             if (loc !== root.lastFetchedLocation) {
                 MatusLogger.log("Wx", "Location config changed to: " + (loc || "(auto)"));
                 root.fetchWeather();
             }
         }
 
-        target: MatusConfig.services.weather
+        target: MatusConfig.bar.widgets.weather
     }
 }

@@ -3,18 +3,23 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Services
 import qs.Components.Animations
+import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Bar.Components
 
-// Status bar widget: network/bluetooth/audio icons on the left, active
-// quick-action indicators (recording / Night Light / Keep Awake / DND) housed
-// in an expressive segmented chip on the right.
-MatusBarPillWidget {
+// Control Center toggle with two looks simple and material
+Item {
     id: root
 
+    // --- Look  ---
+    readonly property bool materialLook: MatusConfig.bar.widgets.controlCenter.style === "material"
+    readonly property bool selfChrome: root.materialLook
+    property string groupStyle: MatusConfig.bar.groupStyle
+    property color groupColor: Theming.barGroupColor
+    property real slotStartRadius: width / 2
+    property real slotEndRadius: width / 2
+
     // --- Icon State ---
-    // Wifi uses signal-strength bars when connected (network_wifi + network_wifi_N_bar
-    // glyph family), so a link reads differently from plain "on".
     readonly property string wifiIcon: {
         if (MatusNetworkService.wifiConnected) {
             const pct = MatusNetworkService.wifiSignalStrength;
@@ -37,127 +42,93 @@ MatusBarPillWidget {
     }
     readonly property string bluetoothIcon: MatusBluetoothService.connected ? "bluetooth_connected" : MatusBluetoothService.btEnabled ? "bluetooth" : "bluetooth_disabled"
 
-    // --- Layout & Geometry ---
-    readonly property color recordRed: "#e53935"
-    readonly property color recordWhite: "#ffffff"
-    readonly property int actionGap: Math.round(6 * Theming.spacingMultiplier)
+    // --- Local State ---
+    // The CC popout publishes itself as activeOverlay while open (BarPopout.open);
+    // toggleWidgetId identifies it among all popouts.
+    readonly property bool ccOpen: {
+        const overlay = MatusOverlays.activeOverlay;
+        return overlay !== null && overlay.isPopout === true && overlay.toggleWidgetId === "controlCenterToggle";
+    }
+    readonly property bool hasQuickActions: MatusNightLightService.nightLightEnabled || MatusIdleService.idleInhibited || MatusNotificationService.dndEnabled
     readonly property bool isRecording: MatusRecorderService.isRecording
-    readonly property bool hasActiveActions: isRecording || MatusNightLightService.nightLightEnabled || MatusIdleService.idleInhibited || MatusNotificationService.dndEnabled
+    readonly property bool hasActiveActions: isRecording || hasQuickActions
 
-    spacing: root.hasActiveActions ? root.actionGap : 0
-    onClicked: MatusOverlays.toggleControlCenter()
-
-    // Status icons — network, bluetooth, audio
-    RowLayout {
-        id: statusRow
-
-        Layout.alignment: Qt.AlignVCenter
-        spacing: Math.round(8 * Theming.spacingMultiplier)
-
-        // Network status
-        MatusIcon {
-            Layout.alignment: Qt.AlignVCenter
-            font.pixelSize: Theming.iconSizeMd
-            text: root.wifiIcon
-            color: (MatusNetworkService.wifiConnected || MatusNetworkService.ethernetConnected) ? Theming.primary : Theming.outline
-
-            Behavior on color {
-                MatusBarColorAnimation {}
-            }
-        }
-
-        // Bluetooth status
-        MatusIcon {
-            Layout.alignment: Qt.AlignVCenter
-            font.pixelSize: Theming.iconSizeMd
-            text: root.bluetoothIcon
-            color: MatusBluetoothService.btEnabled ? Theming.primary : Theming.outline
-
-            Behavior on color {
-                MatusBarColorAnimation {}
-            }
-        }
-
-        // Audio status
-        MatusIcon {
-            Layout.alignment: Qt.AlignVCenter
-            font.pixelSize: Theming.iconSizeMd
-            text: MatusAudioService.outputMuted || MatusAudioService.outputVolume === 0 ? "volume_off" : "volume_up"
-            color: (MatusAudioService.outputMuted || MatusAudioService.outputVolume === 0) ? Theming.outline : Theming.primary
-
-            Behavior on color {
-                MatusBarColorAnimation {}
-            }
+    // material open flip
+    onCcOpenChanged: {
+        if (root.materialLook) {
+            if (ccOpen)
+                dashSlide.restart();
+            else
+                dashBorder.dashOffset = 0;
         }
     }
 
-    // Active recording chip — high-visibility alert container with pulsing dot
-    Rectangle {
-        id: recordingChip
+    implicitWidth: materialView.visible ? materialView.width : simplePill.implicitWidth
+    implicitHeight: materialView.visible ? materialView.height : simplePill.implicitHeight
+    width: implicitWidth
+    height: implicitHeight
 
-        visible: root.isRecording
-        Layout.alignment: Qt.AlignVCenter
-        implicitWidth: recordingRow.implicitWidth + Math.round(12 * Theming.paddingMultiplier)
-        implicitHeight: Math.round(24 * Theming.paddingMultiplier)
-        radius: Theming.radiusPill
-        color: Theming.withAlpha(root.recordRed, 0.16)
+    // Simple look
+    MatusBarPillWidget {
+        id: simplePill
+
+        readonly property int actionGap: Math.round(6 * Theming.spacingMultiplier)
+
+        visible: !root.materialLook
+        enabled: visible
+        slotStartRadius: root.slotStartRadius
+        slotEndRadius: root.slotEndRadius
+        spacing: root.hasActiveActions ? actionGap : 0
+        onClicked: MatusOverlays.toggleControlCenter()
 
         RowLayout {
-            id: recordingRow
+            id: statusRow
 
-            anchors.centerIn: parent
-            spacing: Math.round(4 * Theming.spacingMultiplier)
+            Layout.alignment: Qt.AlignVCenter
+            spacing: Math.round(8 * Theming.spacingMultiplier)
 
+            // Network status
             MatusIcon {
                 Layout.alignment: Qt.AlignVCenter
-                font.pixelSize: Theming.iconSizeSm
-                text: MatusRecorderService.isPaused ? "pause" : "radio_button_checked"
-                color: root.recordRed
-
-                SequentialAnimation on opacity {
-                    running: root.isRecording && !MatusRecorderService.isPaused
-                    loops: Animation.Infinite
-
-                    NumberAnimation {
-                        to: Theming.opacityDisabled
-                        duration: MatusMotion.durationLong2
-                        easing.type: Easing.InOutQuad
-                    }
-
-                    NumberAnimation {
-                        to: 1.0
-                        duration: MatusMotion.durationLong2
-                        easing.type: Easing.InOutQuad
-                    }
-                }
+                font.pixelSize: Theming.iconSizeMd
+                text: root.wifiIcon
+                color: Theming.surfaceOn
             }
 
-            MatusText {
+            // Bluetooth status
+            MatusIcon {
                 Layout.alignment: Qt.AlignVCenter
-                text: MatusRecorderService.formattedElapsed
-                family: Theming.fontFamilyMono
-                size: Theming.fontSizeSmall
-                weight: MatusText.Weight.DemiBold
-                color: root.recordWhite
+                font.pixelSize: Theming.iconSizeMd
+                text: root.bluetoothIcon
+                color: Theming.surfaceOn
+            }
+
+            // Audio status
+            MatusIcon {
+                Layout.alignment: Qt.AlignVCenter
+                font.pixelSize: Theming.iconSizeMd
+                text: MatusAudioService.outputMuted || MatusAudioService.outputVolume === 0 ? "volume_off" : "volume_up"
+                color: Theming.surfaceOn
             }
         }
-    }
 
-    // Active quick-action chip — tonal container grouping active system toggles
-    Rectangle {
-        id: quickActionsChip
+        // Dot spacer between status icons and active quick-action icons
+        MatusText {
+            visible: quickActionsRow.visible
+            text: "•"
+            size: Theming.fontSizeSmall
+            weight: MatusText.Weight.Bold
+            color: Theming.surfaceOn
+        }
 
-        visible: !root.isRecording && root.hasActiveActions
-        Layout.alignment: Qt.AlignVCenter
-        implicitWidth: quickActionsRow.implicitWidth + Math.round(12 * Theming.paddingMultiplier)
-        implicitHeight: Math.round(24 * Theming.paddingMultiplier)
-        radius: Theming.radiusPill
-        color: Theming.withAlpha(Theming.primary, 0.14)
+        RecordingChip {}
 
+        // Active quick-action icons (primary)
         RowLayout {
             id: quickActionsRow
 
-            anchors.centerIn: parent
+            visible: !root.isRecording && root.hasQuickActions
+            Layout.alignment: Qt.AlignVCenter
             spacing: Math.round(6 * Theming.spacingMultiplier)
 
             // Night Light indicator
@@ -167,10 +138,6 @@ MatusBarPillWidget {
                 font.pixelSize: Theming.iconSizeSm
                 text: "bedtime"
                 color: Theming.primary
-
-                Behavior on color {
-                    MatusBarColorAnimation {}
-                }
             }
 
             // Keep Awake indicator
@@ -180,10 +147,6 @@ MatusBarPillWidget {
                 font.pixelSize: Theming.iconSizeSm
                 text: "coffee"
                 color: Theming.primary
-
-                Behavior on color {
-                    MatusBarColorAnimation {}
-                }
             }
 
             // DND indicator
@@ -193,9 +156,254 @@ MatusBarPillWidget {
                 font.pixelSize: Theming.iconSizeSm
                 text: "notifications_paused"
                 color: Theming.primary
+            }
+        }
+    }
+
+    // Material look
+    Item {
+        id: materialView
+
+        readonly property int padH: Math.round(10 * Theming.paddingMultiplier)
+        readonly property int glyphGap: Math.round(6 * Theming.spacingMultiplier)
+        readonly property int plateSize: Math.round(25 * Theming.paddingMultiplier)
+        readonly property var plateShapes: [MaterialShape.Shape.Circle, MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.Cookie7Sided, MaterialShape.Shape.Cookie9Sided, MaterialShape.Shape.Cookie12Sided, MaterialShape.Shape.Clover8Leaf, MaterialShape.Shape.Flower, MaterialShape.Shape.Sunny, MaterialShape.Shape.SoftBurst, MaterialShape.Shape.SoftBoom]
+
+        // Closed: inverted plate
+        readonly property color plateTint: Theming.primary
+        readonly property color glyphTint: Theming.primaryOn
+        readonly property color openPlateTint: Theming.resolveBarGroupColor("surfaceContainerHighest")
+        readonly property color openGlyphTint: Theming.surfaceOn
+
+        visible: root.materialLook
+        enabled: visible
+        width: materialRow.implicitWidth + padH * 2 - glyphGap
+        height: Theming.barPillHeight
+
+        // Slot chrome tonal fill closed, invisible fill open (the dashed
+        // outline takes over)
+        MatusBarChrome {
+            id: chrome
+
+            anchors.fill: parent
+            bgColor: root.ccOpen ? "transparent" : root.groupColor
+            hovered: ma.containsMouse && root.groupStyle === "none"
+            radius: Theming.radiusPill
+            topLeftRadius: root.slotStartRadius
+            bottomLeftRadius: root.slotStartRadius
+            topRightRadius: root.slotEndRadius
+            bottomRightRadius: root.slotEndRadius
+
+            Behavior on bgColor {
+                MatusBarColorAnimation {}
+            }
+        }
+
+        // Dashed open-state outline
+        Canvas {
+            id: dashBorder
+
+            readonly property real borderWidth: Math.round(1.5 * Theming.paddingMultiplier)
+            readonly property real dashLength: Math.round(6 * Theming.spacingMultiplier)
+            readonly property real gapLength: Math.round(4 * Theming.spacingMultiplier)
+            readonly property color lineColor: Theming.primaryContainer
+            property real dashOffset: 0
+
+            anchors.fill: parent
+            visible: root.ccOpen
+            onWidthChanged: requestPaint()
+            onHeightChanged: requestPaint()
+            onDashOffsetChanged: requestPaint()
+            onLineColorChanged: requestPaint()
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.clearRect(0, 0, width, height);
+                const bw = dashBorder.borderWidth;
+                const rStart = Math.min(root.slotStartRadius, (height - bw * 2) / 2);
+                const rEnd = Math.min(root.slotEndRadius, (height - bw * 2) / 2);
+
+                ctx.beginPath();
+                ctx.moveTo(bw + rStart, bw);
+                ctx.lineTo(width - bw - rEnd, bw);
+                ctx.arcTo(width - bw, bw, width - bw, bw + rEnd, rEnd);
+                ctx.lineTo(width - bw, height - bw - rEnd);
+                ctx.arcTo(width - bw, height - bw, width - bw - rEnd, height - bw, rEnd);
+                ctx.lineTo(bw + rStart, height - bw);
+                ctx.arcTo(bw, height - bw, bw, height - bw - rStart, rStart);
+                ctx.lineTo(bw, bw + rStart);
+                ctx.arcTo(bw, bw, bw + rStart, bw, rStart);
+                ctx.closePath();
+                ctx.strokeStyle = dashBorder.lineColor;
+                ctx.lineWidth = bw;
+                ctx.setLineDash([dashBorder.dashLength, dashBorder.gapLength]);
+                ctx.lineDashOffset = dashBorder.dashOffset;
+                ctx.stroke();
+            }
+        }
+
+        // Dash slide
+        MatusAnim {
+            id: dashSlide
+
+            target: dashBorder
+            property: "dashOffset"
+            from: 0
+            to: (dashBorder.dashLength + dashBorder.gapLength) * 2
+            type: MatusAnim.SlowSpatial
+        }
+
+        MouseArea {
+            id: ma
+
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onPressed: function (mouse) {
+                chrome.triggerRipple(mouse.x, mouse.y);
+            }
+            onClicked: MatusOverlays.toggleControlCenter()
+        }
+
+        // Indicator row —
+        Row {
+            id: materialRow
+
+            x: materialView.padH
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 0
+
+            ExpressiveGlyph {
+                glyph: root.wifiIcon
+            }
+
+            ExpressiveGlyph {
+                glyph: root.bluetoothIcon
+            }
+
+            ExpressiveGlyph {
+                glyph: MatusAudioService.outputMuted || MatusAudioService.outputVolume === 0 ? "volume_off" : "volume_up"
+            }
+
+            // Recording alert
+            Item {
+                id: recordingSlot
+
+                width: root.isRecording ? recordingChip.implicitWidth + materialView.glyphGap : 0
+                height: Theming.barPillHeight
+                visible: width > 0
+
+                Behavior on width {
+                    MatusAnim {
+                        type: MatusAnim.Standard
+                    }
+                }
+
+                RecordingChip {
+                    id: recordingChip
+
+                    anchors.verticalCenter: parent.verticalCenter
+                    // Survive the exit fade instead of self-hiding instantly
+                    visible: root.isRecording || opacity > 0
+                    scale: root.isRecording ? 1 : 0.68
+                    opacity: root.isRecording ? 1 : 0
+
+                    Behavior on scale {
+                        MatusAnim {
+                            type: MatusAnim.FastSpatial
+                        }
+                    }
+
+                    Behavior on opacity {
+                        MatusAnim {
+                            type: MatusAnim.FastEffects
+                        }
+                    }
+                }
+            }
+
+            // Night Light indicator
+            ExpressiveGlyph {
+                revealed: !root.isRecording && MatusNightLightService.nightLightEnabled
+                glyph: "bedtime"
+            }
+
+            // Keep Awake indicator
+            ExpressiveGlyph {
+                revealed: !root.isRecording && MatusIdleService.idleInhibited
+                glyph: "coffee"
+            }
+
+            // DND indicator
+            ExpressiveGlyph {
+                revealed: !root.isRecording && MatusNotificationService.dndEnabled
+                glyph: "notifications_paused"
+            }
+        }
+    }
+
+    // Status icon riding a random M3 cookie plate with the two-stage reveal:
+    // the slot width morphs first, the plate+glyph pop in with overshoot.
+    component ExpressiveGlyph: Item {
+        id: glyphSlot
+
+        // --- Public API ---
+        property bool revealed: true
+        property string glyph
+
+        width: revealed ? materialView.plateSize + materialView.glyphGap : 0
+        height: Theming.barPillHeight
+        visible: width > 0
+
+        Behavior on width {
+            MatusAnim {
+                type: MatusAnim.Standard
+            }
+        }
+
+        Item {
+            id: content
+
+            width: materialView.plateSize
+            height: width
+            anchors.verticalCenter: parent.verticalCenter
+            scale: glyphSlot.revealed ? 1 : 0.68
+            opacity: glyphSlot.revealed ? 1 : 0
+
+            Behavior on scale {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
+            }
+
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+
+            // Cookie plate — shape randomized once at creation (ii behavior)
+            MaterialShape {
+                anchors.fill: parent
+                color: root.ccOpen ? materialView.openPlateTint : materialView.plateTint
+                Component.onCompleted: shape = materialView.plateShapes[Math.floor(Math.random() * materialView.plateShapes.length)]
 
                 Behavior on color {
-                    MatusBarColorAnimation {}
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
+            }
+
+            MatusIcon {
+                anchors.centerIn: parent
+                text: glyphSlot.glyph
+                font.pixelSize: Math.round(18 * Theming.fontMultiplier)
+                color: root.ccOpen ? materialView.openGlyphTint : materialView.glyphTint
+
+                Behavior on color {
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
+                    }
                 }
             }
         }

@@ -17,16 +17,16 @@ HubPageBase {
         subtitle: "Leave empty to auto-detect, or enter a city name"
         active: isModified
         inputWidth: 140
-        inputText: MatusConfig.services.weather.location
+        inputText: MatusConfig.bar.widgets.weather.location
         commitOnFocusLoss: true
-        isModified: MatusConfig.services.weather.location !== ""
+        isModified: MatusConfig.bar.widgets.weather.location !== ""
         onTextSubmitted: function (text) {
-            MatusConfig.services.weather.location = text;
+            MatusConfig.bar.widgets.weather.location = text;
             MatusWeatherService.fetchWeather();
-            MatusLogger.log("Set", "Weather location: " + MatusConfig.services.weather.location);
+            MatusLogger.log("Set", "Weather location: " + MatusConfig.bar.widgets.weather.location);
         }
         onResetClicked: {
-            MatusConfig.services.weather.location = "";
+            MatusConfig.bar.widgets.weather.location = "";
             MatusWeatherService.fetchWeather();
             MatusLogger.log("Set", "Reset weather location");
         }
@@ -38,17 +38,17 @@ HubPageBase {
         interactive: false
         iconName: "style"
         title: "Style"
-        active: MatusConfig.services.weather.style !== "material"
-        subtitle: MatusConfig.services.weather.style === "text" ? "Plain glyph • temperature, clock text styling" : "Primary icon pill + temperature"
+        active: MatusConfig.bar.widgets.weather.style !== "material"
+        subtitle: MatusConfig.bar.widgets.weather.style === "text" ? "Plain glyph • temperature, clock text styling" : "Primary icon pill + temperature"
 
         rightChildren: [
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
                 model: ["Material", "Text"]
-                currentIndex: MatusConfig.services.weather.style === "text" ? 1 : 0
+                currentIndex: MatusConfig.bar.widgets.weather.style === "text" ? 1 : 0
                 onSelected: function (index) {
                     const style = index === 1 ? "text" : "material";
-                    MatusConfig.services.weather.style = style;
+                    MatusConfig.bar.widgets.weather.style = style;
                     MatusLogger.log("Set", "Weather style: " + style);
                 }
             }
@@ -62,16 +62,16 @@ HubPageBase {
         iconName: "swap_horiz"
         title: "Icon side"
         active: true
-        subtitle: MatusConfig.services.weather.iconSide === "right" ? "Icon on the right of the temperature" : "Icon on the left of the temperature"
+        subtitle: MatusConfig.bar.widgets.weather.iconSide === "right" ? "Icon on the right of the temperature" : "Icon on the left of the temperature"
 
         rightChildren: [
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
                 model: ["Left", "Right"]
-                currentIndex: MatusConfig.services.weather.iconSide === "right" ? 1 : 0
+                currentIndex: MatusConfig.bar.widgets.weather.iconSide === "right" ? 1 : 0
                 onSelected: function (index) {
                     const side = index === 1 ? "right" : "left";
-                    MatusConfig.services.weather.iconSide = side;
+                    MatusConfig.bar.widgets.weather.iconSide = side;
                     MatusLogger.log("Set", "Weather icon side: " + side);
                 }
             }

@@ -19,19 +19,19 @@ HubPageBase {
         last: false
         interactive: false
         iconName: "palette"
-        title: "Ring style"
+        title: "Style"
         active: true
-        subtitle: MatusConfig.bar.widgets.monitors.ringStyle === "filled" ? "Solid disc with a pie-slice fill" : "Gapped progress arcs with round caps"
+        subtitle: MatusConfig.bar.widgets.monitors.style === "filled" ? "Solid disc with a pie-slice fill" : "Gapped progress arcs with round caps"
 
         rightChildren: [
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
                 model: ["Filled", "Outline"]
-                currentIndex: MatusConfig.bar.widgets.monitors.ringStyle === "outline" ? 1 : 0
+                currentIndex: MatusConfig.bar.widgets.monitors.style === "outline" ? 1 : 0
                 onSelected: function (index) {
                     const style = index === 0 ? "filled" : "outline";
-                    MatusConfig.bar.widgets.monitors.ringStyle = style;
-                    MatusLogger.log("Set", "Monitor ring style: " + style);
+                    MatusConfig.bar.widgets.monitors.style = style;
+                    MatusLogger.log("Set", "Monitor style: " + style);
                 }
             }
         ]

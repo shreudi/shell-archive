@@ -158,13 +158,18 @@ Item {
                 property var middleLayout: ["audioVisualiser", "clock", "weather", "audioVisualiser"]
                 property var rightLayout: ["systemTray", "settingsToggle", "systemMonitor", "controlCenterToggle", "powerProfileToggle", "notificationToggle"]
 
-                // Structured per-widget config map; Hub writes only these.
                 property JsonObject widgets: JsonObject {
                     property JsonObject clock: JsonObject {
                         property string format: "hh:mm"
                         property bool showDate: true
                         property string style: "material"
                         property string pillSide: "left"
+                    }
+
+                    property JsonObject weather: JsonObject {
+                        property string location: ""
+                        property string iconSide: "right"
+                        property string style: "material"
                     }
 
                     property JsonObject monitors: JsonObject {
@@ -175,12 +180,16 @@ Item {
                         property bool showGpuTemp: true
                         property int gpuSelection: 0
                         property bool showValue: false
-                        property string ringStyle: "outline"
+                        property string style: "outline"
                         property int cpuWarningThreshold: 90
                         property int memoryWarningThreshold: 95
                         property int tempWarningThreshold: 80
                         property int gpuWarningThreshold: 90
                         property int gpuTempWarningThreshold: 80
+                    }
+
+                    property JsonObject mediaPlayer: JsonObject {
+                        property string style: "outline"
                     }
 
                     property JsonObject tray: JsonObject {
@@ -198,12 +207,36 @@ Item {
                         property string showMode: "both"
                         property string alignment: "left"
                     }
+
+                    property JsonObject powerProfile: JsonObject {
+                        property string style: "material"
+                        property bool batteryOnly: false
+                        property bool showPercentage: true
+                    }
+
+                    property JsonObject controlCenter: JsonObject {
+                        property string style: "simple"
+                    }
+
+                    property JsonObject workspaces: JsonObject {
+                        property int minCount: 3
+                        property string style: "material"
+                        property int activeOpacity: 100
+                        property var numberMap: []
+                    }
+
+                    property JsonObject osIcon: JsonObject {
+                        property string mode: "auto"
+                        property string path: ""
+                        property bool tint: false
+                        property string style: "simple"
+                    }
+
+                    property JsonObject powerMenu: JsonObject {
+                        property string style: "simple"
+                    }
                 }
 
-                // Island add-on widgets: each merges into the island's rest/expanded
-                // faces and can be opted out — falling back to its standalone surface
-                // (OSD window, power modal, polkit dialog) or silence (workspace flash).
-                // Media, weather+clock, and the dashboard are internal faces — always on.
                 property JsonObject island: JsonObject {
                     property bool osd: true
                     property bool power: true
@@ -233,7 +266,6 @@ Item {
                 property string mode: "float"
                 property int floatBottomMargin: 16
                 property int floatRadius: 20
-                // Hover preview: "connected" merges into the dock top edge; "float" is a detached rounded card
                 property string previewMode: "float"
 
                 // Clamp hand-edited values to the Hub stepper ranges with logging if out of range
@@ -272,8 +304,6 @@ Item {
                 property bool shadowsEnabled: true
                 property bool bezelMode: false
                 property bool notifFullscreenPopups: false
-                // Notification popup screen corner: "top-left" | "top-right" | "bottom-left" | "bottom-right"
-                // (bottom-left moves the snip preview thumbnail to the bottom-right to avoid overlap)
                 property string notifPosition: "bottom-right"
                 property bool osdFullscreenPopups: true
                 property bool showCriticalAlways: true
@@ -283,11 +313,6 @@ Item {
                 property real baseTransparency: 1.0
                 property real layerTransparency: 1.0
                 property string popoutMode: "connected"
-                property int wsMinCount: 3
-                property string wsStyle: "material"
-                property string osIconMode: "auto"
-                property string osIconPath: ""
-                property bool osIconTint: false
             }
 
             property JsonObject animation: JsonObject {
@@ -322,7 +347,6 @@ Item {
                 property string color: "primary"
                 property int rounding: 6
                 property int spacing: 4
-                // Bar visualiser click action: none | mediaPlayer | dashboard
                 property string clickAction: "none"
             }
 
@@ -433,12 +457,6 @@ Item {
                     property string quality: "very_high"
                     property int bitrate: 0
                     property string tune: "quality"
-                }
-
-                property JsonObject weather: JsonObject {
-                    property string location: ""
-                    property string iconSide: "right"
-                    property string style: "material"
                 }
 
                 property JsonObject sound: JsonObject {

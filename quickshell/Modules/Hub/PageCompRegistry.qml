@@ -120,6 +120,26 @@ Singleton {
                 Component {
                     ActiveWindowSettings {}
                 }
+
+                // id: 11
+                Component {
+                    PowerMenuSettings {}
+                }
+
+                // id: 12
+                Component {
+                    MediaPlayerSettings {}
+                }
+
+                // id: 13
+                Component {
+                    PowerProfileSettings {}
+                }
+
+                // id: 14
+                Component {
+                    ControlCenterSettings {}
+                }
             }
         },
         // 5 — Services

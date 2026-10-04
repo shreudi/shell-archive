@@ -162,8 +162,16 @@ Item {
             active: section.centerPinned
             source: section.centerPinned && section.bar && section.visibleLayout.length > section.midIndex ? section.bar.getWidgetUrl(section.visibleLayout[section.midIndex]) : ""
             onLoaded: {
-                middleGroup.selfChrome = item && ("selfChrome" in item) ? item.selfChrome : false;
-                middleGroup.noChrome = item && ("noChrome" in item) ? item.noChrome : false;
+                if (item && ("selfChrome" in item))
+                    middleGroup.selfChrome = Qt.binding(() => item.selfChrome);
+                else
+                    middleGroup.selfChrome = false;
+                if (item && ("noChrome" in item))
+                    middleGroup.noChrome = Qt.binding(() => item.noChrome);
+                else
+                    middleGroup.noChrome = false;
+                if (item && ("groupColor" in item))
+                    item.groupColor = Qt.binding(() => section.sectionGroupColor);
                 if (item && ("groupStyle" in item))
                     item.groupStyle = Qt.binding(() => section.groupStyle);
                 if (item && ("slotStartRadius" in item)) {
@@ -221,8 +229,16 @@ Item {
             active: section.bar ? section.bar.isWidgetVisible(slot.modelData) : true
             source: section.bar ? section.bar.getWidgetUrl(slot.modelData) : ""
             onLoaded: {
-                slot.selfChrome = item && ("selfChrome" in item) ? item.selfChrome : false;
-                slot.noChrome = item && ("noChrome" in item) ? item.noChrome : false;
+                if (item && ("selfChrome" in item))
+                    slot.selfChrome = Qt.binding(() => item.selfChrome);
+                else
+                    slot.selfChrome = false;
+                if (item && ("noChrome" in item))
+                    slot.noChrome = Qt.binding(() => item.noChrome);
+                else
+                    slot.noChrome = false;
+                if (item && ("groupColor" in item))
+                    item.groupColor = Qt.binding(() => section.sectionGroupColor);
                 if (item && ("groupStyle" in item))
                     item.groupStyle = Qt.binding(() => section.groupStyle);
                 // Seam-aware slot corners so the widget's press ripple clips to

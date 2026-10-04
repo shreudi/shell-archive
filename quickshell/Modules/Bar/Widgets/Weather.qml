@@ -37,7 +37,7 @@ MouseArea {
     Loader {
         id: loader
 
-        sourceComponent: MatusConfig.services.weather.style === "text" ? textForm : materialForm
+        sourceComponent: MatusConfig.bar.widgets.weather.style === "text" ? textForm : materialForm
     }
 
     // Material form: primary icon pill + temperature text. Asymmetric padding:
@@ -50,7 +50,7 @@ MouseArea {
         Item {
             id: materialRoot
 
-            readonly property bool iconRight: MatusConfig.services.weather.iconSide === "right"
+            readonly property bool iconRight: MatusConfig.bar.widgets.weather.iconSide === "right"
             readonly property int hoverShape: {
                 const icon = MatusWeatherService.iconName;
                 if (icon === "clear_day")
@@ -106,33 +106,27 @@ MouseArea {
                 }
 
                 MatusText {
+                    id: tempText
+
                     Layout.alignment: Qt.AlignVCenter
 
                     text: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature
-                    color: Theming.primary
+                    color: Theming.surfaceOn
                     size: Theming.fontSizeSmall
                     weight: MatusText.Weight.Medium
                 }
             }
 
-            // Weather refresh — glyph pops in with the shared entrance preset
-            // (skipped under the pointer so the pop never fights the hover springs)
+            // Hover pop — temperature pop on the shared entrance preset
             PopAnim {
-                id: refreshPop
+                id: tempPop
 
-                target: weatherIcon
+                delayBase: 40
+                target: tempText
             }
 
-            Connections {
-                function onIconNameChanged() {
-                    if (root.containsMouse)
-                        return;
-
-                    refreshPop.reset();
-                    refreshPop.start();
-                }
-
-                target: MatusWeatherService
+            HoverCascade {
+                pops: [tempPop]
             }
         }
     }
@@ -142,7 +136,7 @@ MouseArea {
         id: textForm
 
         Item {
-            readonly property bool iconRight: MatusConfig.services.weather.iconSide === "right"
+            readonly property bool iconRight: MatusConfig.bar.widgets.weather.iconSide === "right"
             readonly property int hPad: Math.round(8 * Theming.paddingMultiplier)
 
             implicitWidth: textRow.implicitWidth + hPad * 2
@@ -168,6 +162,8 @@ MouseArea {
                 }
 
                 MatusText {
+                    id: tempText
+
                     Layout.alignment: Qt.AlignVCenter
                     // optical centering move abit down because font dont look centered
                     Layout.topMargin: Math.round(2.5 * Theming.fontMultiplier)
@@ -183,6 +179,18 @@ MouseArea {
 
                     target: textIcon
                 }
+
+                // Hover pop — staggered icon → temperature cascade on the shared preset
+                PopAnim {
+                    id: tempPop
+
+                    delayBase: 40
+                    target: tempText
+                }
+
+                HoverCascade {
+                    pops: [refreshPop, tempPop]
+                }
             }
 
             Connections {
@@ -194,5 +202,22 @@ MouseArea {
                 target: MatusWeatherService
             }
         }
+    }
+
+    // Hover cascade — replays a staggered PopAnim set when the pointer enters
+    component HoverCascade: Connections {
+        property var pops: []
+
+        function onContainsMouseChanged() {
+            if (!root.containsMouse)
+                return;
+
+            for (let i = 0; i < pops.length; i++) {
+                pops[i].reset();
+                pops[i].start();
+            }
+        }
+
+        target: root
     }
 }
