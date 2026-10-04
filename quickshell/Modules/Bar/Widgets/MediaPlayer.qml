@@ -19,7 +19,7 @@ MatusBarPillWidget {
     readonly property bool hasPlayer: root.player !== null
     readonly property bool hasTrack: root.hasPlayer && (root.player.trackTitle || root.player.trackArtist)
     readonly property bool isPlaying: root.hasPlayer && root.player.isPlaying
-    readonly property string ringStyle: MatusConfig.bar.widgets.mediaPlayer?.ringStyle ?? "outline"
+    readonly property string ringStyle: MatusConfig.bar.widgets.mediaPlayer?.style ?? "outline"
 
     // --- Local State ---
     readonly property real progress: {

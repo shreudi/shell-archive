@@ -117,7 +117,7 @@ MatusBarPillWidget {
 
         Loader {
             active: slot.shown
-            sourceComponent: MatusConfig.bar.widgets.monitors.ringStyle === "outline" ? outlineComp : filledComp
+            sourceComponent: MatusConfig.bar.widgets.monitors.style === "outline" ? outlineComp : filledComp
         }
 
         MatusSwapText {

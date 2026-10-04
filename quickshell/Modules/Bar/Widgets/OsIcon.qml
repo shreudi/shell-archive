@@ -36,9 +36,7 @@ Item {
     // auto-without-logo and custom-without-path.
     readonly property bool hasResolvedIcon: root.isPresetIcon || (MatusConfig.bar.widgets.osIcon.mode === "custom" && MatusConfig.bar.widgets.osIcon.path !== "") || (MatusConfig.bar.widgets.osIcon.mode === "auto" && MatusSystemService.osLogoResolved)
 
-    // Look: "simple" = bare slot icon; "material" = ii-p3drovfx expressive
-    // policies-panel button (filled cookie chip, launcher-open palette swap).
-    readonly property bool materialLook: MatusConfig.bar.widgets.osIcon.look === "material"
+    readonly property bool materialLook: MatusConfig.bar.widgets.osIcon.style === "material"
     readonly property bool selfChrome: root.materialLook
     readonly property bool launcherActive: MatusOverlays.drawersContent ? MatusOverlays.drawersContent.launcherActive : false
 

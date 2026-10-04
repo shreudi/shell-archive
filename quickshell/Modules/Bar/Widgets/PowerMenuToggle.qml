@@ -10,9 +10,7 @@ Item {
     // --- Look (mirrors OsIcon) ---
     readonly property int iconSize: Theming.iconSizeLg
 
-    // Look: "simple" = bare slot icon; "material" = ii-p3drovfx expressive
-    // policies-panel button (circle chip + cookie button, glyph knocked out).
-    readonly property bool materialLook: MatusConfig.bar.widgets.powerMenu.look === "material"
+    readonly property bool materialLook: MatusConfig.bar.widgets.powerMenu.style === "material"
     readonly property bool selfChrome: root.materialLook
 
     // Same content breathing room the old base shell provided

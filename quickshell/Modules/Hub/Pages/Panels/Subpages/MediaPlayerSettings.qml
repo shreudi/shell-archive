@@ -18,10 +18,10 @@ HubPageBase {
         last: true
         interactive: false
         iconName: "palette"
-        title: "Ring style"
+        title: "Style"
         active: true
         subtitle: {
-            const style = MatusConfig.bar.widgets.mediaPlayer?.ringStyle ?? "outline";
+            const style = MatusConfig.bar.widgets.mediaPlayer?.style ?? "outline";
             if (style === "filled")
                 return "Solid disc with a pie-slice fill";
             if (style === "material")
@@ -34,14 +34,14 @@ HubPageBase {
                 mode: MatusConnectedButton.Mode.TextOnly
                 model: ["Filled", "Outline", "Material"]
                 currentIndex: {
-                    const style = MatusConfig.bar.widgets.mediaPlayer?.ringStyle ?? "outline";
+                    const style = MatusConfig.bar.widgets.mediaPlayer?.style ?? "outline";
                     return style === "filled" ? 0 : style === "material" ? 2 : 1;
                 }
                 onSelected: function (index) {
                     const style = ["filled", "outline", "material"][index];
                     if (MatusConfig.bar.widgets.mediaPlayer)
-                        MatusConfig.bar.widgets.mediaPlayer.ringStyle = style;
-                    MatusLogger.log("Set", "Media player ring style: " + style);
+                        MatusConfig.bar.widgets.mediaPlayer.style = style;
+                    MatusLogger.log("Set", "Media player style: " + style);
                 }
             }
         ]

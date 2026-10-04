@@ -932,10 +932,10 @@ Column {
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
                 model: ["Simple", "Material"]
-                currentIndex: MatusConfig.bar.widgets.osIcon.look === "material" ? 1 : 0
+                currentIndex: MatusConfig.bar.widgets.osIcon.style === "material" ? 1 : 0
                 onSelected: function (index) {
-                    MatusConfig.bar.widgets.osIcon.look = index === 1 ? "material" : "simple";
-                    MatusLogger.log("Set", "OS icon look: " + MatusConfig.bar.widgets.osIcon.look);
+                    MatusConfig.bar.widgets.osIcon.style = index === 1 ? "material" : "simple";
+                    MatusLogger.log("Set", "OS icon style: " + MatusConfig.bar.widgets.osIcon.style);
                 }
             },
             MatusConnectedButton {

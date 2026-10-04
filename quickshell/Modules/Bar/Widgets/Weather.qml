@@ -37,7 +37,7 @@ MouseArea {
     Loader {
         id: loader
 
-        sourceComponent: MatusConfig.services.weather.style === "text" ? textForm : materialForm
+        sourceComponent: MatusConfig.bar.widgets.weather.style === "text" ? textForm : materialForm
     }
 
     // Material form: primary icon pill + temperature text. Asymmetric padding:
@@ -50,7 +50,7 @@ MouseArea {
         Item {
             id: materialRoot
 
-            readonly property bool iconRight: MatusConfig.services.weather.iconSide === "right"
+            readonly property bool iconRight: MatusConfig.bar.widgets.weather.iconSide === "right"
             readonly property int hoverShape: {
                 const icon = MatusWeatherService.iconName;
                 if (icon === "clear_day")
@@ -136,7 +136,7 @@ MouseArea {
         id: textForm
 
         Item {
-            readonly property bool iconRight: MatusConfig.services.weather.iconSide === "right"
+            readonly property bool iconRight: MatusConfig.bar.widgets.weather.iconSide === "right"
             readonly property int hPad: Math.round(8 * Theming.paddingMultiplier)
 
             implicitWidth: textRow.implicitWidth + hPad * 2
