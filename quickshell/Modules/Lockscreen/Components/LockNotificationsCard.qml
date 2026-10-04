@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
@@ -9,9 +10,9 @@ import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Bar.Popout.Notifications.Components as NotifComponents
 
-// Translucent glass notification deck for the lockscreen: displays 3 cards
-// in a stacked deck with peeking cards, smoothly fanning out on hover into up to 8
-// connected glass cards with a more-notifications bubble below.
+// Translucent frosted glass notification deck for the lockscreen: displays 3 cards
+// in a stacked deck with peeking cards and MultiEffect depth blur, smoothly fanning out
+// on hover into up to 8 connected glass cards accommodating multi-line notification bodies.
 Item {
     id: root
 
@@ -24,21 +25,29 @@ Item {
     readonly property bool hasNotifications: root.totalCount > 0
 
     // --- Stack & Fan Geometry ---
+    readonly property int cardWidth: Math.round(380 * Theming.paddingMultiplier)
     readonly property real peek: Math.round(14 * Theming.paddingMultiplier)
     readonly property real fanGap: 0
-    readonly property bool hovered: hoverArea.containsMouse
-    property real fanProgress: root.hovered ? 1.0 : 0.0
 
-    // Card height calculation
-    readonly property real defaultCardHeight: Math.round(68 * Theming.paddingMultiplier)
+    // Card height calculation based on notification content
+    readonly property real minCardHeight: Math.round(74 * Theming.paddingMultiplier)
+    readonly property real defaultCardHeight: Math.round(92 * Theming.paddingMultiplier)
+    readonly property real tallCardHeight: Math.round(112 * Theming.paddingMultiplier)
+
+    // Deck heights
     readonly property int visibleStackedCount: Math.min(root.displayItems.length, root.maxStacked)
-    readonly property int visibleFannedCount: root.displayItems.length
-    readonly property real collapsedDeckHeight: root.visibleStackedCount > 0 ? (root.defaultCardHeight + (root.visibleStackedCount - 1) * root.peek) : 0
-    readonly property real fannedDeckHeight: root.visibleFannedCount > 0 ? (root.visibleFannedCount * root.defaultCardHeight + (root.visibleFannedCount - 1) * root.fanGap) : 0
+    readonly property real topCardHeight: root.displayItems.length > 0 ? root.cardTargetHeight(root.displayItems[0]) : root.minCardHeight
+    readonly property real collapsedDeckHeight: root.visibleStackedCount > 0 ? (root.topCardHeight + (root.visibleStackedCount - 1) * root.peek) : 0
+    readonly property real fannedDeckHeight: root.computeFannedDeckHeight()
     readonly property real currentDeckHeight: root.collapsedDeckHeight + (root.fannedDeckHeight - root.collapsedDeckHeight) * root.fanProgress
 
+    // Hover & Fan State
+    readonly property bool hovered: hoverArea.containsMouse
+    readonly property bool expanded: root.hovered || fanHoldTimer.running
+    property real fanProgress: root.expanded ? 1.0 : 0.0
+
     // Remaining overflow count
-    readonly property int remainingCount: root.fanProgress > 0.5 ? (root.totalCount - root.visibleFannedCount) : (root.totalCount - root.visibleStackedCount)
+    readonly property int remainingCount: root.fanProgress > 0.5 ? (root.totalCount - root.displayItems.length) : (root.totalCount - root.visibleStackedCount)
 
     // --- Functions ---
     function formatTimeAgo(ts) {
@@ -56,14 +65,44 @@ Item {
         return Math.floor(hrs / 24) + "d ago";
     }
 
+    function cardTargetHeight(item) {
+        if (!item)
+            return root.minCardHeight;
+        var hasBody = !!(item.body && item.body.trim() !== "");
+        if (!hasBody)
+            return root.minCardHeight;
+        var bodyLen = (item.body || "").length;
+        if (bodyLen > 70)
+            return root.tallCardHeight;
+        return root.defaultCardHeight;
+    }
+
+    function fannedY(targetIndex) {
+        var y = 0;
+        for (var i = 0; i < targetIndex && i < root.displayItems.length; i++) {
+            y += root.cardTargetHeight(root.displayItems[i]) + root.fanGap;
+        }
+        return y;
+    }
+
+    function computeFannedDeckHeight() {
+        var h = 0;
+        for (var i = 0; i < root.displayItems.length; i++) {
+            h += root.cardTargetHeight(root.displayItems[i]);
+            if (i > 0)
+                h += root.fanGap;
+        }
+        return h;
+    }
+
     function cardY(index) {
         var collapsedY = Math.min(index, root.maxStacked - 1) * root.peek;
-        var fannedY = index * (root.defaultCardHeight + root.fanGap);
-        return collapsedY + (fannedY - collapsedY) * root.fanProgress;
+        var targetFannedY = root.fannedY(index);
+        return collapsedY + (targetFannedY - collapsedY) * root.fanProgress;
     }
 
     // --- Layout & Geometry ---
-    implicitWidth: Math.round(360 * Theming.paddingMultiplier)
+    implicitWidth: root.cardWidth
     implicitHeight: mainLayout.implicitHeight
     width: implicitWidth
     height: implicitHeight
@@ -75,19 +114,32 @@ Item {
         }
     }
 
+    // Debounce hold timer to prevent jitter on edge exits
+    Timer {
+        id: fanHoldTimer
+
+        interval: 350
+    }
+
     MouseArea {
         id: hoverArea
 
         anchors.fill: parent
         hoverEnabled: true
         acceptedButtons: Qt.NoButton
+        onContainsMouseChanged: {
+            if (containsMouse)
+                fanHoldTimer.stop();
+            else
+                fanHoldTimer.restart();
+        }
     }
 
     ColumnLayout {
         id: mainLayout
 
         anchors.fill: parent
-        spacing: Math.round(12 * Theming.spacingMultiplier)
+        spacing: Math.round(10 * Theming.spacingMultiplier)
 
         // Stacked / Fanned deck viewport
         Item {
@@ -109,94 +161,119 @@ Item {
 
                     readonly property bool isCritical: !!(modelData && (modelData.isCritical || modelData.urgency === 2))
                     readonly property color contentColor: cardItem.isCritical ? Theming.errorContainerOn : Theming.surfaceOn
-
-                    // Connected rectangle edge freedom: all 1.0 (even radii) when stacked, connected when fanned
-                    readonly property real topFree: cardItem.index === 0 ? 1.0 : (1.0 - root.fanProgress)
-                    readonly property real bottomFree: cardItem.index === root.displayItems.length - 1 ? 1.0 : (1.0 - root.fanProgress)
-
+                    readonly property real targetHeight: root.cardTargetHeight(cardItem.modelData)
+                    readonly property real currentHeight: root.topCardHeight + (cardItem.targetHeight - root.topCardHeight) * root.fanProgress
                     readonly property bool isBeyondStack: cardItem.index >= root.maxStacked
 
+                    // Connected rectangle edge freedom: all 1.0 (even radii) when stacked, connected when fanned
+                    readonly property real groupAmount: root.displayItems.length > 1 ? Math.min(1, root.fanProgress) : 0
+                    readonly property real topFree: cardItem.index === 0 ? 1.0 : (1.0 - cardItem.groupAmount)
+                    readonly property real bottomFree: cardItem.index === root.displayItems.length - 1 ? 1.0 : (1.0 - cardItem.groupAmount)
+
                     width: deckContainer.width
-                    height: root.defaultCardHeight
+                    height: cardItem.currentHeight
                     y: root.cardY(cardItem.index)
                     z: 100 - cardItem.index
 
                     scale: cardItem.isBeyondStack ? (1.0 - (2 * 0.035) * (1.0 - root.fanProgress)) : (1.0 - (cardItem.index * 0.035) * (1.0 - root.fanProgress))
-                    opacity: cardItem.isBeyondStack ? root.fanProgress : (1.0 - (cardItem.index * 0.12) * (1.0 - root.fanProgress))
-                    visible: opacity > 0
+                    opacity: cardItem.isBeyondStack ? root.fanProgress : 1.0
                     transformOrigin: Item.Top
 
-                    // Connected glass card background
-                    NotifComponents.NotificationConnectedCard {
+                    // Frosted connected glass card background with MultiEffect blurred shadow (decoupled from text)
+                    Rectangle {
+                        id: cardBg
+
                         anchors.fill: parent
-                        customColor: Theming.withAlpha(Theming.surfaceContainer, 0.55)
-                        topFree: cardItem.topFree
-                        bottomFree: cardItem.bottomFree
-                        isCritical: cardItem.isCritical
+                        color: cardItem.isCritical ? Theming.withAlpha(Theming.errorContainer, 0.90) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.88)
                         border.width: 1
-                        border.color: Theming.withAlpha(Theming.outlineVariant, 0.25)
+                        border.color: cardItem.isCritical ? Theming.withAlpha(Theming.error, 0.5) : Theming.withAlpha(Theming.outlineVariant, 0.35)
+
+                        topLeftRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * cardItem.topFree
+                        topRightRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * cardItem.topFree
+                        bottomLeftRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * cardItem.bottomFree
+                        bottomRightRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * cardItem.bottomFree
+
+                        layer.enabled: MatusConfig.appearance.shadowsEnabled
+                        layer.smooth: true
+                        layer.effect: MultiEffect {
+                            shadowEnabled: MatusConfig.appearance.shadowsEnabled
+                            blurMax: 20
+                            shadowBlur: 0.75
+                            shadowColor: Theming.shadow
+                            shadowOpacity: 0.4
+                            shadowVerticalOffset: 2
+                        }
                     }
 
-                    ColumnLayout {
+                    // Card content
+                    RowLayout {
                         anchors.fill: parent
-                        anchors.margins: Math.round(10 * Theming.paddingMultiplier)
-                        spacing: Math.round(3 * Theming.spacingMultiplier)
+                        anchors.margins: Math.round(12 * Theming.paddingMultiplier)
+                        spacing: Math.round(10 * Theming.spacingMultiplier)
+                        opacity: cardItem.index === 0 ? 1.0 : root.fanProgress
+                        clip: true
 
-                        // Header row: App icon + App Name + Timestamp
-                        RowLayout {
+                        // Left App Icon
+                        NotifComponents.NotificationIcon {
+                            Layout.preferredWidth: Math.round(36 * Theming.paddingMultiplier)
+                            Layout.preferredHeight: Math.round(36 * Theming.paddingMultiplier)
+                            Layout.alignment: Qt.AlignTop
+                            notifData: cardItem.modelData
+                            squircle: true
+                        }
+
+                        // Right text column
+                        ColumnLayout {
                             Layout.fillWidth: true
-                            spacing: Theming.spacingSm
+                            Layout.alignment: Qt.AlignTop
+                            spacing: Math.round(2 * Theming.spacingMultiplier)
 
-                            NotifComponents.NotificationIcon {
-                                Layout.preferredWidth: Math.round(22 * Theming.paddingMultiplier)
-                                Layout.preferredHeight: Math.round(22 * Theming.paddingMultiplier)
-                                Layout.alignment: Qt.AlignVCenter
-                                notifData: cardItem.modelData
-                                squircle: true
+                            // Header row: App Name + Timestamp
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: Theming.spacingSm
+
+                                MatusText {
+                                    text: (cardItem.modelData.displayAppName || cardItem.modelData.appName || "Notification").toUpperCase()
+                                    color: cardItem.isCritical ? Theming.error : Theming.withAlpha(cardItem.contentColor, Theming.opacitySecondary)
+                                    size: Theming.fontSizeSmallest
+                                    weight: MatusText.Weight.DemiBold
+                                    elide: Text.ElideRight
+                                    Layout.fillWidth: true
+                                }
+
+                                MatusText {
+                                    text: root.formatTimeAgo(cardItem.modelData.createdAt || cardItem.modelData.timestamp)
+                                    color: Theming.withAlpha(cardItem.contentColor, Theming.opacityHint)
+                                    size: Theming.fontSizeSmallest
+                                    Layout.alignment: Qt.AlignRight
+                                }
                             }
 
+                            // Summary / Title
                             MatusText {
-                                text: (cardItem.modelData.displayAppName || cardItem.modelData.appName || "Notification").toUpperCase()
-                                color: cardItem.isCritical ? Theming.error : Theming.withAlpha(cardItem.contentColor, Theming.opacitySecondary)
-                                size: Theming.fontSizeSmallest
+                                visible: (cardItem.modelData.summary || "") !== ""
+                                text: cardItem.modelData.summary || ""
+                                color: cardItem.contentColor
+                                size: Theming.fontSizeSmall
                                 weight: MatusText.Weight.DemiBold
                                 elide: Text.ElideRight
-                                Layout.alignment: Qt.AlignVCenter
-                            }
-
-                            Item {
+                                maximumLineCount: 1
                                 Layout.fillWidth: true
                             }
 
+                            // Body preview (multi-line wrap)
                             MatusText {
-                                text: root.formatTimeAgo(cardItem.modelData.createdAt || cardItem.modelData.timestamp)
-                                color: Theming.withAlpha(cardItem.contentColor, Theming.opacityHint)
-                                size: Theming.fontSizeSmallest
-                                Layout.alignment: Qt.AlignVCenter
+                                visible: (cardItem.modelData.body || "") !== ""
+                                text: cardItem.modelData.body || ""
+                                color: Theming.withAlpha(cardItem.contentColor, Theming.opacitySecondary)
+                                size: Theming.fontSizeSmallie
+                                wrapMode: Text.WordWrap
+                                elide: Text.ElideRight
+                                maximumLineCount: 3
+                                lineHeight: 1.15
+                                Layout.fillWidth: true
                             }
-                        }
-
-                        // Summary / Title
-                        MatusText {
-                            visible: (cardItem.modelData.summary || "") !== ""
-                            text: cardItem.modelData.summary || ""
-                            color: cardItem.contentColor
-                            size: Theming.fontSizeSmall
-                            weight: MatusText.Weight.DemiBold
-                            elide: Text.ElideRight
-                            maximumLineCount: 1
-                            Layout.fillWidth: true
-                        }
-
-                        // Body preview
-                        MatusText {
-                            visible: (cardItem.modelData.body || "") !== ""
-                            text: cardItem.modelData.body || ""
-                            color: Theming.withAlpha(cardItem.contentColor, Theming.opacitySecondary)
-                            size: Theming.fontSizeSmallie
-                            elide: Text.ElideRight
-                            maximumLineCount: 1
-                            Layout.fillWidth: true
                         }
                     }
                 }
@@ -205,23 +282,48 @@ Item {
 
         // "+ N more notifications" bubble pill below the card deck
         Rectangle {
+            id: overflowPill
+
             visible: root.remainingCount > 0
             Layout.alignment: Qt.AlignHCenter
-            implicitWidth: pillText.implicitWidth + Math.round(24 * Theming.paddingMultiplier)
+            implicitWidth: pillLayout.implicitWidth + Math.round(24 * Theming.paddingMultiplier)
             implicitHeight: Math.round(28 * Theming.paddingMultiplier)
             radius: Theming.radiusPill
-            color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.6)
+            color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.88)
             border.width: 1
-            border.color: Theming.withAlpha(Theming.outlineVariant, 0.25)
+            border.color: Theming.withAlpha(Theming.outlineVariant, 0.4)
 
-            MatusText {
-                id: pillText
+            layer.enabled: MatusConfig.appearance.shadowsEnabled
+            layer.smooth: true
+            layer.effect: MultiEffect {
+                shadowEnabled: MatusConfig.appearance.shadowsEnabled
+                blurMax: 16
+                shadowBlur: 0.6
+                shadowColor: Theming.shadow
+                shadowOpacity: 0.35
+                shadowVerticalOffset: 1
+            }
+
+            RowLayout {
+                id: pillLayout
 
                 anchors.centerIn: parent
-                text: "+" + root.remainingCount + " more notifications"
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                size: Theming.fontSizeSmallie
-                weight: MatusText.Weight.Medium
+                spacing: Theming.spacingXs
+
+                MatusIcon {
+                    text: "notifications"
+                    font.pixelSize: Theming.fontSizeSmallest
+                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    Layout.alignment: Qt.AlignVCenter
+                }
+
+                MatusText {
+                    text: "+" + root.remainingCount + " more notifications"
+                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    size: Theming.fontSizeSmallie
+                    weight: MatusText.Weight.Medium
+                    Layout.alignment: Qt.AlignVCenter
+                }
             }
         }
     }
