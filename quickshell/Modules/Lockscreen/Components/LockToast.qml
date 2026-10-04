@@ -1,94 +1,274 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 
-// Error toast pill shown above the card on failed authentication.
+// Dynamic lock pill at the top of the lockscreen: displays lock status and
+// morphs into an expressive error toast with shake animation on incorrect password.
 Rectangle {
     id: root
 
     // --- Public API ---
-    property bool isOpen: false
-    property string message: "Incorrect password. Please try again."
+    property bool isError: MatusLockService.isError
+    property bool isAuthenticating: MatusLockService.isAuthenticating
+    property bool isUnlocking: MatusLockService.unlocking
+    property string errorMessage: "Incorrect password"
 
+    // --- Functions ---
     function show(msg) {
         if (msg)
-            root.message = msg;
-        root.isOpen = true;
-        dismissTimer.restart();
+            root.errorMessage = msg;
+        shakeAnim.restart();
     }
 
     function dismiss() {
-        root.isOpen = false;
+        MatusLockService.isError = false;
+    }
+
+    onIsErrorChanged: {
+        if (root.isError)
+            root.show();
     }
 
     // --- Layout & Geometry ---
-    implicitWidth: contentRow.implicitWidth + Math.round(24 * Theming.paddingMultiplier)
-    implicitHeight: Math.round(48 * Theming.paddingMultiplier)
+    implicitHeight: Math.round(40 * Theming.paddingMultiplier)
+    implicitWidth: {
+        if (root.isError)
+            return errorRow.implicitWidth + Math.round(28 * Theming.paddingMultiplier);
+        if (root.isAuthenticating)
+            return authRow.implicitWidth + Math.round(28 * Theming.paddingMultiplier);
+        if (root.isUnlocking)
+            return unlockRow.implicitWidth + Math.round(28 * Theming.paddingMultiplier);
+        return normalRow.implicitWidth + Math.round(24 * Theming.paddingMultiplier);
+    }
     width: implicitWidth
     height: implicitHeight
     radius: height / 2
 
-    color: Theming.withAlpha(Theming.errorContainer, 0.88)
+    color: {
+        if (root.isError)
+            return Theming.withAlpha(Theming.errorContainer, 0.92);
+        if (root.isUnlocking)
+            return Theming.withAlpha(Theming.primaryContainer, 0.92);
+        return Theming.withAlpha(Theming.surfaceContainerHigh, 0.88);
+    }
     border.width: 1
-    border.color: Theming.withAlpha(Theming.error, 0.35)
+    border.color: {
+        if (root.isError)
+            return Theming.withAlpha(Theming.error, 0.5);
+        if (root.isUnlocking)
+            return Theming.withAlpha(Theming.primary, 0.5);
+        return Theming.withAlpha(Theming.outlineVariant, 0.35);
+    }
 
-    opacity: root.isOpen ? 1 : 0
-    scale: root.isOpen ? 1 : 0.85
-    visible: opacity > 0
+    layer.enabled: MatusConfig.appearance.shadowsEnabled
+    layer.smooth: true
+    layer.effect: MultiEffect {
+        shadowEnabled: MatusConfig.appearance.shadowsEnabled
+        blurMax: 16
+        shadowBlur: 0.6
+        shadowColor: Theming.shadow
+        shadowOpacity: 0.3
+        shadowVerticalOffset: 2
+    }
 
     transform: Translate {
-        id: slideTransform
+        id: shakeTransform
+    }
 
-        y: root.isOpen ? 0 : 8
-
-        Behavior on y {
-            MatusAnim {
-                type: MatusAnim.FastSpatial
-            }
+    Behavior on implicitWidth {
+        MatusAnim {
+            type: MatusAnim.FastSpatial
         }
     }
 
+    Behavior on color {
+        MatusColorAnim {
+            type: MatusAnim.FastEffects
+        }
+    }
+
+    Behavior on border.color {
+        MatusColorAnim {
+            type: MatusAnim.FastEffects
+        }
+    }
+
+    // --- Animations ---
+    SequentialAnimation {
+        id: shakeAnim
+
+        running: false
+
+        NumberAnimation {
+            target: shakeTransform
+            property: "x"
+            to: -6
+            duration: 50
+            easing.type: Easing.OutQuad
+        }
+
+        NumberAnimation {
+            target: shakeTransform
+            property: "x"
+            to: 6
+            duration: 60
+            easing.type: Easing.InOutQuad
+        }
+
+        NumberAnimation {
+            target: shakeTransform
+            property: "x"
+            to: -4
+            duration: 60
+            easing.type: Easing.InOutQuad
+        }
+
+        NumberAnimation {
+            target: shakeTransform
+            property: "x"
+            to: 4
+            duration: 60
+            easing.type: Easing.InOutQuad
+        }
+
+        NumberAnimation {
+            target: shakeTransform
+            property: "x"
+            to: 0
+            duration: 50
+            easing.type: Easing.OutQuad
+        }
+    }
+
+    // Normal Locked State
     RowLayout {
-        id: contentRow
+        id: normalRow
 
         anchors.centerIn: parent
         spacing: Theming.spacingSm
+        opacity: (!root.isError && !root.isAuthenticating && !root.isUnlocking) ? 1 : 0
+        visible: opacity > 0.01
+
+        Behavior on opacity {
+            MatusAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
 
         MatusIcon {
-            font.pixelSize: Theming.iconSizeSm
-            text: "error"
+            font.pixelSize: Math.round(18 * Theming.fontMultiplier)
+            text: "lock"
             fill: 1
-            color: Theming.errorContainerOn
+            color: Theming.surfaceOn
+            Layout.alignment: Qt.AlignVCenter
         }
 
         MatusText {
             size: Theming.fontSizeSmall
             weight: MatusText.Weight.Medium
-            text: root.message
+            text: "Locked"
+            color: Theming.surfaceOn
+            Layout.alignment: Qt.AlignVCenter
+        }
+    }
+
+    // Authenticating State
+    RowLayout {
+        id: authRow
+
+        anchors.centerIn: parent
+        spacing: Theming.spacingSm
+        opacity: (root.isAuthenticating && !root.isError) ? 1 : 0
+        visible: opacity > 0.01
+
+        Behavior on opacity {
+            MatusAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
+
+        MatusSpinner {
+            font.pixelSize: Math.round(16 * Theming.fontMultiplier)
+            color: Theming.primary
+            Layout.alignment: Qt.AlignVCenter
+        }
+
+        MatusText {
+            size: Theming.fontSizeSmall
+            weight: MatusText.Weight.Medium
+            text: "Verifying..."
+            color: Theming.surfaceOn
+            Layout.alignment: Qt.AlignVCenter
+        }
+    }
+
+    // Unlocking State
+    RowLayout {
+        id: unlockRow
+
+        anchors.centerIn: parent
+        spacing: Theming.spacingSm
+        opacity: (root.isUnlocking && !root.isError) ? 1 : 0
+        visible: opacity > 0.01
+
+        Behavior on opacity {
+            MatusAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
+
+        MatusIcon {
+            font.pixelSize: Math.round(18 * Theming.fontMultiplier)
+            text: "lock_open"
+            fill: 1
+            color: Theming.primaryContainerOn
+            Layout.alignment: Qt.AlignVCenter
+        }
+
+        MatusText {
+            size: Theming.fontSizeSmall
+            weight: MatusText.Weight.Medium
+            text: "Unlocked"
+            color: Theming.primaryContainerOn
+            Layout.alignment: Qt.AlignVCenter
+        }
+    }
+
+    // Error / Wrong Password State
+    RowLayout {
+        id: errorRow
+
+        anchors.centerIn: parent
+        spacing: Theming.spacingSm
+        opacity: root.isError ? 1 : 0
+        visible: opacity > 0.01
+
+        Behavior on opacity {
+            MatusAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
+
+        MatusIcon {
+            font.pixelSize: Math.round(18 * Theming.fontMultiplier)
+            text: "error"
+            fill: 1
             color: Theming.errorContainerOn
+            Layout.alignment: Qt.AlignVCenter
         }
-    }
 
-    Timer {
-        id: dismissTimer
-
-        interval: 3500
-        onTriggered: root.dismiss()
-    }
-
-    Behavior on opacity {
-        MatusAnim {
-            type: MatusAnim.FastEffects
-        }
-    }
-
-    Behavior on scale {
-        MatusAnim {
-            type: MatusAnim.FastSpatial
+        MatusText {
+            size: Theming.fontSizeSmall
+            weight: MatusText.Weight.Medium
+            text: root.errorMessage
+            color: Theming.errorContainerOn
+            Layout.alignment: Qt.AlignVCenter
         }
     }
 }

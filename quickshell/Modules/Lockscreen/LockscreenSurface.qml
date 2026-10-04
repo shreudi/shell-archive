@@ -27,6 +27,7 @@ WlSessionLockSurface {
     // --- Local State ---
     property real bgBlur: 1.0
     property bool anyHolding: false
+    property bool surfaceReady: false
     readonly property var player: MatusMprisService.activePlayer
     readonly property bool hasPlayer: root.player !== null && !MatusMprisService.isIdle(root.player)
 
@@ -80,6 +81,10 @@ WlSessionLockSurface {
                 easing.type: Easing.BezierSpline
                 easing.bezierCurve: MatusMotion.curveFastSpatial
             }
+        }
+
+        ScriptAction {
+            script: root.surfaceReady = true
         }
     }
 
@@ -387,14 +392,29 @@ WlSessionLockSurface {
         }
     }
 
-    // Error toast floating top-center, above everything
+    // Dynamic lock status pill & error toast floating top-center
     LockToast {
         id: toast
 
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        anchors.topMargin: root.edgeMargin
+        anchors.topMargin: Math.round(24 * Theming.paddingMultiplier)
         z: 4
+        opacity: 0
+
+        transform: Translate {
+            id: toastSlide
+        }
+    }
+
+    RevealAnim {
+        target: toast
+        trigger: root.surfaceReady
+        slide: toastSlide
+        vertical: true
+        offset: -Math.round(18 * Theming.paddingMultiplier)
+        fromScale: 0.92
+        delayBase: 60
     }
 
     Connections {
@@ -410,6 +430,7 @@ WlSessionLockSurface {
                 root.bgBlur = 1.0;
                 blurContainer.opacity = 1.0;
             } else {
+                root.surfaceReady = false;
                 blurContainer.opacity = 0.0;
             }
         }

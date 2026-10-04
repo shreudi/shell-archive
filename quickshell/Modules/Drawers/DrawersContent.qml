@@ -64,7 +64,7 @@ Item {
 
     // Instant reveal target — DrawerBackground binds an animated mirror to this
     // (see its drawerRevealProgress Behavior for the cross-FBO rationale).
-    readonly property bool reveal: launcherActive || showDock
+    readonly property bool reveal: !MatusLockService.locked && !MatusLockService.lockPending && (launcherActive || showDock)
     property real revealProgress: 0
     readonly property real targetRevealProgress: reveal ? 1 : 0
     property real orientationOffsetX: 0
