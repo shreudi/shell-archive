@@ -20,8 +20,8 @@ GLSL fragment shaders (`frag/*.frag`) are compiled to Qt shader binaries (`qsb/*
 | `ripple.frag` | `quickshell/Components/Visual/MatusRipple.qml` | Expanding press ripple clipped to per-corner rounded rect |
 | `snipdim.frag` | `quickshell/Modules/AreaPicker/Common/AreaPickerOverlay.qml` | Dim scrim with rounded selection cutout for screen snipping |
 | `waveslider.frag` | `quickshell/Components/Sliders/MatusWaveSlider.qml` | Single-pass GPU wave seek track with flatten-on-pause |
-| `liquidshape.frag` | `quickshell/Modules/Bar/Popout/SystemMonitor/Components/LiquidShape.qml` | Liquid fill inside an M3 shape (mask texture) |
-| `wavegauge.frag` | `quickshell/Modules/Bar/Popout/PowerProfile/Components/WaveBatteryGauge.qml` | Battery wave fill inside a rounded rect |
+| `liquidshape.frag` | `quickshell/Components/Visual/LiquidShape.qml` | Liquid level inside an M3 expressive shape mask |
+| `liquidband.frag` | `quickshell/Modules/Bar/Popout/PowerProfile/Components/LiquidBand.qml` | Liquid wave fill masked by an in-shader rounded-rect SDF (no mask FBO) |
 | `spokehalo.frag` | `quickshell/Modules/Bar/Popout/Dashboard/Components/VinylDisc.qml` | Audio-reactive radial spoke halo |
 | `discart.frag` | `quickshell/Modules/Bar/Popout/Dashboard/Components/VinylDisc.qml` | Circular album art crop |
 | `wavydivider.frag` | `quickshell/Components/Visual/MatusWavyDivider.qml` | Flowing sinusoidal divider line (animated SDF wave) |

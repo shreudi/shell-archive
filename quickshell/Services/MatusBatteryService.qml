@@ -16,7 +16,7 @@ Item {
         Normal,
         Charging
     }
-    property int testMode: MatusBatteryService.TestMode.Off
+    property int testMode: MatusBatteryService.TestMode.Charging
 
     // Fixture readings served while test mode is active; percentages chosen to
     // exercise specific UI branches (icon bars, error color, bolt overlay).
@@ -37,6 +37,14 @@ Item {
             return testPercentage;
 
         return _device && _device.ready ? Math.round(_device.percentage * 100) : 0;
+    }
+
+    // Reported model string of the laptop battery, with a generic fallback
+    property string modelName: {
+        if (testActive)
+            return "Matushell Test Cell";
+        var model = _device ? _device.model : "";
+        return model !== "" ? model : "System Battery";
     }
 
     property bool isCharging: testActive ? testCharging : (_device ? _device.state === UPowerDeviceState.Charging : false)

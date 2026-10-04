@@ -93,11 +93,11 @@ Item {
 
         anchors.fill: parent
         blending: true
-        fragmentShader: Qt.resolvedUrl("../../../../../Shaders/qsb/liquidshape.frag.qsb")
+        fragmentShader: Qt.resolvedUrl("../../Shaders/qsb/liquidshape.frag.qsb")
 
         onStatusChanged: {
             if (status === ShaderEffect.Error)
-                MatusLogger.error("Mon", "LiquidShape shader error: " + log);
+                MatusLogger.error("Liq", "LiquidShape shader error: " + log);
         }
     }
 
