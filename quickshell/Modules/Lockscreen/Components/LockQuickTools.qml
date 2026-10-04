@@ -109,6 +109,7 @@ Item {
                     text: root.expanded ? "close" : "tune"
                     color: root.expanded ? Theming.surfaceOn : Theming.primary
                     rotation: root.expanded ? 90 : 0
+                    renderType: Text.QtRendering
 
                     Behavior on rotation {
                         MatusAnim {

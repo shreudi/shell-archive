@@ -180,6 +180,7 @@ Item {
                     text: root.expanded ? "close" : "power_settings_new"
                     color: root.expanded ? Theming.surfaceOn : Theming.primary
                     rotation: root.expanded ? 90 : 0
+                    renderType: Text.QtRendering
 
                     Behavior on rotation {
                         MatusAnim {
