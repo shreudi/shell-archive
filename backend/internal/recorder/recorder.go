@@ -29,20 +29,22 @@ func getStageDir() string {
 
 // Service manages gpu-screen-recorder execution, elapsed timer, pause, and saving.
 type Service struct {
-	srv            *server.Server
-	recording      bool
-	stopping       bool
-	paused         bool
-	elapsedSeconds int
-	stageFile      string
-	saveDir        string
-	cmd            *exec.Cmd
-	exited         chan struct{}
-	externalPid    int
-	externalStart  time.Time
-	externalOutput string
-	mu             sync.RWMutex
-	quit           chan struct{}
+	srv              *server.Server
+	recording        bool
+	stopping         bool
+	paused           bool
+	elapsedSeconds   int
+	stageFile        string
+	saveDir          string
+	cmd              *exec.Cmd
+	exited           chan struct{}
+	externalPid      int
+	externalStart    time.Time
+	externalOutput   string
+	externalPausedAt time.Time
+	mu               sync.RWMutex
+	quit             chan struct{}
+	closeOnce        sync.Once
 }
 
 // New creates and initializes the Recorder Service.
@@ -72,7 +74,9 @@ func New(srv *server.Server) *Service {
 // Close gracefully stops any ongoing recording.
 func (s *Service) Close() {
 	s.Stop()
-	close(s.quit)
+	s.closeOnce.Do(func() {
+		close(s.quit)
+	})
 }
 
 func (s *Service) registerHandlers() {
@@ -145,16 +149,40 @@ func (s *Service) scanLoop() {
 }
 
 // reconcile merges an external gpu-screen-recorder session into the shared
-// state, the scan also holds the state lock so Start() cannot race it.
+// state, the scan runs outside the lock so IPC queries are never blocked.
 func (s *Service) reconcile(dir string) {
+	pid, started, output := findExternal(dir)
+
 	s.mu.Lock()
-	// Skip only for an own child, recording is also true for adopted externals.
-	if s.cmd != nil || s.stopping {
+	// Skip only for an own child.
+	if s.cmd != nil {
 		s.mu.Unlock()
 		return
 	}
 
-	pid, started, output := findExternal(dir)
+	if s.stopping {
+		if s.externalPid != 0 && pid == s.externalPid {
+			// External process is still finalizing after Stop()
+			s.mu.Unlock()
+			return
+		}
+		// External process has exited after Stop()
+		endedOutput := s.externalOutput
+		s.externalPid = 0
+		s.externalOutput = ""
+		s.stopping = false
+		s.mu.Unlock()
+
+		if endedOutput != "" {
+			if _, err := os.Stat(endedOutput); err == nil {
+				notifySavedFn(endedOutput, filepath.Dir(endedOutput))
+			} else {
+				logger.Warnf("Recorder", "External recording output not found: %s", endedOutput)
+			}
+		}
+		return
+	}
+
 	changed := false
 	endedOutput := ""
 	switch {
@@ -208,12 +236,23 @@ func findExternal(dir string) (int, time.Time, string) {
 	if err != nil {
 		return 0, time.Time{}, ""
 	}
+	currentUid := uint32(os.Getuid())
 	for _, entry := range entries {
 		pid, err := strconv.Atoi(entry.Name())
 		if err != nil {
 			continue
 		}
-		cmdline, err := os.ReadFile(filepath.Join(dir, entry.Name(), "cmdline"))
+		procPath := filepath.Join(dir, entry.Name())
+		info, err := os.Stat(procPath)
+		if err != nil {
+			continue
+		}
+		if stat, ok := info.Sys().(*syscall.Stat_t); ok {
+			if stat.Uid != currentUid {
+				continue
+			}
+		}
+		cmdline, err := os.ReadFile(filepath.Join(procPath, "cmdline"))
 		if err != nil {
 			continue
 		}
@@ -222,11 +261,7 @@ func findExternal(dir string) (int, time.Time, string) {
 			continue
 		}
 		// /proc/<pid> mtime is the process start time.
-		info, err := os.Stat(filepath.Join(dir, entry.Name()))
-		if err != nil {
-			continue
-		}
-		return pid, info.ModTime(), parseOutput(filepath.Join(dir, entry.Name()), string(cmdline))
+		return pid, info.ModTime(), parseOutput(procPath, string(cmdline))
 	}
 	return 0, time.Time{}, ""
 }
@@ -243,7 +278,7 @@ func parseOutput(procEntry string, cmdline string) string {
 			if cwd, err := os.Readlink(filepath.Join(procEntry, "cwd")); err == nil {
 				return filepath.Join(cwd, out)
 			}
-			return out
+			return ""
 		}
 	}
 	return ""
@@ -390,6 +425,13 @@ func (s *Service) TogglePause() {
 	if s.recording && s.cmd == nil && s.externalPid != 0 {
 		pid := s.externalPid
 		s.paused = !s.paused
+		if s.paused {
+			s.externalPausedAt = time.Now()
+		} else if !s.externalPausedAt.IsZero() {
+			s.externalStart = s.externalStart.Add(time.Since(s.externalPausedAt))
+			s.externalPausedAt = time.Time{}
+			s.elapsedSeconds = int(time.Since(s.externalStart).Seconds())
+		}
 		s.mu.Unlock()
 
 		s.broadcast()
@@ -415,7 +457,7 @@ func (s *Service) Stop() {
 	if s.recording && s.cmd == nil && s.externalPid != 0 {
 		pid := s.externalPid
 		s.recording = false
-		s.externalPid = 0
+		s.stopping = true
 		s.paused = false
 		s.elapsedSeconds = 0
 		s.mu.Unlock()
@@ -483,7 +525,7 @@ func (s *Service) finalize() {
 	}
 
 	logger.Infof("Recorder", "Saved recording to %s", finalPath)
-	notifySaved(finalPath, s.saveDir)
+	notifySavedFn(finalPath, s.saveDir)
 }
 
 // Test seam over notifySaved (view/folder toast).

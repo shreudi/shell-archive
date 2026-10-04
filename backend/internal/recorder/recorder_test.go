@@ -140,34 +140,45 @@ func TestParseOutput(t *testing.T) {
 	}
 
 	tests := []struct {
-		name    string
-		cmdline string
-		want    string
+		name      string
+		procEntry string
+		cmdline   string
+		want      string
 	}{{
-		name:    "absolute -o",
-		cmdline: "gpu-screen-recorder\x00-o\x00/tmp/a.mp4\x00-w\x00screen",
-		want:    "/tmp/a.mp4",
+		name:      "absolute -o",
+		procEntry: procEntry,
+		cmdline:   "gpu-screen-recorder\x00-o\x00/tmp/a.mp4\x00-w\x00screen",
+		want:      "/tmp/a.mp4",
 	}, {
-		name:    "relative -o resolved via cwd",
-		cmdline: "gpu-screen-recorder\x00-o\x00clip.mp4",
-		want:    filepath.Join(base, "clip.mp4"),
+		name:      "relative -o resolved via cwd",
+		procEntry: procEntry,
+		cmdline:   "gpu-screen-recorder\x00-o\x00clip.mp4",
+		want:      filepath.Join(base, "clip.mp4"),
 	}, {
-		name:    "replay mode has no -o",
-		cmdline: "gpu-screen-recorder\x00-r\x0030\x00-ro\x00/tmp/replays",
-		want:    "",
+		name:      "relative -o returns empty when cwd is missing",
+		procEntry: filepath.Join(base, "nonexistent"),
+		cmdline:   "gpu-screen-recorder\x00-o\x00clip.mp4",
+		want:      "",
 	}, {
-		name:    "-ro does not satisfy -o",
-		cmdline: "gpu-screen-recorder\x00-ro\x00/tmp/replays",
-		want:    "",
+		name:      "replay mode has no -o",
+		procEntry: procEntry,
+		cmdline:   "gpu-screen-recorder\x00-r\x0030\x00-ro\x00/tmp/replays",
+		want:      "",
 	}, {
-		name:    "empty -o value",
-		cmdline: "gpu-screen-recorder\x00-o\x00",
-		want:    "",
+		name:      "-ro does not satisfy -o",
+		procEntry: procEntry,
+		cmdline:   "gpu-screen-recorder\x00-ro\x00/tmp/replays",
+		want:      "",
+	}, {
+		name:      "empty -o value",
+		procEntry: procEntry,
+		cmdline:   "gpu-screen-recorder\x00-o\x00",
+		want:      "",
 	}}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := parseOutput(procEntry, tt.cmdline); got != tt.want {
+			if got := parseOutput(tt.procEntry, tt.cmdline); got != tt.want {
 				t.Errorf("parseOutput() = %q; want %q", got, tt.want)
 			}
 		})
@@ -227,12 +238,14 @@ func TestReconcileExternal(t *testing.T) {
 
 	// Paused: elapsed frozen.
 	s.paused = true
+	s.externalPausedAt = time.Now()
 	frozen := s.Data().ElapsedSeconds
 	s.reconcile(dir)
-	if s.Data().ElapsedSeconds < frozen {
-		t.Errorf("elapsed went backwards while paused")
+	if s.Data().ElapsedSeconds != frozen {
+		t.Errorf("elapsed changed while paused: got %d, want %d", s.Data().ElapsedSeconds, frozen)
 	}
 	s.paused = false
+	s.externalPausedAt = time.Time{}
 
 	// External ends: state reset; no file, no notification.
 	if err := os.RemoveAll(filepath.Join(dir, "4242")); err != nil {
@@ -260,6 +273,40 @@ func TestReconcileExternal(t *testing.T) {
 	if notified != filepath.Join(dir, "5150.mp4") {
 		t.Errorf("save notification = %q; want %q", notified, filepath.Join(dir, "5150.mp4"))
 	}
+
+	// Stop() on adopted session: sets stopping, does not re-adopt while pid alive, notifies once exited.
+	notified = ""
+	makeRecorder(t, "6160", 10*time.Second)
+	s.reconcile(dir)
+	if !s.Data().Recording || s.externalPid != 6160 {
+		t.Fatalf("external 6160 not adopted")
+	}
+	if err := os.WriteFile(filepath.Join(dir, "6160.mp4"), []byte("x"), 0644); err != nil {
+		t.Fatalf("WriteFile: %v", err)
+	}
+
+	s.Stop()
+	if s.Data().Recording || !s.stopping {
+		t.Fatalf("state after Stop() invalid (recording=%v stopping=%v)", s.Data().Recording, s.stopping)
+	}
+
+	// While pid still exists in dir, reconcile must not re-adopt
+	s.reconcile(dir)
+	if s.Data().Recording || !s.stopping {
+		t.Fatalf("reconcile re-adopted stopping pid (recording=%v stopping=%v)", s.Data().Recording, s.stopping)
+	}
+
+	// Once pid removed, reconcile finalizes and notifies
+	if err := os.RemoveAll(filepath.Join(dir, "6160")); err != nil {
+		t.Fatalf("RemoveAll: %v", err)
+	}
+	s.reconcile(dir)
+	if s.stopping || s.externalPid != 0 {
+		t.Fatalf("stopping state not cleared after exit (stopping=%v pid=%d)", s.stopping, s.externalPid)
+	}
+	if notified != filepath.Join(dir, "6160.mp4") {
+		t.Errorf("save notification on Stop() = %q; want %q", notified, filepath.Join(dir, "6160.mp4"))
+	}
 }
 
 // TestStartStopLifecycle drives a full record cycle against a fake
@@ -280,10 +327,17 @@ func TestStartStopLifecycle(t *testing.T) {
 	t.Setenv("PATH", binDir+string(os.PathListSeparator)+os.Getenv("PATH"))
 
 	// Isolate the /proc scan from any real recorder on the host.
+	origProcDir := procDir
 	procDir = t.TempDir()
+	t.Cleanup(func() { procDir = origProcDir })
+
+	// Mock notifications to prevent subprocess spawns during tests.
+	notifySavedFn = func(path, folder string) {}
+	t.Cleanup(func() { notifySavedFn = notifySaved })
 
 	tmp := t.TempDir()
 	s := New(nil)
+	t.Cleanup(func() { s.Close() })
 	s.stageFile = filepath.Join(tmp, "recording.mp4")
 	s.saveDir = filepath.Join(tmp, "saves")
 
