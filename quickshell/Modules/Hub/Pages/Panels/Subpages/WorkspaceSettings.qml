@@ -19,16 +19,19 @@ HubPageBase {
             if (MatusConfig.appearance.wsStyle === "material")
                 return "Material-style shapes: workspace indicator slides across random M3 morphing shapes";
 
+            if (MatusConfig.appearance.wsStyle === "index")
+                return "Index-style numerals: the active workspace is simply written larger";
+
             return "Gnome-style dots: active workspace expands as an active pill";
         }
 
         rightChildren: [
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Material", "Gnome"]
-                currentIndex: MatusConfig.appearance.wsStyle === "material" ? 0 : 1
+                model: ["Material", "Gnome", "Index"]
+                currentIndex: MatusConfig.appearance.wsStyle === "material" ? 0 : MatusConfig.appearance.wsStyle === "index" ? 2 : 1
                 onSelected: function (index) {
-                    var value = index === 0 ? "material" : "gnome";
+                    var value = index === 0 ? "material" : index === 2 ? "index" : "gnome";
                     MatusConfig.appearance.wsStyle = value;
                     MatusLogger.log("Set", "Workspace indicator style: " + value);
                 }

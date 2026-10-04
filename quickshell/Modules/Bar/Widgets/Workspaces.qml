@@ -23,8 +23,11 @@ Item {
     property var wsMap: ({})
     property int maxWorkspaceNumber: 0
 
-    // Material mode always show a fixed number 6 workspace slots
+    // Material and index modes show a fixed number of slots (at most 6)
     readonly property int wsShownCount: Math.min(6, Math.max(MatusConfig.appearance.wsMinCount, root.maxWorkspaceNumber))
+
+    // The view matching the configured workspace style
+    readonly property Item activeView: MatusConfig.appearance.wsStyle === "material" ? materialView : MatusConfig.appearance.wsStyle === "index" ? indexView : gnomeView
 
     // --- Functions ---
     function updateWorkspaceData() {
@@ -48,8 +51,8 @@ Item {
         Hyprland.dispatch("hl.dsp.focus({ workspace = \"" + quoted + "\" })");
     }
 
-    implicitWidth: MatusConfig.appearance.wsStyle === "material" ? materialView.implicitWidth : gnomeView.implicitWidth
-    implicitHeight: MatusConfig.appearance.wsStyle === "material" ? materialView.implicitHeight : gnomeView.implicitHeight
+    implicitWidth: activeView.implicitWidth
+    implicitHeight: activeView.implicitHeight
     width: implicitWidth
     height: implicitHeight
 
@@ -138,6 +141,16 @@ Item {
         shownCount: root.wsShownCount
     }
 
+    // ii-p3drovfx style text index view
+    IndexWorkspaces {
+        id: indexView
+
+        anchors.fill: parent
+        visible: MatusConfig.appearance.wsStyle === "index"
+        wsMap: root.wsMap
+        shownCount: root.wsShownCount
+    }
+
     // Scroll-to-cycle workspaces (delegates the filtering/sort/wrap logic to WorkspacesWheel.js)
     // Also add cursor shape pointing hand
     MouseArea {
@@ -147,21 +160,22 @@ Item {
         cursorShape: Qt.PointingHandCursor
 
         onWheel: wheel => {
-            if (MatusConfig.appearance.wsStyle === "material") {
-                const targetName = WheelHelper.nextSequentialWorkspaceName(Hyprland.workspaces.values, wheel.angleDelta.y);
-                if (!targetName)
+            if (MatusConfig.appearance.wsStyle === "gnome") {
+                let targetWs = WheelHelper.nextVisibleWorkspace(Hyprland.workspaces.values, wheel.angleDelta.y);
+                if (!targetWs)
                     return;
 
-                root.focusWorkspace(targetName);
+                MatusLogger.log("Ws", "Scroll: " + targetWs.name);
+                targetWs.activate();
                 return;
             }
 
-            let targetWs = WheelHelper.nextVisibleWorkspace(Hyprland.workspaces.values, wheel.angleDelta.y);
-            if (!targetWs)
+            // Material and index styles cycle sequentially
+            const targetName = WheelHelper.nextSequentialWorkspaceName(Hyprland.workspaces.values, wheel.angleDelta.y);
+            if (!targetName)
                 return;
 
-            MatusLogger.log("Ws", "Scroll: " + targetWs.name);
-            targetWs.activate();
+            root.focusWorkspace(targetName);
         }
     }
 }
