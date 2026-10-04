@@ -7,32 +7,37 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 
-// Health pill (expressive fill card): a primary pill grows across the card
-// with the battery health percentage — the label rides inside the fill and
+// Health pill (expressive fill card): a primary pill spans the card with
+// the battery health percentage — the label rides inside the fill and
 // the battery state glyph sits at the right edge (bolt while charging).
+// The fill grows from zero like a slider track reveal, gated until the
+// popout has landed (delayed like the monitor rings); the label and glyph
+// fade in behind it. The card surface itself stays static.
 Rectangle {
     id: root
 
-    // --- Local State ---
-    property real reveal: 0
-    readonly property string glyph: MatusBatteryService.isCharging ? "bolt" : "battery_android_full"
-
     // --- Public API ---
-    function resetEntrance() {
-        revealAnim.stop();
-        root.reveal = 0;
-        fillTextAnim.reset();
-        glyphAnim.reset();
-    }
+    property bool active: false
 
-    function startEntrance() {
-        revealAnim.restart();
-        fillTextAnim.start();
-        glyphAnim.start();
+    // --- Local State ---
+    readonly property string glyph: MatusBatteryService.isCharging ? "bolt" : "battery_android_full"
+    // Slider-style reveal gate — fill grows from zero once active has held
+    property bool revealed: false
+    property real revealProgress: root.revealed ? 1.0 : 0.0
+
+    onActiveChanged: {
+        if (!root.active)
+            root.revealed = false;
     }
 
     radius: Theming.radiusLg
     color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+
+    Behavior on revealProgress {
+        MatusAnim {
+            type: MatusAnim.DefaultSpatial
+        }
+    }
 
     RowLayout {
         anchors.fill: parent
@@ -52,7 +57,7 @@ Rectangle {
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
-                width: parent.width * (MatusBatteryService.healthPercentage / 100) * root.reveal
+                width: parent.width * root.revealProgress * (MatusBatteryService.healthPercentage / 100)
                 radius: height / 2
                 color: Theming.primary
 
@@ -68,13 +73,7 @@ Rectangle {
                     size: Theming.fontSizeNormal
                     weight: MatusText.Weight.DemiBold
                     elide: Text.ElideRight
-
-                    PopAnim {
-                        id: fillTextAnim
-
-                        target: fillText
-                        delayBase: 300
-                    }
+                    opacity: 0.0
                 }
             }
         }
@@ -86,25 +85,27 @@ Rectangle {
             text: root.glyph
             font.pixelSize: Theming.iconSizeMd
             color: Theming.outline
-
-            FadeAnim {
-                id: glyphAnim
-
-                target: glyphIcon
-                delayBase: 360
-            }
+            opacity: 0.0
         }
     }
 
-    NumberAnimation {
-        id: revealAnim
+    // Reveal gate fires after the popout is visibly on screen (same 160ms
+    // stagger as the monitor rings), so the growth plays against a settled card
+    Timer {
+        interval: MatusMotion.scaledMs(160)
+        running: root.active
+        onTriggered: root.revealed = true
+    }
 
-        target: root
-        property: "reveal"
-        from: 0
-        to: 1
-        duration: MatusMotion.durationLong2
-        easing.type: Easing.BezierSpline
-        easing.bezierCurve: MatusMotion.curveStandard
+    RevealAnim {
+        target: fillText
+        trigger: root.active
+        delayBase: 240
+    }
+
+    RevealAnim {
+        target: glyphIcon
+        trigger: root.active
+        delayBase: 240
     }
 }

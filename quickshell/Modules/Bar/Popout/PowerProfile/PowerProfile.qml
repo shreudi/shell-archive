@@ -12,8 +12,11 @@ import qs.Modules.Bar.Popout.PowerProfile.Components as PPC
 
 // Power profile popout: duotone battery hero + health fill pill + profile
 // picker behind a BarPopout, in the SystemMonitor card language. The battery
-// percentage rises as a container band inside the hero card; health reads as
-// a primary pill fill (HealthFillCard). Loaded warm inside ShellOverlays.
+// percentage renders as a container band inside the hero card; health reads as
+// a primary pill fill (HealthFillCard) that grows in like a slider track.
+// Card surfaces stay static on open — only inner texts, the disc, the pill
+// fill and the picker reveal (warm loader, so RevealAnim's isOpen trigger
+// replays every open). Loaded warm inside ShellOverlays.
 Item {
     id: root
 
@@ -64,34 +67,6 @@ Item {
         return h;
     }
 
-    // --- Entrance ---
-    // Reset the cards to their pre-entrance state — the warm loader keeps
-    // this popout alive between opens, so each open must restart cleanly
-    function resetEntrance() {
-        heroCard.resetEntrance();
-        healthCard.resetEntrance();
-        profileAnim.reset();
-    }
-
-    function startEntrance() {
-        heroCard.startEntrance();
-        healthCard.startEntrance();
-        profileAnim.start();
-    }
-
-    onIsOpenChanged: {
-        if (!isOpen)
-            return;
-        resetEntrance();
-        Qt.callLater(startEntrance);
-    }
-
-    // Safety net in case construction happens while already open
-    Component.onCompleted: {
-        if (isOpen)
-            Qt.callLater(startEntrance);
-    }
-
     anchors.fill: parent
 
     BarPopout {
@@ -129,18 +104,17 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: root.cardHeight
             }
-
             // Health pill — primary fill grows with the health percentage
             PPC.HealthFillCard {
                 id: healthCard
 
                 visible: MatusBatteryService.healthSupported
+                active: root.isOpen
                 Layout.fillWidth: true
                 Layout.preferredHeight: root.healthCardHeight
             }
 
-            // Active profile headline — desktops get the big name, laptops skip
-            // it since the hero card already dominates
+            // Active profile headline
             MatusText {
                 id: profileTitle
 
@@ -153,19 +127,25 @@ Item {
                         "wght": 800,
                         "wdth": 100
                     })
+                opacity: 0.0
+                scale: 0.9
 
-                PopAnim {
-                    id: profileAnim
-
+                RevealAnim {
                     target: profileTitle
+                    trigger: root.isOpen
+                    fromScale: 0.9
                     delayBase: 160
                 }
             }
 
-            // Profile picker — implicit width, centered in the column
+            // Profile picker, fades in
+            // last so the headline lands before the controls
             MatusConnectedButton {
+                id: profilePicker
+
                 visible: MatusPowerProfileService.available
                 Layout.alignment: Qt.AlignHCenter
+                opacity: 0.0
                 mode: MatusBatteryService.isPresent ? MatusConnectedButton.Mode.TextAndIcon : MatusConnectedButton.Mode.IconOnly
                 model: [
                     {
@@ -183,6 +163,13 @@ Item {
                 ]
                 currentIndex: MatusPowerProfileService.activeProfile === "power-saver" ? 0 : MatusPowerProfileService.activeProfile === "performance" ? 2 : 1
                 onSelected: index => MatusPowerProfileService.setProfile(["power-saver", "balanced", "performance"][index])
+
+                RevealAnim {
+                    target: profilePicker
+                    trigger: root.isOpen
+                    fromScale: 0.9
+                    delayBase: 240
+                }
             }
         }
     }
