@@ -5,13 +5,11 @@ import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Widgets
 import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Lockscreen.Components
-import qs.Modules.Background.BackgroundWidgets.Clock
 
 WlSessionLockSurface {
     id: root
@@ -21,10 +19,9 @@ WlSessionLockSurface {
     required property Scope lockModule
 
     // --- Layout & Geometry ---
-    readonly property real fieldWidth: Math.round(380 * Theming.paddingMultiplier)
+    readonly property real fieldWidth: Math.round(360 * Theming.paddingMultiplier)
     readonly property real edgeMargin: Math.round(48 * Theming.paddingMultiplier)
-    readonly property real bottomMargin: Math.round(64 * Theming.paddingMultiplier)
-    readonly property real contentSpacing: Math.round(24 * Theming.spacingMultiplier)
+    readonly property real bottomMargin: Math.round(56 * Theming.paddingMultiplier)
 
     // --- Local State ---
     property real bgBlur: 1
@@ -84,10 +81,7 @@ WlSessionLockSurface {
         }
     }
 
-    // Exit animation: fade content fast so the compositor reveals the real
-    // desktop immediately. Deliberately no unzoom/unblur choreography: the
-    // background is wallpaper-only (not a frozen desktop), so lingering on it
-    // would flash windowless wallpaper instead of returning to the session.
+    // Exit animation: fade content fast so the compositor reveals the real desktop immediately
     SequentialAnimation {
         id: unlockAnim
 
@@ -106,9 +100,7 @@ WlSessionLockSurface {
     }
 
     // Refocus the key handler on outside clicks.
-    // hoverEnabled makes this a full-surface hover sink (gotchas §14): lock
-    // UI (power buttons, error rows) materializes under a stationary cursor
-    // after the surface maps.
+    // hoverEnabled makes this a full-surface hover sink (gotchas §14)
     MouseArea {
         anchors.fill: parent
         hoverEnabled: true
@@ -129,8 +121,7 @@ WlSessionLockSurface {
         opacity: background.opacity
     }
 
-    // Current wallpaper, held slightly zoomed while locked — always the
-    // desktop, never window contents
+    // Current wallpaper, held slightly zoomed while locked
     Image {
         id: background
 
@@ -191,7 +182,7 @@ WlSessionLockSurface {
         }
     }
 
-    // Transparent content layer: clock + now playing top-left, auth bottom-center
+    // Transparent content layer: clock + now playing top-left, notifs top-right, auth bottom-center, tools bottom-left, power bottom-right
     Item {
         id: content
 
@@ -202,22 +193,17 @@ WlSessionLockSurface {
             id: contentSlide
         }
 
-        // Clock and now-playing cluster floating middle-left over the blur
-        Row {
+        // Top-left: Decoupled digital clock with live date/weather and now-playing track cluster
+        ColumnLayout {
             anchors.left: parent.left
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.leftMargin: root.edgeMargin + Math.round(64 * Theming.paddingMultiplier)
-            anchors.verticalCenterOffset: Math.round(-40 * Theming.paddingMultiplier)
-            spacing: Math.round(32 * Theming.spacingMultiplier)
+            anchors.top: parent.top
+            anchors.leftMargin: root.edgeMargin
+            anchors.topMargin: root.edgeMargin
+            spacing: Math.round(24 * Theming.spacingMultiplier)
 
-            StackedClock {
-                id: lockClock
-
-                anchors.verticalCenter: parent.verticalCenter
-            }
+            LockClock {}
 
             LockNowPlaying {
-                anchors.verticalCenter: parent.verticalCenter
                 visible: root.hasPlayer
                 title: root.hasPlayer ? (root.player.trackTitle || "") : ""
                 artist: root.hasPlayer ? (root.player.trackArtist || root.player.identity || "") : ""
@@ -225,51 +211,51 @@ WlSessionLockSurface {
             }
         }
 
-        // Weather and notification summary stacked mid-right, aligned with
-        // the left cluster
-        Column {
+        // Top-right: Translucent glass notifications card
+        LockNotificationsCard {
             anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.rightMargin: root.edgeMargin + Math.round(64 * Theming.paddingMultiplier)
-            anchors.verticalCenterOffset: Math.round(-40 * Theming.paddingMultiplier)
-            spacing: Math.round(16 * Theming.spacingMultiplier)
-
-            LockWeatherRow {
-                anchors.right: parent.right
-                visible: MatusWeatherService.temperature !== ""
-                temp: MatusWeatherService.temperature
-                condition: MatusWeatherService.description
-                icon: MatusWeatherService.iconName
-            }
-
-            LockNotificationsCard {
-                anchors.right: parent.right
-                visible: MatusNotificationService.historyList.length > 0
-                items: MatusNotificationService.historyList.slice(0, 3)
-                totalCount: MatusNotificationService.notificationCount
-            }
+            anchors.top: parent.top
+            anchors.rightMargin: root.edgeMargin
+            anchors.topMargin: root.edgeMargin
         }
 
-        // Username and glass password field centered near the bottom
-        Column {
+        // Bottom-center: User profile avatar, username, password field, and confirmation hint
+        ColumnLayout {
             id: authColumn
 
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
             anchors.bottomMargin: root.bottomMargin
-            spacing: Math.round(12 * Theming.spacingMultiplier)
+            spacing: Math.round(14 * Theming.spacingMultiplier)
 
+            // User profile avatar
+            MatusMaskedImage {
+                Layout.alignment: Qt.AlignHCenter
+                implicitWidth: Math.round(76 * Theming.paddingMultiplier)
+                implicitHeight: Math.round(76 * Theming.paddingMultiplier)
+                radius: width / 2
+                color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.5)
+                source: MatusFaceService.faceUrl
+                fallbackIcon: "person"
+                fallbackIconColor: Theming.surfaceOn
+                fallbackIconSize: Math.round(38 * Theming.fontMultiplier)
+                fallbackIconFill: 1
+            }
+
+            // Username
             MatusText {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: root.lockModule.userName ? root.lockModule.userName : "User"
-                size: Math.round(Theming.fontSizeNormal * 1.67)
+                Layout.alignment: Qt.AlignHCenter
+                text: MatusSystemService.username || (root.lockModule.userName ? root.lockModule.userName : "User")
+                size: Math.round(Theming.fontSizeLarge * 1.25)
+                weight: MatusText.Weight.DemiBold
                 color: Theming.surfaceOn
             }
 
+            // Password entry field
             LockPasswordField {
                 id: passwordField
 
-                anchors.horizontalCenter: parent.horizontalCenter
+                Layout.alignment: Qt.AlignHCenter
                 maxWidth: root.fieldWidth
 
                 buffer: root.lockModule.buffer
@@ -282,11 +268,11 @@ WlSessionLockSurface {
                 onFocusRequested: root.restoreFocus()
             }
 
-            // Hold-to-confirm hint for the power buttons
-            Row {
+            // Destructive action / auth hint
+            RowLayout {
                 id: hintRow
 
-                anchors.horizontalCenter: parent.horizontalCenter
+                Layout.alignment: Qt.AlignHCenter
                 spacing: Theming.spacingSm
                 opacity: root.anyHolding ? 1 : Theming.opacityHint
 
@@ -294,14 +280,14 @@ WlSessionLockSurface {
                     text: "touch_app"
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                     font.pixelSize: Theming.fontSizeSmallie
-                    anchors.verticalCenter: parent.verticalCenter
+                    Layout.alignment: Qt.AlignVCenter
                 }
 
                 MatusText {
                     text: root.anyHolding ? "Hold to confirm..." : "Hold destructive actions to confirm"
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                     size: Theming.fontSizeSmallie
-                    anchors.verticalCenter: parent.verticalCenter
+                    Layout.alignment: Qt.AlignVCenter
                 }
 
                 Behavior on opacity {
@@ -312,58 +298,25 @@ WlSessionLockSurface {
             }
         }
 
-        // Power buttons bottom-right, center axis computed to match the
-        // password field (56 is the LockPowerButton circle size)
-        Row {
+        // Bottom-left: Expanding quick lock utilities (DND, Night Light, Keep Awake, Audio Mute)
+        LockQuickTools {
+            anchors.left: parent.left
+            anchors.bottom: parent.bottom
+            anchors.leftMargin: root.edgeMargin
+            anchors.bottomMargin: root.bottomMargin
+            onFocusRequested: root.restoreFocus()
+        }
+
+        // Bottom-right: Expanding floating power action menu (Poweroff, Reboot, Suspend)
+        LockPowerMenu {
+            id: powerMenu
+
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            anchors.rightMargin: root.edgeMargin + Math.round(64 * Theming.paddingMultiplier)
-            anchors.bottomMargin: root.bottomMargin + hintRow.height + Math.round(12 * Theming.spacingMultiplier) + Math.round((passwordField.height - 56) / 2)
-            spacing: Theming.spacingLg
-
-            Repeater {
-                model: [
-                    {
-                        "icon": "power_settings_new",
-                        "label": "poweroff",
-                        "command": ["systemctl", "poweroff"],
-                        "isError": true,
-                        "requireHold": true
-                    },
-                    {
-                        "icon": "restart_alt",
-                        "label": "reboot",
-                        "command": ["systemctl", "reboot"],
-                        "isError": true,
-                        "requireHold": true
-                    },
-                    {
-                        "icon": "bedtime",
-                        "label": "suspend",
-                        "command": ["systemctl", "suspend"],
-                        "isError": false,
-                        "requireHold": false
-                    }
-                ]
-
-                delegate: LockPowerButton {
-                    required property var modelData
-
-                    iconText: modelData.icon
-                    hoverColor: modelData.isError ? Theming.error : Theming.primary
-                    requireHold: modelData.requireHold
-                    onTriggered: {
-                        MatusLogger.log("Lock", "Executing " + modelData.label);
-                        if (modelData.label === "suspend")
-                            MatusIdleService.sleepRequested();
-
-                        Quickshell.execDetached(modelData.command);
-                    }
-                    onFocusRequested: root.restoreFocus()
-                    onHoldStarted: root.anyHolding = true
-                    onHoldCancelled: root.anyHolding = false
-                }
-            }
+            anchors.rightMargin: root.edgeMargin
+            anchors.bottomMargin: root.bottomMargin
+            onFocusRequested: root.restoreFocus()
+            onAnyHoldingChanged: root.anyHolding = powerMenu.anyHolding
         }
     }
 
