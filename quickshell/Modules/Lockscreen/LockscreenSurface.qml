@@ -20,8 +20,10 @@ WlSessionLockSurface {
 
     // --- Layout & Geometry ---
     readonly property real fieldWidth: Math.round(360 * Theming.paddingMultiplier)
-    readonly property real edgeMargin: Math.round(48 * Theming.paddingMultiplier)
+    readonly property real topMargin: Math.round(96 * Theming.paddingMultiplier)
+    readonly property real sideMargin: Math.round(72 * Theming.paddingMultiplier)
     readonly property real bottomMargin: Math.round(56 * Theming.paddingMultiplier)
+    readonly property real edgeMargin: Math.round(48 * Theming.paddingMultiplier)
 
     // --- Local State ---
     property real bgBlur: 1
@@ -195,13 +197,17 @@ WlSessionLockSurface {
 
         // Top-left: Decoupled digital clock with live date/weather and now-playing track cluster
         ColumnLayout {
+            id: clockSection
+
             anchors.left: parent.left
             anchors.top: parent.top
-            anchors.leftMargin: root.edgeMargin
-            anchors.topMargin: root.edgeMargin
+            anchors.leftMargin: root.sideMargin
+            anchors.topMargin: root.topMargin
             spacing: Math.round(24 * Theming.spacingMultiplier)
 
-            LockClock {}
+            LockClock {
+                id: lockClock
+            }
 
             LockNowPlaying {
                 visible: root.hasPlayer
@@ -211,12 +217,13 @@ WlSessionLockSurface {
             }
         }
 
-        // Top-right: Translucent glass notifications card
+        // Top-right: Translucent glass notifications card aligned with top of the clock section
         LockNotificationsCard {
             anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.rightMargin: root.edgeMargin
-            anchors.topMargin: root.edgeMargin
+            anchors.top: clockSection.top
+            // move abit down to allign with clock
+            anchors.topMargin: Math.round(26 * Theming.paddingMultiplier)
+            anchors.rightMargin: root.sideMargin
         }
 
         // Bottom-center: User profile avatar, username, password field, and confirmation hint
@@ -302,7 +309,7 @@ WlSessionLockSurface {
         LockQuickTools {
             anchors.left: parent.left
             anchors.bottom: parent.bottom
-            anchors.leftMargin: root.edgeMargin
+            anchors.leftMargin: root.sideMargin
             anchors.bottomMargin: root.bottomMargin
             onFocusRequested: root.restoreFocus()
         }
@@ -313,7 +320,7 @@ WlSessionLockSurface {
 
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            anchors.rightMargin: root.edgeMargin
+            anchors.rightMargin: root.sideMargin
             anchors.bottomMargin: root.bottomMargin
             onFocusRequested: root.restoreFocus()
             onAnyHoldingChanged: root.anyHolding = powerMenu.anyHolding
