@@ -206,7 +206,7 @@ MatusBarPillWidget {
             buttonSize: Math.round(28 * Theming.paddingMultiplier)
             iconSize: Theming.iconSizeSm
             restShape: MaterialShape.Shape.Cookie9Sided
-            morphShape: MaterialShape.Shape.Cookie9Sided
+            morphShape: MaterialShape.Shape.Clover4Leaf
             customBgColor: Theming.primary
             iconColor: Theming.primaryOn
             customRipple: Theming.withAlpha(Theming.primaryOn, Theming.opacityHint)
@@ -220,7 +220,7 @@ MatusBarPillWidget {
             buttonSize: Math.round(28 * Theming.paddingMultiplier)
             iconSize: Theming.iconSizeSm
             restShape: MaterialShape.Shape.Cookie9Sided
-            morphShape: MaterialShape.Shape.Cookie9Sided
+            morphShape: MaterialShape.Shape.Clover4Leaf
             customBgColor: Theming.primary
             iconColor: Theming.primaryOn
             customRipple: Theming.withAlpha(Theming.primaryOn, Theming.opacityHint)
