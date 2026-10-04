@@ -261,6 +261,8 @@ WlSessionLockSurface {
             }
 
             LockPasswordField {
+                id: passwordField
+
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: root.fieldWidth
 
@@ -275,6 +277,8 @@ WlSessionLockSurface {
 
             // Hold-to-confirm hint for the power buttons
             Row {
+                id: hintRow
+
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: Theming.spacingSm
                 opacity: root.anyHolding ? 1 : Theming.opacityHint
@@ -301,12 +305,13 @@ WlSessionLockSurface {
             }
         }
 
-        // Power buttons floating bottom-right over the blur
+        // Power buttons bottom-right, center axis computed to match the
+        // password field (56 is the LockPowerButton circle size)
         Row {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            anchors.rightMargin: root.edgeMargin
-            anchors.bottomMargin: root.edgeMargin
+            anchors.rightMargin: root.edgeMargin + Math.round(64 * Theming.paddingMultiplier)
+            anchors.bottomMargin: root.bottomMargin + hintRow.height + Math.round(12 * Theming.spacingMultiplier) + Math.round((passwordField.height - 56) / 2)
             spacing: Theming.spacingLg
 
             Repeater {

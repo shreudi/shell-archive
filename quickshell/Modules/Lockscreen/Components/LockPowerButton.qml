@@ -25,12 +25,10 @@ Rectangle {
     signal holdStarted
     signal holdCancelled
 
-    width: 70
-    height: 70
+    width: 56
+    height: 56
     radius: width / 2
-    color: Theming.withAlpha(Theming.surface, hoverMA.containsMouse ? 0.4 : 0.2)
-    border.color: hoverMA.containsMouse ? Theming.withAlpha(hoverColor, 0.7) : Theming.withAlpha(Theming.outline, 0.4)
-    border.width: 2
+    color: Theming.withAlpha(Theming.surface, hoverMA.containsMouse ? 0.55 : 0.4)
 
     MatusIcon {
         anchors.centerIn: parent
@@ -127,12 +125,6 @@ Rectangle {
     }
 
     Behavior on color {
-        MatusColorAnim {
-            type: MatusAnim.DefaultEffects
-        }
-    }
-
-    Behavior on border.color {
         MatusColorAnim {
             type: MatusAnim.DefaultEffects
         }
