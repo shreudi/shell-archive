@@ -104,12 +104,13 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: root.cardHeight
             }
-            // Health pill — primary fill grows with the health percentage
+            // Health pill — primary fill grows with the health percentage,
+            // starting halfway through the popout open (CC SliderRow gate)
             PPC.HealthFillCard {
                 id: healthCard
 
                 visible: MatusBatteryService.healthSupported
-                active: root.isOpen
+                active: overlay.contentSpatialProgress >= 0.5
                 Layout.fillWidth: true
                 Layout.preferredHeight: root.healthCardHeight
             }

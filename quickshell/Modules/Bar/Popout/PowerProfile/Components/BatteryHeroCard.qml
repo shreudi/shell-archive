@@ -5,6 +5,8 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Services
 import qs.Components.Animations
+import qs.Components.Buttons
+import qs.Components.Shapes
 import qs.Components.Visual
 
 // Duotone battery hero card (expressive device card): a translucent accent
@@ -13,7 +15,12 @@ import qs.Components.Visual
 // model name, big percentage readout, status caption. No clipping nodes:
 // the wave masks itself in-shader (no FBO, no flicker). The card surface
 // stays static — only inner elements reveal on open (SystemMonitor text
-// entrance language: disc slides, readout pops, secondary text fades).
+// entrance language: charge shape slides, readout pops, secondary text
+// fades). The charge glyph tracks the live battery level (bolt while
+// charging, battery_android_N buckets otherwise). The shape morphs via
+// M3Shapes' built-in 350ms morph — from a resting circle on reveal, then
+// live across states: Sunny while charging, Boom on low battery, SoftBurst
+// when normal.
 Rectangle {
     id: root
 
@@ -39,6 +46,23 @@ Rectangle {
     // over the ShaderEffect child forces an offscreen layer per frame →
     // popout-wide flicker)
     property real liquidReveal: root.active ? 1.0 : 0.0
+    // Morph gate — hold the resting circle until the reveal has landed, then
+    // morph into the status shape so the change is actually readable
+    property bool morphed: false
+
+    // --- Functions ---
+    function chargeGlyph(pct) {
+        if (MatusBatteryService.isCharging)
+            return "bolt";
+        if (MatusBatteryService.isFull)
+            return "battery_android_full";
+        return "battery_android_" + Math.max(0, Math.min(6, Math.floor(pct * 7 / 100)));
+    }
+
+    onActiveChanged: {
+        if (!root.active)
+            root.morphed = false;
+    }
 
     radius: Theming.radiusLg
     // Translucent accent wash — the lighter upper band of the duotone
@@ -78,25 +102,27 @@ Rectangle {
         anchors.margins: Theming.panelPadding
         spacing: Theming.spacingSm
 
-        // Device disc — inverted container circle, slides up on open
-        Rectangle {
-            id: iconDisc
+        // Charge badge — display-only icon button (UserSection pattern):
+        // rests as a Circle, then a beat after the reveal the morphed edge
+        // flips active — firing the leap spin and morphing into the status
+        // shape; later status flips (plug in, drop low) morph it in place
+        MatusIconButton {
+            id: chargeBadge
 
-            Layout.preferredWidth: Math.round(44 * Theming.paddingMultiplier)
-            Layout.preferredHeight: Math.round(44 * Theming.paddingMultiplier)
-            radius: height / 2
-            color: root.containerOn
+            buttonSize: Math.round(44 * Theming.paddingMultiplier)
+            iconName: root.chargeGlyph(MatusBatteryService.percentage)
+            iconSize: Theming.iconSizeLg
+            clickable: false
+            active: root.morphed
+            restShape: MaterialShape.Shape.Circle
+            morphShape: root.warning ? MaterialShape.Shape.Boom : MatusBatteryService.isCharging ? MaterialShape.Shape.SoftBurst : MaterialShape.Shape.Cookie7Sided
+            customBgColor: root.containerOn
+            customIcon: root.container
+            iconColor: root.container
             opacity: 0.0
 
             transform: Translate {
-                id: discSlide
-            }
-
-            MatusIcon {
-                anchors.centerIn: parent
-                text: "laptop"
-                font.pixelSize: Theming.iconSizeLg
-                color: root.container
+                id: shapeSlide
             }
         }
 
@@ -112,13 +138,12 @@ Rectangle {
             Layout.fillWidth: true
         }
 
-        // Big battery readout — pops in like the monitor value texts
         MatusText {
             id: percentText
 
             text: MatusBatteryService.percentage + "%"
             color: root.containerOn
-            size: Theming.fontSizeDisplay
+            size: Math.round(36 * Theming.fontMultiplier)
             axes: ({
                     "wght": 900,
                     "wdth": 100
@@ -133,14 +158,15 @@ Rectangle {
             text: root.caption
             color: Theming.withAlpha(root.containerOn, Theming.opacitySecondary)
             size: Theming.fontSizeSmall
+            weight: MatusText.Weight.Medium
             opacity: 0.0
         }
     }
 
     RevealAnim {
-        target: iconDisc
+        target: chargeBadge
         trigger: root.active
-        slide: discSlide
+        slide: shapeSlide
         vertical: true
         offset: Math.round(18 * Theming.paddingMultiplier)
         delayBase: 80
@@ -163,5 +189,13 @@ Rectangle {
         target: captionText
         trigger: root.active
         delayBase: 200
+    }
+
+    // Leap/morph fires a beat into the reveal, same cadence as the
+    // UserSection button reveal timers
+    Timer {
+        interval: MatusMotion.scaledMs(260)
+        running: root.active
+        onTriggered: root.morphed = true
     }
 }
