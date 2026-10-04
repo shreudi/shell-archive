@@ -195,7 +195,7 @@ WlSessionLockSurface {
             id: contentSlide
         }
 
-        // Top-left: Decoupled digital clock with live date/weather and now-playing track cluster
+        // Top-left: Decoupled digital clock with live date/weather and glance/media cluster
         ColumnLayout {
             id: clockSection
 
@@ -203,17 +203,14 @@ WlSessionLockSurface {
             anchors.top: parent.top
             anchors.leftMargin: root.sideMargin
             anchors.topMargin: root.topMargin
-            spacing: Math.round(24 * Theming.spacingMultiplier)
+            spacing: 0
 
             LockClock {
                 id: lockClock
             }
 
-            LockNowPlaying {
-                visible: root.hasPlayer
-                title: root.hasPlayer ? (root.player.trackTitle || "") : ""
-                artist: root.hasPlayer ? (root.player.trackArtist || root.player.identity || "") : ""
-                artUrl: root.hasPlayer ? root.player.trackArtUrl : ""
+            LockAtAGlance {
+                player: root.player
             }
         }
 
@@ -221,8 +218,7 @@ WlSessionLockSurface {
         LockNotificationsCard {
             anchors.right: parent.right
             anchors.top: clockSection.top
-            // move abit down to allign with clock
-            anchors.topMargin: Math.round(26 * Theming.paddingMultiplier)
+            anchors.topMargin: Math.round(30 * Theming.paddingMultiplier)
             anchors.rightMargin: root.sideMargin
         }
 
