@@ -48,7 +48,8 @@ The AreaPicker module provides three specialized screen capture modes sharing a 
   2. User selects a capture mode (Region, Window, or Fullscreen display).
   3. Involves `backend/internal/recorder` to spawn `gpu-screen-recorder` hardware-accelerated video capture.
   4. Live recording status is broadcast over `matus.sock` with elapsed seconds, displayed in a floating indicator widget.
-  5. Stopping the recording saves the `.mp4` file to `~/Videos` and emits a notification toast.
+  5. The recorder subsystem also scans `/proc` at 1Hz and **adopts foreign `gpu-screen-recorder` sessions** it did not spawn (manual launch, another shell, or a recording surviving a daemon restart): the indicator turns on with true elapsed time (from the process's `/proc/<pid>` start time), stop sends SIGINT to the foreign pid, and no file staging/moving happens for adopted sessions. The output location is parsed from the foreign cmdline's `-o` (relative paths resolved via `/proc/<pid>/cwd`); when the session ends and the file exists, the same "Recording saved" toast with View/Folder actions fires — empty in replay-buffer mode (no `-o`).
+  6. Stopping the recording saves the `.mp4` file to `~/Videos` and emits a notification toast.
 
 ### 2.3 Loupe Color Picker (`ColorPicker.qml` & `ColorPickerOverlay.qml`)
 - **Pipeline:**

@@ -18,6 +18,8 @@ import (
 	"matus/internal/server"
 )
 
+var procDir = "/proc"
+
 func getStageDir() string {
 	if runtimeDir := os.Getenv("XDG_RUNTIME_DIR"); runtimeDir != "" {
 		return filepath.Join(runtimeDir, "matushell", "record")
@@ -36,6 +38,9 @@ type Service struct {
 	saveDir        string
 	cmd            *exec.Cmd
 	exited         chan struct{}
+	externalPid    int
+	externalStart  time.Time
+	externalOutput string
 	mu             sync.RWMutex
 	quit           chan struct{}
 }
@@ -60,12 +65,14 @@ func New(srv *server.Server) *Service {
 	}
 
 	s.registerHandlers()
+	go s.scanLoop()
 	return s
 }
 
 // Close gracefully stops any ongoing recording.
 func (s *Service) Close() {
 	s.Stop()
+	close(s.quit)
 }
 
 func (s *Service) registerHandlers() {
@@ -123,11 +130,137 @@ func (s *Service) broadcast() {
 	}
 }
 
+// scanLoop adopts gpu-screen-recorder sessions the daemon did not spawn.
+func (s *Service) scanLoop() {
+	ticker := time.NewTicker(time.Second)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-s.quit:
+			return
+		case <-ticker.C:
+			s.reconcile(procDir)
+		}
+	}
+}
+
+// reconcile merges an external gpu-screen-recorder session into the shared
+// state, the scan also holds the state lock so Start() cannot race it.
+func (s *Service) reconcile(dir string) {
+	s.mu.Lock()
+	// Skip only for an own child, recording is also true for adopted externals.
+	if s.cmd != nil || s.stopping {
+		s.mu.Unlock()
+		return
+	}
+
+	pid, started, output := findExternal(dir)
+	changed := false
+	endedOutput := ""
+	switch {
+	case pid == 0 && s.externalPid == 0:
+	case pid == 0:
+		logger.Infof("Recorder", "External gpu-screen-recorder session ended")
+		endedOutput = s.externalOutput
+		s.recording = false
+		s.externalPid = 0
+		s.externalOutput = ""
+		s.paused = false
+		s.elapsedSeconds = 0
+		changed = true
+	case pid != s.externalPid:
+		if output != "" {
+			logger.Infof("Recorder", "Adopting external gpu-screen-recorder session (pid %d, output %s)", pid, output)
+		} else {
+			logger.Infof("Recorder", "Adopting external gpu-screen-recorder session (pid %d)", pid)
+		}
+		s.recording = true
+		s.externalPid = pid
+		s.externalStart = started
+		s.externalOutput = output
+		s.elapsedSeconds = int(time.Since(started).Seconds())
+		s.paused = false
+		changed = true
+	case !s.paused:
+		s.elapsedSeconds = int(time.Since(s.externalStart).Seconds())
+		changed = true
+	}
+	s.mu.Unlock()
+
+	if changed {
+		s.broadcast()
+	}
+
+	// gsr finalizes before exiting, so the file is complete once the pid is gone.
+	if endedOutput != "" {
+		if _, err := os.Stat(endedOutput); err == nil {
+			notifySavedFn(endedOutput, filepath.Dir(endedOutput))
+		} else {
+			logger.Warnf("Recorder", "External recording output not found: %s", endedOutput)
+		}
+	}
+}
+
+// findExternal finds a running gpu-screen-recorder process: pid, start time,
+// and -o output path.
+func findExternal(dir string) (int, time.Time, string) {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return 0, time.Time{}, ""
+	}
+	for _, entry := range entries {
+		pid, err := strconv.Atoi(entry.Name())
+		if err != nil {
+			continue
+		}
+		cmdline, err := os.ReadFile(filepath.Join(dir, entry.Name(), "cmdline"))
+		if err != nil {
+			continue
+		}
+		argv0, _, _ := strings.Cut(string(cmdline), "\x00")
+		if filepath.Base(argv0) != "gpu-screen-recorder" {
+			continue
+		}
+		// /proc/<pid> mtime is the process start time.
+		info, err := os.Stat(filepath.Join(dir, entry.Name()))
+		if err != nil {
+			continue
+		}
+		return pid, info.ModTime(), parseOutput(filepath.Join(dir, entry.Name()), string(cmdline))
+	}
+	return 0, time.Time{}, ""
+}
+
+// extracts the -o output file from a gpu-screen-recorder cmdline.
+func parseOutput(procEntry string, cmdline string) string {
+	args := strings.Split(cmdline, "\x00")
+	for i, arg := range args {
+		if arg == "-o" && i+1 < len(args) && args[i+1] != "" {
+			out := args[i+1]
+			if filepath.IsAbs(out) {
+				return out
+			}
+			if cwd, err := os.Readlink(filepath.Join(procEntry, "cwd")); err == nil {
+				return filepath.Join(cwd, out)
+			}
+			return out
+		}
+	}
+	return ""
+}
+
 // Start launches gpu-screen-recorder with the requested parameters.
 func (s *Service) Start(req StartRequest) {
 	s.mu.Lock()
 	if s.recording || s.stopping {
 		s.mu.Unlock()
+		return
+	}
+
+	// Refuse if an external session exists that the scanner has not adopted yet.
+	if pid, _, _ := findExternal(procDir); pid != 0 {
+		s.mu.Unlock()
+		logger.Warnf("Recorder", "Refusing to start: external gpu-screen-recorder already running (pid %d)", pid)
 		return
 	}
 
@@ -196,7 +329,7 @@ func (s *Service) Start(req StartRequest) {
 		_ = exec.Command("notify-send", "-a", "ScreenRecorder", "-t", "4000", "Recording started", "Recording...").Run()
 	}()
 
-	// Elapsed ticker; exits when the process exit is observed (stop or crash).
+	// exits when the process exit is observed (stop or crash).
 	ticker := time.NewTicker(1 * time.Second)
 	go func() {
 		for {
@@ -219,7 +352,7 @@ func (s *Service) Start(req StartRequest) {
 		}
 	}()
 
-	// Sole owner of cmd.Wait(); an unexpected exit resets state and saves
+	// Sole owner of cmd.Wait() an unexpected exit resets state and saves
 	// the partial recording instead of leaving "recording" stuck on.
 	go func() {
 		err := cmd.Wait()
@@ -253,6 +386,17 @@ func (s *Service) Start(req StartRequest) {
 // TogglePause flips recording pause state via SIGUSR2.
 func (s *Service) TogglePause() {
 	s.mu.Lock()
+	// External session: SIGUSR2 toggles pause
+	if s.recording && s.cmd == nil && s.externalPid != 0 {
+		pid := s.externalPid
+		s.paused = !s.paused
+		s.mu.Unlock()
+
+		s.broadcast()
+		_ = syscall.Kill(pid, syscall.SIGUSR2)
+		return
+	}
+
 	if !s.recording || s.cmd == nil || s.cmd.Process == nil {
 		s.mu.Unlock()
 		return
@@ -267,6 +411,21 @@ func (s *Service) TogglePause() {
 // Stop terminates recording gracefully with SIGINT and moves finalized file.
 func (s *Service) Stop() {
 	s.mu.Lock()
+	// External session: SIGINT the foreign pid; the scanner confirms the exit.
+	if s.recording && s.cmd == nil && s.externalPid != 0 {
+		pid := s.externalPid
+		s.recording = false
+		s.externalPid = 0
+		s.paused = false
+		s.elapsedSeconds = 0
+		s.mu.Unlock()
+
+		s.broadcast()
+		logger.Infof("Recorder", "Stopping external gpu-screen-recorder (pid %d)", pid)
+		_ = syscall.Kill(pid, syscall.SIGINT)
+		return
+	}
+
 	if !s.recording || s.stopping || s.cmd == nil || s.cmd.Process == nil {
 		s.mu.Unlock()
 		return
@@ -324,7 +483,13 @@ func (s *Service) finalize() {
 	}
 
 	logger.Infof("Recorder", "Saved recording to %s", finalPath)
+	notifySaved(finalPath, s.saveDir)
+}
 
+// Test seam over notifySaved (view/folder toast).
+var notifySavedFn = notifySaved
+
+func notifySaved(path, folder string) {
 	go func() {
 		cmd := exec.Command("notify-send",
 			"-a", "ScreenRecorder",
@@ -332,7 +497,7 @@ func (s *Service) finalize() {
 			"-A", "view=View",
 			"-A", "folder=Folder",
 			"Recording saved",
-			fileName,
+			filepath.Base(path),
 		)
 		out, err := cmd.Output()
 		if err != nil {
@@ -340,9 +505,9 @@ func (s *Service) finalize() {
 		}
 		switch strings.TrimSpace(string(out)) {
 		case "view":
-			_ = exec.Command("xdg-open", finalPath).Run()
+			_ = exec.Command("xdg-open", path).Run()
 		case "folder":
-			_ = exec.Command("xdg-open", s.saveDir).Run()
+			_ = exec.Command("xdg-open", folder).Run()
 		}
 	}()
 }
