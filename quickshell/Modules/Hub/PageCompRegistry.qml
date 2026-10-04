@@ -135,6 +135,11 @@ Singleton {
                 Component {
                     PowerProfileSettings {}
                 }
+
+                // id: 14
+                Component {
+                    ControlCenterSettings {}
+                }
             }
         },
         // 5 — Services

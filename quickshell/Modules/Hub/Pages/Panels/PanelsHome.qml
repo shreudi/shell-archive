@@ -140,11 +140,22 @@ HubPageBase {
         id: powerMenuRow
 
         first: false
-        last: true
+        last: false
         iconName: "power_settings_new"
         title: "Power Menu Settings"
         subtitle: "Configure the bar power toggle look style"
         onClicked: root.hubState.openSubPage(11)
+    }
+
+    HubNavRow {
+        id: controlCenterRow
+
+        first: false
+        last: true
+        iconName: "tune"
+        title: "Control Center Settings"
+        subtitle: "Configure the bar control center toggle look style"
+        onClicked: root.hubState.openSubPage(14)
     }
 
     // Drawer Section
