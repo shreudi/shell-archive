@@ -19,6 +19,8 @@ PanelWindow {
     // --- Public API ---
     property bool previewOpen: false
     property int snipEpoch: 0
+    property int snipWidth: 0
+    property int snipHeight: 0
     property string cropPath: ""
 
     // --- Local State ---
@@ -38,7 +40,10 @@ PanelWindow {
     readonly property int cardSpacing: Math.round(8 * Theming.spacingMultiplier)
     readonly property int borderWidth: Math.round(2 * Theming.paddingMultiplier)
 
-    readonly property real previewAspect: (thumbImage.implicitWidth > 0 && thumbImage.implicitHeight > 0) ? (thumbImage.implicitWidth / thumbImage.implicitHeight) : (16 / 9)
+    // Aspect comes from the daemon's snip_done dimensions, NOT the decoded image
+    // using it from thumbImage.implicitWidth feeds back through sourceSize and
+    // forces a second async load which makes it slow
+    readonly property real previewAspect: (root.snipWidth > 0 && root.snipHeight > 0) ? (root.snipWidth / root.snipHeight) : (16 / 9)
 
     readonly property int previewW: Math.round(Math.min(maxPreviewWidth, maxPreviewHeight * previewAspect))
     readonly property int previewH: Math.round(previewW / previewAspect)
@@ -111,8 +116,8 @@ PanelWindow {
         implicitWidth: Math.max(root.previewW + root.borderWidth * 2, toolbarContainer.Layout.preferredWidth + root.editBtnSize + Math.round(8 * Theming.paddingMultiplier))
         implicitHeight: root.previewH + root.borderWidth * 2 + root.cardSpacing + root.toolbarH
 
-        // Rests at edgeMargin from the anchored screen edge, slides out past it
-        x: root.previewOpen && thumbImage.status === Image.Ready ? (root.flipRight ? parent.width - width - root.edgeMargin : root.edgeMargin) : (root.flipRight ? parent.width + Theming.spacingLg : -width - Theming.spacingLg)
+        // Rests at edgeMargin from the anchored screen edge, slides out when needed
+        x: root.previewOpen ? (root.flipRight ? parent.width - width - root.edgeMargin : root.edgeMargin) : (root.flipRight ? parent.width + Theming.spacingLg : -width - Theming.spacingLg)
 
         Behavior on x {
             MatusAnim {
@@ -178,6 +183,10 @@ PanelWindow {
                         fillMode: Image.PreserveAspectCrop
                         smooth: true
                         visible: status === Image.Ready
+                        onStatusChanged: {
+                            if (status === Image.Error)
+                                MatusLogger.error("Snip", "Preview image failed to load: " + source);
+                        }
                     }
                 }
             }

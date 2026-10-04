@@ -36,6 +36,9 @@ Item {
     property var lastSnipScreen: null
     property bool previewOpen: false
     property int snipEpoch: 0
+    // Native crop dimensions from snip_done
+    property int snipWidth: 0
+    property int snipHeight: 0
 
     function openMode(mode) {
         root.initialized = true;
@@ -197,6 +200,8 @@ Item {
                 return;
 
             root.snipEpoch++;
+            root.snipWidth = data.width || 0;
+            root.snipHeight = data.height || 0;
             root.previewOpen = true;
         }
 
@@ -206,6 +211,8 @@ Item {
     SnipThumbnail {
         previewOpen: root.previewOpen
         snipEpoch: root.snipEpoch
+        snipWidth: root.snipWidth
+        snipHeight: root.snipHeight
         cropPath: root.cropPath
         screen: root.lastSnipScreen
         onSaveRequested: root.saveSnip()
