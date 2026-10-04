@@ -117,15 +117,7 @@ MouseArea {
                 }
             }
 
-            // Weather refresh — glyph pops in with the shared entrance preset
-            // (skipped under the pointer so the pop never fights the hover springs)
-            PopAnim {
-                id: refreshPop
-
-                target: weatherIcon
-            }
-
-            // Hover pop — staggered icon → temperature cascade on the shared preset
+            // Hover pop — temperature pop on the shared entrance preset
             PopAnim {
                 id: tempPop
 
@@ -134,19 +126,7 @@ MouseArea {
             }
 
             HoverCascade {
-                pops: [refreshPop, tempPop]
-            }
-
-            Connections {
-                function onIconNameChanged() {
-                    if (root.containsMouse)
-                        return;
-
-                    refreshPop.reset();
-                    refreshPop.start();
-                }
-
-                target: MatusWeatherService
+                pops: [tempPop]
             }
         }
     }
