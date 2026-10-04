@@ -10,7 +10,7 @@ import qs.Components.Animations
 import qs.Components.Visual
 
 // Expanding floating power menu for the lockscreen: starts as a single circle,
-// morphs into a full power options row on click, with MultiEffect blurred shadow.
+// morphs into a full power options row on click, with MultiEffect blurred shadow and clipped content.
 Item {
     id: root
 
@@ -79,119 +79,129 @@ Item {
         acceptedButtons: Qt.NoButton
     }
 
-    RowLayout {
-        id: contentRow
+    // Content container clipped to the animated pill geometry
+    Item {
+        id: contentWrapper
 
-        anchors.centerIn: parent
-        spacing: Math.round(6 * Theming.spacingMultiplier)
+        anchors.fill: parent
+        clip: true
 
-        // Expanded actions (Suspend, Reboot, Poweroff)
         RowLayout {
+            id: contentRow
+
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.right: parent.right
+            anchors.rightMargin: Math.round(4 * Theming.paddingMultiplier)
             spacing: Math.round(6 * Theming.spacingMultiplier)
-            visible: root.expanded
-            opacity: root.expanded ? 1 : 0
-            scale: root.expanded ? 1 : 0.8
 
-            Behavior on opacity {
-                MatusAnim {
-                    type: MatusAnim.FastEffects
+            // Expanded actions (Suspend, Reboot, Poweroff)
+            RowLayout {
+                spacing: Math.round(6 * Theming.spacingMultiplier)
+                visible: opacity > 0
+                opacity: root.expanded ? 1 : 0
+                scale: root.expanded ? 1 : 0.8
+
+                Behavior on opacity {
+                    MatusAnim {
+                        type: MatusAnim.FastEffects
+                    }
                 }
-            }
 
-            Behavior on scale {
-                MatusAnim {
-                    type: MatusAnim.FastSpatial
-                }
-            }
-
-            // Poweroff (Hold to confirm)
-            LockPowerButton {
-                implicitWidth: root.buttonSize
-                implicitHeight: root.buttonSize
-                iconText: "power_settings_new"
-                hoverColor: Theming.error
-                requireHold: true
-                onTriggered: {
-                    MatusLogger.log("Lock", "Executing poweroff");
-                    Quickshell.execDetached(["systemctl", "poweroff"]);
-                }
-                onFocusRequested: root.focusRequested()
-                onHoldStarted: root.anyHolding = true
-                onHoldCancelled: root.anyHolding = false
-            }
-
-            // Reboot (Hold to confirm)
-            LockPowerButton {
-                implicitWidth: root.buttonSize
-                implicitHeight: root.buttonSize
-                iconText: "restart_alt"
-                hoverColor: Theming.error
-                requireHold: true
-                onTriggered: {
-                    MatusLogger.log("Lock", "Executing reboot");
-                    Quickshell.execDetached(["systemctl", "reboot"]);
-                }
-                onFocusRequested: root.focusRequested()
-                onHoldStarted: root.anyHolding = true
-                onHoldCancelled: root.anyHolding = false
-            }
-
-            // Suspend (Instant)
-            LockPowerButton {
-                implicitWidth: root.buttonSize
-                implicitHeight: root.buttonSize
-                iconText: "bedtime"
-                hoverColor: Theming.primary
-                requireHold: false
-                onTriggered: {
-                    MatusLogger.log("Lock", "Executing suspend");
-                    MatusIdleService.sleepRequested();
-                    Quickshell.execDetached(["systemctl", "suspend"]);
-                }
-                onFocusRequested: root.focusRequested()
-            }
-        }
-
-        // Main trigger button (Power icon when closed, Close icon when open)
-        Rectangle {
-            implicitWidth: root.buttonSize
-            implicitHeight: root.buttonSize
-            radius: width / 2
-            color: triggerMA.containsMouse ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent"
-
-            Behavior on color {
-                MatusColorAnim {
-                    type: MatusAnim.FastEffects
-                }
-            }
-
-            MatusIcon {
-                anchors.centerIn: parent
-                font.pixelSize: Theming.iconSizeLg
-                text: root.expanded ? "close" : "power_settings_new"
-                color: root.expanded ? Theming.surfaceOn : Theming.primary
-                rotation: root.expanded ? 90 : 0
-
-                Behavior on rotation {
+                Behavior on scale {
                     MatusAnim {
                         type: MatusAnim.FastSpatial
                     }
                 }
+
+                // Poweroff (Hold to confirm)
+                LockPowerButton {
+                    implicitWidth: root.buttonSize
+                    implicitHeight: root.buttonSize
+                    iconText: "power_settings_new"
+                    hoverColor: Theming.error
+                    requireHold: true
+                    onTriggered: {
+                        MatusLogger.log("Lock", "Executing poweroff");
+                        Quickshell.execDetached(["systemctl", "poweroff"]);
+                    }
+                    onFocusRequested: root.focusRequested()
+                    onHoldStarted: root.anyHolding = true
+                    onHoldCancelled: root.anyHolding = false
+                }
+
+                // Reboot (Hold to confirm)
+                LockPowerButton {
+                    implicitWidth: root.buttonSize
+                    implicitHeight: root.buttonSize
+                    iconText: "restart_alt"
+                    hoverColor: Theming.error
+                    requireHold: true
+                    onTriggered: {
+                        MatusLogger.log("Lock", "Executing reboot");
+                        Quickshell.execDetached(["systemctl", "reboot"]);
+                    }
+                    onFocusRequested: root.focusRequested()
+                    onHoldStarted: root.anyHolding = true
+                    onHoldCancelled: root.anyHolding = false
+                }
+
+                // Suspend (Instant)
+                LockPowerButton {
+                    implicitWidth: root.buttonSize
+                    implicitHeight: root.buttonSize
+                    iconText: "bedtime"
+                    hoverColor: Theming.primary
+                    requireHold: false
+                    onTriggered: {
+                        MatusLogger.log("Lock", "Executing suspend");
+                        MatusIdleService.sleepRequested();
+                        Quickshell.execDetached(["systemctl", "suspend"]);
+                    }
+                    onFocusRequested: root.focusRequested()
+                }
+            }
+
+            // Main trigger button (Power icon when closed, Close icon when open)
+            Rectangle {
+                implicitWidth: root.buttonSize
+                implicitHeight: root.buttonSize
+                radius: width / 2
+                color: triggerMA.containsMouse ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent"
 
                 Behavior on color {
                     MatusColorAnim {
                         type: MatusAnim.FastEffects
                     }
                 }
-            }
 
-            MouseArea {
-                id: triggerMA
+                MatusIcon {
+                    anchors.centerIn: parent
+                    font.pixelSize: Theming.iconSizeLg
+                    text: root.expanded ? "close" : "power_settings_new"
+                    color: root.expanded ? Theming.surfaceOn : Theming.primary
+                    rotation: root.expanded ? 90 : 0
 
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.toggle()
+                    Behavior on rotation {
+                        MatusAnim {
+                            type: MatusAnim.FastSpatial
+                        }
+                    }
+
+                    Behavior on color {
+                        MatusColorAnim {
+                            type: MatusAnim.FastEffects
+                        }
+                    }
+                }
+
+                MouseArea {
+                    id: triggerMA
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.toggle()
+                }
             }
         }
     }

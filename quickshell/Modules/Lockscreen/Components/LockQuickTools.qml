@@ -9,7 +9,7 @@ import qs.Components.Animations
 import qs.Components.Visual
 
 // Expanding floating quick tools menu for the lockscreen: starts as a single circle,
-// morphs into a quick utility toggles row (DND, Night Light, Keep Awake, Audio Mute), with MultiEffect blurred shadow.
+// morphs into a quick utility toggles row (DND, Night Light, Keep Awake, Audio Mute), with MultiEffect blurred shadow and clipped content.
 Item {
     id: root
 
@@ -75,111 +75,121 @@ Item {
         acceptedButtons: Qt.NoButton
     }
 
-    RowLayout {
-        id: contentRow
+    // Content container clipped to the animated pill geometry
+    Item {
+        id: contentWrapper
 
-        anchors.centerIn: parent
-        spacing: Math.round(6 * Theming.spacingMultiplier)
+        anchors.fill: parent
+        clip: true
 
-        // Main trigger button (Tune icon when closed, Close icon when open)
-        Rectangle {
-            implicitWidth: root.buttonSize
-            implicitHeight: root.buttonSize
-            radius: width / 2
-            color: triggerMA.containsMouse ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent"
+        RowLayout {
+            id: contentRow
 
-            Behavior on color {
-                MatusColorAnim {
-                    type: MatusAnim.FastEffects
-                }
-            }
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.left: parent.left
+            anchors.leftMargin: Math.round(4 * Theming.paddingMultiplier)
+            spacing: Math.round(6 * Theming.spacingMultiplier)
 
-            MatusIcon {
-                anchors.centerIn: parent
-                font.pixelSize: Theming.iconSizeLg
-                text: root.expanded ? "close" : "tune"
-                color: root.expanded ? Theming.surfaceOn : Theming.primary
-                rotation: root.expanded ? 90 : 0
-
-                Behavior on rotation {
-                    MatusAnim {
-                        type: MatusAnim.FastSpatial
-                    }
-                }
+            // Main trigger button (Tune icon when closed, Close icon when open)
+            Rectangle {
+                implicitWidth: root.buttonSize
+                implicitHeight: root.buttonSize
+                radius: width / 2
+                color: triggerMA.containsMouse ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent"
 
                 Behavior on color {
                     MatusColorAnim {
                         type: MatusAnim.FastEffects
                     }
                 }
-            }
 
-            MouseArea {
-                id: triggerMA
+                MatusIcon {
+                    anchors.centerIn: parent
+                    font.pixelSize: Theming.iconSizeLg
+                    text: root.expanded ? "close" : "tune"
+                    color: root.expanded ? Theming.surfaceOn : Theming.primary
+                    rotation: root.expanded ? 90 : 0
 
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.toggle()
-            }
-        }
+                    Behavior on rotation {
+                        MatusAnim {
+                            type: MatusAnim.FastSpatial
+                        }
+                    }
 
-        // Expanded quick toggle actions
-        RowLayout {
-            spacing: Math.round(6 * Theming.spacingMultiplier)
-            visible: root.expanded
-            opacity: root.expanded ? 1 : 0
-            scale: root.expanded ? 1 : 0.8
+                    Behavior on color {
+                        MatusColorAnim {
+                            type: MatusAnim.FastEffects
+                        }
+                    }
+                }
 
-            Behavior on opacity {
-                MatusAnim {
-                    type: MatusAnim.FastEffects
+                MouseArea {
+                    id: triggerMA
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.toggle()
                 }
             }
 
-            Behavior on scale {
-                MatusAnim {
-                    type: MatusAnim.FastSpatial
-                }
-            }
+            // Expanded quick toggle actions
+            RowLayout {
+                spacing: Math.round(6 * Theming.spacingMultiplier)
+                visible: opacity > 0
+                opacity: root.expanded ? 1 : 0
+                scale: root.expanded ? 1 : 0.8
 
-            // DND Toggle
-            QuickToolButton {
-                iconText: MatusNotificationService.dndEnabled ? "notifications_off" : "notifications"
-                active: MatusNotificationService.dndEnabled
-                onClicked: {
-                    MatusNotificationService.toggleDnd();
-                    root.focusRequested();
+                Behavior on opacity {
+                    MatusAnim {
+                        type: MatusAnim.FastEffects
+                    }
                 }
-            }
 
-            // Night Light Toggle
-            QuickToolButton {
-                iconText: "nightlight"
-                active: MatusNightLightService.nightLightEnabled
-                onClicked: {
-                    MatusNightLightService.toggle();
-                    root.focusRequested();
+                Behavior on scale {
+                    MatusAnim {
+                        type: MatusAnim.FastSpatial
+                    }
                 }
-            }
 
-            // Keep Awake (Idle Inhibitor) Toggle
-            QuickToolButton {
-                iconText: "coffee"
-                active: MatusIdleService.idleInhibited
-                onClicked: {
-                    MatusIdleService.toggle();
-                    root.focusRequested();
+                // DND Toggle
+                QuickToolButton {
+                    iconText: MatusNotificationService.dndEnabled ? "notifications_off" : "notifications"
+                    active: MatusNotificationService.dndEnabled
+                    onClicked: {
+                        MatusNotificationService.toggleDnd();
+                        root.focusRequested();
+                    }
                 }
-            }
 
-            // Audio Mute Toggle
-            QuickToolButton {
-                iconText: MatusAudioService.outputMuted ? "volume_off" : "volume_up"
-                active: MatusAudioService.outputMuted
-                onClicked: {
-                    MatusAudioService.toggleOutputMute();
-                    root.focusRequested();
+                // Night Light Toggle
+                QuickToolButton {
+                    iconText: "nightlight"
+                    active: MatusNightLightService.nightLightEnabled
+                    onClicked: {
+                        MatusNightLightService.toggle();
+                        root.focusRequested();
+                    }
+                }
+
+                // Keep Awake (Idle Inhibitor) Toggle
+                QuickToolButton {
+                    iconText: "coffee"
+                    active: MatusIdleService.idleInhibited
+                    onClicked: {
+                        MatusIdleService.toggle();
+                        root.focusRequested();
+                    }
+                }
+
+                // Audio Mute Toggle
+                QuickToolButton {
+                    iconText: MatusAudioService.outputMuted ? "volume_off" : "volume_up"
+                    active: MatusAudioService.outputMuted
+                    onClicked: {
+                        MatusAudioService.toggleOutputMute();
+                        root.focusRequested();
+                    }
                 }
             }
         }
