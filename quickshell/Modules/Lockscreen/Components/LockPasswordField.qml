@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import M3Shapes
@@ -10,7 +11,7 @@ import qs.Components.Shapes
 import qs.Components.Visual
 
 // Glass password entry field with M3 expressive shape bullets, smooth morphing
-// submit arrow button, and integrated spring loading indicator.
+// submit arrow button, integrated spring loading indicator, and MultiEffect blurred shadow.
 Item {
     id: root
 
@@ -65,13 +66,32 @@ Item {
         }
     }
 
-    // Glass pill background
+    // Frosted glass pill background with MultiEffect blurred shadow (decoupled from active text/dots)
     Rectangle {
         id: fieldBg
 
         anchors.fill: parent
         radius: height / 2
-        color: Theming.withAlpha(Theming.surface, 0.5)
+        color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.88)
+        border.width: 1
+        border.color: root.isError ? Theming.withAlpha(Theming.error, 0.6) : Theming.withAlpha(Theming.outlineVariant, 0.35)
+
+        layer.enabled: MatusConfig.appearance.shadowsEnabled
+        layer.smooth: true
+        layer.effect: MultiEffect {
+            shadowEnabled: MatusConfig.appearance.shadowsEnabled
+            blurMax: 20
+            shadowBlur: 0.75
+            shadowColor: Theming.shadow
+            shadowOpacity: 0.4
+            shadowVerticalOffset: 2
+        }
+
+        Behavior on border.color {
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
 
         MouseArea {
             anchors.fill: parent

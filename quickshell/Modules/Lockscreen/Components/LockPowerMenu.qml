@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
@@ -9,8 +10,8 @@ import qs.Components.Animations
 import qs.Components.Visual
 
 // Expanding floating power menu for the lockscreen: starts as a single circle,
-// morphs into a full power options row on click.
-Rectangle {
+// morphs into a full power options row on click, with MultiEffect blurred shadow.
+Item {
     id: root
 
     // --- Public API ---
@@ -35,12 +36,6 @@ Rectangle {
     implicitWidth: root.expanded ? contentRow.implicitWidth + Math.round(8 * Theming.paddingMultiplier) : root.rowHeight
     height: implicitHeight
     width: implicitWidth
-    radius: height / 2
-
-    color: Theming.withAlpha(Theming.surfaceContainer, hoverMA.containsMouse || root.expanded ? 0.65 : 0.45)
-    border.width: 1
-    border.color: Theming.withAlpha(Theming.outlineVariant, 0.25)
-    clip: true
 
     Behavior on implicitWidth {
         MatusAnim {
@@ -48,9 +43,31 @@ Rectangle {
         }
     }
 
-    Behavior on color {
-        MatusColorAnim {
-            type: MatusAnim.FastEffects
+    // Frosted glass background pill with MultiEffect blurred shadow (decoupled from buttons)
+    Rectangle {
+        id: bgRect
+
+        anchors.fill: parent
+        radius: height / 2
+        color: Theming.withAlpha(Theming.surfaceContainerHigh, hoverMA.containsMouse || root.expanded ? 0.92 : 0.88)
+        border.width: 1
+        border.color: Theming.withAlpha(Theming.outlineVariant, 0.35)
+
+        layer.enabled: MatusConfig.appearance.shadowsEnabled
+        layer.smooth: true
+        layer.effect: MultiEffect {
+            shadowEnabled: MatusConfig.appearance.shadowsEnabled
+            blurMax: 20
+            shadowBlur: 0.75
+            shadowColor: Theming.shadow
+            shadowOpacity: 0.4
+            shadowVerticalOffset: 2
+        }
+
+        Behavior on color {
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
+            }
         }
     }
 
