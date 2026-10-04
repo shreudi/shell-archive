@@ -417,6 +417,45 @@ WlSessionLockSurface {
         delayBase: 60
     }
 
+    // Screen corners
+    Item {
+        anchors.fill: parent
+        visible: MatusConfig.configLoaded && MatusConfig.appearance.screenCornerMode > 0
+        z: 1000
+
+        RoundCorner {
+            anchors.left: parent.left
+            anchors.top: parent.top
+            corner: RoundCorner.CornerEnum.TopLeft
+            implicitSize: MatusConfig.appearance.screenCornerRadius
+            color: "#000000"
+        }
+
+        RoundCorner {
+            anchors.right: parent.right
+            anchors.top: parent.top
+            corner: RoundCorner.CornerEnum.TopRight
+            implicitSize: MatusConfig.appearance.screenCornerRadius
+            color: "#000000"
+        }
+
+        RoundCorner {
+            anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            corner: RoundCorner.CornerEnum.BottomLeft
+            implicitSize: MatusConfig.appearance.screenCornerRadius
+            color: "#000000"
+        }
+
+        RoundCorner {
+            anchors.bottom: parent.bottom
+            anchors.right: parent.right
+            corner: RoundCorner.CornerEnum.BottomRight
+            implicitSize: MatusConfig.appearance.screenCornerRadius
+            color: "#000000"
+        }
+    }
+
     Connections {
         function onUnlockingChanged() {
             if (MatusLockService.unlocking) {
