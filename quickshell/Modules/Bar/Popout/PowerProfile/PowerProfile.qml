@@ -25,7 +25,7 @@ Item {
     property alias isOpen: overlay.isOpen
 
     // --- Popup Geometry ---
-    readonly property int popupWidth: Math.round((MatusBatteryService.isPresent ? 310 : 230) * Theming.paddingMultiplier)
+    readonly property int popupWidth: Math.round((MatusBatteryService.isPresent ? 310 : 180) * Theming.paddingMultiplier)
     readonly property int popupMaxMargin: 80
     readonly property int verticalBuffer: Theming.panelPadding * 2 + overlay.overshootBuffer
     readonly property real maxHeight: !bar || !bar.screen ? 600 : Math.max(300, bar.screen.height - popupMaxMargin)
