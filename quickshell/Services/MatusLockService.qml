@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Services.Pam
 import qs.Core
+import qs.Services
 
 // Manages lockscreen state, PAM authentication, dedicated empty workspaces allocation,
 // workspace save/restore lifecycle, and window eviction during lock.
@@ -26,6 +27,7 @@ Item {
     property string buffer: ""
     property bool isError: false
     property bool isAuthenticating: false
+    property bool capsLock: MatusOsdModel.capslockOn
     property string userName: Quickshell.env("USER") || Quickshell.env("LOGNAME") || "user"
 
     // --- Signals ---
@@ -122,6 +124,9 @@ Item {
         root.buffer = "";
         root.isError = false;
         root.isAuthenticating = false;
+
+        if (MatusDaemonService.isConnected)
+            MatusDaemonService.send("get_keyboard_locks");
 
         const activeMon = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "";
         const next = {};
@@ -236,6 +241,16 @@ Item {
     function clearBuffer() {
         root.buffer = "";
         root.isError = false;
+    }
+
+    Connections {
+        function onKeyboardLocksReceived(data) {
+            if (!data)
+                return;
+            root.capsLock = !!data.capsLock;
+        }
+
+        target: MatusDaemonService
     }
 
     // Delay presenting WlSessionLock until the Hyprland workspace switch animation finishes

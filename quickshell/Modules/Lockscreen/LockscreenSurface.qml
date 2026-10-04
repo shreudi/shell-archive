@@ -16,7 +16,7 @@ WlSessionLockSurface {
 
     // --- Public API ---
     required property WlSessionLock lock
-    property bool isPrimary: true
+    readonly property bool isPrimary: root.screen === Quickshell.screens[0]
 
     // --- Layout & Geometry ---
     readonly property real fieldWidth: Math.round(360 * Theming.paddingMultiplier)
@@ -216,6 +216,14 @@ WlSessionLockSurface {
         }
         Keys.onPressed: function (event) {
             event.accepted = true;
+            if (event.key === Qt.Key_CapsLock) {
+                MatusOsdModel.capslockOn = !MatusOsdModel.capslockOn;
+                MatusLockService.capsLock = MatusOsdModel.capslockOn;
+                if (MatusDaemonService.isConnected)
+                    MatusDaemonService.send("get_keyboard_locks");
+                return;
+            }
+
             if (MatusLockService.isAuthenticating)
                 return;
 
@@ -326,6 +334,7 @@ WlSessionLockSurface {
                 buffer: MatusLockService.buffer
                 isError: MatusLockService.isError
                 isAuthenticating: MatusLockService.isAuthenticating
+                isCapsLock: MatusLockService.capsLock
                 onSubmitted: {
                     MatusLockService.submitPassword();
                     root.restoreFocus();

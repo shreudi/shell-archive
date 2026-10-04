@@ -19,8 +19,8 @@ Item {
     property string buffer: ""
     property bool isError: false
     property bool isAuthenticating: false
+    property bool isCapsLock: MatusLockService.capsLock
     property real maxWidth: Math.round(380 * Theming.paddingMultiplier)
-    property bool showPassword: false
 
     // --- Local State ---
     readonly property var shapeQueue: {
@@ -44,11 +44,6 @@ Item {
 
     signal submitted
     signal focusRequested
-
-    onBufferChanged: {
-        if (root.buffer === "")
-            root.showPassword = false;
-    }
 
     // --- Layout & Geometry ---
     implicitHeight: Math.round(Theming.rowHeight * 1.15)
@@ -100,7 +95,7 @@ Item {
         anchors.rightMargin: Math.round(8 * Theming.paddingMultiplier)
         spacing: Theming.spacingSm
 
-        // Left icon / morphing loading indicator
+        // Left icon / morphing loading indicator / Caps Lock indicator
         Item {
             id: iconWrapper
 
@@ -108,14 +103,42 @@ Item {
             implicitHeight: Math.round(36 * Theming.paddingMultiplier)
             Layout.alignment: Qt.AlignVCenter
 
+            MaterialShape {
+                id: capsLockShape
+
+                anchors.centerIn: parent
+                implicitSize: Math.round(32 * Theming.paddingMultiplier)
+                width: implicitSize
+                height: implicitSize
+                shape: MaterialShape.Shape.Cookie6Sided
+                color: Theming.primary
+                opacity: (root.isCapsLock && !root.isAuthenticating) ? 1 : 0
+                scale: (root.isCapsLock && !root.isAuthenticating) ? 1 : 0.6
+                animationDuration: 300
+                animationEasing.type: Easing.BezierSpline
+                animationEasing.bezierCurve: MatusMotion.curveFastSpatial
+
+                Behavior on opacity {
+                    MatusAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
+
+                Behavior on scale {
+                    MatusAnim {
+                        type: MatusAnim.FastSpatial
+                    }
+                }
+            }
+
             MatusIcon {
                 id: actionIcon
 
                 anchors.centerIn: parent
-                font.pixelSize: Theming.iconSize
-                text: root.showPassword ? "visibility" : "lock"
-                fill: root.showPassword ? 1 : 0
-                color: root.buffer === "" ? Theming.surfaceVariantOn : root.dotColor
+                font.pixelSize: root.isCapsLock ? Math.round(18 * Theming.fontMultiplier) : Theming.iconSize
+                text: "lock"
+                fill: root.isCapsLock ? 1 : 0
+                color: root.isCapsLock ? Theming.primaryOn : (root.buffer === "" ? Theming.surfaceVariantOn : root.dotColor)
                 opacity: root.isAuthenticating ? 0 : 1
                 scale: root.isAuthenticating ? 0.7 : 1
 
@@ -134,17 +157,6 @@ Item {
                 Behavior on scale {
                     MatusAnim {
                         type: MatusAnim.FastSpatial
-                    }
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    enabled: !root.isAuthenticating
-                    onClicked: {
-                        root.showPassword = !root.showPassword;
-                        root.focusRequested();
                     }
                 }
             }
@@ -459,7 +471,6 @@ Item {
             implicitSize: charList.dotSize * 1.35
             shape: root.shapeQueue[charItem.index % root.shapeQueue.length] ?? MaterialShape.Shape.Circle
             color: root.dotColor
-            opacity: root.showPassword ? 0 : 1
             animationDuration: 350
             animationEasing.type: Easing.BezierSpline
             animationEasing.bezierCurve: MatusMotion.curveFastSpatial
@@ -473,23 +484,6 @@ Item {
             Behavior on color {
                 MatusColorAnim {
                     type: MatusAnim.FastEffects
-                }
-            }
-        }
-
-        MatusText {
-            id: charText
-
-            anchors.centerIn: parent
-            text: root.buffer.charAt(charItem.index)
-            color: root.dotColor
-            size: Theming.fontSizeNormal
-            weight: MatusText.Weight.Medium
-            opacity: root.showPassword ? 1 : 0
-
-            Behavior on opacity {
-                MatusAnim {
-                    type: MatusAnim.DefaultEffects
                 }
             }
         }

@@ -17,6 +17,7 @@ Item {
     property bool isError: MatusLockService.isError
     property bool isAuthenticating: MatusLockService.isAuthenticating
     property bool isUnlocking: MatusLockService.unlocking
+    property bool isCapsLock: MatusLockService.capsLock
     property string errorMessage: "Incorrect password"
 
     // --- Functions ---
@@ -44,6 +45,8 @@ Item {
             return authRow.implicitWidth + Math.round(28 * Theming.paddingMultiplier);
         if (root.isUnlocking)
             return unlockRow.implicitWidth + Math.round(28 * Theming.paddingMultiplier);
+        if (root.isCapsLock)
+            return capsRow.implicitWidth + Math.round(28 * Theming.paddingMultiplier);
         return normalRow.implicitWidth + Math.round(24 * Theming.paddingMultiplier);
     }
     width: implicitWidth
@@ -149,7 +152,7 @@ Item {
 
         anchors.centerIn: parent
         spacing: Theming.spacingSm
-        opacity: (!root.isError && !root.isAuthenticating && !root.isUnlocking) ? 1 : 0
+        opacity: (!root.isError && !root.isAuthenticating && !root.isUnlocking && !root.isCapsLock) ? 1 : 0
         visible: opacity > 0.01
 
         Behavior on opacity {
@@ -170,6 +173,38 @@ Item {
             size: Theming.fontSizeSmall
             weight: MatusText.Weight.Medium
             text: "Locked"
+            color: Theming.surfaceOn
+            Layout.alignment: Qt.AlignVCenter
+        }
+    }
+
+    // Caps Lock Active State
+    RowLayout {
+        id: capsRow
+
+        anchors.centerIn: parent
+        spacing: Theming.spacingSm
+        opacity: (root.isCapsLock && !root.isError && !root.isAuthenticating && !root.isUnlocking) ? 1 : 0
+        visible: opacity > 0.01
+
+        Behavior on opacity {
+            MatusAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
+
+        MatusIcon {
+            font.pixelSize: Math.round(18 * Theming.fontMultiplier)
+            text: "keyboard_capslock"
+            fill: 1
+            color: Theming.surfaceOn
+            Layout.alignment: Qt.AlignVCenter
+        }
+
+        MatusText {
+            size: Theming.fontSizeSmall
+            weight: MatusText.Weight.Medium
+            text: "Caps Lock ON"
             color: Theming.surfaceOn
             Layout.alignment: Qt.AlignVCenter
         }
