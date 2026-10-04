@@ -30,8 +30,6 @@ Item {
             return Theming.errorContainerOn;
         if (root.isAuthenticating)
             return Theming.primaryOn;
-        if (root.buffer !== "")
-            return Theming.primaryContainerOn;
         return Theming.surfaceOn;
     }
 
@@ -45,67 +43,9 @@ Item {
 
         anchors.fill: parent
         radius: Math.min(Theming.radius * 2, Math.min(width, height) / 2)
-        color: {
-            if (root.isError)
-                return Theming.withAlpha(Theming.errorContainer, 0.45);
-            if (root.isAuthenticating)
-                return Theming.withAlpha(Theming.primary, 0.5);
-            if (root.buffer !== "")
-                return Theming.withAlpha(Theming.primaryContainer, 0.35);
-            return Theming.withAlpha(Theming.surface, 0.22);
-        }
-        border.color: {
-            if (root.isError)
-                return Theming.error;
-
-            if (root.isAuthenticating || root.buffer !== "")
-                return Theming.primary;
-
-            return Theming.outline;
-        }
-        border.width: 2
-
-        Behavior on color {
-            MatusColorAnim {
-                type: MatusAnim.DefaultEffects
-            }
-        }
-
-        Behavior on border.color {
-            MatusColorAnim {
-                type: MatusAnim.DefaultEffects
-            }
-        }
-
-        // Pulse border while authenticating
-        SequentialAnimation on border.color {
-            id: authPulseAnim
-
-            running: root.isAuthenticating && !root.isError
-            loops: Animation.Infinite
-
-            ColorAnimation {
-                to: Theming.primary
-                duration: 250
-                easing.type: Easing.InSine
-            }
-
-            ColorAnimation {
-                to: Qt.lighter(Theming.primary, 1.3)
-                duration: 400
-                easing.type: Easing.InOutSine
-            }
-
-            ColorAnimation {
-                to: Qt.darker(Theming.primary, 1.4)
-                duration: 500
-                easing.type: Easing.InOutSine
-            }
-
-            PauseAnimation {
-                duration: 500
-            }
-        }
+        // Constant dark glass — never shifts with typing, auth, or error
+        // (error reads through the shake plus toast instead)
+        color: Theming.withAlpha(Theming.surface, 0.5)
     }
 
     // Lock icon
