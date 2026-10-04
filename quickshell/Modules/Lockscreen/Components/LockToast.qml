@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 
 // Error toast pill shown above the card on failed authentication.
@@ -11,8 +12,11 @@ Rectangle {
 
     // --- Public API ---
     property bool isOpen: false
+    property string message: "Incorrect password. Please try again."
 
-    function show() {
+    function show(msg) {
+        if (msg)
+            root.message = msg;
         root.isOpen = true;
         dismissTimer.restart();
     }
@@ -21,57 +25,70 @@ Rectangle {
         root.isOpen = false;
     }
 
-    // --- Layout ---
-    implicitWidth: contentRow.implicitWidth + Theming.spacingMd * 2
-    implicitHeight: contentRow.implicitHeight + Theming.spacingMd * 2
+    // --- Layout & Geometry ---
+    implicitWidth: contentRow.implicitWidth + Math.round(24 * Theming.paddingMultiplier)
+    implicitHeight: Math.round(48 * Theming.paddingMultiplier)
     width: implicitWidth
     height: implicitHeight
-    color: Theming.withAlpha(Theming.error, 0.95)
-    // Pill-shaped toast: radius follows height/2 at default scale (full pill),
-    // and scales down with the Style > Scaling > Corner roundness setting.
-    radius: Math.min(Theming.radiusMultiplier * height / 2, height / 2)
-    opacity: isOpen ? 1 : 0
-    scale: isOpen ? 1 : 0.6
+    radius: height / 2
+
+    color: Theming.withAlpha(Theming.errorContainer, 0.88)
+    border.width: 1
+    border.color: Theming.withAlpha(Theming.error, 0.35)
+
+    opacity: root.isOpen ? 1 : 0
+    scale: root.isOpen ? 1 : 0.85
     visible: opacity > 0
+
+    transform: Translate {
+        id: slideTransform
+
+        y: root.isOpen ? 0 : 8
+
+        Behavior on y {
+            MatusAnim {
+                type: MatusAnim.FastSpatial
+            }
+        }
+    }
 
     RowLayout {
         id: contentRow
 
         anchors.centerIn: parent
-        spacing: Theming.spacing
+        spacing: Theming.spacingSm
 
         MatusIcon {
-            font.pixelSize: Math.round(Theming.iconSize * 1.1)
+            font.pixelSize: Theming.iconSizeSm
             text: "error"
-            color: Theming.errorOn
+            fill: 1
+            color: Theming.errorContainerOn
         }
 
         MatusText {
-            size: Theming.fontSizeLarger
+            size: Theming.fontSizeSmall
             weight: MatusText.Weight.Medium
-            text: "Incorrect password"
-            color: Theming.errorOn
+            text: root.message
+            color: Theming.errorContainerOn
         }
     }
 
     Timer {
         id: dismissTimer
 
-        interval: 3000
+        interval: 3500
         onTriggered: root.dismiss()
     }
 
     Behavior on opacity {
-        NumberAnimation {
-            duration: MatusMotion.durationMedium1
-            easing.type: root.isOpen ? Easing.OutCubic : Easing.InCubic
+        MatusAnim {
+            type: MatusAnim.FastEffects
         }
     }
 
     Behavior on scale {
-        NumberAnimation {
-            duration: MatusMotion.durationMedium1
-            easing.type: root.isOpen ? Easing.OutCubic : Easing.InBack
+        MatusAnim {
+            type: MatusAnim.FastSpatial
         }
     }
 }

@@ -252,6 +252,8 @@ WlSessionLockSurface {
 
         // Username and glass password field centered near the bottom
         Column {
+            id: authColumn
+
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
             anchors.bottomMargin: root.bottomMargin

@@ -178,8 +178,20 @@ Item {
                 id: placeholderText
 
                 anchors.centerIn: parent
-                text: root.isAuthenticating ? "Authenticating..." : "Enter your password"
-                color: root.isAuthenticating ? Theming.secondary : Theming.surfaceVariantOn
+                text: {
+                    if (root.isAuthenticating)
+                        return "Authenticating...";
+                    if (root.isError)
+                        return "Incorrect password";
+                    return "Enter your password";
+                }
+                color: {
+                    if (root.isError)
+                        return Theming.error;
+                    if (root.isAuthenticating)
+                        return Theming.secondary;
+                    return Theming.surfaceVariantOn;
+                }
                 size: Theming.fontSizeNormal
                 weight: MatusText.Weight.Medium
                 opacity: root.buffer === "" ? 1 : 0
@@ -187,6 +199,12 @@ Item {
                 Behavior on opacity {
                     MatusAnim {
                         type: MatusAnim.DefaultEffects
+                    }
+                }
+
+                Behavior on color {
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
                     }
                 }
             }
