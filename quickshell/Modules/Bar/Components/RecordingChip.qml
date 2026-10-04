@@ -39,13 +39,15 @@ Rectangle {
                 NumberAnimation {
                     to: Theming.opacityDisabled
                     duration: MatusMotion.durationLong2
-                    easing.type: Easing.InOutQuad
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: MatusMotion.curveStandard
                 }
 
                 NumberAnimation {
                     to: 1.0
                     duration: MatusMotion.durationLong2
-                    easing.type: Easing.InOutQuad
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: MatusMotion.curveStandard
                 }
             }
         }

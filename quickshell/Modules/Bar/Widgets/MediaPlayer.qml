@@ -335,7 +335,7 @@ MatusBarPillWidget {
 
             Behavior on fill {
                 MatusAnim {
-                    type: MatusAnim.FastSpatial
+                    type: MatusAnim.FastEffects
                 }
             }
         }
@@ -414,7 +414,7 @@ MatusBarPillWidget {
 
             Behavior on fill {
                 MatusAnim {
-                    type: MatusAnim.FastSpatial
+                    type: MatusAnim.FastEffects
                 }
             }
         }

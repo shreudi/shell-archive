@@ -54,10 +54,12 @@ Item {
 
     // material open flip
     onCcOpenChanged: {
-        if (ccOpen)
-            dashSlide.restart();
-        else
-            dashBorder.dashOffset = 0;
+        if (root.materialLook) {
+            if (ccOpen)
+                dashSlide.restart();
+            else
+                dashBorder.dashOffset = 0;
+        }
     }
 
     implicitWidth: materialView.visible ? materialView.width : simplePill.implicitWidth

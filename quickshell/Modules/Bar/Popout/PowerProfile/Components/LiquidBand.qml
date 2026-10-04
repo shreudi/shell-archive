@@ -38,8 +38,9 @@ Item {
         property: "splashAmplitude"
         from: 8 * Theming.paddingMultiplier
         to: 0
-        duration: 1500
-        easing.type: Easing.OutQuad
+        duration: MatusMotion.scaledMs(1500)
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: MatusMotion.curveStandardDecel
     }
 
     // Single GPU pass: rounded-rect mask × wave fill
