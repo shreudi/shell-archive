@@ -13,23 +13,18 @@ import qs.Modules.Bar.Components
 
 // Battery + power profile widget. Two styles: "simple" (bare status glyphs,
 // no containers) and "material" (Android-style capsule gauge + tonal
-// shape-morphing profile chip). Display "both" pairs the two indicators;
-// "auto" shows a single one — battery on laptops, profile circle on
-// desktops — so the footprint always fits the device.
+// shape-morphing profile chip).
 MatusBarPillWidget {
     id: root
 
     // --- Public API ---
     readonly property bool isMaterial: MatusConfig.bar.widgets.powerProfile.style === "material"
-    // Single-indicator mode; "both" keeps everything the device offers.
-    readonly property bool singleMode: MatusConfig.bar.widgets.powerProfile.display === "auto"
+    readonly property bool batteryOnly: MatusConfig.bar.widgets.powerProfile.batteryOnly
     readonly property bool hasBattery: MatusBatteryService.isPresent
     readonly property bool hasProfile: root.profileIcon !== ""
     readonly property bool showBattery: root.hasBattery
-    readonly property bool showProfile: root.hasProfile && !(root.singleMode && root.hasBattery)
-    // Profile-circle-only mode: zero padding so the pill paints as a circle,
-    // matching the even footprint of the other icon widgets.
-    readonly property bool profileOnly: root.singleMode && !root.hasBattery
+    readonly property bool showProfile: root.hasProfile && (!root.batteryOnly || !root.hasBattery)
+    readonly property bool profileOnly: !root.showBattery && root.showProfile
 
     readonly property string profileIcon: {
         if (!MatusPowerProfileService.available)
@@ -56,15 +51,15 @@ MatusBarPillWidget {
         return Theming.primary;
     }
 
-    // Simple-style battery glyph — stepwise bar family, bolt while charging
+    // Simple-style battery glyph — Android battery family, bolt while charging
     readonly property string simpleBatteryIcon: {
         if (MatusBatteryService.isCharging)
-            return "battery_charging_full";
+            return "bolt";
 
-        if (MatusBatteryService.percentage < 20)
-            return "battery_alert";
+        if (MatusBatteryService.isFull || MatusBatteryService.percentage >= 98)
+            return "battery_android_full";
 
-        return "battery_" + Math.min(6, Math.round(MatusBatteryService.percentage / 100 * 6)) + "_bar";
+        return "battery_android_" + Math.max(0, Math.min(6, Math.floor(MatusBatteryService.percentage * 7 / 100)));
     }
     readonly property color simpleBatteryColor: MatusBatteryService.isCharging ? Theming.primary : root.batteryIconColor
 
@@ -105,11 +100,11 @@ MatusBarPillWidget {
         id: simpleBattery
 
         RowLayout {
-            spacing: -Math.round(2 * Theming.spacingMultiplier)
+            spacing: Math.round(3 * Theming.spacingMultiplier)
 
             MatusIcon {
                 Layout.alignment: Qt.AlignVCenter
-                font.pixelSize: Theming.iconSizeMd
+                font.pixelSize: Theming.iconSizeLg
                 text: root.simpleBatteryIcon
                 color: root.simpleBatteryColor
 
@@ -121,8 +116,6 @@ MatusBarPillWidget {
             MatusText {
                 visible: MatusConfig.bar.widgets.powerProfile.showPercentage
                 Layout.alignment: Qt.AlignVCenter
-                // optical centering move abit down because font dont look centered
-                Layout.topMargin: Math.round(2 * Theming.fontMultiplier)
 
                 text: MatusBatteryService.percentage + "%"
                 color: Theming.surfaceOn

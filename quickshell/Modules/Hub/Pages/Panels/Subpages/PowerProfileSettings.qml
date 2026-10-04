@@ -31,27 +31,17 @@ HubPageBase {
         ]
     }
 
-    MatusConnectedRow {
+    MatusToggleRow {
         first: false
         last: false
-        interactive: false
-        iconName: "battery_charging_full"
-        title: "Indicators"
-        active: true
-        subtitle: MatusConfig.bar.widgets.powerProfile.display === "auto" ? "One indicator: battery on laptops, profile circle on desktops" : "Battery gauge and profile chip together"
-
-        rightChildren: [
-            MatusConnectedButton {
-                mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Both", "Auto"]
-                currentIndex: MatusConfig.bar.widgets.powerProfile.display === "auto" ? 1 : 0
-                onSelected: function (index) {
-                    const display = index === 1 ? "auto" : "both";
-                    MatusConfig.bar.widgets.powerProfile.display = display;
-                    MatusLogger.log("Set", "Power profile indicators: " + display);
-                }
-            }
-        ]
+        iconName: "battery_saver"
+        title: "Battery only"
+        subtitle: "Hide the power profile chip when a battery is present"
+        checked: MatusConfig.bar.widgets.powerProfile.batteryOnly
+        onToggled: {
+            MatusConfig.bar.widgets.powerProfile.batteryOnly = !MatusConfig.bar.widgets.powerProfile.batteryOnly;
+            MatusLogger.log("Set", "Power profile battery only: " + MatusConfig.bar.widgets.powerProfile.batteryOnly);
+        }
     }
 
     MatusToggleRow {

@@ -210,7 +210,7 @@ Item {
 
                     property JsonObject powerProfile: JsonObject {
                         property string style: "material"
-                        property string display: "both"
+                        property bool batteryOnly: false
                         property bool showPercentage: true
                     }
 
