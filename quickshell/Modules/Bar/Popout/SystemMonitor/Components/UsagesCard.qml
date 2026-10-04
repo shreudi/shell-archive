@@ -48,25 +48,23 @@ Rectangle {
             Layout.preferredHeight: Math.round(65 * Theming.paddingMultiplier)
             Layout.alignment: Qt.AlignVCenter
 
-            // Shape silhouette wrapper — entrance settle drives scale + rotation
-            Item {
-                id: shapeWrap
+            LiquidShape {
+                id: shape
 
                 anchors.fill: parent
-                scale: 0.8
-                rotation: -15
+                opacity: 0.0
 
-                LiquidShape {
-                    anchors.fill: parent
-                    fillLevel: card.fillLevel
-                    shape: card.shapePreset
-                    iconName: card.iconName
-                    accent: card.isWarning ? Theming.error : Theming.primary // The cookie color for icon
-                    accentOn: card.isWarning ? Theming.errorOn : Theming.primaryOn
-                    waveColor: card.isWarning ? Theming.error : Theming.primary
-                    backdropColor: Theming.withAlpha(Theming.surfaceContainerLowest, 0.4)
-                    active: card.isOpen
+                transform: Translate {
+                    id: shapeTranslate
                 }
+                fillLevel: card.fillLevel
+                shape: card.shapePreset
+                iconName: card.iconName
+                accent: card.isWarning ? Theming.error : Theming.primary // The cookie color for icon
+                accentOn: card.isWarning ? Theming.errorOn : Theming.primaryOn
+                waveColor: card.isWarning ? Theming.error : Theming.primary
+                backdropColor: Theming.withAlpha(Theming.surfaceContainerLowest, 0.4)
+                active: card.isOpen
             }
         }
 
@@ -110,10 +108,13 @@ Rectangle {
         }
     }
 
-    ShapeSettleAnim {
+    SlideAnim {
         id: shapeAnim
 
-        target: shapeWrap
+        target: shape
+        slide: shapeTranslate
+        offset: -Math.round(15 * Theming.paddingMultiplier)
+        delayBase: 80
     }
 
     PopAnim {
