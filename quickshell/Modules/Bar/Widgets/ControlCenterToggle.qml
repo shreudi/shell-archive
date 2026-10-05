@@ -167,7 +167,6 @@ Item {
         readonly property int padH: Math.round(10 * Theming.paddingMultiplier)
         readonly property int glyphGap: Math.round(6 * Theming.spacingMultiplier)
         readonly property int plateSize: Math.round(25 * Theming.paddingMultiplier)
-        readonly property var plateShapes: [MaterialShape.Shape.Circle, MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.Cookie7Sided, MaterialShape.Shape.Cookie9Sided, MaterialShape.Shape.Cookie12Sided, MaterialShape.Shape.Clover8Leaf, MaterialShape.Shape.Flower, MaterialShape.Shape.Sunny, MaterialShape.Shape.SoftBurst, MaterialShape.Shape.SoftBoom]
 
         // Closed: inverted plate
         readonly property color plateTint: Theming.primary
@@ -381,11 +380,11 @@ Item {
                 }
             }
 
-            // Cookie plate — shape randomized once at creation (ii behavior)
+            // Cookie plate
             MaterialShape {
                 anchors.fill: parent
+                shape: MaterialShape.Shape.Cookie6Sided
                 color: root.ccOpen ? materialView.openPlateTint : materialView.plateTint
-                Component.onCompleted: shape = materialView.plateShapes[Math.floor(Math.random() * materialView.plateShapes.length)]
 
                 Behavior on color {
                     MatusColorAnim {
