@@ -7,9 +7,9 @@ import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Material 3 Expressive System Resources widget: CPU, RAM, and GPU/Battery/Disk
+// Material 3 Expressive System Resources widget: CPU, RAM, GPU, Disk, and Battery
 // stat cards with full-card fluid wave fills (liquidband shader), M3 shape badges,
-// adaptive dual-tone contrast text, GPU/Battery auto-detection, and high-load warning morphs.
+// adaptive dual-tone contrast text, and per-card Hub visibility toggles.
 Item {
     id: root
 
@@ -17,19 +17,14 @@ Item {
     property bool vertical: false
 
     // --- Layout & Dimensions ---
-    readonly property real widgetWidth: 420
     readonly property real cardSpacing: Math.round(12 * Theming.spacingMultiplier)
     readonly property real cardHeight: Math.round(136 * Theming.paddingMultiplier)
-    readonly property real cardWidth: root.vertical ? Math.round(140 * Theming.paddingMultiplier) : Math.round((root.widgetWidth - root.cardSpacing * 2) / 3)
-
-    // --- Hardware Detection ---
-    readonly property bool showGpu: MatusGpuService.gpuAvailable
-    readonly property bool showBattery: !showGpu && MatusBatteryService.isPresent
+    readonly property real cardWidth: root.vertical ? Math.round(140 * Theming.paddingMultiplier) : Math.round(132 * Theming.paddingMultiplier)
 
     // --- Warning Thresholds ---
     readonly property bool cpuWarning: MatusResourceService.cpuUsage >= MatusConfig.bar.widgets.monitors.cpuWarningThreshold || (MatusResourceService.cpuTemp >= MatusConfig.bar.widgets.monitors.tempWarningThreshold && MatusResourceService.cpuTemp > 0)
     readonly property bool memWarning: MatusResourceService.memUsage >= MatusConfig.bar.widgets.monitors.memoryWarningThreshold
-    readonly property bool gpuWarning: root.showGpu && (MatusGpuService.gpuUsage >= MatusConfig.bar.widgets.monitors.gpuWarningThreshold || (MatusGpuService.gpuTemp >= MatusConfig.bar.widgets.monitors.gpuTempWarningThreshold && MatusGpuService.gpuTemp > 0))
+    readonly property bool gpuWarning: MatusGpuService.gpuAvailable && (MatusGpuService.gpuUsage >= MatusConfig.bar.widgets.monitors.gpuWarningThreshold || (MatusGpuService.gpuTemp >= MatusConfig.bar.widgets.monitors.gpuTempWarningThreshold && MatusGpuService.gpuTemp > 0))
 
     // --- Animation State ---
     property real phase: 0
@@ -50,11 +45,33 @@ Item {
     }
 
     function getBatterySubtitle() {
+        if (!MatusBatteryService.isPresent)
+            return "AC Power (Desktop)";
         if (MatusBatteryService.isCharging)
             return "Charging";
         if (MatusBatteryService.status !== "" && MatusBatteryService.status !== "Unknown")
             return MatusBatteryService.status;
         return "Battery Level";
+    }
+
+    function cleanGpuName(rawName) {
+        if (!rawName || rawName.trim() === "")
+            return "Graphics";
+        var name = rawName.trim();
+        name = name.replace(/^NVIDIA\s+GeForce\s+/i, "");
+        name = name.replace(/^NVIDIA\s+/i, "");
+        name = name.replace(/^AMD\s+Radeon\s+/i, "");
+        name = name.replace(/^AMD\s+/i, "");
+        name = name.replace(/^Intel(?:\(R\))?\s+(?:Arc(?:\(TM\))?\s+)?/i, "");
+        name = name.replace(/\s+Graphics$/i, "");
+        name = name.replace(/\s+Corporation$/i, "");
+        return name.trim() !== "" ? name.trim() : rawName.trim();
+    }
+
+    function getGpuSubtitle() {
+        if (!MatusGpuService.gpuAvailable)
+            return "Not Available";
+        return cleanGpuName(MatusGpuService.gpuName);
     }
 
     // --- Geometry Bindings ---
@@ -69,12 +86,12 @@ Item {
         onTriggered: root.phase += 0.04 * frameTime * 60
     }
 
-    // Card grid: 3-column horizontal row by default, morphs to vertical column when configured
+    // Card grid: dynamic row or column adapting to enabled card count
     Grid {
         id: grid
 
-        columns: root.vertical ? 1 : 3
-        rows: root.vertical ? 3 : 1
+        columns: root.vertical ? 1 : 10
+        rows: root.vertical ? 10 : 1
         spacing: root.cardSpacing
 
         Behavior on columns {
@@ -85,6 +102,7 @@ Item {
 
         // CPU Metric Card (Gem shape + memory chip icon matching topbar SystemMonitor)
         LiquidResourceCard {
+            visible: MatusConfig.backgroundWidgets.resources.showCpu
             title: "CPU"
             headerMetric: MatusResourceService.cpuTemp > 0 ? MatusResourceService.cpuTemp + "°C" : "CPU"
             subtitle: MatusResourceService.cpuTemp > 0 ? "CPU • " + MatusResourceService.cpuTemp + "°C" : "Processor Load"
@@ -99,6 +117,7 @@ Item {
 
         // RAM Metric Card (Cookie4Sided shape + memory_alt RAM stick icon matching topbar SystemMonitor)
         LiquidResourceCard {
+            visible: MatusConfig.backgroundWidgets.resources.showRam
             title: "RAM"
             headerMetric: (MatusResourceService.memUsedMb / 1024).toFixed(1) + " GB"
             subtitle: root.getMemorySubtitle()
@@ -111,36 +130,63 @@ Item {
             containerColor: Theming.secondaryContainer
         }
 
-        // Third Metric Card: GPU (dedicated/integrated) -> Battery (laptop) -> Disk (desktop storage)
+        // GPU Metric Card (Slanted shape + developer_board icon matching topbar SystemMonitor)
         LiquidResourceCard {
-            title: root.showGpu ? "GPU" : (root.showBattery ? "Battery" : "Disk")
-            headerMetric: {
-                if (root.showGpu)
-                    return MatusGpuService.gpuTemp > 0 ? MatusGpuService.gpuTemp + "°C" : "GPU";
-                if (root.showBattery)
-                    return MatusBatteryService.isCharging ? "CHG" : MatusBatteryService.percentage + "%";
-                return MatusResourceService.diskTotalGb >= 900 ? (MatusResourceService.diskTotalGb / 1024).toFixed(1) + " TB" : Math.round(MatusResourceService.diskTotalGb) + " GB";
-            }
-            subtitle: {
-                if (root.showGpu)
-                    return (MatusGpuService.gpuName !== "" ? MatusGpuService.gpuName : "Graphics") + (MatusGpuService.gpuTemp > 0 ? " • " + MatusGpuService.gpuTemp + "°C" : "");
-                if (root.showBattery)
-                    return root.getBatterySubtitle();
-                return root.getDiskSubtitle();
-            }
-            iconName: {
-                if (root.showGpu)
-                    return "developer_board";
-                if (root.showBattery)
-                    return MatusBatteryService.isCharging ? "battery_charging_full" : (MatusBatteryService.percentage <= 20 ? "battery_alert" : (MatusBatteryService.percentage <= 50 ? "battery_4_bar" : "battery_full"));
-                return "storage";
-            }
-            shapePreset: root.showGpu ? "Slanted" : "Cookie12Sided"
-            valuePercent: root.showGpu ? MatusGpuService.gpuUsage : (root.showBattery ? MatusBatteryService.percentage : MatusResourceService.diskUsage)
-            isWarning: root.showGpu ? root.gpuWarning : (root.showBattery ? (!MatusBatteryService.isCharging && MatusBatteryService.percentage <= 15) : (MatusResourceService.diskUsage >= 90))
+            visible: MatusConfig.backgroundWidgets.resources.showGpu
+            title: "GPU"
+            headerMetric: MatusGpuService.gpuTemp > 0 ? MatusGpuService.gpuTemp + "°C" : (MatusGpuService.gpuAvailable ? "GPU" : "N/A")
+            subtitle: root.getGpuSubtitle()
+            iconName: "developer_board"
+            shapePreset: "Slanted"
+            valuePercent: MatusGpuService.gpuUsage
+            isWarning: root.gpuWarning
             accentColor: Theming.tertiary
             accentOn: Theming.tertiaryOn
             containerColor: Theming.tertiaryContainer
+        }
+
+        // Storage / Disk Metric Card (Cookie12Sided shape + storage icon matching topbar SystemMonitor)
+        LiquidResourceCard {
+            visible: MatusConfig.backgroundWidgets.resources.showDisk
+            title: "Disk"
+            headerMetric: MatusResourceService.diskTotalGb >= 900 ? (MatusResourceService.diskTotalGb / 1024).toFixed(1) + " TB" : Math.round(MatusResourceService.diskTotalGb) + " GB"
+            subtitle: root.getDiskSubtitle()
+            iconName: "storage"
+            shapePreset: "Cookie12Sided"
+            valuePercent: MatusResourceService.diskUsage
+            isWarning: MatusResourceService.diskUsage >= 90
+            accentColor: Theming.tertiary
+            accentOn: Theming.tertiaryOn
+            containerColor: Theming.tertiaryContainer
+        }
+
+        // Battery Metric Card (Cookie12Sided shape + dynamic charging/battery icons)
+        LiquidResourceCard {
+            visible: MatusConfig.backgroundWidgets.resources.showBattery
+            title: "Battery"
+            headerMetric: {
+                if (!MatusBatteryService.isPresent)
+                    return "AC";
+                return MatusBatteryService.isCharging ? "CHG" : MatusBatteryService.percentage + "%";
+            }
+            subtitle: root.getBatterySubtitle()
+            iconName: {
+                if (!MatusBatteryService.isPresent)
+                    return "power";
+                if (MatusBatteryService.isCharging)
+                    return "battery_charging_full";
+                if (MatusBatteryService.percentage <= 20)
+                    return "battery_alert";
+                if (MatusBatteryService.percentage <= 50)
+                    return "battery_4_bar";
+                return "battery_full";
+            }
+            shapePreset: "Cookie12Sided"
+            valuePercent: MatusBatteryService.isPresent ? MatusBatteryService.percentage : 100
+            isWarning: MatusBatteryService.isPresent && !MatusBatteryService.isCharging && MatusBatteryService.percentage <= 15
+            accentColor: Theming.primary
+            accentOn: Theming.primaryOn
+            containerColor: Theming.primaryContainer
         }
     }
 

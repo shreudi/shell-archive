@@ -518,6 +518,11 @@ Item {
                     property real x: 0
                     property real y: 0
                     property bool vertical: false
+                    property bool showCpu: true
+                    property bool showRam: true
+                    property bool showGpu: true
+                    property bool showDisk: true
+                    property bool showBattery: false
                 }
 
                 property JsonObject usercard: JsonObject {
