@@ -1,37 +1,77 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// System resources widget, end4 ResourcesWidget port: CPU, RAM and
-// battery-or-disk stat cards backed by the resource and battery services.
-// Orientation comes from config (Hub toggle). Raw sizes preserved.
+// Material 3 Expressive System Resources widget: CPU, RAM, and GPU/Battery/Disk
+// stat cards with full-card fluid wave fills (liquidband shader), M3 shape badges,
+// adaptive dual-tone contrast text, GPU/Battery auto-detection, and high-load warning morphs.
 Item {
     id: root
 
     // --- Public API ---
     property bool vertical: false
 
+    // --- Layout & Dimensions ---
     readonly property real widgetWidth: 420
-    readonly property real cardSpacing: 12
-    readonly property real cardHeight: 120
-    readonly property real cardWidth: (root.widgetWidth - root.cardSpacing * 2) / 3
-    readonly property bool hasBattery: MatusBatteryService.isPresent
+    readonly property real cardSpacing: Math.round(12 * Theming.spacingMultiplier)
+    readonly property real cardHeight: Math.round(136 * Theming.paddingMultiplier)
+    readonly property real cardWidth: root.vertical ? Math.round(140 * Theming.paddingMultiplier) : Math.round((root.widgetWidth - root.cardSpacing * 2) / 3)
 
-    // --- Layout & Geometry ---
+    // --- Hardware Detection ---
+    readonly property bool showGpu: MatusGpuService.gpuAvailable
+    readonly property bool showBattery: !showGpu && MatusBatteryService.isPresent
 
-    implicitWidth: row.implicitWidth
-    implicitHeight: row.implicitHeight
+    // --- Warning Thresholds ---
+    readonly property bool cpuWarning: MatusResourceService.cpuUsage >= MatusConfig.bar.widgets.monitors.cpuWarningThreshold || (MatusResourceService.cpuTemp >= MatusConfig.bar.widgets.monitors.tempWarningThreshold && MatusResourceService.cpuTemp > 0)
+    readonly property bool memWarning: MatusResourceService.memUsage >= MatusConfig.bar.widgets.monitors.memoryWarningThreshold
+    readonly property bool gpuWarning: root.showGpu && (MatusGpuService.gpuUsage >= MatusConfig.bar.widgets.monitors.gpuWarningThreshold || (MatusGpuService.gpuTemp >= MatusConfig.bar.widgets.monitors.gpuTempWarningThreshold && MatusGpuService.gpuTemp > 0))
+
+    // --- Animation State ---
+    property real phase: 0
+
+    // --- Helper Functions ---
+    function getDiskSubtitle() {
+        var total = MatusResourceService.diskTotalGb;
+        if (total <= 0)
+            return "Storage";
+        var totalStr = total >= 900 ? (total / 1024).toFixed(1) + " TB" : Math.round(total) + " GB";
+        return MatusResourceService.diskUsedGb.toFixed(1) + " / " + totalStr;
+    }
+
+    function getMemorySubtitle() {
+        if (MatusResourceService.memTotalMb <= 0)
+            return "Memory";
+        return (MatusResourceService.memUsedMb / 1024).toFixed(1) + " / " + Math.round(MatusResourceService.memTotalMb / 1024) + " GB";
+    }
+
+    function getBatterySubtitle() {
+        if (MatusBatteryService.isCharging)
+            return "Charging";
+        if (MatusBatteryService.status !== "" && MatusBatteryService.status !== "Unknown")
+            return MatusBatteryService.status;
+        return "Battery Level";
+    }
+
+    // --- Geometry Bindings ---
+    implicitWidth: grid.implicitWidth
+    implicitHeight: grid.implicitHeight
     width: implicitWidth
     height: implicitHeight
 
+    // Shared single phase ticker across all cards (avoids duplicate event loop timers)
+    FrameAnimation {
+        running: root.visible
+        onTriggered: root.phase += 0.04 * frameTime * 60
+    }
+
+    // Card grid: 3-column horizontal row by default, morphs to vertical column when configured
     Grid {
-        id: row
+        id: grid
 
         columns: root.vertical ? 1 : 3
         rows: root.vertical ? 3 : 1
@@ -43,94 +83,332 @@ Item {
             }
         }
 
-        StatCard {
-            icon: "planner_review"
-            value: MatusResourceService.cpuUsage + "%"
-            label: "CPU"
-            shape: "Gem"
+        // CPU Metric Card (Gem shape + memory chip icon matching topbar SystemMonitor)
+        LiquidResourceCard {
+            title: "CPU"
+            headerMetric: MatusResourceService.cpuTemp > 0 ? MatusResourceService.cpuTemp + "°C" : "CPU"
+            subtitle: MatusResourceService.cpuTemp > 0 ? "CPU • " + MatusResourceService.cpuTemp + "°C" : "Processor Load"
+            iconName: "memory"
+            shapePreset: "Gem"
+            valuePercent: MatusResourceService.cpuUsage
+            isWarning: root.cpuWarning
+            accentColor: Theming.primary
+            accentOn: Theming.primaryOn
+            containerColor: Theming.primaryContainer
         }
 
-        StatCard {
-            icon: "memory"
-            value: MatusResourceService.memUsage + "%"
-            label: "RAM"
-            shape: "Cookie4Sided"
-            bgColor: Theming.secondaryContainer
-            shapeColor: Theming.secondary
+        // RAM Metric Card (Cookie4Sided shape + memory_alt RAM stick icon matching topbar SystemMonitor)
+        LiquidResourceCard {
+            title: "RAM"
+            headerMetric: (MatusResourceService.memUsedMb / 1024).toFixed(1) + " GB"
+            subtitle: root.getMemorySubtitle()
+            iconName: "memory_alt"
+            shapePreset: "Cookie4Sided"
+            valuePercent: MatusResourceService.memUsage
+            isWarning: root.memWarning
+            accentColor: Theming.secondary
+            accentOn: Theming.secondaryOn
+            containerColor: Theming.secondaryContainer
         }
 
-        StatCard {
-            icon: root.hasBattery ? "battery_full" : "storage"
-            value: root.hasBattery ? MatusBatteryService.percentage + "%" : MatusResourceService.diskUsage + "%"
-            label: root.hasBattery ? "Battery" : "Disk"
-            shape: "Cookie12Sided"
-            bgColor: Theming.tertiaryContainer
-            shapeColor: Theming.tertiary
+        // Third Metric Card: GPU (dedicated/integrated) -> Battery (laptop) -> Disk (desktop storage)
+        LiquidResourceCard {
+            title: root.showGpu ? "GPU" : (root.showBattery ? "Battery" : "Disk")
+            headerMetric: {
+                if (root.showGpu)
+                    return MatusGpuService.gpuTemp > 0 ? MatusGpuService.gpuTemp + "°C" : "GPU";
+                if (root.showBattery)
+                    return MatusBatteryService.isCharging ? "CHG" : MatusBatteryService.percentage + "%";
+                return MatusResourceService.diskTotalGb >= 900 ? (MatusResourceService.diskTotalGb / 1024).toFixed(1) + " TB" : Math.round(MatusResourceService.diskTotalGb) + " GB";
+            }
+            subtitle: {
+                if (root.showGpu)
+                    return (MatusGpuService.gpuName !== "" ? MatusGpuService.gpuName : "Graphics") + (MatusGpuService.gpuTemp > 0 ? " • " + MatusGpuService.gpuTemp + "°C" : "");
+                if (root.showBattery)
+                    return root.getBatterySubtitle();
+                return root.getDiskSubtitle();
+            }
+            iconName: {
+                if (root.showGpu)
+                    return "developer_board";
+                if (root.showBattery)
+                    return MatusBatteryService.isCharging ? "battery_charging_full" : (MatusBatteryService.percentage <= 20 ? "battery_alert" : (MatusBatteryService.percentage <= 50 ? "battery_4_bar" : "battery_full"));
+                return "storage";
+            }
+            shapePreset: root.showGpu ? "Slanted" : "Cookie12Sided"
+            valuePercent: root.showGpu ? MatusGpuService.gpuUsage : (root.showBattery ? MatusBatteryService.percentage : MatusResourceService.diskUsage)
+            isWarning: root.showGpu ? root.gpuWarning : (root.showBattery ? (!MatusBatteryService.isCharging && MatusBatteryService.percentage <= 15) : (MatusResourceService.diskUsage >= 90))
+            accentColor: Theming.tertiary
+            accentOn: Theming.tertiaryOn
+            containerColor: Theming.tertiaryContainer
         }
     }
 
-    // One stat card: shape badge, big value, dim label
-    component StatCard: Rectangle {
-        id: statCard
+    // Material 3 Expressive Liquid Resource Card with dual-tone contrast and wave shader
+    component LiquidResourceCard: Item {
+        id: card
 
-        property string icon: ""
-        property string value: ""
-        property string label: ""
-        property string shape: "Cookie12Sided"
-        property color bgColor: Theming.primaryContainer
-        property color shapeColor: Theming.primary
+        // --- Public API ---
+        property string title: ""
+        property string headerMetric: ""
+        property string subtitle: ""
+        property string iconName: ""
+        property string shapePreset: "Circle"
+        property real valuePercent: 0
+        property bool isWarning: false
+        property color accentColor: Theming.primary
+        property color accentOn: Theming.primaryOn
+        property color containerColor: Theming.primaryContainer
+
+        // --- Local State ---
+        readonly property real targetFill: Math.max(0.04, Math.min(0.98, card.valuePercent / 100))
+        property real fillLevel: targetFill
+        readonly property real cornerRadius: Math.round(26 * Theming.paddingMultiplier)
+        readonly property real badgeSize: Math.round(28 * Theming.paddingMultiplier)
+        readonly property real iconSize: Math.round(15 * Theming.paddingMultiplier)
+        readonly property color activeWaveColor: card.isWarning ? Theming.error : card.accentColor
+        readonly property color activeOnColor: card.isWarning ? Theming.errorOn : card.accentOn
+        readonly property color activeCardBg: card.isWarning ? Theming.withAlpha(Theming.errorContainer, 0.45) : Theming.withAlpha(Theming.surfaceContainer, 0.85)
 
         implicitWidth: root.cardWidth
         implicitHeight: root.cardHeight
-        radius: 30
-        color: statCard.bgColor
 
-        ColumnLayout {
+        // Smooth wave height transition on resource value updates
+        Behavior on fillLevel {
+            NumberAnimation {
+                duration: MatusMotion.scaledMs(450)
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: MatusMotion.curveStandardDecel
+            }
+        }
+
+        // Base container surface
+        Rectangle {
             anchors.fill: parent
-            anchors.margins: 14
-            spacing: -4
+            radius: card.cornerRadius
+            color: card.activeCardBg
+            border.width: 1
+            border.color: Theming.withAlpha(card.isWarning ? Theming.error : card.accentColor, 0.18)
 
+            Behavior on color {
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+            Behavior on border.color {
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+        }
+
+        // Live GPU-accelerated liquid wave fill (single shader pass, rounded-rect SDF masked)
+        ShaderEffect {
+            property real itemWidth: width
+            property real itemHeight: height
+            property real fill: card.fillLevel
+            property real phase: root.phase
+            property real amplitude: Math.round(4 * Theming.paddingMultiplier)
+            property real cornerRadius: card.cornerRadius
+            property color colorWave: card.activeWaveColor
+
+            anchors.fill: parent
+            blending: true
+            fragmentShader: Qt.resolvedUrl("../../../../Shaders/qsb/liquidband.frag.qsb")
+
+            onStatusChanged: {
+                if (status === ShaderEffect.Error)
+                    MatusLogger.error("LiqCard", "LiquidResourceCard shader error: " + log);
+            }
+        }
+
+        // Dry / unsubmerged content layer (colored against surfaceContainer)
+        Item {
+            id: dryContent
+
+            anchors.fill: parent
+            anchors.margins: Math.round(14 * Theming.paddingMultiplier)
+
+            // Top Header: Shape Badge
             Item {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 34
-                Layout.alignment: Qt.AlignRight
+                id: dryBadge
+
+                anchors.left: parent.left
+                anchors.top: parent.top
+                width: card.badgeSize
+                height: card.badgeSize
 
                 MaterialShape {
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 34
-                    height: 34
-                    shapeString: statCard.shape
-                    color: statCard.shapeColor
+                    anchors.fill: parent
+                    shapeString: card.shapePreset
+                    color: Theming.withAlpha(card.activeWaveColor, 0.18)
+
+                    Behavior on color {
+                        MatusColorAnim {
+                            type: MatusAnim.FastEffects
+                        }
+                    }
                 }
 
                 MatusIcon {
-                    anchors.right: parent.right
-                    anchors.rightMargin: 8
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: statCard.icon
-                    font.pixelSize: 18
+                    anchors.centerIn: parent
+                    text: card.iconName
+                    font.pixelSize: card.iconSize
                     fill: 1
-                    color: Theming.primaryOn
+                    color: card.activeWaveColor
+
+                    Behavior on color {
+                        MatusColorAnim {
+                            type: MatusAnim.FastEffects
+                        }
+                    }
                 }
             }
 
-            Item {
-                Layout.fillHeight: true
-            }
-
+            // Top Header: Title
             MatusText {
-                text: statCard.value
-                size: Theming.fontSizeHugeass
-                weight: MatusText.Weight.Bold
-                color: Theming.primaryContainerOn
-            }
-
-            MatusText {
-                text: statCard.label
+                anchors.left: dryBadge.right
+                anchors.leftMargin: Theming.spacingSm
+                anchors.verticalCenter: dryBadge.verticalCenter
+                text: card.title
                 size: Theming.fontSizeSmall
-                color: Theming.primaryContainerOn
-                opacity: 0.6
+                weight: MatusText.Weight.DemiBold
+                color: Theming.surfaceOn
+            }
+
+            // Top Header: Secondary Metric
+            MatusText {
+                anchors.right: parent.right
+                anchors.verticalCenter: dryBadge.verticalCenter
+                text: card.headerMetric
+                size: Theming.fontSizeSmallest
+                weight: MatusText.Weight.Medium
+                color: Theming.withAlpha(Theming.surfaceOn, 0.7)
+            }
+
+            // Big Percentage Value
+            MatusText {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: drySubtitle.top
+                anchors.bottomMargin: Math.round(2 * Theming.spacingMultiplier)
+                text: Math.round(card.valuePercent) + "%"
+                size: Theming.fontSizeDisplay
+                axes: ({
+                        "wght": 900,
+                        "wdth": 105
+                    })
+                color: Theming.surfaceOn
+            }
+
+            // Subtitle
+            MatusText {
+                id: drySubtitle
+
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                text: card.subtitle
+                size: Theming.fontSizeSmallest
+                weight: MatusText.Weight.Regular
+                color: Theming.withAlpha(Theming.surfaceOn, 0.65)
+                elide: Text.ElideRight
+            }
+        }
+
+        // Submerged content layer (clipped to liquid level, colored against activeWaveColor for AAA contrast)
+        Item {
+            id: liquidClip
+
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            clip: true
+            height: Math.round(card.height * card.fillLevel)
+
+            Item {
+                y: liquidClip.height - card.height
+                width: card.width
+                height: card.height
+
+                Item {
+                    anchors.fill: parent
+                    anchors.margins: Math.round(14 * Theming.paddingMultiplier)
+
+                    // Top Header (Submerged): Shape Badge
+                    Item {
+                        id: submergedBadge
+
+                        anchors.left: parent.left
+                        anchors.top: parent.top
+                        width: card.badgeSize
+                        height: card.badgeSize
+
+                        MaterialShape {
+                            anchors.fill: parent
+                            shapeString: card.shapePreset
+                            color: Theming.withAlpha(card.activeOnColor, 0.25)
+                        }
+
+                        MatusIcon {
+                            anchors.centerIn: parent
+                            text: card.iconName
+                            font.pixelSize: card.iconSize
+                            fill: 1
+                            color: card.activeOnColor
+                        }
+                    }
+
+                    // Top Header (Submerged): Title
+                    MatusText {
+                        anchors.left: submergedBadge.right
+                        anchors.leftMargin: Theming.spacingSm
+                        anchors.verticalCenter: submergedBadge.verticalCenter
+                        text: card.title
+                        size: Theming.fontSizeSmall
+                        weight: MatusText.Weight.DemiBold
+                        color: card.activeOnColor
+                    }
+
+                    // Top Header (Submerged): Secondary Metric
+                    MatusText {
+                        anchors.right: parent.right
+                        anchors.verticalCenter: submergedBadge.verticalCenter
+                        text: card.headerMetric
+                        size: Theming.fontSizeSmallest
+                        weight: MatusText.Weight.Medium
+                        color: Theming.withAlpha(card.activeOnColor, 0.85)
+                    }
+
+                    // Big Percentage Value (Submerged)
+                    MatusText {
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.bottom: submergedSubtitle.top
+                        anchors.bottomMargin: Math.round(2 * Theming.spacingMultiplier)
+                        text: Math.round(card.valuePercent) + "%"
+                        size: Theming.fontSizeDisplay
+                        axes: ({
+                                "wght": 900,
+                                "wdth": 105
+                            })
+                        color: card.activeOnColor
+                    }
+
+                    // Subtitle (Submerged)
+                    MatusText {
+                        id: submergedSubtitle
+
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.bottom: parent.bottom
+                        text: card.subtitle
+                        size: Theming.fontSizeSmallest
+                        weight: MatusText.Weight.Regular
+                        color: Theming.withAlpha(card.activeOnColor, 0.8)
+                        elide: Text.ElideRight
+                    }
+                }
             }
         }
     }
