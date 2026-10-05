@@ -236,7 +236,7 @@ Item {
         MatusText {
             size: Theming.fontSizeSmall
             weight: MatusText.Weight.Medium
-            text: "Verifying..."
+            text: "Authenticating..."
             color: Theming.surfaceOn
             Layout.alignment: Qt.AlignVCenter
         }

@@ -13,6 +13,8 @@ MatusIcon {
     text: "sync"
     color: Theming.surfaceVariantOn
     font.pixelSize: Theming.iconSize
+    // always use qt rendering for scaling and rotation
+    renderType: Text.QtRendering
 
     RotationAnimator on rotation {
         running: root.running
