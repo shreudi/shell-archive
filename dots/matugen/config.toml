@@ -14,7 +14,10 @@ caching = true
 input_path = '~/.config/matugen/templates/hyprland-scheme.lua'
 output_path = '~/.config/hypr/scheme/current.lua'
 
-
+# Matushell external template (Optional)
+# [templates.matushell]
+# input_path = '~/.config/matugen/templates/matushell.json'
+# output_path = '~/.cache/matushell/colors.json'
 
 # Universal Terminal
 [templates.term-colors]
