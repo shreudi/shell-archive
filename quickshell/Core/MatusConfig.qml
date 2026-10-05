@@ -132,11 +132,11 @@ Item {
                 property int groupNoneSpacing: 4
                 property string position: "top"
                 property string mode: "float"
-                property string floatStyle: "free"
+                property string floatStyle: "isolated"
                 property string islandStyle: "pill"
-                property string connectedShape: "hugging"
+                property string connectedShape: "waterdrop"
                 property int connectedFrameThickness: 2
-                property string autoHide: "smart"
+                property string autoHide: "off"
                 property bool shadow: false
                 property int shadowStrength: 85
                 property string groupStyle: "pills"
@@ -145,16 +145,16 @@ Item {
                 property string middleGroupStyle: "pills"
                 property string rightGroupStyle: "pills"
                 property string groupColor: "primaryContainer"
-                property bool unifyGroupColors: true
-                property string leftGroupColor: "primaryContainer"
+                property bool unifyGroupColors: false
+                property string leftGroupColor: "surfaceContainer"
                 property string middleGroupColor: "primaryContainer"
-                property string rightGroupColor: "primaryContainer"
+                property string rightGroupColor: "surfaceContainer"
                 property int width: 88
-                property int floatEdgeMargin: 16
-                property int floatSideMargin: 16
-                property int floatRadius: 16
-                property var leftLayout: ["osIcon", "workspaces", "mediaPlayer", "wallpaperToggle", "colorPicker", "notes", "powerMenuToggle"]
-                property var middleLayout: ["audioVisualiser", "clock", "weather", "audioVisualiser"]
+                property int floatEdgeMargin: 12
+                property int floatSideMargin: 12
+                property int floatRadius: 30
+                property var leftLayout: ["osIcon", "activeWindow", "mediaPlayer", "wallpaperToggle", "colorPicker", "notes"]
+                property var middleLayout: ["powerMenuToggle", "clock", "weather", "workspaces"]
                 property var rightLayout: ["systemTray", "settingsToggle", "systemMonitor", "controlCenterToggle", "powerProfileToggle", "notificationToggle"]
 
                 property JsonObject widgets: JsonObject {
@@ -188,7 +188,7 @@ Item {
                     }
 
                     property JsonObject mediaPlayer: JsonObject {
-                        property string style: "outline"
+                        property string style: "material"
                     }
 
                     property JsonObject tray: JsonObject {
@@ -209,16 +209,16 @@ Item {
 
                     property JsonObject powerProfile: JsonObject {
                         property string style: "material"
-                        property bool batteryOnly: false
+                        property bool batteryOnly: true
                         property bool showPercentage: true
                     }
 
                     property JsonObject controlCenter: JsonObject {
-                        property string style: "simple"
+                        property string style: "material"
                     }
 
                     property JsonObject workspaces: JsonObject {
-                        property int minCount: 3
+                        property int minCount: 6
                         property string style: "material"
                         property int activeOpacity: 100
                         property var numberMap: []
@@ -227,12 +227,12 @@ Item {
                     property JsonObject osIcon: JsonObject {
                         property string mode: "auto"
                         property string path: ""
-                        property bool tint: false
-                        property string style: "simple"
+                        property bool tint: true
+                        property string style: "material"
                     }
 
                     property JsonObject powerMenu: JsonObject {
-                        property string style: "simple"
+                        property string style: "material"
                     }
                 }
 
@@ -261,10 +261,10 @@ Item {
                 property bool showPinButton: true
                 property bool showLauncherButton: true
                 property bool previewEnabled: true
-                property int iconSize: 38
+                property int iconSize: 40
                 property string mode: "float"
-                property int floatEdgeMargin: 16
-                property int floatRadius: 20
+                property int floatEdgeMargin: 18
+                property int floatRadius: 30
                 property string previewMode: "float"
 
                 // Clamp hand-edited values to the Hub stepper ranges with logging if out of range
@@ -302,7 +302,7 @@ Item {
                 property bool blurEnabled: false
                 property bool shadowsEnabled: true
                 property bool bezelMode: false
-                property bool notifFullscreenPopups: false
+                property bool notifFullscreenPopups: true
                 property string notifPosition: "bottom-right"
                 property bool osdFullscreenPopups: true
                 property bool showCriticalAlways: true
@@ -324,10 +324,10 @@ Item {
                 property bool enabled: true
                 property string path: ""
                 property var directories: []
-                property string transition: "random"
+                property string transition: "zoomOut"
                 property bool parallaxEnabled: true
                 property real parallaxZoom: 1.07
-                property bool parallaxExtraZoom: false
+                property bool parallaxExtraZoom: true
                 property real parallaxExtraZoomAmount: 1.05
                 property string generator: ""
                 property bool useCustomGenerator: false
@@ -340,10 +340,10 @@ Item {
                 property string source: "auto"
                 property int bars: 60
                 property int fps: 60
-                property real gain: 2.0
+                property real gain: 0.5
                 property bool autoHideDock: false
-                property string style: "wave"
-                property string color: "primary"
+                property string style: "wave_outlined"
+                property string color: "inverse"
                 property int rounding: 6
                 property int spacing: 4
                 property string clickAction: "none"
@@ -353,16 +353,16 @@ Item {
                 property JsonObject clock: JsonObject {
                     property JsonObject analog: JsonObject {
                         property bool enabled: true
-                        property real x: 194
-                        property real y: 144
+                        property real x: 840
+                        property real y: 408
                         property JsonObject cookie: JsonObject {
-                            property string shape: "Cookie7Sided"
-                            property string dialNumberStyle: "numbers"
+                            property string shape: "Cookie9Sided"
+                            property string dialNumberStyle: "full"
                             property string hourHandStyle: "classic"
                             property string minuteHandStyle: "classic"
-                            property string secondHandStyle: "classic"
+                            property string secondHandStyle: "line"
                             property string dateStyle: "bubble"
-                            property bool timeIndicators: false
+                            property bool timeIndicators: true
                             property bool constantlyRotate: false
                         }
                     }
@@ -394,24 +394,24 @@ Item {
                 }
 
                 property JsonObject atAGlance: JsonObject {
-                    property bool enabled: false
-                    property real x: 64
-                    property real y: 64
+                    property bool enabled: true
+                    property real x: 144
+                    property real y: 168
                     property bool showGreeting: true
                     property bool showDate: true
                     property bool showQuote: true
                     property bool showWeather: true
                     property bool showMedia: true
-                    property real customWidth: 0
+                    property real customWidth: 275
                     property string alignment: "left"
                     property int fontSize: 24
-                    property string greetingColor: "primary"
+                    property string greetingColor: "primaryContainer"
                     property string dateColor: "surface"
                     property string contentColor: "surface"
                 }
 
                 property JsonObject weather: JsonObject {
-                    property bool enabled: false
+                    property bool enabled: true
                     property string style: "pill"
                     property JsonObject card: JsonObject {
                         property real x: 0
@@ -423,9 +423,9 @@ Item {
                     }
 
                     property JsonObject pill: JsonObject {
-                        property real x: 0
-                        property real y: 0
-                        property string backgroundColor: "surface"
+                        property real x: 1584
+                        property real y: 360
+                        property string backgroundColor: "primaryContainer"
                         property string accentColor: "primary"
                     }
                 }
@@ -460,7 +460,7 @@ Item {
 
                 property JsonObject sound: JsonObject {
                     property bool enabled: true
-                    property int volume: 100
+                    property int volume: 50
                 }
 
                 property JsonObject gamemode: JsonObject {
@@ -474,7 +474,7 @@ Item {
                     property bool hyprShadows: true
                     property bool hyprOpaque: true
                     property bool hyprTearing: true
-                    property bool hyprDirectScanout: true
+                    property bool hyprDirectScanout: false
                     property bool hyprHwCursor: true
                     property bool hyprGapsRounding: true
                 }
