@@ -429,11 +429,14 @@ Variants {
                 model: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.customImage.enabled ? MatusConfig.backgroundWidgets.customImage.images : []
 
                 delegate: BackgroundWidgetWrapper {
+                    id: imageWrapper
+
                     required property var modelData
 
                     initialX: modelData.x > 0 ? modelData.x : Math.round((gridCanvas.width - 200) / 2)
                     initialY: modelData.y > 0 ? modelData.y : 200
                     resizable: true
+                    resizeMode: "diagonal"
 
                     onPositionCommitted: (newX, newY) => {
                         gridCanvas.commitImageEntry(modelData.id, {
@@ -443,12 +446,18 @@ Variants {
                     }
 
                     onWidthResized: newWidth => {
+                        imageComp.widgetSize = Math.max(80, Math.round(newWidth));
+                    }
+
+                    onResizeFinished: finalWidth => {
                         gridCanvas.commitImageEntry(modelData.id, {
-                            size: Math.max(80, Math.round(newWidth))
+                            size: Math.max(80, Math.round(imageComp.widgetSize))
                         });
                     }
 
                     MiscWidgets.CustomImageWidget {
+                        id: imageComp
+
                         imagePath: modelData.path || ""
                         widgetSize: modelData.size || 200
                         shapeName: modelData.shape || "Rounded"
@@ -472,6 +481,7 @@ Variants {
                     initialX: MatusConfig.backgroundWidgets.sticker.x
                     initialY: MatusConfig.backgroundWidgets.sticker.y
                     resizable: true
+                    resizeMode: "diagonal"
 
                     onPositionCommitted: (newX, newY) => {
                         MatusConfig.backgroundWidgets.sticker.x = newX;
@@ -480,10 +490,16 @@ Variants {
                     }
 
                     onWidthResized: newWidth => {
-                        MatusConfig.backgroundWidgets.sticker.size = Math.max(60, Math.round(newWidth));
+                        stickerComp.widgetSize = Math.max(60, Math.round(newWidth));
                     }
 
-                    MiscWidgets.StickerWidget {}
+                    onResizeFinished: finalWidth => {
+                        MatusConfig.backgroundWidgets.sticker.size = Math.max(60, Math.round(stickerComp.widgetSize));
+                    }
+
+                    MiscWidgets.StickerWidget {
+                        id: stickerComp
+                    }
                 }
             }
 

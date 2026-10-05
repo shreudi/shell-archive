@@ -46,13 +46,13 @@ Item {
 
         Behavior on implicitWidth {
             MatusAnim {
-                type: MatusAnim.StandardSmall
+                type: MatusAnim.FastSpatial
             }
         }
 
         Behavior on implicitHeight {
             MatusAnim {
-                type: MatusAnim.StandardSmall
+                type: MatusAnim.FastSpatial
             }
         }
 

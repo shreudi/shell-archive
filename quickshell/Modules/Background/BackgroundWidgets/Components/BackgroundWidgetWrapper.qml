@@ -20,6 +20,7 @@ Item {
     property real initialY: 100
     // Width resize handle enabled; the host wires widthResized to config
     property bool resizable: false
+    property string resizeMode: "horizontal"
     readonly property bool dragging: dragArea.drag.active
     // Resolved once at completion by walking up to the host canvas
     property var canvas: null
@@ -35,6 +36,7 @@ Item {
     signal positionCommitted(real newX, real newY)
     // Live width updates while the resize handle is dragged
     signal widthResized(real newWidth)
+    signal resizeFinished(real finalWidth)
 
     // --- Canvas & Coordinate Math ---
 
@@ -218,27 +220,36 @@ Item {
 
             // --- Local State ---
             property real startGlobalX: 0
+            property real startGlobalY: 0
             property real startWidth: 0
 
             anchors.fill: parent
             hoverEnabled: true
             enabled: !root.locked
-            cursorShape: root.locked ? Qt.ArrowCursor : Qt.SizeHorCursor
+            preventStealing: true
+            cursorShape: root.locked ? Qt.ArrowCursor : (root.resizeMode === "diagonal" ? Qt.SizeFDiagCursor : Qt.SizeHorCursor)
             onPressed: mouse => {
                 const global = mapToItem(null, mouse.x, mouse.y);
                 startGlobalX = global.x;
+                startGlobalY = global.y;
                 startWidth = root.width;
             }
             onPositionChanged: mouse => {
                 if (!pressed)
                     return;
                 const global = mapToItem(null, mouse.x, mouse.y);
-                root.widthResized(Math.max(100, startWidth + (global.x - startGlobalX)));
+                const dx = global.x - startGlobalX;
+                const dy = global.y - startGlobalY;
+                const delta = root.resizeMode === "diagonal" ? Math.max(dx, dy) : dx;
+                root.widthResized(Math.max(60, startWidth + delta));
+            }
+            onReleased: {
+                root.resizeFinished(root.width);
             }
 
             MatusIcon {
                 anchors.centerIn: parent
-                text: "swap_horiz"
+                text: root.resizeMode === "diagonal" ? "open_in_full" : "swap_horiz"
                 font.pixelSize: 15
                 color: Theming.primaryContainerOn
             }
