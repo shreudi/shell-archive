@@ -150,10 +150,9 @@ Item {
                 property string middleGroupColor: "primaryContainer"
                 property string rightGroupColor: "primaryContainer"
                 property int width: 88
-                property int floatTopMargin: 16
+                property int floatEdgeMargin: 16
                 property int floatSideMargin: 16
                 property int floatRadius: 16
-                property int floatBottomMargin: 0
                 property var leftLayout: ["osIcon", "workspaces", "mediaPlayer", "wallpaperToggle", "colorPicker", "notes", "powerMenuToggle"]
                 property var middleLayout: ["audioVisualiser", "clock", "weather", "audioVisualiser"]
                 property var rightLayout: ["systemTray", "settingsToggle", "systemMonitor", "controlCenterToggle", "powerProfileToggle", "notificationToggle"]

@@ -168,8 +168,8 @@ Column {
         }
     ]
 
-    readonly property bool barHeightStepperLast: !barWidthStepper.visible && !barTopMarginStepper.visible && !barSideMarginStepper.visible && !barBottomMarginStepper.visible && !barFloatRadiusStepper.visible && !barBackgroundShadowToggle.visible && !barShadowStrengthStepper.visible
-    readonly property bool barWidthStepperLast: !barTopMarginStepper.visible && !barSideMarginStepper.visible && !barBottomMarginStepper.visible && !barFloatRadiusStepper.visible && !barBackgroundShadowToggle.visible && !barShadowStrengthStepper.visible
+    readonly property bool barHeightStepperLast: !barWidthStepper.visible && !barEdgeMarginStepper.visible && !barSideMarginStepper.visible && !barFloatRadiusStepper.visible && !barBackgroundShadowToggle.visible && !barShadowStrengthStepper.visible
+    readonly property bool barWidthStepperLast: !barEdgeMarginStepper.visible && !barSideMarginStepper.visible && !barFloatRadiusStepper.visible && !barBackgroundShadowToggle.visible && !barShadowStrengthStepper.visible
 
     function availableFor() {
         var used = [].concat(MatusConfig.bar.leftLayout, MatusConfig.bar.middleLayout, MatusConfig.bar.rightLayout);
@@ -414,22 +414,22 @@ Column {
     }
 
     MatusStepperRow {
-        id: barTopMarginStepper
+        id: barEdgeMarginStepper
 
         visible: MatusConfig.bar.mode === "float" || (MatusConfig.bar.mode === "island" && MatusConfig.bar.islandStyle !== "notch")
         first: false
         last: false
-        title: "Top margin"
-        subtitle: "Shift the bar down from the screen edge"
-        iconName: "vertical_align_top"
-        value: MatusConfig.bar.floatTopMargin
+        title: "Edge margin"
+        subtitle: "Gap between the bar and its screen edge"
+        iconName: "swap_vert"
+        value: MatusConfig.bar.floatEdgeMargin
         from: 0
         to: 30
         stepSize: 2
         suffix: " px"
         onValueModified: function (newValue) {
-            MatusConfig.bar.floatTopMargin = newValue;
-            MatusLogger.log("Set", "Bar top margin: " + newValue + "px");
+            MatusConfig.bar.floatEdgeMargin = newValue;
+            MatusLogger.log("Set", "Bar edge margin: " + newValue + "px");
         }
     }
 
@@ -450,26 +450,6 @@ Column {
         onValueModified: function (newValue) {
             MatusConfig.bar.floatSideMargin = newValue;
             MatusLogger.log("Set", "Bar float side margin: " + newValue + "px");
-        }
-    }
-
-    MatusStepperRow {
-        id: barBottomMarginStepper
-
-        visible: MatusConfig.bar.mode === "float" || (MatusConfig.bar.mode === "island" && MatusConfig.bar.islandStyle !== "notch")
-        first: false
-        last: false
-        title: "Bottom margin"
-        subtitle: "Gap between the bar and windows below it"
-        iconName: "vertical_align_bottom"
-        value: MatusConfig.bar.floatBottomMargin
-        from: 0
-        to: 30
-        stepSize: 2
-        suffix: " px"
-        onValueModified: function (newValue) {
-            MatusConfig.bar.floatBottomMargin = newValue;
-            MatusLogger.log("Set", "Bar bottom margin: " + newValue + "px");
         }
     }
 
