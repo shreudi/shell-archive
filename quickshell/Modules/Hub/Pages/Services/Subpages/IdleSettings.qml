@@ -37,7 +37,7 @@ HubPageBase {
         value: MatusConfig.services.idle.lockTimeout
         from: 10
         to: 3600
-        stepSize: 30
+        stepSize: 10
         suffix: "s"
         enabled: MatusConfig.services.idle.lockEnabled
         active: MatusConfig.services.idle.lockEnabled
@@ -89,7 +89,7 @@ HubPageBase {
         value: MatusConfig.services.idle.screenOffTimeout
         from: 10
         to: 3600
-        stepSize: 30
+        stepSize: 10
         suffix: "s"
         enabled: MatusConfig.services.idle.screenOffEnabled
         active: MatusConfig.services.idle.screenOffEnabled
@@ -128,7 +128,7 @@ HubPageBase {
         value: MatusConfig.services.idle.suspendTimeout
         from: 10
         to: 3600
-        stepSize: 30
+        stepSize: 10
         suffix: "s"
         enabled: MatusConfig.services.idle.suspendEnabled
         active: MatusConfig.services.idle.suspendEnabled
