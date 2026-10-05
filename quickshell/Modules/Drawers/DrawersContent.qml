@@ -42,10 +42,10 @@ Item {
 
     // --- Layout & Reveal State ---
     // Lifts the drawer off the screen edge: frame-ring clearance in connected
-    // mode, float bottom margin in float mode.
+    // mode, float edge margin in float mode.
     readonly property bool isBottom: MatusConfig.bar.position === "bottom"
     readonly property bool dockAtTop: isBottom
-    readonly property int frameInset: (MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0) + (MatusConfig.dock.mode === "float" ? MatusConfig.dock.floatBottomMargin : 0)
+    readonly property int frameInset: (MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0) + (MatusConfig.dock.mode === "float" ? MatusConfig.dock.floatEdgeMargin : 0)
     // Hidden travel below the visible drawer so overshoot animations never clip.
     readonly property int overshootBuffer: MatusConfig.animation.overshootEnabled ? MatusMotion.panelOvershootBuffer : 0
     readonly property bool isFloat: MatusConfig.dock.mode === "float"

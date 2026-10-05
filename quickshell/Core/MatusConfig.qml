@@ -263,7 +263,7 @@ Item {
                 property bool previewEnabled: true
                 property int iconSize: 38
                 property string mode: "float"
-                property int floatBottomMargin: 16
+                property int floatEdgeMargin: 16
                 property int floatRadius: 20
                 property string previewMode: "float"
 
@@ -276,11 +276,11 @@ Item {
                     }
                 }
 
-                onFloatBottomMarginChanged: {
-                    const clamped = Math.max(0, Math.min(30, floatBottomMargin));
-                    if (clamped !== floatBottomMargin) {
-                        MatusLogger.error("Cfg", "dock.floatBottomMargin " + floatBottomMargin + " out of range (0-30), clamped to " + clamped);
-                        floatBottomMargin = clamped;
+                onFloatEdgeMarginChanged: {
+                    const clamped = Math.max(0, Math.min(30, floatEdgeMargin));
+                    if (clamped !== floatEdgeMargin) {
+                        MatusLogger.error("Cfg", "dock.floatEdgeMargin " + floatEdgeMargin + " out of range (0-30), clamped to " + clamped);
+                        floatEdgeMargin = clamped;
                     }
                 }
 
