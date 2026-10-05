@@ -72,7 +72,6 @@ Item {
     BarPopout {
         id: overlay
 
-        sizeMode: BarPopout.SizeMode.Small
         bar: root.bar
         toggleWidgetId: "powerProfileToggle"
         popupWidth: root.popupWidth

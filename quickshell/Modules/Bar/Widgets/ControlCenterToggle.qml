@@ -53,14 +53,15 @@ Item {
     readonly property bool isRecording: MatusRecorderService.isRecording
     readonly property bool hasActiveActions: isRecording || hasQuickActions
 
-    // material open flip
+    // Dash lines forward on open, reversed on close. Animated relative to
+    // the current offset so a mid-flight interrupt stays continuous.
     onCcOpenChanged: {
-        if (root.materialLook) {
-            if (ccOpen)
-                dashSlide.restart();
-            else
-                dashBorder.dashOffset = 0;
-        }
+        if (!root.materialLook)
+            return;
+
+        dashSlide.from = dashBorder.dashOffset;
+        dashSlide.to = dashBorder.dashOffset + (ccOpen ? 1 : -1) * dashBorder.dashPeriod * 2;
+        dashSlide.restart();
     }
 
     implicitWidth: materialView.visible ? materialView.width : simplePill.implicitWidth
@@ -167,7 +168,6 @@ Item {
         readonly property int padH: Math.round(10 * Theming.paddingMultiplier)
         readonly property int glyphGap: Math.round(6 * Theming.spacingMultiplier)
         readonly property int plateSize: Math.round(25 * Theming.paddingMultiplier)
-        readonly property var plateShapes: [MaterialShape.Shape.Circle, MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.Cookie7Sided, MaterialShape.Shape.Cookie9Sided, MaterialShape.Shape.Cookie12Sided, MaterialShape.Shape.Clover8Leaf, MaterialShape.Shape.Flower, MaterialShape.Shape.Sunny, MaterialShape.Shape.SoftBurst, MaterialShape.Shape.SoftBoom]
 
         // Closed: inverted plate
         readonly property color plateTint: Theming.primary
@@ -206,11 +206,14 @@ Item {
             readonly property real borderWidth: Math.round(1.5 * Theming.paddingMultiplier)
             readonly property real dashLength: Math.round(6 * Theming.spacingMultiplier)
             readonly property real gapLength: Math.round(4 * Theming.spacingMultiplier)
+            readonly property real dashPeriod: dashLength + gapLength
             readonly property color lineColor: Theming.primaryContainer
             property real dashOffset: 0
 
             anchors.fill: parent
-            visible: root.ccOpen
+            opacity: root.ccOpen ? 1 : 0
+            visible: opacity > 0
+
             onWidthChanged: requestPaint()
             onHeightChanged: requestPaint()
             onDashOffsetChanged: requestPaint()
@@ -239,16 +242,23 @@ Item {
                 ctx.lineDashOffset = dashBorder.dashOffset;
                 ctx.stroke();
             }
+
+            // Fade dash on close
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: MatusMotion.durationSlowSpatial
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: MatusMotion.curveSlowEffects
+                }
+            }
         }
 
-        // Dash slide
+        // Dash slide (direction set on toggle)
         MatusAnim {
             id: dashSlide
 
             target: dashBorder
             property: "dashOffset"
-            from: 0
-            to: (dashBorder.dashLength + dashBorder.gapLength) * 2
             type: MatusAnim.SlowSpatial
         }
 
@@ -381,15 +391,15 @@ Item {
                 }
             }
 
-            // Cookie plate — shape randomized once at creation (ii behavior)
+            // Cookie plate
             MaterialShape {
                 anchors.fill: parent
+                shape: root.ccOpen ? MaterialShape.Shape.Sunny : MaterialShape.Shape.Cookie6Sided
                 color: root.ccOpen ? materialView.openPlateTint : materialView.plateTint
-                Component.onCompleted: shape = materialView.plateShapes[Math.floor(Math.random() * materialView.plateShapes.length)]
 
                 Behavior on color {
                     MatusColorAnim {
-                        type: MatusAnim.FastEffects
+                        type: MatusAnim.SlowEffects
                     }
                 }
             }
@@ -402,7 +412,7 @@ Item {
 
                 Behavior on color {
                     MatusColorAnim {
-                        type: MatusAnim.FastEffects
+                        type: MatusAnim.SlowEffects
                     }
                 }
             }

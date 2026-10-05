@@ -206,6 +206,7 @@ HubPageBase {
                             anchors.fill: parent
                             clip: true
                             flickableDirection: Flickable.VerticalFlick
+                            reuseItems: true
                             layer.enabled: true
                             layer.effect: MatusFadeEffect {
                                 view: grid
@@ -263,10 +264,10 @@ HubPageBase {
                                 required property url fileUrl
                                 required property string fileName
                                 required property int index
-
-                                // Hover overlay gate — source colors only exist for the
-                                // applied wallpaper, so swatches show on it exclusively.
+                                property bool thumbFailed: false
                                 readonly property bool isCurrent: MatusWallpaperService.isCurrentWallpaper(fileUrl)
+
+                                onFileUrlChanged: thumbFailed = false
 
                                 width: GridView.view.cellWidth - Theming.spacingMd
                                 height: GridView.view.cellHeight - Theming.spacingMd
@@ -304,13 +305,16 @@ HubPageBase {
                                             id: thumbImage
 
                                             anchors.fill: parent
-                                            source: MatusWallpaperService.thumbUrl(wpDelegate.fileUrl)
+                                            source: wpDelegate.thumbFailed ? wpDelegate.fileUrl : MatusWallpaperService.thumbUrl(wpDelegate.fileUrl)
                                             fillMode: Image.PreserveAspectCrop
                                             asynchronous: true
-                                            sourceSize.width: 400
-                                            sourceSize.height: 400
-                                            onStatusChanged: if (status === Image.Error) {
-                                                source = wpDelegate.fileUrl;
+                                            // Hide until decoded so a recycled card never flashes the
+                                            // previous wallpaper's pixmap (spinner covers the load).
+                                            visible: status === Image.Ready
+                                            sourceSize.width: MatusWallpaperService.thumbDecodeSize
+                                            sourceSize.height: MatusWallpaperService.thumbDecodeSize
+                                            onStatusChanged: if (status === Image.Error && !wpDelegate.thumbFailed) {
+                                                wpDelegate.thumbFailed = true;
                                                 MatusWallpaperService.ensureThumb(wpDelegate.fileUrl);
                                             }
                                         }

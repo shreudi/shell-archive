@@ -67,17 +67,17 @@ HubPageBase {
         visible: MatusConfig.dock.enabled && MatusConfig.dock.mode === "float"
         first: false
         last: false
-        title: "Bottom margin"
+        title: "Edge margin"
         subtitle: "Gap between the dock and the screen edge"
-        iconName: "vertical_align_bottom"
-        value: MatusConfig.dock.floatBottomMargin
+        iconName: "swap_vert"
+        value: MatusConfig.dock.floatEdgeMargin
         from: 0
         to: 30
         stepSize: 2
         suffix: " px"
         onValueModified: function (newValue) {
-            MatusConfig.dock.floatBottomMargin = newValue;
-            MatusLogger.log("Set", "Dock bottom margin: " + newValue + "px");
+            MatusConfig.dock.floatEdgeMargin = newValue;
+            MatusLogger.log("Set", "Dock edge margin: " + newValue + "px");
         }
     }
 

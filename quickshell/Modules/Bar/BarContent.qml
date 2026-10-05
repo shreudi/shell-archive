@@ -33,8 +33,8 @@ Item {
     readonly property bool isIsland: MatusConfig.bar.mode === "island"
     readonly property bool isIslandPill: isIsland && MatusConfig.bar.islandStyle !== "notch"
     readonly property bool isIslandNotch: isIsland && MatusConfig.bar.islandStyle === "notch"
-    readonly property real topPad: !isBottom ? ((MatusConfig.bar.mode === "float" || isIslandPill) ? MatusConfig.bar.floatTopMargin : 0) : 0
-    readonly property real bottomPad: isBottom ? ((MatusConfig.bar.mode === "float" || isIslandPill) ? (MatusConfig.bar.floatBottomMargin > 0 ? MatusConfig.bar.floatBottomMargin : MatusConfig.bar.floatTopMargin) : 0) : 0
+    readonly property real topPad: !isBottom ? ((MatusConfig.bar.mode === "float" || isIslandPill) ? MatusConfig.bar.floatEdgeMargin : 0) : 0
+    readonly property real bottomPad: isBottom ? ((MatusConfig.bar.mode === "float" || isIslandPill) ? MatusConfig.bar.floatEdgeMargin : 0) : 0
     readonly property int frameInset: (MatusConfig.bar.mode === "connected" || isIslandNotch) ? MatusConfig.bar.connectedFrameThickness : 0
     readonly property real contentHeight: Theming.barHeight + Theming.barPadding
     readonly property real insetWidth: root.width - 2 * frameInset

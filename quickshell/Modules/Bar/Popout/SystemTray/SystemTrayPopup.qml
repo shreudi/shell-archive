@@ -29,7 +29,6 @@ BarPopout {
     }
 
     // Constant width and rounded height prevent NaN calculations and Wayland window resize lag
-    sizeMode: BarPopout.SizeMode.Small
     popupWidth: 260
     popupHeight: Math.round(maxHeight)
     contentHeight: Math.min(menuContent.implicitHeight, Math.round(maxHeight))

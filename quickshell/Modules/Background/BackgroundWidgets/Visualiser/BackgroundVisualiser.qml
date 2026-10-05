@@ -13,6 +13,7 @@ Item {
     // --- Layout & Geometry ---
     readonly property real frameInset: MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0
     readonly property var palette: Theming.visualiserPalette(MatusConfig.visualiser.color)
+    readonly property real fullscreenHeight: Window.window ? Window.window.height : Screen.height
 
     // --- Local State ---
     property bool sleeping: !MatusCavaService.active
@@ -28,7 +29,7 @@ Item {
         fadeAnim.restart();
     }
 
-    implicitHeight: root.sleeping ? 0 : 450
+    implicitHeight: root.sleeping ? 0 : root.fullscreenHeight
 
     Component.onCompleted: {
         MatusCavaService.retain();

@@ -42,14 +42,11 @@ Item {
     }
 
     function toggle() {
-        overlay.anchorSection = bar ? bar.getSectionForWidget("mediaPlayer") : "right";
-        overlay.toggle();
+        toggleWithAnchor(null);
     }
 
-    // Visualiser entry: resolve the section from the clicked widget's actual
-    // position (repeatable widgets can't be resolved from the layout config).
     function toggleWithAnchor(widget) {
-        overlay.anchorSection = bar && widget ? bar.getSectionForWidgetItem(widget) : "right";
+        overlay.anchorWidget = widget || null;
         overlay.toggle();
     }
 
@@ -59,11 +56,15 @@ Item {
         id: overlay
 
         bar: root.bar
+        toggleWidgetId: "mediaPlayer"
         popupWidth: root.popupWidth
         popupHeight: root.popupHeight
         contentHeight: contentInner.implicitHeight + root.contentPadding * 2
         onCloseRequested: root.close()
-        onCloseFinished: root.closeFinished()
+        onCloseFinished: {
+            overlay.anchorWidget = null;
+            root.closeFinished();
+        }
 
         Item {
             anchors.fill: parent

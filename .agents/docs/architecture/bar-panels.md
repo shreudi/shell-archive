@@ -38,7 +38,7 @@ The Status Bar renders its interactive widgets, hover hitboxes, and layout secti
 
 ### 1.1 Float Mode (`bar.mode = "float"`)
 
-- **Free (`bar.floatStyle = "free"`):** Continuous floating capsule centered on screen. Top margin (`floatTopMargin`), bottom margin (`floatBottomMargin`), and corner radius (`floatRadius`).
+- **Free (`bar.floatStyle = "free"`):** Continuous floating capsule centered on screen. Edge margin (`floatEdgeMargin`, the gap to whichever screen edge the bar docks to) and corner radius (`floatRadius`).
 - **Isolated (`bar.floatStyle = "isolated"`):** 3 independent floating islands. Left island anchors to screen left, middle island centers, right island anchors to screen right. Spaces between islands pass clicks through to desktop windows via `ShellMask`.
 
 ### 1.2 Connected Mode (`bar.mode = "connected"`)

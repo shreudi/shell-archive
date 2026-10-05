@@ -26,13 +26,7 @@ Item {
     property int type: MatusSplitButton.Type.Filled
     property int mode: MatusSplitButton.Mode.TextAndIcon
     property bool menuOnTop: false
-    // When true (default) clicking the left half also opens the menu — pure
-    // dropdown behavior. When false, the left half only emits actionClicked()
-    // and the chevron is the sole way to open the menu (true split semantics).
     property bool leftOpensMenu: true
-    // 0 = auto-size (max of button width and 200px). Caller can override for
-    // wider content. ponytail: proper text-metric measurement would need a
-    // hidden measurer Repeater; fixed/clamped width is good enough for v1.
     property real menuWidth: 0
     property real customWidth: 0
     property real buttonHeight: Theming.rowHeightSlim
@@ -181,7 +175,6 @@ Item {
 
             width: root.buttonHeight
             height: root.buttonHeight
-            // morph inner corners to pill when expanded
             topLeftRadius: root.expanded ? fullRadius : Theming.radiusTrack
             bottomLeftRadius: root.expanded ? fullRadius : Theming.radiusTrack
             topRightRadius: fullRadius
@@ -248,10 +241,7 @@ Item {
 
     // --- Flyout menu ---
     // Gated by a Loader so the parent binding (rightHalf.QsWindow.contentItem)
-    // never fires during PanelWindow creation — that reparenting mid-tree-walk
-    // caused a recursive refWindow segfault. The menu only exists while expanded,
-    // by which point the window is fully completed and stable.
-    // Reparents to contentItem to escape inner clip (e.g. Settings Flickable).
+    // never fires during PanelWindow creation
     Loader {
         active: root.expanded
         visible: active
@@ -286,10 +276,19 @@ Item {
                     id: menuCard
 
                     readonly property real _effectiveWidth: root.menuWidth > 0 ? root.menuWidth : Math.max(root.implicitWidth, _measuredContentWidth, 200)
-
-                    // Hidden text measurer — finds the widest menu item text so
-                    // the menu card is always wide enough to fit all items.
                     readonly property real _measuredContentWidth: widestText.implicitWidth + root.iconSize * 2 + Theming.spacingSm * 5
+
+                    // menuOnTop forces above; otherwise auto-flips above when the
+                    // menu would overflow the window bottom
+                    readonly property bool _opensUp: {
+                        const _transform = watcher.transform; // force binding re-eval on transform change
+                        if (root.menuOnTop)
+                            return true;
+                        var ci = rightHalf.QsWindow.contentItem;
+                        if (!ci)
+                            return false;
+                        return rightHalf.mapToItem(ci, 0, rightHalf.height).y + Theming.spacingSm + height > ci.height;
+                    }
 
                     x: {
                         const _transform = watcher.transform; // force binding re-eval on transform change
@@ -306,18 +305,17 @@ Item {
                         if (!ci)
                             return 0;
 
-                        var pos = rightHalf.mapToItem(ci, 0, root.menuOnTop ? 0 : rightHalf.height);
-                        return root.menuOnTop ? pos.y - height - Theming.spacingSm : pos.y + Theming.spacingSm;
+                        if (_opensUp)
+                            return rightHalf.mapToItem(ci, 0, 0).y - height - Theming.spacingSm;
+                        return rightHalf.mapToItem(ci, 0, rightHalf.height).y + Theming.spacingSm;
                     }
                     width: menuCard._effectiveWidth
                     height: menuContent.implicitHeight + Theming.spacingSm * 2
-                    // Start hidden, animate open on creation (bindings evaluate to final
-                    // value at creation time, so we drive the transition imperatively).
                     opacity: 0
                     transform: Scale {
                         id: menuScale
 
-                        origin.y: root.menuOnTop ? menuCard.height : 0
+                        origin.y: menuCard._opensUp ? menuCard.height : 0
                         yScale: 0.1
 
                         Behavior on yScale {
@@ -352,8 +350,6 @@ Item {
                         anchors.fill: parent
                         radius: Theming.radiusLg
                         color: Theming.surfaceContainer
-                        // ponytail: no elevation/shadow for v1 — add RectangularShadow if the
-                        // card reads as visually flat against the panel background.
                     }
 
                     Column {

@@ -39,7 +39,7 @@ HubPageBase {
 
     MatusToggleRow {
         first: false
-        last: true
+        last: false
         iconName: "percent"
         title: "Show percentage"
         active: MatusConfig.bar.widgets.monitors.showValue
@@ -48,6 +48,20 @@ HubPageBase {
         onToggled: {
             MatusConfig.bar.widgets.monitors.showValue = !MatusConfig.bar.widgets.monitors.showValue;
             MatusLogger.log("Set", "Monitor show percentage: " + MatusConfig.bar.widgets.monitors.showValue);
+        }
+    }
+
+    MatusToggleRow {
+        first: false
+        last: true
+        iconName: "animation"
+        title: "Animate percentage"
+        active: MatusConfig.bar.widgets.monitors.showValue
+        subtitle: MatusConfig.bar.widgets.monitors.animateValue ? "Percentage slides in on each update" : "Percentage updates instantly"
+        checked: MatusConfig.bar.widgets.monitors.animateValue
+        onToggled: {
+            MatusConfig.bar.widgets.monitors.animateValue = !MatusConfig.bar.widgets.monitors.animateValue;
+            MatusLogger.log("Set", "Monitor animate percentage: " + MatusConfig.bar.widgets.monitors.animateValue);
         }
     }
 

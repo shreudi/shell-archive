@@ -11,13 +11,13 @@ Item {
     id: root
 
     // --- Public API ---
-    enum SizeMode {
-        Small,
-        Normal,
-        Big
+    enum PositionMode {
+        Anchored,
+        Sectioned,
+        Centered
     }
 
-    property int sizeMode: BarPopout.SizeMode.Normal
+    property int positionMode: BarPopout.PositionMode.Anchored
     property Item anchorWidget: null
     property var bar: MatusOverlays.barContent
     property string toggleWidgetId: ""
@@ -39,13 +39,13 @@ Item {
     readonly property Item effectiveAnchorWidget: {
         if (root.anchorWidget !== null)
             return root.anchorWidget;
-        if (root.sizeMode === BarPopout.SizeMode.Small && root.toggleWidgetId !== "" && root.bar)
+        if (root.positionMode === BarPopout.PositionMode.Anchored && root.toggleWidgetId !== "" && root.bar)
             return root.bar.getWidgetItem(root.toggleWidgetId);
         return null;
     }
     readonly property bool isAnchored: root.effectiveAnchorWidget !== null
     readonly property string effectiveAnchorSection: {
-        if (root.sizeMode === BarPopout.SizeMode.Big)
+        if (root.positionMode === BarPopout.PositionMode.Centered)
             return "middle";
         if (root.isAnchored)
             return "middle";
@@ -165,7 +165,7 @@ Item {
             return Math.max(limitLeft - root.shadowMargin, Math.min(calculatedLeft, screen.width - limitLeft - root.shadowMargin - root.popupWidth - padding));
         }
 
-        if (root.sizeMode === BarPopout.SizeMode.Big || root.effectiveAnchorSection === "middle") {
+        if (root.positionMode === BarPopout.PositionMode.Centered || root.effectiveAnchorSection === "middle") {
             const middleAnchor = bar.getSectionAnchorX("middle", root.popupWidth, root.isConnected ? root.roundedCornerRadius : root.overshootBuffer);
             return middleAnchor - root.shadowMargin;
         }
@@ -197,7 +197,7 @@ Item {
         if (!screen)
             return;
 
-        if (root.sizeMode === BarPopout.SizeMode.Big) {
+        if (root.positionMode === BarPopout.PositionMode.Centered) {
             anchorSection = "middle";
         } else if (!root.isAnchored && toggleWidgetId !== "") {
             anchorSection = bar.getSectionForWidget(toggleWidgetId);
@@ -266,7 +266,7 @@ Item {
 
     onIsOpenChanged: {
         if (isOpen) {
-            // Small panels (tray popup, power profile) use faster duration open
+            // Anchored panels (tray popup, power profile) use faster duration open
             root.contentDuration = root.fastOpen ? MatusMotion.durationFastSpatial : MatusMotion.durationDefaultSpatial;
             root.contentSpatialProgress = 1;
             // Mutual exclusion: only one overlay open at a time. The outgoing

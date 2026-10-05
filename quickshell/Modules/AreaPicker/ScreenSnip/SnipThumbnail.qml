@@ -31,7 +31,7 @@ PanelWindow {
     // --- Layout & Geometry ---
     readonly property bool flipRight: MatusConfig.appearance.notifPosition === "bottom-left"
     readonly property bool isBarBottom: MatusConfig.bar.position === "bottom"
-    readonly property int barClearance: isBarBottom ? Math.round(Theming.barHeight + Theming.barPadding + ((MatusConfig.bar.mode === "float" || (MatusConfig.bar.mode === "island" && MatusConfig.bar.islandStyle !== "notch")) ? (MatusConfig.bar.floatBottomMargin > 0 ? MatusConfig.bar.floatBottomMargin : MatusConfig.bar.floatTopMargin) : 0)) : 0
+    readonly property int barClearance: isBarBottom ? Math.round(Theming.barHeight + Theming.barPadding + ((MatusConfig.bar.mode === "float" || (MatusConfig.bar.mode === "island" && MatusConfig.bar.islandStyle !== "notch")) ? MatusConfig.bar.floatEdgeMargin : 0)) : 0
     readonly property int edgeMargin: Theming.spacingLg + (MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0)
     readonly property int bottomMargin: root.edgeMargin + root.barClearance
     readonly property int overshootBuffer: 40 * Theming.paddingMultiplier

@@ -140,6 +140,11 @@ Singleton {
                 Component {
                     ControlCenterSettings {}
                 }
+
+                // id: 15
+                Component {
+                    OsIconSettings {}
+                }
             }
         },
         // 5 — Services

@@ -8,7 +8,7 @@ import qs.Components.Visual
 import qs.Modules.Bar.Components
 
 // Weather widget with two forms: "material" (primary icon pill + temperature,
-// hover burst) and "text" (plain glyph • temperature, clock text styling)
+// hover burst) and "simple" (plain glyph • temperature, clock text styling)
 MouseArea {
     id: root
 
@@ -37,7 +37,7 @@ MouseArea {
     Loader {
         id: loader
 
-        sourceComponent: MatusConfig.bar.widgets.weather.style === "text" ? textForm : materialForm
+        sourceComponent: MatusConfig.bar.widgets.weather.style === "simple" ? textForm : materialForm
     }
 
     // Material form: primary icon pill + temperature text. Asymmetric padding:

@@ -173,6 +173,7 @@ Item {
         anchors.fill: parent
         clip: true
         orientation: ListView.Horizontal
+        reuseItems: true
         spacing: root.carouselSpacing
         boundsBehavior: Flickable.StopAtBounds
         snapMode: ListView.SnapToItem
@@ -228,10 +229,12 @@ Item {
             required property url fileUrl
             required property string fileName
             required property int index
-
+            property bool thumbFailed: false
             readonly property bool isCurrent: ListView.isCurrentItem
             readonly property real centerNorm: (wpCard.x - carousel.contentX + wpCard.width / 2 - carousel.width / 2) / root.focusFalloff
             readonly property int indexOffset: wpCard.index - carousel.currentIndex
+
+            onFileUrlChanged: thumbFailed = false
 
             width: wpCard.indexOffset === 0 ? root.cardWidthMax : Math.abs(wpCard.indexOffset) === 1 ? root.midWidth : root.pillWidth
             height: root.cardHeight
@@ -266,14 +269,16 @@ Item {
                         x: -root.parallaxPad - parallaxNorm * root.parallaxPad
                         width: root.cardWidthMax + 2 * root.parallaxPad
                         height: parent.height
-                        source: MatusWallpaperService.thumbUrl(wpCard.fileUrl)
+                        source: wpCard.thumbFailed ? wpCard.fileUrl : MatusWallpaperService.thumbUrl(wpCard.fileUrl)
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
-                        // Matches the wallthumb cache size so no decode upscale
-                        sourceSize.width: 400
-                        sourceSize.height: 400
-                        onStatusChanged: if (status === Image.Error) {
-                            source = wpCard.fileUrl;
+                        // Hide until decoded so a recycled card never flashes the previous
+                        // wallpaper's pixmap (loading indicator covers the load).
+                        visible: status === Image.Ready
+                        sourceSize.width: MatusWallpaperService.thumbDecodeSize
+                        sourceSize.height: MatusWallpaperService.thumbDecodeSize
+                        onStatusChanged: if (status === Image.Error && !wpCard.thumbFailed) {
+                            wpCard.thumbFailed = true;
                             MatusWallpaperService.ensureThumb(wpCard.fileUrl);
                         }
                     }
