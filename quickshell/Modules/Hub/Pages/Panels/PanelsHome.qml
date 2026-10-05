@@ -151,11 +151,22 @@ HubPageBase {
         id: controlCenterRow
 
         first: false
-        last: true
+        last: false
         iconName: "tune"
         title: "Control Center Settings"
         subtitle: "Configure the bar control center toggle look style"
         onClicked: root.hubState.openSubPage(14)
+    }
+
+    HubNavRow {
+        id: osIconRow
+
+        first: false
+        last: true
+        iconName: "dvr"
+        title: "OS Icon Settings"
+        subtitle: "Configure the bar OS icon source, look style, and tint"
+        onClicked: root.hubState.openSubPage(15)
     }
 
     // Drawer Section
