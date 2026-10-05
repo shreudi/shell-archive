@@ -421,14 +421,23 @@ Item {
 ## 28. `image://qsimage` Notification URLs Die With the Notification Object
 *   **Problem:** Quickshell serves notification images (the fdo `image-data` hint, e.g. Discord avatars) as `image://qsimage/<handle>/<index>` URLs, but the raw bytes live **on the `Notification` QObject itself** (quickshell source: `NotificationImage` handle in `src/services/notifications/dbusimage.cpp`, registered in the process-global `liveImages` map). Dismissing the notification — or reloading the shell (`keepOnReload: false`) — deregisters the handle and the provider then returns a null image ("Requested image from unknown handle"). There is **no API to fetch the raw bytes**: the only route is rendering the URL through an `Image` element. Storing the URL in `notification_history.json` therefore persists a reference to nothing (history previews silently blank; quickshell source `src/core/imageprovider.cpp`, `src/services/notifications/server.cpp`).
 *   **Rule:** Materialize provider images to disk **during ingest**, while the notification object is alive. Never persist an `image://qsimage` URL to history/state JSON — swap it for the cached `file://` path once the PNG lands.
-*   **Pattern (`MatusNotificationService.qml` + `NotifData.qml`)** — port of caelestia's dummy-image approach (`caelestia-dots/shell` `services/NotifData.qml` + `plugin/src/Caelestia/cutils.cpp saveItem`): one pixel-invisible grab window (mapped so `grabToImage` has a render context, `mask: Region {}` so it never intercepts input, `color: "transparent"`) hosts a reusable `Image` (`opacity: 0`, `cache: false`, `asynchronous: true`). Jobs are queued: load URL → `grabToImage(cb)` → `result.saveToFile(notif-images/<hash>.png)` → patch the matching history entry by URL equality. A 5s watchdog fails a wedged job (dead handle = image never Ready) so the queue cannot stall. `cleanupOrphanImages()` must keep the in-flight target file or a concurrent prune deletes it mid-grab.
+*   **Pattern (`MatusNotificationService.qml` + `NotifData.qml`)** — port of caelestia's dummy-image approach (`caelestia-dots/shell` `services/NotifData.qml` + `plugin/src/Caelestia/cutils.cpp saveItem`): one pixel-invisible grab window (mapped so `grabToImage` has a render context, `mask: Region {}` so it never intercepts input, `color: "transparent"`) hosts a reusable `Image` (`x: -9999`, `y: -9999`, `width: 128`, `height: 128`, `cache: false`, `asynchronous: true`). Off-screen coordinates keep the image outside the mapped window's visible viewport (preventing on-screen flashes during grabs) while `grabToImage` captures the full 128x128 buffer at full opacity. Jobs are queued: load URL → `grabToImage(cb)` → `result.saveToFile(notif-images/<hash>.png)` → patch the matching history entry by URL equality. Fail-fast on `Image.Error` and a 5s watchdog prevent wedged jobs. `cleanupOrphanImages()` must keep the in-flight target file or a concurrent prune deletes it mid-grab.
 ```qml
 Image {
-    opacity: 0  // grabToImage captures the item's paint content; own opacity is not applied
+    // Positioned off-screen so the item never renders in the visible viewport, preventing on-screen flashes.
+    // grabToImage captures the item's local coordinate frame at full opacity regardless of parent window viewport.
+    x: -9999
+    y: -9999
+    width: 128
+    height: 128
     cache: false
     asynchronous: true
-    onStatusChanged: if (status === Image.Ready)
-        grabImage.grabToImage(result => result.saveToFile(targetPath))
+    onStatusChanged: {
+        if (status === Image.Error)
+            finishImageCache(false, jobId)
+        else if (status === Image.Ready)
+            grabImage.grabToImage(result => result.saveToFile(targetPath))
+    }
 }
 ```
 *   **Gotcha within the gotcha:** `grabToImage` requires the item to be in a **mapped window** (returns null otherwise) — hence the always-present grab window rather than an offscreen `Item`. `visible: false` windows never render, so the window must stay mapped but pixel- and input-invisible.

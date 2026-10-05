@@ -53,13 +53,13 @@ Item {
     }
     readonly property string resolvedAppIconName: appIconIsPath ? "" : cleanAppIcon
     readonly property bool hasImage: {
-        const raw = rawImage || cachedImagePath || "";
+        const raw = cachedImagePath || rawImage || "";
         if (!raw)
             return false;
         return raw.startsWith("/") || raw.startsWith("file://") || raw.startsWith("image://") || raw.startsWith("qsimage://") || raw.startsWith("http://") || raw.startsWith("https://");
     }
     readonly property string resolvedImage: {
-        const raw = rawImage || cachedImagePath || "";
+        const raw = cachedImagePath || rawImage || "";
         if (!raw)
             return "";
         if (raw.startsWith("/") && !raw.startsWith("file://"))

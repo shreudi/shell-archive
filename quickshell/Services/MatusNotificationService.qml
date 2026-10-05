@@ -49,6 +49,7 @@ Item {
     property bool imageCacheBusy: false
     property string grabTargetPath: ""
     property var grabSavedCallback: null
+    property int imageCacheJobId: 0
 
     signal notificationAdded(var notifData)
     signal notificationRemoved(var notifData)
@@ -400,14 +401,15 @@ Item {
             return;
         var job = imageCacheQueue.shift();
         imageCacheBusy = true;
+        imageCacheJobId++;
         grabTargetPath = job.target;
         grabSavedCallback = job.onSaved;
         grabWatchdog.restart();
         grabImage.source = job.source;
     }
 
-    function finishImageCache(ok) {
-        if (!imageCacheBusy)
+    function finishImageCache(ok, jobId) {
+        if (!imageCacheBusy || (jobId !== undefined && jobId !== imageCacheJobId))
             return;
         grabWatchdog.stop();
         var saved = ok ? grabTargetPath : "";
@@ -441,7 +443,8 @@ Item {
         historyList = newHistory;
         _pendingHistory = newPending;
         MatusLogger.log("Notif", "History image cached: " + cachedFileUrl);
-        _saveHistory();
+        if (historyLoaded)
+            _saveHistory();
         cleanupOrphanImages();
     }
 
@@ -552,6 +555,8 @@ Item {
 
         interval: 200
         onTriggered: {
+            if (!root.historyLoaded)
+                return;
             historyAdapter.notifications = root.historyList;
             historyFileView.writeAdapter();
             MatusLogger.log("Notif", "History saved: " + root.historyList.length + " entries");
@@ -651,20 +656,31 @@ Item {
         Image {
             id: grabImage
 
-            anchors.fill: parent
-            opacity: 0
+            x: -9999
+            y: -9999
+            width: 128
+            height: 128
             cache: false
             asynchronous: true
             fillMode: Image.PreserveAspectCrop
 
             onStatusChanged: {
+                if (status === Image.Error) {
+                    MatusLogger.warn("Notif", "Image grab failed for " + root.grabTargetPath);
+                    root.finishImageCache(false, root.imageCacheJobId);
+                    return;
+                }
                 if (status !== Image.Ready)
                     return;
+                var jobId = root.imageCacheJobId;
+                var target = root.grabTargetPath;
                 grabImage.grabToImage(function (result) {
-                    var ok = result !== null && result.saveToFile(root.grabTargetPath);
+                    if (jobId !== root.imageCacheJobId || !root.imageCacheBusy)
+                        return;
+                    var ok = result !== null && result.saveToFile(target);
                     if (!ok)
-                        MatusLogger.warn("Notif", "Failed to save cached image " + root.grabTargetPath);
-                    root.finishImageCache(ok);
+                        MatusLogger.warn("Notif", "Failed to save cached image " + target);
+                    root.finishImageCache(ok, jobId);
                 });
             }
         }
@@ -678,7 +694,7 @@ Item {
         interval: 5000
         onTriggered: {
             MatusLogger.warn("Notif", "Image cache timed out for " + root.grabTargetPath);
-            root.finishImageCache(false);
+            root.finishImageCache(false, root.imageCacheJobId);
         }
     }
 
