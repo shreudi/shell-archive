@@ -23,6 +23,7 @@ Item {
     property int verticalAlignment: Text.AlignVCenter
     property int renderType: Text.NativeRendering
     property real swapShift: Math.round(6 * Theming.paddingMultiplier)
+    property bool animated: true
 
     // --- Local State ---
     property string shownText: ""
@@ -30,7 +31,7 @@ Item {
     function beginSwap() {
         if (root.text === root.shownText)
             return;
-        if (!root.visible || root.shownText === "") {
+        if (!root.animated || !root.visible || root.shownText === "") {
             swapAnim.stop();
             swapSlide.y = 0;
             label.opacity = 1;

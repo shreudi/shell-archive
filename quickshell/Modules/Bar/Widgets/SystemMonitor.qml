@@ -122,6 +122,7 @@ MatusBarPillWidget {
 
         MatusSwapText {
             visible: MatusConfig.bar.widgets.monitors.showValue
+            animated: MatusConfig.bar.widgets.monitors.animateValue
             text: Math.round(slot.value * 100) + slot.labelSuffix
             color: Theming.surfaceOn
             size: Theming.fontSizeNormal
