@@ -191,7 +191,7 @@ WlSessionLockSurface {
             anchors.fill: parent
             opacity: 0.65
             blending: true
-            fragmentShader: Qt.resolvedUrl("../../../Shaders/qsb/lockvignette.frag.qsb")
+            fragmentShader: Qt.resolvedUrl("../../Shaders/qsb/lockvignette.frag.qsb")
         }
     }
 
