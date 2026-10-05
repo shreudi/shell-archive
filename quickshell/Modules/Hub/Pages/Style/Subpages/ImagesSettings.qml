@@ -2,56 +2,17 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.Core
 import qs.Services
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
 
-// Image widgets settings — enable toggles and the custom image silhouette.
+// Image widgets settings — enable toggles and the custom images manage row.
 // Inline section of BackgroundWidgetsSettings (not a sub-page).
 Column {
     id: root
-
-    // --- Models ---
-
-    readonly property var shapeModel: [
-        {
-            "text": "Cookie",
-            "value": "Cookie4Sided"
-        },
-        {
-            "text": "Circle",
-            "value": "Circle"
-        },
-        {
-            "text": "Pill",
-            "value": "Pill"
-        },
-        {
-            "text": "Gem",
-            "value": "Gem"
-        },
-        {
-            "text": "Flower",
-            "value": "Flower"
-        },
-        {
-            "text": "Heart",
-            "value": "Heart"
-        }
-    ]
-
-    // --- Index helpers ---
-
-    function shapeIndex() {
-        var s = MatusConfig.backgroundWidgets.customImage.shape;
-        for (let i = 0; i < shapeModel.length; i++) {
-            if (shapeModel[i].value === s)
-                return i;
-        }
-        return 0;
-    }
 
     // --- Bindings ---
 
@@ -82,64 +43,19 @@ Column {
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.customImage.enabled
         first: false
-        last: false
-        interactive: false
-        iconName: "shapes"
-        title: "Silhouette"
-        subtitle: "Mask shape for the custom image"
-        active: true
-
-        rightChildren: [
-            MatusSplitButton {
-                mode: MatusSplitButton.Mode.TextOnly
-                model: root.shapeModel
-                currentIndex: root.shapeIndex()
-                onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.customImage.shape = root.shapeModel[index].value;
-                    MatusLogger.log("Set", "Custom image shape: " + root.shapeModel[index].value);
-                }
-            }
-        ]
-    }
-
-    MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.customImage.enabled
-        first: false
-        last: false
-        interactive: false
-        iconName: "folder_open"
-        title: "Image path"
+        last: true
+        iconName: "collections"
+        title: "Manage images"
         subtitle: {
-            var p = MatusConfig.backgroundWidgets.customImage.path;
-            return p !== "" ? p : "No image selected";
+            var n = MatusConfig.backgroundWidgets.customImage.images.length;
+            return n === 0 ? "No images pinned" : n + (n === 1 ? " image pinned" : " images pinned");
         }
         active: true
-
-        rightChildren: [
-            MatusResetButton {
-                isModified: MatusConfig.backgroundWidgets.customImage.path !== ""
-                onClicked: {
-                    MatusConfig.backgroundWidgets.customImage.path = "";
-                    MatusLogger.log("Set", "Custom image path cleared");
-                }
-            },
-            MatusButton {
-                size: MatusButton.Size.S
-                text: "Browse"
-                iconName: "folder_open"
-                showIcon: true
-                onClicked: {
-                    MatusYadService.pick({
-                        title: "Select Widget Image",
-                        fileFilter: "Images | *.png *.jpg *.jpeg *.webp *.avif *.bmp *.gif *.tiff *.tif",
-                        preview: true
-                    }, function (path) {
-                        MatusConfig.backgroundWidgets.customImage.path = path;
-                        MatusLogger.log("Set", "Custom image path: " + path);
-                    });
-                }
-            }
-        ]
+        onClicked: {
+            var hubState = QsWindow.window ? QsWindow.window.hubState : null;
+            if (hubState)
+                hubState.openSubPage(5);
+        }
     }
 
     MatusToggleRow {

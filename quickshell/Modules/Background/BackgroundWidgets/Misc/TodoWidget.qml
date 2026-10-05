@@ -32,12 +32,23 @@ Item {
         root.mode = "list";
     }
 
+    onModeChanged: {
+        MatusState.desktopWidgetEditing = root.mode === "edit";
+        if (root.mode === "edit")
+            Qt.callLater(() => editTextArea.forceActiveFocus());
+    }
+
     // --- Layout & Geometry ---
 
     implicitWidth: 276
     implicitHeight: 252
     width: implicitWidth
     height: implicitHeight
+
+    Component.onDestruction: {
+        if (root.mode === "edit")
+            MatusState.desktopWidgetEditing = false;
+    }
 
     // Card body
     Rectangle {
@@ -86,6 +97,7 @@ Item {
                     buttonSize: 38
                     iconSize: Theming.iconSize
                     iconName: "add"
+                    active: true
                     customBgColor: Theming.primary
                     customIcon: Theming.primaryOn
                     onClicked: root.openNewTask()
@@ -249,6 +261,7 @@ Item {
                     buttonSize: 38
                     iconSize: Theming.iconSize
                     iconName: "save"
+                    active: true
                     customBgColor: Theming.primary
                     customIcon: Theming.primaryOn
                     onClicked: root.saveAndBack()

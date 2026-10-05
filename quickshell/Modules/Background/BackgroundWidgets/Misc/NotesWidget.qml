@@ -7,6 +7,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Buttons
+import qs.Components.Shapes
 import qs.Components.Visual
 
 // Sticky notes widget, end4 NotesWidget port. Backed by MatusNotesService
@@ -36,7 +37,10 @@ Item {
 
     function saveAndBack() {
         const text = root.editingText.trim();
-        if (text.length > 0) {
+        if (text.length === 0) {
+            if (root.pendingNoteId)
+                MatusNotesService.removeNote(root.pendingNoteId);
+        } else {
             const firstBreak = text.indexOf("\n");
             const title = firstBreak === -1 ? text : text.substring(0, firstBreak);
             const body = firstBreak === -1 ? "" : text.substring(firstBreak + 1).trim();
@@ -56,12 +60,23 @@ Item {
         return "Empty note";
     }
 
+    onModeChanged: {
+        MatusState.desktopWidgetEditing = root.mode === "edit";
+        if (root.mode === "edit")
+            Qt.callLater(() => editTextArea.forceActiveFocus());
+    }
+
     // --- Layout & Geometry ---
 
     implicitWidth: 276
     implicitHeight: 252
     width: implicitWidth
     height: implicitHeight
+
+    Component.onDestruction: {
+        if (root.mode === "edit")
+            MatusState.desktopWidgetEditing = false;
+    }
 
     // Card body
     Rectangle {
@@ -105,13 +120,18 @@ Item {
                 }
 
                 MatusIconButton {
+                    id: addButton
+
                     Layout.rightMargin: 4
                     Layout.alignment: Qt.AlignVCenter
                     buttonSize: 38
                     iconSize: Theming.iconSize
                     iconName: "add"
+                    morphShape: MaterialShape.Shape.Cookie9Sided
                     customBgColor: Theming.primary
                     customIcon: Theming.primaryOn
+                    iconColor: Theming.primaryOn
+                    customRipple: Theming.primaryOn
                     onClicked: root.openNewNote()
                 }
             }
@@ -251,11 +271,27 @@ Item {
                 }
 
                 MatusIconButton {
+                    Layout.alignment: Qt.AlignVCenter
+                    buttonSize: 38
+                    iconSize: Theming.iconSize
+                    iconName: "delete"
+                    visible: root.pendingNoteId !== null
+                    customBgColor: Theming.error
+                    customIcon: Theming.errorOn
+                    active: true
+                    onClicked: {
+                        MatusNotesService.removeNote(root.pendingNoteId);
+                        root.mode = "list";
+                    }
+                }
+
+                MatusIconButton {
                     Layout.rightMargin: 4
                     Layout.alignment: Qt.AlignVCenter
                     buttonSize: 38
                     iconSize: Theming.iconSize
                     iconName: "save"
+                    active: true
                     customBgColor: Theming.primary
                     customIcon: Theming.primaryOn
                     onClicked: root.saveAndBack()

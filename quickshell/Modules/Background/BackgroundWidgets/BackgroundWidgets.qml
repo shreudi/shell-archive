@@ -34,7 +34,10 @@ Variants {
         screen: modelData
         WlrLayershell.layer: WlrLayer.Bottom
         WlrLayershell.namespace: "matushell:bgwidgets"
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+        // OnDemand only while a widget edits text (todo/notes) — end4
+        // desktopWidgetKeyboardFocus pattern; None otherwise so keys and
+        // clicks pass through to windows
+        WlrLayershell.keyboardFocus: MatusState.desktopWidgetEditing ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
 
@@ -95,6 +98,17 @@ Variants {
             function setCenterActive(xActive, yActive) {
                 gridCanvas.centerXActive = xActive;
                 gridCanvas.centerYActive = yActive;
+            }
+
+            // Custom image entries live in a plain array — rewrite it whole so
+            // the config watcher persists every move, resize and drop
+            function commitImageEntry(id, patch) {
+                var arr = MatusConfig.backgroundWidgets.customImage.images.slice();
+                for (let i = 0; i < arr.length; i++) {
+                    if (arr[i].id === id)
+                        arr[i] = Object.assign({}, arr[i], patch);
+                }
+                MatusConfig.backgroundWidgets.customImage.images = arr;
             }
 
             anchors.fill: parent
@@ -410,28 +424,41 @@ Variants {
                 }
             }
 
-            // Custom image widget (dragable, end4 port)
-            Loader {
-                id: customImageWidget
+            // Custom images (dragable, end4 port): one wrapper per pinned entry
+            Repeater {
+                model: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.customImage.enabled ? MatusConfig.backgroundWidgets.customImage.images : []
 
-                active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.customImage.enabled
+                delegate: BackgroundWidgetWrapper {
+                    required property var modelData
 
-                sourceComponent: BackgroundWidgetWrapper {
-                    initialX: MatusConfig.backgroundWidgets.customImage.x
-                    initialY: MatusConfig.backgroundWidgets.customImage.y
+                    initialX: modelData.x > 0 ? modelData.x : Math.round((gridCanvas.width - 200) / 2)
+                    initialY: modelData.y > 0 ? modelData.y : 200
                     resizable: true
 
                     onPositionCommitted: (newX, newY) => {
-                        MatusConfig.backgroundWidgets.customImage.x = newX;
-                        MatusConfig.backgroundWidgets.customImage.y = newY;
-                        MatusLogger.log("BgW", "Custom image position committed: " + newX + ", " + newY);
+                        gridCanvas.commitImageEntry(modelData.id, {
+                            x: newX,
+                            y: newY
+                        });
                     }
 
                     onWidthResized: newWidth => {
-                        MatusConfig.backgroundWidgets.customImage.size = Math.max(80, Math.round(newWidth));
+                        gridCanvas.commitImageEntry(modelData.id, {
+                            size: Math.max(80, Math.round(newWidth))
+                        });
                     }
 
-                    MiscWidgets.CustomImageWidget {}
+                    MiscWidgets.CustomImageWidget {
+                        imagePath: modelData.path || ""
+                        widgetSize: modelData.size || 200
+                        shapeName: modelData.shape || "Rounded"
+                        cornerRadius: modelData.cornerRadius || 24
+                        onPathDropped: cleanPath => {
+                            gridCanvas.commitImageEntry(modelData.id, {
+                                path: cleanPath
+                            });
+                        }
+                    }
                 }
             }
 

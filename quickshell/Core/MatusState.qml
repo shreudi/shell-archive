@@ -17,6 +17,9 @@ Item {
     property alias idleInhibited: adapter.idleInhibited
     property alias lastPlayerIdentity: adapter.lastPlayerIdentity
     property alias disableShellOnFullscreen: adapter.disableShellOnFullscreen
+    // Transient: a desktop widget is capturing keyboard input (todo/notes
+    // edit mode). Never persisted — gates the bgwidgets layer focus only.
+    property bool desktopWidgetEditing: false
 
     // --- Local State & Synchronization ---
 

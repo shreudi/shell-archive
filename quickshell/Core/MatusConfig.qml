@@ -536,11 +536,7 @@ Item {
 
                 property JsonObject customImage: JsonObject {
                     property bool enabled: false
-                    property real x: 0
-                    property real y: 0
-                    property string path: ""
-                    property int size: 200
-                    property string shape: "Cookie4Sided"
+                    property var images: []
                 }
 
                 property JsonObject sticker: JsonObject {
