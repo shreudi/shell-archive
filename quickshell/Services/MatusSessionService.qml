@@ -120,13 +120,12 @@ Item {
         }
     }
 
-    // 200ms delay allows WlSessionLock to establish before systemctl
-    // suspend/hibernate — Hyprland.dispatch is async, the compositor needs
-    // time to set up lock surfaces.
+    // Delay allows workspace switch animation to finish and WlSessionLock
+    // to establish before systemctl suspend/hibernate cuts power.
     Timer {
         id: suspendDelayTimer
 
-        interval: 200
+        interval: 350
         onTriggered: {
             const action = root.pendingSleepAction;
             root.pendingSleepAction = "";

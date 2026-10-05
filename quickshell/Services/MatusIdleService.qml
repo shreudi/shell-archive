@@ -71,7 +71,7 @@ Item {
     Timer {
         id: dpmsOffTimer
 
-        interval: 200
+        interval: 350
         repeat: false
         onTriggered: {
             MatusLogger.log("Idle", "dpms off");
@@ -83,9 +83,9 @@ Item {
     Timer {
         id: suspendDelayTimer
 
-        // 200ms delay allows the compositor to establish WlSessionLock surfaces
-        // before systemctl suspend cuts power; Hyprland.dispatch is async
-        interval: 200
+        // Delay allows workspace switch animation to finish and WlSessionLock
+        // to establish before systemctl suspend cuts power.
+        interval: 350
         repeat: false
         onTriggered: {
             Quickshell.execDetached(["systemctl", "suspend"]);
