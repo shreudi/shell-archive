@@ -34,14 +34,13 @@ WlSessionLockSurface {
 
     // --- Functions ---
     function restoreFocus() {
-        if (root.isPrimary && !keyHandler.activeFocus)
+        if (!keyHandler.activeFocus)
             keyHandler.forceActiveFocus();
     }
 
     color: "transparent"
     Component.onCompleted: {
-        if (root.isPrimary)
-            root.restoreFocus();
+        root.restoreFocus();
     }
 
     // Intro animation: delay content appearance so blur background initializes first
@@ -204,15 +203,14 @@ WlSessionLockSurface {
         z: 2
     }
 
-    // Key handler: collects password keystrokes
+    // Key handler: collects password keystrokes across all lock surfaces
     FocusScope {
         id: keyHandler
 
-        enabled: root.isPrimary
-        focus: root.isPrimary
+        enabled: true
+        focus: true
         Component.onCompleted: {
-            if (root.isPrimary)
-                forceActiveFocus();
+            forceActiveFocus();
         }
         Keys.onPressed: function (event) {
             event.accepted = true;
@@ -480,7 +478,6 @@ WlSessionLockSurface {
         function onIsErrorChanged() {
             if (MatusLockService.isError) {
                 toast.show();
-                MatusLockService.buffer = "";
                 root.restoreFocus();
             }
         }
