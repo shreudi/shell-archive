@@ -383,7 +383,7 @@ Item {
             // Cookie plate
             MaterialShape {
                 anchors.fill: parent
-                shape: MaterialShape.Shape.Cookie6Sided
+                shape: root.ccOpen ? MaterialShape.Shape.Sunny : MaterialShape.Shape.Cookie6Sided
                 color: root.ccOpen ? materialView.openPlateTint : materialView.plateTint
 
                 Behavior on color {
