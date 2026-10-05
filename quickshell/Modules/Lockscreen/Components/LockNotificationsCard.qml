@@ -183,8 +183,10 @@ Item {
                     Rectangle {
                         id: cardBg
 
+                        readonly property real baseAlpha: (MatusConfig.configLoaded ? MatusConfig.lockscreen.elementTransparency : 88) / 100
+
                         anchors.fill: parent
-                        color: cardItem.isCritical ? Theming.withAlpha(Theming.errorContainer, 0.90) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.88)
+                        color: cardItem.isCritical ? Theming.withAlpha(Theming.errorContainer, 0.90) : Theming.withAlpha(Theming.surfaceContainerHigh, cardBg.baseAlpha)
                         border.width: 1
                         border.color: cardItem.isCritical ? Theming.withAlpha(Theming.error, 0.5) : Theming.withAlpha(Theming.outlineVariant, 0.35)
 
@@ -289,7 +291,7 @@ Item {
             implicitWidth: pillLayout.implicitWidth + Math.round(24 * Theming.paddingMultiplier)
             implicitHeight: Math.round(28 * Theming.paddingMultiplier)
             radius: Theming.radiusPill
-            color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.88)
+            color: Theming.withAlpha(Theming.surfaceContainerHigh, (MatusConfig.configLoaded ? MatusConfig.lockscreen.elementTransparency : 88) / 100)
             border.width: 1
             border.color: Theming.withAlpha(Theming.outlineVariant, 0.4)
 

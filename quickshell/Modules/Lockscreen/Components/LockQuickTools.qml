@@ -43,9 +43,11 @@ Item {
     Rectangle {
         id: bgRect
 
+        readonly property real baseAlpha: (MatusConfig.configLoaded ? MatusConfig.lockscreen.elementTransparency : 88) / 100
+
         anchors.fill: parent
         radius: height / 2
-        color: Theming.withAlpha(Theming.surfaceContainerHigh, hoverMA.containsMouse || root.expanded ? 0.92 : 0.88)
+        color: Theming.withAlpha(Theming.surfaceContainerHigh, hoverMA.containsMouse || root.expanded ? Math.min(1.0, bgRect.baseAlpha + 0.04) : bgRect.baseAlpha)
         border.width: 1
         border.color: Theming.withAlpha(Theming.outlineVariant, 0.35)
 

@@ -67,7 +67,7 @@ Item {
 
         anchors.fill: parent
         radius: height / 2
-        color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.88)
+        color: Theming.withAlpha(Theming.surfaceContainerHigh, (MatusConfig.configLoaded ? MatusConfig.lockscreen.elementTransparency : 88) / 100)
 
         layer.enabled: MatusConfig.appearance.shadowsEnabled
         layer.smooth: true

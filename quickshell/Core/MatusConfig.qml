@@ -307,6 +307,7 @@ Item {
                 property string blurColor: "surface"
                 property int vignetteStrength: 40
                 property string vignetteColor: "surface"
+                property int elementTransparency: 88
             }
 
             property JsonObject appearance: JsonObject {

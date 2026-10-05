@@ -18,6 +18,7 @@ Rectangle {
     property bool requireHold: true
 
     // --- Local State ---
+    readonly property real baseAlpha: (MatusConfig.configLoaded ? MatusConfig.lockscreen.elementTransparency : 88) / 100
     property real holdProgress: 0
 
     signal triggered
@@ -30,7 +31,7 @@ Rectangle {
     width: implicitWidth
     height: implicitHeight
     radius: width / 2
-    color: Theming.withAlpha(Theming.surface, hoverMA.containsMouse ? 0.55 : 0.4)
+    color: Theming.withAlpha(Theming.surface, hoverMA.containsMouse ? Math.min(1.0, root.baseAlpha * 0.62) : (root.baseAlpha * 0.45))
 
     MatusIcon {
         anchors.centerIn: parent

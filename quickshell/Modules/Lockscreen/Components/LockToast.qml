@@ -66,6 +66,8 @@ Item {
     Rectangle {
         id: bgRect
 
+        readonly property real baseAlpha: (MatusConfig.configLoaded ? MatusConfig.lockscreen.elementTransparency : 88) / 100
+
         anchors.fill: parent
         radius: height / 2
         color: {
@@ -73,7 +75,7 @@ Item {
                 return Theming.withAlpha(Theming.errorContainer, 0.92);
             if (root.isUnlocking)
                 return Theming.withAlpha(Theming.primaryContainer, 0.92);
-            return Theming.withAlpha(Theming.surfaceContainerHigh, 0.88);
+            return Theming.withAlpha(Theming.surfaceContainerHigh, bgRect.baseAlpha);
         }
 
         layer.enabled: MatusConfig.appearance.shadowsEnabled

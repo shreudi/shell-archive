@@ -20,9 +20,40 @@ HubPageBase {
     }
 
     MatusSliderRow {
-        id: blurSlider
+        id: elementTransparencySlider
 
         first: true
+        last: false
+        connected: true
+        width: parent.width
+        title: "Element transparency"
+        subtitle: "Password field, tools, power menu, toast, and notification background opacity"
+        iconName: "layers"
+        sliderVariant: MatusSlider.Variant.XXS
+        mode: MatusSliderRow.Mode.Title
+        revealActive: root.revealActive
+        value: MatusConfig.lockscreen.elementTransparency
+        minValue: 10
+        maxValue: 100
+        unit: "%"
+        defaultValue: 88
+        onSliderValueChanged: function (newValue) {
+            MatusConfig.lockscreen.elementTransparency = Math.round(newValue);
+            MatusLogger.log("Set", "Lockscreen element transparency: " + MatusConfig.lockscreen.elementTransparency + "%");
+        }
+        onResetClicked: {
+            MatusConfig.lockscreen.elementTransparency = 88;
+            elementTransparencySlider.value = Qt.binding(function () {
+                return MatusConfig.lockscreen.elementTransparency;
+            });
+            MatusLogger.log("Set", "Lockscreen element transparency reset to 88%");
+        }
+    }
+
+    MatusSliderRow {
+        id: blurSlider
+
+        first: false
         last: false
         connected: true
         width: parent.width
@@ -88,7 +119,7 @@ HubPageBase {
         iconName: "format_color_fill"
         title: "Blur tint color"
         active: true
-        subtitle: MatusConfig.lockscreen.blurColor === "surface" ? "Surface — adapts to active Material 3 theme" : "Shadow — always dark background tint"
+        subtitle: MatusConfig.lockscreen.blurColor === "surface" ? "Surface (adapts to active Material 3 theme)" : "Shadow (always dark background tint)"
 
         rightChildren: [
             MatusConnectedButton {
@@ -142,7 +173,7 @@ HubPageBase {
         iconName: "palette"
         title: "Vignette color"
         active: true
-        subtitle: MatusConfig.lockscreen.vignetteColor === "surface" ? "Surface — adapts to active Material 3 theme" : "Shadow — always dark black falloff"
+        subtitle: MatusConfig.lockscreen.vignetteColor === "surface" ? "Surface (adapts to active Material 3 theme)" : "Shadow (always dark vignette)"
 
         rightChildren: [
             MatusConnectedButton {
