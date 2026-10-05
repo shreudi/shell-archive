@@ -145,21 +145,26 @@ void main() {
 
         float alpha = barMask * barColor.a * ubuf.qt_Opacity;
         fragColor = vec4(barColor.rgb * alpha, alpha);
-
     } else if (ubuf.styleMode == 1) {
         // Style 1: Wave Outlined
         float step = n > 1 ? drawWidth / float(n - 1) : 0.0;
         float u = step > 0.0 ? clamp(xInDraw / step, 0.0, float(n - 1)) : 0.0;
         float curveVal = clamp(catmullRom(u), 0.0, 1.0) * drawHeight;
 
+        float uPrev = step > 0.0 ? clamp((xInDraw - 0.5) / step, 0.0, float(n - 1)) : 0.0;
+        float uNext = step > 0.0 ? clamp((xInDraw + 0.5) / step, 0.0, float(n - 1)) : 0.0;
+        float slope = abs(clamp(catmullRom(uNext), 0.0, 1.0) - clamp(catmullRom(uPrev), 0.0, 1.0)) * drawHeight;
+        float hyp = sqrt(1.0 + slope * slope);
+
         float dist = yFromBase - curveVal;
-        float aa = 1.0;
-        float fillMask = (1.0 - smoothstep(-aa, aa, dist)) * smoothstep(-aa, aa, yFromBase);
+        float perp = dist / hyp;
+        float aa = 0.75 * hyp;
+        float fillMask = (1.0 - smoothstep(-aa, aa, dist)) * smoothstep(-1.0, 1.0, yFromBase);
 
         float gradT = clamp(yFromBase / max(drawHeight, 0.001), 0.0, 1.0);
         vec4 waveColor = mix(ubuf.colorMain, ubuf.colorAlt, gradT);
 
-        float strokeMask = 1.0 - smoothstep(0.0, aa * 2.0, abs(dist) - 1.0);
+        float strokeMask = 1.0 - smoothstep(1.0, 3.0, abs(perp));
         vec4 strokeColor = ubuf.colorAlt;
 
         float fillAlpha = fillMask * waveColor.a * 0.7;
@@ -167,23 +172,27 @@ void main() {
         float alpha = max(fillAlpha, strokeAlpha) * ubuf.qt_Opacity;
         vec3 rgb = mix(waveColor.rgb, strokeColor.rgb, strokeMask);
         fragColor = vec4(rgb * alpha, alpha);
-
     } else {
         // Style 2: Pure Wave
         float step = n > 1 ? drawWidth / float(n - 1) : 0.0;
 
         float uMain = step > 0.0 ? clamp(xInDraw / step, 0.0, float(n - 1)) : 0.0;
         float hMain = clamp(quadraticSpline(uMain), 0.0, 1.0) * drawHeight;
+
+        float uPrev = step > 0.0 ? clamp((xInDraw - 0.5) / step, 0.0, float(n - 1)) : 0.0;
+        float uNext = step > 0.0 ? clamp((xInDraw + 0.5) / step, 0.0, float(n - 1)) : 0.0;
+        float slope = abs(clamp(quadraticSpline(uNext), 0.0, 1.0) - clamp(quadraticSpline(uPrev), 0.0, 1.0)) * drawHeight;
+        float aa = 0.75 * sqrt(1.0 + slope * slope);
+
         float distMain = yFromBase - hMain;
-        float aa = 1.0;
-        float maskMain = (1.0 - smoothstep(-aa, aa, distMain)) * smoothstep(-aa, aa, yFromBase);
+        float maskMain = (1.0 - smoothstep(-aa, aa, distMain)) * smoothstep(-1.0, 1.0, yFromBase);
 
         float xShadow = max(0.0, xInDraw - 12.0);
         float uShadow = step > 0.0 ? clamp(xShadow / step, 0.0, float(n - 1)) : 0.0;
         float rawShadow = clamp(quadraticSpline(uShadow), 0.0, 1.0);
         float hShadow = (rawShadow * drawHeight * 1.05) + min(10.0, rawShadow * 20.0);
         float distShadow = yFromBase - hShadow;
-        float maskShadow = (1.0 - smoothstep(-aa, aa, distShadow)) * smoothstep(-aa, aa, yFromBase);
+        float maskShadow = (1.0 - smoothstep(-aa, aa, distShadow)) * smoothstep(-1.0, 1.0, yFromBase);
 
         vec4 colMain = vec4(ubuf.colorMain.rgb * ubuf.colorMain.a, ubuf.colorMain.a) * maskMain;
         vec4 colShadow = vec4(ubuf.colorAlt.rgb * (ubuf.colorAlt.a * 0.4), ubuf.colorAlt.a * 0.4) * maskShadow;
