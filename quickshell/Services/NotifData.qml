@@ -5,6 +5,7 @@ import QtCore
 import Quickshell
 import Quickshell.Services.Notifications
 import qs.Core
+import qs.Services
 
 Item {
     id: root
@@ -110,9 +111,22 @@ Item {
             return;
         }
 
+        var hash = generateHash(appName + "_" + summary + "_" + notifId + "_" + rawImage);
+        var targetFile = cacheDir + "/" + hash + ".png";
+
+        // Provider-backed pixels (image-data hint, e.g. Discord avatars) live only on the
+        // Notification object — cp can't fetch them, so render+save via the service grabber
+        if (rawImage.startsWith("image://qsimage/")) {
+            MatusNotificationService.cacheProviderImage(rawImage, targetFile, function (savedPath) {
+                if (!savedPath)
+                    return;
+                cachedImagePath = savedPath;
+                MatusNotificationService.noteImageCached(rawImage, "file://" + savedPath);
+            });
+            return;
+        }
+
         if (rawImage.startsWith("/") || rawImage.startsWith("file://")) {
-            var hash = generateHash(appName + "_" + summary + "_" + notifId + "_" + rawImage);
-            var targetFile = cacheDir + "/" + hash + ".png";
             cachedImagePath = targetFile;
             var src = rawImage.startsWith("file://") ? rawImage.substring(7) : rawImage;
             Quickshell.execDetached(["cp", "-f", src, targetFile]);
