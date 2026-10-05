@@ -28,7 +28,8 @@ WlSessionLockSurface {
 
     // --- Local State ---
     readonly property color resolvedBlurColor: (MatusConfig.configLoaded && MatusConfig.lockscreen.blurColor === "shadow") ? Theming.shadow : Theming.surface
-    property real bgBlur: 1.0
+    property real bgBlur: 0.0
+    property real bgScale: 1.035
     property bool anyHolding: false
     property bool surfaceReady: false
     readonly property var player: MatusMprisService.activePlayer
@@ -58,76 +59,118 @@ WlSessionLockSurface {
         root.restoreFocus();
     }
 
-    // Intro animation: delay content appearance so blur background initializes first
-    SequentialAnimation {
+    // Intro animation: M3 Expressive Depth Breath (wallpaper recedes 1.035 -> 1.0 with blur + content advances 0.94 -> 1.0)
+    ParallelAnimation {
         id: initAnim
 
         running: true
 
-        PauseAnimation {
-            duration: MatusMotion.durationShort4
+        // Background frost morph: ramp blur in-place from sharp to frosted
+        NumberAnimation {
+            target: root
+            property: "bgBlur"
+            from: 0.0
+            to: 1.0
+            duration: MatusMotion.durationMedium4
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveStandardDecel
         }
 
-        ParallelAnimation {
-            NumberAnimation {
-                target: blurContainer
-                property: "opacity"
-                to: 1
-                duration: MatusMotion.durationMedium4
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveDefaultEffects
-            }
-
-            NumberAnimation {
-                target: content
-                property: "opacity"
-                from: 0
-                to: 1
-                duration: MatusMotion.durationFastEffects
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveDefaultEffects
-            }
-
-            NumberAnimation {
-                target: contentSlide
-                property: "y"
-                from: Math.round(24 * Theming.paddingMultiplier)
-                to: 0
-                duration: MatusMotion.durationFastSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveFastSpatial
-            }
+        // Background depth settle: subtle 3D pull-back as camera recedes
+        NumberAnimation {
+            target: root
+            property: "bgScale"
+            from: 1.035
+            to: 1.000
+            duration: MatusMotion.durationLong4
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveEmphasizedDecel
         }
 
-        ScriptAction {
-            script: root.surfaceReady = true
+        // Foreground content: slight pause + 3D advance settle
+        SequentialAnimation {
+            PauseAnimation {
+                duration: MatusMotion.durationShort2
+            }
+
+            ParallelAnimation {
+                NumberAnimation {
+                    target: content
+                    property: "opacity"
+                    from: 0
+                    to: 1
+                    duration: MatusMotion.durationFastEffects
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: MatusMotion.curveDefaultEffects
+                }
+
+                NumberAnimation {
+                    target: content
+                    property: "scale"
+                    from: 0.94
+                    to: 1.0
+                    duration: MatusMotion.durationFastSpatial
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: MatusMotion.curveFastSpatial
+                }
+
+                NumberAnimation {
+                    target: contentSlide
+                    property: "y"
+                    from: Math.round(16 * Theming.paddingMultiplier)
+                    to: 0
+                    duration: MatusMotion.durationFastSpatial
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: MatusMotion.curveFastSpatial
+                }
+            }
+
+            ScriptAction {
+                script: root.surfaceReady = true
+            }
         }
     }
 
-    // Exit animation: fade content fast and dissolve blur while ripple wave expands
-    SequentialAnimation {
+    // Exit animation: fade content, unblur wallpaper, and zoom back to sharp desktop scale
+    ParallelAnimation {
         id: unlockAnim
 
         running: false
 
-        ParallelAnimation {
-            NumberAnimation {
-                target: content
-                property: "opacity"
-                to: 0
-                duration: MatusMotion.durationFastEffects
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveDefaultEffects
-            }
+        NumberAnimation {
+            target: content
+            property: "opacity"
+            to: 0
+            duration: MatusMotion.durationFastEffects
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveDefaultEffects
+        }
 
-            NumberAnimation {
-                target: blurContainer
-                property: "opacity"
-                to: 0
-                duration: MatusMotion.durationMedium4
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveDefaultEffects
-            }
+        NumberAnimation {
+            target: content
+            property: "scale"
+            to: 0.96
+            duration: MatusMotion.durationFastSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveFastSpatial
+        }
+
+        NumberAnimation {
+            target: root
+            property: "bgBlur"
+            to: 0.0
+            duration: MatusMotion.durationMedium4
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveStandardDecel
+        }
+
+        NumberAnimation {
+            target: root
+            property: "bgScale"
+            to: 1.035
+            duration: MatusMotion.durationMedium4
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveStandardDecel
         }
     }
 
@@ -142,7 +185,7 @@ WlSessionLockSurface {
     Rectangle {
         anchors.fill: parent
         color: root.resolvedBlurColor
-        opacity: blurContainer.opacity
+        opacity: root.bgBlur * (MatusConfig.configLoaded ? (MatusConfig.lockscreen.tintStrength / 100) : 0.0)
     }
 
     // Wallpaper container matching desktop viewport & parallax offsets
@@ -151,6 +194,8 @@ WlSessionLockSurface {
 
         anchors.fill: parent
         clip: true
+        scale: root.bgScale
+        transformOrigin: Item.Center
         visible: false
 
         Image {
@@ -173,7 +218,7 @@ WlSessionLockSurface {
         id: blurContainer
 
         anchors.fill: parent
-        opacity: 0
+        opacity: 1.0
 
         ShaderEffectSource {
             id: wallpaperSourceItem
@@ -201,6 +246,7 @@ WlSessionLockSurface {
         Rectangle {
             anchors.fill: parent
             color: Theming.withAlpha(root.resolvedBlurColor, MatusConfig.configLoaded ? (MatusConfig.lockscreen.tintStrength / 100) : 0.0)
+            opacity: root.bgBlur
         }
 
         // Cinematic radial vignette for M3 Expressive depth (GPU ShaderEffect)
@@ -212,7 +258,7 @@ WlSessionLockSurface {
             readonly property real maxAlpha: 0.60
 
             anchors.fill: parent
-            opacity: MatusConfig.configLoaded ? (MatusConfig.lockscreen.vignetteStrength / 100) : 0.65
+            opacity: (MatusConfig.configLoaded ? (MatusConfig.lockscreen.vignetteStrength / 100) : 0.65) * root.bgBlur
             visible: opacity > 0
             blending: true
             fragmentShader: Qt.resolvedUrl("../../Shaders/qsb/lockvignette.frag.qsb")
@@ -283,6 +329,8 @@ WlSessionLockSurface {
 
         anchors.fill: parent
         opacity: 0
+        scale: 1.0
+        transformOrigin: Item.Center
         visible: root.isPrimary
         z: 3
 
@@ -501,11 +549,12 @@ WlSessionLockSurface {
         function onLockedChanged() {
             if (MatusLockService.locked) {
                 root.bgBlur = 1.0;
-                blurContainer.opacity = 1.0;
+                root.bgScale = 1.0;
                 root.surfaceReady = true;
             } else {
                 root.surfaceReady = false;
-                blurContainer.opacity = 0.0;
+                root.bgBlur = 0.0;
+                root.bgScale = 1.035;
             }
         }
 

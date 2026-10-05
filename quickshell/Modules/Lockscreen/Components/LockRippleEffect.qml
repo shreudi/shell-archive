@@ -37,7 +37,7 @@ Item {
     Timer {
         id: activeTimer
 
-        interval: MatusMotion.scaledMs(1900)
+        interval: MatusMotion.scaledMs(850)
         repeat: false
         onTriggered: root.rippleFinished()
     }
@@ -50,7 +50,7 @@ Item {
             property: "rippleProgress"
             from: 0.0
             to: 1.0
-            duration: MatusMotion.scaledMs(1500)
+            duration: MatusMotion.scaledMs(750)
             easing.type: Easing.BezierSpline
             easing.bezierCurve: MatusMotion.curveEmphasizedDecel
         }
