@@ -181,7 +181,6 @@ Variants {
                     }
 
                     onWidthResized: newWidth => {
-                        // Snap drag width to nearest card mode (132/276/420 + 12 gaps → midpoints 204/348)
                         MatusConfig.backgroundWidgets.weather.card.sizeMode = newWidth < 204 ? "1x1" : (newWidth < 348 ? "1x2" : "1x3");
                     }
 

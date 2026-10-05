@@ -28,7 +28,7 @@ Item {
         fadeAnim.restart();
     }
 
-    implicitHeight: root.sleeping ? 0 : 450
+    implicitHeight: root.sleeping ? 0 : 850
 
     Component.onCompleted: {
         MatusCavaService.retain();
