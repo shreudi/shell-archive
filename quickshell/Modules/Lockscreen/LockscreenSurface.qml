@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Core
 import qs.Services
@@ -32,6 +33,19 @@ WlSessionLockSurface {
     property bool surfaceReady: false
     readonly property var player: MatusMprisService.activePlayer
     readonly property bool hasPlayer: root.player !== null && !MatusMprisService.isIdle(root.player)
+
+    // --- Parallax Alignment (matches desktop wallpaper 1:1 to eliminate transition nudge) ---
+    readonly property string monName: root.screen ? root.screen.name : ""
+    readonly property bool parallaxActive: MatusConfig.configLoaded && MatusConfig.lockscreen.parallaxEnabled && MatusConfig.wallpaper.parallaxEnabled && MatusConfig.wallpaper.parallaxZoom > 1.0
+    readonly property real parallaxZoom: root.parallaxActive ? MatusConfig.wallpaper.parallaxZoom : 1.0
+    readonly property int parallaxChunkSize: 10
+    readonly property int currentLockWsId: {
+        if (root.monName && MatusLockService.temporaryWorkspaces[root.monName] !== undefined)
+            return Math.max(1, MatusLockService.temporaryWorkspaces[root.monName]);
+        return Math.max(1, Hyprland.monitorFor(root.screen)?.activeWorkspace?.id ?? 1);
+    }
+    readonly property real parallaxFractionX: root.parallaxActive ? Math.max(0, Math.min(1, ((root.currentLockWsId - 1) % root.parallaxChunkSize) / (root.parallaxChunkSize - 1))) : 0.5
+    readonly property real parallaxFractionY: 0.5
 
     // --- Functions ---
     function restoreFocus() {
@@ -131,17 +145,27 @@ WlSessionLockSurface {
         opacity: blurContainer.opacity
     }
 
-    // Wallpaper source texture (downsampled to 50% for 4x faster blur computation)
-    Image {
-        id: wallpaperSource
+    // Wallpaper container matching desktop viewport & parallax offsets
+    Item {
+        id: wallpaperViewport
 
         anchors.fill: parent
-        source: MatusWallpaperService.enabled && MatusWallpaperService.currentPath !== "" ? "file://" + MatusWallpaperService.cleanPath(MatusWallpaperService.currentPath) : Qt.resolvedUrl("../../assets/wallpaper/matushell.png")
+        clip: true
         visible: false
-        fillMode: Image.PreserveAspectCrop
-        asynchronous: true
-        cache: false
-        sourceSize: Qt.size(Math.max(1, Math.round(width / 2)), Math.max(1, Math.round(height / 2)))
+
+        Image {
+            id: wallpaperSource
+
+            width: root.parallaxActive ? (parent.width * root.parallaxZoom) : parent.width
+            height: root.parallaxActive ? (parent.height * root.parallaxZoom) : parent.height
+            x: root.parallaxActive ? (-(width - parent.width) * root.parallaxFractionX) : 0
+            y: root.parallaxActive ? (-(height - parent.height) * root.parallaxFractionY) : 0
+            source: MatusWallpaperService.enabled && MatusWallpaperService.currentPath !== "" ? "file://" + MatusWallpaperService.cleanPath(MatusWallpaperService.currentPath) : Qt.resolvedUrl("../../assets/wallpaper/matushell.png")
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            cache: true
+            sourceSize: Qt.size(Math.round(width * Screen.devicePixelRatio), Math.round(height * Screen.devicePixelRatio))
+        }
     }
 
     // Downsampled Gaussian blur container + scrim + vignette
@@ -155,8 +179,7 @@ WlSessionLockSurface {
             id: wallpaperSourceItem
 
             anchors.fill: parent
-            sourceItem: wallpaperSource
-            textureSize: Qt.size(Math.max(1, Math.round(width / 2)), Math.max(1, Math.round(height / 2)))
+            sourceItem: wallpaperViewport
             smooth: true
             visible: false
         }
@@ -166,7 +189,7 @@ WlSessionLockSurface {
 
             anchors.fill: parent
             source: wallpaperSourceItem
-            scale: 1.05
+            scale: 1.0
             blurEnabled: MatusConfig.configLoaded ? MatusConfig.lockscreen.blurStrength > 0 : true
             blur: (MatusConfig.configLoaded ? (MatusConfig.lockscreen.blurStrength / 100) : 1.0) * root.bgBlur
             blurMax: 64
@@ -479,6 +502,7 @@ WlSessionLockSurface {
             if (MatusLockService.locked) {
                 root.bgBlur = 1.0;
                 blurContainer.opacity = 1.0;
+                root.surfaceReady = true;
             } else {
                 root.surfaceReady = false;
                 blurContainer.opacity = 0.0;

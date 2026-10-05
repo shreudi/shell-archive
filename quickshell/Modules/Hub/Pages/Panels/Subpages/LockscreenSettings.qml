@@ -168,7 +168,7 @@ HubPageBase {
 
     MatusConnectedRow {
         first: false
-        last: true
+        last: false
         interactive: false
         iconName: "palette"
         title: "Vignette color"
@@ -187,6 +187,20 @@ HubPageBase {
                 }
             }
         ]
+    }
+
+    MatusToggleRow {
+        first: false
+        last: true
+        active: MatusConfig.lockscreen.parallaxEnabled
+        iconName: "wallpaper"
+        title: "Match wallpaper parallax"
+        subtitle: MatusConfig.lockscreen.parallaxEnabled ? "Lockscreen background matches active workspace wallpaper position" : "Static centered wallpaper"
+        checked: MatusConfig.lockscreen.parallaxEnabled
+        onToggled: {
+            MatusConfig.lockscreen.parallaxEnabled = !MatusConfig.lockscreen.parallaxEnabled;
+            MatusLogger.log("Set", "Lockscreen parallax enabled: " + MatusConfig.lockscreen.parallaxEnabled);
+        }
     }
 
     // Lockscreen Elements Section

@@ -302,6 +302,7 @@ Item {
                 property bool showAvatar: true
                 property bool showQuickTools: true
                 property bool showPowerMenu: true
+                property bool parallaxEnabled: true
                 property int blurStrength: 100
                 property int tintStrength: 0
                 property string blurColor: "surface"
