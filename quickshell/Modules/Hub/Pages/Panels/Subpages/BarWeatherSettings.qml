@@ -39,15 +39,15 @@ HubPageBase {
         iconName: "style"
         title: "Style"
         active: MatusConfig.bar.widgets.weather.style !== "material"
-        subtitle: MatusConfig.bar.widgets.weather.style === "text" ? "Plain glyph • temperature, clock text styling" : "Primary icon pill + temperature"
+        subtitle: MatusConfig.bar.widgets.weather.style === "simple" ? "Plain glyph • temperature, clock text styling" : "Primary icon pill + temperature"
 
         rightChildren: [
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Material", "Text"]
-                currentIndex: MatusConfig.bar.widgets.weather.style === "text" ? 1 : 0
+                model: ["Material", "Simple"]
+                currentIndex: MatusConfig.bar.widgets.weather.style === "simple" ? 1 : 0
                 onSelected: function (index) {
-                    const style = index === 1 ? "text" : "material";
+                    const style = index === 1 ? "simple" : "material";
                     MatusConfig.bar.widgets.weather.style = style;
                     MatusLogger.log("Set", "Weather style: " + style);
                 }

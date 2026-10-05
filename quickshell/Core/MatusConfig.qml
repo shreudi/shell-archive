@@ -256,7 +256,7 @@ Item {
 
             property JsonObject dock: JsonObject {
                 property bool pinned: false
-                property var pinnedApps: ["firefox", "kitty", "org.gnome.Nautilus"]
+                property var pinnedApps: ["firefox", "kitty", "thunar"]
                 property bool enabled: true
                 property int iconStyle: 0
                 property bool showPinButton: true

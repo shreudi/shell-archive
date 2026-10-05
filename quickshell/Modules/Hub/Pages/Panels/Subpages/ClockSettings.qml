@@ -43,10 +43,10 @@ HubPageBase {
         rightChildren: [
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Text", "Material", "Pixel"]
+                model: ["Simple", "Material", "Pixel"]
                 currentIndex: MatusConfig.bar.widgets.clock.style === "material" ? 1 : MatusConfig.bar.widgets.clock.style === "pixel" ? 2 : 0
                 onSelected: function (index) {
-                    const style = index === 1 ? "material" : index === 2 ? "pixel" : "text";
+                    const style = index === 1 ? "material" : index === 2 ? "pixel" : "simple";
                     MatusConfig.bar.widgets.clock.style = style;
                     MatusLogger.log("Set", "Clock style: " + style);
                 }
