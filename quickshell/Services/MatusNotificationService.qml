@@ -6,6 +6,7 @@ import QtCore
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
+import Quickshell.Wayland
 import Quickshell.Services.Notifications
 import qs.Core
 
@@ -41,6 +42,14 @@ Item {
     property bool historyLoaded: false
     property var _pendingHistory: []
     property int _historySeq: 0
+
+    // --- Image Cache State ---
+    // Serialized jobs rendering image://qsimage URLs to PNG (see cacheProviderImage)
+    property var imageCacheQueue: []
+    property bool imageCacheBusy: false
+    property string grabTargetPath: ""
+    property var grabSavedCallback: null
+    property int imageCacheJobId: 0
 
     signal notificationAdded(var notifData)
     signal notificationRemoved(var notifData)
@@ -362,19 +371,86 @@ Item {
     }
 
     function _loadHistory() {
-        historyList = historyAdapter.notifications || [];
+        historyList = (historyAdapter.notifications || []).map(function (entry) {
+            if (entry && entry.image && entry.image.startsWith("image://qsimage/"))
+                return Object.assign({}, entry, {
+                    "image": ""
+                });
+            return entry;
+        });
         historyLoaded = true;
         MatusLogger.log("Notif", "History loaded: " + historyList.length + " entries");
         _flushPendingHistory();
         cleanupOrphanImages();
     }
 
-    // Cache files exist only to back history image previews — anything not
+    // Renders a provider image URL (image://qsimage/...)
+    // dummy-image approach: load into a pixel-invisible Image inside
+    // this always-mapped window, grabToImage, saveToFile, then hand the file path back
+    function cacheProviderImage(sourceUrl, targetPath, onSaved) {
+        imageCacheQueue.push({
+            "source": sourceUrl,
+            "target": targetPath,
+            "onSaved": onSaved
+        });
+        processImageCacheQueue();
+    }
+
+    function processImageCacheQueue() {
+        if (imageCacheBusy || imageCacheQueue.length === 0)
+            return;
+        var job = imageCacheQueue.shift();
+        imageCacheBusy = true;
+        imageCacheJobId++;
+        grabTargetPath = job.target;
+        grabSavedCallback = job.onSaved;
+        grabWatchdog.restart();
+        grabImage.source = job.source;
+    }
+
+    function finishImageCache(ok, jobId) {
+        if (!imageCacheBusy || (jobId !== undefined && jobId !== imageCacheJobId))
+            return;
+        grabWatchdog.stop();
+        var saved = ok ? grabTargetPath : "";
+        var callback = grabSavedCallback;
+        imageCacheBusy = false;
+        grabTargetPath = "";
+        grabSavedCallback = null;
+        grabImage.source = "";
+        if (callback)
+            callback(saved);
+        processImageCacheQueue();
+    }
+
+    // Swap a history entry's dead image://qsimage reference for the freshly cached file.
+    // Provider URLs are globally unique per image handle, so URL equality is a precise match.
+    function noteImageCached(sourceUrl, cachedFileUrl) {
+        var changed = false;
+        function patchEntry(entry) {
+            if (entry && entry.image === sourceUrl) {
+                changed = true;
+                return Object.assign({}, entry, {
+                    "image": cachedFileUrl
+                });
+            }
+            return entry;
+        }
+        var newHistory = historyList.map(patchEntry);
+        var newPending = _pendingHistory.map(patchEntry);
+        if (!changed)
+            return;
+        historyList = newHistory;
+        _pendingHistory = newPending;
+        MatusLogger.log("Notif", "History image cached: " + cachedFileUrl);
+        if (historyLoaded)
+            _saveHistory();
+        cleanupOrphanImages();
+    }
+
+    // Cache files exist only to back history image previews, anything not
     // mapped in notification_history.json is garbage. Runs after every history
     // write (prune/remove/clear) and once after boot load.
-    // The keep list extends past history: transient notifications show image
-    // previews but never enter history, and boot-buffered entries only land
-    // in historyList after the flush that follows this cleanup.
     function cleanupOrphanImages() {
         var keepMap = {};
         var sources = [historyList, _pendingHistory, popups, notifications];
@@ -395,6 +471,9 @@ Item {
             }
         }
         var keep = Object.keys(keepMap);
+        // Never sweep the file currently being written by an in-flight cache job
+        if (imageCacheBusy && grabTargetPath)
+            keep.push(grabTargetPath.substring(imageCacheDir.length + 1));
         var args = ["find", imageCacheDir, "-type", "f"];
         for (var j = 0; j < keep.length; j++)
             args.push("!", "-name", keep[j]);
@@ -476,6 +555,8 @@ Item {
 
         interval: 200
         onTriggered: {
+            if (!root.historyLoaded)
+                return;
             historyAdapter.notifications = root.historyList;
             historyFileView.writeAdapter();
             MatusLogger.log("Notif", "History saved: " + root.historyList.length + " entries");
@@ -557,6 +638,64 @@ Item {
         id: actionProcessComp
 
         NotifActionProcess {}
+    }
+
+    // Pixel-invisible grab surface for provider image caching: mapped so grabToImage has a
+    // render context, empty input mask so it never intercepts pointers, transparent content
+    PanelWindow {
+        id: imageGrabWindow
+
+        color: "transparent"
+        implicitWidth: 128
+        implicitHeight: 128
+        mask: Region {}
+        WlrLayershell.namespace: "matushell:notifimagecache"
+        WlrLayershell.layer: WlrLayer.Bottom
+        WlrLayershell.exclusiveZone: -1
+
+        Image {
+            id: grabImage
+
+            x: -9999
+            y: -9999
+            width: 128
+            height: 128
+            cache: false
+            asynchronous: true
+            fillMode: Image.PreserveAspectCrop
+
+            onStatusChanged: {
+                if (status === Image.Error) {
+                    MatusLogger.warn("Notif", "Image grab failed for " + root.grabTargetPath);
+                    root.finishImageCache(false, root.imageCacheJobId);
+                    return;
+                }
+                if (status !== Image.Ready)
+                    return;
+                var jobId = root.imageCacheJobId;
+                var target = root.grabTargetPath;
+                grabImage.grabToImage(function (result) {
+                    if (jobId !== root.imageCacheJobId || !root.imageCacheBusy)
+                        return;
+                    var ok = result !== null && result.saveToFile(target);
+                    if (!ok)
+                        MatusLogger.warn("Notif", "Failed to save cached image " + target);
+                    root.finishImageCache(ok, jobId);
+                });
+            }
+        }
+    }
+
+    // Fails one cache job if its image never loads or the grab never completes,
+    // so the queue cannot wedge on a dead provider handle
+    Timer {
+        id: grabWatchdog
+
+        interval: 5000
+        onTriggered: {
+            MatusLogger.warn("Notif", "Image cache timed out for " + root.grabTargetPath);
+            root.finishImageCache(false, root.imageCacheJobId);
+        }
     }
 
     Connections {

@@ -369,6 +369,7 @@ All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLaye
 | Confirm popup (CC detail panels, Dock)                          | `matushell:cc:popup`                                              |
 | Power Menu                                                      | `matushell:powermenu`                                             |
 | Notifications (popups)                                          | `matushell:notifpopup`                                            |
+| Notification image cache grabber (invisible)                    | `matushell:notifimagecache`                                       |
 | OSD                                                             | `matushell:osd`                                                   |
 | Lockscreen                                                      | `n/a — WlSessionLockSurface, not PanelWindow`                     |
 | Screen Corners                                                  | `matushell:screencorners`                                         |
