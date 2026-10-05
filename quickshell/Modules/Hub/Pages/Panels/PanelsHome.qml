@@ -185,4 +185,21 @@ HubPageBase {
         subtitle: "Customize application dock pinning, icon styling, and launcher"
         onClicked: root.hubState.openSubPage(3)
     }
+
+    // Lockscreen Section
+    HubSectionHeader {
+        first: false
+        text: "Lockscreen Settings"
+    }
+
+    HubNavRow {
+        id: lockscreenRow
+
+        first: true
+        last: true
+        iconName: "lock"
+        title: "Lockscreen"
+        subtitle: "Customize lockscreen widgets, clock, notifications, tools, and power"
+        onClicked: root.hubState.openSubPage(16)
+    }
 }

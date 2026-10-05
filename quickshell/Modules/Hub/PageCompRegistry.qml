@@ -145,6 +145,11 @@ Singleton {
                 Component {
                     OsIconSettings {}
                 }
+
+                // id: 16
+                Component {
+                    LockscreenSettings {}
+                }
             }
         },
         // 5 — Services

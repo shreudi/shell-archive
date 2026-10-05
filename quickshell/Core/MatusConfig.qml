@@ -20,6 +20,7 @@ Item {
 
     property JsonObject bar: adapter.bar
     property JsonObject dock: adapter.dock
+    property JsonObject lockscreen: adapter.lockscreen
     property JsonObject appearance: adapter.appearance
     property JsonObject animation: adapter.animation
     property JsonObject wallpaper: adapter.wallpaper
@@ -294,6 +295,20 @@ Item {
                 }
             }
 
+            property JsonObject lockscreen: JsonObject {
+                property bool showClock: true
+                property bool showAtAGlance: true
+                property bool showNotifications: true
+                property bool showAvatar: true
+                property bool showQuickTools: true
+                property bool showPowerMenu: true
+                property int blurStrength: 100
+                property int tintStrength: 0
+                property string blurColor: "surface"
+                property int vignetteStrength: 40
+                property string vignetteColor: "surface"
+            }
+
             property JsonObject appearance: JsonObject {
                 property int fontScale: 5
                 property int paddingScale: 5
@@ -309,7 +324,6 @@ Item {
                 property bool showCriticalAlways: true
                 property int screenCornerMode: 2
                 property int screenCornerRadius: 23
-                property real lockTransparency: 0.85
                 property real baseTransparency: 1.0
                 property real layerTransparency: 1.0
                 property string popoutMode: "connected"

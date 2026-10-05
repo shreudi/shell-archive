@@ -26,6 +26,7 @@ WlSessionLockSurface {
     readonly property real edgeMargin: Math.round(48 * Theming.paddingMultiplier)
 
     // --- Local State ---
+    readonly property color resolvedBlurColor: (MatusConfig.configLoaded && MatusConfig.lockscreen.blurColor === "shadow") ? Theming.shadow : Theming.surface
     property real bgBlur: 1.0
     property bool anyHolding: false
     property bool surfaceReady: false
@@ -126,7 +127,7 @@ WlSessionLockSurface {
     // Opaque base behind blur
     Rectangle {
         anchors.fill: parent
-        color: Theming.surface
+        color: root.resolvedBlurColor
         opacity: blurContainer.opacity
     }
 
@@ -135,7 +136,7 @@ WlSessionLockSurface {
         id: wallpaperSource
 
         anchors.fill: parent
-        source: MatusWallpaperService.enabled && MatusWallpaperService.currentPath !== "" ? "file://" + MatusWallpaperService.cleanPath(MatusWallpaperService.currentPath) : Qt.resolvedUrl("../../../assets/wallpaper/matushell.png")
+        source: MatusWallpaperService.enabled && MatusWallpaperService.currentPath !== "" ? "file://" + MatusWallpaperService.cleanPath(MatusWallpaperService.currentPath) : Qt.resolvedUrl("../../assets/wallpaper/matushell.png")
         visible: false
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
@@ -166,8 +167,8 @@ WlSessionLockSurface {
             anchors.fill: parent
             source: wallpaperSourceItem
             scale: 1.05
-            blurEnabled: true
-            blur: root.bgBlur
+            blurEnabled: MatusConfig.configLoaded ? MatusConfig.lockscreen.blurStrength > 0 : true
+            blur: (MatusConfig.configLoaded ? (MatusConfig.lockscreen.blurStrength / 100) : 1.0) * root.bgBlur
             blurMax: 64
             blurMultiplier: 1.0
             autoPaddingEnabled: false
@@ -176,19 +177,20 @@ WlSessionLockSurface {
         // Color wash / scrim for enhanced contrast and readability
         Rectangle {
             anchors.fill: parent
-            color: Theming.withAlpha(Theming.surface, 0.42)
+            color: Theming.withAlpha(root.resolvedBlurColor, MatusConfig.configLoaded ? (MatusConfig.lockscreen.tintStrength / 100) : 0.42)
         }
 
         // Cinematic radial vignette for M3 Expressive depth (GPU ShaderEffect)
         ShaderEffect {
             id: vignetteShader
 
-            readonly property color vignetteColor: "#000000"
+            readonly property color vignetteColor: (MatusConfig.configLoaded && MatusConfig.lockscreen.vignetteColor === "surface") ? Theming.surface : Theming.shadow
             readonly property real innerRadius: 0.35
             readonly property real maxAlpha: 0.60
 
             anchors.fill: parent
-            opacity: 0.65
+            opacity: MatusConfig.configLoaded ? (MatusConfig.lockscreen.vignetteStrength / 100) : 0.65
+            visible: opacity > 0
             blending: true
             fragmentShader: Qt.resolvedUrl("../../Shaders/qsb/lockvignette.frag.qsb")
         }
@@ -276,10 +278,13 @@ WlSessionLockSurface {
 
             LockClock {
                 id: lockClock
+
+                visible: MatusConfig.configLoaded && MatusConfig.lockscreen.showClock
             }
 
             LockAtAGlance {
                 player: root.player
+                visible: MatusConfig.configLoaded && MatusConfig.lockscreen.showAtAGlance
             }
         }
 
@@ -289,6 +294,7 @@ WlSessionLockSurface {
             anchors.top: clockSection.top
             anchors.topMargin: Math.round(30 * Theming.paddingMultiplier)
             anchors.rightMargin: root.sideMargin
+            visible: MatusConfig.configLoaded && MatusConfig.lockscreen.showNotifications
         }
 
         // Bottom-center: User profile avatar, username, password field, and confirmation hint
@@ -312,6 +318,7 @@ WlSessionLockSurface {
                 fallbackIconColor: Theming.surfaceOn
                 fallbackIconSize: Math.round(38 * Theming.fontMultiplier)
                 fallbackIconFill: 1
+                visible: MatusConfig.configLoaded && MatusConfig.lockscreen.showAvatar
             }
 
             // Username
@@ -376,6 +383,7 @@ WlSessionLockSurface {
             anchors.bottom: parent.bottom
             anchors.leftMargin: root.sideMargin
             anchors.bottomMargin: root.bottomMargin
+            visible: MatusConfig.configLoaded && MatusConfig.lockscreen.showQuickTools
             onFocusRequested: root.restoreFocus()
         }
 
@@ -387,6 +395,7 @@ WlSessionLockSurface {
             anchors.bottom: parent.bottom
             anchors.rightMargin: root.sideMargin
             anchors.bottomMargin: root.bottomMargin
+            visible: MatusConfig.configLoaded && MatusConfig.lockscreen.showPowerMenu
             onFocusRequested: root.restoreFocus()
             onAnyHoldingChanged: root.anyHolding = powerMenu.anyHolding
         }
