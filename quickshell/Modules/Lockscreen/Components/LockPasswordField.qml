@@ -114,7 +114,7 @@ Item {
                 color: Theming.primary
                 opacity: (root.isCapsLock && !root.isAuthenticating) ? 1 : 0
                 scale: (root.isCapsLock && !root.isAuthenticating) ? 1 : 0.6
-                animationDuration: 300
+                animationDuration: MatusMotion.durationFastSpatial
                 animationEasing.type: Easing.BezierSpline
                 animationEasing.bezierCurve: MatusMotion.curveFastSpatial
 
@@ -280,7 +280,7 @@ Item {
                 shape: root.buffer !== "" ? MaterialShape.Shape.Arrow : MaterialShape.Shape.Circle
                 rotation: 90
                 scale: root.buffer === "" ? 1 : submitMA.pressed ? 0.65 : submitMA.containsMouse ? 0.85 : 0.75
-                animationDuration: 350
+                animationDuration: MatusMotion.durationFastSpatial
                 animationEasing.type: Easing.BezierSpline
                 animationEasing.bezierCurve: MatusMotion.curveFastSpatial
 
@@ -339,36 +339,46 @@ Item {
         NumberAnimation {
             target: shakeTransform
             property: "x"
-            to: -8
-            duration: 50
+            to: -Math.round(8 * Theming.paddingMultiplier)
+            duration: MatusMotion.durationShort1
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
 
         NumberAnimation {
             target: shakeTransform
             property: "x"
-            to: 8
-            duration: 50
+            to: Math.round(8 * Theming.paddingMultiplier)
+            duration: MatusMotion.durationShort1
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
 
         NumberAnimation {
             target: shakeTransform
             property: "x"
-            to: -6
-            duration: 50
+            to: -Math.round(6 * Theming.paddingMultiplier)
+            duration: MatusMotion.durationShort1
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
 
         NumberAnimation {
             target: shakeTransform
             property: "x"
-            to: 6
-            duration: 50
+            to: Math.round(6 * Theming.paddingMultiplier)
+            duration: MatusMotion.durationShort1
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
 
         NumberAnimation {
             target: shakeTransform
             property: "x"
             to: 0
-            duration: 50
+            duration: MatusMotion.durationShort1
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
     }
 
@@ -413,7 +423,7 @@ Item {
             }
 
             PauseAnimation {
-                duration: 180
+                duration: MatusMotion.durationShort4
             }
 
             PropertyAction {
@@ -471,7 +481,7 @@ Item {
             implicitSize: charList.dotSize * 1.35
             shape: root.shapeQueue[charItem.index % root.shapeQueue.length] ?? MaterialShape.Shape.Circle
             color: root.dotColor
-            animationDuration: 350
+            animationDuration: MatusMotion.durationFastSpatial
             animationEasing.type: Easing.BezierSpline
             animationEasing.bezierCurve: MatusMotion.curveFastSpatial
 

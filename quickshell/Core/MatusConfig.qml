@@ -305,7 +305,7 @@ Item {
                 property int blurStrength: 100
                 property int tintStrength: 0
                 property string blurColor: "surface"
-                property int vignetteStrength: 40
+                property int vignetteStrength: 65
                 property string vignetteColor: "surface"
                 property int elementTransparency: 88
             }

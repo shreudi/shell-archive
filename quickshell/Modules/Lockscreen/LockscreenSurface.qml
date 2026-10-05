@@ -177,7 +177,7 @@ WlSessionLockSurface {
         // Color wash / scrim for enhanced contrast and readability
         Rectangle {
             anchors.fill: parent
-            color: Theming.withAlpha(root.resolvedBlurColor, MatusConfig.configLoaded ? (MatusConfig.lockscreen.tintStrength / 100) : 0.42)
+            color: Theming.withAlpha(root.resolvedBlurColor, MatusConfig.configLoaded ? (MatusConfig.lockscreen.tintStrength / 100) : 0.0)
         }
 
         // Cinematic radial vignette for M3 Expressive depth (GPU ShaderEffect)
@@ -224,13 +224,14 @@ WlSessionLockSurface {
                 return;
             }
 
-            if (MatusLockService.isAuthenticating)
-                return;
-
             if (event.key === Qt.Key_Escape) {
                 MatusLockService.clearBuffer();
                 return;
             }
+
+            if (MatusLockService.isAuthenticating)
+                return;
+
             if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)
                 return;
             if (event.key === Qt.Key_Backspace) {

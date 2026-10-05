@@ -98,17 +98,17 @@ HubPageBase {
         minValue: 0
         maxValue: 100
         unit: "%"
-        defaultValue: 42
+        defaultValue: 0
         onSliderValueChanged: function (newValue) {
             MatusConfig.lockscreen.tintStrength = Math.round(newValue);
             MatusLogger.log("Set", "Lockscreen tint strength: " + MatusConfig.lockscreen.tintStrength + "%");
         }
         onResetClicked: {
-            MatusConfig.lockscreen.tintStrength = 42;
+            MatusConfig.lockscreen.tintStrength = 0;
             tintSlider.value = Qt.binding(function () {
                 return MatusConfig.lockscreen.tintStrength;
             });
-            MatusLogger.log("Set", "Lockscreen tint strength reset to 42%");
+            MatusLogger.log("Set", "Lockscreen tint strength reset to 0%");
         }
     }
 

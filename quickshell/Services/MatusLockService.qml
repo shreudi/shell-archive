@@ -28,7 +28,7 @@ Item {
     property bool isError: false
     property bool isAuthenticating: false
     property bool capsLock: MatusOsdModel.capslockOn
-    property string userName: Quickshell.env("USER") || Quickshell.env("LOGNAME") || "user"
+    property string userName: Quickshell.env("USER") || Quickshell.env("LOGNAME") || ""
 
     // --- Signals ---
     signal lockInitiated
@@ -234,13 +234,30 @@ Item {
 
         root.isAuthenticating = true;
         root.isError = false;
-        pamContext.start();
+        pamTimeoutTimer.restart();
+        if (!pamContext.start()) {
+            pamTimeoutTimer.stop();
+            root.isAuthenticating = false;
+            root.isError = true;
+            root.buffer = "";
+            MatusLogger.error("Lock", "Failed to start PAM conversation");
+            return;
+        }
         MatusLogger.log("Lock", "Authenticating...");
     }
 
-    function clearBuffer() {
+    function cancelAuth() {
+        if (root.isAuthenticating) {
+            pamTimeoutTimer.stop();
+            pamContext.abort();
+            root.isAuthenticating = false;
+        }
         root.buffer = "";
         root.isError = false;
+    }
+
+    function clearBuffer() {
+        root.cancelAuth();
     }
 
     Connections {
@@ -267,6 +284,23 @@ Item {
         }
     }
 
+    // Watchdog timer to abort hanging PAM modules (e.g. fingerprint or remote PAM timeouts)
+    Timer {
+        id: pamTimeoutTimer
+
+        interval: 15000
+        repeat: false
+        onTriggered: {
+            if (root.isAuthenticating) {
+                MatusLogger.warn("Lock", "PAM authentication timed out, aborting");
+                pamContext.abort();
+                root.isAuthenticating = false;
+                root.isError = true;
+                root.buffer = "";
+            }
+        }
+    }
+
     PamContext {
         id: pamContext
 
@@ -280,6 +314,7 @@ Item {
             root.buffer = "";
         }
         onCompleted: function (result) {
+            pamTimeoutTimer.stop();
             root.isAuthenticating = false;
             root.buffer = "";
             if (result === PamResult.Success) {
@@ -288,6 +323,13 @@ Item {
                 root.isError = true;
                 MatusLogger.log("Lock", "Auth failed: " + result);
             }
+        }
+        onError: function (error) {
+            pamTimeoutTimer.stop();
+            root.isAuthenticating = false;
+            root.buffer = "";
+            root.isError = true;
+            MatusLogger.warn("Lock", "PAM error: " + error);
         }
         onMessageChanged: {
             if (messageIsError && message !== "") {
