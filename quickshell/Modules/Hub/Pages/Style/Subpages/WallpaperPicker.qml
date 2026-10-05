@@ -206,6 +206,7 @@ HubPageBase {
                             anchors.fill: parent
                             clip: true
                             flickableDirection: Flickable.VerticalFlick
+                            reuseItems: true
                             layer.enabled: true
                             layer.effect: MatusFadeEffect {
                                 view: grid
@@ -307,8 +308,11 @@ HubPageBase {
                                             source: MatusWallpaperService.thumbUrl(wpDelegate.fileUrl)
                                             fillMode: Image.PreserveAspectCrop
                                             asynchronous: true
-                                            sourceSize.width: 400
-                                            sourceSize.height: 400
+                                            // Hide until decoded so a recycled card never flashes the
+                                            // previous wallpaper's pixmap (spinner covers the load).
+                                            visible: status === Image.Ready
+                                            sourceSize.width: MatusWallpaperService.thumbDecodeSize
+                                            sourceSize.height: MatusWallpaperService.thumbDecodeSize
                                             onStatusChanged: if (status === Image.Error) {
                                                 source = wpDelegate.fileUrl;
                                                 MatusWallpaperService.ensureThumb(wpDelegate.fileUrl);

@@ -173,6 +173,7 @@ Item {
         anchors.fill: parent
         clip: true
         orientation: ListView.Horizontal
+        reuseItems: true
         spacing: root.carouselSpacing
         boundsBehavior: Flickable.StopAtBounds
         snapMode: ListView.SnapToItem
@@ -269,9 +270,11 @@ Item {
                         source: MatusWallpaperService.thumbUrl(wpCard.fileUrl)
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
-                        // Matches the wallthumb cache size so no decode upscale
-                        sourceSize.width: 400
-                        sourceSize.height: 400
+                        // Hide until decoded so a recycled card never flashes the previous
+                        // wallpaper's pixmap (loading indicator covers the load).
+                        visible: status === Image.Ready
+                        sourceSize.width: MatusWallpaperService.thumbDecodeSize
+                        sourceSize.height: MatusWallpaperService.thumbDecodeSize
                         onStatusChanged: if (status === Image.Error) {
                             source = wpCard.fileUrl;
                             MatusWallpaperService.ensureThumb(wpCard.fileUrl);
