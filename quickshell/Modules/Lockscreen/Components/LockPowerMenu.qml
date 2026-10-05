@@ -52,8 +52,6 @@ Item {
         anchors.fill: parent
         radius: height / 2
         color: Theming.withAlpha(Theming.surfaceContainerHigh, hoverMA.containsMouse || root.expanded ? Math.min(1.0, bgRect.baseAlpha + 0.04) : bgRect.baseAlpha)
-        border.width: 1
-        border.color: Theming.withAlpha(Theming.outlineVariant, 0.35)
 
         layer.enabled: MatusConfig.appearance.shadowsEnabled
         layer.smooth: true
