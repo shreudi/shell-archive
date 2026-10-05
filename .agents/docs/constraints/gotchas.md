@@ -339,7 +339,7 @@ Rectangle {
     id: mainCard
     anchors.fill: parent
     radius: Theming.radiusLockCard
-    color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.lockTransparency)
+    color: Theming.withAlpha(Theming.surface, MatusConfig.lockscreen.elementTransparency)
     layer.enabled: MatusConfig.appearance.shadowsEnabled
     layer.effect: MultiEffect { shadowEnabled: true; shadowBlur: 0.5 }
 }

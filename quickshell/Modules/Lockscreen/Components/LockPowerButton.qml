@@ -7,7 +7,6 @@ import qs.Components.Animations
 import qs.Components.Visual
 
 // Circular power button with hold-to-confirm progress fill (from SDDM PowerButton).
-// Size is deliberately unscaled to keep the lockscreen look consistent.
 Rectangle {
     id: root
 

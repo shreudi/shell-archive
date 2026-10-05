@@ -9,7 +9,7 @@ import qs.Components.Animations
 import qs.Components.Visual
 
 // Expanding floating quick tools menu for the lockscreen: starts as a single circle,
-// morphs into a quick utility toggles row (DND, Night Light, Keep Awake, Audio Mute), with MultiEffect blurred shadow and clipped content.
+// morphs into a quick utility toggles row (DND, Night Light, Audio Mute), with MultiEffect blurred shadow and clipped content.
 Item {
     id: root
 
@@ -35,6 +35,8 @@ Item {
 
     Behavior on implicitWidth {
         MatusAnim {
+            id: toolsWidthAnim
+
             type: MatusAnim.FastSpatial
         }
     }
@@ -169,16 +171,6 @@ Item {
                     active: MatusNightLightService.nightLightEnabled
                     onClicked: {
                         MatusNightLightService.toggle();
-                        root.focusRequested();
-                    }
-                }
-
-                // Keep Awake (Idle Inhibitor) Toggle
-                QuickToolButton {
-                    iconText: "coffee"
-                    active: MatusIdleService.idleInhibited
-                    onClicked: {
-                        MatusIdleService.toggle();
                         root.focusRequested();
                     }
                 }

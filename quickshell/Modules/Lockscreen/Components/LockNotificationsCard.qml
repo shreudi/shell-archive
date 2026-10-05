@@ -17,7 +17,8 @@ Item {
     id: root
 
     // --- Public API ---
-    readonly property var activeItems: MatusNotificationService.notifications.length > 0 ? MatusNotificationService.notifications : MatusNotificationService.historyList
+    // DND suppresses the live notification list, but persisted history stays visible on the lock screen.
+    readonly property var activeItems: MatusNotificationService.dndEnabled || MatusNotificationService.notifications.length === 0 ? MatusNotificationService.historyList : MatusNotificationService.notifications
     readonly property int totalCount: root.activeItems.length
     readonly property int maxStacked: 3
     readonly property int maxFanned: 8

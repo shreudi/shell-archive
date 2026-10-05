@@ -24,7 +24,6 @@ WlSessionLockSurface {
     readonly property real topMargin: Math.round(96 * Theming.paddingMultiplier)
     readonly property real sideMargin: Math.round(72 * Theming.paddingMultiplier)
     readonly property real bottomMargin: Math.round(56 * Theming.paddingMultiplier)
-    readonly property real edgeMargin: Math.round(48 * Theming.paddingMultiplier)
 
     // --- Local State ---
     readonly property color resolvedBlurColor: (MatusConfig.configLoaded && MatusConfig.lockscreen.blurColor === "shadow") ? Theming.shadow : Theming.surface
@@ -33,7 +32,6 @@ WlSessionLockSurface {
     property bool anyHolding: false
     property bool surfaceReady: false
     readonly property var player: MatusMprisService.activePlayer
-    readonly property bool hasPlayer: root.player !== null && !MatusMprisService.isIdle(root.player)
 
     // --- Parallax Alignment (matches desktop wallpaper 1:1 to eliminate transition nudge) ---
     readonly property string monName: root.screen ? root.screen.name : ""
@@ -286,8 +284,7 @@ WlSessionLockSurface {
         Keys.onPressed: function (event) {
             event.accepted = true;
             if (event.key === Qt.Key_CapsLock) {
-                MatusOsdModel.capslockOn = !MatusOsdModel.capslockOn;
-                MatusLockService.capsLock = MatusOsdModel.capslockOn;
+                // Ask the daemon for the real state — blind local toggles desync (auto-repeat, missed presses).
                 if (MatusDaemonService.isConnected)
                     MatusDaemonService.send("get_keyboard_locks");
                 return;
@@ -449,7 +446,7 @@ WlSessionLockSurface {
             }
         }
 
-        // Bottom-left: Expanding quick lock utilities (DND, Night Light, Keep Awake, Audio Mute)
+        // Bottom-left: Expanding quick lock utilities (DND, Night Light, Audio Mute)
         LockQuickTools {
             anchors.left: parent.left
             anchors.bottom: parent.bottom

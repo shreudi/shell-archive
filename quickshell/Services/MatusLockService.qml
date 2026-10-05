@@ -17,7 +17,6 @@ Item {
     property bool locked: false
     property bool lockPending: false
     property bool unlocking: false
-    property bool workspaceRestoreInProgress: false
     property var savedWorkspaces: ({})
     property var temporaryWorkspaces: ({})
     property var savedPinnedAddresses: []
@@ -27,12 +26,16 @@ Item {
     property string buffer: ""
     property bool isError: false
     property bool isAuthenticating: false
-    property bool capsLock: MatusOsdModel.capslockOn
+    // Daemon-synced via MatusOsdModel (never write here); request a refresh by sending "get_keyboard_locks".
+    readonly property bool capsLock: MatusOsdModel.capslockOn
     property string userName: Quickshell.env("USER") || Quickshell.env("LOGNAME") || ""
+
+    // Workspace ids above this sentinel are Hyprland-internal/special workspaces —
+    // lock allocation, restore, eviction, and the bar must never treat them as user workspaces.
+    readonly property int workspaceIdSentinel: 1000000
 
     // --- Signals ---
     signal lockInitiated
-    signal unlockInitiated
 
     // --- Functions ---
 
@@ -78,7 +81,7 @@ Item {
                 curWs = (mData && mData.activeWorkspace && mData.activeWorkspace.id > 0) ? mData.activeWorkspace.id : 1;
             }
 
-            if (curWs > 1000000)
+            if (curWs > root.workspaceIdSentinel)
                 curWs = 1;
 
             let candidate = 0;
@@ -100,7 +103,7 @@ Item {
                 let maxOccupied = 1;
                 for (const k in unavailable) {
                     const num = Number(k);
-                    if (num > maxOccupied && num < 1000000)
+                    if (num > maxOccupied && num < root.workspaceIdSentinel)
                         maxOccupied = num;
                 }
                 candidate = maxOccupied + 1 + mIdx;
@@ -119,8 +122,6 @@ Item {
             return;
 
         restoreTimer.stop();
-        revealWorkspaceNumbersTimer.stop();
-        root.workspaceRestoreInProgress = false;
         root.buffer = "";
         root.isError = false;
         root.isAuthenticating = false;
@@ -153,7 +154,7 @@ Item {
             }
 
             const ws = mData.activeWorkspace.id ?? 1;
-            if (root.savedWorkspaces[monName] && (ws === root.temporaryWorkspaces[monName] || ws > 1000000)) {
+            if (root.savedWorkspaces[monName] && (ws === root.temporaryWorkspaces[monName] || ws > root.workspaceIdSentinel)) {
                 next[monName] = root.savedWorkspaces[monName];
             } else {
                 next[monName] = ws;
@@ -222,8 +223,6 @@ Item {
         root.isAuthenticating = false;
         root.unlocking = true;
         root.unlockFocusedMonitor = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "";
-        root.workspaceRestoreInProgress = true;
-        root.unlockInitiated();
         MatusLogger.log("Lock", "Unlocking initiated, scheduling workspace restore");
         restoreTimer.restart();
     }
@@ -258,16 +257,6 @@ Item {
 
     function clearBuffer() {
         root.cancelAuth();
-    }
-
-    Connections {
-        function onKeyboardLocksReceived(data) {
-            if (!data)
-                return;
-            root.capsLock = !!data.capsLock;
-        }
-
-        target: MatusDaemonService
     }
 
     // Delay presenting WlSessionLock until the Hyprland workspace switch animation finishes
@@ -356,7 +345,7 @@ Item {
                         return m.name === monName;
                     });
                     const curWs = mData && mData.activeWorkspace ? mData.activeWorkspace.id : undefined;
-                    if (curWs === tempWs || curWs > 1000000 || (curWs !== undefined && curWs !== wsId)) {
+                    if (curWs === tempWs || curWs > root.workspaceIdSentinel || (curWs !== undefined && curWs !== wsId)) {
                         Hyprland.dispatch("hl.dsp.focus({ monitor = \"" + monName + "\" })");
                         Hyprland.dispatch("hl.dsp.focus({ workspace = \"" + wsId + "\" })");
                     }
@@ -385,18 +374,7 @@ Item {
             root.locked = false;
             root.unlocking = false;
 
-            revealWorkspaceNumbersTimer.restart();
             MatusLogger.log("Lock", "Workspaces restored and lock released");
-        }
-    }
-
-    Timer {
-        id: revealWorkspaceNumbersTimer
-
-        interval: 200
-        repeat: false
-        onTriggered: {
-            root.workspaceRestoreInProgress = false;
         }
     }
 
@@ -415,7 +393,7 @@ Item {
                 if (!win || !win.workspace || !win.address)
                     continue;
 
-                const isLockWs = tempValues.indexOf(win.workspace.id) !== -1 || win.workspace.id > 1000000;
+                const isLockWs = tempValues.indexOf(win.workspace.id) !== -1 || win.workspace.id > root.workspaceIdSentinel;
                 if (isLockWs) {
                     let targetWs = 1;
                     const monName = win.monitor ? win.monitor.name : "";

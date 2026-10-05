@@ -39,6 +39,8 @@ Item {
 
     Behavior on implicitWidth {
         MatusAnim {
+            id: menuWidthAnim
+
             type: MatusAnim.FastSpatial
         }
     }

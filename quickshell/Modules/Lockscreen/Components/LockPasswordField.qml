@@ -19,7 +19,7 @@ Item {
     property string buffer: ""
     property bool isError: false
     property bool isAuthenticating: false
-    property bool isCapsLock: MatusLockService.capsLock
+    property bool isCapsLock: false
     property real maxWidth: Math.round(380 * Theming.paddingMultiplier)
 
     // --- Local State ---

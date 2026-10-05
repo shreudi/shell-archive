@@ -41,7 +41,7 @@ Item {
             const n = parseInt(ws.name, 10);
             if (!isNaN(n) && tempValues.indexOf(n) !== -1)
                 continue;
-            if (ws.id > 1000000)
+            if (ws.id > MatusLockService.workspaceIdSentinel)
                 continue;
             map[ws.name] = ws;
             if (!isNaN(n) && n > maxNumber)
@@ -70,6 +70,15 @@ Item {
         }
 
         target: Hyprland.workspaces
+    }
+
+    // Re-lock may reuse a workspace number without a list change — refresh the exclusion on lock.
+    Connections {
+        function onLockInitiated() {
+            root.updateWorkspaceData();
+        }
+
+        target: MatusLockService
     }
 
     // GNOME-style workspace dots view

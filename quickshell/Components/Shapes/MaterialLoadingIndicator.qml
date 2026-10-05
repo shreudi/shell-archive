@@ -46,7 +46,7 @@ Rectangle {
     property real leapScale: 1
     property bool springSettled: true
 
-    readonly property bool effectiveVisible: root.visible && (root.Window.window !== undefined && root.Window.window !== null ? root.Window.window.visible : true)
+    readonly property bool effectiveVisible: root.visible && (root.Window.window !== undefined && root.Window.window !== null ? root.Window.window.visible : false)
 
     implicitWidth: implicitSize
     implicitHeight: implicitSize

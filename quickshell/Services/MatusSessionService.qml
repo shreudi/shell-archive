@@ -91,7 +91,9 @@ Item {
             MatusLogger.log("Ses", "Executing: suspend");
             MatusIdleService.sleepRequested();
             if (MatusConfig.services.idle.lockBeforeSleep) {
-                Hyprland.dispatch("hl.dsp.global('matushell:lock')");
+                // Lock directly (no shortcut round-trip) so the WlSessionLock engage time is deterministic.
+                MatusOverlays.flushOverlays();
+                MatusLockService.lock();
                 root.pendingSleepAction = "suspend";
                 suspendDelayTimer.start();
             } else {
@@ -102,7 +104,9 @@ Item {
             MatusLogger.log("Ses", "Executing: hibernate");
             MatusIdleService.sleepRequested();
             if (MatusConfig.services.idle.lockBeforeSleep) {
-                Hyprland.dispatch("hl.dsp.global('matushell:lock')");
+                // Lock directly (no shortcut round-trip) so the WlSessionLock engage time is deterministic.
+                MatusOverlays.flushOverlays();
+                MatusLockService.lock();
                 root.pendingSleepAction = "hibernate";
                 suspendDelayTimer.start();
             } else {
@@ -120,13 +124,21 @@ Item {
         }
     }
 
-    // Delay allows workspace switch animation to finish and WlSessionLock
-    // to establish before systemctl suspend/hibernate cuts power.
+    // Wait until the WlSessionLock has actually established before cutting power;
+    // lock() engages it 260ms after the workspace switch, plus transition time.
     Timer {
         id: suspendDelayTimer
 
+        property int lockWaits: 0
+
         interval: 350
         onTriggered: {
+            if (root.pendingSleepAction !== "" && !MatusLockService.locked && lockWaits < 3) {
+                lockWaits++;
+                suspendDelayTimer.start();
+                return;
+            }
+            lockWaits = 0;
             const action = root.pendingSleepAction;
             root.pendingSleepAction = "";
             if (action === "suspend")

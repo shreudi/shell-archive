@@ -17,6 +17,8 @@ GLSL fragment shaders (`frag/*.frag`) are compiled to Qt shader binaries (`qsb/*
 | `cava.frag` | `quickshell/Modules/Background/BackgroundWidgets/Visualiser/BackgroundVisualiser.qml` | Audio visualiser: bars / outlined wave / pure wave styles |
 | `grid.frag` | `quickshell/Modules/Background/BackgroundWidgets/Components/WidgetGridLines.qml` | Interactive desktop widget grid snapping overlay |
 | `loupe.frag` | `quickshell/Modules/AreaPicker/ColorPicker/ColorPickerOverlay.qml` | Magnifying loupe and pixel crosshairs for color picking |
+| `lockripple.frag` | `quickshell/Modules/Lockscreen/Components/LockRippleEffect.qml` | Expanding unlock ripple wavefront over the lock surface |
+| `lockvignette.frag` | `quickshell/Modules/Lockscreen/LockscreenSurface.qml` | Radial vignette behind the lock screen content |
 | `ripple.frag` | `quickshell/Components/Visual/MatusRipple.qml` | Expanding press ripple clipped to per-corner rounded rect |
 | `snipdim.frag` | `quickshell/Modules/AreaPicker/Common/AreaPickerOverlay.qml` | Dim scrim with rounded selection cutout for screen snipping |
 | `waveslider.frag` | `quickshell/Components/Sliders/MatusWaveSlider.qml` | Single-pass GPU wave seek track with flatten-on-pause |

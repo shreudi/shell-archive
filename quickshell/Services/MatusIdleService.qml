@@ -7,6 +7,7 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.Core
+import qs.Services
 
 Item {
     id: root
@@ -83,11 +84,19 @@ Item {
     Timer {
         id: suspendDelayTimer
 
-        // Delay allows workspace switch animation to finish and WlSessionLock
-        // to establish before systemctl suspend cuts power.
+        // Wait until the WlSessionLock has actually established before cutting power;
+        // lock() engages it 260ms after the request, plus workspace transition time.
+        property int lockWaits: 0
+
         interval: 350
         repeat: false
         onTriggered: {
+            if (!MatusLockService.locked && lockWaits < 3) {
+                lockWaits++;
+                suspendDelayTimer.start();
+                return;
+            }
+            lockWaits = 0;
             Quickshell.execDetached(["systemctl", "suspend"]);
         }
     }

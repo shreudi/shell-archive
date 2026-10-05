@@ -16,7 +16,7 @@ RowLayout {
     id: root
 
     // --- Public API ---
-    property var player: MatusMprisService.activePlayer
+    property var player: null
     readonly property bool hasPlayer: root.player !== null && !MatusMprisService.isIdle(root.player)
     readonly property string title: root.hasPlayer ? (root.player.trackTitle || "") : ""
     readonly property string artist: root.hasPlayer ? (root.player.trackArtist || root.player.identity || "") : ""
@@ -91,7 +91,7 @@ RowLayout {
     FileView {
         id: quotesFile
 
-        path: Quickshell.shellPath("Modules/Background/BackgroundWidgets/AtAGlance/quotes.json")
+        path: Quickshell.shellPath("assets/quotes.json")
         printErrors: false
         onLoaded: {
             try {
