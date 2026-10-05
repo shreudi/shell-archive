@@ -248,9 +248,12 @@ Variants {
                     }
 
                     onWidthResized: newWidth => {
+                        // Stepped stops so one widening drag walks 1x1 → 1x2
+                        // → 2x2 → 2x3 (1x2 and 2x2 share a width)
                         var mid1 = (132 + 276) / 2;
                         var mid2 = (276 + 420) / 2;
-                        var mode = newWidth < mid1 ? "1x1" : (newWidth >= mid2 ? "2x3" : "1x2");
+                        var midMid = (mid1 + mid2) / 2;
+                        var mode = newWidth < mid1 ? "1x1" : (newWidth < midMid ? "1x2" : (newWidth < mid2 ? "2x2" : "2x3"));
                         MatusConfig.backgroundWidgets.calendar.sizeMode = mode;
                     }
 
@@ -364,7 +367,8 @@ Variants {
                     onWidthResized: newWidth => {
                         var mid1 = (132 + 276) / 2;
                         var mid2 = (276 + 420) / 2;
-                        var mode = newWidth < mid1 ? "1x1" : (newWidth >= mid2 ? "2x3" : "1x2");
+                        var midMid = (mid1 + mid2) / 2;
+                        var mode = newWidth < mid1 ? "1x1" : (newWidth < midMid ? "1x2" : (newWidth < mid2 ? "2x2" : "2x3"));
                         MatusConfig.backgroundWidgets.usercard.sizeMode = mode;
                     }
 
@@ -394,7 +398,9 @@ Variants {
                     onWidthResized: newWidth => {
                         var mid1 = (132 + 276) / 2;
                         var mid2 = (276 + 420) / 2;
-                        var mode = newWidth < mid1 ? "1x1" : (newWidth >= mid2 ? "1x3" : "1x2");
+                        var midMid = (mid1 + mid2) / 2;
+                        var midHigh = (mid2 + 420) / 2;
+                        var mode = newWidth < mid1 ? "1x1" : (newWidth < midMid ? "1x2" : (newWidth < mid2 ? "2x2" : (newWidth < midHigh ? "1x3" : "2x3")));
                         MatusConfig.backgroundWidgets.media.sizeMode = mode;
                     }
 

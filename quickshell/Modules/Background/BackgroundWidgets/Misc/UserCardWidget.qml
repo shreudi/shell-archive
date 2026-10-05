@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
+import Qt5Compat.GraphicalEffects
 import Quickshell
 import Quickshell.Hyprland
 import qs.Core
@@ -76,7 +77,7 @@ Item {
 
     // --- Layout & Geometry ---
 
-    readonly property real widgetWidth: {
+    property real widgetWidth: {
         switch (root.sizeMode) {
         case "1x1":
             return root.snapWidth1;
@@ -100,6 +101,12 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
+    Behavior on widgetWidth {
+        MatusAnim {
+            type: MatusAnim.StandardSmall
+        }
+    }
+
     SystemClock {
         id: clock
 
@@ -114,6 +121,7 @@ Item {
         implicitHeight: (root.sizeMode === "2x3" || root.sizeMode === "2x2") ? 252 : root.cardHeight
         radius: 30
         color: "transparent"
+        clip: true
 
         Loader {
             anchors.fill: parent
@@ -238,6 +246,25 @@ Item {
                         blur: 1
                         blurMax: 48
                         blurMultiplier: 1
+                        maskEnabled: true
+                        maskSource: cardBgMask
+                        maskThresholdMin: 0.5
+                    }
+                }
+
+                // Rounded-corner mask: layer textures escape ancestor clip, so
+                // the blur cuts its own silhouette here
+                Item {
+                    id: cardBgMask
+
+                    anchors.fill: cardBg
+                    visible: false
+                    layer.enabled: true
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 30
+                        color: "white"
                     }
                 }
 
@@ -446,6 +473,19 @@ Item {
                         anchors.left: parent.left
                         anchors.right: parent.right
                         height: cardBg.height * 0.62
+
+                        layer.enabled: true
+
+                        layer.effect: OpacityMask {
+                            maskSource: Rectangle {
+                                width: heroWrap.width
+                                height: heroWrap.height
+                                topLeftRadius: 30
+                                topRightRadius: 30
+                                bottomLeftRadius: 0
+                                bottomRightRadius: 0
+                            }
+                        }
 
                         Image {
                             anchors.fill: parent
