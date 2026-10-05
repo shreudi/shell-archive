@@ -54,5 +54,26 @@ HubPageBase {
 
     BackgroundWeatherSettings {}
 
+    CustomTextSettings {
+        alignModel: root.stackedAlignModel
+        keyIndex: root.keyIndex
+    }
+
+    CalendarSettings {}
+
+    TodoSettings {}
+
+    NotesSettings {}
+
+    TimersSettings {}
+
+    ResourcesSettings {}
+
+    UserCardSettings {}
+
+    MediaSettings {}
+
+    ImagesSettings {}
+
     VisualiserSettings {}
 }

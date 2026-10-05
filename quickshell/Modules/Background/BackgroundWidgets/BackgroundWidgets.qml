@@ -9,6 +9,8 @@ import qs.Services
 import qs.Modules.Background.BackgroundWidgets.AtAGlance as AtAGlanceWidgets
 import qs.Modules.Background.BackgroundWidgets.Clock
 import qs.Modules.Background.BackgroundWidgets.Components
+import qs.Modules.Background.BackgroundWidgets.Misc as MiscWidgets
+import qs.Modules.Background.BackgroundWidgets.System as SystemWidgets
 import qs.Modules.Background.BackgroundWidgets.Visualiser
 import qs.Modules.Background.BackgroundWidgets.Weather as WeatherWidgets
 
@@ -205,6 +207,270 @@ Variants {
                     }
 
                     WeatherWidgets.WeatherPill {}
+                }
+            }
+
+            // Custom free-text widget (dragable, end4 port)
+            Loader {
+                id: customTextWidget
+
+                active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.customText.enabled
+
+                sourceComponent: BackgroundWidgetWrapper {
+                    initialX: MatusConfig.backgroundWidgets.customText.x
+                    initialY: MatusConfig.backgroundWidgets.customText.y
+
+                    onPositionCommitted: (newX, newY) => {
+                        MatusConfig.backgroundWidgets.customText.x = newX;
+                        MatusConfig.backgroundWidgets.customText.y = newY;
+                        MatusLogger.log("BgW", "Custom text position committed: " + newX + ", " + newY);
+                    }
+
+                    MiscWidgets.CustomTextWidget {}
+                }
+            }
+
+            // Calendar widget (dragable, end4 port)
+            Loader {
+                id: calendarWidget
+
+                active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.calendar.enabled
+
+                sourceComponent: BackgroundWidgetWrapper {
+                    initialX: MatusConfig.backgroundWidgets.calendar.x > 0 ? MatusConfig.backgroundWidgets.calendar.x : Math.round((canvasWindow.width - 276) / 2)
+                    initialY: MatusConfig.backgroundWidgets.calendar.y > 0 ? MatusConfig.backgroundWidgets.calendar.y : 144
+                    resizable: true
+
+                    onPositionCommitted: (newX, newY) => {
+                        MatusConfig.backgroundWidgets.calendar.x = newX;
+                        MatusConfig.backgroundWidgets.calendar.y = newY;
+                        MatusLogger.log("BgW", "Calendar position committed: " + newX + ", " + newY);
+                    }
+
+                    onWidthResized: newWidth => {
+                        var mid1 = (132 + 276) / 2;
+                        var mid2 = (276 + 420) / 2;
+                        var mode = newWidth < mid1 ? "1x1" : (newWidth >= mid2 ? "2x3" : "1x2");
+                        MatusConfig.backgroundWidgets.calendar.sizeMode = mode;
+                    }
+
+                    MiscWidgets.CalendarWidget {
+                        sizeMode: MatusConfig.backgroundWidgets.calendar.sizeMode
+                    }
+                }
+            }
+
+            // Todo checklist widget (dragable, end4 port)
+            Loader {
+                id: todoWidget
+
+                active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.todo.enabled
+
+                sourceComponent: BackgroundWidgetWrapper {
+                    initialX: MatusConfig.backgroundWidgets.todo.x > 0 ? MatusConfig.backgroundWidgets.todo.x : Math.round((canvasWindow.width - 276) / 2)
+                    initialY: MatusConfig.backgroundWidgets.todo.y > 0 ? MatusConfig.backgroundWidgets.todo.y : 300
+
+                    onPositionCommitted: (newX, newY) => {
+                        MatusConfig.backgroundWidgets.todo.x = newX;
+                        MatusConfig.backgroundWidgets.todo.y = newY;
+                        MatusLogger.log("BgW", "Todo position committed: " + newX + ", " + newY);
+                    }
+
+                    MiscWidgets.TodoWidget {}
+                }
+            }
+
+            // Sticky notes widget (dragable, end4 port)
+            Loader {
+                id: notesWidget
+
+                active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.notes.enabled
+
+                sourceComponent: BackgroundWidgetWrapper {
+                    initialX: MatusConfig.backgroundWidgets.notes.x > 0 ? MatusConfig.backgroundWidgets.notes.x : Math.round((canvasWindow.width - 276) / 2)
+                    initialY: MatusConfig.backgroundWidgets.notes.y > 0 ? MatusConfig.backgroundWidgets.notes.y : 440
+
+                    onPositionCommitted: (newX, newY) => {
+                        MatusConfig.backgroundWidgets.notes.x = newX;
+                        MatusConfig.backgroundWidgets.notes.y = newY;
+                        MatusLogger.log("BgW", "Notes position committed: " + newX + ", " + newY);
+                    }
+
+                    MiscWidgets.NotesWidget {}
+                }
+            }
+
+            // Productivity timers widget (dragable, end4 port)
+            Loader {
+                id: timersWidget
+
+                active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.timers.enabled
+
+                sourceComponent: BackgroundWidgetWrapper {
+                    initialX: MatusConfig.backgroundWidgets.timers.x > 0 ? MatusConfig.backgroundWidgets.timers.x : Math.round((canvasWindow.width - 420) / 2)
+                    initialY: MatusConfig.backgroundWidgets.timers.y > 0 ? MatusConfig.backgroundWidgets.timers.y : 560
+
+                    onPositionCommitted: (newX, newY) => {
+                        MatusConfig.backgroundWidgets.timers.x = newX;
+                        MatusConfig.backgroundWidgets.timers.y = newY;
+                        MatusLogger.log("BgW", "Timers position committed: " + newX + ", " + newY);
+                    }
+
+                    MiscWidgets.TimersWidget {
+                        vertical: MatusConfig.backgroundWidgets.timers.vertical
+                    }
+                }
+            }
+
+            // System resources widget (dragable, end4 port)
+            Loader {
+                id: resourcesWidget
+
+                active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.resources.enabled
+
+                sourceComponent: BackgroundWidgetWrapper {
+                    initialX: MatusConfig.backgroundWidgets.resources.x > 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)
+                    initialY: MatusConfig.backgroundWidgets.resources.y > 0 ? MatusConfig.backgroundWidgets.resources.y : 700
+
+                    onPositionCommitted: (newX, newY) => {
+                        MatusConfig.backgroundWidgets.resources.x = newX;
+                        MatusConfig.backgroundWidgets.resources.y = newY;
+                        MatusLogger.log("BgW", "Resources position committed: " + newX + ", " + newY);
+                    }
+
+                    SystemWidgets.ResourcesWidget {
+                        vertical: MatusConfig.backgroundWidgets.resources.vertical
+                    }
+                }
+            }
+
+            // User profile card widget (dragable, end4 port)
+            Loader {
+                id: usercardWidget
+
+                active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.usercard.enabled
+
+                sourceComponent: BackgroundWidgetWrapper {
+                    initialX: MatusConfig.backgroundWidgets.usercard.x > 0 ? MatusConfig.backgroundWidgets.usercard.x : Math.round((canvasWindow.width - 276) / 2)
+                    initialY: MatusConfig.backgroundWidgets.usercard.y > 0 ? MatusConfig.backgroundWidgets.usercard.y : 560
+                    resizable: true
+
+                    onPositionCommitted: (newX, newY) => {
+                        MatusConfig.backgroundWidgets.usercard.x = newX;
+                        MatusConfig.backgroundWidgets.usercard.y = newY;
+                        MatusLogger.log("BgW", "Usercard position committed: " + newX + ", " + newY);
+                    }
+
+                    onWidthResized: newWidth => {
+                        var mid1 = (132 + 276) / 2;
+                        var mid2 = (276 + 420) / 2;
+                        var mode = newWidth < mid1 ? "1x1" : (newWidth >= mid2 ? "2x3" : "1x2");
+                        MatusConfig.backgroundWidgets.usercard.sizeMode = mode;
+                    }
+
+                    MiscWidgets.UserCardWidget {
+                        sizeMode: MatusConfig.backgroundWidgets.usercard.sizeMode
+                    }
+                }
+            }
+
+            // Music player widget (dragable, end4 port)
+            Loader {
+                id: mediaWidget
+
+                active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.media.enabled
+
+                sourceComponent: BackgroundWidgetWrapper {
+                    initialX: MatusConfig.backgroundWidgets.media.x > 0 ? MatusConfig.backgroundWidgets.media.x : Math.round((canvasWindow.width - 420) / 2)
+                    initialY: MatusConfig.backgroundWidgets.media.y > 0 ? MatusConfig.backgroundWidgets.media.y : 700
+                    resizable: true
+
+                    onPositionCommitted: (newX, newY) => {
+                        MatusConfig.backgroundWidgets.media.x = newX;
+                        MatusConfig.backgroundWidgets.media.y = newY;
+                        MatusLogger.log("BgW", "Media position committed: " + newX + ", " + newY);
+                    }
+
+                    onWidthResized: newWidth => {
+                        var mid1 = (132 + 276) / 2;
+                        var mid2 = (276 + 420) / 2;
+                        var mode = newWidth < mid1 ? "1x1" : (newWidth >= mid2 ? "1x3" : "1x2");
+                        MatusConfig.backgroundWidgets.media.sizeMode = mode;
+                    }
+
+                    MiscWidgets.MediaWidget {
+                        sizeMode: MatusConfig.backgroundWidgets.media.sizeMode
+                    }
+                }
+            }
+
+            // Custom image widget (dragable, end4 port)
+            Loader {
+                id: customImageWidget
+
+                active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.customImage.enabled
+
+                sourceComponent: BackgroundWidgetWrapper {
+                    initialX: MatusConfig.backgroundWidgets.customImage.x
+                    initialY: MatusConfig.backgroundWidgets.customImage.y
+                    resizable: true
+
+                    onPositionCommitted: (newX, newY) => {
+                        MatusConfig.backgroundWidgets.customImage.x = newX;
+                        MatusConfig.backgroundWidgets.customImage.y = newY;
+                        MatusLogger.log("BgW", "Custom image position committed: " + newX + ", " + newY);
+                    }
+
+                    onWidthResized: newWidth => {
+                        MatusConfig.backgroundWidgets.customImage.size = Math.max(80, Math.round(newWidth));
+                    }
+
+                    MiscWidgets.CustomImageWidget {}
+                }
+            }
+
+            // Sticker widget (dragable, end4 port)
+            Loader {
+                id: stickerWidget
+
+                active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.sticker.enabled
+
+                sourceComponent: BackgroundWidgetWrapper {
+                    initialX: MatusConfig.backgroundWidgets.sticker.x
+                    initialY: MatusConfig.backgroundWidgets.sticker.y
+                    resizable: true
+
+                    onPositionCommitted: (newX, newY) => {
+                        MatusConfig.backgroundWidgets.sticker.x = newX;
+                        MatusConfig.backgroundWidgets.sticker.y = newY;
+                        MatusLogger.log("BgW", "Sticker position committed: " + newX + ", " + newY);
+                    }
+
+                    onWidthResized: newWidth => {
+                        MatusConfig.backgroundWidgets.sticker.size = Math.max(60, Math.round(newWidth));
+                    }
+
+                    MiscWidgets.StickerWidget {}
+                }
+            }
+
+            // Image converter widget (dragable, end4 port)
+            Loader {
+                id: imageConverterWidget
+
+                active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.imageConverter.enabled
+
+                sourceComponent: BackgroundWidgetWrapper {
+                    initialX: MatusConfig.backgroundWidgets.imageConverter.x
+                    initialY: MatusConfig.backgroundWidgets.imageConverter.y
+
+                    onPositionCommitted: (newX, newY) => {
+                        MatusConfig.backgroundWidgets.imageConverter.x = newX;
+                        MatusConfig.backgroundWidgets.imageConverter.y = newY;
+                        MatusLogger.log("BgW", "Image converter position committed: " + newX + ", " + newY);
+                    }
+
+                    MiscWidgets.ImageConverterWidget {}
                 }
             }
         }

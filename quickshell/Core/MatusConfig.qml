@@ -476,6 +476,87 @@ Item {
                         property string accentColor: "primary"
                     }
                 }
+
+                property JsonObject customText: JsonObject {
+                    property bool enabled: false
+                    property real x: 64
+                    property real y: 200
+                    property string content: ""
+                    property int fontSize: 32
+                    property string alignment: "center"
+                    property string color: ""
+                }
+
+                property JsonObject calendar: JsonObject {
+                    property bool enabled: false
+                    property real x: 0
+                    property real y: 0
+                    property string sizeMode: "2x2"
+                }
+
+                property JsonObject todo: JsonObject {
+                    property bool enabled: false
+                    property real x: 0
+                    property real y: 0
+                }
+
+                property JsonObject notes: JsonObject {
+                    property bool enabled: false
+                    property real x: 0
+                    property real y: 0
+                }
+
+                property JsonObject timers: JsonObject {
+                    property bool enabled: false
+                    property real x: 0
+                    property real y: 0
+                    property bool vertical: false
+                }
+
+                property JsonObject resources: JsonObject {
+                    property bool enabled: false
+                    property real x: 0
+                    property real y: 0
+                    property bool vertical: false
+                }
+
+                property JsonObject usercard: JsonObject {
+                    property bool enabled: false
+                    property real x: 0
+                    property real y: 0
+                    property string sizeMode: "2x2"
+                }
+
+                property JsonObject media: JsonObject {
+                    property bool enabled: false
+                    property real x: 0
+                    property real y: 0
+                    property string sizeMode: "1x3"
+                }
+
+                property JsonObject customImage: JsonObject {
+                    property bool enabled: false
+                    property real x: 0
+                    property real y: 0
+                    property string path: ""
+                    property int size: 200
+                    property string shape: "Cookie4Sided"
+                }
+
+                property JsonObject sticker: JsonObject {
+                    property bool enabled: false
+                    property real x: 0
+                    property real y: 0
+                    property string path: ""
+                    property int size: 200
+                    property int outlineWidth: 8
+                }
+
+                property JsonObject imageConverter: JsonObject {
+                    property bool enabled: false
+                    property real x: 0
+                    property real y: 0
+                }
             }
 
             property JsonObject services: JsonObject {

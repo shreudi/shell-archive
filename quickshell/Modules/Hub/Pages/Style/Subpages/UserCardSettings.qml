@@ -1,0 +1,95 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Layouts
+import qs.Core
+import qs.Services
+import qs.Components.Buttons
+import qs.Components.Rows
+import qs.Modules.Hub.Components
+
+// User profile card settings — enable toggle and card size selector. Inline
+// section of BackgroundWidgetsSettings (not a sub-page).
+Column {
+    id: root
+
+    // --- Models ---
+
+    readonly property var sizeModel: [
+        {
+            "text": "1×1",
+            "value": "1x1"
+        },
+        {
+            "text": "1×2",
+            "value": "1x2"
+        },
+        {
+            "text": "2×2",
+            "value": "2x2"
+        },
+        {
+            "text": "2×3",
+            "value": "2x3"
+        }
+    ]
+
+    // --- Index helpers ---
+
+    function sizeIndex() {
+        var s = MatusConfig.backgroundWidgets.usercard.sizeMode;
+        for (let i = 0; i < sizeModel.length; i++) {
+            if (sizeModel[i].value === s)
+                return i;
+        }
+        return 2;
+    }
+
+    // --- Bindings ---
+
+    Layout.fillWidth: true
+    spacing: Math.round(2 * Theming.spacingMultiplier)
+
+    // --- Rows ---
+
+    HubSectionHeader {
+        first: false
+        text: "User Card"
+    }
+
+    MatusToggleRow {
+        first: true
+        last: !MatusConfig.backgroundWidgets.usercard.enabled
+        iconName: "account_circle"
+        title: "User card"
+        subtitle: "Avatar, greeting and session shortcuts"
+        active: MatusConfig.backgroundWidgets.usercard.enabled
+        checked: MatusConfig.backgroundWidgets.usercard.enabled
+        onToggled: {
+            MatusConfig.backgroundWidgets.usercard.enabled = !MatusConfig.backgroundWidgets.usercard.enabled;
+            MatusLogger.log("Set", "Usercard enabled: " + MatusConfig.backgroundWidgets.usercard.enabled);
+        }
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.usercard.enabled
+        first: false
+        last: true
+        interactive: false
+        iconName: "dashboard"
+        title: "Card size"
+        subtitle: "Avatar tile, greeting, profile or stats layout"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.sizeModel
+                currentIndex: root.sizeIndex()
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.usercard.sizeMode = root.sizeModel[index].value;
+                    MatusLogger.log("Set", "Usercard size: " + root.sizeModel[index].value);
+                }
+            }
+        ]
+    }
+}
