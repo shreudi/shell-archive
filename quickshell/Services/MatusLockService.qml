@@ -281,6 +281,7 @@ Item {
         }
         onCompleted: function (result) {
             root.isAuthenticating = false;
+            root.buffer = "";
             if (result === PamResult.Success) {
                 root.unlock();
             } else {
@@ -289,8 +290,10 @@ Item {
             }
         }
         onMessageChanged: {
-            if (messageIsError && message !== "")
+            if (messageIsError && message !== "") {
+                root.buffer = "";
                 root.isError = true;
+            }
         }
     }
 
