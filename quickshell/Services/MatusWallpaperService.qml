@@ -67,9 +67,9 @@ Item {
     readonly property string cacheDir: cacheBase + "/matushell"
     readonly property string thumbDir: cacheDir + "/wallthumbs"
 
-    // Square decode request for thumbnail views: half the daemon's 400px max-dim
+    // Square decode request for thumbnail views: matches the daemon's 400px max-dim
     // wallthumb cache
-    readonly property int thumbDecodeSize: 225
+    readonly property int thumbDecodeSize: 400
 
     // --- Local State ---
 

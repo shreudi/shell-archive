@@ -264,10 +264,10 @@ HubPageBase {
                                 required property url fileUrl
                                 required property string fileName
                                 required property int index
-
-                                // Hover overlay gate — source colors only exist for the
-                                // applied wallpaper, so swatches show on it exclusively.
+                                property bool thumbFailed: false
                                 readonly property bool isCurrent: MatusWallpaperService.isCurrentWallpaper(fileUrl)
+
+                                onFileUrlChanged: thumbFailed = false
 
                                 width: GridView.view.cellWidth - Theming.spacingMd
                                 height: GridView.view.cellHeight - Theming.spacingMd
@@ -305,7 +305,7 @@ HubPageBase {
                                             id: thumbImage
 
                                             anchors.fill: parent
-                                            source: MatusWallpaperService.thumbUrl(wpDelegate.fileUrl)
+                                            source: wpDelegate.thumbFailed ? wpDelegate.fileUrl : MatusWallpaperService.thumbUrl(wpDelegate.fileUrl)
                                             fillMode: Image.PreserveAspectCrop
                                             asynchronous: true
                                             // Hide until decoded so a recycled card never flashes the
@@ -313,8 +313,8 @@ HubPageBase {
                                             visible: status === Image.Ready
                                             sourceSize.width: MatusWallpaperService.thumbDecodeSize
                                             sourceSize.height: MatusWallpaperService.thumbDecodeSize
-                                            onStatusChanged: if (status === Image.Error) {
-                                                source = wpDelegate.fileUrl;
+                                            onStatusChanged: if (status === Image.Error && !wpDelegate.thumbFailed) {
+                                                wpDelegate.thumbFailed = true;
                                                 MatusWallpaperService.ensureThumb(wpDelegate.fileUrl);
                                             }
                                         }

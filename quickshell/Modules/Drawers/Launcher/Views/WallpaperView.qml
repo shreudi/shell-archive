@@ -229,10 +229,12 @@ Item {
             required property url fileUrl
             required property string fileName
             required property int index
-
+            property bool thumbFailed: false
             readonly property bool isCurrent: ListView.isCurrentItem
             readonly property real centerNorm: (wpCard.x - carousel.contentX + wpCard.width / 2 - carousel.width / 2) / root.focusFalloff
             readonly property int indexOffset: wpCard.index - carousel.currentIndex
+
+            onFileUrlChanged: thumbFailed = false
 
             width: wpCard.indexOffset === 0 ? root.cardWidthMax : Math.abs(wpCard.indexOffset) === 1 ? root.midWidth : root.pillWidth
             height: root.cardHeight
@@ -267,7 +269,7 @@ Item {
                         x: -root.parallaxPad - parallaxNorm * root.parallaxPad
                         width: root.cardWidthMax + 2 * root.parallaxPad
                         height: parent.height
-                        source: MatusWallpaperService.thumbUrl(wpCard.fileUrl)
+                        source: wpCard.thumbFailed ? wpCard.fileUrl : MatusWallpaperService.thumbUrl(wpCard.fileUrl)
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
                         // Hide until decoded so a recycled card never flashes the previous
@@ -275,8 +277,8 @@ Item {
                         visible: status === Image.Ready
                         sourceSize.width: MatusWallpaperService.thumbDecodeSize
                         sourceSize.height: MatusWallpaperService.thumbDecodeSize
-                        onStatusChanged: if (status === Image.Error) {
-                            source = wpCard.fileUrl;
+                        onStatusChanged: if (status === Image.Error && !wpCard.thumbFailed) {
+                            wpCard.thumbFailed = true;
                             MatusWallpaperService.ensureThumb(wpCard.fileUrl);
                         }
                     }
