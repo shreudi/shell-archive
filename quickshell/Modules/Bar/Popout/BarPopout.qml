@@ -17,7 +17,7 @@ Item {
         Centered
     }
 
-    property int positionMode: BarPopout.PositionMode.Sectioned
+    property int positionMode: BarPopout.PositionMode.Anchored
     property Item anchorWidget: null
     property var bar: MatusOverlays.barContent
     property string toggleWidgetId: ""

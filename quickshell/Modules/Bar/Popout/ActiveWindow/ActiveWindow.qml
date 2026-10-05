@@ -140,7 +140,6 @@ Item {
     BarPopout {
         id: overlay
 
-        positionMode: BarPopout.PositionMode.Anchored
         bar: root.bar
         toggleWidgetId: "activeWindow"
         popupWidth: root.popupWidth

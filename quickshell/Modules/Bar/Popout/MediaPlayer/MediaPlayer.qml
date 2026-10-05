@@ -59,6 +59,7 @@ Item {
         id: overlay
 
         bar: root.bar
+        toggleWidgetId: "mediaPlayer"
         popupWidth: root.popupWidth
         popupHeight: root.popupHeight
         contentHeight: contentInner.implicitHeight + root.contentPadding * 2
