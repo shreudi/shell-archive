@@ -135,7 +135,7 @@ Item {
                 property string floatStyle: "isolated"
                 property string islandStyle: "pill"
                 property string connectedShape: "waterdrop"
-                property int connectedFrameThickness: 2
+                property int connectedFrameThickness: 10
                 property string autoHide: "off"
                 property bool shadow: false
                 property int shadowStrength: 85
