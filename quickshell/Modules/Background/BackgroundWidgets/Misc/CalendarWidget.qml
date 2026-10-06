@@ -1,56 +1,89 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
+import Quickshell
+import Quickshell.Widgets
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Month calendar widget, end4 CalendarWidget port. Size variants snap by
-// width (1x1 day tile, 1x2 week strip, 2x2 month grid, 2x3 hero + grid);
-// height variants come from the Hub size selector. Parent persists sizeMode.
-// Raw geometry preserved — bgwidgets don't use design tokens.
+// Material 3 Expressive Month & Week Calendar desktop widget:
+// - Ambient blurred wallpaper backdrop + specular glass glare
+// - 1x1: Tear-off desk calendar tile with primary header pill and display day number
+// - 1x2: Compact horizontal week glance with today highlight capsule and week number
+// - 2x2: Full interactive month grid with month navigation, "Today" reset chip, and recessed matrix
+// - 2x3: Split hero deck with left hero date showcase and right interactive month grid with controls
 Item {
     id: root
 
     // --- Public API ---
     property string sizeMode: "2x2"
 
-    readonly property real cardSpacing: 12
-    readonly property real singleWidth: 132
-    readonly property real cardHeight: 120
+    // --- Date & Calendar State ---
+    property int monthShift: 0
+
+    readonly property string wallpaperSource: MatusWallpaperService.enabled && MatusWallpaperService.currentPath !== "" ? "file://" + MatusWallpaperService.cleanPath(MatusWallpaperService.currentPath) : ""
+    readonly property var today: clock.date
+    readonly property bool isCurrentMonthViewing: root.monthShift === 0
+
+    property var viewingDate: {
+        var d = new Date(root.today.getFullYear(), root.today.getMonth() + root.monthShift, 1);
+        return d;
+    }
+    property var weeks: root.getMonthMatrix(root.viewingDate)
+
+    // --- Layout & Dimension Tokens ---
+    readonly property real cardSpacing: Math.round(12 * Theming.spacingMultiplier)
+    readonly property real singleWidth: Math.round(132 * Theming.paddingMultiplier)
+    readonly property real cardHeight: Math.round(128 * Theming.paddingMultiplier)
+    readonly property real doubleCardHeight: Math.round(root.cardHeight * 2 + root.cardSpacing)
+    readonly property real cornerRadius: Math.round(26 * Theming.paddingMultiplier)
 
     readonly property real snapWidth1: root.singleWidth
     readonly property real snapWidth2: root.singleWidth * 2 + root.cardSpacing
     readonly property real snapWidth3: root.singleWidth * 3 + root.cardSpacing * 2
 
-    property int monthShift: 0
-    readonly property var today: new Date()
-
-    property var viewingDate: {
-        let d = new Date();
-        d.setDate(1);
-        d.setMonth(d.getMonth() + root.monthShift);
-        return d;
-    }
-    property var weeks: root.getMonthMatrix(root.viewingDate)
-
-    // --- Layout & Geometry ---
-
-    property real widgetWidth: {
+    // --- Geometry & Dimensions ---
+    readonly property real targetWidth: {
         switch (root.sizeMode) {
         case "1x1":
             return root.snapWidth1;
-        case "2x3":
-            return root.snapWidth3;
-        default:
+        case "1x2":
+        case "2x2":
             return root.snapWidth2;
+        case "2x3":
+        default:
+            return root.snapWidth3;
+        }
+    }
+    readonly property real targetHeight: {
+        switch (root.sizeMode) {
+        case "1x1":
+        case "1x2":
+            return root.cardHeight;
+        case "2x2":
+        case "2x3":
+        default:
+            return root.doubleCardHeight;
         }
     }
 
-    // --- Functions ---
+    property real widgetWidth: targetWidth
+    property real widgetHeight: targetHeight
 
+    readonly property int currentWeekNumber: {
+        var d = new Date(Date.UTC(root.today.getFullYear(), root.today.getMonth(), root.today.getDate()));
+        var dayNum = d.getUTCDay() || 7;
+        d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+        var yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+        return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+    }
+
+    // --- Helper Functions ---
     function modeForWidth(value) {
         var mid1 = (root.snapWidth1 + root.snapWidth2) / 2;
         var mid2 = (root.snapWidth2 + root.snapWidth3) / 2;
@@ -70,12 +103,13 @@ Item {
         const daysInPrevMonth = new Date(year, month, 0).getDate();
 
         let cells = [];
-        for (let i = 0; i < startOffset; i++)
+        for (let i = 0; i < startOffset; i++) {
             cells.push({
                 day: daysInPrevMonth - startOffset + i + 1,
                 currentMonth: false,
                 isToday: false
             });
+        }
 
         for (let d = 1; d <= daysInMonth; d++) {
             const isToday = root.monthShift === 0 && d === root.today.getDate() && month === root.today.getMonth() && year === root.today.getFullYear();
@@ -87,48 +121,122 @@ Item {
         }
 
         let nextDay = 1;
-        while (cells.length < 42)
+        while (cells.length < 42) {
             cells.push({
                 day: nextDay++,
                 currentMonth: false,
                 isToday: false
             });
+        }
 
         let weeks = [];
-        for (let i = 0; i < cells.length; i += 7)
+        for (let i = 0; i < cells.length; i += 7) {
             weeks.push(cells.slice(i, i + 7));
+        }
         return weeks;
     }
 
     function getCurrentWeek() {
-        const matrix = root.getMonthMatrix(root.viewingDate);
+        const matrix = root.getMonthMatrix(root.today);
         for (let w = 0; w < matrix.length; w++) {
             if (matrix[w].some(c => c.isToday))
                 return matrix[w];
         }
-        return matrix[0];
+        return matrix[0] || [];
     }
 
-    implicitWidth: card.implicitWidth
-    implicitHeight: card.implicitHeight
+    implicitWidth: widgetWidth
+    implicitHeight: widgetHeight
     width: implicitWidth
     height: implicitHeight
 
     Behavior on widgetWidth {
-        MatusAnim {
-            type: MatusAnim.StandardSmall
+        NumberAnimation {
+            duration: MatusMotion.durationDefaultSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveDefaultSpatial
         }
     }
 
-    // Card body
-    Rectangle {
-        id: card
+    Behavior on widgetHeight {
+        NumberAnimation {
+            duration: MatusMotion.durationDefaultSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveDefaultSpatial
+        }
+    }
 
-        implicitWidth: root.widgetWidth
-        implicitHeight: root.sizeMode === "1x1" ? root.cardHeight : (root.sizeMode === "2x3" ? root.cardHeight * 2 + root.cardSpacing : root.cardHeight * 2 + root.cardSpacing)
-        radius: 30
-        color: Theming.primaryContainer
+    SystemClock {
+        id: clock
 
+        precision: SystemClock.Minutes
+    }
+
+    // Main Card Frame: Surface + Ambient Wallpaper Backdrop + Glass Glare
+    ClippingRectangle {
+        id: cardContainer
+
+        anchors.fill: parent
+        radius: root.cornerRadius
+        color: Theming.surfaceContainer
+
+        // Ambient blurred wallpaper image source (sampled by MultiEffect)
+        Image {
+            id: bgSource
+
+            anchors.fill: parent
+            source: root.wallpaperSource
+            sourceSize: Qt.size(480, 240)
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            cache: false
+            visible: false
+        }
+
+        // MultiEffect GPU ambient blur layer
+        MultiEffect {
+            anchors.fill: parent
+            source: bgSource
+            blurEnabled: true
+            blur: 1.0
+            saturation: 0.25
+            brightness: -0.20
+            visible: root.wallpaperSource !== ""
+            opacity: 0.65
+        }
+
+        // Dark ambient surface tint
+        Rectangle {
+            anchors.fill: parent
+            color: Theming.withAlpha(Theming.surfaceContainer, root.wallpaperSource !== "" ? 0.70 : 0.95)
+            radius: root.cornerRadius
+        }
+
+        // Glass glare specular gradient overlay
+        Rectangle {
+            anchors.fill: parent
+            radius: root.cornerRadius
+            border.width: 1
+            border.color: Theming.withAlpha(Theming.primary, 0.18)
+            gradient: Gradient {
+                orientation: Gradient.Vertical
+
+                GradientStop {
+                    position: 0.0
+                    color: Theming.withAlpha("#ffffff", 0.14)
+                }
+                GradientStop {
+                    position: 0.4
+                    color: Theming.withAlpha("#ffffff", 0.02)
+                }
+                GradientStop {
+                    position: 1.0
+                    color: Theming.withAlpha("#000000", 0.35)
+                }
+            }
+        }
+
+        // Dynamic content loader adapting to current sizeMode
         Loader {
             anchors.fill: parent
             sourceComponent: {
@@ -141,245 +249,318 @@ Item {
                 return twoByTwoContent;
             }
         }
+    }
 
-        // 1x1 day tile
-        Component {
-            id: oneByOneContent
+    // =========================================================================
+    // 1x1 Desk Calendar Tear-Off Tile Mode
+    // =========================================================================
+    Component {
+        id: oneByOneContent
 
-            Rectangle {
+        Item {
+            anchors.fill: parent
+
+            ColumnLayout {
                 anchors.fill: parent
-                radius: 30
-                color: "transparent"
+                spacing: 0
 
-                ColumnLayout {
-                    anchors.fill: parent
-                    spacing: 0
+                // Top primary header strip
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: Math.round(44 * Theming.paddingMultiplier)
+                    color: Theming.primary
+                    topLeftRadius: root.cornerRadius
+                    topRightRadius: root.cornerRadius
 
-                    Rectangle {
-                        Layout.fillWidth: true
-                        implicitHeight: parent.height * 0.35
-                        color: Theming.primary
-                        topLeftRadius: 30
-                        topRightRadius: 30
-
-                        RowLayout {
-                            anchors.centerIn: parent
-                            spacing: 4
-
-                            MatusText {
-                                text: root.today.toLocaleDateString(Qt.locale(), "MMM").toUpperCase()
-                                size: Theming.fontSizeNormal
-                                weight: MatusText.Weight.Bold
-                                color: Theming.primaryOn
-                            }
-
-                            MatusText {
-                                text: root.today.toLocaleDateString(Qt.locale(), "ddd").toUpperCase()
-                                size: Theming.fontSizeNormal
-                                weight: MatusText.Weight.Bold
-                                color: Theming.primaryOn
-                                opacity: 0.7
-                            }
-                        }
-                    }
-
-                    Item {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
+                    RowLayout {
+                        anchors.centerIn: parent
+                        spacing: Math.round(4 * Theming.spacingMultiplier)
 
                         MatusText {
-                            anchors.centerIn: parent
-                            text: root.today.getDate()
-                            size: 60
+                            text: root.today.toLocaleDateString(Qt.locale(), "MMM").toUpperCase()
+                            size: Theming.fontSizeSmall
                             weight: MatusText.Weight.Bold
-                            color: Theming.primaryContainerOn
+                            color: Theming.primaryOn
+                        }
+
+                        MatusText {
+                            text: "•"
+                            size: Theming.fontSizeSmall
+                            weight: MatusText.Weight.Bold
+                            color: Theming.withAlpha(Theming.primaryOn, 0.60)
+                        }
+
+                        MatusText {
+                            text: root.today.toLocaleDateString(Qt.locale(), "ddd").toUpperCase()
+                            size: Theming.fontSizeSmall
+                            weight: MatusText.Weight.Bold
+                            color: Theming.primaryOn
+                        }
+                    }
+                }
+
+                // Date body display
+                Item {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+
+                    ColumnLayout {
+                        anchors.centerIn: parent
+                        spacing: 0
+
+                        MatusText {
+                            Layout.alignment: Qt.AlignHCenter
+                            text: String(root.today.getDate())
+                            size: Math.round(52 * Theming.fontMultiplier)
+                            weight: MatusText.Weight.Bold
+                            color: Theming.surfaceOn
+                        }
+
+                        MatusText {
+                            Layout.alignment: Qt.AlignHCenter
+                            text: String(root.today.getFullYear())
+                            size: Theming.fontSizeTiny
+                            weight: MatusText.Weight.Medium
+                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                         }
                     }
                 }
             }
-        }
 
-        // 1x2 week strip
-        Component {
-            id: oneByTwoContent
-
-            ColumnLayout {
+            MouseArea {
                 anchors.fill: parent
-                anchors.margins: 14
-                spacing: 8
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: MatusOverlays.toggleHub()
+                onDoubleClicked: root.monthShift = 0
+            }
+        }
+    }
 
+    // =========================================================================
+    // 1x2 Horizontal Week Strip Glance Mode
+    // =========================================================================
+    Component {
+        id: oneByTwoContent
+
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: Math.round(12 * Theming.paddingMultiplier)
+            spacing: Math.round(8 * Theming.spacingMultiplier)
+
+            // Top Header Row
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Math.round(6 * Theming.spacingMultiplier)
+
+                // Month & Year Capsule Chip
                 Rectangle {
-                    Layout.leftMargin: 3
-                    implicitHeight: 28
-                    implicitWidth: monthText.implicitWidth + 20
-                    radius: 999
-                    color: Theming.primary
+                    implicitHeight: Math.round(26 * Theming.paddingMultiplier)
+                    implicitWidth: monthRow.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
+                    radius: height / 2
+                    color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.85)
 
-                    MatusText {
-                        id: monthText
+                    RowLayout {
+                        id: monthRow
 
                         anchors.centerIn: parent
-                        text: root.today.toLocaleDateString(Qt.locale(), "MMMM yyyy")
-                        size: Theming.fontSizeSmall
-                        weight: MatusText.Weight.Bold
-                        color: Theming.primaryOn
-                    }
-                }
+                        spacing: Math.round(6 * Theming.spacingMultiplier)
 
-                Grid {
-                    columns: 7
-                    rowSpacing: 4
-                    columnSpacing: 0
-                    Layout.fillWidth: true
-                    Layout.topMargin: 4
-
-                    Repeater {
-                        model: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
-
-                        delegate: Item {
-                            implicitWidth: (card.implicitWidth - 28) / 7
-                            implicitHeight: 20
-
-                            MatusText {
-                                anchors.centerIn: parent
-                                text: modelData
-                                size: Theming.fontSizeSmaller
-                                weight: MatusText.Weight.Bold
-                                color: Theming.primaryContainerOn
-                                opacity: 0.5
-                            }
+                        MatusIcon {
+                            font.pixelSize: Math.round(14 * Theming.fontMultiplier)
+                            text: "calendar_month"
+                            color: Theming.primary
                         }
-                    }
 
-                    Repeater {
-                        model: root.getCurrentWeek()
-
-                        delegate: Item {
-                            required property var modelData
-
-                            implicitWidth: (card.implicitWidth - 28) / 7
-                            implicitHeight: 28
-
-                            Rectangle {
-                                anchors.centerIn: parent
-                                width: 28
-                                height: 28
-                                radius: 14
-                                color: modelData.isToday ? Theming.primary : "transparent"
-
-                                MatusText {
-                                    anchors.centerIn: parent
-                                    text: modelData.day
-                                    size: Theming.fontSizeSmaller
-                                    weight: modelData.isToday ? MatusText.Weight.Bold : MatusText.Weight.Regular
-                                    color: modelData.isToday ? Theming.primaryOn : Theming.primaryContainerOn
-                                    opacity: modelData.currentMonth ? 1.0 : 0.3
-                                }
-                            }
+                        MatusText {
+                            text: root.today.toLocaleDateString(Qt.locale(), "MMMM yyyy")
+                            size: Theming.fontSizeSmall
+                            weight: MatusText.Weight.Bold
+                            color: Theming.surfaceOn
                         }
                     }
                 }
 
                 Item {
-                    Layout.fillHeight: true
+                    Layout.fillWidth: true
+                }
+
+                // Week Number Tag
+                Rectangle {
+                    implicitHeight: Math.round(22 * Theming.paddingMultiplier)
+                    implicitWidth: weekText.implicitWidth + Math.round(10 * Theming.paddingMultiplier)
+                    radius: height / 2
+                    color: Theming.withAlpha(Theming.primary, 0.15)
+
+                    MatusText {
+                        id: weekText
+
+                        anchors.centerIn: parent
+                        text: "Week " + root.currentWeekNumber
+                        size: Theming.fontSizeTiny
+                        weight: MatusText.Weight.DemiBold
+                        color: Theming.primary
+                    }
+                }
+            }
+
+            // Inset Recessed Week Strip Card
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                radius: Math.round(14 * Theming.radiusMultiplier)
+                color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.70)
+                border.width: 1
+                border.color: Theming.withAlpha(Theming.surfaceOn, 0.08)
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: Math.round(8 * Theming.paddingMultiplier)
+                    spacing: Math.round(2 * Theming.spacingMultiplier)
+
+                    // Weekday initials row
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 0
+
+                        Repeater {
+                            model: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
+
+                            delegate: Item {
+                                Layout.fillWidth: true
+                                Layout.preferredWidth: Math.round(24 * Theming.paddingMultiplier)
+                                implicitHeight: Math.round(16 * Theming.paddingMultiplier)
+
+                                MatusText {
+                                    anchors.centerIn: parent
+                                    text: modelData
+                                    size: Theming.fontSizeSmaller
+                                    weight: MatusText.Weight.Bold
+                                    color: Theming.primary
+                                }
+                            }
+                        }
+                    }
+
+                    // Day capsules row
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        spacing: 0
+
+                        Repeater {
+                            model: root.getCurrentWeek()
+
+                            delegate: Item {
+                                required property var modelData
+
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+
+                                CalendarDayCell {
+                                    anchors.centerIn: parent
+                                    cellSize: Math.round(30 * Theming.paddingMultiplier)
+                                    day: parent.modelData.day
+                                    currentMonth: parent.modelData.currentMonth
+                                    isToday: parent.modelData.isToday
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
+    }
 
-        // 2x2 month grid
-        Component {
-            id: twoByTwoContent
+    // =========================================================================
+    // 2x2 Full Month Grid Deck Mode
+    // =========================================================================
+    Component {
+        id: twoByTwoContent
 
-            ColumnLayout {
-                anchors.fill: parent
-                anchors.margins: 16
-                spacing: 4
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: Math.round(14 * Theming.paddingMultiplier)
+            spacing: Math.round(8 * Theming.spacingMultiplier)
 
-                RowLayout {
+            // Top Navigation Header Row
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Math.round(6 * Theming.spacingMultiplier)
+
+                MatusText {
+                    text: root.viewingDate.toLocaleDateString(Qt.locale(), "MMMM yyyy")
+                    size: Theming.fontSizeLarge
+                    weight: MatusText.Weight.Bold
+                    color: Theming.surfaceOn
+                    elide: Text.ElideRight
+                }
+
+                Item {
                     Layout.fillWidth: true
-                    spacing: 4
+                }
 
-                    MatusText {
+                // Quick Today Reset Chip (visible only when shifted)
+                CalendarTodayChip {
+                    visible: !root.isCurrentMonthViewing
+                    onClicked: root.monthShift = 0
+                }
+
+                // Navigation chevrons
+                CalendarNavButton {
+                    iconName: "chevron_left"
+                    onClicked: root.monthShift--
+                }
+
+                CalendarNavButton {
+                    iconName: "chevron_right"
+                    onClicked: root.monthShift++
+                }
+            }
+
+            // Inset Recessed Month Grid Card
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                radius: Math.round(18 * Theming.radiusMultiplier)
+                color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.70)
+                border.width: 1
+                border.color: Theming.withAlpha(Theming.surfaceOn, 0.08)
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: Math.round(10 * Theming.paddingMultiplier)
+                    spacing: Math.round(4 * Theming.spacingMultiplier)
+
+                    // Weekday initials row
+                    RowLayout {
                         Layout.fillWidth: true
-                        size: Theming.fontSizeNormal
-                        weight: MatusText.Weight.Medium
-                        color: Theming.primaryContainerOn
-                        text: root.viewingDate.toLocaleDateString(Qt.locale(), "MMMM yyyy")
-                    }
+                        spacing: 0
 
-                    Rectangle {
-                        implicitWidth: 26
-                        implicitHeight: 26
-                        radius: 13
-                        color: "transparent"
-                        border.width: 1
-                        border.color: Theming.primary
+                        Repeater {
+                            model: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
 
-                        MatusIcon {
-                            anchors.centerIn: parent
-                            text: "chevron_left"
-                            font.pixelSize: Theming.fontSizeNormal
-                            color: Theming.primaryContainerOn
-                        }
+                            delegate: Item {
+                                Layout.fillWidth: true
+                                Layout.preferredWidth: Math.round(28 * Theming.paddingMultiplier)
+                                implicitHeight: Math.round(20 * Theming.paddingMultiplier)
 
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.monthShift--
+                                MatusText {
+                                    anchors.centerIn: parent
+                                    text: modelData
+                                    size: Theming.fontSizeSmaller
+                                    weight: MatusText.Weight.Bold
+                                    color: Theming.primary
+                                }
+                            }
                         }
                     }
 
-                    Rectangle {
-                        implicitWidth: 26
-                        implicitHeight: 26
-                        radius: 13
-                        color: "transparent"
-                        border.width: 1
-                        border.color: Theming.primary
-
-                        MatusIcon {
-                            anchors.centerIn: parent
-                            text: "chevron_right"
-                            font.pixelSize: Theming.fontSizeNormal
-                            color: Theming.primaryContainerOn
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.monthShift++
-                        }
-                    }
-                }
-
-                RowLayout {
-                    Layout.alignment: Qt.AlignHCenter
-                    spacing: 4
-
-                    Repeater {
-                        model: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
-
-                        delegate: MatusText {
-                            Layout.preferredWidth: 28
-                            horizontalAlignment: Text.AlignHCenter
-                            size: Theming.fontSizeSmaller
-                            weight: MatusText.Weight.Bold
-                            color: Theming.primaryContainerOn
-                            opacity: 0.6
-                            text: modelData
-                        }
-                    }
-                }
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    color: Theming.withAlpha(Theming.surface, 0.2)
-                    radius: 22
-
+                    // 6-Week Day Matrix
                     ColumnLayout {
-                        anchors.centerIn: parent
-                        spacing: -3
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        spacing: 0
 
                         Repeater {
                             model: root.weeks
@@ -387,140 +568,25 @@ Item {
                             delegate: RowLayout {
                                 required property var modelData
 
-                                spacing: 4
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                spacing: 0
 
                                 Repeater {
                                     model: parent.modelData
 
-                                    delegate: DayCell {
+                                    delegate: Item {
                                         required property var modelData
 
-                                        day: modelData.day
-                                        currentMonth: modelData.currentMonth
-                                        isToday: modelData.isToday
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
+                                        Layout.fillWidth: true
+                                        Layout.fillHeight: true
 
-        // 2x3 hero + grid
-        Component {
-            id: twoByThreeContent
-
-            RowLayout {
-                anchors.fill: parent
-                anchors.margins: 16
-                spacing: 16
-
-                ColumnLayout {
-                    Layout.preferredWidth: 110
-                    Layout.fillHeight: true
-                    spacing: 2
-
-                    Item {
-                        implicitWidth: 44
-                        implicitHeight: 44
-
-                        MaterialShape {
-                            anchors.fill: parent
-                            shapeString: "Gem"
-                            color: Theming.primary
-                        }
-
-                        MatusIcon {
-                            anchors.centerIn: parent
-                            text: "calendar_month"
-                            font.pixelSize: 22
-                            fill: 1
-                            color: Theming.primaryOn
-                        }
-                    }
-
-                    Item {
-                        Layout.fillHeight: true
-                    }
-
-                    MatusText {
-                        text: root.today.toLocaleDateString(Qt.locale(), "MMMM").toUpperCase()
-                        size: Theming.fontSizeNormal
-                        weight: MatusText.Weight.Bold
-                        color: Theming.primaryContainerOn
-                        opacity: 0.6
-                    }
-
-                    MatusText {
-                        text: root.today.toLocaleDateString(Qt.locale(), "dddd")
-                        size: Theming.fontSizeLarger
-                        weight: MatusText.Weight.DemiBold
-                        color: Theming.primaryContainerOn
-                        opacity: 0.8
-                    }
-
-                    MatusText {
-                        text: root.today.getDate()
-                        size: 66
-                        weight: MatusText.Weight.Bold
-                        color: Theming.primary
-                    }
-                }
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    color: Theming.withAlpha(Theming.surface, 0.2)
-                    radius: 22
-
-                    ColumnLayout {
-                        anchors.fill: parent
-                        anchors.margins: 10
-                        spacing: 4
-
-                        RowLayout {
-                            Layout.alignment: Qt.AlignHCenter
-                            Layout.topMargin: 10
-                            spacing: 4
-
-                            Repeater {
-                                model: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
-
-                                delegate: MatusText {
-                                    Layout.preferredWidth: 24
-                                    horizontalAlignment: Text.AlignHCenter
-                                    size: Theming.fontSizeSmaller
-                                    weight: MatusText.Weight.Bold
-                                    color: Theming.primaryContainerOn
-                                    opacity: 0.6
-                                    text: modelData
-                                }
-                            }
-                        }
-
-                        ColumnLayout {
-                            Layout.fillHeight: true
-                            Layout.alignment: Qt.AlignHCenter
-                            spacing: -3
-
-                            Repeater {
-                                model: root.getMonthMatrix(root.today)
-
-                                delegate: RowLayout {
-                                    required property var modelData
-
-                                    spacing: 4
-
-                                    Repeater {
-                                        model: parent.modelData
-
-                                        delegate: DayCell {
-                                            required property var modelData
-
-                                            day: modelData.day
-                                            currentMonth: modelData.currentMonth
-                                            isToday: modelData.currentMonth && modelData.day === root.today.getDate()
+                                        CalendarDayCell {
+                                            anchors.centerIn: parent
+                                            cellSize: Math.round(28 * Theming.paddingMultiplier)
+                                            day: parent.modelData.day
+                                            currentMonth: parent.modelData.currentMonth
+                                            isToday: parent.modelData.isToday
                                         }
                                     }
                                 }
@@ -532,24 +598,339 @@ Item {
         }
     }
 
-    // Day cell shared by the week strip and month grids
-    component DayCell: Rectangle {
+    // =========================================================================
+    // 2x3 Hero Split Calendar Deck Mode
+    // =========================================================================
+    Component {
+        id: twoByThreeContent
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.margins: Math.round(14 * Theming.paddingMultiplier)
+            spacing: Math.round(12 * Theming.spacingMultiplier)
+
+            // Left Hero Date Pane
+            ColumnLayout {
+                Layout.preferredWidth: Math.round(112 * Theming.paddingMultiplier)
+                Layout.fillHeight: true
+                spacing: Math.round(2 * Theming.spacingMultiplier)
+
+                // Material 3 Shape Icon Badge
+                Item {
+                    implicitWidth: Math.round(44 * Theming.paddingMultiplier)
+                    implicitHeight: Math.round(44 * Theming.paddingMultiplier)
+
+                    MaterialShape {
+                        anchors.fill: parent
+                        shapeString: "Cookie4"
+                        color: Theming.primary
+                    }
+
+                    MatusIcon {
+                        anchors.centerIn: parent
+                        text: "calendar_month"
+                        font.pixelSize: Math.round(22 * Theming.paddingMultiplier)
+                        fill: 1
+                        color: Theming.primaryOn
+                    }
+                }
+
+                Item {
+                    Layout.fillHeight: true
+                }
+
+                // Month Name
+                MatusText {
+                    text: root.today.toLocaleDateString(Qt.locale(), "MMMM").toUpperCase()
+                    size: Theming.fontSizeNormal
+                    weight: MatusText.Weight.Bold
+                    color: Theming.primary
+                    elide: Text.ElideRight
+                }
+
+                // Weekday Name
+                MatusText {
+                    text: root.today.toLocaleDateString(Qt.locale(), "dddd")
+                    size: Theming.fontSizeLarge
+                    weight: MatusText.Weight.DemiBold
+                    color: Theming.surfaceOn
+                    elide: Text.ElideRight
+                }
+
+                // Massive Day Number
+                MatusText {
+                    text: String(root.today.getDate())
+                    size: Math.round(64 * Theming.fontMultiplier)
+                    weight: MatusText.Weight.Bold
+                    color: Theming.primary
+                }
+
+                // Year & Week Pill Tag
+                Rectangle {
+                    implicitHeight: Math.round(20 * Theming.paddingMultiplier)
+                    implicitWidth: yearWeekText.implicitWidth + Math.round(10 * Theming.paddingMultiplier)
+                    radius: height / 2
+                    color: Theming.withAlpha(Theming.surfaceOn, 0.08)
+
+                    MatusText {
+                        id: yearWeekText
+
+                        anchors.centerIn: parent
+                        text: root.today.getFullYear() + " • W" + root.currentWeekNumber
+                        size: Theming.fontSizeTiny
+                        weight: MatusText.Weight.Medium
+                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    }
+                }
+            }
+
+            // Right Inset Interactive Month Grid Card
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                radius: Math.round(18 * Theming.radiusMultiplier)
+                color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.70)
+                border.width: 1
+                border.color: Theming.withAlpha(Theming.surfaceOn, 0.08)
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: Math.round(10 * Theming.paddingMultiplier)
+                    spacing: Math.round(4 * Theming.spacingMultiplier)
+
+                    // Month Navigation Header Row
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: Math.round(6 * Theming.spacingMultiplier)
+
+                        MatusText {
+                            text: root.viewingDate.toLocaleDateString(Qt.locale(), "MMMM yyyy")
+                            size: Theming.fontSizeNormal
+                            weight: MatusText.Weight.Bold
+                            color: Theming.surfaceOn
+                            elide: Text.ElideRight
+                        }
+
+                        Item {
+                            Layout.fillWidth: true
+                        }
+
+                        // Quick Today Reset Chip
+                        CalendarTodayChip {
+                            visible: !root.isCurrentMonthViewing
+                            onClicked: root.monthShift = 0
+                        }
+
+                        // Navigation chevrons
+                        CalendarNavButton {
+                            iconName: "chevron_left"
+                            onClicked: root.monthShift--
+                        }
+
+                        CalendarNavButton {
+                            iconName: "chevron_right"
+                            onClicked: root.monthShift++
+                        }
+                    }
+
+                    // Weekday initials row
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 0
+
+                        Repeater {
+                            model: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
+
+                            delegate: Item {
+                                Layout.fillWidth: true
+                                Layout.preferredWidth: Math.round(28 * Theming.paddingMultiplier)
+                                implicitHeight: Math.round(20 * Theming.paddingMultiplier)
+
+                                MatusText {
+                                    anchors.centerIn: parent
+                                    text: modelData
+                                    size: Theming.fontSizeSmaller
+                                    weight: MatusText.Weight.Bold
+                                    color: Theming.primary
+                                }
+                            }
+                        }
+                    }
+
+                    // 6-Week Day Matrix
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        spacing: 0
+
+                        Repeater {
+                            model: root.weeks
+
+                            delegate: RowLayout {
+                                required property var modelData
+
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                spacing: 0
+
+                                Repeater {
+                                    model: parent.modelData
+
+                                    delegate: Item {
+                                        required property var modelData
+
+                                        Layout.fillWidth: true
+                                        Layout.fillHeight: true
+
+                                        CalendarDayCell {
+                                            anchors.centerIn: parent
+                                            cellSize: Math.round(28 * Theming.paddingMultiplier)
+                                            day: parent.modelData.day
+                                            currentMonth: parent.modelData.currentMonth
+                                            isToday: parent.modelData.isToday
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // =============================================================================
+    // Reusable Child Components
+    // =============================================================================
+
+    // Circular navigation chevron button
+    component CalendarNavButton: Rectangle {
+        id: navBtn
+
+        property string iconName: ""
+
+        signal clicked
+
+        implicitWidth: Math.round(26 * Theming.paddingMultiplier)
+        implicitHeight: Math.round(26 * Theming.paddingMultiplier)
+        radius: height / 2
+        color: navMouseArea.containsPress ? Theming.withAlpha(Theming.surfaceOn, 0.22) : (navMouseArea.containsMouse ? Theming.withAlpha(Theming.surfaceOn, 0.14) : Theming.withAlpha(Theming.surfaceContainerHighest, 0.85))
+        border.width: 1
+        border.color: Theming.withAlpha(Theming.primary, 0.15)
+
+        Behavior on color {
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
+
+        MatusIcon {
+            anchors.centerIn: parent
+            text: navBtn.iconName
+            font.pixelSize: Math.round(14 * Theming.fontMultiplier)
+            color: Theming.surfaceOn
+        }
+
+        MouseArea {
+            id: navMouseArea
+
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: navBtn.clicked()
+        }
+    }
+
+    // Jump-to-Today return chip
+    component CalendarTodayChip: Rectangle {
+        id: todayChip
+
+        signal clicked
+
+        implicitHeight: Math.round(24 * Theming.paddingMultiplier)
+        implicitWidth: todayRow.implicitWidth + Math.round(12 * Theming.paddingMultiplier)
+        radius: height / 2
+        color: todayMouseArea.containsPress ? Theming.mix(Theming.primary, Theming.primaryOn, 0.75) : (todayMouseArea.containsMouse ? Theming.withAlpha(Theming.primary, 0.90) : Theming.primary)
+
+        Behavior on color {
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
+
+        RowLayout {
+            id: todayRow
+
+            anchors.centerIn: parent
+            spacing: Math.round(4 * Theming.spacingMultiplier)
+
+            MatusIcon {
+                font.pixelSize: Math.round(12 * Theming.fontMultiplier)
+                text: "today"
+                color: Theming.primaryOn
+            }
+
+            MatusText {
+                text: "Today"
+                size: Theming.fontSizeTiny
+                weight: MatusText.Weight.Bold
+                color: Theming.primaryOn
+            }
+        }
+
+        MouseArea {
+            id: todayMouseArea
+
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: todayChip.clicked()
+        }
+    }
+
+    // Single Day Cell Delegate
+    component CalendarDayCell: Rectangle {
+        id: dayCell
+
         property int day: 0
         property bool currentMonth: true
         property bool isToday: false
+        property real cellSize: Math.round(28 * Theming.paddingMultiplier)
 
-        implicitWidth: 28
-        implicitHeight: 28
-        radius: 14
-        color: isToday ? Theming.primary : "transparent"
+        implicitWidth: cellSize
+        implicitHeight: cellSize
+        radius: height / 2
+        color: {
+            if (dayCell.isToday)
+                return Theming.primary;
+            if (cellMouseArea.containsPress)
+                return Theming.withAlpha(Theming.surfaceOn, 0.20);
+            if (cellMouseArea.containsMouse)
+                return Theming.withAlpha(Theming.surfaceOn, 0.12);
+            return "transparent";
+        }
+
+        Behavior on color {
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
 
         MatusText {
             anchors.centerIn: parent
-            text: parent.day
+            text: String(dayCell.day)
             size: Theming.fontSizeSmaller
-            weight: parent.isToday ? MatusText.Weight.Bold : MatusText.Weight.Regular
-            color: parent.isToday ? Theming.primaryOn : Theming.primaryContainerOn
-            opacity: parent.currentMonth ? 1.0 : 0.3
+            weight: dayCell.isToday ? MatusText.Weight.Bold : (dayCell.currentMonth ? MatusText.Weight.DemiBold : MatusText.Weight.Regular)
+            color: dayCell.isToday ? Theming.primaryOn : Theming.surfaceOn
+            opacity: dayCell.currentMonth ? 1.0 : 0.35
+        }
+
+        MouseArea {
+            id: cellMouseArea
+
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
         }
     }
 }
