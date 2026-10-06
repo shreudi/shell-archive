@@ -50,7 +50,7 @@ Desktop / Wallpaper
   │    └─ Inactive Button Base (MatusButton.qml default)
   │
   ├─ 4. Elevated Chips & Badges (Theming.surfaceContainerHighest) — Tone 22
-  │    ├─ Placed Widget & Badge Chips (BarWidgetPicker placed chips, WallpaperPicker floating badge pills)
+  │    ├─ Placed Widget & Badge Chips (BarSectionLayout / AvailableWidgetFlow placed chips, WallpaperPicker floating badge pills)
   │    └─ StyleHome preview cards
   │
   ├─ 5. Expressive Sliders & Progress Track (Material 3 Expressive + Caelestia)
@@ -85,7 +85,7 @@ Elements nested inside a `surfaceContainer` section (Tone 12) drop to `Theming.s
 - **Hover States:** Elevate to `surfaceContainerHighest` (Tone 22) on mouse hover or touch press.
 
 ### Tier 4: Elevated Chips & Badges (`Theming.surfaceContainerHighest`)
-Draggable/floating chips (`BarWidgetPicker.qml` placed chips, `WallpaperPicker.qml` badge pills) sit at Tone 22.
+Draggable/floating chips (`AvailableWidgetFlow.qml` placed chips, `WallpaperPicker.qml` badge pills) sit at Tone 22.
 
 ### Tier 5: Sliders & Expressive Accents (`Theming.secondaryContainer`)
 Sliders (`MatusSlider`, `MatusWaveSlider`) use `Theming.primary` for the active track/playhead and `Theming.secondaryContainer` for the inactive track, matching Material 3 Expressive slider specs and Caelestia's `StyledSlider.qml`.

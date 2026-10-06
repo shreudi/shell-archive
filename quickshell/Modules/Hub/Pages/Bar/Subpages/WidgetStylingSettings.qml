@@ -298,7 +298,7 @@ HubPageBase {
     MatusConnectedRow {
         visible: !MatusConfig.bar.unifyGroupColors
         first: false
-        last: false
+        last: true
         interactive: false
         iconName: "align_horizontal_right"
         title: "Right section group color"

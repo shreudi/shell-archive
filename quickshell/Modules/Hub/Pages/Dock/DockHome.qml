@@ -45,6 +45,7 @@ HubPageBase {
     }
 
     HubSectionHeader {
+        visible: MatusConfig.dock.enabled
         first: false
         text: "Dock Style"
     }
@@ -158,6 +159,7 @@ HubPageBase {
     }
 
     HubSectionHeader {
+        visible: MatusConfig.dock.enabled
         first: false
         text: "Dock Features"
     }

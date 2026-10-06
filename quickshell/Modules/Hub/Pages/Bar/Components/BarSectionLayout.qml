@@ -91,11 +91,12 @@ MatusConnectedRect {
                 weight: MatusText.Weight.Medium
             }
 
-            Rectangle {
-                implicitWidth: 5
-                implicitHeight: 5
-                radius: 5 / 2
+            MatusText {
+                text: "•"
+                size: Theming.fontSizeSmall
                 color: Theming.surfaceOn
+                weight: MatusText.Weight.Medium
+                Layout.alignment: Qt.AlignVCenter
             }
 
             MatusText {
@@ -112,7 +113,7 @@ MatusConnectedRect {
             MatusIconButton {
                 iconName: root.dropdownOpen ? "close" : "add"
                 buttonSize: Math.round(32 * Theming.paddingMultiplier)
-                iconSize: Math.round(16 * Theming.paddingMultiplier)
+                iconSize: Theming.iconSizeSm
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: root.toggleDropdown()
             }
@@ -216,7 +217,7 @@ MatusConnectedRect {
                             opacity: enabled ? 1 : 0.2
                             iconName: "keyboard_arrow_up"
                             buttonSize: Math.round(28 * Theming.paddingMultiplier)
-                            iconSize: Math.round(18 * Theming.paddingMultiplier)
+                            iconSize: Theming.iconSize
                             Layout.alignment: Qt.AlignVCenter
                             onClicked: root.moveUp(rowCard.index)
                         }
@@ -227,7 +228,7 @@ MatusConnectedRect {
                             opacity: enabled ? 1 : 0.2
                             iconName: "keyboard_arrow_down"
                             buttonSize: Math.round(28 * Theming.paddingMultiplier)
-                            iconSize: Math.round(18 * Theming.paddingMultiplier)
+                            iconSize: Theming.iconSize
                             Layout.alignment: Qt.AlignVCenter
                             onClicked: root.moveDown(rowCard.index)
                         }
@@ -285,7 +286,7 @@ MatusConnectedRect {
                             visible: rowCard.hasSubPage
                             iconName: "settings"
                             buttonSize: Math.round(28 * Theming.paddingMultiplier)
-                            iconSize: Math.round(18 * Theming.paddingMultiplier)
+                            iconSize: Theming.iconSize
                             Layout.alignment: Qt.AlignVCenter
                             onClicked: {
                                 if (root.hubState && rowCard.widgetInfo.subPageIdx >= 0)
@@ -301,7 +302,7 @@ MatusConnectedRect {
                             customIcon: Theming.error
                             customRipple: Theming.withAlpha(Theming.error, 0.25)
                             buttonSize: Math.round(28 * Theming.paddingMultiplier)
-                            iconSize: Math.round(18 * Theming.paddingMultiplier)
+                            iconSize: Theming.iconSize
                             Layout.alignment: Qt.AlignVCenter
                             onClicked: rowCard.remove()
                         }

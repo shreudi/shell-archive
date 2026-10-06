@@ -65,7 +65,7 @@ The Status Bar renders its interactive widgets, hover hitboxes, and layout secti
 5. **Popout Decoupling & Floating Override (`BarPopout.qml`):**
    - Popouts are automatically forced to floating mode (`BarPopout.isConnected` evaluates to `false`), preventing connected popout cards from attempting to fuse into non-continuous concave island bodies.
    - `sideMargin` adds `Theming.barPadding` clearance so floating cards and their drop shadows never sit flush on or clip into the frame ring edges.
-   - Hub settings (`BarSettings.qml`) lock the popout mode selector to `Float` and display an explanatory subtitle.
+   - Hub settings (`BarLookSettings.qml`) lock the popout mode selector to `Float` and display an explanatory subtitle.
 
 ### 1.3 Island Mode (`bar.mode = "island"`)
 
