@@ -549,6 +549,7 @@ Item {
                     property real x: 0
                     property real y: 0
                     property string sizeMode: "1x3"
+                    property string backgroundMode: "art"
                 }
 
                 property JsonObject customImage: JsonObject {

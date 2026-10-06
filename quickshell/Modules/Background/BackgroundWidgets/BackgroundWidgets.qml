@@ -530,6 +530,7 @@ Variants {
 
                     MiscWidgets.MediaWidget {
                         sizeMode: MatusConfig.backgroundWidgets.media.sizeMode
+                        backgroundMode: MatusConfig.backgroundWidgets.media.backgroundMode || "art"
                     }
                 }
             }

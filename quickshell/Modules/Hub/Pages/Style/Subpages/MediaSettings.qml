@@ -38,6 +38,19 @@ Column {
         }
     ]
 
+    readonly property var backgroundModel: [
+        {
+            "text": "Album Art",
+            "icon": "image",
+            "value": "art"
+        },
+        {
+            "text": "Wallpaper",
+            "icon": "wallpaper",
+            "value": "wallpaper"
+        }
+    ]
+
     // --- Index helpers ---
 
     function sizeIndex() {
@@ -47,6 +60,15 @@ Column {
                 return i;
         }
         return 3;
+    }
+
+    function backgroundIndex() {
+        var mode = MatusConfig.backgroundWidgets.media.backgroundMode || "art";
+        for (let i = 0; i < backgroundModel.length; i++) {
+            if (backgroundModel[i].value === mode)
+                return i;
+        }
+        return 0;
     }
 
     // --- Bindings ---
@@ -78,7 +100,7 @@ Column {
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.media.enabled
         first: false
-        last: true
+        last: false
         interactive: false
         iconName: "dashboard"
         title: "Card size"
@@ -92,6 +114,28 @@ Column {
                 onSelected: function (index) {
                     MatusConfig.backgroundWidgets.media.sizeMode = root.sizeModel[index].value;
                     MatusLogger.log("Set", "Media size: " + root.sizeModel[index].value);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.media.enabled
+        first: false
+        last: true
+        interactive: false
+        iconName: "wallpaper"
+        title: "Background"
+        subtitle: "Blur album art thumbnail or desktop wallpaper"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.backgroundModel
+                currentIndex: root.backgroundIndex()
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.media.backgroundMode = root.backgroundModel[index].value;
+                    MatusLogger.log("Set", "Media background: " + root.backgroundModel[index].value);
                 }
             }
         ]

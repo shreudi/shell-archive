@@ -3,107 +3,155 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
-import Qt5Compat.GraphicalEffects
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Widgets
 import qs.Core
 import qs.Services
 import qs.Components.Animations
+import qs.Components.Buttons
 import qs.Components.Visual
 
-// User profile card widget, end4 UserCardWidget port: avatar tile, greeting
-// card, blurred-wallpaper profile card and banner stats card. Size variants
-// snap by width; tall variants come from the Hub size selector. Raw geometry
-// preserved — bgwidgets don't use design tokens.
+// Material 3 Expressive User Profile desktop widget: avatar tile, time-of-day greeting,
+// wallpaper hero profile card, and segmented uptime stats deck across 1x1, 1x2, 2x2, and 2x3 size modes.
 Item {
     id: root
 
     // --- Public API ---
     property string sizeMode: "2x2"
 
-    readonly property real cardSpacing: 12
-    readonly property real singleWidth: 132
-    readonly property real cardHeight: 120
+    // --- Media & User State ---
+    readonly property string username: MatusSystemService.username || "User"
+    readonly property string hostname: MatusSystemService.hostname || ""
+    readonly property string avatarSource: MatusFaceService.faceUrl
+    readonly property string wallpaperSource: MatusWallpaperService.enabled && MatusWallpaperService.currentPath !== "" ? "file://" + MatusWallpaperService.cleanPath(MatusWallpaperService.currentPath) : ""
 
-    readonly property real snapWidth1: root.singleWidth
-    readonly property real snapWidth2: root.singleWidth * 2 + root.cardSpacing
-    readonly property real snapWidth4: root.singleWidth * 3 + root.cardSpacing * 2
-
-    // --- Local State ---
-    readonly property string username: MatusSystemService.username
+    // --- Time of Day & Weather State ---
+    readonly property string greetingIcon: {
+        const h = clock.date.getHours();
+        if (h >= 5 && h < 12)
+            return "wb_sunny";
+        if (h >= 12 && h < 18)
+            return "wb_twilight";
+        return "nights_stay";
+    }
     readonly property string greetingText: {
         const h = clock.date.getHours();
-        if (h < 12)
+        if (h >= 5 && h < 12)
             return "Good Morning";
-        if (h < 18)
+        if (h >= 12 && h < 18)
             return "Good Afternoon";
         return "Good Evening";
     }
-    readonly property string todayString: "Today • " + clock.date.toLocaleDateString(Qt.locale(), "dddd d MMM")
-    readonly property string userDisplay: root.username
+    readonly property string todayString: "Today • " + clock.date.toLocaleDateString(Qt.locale(), "dddd, d MMM")
     readonly property var quip: {
         const desc = (MatusWeatherService.description || "").toLowerCase();
         if (desc.includes("rain"))
             return {
-                text: "• raining, grab a coffee",
-                icon: "coffee"
+                "text": "Raining, grab a warm drink",
+                "icon": "coffee"
             };
-        if (desc.includes("clear"))
+        if (desc.includes("clear") || desc.includes("sun"))
             return {
-                text: "• good day to touch grass",
-                icon: "eco"
+                "text": "Clear skies, good day to touch grass",
+                "icon": "eco"
             };
         if (desc.includes("cloud"))
             return {
-                text: "• a bit cloudy today",
-                icon: "cloud"
+                "text": "A bit cloudy outside today",
+                "icon": "cloud"
             };
         if (desc.includes("snow"))
             return {
-                text: "• snowing",
-                icon: "ac_unit"
+                "text": "Snowing outside, stay cozy",
+                "icon": "ac_unit"
+            };
+        if (desc.includes("thunder") || desc.includes("storm"))
+            return {
+                "text": "Thunderstorm outside",
+                "icon": "thunderstorm"
             };
         return {
-            text: "• " + (MatusWeatherService.description || ""),
-            icon: "thermostat"
+            "text": MatusWeatherService.description ? MatusWeatherService.description : "Have a productive day",
+            "icon": MatusWeatherService.icon ? MatusWeatherService.icon : "sparkles"
         };
     }
 
-    // Uptime split derived from boot time, recomputed on the minute clock
+    // --- Uptime Split Tokens ---
     readonly property int uptimeMinutesTotal: Math.max(0, Math.floor((clock.date.getTime() - MatusSystemService.bootTimeMs) / 60000))
     readonly property int uptimeDays: Math.floor(root.uptimeMinutesTotal / 1440)
     readonly property int uptimeHours: Math.floor((root.uptimeMinutesTotal % 1440) / 60)
     readonly property int uptimeMinutes: root.uptimeMinutesTotal % 60
+    readonly property string compactUptime: {
+        if (root.uptimeDays > 0)
+            return root.uptimeDays + "d " + root.uptimeHours + "h";
+        if (root.uptimeHours > 0)
+            return root.uptimeHours + "h " + root.uptimeMinutes + "m";
+        return root.uptimeMinutes + "m";
+    }
 
-    // --- Layout & Geometry ---
+    // --- Layout & Dimension Tokens ---
+    readonly property real cardSpacing: Math.round(12 * Theming.spacingMultiplier)
+    readonly property real singleWidth: Math.round(132 * Theming.paddingMultiplier)
+    readonly property real cardHeight: Math.round(128 * Theming.paddingMultiplier)
+    readonly property real doubleCardHeight: Math.round(root.cardHeight * 2 + root.cardSpacing)
+    readonly property real cornerRadius: Math.round(26 * Theming.paddingMultiplier)
 
-    property real widgetWidth: {
+    readonly property real snapWidth1: root.singleWidth
+    readonly property real snapWidth2: root.singleWidth * 2 + root.cardSpacing
+    readonly property real snapWidth3: root.singleWidth * 3 + root.cardSpacing * 2
+
+    // --- Geometry & Dimensions ---
+    readonly property real targetWidth: {
         switch (root.sizeMode) {
         case "1x1":
             return root.snapWidth1;
         case "1x2":
+        case "2x2":
             return root.snapWidth2;
         case "2x3":
-            return root.snapWidth4;
         default:
-            return root.snapWidth2;
+            return root.snapWidth3;
+        }
+    }
+    readonly property real targetHeight: {
+        switch (root.sizeMode) {
+        case "1x1":
+        case "1x2":
+            return root.cardHeight;
+        case "2x2":
+        case "2x3":
+        default:
+            return root.doubleCardHeight;
         }
     }
 
-    // --- Functions ---
+    property real widgetWidth: targetWidth
+    property real widgetHeight: targetHeight
 
+    // --- JavaScript Functions ---
     function lockNow() {
         Hyprland.dispatch("hl.dsp.global('matushell:lock')");
     }
 
-    implicitWidth: card.implicitWidth
-    implicitHeight: card.implicitHeight
+    implicitWidth: widgetWidth
+    implicitHeight: widgetHeight
     width: implicitWidth
     height: implicitHeight
 
     Behavior on widgetWidth {
-        MatusAnim {
-            type: MatusAnim.StandardSmall
+        NumberAnimation {
+            duration: MatusMotion.durationDefaultSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveDefaultSpatial
+        }
+    }
+
+    Behavior on widgetHeight {
+        NumberAnimation {
+            duration: MatusMotion.durationDefaultSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveDefaultSpatial
         }
     }
 
@@ -113,592 +161,956 @@ Item {
         precision: SystemClock.Minutes
     }
 
-    // Card body
-    Rectangle {
-        id: card
-
-        implicitWidth: root.widgetWidth
-        implicitHeight: (root.sizeMode === "2x3" || root.sizeMode === "2x2") ? 252 : root.cardHeight
-        radius: 30
-        color: "transparent"
-        clip: true
-
-        Loader {
-            anchors.fill: parent
-            sourceComponent: {
-                if (root.sizeMode === "1x1")
-                    return oneByOneContent;
-                if (root.sizeMode === "1x2")
-                    return oneByTwoContent;
-                if (root.sizeMode === "2x3")
-                    return twoByThreeContent;
-                return twoByTwoContent;
-            }
+    // Dynamic content loader adapting to current sizeMode
+    Loader {
+        anchors.fill: parent
+        sourceComponent: {
+            if (root.sizeMode === "1x1")
+                return oneByOneContent;
+            if (root.sizeMode === "1x2")
+                return oneByTwoContent;
+            if (root.sizeMode === "2x3")
+                return twoByThreeContent;
+            return twoByTwoContent;
         }
+    }
 
-        // 1x1 avatar tile
-        Component {
-            id: oneByOneContent
+    // =========================================================================
+    // 1x1 Compact Avatar Tile Mode
+    // =========================================================================
+    Component {
+        id: oneByOneContent
 
+        ClippingRectangle {
+            anchors.fill: parent
+            radius: root.cornerRadius
+            color: Theming.surfaceContainer
+
+            // Full-bleed avatar thumbnail
             MatusMaskedImage {
                 anchors.fill: parent
-                radius: 30
-                color: Theming.surface
-                source: MatusFaceService.faceUrl
+                radius: root.cornerRadius
+                color: Theming.surfaceContainerHigh
+                source: root.avatarSource
                 sourceSize: Qt.size(264, 264)
-                cache: false
                 fallbackIcon: "person"
-                fallbackIconColor: Theming.surfaceOn
+                fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.4)
+                fallbackIconSize: Math.round(root.cardHeight * 0.40)
             }
-        }
 
-        // 1x2 greeting card
-        Component {
-            id: oneByTwoContent
-
+            // Glass glare specular gradient overlay
             Rectangle {
                 anchors.fill: parent
-                radius: 30
-                color: Theming.primaryContainer
+                radius: root.cornerRadius
+                border.width: 1
+                border.color: Theming.withAlpha(Theming.primary, 0.18)
+                gradient: Gradient {
+                    orientation: Gradient.Vertical
 
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.margins: 10
-                    spacing: 12
+                    GradientStop {
+                        position: 0.0
+                        color: Theming.withAlpha("#ffffff", 0.16)
+                    }
+                    GradientStop {
+                        position: 0.4
+                        color: Theming.withAlpha("#ffffff", 0.02)
+                    }
+                    GradientStop {
+                        position: 1.0
+                        color: Theming.withAlpha("#000000", 0.35)
+                    }
+                }
+            }
 
-                    MatusMaskedImage {
-                        Layout.preferredWidth: parent.height
-                        Layout.preferredHeight: parent.height
-                        radius: 24
-                        color: Theming.surface
-                        source: MatusFaceService.faceUrl
-                        sourceSize: Qt.size(200, 200)
-                        cache: false
-                        fallbackIcon: "person"
-                        fallbackIconColor: Theming.surfaceOn
+            MouseArea {
+                id: tileMouseArea
+
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: MatusOverlays.toggleHub()
+                onDoubleClicked: root.lockNow()
+            }
+        }
+    }
+
+    // =========================================================================
+    // 1x2 Horizontal Greeting & Status Card Mode
+    // =========================================================================
+    Component {
+        id: oneByTwoContent
+
+        ClippingRectangle {
+            anchors.fill: parent
+            radius: root.cornerRadius
+            color: Theming.surfaceContainer
+
+            // Ambient blurred wallpaper image source
+            Image {
+                id: bgSource1x2
+
+                anchors.fill: parent
+                source: root.wallpaperSource
+                sourceSize: Qt.size(480, 240)
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                cache: false
+                visible: false
+            }
+
+            // MultiEffect GPU ambient blur layer
+            MultiEffect {
+                anchors.fill: parent
+                source: bgSource1x2
+                blurEnabled: true
+                blur: 1.0
+                saturation: 0.25
+                brightness: -0.20
+                visible: root.wallpaperSource !== ""
+                opacity: 0.65
+            }
+
+            // Dark ambient surface tint
+            Rectangle {
+                anchors.fill: parent
+                color: Theming.withAlpha(Theming.surfaceContainer, root.wallpaperSource !== "" ? 0.70 : 0.95)
+                radius: root.cornerRadius
+            }
+
+            // Glass glare specular gradient overlay
+            Rectangle {
+                anchors.fill: parent
+                radius: root.cornerRadius
+                border.width: 1
+                border.color: Theming.withAlpha(Theming.primary, 0.18)
+                gradient: Gradient {
+                    orientation: Gradient.Vertical
+
+                    GradientStop {
+                        position: 0.0
+                        color: Theming.withAlpha("#ffffff", 0.14)
+                    }
+                    GradientStop {
+                        position: 0.4
+                        color: Theming.withAlpha("#ffffff", 0.02)
+                    }
+                    GradientStop {
+                        position: 1.0
+                        color: Theming.withAlpha("#000000", 0.35)
+                    }
+                }
+            }
+
+            // Card content layout
+            RowLayout {
+                anchors.fill: parent
+                anchors.margins: Math.round(12 * Theming.paddingMultiplier)
+                spacing: Math.round(12 * Theming.spacingMultiplier)
+
+                // Avatar Squircle Thumbnail
+                MatusMaskedImage {
+                    Layout.preferredWidth: Math.round(88 * Theming.paddingMultiplier)
+                    Layout.preferredHeight: Math.round(88 * Theming.paddingMultiplier)
+                    Layout.alignment: Qt.AlignVCenter
+                    radius: Math.round(18 * Theming.paddingMultiplier)
+                    color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.8)
+                    source: root.avatarSource
+                    sourceSize: Qt.size(200, 200)
+                    fallbackIcon: "person"
+                    fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.4)
+                    fallbackIconSize: Math.round(34 * Theming.paddingMultiplier)
+                }
+
+                // Greeting & Metadata Column
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    spacing: Math.round(2 * Theming.spacingMultiplier)
+
+                    // Time of day badge row
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: Math.round(4 * Theming.spacingMultiplier)
+
+                        MatusIcon {
+                            font.pixelSize: Math.round(14 * Theming.fontMultiplier)
+                            text: root.greetingIcon
+                            color: Theming.primary
+                        }
+
+                        MatusText {
+                            text: root.greetingText
+                            size: Theming.fontSizeTiny
+                            weight: MatusText.Weight.DemiBold
+                            color: Theming.primary
+                        }
                     }
 
-                    ColumnLayout {
+                    // Username header
+                    MatusText {
                         Layout.fillWidth: true
+                        text: "Hi, " + root.username + "!"
+                        size: Theming.fontSizeLarge
+                        weight: MatusText.Weight.Bold
+                        color: Theming.surfaceOn
+                        elide: Text.ElideRight
+                    }
+
+                    // Localized date subtitle
+                    MatusText {
+                        Layout.fillWidth: true
+                        text: root.todayString
+                        size: Theming.fontSizeSmall
+                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                        elide: Text.ElideRight
+                    }
+
+                    Item {
                         Layout.fillHeight: true
-                        spacing: 2
+                    }
+
+                    // Bottom session shortcuts row
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: Math.round(6 * Theming.spacingMultiplier)
+
+                        // Compact uptime chip
+                        Rectangle {
+                            Layout.maximumWidth: Math.round(100 * Theming.paddingMultiplier)
+                            implicitHeight: Math.round(24 * Theming.paddingMultiplier)
+                            implicitWidth: uptimeRow.implicitWidth + Math.round(10 * Theming.paddingMultiplier)
+                            radius: height / 2
+                            color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.75)
+
+                            RowLayout {
+                                id: uptimeRow
+
+                                anchors.centerIn: parent
+                                spacing: Math.round(4 * Theming.spacingMultiplier)
+
+                                MatusIcon {
+                                    font.pixelSize: Math.round(12 * Theming.fontMultiplier)
+                                    text: "schedule"
+                                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                                }
+
+                                MatusText {
+                                    text: "Up " + root.compactUptime
+                                    size: Theming.fontSizeTiny
+                                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                                }
+                            }
+                        }
 
                         Item {
-                            Layout.fillHeight: true
+                            Layout.fillWidth: true
                         }
 
-                        MatusText {
-                            Layout.fillWidth: true
-                            text: "Hi, " + root.username + "!"
-                            size: Theming.fontSizeNormal
-                            weight: MatusText.Weight.Bold
-                            color: Theming.primaryContainerOn
-                            elide: Text.ElideRight
-                        }
-
-                        MatusText {
-                            Layout.fillWidth: true
-                            text: root.greetingText
-                            size: Theming.fontSizeSmall
-                            color: Theming.primaryContainerOn
-                            opacity: 0.8
-                            elide: Text.ElideRight
-                        }
-
-                        MatusText {
-                            Layout.fillWidth: true
-                            text: root.todayString
-                            size: Theming.fontSizeSmaller
-                            color: Theming.primaryContainerOn
-                            opacity: 0.6
-                            elide: Text.ElideRight
+                        // Mini Lock button
+                        UserCircleButton {
+                            iconName: "lock"
+                            buttonSize: Math.round(28 * Theming.paddingMultiplier)
+                            iconSize: Math.round(14 * Theming.paddingMultiplier)
+                            onClicked: root.lockNow()
                         }
                     }
                 }
             }
         }
+    }
 
-        // 2x2 profile card over blurred wallpaper
-        Component {
-            id: twoByTwoContent
+    // =========================================================================
+    // 2x2 Square Hero Card Mode
+    // =========================================================================
+    Component {
+        id: twoByTwoContent
 
-            Item {
-                id: outerRect
+        ClippingRectangle {
+            anchors.fill: parent
+            radius: root.cornerRadius
+            color: Theming.surfaceContainer
 
-                implicitWidth: root.snapWidth2
-                implicitHeight: 252
+            // Ambient blurred wallpaper backdrop
+            Image {
+                id: bgSource2x2
 
-                Image {
-                    id: cardBg
+                anchors.fill: parent
+                source: root.wallpaperSource
+                sourceSize: Qt.size(512, 512)
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                cache: false
+                visible: false
+            }
 
-                    anchors.fill: parent
-                    source: MatusWallpaperService.enabled && MatusWallpaperService.currentPath !== "" ? "file://" + MatusWallpaperService.cleanPath(MatusWallpaperService.currentPath) : ""
-                    visible: source != ""
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    cache: false
-                    sourceSize: Qt.size(552, 504)
-                    layer.enabled: true
+            // MultiEffect GPU ambient blur layer
+            MultiEffect {
+                anchors.fill: parent
+                source: bgSource2x2
+                blurEnabled: true
+                blur: 1.0
+                saturation: 0.25
+                brightness: -0.22
+                visible: root.wallpaperSource !== ""
+                opacity: 0.70
+            }
 
-                    layer.effect: MultiEffect {
-                        autoPaddingEnabled: false
-                        blurEnabled: true
-                        blur: 1
-                        blurMax: 48
-                        blurMultiplier: 1
-                        maskEnabled: true
-                        maskSource: cardBgMask
-                        maskThresholdMin: 0.5
+            // Dark ambient surface tint
+            Rectangle {
+                anchors.fill: parent
+                color: Theming.withAlpha(Theming.surfaceContainer, root.wallpaperSource !== "" ? 0.70 : 0.95)
+                radius: root.cornerRadius
+            }
+
+            // Glass glare specular gradient overlay
+            Rectangle {
+                anchors.fill: parent
+                radius: root.cornerRadius
+                border.width: 1
+                border.color: Theming.withAlpha(Theming.primary, 0.18)
+                gradient: Gradient {
+                    orientation: Gradient.Vertical
+
+                    GradientStop {
+                        position: 0.0
+                        color: Theming.withAlpha("#ffffff", 0.14)
+                    }
+                    GradientStop {
+                        position: 0.4
+                        color: Theming.withAlpha("#ffffff", 0.02)
+                    }
+                    GradientStop {
+                        position: 1.0
+                        color: Theming.withAlpha("#000000", 0.35)
                     }
                 }
+            }
 
-                // Rounded-corner mask: layer textures escape ancestor clip, so
-                // the blur cuts its own silhouette here
+            // Main Card Content Column
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: Math.round(12 * Theming.paddingMultiplier)
+                spacing: Math.round(8 * Theming.spacingMultiplier)
+
+                // Top Hero Wallpaper Banner (96px)
                 Item {
-                    id: cardBgMask
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: Math.round(92 * Theming.paddingMultiplier)
 
-                    anchors.fill: cardBg
-                    visible: false
-                    layer.enabled: true
-
-                    Rectangle {
+                    // Clipped Wallpaper Banner Image
+                    ClippingRectangle {
                         anchors.fill: parent
-                        radius: 30
-                        color: "white"
-                    }
-                }
+                        radius: Math.round(16 * Theming.paddingMultiplier)
+                        color: Theming.surfaceContainerHigh
 
-                Rectangle {
-                    anchors.fill: parent
-                    radius: 30
-                    color: Theming.withAlpha(Theming.surface, 0.25)
-                }
-
-                Rectangle {
-                    id: contentBox
-
-                    x: 18
-                    y: 32 + 18 + 30
-                    width: 240
-                    color: Theming.primaryContainer
-                    radius: 20
-                    implicitHeight: contentColumn.implicitHeight + 30
-
-                    ColumnLayout {
-                        id: contentColumn
-
-                        anchors.top: parent.top
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.margins: 16
-                        Layout.topMargin: 36
-                        spacing: 10
-
-                        Item {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 32
+                        Image {
+                            anchors.fill: parent
+                            source: root.wallpaperSource
+                            sourceSize: Qt.size(512, 256)
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                            cache: false
+                            visible: root.wallpaperSource !== ""
                         }
 
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 6
+                        // Gradient fade-down scrim
+                        Rectangle {
+                            anchors.fill: parent
+                            gradient: Gradient {
+                                orientation: Gradient.Vertical
 
-                            MatusIcon {
-                                Layout.alignment: Qt.AlignTop
-                                Layout.topMargin: 2
-                                font.pixelSize: Theming.fontSizeNormal
-                                text: root.quip.icon
-                                color: Theming.primaryContainerOn
-                                opacity: 0.85
+                                GradientStop {
+                                    position: 0.0
+                                    color: "transparent"
+                                }
+                                GradientStop {
+                                    position: 1.0
+                                    color: Theming.withAlpha(Theming.surfaceContainer, 0.85)
+                                }
                             }
+                        }
+
+                        // Top-right Settings Button
+                        UserCircleButton {
+                            anchors.top: parent.top
+                            anchors.right: parent.right
+                            anchors.margins: Math.round(6 * Theming.paddingMultiplier)
+                            iconName: "settings"
+                            buttonSize: Math.round(28 * Theming.paddingMultiplier)
+                            iconSize: Math.round(15 * Theming.paddingMultiplier)
+                            onClicked: MatusOverlays.toggleHub()
+                        }
+                    }
+
+                    // Floating circular avatar
+                    MatusMaskedImage {
+                        anchors.left: parent.left
+                        anchors.bottom: parent.bottom
+                        anchors.leftMargin: Math.round(10 * Theming.paddingMultiplier)
+                        anchors.bottomMargin: -Math.round(14 * Theming.paddingMultiplier)
+                        width: Math.round(64 * Theming.paddingMultiplier)
+                        height: width
+                        radius: width / 2
+                        color: Theming.surfaceContainer
+                        source: root.avatarSource
+                        sourceSize: Qt.size(160, 160)
+                        fallbackIcon: "person"
+                        fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.5)
+                        fallbackIconSize: Math.round(28 * Theming.paddingMultiplier)
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: width / 2
+                            color: "transparent"
+                            border.width: 2
+                            border.color: Theming.surfaceContainer
+                        }
+                    }
+                }
+
+                // Spacing offset for overlapping avatar
+                Item {
+                    Layout.preferredHeight: Math.round(8 * Theming.paddingMultiplier)
+                }
+
+                // User Identity Info Column
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 1
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: Math.round(6 * Theming.spacingMultiplier)
+
+                        MatusText {
+                            text: root.username
+                            size: Theming.fontSizeLarge
+                            weight: MatusText.Weight.Bold
+                            color: Theming.surfaceOn
+                            elide: Text.ElideRight
+                        }
+
+                        // Hostname chip
+                        Rectangle {
+                            implicitHeight: Math.round(18 * Theming.paddingMultiplier)
+                            implicitWidth: hostText.implicitWidth + Math.round(8 * Theming.paddingMultiplier)
+                            radius: height / 2
+                            color: Theming.withAlpha(Theming.primary, 0.15)
+                            visible: root.hostname !== ""
 
                             MatusText {
-                                Layout.fillWidth: true
-                                wrapMode: Text.WordWrap
-                                size: Theming.fontSizeSmall
-                                color: Theming.primaryContainerOn
-                                opacity: 0.85
-                                text: root.quip.text
+                                id: hostText
+
+                                anchors.centerIn: parent
+                                text: "@" + root.hostname
+                                size: Theming.fontSizeTiny
+                                weight: MatusText.Weight.DemiBold
+                                color: Theming.primary
                             }
                         }
-
-                        RowLayout {
-                            Layout.fillWidth: true
-                            Layout.topMargin: 4
-                            spacing: 8
-
-                            Rectangle {
-                                Layout.fillWidth: true
-                                implicitHeight: 40
-                                radius: 999
-                                color: Theming.primaryContainerOn
-
-                                RowLayout {
-                                    anchors.centerIn: parent
-                                    spacing: 4
-
-                                    MatusIcon {
-                                        font.pixelSize: Theming.fontSizeNormal
-                                        text: "lock"
-                                        color: Theming.primaryContainer
-                                    }
-
-                                    MatusText {
-                                        size: Theming.fontSizeSmall
-                                        weight: MatusText.Weight.DemiBold
-                                        color: Theming.primaryContainer
-                                        text: "Lock"
-                                    }
-                                }
-
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: root.lockNow()
-                                }
-                            }
-
-                            Rectangle {
-                                implicitWidth: 40
-                                implicitHeight: 40
-                                radius: 20
-                                color: "transparent"
-                                border.width: 1
-                                border.color: Theming.primaryContainerOn
-
-                                MatusIcon {
-                                    anchors.centerIn: parent
-                                    font.pixelSize: Theming.fontSizeNormal
-                                    text: "settings"
-                                    color: Theming.primaryContainerOn
-                                }
-
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: MatusOverlays.toggleHub()
-                                }
-                            }
-
-                            Rectangle {
-                                implicitWidth: 40
-                                implicitHeight: 40
-                                radius: 20
-                                color: "transparent"
-                                border.width: 1
-                                border.color: Theming.primaryContainerOn
-
-                                MatusIcon {
-                                    anchors.centerIn: parent
-                                    font.pixelSize: Theming.fontSizeNormal
-                                    text: "power_settings_new"
-                                    color: Theming.primaryContainerOn
-                                }
-
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: MatusOverlays.togglePowerMenu()
-                                }
-                            }
-                        }
-                    }
-                }
-
-                MatusMaskedImage {
-                    id: avatarRect
-
-                    x: 18 + 16
-                    y: contentBox.y - 37
-                    width: 74
-                    height: 74
-                    radius: 37
-                    color: Theming.surface
-                    source: MatusFaceService.faceUrl
-                    sourceSize: Qt.size(148, 148)
-                    cache: false
-                    fallbackIcon: "person"
-                    fallbackIconColor: Theming.surfaceOn
-                    z: 2
-                }
-
-                ColumnLayout {
-                    x: avatarRect.x + avatarRect.width + 13
-                    y: avatarRect.y + (avatarRect.height - implicitHeight) / 2 + 20
-                    spacing: 0
-                    z: 2
-                    width: outerRect.width - x - 18
-
-                    MatusText {
-                        Layout.fillWidth: true
-                        text: root.userDisplay
-                        size: Theming.fontSizeSmall
-                        weight: MatusText.Weight.DemiBold
-                        color: Theming.surfaceOn
-                        elide: Text.ElideRight
                     }
 
                     MatusText {
                         Layout.fillWidth: true
                         text: "Up • " + MatusSystemService.uptimeString
-                        size: Theming.fontSizeSmaller
-                        color: Theming.surfaceOn
-                        opacity: 0.6
+                        size: Theming.fontSizeSmall
+                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                         elide: Text.ElideRight
+                    }
+                }
+
+                // Weather Glance Chip
+                Rectangle {
+                    Layout.fillWidth: true
+                    implicitHeight: Math.round(28 * Theming.paddingMultiplier)
+                    radius: Math.round(8 * Theming.radiusMultiplier)
+                    color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.80)
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: Math.round(8 * Theming.paddingMultiplier)
+                        anchors.rightMargin: Math.round(8 * Theming.paddingMultiplier)
+                        spacing: Math.round(6 * Theming.spacingMultiplier)
+
+                        MatusIcon {
+                            font.pixelSize: Math.round(14 * Theming.fontMultiplier)
+                            text: root.quip.icon
+                            color: Theming.primary
+                        }
+
+                        MatusText {
+                            Layout.fillWidth: true
+                            text: root.quip.text
+                            size: Theming.fontSizeTiny
+                            color: Theming.surfaceOn
+                            elide: Text.ElideRight
+                        }
+                    }
+                }
+
+                Item {
+                    Layout.fillHeight: true
+                }
+
+                // Action Buttons Deck Row
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Math.round(6 * Theming.spacingMultiplier)
+
+                    UserLockPillButton {
+                        Layout.fillWidth: true
+                        buttonHeight: Math.round(36 * Theming.paddingMultiplier)
+                        onClicked: root.lockNow()
+                    }
+
+                    UserCircleButton {
+                        iconName: "settings"
+                        buttonSize: Math.round(36 * Theming.paddingMultiplier)
+                        iconSize: Math.round(17 * Theming.paddingMultiplier)
+                        onClicked: MatusOverlays.toggleHub()
+                    }
+
+                    UserCircleButton {
+                        iconName: "power_settings_new"
+                        buttonSize: Math.round(36 * Theming.paddingMultiplier)
+                        iconSize: Math.round(17 * Theming.paddingMultiplier)
+                        onClicked: MatusOverlays.togglePowerMenu()
                     }
                 }
             }
         }
+    }
 
-        // 2x3 banner stats card
-        Component {
-            id: twoByThreeContent
+    // =========================================================================
+    // 2x3 Full Banner Stats Deck Mode
+    // =========================================================================
+    Component {
+        id: twoByThreeContent
 
-            Item {
-                implicitWidth: root.snapWidth4
-                implicitHeight: 252
+        ClippingRectangle {
+            anchors.fill: parent
+            radius: root.cornerRadius
+            color: Theming.surfaceContainer
 
-                Rectangle {
-                    id: cardBg
+            // Ambient blurred wallpaper backdrop
+            Image {
+                id: bgSource2x3
 
-                    anchors.fill: parent
-                    radius: 30
-                    color: Theming.primaryContainer
-                    clip: true
+                anchors.fill: parent
+                source: root.wallpaperSource
+                sourceSize: Qt.size(800, 480)
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                cache: false
+                visible: false
+            }
 
-                    Item {
-                        id: heroWrap
+            // MultiEffect GPU ambient blur layer
+            MultiEffect {
+                anchors.fill: parent
+                source: bgSource2x3
+                blurEnabled: true
+                blur: 1.0
+                saturation: 0.25
+                brightness: -0.22
+                visible: root.wallpaperSource !== ""
+                opacity: 0.70
+            }
 
-                        anchors.top: parent.top
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        height: cardBg.height * 0.62
+            // Dark ambient surface tint
+            Rectangle {
+                anchors.fill: parent
+                color: Theming.withAlpha(Theming.surfaceContainer, root.wallpaperSource !== "" ? 0.70 : 0.95)
+                radius: root.cornerRadius
+            }
 
-                        layer.enabled: true
+            // Glass glare specular gradient overlay
+            Rectangle {
+                anchors.fill: parent
+                radius: root.cornerRadius
+                border.width: 1
+                border.color: Theming.withAlpha(Theming.primary, 0.18)
+                gradient: Gradient {
+                    orientation: Gradient.Vertical
 
-                        layer.effect: OpacityMask {
-                            maskSource: Rectangle {
-                                width: heroWrap.width
-                                height: heroWrap.height
-                                topLeftRadius: 30
-                                topRightRadius: 30
-                                bottomLeftRadius: 0
-                                bottomRightRadius: 0
-                            }
-                        }
+                    GradientStop {
+                        position: 0.0
+                        color: Theming.withAlpha("#ffffff", 0.14)
+                    }
+                    GradientStop {
+                        position: 0.4
+                        color: Theming.withAlpha("#ffffff", 0.02)
+                    }
+                    GradientStop {
+                        position: 1.0
+                        color: Theming.withAlpha("#000000", 0.35)
+                    }
+                }
+            }
+
+            // Main Deck Content Column
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: Math.round(14 * Theming.paddingMultiplier)
+                spacing: Math.round(8 * Theming.spacingMultiplier)
+
+                // Top Hero Wallpaper Banner (118px)
+                Item {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: Math.round(112 * Theming.paddingMultiplier)
+
+                    // Clipped Wallpaper Banner Image
+                    ClippingRectangle {
+                        anchors.fill: parent
+                        radius: Math.round(18 * Theming.paddingMultiplier)
+                        color: Theming.surfaceContainerHigh
 
                         Image {
                             anchors.fill: parent
-                            source: MatusWallpaperService.enabled && MatusWallpaperService.currentPath !== "" ? "file://" + MatusWallpaperService.cleanPath(MatusWallpaperService.currentPath) : ""
-                            visible: source != ""
+                            source: root.wallpaperSource
+                            sourceSize: Qt.size(800, 320)
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                             cache: false
-                            sourceSize: Qt.size(840, 320)
-                        }
-                    }
-
-                    Rectangle {
-                        anchors.top: parent.top
-                        anchors.right: parent.right
-                        anchors.margins: 12
-                        width: 34
-                        height: 34
-                        radius: 17
-                        color: Theming.withAlpha(Theming.surface, 0.35)
-                        z: 3
-
-                        MatusIcon {
-                            anchors.centerIn: parent
-                            text: "settings"
-                            font.pixelSize: 18
-                            color: Theming.surfaceOn
+                            visible: root.wallpaperSource !== ""
                         }
 
-                        MouseArea {
+                        // Gradient fade-down scrim
+                        Rectangle {
                             anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
+                            gradient: Gradient {
+                                orientation: Gradient.Vertical
+
+                                GradientStop {
+                                    position: 0.0
+                                    color: "transparent"
+                                }
+                                GradientStop {
+                                    position: 1.0
+                                    color: Theming.withAlpha(Theming.surfaceContainer, 0.85)
+                                }
+                            }
+                        }
+
+                        // Top-right Settings Button
+                        UserCircleButton {
+                            anchors.top: parent.top
+                            anchors.right: parent.right
+                            anchors.margins: Math.round(8 * Theming.paddingMultiplier)
+                            iconName: "settings"
+                            buttonSize: Math.round(30 * Theming.paddingMultiplier)
+                            iconSize: Math.round(16 * Theming.paddingMultiplier)
                             onClicked: MatusOverlays.toggleHub()
                         }
                     }
 
+                    // Floating circular avatar overlapping hero banner
                     MatusMaskedImage {
-                        id: avatarRect3
-
-                        x: 16
-                        y: heroWrap.height - 70
-                        width: 74
-                        height: 74
-                        radius: 37
-                        color: Theming.surface
-                        source: MatusFaceService.faceUrl
-                        sourceSize: Qt.size(148, 148)
-                        cache: false
+                        anchors.left: parent.left
+                        anchors.bottom: parent.bottom
+                        anchors.leftMargin: Math.round(14 * Theming.paddingMultiplier)
+                        anchors.bottomMargin: -Math.round(16 * Theming.paddingMultiplier)
+                        width: Math.round(72 * Theming.paddingMultiplier)
+                        height: width
+                        radius: width / 2
+                        color: Theming.surfaceContainer
+                        source: root.avatarSource
+                        sourceSize: Qt.size(180, 180)
                         fallbackIcon: "person"
-                        fallbackIconColor: Theming.surfaceOn
-                        z: 2
+                        fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.5)
+                        fallbackIconSize: Math.round(32 * Theming.paddingMultiplier)
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: width / 2
+                            color: "transparent"
+                            border.width: 2
+                            border.color: Theming.surfaceContainer
+                        }
                     }
+                }
+
+                // Spacing offset for overlapping avatar
+                Item {
+                    Layout.preferredHeight: Math.round(8 * Theming.paddingMultiplier)
+                }
+
+                // Profile Info & Greeting Row
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Math.round(10 * Theming.spacingMultiplier)
 
                     ColumnLayout {
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.top: avatarRect3.bottom
-                        anchors.bottom: parent.bottom
-                        anchors.leftMargin: 16
-                        anchors.rightMargin: 16
-                        anchors.topMargin: 6
-                        anchors.bottomMargin: 12
-                        spacing: 3
-
-                        MatusText {
-                            Layout.fillWidth: true
-                            Layout.topMargin: -6
-                            Layout.leftMargin: 4
-                            text: root.userDisplay
-                            size: Theming.fontSizeNormal
-                            weight: MatusText.Weight.Bold
-                            color: Theming.primaryContainerOn
-                            elide: Text.ElideRight
-                        }
+                        Layout.fillWidth: true
+                        spacing: 1
 
                         RowLayout {
                             Layout.fillWidth: true
-                            spacing: 10
+                            spacing: Math.round(6 * Theming.spacingMultiplier)
 
-                            ColumnLayout {
-                                spacing: 0
-
-                                MatusText {
-                                    Layout.alignment: Qt.AlignHCenter
-                                    text: root.uptimeDays
-                                    size: Theming.fontSizeNormal
-                                    weight: MatusText.Weight.Bold
-                                    color: Theming.primaryContainerOn
-                                }
-
-                                MatusText {
-                                    Layout.alignment: Qt.AlignHCenter
-                                    text: "days"
-                                    size: Theming.fontSizeSmaller
-                                    color: Theming.primaryContainerOn
-                                    opacity: 0.6
-                                }
+                            MatusText {
+                                text: root.username
+                                size: Theming.fontSizeLarge
+                                weight: MatusText.Weight.Bold
+                                color: Theming.surfaceOn
+                                elide: Text.ElideRight
                             }
 
                             Rectangle {
-                                Layout.preferredWidth: 1
-                                Layout.preferredHeight: 28
-                                color: Theming.primaryContainerOn
-                                opacity: 0.15
-                            }
-
-                            ColumnLayout {
-                                spacing: 0
+                                implicitHeight: Math.round(20 * Theming.paddingMultiplier)
+                                implicitWidth: hostText3.implicitWidth + Math.round(10 * Theming.paddingMultiplier)
+                                radius: height / 2
+                                color: Theming.withAlpha(Theming.primary, 0.15)
+                                visible: root.hostname !== ""
 
                                 MatusText {
-                                    Layout.alignment: Qt.AlignHCenter
-                                    text: root.uptimeHours
-                                    size: Theming.fontSizeNormal
-                                    weight: MatusText.Weight.Bold
-                                    color: Theming.primaryContainerOn
-                                }
+                                    id: hostText3
 
-                                MatusText {
-                                    Layout.alignment: Qt.AlignHCenter
-                                    text: "hours"
-                                    size: Theming.fontSizeSmaller
-                                    color: Theming.primaryContainerOn
-                                    opacity: 0.6
-                                }
-                            }
-
-                            Rectangle {
-                                Layout.preferredWidth: 1
-                                Layout.preferredHeight: 28
-                                color: Theming.primaryContainerOn
-                                opacity: 0.15
-                            }
-
-                            ColumnLayout {
-                                spacing: 0
-
-                                MatusText {
-                                    Layout.alignment: Qt.AlignHCenter
-                                    text: root.uptimeMinutes
-                                    size: Theming.fontSizeNormal
-                                    weight: MatusText.Weight.Bold
-                                    color: Theming.primaryContainerOn
-                                }
-
-                                MatusText {
-                                    Layout.alignment: Qt.AlignHCenter
-                                    text: "min"
-                                    size: Theming.fontSizeSmaller
-                                    color: Theming.primaryContainerOn
-                                    opacity: 0.6
-                                }
-                            }
-
-                            Item {
-                                Layout.fillWidth: true
-                            }
-
-                            Rectangle {
-                                Layout.fillWidth: true
-                                implicitHeight: 36
-                                radius: 999
-                                color: Theming.primaryContainerOn
-
-                                RowLayout {
                                     anchors.centerIn: parent
-                                    spacing: 4
-
-                                    MatusIcon {
-                                        font.pixelSize: Theming.fontSizeNormal
-                                        text: "lock"
-                                        color: Theming.primaryContainer
-                                    }
-
-                                    MatusText {
-                                        size: Theming.fontSizeSmall
-                                        weight: MatusText.Weight.DemiBold
-                                        color: Theming.primaryContainer
-                                        text: "Lock"
-                                    }
-                                }
-
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: root.lockNow()
+                                    text: "@" + root.hostname
+                                    size: Theming.fontSizeTiny
+                                    weight: MatusText.Weight.DemiBold
+                                    color: Theming.primary
                                 }
                             }
+                        }
 
-                            Rectangle {
-                                implicitWidth: 36
-                                implicitHeight: 36
-                                radius: 18
-                                color: "transparent"
-                                border.width: 1
-                                border.color: Theming.primaryContainerOn
+                        MatusText {
+                            Layout.fillWidth: true
+                            text: root.greetingText + " • " + root.todayString
+                            size: Theming.fontSizeSmall
+                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                            elide: Text.ElideRight
+                        }
+                    }
 
-                                MatusIcon {
-                                    anchors.centerIn: parent
-                                    font.pixelSize: Theming.fontSizeNormal
-                                    text: "power_settings_new"
-                                    color: Theming.primaryContainerOn
-                                }
+                    // Weather Glance chip on the right
+                    Rectangle {
+                        implicitHeight: Math.round(28 * Theming.paddingMultiplier)
+                        implicitWidth: quipRow.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
+                        radius: Math.round(8 * Theming.radiusMultiplier)
+                        color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.80)
 
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: MatusOverlays.togglePowerMenu()
-                                }
+                        RowLayout {
+                            id: quipRow
+
+                            anchors.centerIn: parent
+                            spacing: Math.round(6 * Theming.spacingMultiplier)
+
+                            MatusIcon {
+                                font.pixelSize: Math.round(14 * Theming.fontMultiplier)
+                                text: root.quip.icon
+                                color: Theming.primary
+                            }
+
+                            MatusText {
+                                text: root.quip.text
+                                size: Theming.fontSizeTiny
+                                color: Theming.surfaceOn
                             }
                         }
                     }
                 }
+
+                // Segmented Uptime Stats & Actions Row
+                RowLayout {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    spacing: Math.round(10 * Theming.spacingMultiplier)
+
+                    // 3-Column Uptime Counters Card
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        radius: Math.round(16 * Theming.radiusMultiplier)
+                        color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.85)
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.margins: Math.round(8 * Theming.paddingMultiplier)
+                            spacing: 0
+
+                            UserStatColumn {
+                                Layout.fillWidth: true
+                                Layout.alignment: Qt.AlignCenter
+                                statValue: root.uptimeDays
+                                statLabel: "days"
+                            }
+
+                            Rectangle {
+                                Layout.preferredWidth: 1
+                                Layout.preferredHeight: Math.round(28 * Theming.paddingMultiplier)
+                                color: Theming.withAlpha(Theming.surfaceOn, 0.12)
+                            }
+
+                            UserStatColumn {
+                                Layout.fillWidth: true
+                                Layout.alignment: Qt.AlignCenter
+                                statValue: root.uptimeHours
+                                statLabel: "hours"
+                            }
+
+                            Rectangle {
+                                Layout.preferredWidth: 1
+                                Layout.preferredHeight: Math.round(28 * Theming.paddingMultiplier)
+                                color: Theming.withAlpha(Theming.surfaceOn, 0.12)
+                            }
+
+                            UserStatColumn {
+                                Layout.fillWidth: true
+                                Layout.alignment: Qt.AlignCenter
+                                statValue: root.uptimeMinutes
+                                statLabel: "min"
+                            }
+                        }
+                    }
+
+                    // Action buttons column
+                    RowLayout {
+                        spacing: Math.round(6 * Theming.spacingMultiplier)
+
+                        UserLockPillButton {
+                            implicitWidth: Math.round(104 * Theming.paddingMultiplier)
+                            buttonHeight: Math.round(44 * Theming.paddingMultiplier)
+                            onClicked: root.lockNow()
+                        }
+
+                        UserCircleButton {
+                            iconName: "power_settings_new"
+                            buttonSize: Math.round(44 * Theming.paddingMultiplier)
+                            iconSize: Math.round(19 * Theming.paddingMultiplier)
+                            onClicked: MatusOverlays.togglePowerMenu()
+                        }
+                    }
+                }
             }
+        }
+    }
+
+    // =============================================================================
+    // Reusable Child Components
+    // =============================================================================
+
+    // Circular action button with active ripple feedback
+    component UserCircleButton: Rectangle {
+        id: circleBtn
+
+        property string iconName: ""
+        property real buttonSize: Math.round(30 * Theming.paddingMultiplier)
+        property real iconSize: Math.round(16 * Theming.paddingMultiplier)
+        property bool active: false
+        property color activeColor: Theming.primary
+
+        signal clicked
+
+        Layout.preferredWidth: buttonSize
+        Layout.preferredHeight: buttonSize
+        implicitWidth: buttonSize
+        implicitHeight: buttonSize
+        radius: width / 2
+        color: {
+            if (circleBtn.active)
+                return circleBtn.activeColor;
+            if (btnMouseArea.containsPress)
+                return Theming.withAlpha(Theming.surfaceOn, 0.22);
+            if (btnMouseArea.containsMouse)
+                return Theming.withAlpha(Theming.surfaceOn, 0.14);
+            return Theming.withAlpha(Theming.surfaceContainerHigh, 0.85);
+        }
+
+        Behavior on color {
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
+
+        MatusIcon {
+            anchors.centerIn: parent
+            text: circleBtn.iconName
+            font.pixelSize: circleBtn.iconSize
+            fill: circleBtn.active ? 1 : 0
+            color: circleBtn.active ? Theming.primaryOn : Theming.surfaceOn
+        }
+
+        MouseArea {
+            id: btnMouseArea
+
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: circleBtn.clicked()
+        }
+    }
+
+    // Primary M3 Lock Pill Button
+    component UserLockPillButton: Rectangle {
+        id: lockBtn
+
+        property real buttonHeight: Math.round(36 * Theming.paddingMultiplier)
+
+        signal clicked
+
+        implicitHeight: buttonHeight
+        radius: height / 2
+        color: lockMouseArea.containsPress ? Theming.mix(Theming.primary, Theming.primaryOn, 0.75) : (lockMouseArea.containsMouse ? Theming.withAlpha(Theming.primary, 0.90) : Theming.primary)
+
+        Behavior on color {
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
+
+        RowLayout {
+            anchors.centerIn: parent
+            spacing: Math.round(6 * Theming.spacingMultiplier)
+
+            MatusIcon {
+                font.pixelSize: Math.round(16 * Theming.fontMultiplier)
+                text: "lock"
+                fill: 1
+                color: Theming.primaryOn
+            }
+
+            MatusText {
+                text: "Lock"
+                size: Theming.fontSizeSmall
+                weight: MatusText.Weight.DemiBold
+                color: Theming.primaryOn
+            }
+        }
+
+        MouseArea {
+            id: lockMouseArea
+
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: lockBtn.clicked()
+        }
+    }
+
+    // Single Stat Column (Uptime counter)
+    component UserStatColumn: ColumnLayout {
+        id: statCol
+
+        property var statValue: 0
+        property string statLabel: ""
+
+        spacing: 0
+
+        MatusText {
+            Layout.alignment: Qt.AlignHCenter
+            text: String(statCol.statValue)
+            size: Theming.fontSizeNormal
+            weight: MatusText.Weight.Bold
+            color: Theming.surfaceOn
+        }
+
+        MatusText {
+            Layout.alignment: Qt.AlignHCenter
+            text: statCol.statLabel
+            size: Theming.fontSizeTiny
+            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
         }
     }
 }

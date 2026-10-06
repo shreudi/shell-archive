@@ -22,10 +22,19 @@ Item {
 
     // --- Public API ---
     property string sizeMode: "1x3"
+    property string backgroundMode: MatusConfig.backgroundWidgets.media.backgroundMode || "art"
 
     // --- Media & Player State ---
     readonly property var player: MatusMprisService.activePlayer
     readonly property string artUrl: root.player && root.player.trackArtUrl ? root.player.trackArtUrl.toString() : ""
+    readonly property string effectiveBgSource: {
+        if (root.backgroundMode === "wallpaper") {
+            if (MatusWallpaperService.enabled && MatusWallpaperService.currentPath !== "")
+                return "file://" + MatusWallpaperService.cleanPath(MatusWallpaperService.currentPath);
+            return "";
+        }
+        return root.artUrl;
+    }
     readonly property bool hasPlayer: !!root.player
     readonly property bool isPlaying: root.player ? root.player.isPlaying : false
     readonly property string trackTitle: root.player ? (root.player.trackTitle || "Not Playing") : "No Media Player"
@@ -136,13 +145,13 @@ Item {
         radius: root.cornerRadius
         color: Theming.surfaceContainer
 
-        // Ambient blurred album art image source (sampled by MultiEffect)
+        // Ambient blurred album art or wallpaper image source (sampled by MultiEffect)
         Image {
             id: bgArtSource
 
             anchors.fill: parent
-            source: root.artUrl
-            sourceSize: Qt.size(240, 240)
+            source: root.effectiveBgSource
+            sourceSize: Qt.size(480, 480)
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             cache: false
@@ -155,16 +164,16 @@ Item {
             source: bgArtSource
             blurEnabled: true
             blur: 1.0
-            saturation: 0.35
-            brightness: -0.25
-            visible: root.artUrl !== ""
+            saturation: root.backgroundMode === "wallpaper" ? 0.20 : 0.35
+            brightness: root.backgroundMode === "wallpaper" ? -0.20 : -0.25
+            visible: root.effectiveBgSource !== ""
             opacity: 0.70
         }
 
         // Dark ambient surface tint
         Rectangle {
             anchors.fill: parent
-            color: Theming.withAlpha(Theming.surfaceContainer, root.artUrl !== "" ? 0.65 : 0.95)
+            color: Theming.withAlpha(Theming.surfaceContainer, root.effectiveBgSource !== "" ? 0.65 : 0.95)
             radius: root.cornerRadius
         }
 
