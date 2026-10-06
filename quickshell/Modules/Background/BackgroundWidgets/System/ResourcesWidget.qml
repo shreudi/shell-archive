@@ -27,6 +27,7 @@ Item {
     readonly property bool gpuWarning: MatusGpuService.gpuAvailable && (MatusGpuService.gpuUsage >= MatusConfig.bar.widgets.monitors.gpuWarningThreshold || (MatusGpuService.gpuTemp >= MatusConfig.bar.widgets.monitors.gpuTempWarningThreshold && MatusGpuService.gpuTemp > 0))
 
     // --- Animation State ---
+    readonly property bool isWaveMode: (MatusConfig.backgroundWidgets.resources.fillMode ?? "wave") === "wave"
     property real phase: 0
 
     // --- Helper Functions ---
@@ -82,7 +83,7 @@ Item {
 
     // Shared single phase ticker across all cards (avoids duplicate event loop timers)
     FrameAnimation {
-        running: root.visible
+        running: root.visible && root.isWaveMode
         onTriggered: root.phase += 0.04 * frameTime * 60
     }
 
@@ -212,6 +213,8 @@ Item {
         readonly property real cornerRadius: Math.round(26 * Theming.paddingMultiplier)
         readonly property real badgeSize: Math.round(28 * Theming.paddingMultiplier)
         readonly property real iconSize: Math.round(15 * Theming.paddingMultiplier)
+        readonly property real targetAmplitude: root.isWaveMode ? Math.round(4 * Theming.paddingMultiplier) : 0
+        property real currentAmplitude: targetAmplitude
         readonly property color activeWaveColor: card.isWarning ? Theming.error : card.accentColor
         readonly property color activeOnColor: card.isWarning ? Theming.errorOn : card.accentOn
         readonly property color activeCardBg: card.isWarning ? Theming.withAlpha(Theming.errorContainer, 0.45) : Theming.withAlpha(Theming.surfaceContainer, 0.85)
@@ -223,6 +226,15 @@ Item {
         Behavior on fillLevel {
             NumberAnimation {
                 duration: MatusMotion.scaledMs(450)
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: MatusMotion.curveStandardDecel
+            }
+        }
+
+        // Smooth wave amplitude transition when toggling between Wave and Linear modes
+        Behavior on currentAmplitude {
+            NumberAnimation {
+                duration: MatusMotion.scaledMs(350)
                 easing.type: Easing.BezierSpline
                 easing.bezierCurve: MatusMotion.curveStandardDecel
             }
@@ -254,7 +266,7 @@ Item {
             property real itemHeight: height
             property real fill: card.fillLevel
             property real phase: root.phase
-            property real amplitude: Math.round(4 * Theming.paddingMultiplier)
+            property real amplitude: card.currentAmplitude
             property real cornerRadius: card.cornerRadius
             property color colorWave: card.activeWaveColor
 

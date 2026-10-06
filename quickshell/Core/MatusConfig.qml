@@ -518,6 +518,7 @@ Item {
                     property real x: 0
                     property real y: 0
                     property bool vertical: false
+                    property string fillMode: "wave"
                     property bool showCpu: true
                     property bool showRam: true
                     property bool showGpu: true

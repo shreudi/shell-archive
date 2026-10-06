@@ -4,13 +4,38 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
+import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
 
-// Resources settings — enable toggle, layout orientation, and per-card toggles.
+// Resources settings — enable toggle, layout orientation, fill style, and per-card toggles.
 // Inline section of BackgroundWidgetsSettings.
 Column {
     id: root
+
+    // --- Fill Mode Model ---
+    readonly property var fillModeModel: [
+        {
+            "text": "Wave",
+            "icon": "waves",
+            "value": "wave"
+        },
+        {
+            "text": "Linear",
+            "icon": "align_vertical_bottom",
+            "value": "linear"
+        }
+    ]
+
+    // --- Helper Functions ---
+    function fillModeIndex() {
+        var mode = MatusConfig.backgroundWidgets.resources.fillMode || "wave";
+        for (let i = 0; i < fillModeModel.length; i++) {
+            if (fillModeModel[i].value === mode)
+                return i;
+        }
+        return 0;
+    }
 
     // --- Bindings ---
 
@@ -51,6 +76,28 @@ Column {
             MatusConfig.backgroundWidgets.resources.vertical = !MatusConfig.backgroundWidgets.resources.vertical;
             MatusLogger.log("Set", "Resources vertical: " + MatusConfig.backgroundWidgets.resources.vertical);
         }
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.resources.enabled
+        first: false
+        last: false
+        interactive: false
+        iconName: "waves"
+        title: "Fill style"
+        subtitle: "Animated liquid wave or smooth linear level"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.fillModeModel
+                currentIndex: root.fillModeIndex()
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.resources.fillMode = root.fillModeModel[index].value;
+                    MatusLogger.log("Set", "Resources fill mode: " + root.fillModeModel[index].value);
+                }
+            }
+        ]
     }
 
     MatusToggleRow {
