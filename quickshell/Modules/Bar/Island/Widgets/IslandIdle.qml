@@ -43,6 +43,32 @@ RowLayout {
         return Theming.spacingSm;
     }
 
+    // Weather Slot
+    MatusBarGroup {
+        id: weatherSlot
+
+        visible: root.showWeather
+        groupStyle: root.groupStyle
+        positionIndex: root.visibleWidgets.indexOf("weather")
+        positionCount: root.totalVisible
+        Layout.alignment: Qt.AlignVCenter
+
+        BarWidgets.Weather {
+            id: weatherWidget
+
+            weatherStyle: root.isMaterial ? "material" : "simple"
+            iconSide: MatusConfig.bar.island.weather.iconSide
+            interactive: false
+        }
+    }
+
+    // Dot separator between clock and weather in simple mode
+    BarWidgets.DotSpacer {
+        visible: root.showDotSpacer
+        groupStyle: root.groupStyle
+        Layout.alignment: Qt.AlignVCenter
+    }
+
     // Clock Slot
     MatusBarGroup {
         id: clockSlot
@@ -60,32 +86,6 @@ RowLayout {
             clockFormat: MatusConfig.bar.island.clock.format
             showDate: MatusConfig.bar.island.clock.showDate
             pillSide: MatusConfig.bar.island.clock.pillSide
-            interactive: false
-        }
-    }
-
-    // Dot separator between clock and weather in simple mode
-    BarWidgets.DotSpacer {
-        visible: root.showDotSpacer
-        groupStyle: root.groupStyle
-        Layout.alignment: Qt.AlignVCenter
-    }
-
-    // Weather Slot
-    MatusBarGroup {
-        id: weatherSlot
-
-        visible: root.showWeather
-        groupStyle: root.groupStyle
-        positionIndex: root.visibleWidgets.indexOf("weather")
-        positionCount: root.totalVisible
-        Layout.alignment: Qt.AlignVCenter
-
-        BarWidgets.Weather {
-            id: weatherWidget
-
-            weatherStyle: root.isMaterial ? "material" : "simple"
-            iconSide: MatusConfig.bar.island.weather.iconSide
             interactive: false
         }
     }

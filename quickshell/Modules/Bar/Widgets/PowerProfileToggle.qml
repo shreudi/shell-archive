@@ -25,6 +25,8 @@ MatusBarPillWidget {
     readonly property bool showBattery: root.hasBattery
     readonly property bool showProfile: root.hasProfile && (!root.batteryOnly || !root.hasBattery)
     readonly property bool profileOnly: !root.showBattery && root.showProfile
+    readonly property bool batteryIconOnly: !root.isMaterial && !root.showProfile && !MatusConfig.bar.widgets.powerProfile.showPercentage
+    readonly property bool soloIcon: root.profileOnly || root.batteryIconOnly
 
     readonly property string profileIcon: {
         if (!MatusPowerProfileService.available)
@@ -71,7 +73,7 @@ MatusBarPillWidget {
     // on-color there so it doesn't melt into it.
     readonly property color boltColor: MatusBatteryService.percentage > 90 ? Theming.inversePrimary : root.batteryIconColor
 
-    padH: root.profileOnly ? 0 : Math.round(4 * Theming.paddingMultiplier)
+    padH: root.soloIcon ? Math.max(0, Math.round((Theming.barPillHeight - root.contentWidth) / 2)) : Math.round(4 * Theming.paddingMultiplier)
     spacing: Math.round(6 * Theming.spacingMultiplier)
     visible: root.showBattery || root.showProfile
     onClicked: MatusOverlays.togglePowerProfile(root)
@@ -100,11 +102,14 @@ MatusBarPillWidget {
         id: simpleBattery
 
         RowLayout {
-            spacing: Math.round(3 * Theming.spacingMultiplier)
+            spacing: Theming.spacingSm
 
             MatusIcon {
                 Layout.alignment: Qt.AlignVCenter
-                font.pixelSize: Theming.iconSizeLg
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                // need to be larger because using battery_android (horizontal)
+                font.pixelSize: MatusBatteryService.isCharging ? Theming.iconSize : Theming.iconSizeLg
                 text: root.simpleBatteryIcon
                 color: root.simpleBatteryColor
 
@@ -116,13 +121,14 @@ MatusBarPillWidget {
             MatusText {
                 visible: MatusConfig.bar.widgets.powerProfile.showPercentage
                 Layout.alignment: Qt.AlignVCenter
+                verticalAlignment: Text.AlignVCenter
 
                 text: MatusBatteryService.percentage + "%"
                 color: Theming.surfaceOn
                 size: Theming.fontSizeSmall
-                font.features: {
-                    "tnum": 1
-                }
+                font.features: ({
+                        "tnum": 1
+                    })
             }
         }
     }
@@ -241,13 +247,15 @@ MatusBarPillWidget {
                     id: percentageLabel
 
                     anchors.fill: parent
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
                     text: MatusBatteryService.percentage
                     color: Theming.surfaceVariantOn
                     size: Theming.fontSizeSmaller
-                    weight: MatusText.Weight.DemiBold
-                    font.features: {
-                        "tnum": 1
-                    }
+                    weight: MatusText.Weight.Medium
+                    font.features: ({
+                            "tnum": 1
+                        })
 
                     Behavior on color {
                         MatusBarColorAnimation {}
@@ -265,13 +273,15 @@ MatusBarPillWidget {
                     MatusText {
                         width: percentageText.width
                         height: percentageText.height
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
                         text: percentageLabel.text
                         color: Qt.colorEqual(root.batteryIconColor, Theming.error) ? Theming.errorOn : Theming.primaryOn
                         size: Theming.fontSizeSmaller
-                        weight: MatusText.Weight.DemiBold
-                        font.features: {
-                            "tnum": 1
-                        }
+                        weight: MatusText.Weight.Medium
+                        font.features: ({
+                                "tnum": 1
+                            })
 
                         Behavior on color {
                             MatusBarColorAnimation {}
@@ -294,7 +304,9 @@ MatusBarPillWidget {
 
             MatusIcon {
                 anchors.centerIn: parent
-                font.pixelSize: Theming.iconSizeMd
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                font.pixelSize: Theming.iconSize
                 text: root.profileIcon
                 color: root.profileIconColor
 
@@ -323,6 +335,9 @@ MatusBarPillWidget {
             implicitWidth: chipSize
             implicitHeight: chipSize
             shape: {
+                if (chip.solo)
+                    return MaterialShape.Shape.Circle;
+
                 const p = MatusPowerProfileService.activeProfile;
                 if (p === "power-saver")
                     return MaterialShape.Shape.Cookie6Sided;
@@ -332,7 +347,7 @@ MatusBarPillWidget {
 
                 return MaterialShape.Shape.Circle;
             }
-            color: root.profileChipBg
+            color: chip.solo ? "transparent" : root.profileChipBg
             animationDuration: MatusMotion.durationSlowEffects
             scale: root.hovered ? 1.06 : 1
 
@@ -344,6 +359,8 @@ MatusBarPillWidget {
 
             MatusIcon {
                 anchors.centerIn: parent
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
                 font.pixelSize: chip.solo ? Theming.iconSize : Theming.iconSizeSm
                 text: root.profileIcon
                 color: root.profileIconColor

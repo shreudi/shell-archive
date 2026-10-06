@@ -12,6 +12,7 @@ Item {
     // --- Public API ---
     // Child items are placed directly into the inner RowLayout.
     default property alias contentData: rowLayout.data
+    readonly property alias contentWidth: rowLayout.implicitWidth
     property alias spacing: rowLayout.spacing
     property alias hovered: ma.containsMouse
     property bool clickable: true

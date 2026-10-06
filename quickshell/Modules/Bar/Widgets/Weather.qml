@@ -178,7 +178,8 @@ MouseArea {
                     Layout.alignment: Qt.AlignVCenter
                     text: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature
                     color: Theming.surfaceOn
-                    size: Theming.fontSizeNormal
+                    size: Theming.fontSizeSmall
+                    weight: MatusText.Weight.Medium
                 }
 
                 // Weather refresh — glyph pops in with the shared entrance preset

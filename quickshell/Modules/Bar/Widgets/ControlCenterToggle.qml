@@ -91,6 +91,8 @@ Item {
             // Network status
             MatusIcon {
                 Layout.alignment: Qt.AlignVCenter
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
                 font.pixelSize: Theming.iconSizeMd
                 text: root.wifiIcon
                 color: Theming.surfaceOn
@@ -99,6 +101,8 @@ Item {
             // Bluetooth status
             MatusIcon {
                 Layout.alignment: Qt.AlignVCenter
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
                 font.pixelSize: Theming.iconSizeMd
                 text: root.bluetoothIcon
                 color: Theming.surfaceOn
@@ -107,6 +111,8 @@ Item {
             // Audio status
             MatusIcon {
                 Layout.alignment: Qt.AlignVCenter
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
                 font.pixelSize: Theming.iconSizeMd
                 text: MatusAudioService.outputMuted || MatusAudioService.outputVolume === 0 ? "volume_off" : "volume_up"
                 color: Theming.surfaceOn
@@ -118,7 +124,8 @@ Item {
             visible: quickActionsRow.visible
             text: "•"
             size: Theming.fontSizeSmall
-            weight: MatusText.Weight.Bold
+            verticalAlignment: Text.AlignVCenter
+            Layout.alignment: Qt.AlignVCenter
             color: Theming.surfaceOn
         }
 
@@ -136,6 +143,8 @@ Item {
             MatusIcon {
                 visible: MatusNightLightService.nightLightEnabled
                 Layout.alignment: Qt.AlignVCenter
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
                 font.pixelSize: Theming.iconSizeSm
                 text: "bedtime"
                 color: Theming.primary
@@ -145,6 +154,8 @@ Item {
             MatusIcon {
                 visible: MatusIdleService.idleInhibited
                 Layout.alignment: Qt.AlignVCenter
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
                 font.pixelSize: Theming.iconSizeSm
                 text: "coffee"
                 color: Theming.primary
@@ -154,6 +165,8 @@ Item {
             MatusIcon {
                 visible: MatusNotificationService.dndEnabled
                 Layout.alignment: Qt.AlignVCenter
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
                 font.pixelSize: Theming.iconSizeSm
                 text: "notifications_paused"
                 color: Theming.primary
@@ -406,6 +419,8 @@ Item {
 
             MatusIcon {
                 anchors.centerIn: parent
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
                 text: glyphSlot.glyph
                 font.pixelSize: Math.round(18 * Theming.fontMultiplier)
                 color: root.ccOpen ? materialView.openGlyphTint : materialView.glyphTint

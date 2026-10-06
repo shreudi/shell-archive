@@ -24,10 +24,12 @@ Rectangle {
         id: recordingRow
 
         anchors.centerIn: parent
-        spacing: Math.round(4 * Theming.spacingMultiplier)
+        spacing: Theming.spacingSm
 
         MatusIcon {
             Layout.alignment: Qt.AlignVCenter
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
             font.pixelSize: Theming.iconSizeSm
             text: MatusRecorderService.isPaused ? "pause" : "radio_button_checked"
             color: root.recordRed
@@ -54,10 +56,11 @@ Rectangle {
 
         MatusText {
             Layout.alignment: Qt.AlignVCenter
+            verticalAlignment: Text.AlignVCenter
             text: MatusRecorderService.formattedElapsed
             family: Theming.fontFamilyMono
             size: Theming.fontSizeSmall
-            weight: MatusText.Weight.DemiBold
+            weight: MatusText.Weight.Medium
             color: root.recordWhite
         }
     }

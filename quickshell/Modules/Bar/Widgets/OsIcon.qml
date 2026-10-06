@@ -94,8 +94,6 @@ Item {
                 id: tintedIcon
 
                 anchors.fill: parent
-                anchors.topMargin: -0.3
-
                 visible: MatusConfig.bar.widgets.osIcon.mode === "auto" && MatusSystemService.osLogoResolved
 
                 IconImage {
@@ -111,8 +109,6 @@ Item {
                 id: customImage
 
                 anchors.fill: parent
-                anchors.topMargin: -0.3
-
                 visible: root.isPresetIcon || (MatusConfig.bar.widgets.osIcon.mode === "custom" && MatusConfig.bar.widgets.osIcon.path !== "")
                 source: root.isPresetIcon ? root.presetIconSource : root.resolvedIconPath
                 fillMode: Image.PreserveAspectFit
@@ -236,6 +232,8 @@ Item {
             text: "dvr"
             color: materialView.iconTint
             font.pixelSize: Math.round(materialView.chipSize * 0.45)
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
             z: 1
         }
     }

@@ -58,6 +58,8 @@ Item {
 
         MatusIcon {
             anchors.centerIn: parent
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
             text: "power_settings_new"
             color: Theming.primary
             font.pixelSize: root.iconSize
@@ -118,6 +120,8 @@ Item {
         // Glyph knocked out in the chip color, centered on the cookie
         MatusIcon {
             anchors.centerIn: cookieButton
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
             text: "power_settings_new"
             color: materialView.iconTint
             font.pixelSize: Math.round(materialView.chipSize * 0.45)

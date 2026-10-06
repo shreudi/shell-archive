@@ -252,12 +252,12 @@ Item {
 
                     property JsonObject clock: JsonObject {
                         property string format: "hh:mm"
-                        property bool showDate: false
+                        property bool showDate: true
                         property string pillSide: "left"
                     }
 
                     property JsonObject weather: JsonObject {
-                        property string iconSide: "right"
+                        property string iconSide: "left"
                     }
                 }
 

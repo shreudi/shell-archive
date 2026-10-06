@@ -7,7 +7,6 @@ import qs.Components.Visual
 import qs.Modules.Bar.Components
 
 // Dynamic clock tools bar widget: live Pomodoro, Timer, Stopwatch & Alarm readout.
-// Uses tabular figures (`tnum: 1`) so digit widths remain fixed during countdowns.
 MatusBarPillWidget {
     id: root
 
@@ -67,7 +66,7 @@ MatusBarPillWidget {
         case 4:
             return Theming.primary;
         default:
-            return nextAlarm !== null ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint);
+            return nextAlarm !== null ? Theming.primary : Theming.surfaceOn;
         }
     }
 
@@ -118,7 +117,7 @@ MatusBarPillWidget {
         Layout.alignment: Qt.AlignVCenter
         verticalAlignment: Text.AlignVCenter
         horizontalAlignment: Text.AlignHCenter
-        font.pixelSize: Theming.fontSizeNormal
+        font.pixelSize: Theming.iconSize
         text: root.toolIcon
         color: root.toolColor
 
@@ -130,12 +129,13 @@ MatusBarPillWidget {
     // Time readout with tabular numbers (digit widths 0-9 stay constant)
     MatusText {
         Layout.alignment: Qt.AlignVCenter
+        verticalAlignment: Text.AlignVCenter
         visible: root.isRunning
         size: Theming.fontSizeSmall
-        weight: MatusText.Weight.DemiBold
-        font.features: {
-            "tnum": 1
-        }
+        weight: MatusText.Weight.Medium
+        font.features: ({
+                "tnum": 1
+            })
         color: Theming.surfaceOn
         text: root.timeDisplay
         renderType: Text.QtRendering
@@ -144,19 +144,21 @@ MatusBarPillWidget {
     // Mode name (Focus / Break / Timer / Stopwatch)
     MatusText {
         Layout.alignment: Qt.AlignVCenter
+        verticalAlignment: Text.AlignVCenter
         visible: root.isRunning && root.modeLabel !== ""
         size: Theming.fontSizeSmall
-        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-        text: "· " + root.modeLabel
+        color: Theming.surfaceOn
+        text: "• " + root.modeLabel
         renderType: Text.QtRendering
     }
 
     // Idle label when no tool is active
     MatusText {
         Layout.alignment: Qt.AlignVCenter
+        verticalAlignment: Text.AlignVCenter
         visible: !root.isRunning
         size: Theming.fontSizeSmall
-        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+        color: Theming.surfaceOn
         text: root.hasScheduledAlarm ? ("Alarm " + (root.nextAlarm?.time ?? "")) : "Clock tools"
         renderType: Text.QtRendering
     }

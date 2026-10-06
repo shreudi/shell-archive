@@ -116,7 +116,8 @@ MouseArea {
 
                     text: root.dateString
                     color: Theming.surfaceOn
-                    size: Theming.fontSizeNormal
+                    size: Theming.fontSizeSmall
+                    weight: MatusText.Weight.Medium
                     Layout.alignment: Qt.AlignVCenter
                 }
 
@@ -127,7 +128,8 @@ MouseArea {
 
                     text: "•"
                     color: Theming.surfaceOn
-                    size: Theming.fontSizeNormal
+                    size: Theming.fontSizeSmall
+                    weight: MatusText.Weight.Medium
                     Layout.alignment: Qt.AlignVCenter
                 }
 
@@ -136,7 +138,8 @@ MouseArea {
 
                     text: root.timeString
                     color: Theming.surfaceOn
-                    size: Theming.fontSizeNormal
+                    size: Theming.fontSizeSmall
+                    weight: MatusText.Weight.Medium
                     Layout.alignment: Qt.AlignVCenter
                 }
 

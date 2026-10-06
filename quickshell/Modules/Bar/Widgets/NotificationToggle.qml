@@ -20,8 +20,6 @@ MatusBarIconWidget {
         visible: MatusNotificationService.notificationCount > 0
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.rightMargin: -Math.round(2 * Theming.paddingMultiplier)
-        anchors.topMargin: -Math.round(2 * Theming.paddingMultiplier)
         width: badgeText.implicitWidth + pad
         height: badgeHeight
         radius: height / 2
@@ -32,10 +30,12 @@ MatusBarIconWidget {
             id: badgeText
 
             anchors.centerIn: parent
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
             text: MatusNotificationService.notificationCount > 99 ? "99+" : MatusNotificationService.notificationCount
             color: Theming.errorOn
             size: Theming.fontSizeSmallest
-            weight: MatusText.Weight.DemiBold
+            weight: MatusText.Weight.Medium
         }
     }
 }

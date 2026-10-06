@@ -25,7 +25,7 @@ MatusIconButton {
 
     active: true
     buttonSize: Math.round(MatusConfig.bar.iconButtonSize * Theming.paddingMultiplier)
-    iconSize: Theming.fontSizeNormal
+    iconSize: Theming.iconSize
     restShape: root.isSimple ? MaterialShape.Shape.Circle : MaterialShape.Shape.Cookie9Sided
     morphShape: root.isSimple ? MaterialShape.Shape.Circle : MaterialShape.Shape.Cookie9Sided
     engage: root.isSimple ? MatusIconButton.Engage.Morph : MatusIconButton.Engage.Leap
