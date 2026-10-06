@@ -5,12 +5,12 @@ import QtQuick
 import Quickshell
 import qs.Modules.Hub.Components
 import qs.Modules.Hub.Pages.Bar
-import qs.Modules.Hub.Pages.Panels
+import qs.Modules.Hub.Pages.Dock
+import qs.Modules.Hub.Pages.Lockscreen
 import qs.Modules.Hub.Pages.Services
 import qs.Modules.Hub.Pages.Style
 import qs.Modules.Hub.Pages.User
 import qs.Modules.Hub.Pages.Bar.Subpages
-import qs.Modules.Hub.Pages.Panels.Subpages
 import qs.Modules.Hub.Pages.Services.Subpages
 import qs.Modules.Hub.Pages.Style.Subpages
 
@@ -132,43 +132,41 @@ Singleton {
                 }
             }
         },
-        // 2 — Panels
+        // 2 — Dock & Launcher
         Component {
             HubStackPage {
                 Component {
-                    PanelsHome {}
-                }
-
-                // id: 1
-                Component {
-                    DockSettings {}
-                }
-
-                // id: 2
-                Component {
-                    LockscreenSettings {}
+                    DockHome {}
                 }
             }
         },
-        // 3 — Network (WIP)
+        // 3 — Lockscreen
+        Component {
+            HubStackPage {
+                Component {
+                    LockscreenHome {}
+                }
+            }
+        },
+        // 4 — Network (WIP)
         Component {
             WipPage {
                 title: "Network Settings"
             }
         },
-        // 4 — Connected Devices (WIP)
+        // 5 — Connected Devices (WIP)
         Component {
             WipPage {
                 title: "Connected Devices"
             }
         },
-        // 5 — Audio (WIP)
+        // 6 — Audio (WIP)
         Component {
             WipPage {
                 title: "Audio Settings"
             }
         },
-        // 6 — Services
+        // 7 — Services
         Component {
             HubStackPage {
                 Component {
@@ -192,19 +190,19 @@ Singleton {
                 }
             }
         },
-        // 7 — Plugins (WIP)
+        // 8 — Plugins (WIP)
         Component {
             WipPage {
                 title: "Plugins"
             }
         },
-        // 8 — Updates (WIP)
+        // 9 — Updates (WIP)
         Component {
             WipPage {
                 title: "Updates"
             }
         },
-        // 9 — User Account (sidebar user button only, not in the tab list)
+        // 10 — User Account (sidebar user button only, not in the tab list)
         Component {
             UserAccountView {}
         }

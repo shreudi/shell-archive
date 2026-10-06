@@ -26,6 +26,11 @@ HubPageBase {
     title: "Status Bar"
     titleIconName: "crop_16_9"
 
+    HubSectionHeader {
+        first: true
+        text: "Bar Settings"
+    }
+
     HubNavRow {
         id: barLookNavRow
 

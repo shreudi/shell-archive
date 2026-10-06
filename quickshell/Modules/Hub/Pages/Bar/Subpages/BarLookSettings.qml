@@ -76,7 +76,7 @@ HubPageBase {
     }
 
     MatusConnectedRow {
-        first: false
+        first: true
         last: false
         interactive: false
         iconName: "crop_square"

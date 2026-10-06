@@ -26,8 +26,14 @@ Singleton {
         },
         {
             icon: "bottom_drawer",
-            title: "Panels",
-            subtitle: "Dock, launcher, lockscreen",
+            title: "Dock & Launcher",
+            subtitle: "Dock, launcher",
+            wip: false
+        },
+        {
+            icon: "lock",
+            title: "Lockscreen",
+            subtitle: "Lockscreen widgets, clock",
             wip: false
         },
         {
