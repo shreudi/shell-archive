@@ -58,20 +58,22 @@ Tracks the active top-level category index and a LIFO stack of subpage indices:
 - `resetSubPages()`: Clears the subpage stack to return home immediately.
 
 ### 2.2 Category & Page Registry (`PageRegistry.qml`)
-Defines the 9 top-level navigation categories, icons, and status flags:
+Defines the 10 top-level navigation categories, icons, and status flags:
 0. **Style & Theming** (`wip: false`): Theme palettes, Matugen schemes, Wallpapers, UI scaling, Font styling, Appearance.
-1. **Network** (`wip: true`): Wi-Fi connections, access points, Ethernet link details.
-2. **Connected Devices** (`wip: true`): Bluetooth paired devices and pairing discovery.
-3. **Audio** (`wip: true`): Input/output sinks, volume levels, application streams.
-4. **Panels** (`wip: false`): Status bar layout, widgets, Drawers & Dock, OSD behaviors, System Tray.
-5. **Services** (`wip: false`): Power Profiles, Weather, Night Light, Idle & Keep Awake, Game Mode, Screen Recording.
-6. **Plugins** (`wip: true`): Community add-ons and dynamic widgets.
-7. **Updates** (`wip: true`): Shell version and update notifications.
-8. **User Account** (`userOnly: true`): User profile avatar, system identity, shortcuts, About Matushell.
+1. **Status Bar** (`wip: false`): Bar shape & geometry, widget grouping & colors, per-section widget layout, inline widget style selection, and dedicated widget subpages.
+2. **Panels** (`wip: false`): Application Dock & Launcher, and Lockscreen settings.
+3. **Network** (`wip: true`): Wi-Fi connections, access points, Ethernet link details.
+4. **Connected Devices** (`wip: true`): Bluetooth paired devices and pairing discovery.
+5. **Audio** (`wip: true`): Input/output sinks, volume levels, application streams.
+6. **Services** (`wip: false`): Power Profiles, Weather, Night Light, Idle & Keep Awake, Game Mode, Screen Recording.
+7. **Plugins** (`wip: true`): Community add-ons and dynamic widgets.
+8. **Updates** (`wip: true`): Shell version and update notifications.
+9. **User Account** (`userOnly: true`): User profile avatar, system identity, shortcuts, About Matushell.
 
 ### 2.3 Component Registry (`PageCompRegistry.qml`)
 Resolves category subpages loaded inside `HubStackPage` containers:
-- **Panels:** `BarSubView.qml`, `ClockSettings.qml`, `DockSettings.qml`, `TraySettings.qml`, `WorkspaceSettings.qml`, `SystemMonitorSettings.qml`, `BarWeatherSettings.qml`, `AudioVisualiserSettings.qml`.
+- **Status Bar:** `BarHome.qml` root + subpages: `ClockSettings.qml`, `BarWeatherSettings.qml`, `WorkspaceSettings.qml`, `SystemMonitorSettings.qml`, `ActiveWindowSettings.qml`, `AudioVisualiserSettings.qml`, `MediaPlayerSettings.qml`, `PowerProfileSettings.qml`, `PowerMenuSettings.qml`, `ControlCenterSettings.qml`, `OsIconSettings.qml`, `TraySettings.qml`, `IslandSettings.qml`.
+- **Panels:** `PanelsHome.qml` root + `DockSettings.qml`, `LockscreenSettings.qml`.
 - **Services:** `NightLightSettings.qml`, `IdleSettings.qml`, `GamemodeSettings.qml`, `RecordingsSettings.qml`.
 - **Style:** `WallpaperPicker.qml`, `ThemeSettings.qml`, `AppearanceSettings.qml`, `BackgroundWidgetsSettings.qml`.
 

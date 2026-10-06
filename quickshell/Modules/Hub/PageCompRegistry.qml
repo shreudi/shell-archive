@@ -4,10 +4,12 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.Modules.Hub.Components
+import qs.Modules.Hub.Pages.Bar
 import qs.Modules.Hub.Pages.Panels
 import qs.Modules.Hub.Pages.Services
 import qs.Modules.Hub.Pages.Style
 import qs.Modules.Hub.Pages.User
+import qs.Modules.Hub.Pages.Bar.Subpages
 import qs.Modules.Hub.Pages.Panels.Subpages
 import qs.Modules.Hub.Pages.Services.Subpages
 import qs.Modules.Hub.Pages.Style.Subpages
@@ -47,112 +49,126 @@ Singleton {
                 }
             }
         },
-        // 1 — Network (WIP)
+        // 1 — Status Bar
         Component {
-            WipPage {
-                title: "Network Settings"
+            HubStackPage {
+                Component {
+                    BarHome {}
+                }
+
+                // id: 1
+                Component {
+                    ClockSettings {}
+                }
+
+                // id: 2
+                Component {
+                    BarWeatherSettings {}
+                }
+
+                // id: 3
+                Component {
+                    WorkspaceSettings {}
+                }
+
+                // id: 4
+                Component {
+                    SystemMonitorSettings {}
+                }
+
+                // id: 5
+                Component {
+                    ActiveWindowSettings {}
+                }
+
+                // id: 6
+                Component {
+                    AudioVisualiserSettings {}
+                }
+
+                // id: 7
+                Component {
+                    MediaPlayerSettings {}
+                }
+
+                // id: 8
+                Component {
+                    PowerProfileSettings {}
+                }
+
+                // id: 9
+                Component {
+                    PowerMenuSettings {}
+                }
+
+                // id: 10
+                Component {
+                    ControlCenterSettings {}
+                }
+
+                // id: 11
+                Component {
+                    OsIconSettings {}
+                }
+
+                // id: 12
+                Component {
+                    TraySettings {}
+                }
+
+                // id: 13
+                Component {
+                    IslandSettings {}
+                }
+
+                // id: 14
+                Component {
+                    BarLookSettings {}
+                }
+
+                // id: 15
+                Component {
+                    WidgetStylingSettings {}
+                }
             }
         },
-        // 2 — Connected Devices (WIP)
-        Component {
-            WipPage {
-                title: "Connected Devices"
-            }
-        },
-        // 3 — Audio (WIP)
-        Component {
-            WipPage {
-                title: "Audio Settings"
-            }
-        },
-        // 4 — Panels
+        // 2 — Panels
         Component {
             HubStackPage {
                 Component {
                     PanelsHome {}
                 }
 
-                Component {
-                    BarSubView {}
-                }
-
-                // id: 2
-                Component {
-                    ClockSettings {}
-                }
-
-                // id: 3
+                // id: 1
                 Component {
                     DockSettings {}
                 }
 
-                // id: 4
-                Component {
-                    TraySettings {}
-                }
-
-                // id: 5
-                Component {
-                    WorkspaceSettings {}
-                }
-
-                // id: 6
-                Component {
-                    SystemMonitorSettings {}
-                }
-
-                // id: 7
-                Component {
-                    BarWeatherSettings {}
-                }
-
-                // id: 8
-                Component {
-                    AudioVisualiserSettings {}
-                }
-
-                // id: 9
-                Component {
-                    IslandSettings {}
-                }
-
-                // id: 10
-                Component {
-                    ActiveWindowSettings {}
-                }
-
-                // id: 11
-                Component {
-                    PowerMenuSettings {}
-                }
-
-                // id: 12
-                Component {
-                    MediaPlayerSettings {}
-                }
-
-                // id: 13
-                Component {
-                    PowerProfileSettings {}
-                }
-
-                // id: 14
-                Component {
-                    ControlCenterSettings {}
-                }
-
-                // id: 15
-                Component {
-                    OsIconSettings {}
-                }
-
-                // id: 16
+                // id: 2
                 Component {
                     LockscreenSettings {}
                 }
             }
         },
-        // 5 — Services
+        // 3 — Network (WIP)
+        Component {
+            WipPage {
+                title: "Network Settings"
+            }
+        },
+        // 4 — Connected Devices (WIP)
+        Component {
+            WipPage {
+                title: "Connected Devices"
+            }
+        },
+        // 5 — Audio (WIP)
+        Component {
+            WipPage {
+                title: "Audio Settings"
+            }
+        },
+        // 6 — Services
         Component {
             HubStackPage {
                 Component {
@@ -176,19 +192,19 @@ Singleton {
                 }
             }
         },
-        // 6 — Plugins (WIP)
+        // 7 — Plugins (WIP)
         Component {
             WipPage {
                 title: "Plugins"
             }
         },
-        // 7 — Updates (WIP)
+        // 8 — Updates (WIP)
         Component {
             WipPage {
                 title: "Updates"
             }
         },
-        // 8 — User Account (sidebar user button only, not in the tab list)
+        // 9 — User Account (sidebar user button only, not in the tab list)
         Component {
             UserAccountView {}
         }
