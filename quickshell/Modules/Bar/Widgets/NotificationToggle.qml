@@ -15,14 +15,15 @@ MatusBarIconWidget {
         id: badge
 
         // --- Badge Geometry ---
-        readonly property real pad: Math.round(8 * Theming.paddingMultiplier)
-        readonly property real badgeHeight: Math.round(16 * Theming.paddingMultiplier)
+        readonly property real pad: Math.round(6 * Theming.paddingMultiplier)
+        readonly property real badgeSize: Math.round(16 * Theming.paddingMultiplier)
 
         visible: MatusNotificationService.notificationCount > 0
         anchors.right: parent.right
         anchors.top: parent.top
-        width: badgeText.implicitWidth + pad
-        height: badgeHeight
+        anchors.topMargin: -Math.round(4 * Theming.paddingMultiplier)
+        width: Math.max(height, badgeText.implicitWidth + pad)
+        height: badgeSize
         radius: height / 2
         color: Theming.error
         z: 2
@@ -31,8 +32,12 @@ MatusBarIconWidget {
             id: badgeText
 
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: -Math.round(1 * Theming.fontMultiplier)
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
+            features: ({
+                    "tnum": 1
+                })
             text: MatusNotificationService.notificationCount > 99 ? "99+" : MatusNotificationService.notificationCount
             color: Theming.errorOn
             size: Theming.fontSizeSmallest
