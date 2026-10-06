@@ -518,12 +518,23 @@ Item {
                     property real x: 0
                     property real y: 0
                     property bool vertical: false
+                    property bool freePositioning: false
                     property string fillMode: "wave"
                     property bool showCpu: true
                     property bool showRam: true
                     property bool showGpu: true
                     property bool showDisk: true
                     property bool showBattery: false
+                    property real cpuX: 0
+                    property real cpuY: 0
+                    property real ramX: 0
+                    property real ramY: 0
+                    property real gpuX: 0
+                    property real gpuY: 0
+                    property real diskX: 0
+                    property real diskY: 0
+                    property real batteryX: 0
+                    property real batteryY: 0
                 }
 
                 property JsonObject usercard: JsonObject {

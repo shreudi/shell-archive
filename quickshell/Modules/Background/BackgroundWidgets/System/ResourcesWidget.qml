@@ -16,11 +16,12 @@ Item {
 
     // --- Public API ---
     property bool vertical: false
+    property string cardType: ""
 
     // --- Layout & Dimensions ---
     readonly property real cardSpacing: Math.round(12 * Theming.spacingMultiplier)
     readonly property real cardHeight: Math.round(136 * Theming.paddingMultiplier)
-    readonly property real cardWidth: root.vertical ? Math.round(140 * Theming.paddingMultiplier) : Math.round(132 * Theming.paddingMultiplier)
+    readonly property real cardWidth: (root.vertical && root.cardType === "") ? Math.round(140 * Theming.paddingMultiplier) : Math.round(132 * Theming.paddingMultiplier)
 
     // --- Warning Thresholds ---
     readonly property bool cpuWarning: MatusResourceService.cpuUsage >= MatusConfig.bar.widgets.monitors.cpuWarningThreshold || (MatusResourceService.cpuTemp >= MatusConfig.bar.widgets.monitors.tempWarningThreshold && MatusResourceService.cpuTemp > 0)
@@ -31,6 +32,7 @@ Item {
     readonly property bool isWaveMode: (MatusConfig.backgroundWidgets.resources.fillMode ?? "wave") === "wave"
     readonly property bool isShapeMode: (MatusConfig.backgroundWidgets.resources.fillMode ?? "wave") === "shape"
     property real phase: 0
+    property bool animationsReady: false
 
     // --- Helper Functions ---
     function getDiskSubtitle() {
@@ -77,9 +79,26 @@ Item {
         return cleanGpuName(MatusGpuService.gpuName);
     }
 
+    Component.onCompleted: {
+        Qt.callLater(() => {
+            root.animationsReady = true;
+        });
+    }
+
+    onVerticalChanged: {
+        if (root.isShapeMode && root.animationsReady) {
+            for (let i = 0; i < grid.children.length; i++) {
+                let child = grid.children[i];
+                if (child && child.shapeRotationAngle !== undefined) {
+                    child.shapeRotationAngle = (child.shapeRotationAngle === 0) ? 16 : ((child.shapeRotationAngle > 0) ? -16 : 16);
+                }
+            }
+        }
+    }
+
     // --- Geometry Bindings ---
-    implicitWidth: grid.implicitWidth
-    implicitHeight: grid.implicitHeight
+    implicitWidth: root.cardType !== "" ? root.cardWidth : grid.implicitWidth
+    implicitHeight: root.cardType !== "" ? root.cardHeight : grid.implicitHeight
     width: implicitWidth
     height: implicitHeight
 
@@ -93,19 +112,13 @@ Item {
     Grid {
         id: grid
 
-        columns: root.vertical ? 1 : 10
-        rows: root.vertical ? 10 : 1
-        spacing: root.cardSpacing
-
-        Behavior on columns {
-            MatusAnim {
-                type: MatusAnim.StandardSmall
-            }
-        }
+        columns: root.cardType !== "" ? 1 : (root.vertical ? 1 : 10)
+        rows: root.cardType !== "" ? 1 : (root.vertical ? 10 : 1)
+        spacing: root.cardType !== "" ? 0 : root.cardSpacing
 
         // CPU Metric Card
         LiquidResourceCard {
-            visible: MatusConfig.backgroundWidgets.resources.showCpu
+            visible: root.cardType !== "" ? (root.cardType === "cpu") : MatusConfig.backgroundWidgets.resources.showCpu
             title: "CPU"
             headerMetric: MatusResourceService.cpuTemp > 0 ? MatusResourceService.cpuTemp + "°C" : "CPU"
             subtitle: MatusResourceService.cpuTemp > 0 ? "CPU • " + MatusResourceService.cpuTemp + "°C" : "Processor Load"
@@ -121,7 +134,7 @@ Item {
 
         // RAM Metric Card
         LiquidResourceCard {
-            visible: MatusConfig.backgroundWidgets.resources.showRam
+            visible: root.cardType !== "" ? (root.cardType === "ram") : MatusConfig.backgroundWidgets.resources.showRam
             title: "RAM"
             headerMetric: (MatusResourceService.memUsedMb / 1024).toFixed(1) + " GB"
             subtitle: root.getMemorySubtitle()
@@ -137,7 +150,7 @@ Item {
 
         // GPU Metric Card
         LiquidResourceCard {
-            visible: MatusConfig.backgroundWidgets.resources.showGpu
+            visible: root.cardType !== "" ? (root.cardType === "gpu") : MatusConfig.backgroundWidgets.resources.showGpu
             title: "GPU"
             headerMetric: MatusGpuService.gpuTemp > 0 ? MatusGpuService.gpuTemp + "°C" : (MatusGpuService.gpuAvailable ? "GPU" : "N/A")
             subtitle: root.getGpuSubtitle()
@@ -153,7 +166,7 @@ Item {
 
         // Storage / Disk Metric Card
         LiquidResourceCard {
-            visible: MatusConfig.backgroundWidgets.resources.showDisk
+            visible: root.cardType !== "" ? (root.cardType === "disk") : MatusConfig.backgroundWidgets.resources.showDisk
             title: "Disk"
             headerMetric: MatusResourceService.diskTotalGb >= 900 ? (MatusResourceService.diskTotalGb / 1024).toFixed(1) + " TB" : Math.round(MatusResourceService.diskTotalGb) + " GB"
             subtitle: root.getDiskSubtitle()
@@ -169,7 +182,7 @@ Item {
 
         // Battery Metric Card
         LiquidResourceCard {
-            visible: MatusConfig.backgroundWidgets.resources.showBattery
+            visible: root.cardType !== "" ? (root.cardType === "battery") : MatusConfig.backgroundWidgets.resources.showBattery
             title: "Battery"
             headerMetric: {
                 if (!MatusBatteryService.isPresent)
@@ -259,6 +272,49 @@ Item {
 
         implicitWidth: root.cardWidth
         implicitHeight: root.cardHeight
+        width: implicitWidth
+        height: implicitHeight
+
+        // Smooth spatial gliding and morphing when orientation changes (vertical <-> horizontal)
+        Behavior on x {
+            enabled: root.animationsReady && root.cardType === ""
+
+            NumberAnimation {
+                duration: MatusMotion.durationDefaultSpatial
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: MatusMotion.curveDefaultSpatial
+            }
+        }
+
+        Behavior on y {
+            enabled: root.animationsReady && root.cardType === ""
+
+            NumberAnimation {
+                duration: MatusMotion.durationDefaultSpatial
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: MatusMotion.curveDefaultSpatial
+            }
+        }
+
+        Behavior on width {
+            enabled: root.animationsReady && root.cardType === ""
+
+            NumberAnimation {
+                duration: MatusMotion.durationNormal
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: MatusMotion.curveDefaultSpatial
+            }
+        }
+
+        Behavior on height {
+            enabled: root.animationsReady && root.cardType === ""
+
+            NumberAnimation {
+                duration: MatusMotion.durationNormal
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: MatusMotion.curveDefaultSpatial
+            }
+        }
 
         // Smooth wave height transition on resource value updates
         Behavior on fillLevel {

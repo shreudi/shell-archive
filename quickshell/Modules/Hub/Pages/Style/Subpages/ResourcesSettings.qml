@@ -72,6 +72,21 @@ Column {
         visible: MatusConfig.backgroundWidgets.resources.enabled
         first: false
         last: false
+        iconName: "dashboard_customize"
+        title: "Free positioning"
+        subtitle: "Drag and position each resource card freely across the desktop"
+        active: MatusConfig.backgroundWidgets.resources.freePositioning
+        checked: MatusConfig.backgroundWidgets.resources.freePositioning
+        onToggled: {
+            MatusConfig.backgroundWidgets.resources.freePositioning = !MatusConfig.backgroundWidgets.resources.freePositioning;
+            MatusLogger.log("Set", "Resources free positioning: " + MatusConfig.backgroundWidgets.resources.freePositioning);
+        }
+    }
+
+    MatusToggleRow {
+        visible: MatusConfig.backgroundWidgets.resources.enabled && !MatusConfig.backgroundWidgets.resources.freePositioning
+        first: false
+        last: false
         iconName: "view_column"
         title: "Vertical layout"
         subtitle: "Stack stat cards vertically instead of in a row"

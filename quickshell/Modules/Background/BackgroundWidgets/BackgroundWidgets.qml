@@ -339,11 +339,11 @@ Variants {
                 }
             }
 
-            // System resources widget (dragable, end4 port)
+            // System resources widget — Grouped / Inline mode
             Loader {
                 id: resourcesWidget
 
-                active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.resources.enabled
+                active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.resources.enabled && !MatusConfig.backgroundWidgets.resources.freePositioning
 
                 sourceComponent: BackgroundWidgetWrapper {
                     initialX: MatusConfig.backgroundWidgets.resources.x > 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)
@@ -357,6 +357,116 @@ Variants {
 
                     SystemWidgets.ResourcesWidget {
                         vertical: MatusConfig.backgroundWidgets.resources.vertical
+                    }
+                }
+            }
+
+            // CPU Resource Card — Free mode
+            Loader {
+                id: cpuResourceWidget
+
+                active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.resources.enabled && MatusConfig.backgroundWidgets.resources.freePositioning && MatusConfig.backgroundWidgets.resources.showCpu
+
+                sourceComponent: BackgroundWidgetWrapper {
+                    initialX: MatusConfig.backgroundWidgets.resources.cpuX > 0 ? MatusConfig.backgroundWidgets.resources.cpuX : (MatusConfig.backgroundWidgets.resources.x > 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2))
+                    initialY: MatusConfig.backgroundWidgets.resources.cpuY > 0 ? MatusConfig.backgroundWidgets.resources.cpuY : (MatusConfig.backgroundWidgets.resources.y > 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
+
+                    onPositionCommitted: (newX, newY) => {
+                        MatusConfig.backgroundWidgets.resources.cpuX = newX;
+                        MatusConfig.backgroundWidgets.resources.cpuY = newY;
+                        MatusLogger.log("BgW", "CPU card position committed: " + newX + ", " + newY);
+                    }
+
+                    SystemWidgets.ResourcesWidget {
+                        cardType: "cpu"
+                    }
+                }
+            }
+
+            // RAM Resource Card — Free mode
+            Loader {
+                id: ramResourceWidget
+
+                active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.resources.enabled && MatusConfig.backgroundWidgets.resources.freePositioning && MatusConfig.backgroundWidgets.resources.showRam
+
+                sourceComponent: BackgroundWidgetWrapper {
+                    initialX: MatusConfig.backgroundWidgets.resources.ramX > 0 ? MatusConfig.backgroundWidgets.resources.ramX : (MatusConfig.backgroundWidgets.resources.x > 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)) + Math.round(144 * Theming.paddingMultiplier)
+                    initialY: MatusConfig.backgroundWidgets.resources.ramY > 0 ? MatusConfig.backgroundWidgets.resources.ramY : (MatusConfig.backgroundWidgets.resources.y > 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
+
+                    onPositionCommitted: (newX, newY) => {
+                        MatusConfig.backgroundWidgets.resources.ramX = newX;
+                        MatusConfig.backgroundWidgets.resources.ramY = newY;
+                        MatusLogger.log("BgW", "RAM card position committed: " + newX + ", " + newY);
+                    }
+
+                    SystemWidgets.ResourcesWidget {
+                        cardType: "ram"
+                    }
+                }
+            }
+
+            // GPU Resource Card — Free mode
+            Loader {
+                id: gpuResourceWidget
+
+                active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.resources.enabled && MatusConfig.backgroundWidgets.resources.freePositioning && MatusConfig.backgroundWidgets.resources.showGpu
+
+                sourceComponent: BackgroundWidgetWrapper {
+                    initialX: MatusConfig.backgroundWidgets.resources.gpuX > 0 ? MatusConfig.backgroundWidgets.resources.gpuX : (MatusConfig.backgroundWidgets.resources.x > 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)) + Math.round(288 * Theming.paddingMultiplier)
+                    initialY: MatusConfig.backgroundWidgets.resources.gpuY > 0 ? MatusConfig.backgroundWidgets.resources.gpuY : (MatusConfig.backgroundWidgets.resources.y > 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
+
+                    onPositionCommitted: (newX, newY) => {
+                        MatusConfig.backgroundWidgets.resources.gpuX = newX;
+                        MatusConfig.backgroundWidgets.resources.gpuY = newY;
+                        MatusLogger.log("BgW", "GPU card position committed: " + newX + ", " + newY);
+                    }
+
+                    SystemWidgets.ResourcesWidget {
+                        cardType: "gpu"
+                    }
+                }
+            }
+
+            // Storage / Disk Resource Card — Free mode
+            Loader {
+                id: diskResourceWidget
+
+                active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.resources.enabled && MatusConfig.backgroundWidgets.resources.freePositioning && MatusConfig.backgroundWidgets.resources.showDisk
+
+                sourceComponent: BackgroundWidgetWrapper {
+                    initialX: MatusConfig.backgroundWidgets.resources.diskX > 0 ? MatusConfig.backgroundWidgets.resources.diskX : (MatusConfig.backgroundWidgets.resources.x > 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)) + Math.round(432 * Theming.paddingMultiplier)
+                    initialY: MatusConfig.backgroundWidgets.resources.diskY > 0 ? MatusConfig.backgroundWidgets.resources.diskY : (MatusConfig.backgroundWidgets.resources.y > 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
+
+                    onPositionCommitted: (newX, newY) => {
+                        MatusConfig.backgroundWidgets.resources.diskX = newX;
+                        MatusConfig.backgroundWidgets.resources.diskY = newY;
+                        MatusLogger.log("BgW", "Disk card position committed: " + newX + ", " + newY);
+                    }
+
+                    SystemWidgets.ResourcesWidget {
+                        cardType: "disk"
+                    }
+                }
+            }
+
+            // Battery Resource Card — Free mode
+            Loader {
+                id: batteryResourceWidget
+
+                active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.resources.enabled && MatusConfig.backgroundWidgets.resources.freePositioning && MatusConfig.backgroundWidgets.resources.showBattery
+
+                sourceComponent: BackgroundWidgetWrapper {
+                    initialX: MatusConfig.backgroundWidgets.resources.batteryX > 0 ? MatusConfig.backgroundWidgets.resources.batteryX : (MatusConfig.backgroundWidgets.resources.x > 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)) + Math.round(576 * Theming.paddingMultiplier)
+                    initialY: MatusConfig.backgroundWidgets.resources.batteryY > 0 ? MatusConfig.backgroundWidgets.resources.batteryY : (MatusConfig.backgroundWidgets.resources.y > 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
+
+                    onPositionCommitted: (newX, newY) => {
+                        MatusConfig.backgroundWidgets.resources.batteryX = newX;
+                        MatusConfig.backgroundWidgets.resources.batteryY = newY;
+                        MatusLogger.log("BgW", "Battery card position committed: " + newX + ", " + newY);
+                    }
+
+                    SystemWidgets.ResourcesWidget {
+                        cardType: "battery"
                     }
                 }
             }
