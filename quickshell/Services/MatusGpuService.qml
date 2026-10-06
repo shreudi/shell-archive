@@ -18,12 +18,17 @@ Item {
     property string gpuType: "detecting"
     readonly property bool gpuAvailable: gpuType === "nvidia" || gpuType === "generic"
 
-    // Detected GPUs: [{ key, name, slot, type }]
+    // Why usage is what it is: "active" (sampling), "sleeping" (PCI runtime-suspended,
+    // deliberately not sampled) or "unsupported" (driver cannot report utilization).
+    property string gpuState: "active"
+    readonly property bool gpuReporting: gpuState === "active"
+
+    // Detected GPUs: [{ key, name, slot, type, driver }]
     property var gpuList: []
     readonly property int gpuCount: gpuList.length
 
     // Selection persists in MatusConfig and is clamped against the list
-    readonly property int selectedIndex: gpuCount > 0 ? Math.min(MatusConfig.bar.widgets.monitors.gpuSelection, gpuCount - 1) : 0
+    readonly property int selectedIndex: gpuCount > 0 ? Math.max(0, Math.min(MatusConfig.bar.widgets.monitors.gpuSelection || 0, gpuCount - 1)) : 0
     readonly property var selectedGpu: gpuCount > 0 ? gpuList[selectedIndex] : null
     readonly property string gpuName: selectedGpu ? selectedGpu.name : ""
 
@@ -62,11 +67,22 @@ Item {
 
             var gpu = data.gpu;
             root.gpuType = gpu.type || "none";
+            if (gpu.state && gpu.state !== root.gpuState)
+                MatusLogger.log("Gpu", "Sampling state: " + root.gpuState + " -> " + gpu.state);
+            root.gpuState = gpu.state || "active";
             if (Array.isArray(gpu.list))
                 root.gpuList = gpu.list;
 
             if (gpu.available)
                 root.commitSample(gpu.usage, gpu.temp);
+            else
+                root.commitSample(0, 0);
+
+            if (gpu.selectedIndex !== undefined && root.gpuCount >= 2 && gpu.selectedIndex !== root.selectedIndex) {
+                MatusDaemonService.send("set_gpu_selection", {
+                    "index": root.selectedIndex
+                });
+            }
         }
 
         target: MatusDaemonService

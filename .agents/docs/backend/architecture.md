@@ -123,7 +123,7 @@ func New(srv *server.Server) *Service {
 | :--- | :--- | :--- |
 | `server` | Listens on Unix socket, validates framing, dispatches actions, serializes writes per connection | `net.Listener`, `sync.Mutex` per client |
 | `supervisor` | Starts Quickshell as child process, injects `mimalloc` (`LD_PRELOAD`) if present, manages restarts | `os/exec`, `mimalloc.so` |
-| `metrics` | Samples CPU stats (`/proc/stat`), RAM (`/proc/meminfo`), Disk (`statfs`), GPU (`nvidia-smi` / sysfs DRM), Network rates (`/proc/net/dev`) | `/proc`, `sysfs`, `nvidia-smi` |
+| `metrics` | Samples CPU stats (`/proc/stat`), RAM (`/proc/meminfo`), Disk (`statfs`), GPU (`nvidia-smi` / amdgpu sysfs / DRM fdinfo deltas), Network rates (`/proc/net/dev`) | `/proc`, `sysfs`, `nvidia-smi` |
 | `matugen` | Executes Matugen CLI for Material You palettes, hashes scheme states, generates 16-color previews and thumbnail caches | `matugen`, `image/png`, `crypto/sha256` |
 | `cava` | Reference-counted CAVA lifecycle (`cava_retain` / `cava_release`), parses stdout byte streams into bar height slices | `cava` binary, stdout pipe |
 | `clipboard` | Intercepts `wl-paste --watch`, manages deduplicated history entries, decodes base64/image blobs to disk, manages wipe/delete | `wl-paste`, `cliphist` |

@@ -13,6 +13,8 @@ Rectangle {
     property real value: 0
     property string iconName: "thermostat"
     property bool isWarning: false
+    // Overrides the rendered text when non-empty (e.g. "--" for missing data).
+    property string valueText: ""
 
     function resetEntrance() {
         textAnim.reset();
@@ -49,7 +51,7 @@ Rectangle {
             MatusText {
                 id: valueText
 
-                text: Math.round(card.value) + "°"
+                text: card.valueText !== "" ? card.valueText : Math.round(card.value) + "°"
                 color: card.isWarning ? Theming.error : Theming.surfaceOn
                 size: Theming.fontSizeDisplay
                 axes: ({
