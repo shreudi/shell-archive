@@ -198,7 +198,7 @@ MatusBarPillWidget {
         property color accent: Theming.primary
 
         // --- Geometry ---
-        readonly property real ringSize: Math.round(24 * Theming.paddingMultiplier)
+        readonly property real ringSize: Math.round(26 * Theming.paddingMultiplier)
         readonly property real lineWidth: Math.round(2 * Theming.paddingMultiplier)
         readonly property real arcRadius: (ringSize - lineWidth) / 2
         readonly property real center: ringSize / 2
@@ -274,7 +274,7 @@ MatusBarPillWidget {
         property color accent: Theming.primary
 
         // --- Geometry ---
-        readonly property real ringSize: Math.round(24 * Theming.paddingMultiplier)
+        readonly property real ringSize: Math.round(26 * Theming.paddingMultiplier)
         readonly property real lineWidth: Math.round(2 * Theming.paddingMultiplier)
         readonly property real arcRadius: (ringSize - lineWidth) / 2
         readonly property real center: ringSize / 2
