@@ -365,29 +365,6 @@ HubPageBase {
         }
     }
 
-    MatusConnectedRow {
-        first: false
-        last: !groupPillSpacingStepper.visible && !groupNoneSpacingStepper.visible
-        interactive: false
-        iconName: "category"
-        title: "Icon button style"
-        active: true
-        subtitle: MatusConfig.bar.iconStyle === "simple" ? "Simple circular icon buttons" : "Expressive Material shape cookies"
-
-        rightChildren: [
-            MatusConnectedButton {
-                mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Material", "Simple"]
-                currentIndex: MatusConfig.bar.iconStyle === "simple" ? 1 : 0
-                onSelected: function (index) {
-                    const style = index === 1 ? "simple" : "material";
-                    MatusConfig.bar.iconStyle = style;
-                    MatusLogger.log("Set", "Bar icon button style: " + style);
-                }
-            }
-        ]
-    }
-
     MatusStepperRow {
         id: groupPillSpacingStepper
 

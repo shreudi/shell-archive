@@ -7,6 +7,7 @@ import qs.Modules.Bar.Components
 MatusBarIconWidget {
     id: root
 
+    widgetId: "notificationToggle"
     iconName: MatusNotificationService.dndEnabled ? "notifications_paused" : "notifications"
     onClicked: MatusOverlays.toggleNotifPanel()
 

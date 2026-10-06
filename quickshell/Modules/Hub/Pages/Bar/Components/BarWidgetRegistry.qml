@@ -60,21 +60,48 @@ Singleton {
             name: "Wallpaper",
             icon: "wallpaper",
             subPageIdx: -1,
-            styleOptions: []
+            styleOptions: [
+                {
+                    text: "Material",
+                    value: "material"
+                },
+                {
+                    text: "Simple",
+                    value: "simple"
+                }
+            ]
         },
         {
             id: "colorPicker",
             name: "Color Picker",
             icon: "colorize",
             subPageIdx: -1,
-            styleOptions: []
+            styleOptions: [
+                {
+                    text: "Material",
+                    value: "material"
+                },
+                {
+                    text: "Simple",
+                    value: "simple"
+                }
+            ]
         },
         {
             id: "notes",
             name: "Notes",
             icon: "edit_note",
             subPageIdx: -1,
-            styleOptions: []
+            styleOptions: [
+                {
+                    text: "Material",
+                    value: "material"
+                },
+                {
+                    text: "Simple",
+                    value: "simple"
+                }
+            ]
         },
         {
             id: "powerMenuToggle",
@@ -167,7 +194,16 @@ Singleton {
             name: "Settings",
             icon: "settings",
             subPageIdx: -1,
-            styleOptions: []
+            styleOptions: [
+                {
+                    text: "Material",
+                    value: "material"
+                },
+                {
+                    text: "Simple",
+                    value: "simple"
+                }
+            ]
         },
         {
             id: "systemMonitor",
@@ -176,16 +212,12 @@ Singleton {
             subPageIdx: 4,
             styleOptions: [
                 {
+                    text: "Filled",
+                    value: "filled"
+                },
+                {
                     text: "Outline",
                     value: "outline"
-                },
-                {
-                    text: "Ring",
-                    value: "ring"
-                },
-                {
-                    text: "Liquid",
-                    value: "liquid"
                 }
             ]
         },
@@ -226,21 +258,48 @@ Singleton {
             name: "Notifications",
             icon: "notifications",
             subPageIdx: -1,
-            styleOptions: []
+            styleOptions: [
+                {
+                    text: "Material",
+                    value: "material"
+                },
+                {
+                    text: "Simple",
+                    value: "simple"
+                }
+            ]
         },
         {
             id: "themeToggle",
             name: "Theme",
             icon: "light_mode",
             subPageIdx: -1,
-            styleOptions: []
+            styleOptions: [
+                {
+                    text: "Material",
+                    value: "material"
+                },
+                {
+                    text: "Simple",
+                    value: "simple"
+                }
+            ]
         },
         {
             id: "idleToggle",
             name: "Idle",
             icon: "visibility",
             subPageIdx: -1,
-            styleOptions: []
+            styleOptions: [
+                {
+                    text: "Material",
+                    value: "material"
+                },
+                {
+                    text: "Simple",
+                    value: "simple"
+                }
+            ]
         },
         {
             id: "audioVisualiser",
@@ -330,6 +389,14 @@ Singleton {
             return w.controlCenter?.style ?? "material";
         case "osIcon":
             return w.osIcon?.style ?? "material";
+        case "settingsToggle":
+        case "notificationToggle":
+        case "themeToggle":
+        case "idleToggle":
+        case "wallpaperToggle":
+        case "colorPicker":
+        case "notes":
+            return MatusConfig.iconWidgetStyle(id);
         default:
             return "";
         }
@@ -376,6 +443,16 @@ Singleton {
         case "osIcon":
             w.osIcon.style = value;
             MatusLogger.log("Set", "OS icon style: " + value);
+            break;
+        case "settingsToggle":
+        case "notificationToggle":
+        case "themeToggle":
+        case "idleToggle":
+        case "wallpaperToggle":
+        case "colorPicker":
+        case "notes":
+            MatusConfig.setIconWidgetStyle(id, value);
+            MatusLogger.log("Set", "Icon widget style (" + id + "): " + value);
             break;
         }
     }

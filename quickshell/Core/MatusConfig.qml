@@ -44,6 +44,19 @@ Item {
         Quickshell.execDetached(["hyprctl", "eval", luaScript]);
     }
 
+    // --- Icon Widget Styles ---
+
+    function iconWidgetStyle(id) {
+        const map = bar.iconWidgetStyles;
+        return map && map[id] !== undefined ? map[id] : bar.iconStyle;
+    }
+
+    function setIconWidgetStyle(id, style) {
+        const map = Object.assign({}, bar.iconWidgetStyles);
+        map[id] = style;
+        bar.iconWidgetStyles = map;
+    }
+
     onConfigLoadedChanged: if (configLoaded)
         updateHyprlandIgnoreAlpha()
 
@@ -129,6 +142,7 @@ Item {
                 property int pillHeight: 32
                 property int iconButtonSize: 30
                 property string iconStyle: "material"
+                property var iconWidgetStyles: ({})
                 property int groupPillSpacing: 6
                 property int groupNoneSpacing: 4
                 property string position: "top"
