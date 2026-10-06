@@ -56,7 +56,8 @@ MatusBarPillWidget {
     }
 
     // Breathing room & interaction
-    padH: Math.round((root.ringStyle === "material" ? 6 : 4) * Theming.paddingMultiplier)
+    padLeft: Math.round((root.ringStyle === "material" ? 6 : 4) * Theming.paddingMultiplier)
+    padRight: Math.round((root.ringStyle === "material" ? 6 : 8) * Theming.paddingMultiplier)
     spacing: Theming.spacingSm
     onClicked: MatusOverlays.toggleMediaPlayer(root)
     onDegreeChanged: sweep = degree

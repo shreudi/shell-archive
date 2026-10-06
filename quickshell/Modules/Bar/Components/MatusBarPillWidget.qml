@@ -20,6 +20,8 @@ Item {
     // --- Layout ---
     // Horizontal breathing room; customizable per widget, defaults to 12 * paddingMultiplier.
     property int padH: Math.round(12 * Theming.paddingMultiplier)
+    property int padLeft: padH
+    property int padRight: padH
 
     // Segmented seam corners — MatusBarSection injects group radii into these
     property alias slotStartRadius: ripple.slotStartRadius
@@ -29,7 +31,7 @@ Item {
     signal pressed(real mouseX, real mouseY)
 
     clip: true
-    implicitWidth: rowLayout.implicitWidth + padH * 2
+    implicitWidth: rowLayout.implicitWidth + padLeft + padRight
     implicitHeight: Theming.barPillHeight
     width: implicitWidth
     height: implicitHeight
@@ -47,7 +49,7 @@ Item {
         id: rowLayout
 
         anchors.left: parent.left
-        anchors.leftMargin: root.padH
+        anchors.leftMargin: root.padLeft
         anchors.verticalCenter: parent.verticalCenter
         spacing: Theming.spacingSm
         z: 1

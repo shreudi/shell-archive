@@ -20,7 +20,8 @@ MatusBarPillWidget {
     readonly property bool gpuTempWarning: MatusGpuService.gpuTemp >= MatusConfig.bar.widgets.monitors.gpuTempWarningThreshold
 
     // Content breathing room — the slot pill is painted by the group chrome
-    padH: Math.round(4 * Theming.paddingMultiplier)
+    padLeft: Math.round(4 * Theming.paddingMultiplier)
+    padRight: Math.round((MatusConfig.bar.widgets.monitors.showValue ? 8 : 4) * Theming.paddingMultiplier)
     spacing: Theming.spacingSm
     onClicked: MatusOverlays.toggleSystemMonitor()
 
