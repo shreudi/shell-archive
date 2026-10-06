@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell.Widgets
 import qs.Core
 import qs.Services
 import qs.Components.Animations
@@ -8,8 +9,8 @@ import qs.Components.Shapes
 import qs.Components.Visual
 
 // Material 3 Expressive System Resources widget: CPU, RAM, GPU, Disk, and Battery
-// stat cards with full-card fluid wave fills (liquidband shader), M3 shape badges,
-// adaptive dual-tone contrast text, and per-card Hub visibility toggles.
+// stat cards with full-card fluid wave fills, smooth linear levels, and integrated
+// bottom-left morphing M3 shape fills with adaptive contrast and per-card Hub visibility toggles.
 Item {
     id: root
 
@@ -28,6 +29,7 @@ Item {
 
     // --- Animation State ---
     readonly property bool isWaveMode: (MatusConfig.backgroundWidgets.resources.fillMode ?? "wave") === "wave"
+    readonly property bool isShapeMode: (MatusConfig.backgroundWidgets.resources.fillMode ?? "wave") === "shape"
     property real phase: 0
 
     // --- Helper Functions ---
@@ -81,7 +83,7 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    // Shared single phase ticker across all cards (avoids duplicate event loop timers)
+    // Shared single phase ticker across all cards (only runs when wave animations are active)
     FrameAnimation {
         running: root.visible && root.isWaveMode
         onTriggered: root.phase += 0.04 * frameTime * 60
@@ -101,7 +103,7 @@ Item {
             }
         }
 
-        // CPU Metric Card (Gem shape + memory chip icon matching topbar SystemMonitor)
+        // CPU Metric Card
         LiquidResourceCard {
             visible: MatusConfig.backgroundWidgets.resources.showCpu
             title: "CPU"
@@ -109,6 +111,7 @@ Item {
             subtitle: MatusResourceService.cpuTemp > 0 ? "CPU • " + MatusResourceService.cpuTemp + "°C" : "Processor Load"
             iconName: "memory"
             shapePreset: "Gem"
+            shapePool: [MaterialShape.Shape.Gem, MaterialShape.Shape.Sunny, MaterialShape.Shape.PuffyDiamond, MaterialShape.Shape.Diamond, MaterialShape.Shape.Cookie6Sided]
             valuePercent: MatusResourceService.cpuUsage
             isWarning: root.cpuWarning
             accentColor: Theming.primary
@@ -116,7 +119,7 @@ Item {
             containerColor: Theming.primaryContainer
         }
 
-        // RAM Metric Card (Cookie4Sided shape + memory_alt RAM stick icon matching topbar SystemMonitor)
+        // RAM Metric Card
         LiquidResourceCard {
             visible: MatusConfig.backgroundWidgets.resources.showRam
             title: "RAM"
@@ -124,6 +127,7 @@ Item {
             subtitle: root.getMemorySubtitle()
             iconName: "memory_alt"
             shapePreset: "Cookie4Sided"
+            shapePool: [MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Clover4Leaf, MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.PuffyDiamond, MaterialShape.Shape.Gem]
             valuePercent: MatusResourceService.memUsage
             isWarning: root.memWarning
             accentColor: Theming.secondary
@@ -131,7 +135,7 @@ Item {
             containerColor: Theming.secondaryContainer
         }
 
-        // GPU Metric Card (Slanted shape + developer_board icon matching topbar SystemMonitor)
+        // GPU Metric Card
         LiquidResourceCard {
             visible: MatusConfig.backgroundWidgets.resources.showGpu
             title: "GPU"
@@ -139,6 +143,7 @@ Item {
             subtitle: root.getGpuSubtitle()
             iconName: "developer_board"
             shapePreset: "Slanted"
+            shapePool: [MaterialShape.Shape.Slanted, MaterialShape.Shape.Diamond, MaterialShape.Shape.Gem, MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Cookie6Sided]
             valuePercent: MatusGpuService.gpuUsage
             isWarning: root.gpuWarning
             accentColor: Theming.tertiary
@@ -146,14 +151,15 @@ Item {
             containerColor: Theming.tertiaryContainer
         }
 
-        // Storage / Disk Metric Card (Cookie12Sided shape + storage icon matching topbar SystemMonitor)
+        // Storage / Disk Metric Card
         LiquidResourceCard {
             visible: MatusConfig.backgroundWidgets.resources.showDisk
             title: "Disk"
             headerMetric: MatusResourceService.diskTotalGb >= 900 ? (MatusResourceService.diskTotalGb / 1024).toFixed(1) + " TB" : Math.round(MatusResourceService.diskTotalGb) + " GB"
             subtitle: root.getDiskSubtitle()
             iconName: "storage"
-            shapePreset: "Cookie12Sided"
+            shapePreset: "Cookie6Sided"
+            shapePool: [MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Clover4Leaf, MaterialShape.Shape.Diamond, MaterialShape.Shape.Gem]
             valuePercent: MatusResourceService.diskUsage
             isWarning: MatusResourceService.diskUsage >= 90
             accentColor: Theming.tertiary
@@ -161,7 +167,7 @@ Item {
             containerColor: Theming.tertiaryContainer
         }
 
-        // Battery Metric Card (Cookie12Sided shape + dynamic charging/battery icons)
+        // Battery Metric Card
         LiquidResourceCard {
             visible: MatusConfig.backgroundWidgets.resources.showBattery
             title: "Battery"
@@ -182,7 +188,8 @@ Item {
                     return "battery_4_bar";
                 return "battery_full";
             }
-            shapePreset: "Cookie12Sided"
+            shapePreset: "Heart"
+            shapePool: [MaterialShape.Shape.Heart, MaterialShape.Shape.Sunny, MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.Gem]
             valuePercent: MatusBatteryService.isPresent ? MatusBatteryService.percentage : 100
             isWarning: MatusBatteryService.isPresent && !MatusBatteryService.isCharging && MatusBatteryService.percentage <= 15
             accentColor: Theming.primary
@@ -191,7 +198,7 @@ Item {
         }
     }
 
-    // Material 3 Expressive Liquid Resource Card with dual-tone contrast and wave shader
+    // Material 3 Expressive Liquid Resource Card with dual-tone contrast and wave/linear/shape modes
     component LiquidResourceCard: Item {
         id: card
 
@@ -201,6 +208,7 @@ Item {
         property string subtitle: ""
         property string iconName: ""
         property string shapePreset: "Circle"
+        property var shapePool: []
         property real valuePercent: 0
         property bool isWarning: false
         property color accentColor: Theming.primary
@@ -218,6 +226,36 @@ Item {
         readonly property color activeWaveColor: card.isWarning ? Theming.error : card.accentColor
         readonly property color activeOnColor: card.isWarning ? Theming.errorOn : card.accentOn
         readonly property color activeCardBg: card.isWarning ? Theming.withAlpha(Theming.errorContainer, 0.45) : Theming.withAlpha(Theming.surfaceContainer, 0.85)
+
+        // Shape morphing pool index & rotation
+        readonly property int targetPoolIndex: {
+            if (!card.shapePool || card.shapePool.length === 0)
+                return 0;
+            var binSize = 100 / card.shapePool.length;
+            var rawIdx = Math.floor(Math.abs(card.valuePercent) / Math.max(1, binSize));
+            return Math.max(0, Math.min(card.shapePool.length - 1, rawIdx));
+        }
+        property int currentPoolIndex: targetPoolIndex
+        property real shapeRotationAngle: 0
+        readonly property int currentShapePresetInt: getShapeFromPool(card.currentPoolIndex)
+
+        // --- Helper Functions ---
+        function getShapeFromPool(idx) {
+            if (card.shapePool && card.shapePool.length > 0) {
+                var safeIdx = Math.max(0, Math.min(card.shapePool.length - 1, idx));
+                return card.shapePool[safeIdx];
+            }
+            return MaterialShape.Shape.Circle;
+        }
+
+        onTargetPoolIndexChanged: {
+            if (card.currentPoolIndex !== card.targetPoolIndex) {
+                card.currentPoolIndex = card.targetPoolIndex;
+                if (root.isShapeMode) {
+                    card.shapeRotationAngle = (card.shapeRotationAngle === 0) ? 16 : ((card.shapeRotationAngle > 0) ? -16 : 0);
+                }
+            }
+        }
 
         implicitWidth: root.cardWidth
         implicitHeight: root.cardHeight
@@ -260,7 +298,54 @@ Item {
             }
         }
 
-        // Live GPU-accelerated liquid wave fill (single shader pass, rounded-rect SDF masked)
+        // Integrated bottom-left M3 shape blob (active in Shape mode, clipped to card corners)
+        ClippingRectangle {
+            visible: root.isShapeMode
+            anchors.fill: parent
+            radius: card.cornerRadius
+            color: "transparent"
+
+            MaterialShape {
+                id: bgShape
+
+                anchors.left: parent.left
+                anchors.bottom: parent.bottom
+                anchors.leftMargin: -Math.round(20 * Theming.paddingMultiplier)
+                anchors.bottomMargin: -Math.round(20 * Theming.paddingMultiplier)
+                implicitSize: Math.round((70 + 96 * card.fillLevel) * Theming.paddingMultiplier)
+                shape: card.currentShapePresetInt
+                color: card.isWarning ? Theming.withAlpha(Theming.error, 0.35 + 0.35 * card.fillLevel) : Theming.withAlpha(card.accentColor, 0.22 + 0.45 * card.fillLevel)
+                transform: Rotation {
+                    origin.x: bgShape.width / 2
+                    origin.y: bgShape.height / 2
+                    angle: card.shapeRotationAngle
+
+                    Behavior on angle {
+                        NumberAnimation {
+                            duration: MatusMotion.scaledMs(600)
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: MatusMotion.curveExpressiveDecel
+                        }
+                    }
+                }
+
+                Behavior on implicitSize {
+                    NumberAnimation {
+                        duration: MatusMotion.scaledMs(500)
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: MatusMotion.curveStandardDecel
+                    }
+                }
+
+                Behavior on color {
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
+            }
+        }
+
+        // Live GPU-accelerated liquid wave fill (single shader pass, rounded-rect SDF masked, active in Wave & Linear modes)
         ShaderEffect {
             property real itemWidth: width
             property real itemHeight: height
@@ -270,6 +355,7 @@ Item {
             property real cornerRadius: card.cornerRadius
             property color colorWave: card.activeWaveColor
 
+            visible: !root.isShapeMode
             anchors.fill: parent
             blending: true
             fragmentShader: Qt.resolvedUrl("../../../../Shaders/qsb/liquidband.frag.qsb")
@@ -280,7 +366,7 @@ Item {
             }
         }
 
-        // Dry / unsubmerged content layer (colored against surfaceContainer)
+        // Dry / unsubmerged content layer (always active, positioned consistently across all modes)
         Item {
             id: dryContent
 
@@ -374,10 +460,11 @@ Item {
             }
         }
 
-        // Submerged content layer (clipped to liquid level, colored against activeWaveColor for AAA contrast)
+        // Submerged content layer (clipped to liquid level, active in Wave & Linear modes for AAA contrast)
         Item {
             id: liquidClip
 
+            visible: !root.isShapeMode
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom

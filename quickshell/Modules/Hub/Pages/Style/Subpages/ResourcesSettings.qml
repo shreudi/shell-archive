@@ -24,6 +24,11 @@ Column {
             "text": "Linear",
             "icon": "align_vertical_bottom",
             "value": "linear"
+        },
+        {
+            "text": "Shape",
+            "icon": "shapes",
+            "value": "shape"
         }
     ]
 
@@ -85,7 +90,7 @@ Column {
         interactive: false
         iconName: "waves"
         title: "Fill style"
-        subtitle: "Animated liquid wave or smooth linear level"
+        subtitle: "Animated wave, smooth linear level, or morphing M3 shape"
         active: true
 
         rightChildren: [
