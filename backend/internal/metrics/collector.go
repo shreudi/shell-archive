@@ -75,9 +75,10 @@ func (c *Collector) registerHandlers() {
 		if err := json.Unmarshal(raw, &req); err != nil {
 			return err
 		}
-		c.gpu.SetSelectedIndex(req.Index)
-		// Immediately broadcast updated metrics with new GPU selection
-		c.Broadcast()
+		if c.gpu.SetSelectedIndex(req.Index) {
+			// Immediately broadcast updated metrics with new GPU selection
+			c.Broadcast()
+		}
 		return nil
 	})
 

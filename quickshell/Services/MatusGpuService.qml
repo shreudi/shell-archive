@@ -28,7 +28,7 @@ Item {
     readonly property int gpuCount: gpuList.length
 
     // Selection persists in MatusConfig and is clamped against the list
-    readonly property int selectedIndex: gpuCount > 0 ? Math.min(MatusConfig.bar.widgets.monitors.gpuSelection, gpuCount - 1) : 0
+    readonly property int selectedIndex: gpuCount > 0 ? Math.max(0, Math.min(MatusConfig.bar.widgets.monitors.gpuSelection || 0, gpuCount - 1)) : 0
     readonly property var selectedGpu: gpuCount > 0 ? gpuList[selectedIndex] : null
     readonly property string gpuName: selectedGpu ? selectedGpu.name : ""
 

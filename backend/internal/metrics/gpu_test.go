@@ -31,6 +31,7 @@ func TestParseFdinfo(t *testing.T) {
 		"\n" +
 		"drm-driver:\txe\n" +
 		"drm-client-id:\t5\n" +
+		"drm-engine-capacity-render:\t1\n" +
 		"drm-engine-render:\t637330170 ns\n" +
 		"drm-cycles-render:\t1234567\n" +
 		"drm-total-cycles-render:\t7654321\n" +
@@ -57,6 +58,9 @@ func TestParseFdinfo(t *testing.T) {
 	}
 	if engines["copy"].busyNs != 1000 {
 		t.Errorf("copy busyNs = %d; want 1000", engines["copy"].busyNs)
+	}
+	if _, ok := engines["capacity-render"]; ok {
+		t.Errorf("drm-engine-capacity-* line should not be parsed as an engine")
 	}
 }
 
@@ -154,6 +158,7 @@ func TestCleanGpuName(t *testing.T) {
 	cases := map[string]string{
 		"NVIDIA Corporation GA104 [GeForce RTX 3070] (rev a1)":                         "GeForce RTX 3070",
 		"Advanced Micro Devices, Inc. [AMD/ATI] Navi 31 [Radeon RX 7900 XTX] (rev c8)": "Radeon RX 7900 XTX",
+		"Advanced Micro Devices, Inc. [AMD/ATI] Device 164e (rev c1)":                   "Device 164e",
 		"Intel Corporation Raptor Lake-S [UHD Graphics 770]":                           "UHD 770",
 		"Intel Raptor Lake-S GT1 [UHD Graphics 730]":                                   "UHD 730",
 		"NVIDIA GeForce RTX 4080":                                                      "NVIDIA GeForce RTX 4080", // nvidia-smi style, no brackets
@@ -205,4 +210,39 @@ func TestNewGPUCollectorInitialization(t *testing.T) {
 		t.Errorf("unexpected state %q", state)
 	}
 }
+
+func TestReadHwmonTemp(t *testing.T) {
+	if got := readHwmonTemp(""); got != 0 {
+		t.Errorf("readHwmonTemp(\"\") = %d; want 0", got)
+	}
+
+	tempDir := t.TempDir()
+	path := filepath.Join(tempDir, "temp1_input")
+	if err := os.WriteFile(path, []byte("45000\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if got := readHwmonTemp(path); got != 45 {
+		t.Errorf("readHwmonTemp(%q) = %d; want 45", path, got)
+	}
+}
+
+func TestSetSelectedIndex(t *testing.T) {
+	g := &GPUCollector{
+		gpuList: []GPUInfo{
+			{Slot: "0000:00:02.0", Name: "Intel iGPU"},
+			{Slot: "0000:01:00.0", Name: "NVIDIA dGPU"},
+		},
+	}
+	if !g.SetSelectedIndex(1) {
+		t.Errorf("expected selection change to true")
+	}
+	if g.selectedIndex != 1 {
+		t.Errorf("expected selectedIndex 1, got %d", g.selectedIndex)
+	}
+	// Redundant change should return false
+	if g.SetSelectedIndex(1) {
+		t.Errorf("expected redundant change to return false")
+	}
+}
+
 

@@ -98,22 +98,26 @@ func NewGPUCollector() *GPUCollector {
 	return g
 }
 
-// SetSelectedIndex updates the active GPU index.
-func (g *GPUCollector) SetSelectedIndex(index int) {
+// SetSelectedIndex updates the active GPU index and reports whether it changed.
+func (g *GPUCollector) SetSelectedIndex(index int) bool {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
 	if len(g.gpuList) == 0 {
-		g.selectedIndex = 0
-		return
+		return false
 	}
-	if index < 0 {
-		g.selectedIndex = 0
-	} else if index >= len(g.gpuList) {
-		g.selectedIndex = len(g.gpuList) - 1
-	} else {
-		g.selectedIndex = index
+	target := index
+	if target < 0 {
+		target = 0
+	} else if target >= len(g.gpuList) {
+		target = len(g.gpuList) - 1
 	}
+
+	if target == g.selectedIndex {
+		return false
+	}
+	g.selectedIndex = target
+	return true
 }
 
 // probe discovers GPUs by scanning PCI bus display-class devices (VGA/3D/display).
@@ -182,7 +186,7 @@ func (g *GPUCollector) Sample() GPUData {
 
 	// A runtime-suspended GPU is deliberately not sampled
 	if isPciSleeping(selected.Slot) {
-		return g.data(selected, 0, readHwmonTemp(selected.HwmonTemp), GPUStateSleeping)
+		return g.data(selected, 0, 0, GPUStateSleeping)
 	}
 
 	var usage, temp int
@@ -354,7 +358,7 @@ func (g *GPUCollector) sampleFdinfo(info GPUInfo) (int, int, string) {
 // genericTemp reads the cached hwmon path, refreshing it once if it went stale.
 func (g *GPUCollector) genericTemp(info GPUInfo) int {
 	temp := readHwmonTemp(info.HwmonTemp)
-	if temp == 0 {
+	if temp == 0 && info.HwmonTemp != "" {
 		temp = readHwmonTemp(findHwmonTempPath(filepath.Join("/sys/bus/pci/devices", info.Slot), info.Slot))
 	}
 	return temp
@@ -414,6 +418,9 @@ func parseFdinfo(path string) (uint64, map[string]fdEngine) {
 		switch {
 		case key == "drm-client-id":
 			clientID = parseU64(value)
+		case strings.HasPrefix(key, "drm-engine-capacity-"):
+			// Capacity describes engine instance count, not runtime statistics.
+			continue
 		case strings.HasPrefix(key, "drm-total-cycles-"):
 			name := strings.TrimPrefix(key, "drm-total-cycles-")
 			e := engines[name]
@@ -508,14 +515,19 @@ func cleanGpuName(raw string) string {
 
 	// Prefer the bracketed marketing name lspci puts after the chip code
 	if start, end := strings.LastIndex(cleaned, "["), strings.LastIndex(cleaned, "]"); start >= 0 && end > start {
-		cleaned = cleaned[start+1 : end]
-	} else {
-		// No bracketed segment: strip common lspci vendor prefixes.
-		for _, prefix := range []string{"NVIDIA Corporation", "Advanced Micro Devices, Inc. [AMD/ATI]", "Advanced Micro Devices, Inc.", "Intel Corporation", "Intel"} {
-			if rest, ok := strings.CutPrefix(cleaned, prefix); ok {
-				cleaned = strings.TrimSpace(rest)
-				break
-			}
+		bracketed := cleaned[start+1 : end]
+		if bracketed != "AMD/ATI" {
+			cleaned = bracketed
+		} else {
+			cleaned = strings.TrimSpace(cleaned[:start] + cleaned[end+1:])
+		}
+	}
+
+	// Strip common lspci vendor prefixes if still present.
+	for _, prefix := range []string{"NVIDIA Corporation", "Advanced Micro Devices, Inc. [AMD/ATI]", "Advanced Micro Devices, Inc.", "Intel Corporation", "Intel"} {
+		if rest, ok := strings.CutPrefix(cleaned, prefix); ok {
+			cleaned = strings.TrimSpace(rest)
+			break
 		}
 	}
 
