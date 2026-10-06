@@ -244,7 +244,7 @@ HubPageBase {
         inputWidth: 300
         placeholderText: "Applications"
         inputText: MatusConfig.dock.pinnedApps.join(", ")
-        isModified: JSON.stringify(MatusConfig.dock.pinnedApps) !== JSON.stringify(["firefox", "kitty", "org.gnome.Nautilus"])
+        isModified: JSON.stringify(MatusConfig.dock.pinnedApps) !== JSON.stringify(["firefox", "kitty", "thunar"])
         onTextSubmitted: function (text) {
             let list = text.split(",").map(item => {
                 return item.trim();
@@ -255,7 +255,7 @@ HubPageBase {
             MatusLogger.log("Set", "Dock pinned apps: " + JSON.stringify(list));
         }
         onResetClicked: {
-            MatusConfig.dock.pinnedApps = ["firefox", "kitty", "org.gnome.Nautilus"];
+            MatusConfig.dock.pinnedApps = ["firefox", "kitty", "thunar"];
             MatusLogger.log("Set", "Dock pinned apps reset to defaults");
         }
     }

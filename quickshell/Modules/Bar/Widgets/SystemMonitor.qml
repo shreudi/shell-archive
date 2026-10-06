@@ -21,7 +21,7 @@ MatusBarPillWidget {
 
     // Content breathing room — the slot pill is painted by the group chrome
     padLeft: Math.round(4 * Theming.paddingMultiplier)
-    padRight: Math.round((MatusConfig.bar.widgets.monitors.showValue ? 8 : 4) * Theming.paddingMultiplier)
+    padRight: Math.round((MatusConfig.bar.widgets.monitors.showValue ? 10 : 4) * Theming.paddingMultiplier)
     spacing: Theming.spacingSm
     onClicked: MatusOverlays.toggleSystemMonitor()
 

@@ -350,7 +350,7 @@ HubPageBase {
         id: iconButtonSizeStepper
 
         first: false
-        last: false
+        last: !root.usePillSpacing && !root.useNoneSpacing
         title: "Icon button size"
         subtitle: "Diameter of standalone bar icon buttons"
         iconName: "circle"
