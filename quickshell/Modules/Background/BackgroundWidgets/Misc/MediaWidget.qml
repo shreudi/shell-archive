@@ -3,98 +3,196 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
-import Qt5Compat.GraphicalEffects
+import Quickshell.Widgets
+import Quickshell.Services.Mpris
 import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Shapes
+import qs.Components.Sliders
 import qs.Components.Visual
+import qs.Modules.Bar.Popout.Dashboard.Music
 
-// Music player widget, end4 MediaWidget port: album-art cards with transport
-// controls in five snap sizes, lyrics expansion on the wide modes backed by
-// the shared lyrics service. Raw geometry preserved.
+// Material 3 Expressive Media Player desktop widget: album art with glass glare,
+// ambient blurred backdrop, interactive seek tracks with scrub handles,
+// M3 shape-morph controls, wave seek slider, and graceful empty-state fallbacks across
+// 1x1, 1x2, 2x2, 1x3, and 2x3 size modes.
 Item {
     id: root
 
     // --- Public API ---
     property string sizeMode: "1x3"
 
+    // --- Media & Player State ---
     readonly property var player: MatusMprisService.activePlayer
-    readonly property string artUrl: root.player ? root.player.trackArtUrl : ""
+    readonly property string artUrl: root.player && root.player.trackArtUrl ? root.player.trackArtUrl.toString() : ""
+    readonly property bool hasPlayer: !!root.player
+    readonly property bool isPlaying: root.player ? root.player.isPlaying : false
+    readonly property string trackTitle: root.player ? (root.player.trackTitle || "Not Playing") : "No Media Player"
+    readonly property string trackArtist: root.player ? (root.player.trackArtist || "Play music to see metadata") : "Inactive"
+    readonly property real trackPos: root.player && root.player.position ? root.player.position : 0
+    readonly property real trackLen: root.player && root.player.length ? root.player.length : 0
 
-    readonly property real buttonSize: 34
-    readonly property real buttonIconSize: 18
-
-    readonly property real cardSpacing: 12
-    readonly property real singleWidth: 132
-    readonly property real cardHeight: 120
-    readonly property real doubleCardHeight: root.cardHeight * 2 + root.cardSpacing
+    // --- Layout & Dimension Tokens ---
+    readonly property real cardSpacing: Math.round(12 * Theming.spacingMultiplier)
+    readonly property real singleWidth: Math.round(132 * Theming.paddingMultiplier)
+    readonly property real cardHeight: Math.round(128 * Theming.paddingMultiplier)
+    readonly property real doubleCardHeight: Math.round(root.cardHeight * 2 + root.cardSpacing)
+    readonly property real cornerRadius: Math.round(26 * Theming.paddingMultiplier)
+    readonly property real buttonSize: Math.round(34 * Theming.paddingMultiplier)
+    readonly property real buttonIconSize: Math.round(18 * Theming.paddingMultiplier)
 
     readonly property real snapWidth1: root.singleWidth
     readonly property real snapWidth2: root.singleWidth * 2 + root.cardSpacing
     readonly property real snapWidth3: root.singleWidth * 3 + root.cardSpacing * 2
 
-    // --- Local State ---
-    property bool showLyrics: false
-
-    // --- Layout & Geometry ---
-
-    property real widgetWidth: {
+    // --- Geometry & Dimensions ---
+    readonly property real targetWidth: {
         switch (root.sizeMode) {
         case "1x1":
             return root.snapWidth1;
         case "1x2":
-            return root.snapWidth2;
         case "2x2":
             return root.snapWidth2;
+        case "1x3":
         case "2x3":
-            return root.snapWidth3;
         default:
             return root.snapWidth3;
         }
     }
 
-    // --- Functions ---
+    readonly property real targetHeight: {
+        switch (root.sizeMode) {
+        case "1x1":
+        case "1x2":
+            return root.cardHeight;
+        case "2x2":
+        case "2x3":
+            return root.doubleCardHeight;
+        case "1x3":
+            return root.cardHeight + (root.showLyrics ? Math.round(140 * Theming.paddingMultiplier) : 0);
+        default:
+            return root.cardHeight;
+        }
+    }
+
+    property real widgetWidth: targetWidth
+    property real widgetHeight: targetHeight
+
+    // --- Local State ---
+    property bool showLyrics: false
+
+    // --- Helper Functions ---
+    function formatTime(seconds) {
+        if (!seconds || isNaN(seconds) || seconds <= 0)
+            return "0:00";
+        var mins = Math.floor(seconds / 60);
+        var secs = Math.floor(seconds % 60);
+        return mins + ":" + (secs < 10 ? "0" : "") + secs;
+    }
 
     function modeForWidth(value) {
         var mid1 = (root.snapWidth1 + root.snapWidth2) / 2;
         var mid2 = (root.snapWidth2 + root.snapWidth3) / 2;
+        var midMid = (mid1 + mid2) / 2;
+        var midHigh = (mid2 + root.snapWidth3) / 2;
         if (value < mid1)
             return "1x1";
-        if (value < mid2)
+        if (value < midMid)
             return "1x2";
-        return "1x3";
+        if (value < mid2)
+            return "2x2";
+        if (value < midHigh)
+            return "1x3";
+        return "2x3";
     }
 
-    // --- Layout & Geometry ---
-
-    implicitWidth: card.implicitWidth
-    implicitHeight: card.implicitHeight
+    implicitWidth: widgetWidth
+    implicitHeight: widgetHeight
     width: implicitWidth
     height: implicitHeight
 
     Behavior on widgetWidth {
-        MatusAnim {
-            type: MatusAnim.StandardSmall
+        NumberAnimation {
+            duration: MatusMotion.durationDefaultSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveDefaultSpatial
         }
     }
 
-    // Card body
-    Rectangle {
-        id: card
+    Behavior on widgetHeight {
+        NumberAnimation {
+            duration: MatusMotion.durationDefaultSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveDefaultSpatial
+        }
+    }
 
-        implicitWidth: root.widgetWidth
-        implicitHeight: (root.sizeMode === "2x3" || root.sizeMode === "2x2") ? root.doubleCardHeight : (root.cardHeight + (root.sizeMode === "1x3" && root.showLyrics ? 264 : 0))
-        radius: 30
-        color: Theming.primaryContainer
-        clip: true
+    // Main Card Frame: Surface + Ambient Art Backdrop + Glass Glare
+    ClippingRectangle {
+        id: cardContainer
 
-        Behavior on implicitHeight {
-            MatusAnim {
-                type: MatusAnim.StandardSmall
+        anchors.fill: parent
+        radius: root.cornerRadius
+        color: Theming.surfaceContainer
+
+        // Ambient blurred album art image source (sampled by MultiEffect)
+        Image {
+            id: bgArtSource
+
+            anchors.fill: parent
+            source: root.artUrl
+            sourceSize: Qt.size(240, 240)
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            cache: false
+            visible: false
+        }
+
+        // MultiEffect GPU ambient blur layer
+        MultiEffect {
+            anchors.fill: parent
+            source: bgArtSource
+            blurEnabled: true
+            blur: 1.0
+            saturation: 0.35
+            brightness: -0.25
+            visible: root.artUrl !== ""
+            opacity: 0.70
+        }
+
+        // Dark ambient surface tint
+        Rectangle {
+            anchors.fill: parent
+            color: Theming.withAlpha(Theming.surfaceContainer, root.artUrl !== "" ? 0.65 : 0.95)
+            radius: root.cornerRadius
+        }
+
+        // Glass glare specular gradient overlay
+        Rectangle {
+            anchors.fill: parent
+            radius: root.cornerRadius
+            border.width: 1
+            border.color: Theming.withAlpha(Theming.primary, 0.18)
+            gradient: Gradient {
+                orientation: Gradient.Vertical
+
+                GradientStop {
+                    position: 0.0
+                    color: Theming.withAlpha("#ffffff", 0.14)
+                }
+                GradientStop {
+                    position: 0.4
+                    color: Theming.withAlpha("#ffffff", 0.02)
+                }
+                GradientStop {
+                    position: 1.0
+                    color: Theming.withAlpha("#000000", 0.35)
+                }
             }
         }
 
+        // Dynamic content loader adapting to current sizeMode
         Loader {
             anchors.fill: parent
             sourceComponent: {
@@ -109,96 +207,180 @@ Item {
                 return oneByThreeContent;
             }
         }
+    }
 
-        // 1x1 full-bleed art with overlay controls
-        Component {
-            id: oneByOneContent
+    // =========================================================================
+    // 1x1 Compact Art Tile Mode
+    // =========================================================================
+    Component {
+        id: oneByOneContent
 
-            Item {
-                id: squareArt
+        Item {
+            anchors.fill: parent
 
+            // Full-bleed album art thumbnail
+            MatusMaskedImage {
                 anchors.fill: parent
+                source: root.artUrl
+                sourceSize: Qt.size(240, 240)
+                radius: root.cornerRadius
+                color: Theming.surfaceContainerHigh
+                fallbackIcon: "music_note"
+                fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.4)
+                fallbackIconSize: Math.round(root.cardHeight * 0.35)
+            }
 
-                layer.enabled: true
+            // Bottom gradient scrim for high-contrast control visibility
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: Math.round(54 * Theming.paddingMultiplier)
+                gradient: Gradient {
+                    orientation: Gradient.Vertical
 
-                layer.effect: OpacityMask {
-                    maskSource: Rectangle {
-                        width: squareArt.width
-                        height: squareArt.height
-                        radius: 30
+                    GradientStop {
+                        position: 0.0
+                        color: "transparent"
+                    }
+                    GradientStop {
+                        position: 1.0
+                        color: Theming.withAlpha("#000000", 0.85)
+                    }
+                }
+            }
+
+            // Overlay transport controls
+            RowLayout {
+                anchors.bottom: parent.bottom
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottomMargin: Math.round(8 * Theming.paddingMultiplier)
+                spacing: Math.round(4 * Theming.spacingMultiplier)
+                visible: root.hasPlayer
+
+                MediaCircleButton {
+                    iconName: "skip_previous"
+                    iconSize: Math.round(15 * Theming.paddingMultiplier)
+                    buttonSize: Math.round(26 * Theming.paddingMultiplier)
+                    onClicked: {
+                        if (root.player)
+                            root.player.previous();
                     }
                 }
 
-                Image {
-                    anchors.fill: parent
-                    source: root.artUrl
-                    fillMode: Image.PreserveAspectCrop
-                    cache: false
-                    sourceSize: Qt.size(root.singleWidth * 2, root.cardHeight * 2)
-                    visible: root.artUrl !== ""
-                }
-
-                MatusIcon {
-                    anchors.centerIn: parent
-                    fill: 1
-                    text: "music_note"
-                    font.pixelSize: root.cardHeight / 3
-                    color: Theming.secondaryContainerOn
-                    visible: root.artUrl === ""
-                }
-
-                Rectangle {
-                    anchors.fill: parent
-                    gradient: Gradient {
-                        GradientStop {
-                            position: 0.0
-                            color: "transparent"
-                        }
-                        GradientStop {
-                            position: 0.5
-                            color: Theming.withAlpha("#000000", 0.15)
-                        }
-                        GradientStop {
-                            position: 1.0
-                            color: Theming.withAlpha("#000000", 0.9)
-                        }
+                PlayPauseMorphButton {
+                    isPlaying: root.isPlaying
+                    buttonSize: Math.round(30 * Theming.paddingMultiplier)
+                    iconSize: Math.round(16 * Theming.paddingMultiplier)
+                    onClicked: {
+                        if (root.player)
+                            root.player.togglePlaying();
                     }
                 }
 
+                MediaCircleButton {
+                    iconName: "skip_next"
+                    iconSize: Math.round(15 * Theming.paddingMultiplier)
+                    buttonSize: Math.round(26 * Theming.paddingMultiplier)
+                    onClicked: {
+                        if (root.player)
+                            root.player.next();
+                    }
+                }
+            }
+        }
+    }
+
+    // =========================================================================
+    // 1x2 Horizontal Media Card Mode
+    // =========================================================================
+    Component {
+        id: oneByTwoContent
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.margins: Math.round(12 * Theming.paddingMultiplier)
+            spacing: Math.round(12 * Theming.spacingMultiplier)
+
+            // Album art square
+            MatusMaskedImage {
+                Layout.preferredWidth: Math.round(92 * Theming.paddingMultiplier)
+                Layout.preferredHeight: Math.round(92 * Theming.paddingMultiplier)
+                Layout.alignment: Qt.AlignVCenter
+                radius: Math.round(18 * Theming.paddingMultiplier)
+                color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.8)
+                source: root.artUrl
+                sourceSize: Qt.size(240, 240)
+                fallbackIcon: "music_note"
+                fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.4)
+                fallbackIconSize: Math.round(32 * Theming.paddingMultiplier)
+            }
+
+            // Track details & compact transport column
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                spacing: Math.round(2 * Theming.spacingMultiplier)
+
+                MatusText {
+                    Layout.fillWidth: true
+                    text: root.trackTitle
+                    size: Theming.fontSizeNormal
+                    weight: MatusText.Weight.DemiBold
+                    color: Theming.surfaceOn
+                    elide: Text.ElideRight
+                }
+
+                MatusText {
+                    Layout.fillWidth: true
+                    text: root.trackArtist
+                    size: Theming.fontSizeSmall
+                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    elide: Text.ElideRight
+                }
+
+                Item {
+                    Layout.fillHeight: true
+                }
+
+                // Interactive seek progress bar
+                MediaSeekTrack {
+                    Layout.fillWidth: true
+                    position: root.trackPos
+                    duration: root.trackLen
+                    canSeek: root.player ? root.player.canSeek && root.player.positionSupported : false
+                }
+
+                // Transport buttons row
                 RowLayout {
-                    anchors.bottom: parent.bottom
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.bottomMargin: 10
-                    spacing: 4
-                    visible: root.player !== null
+                    Layout.alignment: Qt.AlignRight
+                    spacing: Math.round(6 * Theming.spacingMultiplier)
 
-                    TransportButton {
-                        implicitWidth: 26
-                        implicitHeight: 26
-                        icon: "skip_previous"
-                        iconPixelSize: 16
-                        onTap: () => {
+                    MediaCircleButton {
+                        iconName: "skip_previous"
+                        buttonSize: Math.round(28 * Theming.paddingMultiplier)
+                        iconSize: Math.round(15 * Theming.paddingMultiplier)
+                        onClicked: {
                             if (root.player)
                                 root.player.previous();
                         }
                     }
 
-                    PlayButton {
-                        implicitWidth: 30
-                        implicitHeight: 30
-                        iconPixelSize: root.buttonIconSize
-                        onTap: () => {
+                    PlayPauseMorphButton {
+                        isPlaying: root.isPlaying
+                        buttonSize: Math.round(32 * Theming.paddingMultiplier)
+                        iconSize: Math.round(16 * Theming.paddingMultiplier)
+                        onClicked: {
                             if (root.player)
                                 root.player.togglePlaying();
                         }
                     }
 
-                    TransportButton {
-                        implicitWidth: 26
-                        implicitHeight: 26
-                        icon: "skip_next"
-                        iconPixelSize: 16
-                        onTap: () => {
+                    MediaCircleButton {
+                        iconName: "skip_next"
+                        buttonSize: Math.round(28 * Theming.paddingMultiplier)
+                        iconSize: Math.round(15 * Theming.paddingMultiplier)
+                        onClicked: {
                             if (root.player)
                                 root.player.next();
                         }
@@ -206,121 +388,404 @@ Item {
                 }
             }
         }
+    }
 
-        // 1x2 art block plus info and controls
-        Component {
-            id: oneByTwoContent
+    // =========================================================================
+    // 2x2 Square Hero Card Mode
+    // =========================================================================
+    Component {
+        id: twoByTwoContent
 
-            RowLayout {
-                anchors.fill: parent
-                spacing: 0
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: Math.round(12 * Theming.paddingMultiplier)
+            spacing: Math.round(8 * Theming.spacingMultiplier)
 
-                Rectangle {
-                    id: artBlock
+            // Hero album art thumbnail
+            MatusMaskedImage {
+                Layout.fillWidth: true
+                Layout.preferredHeight: Math.round(96 * Theming.paddingMultiplier)
+                radius: Math.round(16 * Theming.paddingMultiplier)
+                color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.8)
+                source: root.artUrl
+                sourceSize: Qt.size(240, 240)
+                fallbackIcon: "music_note"
+                fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.4)
+                fallbackIconSize: Math.round(40 * Theming.paddingMultiplier)
+            }
 
-                    Layout.fillHeight: true
-                    Layout.preferredWidth: root.cardHeight
-                    color: Theming.surfaceContainerLow
-                    topLeftRadius: 30
-                    bottomLeftRadius: 30
-                    topRightRadius: 0
-                    bottomRightRadius: 0
-                    clip: true
+            // Track metadata
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 1
 
-                    layer.enabled: true
-
-                    layer.effect: OpacityMask {
-                        maskSource: Rectangle {
-                            width: artBlock.width
-                            height: artBlock.height
-                            topLeftRadius: 30
-                            bottomLeftRadius: 30
-                            topRightRadius: 0
-                            bottomRightRadius: 0
-                        }
-                    }
-
-                    Image {
-                        anchors.fill: parent
-                        source: root.artUrl
-                        fillMode: Image.PreserveAspectCrop
-                        cache: false
-                        sourceSize: Qt.size(artBlock.width * 2, artBlock.height * 2)
-                        visible: root.artUrl !== ""
-                    }
-
-                    MatusIcon {
-                        anchors.centerIn: parent
-                        fill: 1
-                        text: "music_note"
-                        font.pixelSize: root.cardHeight / 3
-                        color: Theming.secondaryContainerOn
-                        visible: root.artUrl === ""
-                    }
+                MatusText {
+                    Layout.fillWidth: true
+                    text: root.trackTitle
+                    size: Theming.fontSizeNormal
+                    weight: MatusText.Weight.DemiBold
+                    color: Theming.surfaceOn
+                    elide: Text.ElideRight
                 }
 
-                ColumnLayout {
+                MatusText {
                     Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    Layout.leftMargin: 14
-                    Layout.rightMargin: 12
-                    Layout.topMargin: 12
-                    Layout.bottomMargin: 10
-                    spacing: 4
+                    text: root.trackArtist
+                    size: Theming.fontSizeSmall
+                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    elide: Text.ElideRight
+                }
+            }
 
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 2
+            // Seek progress bar & timestamps
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 2
 
-                        MatusText {
-                            Layout.fillWidth: true
-                            text: root.player ? (root.player.trackArtist || "Play") : "Play"
-                            size: Theming.fontSizeSmall
-                            weight: MatusText.Weight.DemiBold
-                            color: Theming.primaryContainerOn
-                            elide: Text.ElideRight
-                        }
+                MediaSeekTrack {
+                    Layout.fillWidth: true
+                    position: root.trackPos
+                    duration: root.trackLen
+                    canSeek: root.player ? root.player.canSeek && root.player.positionSupported : false
+                }
 
-                        MatusText {
-                            Layout.fillWidth: true
-                            text: root.player ? (root.player.trackTitle || "Something") : "Something"
-                            size: Theming.fontSizeSmaller
-                            color: Theming.primaryContainerOn
-                            opacity: 0.6
-                            elide: Text.ElideRight
-                        }
+                RowLayout {
+                    Layout.fillWidth: true
+
+                    MatusText {
+                        text: root.formatTime(root.trackPos)
+                        size: Theming.fontSizeTiny
+                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                     }
 
                     Item {
-                        Layout.fillHeight: true
+                        Layout.fillWidth: true
                     }
 
-                    RowLayout {
-                        Layout.fillWidth: true
-                        Layout.alignment: Qt.AlignHCenter
-                        spacing: 4
+                    MatusText {
+                        text: root.formatTime(root.trackLen)
+                        size: Theming.fontSizeTiny
+                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    }
+                }
+            }
 
-                        TransportButton {
-                            icon: "skip_previous"
-                            iconPixelSize: root.buttonIconSize - 2
-                            onTap: () => {
+            // Centered control pill
+            Rectangle {
+                Layout.alignment: Qt.AlignHCenter
+                implicitWidth: heroPillRow.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
+                implicitHeight: Math.round(36 * Theming.paddingMultiplier)
+                radius: height / 2
+                color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.85)
+
+                RowLayout {
+                    id: heroPillRow
+
+                    anchors.centerIn: parent
+                    spacing: Math.round(6 * Theming.spacingMultiplier)
+
+                    MediaCircleButton {
+                        iconName: "skip_previous"
+                        buttonSize: Math.round(28 * Theming.paddingMultiplier)
+                        iconSize: Math.round(15 * Theming.paddingMultiplier)
+                        onClicked: {
+                            if (root.player)
+                                root.player.previous();
+                        }
+                    }
+
+                    PlayPauseMorphButton {
+                        isPlaying: root.isPlaying
+                        buttonSize: Math.round(30 * Theming.paddingMultiplier)
+                        iconSize: Math.round(16 * Theming.paddingMultiplier)
+                        onClicked: {
+                            if (root.player)
+                                root.player.togglePlaying();
+                        }
+                    }
+
+                    MediaCircleButton {
+                        iconName: "skip_next"
+                        buttonSize: Math.round(28 * Theming.paddingMultiplier)
+                        iconSize: Math.round(15 * Theming.paddingMultiplier)
+                        onClicked: {
+                            if (root.player)
+                                root.player.next();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // =========================================================================
+    // 1x3 Wide Card Mode with Expandable Lyrics Drawer
+    // =========================================================================
+    Component {
+        id: oneByThreeContent
+
+        Column {
+            anchors.fill: parent
+            spacing: 0
+
+            // Top Header (120px)
+            Item {
+                width: parent.width
+                height: root.cardHeight
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.margins: Math.round(14 * Theming.paddingMultiplier)
+                    spacing: Math.round(14 * Theming.spacingMultiplier)
+
+                    // Album art square
+                    MatusMaskedImage {
+                        Layout.preferredWidth: Math.round(92 * Theming.paddingMultiplier)
+                        Layout.preferredHeight: Math.round(92 * Theming.paddingMultiplier)
+                        radius: Math.round(18 * Theming.paddingMultiplier)
+                        color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.8)
+                        source: root.artUrl
+                        sourceSize: Qt.size(240, 240)
+                        fallbackIcon: "music_note"
+                        fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.4)
+                        fallbackIconSize: Math.round(36 * Theming.paddingMultiplier)
+                    }
+
+                    // Track details & seek bar
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        spacing: Math.round(4 * Theming.spacingMultiplier)
+
+                        MatusText {
+                            Layout.fillWidth: true
+                            text: root.trackTitle
+                            size: Theming.fontSizeLarge
+                            weight: MatusText.Weight.Bold
+                            color: Theming.surfaceOn
+                            elide: Text.ElideRight
+                        }
+
+                        MatusText {
+                            Layout.fillWidth: true
+                            text: root.trackArtist
+                            size: Theming.fontSizeSmall
+                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                            elide: Text.ElideRight
+                        }
+
+                        Item {
+                            Layout.fillHeight: true
+                        }
+
+                        // Seek progress bar with timestamps
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: Math.round(6 * Theming.spacingMultiplier)
+
+                            MatusText {
+                                text: root.formatTime(root.trackPos)
+                                size: Theming.fontSizeTiny
+                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                            }
+
+                            MediaSeekTrack {
+                                Layout.fillWidth: true
+                                position: root.trackPos
+                                duration: root.trackLen
+                                canSeek: root.player ? root.player.canSeek && root.player.positionSupported : false
+                            }
+
+                            MatusText {
+                                text: root.formatTime(root.trackLen)
+                                size: Theming.fontSizeTiny
+                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                            }
+                        }
+                    }
+
+                    // Transport pill with lyrics toggle
+                    Rectangle {
+                        Layout.alignment: Qt.AlignVCenter
+                        implicitWidth: widePillRow.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
+                        implicitHeight: Math.round(42 * Theming.paddingMultiplier)
+                        radius: height / 2
+                        color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.85)
+
+                        RowLayout {
+                            id: widePillRow
+
+                            anchors.centerIn: parent
+                            spacing: Math.round(6 * Theming.spacingMultiplier)
+
+                            MediaCircleButton {
+                                iconName: "lyrics"
+                                active: root.showLyrics
+                                activeColor: Theming.primary
+                                buttonSize: Math.round(30 * Theming.paddingMultiplier)
+                                iconSize: Math.round(16 * Theming.paddingMultiplier)
+                                onClicked: {
+                                    root.showLyrics = !root.showLyrics;
+                                }
+                            }
+
+                            MediaCircleButton {
+                                iconName: "skip_previous"
+                                buttonSize: Math.round(30 * Theming.paddingMultiplier)
+                                iconSize: Math.round(16 * Theming.paddingMultiplier)
+                                onClicked: {
+                                    if (root.player)
+                                        root.player.previous();
+                                }
+                            }
+
+                            PlayPauseMorphButton {
+                                isPlaying: root.isPlaying
+                                buttonSize: Math.round(32 * Theming.paddingMultiplier)
+                                iconSize: Math.round(17 * Theming.paddingMultiplier)
+                                onClicked: {
+                                    if (root.player)
+                                        root.player.togglePlaying();
+                                }
+                            }
+
+                            MediaCircleButton {
+                                iconName: "skip_next"
+                                buttonSize: Math.round(30 * Theming.paddingMultiplier)
+                                iconSize: Math.round(16 * Theming.paddingMultiplier)
+                                onClicked: {
+                                    if (root.player)
+                                        root.player.next();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Divider Line
+            Rectangle {
+                width: parent.width - Math.round(28 * Theming.paddingMultiplier)
+                anchors.horizontalCenter: parent.horizontalCenter
+                height: 1
+                color: Theming.withAlpha(Theming.surfaceOn, 0.12)
+                visible: root.showLyrics
+            }
+
+            // Expandable Lyrics Drawer
+            Item {
+                width: parent.width
+                height: root.showLyrics ? Math.round(138 * Theming.paddingMultiplier) : 0
+                clip: true
+                visible: root.showLyrics
+
+                Behavior on height {
+                    NumberAnimation {
+                        duration: MatusMotion.durationDefaultSpatial
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: MatusMotion.curveDefaultSpatial
+                    }
+                }
+
+                LyricsView {
+                    anchors.fill: parent
+                    anchors.margins: Math.round(8 * Theming.paddingMultiplier)
+                }
+            }
+        }
+    }
+
+    // =========================================================================
+    // 2x3 Full Expanded Deck Mode with Synced Lyrics / Ambient Fallback
+    // =========================================================================
+    Component {
+        id: twoByThreeContent
+
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: Math.round(14 * Theming.paddingMultiplier)
+            spacing: Math.round(8 * Theming.spacingMultiplier)
+
+            // Top Header (56px)
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.preferredHeight: Math.round(52 * Theming.paddingMultiplier)
+                spacing: Math.round(12 * Theming.spacingMultiplier)
+
+                // Mini album art
+                MatusMaskedImage {
+                    Layout.preferredWidth: Math.round(48 * Theming.paddingMultiplier)
+                    Layout.preferredHeight: Math.round(48 * Theming.paddingMultiplier)
+                    radius: Math.round(12 * Theming.paddingMultiplier)
+                    color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.8)
+                    source: root.artUrl
+                    sourceSize: Qt.size(120, 120)
+                    fallbackIcon: "music_note"
+                    fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.4)
+                    fallbackIconSize: Math.round(24 * Theming.paddingMultiplier)
+                }
+
+                // Metadata
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 1
+
+                    MatusText {
+                        Layout.fillWidth: true
+                        text: root.trackTitle
+                        size: Theming.fontSizeNormal
+                        weight: MatusText.Weight.Bold
+                        color: Theming.surfaceOn
+                        elide: Text.ElideRight
+                    }
+
+                    MatusText {
+                        Layout.fillWidth: true
+                        text: root.trackArtist
+                        size: Theming.fontSizeSmall
+                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                        elide: Text.ElideRight
+                    }
+                }
+
+                // Compact top transport pill
+                Rectangle {
+                    implicitWidth: headerPillRow.implicitWidth + Math.round(12 * Theming.paddingMultiplier)
+                    implicitHeight: Math.round(36 * Theming.paddingMultiplier)
+                    radius: height / 2
+                    color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.85)
+
+                    RowLayout {
+                        id: headerPillRow
+
+                        anchors.centerIn: parent
+                        spacing: Math.round(4 * Theming.spacingMultiplier)
+
+                        MediaCircleButton {
+                            iconName: "skip_previous"
+                            buttonSize: Math.round(28 * Theming.paddingMultiplier)
+                            iconSize: Math.round(16 * Theming.paddingMultiplier)
+                            onClicked: {
                                 if (root.player)
                                     root.player.previous();
                             }
                         }
 
-                        PlayButton {
-                            iconPixelSize: root.buttonIconSize + 4
-                            onTap: () => {
+                        PlayPauseMorphButton {
+                            isPlaying: root.isPlaying
+                            buttonSize: Math.round(28 * Theming.paddingMultiplier)
+                            iconSize: Math.round(15 * Theming.paddingMultiplier)
+                            onClicked: {
                                 if (root.player)
                                     root.player.togglePlaying();
                             }
                         }
 
-                        TransportButton {
-                            icon: "skip_next"
-                            iconPixelSize: root.buttonIconSize - 2
-                            onTap: () => {
+                        MediaCircleButton {
+                            iconName: "skip_next"
+                            buttonSize: Math.round(28 * Theming.paddingMultiplier)
+                            iconSize: Math.round(16 * Theming.paddingMultiplier)
+                            onClicked: {
                                 if (root.player)
                                     root.player.next();
                             }
@@ -328,540 +793,373 @@ Item {
                     }
                 }
             }
-        }
 
-        // 2x2 art hero plus info and controls
-        Component {
-            id: twoByTwoContent
+            // Divider Line
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 1
+                color: Theming.withAlpha(Theming.surfaceOn, 0.10)
+            }
 
-            ColumnLayout {
-                anchors.fill: parent
-                spacing: 0
+            // Main Deck Area: Synced Lyrics View OR Ambient Vinyl/Wave Fallback
+            Item {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
 
-                Rectangle {
-                    id: bigArt
-
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    color: Theming.surfaceContainerLow
-                    topLeftRadius: 30
-                    topRightRadius: 30
-                    bottomLeftRadius: 0
-                    bottomRightRadius: 0
-                    clip: true
-
-                    layer.enabled: true
-
-                    layer.effect: OpacityMask {
-                        maskSource: Rectangle {
-                            width: bigArt.width
-                            height: bigArt.height
-                            topLeftRadius: 30
-                            topRightRadius: 30
-                            bottomLeftRadius: 0
-                            bottomRightRadius: 0
-                        }
-                    }
-
-                    Image {
-                        anchors.fill: parent
-                        source: root.artUrl
-                        fillMode: Image.PreserveAspectCrop
-                        cache: false
-                        sourceSize: Qt.size(bigArt.width * 2, bigArt.height * 2)
-                        visible: root.artUrl !== ""
-                    }
-
-                    MatusIcon {
-                        anchors.centerIn: parent
-                        fill: 1
-                        text: "music_note"
-                        font.pixelSize: root.cardHeight / 2.5
-                        color: Theming.secondaryContainerOn
-                        visible: root.artUrl === ""
-                    }
+                // Synced Lyrics View (active when lyrics are found)
+                LyricsView {
+                    anchors.fill: parent
+                    anchors.margins: Math.round(8 * Theming.paddingMultiplier)
+                    visible: MatusLyricsService.lines && MatusLyricsService.lines.length > 0
                 }
 
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    Layout.leftMargin: 14
-                    Layout.rightMargin: 14
-                    Layout.topMargin: 10
-                    spacing: 2
-
-                    MatusText {
-                        Layout.fillWidth: true
-                        text: root.player ? (root.player.trackArtist || "Play") : "Play"
-                        size: Theming.fontSizeNormal
-                        weight: MatusText.Weight.DemiBold
-                        color: Theming.primaryContainerOn
-                        elide: Text.ElideRight
-                    }
-
-                    MatusText {
-                        Layout.fillWidth: true
-                        text: root.player ? (root.player.trackTitle || "Something") : "Something"
-                        size: Theming.fontSizeSmall
-                        color: Theming.primaryContainerOn
-                        opacity: 0.65
-                        elide: Text.ElideRight
-                    }
-                }
-
+                // Ambient Music Deck Fallback (active when no lyrics are available)
                 RowLayout {
-                    Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.topMargin: 8
-                    Layout.bottomMargin: 12
-                    spacing: 6
+                    anchors.fill: parent
+                    anchors.margins: Math.round(8 * Theming.paddingMultiplier)
+                    spacing: Math.round(16 * Theming.spacingMultiplier)
+                    visible: !MatusLyricsService.lines || MatusLyricsService.lines.length === 0
 
-                    TransportButton {
-                        icon: "skip_previous"
-                        iconPixelSize: root.buttonIconSize - 2
-                        onTap: () => {
-                            if (root.player)
-                                root.player.previous();
-                        }
-                    }
+                    // Ambient Vinyl Art Disc
+                    Item {
+                        Layout.preferredWidth: Math.round(120 * Theming.paddingMultiplier)
+                        Layout.preferredHeight: Math.round(120 * Theming.paddingMultiplier)
+                        Layout.alignment: Qt.AlignCenter
 
-                    PlayButton {
-                        iconPixelSize: root.buttonIconSize + 6
-                        onTap: () => {
-                            if (root.player)
-                                root.player.togglePlaying();
-                        }
-                    }
+                        // Rotating vinyl disc ring
+                        Rectangle {
+                            id: vinylDisc
 
-                    TransportButton {
-                        icon: "skip_next"
-                        iconPixelSize: root.buttonIconSize - 2
-                        onTap: () => {
-                            if (root.player)
-                                root.player.next();
-                        }
-                    }
-                }
-            }
-        }
-
-        // 1x3 wide card with lyrics toggle
-        Component {
-            id: oneByThreeContent
-
-            Column {
-                anchors.fill: parent
-                spacing: 0
-
-                Item {
-                    width: parent.width
-                    height: root.cardHeight
-
-                    Rectangle {
-                        id: artRect
-
-                        anchors.left: parent.left
-                        anchors.top: parent.top
-                        anchors.bottom: parent.bottom
-                        width: root.cardHeight
-                        color: Theming.surfaceContainerLow
-                        topLeftRadius: 30
-                        bottomLeftRadius: 30
-                        topRightRadius: 0
-                        bottomRightRadius: 0
-                        clip: true
-
-                        layer.enabled: true
-
-                        layer.effect: OpacityMask {
-                            maskSource: Rectangle {
-                                width: artRect.width
-                                height: artRect.height
-                                topLeftRadius: 30
-                                bottomLeftRadius: 30
-                                topRightRadius: 0
-                                bottomRightRadius: 0
-                            }
-                        }
-
-                        Image {
                             anchors.fill: parent
-                            source: root.artUrl
-                            fillMode: Image.PreserveAspectCrop
-                            cache: false
-                            sourceSize: Qt.size(artRect.width * 2, artRect.height * 2)
-                            visible: root.artUrl !== ""
-                        }
+                            radius: width / 2
+                            color: Theming.withAlpha("#111111", 0.85)
+                            border.width: 1
+                            border.color: Theming.withAlpha("#ffffff", 0.15)
 
-                        MatusIcon {
-                            anchors.centerIn: parent
-                            fill: 1
-                            text: "music_note"
-                            font.pixelSize: root.cardHeight / 3
-                            color: Theming.secondaryContainerOn
-                            visible: root.artUrl === ""
-                        }
-                    }
-
-                    ColumnLayout {
-                        anchors.left: artRect.right
-                        anchors.right: parent.right
-                        anchors.top: parent.top
-                        anchors.bottom: parent.bottom
-                        anchors.leftMargin: 16
-                        anchors.rightMargin: 14
-                        spacing: -10
-
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            Layout.alignment: Qt.AlignVCenter
-                            spacing: 2
-
-                            MatusText {
-                                Layout.fillWidth: true
-                                text: root.player ? (root.player.trackArtist || "Play") : "Play"
-                                size: Theming.fontSizeNormal
-                                weight: MatusText.Weight.DemiBold
-                                color: Theming.primaryContainerOn
-                                elide: Text.ElideRight
+                            RotationAnimation on rotation {
+                                running: root.isPlaying
+                                from: 0
+                                to: 360
+                                loops: Animation.Infinite
+                                duration: 8000
                             }
 
-                            MatusText {
-                                Layout.fillWidth: true
-                                text: root.player ? (root.player.trackTitle || "Something") : "Something"
-                                size: Theming.fontSizeSmall
-                                color: Theming.primaryContainerOn
-                                opacity: 0.65
-                                elide: Text.ElideRight
-                            }
-                        }
-
-                        Rectangle {
-                            id: controlsPill
-
-                            Layout.alignment: Qt.AlignRight
-                            implicitWidth: controlsRow.implicitWidth + 10
-                            implicitHeight: root.buttonSize + 8
-                            radius: 999
-                            color: Theming.withAlpha(Theming.primaryContainerOn, 0.1)
-
-                            RowLayout {
-                                id: controlsRow
-
+                            // Concentric groove lines
+                            Rectangle {
                                 anchors.centerIn: parent
-                                spacing: 2
-
-                                TransportButton {
-                                    implicitWidth: root.buttonSize
-                                    implicitHeight: root.buttonSize
-                                    icon: "lyrics"
-                                    iconPixelSize: root.buttonIconSize
-                                    highlighted: root.showLyrics
-                                    onTap: () => {
-                                        root.showLyrics = !root.showLyrics;
-                                    }
-                                }
-
-                                PlayButton {
-                                    implicitWidth: root.buttonSize
-                                    implicitHeight: root.buttonSize
-                                    iconPixelSize: root.buttonIconSize + 12
-                                    onTap: () => {
-                                        if (root.player)
-                                            root.player.togglePlaying();
-                                    }
-                                }
-
-                                TransportButton {
-                                    implicitWidth: root.buttonSize
-                                    implicitHeight: root.buttonSize
-                                    icon: "skip_next"
-                                    iconPixelSize: root.buttonIconSize
-                                    onTap: () => {
-                                        if (root.player)
-                                            root.player.next();
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                Item {
-                    width: parent.width
-                    height: root.showLyrics ? 2 : 0
-                    visible: root.showLyrics
-
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: parent.width - 48
-                        height: 1
-                        gradient: Gradient {
-                            orientation: Gradient.Horizontal
-
-                            GradientStop {
-                                position: 0.0
+                                width: parent.width * 0.75
+                                height: parent.height * 0.75
+                                radius: width / 2
                                 color: "transparent"
-                            }
-                            GradientStop {
-                                position: 0.2
-                                color: Theming.primaryContainerOn
-                            }
-                            GradientStop {
-                                position: 0.8
-                                color: Theming.primaryContainerOn
-                            }
-                            GradientStop {
-                                position: 1.0
-                                color: "transparent"
-                            }
-                        }
-                        opacity: 0.15
-                    }
-                }
-
-                Item {
-                    width: parent.width
-                    height: root.showLyrics ? 250 : 0
-                    visible: root.showLyrics
-
-                    LyricsList {
-                        anchors.fill: parent
-                        anchors.leftMargin: 16
-                        anchors.rightMargin: 16
-                    }
-                }
-            }
-        }
-
-        // 2x3 label plus full lyrics
-        Component {
-            id: twoByThreeContent
-
-            ColumnLayout {
-                anchors.fill: parent
-                spacing: 0
-
-                Rectangle {
-                    id: labelArea
-
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 82
-                    color: Theming.surfaceContainerLow
-                    topLeftRadius: 30
-                    topRightRadius: 30
-                    bottomLeftRadius: 0
-                    bottomRightRadius: 0
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 14
-                        anchors.rightMargin: 16
-                        anchors.topMargin: 14
-                        anchors.bottomMargin: 14
-                        spacing: 12
-
-                        Rectangle {
-                            id: labelArt
-
-                            Layout.preferredWidth: 54
-                            Layout.preferredHeight: 54
-                            Layout.alignment: Qt.AlignVCenter
-                            color: Theming.primaryContainer
-                            radius: 12
-                            clip: true
-
-                            layer.enabled: true
-
-                            layer.effect: OpacityMask {
-                                maskSource: Rectangle {
-                                    width: labelArt.width
-                                    height: labelArt.height
-                                    radius: labelArt.radius
-                                }
+                                border.width: 1
+                                border.color: Theming.withAlpha("#ffffff", 0.08)
                             }
 
-                            Image {
-                                anchors.fill: parent
+                            // Center album art disc
+                            MatusMaskedImage {
+                                anchors.centerIn: parent
+                                width: parent.width * 0.48
+                                height: parent.height * 0.48
+                                radius: width / 2
+                                color: Theming.primaryContainer
                                 source: root.artUrl
-                                fillMode: Image.PreserveAspectCrop
-                                cache: false
-                                sourceSize: Qt.size(labelArt.width * 2, labelArt.height * 2)
-                                visible: root.artUrl !== ""
-                            }
-
-                            MatusIcon {
-                                anchors.centerIn: parent
-                                fill: 1
-                                text: "music_note"
-                                font.pixelSize: 22
-                                color: Theming.primaryContainerOn
-                                visible: root.artUrl === ""
+                                sourceSize: Qt.size(120, 120)
+                                fallbackIcon: "music_note"
+                                fallbackIconColor: Theming.primaryOn
+                                fallbackIconSize: Math.round(20 * Theming.paddingMultiplier)
                             }
                         }
+                    }
 
-                        ColumnLayout {
+                    // Fallback track details & wave seek controls
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        Layout.alignment: Qt.AlignVCenter
+                        spacing: Math.round(6 * Theming.spacingMultiplier)
+
+                        MatusText {
                             Layout.fillWidth: true
-                            Layout.alignment: Qt.AlignVCenter
-                            spacing: 2
+                            text: root.trackTitle
+                            size: Theming.fontSizeLarge
+                            weight: MatusText.Weight.Bold
+                            color: Theming.surfaceOn
+                            elide: Text.ElideRight
+                        }
 
-                            MatusText {
-                                Layout.fillWidth: true
-                                text: root.player ? (root.player.trackTitle || "Play") : "Play"
-                                size: Theming.fontSizeSmall
-                                weight: MatusText.Weight.DemiBold
-                                color: Theming.primaryContainerOn
-                                elide: Text.ElideRight
-                            }
+                        MatusText {
+                            Layout.fillWidth: true
+                            text: root.trackArtist
+                            size: Theming.fontSizeNormal
+                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                            elide: Text.ElideRight
+                        }
 
-                            MatusText {
-                                Layout.fillWidth: true
-                                text: root.player ? (root.player.trackArtist || "Something") : "Something"
-                                size: Theming.fontSizeSmaller
-                                color: Theming.primaryContainerOn
-                                opacity: 0.65
-                                elide: Text.ElideRight
+                        Item {
+                            Layout.preferredHeight: Math.round(6 * Theming.paddingMultiplier)
+                        }
+
+                        // Wave progress slider
+                        MatusWaveSlider {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: Math.round(24 * Theming.paddingMultiplier)
+                            revealActive: true
+                            value: root.trackPos
+                            from: 0
+                            to: root.player && root.player.lengthSupported ? Math.max(0.1, root.player.length) : 0.1
+                            isPlaying: root.isPlaying
+                            seekEnabled: root.player ? root.player.canSeek && root.player.positionSupported : false
+                            onSeekRequested: pos => {
+                                if (root.player && root.player.canSeek && root.player.positionSupported && isFinite(pos) && pos >= 0)
+                                    root.player.position = pos;
                             }
                         }
 
                         RowLayout {
-                            spacing: 2
+                            Layout.fillWidth: true
+
+                            MatusText {
+                                text: root.formatTime(root.trackPos)
+                                size: Theming.fontSizeTiny
+                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                            }
 
                             Item {
-                                implicitWidth: 34
-                                implicitHeight: 34
+                                Layout.fillWidth: true
+                            }
 
-                                MaterialShape {
-                                    anchors.fill: parent
-                                    shapeString: "Cookie12Sided"
-                                    color: Theming.primary
-                                }
-
-                                MatusIcon {
-                                    anchors.centerIn: parent
-                                    text: root.player && root.player.isPlaying ? "pause" : "play_arrow"
-                                    font.pixelSize: root.buttonIconSize + 10
-                                    fill: 1
-                                    color: Theming.primaryOn
-                                }
-
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: {
-                                        if (root.player)
-                                            root.player.togglePlaying();
-                                    }
-                                }
+                            MatusText {
+                                text: root.formatTime(root.trackLen)
+                                size: Theming.fontSizeTiny
+                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                             }
                         }
-                    }
-                }
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    color: Theming.withAlpha(Theming.primaryContainerOn, 0.12)
-                    topLeftRadius: 0
-                    topRightRadius: 0
-                    bottomLeftRadius: 30
-                    bottomRightRadius: 30
-                    clip: true
-
-                    LyricsList {
-                        anchors.fill: parent
-                        anchors.margins: 10
                     }
                 }
             }
         }
     }
-    // Transport circle button shared by the card layouts
-    component TransportButton: Rectangle {
-        id: transportButton
 
-        property string icon: ""
-        property real iconPixelSize: root.buttonIconSize
-        property bool highlighted: false
-        property var onTap: () => {}
+    // =========================================================================
+    // Reusable Child Components
+    // =========================================================================
 
-        implicitWidth: 28
-        implicitHeight: 28
-        radius: 999
-        color: transportButton.highlighted ? Theming.primary : "transparent"
+    // Interactive seek progress bar component
+    component MediaSeekTrack: Item {
+        id: seekTrack
 
-        MatusIcon {
-            anchors.centerIn: parent
-            text: transportButton.icon
-            font.pixelSize: transportButton.iconPixelSize
-            fill: 1
-            color: transportButton.highlighted ? Theming.primaryOn : Theming.primaryContainerOn
+        property real position: 0
+        property real duration: 0
+        property bool canSeek: false
+        property real trackHeight: Math.round(4 * Theming.paddingMultiplier)
+        property real hitHeight: Math.round(16 * Theming.paddingMultiplier)
+        property bool isDragging: false
+        property real dragNormalized: 0
+
+        readonly property real currentRatio: {
+            if (seekTrack.isDragging)
+                return seekTrack.dragNormalized;
+            if (!seekTrack.duration || seekTrack.duration <= 0)
+                return 0;
+            return Math.max(0, Math.min(1.0, seekTrack.position / seekTrack.duration));
+        }
+
+        implicitWidth: 100
+        implicitHeight: hitHeight
+
+        // Visual track background
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            height: seekTrack.trackHeight
+            radius: height / 2
+            color: Theming.withAlpha(Theming.surfaceOn, 0.15)
+
+            // Filled active progress
+            Rectangle {
+                anchors.left: parent.left
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                width: parent.width * seekTrack.currentRatio
+                radius: height / 2
+                color: seekMouseArea.containsMouse || seekTrack.isDragging ? Theming.primary : Theming.withAlpha(Theming.primary, 0.85)
+
+                Behavior on color {
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
+            }
+
+            // Scrub handle dot
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                x: Math.max(0, Math.min(parent.width - width, (parent.width * seekTrack.currentRatio) - (width / 2)))
+                width: seekMouseArea.containsMouse || seekTrack.isDragging ? Math.round(10 * Theming.paddingMultiplier) : 0
+                height: width
+                radius: width / 2
+                color: Theming.primary
+                visible: seekTrack.canSeek && (seekMouseArea.containsMouse || seekTrack.isDragging)
+
+                Behavior on width {
+                    NumberAnimation {
+                        duration: MatusMotion.durationShort3
+                        easing.bezierCurve: MatusMotion.curveFastSpatial
+                    }
+                }
+            }
         }
 
         MouseArea {
+            id: seekMouseArea
+
+            function updateSeek(mouseX) {
+                const ratio = Math.max(0, Math.min(1.0, mouseX / width));
+                seekTrack.dragNormalized = ratio;
+                return ratio * seekTrack.duration;
+            }
+
             anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: transportButton.onTap()
+            hoverEnabled: true
+            enabled: seekTrack.canSeek && seekTrack.duration > 0
+            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+
+            onPressed: mouse => {
+                seekTrack.isDragging = true;
+                updateSeek(mouse.x);
+            }
+
+            onPositionChanged: mouse => {
+                if (seekTrack.isDragging)
+                    updateSeek(mouse.x);
+            }
+
+            onReleased: mouse => {
+                if (seekTrack.isDragging) {
+                    const targetSec = updateSeek(mouse.x);
+                    if (root.player && root.player.canSeek && root.player.positionSupported && isFinite(targetSec) && targetSec >= 0)
+                        root.player.position = targetSec;
+                    seekTrack.isDragging = false;
+                }
+            }
+
+            onCanceled: {
+                seekTrack.isDragging = false;
+            }
         }
     }
 
-    // Cookie play/pause button shared by the card layouts
-    component PlayButton: Item {
-        id: playButton
+    // Morphing Play/Pause Shape Button (Cookie6Sided <-> SoftBurst with rotational leap)
+    component PlayPauseMorphButton: Item {
+        id: playPauseBtn
 
-        property real iconPixelSize: root.buttonIconSize + 4
-        property real padding: 7
-        property var onTap: () => {}
+        property bool isPlaying: false
+        property real buttonSize: Math.round(34 * Theming.paddingMultiplier)
+        property real iconSize: Math.round(18 * Theming.paddingMultiplier)
+        property real rotationAngle: playPauseBtn.isPlaying ? 24 : 0
 
-        implicitWidth: 34
-        implicitHeight: 34
+        signal clicked
+
+        Layout.preferredWidth: buttonSize
+        Layout.preferredHeight: buttonSize
+        implicitWidth: buttonSize
+        implicitHeight: buttonSize
 
         MaterialShape {
+            id: shapeBg
+
             anchors.fill: parent
-            shapeString: "Cookie12Sided"
-            color: Theming.primary
+            shape: playPauseBtn.isPlaying ? MaterialShape.Shape.SoftBurst : MaterialShape.Shape.Cookie6Sided
+            color: btnMouseArea.containsPress ? Theming.mix(Theming.primary, Theming.primaryOn, 0.75) : Theming.primary
+            transform: Rotation {
+                origin.x: shapeBg.width / 2
+                origin.y: shapeBg.height / 2
+                angle: playPauseBtn.rotationAngle
+
+                Behavior on angle {
+                    NumberAnimation {
+                        duration: MatusMotion.scaledMs(450)
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: MatusMotion.curveFastSpatial
+                    }
+                }
+            }
+
+            Behavior on color {
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
         }
 
         MatusIcon {
             anchors.centerIn: parent
-            text: root.player && root.player.isPlaying ? "pause" : "play_arrow"
-            font.pixelSize: playButton.iconPixelSize
+            text: playPauseBtn.isPlaying ? "pause" : "play_arrow"
+            font.pixelSize: playPauseBtn.iconSize
             fill: 1
             color: Theming.primaryOn
         }
 
         MouseArea {
+            id: btnMouseArea
+
             anchors.fill: parent
+            hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: playButton.onTap()
+            onClicked: playPauseBtn.clicked()
         }
     }
 
-    // Synced lyrics list for the wide modes
-    component LyricsList: ListView {
-        id: lyricsList
+    // Circular Transport Action Button with Background & Ripple Feedback
+    component MediaCircleButton: Rectangle {
+        id: circleBtn
 
-        clip: true
-        spacing: 6
-        model: MatusLyricsService.lines
-        currentIndex: MatusLyricsService.activeIndex
-        highlightFollowsCurrentItem: false
-        onCurrentIndexChanged: {
-            if (currentIndex >= 0)
-                positionViewAtIndex(currentIndex, ListView.Center);
+        property string iconName: ""
+        property real buttonSize: Math.round(30 * Theming.paddingMultiplier)
+        property real iconSize: Math.round(16 * Theming.paddingMultiplier)
+        property bool active: false
+        property color activeColor: Theming.primary
+
+        signal clicked
+
+        Layout.preferredWidth: buttonSize
+        Layout.preferredHeight: buttonSize
+        implicitWidth: buttonSize
+        implicitHeight: buttonSize
+        radius: width / 2
+        color: {
+            if (circleBtn.active)
+                return circleBtn.activeColor;
+            if (btnMouseArea.containsPress)
+                return Theming.withAlpha(Theming.surfaceOn, 0.22);
+            if (btnMouseArea.containsMouse)
+                return Theming.withAlpha(Theming.surfaceOn, 0.14);
+            return Theming.withAlpha(Theming.surfaceOn, 0.08);
         }
 
-        delegate: MatusText {
-            required property var modelData
-            required property int index
+        Behavior on color {
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
 
-            width: lyricsList.width
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.WordWrap
-            size: Theming.fontSizeSmall
-            weight: index === lyricsList.currentIndex ? MatusText.Weight.DemiBold : MatusText.Weight.Regular
-            color: index === lyricsList.currentIndex ? Theming.primary : Theming.primaryContainerOn
-            opacity: index === lyricsList.currentIndex ? 1.0 : 0.55
-            text: modelData.x || ""
+        MatusIcon {
+            anchors.centerIn: parent
+            text: circleBtn.iconName
+            font.pixelSize: circleBtn.iconSize
+            fill: circleBtn.active ? 1 : 0
+            color: circleBtn.active ? Theming.primaryOn : Theming.surfaceOn
+        }
+
+        MouseArea {
+            id: btnMouseArea
+
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: circleBtn.clicked()
         }
     }
 }
