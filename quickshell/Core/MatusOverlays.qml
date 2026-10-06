@@ -75,8 +75,11 @@ Singleton {
     // Load-bearing do not move behind a lazy component.
     Connections {
         function onRawEvent(event) {
-            if (event.name === "activespecial" || event.name === "activespecialv2")
+            if (event.name === "activespecial" || event.name === "activespecialv2") {
                 specialWsRefresh.schedule();
+            } else if (["fullscreen", "fullscreenstate", "minimize", "changefloatingmode", "pin", "openwindow", "closewindow", "movewindow"].includes(event.name)) {
+                toplevelsRefresh.schedule();
+            }
         }
 
         target: Hyprland
@@ -90,5 +93,14 @@ Singleton {
             Hyprland.refreshMonitors();
             Hyprland.refreshWorkspaces();
         }
+    }
+
+    // make sure to always keep toplevels up to date, so that isMonitorFullscreen can be accurate
+    // and not stale leaving it stuck in fullscreen state
+    MatusDebounce {
+        id: toplevelsRefresh
+
+        interval: 150
+        onTriggered: Hyprland.refreshToplevels()
     }
 }

@@ -441,3 +441,29 @@ Image {
 }
 ```
 *   **Gotcha within the gotcha:** `grabToImage` requires the item to be in a **mapped window** (returns null otherwise) — hence the always-present grab window rather than an offscreen `Item`. `visible: false` windows never render, so the window must stay mapped but pixel- and input-invisible.
+
+---
+
+## 29. Stale `j/clients` Snapshot Latches Fullscreen Detection Across Shell Restarts
+*   **Problem:** Fullscreen detection built on `HyprlandToplevel.lastIpcObject` (e.g. `MatusOverlays.isMonitorFullscreen`) reads a **snapshot** of `j/clients` that quickshell only fetches at init and on the `configreloaded` event. Quickshell's own `fullscreen` event handler refreshes *workspaces only* (`j/workspaces` — quickshell source `src/wayland/hyprland/ipc/connection.cpp`, `onEvent`), never toplevels. Consequence: a window fullscreened or maximized **before the shell instance starts** (restart outside the shell lifecycle, `qs` hot reload during dev) records `lastIpcObject.fullscreen >= 1` in the init snapshot; when the window later exits fullscreen, no event ever re-queries `j/clients`, so the stale `> 0` check keeps reporting fullscreen and the shell (bar auto-hide, `ShellWindow.fullscreenDisabled`, reservations) stays hidden **for the whole shell lifetime**. The bug is invisible in normal use because windows fullscreened *after* shell start are caught live by the foreign-toplevel protocol (`toplevel.wayland.fullscreen`), which is why only the pre-shell-fullscreen case latches. For years this could be "fixed" by toggling Game Mode: `disable()` runs `hyprctl reload` → Hyprland emits `configreloaded` → quickshell refetches `j/clients` → stale flag cleared. That was healing the snapshot, not the gamemode state.
+*   **Rule:** Treat every `lastIpcObject` read as a point-in-time snapshot and route the events that mutate its fields to `Hyprland.refreshToplevels()`. Never assume quickshell's built-in event handling keeps toplevel IPC state fresh — it deliberately doesn't for `fullscreen`.
+*   **Pattern (`MatusOverlays.qml`)** — two-source detection: the OR of the live protocol state (instant, in-lifecycle) with the IPC snapshot (correct at init, must be kept fresh); caelestia does the same refresh in its `Hypr.qml` event router (`fullscreen`, `pin`, `changefloatingmode`, `minimize`, window/group events → `refreshToplevels()`):
+```qml
+Connections {
+    function onRawEvent(event) {
+        if (event.name === "activespecial" || event.name === "activespecialv2") {
+            specialWsRefresh.schedule();
+        } else if (["fullscreen", "fullscreenstate", "minimize", "changefloatingmode",
+                    "pin", "openwindow", "closewindow", "movewindow"].includes(event.name)) {
+            toplevelsRefresh.schedule();
+        }
+    }
+    target: Hyprland
+}
+MatusDebounce {
+    id: toplevelsRefresh
+    interval: 150
+    onTriggered: Hyprland.refreshToplevels()
+}
+```
+*   **Note on `fullscreen` JSON values:** `j/clients` encodes `fullscreen` as `0` = off, `1` = maximized, `2` = real fullscreen. `> 0` matches both fullscreen and maximized (matushell's chosen semantics — both hide the shell); caelestia uses `> 1` (real fullscreen only). Pick deliberately per consumer.
