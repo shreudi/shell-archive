@@ -32,7 +32,6 @@ MatusBarIconWidget {
             id: badgeText
 
             anchors.centerIn: parent
-            anchors.verticalCenterOffset: -Math.round(1 * Theming.fontMultiplier)
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             features: ({
