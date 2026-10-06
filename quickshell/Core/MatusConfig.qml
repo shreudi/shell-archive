@@ -239,10 +239,26 @@ Item {
                 }
 
                 property JsonObject island: JsonObject {
+                    property string style: "simple"
+                    property string groupStyle: "none"
+                    property bool dotSpacer: true
+                    property bool showClock: true
+                    property bool showWeather: true
+                    property bool media: true
                     property bool osd: true
                     property bool power: true
                     property bool polkit: true
                     property bool workspaces: true
+
+                    property JsonObject clock: JsonObject {
+                        property string format: "hh:mm"
+                        property bool showDate: false
+                        property string pillSide: "left"
+                    }
+
+                    property JsonObject weather: JsonObject {
+                        property string iconSide: "right"
+                    }
                 }
 
                 // Gate connected frame thickness to (2-10) range with logging if out of range

@@ -12,32 +12,43 @@ import qs.Modules.Bar.Components
 MouseArea {
     id: root
 
+    // --- Public API ---
+    property string weatherStyle: MatusConfig.bar.widgets.weather.style
+    property string iconSide: MatusConfig.bar.widgets.weather.iconSide
+    property bool interactive: true
+
     // Segmented seam corners — MatusBarSection injects group radii into these
     property alias slotStartRadius: ripple.slotStartRadius
     property alias slotEndRadius: ripple.slotEndRadius
 
-    hoverEnabled: true
-    cursorShape: Qt.PointingHandCursor
+    enabled: root.interactive
+    hoverEnabled: root.interactive
+    cursorShape: root.interactive ? Qt.PointingHandCursor : Qt.ArrowCursor
     implicitWidth: loader.implicitWidth
     implicitHeight: loader.implicitHeight
     width: implicitWidth
     height: implicitHeight
 
     onPressed: function (mouse) {
-        ripple.triggerRipple(mouse.x, mouse.y);
+        if (root.interactive)
+            ripple.triggerRipple(mouse.x, mouse.y);
     }
-    onClicked: MatusOverlays.toggleDashboard("weather", root)
+    onClicked: {
+        if (root.interactive)
+            MatusOverlays.toggleDashboard("weather", root);
+    }
 
     MatusSlotRipple {
         id: ripple
 
         anchors.fill: parent
+        visible: root.interactive
     }
 
     Loader {
         id: loader
 
-        sourceComponent: MatusConfig.bar.widgets.weather.style === "simple" ? textForm : materialForm
+        sourceComponent: root.weatherStyle === "simple" ? textForm : materialForm
     }
 
     // Material form: primary icon pill + temperature text. Asymmetric padding:
@@ -50,7 +61,7 @@ MouseArea {
         Item {
             id: materialRoot
 
-            readonly property bool iconRight: MatusConfig.bar.widgets.weather.iconSide === "right"
+            readonly property bool iconRight: root.iconSide === "right"
             readonly property int hoverShape: {
                 const icon = MatusWeatherService.iconName;
                 if (icon === "clear_day")
@@ -136,7 +147,7 @@ MouseArea {
         id: textForm
 
         Item {
-            readonly property bool iconRight: MatusConfig.bar.widgets.weather.iconSide === "right"
+            readonly property bool iconRight: root.iconSide === "right"
             readonly property int hPad: Math.round(8 * Theming.paddingMultiplier)
 
             implicitWidth: textRow.implicitWidth + hPad * 2
@@ -165,9 +176,6 @@ MouseArea {
                     id: tempText
 
                     Layout.alignment: Qt.AlignVCenter
-                    // optical centering move abit down because font dont look centered
-                    Layout.topMargin: Math.round(2.5 * Theming.fontMultiplier)
-
                     text: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature
                     color: Theming.surfaceOn
                     size: Theming.fontSizeNormal
