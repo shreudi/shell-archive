@@ -27,10 +27,10 @@ RowLayout {
     // Visible items tracking for position index and count in segmented mode
     readonly property var visibleWidgets: {
         const list = [];
-        if (showClock)
-            list.push("clock");
         if (showWeather)
             list.push("weather");
+        if (showClock)
+            list.push("clock");
         return list;
     }
     readonly property int totalVisible: visibleWidgets.length

@@ -198,6 +198,10 @@ HubPageBase {
         subtitle: MatusConfig.bar.island.showWeather ? "Display temperature and weather glyph" : "Hide weather glance"
         checked: MatusConfig.bar.island.showWeather
         onToggled: {
+            if (MatusConfig.bar.island.showWeather && !MatusConfig.bar.island.showClock) {
+                MatusConfig.bar.island.showClock = true;
+                MatusLogger.log("Set", "Island show clock: true (fallback glance)");
+            }
             MatusConfig.bar.island.showWeather = !MatusConfig.bar.island.showWeather;
             MatusLogger.log("Set", "Island show weather: " + MatusConfig.bar.island.showWeather);
         }
