@@ -192,12 +192,11 @@ Item {
         precision: SystemClock.Minutes
     }
 
-    // Bundled greeting/quote content — the VFS scanner ignores non-QML files
-    // in module dirs, so quotes.json can live next to this file
+    // Bundled greeting/quote content — read via shellPath from the shared bundled assets dir
     FileView {
         id: quotesFile
 
-        path: Quickshell.shellPath("Modules/Background/BackgroundWidgets/AtAGlance/quotes.json")
+        path: Quickshell.shellPath("assets/quotes.json")
         printErrors: false
         onLoaded: {
             try {

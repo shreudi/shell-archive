@@ -7,7 +7,6 @@ import qs.Components.Animations
 import qs.Components.Visual
 
 // Circular power button with hold-to-confirm progress fill (from SDDM PowerButton).
-// Size is deliberately unscaled to keep the lockscreen look consistent.
 Rectangle {
     id: root
 
@@ -18,6 +17,7 @@ Rectangle {
     property bool requireHold: true
 
     // --- Local State ---
+    readonly property real baseAlpha: (MatusConfig.configLoaded ? MatusConfig.lockscreen.elementTransparency : 88) / 100
     property real holdProgress: 0
 
     signal triggered
@@ -25,12 +25,12 @@ Rectangle {
     signal holdStarted
     signal holdCancelled
 
-    width: 70
-    height: 70
+    implicitWidth: Math.round(56 * Theming.paddingMultiplier)
+    implicitHeight: Math.round(56 * Theming.paddingMultiplier)
+    width: implicitWidth
+    height: implicitHeight
     radius: width / 2
-    color: Theming.withAlpha(Theming.surface, hoverMA.containsMouse ? 0.4 : 0.2)
-    border.color: hoverMA.containsMouse ? Theming.withAlpha(hoverColor, 0.7) : Theming.withAlpha(Theming.outline, 0.4)
-    border.width: 2
+    color: Theming.withAlpha(Theming.surface, hoverMA.containsMouse ? Math.min(1.0, root.baseAlpha * 0.62) : (root.baseAlpha * 0.45))
 
     MatusIcon {
         anchors.centerIn: parent
@@ -114,7 +114,7 @@ Rectangle {
 
         from: 0
         to: 1
-        duration: 800
+        duration: MatusMotion.durationExtraLong2
         running: false
         onFinished: {
             if (hoverMA.holding) {
@@ -127,12 +127,6 @@ Rectangle {
     }
 
     Behavior on color {
-        MatusColorAnim {
-            type: MatusAnim.DefaultEffects
-        }
-    }
-
-    Behavior on border.color {
         MatusColorAnim {
             type: MatusAnim.DefaultEffects
         }

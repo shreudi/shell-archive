@@ -11,6 +11,7 @@ Item {
     DndIpc {}
     GamemodeIpc {}
     KeepAwakeIpc {}
+    LockIpc {}
     ThemeIpc {}
     WallpaperIpc {}
 }

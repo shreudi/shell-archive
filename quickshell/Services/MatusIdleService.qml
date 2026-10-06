@@ -7,6 +7,7 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.Core
+import qs.Services
 
 Item {
     id: root
@@ -71,7 +72,7 @@ Item {
     Timer {
         id: dpmsOffTimer
 
-        interval: 200
+        interval: 350
         repeat: false
         onTriggered: {
             MatusLogger.log("Idle", "dpms off");
@@ -83,11 +84,19 @@ Item {
     Timer {
         id: suspendDelayTimer
 
-        // 200ms delay allows the compositor to establish WlSessionLock surfaces
-        // before systemctl suspend cuts power; Hyprland.dispatch is async
-        interval: 200
+        // Wait until the WlSessionLock has actually established before cutting power;
+        // lock() engages it 260ms after the request, plus workspace transition time.
+        property int lockWaits: 0
+
+        interval: 350
         repeat: false
         onTriggered: {
+            if (!MatusLockService.locked && lockWaits < 3) {
+                lockWaits++;
+                suspendDelayTimer.start();
+                return;
+            }
+            lockWaits = 0;
             Quickshell.execDetached(["systemctl", "suspend"]);
         }
     }

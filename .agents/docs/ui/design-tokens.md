@@ -168,7 +168,7 @@ All raw JSON color keys from the internal palette file are exposed as `Theming.*
 Theming color transparency is set by the user (stored in `MatusConfig`) and applied using `Theming.withAlpha(color, opacity)`:
 *   `baseTransparency` (Default: `1.0`): Bar background, Control Center, Settings, Launcher, and Popups.
 *   `layerTransparency` (Default: `1.0`): Secondary card buttons and list item rows.
-*   `lockTransparency` (Default: `0.85`): Lock screen dialog card.
+*   `lockscreen.elementTransparency` (Default: `0.88`): Lock screen glass elements — password field, toast, notification cards, quick tools, power menu pill.
 
 ### 4.3 Shadow Tokens
 Two shadow recipes, both using the matugen M3 `shadow` color:

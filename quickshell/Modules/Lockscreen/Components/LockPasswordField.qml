@@ -1,144 +1,330 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
+import Quickshell
+import M3Shapes
 import qs.Core
 import qs.Components.Animations
+import qs.Components.Shapes
 import qs.Components.Visual
 
-// Password entry field with dots, blinking cursor, submit button, error shake and
-// auth-pulse border (from SDDM PasswordInput). Pixel sizes are deliberately unscaled
-// to keep the lockscreen look consistent.
-Rectangle {
+// Glass password entry field with M3 expressive shape bullets, smooth morphing
+// submit arrow button, integrated spring loading indicator, and MultiEffect blurred shadow.
+Item {
     id: root
 
     // --- Public API ---
     property string buffer: ""
     property bool isError: false
     property bool isAuthenticating: false
+    property bool isCapsLock: false
+    property real maxWidth: Math.round(380 * Theming.paddingMultiplier)
 
-    signal submitted
+    // --- Local State ---
+    readonly property var shapeQueue: {
+        const shapes = [MaterialShape.Shape.Slanted, MaterialShape.Shape.Arch, MaterialShape.Shape.Fan, MaterialShape.Shape.Arrow, MaterialShape.Shape.SemiCircle, MaterialShape.Shape.Triangle, MaterialShape.Shape.Diamond, MaterialShape.Shape.ClamShell, MaterialShape.Shape.Pentagon, MaterialShape.Shape.Gem, MaterialShape.Shape.Sunny, MaterialShape.Shape.VerySunny, MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Ghostish, MaterialShape.Shape.SoftBurst];
+        for (let i = shapes.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const temp = shapes[i];
+            shapes[i] = shapes[j];
+            shapes[j] = temp;
+        }
+        return shapes;
+    }
 
-    implicitHeight: Math.round(Theming.rowHeight * 1.15)
-    radius: Math.min(Theming.radius * 2, Math.min(width, height) / 2)
-    color: Theming.withAlpha(Theming.surface, 0.5)
-    border.color: {
+    readonly property color dotColor: {
         if (root.isError)
             return Theming.error;
-
-        if (root.isAuthenticating || root.buffer !== "")
+        if (root.isAuthenticating)
             return Theming.primary;
-
-        return Theming.outline;
-    }
-    border.width: 2
-
-    // Lock icon
-    MatusIcon {
-        anchors.left: parent.left
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.leftMargin: Theming.spacingMd
-        font.pixelSize: Theming.iconSize
-        text: "lock"
-        color: Theming.surfaceVariantOn
+        return Theming.surfaceOn;
     }
 
-    // Password area: placeholder, dots and cursor
+    signal submitted
+    signal focusRequested
+
+    // --- Layout & Geometry ---
+    implicitHeight: Math.round(Theming.rowHeight * 1.15)
+    implicitWidth: {
+        if (root.buffer !== "" || root.isAuthenticating)
+            return root.maxWidth;
+        const compact = placeholderText.implicitWidth + iconWrapper.implicitWidth + submitButton.implicitWidth + inputRow.spacing * 2 + Math.round(36 * Theming.paddingMultiplier);
+        return Math.min(root.maxWidth, Math.max(compact, Math.round(240 * Theming.paddingMultiplier)));
+    }
+    width: implicitWidth
+
+    Behavior on implicitWidth {
+        MatusAnim {
+            type: MatusAnim.FastSpatial
+        }
+    }
+
+    // Frosted glass pill background with MultiEffect blurred shadow (decoupled from active text/dots)
     Rectangle {
-        anchors.centerIn: parent
-        color: "transparent"
-        width: parent.width * 0.55
-        height: parent.height
-        clip: true
-        transform: Translate {
-            id: shakeTransform
+        id: fieldBg
 
-            x: 0
+        anchors.fill: parent
+        radius: height / 2
+        color: Theming.withAlpha(Theming.surfaceContainerHigh, (MatusConfig.configLoaded ? MatusConfig.lockscreen.elementTransparency : 88) / 100)
+
+        layer.enabled: MatusConfig.appearance.shadowsEnabled
+        layer.smooth: true
+        layer.effect: MultiEffect {
+            shadowEnabled: MatusConfig.appearance.shadowsEnabled
+            blurMax: 20
+            shadowBlur: 0.75
+            shadowColor: Theming.shadow
+            shadowOpacity: 0.4
+            shadowVerticalOffset: 2
         }
 
-        MatusText {
-            anchors.centerIn: parent
-            size: Theming.fontSizeNormal
-            text: "Enter your password"
-            color: Theming.surfaceVariantOn
-            opacity: root.buffer === "" ? 1 : 0
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.IBeamCursor
+            onClicked: root.focusRequested()
+        }
+    }
 
-            Behavior on opacity {
-                MatusAnim {
-                    type: MatusAnim.DefaultEffects
+    RowLayout {
+        id: inputRow
+
+        anchors.fill: parent
+        anchors.leftMargin: Math.round(8 * Theming.paddingMultiplier)
+        anchors.rightMargin: Math.round(8 * Theming.paddingMultiplier)
+        spacing: Theming.spacingSm
+
+        // Left icon / morphing loading indicator / Caps Lock indicator
+        Item {
+            id: iconWrapper
+
+            implicitWidth: Math.round(36 * Theming.paddingMultiplier)
+            implicitHeight: Math.round(36 * Theming.paddingMultiplier)
+            Layout.alignment: Qt.AlignVCenter
+
+            MaterialShape {
+                id: capsLockShape
+
+                anchors.centerIn: parent
+                implicitSize: Math.round(32 * Theming.paddingMultiplier)
+                width: implicitSize
+                height: implicitSize
+                shape: MaterialShape.Shape.Cookie6Sided
+                color: Theming.primary
+                opacity: (root.isCapsLock && !root.isAuthenticating) ? 1 : 0
+                scale: (root.isCapsLock && !root.isAuthenticating) ? 1 : 0.6
+                animationDuration: MatusMotion.durationFastSpatial
+                animationEasing.type: Easing.BezierSpline
+                animationEasing.bezierCurve: MatusMotion.curveFastSpatial
+
+                Behavior on opacity {
+                    MatusAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
+
+                Behavior on scale {
+                    MatusAnim {
+                        type: MatusAnim.FastSpatial
+                    }
+                }
+            }
+
+            MatusIcon {
+                id: actionIcon
+
+                anchors.centerIn: parent
+                font.pixelSize: root.isCapsLock ? Math.round(18 * Theming.fontMultiplier) : Theming.iconSize
+                text: "lock"
+                fill: root.isCapsLock ? 1 : 0
+                color: root.isCapsLock ? Theming.primaryOn : (root.buffer === "" ? Theming.surfaceVariantOn : root.dotColor)
+                opacity: root.isAuthenticating ? 0 : 1
+                scale: root.isAuthenticating ? 0.7 : 1
+
+                Behavior on color {
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
+
+                Behavior on opacity {
+                    MatusAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
+
+                Behavior on scale {
+                    MatusAnim {
+                        type: MatusAnim.FastSpatial
+                    }
+                }
+            }
+
+            MaterialLoadingIndicator {
+                anchors.centerIn: parent
+                implicitSize: Math.round(28 * Theming.paddingMultiplier)
+                containerColor: "transparent"
+                shapeColor: root.dotColor
+                loading: root.isAuthenticating
+                opacity: root.isAuthenticating ? 1 : 0
+                scale: root.isAuthenticating ? 1 : 0.7
+
+                Behavior on opacity {
+                    MatusAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
+
+                Behavior on scale {
+                    MatusAnim {
+                        type: MatusAnim.FastSpatial
+                    }
                 }
             }
         }
 
-        RowLayout {
-            anchors.centerIn: parent
-            spacing: Theming.spacingSm
+        // Center input field: placeholder and morphing character shapes
+        Item {
+            id: inputField
 
-            Repeater {
-                model: root.buffer.length
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            clip: true
 
-                Rectangle {
-                    radius: Math.min(Theming.radiusHandle, width / 2)
-                    width: 12
-                    height: 12
-                    color: Theming.surfaceOn
-                }
+            transform: Translate {
+                id: shakeTransform
+
+                x: 0
             }
 
-            // Blinking cursor
-            Rectangle {
-                id: cursor
+            MatusText {
+                id: placeholderText
 
-                property bool blink: true
-
-                visible: root.buffer !== ""
-                width: 2
-                height: 25
-                color: Theming.surfaceOn
-                opacity: cursor.blink ? 1 : 0
-
-                Timer {
-                    running: cursor.visible
-                    repeat: true
-                    interval: 530
-                    onTriggered: cursor.blink = !cursor.blink
+                anchors.centerIn: parent
+                text: {
+                    if (root.isAuthenticating)
+                        return "Authenticating...";
+                    if (root.isError)
+                        return "Incorrect password";
+                    return "Enter your password";
                 }
+                color: {
+                    if (root.isError)
+                        return Theming.error;
+                    if (root.isAuthenticating)
+                        return Theming.secondary;
+                    return Theming.surfaceVariantOn;
+                }
+                size: Theming.fontSizeNormal
+                weight: MatusText.Weight.Medium
+                opacity: root.buffer === "" ? 1 : 0
 
                 Behavior on opacity {
                     MatusAnim {
                         type: MatusAnim.DefaultEffects
                     }
                 }
+
+                Behavior on color {
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
+            }
+
+            ListView {
+                id: charList
+
+                readonly property real dotSize: Math.round(18 * Theming.paddingMultiplier)
+                readonly property real totalWidth: count > 0 ? (count * dotSize + (count - 1) * spacing) : 0
+
+                anchors.centerIn: parent
+
+                implicitHeight: dotSize
+                implicitWidth: totalWidth
+                width: implicitWidth
+                height: implicitHeight
+
+                orientation: Qt.Horizontal
+                spacing: Theming.spacing
+                interactive: false
+
+                model: ScriptModel {
+                    values: root.buffer.split("")
+                }
+
+                delegate: CharItem {}
+
+                Behavior on implicitWidth {
+                    MatusAnim {
+                        type: MatusAnim.FastSpatial
+                    }
+                }
             }
         }
-    }
 
-    // Submit button — 35×35 so height/2 always caps the radius, rendering it a circle
-    Rectangle {
-        radius: Math.min(Theming.radius * 2, Math.min(width, height) / 2)
-        width: 35
-        height: 35
-        anchors.right: parent.right
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.rightMargin: 8
-        color: root.buffer === "" ? Theming.surfaceVariant : Theming.primary
+        // Right submit button: M3 arrow morph
+        Item {
+            id: submitButton
 
-        MatusIcon {
-            anchors.centerIn: parent
-            font.pixelSize: Theming.iconSize
-            text: "arrow_forward"
-            color: root.buffer === "" ? Theming.surfaceOn : Theming.primaryOn
-        }
+            implicitWidth: Math.round(36 * Theming.paddingMultiplier)
+            implicitHeight: Math.round(36 * Theming.paddingMultiplier)
+            Layout.alignment: Qt.AlignVCenter
 
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.submitted()
-        }
+            MaterialShape {
+                id: submitShape
 
-        Behavior on color {
-            MatusColorAnim {
-                type: MatusAnim.DefaultEffects
+                anchors.fill: parent
+                color: root.buffer !== "" ? Theming.primary : Theming.withAlpha(Theming.surfaceVariant, 0.6)
+                shape: root.buffer !== "" ? MaterialShape.Shape.Arrow : MaterialShape.Shape.Circle
+                rotation: 90
+                scale: root.buffer === "" ? 1 : submitMA.pressed ? 0.65 : submitMA.containsMouse ? 0.85 : 0.75
+                animationDuration: MatusMotion.durationFastSpatial
+                animationEasing.type: Easing.BezierSpline
+                animationEasing.bezierCurve: MatusMotion.curveFastSpatial
+
+                Behavior on scale {
+                    MatusAnim {
+                        type: MatusAnim.FastSpatial
+                    }
+                }
+
+                Behavior on color {
+                    MatusColorAnim {
+                        type: MatusAnim.DefaultEffects
+                    }
+                }
+
+                MouseArea {
+                    id: submitMA
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: root.buffer !== "" ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    onClicked: {
+                        if (root.buffer !== "") {
+                            root.submitted();
+                            root.focusRequested();
+                        }
+                    }
+                }
+            }
+
+            MatusIcon {
+                id: submitIcon
+
+                anchors.centerIn: parent
+                text: "arrow_forward"
+                font.pixelSize: Theming.iconSize
+                color: Theming.surfaceVariantOn
+                opacity: root.buffer !== "" ? 0 : 1
+
+                Behavior on opacity {
+                    MatusAnim {
+                        type: MatusAnim.DefaultEffects
+                    }
+                }
             }
         }
     }
@@ -153,72 +339,163 @@ Rectangle {
         NumberAnimation {
             target: shakeTransform
             property: "x"
-            to: -8
-            duration: 50
+            to: -Math.round(8 * Theming.paddingMultiplier)
+            duration: MatusMotion.durationShort1
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
 
         NumberAnimation {
             target: shakeTransform
             property: "x"
-            to: 8
-            duration: 50
+            to: Math.round(8 * Theming.paddingMultiplier)
+            duration: MatusMotion.durationShort1
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
 
         NumberAnimation {
             target: shakeTransform
             property: "x"
-            to: -6
-            duration: 50
+            to: -Math.round(6 * Theming.paddingMultiplier)
+            duration: MatusMotion.durationShort1
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
 
         NumberAnimation {
             target: shakeTransform
             property: "x"
-            to: 6
-            duration: 50
+            to: Math.round(6 * Theming.paddingMultiplier)
+            duration: MatusMotion.durationShort1
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
 
         NumberAnimation {
             target: shakeTransform
             property: "x"
             to: 0
-            duration: 50
+            duration: MatusMotion.durationShort1
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveFastSpatial
         }
     }
 
-    Behavior on border.color {
-        MatusColorAnim {
-            type: MatusAnim.DefaultEffects
-        }
-    }
+    component CharItem: Item {
+        id: charItem
 
-    // Pulse border while authenticating
-    SequentialAnimation on border.color {
-        id: authPulseAnim
+        required property int index
 
-        running: root.isAuthenticating && !root.isError
-        loops: Animation.Infinite
+        width: charList.dotSize
+        height: charList.dotSize
 
-        ColorAnimation {
-            to: Theming.primary
-            duration: 250
-            easing.type: Easing.InSine
+        ListView.onRemove: {
+            initAnim.stop();
+            removeAnim.start();
         }
 
-        ColorAnimation {
-            to: Qt.lighter(Theming.primary, 1.3)
-            duration: 400
-            easing.type: Easing.InOutSine
+        SequentialAnimation {
+            id: initAnim
+
+            running: true
+
+            ParallelAnimation {
+                NumberAnimation {
+                    target: charShape
+                    property: "opacity"
+                    from: 0
+                    to: 1
+                    duration: MatusMotion.durationFastEffects
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: MatusMotion.curveDefaultEffects
+                }
+
+                NumberAnimation {
+                    target: charShape
+                    property: "scale"
+                    from: 0
+                    to: 1
+                    duration: MatusMotion.durationFastSpatial
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: MatusMotion.curveFastSpatial
+                }
+            }
+
+            PauseAnimation {
+                duration: MatusMotion.durationShort4
+            }
+
+            PropertyAction {
+                target: charShape
+                property: "shape"
+                value: MaterialShape.Shape.Circle
+            }
+
+            NumberAnimation {
+                target: charShape
+                property: "scale"
+                to: 0.67
+                duration: MatusMotion.durationFastSpatial
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: MatusMotion.curveFastSpatial
+            }
         }
 
-        ColorAnimation {
-            to: Qt.darker(Theming.primary, 1.4)
-            duration: 500
-            easing.type: Easing.InOutSine
+        SequentialAnimation {
+            id: removeAnim
+
+            ScriptAction {
+                script: charItem.ListView.delayRemove = true
+            }
+
+            ParallelAnimation {
+                NumberAnimation {
+                    target: charShape
+                    property: "opacity"
+                    to: 0
+                    duration: MatusMotion.durationFastEffects
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: MatusMotion.curveDefaultEffects
+                }
+
+                NumberAnimation {
+                    target: charShape
+                    property: "scale"
+                    to: 0.4
+                    duration: MatusMotion.durationFastSpatial
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: MatusMotion.curveFastSpatial
+                }
+            }
+
+            ScriptAction {
+                script: charItem.ListView.delayRemove = false
+            }
         }
 
-        PauseAnimation {
-            duration: 500
+        MaterialShape {
+            id: charShape
+
+            anchors.centerIn: parent
+            implicitSize: charList.dotSize * 1.35
+            shape: root.shapeQueue[charItem.index % root.shapeQueue.length] ?? MaterialShape.Shape.Circle
+            color: root.dotColor
+            animationDuration: MatusMotion.durationFastSpatial
+            animationEasing.type: Easing.BezierSpline
+            animationEasing.bezierCurve: MatusMotion.curveFastSpatial
+
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.DefaultEffects
+                }
+            }
+
+            Behavior on color {
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
         }
     }
 }

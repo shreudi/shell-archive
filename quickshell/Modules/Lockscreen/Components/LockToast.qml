@@ -1,77 +1,308 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import qs.Core
+import qs.Services
+import qs.Components.Animations
 import qs.Components.Visual
 
-// Error toast pill shown above the card on failed authentication.
-Rectangle {
+// Dynamic lock pill at the top of the lockscreen: displays lock status and
+// morphs into an expressive error toast with shake animation on incorrect password.
+Item {
     id: root
 
     // --- Public API ---
-    property bool isOpen: false
+    property bool isError: MatusLockService.isError
+    property bool isAuthenticating: MatusLockService.isAuthenticating
+    property bool isUnlocking: MatusLockService.unlocking
+    property bool isCapsLock: MatusLockService.capsLock
+    property string errorMessage: "Incorrect password"
 
-    function show() {
-        root.isOpen = true;
-        dismissTimer.restart();
+    // --- Functions ---
+    function show(msg) {
+        if (msg)
+            root.errorMessage = msg;
+        shakeAnim.restart();
     }
 
     function dismiss() {
-        root.isOpen = false;
+        MatusLockService.isError = false;
     }
 
-    // --- Layout ---
-    implicitWidth: contentRow.implicitWidth + Theming.spacingMd * 2
-    implicitHeight: contentRow.implicitHeight + Theming.spacingMd * 2
+    onIsErrorChanged: {
+        if (root.isError)
+            root.show();
+    }
+
+    // --- Layout & Geometry ---
+    implicitHeight: Math.round(40 * Theming.paddingMultiplier)
+    implicitWidth: {
+        if (root.isError)
+            return errorRow.implicitWidth + Math.round(28 * Theming.paddingMultiplier);
+        if (root.isAuthenticating)
+            return authRow.implicitWidth + Math.round(28 * Theming.paddingMultiplier);
+        if (root.isUnlocking)
+            return unlockRow.implicitWidth + Math.round(28 * Theming.paddingMultiplier);
+        if (root.isCapsLock)
+            return capsRow.implicitWidth + Math.round(28 * Theming.paddingMultiplier);
+        return normalRow.implicitWidth + Math.round(24 * Theming.paddingMultiplier);
+    }
     width: implicitWidth
     height: implicitHeight
-    color: Theming.withAlpha(Theming.error, 0.95)
-    // Pill-shaped toast: radius follows height/2 at default scale (full pill),
-    // and scales down with the Style > Scaling > Corner roundness setting.
-    radius: Math.min(Theming.radiusMultiplier * height / 2, height / 2)
-    opacity: isOpen ? 1 : 0
-    scale: isOpen ? 1 : 0.6
-    visible: opacity > 0
 
+    transform: Translate {
+        id: shakeTransform
+    }
+
+    Behavior on implicitWidth {
+        MatusAnim {
+            type: MatusAnim.FastSpatial
+        }
+    }
+
+    // Frosted glass background with MultiEffect blurred shadow (decoupled from spinning icon)
+    Rectangle {
+        id: bgRect
+
+        readonly property real baseAlpha: (MatusConfig.configLoaded ? MatusConfig.lockscreen.elementTransparency : 88) / 100
+
+        anchors.fill: parent
+        radius: height / 2
+        color: {
+            if (root.isError)
+                return Theming.withAlpha(Theming.errorContainer, 0.92);
+            if (root.isUnlocking)
+                return Theming.withAlpha(Theming.primaryContainer, 0.92);
+            return Theming.withAlpha(Theming.surfaceContainerHigh, bgRect.baseAlpha);
+        }
+
+        layer.enabled: MatusConfig.appearance.shadowsEnabled
+        layer.smooth: true
+        layer.effect: MultiEffect {
+            shadowEnabled: MatusConfig.appearance.shadowsEnabled
+            blurMax: 16
+            shadowBlur: 0.6
+            shadowColor: Theming.shadow
+            shadowOpacity: 0.3
+            shadowVerticalOffset: 2
+        }
+
+        Behavior on color {
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
+    }
+
+    // --- Animations ---
+    SequentialAnimation {
+        id: shakeAnim
+
+        running: false
+
+        NumberAnimation {
+            target: shakeTransform
+            property: "x"
+            to: -6
+            duration: MatusMotion.durationShort1
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveFastSpatial
+        }
+
+        NumberAnimation {
+            target: shakeTransform
+            property: "x"
+            to: 6
+            duration: MatusMotion.durationShort1
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveFastSpatial
+        }
+
+        NumberAnimation {
+            target: shakeTransform
+            property: "x"
+            to: -4
+            duration: MatusMotion.durationShort1
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveFastSpatial
+        }
+
+        NumberAnimation {
+            target: shakeTransform
+            property: "x"
+            to: 4
+            duration: MatusMotion.durationShort1
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveFastSpatial
+        }
+
+        NumberAnimation {
+            target: shakeTransform
+            property: "x"
+            to: 0
+            duration: MatusMotion.durationShort1
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveFastSpatial
+        }
+    }
+
+    // Normal Locked State
     RowLayout {
-        id: contentRow
+        id: normalRow
 
         anchors.centerIn: parent
-        spacing: Theming.spacing
+        spacing: Theming.spacingSm
+        opacity: (!root.isError && !root.isAuthenticating && !root.isUnlocking && !root.isCapsLock) ? 1 : 0
+        visible: opacity > 0.01
+
+        Behavior on opacity {
+            MatusAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
 
         MatusIcon {
-            font.pixelSize: Math.round(Theming.iconSize * 1.1)
-            text: "error"
-            color: Theming.errorOn
+            font.pixelSize: Math.round(18 * Theming.fontMultiplier)
+            text: "lock"
+            fill: 1
+            color: Theming.surfaceOn
+            Layout.alignment: Qt.AlignVCenter
         }
 
         MatusText {
-            size: Theming.fontSizeLarger
+            size: Theming.fontSizeSmall
             weight: MatusText.Weight.Medium
-            text: "Incorrect password"
-            color: Theming.errorOn
+            text: "Locked"
+            color: Theming.surfaceOn
+            Layout.alignment: Qt.AlignVCenter
         }
     }
 
-    Timer {
-        id: dismissTimer
+    // Caps Lock Active State
+    RowLayout {
+        id: capsRow
 
-        interval: 3000
-        onTriggered: root.dismiss()
-    }
+        anchors.centerIn: parent
+        spacing: Theming.spacingSm
+        opacity: (root.isCapsLock && !root.isError && !root.isAuthenticating && !root.isUnlocking) ? 1 : 0
+        visible: opacity > 0.01
 
-    Behavior on opacity {
-        NumberAnimation {
-            duration: MatusMotion.durationMedium1
-            easing.type: root.isOpen ? Easing.OutCubic : Easing.InCubic
+        Behavior on opacity {
+            MatusAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
+
+        MatusIcon {
+            font.pixelSize: Math.round(18 * Theming.fontMultiplier)
+            text: "keyboard_capslock"
+            fill: 1
+            color: Theming.surfaceOn
+            Layout.alignment: Qt.AlignVCenter
+        }
+
+        MatusText {
+            size: Theming.fontSizeSmall
+            weight: MatusText.Weight.Medium
+            text: "Caps Lock ON"
+            color: Theming.surfaceOn
+            Layout.alignment: Qt.AlignVCenter
         }
     }
 
-    Behavior on scale {
-        NumberAnimation {
-            duration: MatusMotion.durationMedium1
-            easing.type: root.isOpen ? Easing.OutCubic : Easing.InBack
+    // Authenticating State
+    RowLayout {
+        id: authRow
+
+        anchors.centerIn: parent
+        spacing: Theming.spacingSm
+        opacity: (root.isAuthenticating && !root.isError) ? 1 : 0
+        visible: opacity > 0.01
+
+        Behavior on opacity {
+            MatusAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
+
+        MatusSpinner {
+            font.pixelSize: Math.round(16 * Theming.fontMultiplier)
+            color: Theming.primary
+            Layout.alignment: Qt.AlignVCenter
+        }
+
+        MatusText {
+            size: Theming.fontSizeSmall
+            weight: MatusText.Weight.Medium
+            text: "Authenticating..."
+            color: Theming.surfaceOn
+            Layout.alignment: Qt.AlignVCenter
+        }
+    }
+
+    // Unlocking State
+    RowLayout {
+        id: unlockRow
+
+        anchors.centerIn: parent
+        spacing: Theming.spacingSm
+        opacity: (root.isUnlocking && !root.isError) ? 1 : 0
+        visible: opacity > 0.01
+
+        Behavior on opacity {
+            MatusAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
+
+        MatusIcon {
+            font.pixelSize: Math.round(18 * Theming.fontMultiplier)
+            text: "lock_open"
+            fill: 1
+            color: Theming.primaryContainerOn
+            Layout.alignment: Qt.AlignVCenter
+        }
+
+        MatusText {
+            size: Theming.fontSizeSmall
+            weight: MatusText.Weight.Medium
+            text: "Unlocked"
+            color: Theming.primaryContainerOn
+            Layout.alignment: Qt.AlignVCenter
+        }
+    }
+
+    // Error / Wrong Password State
+    RowLayout {
+        id: errorRow
+
+        anchors.centerIn: parent
+        spacing: Theming.spacingSm
+        opacity: root.isError ? 1 : 0
+        visible: opacity > 0.01
+
+        Behavior on opacity {
+            MatusAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
+
+        MatusIcon {
+            font.pixelSize: Math.round(18 * Theming.fontMultiplier)
+            text: "error"
+            fill: 1
+            color: Theming.errorContainerOn
+            Layout.alignment: Qt.AlignVCenter
+        }
+
+        MatusText {
+            size: Theming.fontSizeSmall
+            weight: MatusText.Weight.Medium
+            text: root.errorMessage
+            color: Theming.errorContainerOn
+            Layout.alignment: Qt.AlignVCenter
         }
     }
 }

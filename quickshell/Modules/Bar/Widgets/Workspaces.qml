@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Hyprland
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Modules.Bar.Components
 import qs.Modules.Bar.Widgets as BarWidgets
@@ -34,10 +35,15 @@ Item {
         const all = Hyprland.workspaces.values;
         const map = {};
         let maxNumber = 0;
+        const tempValues = MatusLockService.temporaryWorkspaces ? Object.values(MatusLockService.temporaryWorkspaces) : [];
         for (let i = 0; i < all.length; i++) {
             const ws = all[i];
-            map[ws.name] = ws;
             const n = parseInt(ws.name, 10);
+            if (!isNaN(n) && tempValues.indexOf(n) !== -1)
+                continue;
+            if (ws.id > MatusLockService.workspaceIdSentinel)
+                continue;
+            map[ws.name] = ws;
             if (!isNaN(n) && n > maxNumber)
                 maxNumber = n;
         }
@@ -64,6 +70,15 @@ Item {
         }
 
         target: Hyprland.workspaces
+    }
+
+    // Re-lock may reuse a workspace number without a list change — refresh the exclusion on lock.
+    Connections {
+        function onLockInitiated() {
+            root.updateWorkspaceData();
+        }
+
+        target: MatusLockService
     }
 
     // GNOME-style workspace dots view

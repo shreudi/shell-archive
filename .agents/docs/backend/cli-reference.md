@@ -90,6 +90,7 @@ matus ipc <target> <method> [args...]    # Alias for matus shell
 | `gamemode` | `enable`, `disable`, `toggle`, `status` | Toggle Game Mode state |
 | `keepawake`| `enable`, `disable`, `toggle`, `status` | Toggle Idle Inhibitor (keep screen awake) |
 | `cava` | `enable`, `disable`, `toggle`, `status` | Toggle CAVA background audio visualiser |
+| `lock` | `lock`, `status` | Engage the lock screen / report lock state |
 
 ---
 

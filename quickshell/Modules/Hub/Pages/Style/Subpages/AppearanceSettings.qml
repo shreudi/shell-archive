@@ -200,40 +200,9 @@ HubPageBase {
     }
 
     MatusSliderRow {
-        id: lockTransparencySlider
-
-        first: true
-        last: false
-        connected: true
-        width: parent.width
-        title: "Lock screen transparency"
-        subtitle: "Card background opacity"
-        iconName: "lock"
-        sliderVariant: MatusSlider.Variant.XXS
-        mode: MatusSliderRow.Mode.Title
-        revealActive: root.revealActive
-        value: Math.round(MatusConfig.appearance.lockTransparency * 100)
-        minValue: 50
-        maxValue: 100
-        unit: "%"
-        defaultValue: 85
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.appearance.lockTransparency = Math.round(newValue) / 100;
-            MatusLogger.log("Set", "Lock transparency: " + MatusConfig.appearance.lockTransparency);
-        }
-        onResetClicked: {
-            MatusConfig.appearance.lockTransparency = 0.85;
-            lockTransparencySlider.value = Qt.binding(function () {
-                return Math.round(MatusConfig.appearance.lockTransparency * 100);
-            });
-            MatusLogger.log("Set", "Lock transparency reset to " + MatusConfig.appearance.lockTransparency);
-        }
-    }
-
-    MatusSliderRow {
         id: baseTransparencySlider
 
-        first: false
+        first: true
         last: false
         connected: true
         width: parent.width
