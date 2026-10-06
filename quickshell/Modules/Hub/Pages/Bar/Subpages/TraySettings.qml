@@ -43,7 +43,7 @@ HubPageBase {
         interactive: false
         iconName: "palette"
         title: "Tray Icon Style"
-        active: MatusConfig.bar.widgets.tray.iconStyle !== 0
+        active: true
         subtitle: {
             if (MatusConfig.bar.widgets.tray.iconStyle === 0)
                 return "Show all tray icons with their original colors";

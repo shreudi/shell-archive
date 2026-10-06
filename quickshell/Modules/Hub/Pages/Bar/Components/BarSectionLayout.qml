@@ -179,9 +179,9 @@ MatusConnectedRect {
                     readonly property bool hasSubPage: rowCard.widgetInfo.subPageIdx !== undefined && rowCard.widgetInfo.subPageIdx >= 0
 
                     function remove() {
-                        if (rowCard.exitAnim.running)
+                        if (exitAnim.running)
                             return;
-                        rowCard.exitAnim.start();
+                        exitAnim.start();
                     }
 
                     width: parent ? parent.width : 0
@@ -295,7 +295,11 @@ MatusConnectedRect {
 
                         // Remove widget button
                         MatusIconButton {
-                            iconName: "close"
+                            iconName: "delete"
+                            iconColor: Theming.error
+                            customHover: Theming.withAlpha(Theming.error, 0.12)
+                            customIcon: Theming.error
+                            customRipple: Theming.withAlpha(Theming.error, 0.25)
                             buttonSize: Math.round(28 * Theming.paddingMultiplier)
                             iconSize: Math.round(18 * Theming.paddingMultiplier)
                             Layout.alignment: Qt.AlignVCenter

@@ -36,7 +36,7 @@ HubPageBase {
 
         first: true
         last: false
-        iconName: "style"
+        iconName: "crop_16_9"
         title: "Bar Look"
         subtitle: "Bar shape, position, and Dynamic Island settings"
         onClicked: root.hubState.openSubPage(14)

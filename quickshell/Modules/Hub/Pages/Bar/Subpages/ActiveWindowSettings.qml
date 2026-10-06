@@ -14,7 +14,7 @@ HubPageBase {
         interactive: false
         iconName: "desktop_windows"
         title: "Show"
-        active: MatusConfig.bar.widgets.activeWindow.showMode !== "both"
+        active: true
         subtitle: MatusConfig.bar.widgets.activeWindow.showMode === "app" ? "Only the application name" : MatusConfig.bar.widgets.activeWindow.showMode === "title" ? "Only the window title" : "App name above window title"
 
         rightChildren: [
@@ -37,7 +37,7 @@ HubPageBase {
         interactive: false
         iconName: "format_align_left"
         title: "Text alignment"
-        active: MatusConfig.bar.widgets.activeWindow.alignment !== "left"
+        active: true
         subtitle: "Label lines aligned " + MatusConfig.bar.widgets.activeWindow.alignment
 
         rightChildren: [
