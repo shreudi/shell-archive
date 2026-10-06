@@ -88,6 +88,14 @@ Item {
         id: contentStack
 
         anchors.fill: parent
+        scale: root.expanded ? 0.92 : 1.0
+        transformOrigin: Item.Center
+
+        Behavior on scale {
+            MatusAnim {
+                type: MatusAnim.FastSpatial
+            }
+        }
 
         // Mode 0: Transient workspace flash
         IslandWorkspaces {
@@ -96,11 +104,18 @@ Item {
             anchors.centerIn: parent
             suppressed: root.suppressed
             opacity: root.activeMode === IslandRestState.Mode.Workspace ? 1 : 0
+            scale: root.activeMode === IslandRestState.Mode.Workspace ? 1.0 : 0.92
+            transformOrigin: Item.Center
             visible: opacity > 0.01
 
             Behavior on opacity {
                 MatusAnim {
                     type: MatusAnim.FastEffects
+                }
+            }
+            Behavior on scale {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
                 }
             }
         }
@@ -115,11 +130,18 @@ Item {
             value: MatusOsdModel.progressValue / 100
             label: root.osdLabel
             opacity: root.activeMode === IslandRestState.Mode.OsdProgress ? 1 : 0
+            scale: root.activeMode === IslandRestState.Mode.OsdProgress ? 1.0 : 0.92
+            transformOrigin: Item.Center
             visible: opacity > 0.01
 
             Behavior on opacity {
                 MatusAnim {
                     type: MatusAnim.FastEffects
+                }
+            }
+            Behavior on scale {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
                 }
             }
         }
@@ -133,11 +155,18 @@ Item {
             iconName: MatusOsdModel.textIcon
             text: MatusOsdModel.textText
             opacity: root.activeMode === IslandRestState.Mode.OsdText ? 1 : 0
+            scale: root.activeMode === IslandRestState.Mode.OsdText ? 1.0 : 0.92
+            transformOrigin: Item.Center
             visible: opacity > 0.01
 
             Behavior on opacity {
                 MatusAnim {
                     type: MatusAnim.FastEffects
+                }
+            }
+            Behavior on scale {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
                 }
             }
         }
@@ -149,11 +178,18 @@ Item {
             anchors.centerIn: parent
             active: !root.suppressed && root.activeMode === IslandRestState.Mode.Media
             opacity: root.activeMode === IslandRestState.Mode.Media ? 1 : 0
+            scale: root.activeMode === IslandRestState.Mode.Media ? 1.0 : 0.92
+            transformOrigin: Item.Center
             visible: opacity > 0.01
 
             Behavior on opacity {
                 MatusAnim {
                     type: MatusAnim.FastEffects
+                }
+            }
+            Behavior on scale {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
                 }
             }
         }
@@ -164,11 +200,18 @@ Item {
 
             anchors.centerIn: parent
             opacity: root.activeMode === IslandRestState.Mode.Idle ? 1 : 0
+            scale: root.activeMode === IslandRestState.Mode.Idle ? 1.0 : 0.92
+            transformOrigin: Item.Center
             visible: opacity > 0.01
 
             Behavior on opacity {
                 MatusAnim {
                     type: MatusAnim.FastEffects
+                }
+            }
+            Behavior on scale {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
                 }
             }
         }
