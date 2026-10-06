@@ -30,14 +30,13 @@ Item {
     readonly property real peek: Math.round(14 * Theming.paddingMultiplier)
     readonly property real fanGap: 0
 
-    // Card height calculation based on notification content
+    // Card heights are measured from laid-out delegates instead, the store is unbound
     readonly property real minCardHeight: Math.round(74 * Theming.paddingMultiplier)
-    readonly property real defaultCardHeight: Math.round(92 * Theming.paddingMultiplier)
-    readonly property real tallCardHeight: Math.round(112 * Theming.paddingMultiplier)
+    property var cardHeights: []
 
     // Deck heights
     readonly property int visibleStackedCount: Math.min(root.displayItems.length, root.maxStacked)
-    readonly property real topCardHeight: root.displayItems.length > 0 ? root.cardTargetHeight(root.displayItems[0]) : root.minCardHeight
+    readonly property real topCardHeight: root.displayItems.length > 0 ? root.cardHeightAt(0) : root.minCardHeight
     readonly property real collapsedDeckHeight: root.visibleStackedCount > 0 ? (root.topCardHeight + (root.visibleStackedCount - 1) * root.peek) : 0
     readonly property real fannedDeckHeight: root.computeFannedDeckHeight()
     readonly property real currentDeckHeight: root.collapsedDeckHeight + (root.fannedDeckHeight - root.collapsedDeckHeight) * root.fanProgress
@@ -66,22 +65,22 @@ Item {
         return Math.floor(hrs / 24) + "d ago";
     }
 
-    function cardTargetHeight(item) {
-        if (!item)
-            return root.minCardHeight;
-        var hasBody = !!(item.body && item.body.trim() !== "");
-        if (!hasBody)
-            return root.minCardHeight;
-        var bodyLen = (item.body || "").length;
-        if (bodyLen > 70)
-            return root.tallCardHeight;
-        return root.defaultCardHeight;
+    function noteCardHeight(index, h) {
+        if (index < 0 || index >= root.cardHeights.length || root.cardHeights[index] === h)
+            return;
+        var next = root.cardHeights.slice();
+        next[index] = h;
+        root.cardHeights = next;
+    }
+
+    function cardHeightAt(index) {
+        return root.cardHeights[index] || root.minCardHeight;
     }
 
     function fannedY(targetIndex) {
         var y = 0;
         for (var i = 0; i < targetIndex && i < root.displayItems.length; i++) {
-            y += root.cardTargetHeight(root.displayItems[i]) + root.fanGap;
+            y += root.cardHeightAt(i) + root.fanGap;
         }
         return y;
     }
@@ -89,7 +88,7 @@ Item {
     function computeFannedDeckHeight() {
         var h = 0;
         for (var i = 0; i < root.displayItems.length; i++) {
-            h += root.cardTargetHeight(root.displayItems[i]);
+            h += root.cardHeightAt(i);
             if (i > 0)
                 h += root.fanGap;
         }
@@ -101,6 +100,15 @@ Item {
         var targetFannedY = root.fannedY(index);
         return collapsedY + (targetFannedY - collapsedY) * root.fanProgress;
     }
+
+    function resetCardHeights() {
+        var next = [];
+        for (var i = 0; i < root.displayItems.length; i++)
+            next.push(root.minCardHeight);
+        root.cardHeights = next;
+    }
+
+    onDisplayItemsChanged: root.resetCardHeights()
 
     // --- Layout & Geometry ---
     implicitWidth: root.cardWidth
@@ -162,7 +170,8 @@ Item {
 
                     readonly property bool isCritical: !!(modelData && (modelData.isCritical || modelData.urgency === 2))
                     readonly property color contentColor: cardItem.isCritical ? Theming.errorContainerOn : Theming.surfaceOn
-                    readonly property real targetHeight: root.cardTargetHeight(cardItem.modelData)
+                    readonly property real cardMargin: Math.round(12 * Theming.paddingMultiplier)
+                    readonly property real targetHeight: Math.max(root.minCardHeight, cardContent.implicitHeight + 2 * cardItem.cardMargin)
                     readonly property real currentHeight: root.topCardHeight + (cardItem.targetHeight - root.topCardHeight) * root.fanProgress
                     readonly property bool isBeyondStack: cardItem.index >= root.maxStacked
 
@@ -179,6 +188,9 @@ Item {
                     scale: cardItem.isBeyondStack ? (1.0 - (2 * 0.035) * (1.0 - root.fanProgress)) : (1.0 - (cardItem.index * 0.035) * (1.0 - root.fanProgress))
                     opacity: cardItem.isBeyondStack ? root.fanProgress : 1.0
                     transformOrigin: Item.Top
+
+                    Component.onCompleted: root.noteCardHeight(cardItem.index, cardItem.targetHeight)
+                    onTargetHeightChanged: root.noteCardHeight(cardItem.index, cardItem.targetHeight)
 
                     // Frosted connected glass card background with MultiEffect blurred shadow (decoupled from text)
                     Rectangle {
@@ -210,8 +222,10 @@ Item {
 
                     // Card content
                     RowLayout {
+                        id: cardContent
+
                         anchors.fill: parent
-                        anchors.margins: Math.round(12 * Theming.paddingMultiplier)
+                        anchors.margins: cardItem.cardMargin
                         spacing: Math.round(10 * Theming.spacingMultiplier)
                         opacity: cardItem.index === 0 ? 1.0 : root.fanProgress
                         clip: true
