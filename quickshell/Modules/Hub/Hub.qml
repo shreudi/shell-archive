@@ -77,7 +77,7 @@ MatusFloatingWindow {
 
     onCloseFinished: {
         // Drill through the HubStackPage (StackView) to reach the active sub-page,
-        // then call resetDropdowns() if available (only BarSubView exposes this).
+        // then call resetDropdowns() if available (only BarHome exposes this).
         pagesHost.currentItem?.currentItem?.resetDropdowns?.();
     }
 

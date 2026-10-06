@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import qs.Core
 import qs.Components.Buttons
@@ -6,12 +8,17 @@ import qs.Modules.Hub.Components
 
 HubPageBase {
     title: "Dock & Launcher"
-    isSubPage: true
+    titleIconName: "bottom_drawer"
+
+    HubSectionHeader {
+        first: true
+        text: "Dock Settings"
+    }
 
     MatusToggleRow {
         first: true
         last: !MatusConfig.dock.enabled
-        iconName: "dock"
+        iconName: "bottom_drawer"
         title: "Enable dock"
         subtitle: "Show applications dock at the bottom of the screen"
         active: MatusConfig.dock.enabled
@@ -22,9 +29,30 @@ HubPageBase {
         }
     }
 
-    MatusConnectedRow {
+    MatusToggleRow {
         visible: MatusConfig.dock.enabled
         first: false
+        last: true
+        iconName: "push_pin"
+        title: "Pin dock"
+        subtitle: "Keep the dock always visible instead of auto-hiding"
+        active: MatusConfig.dock.pinned
+        checked: MatusConfig.dock.pinned
+        onToggled: {
+            MatusConfig.dock.pinned = !MatusConfig.dock.pinned;
+            MatusLogger.log("Set", "Dock pinned: " + MatusConfig.dock.pinned);
+        }
+    }
+
+    HubSectionHeader {
+        visible: MatusConfig.dock.enabled
+        first: false
+        text: "Dock Style"
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.dock.enabled
+        first: true
         last: false
         interactive: false
         iconName: "waves"
@@ -49,24 +77,6 @@ HubPageBase {
         visible: MatusConfig.dock.enabled && MatusConfig.dock.mode === "float"
         first: false
         last: false
-        title: "Corner radius"
-        subtitle: "Rounding size of the dock corners"
-        iconName: "rounded_corner"
-        value: MatusConfig.dock.floatRadius
-        from: 0
-        to: 30
-        stepSize: 2
-        suffix: " px"
-        onValueModified: function (newValue) {
-            MatusConfig.dock.floatRadius = newValue;
-            MatusLogger.log("Set", "Dock float corner radius: " + newValue + "px");
-        }
-    }
-
-    MatusStepperRow {
-        visible: MatusConfig.dock.enabled && MatusConfig.dock.mode === "float"
-        first: false
-        last: false
         title: "Edge margin"
         subtitle: "Gap between the dock and the screen edge"
         iconName: "swap_vert"
@@ -82,20 +92,20 @@ HubPageBase {
     }
 
     MatusStepperRow {
-        visible: MatusConfig.dock.enabled
+        visible: MatusConfig.dock.enabled && MatusConfig.dock.mode === "float"
         first: false
         last: false
-        title: "Icon size"
-        subtitle: "Size of the application icons"
-        iconName: "photo_size_select_large"
-        value: MatusConfig.dock.iconSize
-        from: 20
-        to: 60
-        stepSize: 1
+        title: "Corner radius"
+        subtitle: "Rounding size of the dock corners"
+        iconName: "rounded_corner"
+        value: MatusConfig.dock.floatRadius
+        from: 0
+        to: 30
+        stepSize: 2
         suffix: " px"
         onValueModified: function (newValue) {
-            MatusConfig.dock.iconSize = newValue;
-            MatusLogger.log("Set", "Dock icon size: " + newValue + "px");
+            MatusConfig.dock.floatRadius = newValue;
+            MatusLogger.log("Set", "Dock float corner radius: " + newValue + "px");
         }
     }
 
@@ -130,54 +140,33 @@ HubPageBase {
         ]
     }
 
-    MatusToggleRow {
+    MatusStepperRow {
         visible: MatusConfig.dock.enabled
         first: false
-        last: false
-        iconName: "push_pin"
-        title: "Pin dock"
-        subtitle: "Keep the dock always visible instead of auto-hiding"
-        active: MatusConfig.dock.pinned
-        checked: MatusConfig.dock.pinned
-        onToggled: {
-            MatusConfig.dock.pinned = !MatusConfig.dock.pinned;
-            MatusLogger.log("Set", "Dock pinned: " + MatusConfig.dock.pinned);
+        last: true
+        title: "Icon size"
+        subtitle: "Size of the application icons"
+        iconName: "photo_size_select_large"
+        value: MatusConfig.dock.iconSize
+        from: 20
+        to: 60
+        stepSize: 1
+        suffix: " px"
+        onValueModified: function (newValue) {
+            MatusConfig.dock.iconSize = newValue;
+            MatusLogger.log("Set", "Dock icon size: " + newValue + "px");
         }
+    }
+
+    HubSectionHeader {
+        visible: MatusConfig.dock.enabled
+        first: false
+        text: "Dock Features"
     }
 
     MatusToggleRow {
         visible: MatusConfig.dock.enabled
-        first: false
-        last: false
-        iconName: "keep"
-        title: "Show pin button"
-        subtitle: "Show a quick pin toggle at the start of the dock"
-        active: MatusConfig.dock.showPinButton
-        checked: MatusConfig.dock.showPinButton
-        onToggled: {
-            MatusConfig.dock.showPinButton = !MatusConfig.dock.showPinButton;
-            MatusLogger.log("Set", "Dock pin button: " + MatusConfig.dock.showPinButton);
-        }
-    }
-
-    MatusToggleRow {
-        visible: MatusConfig.dock.enabled
-        first: false
-        last: false
-        iconName: "apps"
-        title: "Show launcher button"
-        subtitle: "Show a button that opens the app launcher at the end of the dock"
-        active: MatusConfig.dock.showLauncherButton
-        checked: MatusConfig.dock.showLauncherButton
-        onToggled: {
-            MatusConfig.dock.showLauncherButton = !MatusConfig.dock.showLauncherButton;
-            MatusLogger.log("Set", "Dock launcher button: " + MatusConfig.dock.showLauncherButton);
-        }
-    }
-
-    MatusToggleRow {
-        visible: MatusConfig.dock.enabled
-        first: false
+        first: true
         last: false
         iconName: "visibility"
         title: "Window previews"
@@ -213,6 +202,36 @@ HubPageBase {
         ]
     }
 
+    MatusToggleRow {
+        visible: MatusConfig.dock.enabled
+        first: false
+        last: false
+        iconName: "keep"
+        title: "Show pin button"
+        subtitle: "Show a quick pin toggle at the start of the dock"
+        active: MatusConfig.dock.showPinButton
+        checked: MatusConfig.dock.showPinButton
+        onToggled: {
+            MatusConfig.dock.showPinButton = !MatusConfig.dock.showPinButton;
+            MatusLogger.log("Set", "Dock pin button: " + MatusConfig.dock.showPinButton);
+        }
+    }
+
+    MatusToggleRow {
+        visible: MatusConfig.dock.enabled
+        first: false
+        last: false
+        iconName: "apps"
+        title: "Show launcher button"
+        subtitle: "Show a button that opens the app launcher at the end of the dock"
+        active: MatusConfig.dock.showLauncherButton
+        checked: MatusConfig.dock.showLauncherButton
+        onToggled: {
+            MatusConfig.dock.showLauncherButton = !MatusConfig.dock.showLauncherButton;
+            MatusLogger.log("Set", "Dock launcher button: " + MatusConfig.dock.showLauncherButton);
+        }
+    }
+
     MatusTextInputRow {
         id: pinnedAppsRow
 
@@ -223,10 +242,11 @@ HubPageBase {
         iconName: "apps"
         title: "Pinned applications"
         subtitle: "Comma-separated list of application desktop IDs"
-        active: isModified
+        active: true
         inputWidth: 300
+        placeholderText: "Applications"
         inputText: MatusConfig.dock.pinnedApps.join(", ")
-        isModified: JSON.stringify(MatusConfig.dock.pinnedApps) !== JSON.stringify(["firefox", "kitty", "org.gnome.Nautilus"])
+        isModified: JSON.stringify(MatusConfig.dock.pinnedApps) !== JSON.stringify(["firefox", "kitty", "thunar"])
         onTextSubmitted: function (text) {
             let list = text.split(",").map(item => {
                 return item.trim();
@@ -237,7 +257,7 @@ HubPageBase {
             MatusLogger.log("Set", "Dock pinned apps: " + JSON.stringify(list));
         }
         onResetClicked: {
-            MatusConfig.dock.pinnedApps = ["firefox", "kitty", "org.gnome.Nautilus"];
+            MatusConfig.dock.pinnedApps = ["firefox", "kitty", "thunar"];
             MatusLogger.log("Set", "Dock pinned apps reset to defaults");
         }
     }

@@ -5,6 +5,7 @@ import qs.Modules.Bar.Components
 MatusBarIconWidget {
     id: root
 
+    widgetId: "settingsToggle"
     iconName: "settings"
     onClicked: MatusOverlays.toggleHub()
 }

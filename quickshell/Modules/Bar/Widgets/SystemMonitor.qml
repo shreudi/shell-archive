@@ -20,8 +20,9 @@ MatusBarPillWidget {
     readonly property bool gpuTempWarning: MatusGpuService.gpuTemp >= MatusConfig.bar.widgets.monitors.gpuTempWarningThreshold
 
     // Content breathing room — the slot pill is painted by the group chrome
-    padH: Math.round(4 * Theming.paddingMultiplier)
-    spacing: Math.round(6 * Theming.spacingMultiplier)
+    padLeft: Math.round(4 * Theming.paddingMultiplier)
+    padRight: Math.round((MatusConfig.bar.widgets.monitors.showValue ? 10 : 4) * Theming.paddingMultiplier)
+    spacing: Theming.spacingSm
     onClicked: MatusOverlays.toggleSystemMonitor()
 
     MonitorSlot {
@@ -137,7 +138,9 @@ MatusBarPillWidget {
             animated: MatusConfig.bar.widgets.monitors.animateValue
             text: slot.valueText !== "" ? slot.valueText : Math.round(slot.value * 100) + slot.labelSuffix
             color: Theming.surfaceOn
-            size: Theming.fontSizeNormal
+            size: Theming.fontSizeSmall
+            verticalAlignment: Text.AlignVCenter
+            Layout.alignment: Qt.AlignVCenter
         }
 
         // Hover replay delay, first ring trigger
@@ -195,14 +198,11 @@ MatusBarPillWidget {
         property color accent: Theming.primary
 
         // --- Geometry ---
-        // Even size — integral center keeps the glyph raster off half-pixel boundaries
-        readonly property real ringSize: 2 * Math.round(Theming.iconCircleSize * 0.82 / 2)
-        readonly property real lineWidth: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
-        readonly property real arcRadius: ringSize / 2 - lineWidth / 2 - 0.5
+        readonly property real ringSize: Math.round(26 * Theming.paddingMultiplier)
+        readonly property real lineWidth: Math.round(2 * Theming.paddingMultiplier)
+        readonly property real arcRadius: (ringSize - lineWidth) / 2
         readonly property real center: ringSize / 2
         readonly property color fillColor: Theming.withAlpha(ring.accent, 0.3)
-        // Optical center adjustment for asymmetrical Material Symbol glyphs (memory, device_thermostat)
-        readonly property real iconHOffset: ring.iconName === "memory" || ring.iconName === "device_thermostat" ? -Math.round(1 * Theming.paddingMultiplier) : 0
 
         implicitWidth: ringSize
         implicitHeight: ringSize
@@ -250,7 +250,6 @@ MatusBarPillWidget {
             color: Theming.surfaceOn
             font.pixelSize: Theming.fontSizeLarge
             anchors.centerIn: parent
-            anchors.horizontalCenterOffset: ring.iconHOffset
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
 
@@ -275,14 +274,11 @@ MatusBarPillWidget {
         property color accent: Theming.primary
 
         // --- Geometry ---
-        // Even size — integral center keeps the glyph raster off half-pixel boundaries (matches matus bar icon widget size)
-        readonly property real ringSize: 2 * Math.round(Theming.iconCircleSize * 0.82 / 2)
-        readonly property real lineWidth: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
-        readonly property real arcRadius: ringSize / 2 - lineWidth / 2 - 0.5
+        readonly property real ringSize: Math.round(26 * Theming.paddingMultiplier)
+        readonly property real lineWidth: Math.round(2 * Theming.paddingMultiplier)
+        readonly property real arcRadius: (ringSize - lineWidth) / 2
         readonly property real center: ringSize / 2
         readonly property real gapAngle: 10
-        // Optical center adjustment for asymmetrical Material Symbol glyphs (memory, device_thermostat)
-        readonly property real iconHOffset: outline.iconName === "memory" || outline.iconName === "device_thermostat" ? -Math.round(1 * Theming.paddingMultiplier) : 0
 
         implicitWidth: ringSize
         implicitHeight: ringSize
@@ -333,7 +329,6 @@ MatusBarPillWidget {
             color: Theming.surfaceOn
             font.pixelSize: Theming.fontSizeLarge
             anchors.centerIn: parent
-            anchors.horizontalCenterOffset: outline.iconHOffset
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
 

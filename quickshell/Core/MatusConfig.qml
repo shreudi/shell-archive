@@ -44,6 +44,19 @@ Item {
         Quickshell.execDetached(["hyprctl", "eval", luaScript]);
     }
 
+    // --- Icon Widget Styles ---
+
+    function iconWidgetStyle(id) {
+        const map = bar.iconWidgetStyles;
+        return map && map[id] !== undefined ? map[id] : bar.iconStyle;
+    }
+
+    function setIconWidgetStyle(id, style) {
+        const map = Object.assign({}, bar.iconWidgetStyles);
+        map[id] = style;
+        bar.iconWidgetStyles = map;
+    }
+
     onConfigLoadedChanged: if (configLoaded)
         updateHyprlandIgnoreAlpha()
 
@@ -129,6 +142,7 @@ Item {
                 property int pillHeight: 32
                 property int iconButtonSize: 30
                 property string iconStyle: "material"
+                property var iconWidgetStyles: ({})
                 property int groupPillSpacing: 6
                 property int groupNoneSpacing: 4
                 property string position: "top"
@@ -239,10 +253,26 @@ Item {
                 }
 
                 property JsonObject island: JsonObject {
+                    property string style: "simple"
+                    property string groupStyle: "none"
+                    property bool dotSpacer: true
+                    property bool showClock: true
+                    property bool showWeather: true
+                    property bool media: true
                     property bool osd: true
                     property bool power: true
                     property bool polkit: true
                     property bool workspaces: true
+
+                    property JsonObject clock: JsonObject {
+                        property string format: "hh:mm"
+                        property bool showDate: true
+                        property string pillSide: "left"
+                    }
+
+                    property JsonObject weather: JsonObject {
+                        property string iconSide: "left"
+                    }
                 }
 
                 // Gate connected frame thickness to (2-10) range with logging if out of range

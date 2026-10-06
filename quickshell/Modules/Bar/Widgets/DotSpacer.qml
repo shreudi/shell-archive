@@ -2,14 +2,26 @@ import QtQuick
 import qs.Core
 
 // Small circular dot separator for visual grouping in the bar.
-Rectangle {
+Item {
+    id: root
+
     // Pure separator — never draws background group chrome in any bar mode.
     readonly property bool noChrome: true
+    property string groupStyle: MatusConfig.bar.groupStyle
 
-    readonly property real size: Math.round(6 * Theming.paddingMultiplier)
+    readonly property real dotSize: Math.round(5 * Theming.paddingMultiplier)
+    readonly property real padH: Math.round(4 * Theming.paddingMultiplier)
 
-    width: size
-    height: size
-    radius: size / 2
-    color: Theming.outlineVariant
+    implicitWidth: dotSize + padH * 2
+    implicitHeight: Theming.barPillHeight
+    width: implicitWidth
+    height: implicitHeight
+
+    Rectangle {
+        anchors.centerIn: parent
+        width: root.dotSize
+        height: root.dotSize
+        radius: root.dotSize / 2
+        color: root.groupStyle === "none" ? Theming.surfaceOn : Theming.outlineVariant
+    }
 }

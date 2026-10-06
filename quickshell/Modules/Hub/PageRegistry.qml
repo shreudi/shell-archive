@@ -19,6 +19,24 @@ Singleton {
             wip: false
         },
         {
+            icon: "crop_16_9",
+            title: "Status Bar",
+            subtitle: "Bar, Widgets, Dynamic Island",
+            wip: false
+        },
+        {
+            icon: "bottom_drawer",
+            title: "Dock & Launcher",
+            subtitle: "Dock, launcher",
+            wip: false
+        },
+        {
+            icon: "lock",
+            title: "Lockscreen",
+            subtitle: "Lockscreen widgets, clock",
+            wip: false
+        },
+        {
             icon: "wifi",
             title: "Network",
             subtitle: "Wi-Fi, ethernet, VPN",
@@ -35,12 +53,6 @@ Singleton {
             title: "Audio",
             subtitle: "App volumes, devices",
             wip: true
-        },
-        {
-            icon: "splitscreen",
-            title: "Panels",
-            subtitle: "Bar, dock, launcher, lockscreen",
-            wip: false
         },
         {
             icon: "settings",

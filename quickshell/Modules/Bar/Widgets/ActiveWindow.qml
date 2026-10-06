@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Core
@@ -40,6 +39,7 @@ MatusBarPillWidget {
 
             visible: MatusConfig.bar.widgets.activeWindow.showMode !== "title"
             horizontalAlignment: root.textAlign
+            verticalAlignment: Text.AlignVCenter
             size: appOnly ? Theming.fontSizeSmall : Theming.fontSizeSmallie
             color: appOnly ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
             elide: Text.ElideRight
@@ -52,6 +52,7 @@ MatusBarPillWidget {
             Layout.alignment: Qt.AlignVCenter
             visible: MatusConfig.bar.widgets.activeWindow.showMode !== "app"
             horizontalAlignment: root.textAlign
+            verticalAlignment: Text.AlignVCenter
             size: Theming.fontSizeSmall
             color: Theming.surfaceOn
             elide: Text.ElideRight

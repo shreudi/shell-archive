@@ -17,7 +17,8 @@ MatusIconButton {
     property string groupStyle: MatusConfig.bar.groupStyle
     readonly property bool grouped: groupStyle === "segmented"
     readonly property bool ungrouped: groupStyle === "none"
-    readonly property bool isSimple: MatusConfig.bar.iconStyle === "simple"
+    property string widgetId: ""
+    readonly property bool isSimple: root.widgetId === "" ? MatusConfig.bar.iconStyle === "simple" : MatusConfig.iconWidgetStyle(root.widgetId) === "simple"
     readonly property int padH: (groupStyle === "none" && !isSimple) ? Math.round(4 * Theming.paddingMultiplier) : 0
     readonly property bool selfChrome: true
     property real slotStartRadius: height / 2
@@ -25,7 +26,7 @@ MatusIconButton {
 
     active: true
     buttonSize: Math.round(MatusConfig.bar.iconButtonSize * Theming.paddingMultiplier)
-    iconSize: Theming.fontSizeNormal
+    iconSize: Theming.iconSize
     restShape: root.isSimple ? MaterialShape.Shape.Circle : MaterialShape.Shape.Cookie9Sided
     morphShape: root.isSimple ? MaterialShape.Shape.Circle : MaterialShape.Shape.Cookie9Sided
     engage: root.isSimple ? MatusIconButton.Engage.Morph : MatusIconButton.Engage.Leap

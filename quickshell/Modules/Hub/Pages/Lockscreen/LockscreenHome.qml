@@ -11,7 +11,6 @@ HubPageBase {
     id: root
 
     title: "Lockscreen"
-    isSubPage: true
 
     // Background & Effects Section
     HubSectionHeader {
@@ -20,44 +19,13 @@ HubPageBase {
     }
 
     MatusSliderRow {
-        id: elementTransparencySlider
+        id: blurSlider
 
         first: true
         last: false
         connected: true
         width: parent.width
-        title: "Element transparency"
-        subtitle: "Password field, tools, power menu, toast, and notification background opacity"
-        iconName: "layers"
-        sliderVariant: MatusSlider.Variant.XXS
-        mode: MatusSliderRow.Mode.Title
-        revealActive: root.revealActive
-        value: MatusConfig.lockscreen.elementTransparency
-        minValue: 10
-        maxValue: 100
-        unit: "%"
-        defaultValue: 88
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.lockscreen.elementTransparency = Math.round(newValue);
-            MatusLogger.log("Set", "Lockscreen element transparency: " + MatusConfig.lockscreen.elementTransparency + "%");
-        }
-        onResetClicked: {
-            MatusConfig.lockscreen.elementTransparency = 88;
-            elementTransparencySlider.value = Qt.binding(function () {
-                return MatusConfig.lockscreen.elementTransparency;
-            });
-            MatusLogger.log("Set", "Lockscreen element transparency reset to 88%");
-        }
-    }
-
-    MatusSliderRow {
-        id: blurSlider
-
-        first: false
-        last: false
-        connected: true
-        width: parent.width
-        title: "Wallpaper blur"
+        title: "Blur strength"
         subtitle: "Lockscreen wallpaper blur amount"
         iconName: "blur_on"
         sliderVariant: MatusSlider.Variant.XXS
@@ -209,8 +177,39 @@ HubPageBase {
         text: "Lockscreen Elements"
     }
 
-    MatusToggleRow {
+    MatusSliderRow {
+        id: elementTransparencySlider
+
         first: true
+        last: false
+        connected: true
+        width: parent.width
+        title: "Element transparency"
+        subtitle: "Password field, tools, power menu, toast, and notification background opacity"
+        iconName: "layers"
+        sliderVariant: MatusSlider.Variant.XXS
+        mode: MatusSliderRow.Mode.Title
+        revealActive: root.revealActive
+        value: MatusConfig.lockscreen.elementTransparency
+        minValue: 10
+        maxValue: 100
+        unit: "%"
+        defaultValue: 88
+        onSliderValueChanged: function (newValue) {
+            MatusConfig.lockscreen.elementTransparency = Math.round(newValue);
+            MatusLogger.log("Set", "Lockscreen element transparency: " + MatusConfig.lockscreen.elementTransparency + "%");
+        }
+        onResetClicked: {
+            MatusConfig.lockscreen.elementTransparency = 88;
+            elementTransparencySlider.value = Qt.binding(function () {
+                return MatusConfig.lockscreen.elementTransparency;
+            });
+            MatusLogger.log("Set", "Lockscreen element transparency reset to 88%");
+        }
+    }
+
+    MatusToggleRow {
+        first: false
         last: false
         active: MatusConfig.lockscreen.showClock
         iconName: "schedule"

@@ -88,7 +88,7 @@ HubPageBase {
         interactive: false
         iconName: "image"
         title: "Icon path"
-        active: MatusConfig.bar.widgets.osIcon.path !== ""
+        active: true
         subtitle: MatusConfig.bar.widgets.osIcon.path.length > 0 ? MatusConfig.bar.widgets.osIcon.path : "Pick an SVG or PNG"
 
         rightChildren: [

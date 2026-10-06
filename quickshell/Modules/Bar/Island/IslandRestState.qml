@@ -15,13 +15,13 @@ import qs.Modules.Bar.Island.Widgets
 // 2. Progress OSD: Volume / Brightness / Battery reusing OsdProgress
 // 3. Text OSD: Network / Bluetooth / Caps Lock / Layout reusing OsdText
 // 4. Media: rounded album art, track title, and mini cava visualiser
-// 5. Clock: bare time with weather and battery glance chips
+// 5. Idle: clock and weather glances with customizable group chrome
 // Transitions between all rest modes use fast-effects crossfades without full-viewport frost.
 Item {
     id: root
 
     enum Mode {
-        Clock,
+        Idle,
         Media,
         OsdText,
         OsdProgress,
@@ -35,19 +35,19 @@ Item {
     property bool suppressed: false
     readonly property bool isWorkspaceActive: wsItem.active
 
-    // Active mode priority: Workspace → Progress OSD → Text OSD → Media → Clock
+    // Active mode priority: Workspace → Progress OSD → Text OSD → Media → Idle
     readonly property int activeMode: {
         if (root.suppressed)
-            return IslandRestState.Mode.Clock;
+            return IslandRestState.Mode.Idle;
         if (wsItem.active)
             return IslandRestState.Mode.Workspace;
         if (MatusConfig.bar.island.osd && MatusOsdModel.progressActive)
             return IslandRestState.Mode.OsdProgress;
         if (MatusConfig.bar.island.osd && MatusOsdModel.textActive)
             return IslandRestState.Mode.OsdText;
-        if (hasMedia)
+        if (MatusConfig.bar.island.media && hasMedia)
             return IslandRestState.Mode.Media;
-        return IslandRestState.Mode.Clock;
+        return IslandRestState.Mode.Idle;
     }
 
     // --- Local State ---
@@ -70,7 +70,7 @@ Item {
             return Math.max(Math.round(180 * Theming.paddingMultiplier), textOsd.implicitWidth);
         if (activeMode === IslandRestState.Mode.Media)
             return Math.max(Math.round(180 * Theming.paddingMultiplier), mediaItem.implicitWidth + Math.round(32 * Theming.paddingMultiplier));
-        return Math.max(Math.round(180 * Theming.paddingMultiplier), clockItem.implicitWidth + Math.round(32 * Theming.paddingMultiplier));
+        return Math.max(Math.round(180 * Theming.paddingMultiplier), idleItem.implicitWidth + Math.round(32 * Theming.paddingMultiplier));
     }
     implicitHeight: Theming.barHeight
 
@@ -88,6 +88,14 @@ Item {
         id: contentStack
 
         anchors.fill: parent
+        scale: root.expanded ? 0.92 : 1.0
+        transformOrigin: Item.Center
+
+        Behavior on scale {
+            MatusAnim {
+                type: MatusAnim.FastSpatial
+            }
+        }
 
         // Mode 0: Transient workspace flash
         IslandWorkspaces {
@@ -96,11 +104,18 @@ Item {
             anchors.centerIn: parent
             suppressed: root.suppressed
             opacity: root.activeMode === IslandRestState.Mode.Workspace ? 1 : 0
+            scale: root.activeMode === IslandRestState.Mode.Workspace ? 1.0 : 0.92
+            transformOrigin: Item.Center
             visible: opacity > 0.01
 
             Behavior on opacity {
                 MatusAnim {
                     type: MatusAnim.FastEffects
+                }
+            }
+            Behavior on scale {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
                 }
             }
         }
@@ -115,11 +130,18 @@ Item {
             value: MatusOsdModel.progressValue / 100
             label: root.osdLabel
             opacity: root.activeMode === IslandRestState.Mode.OsdProgress ? 1 : 0
+            scale: root.activeMode === IslandRestState.Mode.OsdProgress ? 1.0 : 0.92
+            transformOrigin: Item.Center
             visible: opacity > 0.01
 
             Behavior on opacity {
                 MatusAnim {
                     type: MatusAnim.FastEffects
+                }
+            }
+            Behavior on scale {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
                 }
             }
         }
@@ -133,11 +155,18 @@ Item {
             iconName: MatusOsdModel.textIcon
             text: MatusOsdModel.textText
             opacity: root.activeMode === IslandRestState.Mode.OsdText ? 1 : 0
+            scale: root.activeMode === IslandRestState.Mode.OsdText ? 1.0 : 0.92
+            transformOrigin: Item.Center
             visible: opacity > 0.01
 
             Behavior on opacity {
                 MatusAnim {
                     type: MatusAnim.FastEffects
+                }
+            }
+            Behavior on scale {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
                 }
             }
         }
@@ -149,6 +178,8 @@ Item {
             anchors.centerIn: parent
             active: !root.suppressed && root.activeMode === IslandRestState.Mode.Media
             opacity: root.activeMode === IslandRestState.Mode.Media ? 1 : 0
+            scale: root.activeMode === IslandRestState.Mode.Media ? 1.0 : 0.92
+            transformOrigin: Item.Center
             visible: opacity > 0.01
 
             Behavior on opacity {
@@ -156,19 +187,31 @@ Item {
                     type: MatusAnim.FastEffects
                 }
             }
+            Behavior on scale {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
+            }
         }
 
-        // Mode 4: Clock & glances — bare time, weather / battery beside it
-        IslandClock {
-            id: clockItem
+        // Mode 4: Idle glances — clock and weather
+        IslandIdle {
+            id: idleItem
 
             anchors.centerIn: parent
-            opacity: root.activeMode === IslandRestState.Mode.Clock ? 1 : 0
+            opacity: root.activeMode === IslandRestState.Mode.Idle ? 1 : 0
+            scale: root.activeMode === IslandRestState.Mode.Idle ? 1.0 : 0.92
+            transformOrigin: Item.Center
             visible: opacity > 0.01
 
             Behavior on opacity {
                 MatusAnim {
                     type: MatusAnim.FastEffects
+                }
+            }
+            Behavior on scale {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
                 }
             }
         }

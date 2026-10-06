@@ -36,6 +36,7 @@ HubPageBase {
         last: false
         iconName: "battery_saver"
         title: "Battery only"
+        active: MatusConfig.bar.widgets.powerProfile.batteryOnly
         subtitle: "Hide the power profile chip when a battery is present"
         checked: MatusConfig.bar.widgets.powerProfile.batteryOnly
         onToggled: {
@@ -49,6 +50,7 @@ HubPageBase {
         last: true
         iconName: "percent"
         title: "Show battery percentage"
+        active: MatusConfig.bar.widgets.powerProfile.showPercentage
         subtitle: "Percentage digits next to the battery indicator"
         checked: MatusConfig.bar.widgets.powerProfile.showPercentage
         onToggled: {

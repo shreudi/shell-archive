@@ -135,6 +135,8 @@ Item {
         MatusText {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: slot.hovered && !slot.isActive ? -root.hoverLift : 0
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
 
             renderType: Text.QtRendering
             text: root.labelFor(slot.wsName)

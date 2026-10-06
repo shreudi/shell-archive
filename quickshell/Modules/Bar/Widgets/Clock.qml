@@ -11,9 +11,16 @@ import qs.Components.Visual
 MouseArea {
     id: root
 
+    // --- Public API ---
+    property string clockFormat: MatusConfig.bar.widgets.clock.format
+    property string clockStyle: MatusConfig.bar.widgets.clock.style
+    property bool showDate: MatusConfig.bar.widgets.clock.showDate
+    property string pillSide: MatusConfig.bar.widgets.clock.pillSide
+    property bool interactive: true
+
     // Fixed display formats — intentionally not user-configurable; only the
     // clockFormat preset (hh:mm / h:mm ap / h:mm AP) is selectable.
-    readonly property string timeString: Qt.formatTime(systemClock.date, MatusConfig.bar.widgets.clock.format)
+    readonly property string timeString: Qt.formatTime(systemClock.date, root.clockFormat)
     readonly property string dateString: Qt.formatDate(systemClock.date, "ddd, MMM d")
 
     // Material form splits the meridian out of the formatted string so the
@@ -29,7 +36,7 @@ MouseArea {
 
     // Pixel form: leading-zero digit pairs from the hour/minute, honoring the
     // clockFormat preset (12h converts the hour)
-    readonly property bool is12Hour: MatusConfig.bar.widgets.clock.format.toLowerCase().indexOf("ap") !== -1
+    readonly property bool is12Hour: root.clockFormat.toLowerCase().indexOf("ap") !== -1
     readonly property string hourDigits: {
         let h = systemClock.date.getHours();
         if (is12Hour) {
@@ -45,22 +52,28 @@ MouseArea {
     property alias slotStartRadius: ripple.slotStartRadius
     property alias slotEndRadius: ripple.slotEndRadius
 
-    hoverEnabled: true
-    cursorShape: Qt.PointingHandCursor
+    enabled: root.interactive
+    hoverEnabled: root.interactive
+    cursorShape: root.interactive ? Qt.PointingHandCursor : Qt.ArrowCursor
     implicitWidth: loader.implicitWidth
     implicitHeight: loader.implicitHeight
     width: implicitWidth
     height: implicitHeight
 
     onPressed: function (mouse) {
-        ripple.triggerRipple(mouse.x, mouse.y);
+        if (root.interactive)
+            ripple.triggerRipple(mouse.x, mouse.y);
     }
-    onClicked: MatusOverlays.toggleDashboard("home", root)
+    onClicked: {
+        if (root.interactive)
+            MatusOverlays.toggleDashboard("home", root);
+    }
 
     MatusSlotRipple {
         id: ripple
 
         anchors.fill: parent
+        visible: root.interactive
     }
 
     SystemClock {
@@ -73,7 +86,7 @@ MouseArea {
     Loader {
         id: loader
 
-        sourceComponent: MatusConfig.bar.widgets.clock.style === "material" ? materialForm : MatusConfig.bar.widgets.clock.style === "pixel" ? pixelForm : textForm
+        sourceComponent: root.clockStyle === "material" ? materialForm : root.clockStyle === "pixel" ? pixelForm : textForm
     }
 
     // Plain text form: [date] • [time]
@@ -94,27 +107,30 @@ MouseArea {
 
                 x: parent.hPad
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: Math.round(1.4 * Theming.fontMultiplier)
                 spacing: Theming.spacingSm
 
                 MatusText {
                     id: dateText
 
-                    visible: MatusConfig.bar.widgets.clock.showDate
+                    visible: root.showDate
 
                     text: root.dateString
                     color: Theming.surfaceOn
-                    size: Theming.fontSizeNormal
+                    size: Theming.fontSizeSmall
+                    weight: MatusText.Weight.Medium
+                    Layout.alignment: Qt.AlignVCenter
                 }
 
                 MatusText {
                     id: dateDot
 
-                    visible: MatusConfig.bar.widgets.clock.showDate
+                    visible: root.showDate
 
                     text: "•"
                     color: Theming.surfaceOn
-                    size: Theming.fontSizeNormal
+                    size: Theming.fontSizeSmall
+                    weight: MatusText.Weight.Medium
+                    Layout.alignment: Qt.AlignVCenter
                 }
 
                 MatusText {
@@ -122,7 +138,9 @@ MouseArea {
 
                     text: root.timeString
                     color: Theming.surfaceOn
-                    size: Theming.fontSizeNormal
+                    size: Theming.fontSizeSmall
+                    weight: MatusText.Weight.Medium
+                    Layout.alignment: Qt.AlignVCenter
                 }
 
                 // Hover pop — staggered cascade across date → dot → time on the
@@ -162,10 +180,10 @@ MouseArea {
 
         Item {
             // Time-pill side relative to the date
-            readonly property bool timeFirst: MatusConfig.bar.widgets.clock.pillSide === "left"
+            readonly property bool timeFirst: root.pillSide === "left"
             // Asymmetric wrap padding: more room on the date side, tighter on the time pill
-            readonly property int padLeft: Math.round((MatusConfig.bar.widgets.clock.showDate && !timeFirst ? 10 : 4) * Theming.paddingMultiplier)
-            readonly property int padRight: Math.round((MatusConfig.bar.widgets.clock.showDate && timeFirst ? 10 : 4) * Theming.paddingMultiplier)
+            readonly property int padLeft: Math.round((root.showDate && !timeFirst ? 10 : 4) * Theming.paddingMultiplier)
+            readonly property int padRight: Math.round((root.showDate && timeFirst ? 10 : 4) * Theming.paddingMultiplier)
 
             implicitWidth: materialRow.implicitWidth + padLeft + padRight
             implicitHeight: Theming.barPillHeight
@@ -183,7 +201,7 @@ MouseArea {
                 MatusText {
                     id: dateText
 
-                    visible: MatusConfig.bar.widgets.clock.showDate
+                    visible: root.showDate
 
                     Layout.alignment: Qt.AlignVCenter
                     text: root.dateString

@@ -5,9 +5,9 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
 
-// Available-widget pill grid, loaded via source URL inside BarWidgetPicker's
+// Available-widget pill grid, loaded via source URL inside BarSectionLayout's
 // warm detail host. Self-contained (own ids, required-property delegates) so
-// it loads safely through a Loader — see .agents/docs/ui/components.md §5.4.
+// it loads safely through a Loader.
 Rectangle {
     id: root
 
@@ -20,9 +20,10 @@ Rectangle {
     readonly property int pillVPad: Theming.spacing
     readonly property int pillSpacing: Theming.spacingSm
 
+    // --- Signals ---
     signal widgetPicked(string id)
 
-    // Width/height are Loader-managed; height tracks this implicitHeight.
+    // --- Bindings ---
     implicitHeight: availFlow.implicitHeight + innerPad * 2
     radius: Theming.radius
     color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
@@ -31,12 +32,9 @@ Rectangle {
     Flow {
         id: availFlow
 
+        anchors.fill: parent
+        anchors.margins: root.innerPad
         spacing: root.pillSpacing
-
-        anchors {
-            fill: parent
-            margins: root.innerPad
-        }
 
         Repeater {
             model: root.availableWidgets

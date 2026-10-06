@@ -56,7 +56,8 @@ MatusBarPillWidget {
     }
 
     // Breathing room & interaction
-    padH: Math.round(6 * Theming.paddingMultiplier)
+    padLeft: Math.round((root.ringStyle === "material" ? 6 : 4) * Theming.paddingMultiplier)
+    padRight: Math.round((root.ringStyle === "material" ? 6 : 10) * Theming.paddingMultiplier)
     spacing: Theming.spacingSm
     onClicked: MatusOverlays.toggleMediaPlayer(root)
     onDegreeChanged: sweep = degree
@@ -103,6 +104,7 @@ MatusBarPillWidget {
     // Ring modes only — the material mode shows its own empty state instead.
     MatusText {
         Layout.alignment: Qt.AlignVCenter
+        verticalAlignment: Text.AlignVCenter
         size: Theming.fontSizeSmall
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         text: "No media playing"
@@ -116,6 +118,7 @@ MatusBarPillWidget {
         Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)
         size: Theming.fontSizeSmall
         color: Theming.surfaceOn
+        verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
         text: root.hasTrack ? (root.player.trackTitle || "") : ""
         visible: root.hasTrack && root.player.trackTitle && root.ringStyle !== "material"
@@ -123,10 +126,10 @@ MatusBarPillWidget {
 
     MatusText {
         Layout.alignment: Qt.AlignVCenter
+        verticalAlignment: Text.AlignVCenter
         size: Theming.fontSizeSmall
-        weight: MatusText.Weight.Bold
         color: Theming.surfaceOn
-        text: "· "
+        text: "•"
         visible: root.hasTrack && root.player.trackTitle && root.player.trackArtist && root.ringStyle !== "material"
     }
 
@@ -135,6 +138,7 @@ MatusBarPillWidget {
         Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)
         size: Theming.fontSizeSmall
         color: Theming.surfaceOn
+        verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
         text: root.hasTrack ? (root.player.trackArtist || "") : ""
         visible: root.hasTrack && root.player.trackArtist && root.ringStyle !== "material"
@@ -192,9 +196,10 @@ MatusBarPillWidget {
 
         MatusSwapText {
             Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)
+            Layout.alignment: Qt.AlignVCenter
             size: Theming.fontSizeSmall
-            weight: MatusText.Weight.Medium
             color: Theming.surfaceOn
+            verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
             text: root.hasTrack ? (root.player.trackTitle || root.player.trackArtist || "") : "No Music Playing"
             visible: root.hasTrack ? (root.player.trackTitle !== "" || root.player.trackArtist !== "") : true
@@ -279,10 +284,9 @@ MatusBarPillWidget {
         property color iconColor: Theming.surfaceOn
 
         // --- Geometry ---
-        // Even size — integral center keeps the glyph raster off half-pixel boundaries
-        readonly property real ringSize: 2 * Math.round(Theming.iconCircleSize * 0.82 / 2)
-        readonly property real lineWidth: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
-        readonly property real arcRadius: ringSize / 2 - lineWidth / 2 - 0.5
+        readonly property real ringSize: Math.round(26 * Theming.paddingMultiplier)
+        readonly property real lineWidth: Math.round(2 * Theming.paddingMultiplier)
+        readonly property real arcRadius: (ringSize - lineWidth) / 2
         readonly property real center: ringSize / 2
         readonly property color fillColor: Theming.withAlpha(ring.accent, 0.3)
 
@@ -332,6 +336,8 @@ MatusBarPillWidget {
             color: ring.iconColor
             font.pixelSize: Theming.fontSizeLarge
             anchors.centerIn: parent
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
 
             Behavior on fill {
                 MatusAnim {
@@ -355,10 +361,9 @@ MatusBarPillWidget {
         property color iconColor: Theming.surfaceOn
 
         // --- Geometry ---
-        // Even size — integral center keeps the glyph raster off half-pixel boundaries (matches matus bar icon widget size)
-        readonly property real ringSize: 2 * Math.round(Theming.iconCircleSize * 0.82 / 2)
-        readonly property real lineWidth: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
-        readonly property real arcRadius: ringSize / 2 - lineWidth / 2 - 0.5
+        readonly property real ringSize: Math.round(26 * Theming.paddingMultiplier)
+        readonly property real lineWidth: Math.round(2 * Theming.paddingMultiplier)
+        readonly property real arcRadius: (ringSize - lineWidth) / 2
         readonly property real center: ringSize / 2
         readonly property real gapAngle: 10
 
@@ -411,6 +416,8 @@ MatusBarPillWidget {
             color: outline.iconColor
             font.pixelSize: Theming.fontSizeLarge
             anchors.centerIn: parent
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
 
             Behavior on fill {
                 MatusAnim {
