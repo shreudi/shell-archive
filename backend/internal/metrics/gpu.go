@@ -2,28 +2,54 @@ package metrics
 
 import (
 	"bufio"
-	"bytes"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
+	"time"
+
+	"matus/internal/logger"
 )
+
+// GPU utilization sampling strategy by kernel driver:
+//   - nvidia (proprietary): nvidia-smi query, skipped while the GPU is
+//     runtime-suspended so an RTD3 dGPU is never woken just for metrics.
+//   - amdgpu: sysfs gpu_busy_percent (exact, one file read; this attribute is
+//     amdgpu-only — i915/xe/nouveau never had it).
+//   - everything else (i915, xe, nouveau, ...): DRM fdinfo deltas from /proc,
+//     the portable source used by intel_gpu_top and nvtop: every open DRM fd
+//     reports cumulative engine counters (drm-engine-*/drm-cycles-*) and
+//     utilization is the busy delta over the sample interval.
 
 // GPUInfo describes a detected GPU device.
 type GPUInfo struct {
-	Key       string `json:"key"`  // Identifier (e.g. "0" for Nvidia, "card0" for DRM)
-	Name      string `json:"name"` // Human-readable clean name
-	Slot      string `json:"slot"` // PCI slot identifier (e.g. "0000:01:00.0")
-	Type      string `json:"type"` // "nvidia" | "generic"
-	HwmonTemp string `json:"-"`    // sysfs hwmon temp*_input path if available
+	Key       string `json:"key"`    // Device key (PCI slot, e.g. "0000:01:00.0")
+	Name      string `json:"name"`   // Human-readable clean name
+	Slot      string `json:"slot"`   // PCI slot identifier (e.g. "0000:01:00.0")
+	Type      string `json:"type"`   // "nvidia" | "generic"
+	Driver    string `json:"driver"` // Kernel driver: amdgpu, i915, xe, nvidia, ...
+	HwmonTemp string `json:"-"`      // sysfs hwmon temp*_input path if available
 }
+
+// Values for GPUData.State.
+const (
+	GPUStateActive      = "active"
+	GPUStateSleeping    = "sleeping"    // PCI runtime-suspended; sampling deliberately skipped to avoid waking the device
+	GPUStateUnsupported = "unsupported" // driver cannot report utilization
+)
+
+// gpuUnsupportedTicks is how many consecutive fdinfo samples without engine
+// data downgrade a generic GPU to "unsupported" (driver without fdinfo stats).
+const gpuUnsupportedTicks = 15
 
 // GPUData represents current GPU metrics and device list.
 type GPUData struct {
 	Type          string    `json:"type"` // "nvidia" | "generic" | "none"
 	Available     bool      `json:"available"`
+	State         string    `json:"state"` // GPUStateActive | GPUStateSleeping | GPUStateUnsupported
 	Usage         int       `json:"usage"`
 	Temp          int       `json:"temp"`
 	Name          string    `json:"name"`
@@ -31,17 +57,43 @@ type GPUData struct {
 	SelectedIndex int       `json:"selectedIndex"`
 }
 
+// fdEngine holds one engine's cumulative counters of one DRM client fdinfo.
+type fdEngine struct {
+	busyCycles  uint64 // drm-cycles-<name>
+	totalCycles uint64 // drm-total-cycles-<name>
+	busyNs      uint64 // drm-engine-<name>
+}
+
+// fdClient tracks one DRM client (open card/renderD fd) across samples.
+type fdClient struct {
+	slot     string
+	engines  map[string]fdEngine
+	lastSeen int
+}
+
 // GPUCollector probes and samples GPU utilization and temperature.
 type GPUCollector struct {
 	gpuList       []GPUInfo
 	selectedIndex int
-	hasNvidia     bool
+	hasNvidiaSmi  bool
 	mu            sync.Mutex
+
+	// fdinfo sampler state for non-amdgpu generic drivers.
+	nodeToSlot map[string]string    // /dev/dri node name -> PCI slot
+	fdClients  map[uint64]*fdClient // drm-client-id -> last cumulative counters
+	fdWall     time.Time            // wall clock of the previous fdinfo tick (ns deltas)
+	fdTicks    int                  // total fdinfo samples taken
+	fdMisses   map[string]int       // PCI slot -> consecutive samples without engine data
+	fdDisabled map[string]bool      // PCI slot -> sticky "cannot report" downgrade
 }
 
-// NewGPUCollector initializes GPU probing across Nvidia and generic DRM devices.
+// NewGPUCollector initializes GPU probing across installed PCI GPUs.
 func NewGPUCollector() *GPUCollector {
-	g := &GPUCollector{}
+	g := &GPUCollector{
+		fdClients:  map[uint64]*fdClient{},
+		fdMisses:   map[string]int{},
+		fdDisabled: map[string]bool{},
+	}
 	g.probe()
 	return g
 }
@@ -64,103 +116,414 @@ func (g *GPUCollector) SetSelectedIndex(index int) {
 	}
 }
 
-// probe discovers available GPUs.
+// probe discovers GPUs by scanning PCI bus display-class devices (VGA/3D/display).
 func (g *GPUCollector) probe() {
-	var list []GPUInfo
+	g.hasNvidiaSmi = false
+	if _, err := exec.LookPath("nvidia-smi"); err == nil {
+		g.hasNvidiaSmi = true
+	}
 
-	// 1. Try probing Nvidia GPUs via nvidia-smi
-	if smiPath, err := exec.LookPath("nvidia-smi"); err == nil {
-		out, err := exec.Command(smiPath, "--query-gpu=index,name,gpu_bus_id", "--format=csv,noheader,nounits").Output()
-		if err == nil && len(out) > 0 {
-			scanner := bufio.NewScanner(bytes.NewReader(out))
-			for scanner.Scan() {
-				parts := strings.Split(scanner.Text(), ",")
-				if len(parts) >= 3 {
-					key := strings.TrimSpace(parts[0])
-					name := cleanGpuName(parts[1])
-					slot := normalizeSlot(strings.TrimSpace(parts[2]))
-					hwTemp := findHwmonTempPath("", slot)
-					list = append(list, GPUInfo{
-						Key:       key,
-						Name:      name,
-						Slot:      slot,
-						Type:      "nvidia",
-						HwmonTemp: hwTemp,
-					})
-				}
-			}
+	var list []GPUInfo
+	devices, _ := filepath.Glob("/sys/bus/pci/devices/*")
+	for _, devPath := range devices {
+		if class := readSysfsLine(filepath.Join(devPath, "class")); !strings.HasPrefix(class, "0x03") {
+			continue
+		}
+
+		slot := filepath.Base(devPath)
+		driver := ""
+		if target, err := os.Readlink(filepath.Join(devPath, "driver")); err == nil {
+			driver = filepath.Base(target)
+		}
+		gpuType := "generic"
+		if driver == "nvidia" {
+			gpuType = "nvidia"
+		}
+
+		list = append(list, GPUInfo{
+			Key:       slot,
+			Name:      resolveGenericGpuName(devPath, slot),
+			Slot:      slot,
+			Type:      gpuType,
+			Driver:    driver,
+			HwmonTemp: findHwmonTempPath(devPath, slot),
+		})
+	}
+	sort.Slice(list, func(i, j int) bool { return list[i].Slot < list[j].Slot })
+
+	g.gpuList = list
+	g.nodeToSlot = mapDrmNodesToSlots()
+
+	drivers := make([]string, len(list))
+	for i, gpu := range list {
+		drivers[i] = gpu.Driver
+	}
+	logger.Infof("Metrics", "GPU probe: %d device(s) [%s], nvidia-smi=%v", len(list), strings.Join(drivers, ", "), g.hasNvidiaSmi)
+}
+
+// Sample queries metrics for the selected GPU.
+func (g *GPUCollector) Sample() GPUData {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	if len(g.gpuList) == 0 {
+		return GPUData{
+			Type:      "none",
+			Available: false,
+			State:     GPUStateUnsupported,
+			List:      []GPUInfo{},
 		}
 	}
 
-	// 2. Probe Generic DRM cards from /sys/class/drm/card*
-	cards, _ := filepath.Glob("/sys/class/drm/card[0-9]*")
-	for _, cardPath := range cards {
-		base := filepath.Base(cardPath)
-		// Skip connector pseudo-devices like card1-DP-1
-		if strings.Contains(base, "-") {
+	if g.selectedIndex >= len(g.gpuList) {
+		g.selectedIndex = len(g.gpuList) - 1
+	}
+	selected := g.gpuList[g.selectedIndex]
+
+	// A runtime-suspended GPU is deliberately not sampled
+	if isPciSleeping(selected.Slot) {
+		return g.data(selected, 0, readHwmonTemp(selected.HwmonTemp), GPUStateSleeping)
+	}
+
+	var usage, temp int
+	var state string
+	switch {
+	case selected.Type == "nvidia":
+		usage, temp, state = g.sampleNvidia(selected)
+	case selected.Driver == "amdgpu":
+		usage, temp, state = g.sampleSysfsBusy(selected)
+	default:
+		usage, temp, state = g.sampleFdinfo(selected)
+	}
+	return g.data(selected, usage, temp, state)
+}
+
+func (g *GPUCollector) data(selected GPUInfo, usage, temp int, state string) GPUData {
+	return GPUData{
+		Type:          selected.Type,
+		Available:     true,
+		State:         state,
+		Usage:         usage,
+		Temp:          temp,
+		Name:          selected.Name,
+		List:          g.gpuList,
+		SelectedIndex: g.selectedIndex,
+	}
+}
+
+// sampleNvidia queries nvidia-smi for usage and temp targeting the PCI slot directly.
+func (g *GPUCollector) sampleNvidia(info GPUInfo) (int, int, string) {
+	hwTemp := readHwmonTemp(info.HwmonTemp)
+
+	if !g.hasNvidiaSmi {
+		return 0, hwTemp, GPUStateUnsupported
+	}
+
+	out, err := exec.Command("nvidia-smi", "--id="+info.Slot, "--query-gpu=utilization.gpu,temperature.gpu", "--format=csv,noheader,nounits").Output()
+	if err != nil || len(out) == 0 {
+		// Transient exec failures must not flip the capability state.
+		return 0, hwTemp, GPUStateActive
+	}
+
+	parts := strings.Split(strings.TrimSpace(string(out)), ",")
+	if len(parts) < 2 {
+		return 0, hwTemp, GPUStateActive
+	}
+
+	usage, _ := strconv.Atoi(strings.TrimSpace(parts[0]))
+	temp := hwTemp
+	if temp == 0 {
+		temp, _ = strconv.Atoi(strings.TrimSpace(parts[1]))
+	}
+
+	return usage, temp, GPUStateActive
+}
+
+// sampleSysfsBusy reads gpu_busy_percent from the PCI device directory.
+// /sys/class/drm/cardN/device is a symlink to the same directory, so no DRM
+// card lookup is needed. gpu_busy_percent exists since kernel 4.19 only.
+func (g *GPUCollector) sampleSysfsBusy(info GPUInfo) (int, int, string) {
+	data, err := os.ReadFile(filepath.Join("/sys/bus/pci/devices", info.Slot, "gpu_busy_percent"))
+	if err != nil {
+		return 0, g.genericTemp(info), GPUStateUnsupported
+	}
+
+	pos := 0
+	usage := 0
+	if u, ok := scanNextUint(data, &pos); ok {
+		usage = int(u)
+	}
+	return usage, g.genericTemp(info), GPUStateActive
+}
+
+// sampleFdinfo computes utilization from DRM fdinfo deltas under /proc for
+// drivers without a busy-percent sysfs file (i915, xe, nouveau, ...).
+func (g *GPUCollector) sampleFdinfo(info GPUInfo) (int, int, string) {
+	if g.fdDisabled[info.Slot] {
+		return 0, g.genericTemp(info), GPUStateUnsupported
+	}
+
+	now := time.Now()
+	wallNs := uint64(0)
+	if !g.fdWall.IsZero() {
+		if d := now.Sub(g.fdWall); d > 0 {
+			wallNs = uint64(d.Nanoseconds())
+		}
+	}
+	g.fdWall = now
+	g.fdTicks++
+
+	busyPerEngine := map[string]float64{}
+	sawClientsForSlot := false
+	sawEngines := false
+
+	pids, err := os.ReadDir("/proc")
+	if err != nil {
+		return 0, g.genericTemp(info), GPUStateActive
+	}
+	for _, pid := range pids {
+		if !pid.IsDir() || !isAllDigits(pid.Name()) {
 			continue
 		}
+		fdDir := filepath.Join("/proc", pid.Name(), "fd")
+		fds, err := os.ReadDir(fdDir)
+		if err != nil {
+			continue // process exited or permission denied
+		}
+		for _, fd := range fds {
+			target, err := os.Readlink(filepath.Join(fdDir, fd.Name()))
+			if err != nil {
+				continue
+			}
+			node, ok := strings.CutPrefix(target, "/dev/dri/")
+			if !ok || g.nodeToSlot[node] != info.Slot {
+				continue
+			}
 
-		devicePath := filepath.Join(cardPath, "device")
-		if _, err := os.Stat(devicePath); err != nil {
+			sawClientsForSlot = true
+			clientID, engines := parseFdinfo(filepath.Join("/proc", pid.Name(), "fdinfo", fd.Name()))
+			if len(engines) == 0 {
+				continue
+			}
+			sawEngines = true
+
+			if clientID == 0 {
+				// Kernel without drm-client-id: fall back to pid/fd identity.
+				if clientID = fallbackClientID(pid.Name(), fd.Name()); clientID == 0 {
+					continue
+				}
+			}
+
+			if prev := g.fdClients[clientID]; prev != nil && prev.slot == info.Slot {
+				for name, cur := range engines {
+					p, ok := prev.engines[name]
+					if !ok {
+						continue
+					}
+					if frac := engineFraction(p, cur, wallNs); frac > 0 {
+						busyPerEngine[name] += frac
+					}
+				}
+			}
+			g.fdClients[clientID] = &fdClient{slot: info.Slot, engines: engines, lastSeen: g.fdTicks}
+		}
+	}
+
+	// Prune clients gone for several ticks so client-id reuse can't leak.
+	for id, client := range g.fdClients {
+		if g.fdTicks-client.lastSeen > 5 {
+			delete(g.fdClients, id)
+		}
+	}
+
+	if sawEngines {
+		g.fdMisses[info.Slot] = 0
+	} else if sawClientsForSlot {
+		// Only count consecutive misses toward downgrade if DRM clients exist
+		// for this card but provide no engine statistics (incompatible driver).
+		g.fdMisses[info.Slot]++
+		if g.fdMisses[info.Slot] >= gpuUnsupportedTicks {
+			g.fdDisabled[info.Slot] = true
+			logger.Warnf("Metrics", "GPU %s (%s): no fdinfo engine data after %d samples with active clients, marking utilization unsupported", info.Slot, info.Driver, gpuUnsupportedTicks)
+		}
+	}
+
+	return fdinfoUsage(busyPerEngine), g.genericTemp(info), GPUStateActive
+}
+
+// genericTemp reads the cached hwmon path, refreshing it once if it went stale.
+func (g *GPUCollector) genericTemp(info GPUInfo) int {
+	temp := readHwmonTemp(info.HwmonTemp)
+	if temp == 0 {
+		temp = readHwmonTemp(findHwmonTempPath(filepath.Join("/sys/bus/pci/devices", info.Slot), info.Slot))
+	}
+	return temp
+}
+
+// engineFraction converts one client-engine's counter deltas into a busy
+// fraction of the sample interval.
+func engineFraction(prev, cur fdEngine, wallNs uint64) float64 {
+	if cur.totalCycles > prev.totalCycles && cur.busyCycles >= prev.busyCycles {
+		return clampUnit(float64(cur.busyCycles-prev.busyCycles) / float64(cur.totalCycles-prev.totalCycles))
+	}
+	if wallNs > 0 && cur.busyNs >= prev.busyNs {
+		return clampUnit(float64(cur.busyNs-prev.busyNs) / float64(wallNs))
+	}
+	return 0
+}
+
+func clampUnit(f float64) float64 {
+	if f > 1 {
+		return 1
+	}
+	return f
+}
+
+// fdinfoUsage collapses per-engine busy fractions into one percentage: engines
+// are summed across clients (time-sliced sharing) then capped at 100%, and the
+// busiest engine defines overall GPU utilization.
+func fdinfoUsage(busyPerEngine map[string]float64) int {
+	busiest := 0.0
+	for _, frac := range busyPerEngine {
+		if f := clampUnit(frac); f > busiest {
+			busiest = f
+		}
+	}
+	return int(busiest*100 + 0.5)
+}
+
+// parseFdinfo extracts the DRM client id and cumulative engine counters from a
+// /proc/<pid>/fdinfo/<fd> file. Drivers only emit lines for engines the client
+// has used; missing counters stay zero.
+func parseFdinfo(path string) (uint64, map[string]fdEngine) {
+	f, err := os.Open(path)
+	if err != nil {
+		return 0, nil
+	}
+	defer f.Close()
+
+	var clientID uint64
+	engines := map[string]fdEngine{}
+	scanner := bufio.NewScanner(f)
+	for scanner.Scan() {
+		key, value, found := strings.Cut(scanner.Text(), ":")
+		if !found {
 			continue
 		}
-
-		// Resolve PCI slot from symlink
-		target, err := os.Readlink(devicePath)
-		slot := ""
-		if err == nil {
-			slot = filepath.Base(target)
+		key = strings.TrimRight(key, " \t")
+		switch {
+		case key == "drm-client-id":
+			clientID = parseU64(value)
+		case strings.HasPrefix(key, "drm-total-cycles-"):
+			name := strings.TrimPrefix(key, "drm-total-cycles-")
+			e := engines[name]
+			e.totalCycles = parseU64(value)
+			engines[name] = e
+		case strings.HasPrefix(key, "drm-cycles-"):
+			name := strings.TrimPrefix(key, "drm-cycles-")
+			e := engines[name]
+			e.busyCycles = parseU64(value)
+			engines[name] = e
+		case strings.HasPrefix(key, "drm-engine-"):
+			name := strings.TrimPrefix(key, "drm-engine-")
+			e := engines[name]
+			e.busyNs = parseU64(value)
+			engines[name] = e
 		}
+	}
+	return clientID, engines
+}
 
-		// Check if already registered (e.g. by Nvidia probe)
-		alreadyRegistered := false
-		for _, info := range list {
-			if strings.EqualFold(info.Slot, slot) || strings.HasSuffix(slot, info.Slot) || strings.HasSuffix(info.Slot, slot) {
-				alreadyRegistered = true
+func parseU64(s string) uint64 {
+	pos := 0
+	v, _ := scanNextUint([]byte(s), &pos)
+	return v
+}
+
+func fallbackClientID(pidName, fdName string) uint64 {
+	pid, err1 := strconv.ParseUint(pidName, 10, 32)
+	fd, err2 := strconv.ParseUint(fdName, 10, 32)
+	if err1 != nil || err2 != nil {
+		return 0
+	}
+	return pid<<32 | fd
+}
+
+// mapDrmNodesToSlots links /dev/dri node names (cardN, renderDNNN) to the PCI
+// slot of their backing device so fdinfo fds can be attributed to a GPU.
+func mapDrmNodesToSlots() map[string]string {
+	nodes := map[string]string{}
+	links, _ := filepath.Glob("/sys/class/drm/*")
+	for _, link := range links {
+		name := filepath.Base(link)
+		if !isDrmNodeName(name) {
+			continue
+		}
+		target, err := os.Readlink(filepath.Join(link, "device"))
+		if err != nil {
+			continue
+		}
+		slot := filepath.Base(target)
+		if !strings.Contains(slot, ":") {
+			continue // non-PCI device (simpledrm and other virtual cards)
+		}
+		nodes[name] = slot
+	}
+	return nodes
+}
+
+func isDrmNodeName(name string) bool {
+	for _, prefix := range []string{"card", "renderD"} {
+		if rest, ok := strings.CutPrefix(name, prefix); ok && isAllDigits(rest) {
+			return true
+		}
+	}
+	return false
+}
+
+func isAllDigits(s string) bool {
+	if s == "" {
+		return false
+	}
+	for _, r := range s {
+		if r < '0' || r > '9' {
+			return false
+		}
+	}
+	return true
+}
+
+func readSysfsLine(path string) string {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(string(data))
+}
+
+// cleanGpuName turns lspci device names into compact marketing names:
+// "NVIDIA Corporation GA104 [GeForce RTX 3070] (rev a1)" -> "GeForce RTX 3070".
+func cleanGpuName(raw string) string {
+	cleaned := strings.TrimSpace(raw)
+
+	// Prefer the bracketed marketing name lspci puts after the chip code
+	if start, end := strings.LastIndex(cleaned, "["), strings.LastIndex(cleaned, "]"); start >= 0 && end > start {
+		cleaned = cleaned[start+1 : end]
+	} else {
+		// No bracketed segment: strip common lspci vendor prefixes.
+		for _, prefix := range []string{"NVIDIA Corporation", "Advanced Micro Devices, Inc. [AMD/ATI]", "Advanced Micro Devices, Inc.", "Intel Corporation", "Intel"} {
+			if rest, ok := strings.CutPrefix(cleaned, prefix); ok {
+				cleaned = strings.TrimSpace(rest)
 				break
 			}
 		}
-		if alreadyRegistered {
-			continue
-		}
-
-		name := resolveGenericGpuName(devicePath, slot)
-		hwTemp := findHwmonTempPath(devicePath, slot)
-		list = append(list, GPUInfo{
-			Key:       base,
-			Name:      name,
-			Slot:      slot,
-			Type:      "generic",
-			HwmonTemp: hwTemp,
-		})
 	}
 
-	g.gpuList = list
-	g.hasNvidia = false
-	for _, gpu := range list {
-		if gpu.Type == "nvidia" {
-			g.hasNvidia = true
-			break
-		}
+	// Drop silicon revision suffix and trademark markers.
+	if idx := strings.Index(cleaned, "(rev"); idx > 0 {
+		cleaned = strings.TrimSpace(cleaned[:idx])
 	}
-}
-
-// cleanGpuName strips marketing tokens.
-// normalizeSlot converts nvidia-smi's 16-digit domain form (00000000:81:00.0)
-// to the sysfs 4-digit form (0000:81:00.0) so isPciSleeping/findHwmonTempPath
-// resolve; sysfs-sourced slots pass through unchanged.
-func normalizeSlot(slot string) string {
-	if len(slot) == 16 && slot[8] == ':' {
-		return slot[:4] + slot[8:]
-	}
-	return slot
-}
-
-func cleanGpuName(raw string) string {
-	cleaned := strings.TrimSpace(raw)
-	replacements := []string{"(R)", "(TM)", "(r)", "(tm)", "Graphics"}
-	for _, r := range replacements {
+	for _, r := range []string{"(R)", "(TM)", "(r)", "(tm)", "Graphics"} {
 		cleaned = strings.ReplaceAll(cleaned, r, "")
 	}
 	return strings.Join(strings.Fields(cleaned), " ")
@@ -175,19 +538,22 @@ func resolveGenericGpuName(devicePath, slot string) string {
 			line := strings.TrimSpace(string(out))
 			colonIdx := strings.LastIndex(line, ":")
 			if colonIdx >= 0 {
-				return cleanGpuName(line[colonIdx+1:])
+				if name := cleanGpuName(line[colonIdx+1:]); name != "" {
+					return name
+				}
 			}
 		}
 	}
 
 	// Fallback to vendor / device info
-	vendorBytes, _ := os.ReadFile(filepath.Join(devicePath, "vendor"))
-	vendor := strings.TrimSpace(string(vendorBytes))
+	vendor := readSysfsLine(filepath.Join(devicePath, "vendor"))
 	switch vendor {
 	case "0x1002":
 		return "AMD Radeon GPU"
 	case "0x8086":
 		return "Intel Graphics"
+	case "0x10de":
+		return "NVIDIA GPU"
 	default:
 		return "Integrated GPU"
 	}
@@ -226,15 +592,13 @@ func isPciSleeping(slot string) bool {
 		return false
 	}
 	pciDir := filepath.Join("/sys/bus/pci/devices", slot)
-	if pState, err := os.ReadFile(filepath.Join(pciDir, "power_state")); err == nil {
-		s := strings.TrimSpace(string(pState))
-		if strings.EqualFold(s, "D3cold") || strings.EqualFold(s, "D3hot") {
+	if pState := readSysfsLine(filepath.Join(pciDir, "power_state")); pState != "" {
+		if strings.EqualFold(pState, "D3cold") || strings.EqualFold(pState, "D3hot") {
 			return true
 		}
 	}
-	if rState, err := os.ReadFile(filepath.Join(pciDir, "power", "runtime_status")); err == nil {
-		s := strings.TrimSpace(string(rState))
-		if strings.EqualFold(s, "suspended") {
+	if rState := readSysfsLine(filepath.Join(pciDir, "power", "runtime_status")); rState != "" {
+		if strings.EqualFold(rState, "suspended") {
 			return true
 		}
 	}
@@ -255,92 +619,4 @@ func readHwmonTemp(path string) int {
 		return 0
 	}
 	return int(milli / 1000)
-}
-
-// Sample queries metrics for the selected GPU.
-func (g *GPUCollector) Sample() GPUData {
-	g.mu.Lock()
-	defer g.mu.Unlock()
-
-	if len(g.gpuList) == 0 {
-		return GPUData{
-			Type:      "none",
-			Available: false,
-			List:      []GPUInfo{},
-		}
-	}
-
-	if g.selectedIndex >= len(g.gpuList) {
-		g.selectedIndex = len(g.gpuList) - 1
-	}
-
-	selected := g.gpuList[g.selectedIndex]
-	usage, temp := 0, 0
-
-	if selected.Type == "nvidia" {
-		usage, temp = g.sampleNvidia(selected)
-	} else {
-		usage, temp = g.sampleGeneric(selected)
-	}
-
-	return GPUData{
-		Type:          selected.Type,
-		Available:     true,
-		Usage:         usage,
-		Temp:          temp,
-		Name:          selected.Name,
-		List:          g.gpuList,
-		SelectedIndex: g.selectedIndex,
-	}
-}
-
-// sampleNvidia queries nvidia-smi for usage and temp, respecting PCI power state.
-func (g *GPUCollector) sampleNvidia(info GPUInfo) (int, int) {
-	if isPciSleeping(info.Slot) {
-		return 0, readHwmonTemp(info.HwmonTemp)
-	}
-
-	hwTemp := readHwmonTemp(info.HwmonTemp)
-
-	out, err := exec.Command("nvidia-smi", "--id="+info.Key, "--query-gpu=utilization.gpu,temperature.gpu", "--format=csv,noheader,nounits").Output()
-	if err != nil || len(out) == 0 {
-		return 0, hwTemp
-	}
-
-	parts := strings.Split(strings.TrimSpace(string(out)), ",")
-	if len(parts) < 2 {
-		return 0, hwTemp
-	}
-
-	usage, _ := strconv.Atoi(strings.TrimSpace(parts[0]))
-	temp := hwTemp
-	if temp == 0 {
-		temp, _ = strconv.Atoi(strings.TrimSpace(parts[1]))
-	}
-
-	return usage, temp
-}
-
-// sampleGeneric reads /sys/class/drm/<card>/device/gpu_busy_percent and associated hwmon temp.
-func (g *GPUCollector) sampleGeneric(info GPUInfo) (int, int) {
-	cardDev := filepath.Join("/sys/class/drm", info.Key, "device")
-
-	// 1. Read utilization
-	usage := 0
-	busyPath := filepath.Join(cardDev, "gpu_busy_percent")
-	if busyBytes, err := os.ReadFile(busyPath); err == nil {
-		pos := 0
-		if u, ok := scanNextUint(busyBytes, &pos); ok {
-			usage = int(u)
-		}
-	}
-
-	// 2. Read temperature from hwmon
-	temp := readHwmonTemp(info.HwmonTemp)
-	if temp == 0 {
-		tempPath := findHwmonTempPath(cardDev, info.Slot)
-		temp = readHwmonTemp(tempPath)
-	}
-
-	return usage, temp
 }

@@ -55,6 +55,8 @@ MatusBarPillWidget {
         value: MatusGpuService.gpuUsage / 100
         iconName: "developer_board"
         warning: root.gpuWarning
+        dimmed: !MatusGpuService.gpuReporting
+        valueText: !MatusGpuService.gpuReporting ? (MatusGpuService.gpuState === "sleeping" ? "zzZ" : "--") : ""
     }
 
     MonitorSlot {
@@ -64,6 +66,8 @@ MatusBarPillWidget {
         iconName: "device_thermostat"
         warning: root.gpuTempWarning
         labelSuffix: "°"
+        dimmed: MatusGpuService.gpuTemp <= 0 // 0 means no data
+        valueText: MatusGpuService.gpuTemp <= 0 ? "--" : ""
     }
 
     // One metric slot: style-switchable ring + optional usage label
@@ -77,8 +81,9 @@ MatusBarPillWidget {
         property string iconName: ""
         property bool warning: false
         property string labelSuffix: "%"
+        property bool dimmed: false
+        property string valueText: ""
 
-        // Unified palette: ring carries the accent, icon/label stay neutral.
         readonly property color accent: warning ? Theming.error : Theming.primary
 
         // --- Local State ---
@@ -96,11 +101,18 @@ MatusBarPillWidget {
 
         visible: shown
         spacing: Theming.spacingSm
+        opacity: slot.dimmed ? 0.4 : 1.0
 
         onDegreeChanged: sweep = degree
 
         // Startup reveal — replays the sweep once values and Behaviors exist.
         Component.onCompleted: replayReveal()
+
+        Behavior on opacity {
+            MatusAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
 
         Connections {
             function onHoveredChanged() {
@@ -123,7 +135,7 @@ MatusBarPillWidget {
         MatusSwapText {
             visible: MatusConfig.bar.widgets.monitors.showValue
             animated: MatusConfig.bar.widgets.monitors.animateValue
-            text: Math.round(slot.value * 100) + slot.labelSuffix
+            text: slot.valueText !== "" ? slot.valueText : Math.round(slot.value * 100) + slot.labelSuffix
             color: Theming.surfaceOn
             size: Theming.fontSizeNormal
         }

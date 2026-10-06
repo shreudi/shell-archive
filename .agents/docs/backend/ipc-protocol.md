@@ -85,17 +85,32 @@ Requests an immediate one-shot sample of all system metrics.
       "gpu": {
         "type": "nvidia",
         "available": true,
+        "state": "active",
         "usage": 32,
         "temp": 46,
         "name": "NVIDIA GeForce RTX 4080",
         "list": [
-          { "key": "0", "name": "NVIDIA GeForce RTX 4080", "slot": "0000:01:00.0", "type": "nvidia" }
+          { "key": "0000:01:00.0", "name": "NVIDIA GeForce RTX 4080", "slot": "0000:01:00.0", "type": "nvidia", "driver": "nvidia" }
         ],
         "selectedIndex": 0
       }
     }
   }
   ```
+
+  GPU sampling strategy by driver: `nvidia` → `nvidia-smi` (spawn skipped while the device is
+  PCI runtime-suspended); `amdgpu` → sysfs `gpu_busy_percent` (this attribute is amdgpu-only);
+  everything else (i915, xe, nouveau, ...) → DRM fdinfo deltas from `/proc`, the same source
+  nvtop/intel_gpu_top use. `state` tells the UI why usage is what it is:
+
+  | State         | Meaning                                                                  |
+  | ------------- | ------------------------------------------------------------------------ |
+  | `active`      | Sampling normally, `usage` is a live value                               |
+  | `sleeping`    | PCI runtime-suspended (RTD3); sampling deliberately skipped so the device is never woken just for metrics — `usage` is 0 and `temp` may read 0 |
+  | `unsupported` | Driver cannot report utilization; UI should show `--`, never 0%          |
+
+  Device detection scans PCI bus display-class devices (`class 0x03*`), which inherently
+  excludes virtual framebuffer cards (simpledrm); `driver` comes from the sysfs driver symlink.
 
 #### `set_metrics_interval`
 Sets the background periodic sampler interval in milliseconds (minimum 250ms).

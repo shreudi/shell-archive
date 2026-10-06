@@ -36,6 +36,16 @@ Item {
     readonly property bool gpuWarning: MatusGpuService.gpuUsage >= MatusConfig.bar.widgets.monitors.gpuWarningThreshold
     readonly property bool gpuTempWarning: MatusGpuService.gpuTemp >= MatusConfig.bar.widgets.monitors.gpuTempWarningThreshold
 
+    // GPU card explains why it cannot report instead of showing a fake 0%:
+    // "zzZ" while the device is runtime-suspended, "--" when the driver can't report.
+    readonly property string gpuUsageText: {
+        if (MatusGpuService.gpuState === "sleeping")
+            return "zzZ";
+        if (MatusGpuService.gpuState === "unsupported")
+            return "--";
+        return Math.round(MatusGpuService.gpuUsage) + "%";
+    }
+
     signal closeFinished
 
     function open() {
@@ -154,6 +164,7 @@ Item {
                     isOpen: root.isOpen
                     label: "GPU Temp"
                     value: MatusGpuService.gpuTemp
+                    valueText: MatusGpuService.gpuTemp > 0 ? "" : "--"
                     iconName: "device_thermostat"
                     isWarning: root.isWarning("gpuTemp")
                 }
@@ -184,8 +195,8 @@ Item {
                     Layout.preferredHeight: root.cardHeight
                     isOpen: root.isOpen
                     label: "GPU Usage"
-                    valueText: Math.round(MatusGpuService.gpuUsage) + "%"
-                    fillLevel: MatusGpuService.gpuUsage / 100
+                    valueText: root.gpuUsageText
+                    fillLevel: MatusGpuService.gpuReporting ? MatusGpuService.gpuUsage / 100 : 0
                     shapePreset: MaterialShape.Shape.Slanted
                     iconName: "developer_board"
                     isWarning: root.isWarning("gpu")
