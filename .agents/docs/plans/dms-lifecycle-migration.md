@@ -3,7 +3,7 @@
 <!--
 Agent Navigation Card:
 - Domain: RAM/CPU lifecycle alignment with DankMaterialShell — refcount-gated services + native Quickshell LazyLoader/Loader replacing MatusDestroyableLoader
-- Status: IN PROGRESS — Phase 0 + Phase 1 executed on branch `revamp/lifecycleImprovement`; live results in `dms-lifecycle-migration-results.md`
+- Status: IN PROGRESS — Phase 0 + 1 executed, Phase 2 skipped (no gate targets, evidence below) on branch `revamp/lifecycleImprovement`; live results in `dms-lifecycle-migration-results.md`
 - Primary References: AvengeMedia/DankMaterialShell (opensrc clone, see §3), DankMaterialShell scout reports (2026-10)
 - Related Docs: .agents/docs/constraints/performance.md, .agents/docs/constraints/gotchas.md, .agents/docs/architecture/unified-shell.md, .agents/docs/architecture/system-services.md, .agents/docs/plans/master-plan.md
 - Relevant Skills: code-structure, refactor-readability, code-review, backend-dev (optional Phase 5d), docs-writer (Phase 6)
@@ -137,16 +137,16 @@ Repo root after fetch: `~/.opensrc/repos/github.com/AvengeMedia/DankMaterialShel
 | `MatusDisplayService` | **KEEP (this plan)** | ddcutil detection chain was anchored specifically to hide a multi-second stall from CC's first open (AGENTS.md). DMS also eagerly anchors BrightnessService in `DMSShell.qml`. Revisit only if measurement proves it matters |
 | `MatusWallpaperService` | **KEEP (verify)** | Wallpaper module + Hub both consume; likely cheap once loaded |
 | `MatusBatteryService` | **KEEP (verify)** | UPower-native, cheap; bar widget always present → permanent consumer anyway |
-| `MatusMatugenService` | **VERIFY** | 5000ms timer — check purpose (retry?) before deciding; theme runs are event-driven |
-| `MatusNetworkService` | **GATE** | Timers at 150ms/3s/30s (scan/reconnect — verify purpose per timer); gate scans on `retainedCount` |
-| `MatusBluetoothService` | **GATE** | Timers at 250ms/2s/3s/5s/20s/60s (discovery/reconnect); gate discovery+reconnect polling |
-| `MatusMprisService` | **GATE** | 1500ms timer (verify purpose — position polling?); also Phase 5a widget gating |
+| `MatusMatugenService` | **KEEP (Phase 2 verified)** | 5000ms timer is `previewHoldTimer` — one-shot gotcha §20 backstop, armed only during wallpaper apply |
+| `MatusNetworkService` | **KEEP (Phase 2 verified — no gate target)** | No scan polling: NM is reactive (`scannerEnabled`). 150ms = `wifiListModel` rebuild debounce (leave); 3s/30s = one-shot status-clear + connect-timeout backstops |
+| `MatusBluetoothService` | **KEEP (Phase 2 verified — no gate target)** | All 6 timers are pair/connect state-machine one-shots (self-stopping); discovery is a DBus latch already scoped by `startDiscovery`/`stopDiscovery` from the CC detail |
+| `MatusMprisService` | **KEEP (Phase 2 verified)** | 1500ms timer = position polling, already gated `running: Playing` (0.67 Hz only during playback). Position readers (MediaPlayer popout, Dashboard Music) are warm-loader content — panel gating would save ~one DBus read/1.5s and freeze popout seekbars after flush |
 | `MatusNightLightService` | **GATED (Phase 1 done)** | 60s `scheduleTimer` is the schedule-transition applier (mode change → `applySettings()` → daemon push), not a passive refresh — `retain()` catch-ups a missed transition via `applySettings()`. Real consumers: CC-toggle bar widget (standing ref), CC QuickActions, Hub NightLightSettings, lockscreen LockQuickTools |
 | `MatusWeatherService` | **KEEP (Phase 1 verified — skip)** | No QML timer: fetching is daemon-driven (`get_weather` + daemon-side 30-min poller); nothing QML-side to gate. DMS refcounts weather only because their QML owns the fetch timer. Unanchoring would starve NightLight `autoSchedule` of real sunrise/sunset in widget-less configs. Revisit under Phase 5d |
 | `MatusPowerProfileService` | **VERIFY** | Cheap daemon API; bar widget is a standing consumer → low value to gate |
-| `MatusFaceService` | **GATE** | Reads only consumed by SystemMonitor surfaces |
-| `MatusSystemService` | **GATE** | Metrics only consumed by SystemMonitor surfaces + bar monitors widget |
-| `MatusGpuService` | **GATE (highest value)** | Pre-warmed detection + history buffers held forever (AGENTS.md); port DMS `releaseUnusedData()` semantics: clear history on last release |
+| `MatusFaceService` | **KEEP (Phase 2 verified — no gate target)** | User avatar, not SystemMonitor metrics: no timers, one-shot `~/.face` FileView probe + on-demand `cp`. Eager read deliberately hides a CC-first-open stall (AGENTS.md) |
+| `MatusSystemService` | **KEEP (Phase 2 verified — no gate target)** | Identity (username/uptime/distro), not metrics: two one-shot blocking FileViews at construction + event-driven `SystemClock.Minutes`. Standing consumers incl. OsIcon bar widget; eager read hides CC-first-open stall |
+| `MatusGpuService` | **KEEP (Phase 2 verified — no gate target)** | No timers, no history buffers (the AGENTS.md "history buffers" claim is stale): passive receiver of daemon broadcasts; `gpuList` wholesale-replaced. Sampling cost is daemon-side (2s ticker) → Phase 5d. Standing consumer: bar SystemMonitor widget |
 | `MatusNetworkUsageService` | n/a | Dormant, not anchored — leave |
 
 > Note: cava is **already** refcounted on the Go side (`cava_retain`/`cava_release`,
@@ -348,6 +348,15 @@ DMS lacks). Registration is `Component.onCompleted` in the host file (DMS's patt
 ---
 
 ### Phase 2 — Heavy data services (Gpu, System, Face, Mpris, Bluetooth, Network)
+
+> **OUTCOME (executed 2026-06): SKIPPED — no gate targets exist.** The mandated
+> consumer/timer sweep (two scout subagents + direct service reads, evidence in
+> `dms-lifecycle-migration-results.md`) found every §4.3 "GATE" classification
+> stale — most plausibly invalidated by the SystemMonitor revamp. None of the six
+> services has an ungated polling timer or a growing history buffer. The real
+> idle cost is daemon-side (2s metrics ticker, unconditional GPU sampling,
+> broadcast to all clients) → Phase 5d territory, which already has an interval
+> lever (`set_metrics_interval`, used by MatusResourceService). §4.3 rows amended.
 
 **Goal:** Idle-desktop CPU→~0 and heap shrink for metric/scan services; GPU history
 buffers exist only while a consumer watches.

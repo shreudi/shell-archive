@@ -28,13 +28,46 @@ All four §3 references CONFIRMED on `master` (fresh fetch). Drift found and ame
 - **Weather gating skipped (Phase 1 step 3):** `MatusWeatherService` has no QML timer — fetching is daemon-driven (`get_weather` request + daemon-side 30-min poller). Nothing QML-side to gate; DMS refcounts weather only because their QML owns the fetch timer. Unanchoring the service would additionally starve NightLight `autoSchedule` of real sunrise/sunset in configs with no weather widgets. Stays anchored; revisit under Phase 5d. **MatusStartService therefore shrinks by one (night light), not two.**
 - **NightLight zero-consumer semantics:** the 60s `scheduleTimer` is the schedule-transition applier (day↔night → `applySettings()` → daemon push), not a passive refresh loop. Gating adds a `retain()` catch-up (`applySettings()` on the 0→1 transition when enabled) so opening any consumer instantly re-syncs a missed transition. Accepted semantics (plan Phase 1 step 2): with zero consumers the schedule pauses; the default bar config holds a standing ref via the CC-toggle widget, preserving today's behavior exactly. Edge case: a config with the CC-toggle widget removed also loses boot-time state re-assertion until a consumer opens (re-sync on daemon reconnect and consumer open cover it).
 
+## Phase 2 — divergence report (phase skipped, no code changes)
+
+The mandated consumer/timer sweep (two scout subagents, full consumer tables with
+load-lifetime classification preserved in the scout artifacts) plus direct reads
+of all six service files found **no gate targets**: no ungated polling timers, no
+growing history buffers. The §4.3 classifications predate the SystemMonitor
+revamp (which also orphaned `MatusNetworkUsageService`). Per-service evidence:
+
+| Service | §4.3 claim | Verified reality |
+|---|---|---|
+| `MatusGpuService` | GATE (highest value): pre-warmed detection + history buffers | No Timers, no Processes, no growing buffers. Passive receiver of daemon `metrics` broadcasts; `gpuList` wholesale-replaced. "History buffers" do not exist QML-side anywhere (rg across SystemMonitor files). Pre-warm = `MatusStartService` anchor only; standing consumer = bar SystemMonitor widget |
+| `MatusSystemService` | GATE: metrics for SystemMonitor | Not metrics — identity (username/uptime/distro). Two one-shot blocking FileViews at construction + event-driven `SystemClock.Minutes`. Consumers: OsIcon bar widget, CC UserSection, Hub, Lockscreen |
+| `MatusFaceService` | GATE: SystemMonitor surfaces | User avatar; zero SystemMonitor ties. No timers, one on-demand `cp` Process, scalar URL |
+| `MatusMprisService` | GATE: 1500ms timer | Position polling, already `running: Playing` (0.67 Hz during playback only). Position readers (MediaPlayerContent, MusicControlsDeck) are warm-loader content — retained ~5 min after close, so panel gating would engage rarely and save ~one DBus position read/1.5s |
+| `MatusBluetoothService` | GATE: 6 discovery/reconnect timers | All 6 timers (`pairVerify` 250ms, `pairConnectRetry`, `bondHoldVerify` 5s, `operationTimeout` 20s/60s, `statusClearTimer` 3s, `discoveryPendingFallback` 2s) are operation-scoped one-shots in the pair/connect state machine. Discovery is a DBus latch, already scoped by `startDiscovery`/`stopDiscovery` from the CC Bluetooth detail |
+| `MatusNetworkService` | GATE: 30s/3s scan + 150ms | No scan polling — NM reactive (`scannerEnabled`). 150ms = `wifiListModel` rebuild debounce (plan predicted: leave); 3s/30s = one-shot status-clear + connect-timeout backstops |
+| `MatusCavaService` | check consumer gating | Already fully refcounted (daemon `cava_retain`/`cava_release` + QML mirror in AudioVisualiser, IslandMedia, VinylDisc, BackgroundVisualiser). 200ms timer = config debounce only |
+| `MatusMatugenService` | VERIFY 5000ms timer | `previewHoldTimer` — one-shot gotcha §20 backstop, armed only during wallpaper apply |
+
+Also verified: `MatusResourceService` (not in §4.3) is a passive broadcast receiver that
+already adapts the daemon interval (`set_metrics_interval` 1000↔2000 ms on popout open/close).
+
+**Where the real idle cost lives:** the daemon's unconditional 2s metrics ticker
+(`backend/internal/metrics/collector.go` defaults `n = 2s`) sampling GPU/CPU/disk and
+broadcasting to every client regardless of consumers. QML-side parse-once dispatch is
+trivial. The fix is daemon-side subscription/idle-interval — **Phase 5d**, which needs
+no protocol change (`set_metrics_interval` already exists; an idle/locked slow interval
+is a policy addition). Unanchoring Gpu/System/Face was also rejected: OsIcon and the
+bar SystemMonitor widget are standing boot-loaded consumers (zero gain in default
+columns), and the AGENTS.md documents the eager reads deliberately hiding CC's
+first-open stall.
+
 ## Timer inventory (before → after)
 
 | Service | Before | After |
 |---|---|---|
 | `MatusNightLightService` 60s `scheduleTimer` | `running: nightLightEnabled && available` | `running: retainedCount > 0 && nightLightEnabled && available` |
+| *(Phase 2: no rows — no gate targets existed)* | | |
 
 ## Open follow-ups
 
-- Phase 2 preconditions verified by scout (`DgopService` refcount/`releaseUnusedData`, `CavaService` process gate confirmed on master).
-- Phase 5d: daemon-side subscription would also gate the daemon weather poller.
+- Phase 3 (loader migration) preconditions: gotcha §13/§26 re-read — plan unchanged, still fully valid.
+- **Phase 5d upgraded recommendation:** daemon-side idle interval via existing `set_metrics_interval` (no new protocol actions needed) is the only remaining lever on the metrics idle cost the plan originally attributed to QML services.
