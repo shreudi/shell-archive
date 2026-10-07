@@ -137,7 +137,7 @@ Item {
             buttonSize: Theming.dockMaterial ? Theming.dockContainerSize : Theming.iconCircleSize
             active: MatusConfig.dock.pinned
             Layout.alignment: Qt.AlignVCenter
-            Layout.topMargin: (root.dockAtTop ? -2 : 2) * Theming.dockConnectedYOffset // in connected mode shift towards frame
+            Layout.topMargin: (root.dockAtTop ? -1 : 1) * Theming.dockConnectedYOffset // in connected mode shift towards frame
 
             onClicked: {
                 MatusConfig.dock.pinned = !MatusConfig.dock.pinned;
@@ -149,7 +149,7 @@ Item {
         Rectangle {
             visible: pinButton.visible
             Layout.alignment: Qt.AlignVCenter
-            Layout.topMargin: (root.dockAtTop ? -2 : 2) * Theming.dockConnectedYOffset // in connected mode shift towards frame
+            Layout.topMargin: (root.dockAtTop ? -1 : 1) * Theming.dockConnectedYOffset // in connected mode shift towards frame
             implicitWidth: 2
             implicitHeight: Theming.dockIconSize * 0.6
             color: Theming.withAlpha(Theming.surfaceOn, 0.15)
@@ -191,7 +191,7 @@ Item {
         Rectangle {
             visible: launcherButton.visible
             Layout.alignment: Qt.AlignVCenter
-            Layout.topMargin: (root.dockAtTop ? -2 : 2) * Theming.dockConnectedYOffset // in connected mode shift towards frame
+            Layout.topMargin: (root.dockAtTop ? -1 : 1) * Theming.dockConnectedYOffset // in connected mode shift towards frame
             implicitWidth: 2
             implicitHeight: Theming.dockIconSize * 0.6
             color: Theming.withAlpha(Theming.surfaceOn, 0.15)
@@ -212,7 +212,7 @@ Item {
             engage: Theming.dockMaterial ? MatusIconButton.Engage.Morph : MatusIconButton.Engage.Leap
             buttonSize: Theming.dockMaterial ? Theming.dockContainerSize : Theming.iconCircleSize
             Layout.alignment: Qt.AlignVCenter
-            Layout.topMargin: (root.dockAtTop ? -2 : 2) * Theming.dockConnectedYOffset // in connected mode shift towards frame
+            Layout.topMargin: (root.dockAtTop ? -1 : 1) * Theming.dockConnectedYOffset // in connected mode shift towards frame
 
             onClicked: root.launcherRequested()
         }

@@ -20,6 +20,7 @@ Button {
     // --- Local State ---
     property int lastFocused: -1
     property real dotSize: Math.round(5 * Theming.paddingMultiplier)
+    property int rolledActiveShape: MaterialShape.Shape.Cookie9Sided
 
     // --- Derived Entry State ---
     readonly property bool dockAtTop: MatusConfig.bar.position === "bottom"
@@ -38,17 +39,16 @@ Button {
     readonly property bool stateActive: appIsActive || btnHover.hovered
     readonly property bool containerOpen: !stateActive && appIsRunning
     readonly property bool containerPinned: appToplevel?.pinned ?? false
-    readonly property color containerColor: stateActive ? Theming.primaryContainer : (containerOpen ? (containerPinned ? Theming.surfaceContainerHigh : Theming.surfaceContainerHighest) : Theming.surfaceContainer)
-    readonly property color containerIconColor: stateActive ? Theming.primaryContainerOn : (containerOpen && !containerPinned ? Theming.secondaryContainerOn : Theming.surfaceOn)
+    readonly property color containerColor: stateActive ? Theming.primaryContainer : (containerOpen ? (containerPinned ? Theming.surfaceContainerHigh : Theming.surfaceContainerHighest) : Theming.surfaceContainerLow)
+    readonly property color containerIconColor: stateActive ? Theming.primaryContainerOn : (containerOpen ? (containerPinned ? Theming.surfaceOn : Theming.secondaryContainerOn) : Theming.surfaceVariantOn)
 
     readonly property var activeShapePool: [MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.Cookie7Sided, MaterialShape.Shape.Cookie9Sided, MaterialShape.Shape.Cookie12Sided, MaterialShape.Shape.Sunny, MaterialShape.Shape.Flower, MaterialShape.Shape.Clover8Leaf, MaterialShape.Shape.SoftBurst]
-    property int rolledActiveShape: MaterialShape.Shape.Cookie9Sided
     readonly property int containerShape: appIsActive ? rolledActiveShape : (appToplevel?.pinned ? MaterialShape.Shape.Circle : MaterialShape.Shape.Square)
 
     readonly property string iconSource: {
         // Material mode prefers uses the monochrome theme
         if (root.materialStyle) {
-            const themed = MatusIconThemeService.resolve(root.desktopEntry?.icon ?? root.appToplevel?.appId ?? "");
+            const themed = MatusIconThemeService.resolve(root.desktopEntry?.icon || root.appToplevel?.appId || "");
             if (themed !== "")
                 return themed;
         }
@@ -67,14 +67,14 @@ Button {
         rolledActiveShape = activeShapePool[Math.floor(Math.random() * activeShapePool.length)];
     }
 
-    implicitWidth: isSeparator ? Theming.spacing : (root.materialStyle ? root.containerSize : root.iconSize + Theming.spacingMd)
-    implicitHeight: isSeparator || !root.materialStyle ? root.iconSize + Theming.spacingMd : root.containerSize
-
     // Re-roll the active burst shape on every activation
     onAppIsActiveChanged: {
         if (appIsActive)
             rollActiveShape();
     }
+
+    implicitWidth: isSeparator ? Theming.spacing : (root.materialStyle ? root.containerSize : root.iconSize + Theming.spacingMd)
+    implicitHeight: isSeparator || !root.materialStyle ? root.iconSize + Theming.spacingMd : root.containerSize
     padding: 0
     topInset: root.dockAtTop ? -Theming.dockConnectedYOffset : Theming.dockConnectedYOffset
     bottomInset: root.dockAtTop ? Theming.dockConnectedYOffset : -Theming.dockConnectedYOffset
@@ -164,7 +164,7 @@ Button {
                     // Material style: true monochrome tinted to the container's
                     // on-color. Simple style: Hub-adjustable effect parameters.
                     colorization: root.materialStyle ? 1.0 : MatusConfig.dock.iconTint / 100
-                    colorizationColor: Theming.primary
+                    colorizationColor: root.materialStyle ? root.containerIconColor : Theming.primary
                     saturation: root.materialStyle ? -0.5 : MatusConfig.dock.iconSaturation / 100
                     contrast: root.materialStyle ? 0.0 : MatusConfig.dock.iconContrast / 100
                     brightness: root.materialStyle ? 0.0 : MatusConfig.dock.iconBrightness / 100

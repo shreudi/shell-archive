@@ -7,6 +7,8 @@ import qs.Components.Rows
 import qs.Modules.Hub.Components
 
 HubPageBase {
+    id: root
+
     // --- Functions ---
     // Effect presets per icon style; switching styles (re)seeds the four
     // Hub-adjustable values so each style keeps its characteristic look.
@@ -160,7 +162,7 @@ HubPageBase {
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.dock.enabled
+        visible: MatusConfig.dock.enabled && MatusConfig.dock.style === "simple"
         first: false
         last: false
         interactive: false
@@ -193,7 +195,7 @@ HubPageBase {
     }
 
     MatusSliderRow {
-        visible: MatusConfig.dock.enabled && MatusConfig.dock.iconStyle !== 0
+        visible: MatusConfig.dock.enabled && MatusConfig.dock.style === "simple" && MatusConfig.dock.iconStyle !== 0
         first: false
         last: false
         iconName: "format_color_fill"
@@ -215,7 +217,7 @@ HubPageBase {
     }
 
     MatusSliderRow {
-        visible: MatusConfig.dock.enabled && MatusConfig.dock.iconStyle !== 0
+        visible: MatusConfig.dock.enabled && MatusConfig.dock.style === "simple" && MatusConfig.dock.iconStyle !== 0
         first: false
         last: false
         iconName: "water_drop"
@@ -237,7 +239,7 @@ HubPageBase {
     }
 
     MatusSliderRow {
-        visible: MatusConfig.dock.enabled && MatusConfig.dock.iconStyle !== 0
+        visible: MatusConfig.dock.enabled && MatusConfig.dock.style === "simple" && MatusConfig.dock.iconStyle !== 0
         first: false
         last: false
         iconName: "contrast"
@@ -259,7 +261,7 @@ HubPageBase {
     }
 
     MatusSliderRow {
-        visible: MatusConfig.dock.enabled && MatusConfig.dock.iconStyle !== 0
+        visible: MatusConfig.dock.enabled && MatusConfig.dock.style === "simple" && MatusConfig.dock.iconStyle !== 0
         first: false
         last: false
         iconName: "brightness_6"

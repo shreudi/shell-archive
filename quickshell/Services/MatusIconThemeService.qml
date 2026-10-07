@@ -1,4 +1,5 @@
 pragma Singleton
+pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell.Io
@@ -10,21 +11,21 @@ Item {
 
     // --- Public API ---
     readonly property string themeName: "yet-another-monochrome-icon-set"
-    readonly property bool ready: _scanDone
+    readonly property bool ready: scanDone
 
     // Read by resolve() so dependent bindings re-evaluate when the scan lands
     property int revision: 0
 
     // --- Local State ---
-    property bool _scanDone: false
-    property var _paths: ({}) // lowercase icon name -> absolute file path
+    property bool scanDone: false
+    property var paths: ({}) // lowercase icon name -> absolute file path
 
     // Returns a file:// URL for the icon within the theme, or "" if unknown.
     function resolve(name) {
         const rev = root.revision; // binding dependency: map arrives async
-        if (!name || !root._scanDone)
+        if (!name || !root.scanDone)
             return "";
-        const path = root._paths[name.toLowerCase()];
+        const path = root.paths[name.toLowerCase()];
         return path !== undefined ? "file://" + path : "";
     }
 
@@ -42,13 +43,13 @@ Item {
                 if (path === "")
                     return;
                 const file = path.slice(path.lastIndexOf("/") + 1);
-                root._paths[file.slice(0, file.lastIndexOf(".")).toLowerCase()] = path;
+                root.paths[file.slice(0, file.lastIndexOf(".")).toLowerCase()] = path;
             }
         }
         onExited: {
-            root._scanDone = true;
+            root.scanDone = true;
             root.revision++;
-            MatusLogger.log("Icons", root.themeName + ": " + Object.keys(root._paths).length + " icons indexed");
+            MatusLogger.log("Icons", root.themeName + ": " + Object.keys(root.paths).length + " icons indexed");
         }
     }
 }
