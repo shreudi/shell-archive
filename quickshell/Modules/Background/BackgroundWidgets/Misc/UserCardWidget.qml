@@ -46,7 +46,7 @@ Item {
     readonly property string todayString: "Today • " + clock.date.toLocaleDateString(Qt.locale(), "dddd, d MMM")
     readonly property var quip: {
         const desc = (MatusWeatherService.description || "").toLowerCase();
-        if (desc.includes("rain"))
+        if (desc.includes("rain") || desc.includes("drizzle") || desc.includes("shower"))
             return {
                 "text": "Raining, grab a warm drink",
                 "icon": "coffee"
@@ -56,24 +56,24 @@ Item {
                 "text": "Clear skies, good day to touch grass",
                 "icon": "eco"
             };
-        if (desc.includes("cloud"))
+        if (desc.includes("cloud") || desc.includes("overcast") || desc.includes("fog") || desc.includes("mist"))
             return {
                 "text": "A bit cloudy outside today",
                 "icon": "cloud"
             };
-        if (desc.includes("snow"))
+        if (desc.includes("snow") || desc.includes("sleet") || desc.includes("flurr") || desc.includes("ice"))
             return {
                 "text": "Snowing outside, stay cozy",
                 "icon": "ac_unit"
             };
-        if (desc.includes("thunder") || desc.includes("storm"))
+        if (desc.includes("thunder") || desc.includes("storm") || desc.includes("lightning"))
             return {
                 "text": "Thunderstorm outside",
                 "icon": "thunderstorm"
             };
         return {
             "text": MatusWeatherService.description ? MatusWeatherService.description : "Have a productive day",
-            "icon": MatusWeatherService.icon ? MatusWeatherService.icon : "sparkles"
+            "icon": MatusWeatherService.iconName ? MatusWeatherService.iconName : "auto_awesome"
         };
     }
 
