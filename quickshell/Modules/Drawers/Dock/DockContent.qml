@@ -44,6 +44,12 @@ Button {
     property int rolledActiveShape: MaterialShape.Shape.Cookie9Sided
     readonly property int containerShape: appIsActive ? rolledActiveShape : (appToplevel?.pinned ? MaterialShape.Shape.Circle : MaterialShape.Shape.Square)
     readonly property string iconSource: {
+        // Material mode prefers uses the monochrome theme
+        if (root.materialStyle) {
+            const themed = MatusIconThemeService.resolve(root.desktopEntry?.icon ?? root.appToplevel?.appId ?? "");
+            if (themed !== "")
+                return themed;
+        }
         if (root.desktopEntry && root.desktopEntry.icon)
             return Quickshell.iconPath(root.desktopEntry.icon, true);
         if (root.appToplevel && root.appToplevel.appId)
