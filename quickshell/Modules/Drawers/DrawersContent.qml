@@ -80,8 +80,6 @@ Item {
 
     // --- Local State ---
     readonly property bool dockHovered: bottomEdgeZone.hovered || contentHoverZone.hovered || topBufferZone.hovered || dockPreview.hovered
-    property string pendingLauncherMethod: ""
-    property var pendingLauncherArgs: null
 
     // --- Functions ---
     function toggleLauncher() {
@@ -89,13 +87,7 @@ Item {
         // would steal keystrokes from the auth input.
         if (MatusPolkitService.isActive)
             return;
-        if (!launcherLoader.active) {
-            pendingLauncherMethod = "toggle";
-            pendingLauncherArgs = null;
-            launcherLoader.active = true;
-        } else if (launcherLoader.item) {
-            launcherLoader.item.toggle();
-        }
+        MatusOverlays.requestOverlay("launcher");
     }
 
     function closeLauncher() {
@@ -105,13 +97,9 @@ Item {
 
     // To toggle a launcher command view
     function toggleCommand(name) {
-        if (!launcherLoader.active) {
-            pendingLauncherMethod = "toggleCommand";
-            pendingLauncherArgs = [name];
-            launcherLoader.active = true;
-        } else if (launcherLoader.item) {
-            launcherLoader.item.toggleCommand(name);
-        }
+        if (MatusPolkitService.isActive)
+            return;
+        MatusOverlays.requestOverlay("launcher", "toggleCommand", [name]);
     }
 
     // --- Event Handlers & Connections ---
@@ -129,6 +117,7 @@ Item {
 
     Component.onCompleted: {
         MatusOverlays.drawersContent = root;
+        MatusOverlays.registerOverlay("launcher", launcherLoader, true);
     }
 
     anchors.fill: parent
@@ -261,21 +250,7 @@ Item {
                 visible: opacity > 0.01
                 focus: true
                 sourceComponent: Launcher {}
-
-                onLoaded: {
-                    if (root.pendingLauncherMethod !== "") {
-                        Qt.callLater(() => {
-                            if (launcherLoader.item) {
-                                if (root.pendingLauncherMethod === "toggleCommand" && root.pendingLauncherArgs)
-                                    launcherLoader.item.toggleCommand(root.pendingLauncherArgs[0]);
-                                else
-                                    launcherLoader.item.toggle();
-                            }
-                            root.pendingLauncherMethod = "";
-                            root.pendingLauncherArgs = null;
-                        });
-                    }
-                }
+                onLoaded: MatusOverlays.notifyLoaded("launcher")
 
                 Behavior on opacity {
                     MatusAnim {
@@ -367,22 +342,15 @@ Item {
     Connections {
         function onSleepRequested() {
             root.closeLauncher();
-            if (!root.launcherActive)
-                launcherLoader.active = false;
         }
 
         function onLockRequested() {
             root.closeLauncher();
-            if (!root.launcherActive)
-                launcherLoader.active = false;
         }
 
         function onScreenIsOffChanged() {
-            if (MatusIdleService.screenIsOff) {
+            if (MatusIdleService.screenIsOff)
                 root.closeLauncher();
-                if (!root.launcherActive)
-                    launcherLoader.active = false;
-            }
         }
 
         target: MatusIdleService
