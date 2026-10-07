@@ -72,6 +72,36 @@ Landed on top of the Phase 2 skip, one commit. Changes:
 
 **Runtime catch:** the first hot reload crashed the live shell (`ReferenceError: root is not defined` — moved Connections referenced `root` but the Singleton had no id). Fixed by adding `id: root`; all gates re-run green. Daemon log had captured the old session's termination; user relaunched the shell.
 
+## Post-Phase-3 retention hardening (user-directed, DMS-evidenced)
+
+Scout verification of DMS master settled what DMS actually retains: **OSD windows are
+PERSISTENT** (one PanelWindow per screen × type, lazy-inited after boot, visibility-
+toggled — matushell already matches), **toasts are per-event windows** (createObject +
+queued destroy + zombie sweeper), and the **notification center is WARM** (lock-flush +
+1.5s rewarm — stickier than matushell). Decisions taken against that evidence:
+
+- **Notification panel → destroy-on-close** (user choice, against DMS's warm):
+  `notificationPanelLoader` lost `retainOnClose`; registry entry non-warm. Only
+  `controlCenter` remains a warm/registry-evicted entry.
+- **OSD stays lazy-init-then-persist** (user confirmed recommendation) — per-event
+  destroy would recreate the OSD Wayland surface on every volume/brightness keypress
+  (performance.md §8).
+- **Toast host unchanged** — per-event toast windows remain plan §5c (default skip);
+  invariant 5.5.1 (boot preload) intact.
+- **AreaPicker fully destroy-on-close** (user direction): all three hosts
+  (ScreenSnip/ScreenRecorder/ColorPicker) now reset `initialized = false` on every
+  normal close path (fade completion + closeInstant), not just sleep/lock/screen-off;
+  `SnipThumbnail` is wrapped in a destroy-on-close loader and emits `closeFinished`
+  when its hide animation completes. Overlay windows now exist only during an active
+  session; each new snip/pick/record re-inits (accepted surface-creation latency).
+- AreaPicker hosts stay in `shell.qml` (user reverted the centralization idea).
+
+**Phase 4 note:** with the notification panel now destroy-on-close, plan §4 Phase 4
+step 5's "5 warm panels" group is CC + MediaPlayer + Dashboard + PowerProfile only —
+and the wrapper-death warmth decision for media/dashboard/powerProfile (registered
+`warm: false` since Phase 3) is still open: register them warm at Phase 4 or accept
+permanently-warm stock loaders.
+
 ## Timer inventory (before → after)
 
 | Service | Before | After |
