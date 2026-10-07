@@ -223,6 +223,9 @@ Item {
 
     readonly property int dockIconSize: Math.round(MatusConfig.dock.iconSize * paddingMultiplier)
     readonly property int dockIconSpacing: Math.round(MatusConfig.dock.iconSpacing * spacingMultiplier)
+    // Material dock style: icons sit inside Material shape containers
+    readonly property bool dockMaterial: MatusConfig.dock.style === "material"
+    readonly property int dockContainerSize: dockIconSize + Math.round(8 * paddingMultiplier)
     // Dock dot strip/overhang only applies when the dock and bar is connected, which renders the frame strip
     readonly property bool dockConnected: MatusConfig.bar.mode === "connected" && MatusConfig.dock.mode === "connected"
     readonly property int dockDotStripBase: dockConnected ? Math.round(MatusConfig.bar.connectedFrameThickness / 4 + 1) : 0

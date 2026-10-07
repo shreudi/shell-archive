@@ -82,6 +82,29 @@ HubPageBase {
         first: true
         last: false
         interactive: false
+        iconName: "widgets"
+        title: "Dock Style"
+        active: true
+        subtitle: MatusConfig.dock.style === "material" ? "Icons sit inside Material shapes, monochrome-tinted" : "Plain icons with hover highlight and running dots"
+
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["Simple", "Material"]
+                currentIndex: MatusConfig.dock.style === "material" ? 1 : 0
+                onSelected: function (index) {
+                    MatusConfig.dock.style = index === 1 ? "material" : "simple";
+                    MatusLogger.log("Set", "Dock style: " + MatusConfig.dock.style);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.dock.enabled
+        first: false
+        last: false
+        interactive: false
         iconName: "waves"
         title: "Dock Mode"
         active: true

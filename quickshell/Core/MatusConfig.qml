@@ -289,6 +289,7 @@ Item {
                 property bool pinned: false
                 property var pinnedApps: ["firefox", "kitty", "thunar"]
                 property bool enabled: true
+                property string style: "simple"
                 property int iconStyle: 0
                 property bool showPinButton: true
                 property bool showLauncherButton: true
@@ -305,6 +306,13 @@ Item {
                 property string previewMode: "float"
 
                 // Clamp hand-edited values to the Hub stepper ranges with logging if out of range
+                onStyleChanged: {
+                    if (style !== "simple" && style !== "material") {
+                        MatusLogger.error("Cfg", "dock.style '" + style + "' invalid, reset to simple");
+                        style = "simple";
+                    }
+                }
+
                 onIconSizeChanged: {
                     const clamped = Math.max(20, Math.min(60, iconSize));
                     if (clamped !== iconSize) {
