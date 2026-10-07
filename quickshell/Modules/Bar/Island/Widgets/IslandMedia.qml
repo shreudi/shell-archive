@@ -18,9 +18,11 @@ RowLayout {
 
     // --- Local State ---
     readonly property var activePlayer: MatusMprisService.activePlayer
+
     readonly property string mediaTitle: activePlayer ? (activePlayer.trackTitle || "Playing") : ""
 
     spacing: Theming.spacing
+    onActiveChanged: cavaBars.syncRetain()
 
     // Album art (rounded-rect crop, music_note placeholder)
     MatusMaskedImage {
@@ -53,7 +55,7 @@ RowLayout {
 
         property bool retained: false
 
-        readonly property bool soundActive: !MatusCavaService.isSilent || (root.activePlayer && root.activePlayer.isPlaying)
+        readonly property bool soundActive: root.active && (!MatusCavaService.isSilent || (root.activePlayer && root.activePlayer.isPlaying))
 
         function syncRetain() {
             if (soundActive) {
