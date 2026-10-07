@@ -118,13 +118,13 @@ Filtering large lists (like search queries) on every keystroke blocks the QML th
 ## 8. Lazy Loading & Lifecycle Registry Patterns
 
 *   **Rule (Centralized Lifecycle Registry):** Overlay panels (ControlCenter, MediaPlayer, Dashboard, PowerProfile, Hub, SystemMonitor, etc.) use native `Loader` or `LazyLoader` registered with `MatusOverlays.registerOverlay(key, loader, warm)`. Cold toggles route through `MatusOverlays.requestOverlay(key, method, args)` with asynchronous pending dispatch.
-*   **Rule (Modal Dialogs & Cold Overlays):** Use destroy-on-close `Loader`s that reset `active = false` on `closeFinished` (Hub, SystemMonitor, ActiveWindow, SystemTray, PowerMenu, Polkit, AreaPicker).
+*   **Rule (Window-Hosting Loaders = `LazyLoader`):** Loaders whose content root is a window (`PanelWindow`, `MatusFloatingWindow` — Notifications, PowerMenu, Hub, MatusConfirmPopup, SnipThumbnail, OSD, Polkit) use Quickshell's native `LazyLoader` with inline children (no `sourceComponent`). Semantics vs `Loader`: `.item` still works, `active: true` creates synchronously, `activeAsync` loads in frame gaps (use for fire-and-forget surfaces like notification toasts), and there is **no `onLoaded` signal** — `requestOverlay` dispatches its pending toggle right after sync activation via `notifyLoaded`. Item-hosting loaders keep `Loader`.
+*   **Rule (Modal Dialogs & Cold Overlays):** Use destroy-on-close loaders that reset `active = false` on `closeFinished` (Hub, SystemMonitor, ActiveWindow, SystemTray, PowerMenu, Polkit, AreaPicker).
 *   **Pattern (Lazy-Init-Then-Persist):** For components that are rarely used but must respond instantly once activated without surface recreation latency (e.g., the OSD overlay), start with `active: false`, activate on first use, and keep them loaded thereafter (performance.md §8):
 ```qml
-Loader {
+LazyLoader {
     id: osdLoader
     active: false
-    visible: active && root.shouldShow
 }
 function triggerOsd() {
     root.shouldShow = true

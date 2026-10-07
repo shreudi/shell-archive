@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import Quickshell.Hyprland
 import qs.Core
 import qs.Services
@@ -91,13 +92,12 @@ Item {
 
     // Progress OSD window (volume, brightness, battery)
     // Lazy-init-then-persist: loads on first use, never destroyed
-    Loader {
+    LazyLoader {
         id: osdProgressLoader
 
         active: false
-        visible: active
 
-        sourceComponent: OsdPanelWindow {
+        OsdPanelWindow {
             barRef: root.barRef
             implicitWidth: osdBar.implicitWidth
             implicitHeight: osdBar.implicitHeight + Theming.spacingMd
@@ -131,13 +131,12 @@ Item {
 
     // Text OSD window (network, bluetooth, keyboard, low battery)
     // Lazy-init-then-persist: loads on first use, never destroyed
-    Loader {
+    LazyLoader {
         id: osdTextLoader
 
         active: false
-        visible: active
 
-        sourceComponent: OsdPanelWindow {
+        OsdPanelWindow {
             barRef: root.barRef
             implicitWidth: textOsdInner.implicitWidth
             implicitHeight: textOsdInner.implicitHeight + Theming.spacingMd
