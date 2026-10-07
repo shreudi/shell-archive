@@ -125,7 +125,7 @@ Item {
 
         interval: 60000
         repeat: true
-        running: root.retainedCount > 0 && root.nightLightEnabled && root.available
+        running: root.nightLightEnabled && root.available
         onTriggered: {
             var newMode = root.determineMode();
             if (root.scheduleOverride && newMode === "night") {
