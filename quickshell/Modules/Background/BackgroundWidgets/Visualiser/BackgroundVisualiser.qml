@@ -18,6 +18,24 @@ Item {
     // --- Local State ---
     property bool sleeping: !MatusCavaService.active
 
+    // Sound-driven cava hold
+    property bool cavaRetained: false
+    readonly property bool soundActive: !MatusCavaService.isSilent || (MatusMprisService.activePlayer && MatusMprisService.activePlayer.isPlaying)
+
+    function syncRetain() {
+        if (soundActive) {
+            silenceTimer.stop();
+            if (!cavaRetained) {
+                cavaRetained = true;
+                MatusCavaService.retain();
+            }
+            return;
+        }
+
+        if (cavaRetained && !silenceTimer.running)
+            silenceTimer.restart();
+    }
+
     function sleep() {
         fadeAnim.to = 0;
         fadeAnim.restart();
@@ -31,14 +49,30 @@ Item {
 
     implicitHeight: root.sleeping ? 0 : root.fullscreenHeight
 
+    onSoundActiveChanged: root.syncRetain()
+
     Component.onCompleted: {
-        MatusCavaService.retain();
-        if (!MatusCavaService.active) {
-            root.sleeping = true;
+        root.syncRetain();
+        if (!MatusCavaService.active)
             contentRoot.opacity = 0;
+    }
+
+    Component.onDestruction: {
+        if (root.cavaRetained)
+            MatusCavaService.release();
+    }
+
+    Timer {
+        id: silenceTimer
+
+        interval: 10000
+        onTriggered: {
+            if (root.cavaRetained && !root.soundActive) {
+                root.cavaRetained = false;
+                MatusCavaService.release();
+            }
         }
     }
-    Component.onDestruction: MatusCavaService.release()
 
     Connections {
         function onActiveChanged() {
