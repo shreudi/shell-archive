@@ -84,7 +84,7 @@ RowLayout {
         Timer {
             id: silenceTimer
 
-            interval: 10000
+            interval: 5000
             onTriggered: {
                 if (cavaBars.retained && !cavaBars.soundActive) {
                     cavaBars.retained = false;

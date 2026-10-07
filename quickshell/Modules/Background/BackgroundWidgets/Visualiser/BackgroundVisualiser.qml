@@ -65,7 +65,7 @@ Item {
     Timer {
         id: silenceTimer
 
-        interval: 10000
+        interval: 5000
         onTriggered: {
             if (root.cavaRetained && !root.soundActive) {
                 root.cavaRetained = false;
