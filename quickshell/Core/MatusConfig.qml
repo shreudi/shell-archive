@@ -313,6 +313,14 @@ Item {
                     }
                 }
 
+                onIconStyleChanged: {
+                    const clamped = Math.max(0, Math.min(1, iconStyle));
+                    if (clamped !== iconStyle) {
+                        MatusLogger.error("Cfg", "dock.iconStyle " + iconStyle + " out of range (0-1), clamped to " + clamped);
+                        iconStyle = clamped;
+                    }
+                }
+
                 onIconSizeChanged: {
                     const clamped = Math.max(20, Math.min(60, iconSize));
                     if (clamped !== iconSize) {

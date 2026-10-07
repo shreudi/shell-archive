@@ -9,33 +9,6 @@ import qs.Modules.Hub.Components
 HubPageBase {
     id: root
 
-    // --- Functions ---
-    // Effect presets per icon style; switching styles (re)seeds the four
-    // Hub-adjustable values so each style keeps its characteristic look.
-    function iconStylePresets(style) {
-        if (style === 2)
-            return {
-                "tint": 90,
-                "saturation": -100,
-                "contrast": 25,
-                "brightness": -25
-            };
-        return {
-            "tint": 90,
-            "saturation": 0,
-            "contrast": 0,
-            "brightness": 25
-        };
-    }
-
-    function applyIconStylePresets(style) {
-        const preset = iconStylePresets(style);
-        MatusConfig.dock.iconTint = preset.tint;
-        MatusConfig.dock.iconSaturation = preset.saturation;
-        MatusConfig.dock.iconContrast = preset.contrast;
-        MatusConfig.dock.iconBrightness = preset.brightness;
-    }
-
     title: "Dock & Launcher"
     titleIconName: "bottom_drawer"
 
@@ -169,25 +142,15 @@ HubPageBase {
         iconName: "palette"
         title: "Dock Icon Style"
         active: true
-        subtitle: {
-            if (MatusConfig.dock.iconStyle === 0)
-                return "Show all dock icons with their original colors";
-
-            if (MatusConfig.dock.iconStyle === 1)
-                return "Tint dock icons with the primary theme color";
-
-            return "Render dock icons in high-contrast monochrome tint";
-        }
+        subtitle: MatusConfig.dock.iconStyle === 0 ? "Show all dock icons with their original colors" : "Tint dock icons with the primary theme color"
 
         rightChildren: [
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Normal", "Tint", "Mono"]
+                model: ["Normal", "Tint"]
                 currentIndex: MatusConfig.dock.iconStyle
                 onSelected: function (index) {
                     MatusConfig.dock.iconStyle = index;
-                    if (index !== 0)
-                        applyIconStylePresets(index);
                     MatusLogger.log("Set", "Dock icon style: " + index);
                 }
             }
@@ -205,13 +168,13 @@ HubPageBase {
         minValue: 0
         maxValue: 100
         unit: "%"
-        defaultValue: iconStylePresets(MatusConfig.dock.iconStyle).tint
+        defaultValue: 90
         onSliderValueChanged: function (newValue) {
             MatusConfig.dock.iconTint = newValue;
             MatusLogger.log("Set", "Dock icon tint: " + newValue + "%");
         }
         onResetClicked: {
-            MatusConfig.dock.iconTint = iconStylePresets(MatusConfig.dock.iconStyle).tint;
+            MatusConfig.dock.iconTint = 90;
             MatusLogger.log("Set", "Dock icon tint reset");
         }
     }
@@ -227,13 +190,13 @@ HubPageBase {
         minValue: -100
         maxValue: 100
         unit: "%"
-        defaultValue: iconStylePresets(MatusConfig.dock.iconStyle).saturation
+        defaultValue: 0
         onSliderValueChanged: function (newValue) {
             MatusConfig.dock.iconSaturation = newValue;
             MatusLogger.log("Set", "Dock icon saturation: " + newValue + "%");
         }
         onResetClicked: {
-            MatusConfig.dock.iconSaturation = iconStylePresets(MatusConfig.dock.iconStyle).saturation;
+            MatusConfig.dock.iconSaturation = 0;
             MatusLogger.log("Set", "Dock icon saturation reset");
         }
     }
@@ -249,13 +212,13 @@ HubPageBase {
         minValue: -100
         maxValue: 100
         unit: "%"
-        defaultValue: iconStylePresets(MatusConfig.dock.iconStyle).contrast
+        defaultValue: 0
         onSliderValueChanged: function (newValue) {
             MatusConfig.dock.iconContrast = newValue;
             MatusLogger.log("Set", "Dock icon contrast: " + newValue + "%");
         }
         onResetClicked: {
-            MatusConfig.dock.iconContrast = iconStylePresets(MatusConfig.dock.iconStyle).contrast;
+            MatusConfig.dock.iconContrast = 0;
             MatusLogger.log("Set", "Dock icon contrast reset");
         }
     }
@@ -271,13 +234,13 @@ HubPageBase {
         minValue: -100
         maxValue: 100
         unit: "%"
-        defaultValue: iconStylePresets(MatusConfig.dock.iconStyle).brightness
+        defaultValue: 25
         onSliderValueChanged: function (newValue) {
             MatusConfig.dock.iconBrightness = newValue;
             MatusLogger.log("Set", "Dock icon brightness: " + newValue + "%");
         }
         onResetClicked: {
-            MatusConfig.dock.iconBrightness = iconStylePresets(MatusConfig.dock.iconStyle).brightness;
+            MatusConfig.dock.iconBrightness = 25;
             MatusLogger.log("Set", "Dock icon brightness reset");
         }
     }

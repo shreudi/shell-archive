@@ -29,14 +29,16 @@ Item {
         return path !== undefined ? "file://" + path : "";
     }
 
-    // One-shot boot scan. sort() lists the fixed-size dirs (16/) before
-    // scalable/, so always-overwrite favors the scalable variant.
+    // One-shot boot scan. The index overwrites per line, so ordering matters:
+    // system paths first, user-local last (XDG override precedence), and
+    // sort() lists the fixed-size dirs (16/) before scalable/ so the
+    // scalable variant wins within each root.
     Process {
         id: scanProcess
 
         running: true
 
-        command: ["sh", "-c", "find /usr/share/icons/" + root.themeName + " \"$HOME/.local/share/icons/" + root.themeName + "\" -type f -name '*.svg' 2>/dev/null | sort"]
+        command: ["sh", "-c", "find /usr/share/icons/" + root.themeName + " -type f -name '*.svg' 2>/dev/null | sort; find \"$HOME/.local/share/icons/" + root.themeName + "\" -type f -name '*.svg' 2>/dev/null | sort"]
         stdout: SplitParser {
             onRead: data => {
                 const path = data.trim();
