@@ -19,6 +19,9 @@ Item {
     property bool isOpen: false
     property var player: null
 
+    // --- Local State ---
+    property bool cavaRetained: false
+
     // --- Layout & Geometry ---
     property int discSize: Math.round(126 * Theming.paddingMultiplier)
     property int ringGap: Math.round(2 * Theming.paddingMultiplier)
@@ -52,27 +55,35 @@ Item {
         haloAnim.start();
     }
 
-    onIsOpenChanged: {
-        if (isOpen) {
+    function syncCavaRetain() {
+        if (isOpen && !root.cavaRetained) {
+            root.cavaRetained = true;
             MatusCavaService.retain();
-            dataCanvas.requestPaint();
-            resetEntrance();
-            Qt.callLater(startEntrance);
-        } else {
+        } else if (!isOpen && root.cavaRetained) {
+            root.cavaRetained = false;
             MatusCavaService.release();
         }
     }
 
-    Component.onCompleted: {
+    onIsOpenChanged: {
+        root.syncCavaRetain();
         if (isOpen) {
-            MatusCavaService.retain();
+            dataCanvas.requestPaint();
+            resetEntrance();
+            Qt.callLater(startEntrance);
+        }
+    }
+
+    Component.onCompleted: {
+        root.syncCavaRetain();
+        if (isOpen) {
             dataCanvas.requestPaint();
             Qt.callLater(startEntrance);
         }
     }
 
     Component.onDestruction: {
-        if (isOpen)
+        if (root.cavaRetained)
             MatusCavaService.release();
     }
 
