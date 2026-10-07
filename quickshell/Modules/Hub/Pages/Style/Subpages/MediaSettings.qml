@@ -51,6 +51,19 @@ Column {
         }
     ]
 
+    readonly property var styleModel: [
+        {
+            "text": "Glass",
+            "value": "glass"
+        },
+        {
+            "text": "Material",
+            "value": "material"
+        }
+    ]
+
+    readonly property bool isGlass: (MatusConfig.backgroundWidgets.media.style || "glass") === "glass"
+
     // --- Index helpers ---
 
     function sizeIndex() {
@@ -60,6 +73,15 @@ Column {
                 return i;
         }
         return 3;
+    }
+
+    function styleIndex() {
+        var s = MatusConfig.backgroundWidgets.media.style || "glass";
+        for (let i = 0; i < styleModel.length; i++) {
+            if (styleModel[i].value === s)
+                return i;
+        }
+        return 0;
     }
 
     function backgroundIndex() {
@@ -121,6 +143,28 @@ Column {
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.media.enabled
+        first: false
+        last: !root.isGlass
+        interactive: false
+        iconName: "category"
+        title: "Preset"
+        subtitle: "Ambient glass reflection or solid Material surface"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.styleModel
+                currentIndex: root.styleIndex()
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.media.style = root.styleModel[index].value;
+                    MatusLogger.log("Set", "Media preset: " + root.styleModel[index].value);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.media.enabled && root.isGlass
         first: false
         last: true
         interactive: false
