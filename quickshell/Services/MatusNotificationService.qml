@@ -281,7 +281,13 @@ Item {
             var newPopups = popups.slice();
             newPopups.splice(idx, 1);
             popups = newPopups;
-            _updatePopupTimers();
+            // Toast window is destroy-on-close: it can die mid-hover with the
+            // pause still set and never resume. Clear on empty or every future
+            // popup would spawn with its countdown frozen.
+            if (popups.length === 0)
+                setPopupsPaused(false);
+            else
+                _updatePopupTimers();
         }
     }
 
