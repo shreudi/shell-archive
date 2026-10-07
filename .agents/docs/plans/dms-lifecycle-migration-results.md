@@ -60,6 +60,18 @@ bar SystemMonitor widget are standing boot-loaded consumers (zero gain in defaul
 columns), and the AGENTS.md documents the eager reads deliberately hiding CC's
 first-open stall.
 
+## Phase 3 — lifecycle policy centralization (executed)
+
+Landed on top of the Phase 2 skip, one commit. Changes:
+
+- **`MatusOverlays` gains the lifecycle registry** (§5.3): `registry`/`lastUsed`/`evictionInterval` (300000 default) + `registerOverlay`/`unregisterOverlay`/`touchOverlay`/`requestOverlay`/`flushOverlay`/`flushWarmOverlays`/`evictStaleOverlays`, a 60s shared eviction timer (zero-cost while `warmCount == 0`), and the macro-transition flush policy moved from `ShellOverlays` (sleep / lock / screen-off / `flushOverlays` signal with `gc()`; bar-position close+flush without gc). First Core→Services import (`qs.Services` for `MatusIdleService`); no construction cycle (MatusIdleService never references MatusOverlays). DMS `PopoutService` policy re-verified by scout — only their flush-on-lock/monitors-off shape is copied; rewarm stays a non-goal.
+- **`ShellOverlays`** lost `flushWarmLoaders()` and its three flush Connections; all toggle handlers dispatch through `MatusOverlays.requestOverlay(key, method, args)` (tray keeps its pending-args `toggleWithArgs` + explicit `touchOverlay`). All 10 loaders self-register in `Component.onCompleted`.
+- **`MatusDestroyableLoader` untouched** — its per-loader inactivity timers shadow-run beside the registry eviction (both flush paths idempotent); deleted in Phase 4.
+
+**User-directed deviation (confirmed in review):** `mediaPlayer`, `dashboard` and `powerProfile` are registered with `warm: false` — only `controlCenter` + `notificationPanel` are macro-flushed and registry-evicted (mirrors DMS's selective 3-popout lock-flush). Those three keep today's 5-min wrapper-timer eviction until Phase 4 deletes the wrapper — **at which point they must either register warm or accept permanently-warm behavior; decide at Phase 4 start.**
+
+**Runtime catch:** the first hot reload crashed the live shell (`ReferenceError: root is not defined` — moved Connections referenced `root` but the Singleton had no id). Fixed by adding `id: root`; all gates re-run green. Daemon log had captured the old session's termination; user relaunched the shell.
+
 ## Timer inventory (before → after)
 
 | Service | Before | After |

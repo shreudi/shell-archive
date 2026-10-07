@@ -397,6 +397,13 @@ buffers exist only while a consumer watches.
 
 ### Phase 3 — Lifecycle policy centralization in `MatusOverlays` (no loader swaps yet)
 
+> **OUTCOME (executed 2026-06): DONE** — registry + flush/evict policy centralized in
+> `MatusOverlays`; ShellOverlays dispatches through `requestOverlay`; wrapper untouched
+> (shadow timers). Deviation: the user set `mediaPlayer`/`dashboard`/`powerProfile`
+> registry entries to `warm: false` (selective macro-flush, DMS-like) — those three
+> must re-register warm or accept permanently-warm behavior when Phase 4 deletes the
+> wrapper. See results doc.
+
 **Goal:** The registry (§5.3) exists and the flush/evict policy moves into it — while
 `MatusDestroyableLoader` still works. This decouples "policy moves" from "loaders swap",
 keeping each commit bisectable.

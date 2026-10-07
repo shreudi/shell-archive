@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.Core
-import qs.Services
 import qs.Components.Overlays
 import qs.Modules.Hub
 import qs.Modules.Bar.Modal
@@ -23,12 +22,21 @@ Item {
 
     required property var bar
 
-    function flushWarmLoaders() {
-        controlCenterLoader.flush();
-        notificationPanelLoader.flush();
-        mediaPlayerLoader.flush();
-        dashboardLoader.flush();
-        powerProfileLoader.flush();
+    // Lifecycle registry: controlCenter + notificationPanel are the warm
+    // entries (shared idle eviction + macro-flush from MatusOverlays); the
+    // rest register non-warm for uniform dispatch — media/dashboard/power-
+    // profile deliberately rely on their own wrapper inactivity timers.
+    Component.onCompleted: {
+        MatusOverlays.registerOverlay("controlCenter", controlCenterLoader, true);
+        MatusOverlays.registerOverlay("notificationPanel", notificationPanelLoader, true);
+        MatusOverlays.registerOverlay("mediaPlayer", mediaPlayerLoader, false);
+        MatusOverlays.registerOverlay("dashboard", dashboardLoader, false);
+        MatusOverlays.registerOverlay("powerProfile", powerProfileLoader, false);
+        MatusOverlays.registerOverlay("systemMonitor", systemMonitorLoader, false);
+        MatusOverlays.registerOverlay("activeWindow", activeWindowLoader, false);
+        MatusOverlays.registerOverlay("systemTray", systemTrayLoader, false);
+        MatusOverlays.registerOverlay("powerMenu", powerMenuLoader, false);
+        MatusOverlays.registerOverlay("hub", hubLoader, false);
     }
 
     // Fill the parent so descendants using anchors.fill propagate the screen-sized geometry.
@@ -186,10 +194,11 @@ Item {
         sourceComponent: Hub {}
     }
 
-    // To toggle overlays
+    // To toggle overlays — dispatched through the lifecycle registry so every
+    // open touches the eviction freshness stamp (MatusOverlays.requestOverlay).
     Connections {
         function onToggleControlCenter() {
-            controlCenterLoader.toggle();
+            MatusOverlays.requestOverlay("controlCenter");
         }
 
         function onTogglePowerMenu() {
@@ -198,96 +207,59 @@ Item {
             // the power add-on opted out.
             if (root.bar && root.bar.isIsland && MatusConfig.bar.island.power)
                 return;
-            powerMenuLoader.toggle();
+            MatusOverlays.requestOverlay("powerMenu");
         }
 
         function onToggleNotifPanel() {
-            notificationPanelLoader.toggle();
+            MatusOverlays.requestOverlay("notificationPanel");
         }
 
         function onToggleMediaPlayer(anchorWidget) {
             if (anchorWidget)
-                mediaPlayerLoader.toggleAs("toggleWithAnchor", [anchorWidget]);
+                MatusOverlays.requestOverlay("mediaPlayer", "toggleWithAnchor", [anchorWidget]);
             else
-                mediaPlayerLoader.toggle();
+                MatusOverlays.requestOverlay("mediaPlayer");
         }
 
         function onToggleDashboard(view, anchorWidget) {
             if (root.bar && root.bar.isIsland)
                 return;
 
-            dashboardLoader.toggleAs("toggleWithView", [view || "home", anchorWidget || null]);
+            MatusOverlays.requestOverlay("dashboard", "toggleWithView", [view || "home", anchorWidget || null]);
         }
 
         function onTogglePowerProfile(anchorWidget) {
             if (anchorWidget)
-                powerProfileLoader.toggleAs("toggleWithAnchor", [anchorWidget]);
+                MatusOverlays.requestOverlay("powerProfile", "toggleWithAnchor", [anchorWidget]);
             else
-                powerProfileLoader.toggle();
+                MatusOverlays.requestOverlay("powerProfile");
         }
 
         function onToggleSystemMonitor() {
-            systemMonitorLoader.toggle();
+            MatusOverlays.requestOverlay("systemMonitor");
         }
 
         function onToggleActiveWindow(anchorWidget) {
-            activeWindowLoader.toggleAs("toggleWithAnchor", [anchorWidget || null]);
+            MatusOverlays.requestOverlay("activeWindow", "toggleWithAnchor", [anchorWidget || null]);
         }
 
         function onToggleHub() {
-            hubLoader.toggle();
+            MatusOverlays.requestOverlay("hub");
         }
 
         function onToggleWallpaperPicker() {
-            hubLoader.toggleAs("toggleWallpaperPicker");
+            MatusOverlays.requestOverlay("hub", "toggleWallpaperPicker");
         }
 
         function onToggleWidgetSettings() {
-            hubLoader.toggleAs("toggleWidgetSettings");
+            MatusOverlays.requestOverlay("hub", "toggleWidgetSettings");
         }
 
         function onToggleSystemTray(anchorWidget, trayItemData) {
+            MatusOverlays.touchOverlay("systemTray");
             systemTrayLoader.toggleWithArgs(anchorWidget, trayItemData);
         }
 
-        function onFlushOverlays() {
-            root.flushWarmLoaders();
-            gc();
-        }
-
         target: MatusOverlays
-    }
-
-    // To flush warm loaders when going sleep, locking, or when screen is off
-    Connections {
-        function onSleepRequested() {
-            root.flushWarmLoaders();
-            gc();
-        }
-
-        function onLockRequested() {
-            root.flushWarmLoaders();
-            gc();
-        }
-
-        function onScreenIsOffChanged() {
-            if (MatusIdleService.screenIsOff) {
-                root.flushWarmLoaders();
-                gc();
-            }
-        }
-
-        target: MatusIdleService
-    }
-
-    // Flush warm loaders and close any open popouts when bar position changes at runtime
-    Connections {
-        function onPositionChanged() {
-            if (MatusOverlays.activeOverlay)
-                MatusOverlays.activeOverlay.close();
-            root.flushWarmLoaders();
-        }
-
-        target: MatusConfig.bar
     }
 }
