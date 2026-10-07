@@ -40,6 +40,8 @@ The **Drawer** is Matushell's bottom-anchored container unifying the **Dock** an
 
 **Drawer chrome fade (`DrawerBackground`):** follows the dock mode, per the shell-wide chrome fade model (canonical doc: [bar-panels.md](bar-panels.md) §1.4). Connected mode (`dock.mode = "connected"`) stays at local opacity `1` so the shared `shellBackground` layer applies the user fade once — its `bottomMargin: frameInset - 1` tuck deliberately overlaps the frame ring by 1px, and a local fade would double-blend that overlap into a dark seam. Float mode self-fades with `Theming.floatSurfaceOpacity`, keeping the user fade even when bezel is active.
 
+**Dock icon styles (`DockContent.qml`):** Hub-selectable via `MatusConfig.dock.style`, clamped to `simple`/`material` in `MatusConfig`. `simple` renders plain icons with a hover highlight and running dots. `material` (`Theming.dockMaterial`) wraps each icon in an M3 shape container (`MaterialShape`) that morphs on activation, hides the running dots, and monochrome-tints icons through `MatusIconThemeService` — a lazily instantiated singleton that indexes the `yet-another-monochrome-icon-set` theme (AUR: `yamis-icon-theme-git`) on first material-mode use, falling back to `Quickshell.iconPath` for unknown icons. In simple mode, icon tint/saturation/contrast/brightness are Hub sliders clamped in `MatusConfig`.
+
 ---
 
 ## 2. Window Tracking & App Management (`MatusTaskbarService.qml`)

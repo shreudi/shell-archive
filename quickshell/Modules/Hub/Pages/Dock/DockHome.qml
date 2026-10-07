@@ -7,6 +7,8 @@ import qs.Components.Rows
 import qs.Modules.Hub.Components
 
 HubPageBase {
+    id: root
+
     title: "Dock & Launcher"
     titleIconName: "bottom_drawer"
 
@@ -53,6 +55,29 @@ HubPageBase {
     MatusConnectedRow {
         visible: MatusConfig.dock.enabled
         first: true
+        last: false
+        interactive: false
+        iconName: "widgets"
+        title: "Dock Style"
+        active: true
+        subtitle: MatusConfig.dock.style === "material" ? "Icons sit inside Material shapes, monochrome-tinted" : "Plain icons with hover highlight and running dots"
+
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["Simple", "Material"]
+                currentIndex: MatusConfig.dock.style === "material" ? 1 : 0
+                onSelected: function (index) {
+                    MatusConfig.dock.style = index === 1 ? "material" : "simple";
+                    MatusLogger.log("Set", "Dock style: " + MatusConfig.dock.style);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.dock.enabled
+        first: false
         last: false
         interactive: false
         iconName: "waves"
@@ -110,27 +135,19 @@ HubPageBase {
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.dock.enabled
+        visible: MatusConfig.dock.enabled && MatusConfig.dock.style === "simple"
         first: false
         last: false
         interactive: false
         iconName: "palette"
         title: "Dock Icon Style"
         active: true
-        subtitle: {
-            if (MatusConfig.dock.iconStyle === 0)
-                return "Show all dock icons with their original colors";
-
-            if (MatusConfig.dock.iconStyle === 1)
-                return "Tint dock icons with the primary theme color";
-
-            return "Render dock icons in high-contrast monochrome tint";
-        }
+        subtitle: MatusConfig.dock.iconStyle === 0 ? "Show all dock icons with their original colors" : "Tint dock icons with the primary theme color"
 
         rightChildren: [
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Normal", "Tint", "Mono"]
+                model: ["Normal", "Tint"]
                 currentIndex: MatusConfig.dock.iconStyle
                 onSelected: function (index) {
                     MatusConfig.dock.iconStyle = index;
@@ -140,10 +157,98 @@ HubPageBase {
         ]
     }
 
+    MatusSliderRow {
+        visible: MatusConfig.dock.enabled && MatusConfig.dock.style === "simple" && MatusConfig.dock.iconStyle !== 0
+        first: false
+        last: false
+        iconName: "format_color_fill"
+        title: "Tint strength"
+        subtitle: "How strongly icons take the theme color"
+        value: MatusConfig.dock.iconTint
+        minValue: 0
+        maxValue: 100
+        unit: "%"
+        defaultValue: 90
+        onSliderValueChanged: function (newValue) {
+            MatusConfig.dock.iconTint = newValue;
+            MatusLogger.log("Set", "Dock icon tint: " + newValue + "%");
+        }
+        onResetClicked: {
+            MatusConfig.dock.iconTint = 90;
+            MatusLogger.log("Set", "Dock icon tint reset");
+        }
+    }
+
+    MatusSliderRow {
+        visible: MatusConfig.dock.enabled && MatusConfig.dock.style === "simple" && MatusConfig.dock.iconStyle !== 0
+        first: false
+        last: false
+        iconName: "water_drop"
+        title: "Saturation"
+        subtitle: "Color intensity — negative desaturates"
+        value: MatusConfig.dock.iconSaturation
+        minValue: -100
+        maxValue: 100
+        unit: "%"
+        defaultValue: 0
+        onSliderValueChanged: function (newValue) {
+            MatusConfig.dock.iconSaturation = newValue;
+            MatusLogger.log("Set", "Dock icon saturation: " + newValue + "%");
+        }
+        onResetClicked: {
+            MatusConfig.dock.iconSaturation = 0;
+            MatusLogger.log("Set", "Dock icon saturation reset");
+        }
+    }
+
+    MatusSliderRow {
+        visible: MatusConfig.dock.enabled && MatusConfig.dock.style === "simple" && MatusConfig.dock.iconStyle !== 0
+        first: false
+        last: false
+        iconName: "contrast"
+        title: "Contrast"
+        subtitle: "Difference between light and dark areas"
+        value: MatusConfig.dock.iconContrast
+        minValue: -100
+        maxValue: 100
+        unit: "%"
+        defaultValue: 0
+        onSliderValueChanged: function (newValue) {
+            MatusConfig.dock.iconContrast = newValue;
+            MatusLogger.log("Set", "Dock icon contrast: " + newValue + "%");
+        }
+        onResetClicked: {
+            MatusConfig.dock.iconContrast = 0;
+            MatusLogger.log("Set", "Dock icon contrast reset");
+        }
+    }
+
+    MatusSliderRow {
+        visible: MatusConfig.dock.enabled && MatusConfig.dock.style === "simple" && MatusConfig.dock.iconStyle !== 0
+        first: false
+        last: false
+        iconName: "brightness_6"
+        title: "Brightness"
+        subtitle: "Lightness of the tinted icons"
+        value: MatusConfig.dock.iconBrightness
+        minValue: -100
+        maxValue: 100
+        unit: "%"
+        defaultValue: 25
+        onSliderValueChanged: function (newValue) {
+            MatusConfig.dock.iconBrightness = newValue;
+            MatusLogger.log("Set", "Dock icon brightness: " + newValue + "%");
+        }
+        onResetClicked: {
+            MatusConfig.dock.iconBrightness = 25;
+            MatusLogger.log("Set", "Dock icon brightness reset");
+        }
+    }
+
     MatusStepperRow {
         visible: MatusConfig.dock.enabled
         first: false
-        last: true
+        last: false
         title: "Icon size"
         subtitle: "Size of the application icons"
         iconName: "photo_size_select_large"
@@ -155,6 +260,24 @@ HubPageBase {
         onValueModified: function (newValue) {
             MatusConfig.dock.iconSize = newValue;
             MatusLogger.log("Set", "Dock icon size: " + newValue + "px");
+        }
+    }
+
+    MatusStepperRow {
+        visible: MatusConfig.dock.enabled
+        first: false
+        last: true
+        title: "Icon spacing"
+        subtitle: "Gap between dock icons"
+        iconName: "format_letter_spacing"
+        value: MatusConfig.dock.iconSpacing
+        from: 0
+        to: 24
+        stepSize: 2
+        suffix: " px"
+        onValueModified: function (newValue) {
+            MatusConfig.dock.iconSpacing = newValue;
+            MatusLogger.log("Set", "Dock icon spacing: " + newValue + "px");
         }
     }
 

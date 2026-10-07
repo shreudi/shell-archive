@@ -289,22 +289,83 @@ Item {
                 property bool pinned: false
                 property var pinnedApps: ["firefox", "kitty", "thunar"]
                 property bool enabled: true
+                property string style: "simple"
                 property int iconStyle: 0
                 property bool showPinButton: true
                 property bool showLauncherButton: true
                 property bool previewEnabled: true
                 property int iconSize: 40
+                property int iconTint: 90
+                property int iconSaturation: 0
+                property int iconContrast: 0
+                property int iconBrightness: 25
+                property int iconSpacing: 12
                 property string mode: "float"
                 property int floatEdgeMargin: 18
                 property int floatRadius: 30
                 property string previewMode: "float"
 
                 // Clamp hand-edited values to the Hub stepper ranges with logging if out of range
+                onStyleChanged: {
+                    if (style !== "simple" && style !== "material") {
+                        MatusLogger.error("Cfg", "dock.style '" + style + "' invalid, reset to simple");
+                        style = "simple";
+                    }
+                }
+
+                onIconStyleChanged: {
+                    const clamped = Math.max(0, Math.min(1, iconStyle));
+                    if (clamped !== iconStyle) {
+                        MatusLogger.error("Cfg", "dock.iconStyle " + iconStyle + " out of range (0-1), clamped to " + clamped);
+                        iconStyle = clamped;
+                    }
+                }
+
                 onIconSizeChanged: {
                     const clamped = Math.max(20, Math.min(60, iconSize));
                     if (clamped !== iconSize) {
                         MatusLogger.error("Cfg", "dock.iconSize " + iconSize + " out of range (20-60), clamped to " + clamped);
                         iconSize = clamped;
+                    }
+                }
+
+                onIconTintChanged: {
+                    const clamped = Math.max(0, Math.min(100, iconTint));
+                    if (clamped !== iconTint) {
+                        MatusLogger.error("Cfg", "dock.iconTint " + iconTint + " out of range (0-100), clamped to " + clamped);
+                        iconTint = clamped;
+                    }
+                }
+
+                onIconSaturationChanged: {
+                    const clamped = Math.max(-100, Math.min(100, iconSaturation));
+                    if (clamped !== iconSaturation) {
+                        MatusLogger.error("Cfg", "dock.iconSaturation " + iconSaturation + " out of range (-100-100), clamped to " + clamped);
+                        iconSaturation = clamped;
+                    }
+                }
+
+                onIconContrastChanged: {
+                    const clamped = Math.max(-100, Math.min(100, iconContrast));
+                    if (clamped !== iconContrast) {
+                        MatusLogger.error("Cfg", "dock.iconContrast " + iconContrast + " out of range (-100-100), clamped to " + clamped);
+                        iconContrast = clamped;
+                    }
+                }
+
+                onIconBrightnessChanged: {
+                    const clamped = Math.max(-100, Math.min(100, iconBrightness));
+                    if (clamped !== iconBrightness) {
+                        MatusLogger.error("Cfg", "dock.iconBrightness " + iconBrightness + " out of range (-100-100), clamped to " + clamped);
+                        iconBrightness = clamped;
+                    }
+                }
+
+                onIconSpacingChanged: {
+                    const clamped = Math.max(0, Math.min(24, iconSpacing));
+                    if (clamped !== iconSpacing) {
+                        MatusLogger.error("Cfg", "dock.iconSpacing " + iconSpacing + " out of range (0-24), clamped to " + clamped);
+                        iconSpacing = clamped;
                     }
                 }
 

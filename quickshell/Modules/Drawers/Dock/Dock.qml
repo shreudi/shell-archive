@@ -112,19 +112,32 @@ Item {
         id: dockRow
 
         anchors.centerIn: parent
-        spacing: Theming.spacingMd
+        spacing: Theming.dockIconSpacing
 
         MatusIconButton {
             id: pinButton
 
             visible: MatusConfig.dock.showPinButton
             iconName: "keep"
-            iconColor: Theming.surfaceOn
-            iconSize: Theming.iconSizeMd
-            morphShape: MaterialShape.Shape.Pill
+            // Material style: primaryContainer chip, primary on hover and
+            // while pinned; icon follows the bg on-color.
+            iconColor: {
+                if (!Theming.dockMaterial)
+                    return Theming.surfaceOn;
+                if (MatusConfig.dock.pinned)
+                    return Theming.primaryOn;
+                return pinButton.hovered ? Theming.primaryOn : Theming.primaryContainerOn;
+            }
+            customBgColor: Theming.dockMaterial ? (MatusConfig.dock.pinned ? Theming.primary : Theming.primaryContainer) : null
+            customHover: Theming.dockMaterial ? Theming.primary : null
+            iconSize: Theming.dockMaterial ? Theming.iconSizeLg : Theming.iconSizeMd
+            restShape: Theming.dockMaterial ? MaterialShape.Shape.Cookie6Sided : MaterialShape.Shape.Circle
+            morphShape: Theming.dockMaterial ? MaterialShape.Shape.VerySunny : MaterialShape.Shape.Pill
+            engage: MatusIconButton.Engage.Leap
+            buttonSize: Theming.dockMaterial ? Theming.dockContainerSize : Theming.iconCircleSize
             active: MatusConfig.dock.pinned
             Layout.alignment: Qt.AlignVCenter
-            Layout.topMargin: (root.dockAtTop ? -2 : 2) * Theming.dockConnectedYOffset // in connected mode shift towards frame
+            Layout.topMargin: (root.dockAtTop ? -1 : 1) * Theming.dockConnectedYOffset // in connected mode shift towards frame
 
             onClicked: {
                 MatusConfig.dock.pinned = !MatusConfig.dock.pinned;
@@ -136,7 +149,7 @@ Item {
         Rectangle {
             visible: pinButton.visible
             Layout.alignment: Qt.AlignVCenter
-            Layout.topMargin: (root.dockAtTop ? -2 : 2) * Theming.dockConnectedYOffset // in connected mode shift towards frame
+            Layout.topMargin: (root.dockAtTop ? -1 : 1) * Theming.dockConnectedYOffset // in connected mode shift towards frame
             implicitWidth: 2
             implicitHeight: Theming.dockIconSize * 0.6
             color: Theming.withAlpha(Theming.surfaceOn, 0.15)
@@ -178,7 +191,7 @@ Item {
         Rectangle {
             visible: launcherButton.visible
             Layout.alignment: Qt.AlignVCenter
-            Layout.topMargin: (root.dockAtTop ? -2 : 2) * Theming.dockConnectedYOffset // in connected mode shift towards frame
+            Layout.topMargin: (root.dockAtTop ? -1 : 1) * Theming.dockConnectedYOffset // in connected mode shift towards frame
             implicitWidth: 2
             implicitHeight: Theming.dockIconSize * 0.6
             color: Theming.withAlpha(Theming.surfaceOn, 0.15)
@@ -189,12 +202,17 @@ Item {
 
             visible: MatusConfig.dock.showLauncherButton
             iconName: "apps"
-            iconColor: Theming.surfaceOn
-            iconSize: Theming.iconSizeMd
-            restShape: MaterialShape.Shape.Square
-            morphShape: MaterialShape.Shape.Slanted
+            // Material style: primaryContainer chip, primary on hover
+            iconColor: Theming.dockMaterial ? (launcherButton.hovered ? Theming.primaryOn : Theming.primaryContainerOn) : Theming.surfaceOn
+            customBgColor: Theming.dockMaterial ? Theming.primaryContainer : null
+            customHover: Theming.dockMaterial ? Theming.primary : null
+            iconSize: Theming.dockMaterial ? Theming.iconSizeLg : Theming.iconSizeMd
+            restShape: Theming.dockMaterial ? MaterialShape.Shape.Cookie6Sided : MaterialShape.Shape.Square
+            morphShape: Theming.dockMaterial ? MaterialShape.Shape.Cookie4Sided : MaterialShape.Shape.Slanted
+            engage: Theming.dockMaterial ? MatusIconButton.Engage.Morph : MatusIconButton.Engage.Leap
+            buttonSize: Theming.dockMaterial ? Theming.dockContainerSize : Theming.iconCircleSize
             Layout.alignment: Qt.AlignVCenter
-            Layout.topMargin: (root.dockAtTop ? -2 : 2) * Theming.dockConnectedYOffset // in connected mode shift towards frame
+            Layout.topMargin: (root.dockAtTop ? -1 : 1) * Theming.dockConnectedYOffset // in connected mode shift towards frame
 
             onClicked: root.launcherRequested()
         }
