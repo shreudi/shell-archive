@@ -64,30 +64,29 @@ Variants {
         // bar screen — other screens' wallpapers must ignore the nudge entirely.
         readonly property bool parallaxIsBarScreen: MatusOverlays.barContent?.screen === modelData
 
-        // Panel parallax (parallaxPanel config): the active overlay — a bar popout
-        // or the expanded island, both publishing the parallaxPanX/Y contract — pans
-        // the wallpaper toward its own on-screen position. The nudge scales with how
-        // far the panel sits from screen center (X) and from the bar edge (Y), so
-        // popouts in different bar sections shift the wallpaper by different amounts:
-        // a far-right popout pans the max, a centered one barely moves. isOpen (not
-        // the registry slot, which survives until finishSlide()) means the settle
-        // runs while the panel slides away.
+        // Panel parallax (parallaxPanel config): 1D axis separation —
+        // - Side popouts pan horizontally (X) proportional to their on-screen slot.
+        // - Middle panels (DynamicIsland, Dashboard) pan vertically (Y) from the bar edge.
+        // - Launcher drawer pans vertically (Y) from the bottom edge.
+        // isOpen (not the registry slot, which survives until finishSlide()) means
+        // the settle runs while the panel slides away.
         readonly property bool parallaxPanelEngaged: MatusConfig.wallpaper.parallaxPanel && parallaxIsBarScreen && MatusOverlays.activeOverlay !== null && MatusOverlays.activeOverlay.isOpen === true
         readonly property var parallaxPanelOverlay: parallaxPanelEngaged ? MatusOverlays.activeOverlay : null
+        readonly property bool parallaxPanelIsMiddle: parallaxPanelOverlay ? (parallaxPanelOverlay.fixedMiddlePan === true) : false
         readonly property bool parallaxLauncherActive: parallaxIsBarScreen && MatusOverlays.drawersContent?.launcherActive === true
 
         readonly property real parallaxNudgeX: {
-            if (!parallaxPanelOverlay)
+            if (!parallaxPanelOverlay || parallaxPanelIsMiddle)
                 return 0;
             return clampSigned1((parallaxPanelOverlay.parallaxPanX / modelData.width - 0.5) * 2) * parallaxOpenNudge;
         }
         readonly property real parallaxNudgeY: {
             const launcher = parallaxLauncherActive ? -parallaxOpenNudge : 0;
-            if (!parallaxPanelOverlay)
+            if (!parallaxPanelOverlay || !parallaxPanelIsMiddle)
                 return launcher;
             // Y measures distance from the bar edge so top and bottom bars mirror.
             const barEdge = MatusOverlays.barContent?.isBottom === true ? 1 : 0;
-            return clampSigned1((parallaxPanelOverlay.parallaxPanY / modelData.height - barEdge) * 2) * parallaxOpenNudge + launcher;
+            return (barEdge === 1 ? -parallaxOpenNudge : parallaxOpenNudge) + launcher;
         }
 
         // Launcher zoom (optional) when the launcher drawer is opened.
