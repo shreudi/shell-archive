@@ -412,7 +412,7 @@ AUR_PACKAGES=(
   qtengine
   ttf-google-sans
   ttf-material-symbols-variable
-  yet-another-monochrome-icon-set
+  yamis-icon-theme-git
 )
 
 echo -e "${BOLD}--- pacman packages ---${NC}"
