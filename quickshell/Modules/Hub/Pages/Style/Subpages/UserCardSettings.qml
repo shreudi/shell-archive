@@ -34,6 +34,17 @@ Column {
         }
     ]
 
+    readonly property var styleModel: [
+        {
+            "text": "Glass",
+            "value": "glass"
+        },
+        {
+            "text": "Material",
+            "value": "material"
+        }
+    ]
+
     // --- Index helpers ---
 
     function sizeIndex() {
@@ -43,6 +54,15 @@ Column {
                 return i;
         }
         return 2;
+    }
+
+    function styleIndex() {
+        var s = MatusConfig.backgroundWidgets.usercard.style || "glass";
+        for (let i = 0; i < styleModel.length; i++) {
+            if (styleModel[i].value === s)
+                return i;
+        }
+        return 0;
     }
 
     // --- Bindings ---
@@ -74,7 +94,7 @@ Column {
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.usercard.enabled
         first: false
-        last: true
+        last: false
         interactive: false
         iconName: "dashboard"
         title: "Card size"
@@ -88,6 +108,28 @@ Column {
                 onSelected: function (index) {
                     MatusConfig.backgroundWidgets.usercard.sizeMode = root.sizeModel[index].value;
                     MatusLogger.log("Set", "Usercard size: " + root.sizeModel[index].value);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.usercard.enabled
+        first: false
+        last: true
+        interactive: false
+        iconName: "category"
+        title: "Preset"
+        subtitle: "Ambient glass reflection or solid Material surface"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.styleModel
+                currentIndex: root.styleIndex()
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.usercard.style = root.styleModel[index].value;
+                    MatusLogger.log("Set", "Usercard preset: " + root.styleModel[index].value);
                 }
             }
         ]

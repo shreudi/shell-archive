@@ -543,6 +543,7 @@ Item {
                     property real x: 0
                     property real y: 0
                     property string sizeMode: "2x2"
+                    property string style: "glass"
                 }
 
                 property JsonObject media: JsonObject {
