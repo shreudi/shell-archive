@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.Core
 import qs.Components.Buttons
 import qs.Components.Inputs
@@ -71,7 +72,8 @@ Item {
         if (showIdentityInput)
             identityText = "";
 
-        // The Loader is synchronous, so the item exists right after activation.
+        // LazyLoader creates synchronously on activation, so the item exists
+        // right after `active = true`.
         if (!popupLoader.active)
             popupLoader.active = true;
 
@@ -95,15 +97,10 @@ Item {
         target: popupLoader.item
     }
 
-    Loader {
+    LazyLoader {
         id: popupLoader
 
         active: false
-        sourceComponent: popupBody
-    }
-
-    Component {
-        id: popupBody
 
         Item {
             id: body

@@ -164,6 +164,10 @@ Singleton {
             entry.pendingMethod = methodName || "toggle";
             entry.pendingArgs = args || null;
             entry.loader.active = true;
+            // Window-hosting LazyLoaders create synchronously on activation, so
+            // a pending toggle dispatches right away; async Loaders report in
+            // via their onLoaded handler.
+            notifyLoaded(key);
         }
     }
 

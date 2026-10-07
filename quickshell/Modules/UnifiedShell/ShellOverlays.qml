@@ -35,7 +35,7 @@ Item {
         MatusOverlays.registerOverlay("powerMenu", powerMenuLoader, false);
         MatusOverlays.registerOverlay("hub", hubLoader, false);
         if (MatusNotificationService.popups.length > 0)
-            notificationsLoader.active = true;
+            notificationsLoader.activeAsync = true;
     }
 
     // Fill the parent so descendants using anchors.fill propagate the screen-sized geometry.
@@ -44,13 +44,12 @@ Item {
     anchors.fill: parent
 
     // Notification toasts: instantiated on demand when popups exist and unloaded when all toasts dismiss
-    Loader {
+    LazyLoader {
         id: notificationsLoader
 
-        active: false
-        asynchronous: true
+        activeAsync: false
 
-        sourceComponent: Notifications {
+        Notifications {
             bar: root.bar
             onCloseFinished: notificationsLoader.active = false
         }
@@ -170,27 +169,23 @@ Item {
         }
     }
 
-    Loader {
+    LazyLoader {
         id: powerMenuLoader
 
         active: false
-        asynchronous: true
-        onLoaded: MatusOverlays.notifyLoaded("powerMenu")
 
-        sourceComponent: PowerMenu {
+        PowerMenu {
             bar: root.bar
             onCloseFinished: powerMenuLoader.active = false
         }
     }
 
-    Loader {
+    LazyLoader {
         id: hubLoader
 
         active: false
-        asynchronous: true
-        onLoaded: MatusOverlays.notifyLoaded("hub")
 
-        sourceComponent: Hub {
+        Hub {
             onCloseFinished: hubLoader.active = false
         }
     }
@@ -262,7 +257,7 @@ Item {
 
     Connections {
         function onPopupAdded() {
-            notificationsLoader.active = true;
+            notificationsLoader.activeAsync = true;
         }
 
         target: MatusNotificationService

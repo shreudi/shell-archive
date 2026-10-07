@@ -218,12 +218,12 @@ Item {
     // Destroy-on-close: the preview window exists only while a capture is
     // shown or animating out (the thumbnail emits closeFinished when its hide
     // animation completes).
-    Loader {
+    LazyLoader {
         id: thumbnailLoader
 
         active: false
 
-        sourceComponent: SnipThumbnail {
+        SnipThumbnail {
             previewOpen: root.previewOpen
             snipEpoch: root.snipEpoch
             snipWidth: root.snipWidth
