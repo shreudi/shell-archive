@@ -17,6 +17,8 @@ QtObject {
         if (wanted === held)
             return;
         held = wanted;
+        if (!service)
+            return;
         if (wanted)
             modules ? service.retain(modules) : service.retain();
         else

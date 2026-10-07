@@ -45,6 +45,11 @@ BarPopout {
         MatusOverlays.systemTrayPopup = root;
     }
 
+    Component.onDestruction: {
+        if (MatusOverlays.systemTrayPopup === root)
+            MatusOverlays.systemTrayPopup = null;
+    }
+
     SystemTrayItemMenu {
         id: menuContent
 

@@ -82,6 +82,7 @@ Item {
 
         sourceComponent: PowerProfile {
             bar: root.bar
+            onCloseFinished: powerProfileLoader.active = false
         }
     }
 
@@ -95,6 +96,7 @@ Item {
 
         sourceComponent: MediaPlayer {
             bar: root.bar
+            onCloseFinished: mediaPlayerLoader.active = false
         }
     }
 
@@ -108,6 +110,7 @@ Item {
 
         sourceComponent: Dashboard {
             bar: root.bar
+            onCloseFinished: dashboardLoader.active = false
         }
     }
 
