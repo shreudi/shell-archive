@@ -34,6 +34,8 @@ Item {
         MatusOverlays.registerOverlay("systemTray", systemTrayLoader, false);
         MatusOverlays.registerOverlay("powerMenu", powerMenuLoader, false);
         MatusOverlays.registerOverlay("hub", hubLoader, false);
+        if (MatusNotificationService.popups.length > 0)
+            notificationsLoader.active = true;
     }
 
     // Fill the parent so descendants using anchors.fill propagate the screen-sized geometry.
@@ -41,15 +43,16 @@ Item {
     // clicks outside an open popup are swallowed by the shell surface instead of triggering closeRequested.
     anchors.fill: parent
 
-    // Notification toasts, instantiated on demand when popups exist; unloaded when empty
+    // Notification toasts: instantiated on demand when popups exist and unloaded when all toasts dismiss
     Loader {
         id: notificationsLoader
 
-        active: MatusNotificationService.popups.length > 0 || (notificationsLoader.item && notificationsLoader.item.hasPopups)
+        active: false
         asynchronous: true
 
         sourceComponent: Notifications {
             bar: root.bar
+            onCloseFinished: notificationsLoader.active = false
         }
     }
 
@@ -252,5 +255,13 @@ Item {
         }
 
         target: MatusOverlays
+    }
+
+    Connections {
+        function onPopupAdded() {
+            notificationsLoader.active = true;
+        }
+
+        target: MatusNotificationService
     }
 }
