@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.Core
+import qs.Services
 import qs.Modules.Hub
 import qs.Modules.Bar.Modal
 import qs.Modules.Bar.Popout.ActiveWindow
@@ -40,13 +41,14 @@ Item {
     // clicks outside an open popup are swallowed by the shell surface instead of triggering closeRequested.
     anchors.fill: parent
 
-    // Notification preloaded to catch incoming events on boot.
-    LazyLoader {
-        loading: true
+    // Notification toasts, instantiated on demand when popups exist; unloaded when empty
+    Loader {
+        id: notificationsLoader
 
-        Notifications {
-            id: notifications
+        active: MatusNotificationService.popups.length > 0 || (notificationsLoader.item && notificationsLoader.item.hasPopups)
+        asynchronous: true
 
+        sourceComponent: Notifications {
             bar: root.bar
         }
     }

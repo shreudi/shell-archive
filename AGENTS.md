@@ -299,7 +299,7 @@ Curve signatures and duration tiers: `.agents/docs/ui/motion-and-shapes.md` and 
 - **Async Pending Dispatch:** Cold asynchronous loaders receive toggle requests through `MatusOverlays.requestOverlay(key, method, args)`. If unloaded, the loader activates and queues the method/args until `onLoaded` fires `MatusOverlays.notifyLoaded(key)`. Subsequent toggles on warm panels dispatch synchronously with 0ms delay.
 - **Warm Overlays:** Frequently-toggled panels (ControlCenter, MediaPlayer, Dashboard, PowerProfile) are registered as `warm: true` — retained in RAM after closing for instant re-opening. They are automatically evicted by a shared 5-minute idle eviction timer in `MatusOverlays` and flushed immediately on macro transitions (system sleep, session lock, screen-off, or status bar position changes).
 - **Destroy-on-Close Overlays:** Rarely-accessed surfaces (Settings Hub, SystemMonitor, ActiveWindow, SystemTray, PowerMenu, Polkit, AreaPicker tools) reset `active = false` on `closeFinished` or hide to minimize steady-state memory footprint.
-- **Notification Toasts:** Preloaded asynchronously at boot using Quickshell `LazyLoader { loading: true }` to capture initial notifications.
+- **Notification Toasts:** Instantiated on-demand via native `Loader` when active popups exist (`MatusNotificationService.popups.length > 0`); automatically unloaded when empty to free memory.
 - **Detail Viewports:** `MatusDetailHost` manages expandable sub-views (CC row details) using a native `Loader` with local warmth and a 5-minute inactivity flush timer.
 
 ### Service startup & refcounting
@@ -309,7 +309,7 @@ Services are `pragma Singleton` and only instantiated when first referenced. Ser
 - **Daemon**: `MatusDaemonService` connects to the Go daemon Unix socket and dispatches broadcast metrics/events.
 - **Audio**: referenced by `Osd.qml` (always loaded — a `Connections { target: ... }` binding; JS-only references do NOT instantiate singletons).
 - **Weather, Resources**: referenced by bar widgets (always loaded).
-- **Network, Bluetooth, Mpris, Battery, PowerProfile, Idle, Display, Face, System, Gpu, Wallpaper**: anchored by `MatusStartService.qml` (Display's ddcutil detection chain and Face/System reads eagerly hide first-open stalls; Gpu and Network/Bluetooth maintain device state).
+- **Network, Bluetooth, Mpris, Battery, PowerProfile, Idle, Display, Face, System, Gpu, Wallpaper, Notification**: anchored by `MatusStartService.qml` (Display's ddcutil detection chain and Face/System reads eagerly hide first-open stalls; Gpu and Network/Bluetooth maintain device state; Notification runs the DBus server).
 - **Refcount-gated Services**: Non-anchored services (such as `MatusNightLightService`) implement `retain()`/`release()` and track `retainedCount`. Consumers declare a `MatusServiceRef { service: ... }` (qs.Core) to hold the service active only while visible or needed.
 - **Alarm, Timer, Stopwatch, Pomodoro**: anchored by `MatusStartService.qml` — they must run with their Dashboard popout closed: alarms fire at boot without the clock view ever being opened, and running timers/stopwatch/pomodoro keep counting while closed (tabs rehydrate from service bindings on reopen). `MatusNetworkUsageService` is dormant and NOT anchored.
 

@@ -117,7 +117,7 @@ Popouts follow explicit lifecycle tiers managed by the centralized `MatusOverlay
 
 | Lifecycle Tier | Popout Panels | Loader Strategy | Memory Behavior |
 | :--- | :--- | :--- | :--- |
-| **Boot-Preloaded** | Notification Toasts | `LazyLoader { loading: true }` | Preloaded during idle startup frames to catch boot toasts. |
+| **On-Demand Popups** | Notification Toasts | `Loader { active: popups.length > 0 }` | Instantiated dynamically when incoming notifications arrive; automatically unloaded when all toasts dismiss. |
 | **Warm Retained** | Control Center, Dashboard, Media Player, Power Profile | `Loader { asynchronous: true }` (`warm: true`) | Instantiated on first toggle, kept warm in RAM for 0ms subsequent opens. Automatically evicted on 5-minute idle inactivity or flushed on system sleep/lock/screen-off via `MatusOverlays.flushWarmOverlays()`. |
 | **Cold Destroyed** | Notification Panel, System Monitor, Active Window, System Tray Menu | `Loader { asynchronous: true }` (`warm: false`) | Instantiated on demand; reset `active = false` on `closeFinished` to free memory. |
 

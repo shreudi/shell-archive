@@ -49,7 +49,7 @@ In QML, `pragma Singleton` objects are only instantiated when first referenced. 
 1. **Core Gateway:** `MatusDaemonService` (maintains `$XDG_RUNTIME_DIR/matus.sock` socket connection).
 2. **Connectivity:** `MatusNetworkService`, `MatusBluetoothService`.
 3. **Hardware & Power:** `MatusBatteryService`, `MatusPowerProfileService`, `MatusIdleService`, `MatusDisplayService`, `MatusGpuService`.
-4. **Media & System:** `MatusMprisService`, `MatusFaceService`, `MatusSystemService`, `MatusWallpaperService`, `MatusMatugenService`.
+4. **Media & System:** `MatusMprisService`, `MatusFaceService`, `MatusSystemService`, `MatusWallpaperService`, `MatusMatugenService`, `MatusNotificationService`.
 5. **Productivity Timers:** `MatusAlarmService`, `MatusTimerService`, `MatusStopwatchService`, `MatusPomodoroService` (ensures alarms, timers, and stopwatches continue ticking while Dashboard popout is closed).
 
 Non-anchored services (such as `MatusNightLightService`) are consumer-gated via `MatusServiceRef` (`qs.Core`).
