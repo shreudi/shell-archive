@@ -226,7 +226,7 @@ Item {
     readonly property bool dockConnected: MatusConfig.bar.mode === "connected" && MatusConfig.dock.mode === "connected"
     readonly property int dockDotStripBase: dockConnected ? Math.round(MatusConfig.bar.connectedFrameThickness / 4 + 1) : 0
     // Grows past the 58px base so large icons never clip
-    readonly property int dockBaseHeight: Math.max(58, MatusConfig.dock.iconSize + 22)
+    readonly property int dockBaseHeight: Math.max(58, MatusConfig.dock.iconSize + 26)
     readonly property int dockHeight: Math.round((dockConnected ? dockBaseHeight - MatusConfig.bar.connectedFrameThickness + dockDotStripBase : dockBaseHeight) * paddingMultiplier)
     readonly property int dockPanelWidth: Math.round(520 * paddingMultiplier)
     readonly property int dockMinWidth: Math.round(160 * paddingMultiplier)
