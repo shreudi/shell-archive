@@ -22,8 +22,20 @@ Column {
             "value": "card"
         }
     ]
+    readonly property var cardBackdropModel: [
+        {
+            "text": "Glass",
+            "value": "glass"
+        },
+        {
+            "text": "Material",
+            "value": "material"
+        }
+    ]
     readonly property bool cardMode: MatusConfig.backgroundWidgets.weather.enabled && MatusConfig.backgroundWidgets.weather.style === "card"
     readonly property bool pillMode: MatusConfig.backgroundWidgets.weather.enabled && MatusConfig.backgroundWidgets.weather.style === "pill"
+    readonly property bool cardGlassMode: root.cardMode && MatusConfig.backgroundWidgets.weather.card.backdropMode === "glass"
+    readonly property bool cardMaterialMode: root.cardMode && MatusConfig.backgroundWidgets.weather.card.backdropMode === "material"
     readonly property bool showExpandedToggle: root.cardMode && MatusConfig.backgroundWidgets.weather.card.sizeMode === "1x3"
 
     // --- Index helpers ---
@@ -82,8 +94,30 @@ Column {
         ]
     }
 
-    ColorPaletteGrid {
+    MatusConnectedRow {
         visible: root.cardMode
+        first: false
+        last: root.cardGlassMode && !root.showExpandedToggle
+        interactive: false
+        iconName: "blur_on"
+        title: "Card backdrop"
+        subtitle: "Ambient glass reflection or solid Material surface"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.cardBackdropModel
+                currentIndex: MatusConfig.backgroundWidgets.weather.card.backdropMode === "material" ? 1 : 0
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.weather.card.backdropMode = root.cardBackdropModel[index].value;
+                    MatusLogger.log("Set", "Weather card backdrop: " + root.cardBackdropModel[index].value);
+                }
+            }
+        ]
+    }
+
+    ColorPaletteGrid {
+        visible: root.cardMaterialMode
         iconName: "palette"
         title: "Card background"
         subtitle: "Matugen role for the card surface"
@@ -96,7 +130,7 @@ Column {
     }
 
     ColorPaletteGrid {
-        visible: root.cardMode
+        visible: root.cardMaterialMode
         last: !root.showExpandedToggle
         iconName: "palette"
         title: "Card accent"

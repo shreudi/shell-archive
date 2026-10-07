@@ -465,6 +465,7 @@ Item {
                         property real y: 0
                         property string sizeMode: "1x3"
                         property bool expanded: false
+                        property string backdropMode: "glass"
                         property string backgroundColor: "primaryContainer"
                         property string accentColor: "primary"
                     }
