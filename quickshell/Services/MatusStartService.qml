@@ -25,4 +25,5 @@ QtObject {
     readonly property var alarm: MatusAlarmService
     readonly property var session: MatusSessionService
     readonly property var lock: MatusLockService
+    readonly property var notification: MatusNotificationService
 }

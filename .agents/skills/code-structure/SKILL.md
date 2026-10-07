@@ -57,6 +57,8 @@ New UI element needed?
 
 Services are `pragma Singleton` and only construct on first reference. Services that must run in the background (even with panels closed or destroy-on-close) MUST be anchored in `quickshell/Services/MatusStartService.qml`:
 - Core Daemon Gateway: `MatusDaemonService`
-- Connectivity & Power: `MatusNetworkService`, `MatusBluetoothService`, `MatusBatteryService`, `MatusPowerProfileService`, `MatusIdleService`, `MatusDisplayService`, `MatusNightLightService`, `MatusGpuService`
-- Media & System: `MatusMprisService`, `MatusFaceService`, `MatusSystemService`, `MatusWallpaperService`, `MatusMatugenService`
+- Connectivity & Power: `MatusNetworkService`, `MatusBluetoothService`, `MatusBatteryService`, `MatusPowerProfileService`, `MatusIdleService`, `MatusDisplayService`, `MatusGpuService`
+- Media & System: `MatusMprisService`, `MatusFaceService`, `MatusSystemService`, `MatusWallpaperService`, `MatusMatugenService`, `MatusNotificationService`
 - Productivity Timers: `MatusAlarmService`, `MatusTimerService`, `MatusStopwatchService`, `MatusPomodoroService`
+
+Non-anchored services (such as `MatusNightLightService`) are consumer-gated via `MatusServiceRef` (`qs.Core`).

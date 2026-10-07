@@ -3,7 +3,6 @@ import Quickshell.Hyprland
 import qs.Core
 import qs.Services
 import qs.Components.Animations
-import qs.Components.Overlays
 import qs.Modules.Drawers.Dock
 import qs.Modules.Drawers.Launcher
 
@@ -88,7 +87,7 @@ Item {
         // would steal keystrokes from the auth input.
         if (MatusPolkitService.isActive)
             return;
-        launcherLoader.toggle();
+        MatusOverlays.requestOverlay("launcher");
     }
 
     function closeLauncher() {
@@ -98,7 +97,9 @@ Item {
 
     // To toggle a launcher command view
     function toggleCommand(name) {
-        launcherLoader.toggleAs("toggleCommand", [name]);
+        if (MatusPolkitService.isActive)
+            return;
+        MatusOverlays.requestOverlay("launcher", "toggleCommand", [name]);
     }
 
     // --- Event Handlers & Connections ---
@@ -116,6 +117,7 @@ Item {
 
     Component.onCompleted: {
         MatusOverlays.drawersContent = root;
+        MatusOverlays.registerOverlay("launcher", launcherLoader, true);
     }
 
     anchors.fill: parent
@@ -238,16 +240,17 @@ Item {
                 }
             }
 
-            MatusDestroyableLoader {
+            Loader {
                 id: launcherLoader
 
-                retainOnClose: true
+                active: false
                 asynchronous: true
                 anchors.fill: parent
                 opacity: root.launcherActive ? 1 : 0
                 visible: opacity > 0.01
                 focus: true
                 sourceComponent: Launcher {}
+                onLoaded: MatusOverlays.notifyLoaded("launcher")
 
                 Behavior on opacity {
                     MatusAnim {
@@ -339,19 +342,15 @@ Item {
     Connections {
         function onSleepRequested() {
             root.closeLauncher();
-            launcherLoader.flush();
         }
 
         function onLockRequested() {
             root.closeLauncher();
-            launcherLoader.flush();
         }
 
         function onScreenIsOffChanged() {
-            if (MatusIdleService.screenIsOff) {
+            if (MatusIdleService.screenIsOff)
                 root.closeLauncher();
-                launcherLoader.flush();
-            }
         }
 
         target: MatusIdleService

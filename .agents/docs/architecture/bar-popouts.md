@@ -113,16 +113,16 @@ When the status bar is retracted under auto-hide (`bar.effectiveAutoHide && bar.
 
 ## 5. Sub-Panel Lifecycle & Memory Tiers
 
-Popouts follow explicit lifecycle tiers to balance instantaneous interaction against memory usage:
+Popouts follow explicit lifecycle tiers managed by the centralized `MatusOverlays` lifecycle registry:
 
 | Lifecycle Tier | Popout Panels | Loader Strategy | Memory Behavior |
 | :--- | :--- | :--- | :--- |
-| **Boot-Preloaded** | Notification Toasts | `LazyLoader { loading: true }` | Preloaded during idle startup frames to catch boot toasts. |
-| **Warm Retained** | Control Center, Dashboard, Notifications Panel, Media Player, Power Profile | `MatusDestroyableLoader { retainOnClose: true, asynchronous: true }` | Instantiated on first toggle, kept warm in RAM for 0ms subsequent opens. Flushed on system sleep/screen-off via `ShellOverlays.flushWarmLoaders()`. |
-| **Cold Destroyed** | System Monitor Popout, Active Window Popout, System Tray Menu | `MatusDestroyableLoader { retainOnClose: false }` | Instantiated on demand; destroyed immediately on close to free memory. |
+| **On-Demand Popups** | Notification Toasts | `Loader { active: popups.length > 0 }` | Instantiated dynamically when incoming notifications arrive; automatically unloaded when all toasts dismiss. |
+| **Warm Retained** | Control Center | `Loader { asynchronous: true }` (`warm: true`) | Instantiated on first toggle, kept warm in RAM for 0ms subsequent opens. Automatically evicted on 5-minute idle inactivity or flushed on system sleep/lock/screen-off via `MatusOverlays.flushWarmOverlays()`. |
+| **Destroy on Close** | Dashboard, Media Player, Power Profile, Notification Panel, System Monitor, Active Window, System Tray Menu | `Loader { asynchronous: true }` (`warm: false`) | Instantiated on demand; reset `active = false` on `closeFinished` to minimize steady-state memory footprint. |
 
 ### Detail Viewport Host (`MatusDetailHost`)
-Expandable detail rows inside popouts (e.g. Network and Bluetooth sub-views in Control Center) wrap their heavy sub-views inside `MatusDetailHost`. The detail sub-view remains warm while the parent popout is open, but automatically flushes its memory when the parent popout closes.
+Expandable detail rows inside popouts (e.g. Network and Bluetooth sub-views in Control Center) wrap their heavy sub-views inside `MatusDetailHost`. The detail sub-view remains warm while the parent popout is open, and automatically flushes its memory after 5 minutes of inactivity or immediately when the hosting panel flushes.
 
 ---
 

@@ -52,6 +52,7 @@ Rectangle {
         delegate: root.delegate
         currentIndex: -1
         clip: true
+        reuseItems: true
         spacing: 0
         highlightMoveDuration: MatusMotion.durationShort2
         highlightMoveVelocity: -1

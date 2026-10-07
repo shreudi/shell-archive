@@ -33,17 +33,23 @@ PanelWindow {
     readonly property string anchorPosition: MatusConfig.appearance.notifPosition
     readonly property bool atTop: root.anchorPosition.startsWith("top")
     readonly property bool atLeft: root.anchorPosition.endsWith("left")
+
     // Top-anchored stacks grow downward from the top edge (newest card at top)
     readonly property bool growDown: root.atTop
+
     // True when the bar shares the vertical edge the stack is anchored to
     readonly property bool barOnSameSide: bar ? (bar.isBottom !== root.atTop) : false
+
     // Base clearance from the anchored vertical edge: frame inset only; plus corner-radius rounding
     // (bar clearance is applied dynamically via barClearance so popups move with bar auto-hide)
     readonly property real baseVerticalMargin: Theming.barPadding + ((bar && bar.frameInset > 0 && !bar.fullscreen) ? bar.frameInset : 0) + (MatusConfig.appearance.screenCornerRadius > 0 ? Math.round(MatusConfig.appearance.screenCornerRadius / 2) : 0)
+
     // Dynamic bar clearance when the bar shares the same vertical edge, smoothly tracking bar revealProgress
     readonly property real barClearance: (bar && !bar.fullscreen && root.barOnSameSide) ? ((bar.contentHeight + (root.atTop ? bar.topPad : bar.bottomPad) + (bar.mergedWithFrame ? 0 : bar.frameInset)) * (bar.revealProgress !== undefined ? bar.revealProgress : 1)) : 0
+
     // Clearance from the anchored horizontal edge (the bar is centered, so both sides use the same formula)
     readonly property real sideMargin: Theming.barPadding + ((bar && bar.frameInset > 0 && !bar.fullscreen) ? bar.frameInset : 0) + (MatusConfig.appearance.screenCornerRadius > 0 ? Math.round(MatusConfig.appearance.screenCornerRadius / 2) : 0)
+
     // Card resting x inside the window. Right-anchored windows keep the swipe travel area on
     // their left half with the right margin reduced by the overshoot buffer; left-anchored
     // windows sit flush with the screen edge instead, so the card rests at sideMargin and
@@ -54,8 +60,11 @@ PanelWindow {
     // Removal lands right after the slide-out finishes so the stack reflows
     // immediately instead of holding a dead gap
     readonly property int exitDuration: MatusMotion.durationSlowEffects + 100
+
     readonly property var allPopups: MatusNotificationService.popups || []
+
     property var exitQueue: []
+
     property var prevAll: []
 
     // Combined list of live and smoothly exiting popups, sorted newest-first
@@ -80,15 +89,23 @@ PanelWindow {
     readonly property bool hasPopups: root.visiblePopups.length > 0 || root.allPopups.length > 0
     // Live region spanning the visible deck: top-anchored stacks grow downward from the
     // buffered top edge + bar clearance, bottom-anchored ones upward from the buffered bottom edge - bar clearance
+
     readonly property real stackTopY: root.atTop ? (root.verticalSwipeBuffer + Math.round(root.barClearance)) : Math.max(0, root.height - root.verticalSwipeBuffer - Math.round(root.barClearance) - popupListView.contentHeight)
+
     readonly property real stackBottomY: root.atTop ? (root.verticalSwipeBuffer + Math.round(root.barClearance) + popupListView.contentHeight) : (root.height - root.verticalSwipeBuffer - Math.round(root.barClearance))
+
     property real settledStackTopY: root.stackTopY
 
     // --- Fan & Hover State ---
     readonly property bool interacted: (hoverArea.containsMouse || popupListView.cardsHovered || popupListView.dragActive) && root.hasPopups
+
     readonly property bool expanded: root.interacted || fanHoldTimer.running
+
     property real fanProgress: root.expanded ? 1.0 : 0.0
+
     property bool lastInteractionWasDrag: false // to track interaction was swipe/drag
+
+    signal closeFinished
 
     function isExiting(item) {
         if (!item)
@@ -107,6 +124,11 @@ PanelWindow {
     screen: bar ? bar.screen : null
     implicitWidth: popupWidth + leftSwipeBuffer + rightSwipeBuffer
     implicitHeight: screen ? Math.round(screen.height - root.baseVerticalMargin) : 800
+
+    onHasPopupsChanged: {
+        if (!root.hasPopups)
+            root.closeFinished();
+    }
 
     onAllPopupsChanged: {
         const all = root.allPopups;

@@ -32,9 +32,13 @@ Item {
     // Pre-downsample raw Cava frequencies into a barCount height array once per
     // frame so Repeater delegates perform direct index lookups without looping.
     readonly property var barHeights: {
-        const data = MatusCavaService.cavaData;
         const count = root.barCount;
         const dot = root.dotSize;
+
+        if (!root.visible || root.opacity <= 0.01)
+            return new Array(count).fill(dot);
+
+        const data = MatusCavaService.cavaData;
         const maxH = root.maxBarHeight;
         const dataLen = data.length;
 

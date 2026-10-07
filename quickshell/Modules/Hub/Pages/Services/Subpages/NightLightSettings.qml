@@ -10,6 +10,11 @@ HubPageBase {
     title: "Night Light Settings"
     isSubPage: true
 
+    // Released when the Hub window is destroyed.
+    MatusServiceRef {
+        service: MatusNightLightService
+    }
+
     MatusToggleRow {
         first: true
         last: false

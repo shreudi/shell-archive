@@ -256,6 +256,8 @@ Item {
 
     Component.onDestruction: {
         unregisterPopup();
+        if (MatusOverlays.activeOverlay === root)
+            MatusOverlays.activeOverlay = null;
     }
 
     anchors.fill: parent

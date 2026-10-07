@@ -1,10 +1,9 @@
 import QtQuick
 import qs.Core
 import qs.Components.Animations
-import qs.Components.Overlays
 
 // Warm detail viewport: animates its height open/closed and keeps the detail
-// content instantiated after first open (MatusDestroyableLoader warm-cache) so
+// content instantiated after first open (native Loader warm-cache) so
 // re-expands are instant. Retains detail content across holder panel closes
 // and flushes after 5 minutes of inactivity or when flush() is called.
 Item {
@@ -64,11 +63,10 @@ Item {
         }
     }
 
-    MatusDestroyableLoader {
+    Loader {
         id: detailLoader
 
-        // Binding-driven warm-cache; the toggle/pending pattern stays unused.
-        retainOnClose: true
+        // Binding-driven warm-cache; active is tied to root.warm
         active: root.warm
         width: parent.width
         height: root.effectiveDetailHeight

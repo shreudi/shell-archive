@@ -115,10 +115,11 @@ Filtering large lists (like search queries) on every keystroke blocks the QML th
 
 ---
 
-## 8. Lazy Loading Patterns
+## 8. Lazy Loading & Lifecycle Registry Patterns
 
-*   **Rule (Modal Dialogs):** Use `Loader { active: false }` for confirm popups or settings pages that the user rarely accesses.
-*   **Pattern (Lazy-Init-Then-Persist):** For components that are rarely used but must respond instantly once activated (e.g., the OSD overlay), start with `active: false`, activate on first use, and keep them loaded thereafter. This avoids Wayland surface creation lag on subsequent triggers:
+*   **Rule (Centralized Lifecycle Registry):** Overlay panels (ControlCenter, MediaPlayer, Dashboard, PowerProfile, Hub, SystemMonitor, etc.) use native `Loader` or `LazyLoader` registered with `MatusOverlays.registerOverlay(key, loader, warm)`. Cold toggles route through `MatusOverlays.requestOverlay(key, method, args)` with asynchronous pending dispatch.
+*   **Rule (Modal Dialogs & Cold Overlays):** Use destroy-on-close `Loader`s that reset `active = false` on `closeFinished` (Hub, SystemMonitor, ActiveWindow, SystemTray, PowerMenu, Polkit, AreaPicker).
+*   **Pattern (Lazy-Init-Then-Persist):** For components that are rarely used but must respond instantly once activated without surface recreation latency (e.g., the OSD overlay), start with `active: false`, activate on first use, and keep them loaded thereafter (performance.md §8):
 ```qml
 Loader {
     id: osdLoader
@@ -180,7 +181,7 @@ Continuous rendering at 60 Hz (such as audio visualisers) will overwhelm the sin
 
 *   **Rule (Universal `sourceSize` Bounding):** Never instantiate `Image` without `sourceSize` (or constrained layout bounds). Unbounded `Image` instances decode at native image resolutions into 32-bit RGBA buffers (33+ MB per 4K image). Always constrain with `sourceSize: Qt.size(Math.round(width * Screen.devicePixelRatio), Math.round(height * Screen.devicePixelRatio))` or explicit token sizing.
 *   **Rule (`cache: false` on Transient/Dynamic Images):** For dynamic image URLs (album art, screen snip thumbnails, clipboard images, downloaded wallpapers, user avatar), set `cache: false` to prevent retention in Qt's global texture cache.
-*   **Rule (Selective Warm Loaders & Inactivity Eviction):** Warm loaders (`retainOnClose: true`) must use `inactivityInterval` (default 5 minutes) to automatically flush inactive component trees from heap memory.
+*   **Rule (Selective Warm Loaders & Centralized Inactivity Eviction):** Warm overlays (registered `warm: true` in `MatusOverlays`) are automatically evicted by a shared 5-minute idle eviction timer and flushed on system sleep, lock, or screen-off. Detail viewports (`MatusDetailHost`) maintain local warmth with a 5-minute inactivity timer.
 *   **Rule (Macro-Only `gc()`):** Never call `gc()` in hot rendering or user interaction paths. Only invoke `gc()` on macro lifecycle transitions (screen sleep, session lock, modal hub destruction) after flushing loaders.
 *   **Rule (List Virtualization over Repeater):** Scanned or dynamic dataset views (networks, Bluetooth, history) must use virtualized `ListView` rather than `Repeater` to avoid bulk item tree allocation. For capped scan lists, a service-side bounded slice (e.g. Bluetooth's `.slice(0, 20)` after sorting) is the accepted alternative.
 *   **Rule (Single-Timer Merging):** Merge high-frequency per-item timers (e.g. notification popup countdowns) into a single centralized service timer that only ticks while active items exist.
@@ -189,10 +190,11 @@ Continuous rendering at 60 Hz (such as audio visualisers) will overwhelm the sin
 
 ## 13. High-Frequency Timers & Retain/Release Service Throttling
 
-Popout services running high-frequency animation timers (`MatusStopwatchService` at ~30 FPS / 33ms, `MatusTimerService` at 250ms) must not run unthrottled in the background while popouts are closed:
-*   **Pattern (Headless Retain/Release Reference Counting):** Services expose `retain()` and `release()` methods tracking `retainedCount`. When `retainedCount > 0`, the timer ticks at high frequency for smooth UI animations (33ms / 250ms); when `retainedCount === 0`, the timer steps down to 1000ms (1 Hz) in the background.
+Popout services running high-frequency animation timers (`MatusStopwatchService` at ~30 FPS / 33ms, `MatusTimerService` at 250ms) or background schedule timers (`MatusNightLightService`) must not run unthrottled when no consumers are active:
+*   **Pattern (Declarative `MatusServiceRef` Reference Counting):** Services expose `retain()` and `release()` methods tracking `retainedCount`. Consumers declare `MatusServiceRef { service: TargetService }` (`qs.Core`), which automatically retains on completed and releases on destruction with built-in idempotency guards.
+*   **Behavior on Release:** High-frequency timers step down to 1000ms (1 Hz) or pause completely when `retainedCount === 0`.
 *   **Rule (Wall-Clock Anchoring):** Never accumulate time via periodic delta increments (`elapsed += interval`). Anchor all time calculations to immutable start/target wall-clock timestamps (`Date.now()`). This guarantees mathematical precision across timer rate switches, suspend/resume, and frame drops.
-*   **Rule (Idempotent UI Guards):** UI tabs invoking service `retain()` / `release()` must use an idempotent local boolean guard (`property bool retained: false`) across `onIsOpenChanged`, `Component.onCompleted`, and `Component.onDestruction` to prevent reference count leaks.
+*   **Rule (Idempotent UI Guards):** UI components directly invoking service `retain()` / `release()` must use `MatusServiceRef` or an idempotent local boolean guard (`property bool held: false`) across `isOpen`, `Component.onCompleted`, and `Component.onDestruction` to prevent reference count leaks (gotcha §24).
 
 ---
 

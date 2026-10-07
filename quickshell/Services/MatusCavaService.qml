@@ -34,8 +34,9 @@ Item {
     }
 
     function release() {
-        if (root.retainedCount > 0)
-            root.retainedCount--;
+        if (root.retainedCount <= 0)
+            return;
+        root.retainedCount--;
         if (root.enabled)
             MatusDaemonService.send("cava_release");
     }

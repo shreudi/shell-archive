@@ -41,7 +41,7 @@ The **Settings Hub** is Matushell's desktop configuration center. Unlike panels 
 | **Window Class / Title** | `matushell:hub` | Matched by Hyprland window rules in `dots/hypr/shell/matus.lua`. |
 | **Default Dimensions** | `1190 x 740` px (min: `960 x 640` px) | Room for two-column sidebar + content card layouts. |
 | **Floating Mode Tracking** | Hyprland `changefloatingmode` | Captures window address via `openwindow` event to synchronize the float/tile toggle button. |
-| **Lifecycle** | `MatusDestroyableLoader` | Instantiated lazily on first open, destroyed after closing to free memory. |
+| **Lifecycle** | Destroy-on-close `Loader` | Instantiated lazily on first open, destroyed (`active = false`) on `closeFinished` to free memory. |
 
 ---
 

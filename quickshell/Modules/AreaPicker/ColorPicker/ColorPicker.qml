@@ -41,6 +41,7 @@ Item {
         closeFadeTimer.stop();
         root.closing = false;
         root.pickerOpen = false;
+        root.initialized = false;
     }
 
     function confirmPick(screenItem, monitorName, pixelX, pixelY) {
@@ -63,6 +64,7 @@ Item {
         onTriggered: {
             root.closing = false;
             root.pickerOpen = false;
+            root.initialized = false;
         }
     }
 
