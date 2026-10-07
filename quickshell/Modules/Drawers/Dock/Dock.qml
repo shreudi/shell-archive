@@ -112,7 +112,7 @@ Item {
         id: dockRow
 
         anchors.centerIn: parent
-        spacing: Theming.spacingMd
+        spacing: Theming.dockIconSpacing
 
         MatusIconButton {
             id: pinButton

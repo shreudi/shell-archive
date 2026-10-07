@@ -222,6 +222,7 @@ Item {
     // --- Public API: Dock Dimension Tokens (scaled) ---
 
     readonly property int dockIconSize: Math.round(MatusConfig.dock.iconSize * paddingMultiplier)
+    readonly property int dockIconSpacing: Math.round(MatusConfig.dock.iconSpacing * spacingMultiplier)
     // Dock dot strip/overhang only applies when the dock and bar is connected, which renders the frame strip
     readonly property bool dockConnected: MatusConfig.bar.mode === "connected" && MatusConfig.dock.mode === "connected"
     readonly property int dockDotStripBase: dockConnected ? Math.round(MatusConfig.bar.connectedFrameThickness / 4 + 1) : 0

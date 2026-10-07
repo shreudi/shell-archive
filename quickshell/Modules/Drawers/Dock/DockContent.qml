@@ -106,11 +106,13 @@ Button {
                 asynchronous: true
                 layer.enabled: MatusConfig.dock.iconStyle !== 0
                 layer.effect: MultiEffect {
-                    colorization: 0.9
+                    // All four parameters are Hub-adjustable (percent config
+                    // values / 100); style presets seed them on switch.
+                    colorization: MatusConfig.dock.iconTint / 100
                     colorizationColor: Theming.primary
-                    saturation: MatusConfig.dock.iconStyle === 2 ? -1.0 : 0
-                    contrast: MatusConfig.dock.iconStyle === 2 ? 0.25 : 0.0
-                    brightness: MatusConfig.dock.iconStyle === 2 ? -0.25 : 0.25
+                    saturation: MatusConfig.dock.iconSaturation / 100
+                    contrast: MatusConfig.dock.iconContrast / 100
+                    brightness: MatusConfig.dock.iconBrightness / 100
                 }
             }
 
