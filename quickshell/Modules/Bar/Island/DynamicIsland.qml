@@ -18,6 +18,9 @@ Item {
     // --- Public API ---
     property var bar: null
     property bool expanded: false
+    readonly property bool isOpen: isExpanded
+    readonly property bool fixedMiddlePan: true
+    readonly property real parallaxPanX: bar ? bar.width / 2 : width / 2
 
     // --- Local State ---
     property bool popupRegistered: false

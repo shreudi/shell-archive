@@ -47,6 +47,11 @@ Singleton {
                 Component {
                     BackgroundWidgetsSettings {}
                 }
+
+                // id: 5
+                Component {
+                    WallpaperSettings {}
+                }
             }
         },
         // 1 — Status Bar
