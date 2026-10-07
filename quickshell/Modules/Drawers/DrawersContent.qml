@@ -3,7 +3,6 @@ import Quickshell.Hyprland
 import qs.Core
 import qs.Services
 import qs.Components.Animations
-import qs.Components.Overlays
 import qs.Modules.Drawers.Dock
 import qs.Modules.Drawers.Launcher
 
@@ -81,6 +80,8 @@ Item {
 
     // --- Local State ---
     readonly property bool dockHovered: bottomEdgeZone.hovered || contentHoverZone.hovered || topBufferZone.hovered || dockPreview.hovered
+    property string pendingLauncherMethod: ""
+    property var pendingLauncherArgs: null
 
     // --- Functions ---
     function toggleLauncher() {
@@ -88,7 +89,13 @@ Item {
         // would steal keystrokes from the auth input.
         if (MatusPolkitService.isActive)
             return;
-        launcherLoader.toggle();
+        if (!launcherLoader.active) {
+            pendingLauncherMethod = "toggle";
+            pendingLauncherArgs = null;
+            launcherLoader.active = true;
+        } else if (launcherLoader.item) {
+            launcherLoader.item.toggle();
+        }
     }
 
     function closeLauncher() {
@@ -98,7 +105,13 @@ Item {
 
     // To toggle a launcher command view
     function toggleCommand(name) {
-        launcherLoader.toggleAs("toggleCommand", [name]);
+        if (!launcherLoader.active) {
+            pendingLauncherMethod = "toggleCommand";
+            pendingLauncherArgs = [name];
+            launcherLoader.active = true;
+        } else if (launcherLoader.item) {
+            launcherLoader.item.toggleCommand(name);
+        }
     }
 
     // --- Event Handlers & Connections ---
@@ -238,16 +251,31 @@ Item {
                 }
             }
 
-            MatusDestroyableLoader {
+            Loader {
                 id: launcherLoader
 
-                retainOnClose: true
+                active: false
                 asynchronous: true
                 anchors.fill: parent
                 opacity: root.launcherActive ? 1 : 0
                 visible: opacity > 0.01
                 focus: true
                 sourceComponent: Launcher {}
+
+                onLoaded: {
+                    if (root.pendingLauncherMethod !== "") {
+                        Qt.callLater(() => {
+                            if (launcherLoader.item) {
+                                if (root.pendingLauncherMethod === "toggleCommand" && root.pendingLauncherArgs)
+                                    launcherLoader.item.toggleCommand(root.pendingLauncherArgs[0]);
+                                else
+                                    launcherLoader.item.toggle();
+                            }
+                            root.pendingLauncherMethod = "";
+                            root.pendingLauncherArgs = null;
+                        });
+                    }
+                }
 
                 Behavior on opacity {
                     MatusAnim {
@@ -339,18 +367,21 @@ Item {
     Connections {
         function onSleepRequested() {
             root.closeLauncher();
-            launcherLoader.flush();
+            if (!root.launcherActive)
+                launcherLoader.active = false;
         }
 
         function onLockRequested() {
             root.closeLauncher();
-            launcherLoader.flush();
+            if (!root.launcherActive)
+                launcherLoader.active = false;
         }
 
         function onScreenIsOffChanged() {
             if (MatusIdleService.screenIsOff) {
                 root.closeLauncher();
-                launcherLoader.flush();
+                if (!root.launcherActive)
+                    launcherLoader.active = false;
             }
         }
 

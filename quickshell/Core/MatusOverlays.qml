@@ -105,7 +105,9 @@ Singleton {
         entries[key] = {
             "loader": loader,
             "warm": warm,
-            "interval": interval > 0 ? interval : evictionInterval
+            "interval": interval > 0 ? interval : evictionInterval,
+            "pendingMethod": "",
+            "pendingArgs": null
         };
         registry = entries;
         if (warm)
@@ -132,34 +134,57 @@ Singleton {
 
     function flushOverlay(key) {
         const entry = registry[key];
-        if (entry)
-            entry.loader.flush();
+        if (entry && entry.loader) {
+            if (entry.loader.active && (!entry.loader.item || !entry.loader.item.isOpen))
+                entry.loader.active = false;
+        }
     }
 
     function flushWarmOverlays() {
         for (const key in registry)
             if (registry[key].warm)
-                registry[key].loader.flush();
+                flushOverlay(key);
     }
 
     // Registry dispatch for toggle sites: touches the freshness stamp, then
-    // toggles via the loader (methodName/args forwarded to toggleAs deep-link).
+    // toggles via the loader (methodName/args forwarded to deep-link).
     function requestOverlay(key, methodName, args) {
         const entry = registry[key];
-        if (!entry)
+        if (!entry || !entry.loader)
             return;
         touchOverlay(key);
-        if (methodName)
-            entry.loader.toggleAs(methodName, args);
-        else
-            entry.loader.toggle();
+        if (entry.loader.item) {
+            const method = methodName || "toggle";
+            if (typeof entry.loader.item[method] === "function")
+                entry.loader.item[method].apply(null, args || []);
+        } else {
+            entry.pendingMethod = methodName || "toggle";
+            entry.pendingArgs = args || null;
+            entry.loader.active = true;
+        }
+    }
+
+    function notifyLoaded(key) {
+        const entry = registry[key];
+        if (!entry || !entry.loader || !entry.loader.item)
+            return;
+        if (entry.pendingMethod !== "") {
+            const method = entry.pendingMethod;
+            const args = entry.pendingArgs;
+            entry.pendingMethod = "";
+            entry.pendingArgs = null;
+            Qt.callLater(() => {
+                if (entry.loader && entry.loader.item && typeof entry.loader.item[method] === "function")
+                    entry.loader.item[method].apply(null, args || []);
+            });
+        }
     }
 
     function evictStaleOverlays() {
         const now = Date.now();
         for (const key in registry) {
             const entry = registry[key];
-            if (!entry.warm)
+            if (!entry.warm || !entry.loader || !entry.loader.active)
                 continue;
             const item = entry.loader.item;
             if (item && item.isOpen) {

@@ -2,7 +2,7 @@ import QtQuick
 import qs.Core
 
 // Launcher panel: hosts LauncherContent and exposes the open/close/toggle
-// entry points consumed by the drawers host and MatusDestroyableLoader.toggleAs().
+// entry points consumed by the drawers host.
 Item {
     id: root
 

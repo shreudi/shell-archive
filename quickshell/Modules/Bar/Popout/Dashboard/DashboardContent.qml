@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Animations
-import qs.Components.Overlays
 import qs.Modules.Bar.Popout.Dashboard.Clock
 import qs.Modules.Bar.Popout.Dashboard.Home
 import qs.Modules.Bar.Popout.Dashboard.Music
@@ -13,11 +12,10 @@ import qs.Modules.Bar.Popout.Dashboard.Weather
 
 // Dashboard content shell: navigation rail on the left, active view to its
 // right. Home stays warm as direct content; the remaining views lazy-load
-// behind warm MatusDestroyableLoaders on first visit. closeSession returns to
-// Home; cold views evict via each loader's inactivity timer, and sleep/lock/
-// screen-off flush the whole popout loader (ShellOverlays), which destroys the
-// inner views transitively. The active view's footprint sizes this shell,
-// so the popout dynamically resizes around view switches.
+// behind native Loaders on first visit. closeSession returns to Home;
+// sleep/lock/screen-off flush the whole popout loader (ShellOverlays), which
+// destroys the inner views transitively. The active view's footprint sizes
+// this shell, so the popout dynamically resizes around view switches.
 RowLayout {
     id: root
 
@@ -101,10 +99,10 @@ RowLayout {
             }
         }
 
-        MatusDestroyableLoader {
+        Loader {
             id: weatherLoader
 
-            retainOnClose: true
+            active: false
             width: item ? item.implicitWidth : 0
             height: item ? item.implicitHeight : 0
             opacity: root.activeIndex === 1 ? 1 : 0
@@ -119,10 +117,10 @@ RowLayout {
             }
         }
 
-        MatusDestroyableLoader {
+        Loader {
             id: musicLoader
 
-            retainOnClose: true
+            active: false
             width: item ? item.implicitWidth : 0
             height: item ? item.implicitHeight : 0
             opacity: root.activeIndex === 2 ? 1 : 0
@@ -138,10 +136,10 @@ RowLayout {
             }
         }
 
-        MatusDestroyableLoader {
+        Loader {
             id: clockLoader
 
-            retainOnClose: true
+            active: false
             width: item ? item.implicitWidth : 0
             height: item ? item.implicitHeight : 0
             opacity: root.activeIndex === 3 ? 1 : 0
@@ -157,10 +155,10 @@ RowLayout {
             }
         }
 
-        MatusDestroyableLoader {
+        Loader {
             id: notesLoader
 
-            retainOnClose: true
+            active: false
             width: item ? item.implicitWidth : 0
             height: item ? item.implicitHeight : 0
             opacity: root.activeIndex === 4 ? 1 : 0

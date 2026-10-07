@@ -102,6 +102,20 @@ and the wrapper-death warmth decision for media/dashboard/powerProfile (register
 `warm: false` since Phase 3) is still open: register them warm at Phase 4 or accept
 permanently-warm stock loaders.
 
+## Phase 4 — Native Loader Migration & Wrapper Deletion (executed)
+
+Landed across all 6 host files + deleted `MatusDestroyableLoader.qml`. Changes:
+
+- **Wrapper deleted:** `quickshell/Components/Overlays/MatusDestroyableLoader.qml` completely removed from tree (`rg -l MatusDestroyableLoader quickshell/` is empty).
+- **Registry dispatch (`MatusOverlays`):** `requestOverlay(key, method, args)` handles cold asynchronous loads by capturing `pendingMethod` / `pendingArgs` and setting `active = true`, dispatched via `notifyLoaded(key)` on `onLoaded`. Once warm/instantiated, subsequent requests invoke the target item method immediately with 0ms delay.
+- **Warm overlays (`controlCenter`, `mediaPlayer`, `dashboard`, `powerProfile`):** Registered as `warm: true` in `MatusOverlays`. Kept warm in RAM for instant re-opening; evicted on idle >5m by the shared 60s eviction timer, or immediately on macro transitions (`sleep`, `lock`, `screenIsOff`, `bar.positionChanged`).
+- **Destroy-on-close overlays (`notificationPanel`, `systemMonitor`, `activeWindow`, `systemTray`, `powerMenu`, `hub`):** Plain asynchronous `Loader`s that reset `active = false` on `closeFinished`.
+- **Launcher (`DrawersContent`):** Native `Loader` with asynchronous pending-method dispatch (`toggle` / `toggleCommand`), kept warm while active, flushed on `sleepRequested` / `lockRequested` / `screenIsOff`.
+- **Sub-panel loaders (`DashboardContent`):** 4 tab loaders converted to native `Loader`s, activated on tab selection (`views[index].active = true`), destroyed transitively when Dashboard closes/flushes.
+- **Detail host (`MatusDetailHost`):** Internal loader converted to native `Loader`, driven by `active: root.warm` + 5-min inactivity timer.
+- **OSD (`Osd.qml`):** Converted to native `Loader`, preserving lazy-init-then-persist semantics (performance.md §8).
+- **Polkit & ScreenSnip (`PolkitDialog.qml`, `ScreenSnip.qml`):** Converted to native `Loader`, destroyed on window hide / `closeFinished`.
+
 ## Timer inventory (before → after)
 
 | Service | Before | After |

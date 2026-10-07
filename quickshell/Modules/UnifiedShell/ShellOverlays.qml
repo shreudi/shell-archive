@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.Core
-import qs.Components.Overlays
 import qs.Modules.Hub
 import qs.Modules.Bar.Modal
 import qs.Modules.Bar.Popout.ActiveWindow
@@ -25,10 +24,10 @@ Item {
     // Lifecycle registry
     Component.onCompleted: {
         MatusOverlays.registerOverlay("controlCenter", controlCenterLoader, true);
-        MatusOverlays.registerOverlay("notificationPanel", notificationPanelLoader, false);
         MatusOverlays.registerOverlay("mediaPlayer", mediaPlayerLoader, false);
         MatusOverlays.registerOverlay("dashboard", dashboardLoader, false);
         MatusOverlays.registerOverlay("powerProfile", powerProfileLoader, false);
+        MatusOverlays.registerOverlay("notificationPanel", notificationPanelLoader, false);
         MatusOverlays.registerOverlay("systemMonitor", systemMonitorLoader, false);
         MatusOverlays.registerOverlay("activeWindow", activeWindowLoader, false);
         MatusOverlays.registerOverlay("systemTray", systemTrayLoader, false);
@@ -52,155 +51,150 @@ Item {
         }
     }
 
-    // These retain itself on close in ram, so can be toggled quickly as its often used.
-    MatusDestroyableLoader {
+    Loader {
         id: controlCenterLoader
 
+        active: false
         anchors.fill: parent
-        retainOnClose: true
         asynchronous: true
+        onLoaded: MatusOverlays.notifyLoaded("controlCenter")
 
         sourceComponent: ControlCenter {
             bar: root.bar
-            hubToggleFn: () => hubLoader.toggle()
+            hubToggleFn: () => MatusOverlays.requestOverlay("hub")
             // Destroy-on-close loader, so active tracks the Hub's open state.
             settingsOpen: hubLoader.active
         }
     }
 
-    MatusDestroyableLoader {
-        id: notificationPanelLoader
-
-        anchors.fill: parent
-        asynchronous: true
-
-        sourceComponent: NotificationPanel {
-            bar: root.bar
-        }
-    }
-
-    MatusDestroyableLoader {
+    Loader {
         id: powerProfileLoader
 
+        active: false
         anchors.fill: parent
-        retainOnClose: true
         asynchronous: true
+        onLoaded: MatusOverlays.notifyLoaded("powerProfile")
 
         sourceComponent: PowerProfile {
             bar: root.bar
         }
     }
 
-    MatusDestroyableLoader {
+    Loader {
         id: mediaPlayerLoader
 
+        active: false
         anchors.fill: parent
-        retainOnClose: true
         asynchronous: true
+        onLoaded: MatusOverlays.notifyLoaded("mediaPlayer")
 
         sourceComponent: MediaPlayer {
             bar: root.bar
         }
     }
 
-    MatusDestroyableLoader {
+    Loader {
         id: dashboardLoader
 
+        active: false
         anchors.fill: parent
-        retainOnClose: true
         asynchronous: true
+        onLoaded: MatusOverlays.notifyLoaded("dashboard")
 
         sourceComponent: Dashboard {
             bar: root.bar
         }
     }
 
-    // These destroy on close to save memory, so they are loaded on demand.
-    MatusDestroyableLoader {
-        id: systemMonitorLoader
+    Loader {
+        id: notificationPanelLoader
 
+        active: false
         anchors.fill: parent
         asynchronous: true
+        onLoaded: MatusOverlays.notifyLoaded("notificationPanel")
+
+        sourceComponent: NotificationPanel {
+            bar: root.bar
+            onCloseFinished: notificationPanelLoader.active = false
+        }
+    }
+
+    Loader {
+        id: systemMonitorLoader
+
+        active: false
+        anchors.fill: parent
+        asynchronous: true
+        onLoaded: MatusOverlays.notifyLoaded("systemMonitor")
 
         sourceComponent: SystemMonitor {
             bar: root.bar
+            onCloseFinished: systemMonitorLoader.active = false
         }
     }
 
-    MatusDestroyableLoader {
+    Loader {
         id: activeWindowLoader
 
+        active: false
         anchors.fill: parent
         asynchronous: true
+        onLoaded: MatusOverlays.notifyLoaded("activeWindow")
 
         sourceComponent: ActiveWindow {
             bar: root.bar
+            onCloseFinished: activeWindowLoader.active = false
         }
     }
 
-    MatusDestroyableLoader {
+    Loader {
         id: systemTrayLoader
 
-        // Store args so they can be forwarded once the component finishes loading.
-        property var pendingWidget: null
-        property var pendingData: null
-
-        function toggleWithArgs(widget, data) {
-            if (!active) {
-                pendingWidget = widget;
-                pendingData = data;
-                active = true;
-            } else if (item) {
-                item.toggle(widget, data);
-            }
-        }
-
-        onLoaded: {
-            if (pendingWidget !== null) {
-                Qt.callLater(() => {
-                    if (item) {
-                        item.toggle(pendingWidget, pendingData);
-                    }
-                    pendingWidget = null;
-                    pendingData = null;
-                });
-            }
-        }
-
+        active: false
         anchors.fill: parent
+        asynchronous: true
+        onLoaded: MatusOverlays.notifyLoaded("systemTray")
 
         sourceComponent: SystemTray.SystemTrayPopup {
             bar: root.bar
+            onCloseFinished: systemTrayLoader.active = false
         }
     }
 
-    MatusDestroyableLoader {
+    Loader {
         id: powerMenuLoader
+
+        active: false
+        asynchronous: true
+        onLoaded: MatusOverlays.notifyLoaded("powerMenu")
 
         sourceComponent: PowerMenu {
             bar: root.bar
+            onCloseFinished: powerMenuLoader.active = false
         }
     }
 
-    MatusDestroyableLoader {
+    Loader {
         id: hubLoader
 
+        active: false
         asynchronous: true
+        onLoaded: MatusOverlays.notifyLoaded("hub")
 
-        sourceComponent: Hub {}
+        sourceComponent: Hub {
+            onCloseFinished: hubLoader.active = false
+        }
     }
 
-    // To toggle overlays — dispatched through the lifecycle registry so every
-    // open touches the eviction freshness stamp (MatusOverlays.requestOverlay).
+    // To toggle overlays
     Connections {
         function onToggleControlCenter() {
             MatusOverlays.requestOverlay("controlCenter");
         }
 
         function onTogglePowerMenu() {
-            // The island bar draws the session grid itself (DynamicIsland);
-            // the centered modal serves non-island bar styles, or island with
-            // the power add-on opted out.
+            // island renders a different one not this modal
             if (root.bar && root.bar.isIsland && MatusConfig.bar.island.power)
                 return;
             MatusOverlays.requestOverlay("powerMenu");
@@ -252,8 +246,7 @@ Item {
         }
 
         function onToggleSystemTray(anchorWidget, trayItemData) {
-            MatusOverlays.touchOverlay("systemTray");
-            systemTrayLoader.toggleWithArgs(anchorWidget, trayItemData);
+            MatusOverlays.requestOverlay("systemTray", "toggle", [anchorWidget, trayItemData]);
         }
 
         target: MatusOverlays

@@ -5,7 +5,6 @@ import Quickshell
 import Quickshell.Hyprland
 import qs.Core
 import qs.Services
-import qs.Components.Overlays
 import qs.Modules.AreaPicker.Common
 
 // Screen snipper host: coordinates the per-screen freeze-frame overlays and
@@ -219,7 +218,7 @@ Item {
     // Destroy-on-close: the preview window exists only while a capture is
     // shown or animating out (the thumbnail emits closeFinished when its hide
     // animation completes).
-    MatusDestroyableLoader {
+    Loader {
         id: thumbnailLoader
 
         active: false
@@ -235,6 +234,7 @@ Item {
             onSaveRequested: root.saveSnip()
             onEditRequested: root.editSnip()
             onDismissRequested: root.dismissPreview()
+            onCloseFinished: thumbnailLoader.active = false
         }
     }
 

@@ -3,16 +3,16 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 import qs.Services
-import qs.Components.Overlays
 
 // Polkit dialog is a floating window
 Item {
     id: root
 
-    // Destroyable loader, destroy on close and load on demand
-    MatusDestroyableLoader {
+    // Destroy on close and load on demand
+    Loader {
         id: polkitLoader
 
+        active: false
         sourceComponent: PolkitDialogContent {}
 
         Connections {

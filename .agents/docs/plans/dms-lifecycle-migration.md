@@ -3,7 +3,7 @@
 <!--
 Agent Navigation Card:
 - Domain: RAM/CPU lifecycle alignment with DankMaterialShell — refcount-gated services + native Quickshell LazyLoader/Loader replacing MatusDestroyableLoader
-- Status: IN PROGRESS — Phase 0 + 1 executed, Phase 2 skipped (no gate targets, evidence below) on branch `revamp/lifecycleImprovement`; live results in `dms-lifecycle-migration-results.md`
+- Status: IN PROGRESS — Phase 0 + 1 + 3 + 4 executed, Phase 2 skipped (no gate targets, evidence below) on branch `revamp/lifecycleImprovement`; live results in `dms-lifecycle-migration-results.md`
 - Primary References: AvengeMedia/DankMaterialShell (opensrc clone, see §3), DankMaterialShell scout reports (2026-10)
 - Related Docs: .agents/docs/constraints/performance.md, .agents/docs/constraints/gotchas.md, .agents/docs/architecture/unified-shell.md, .agents/docs/architecture/system-services.md, .agents/docs/plans/master-plan.md
 - Relevant Skills: code-structure, refactor-readability, code-review, backend-dev (optional Phase 5d), docs-writer (Phase 6)
@@ -435,6 +435,12 @@ keeping each commit bisectable.
 ---
 
 ### Phase 4 — Native loader migration (wrapper deletion)
+
+> **OUTCOME (executed 2026-06): DONE** — all 19 `MatusDestroyableLoader` instances
+> replaced with native `Loader`s across all 6 host files; `MatusDestroyableLoader.qml`
+> deleted; centralized async pending dispatch in `MatusOverlays` landed; warm overlays
+> (`controlCenter`, `mediaPlayer`, `dashboard`, `powerProfile`) registered `warm: true`
+> with shared 5-min eviction + macro flushes. See `dms-lifecycle-migration-results.md`.
 
 **Goal:** Zero `MatusDestroyableLoader` instances; stock `LazyLoader`/`Loader` per §5.4;
 wrapper file deleted.
