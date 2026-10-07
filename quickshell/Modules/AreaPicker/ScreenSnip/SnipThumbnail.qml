@@ -25,19 +25,30 @@ PanelWindow {
 
     // --- Local State ---
     property bool isHiding: false
+
     readonly property bool active: root.previewOpen || root.isHiding
+
     readonly property bool isHovered: cardHoverSink.containsMouse || saveMa.containsMouse || editBtn.hovered || dismissMa.containsMouse
 
     // --- Layout & Geometry ---
     readonly property bool flipRight: MatusConfig.appearance.notifPosition === "bottom-left"
+
     readonly property bool isBarBottom: MatusConfig.bar.position === "bottom"
+
     readonly property int barClearance: isBarBottom ? Math.round(Theming.barHeight + Theming.barPadding + ((MatusConfig.bar.mode === "float" || (MatusConfig.bar.mode === "island" && MatusConfig.bar.islandStyle !== "notch")) ? MatusConfig.bar.floatEdgeMargin : 0)) : 0
+
     readonly property int edgeMargin: Theming.spacingLg + (MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0)
+
     readonly property int bottomMargin: root.edgeMargin + root.barClearance
+
     readonly property int overshootBuffer: 40 * Theming.paddingMultiplier
+
     readonly property int maxPreviewWidth: Math.round(320 * Theming.paddingMultiplier)
+
     readonly property int maxPreviewHeight: Math.round(220 * Theming.paddingMultiplier)
+
     readonly property int cardSpacing: Math.round(8 * Theming.spacingMultiplier)
+
     readonly property int borderWidth: Math.round(2 * Theming.paddingMultiplier)
 
     // Aspect comes from the daemon's snip_done dimensions, NOT the decoded image
@@ -46,18 +57,26 @@ PanelWindow {
     readonly property real previewAspect: (root.snipWidth > 0 && root.snipHeight > 0) ? (root.snipWidth / root.snipHeight) : (16 / 9)
 
     readonly property int previewW: Math.round(Math.min(maxPreviewWidth, maxPreviewHeight * previewAspect))
+
     readonly property int previewH: Math.round(previewW / previewAspect)
 
     readonly property int editBtnSize: Math.round(54 * Theming.paddingMultiplier)
+
     readonly property int toolbarBtnHeight: Math.round(44 * Theming.paddingMultiplier)
+
     readonly property int toolbarPadding: Math.round(6 * Theming.paddingMultiplier)
+
     readonly property int toolbarSpacing: Math.round(8 * Theming.spacingMultiplier)
+
     readonly property int toolbarH: toolbarBtnHeight + toolbarPadding * 2
 
     // --- Signals ---
     signal saveRequested
     signal editRequested
     signal dismissRequested
+
+    // Emitted when the exit animation completes (destroy-on-close).
+    signal closeFinished
 
     // --- Window Settings ---
     visible: root.active
@@ -97,7 +116,10 @@ PanelWindow {
         id: hideTimer
 
         interval: MatusMotion.durationDefaultSpatial + 50
-        onTriggered: root.isHiding = false
+        onTriggered: {
+            root.isHiding = false;
+            root.closeFinished();
+        }
     }
 
     // Auto-dismiss timer (pauses on hover)

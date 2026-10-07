@@ -22,13 +22,10 @@ Item {
 
     required property var bar
 
-    // Lifecycle registry: controlCenter + notificationPanel are the warm
-    // entries (shared idle eviction + macro-flush from MatusOverlays); the
-    // rest register non-warm for uniform dispatch — media/dashboard/power-
-    // profile deliberately rely on their own wrapper inactivity timers.
+    // Lifecycle registry
     Component.onCompleted: {
         MatusOverlays.registerOverlay("controlCenter", controlCenterLoader, true);
-        MatusOverlays.registerOverlay("notificationPanel", notificationPanelLoader, true);
+        MatusOverlays.registerOverlay("notificationPanel", notificationPanelLoader, false);
         MatusOverlays.registerOverlay("mediaPlayer", mediaPlayerLoader, false);
         MatusOverlays.registerOverlay("dashboard", dashboardLoader, false);
         MatusOverlays.registerOverlay("powerProfile", powerProfileLoader, false);
@@ -75,7 +72,6 @@ Item {
         id: notificationPanelLoader
 
         anchors.fill: parent
-        retainOnClose: true
         asynchronous: true
 
         sourceComponent: NotificationPanel {
