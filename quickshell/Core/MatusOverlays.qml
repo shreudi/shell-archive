@@ -102,6 +102,11 @@ Singleton {
 
     function registerOverlay(key, loader, warm, interval) {
         const entries = registry;
+        const wasWarm = entries[key] && entries[key].warm;
+        if (warm && !wasWarm)
+            warmCount++;
+        else if (!warm && wasWarm)
+            warmCount--;
         entries[key] = {
             "loader": loader,
             "warm": warm,
@@ -110,8 +115,6 @@ Singleton {
             "pendingArgs": null
         };
         registry = entries;
-        if (warm)
-            warmCount++;
         touchOverlay(key);
     }
 
@@ -156,7 +159,7 @@ Singleton {
         if (entry.loader.item) {
             const method = methodName || "toggle";
             if (typeof entry.loader.item[method] === "function")
-                entry.loader.item[method].apply(null, args || []);
+                entry.loader.item[method].apply(entry.loader.item, args || []);
         } else {
             entry.pendingMethod = methodName || "toggle";
             entry.pendingArgs = args || null;
@@ -173,10 +176,8 @@ Singleton {
             const args = entry.pendingArgs;
             entry.pendingMethod = "";
             entry.pendingArgs = null;
-            Qt.callLater(() => {
-                if (entry.loader && entry.loader.item && typeof entry.loader.item[method] === "function")
-                    entry.loader.item[method].apply(null, args || []);
-            });
+            if (typeof entry.loader.item[method] === "function")
+                entry.loader.item[method].apply(entry.loader.item, args || []);
         }
     }
 

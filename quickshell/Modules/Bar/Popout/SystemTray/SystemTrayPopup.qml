@@ -5,7 +5,7 @@ import qs.Core
 import qs.Modules.Bar.Popout
 
 // Tray item menu popout: anchors to the clicked tray widget (not a bar
-// section), hosted warm inside ShellOverlays. Registered into
+// section), hosted destroy-on-close inside ShellOverlays. Registered into
 // MatusOverlays.systemTrayPopup so tray widgets can check its open state.
 BarPopout {
     id: root
