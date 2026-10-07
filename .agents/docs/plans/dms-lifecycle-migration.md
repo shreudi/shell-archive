@@ -3,10 +3,10 @@
 <!--
 Agent Navigation Card:
 - Domain: RAM/CPU lifecycle alignment with DankMaterialShell — refcount-gated services + native Quickshell LazyLoader/Loader replacing MatusDestroyableLoader
-- Status: IN PROGRESS — Phase 0 + 1 + 3 + 4 executed, Phase 2 skipped (no gate targets, evidence below) on branch `revamp/lifecycleImprovement`; live results in `dms-lifecycle-migration-results.md`
+- Status: COMPLETED — Phases 0, 1, 3, 4, 5b, and 6 executed; Phase 2 skipped (no gate targets); results in `dms-lifecycle-migration-results.md`
 - Primary References: AvengeMedia/DankMaterialShell (opensrc clone, see §3), DankMaterialShell scout reports (2026-10)
 - Related Docs: .agents/docs/constraints/performance.md, .agents/docs/constraints/gotchas.md, .agents/docs/architecture/unified-shell.md, .agents/docs/architecture/system-services.md, .agents/docs/plans/master-plan.md
-- Relevant Skills: code-structure, refactor-readability, code-review, backend-dev (optional Phase 5d), docs-writer (Phase 6)
+- Relevant Skills: code-structure, refactor-readability, code-review, docs-writer (Phase 6)
 -->
 
 ## 1. Operating Directives for Implementing Agents

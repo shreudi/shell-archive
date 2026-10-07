@@ -46,7 +46,7 @@ This document is Matushell's consolidated strategic engineering roadmap. It aggr
 - [x] **Gated Layer Textures:** `layer.enabled` bound strictly to active animation states (e.g. `layer.enabled: ripple.running`) across buttons and indicators.
 - [x] **Timestamp Delta Timers:** `MatusStopwatchService` and `MatusTimerService` switched to wall-clock timestamp delta calculations, eliminating high-frequency polling when popouts are closed.
 - [x] **On-Demand Dashboard Tabs:** Converted Dashboard sub-views (Weather, Clock, Notes) from bulk 200ms pre-warming to lazy, on-demand tab loading.
-- [x] **Macro Eviction & Idle Flushing:** `ShellOverlays.flushWarmLoaders()` wired to `MatusIdleService` display sleep and session lock, followed by single-shot `gc()`.
+- [x] **DMS Lifecycle & Native Loader Migration:** Replaced `MatusDestroyableLoader` with native `Loader` / `LazyLoader` across all 6 host files; centralized overlay lifecycle policy into `MatusOverlays` with 5-minute shared idle eviction timer; introduced `MatusServiceRef` with refcounted retain/release for idle service throttling (`MatusNightLightService`); enabled `reuseItems: true` on virtualized `ListView`s (`LauncherList`, `NetworkDetail`, `LyricsView`, `WallpaperView`, `WallpaperPicker`).
 
 ---
 
@@ -88,9 +88,9 @@ This document is Matushell's consolidated strategic engineering roadmap. It aggr
 
 ### 3.3 Work Package 3: RAM & VRAM Refinements
 
-#### 3.1 Warm Loader 5-Minute Inactivity Auto-Eviction
-- **Current State:** Warm loaders (`retainOnClose: true`) in `ShellOverlays.qml` flush only on system sleep, screen off, or session lock.
-- **Target:** Add a 5-minute inactivity timer to `MatusDestroyableLoader` or `ShellOverlays.qml`. If a warm popout remains closed for 5 continuous minutes during active desktop use, automatically trigger its `flush()` method to reclaim heap memory.
+#### 3.1 Daemon Metrics Idle Throttling
+- **Current State:** `backend/internal/metrics/collector.go` runs an unconditional 2s ticker sampling CPU, GPU, memory, disk, and network, broadcasting to all connected clients.
+- **Target:** Throttle metrics collection to 10s–30s or pause when the screen is locked/off or when no consumers (SystemMonitor) are active.
 
 #### 3.2 `PixelClock` MultiEffect Mask Shader Migration
 - **Current State:** `quickshell/Modules/Background/BackgroundWidgets/Clock/PixelClock.qml` uses 6 multi-effect FBO layers (`tileAFace`, `tileAPunch`, etc.) to punch overlapping Google Pixel display digits.

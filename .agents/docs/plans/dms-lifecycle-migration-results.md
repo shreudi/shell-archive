@@ -116,6 +116,20 @@ Landed across all 6 host files + deleted `MatusDestroyableLoader.qml`. Changes:
 - **OSD (`Osd.qml`):** Converted to native `Loader`, preserving lazy-init-then-persist semantics (performance.md §8).
 - **Polkit & ScreenSnip (`PolkitDialog.qml`, `ScreenSnip.qml`):** Converted to native `Loader`, destroyed on window hide / `closeFinished`.
 
+## Phase 5b — `ListView.reuseItems` Optimization (executed)
+
+- Enabled `reuseItems: true` on `LauncherList` (`AppView`, `ClipboardView`, `EmojiView`, `CalculatorView`) and `NetworkDetail` (`networksList`).
+- Pre-existing verified `reuseItems: true`: `WallpaperView` carousel, `LyricsView`, `WallpaperPicker` grid.
+- Skipped per plan §5b: `NotificationPanel` (`add`/`remove` transitions), `Notifications` toast deck (`displaced` / gesture drag), `LockPasswordField` (`delayRemove`), `MaterialWorkspaces` (fixed 10-item static strip).
+
+## Phase 6 — Documentation, Skills & Architecture Sync (executed)
+
+- Full documentation and skills sweep completed:
+  - `AGENTS.md`: Updated Lazy loading & Service startup sections; removed `MatusDestroyableLoader` and updated component list.
+  - `.agents/docs/constraints/`: Updated `performance.md` (§8, §12, §13) and `gotchas.md` (§12, §13, §26).
+  - `.agents/docs/architecture/` & `.agents/docs/ui/`: Updated `unified-shell.md`, `bar-popouts.md`, `drawers.md`, `settings-hub.md`, `startup-and-boot.md`, `system-services.md`, `components.md`, `SKILL.md`.
+  - `.agents/docs/plans/master-plan.md`: Added DMS Lifecycle Migration to completed milestones.
+
 ## Timer inventory (before → after)
 
 | Service | Before | After |
@@ -125,5 +139,5 @@ Landed across all 6 host files + deleted `MatusDestroyableLoader.qml`. Changes:
 
 ## Open follow-ups
 
-- Phase 3 (loader migration) preconditions: gotcha §13/§26 re-read — plan unchanged, still fully valid.
 - **Phase 5d upgraded recommendation:** daemon-side idle interval via existing `set_metrics_interval` (no new protocol actions needed) is the only remaining lever on the metrics idle cost the plan originally attributed to QML services.
+- **Phase 5a (optional):** media bar widget auto-hide on `activePlayer !== null`.
