@@ -138,8 +138,7 @@ Matushell/
 │   │   ├── Overlays/             # Overlay hosts & animators
 │   │   │   ├── MatusCenteredModal    # Own-PanelWindow centered modal (confirm popup, power menu)
 │   │   │   ├── MatusConfirmPopup     # Unified, highly configurable modal dialog (lazy body, destroyed after close)
-│   │   │   ├── MatusDestroyableLoader # Loader with toggle/pending/timer pattern + retainOnClose modes
-│   │   │   ├── MatusDetailHost       # Warm detail viewport host (warm loader, flushes on holder close)
+│   │   │   ├── MatusDetailHost       # Warm detail viewport host (native loader, flushes on holder close / 5m idle)
 │   │   │   └── MatusFloatingWindow   # Styled xdg toplevel window (Hub) with focus-restore handling
 │   │   ├── Shapes/              # M3 Expressive shape library
 │   │   │   ├── MaterialShape         # Wrapper exposing 35 shape presets (M3Shapes plugin, AUR qt6-m3shapes-git)
@@ -294,20 +293,25 @@ Animations speak M3 motion language — spatial (position/size, may overshoot in
 
 Curve signatures and duration tiers: `.agents/docs/ui/motion-and-shapes.md` and `.agents/docs/ui/design-tokens.md`.
 
-### Lazy loading
+### Lazy loading & lifecycle registry
 
-- Rarely accessed modules (Hub) use a `Loader` with `active: false`, a `pendingToggle` flag, and a short `Timer` (100ms) to handle the async lifecycle — see `quickshell/Components/Overlays/MatusDestroyableLoader.qml` for the reference pattern.
-- Notification toasts are preloaded asynchronously during idle frames at startup using Quickshell `LazyLoader` with `loading: true` (they must catch incoming events on boot). Frequently-toggled panels (ControlCenter, NotificationPanel, MediaPlayer, PowerProfile) use warm `MatusDestroyableLoader { retainOnClose: true }` — loaded on first toggle, retained on close, flushed on sleep/screen-off. The ControlCenter loader sets `asynchronous: true` (it is the known slow case) so incubation spreads across frames instead of blocking one.
+- Native `Loader` / `LazyLoader` instances are used across all overlays and registered into the centralized lifecycle registry in `MatusOverlays` (`MatusOverlays.registerOverlay(key, loader, warm)`).
+- **Async Pending Dispatch:** Cold asynchronous loaders receive toggle requests through `MatusOverlays.requestOverlay(key, method, args)`. If unloaded, the loader activates and queues the method/args until `onLoaded` fires `MatusOverlays.notifyLoaded(key)`. Subsequent toggles on warm panels dispatch synchronously with 0ms delay.
+- **Warm Overlays:** Frequently-toggled panels (ControlCenter, MediaPlayer, Dashboard, PowerProfile) are registered as `warm: true` — retained in RAM after closing for instant re-opening. They are automatically evicted by a shared 5-minute idle eviction timer in `MatusOverlays` and flushed immediately on macro transitions (system sleep, session lock, screen-off, or status bar position changes).
+- **Destroy-on-Close Overlays:** Rarely-accessed surfaces (Settings Hub, SystemMonitor, ActiveWindow, SystemTray, PowerMenu, Polkit, AreaPicker tools) reset `active = false` on `closeFinished` or hide to minimize steady-state memory footprint.
+- **Notification Toasts:** Preloaded asynchronously at boot using Quickshell `LazyLoader { loading: true }` to capture initial notifications.
+- **Detail Viewports:** `MatusDetailHost` manages expandable sub-views (CC row details) using a native `Loader` with local warmth and a 5-minute inactivity flush timer.
 
-### Service startup
+### Service startup & refcounting
 
-Services are `pragma Singleton` and only instantiated when first referenced. Boot-critical services (those whose hosting panels are destroy-on-close) are force-instantiated in one place — `quickshell/Services/MatusStartService.qml` — referenced from `quickshell/shell.qml`:
+Services are `pragma Singleton` and only instantiated when first referenced. Services that must run in the background (even when their UI panels are closed or destroy-on-close) are anchored inside `quickshell/Services/MatusStartService.qml`, referenced from `quickshell/shell.qml`:
 
 - **Daemon**: `MatusDaemonService` connects to the Go daemon Unix socket and dispatches broadcast metrics/events.
-- **Audio**: referenced by `Osd.qml` (always loaded — a `Connections { target: ... }` binding; JS-only references do NOT instantiate singletons)
-- **Weather, Resources**: referenced by bar widgets (always loaded)
-- **Network, Bluetooth, Mpris, Battery, PowerProfile, Idle, NightLight, Display, Face, System, Gpu, Wallpaper**: anchored by `MatusStartService.qml` (their panels — ControlCenter, MediaPlayer, PowerProfile, SystemMonitor — are warm/destroy-on-close, so they'd otherwise construct mid-open: Display's ddcutil detection chain and Face/System reads were visibly stalling CC's first open; Gpu also pre-warms its detection and history buffers before the monitor popout's first open).
-- **Alarm, Timer, Stopwatch, Pomodoro**: anchored by `MatusStartService.qml` — they must run with their Dashboard popout closed: alarms fire at boot without the clock view ever being opened, and running timers/stopwatch/pomodoro keep counting while it's closed (tabs rehydrate from service bindings on reopen). `MatusNetworkUsageService` is currently dormant (no UI consumer since the SystemMonitor revamp) and therefore NOT anchored.
+- **Audio**: referenced by `Osd.qml` (always loaded — a `Connections { target: ... }` binding; JS-only references do NOT instantiate singletons).
+- **Weather, Resources**: referenced by bar widgets (always loaded).
+- **Network, Bluetooth, Mpris, Battery, PowerProfile, Idle, Display, Face, System, Gpu, Wallpaper**: anchored by `MatusStartService.qml` (Display's ddcutil detection chain and Face/System reads eagerly hide first-open stalls; Gpu and Network/Bluetooth maintain device state).
+- **Refcount-gated Services**: Non-anchored services (such as `MatusNightLightService`) implement `retain()`/`release()` and track `retainedCount`. Consumers declare a `MatusServiceRef { service: ... }` (qs.Core) to hold the service active only while visible or needed.
+- **Alarm, Timer, Stopwatch, Pomodoro**: anchored by `MatusStartService.qml` — they must run with their Dashboard popout closed: alarms fire at boot without the clock view ever being opened, and running timers/stopwatch/pomodoro keep counting while closed (tabs rehydrate from service bindings on reopen). `MatusNetworkUsageService` is dormant and NOT anchored.
 
 When adding a new service that needs to run at startup, add a reference to it in `quickshell/Services/MatusStartService.qml`.
 

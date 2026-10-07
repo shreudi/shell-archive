@@ -110,6 +110,7 @@ Matushell separates system interactions across an explicit 5-tier integration la
 
 ### 2.18 Display Night Light (`MatusNightLightService.qml`)
 - **Backend:** Go daemon (`internal/nightlight`) managing display color temperature in Kelvin and sunrise/sunset scheduling.
+- **Lifecycle:** Gated by `retainedCount` via `MatusServiceRef` (`retain()`/`release()`). The 60s schedule evaluation timer only runs when at least one UI consumer holds an active reference.
 
 ### 2.19 Game Mode & Animation Suppression (`MatusGamemodeService.qml`)
 - **Backend:** Toggles Hyprland animations, blur, and decorations via `hyprctl` for maximum gaming performance.

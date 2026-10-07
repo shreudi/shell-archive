@@ -104,7 +104,7 @@ The launcher provides an extensible plugin registry in `LauncherCommands.qml`:
 
 ## 6. Warm Loading & Close Lifecycle
 
-The Launcher is hosted inside `MatusDestroyableLoader { retainOnClose: true, asynchronous: true }`:
+The Launcher is hosted inside native `Loader { asynchronous: true }` in `DrawersContent.qml`:
 - **First Open:** Asynchronously incubates QML delegates without stuttering the display frame.
 - **On Close:** Retains state in RAM; resets search field text and active selection.
-- **On Sleep / Screen Off:** Flushed by `ShellOverlays.flushWarmLoaders()` to reclaim memory.
+- **On Sleep / Screen Off:** Flushed on `sleepRequested` / `lockRequested` / `screenIsOff` to reclaim memory.
