@@ -3,7 +3,7 @@
 <!--
 Agent Navigation Card:
 - Domain: RAM/CPU lifecycle alignment with DankMaterialShell — refcount-gated services + native Quickshell LazyLoader/Loader replacing MatusDestroyableLoader
-- Status: PROPOSED (not started — no phase of this plan has been executed)
+- Status: IN PROGRESS — Phase 0 + Phase 1 executed on branch `revamp/lifecycleImprovement`; live results in `dms-lifecycle-migration-results.md`
 - Primary References: AvengeMedia/DankMaterialShell (opensrc clone, see §3), DankMaterialShell scout reports (2026-10)
 - Related Docs: .agents/docs/constraints/performance.md, .agents/docs/constraints/gotchas.md, .agents/docs/architecture/unified-shell.md, .agents/docs/architecture/system-services.md, .agents/docs/plans/master-plan.md
 - Relevant Skills: code-structure, refactor-readability, code-review, backend-dev (optional Phase 5d), docs-writer (Phase 6)
@@ -91,8 +91,8 @@ Repo root after fetch: `~/.opensrc/repos/github.com/AvengeMedia/DankMaterialShel
 | DMS file | What to study | Used by phase |
 |---|---|---|
 | `quickshell/Common/Ref.qml` | The declarative refcount QtObject (`service` / `modules` / `active` / `sync()`, auto release on `Component.onDestruction`) | 1 |
-| `quickshell/Services/DgopService.qml` (≈L17–23, L171+, L688–692) | Refcount-gated polling: `refCount`, adaptive `updateInterval` (3s viewed / 30s idle), `pollingActive`, timer `running:` binding, `releaseUnusedData()` clearing `cpuHistory`/`memoryHistory`/`networkHistory`/`diskHistory`, `primeTimer.stop()` | 1, 2 |
-| `quickshell/Services/WeatherService.qml` (≈L15, L506–516, L1049) | Same pattern on a lighter service; consumer does `removeRef()` in `Component.onDestruction` | 1 |
+| `quickshell/Services/DgopService.qml` (refCount L17–23, `releaseUnusedData` L171, `primeTimer` L684–687, polling timer L690–696 — re-verified 2026-06) | Refcount-gated polling: `refCount`, adaptive `updateInterval` (3s viewed / 30s idle, 6s/60s power-saver variants), `pollingActive`, timer `running:` binding, `releaseUnusedData()` clearing `cpuHistory`/`memoryHistory`/`networkHistory`/`diskHistory`, `primeTimer.stop()` | 1, 2 |
+| `quickshell/Services/WeatherService.qml` (refCount L15, addRef/removeRef L506–515, timer L1046–1055 — re-verified 2026-06) | Same pattern on a lighter service: `running: refCount > 0 && weatherEnabled`, 15-min+jitter interval (NOT 3s/30s adaptive), `addRef()` fetches on first consumer | 1 |
 | `quickshell/Services/CavaService.qml` (≈L17–26, L35) | Child-process suspension via `running: available && refCount > 0` | 2 |
 | `quickshell/Modules/SurfaceWidgets/SurfaceWidgetHost.qml` (≈L1–62, L75–82) | Bar-widget-as-Loader: `active:` gating incl. `MprisController.activePlayer !== null` for media | 5a |
 | `quickshell/DMSShell.qml` (≈L432–458, L736–754) | `LazyLoader { active: false }` per popout + self-registration into `PopoutService` via `Component.onCompleted` | 3, 4 |
@@ -141,7 +141,8 @@ Repo root after fetch: `~/.opensrc/repos/github.com/AvengeMedia/DankMaterialShel
 | `MatusNetworkService` | **GATE** | Timers at 150ms/3s/30s (scan/reconnect — verify purpose per timer); gate scans on `retainedCount` |
 | `MatusBluetoothService` | **GATE** | Timers at 250ms/2s/3s/5s/20s/60s (discovery/reconnect); gate discovery+reconnect polling |
 | `MatusMprisService` | **GATE** | 1500ms timer (verify purpose — position polling?); also Phase 5a widget gating |
-| `MatusNightLightService` | **GATE (pilot)** | 60s timer; consumers: CC row + shortcut only |
+| `MatusNightLightService` | **GATED (Phase 1 done)** | 60s `scheduleTimer` is the schedule-transition applier (mode change → `applySettings()` → daemon push), not a passive refresh — `retain()` catch-ups a missed transition via `applySettings()`. Real consumers: CC-toggle bar widget (standing ref), CC QuickActions, Hub NightLightSettings, lockscreen LockQuickTools |
+| `MatusWeatherService` | **KEEP (Phase 1 verified — skip)** | No QML timer: fetching is daemon-driven (`get_weather` + daemon-side 30-min poller); nothing QML-side to gate. DMS refcounts weather only because their QML owns the fetch timer. Unanchoring would starve NightLight `autoSchedule` of real sunrise/sunset in widget-less configs. Revisit under Phase 5d |
 | `MatusPowerProfileService` | **VERIFY** | Cheap daemon API; bar widget is a standing consumer → low value to gate |
 | `MatusFaceService` | **GATE** | Reads only consumed by SystemMonitor surfaces |
 | `MatusSystemService` | **GATE** | Metrics only consumed by SystemMonitor surfaces + bar monitors widget |
@@ -202,6 +203,12 @@ MatusServiceRef { service: MatusGpuService }
 
 Services implementing `retain(modules)`/`release(modules)` with an optional scope
 (Gpu/System, mirroring DgopService's module list) must tolerate `undefined`.
+
+> **Phase 1 amendment:** the implementation adds a `held` boolean guard inside
+> `sync()` (ported verbatim from DMS `Ref.qml`'s `_held`), making repeated
+> `sync(true)` calls idempotent — the structural guard invariant 5.5.4 requires.
+> DMS's bare `service.refCount +=` dual-mode is NOT ported: house services expose
+> `retain()`/`release()` (§5.1), so both paths go through those calls.
 
 ### 5.3 Registry home: `MatusOverlays` (Core), DMS-`PopoutService`-shaped
 
