@@ -25,49 +25,29 @@ PanelWindow {
 
     // --- Local State ---
     property bool isHiding: false
+    property bool entered: false
 
     readonly property bool active: root.previewOpen || root.isHiding
-
     readonly property bool isHovered: cardHoverSink.containsMouse || saveMa.containsMouse || editBtn.hovered || dismissMa.containsMouse
 
     // --- Layout & Geometry ---
     readonly property bool flipRight: MatusConfig.appearance.notifPosition === "bottom-left"
-
     readonly property bool isBarBottom: MatusConfig.bar.position === "bottom"
-
     readonly property int barClearance: isBarBottom ? Math.round(Theming.barHeight + Theming.barPadding + ((MatusConfig.bar.mode === "float" || (MatusConfig.bar.mode === "island" && MatusConfig.bar.islandStyle !== "notch")) ? MatusConfig.bar.floatEdgeMargin : 0)) : 0
-
     readonly property int edgeMargin: Theming.spacingLg + (MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0)
-
     readonly property int bottomMargin: root.edgeMargin + root.barClearance
-
     readonly property int overshootBuffer: 40 * Theming.paddingMultiplier
-
     readonly property int maxPreviewWidth: Math.round(320 * Theming.paddingMultiplier)
-
     readonly property int maxPreviewHeight: Math.round(220 * Theming.paddingMultiplier)
-
     readonly property int cardSpacing: Math.round(8 * Theming.spacingMultiplier)
-
     readonly property int borderWidth: Math.round(2 * Theming.paddingMultiplier)
-
-    // Aspect comes from the daemon's snip_done dimensions, NOT the decoded image
-    // using it from thumbImage.implicitWidth feeds back through sourceSize and
-    // forces a second async load which makes it slow
     readonly property real previewAspect: (root.snipWidth > 0 && root.snipHeight > 0) ? (root.snipWidth / root.snipHeight) : (16 / 9)
-
     readonly property int previewW: Math.round(Math.min(maxPreviewWidth, maxPreviewHeight * previewAspect))
-
     readonly property int previewH: Math.round(previewW / previewAspect)
-
     readonly property int editBtnSize: Math.round(54 * Theming.paddingMultiplier)
-
     readonly property int toolbarBtnHeight: Math.round(44 * Theming.paddingMultiplier)
-
     readonly property int toolbarPadding: Math.round(6 * Theming.paddingMultiplier)
-
     readonly property int toolbarSpacing: Math.round(8 * Theming.spacingMultiplier)
-
     readonly property int toolbarH: toolbarBtnHeight + toolbarPadding * 2
 
     // --- Signals ---
@@ -111,6 +91,11 @@ PanelWindow {
         }
     }
 
+    Component.onCompleted: Qt.callLater(function () {
+        if (root.previewOpen)
+            root.entered = true;
+    })
+
     // Graceful Teardown Timer
     Timer {
         id: hideTimer
@@ -138,8 +123,7 @@ PanelWindow {
         implicitWidth: Math.max(root.previewW + root.borderWidth * 2, toolbarContainer.Layout.preferredWidth + root.editBtnSize + Math.round(8 * Theming.paddingMultiplier))
         implicitHeight: root.previewH + root.borderWidth * 2 + root.cardSpacing + root.toolbarH
 
-        // Rests at edgeMargin from the anchored screen edge, slides out when needed
-        x: root.previewOpen ? (root.flipRight ? parent.width - width - root.edgeMargin : root.edgeMargin) : (root.flipRight ? parent.width + Theming.spacingLg : -width - Theming.spacingLg)
+        x: (root.previewOpen && root.entered) ? (root.flipRight ? parent.width - width - root.edgeMargin : root.edgeMargin) : (root.flipRight ? parent.width + Theming.spacingLg : -width - Theming.spacingLg)
 
         Behavior on x {
             MatusAnim {
