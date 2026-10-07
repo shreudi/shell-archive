@@ -66,7 +66,16 @@ Singleton {
                 return false;
 
             return workspace.toplevels.values.some(function (toplevel) {
-                return (toplevel.wayland && toplevel.wayland.fullscreen) || (toplevel.lastIpcObject && toplevel.lastIpcObject.fullscreen > 0);
+                if (!toplevel)
+                    return false;
+
+                // Hyprland fullscreen enum: 0 none, 1 maximized, 2 fullscreen
+                // Only mode 2 true fullscreen hides.
+                const isWaylandFs = Boolean(toplevel.wayland && toplevel.wayland.fullscreen);
+                const fs = toplevel.lastIpcObject ? toplevel.lastIpcObject.fullscreen : 0;
+                const isIpcFs = fs === true || fs === 2; // legacy Hyprland reported a boolean
+
+                return isWaylandFs || isIpcFs;
             });
         });
     }

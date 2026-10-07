@@ -69,11 +69,7 @@ Item {
             return specialWorkspace.toplevels.values.length > 0;
         return (currentMonitor && currentMonitor.activeWorkspace) ? (currentMonitor.activeWorkspace.toplevels.values.length > 0) : false;
     }
-    readonly property bool fullscreenActive: {
-        if (specialWorkspace)
-            return specialWorkspace.hasFullscreen;
-        return (currentMonitor && currentMonitor.activeWorkspace) ? currentMonitor.activeWorkspace.hasFullscreen : false;
-    }
+    readonly property bool fullscreenActive: MatusOverlays.isMonitorFullscreen(currentMonitor)
 
     signal launcherRequested
 

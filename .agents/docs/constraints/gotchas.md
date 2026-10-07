@@ -466,4 +466,4 @@ MatusDebounce {
     onTriggered: Hyprland.refreshToplevels()
 }
 ```
-*   **Note on `fullscreen` JSON values:** `j/clients` encodes `fullscreen` as `0` = off, `1` = maximized, `2` = real fullscreen. `> 0` matches both fullscreen and maximized (matushell's chosen semantics — both hide the shell); caelestia uses `> 1` (real fullscreen only). Pick deliberately per consumer.
+*   **Note on `fullscreen` JSON values:** `j/clients` encodes `fullscreen` as `0` = off, `1` = maximized, `2` = real fullscreen. Matushell checks `fs === true || fs === 2` so maximized windows (`mode 1`) do not hide shell surfaces and only true fullscreen hides them; both the live Wayland protocol (`toplevel.wayland.fullscreen`) and the IPC snapshot are combined with logical OR.
