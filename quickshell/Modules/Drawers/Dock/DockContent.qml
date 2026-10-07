@@ -30,19 +30,21 @@ Button {
     readonly property bool showIndicators: !isSeparator && appIsRunning
     readonly property bool materialStyle: Theming.dockMaterial
     readonly property int containerSize: Theming.dockContainerSize
-    // Inactive shapes sit slightly smaller inside the same button footprint
-    // (no layout shift on activation); the glyph itself is much smaller than
-    // the container so the shape reads as a plate around it.
+
+    // Inactive shapes sit slightly smaller
     readonly property int inactiveContainerSize: root.containerSize - Math.round(4 * Theming.paddingMultiplier)
     readonly property int materialIconSize: Math.round(root.iconSize * 0.65)
+
     readonly property bool stateActive: appIsActive || btnHover.hovered
     readonly property bool containerOpen: !stateActive && appIsRunning
     readonly property bool containerPinned: appToplevel?.pinned ?? false
-    readonly property color containerColor: stateActive ? Theming.primaryContainer : (containerOpen ? (containerPinned ? Theming.surfaceContainerHigh : Theming.secondaryContainer) : Theming.surfaceContainer)
+    readonly property color containerColor: stateActive ? Theming.primaryContainer : (containerOpen ? (containerPinned ? Theming.surfaceContainerHigh : Theming.surfaceContainerHighest) : Theming.surfaceContainer)
     readonly property color containerIconColor: stateActive ? Theming.primaryContainerOn : (containerOpen && !containerPinned ? Theming.secondaryContainerOn : Theming.surfaceOn)
+
     readonly property var activeShapePool: [MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.Cookie7Sided, MaterialShape.Shape.Cookie9Sided, MaterialShape.Shape.Cookie12Sided, MaterialShape.Shape.Sunny, MaterialShape.Shape.Flower, MaterialShape.Shape.Clover8Leaf, MaterialShape.Shape.SoftBurst]
     property int rolledActiveShape: MaterialShape.Shape.Cookie9Sided
     readonly property int containerShape: appIsActive ? rolledActiveShape : (appToplevel?.pinned ? MaterialShape.Shape.Circle : MaterialShape.Shape.Square)
+
     readonly property string iconSource: {
         // Material mode prefers uses the monochrome theme
         if (root.materialStyle) {
