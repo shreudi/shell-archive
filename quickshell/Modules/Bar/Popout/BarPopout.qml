@@ -23,8 +23,9 @@ Item {
     property string toggleWidgetId: ""
     property bool isOpen: false
     // Registry marker: MatusOverlays.activeOverlay consumers (BarPopoutBackground,
-    // WallpaperContent) read popout-contract properties (bg*, isConnected, isOpen)
-    // that only BarPopout implements — non-popout publishers must be ignored.
+    // WallpaperContent) read popout-contract properties (bg*, isConnected) that
+    // only BarPopout implements — non-popout publishers (the island also publishes
+    // isOpen + parallaxPan*) must be ignored.
     readonly property bool isPopout: true
     property int popupWidth: 380
     property int popupHeight: 500
@@ -88,6 +89,22 @@ Item {
     readonly property real bgY: root.isBottom ? (bar ? (root.isConnected ? (bar.barTopY + 1 - bgHeight) : (bar.barTopY - Theming.barPadding - bgHeight)) : 0) : (popoutHost.y + (isConnected ? -1 : root.shadowMargin))
     readonly property real bgWidth: popupWidth + connectionPadding + ((tuckLeft || tuckRight) ? 1 : 0)
     readonly property real bgHeight: Math.max(0, (contentHeight + bottomCornerSize) * contentSpatialProgress) + (isConnected ? 1 : 0)
+
+    // Parallax pan contract: WallpaperContent pans the wallpaper toward this
+    // window-space center while the popout is open (position-proportional).
+    // fixedMiddlePan: always-middle popouts (Dashboard) skip the geometry and
+    // take the island's fixed full top-down pan instead.
+    property bool fixedMiddlePan: false
+    readonly property real parallaxPanX: {
+        if (fixedMiddlePan && bar)
+            return bar.width / 2;
+        return bgX + bgWidth / 2;
+    }
+    readonly property real parallaxPanY: {
+        if (fixedMiddlePan && bar)
+            return bar.height / 2;
+        return bgY + bgHeight / 2;
+    }
 
     signal closeRequested
     signal closeFinished

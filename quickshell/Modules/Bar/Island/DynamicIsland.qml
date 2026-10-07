@@ -18,6 +18,13 @@ Item {
     // --- Public API ---
     property var bar: null
     property bool expanded: false
+    // Parallax contract: WallpaperContent reads isOpen + the pan point off the
+    // active overlay. The island is a screen-centered middle-section panel, so it
+    // gets the fixed top-down pan (full nudge mirrored for bottom bars), not the
+    // position-proportional one side popouts use.
+    readonly property bool isOpen: isExpanded
+    readonly property real parallaxPanX: bar ? bar.width / 2 : width / 2
+    readonly property real parallaxPanY: bar ? bar.height / 2 : height / 2
 
     // --- Local State ---
     property bool popupRegistered: false

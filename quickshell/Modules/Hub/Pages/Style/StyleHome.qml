@@ -306,32 +306,47 @@ HubPageBase {
 
     MatusToggleRow {
         enabled: MatusConfig.wallpaper.enabled
+        active: MatusConfig.wallpaper.enabled
+        checked: MatusConfig.wallpaper.parallaxPanel
+        first: false
+        last: false
+        iconName: "web_asset"
+        title: "Panel parallax"
+        subtitle: "Shift the wallpaper toward open panels and the expanded island"
+        onToggled: {
+            MatusConfig.wallpaper.parallaxPanel = !MatusConfig.wallpaper.parallaxPanel;
+            MatusLogger.log("Set", "Wallpaper panel parallax: " + MatusConfig.wallpaper.parallaxPanel);
+        }
+    }
+
+    MatusToggleRow {
+        enabled: MatusConfig.wallpaper.enabled
         visible: MatusConfig.wallpaper.parallaxEnabled
         active: MatusConfig.wallpaper.enabled
-        checked: MatusConfig.wallpaper.parallaxExtraZoom
+        checked: MatusConfig.wallpaper.launcherZoom
         first: false
         last: false
         iconName: "zoom_in_map"
-        title: "Parallax extra zoom"
+        title: "Launcher zoom"
         subtitle: "Zoom the wallpaper further in when the launcher opens"
         onToggled: {
-            MatusConfig.wallpaper.parallaxExtraZoom = !MatusConfig.wallpaper.parallaxExtraZoom;
-            MatusLogger.log("Set", "Wallpaper parallax extra zoom: " + MatusConfig.wallpaper.parallaxExtraZoom);
+            MatusConfig.wallpaper.launcherZoom = !MatusConfig.wallpaper.launcherZoom;
+            MatusLogger.log("Set", "Wallpaper launcher zoom: " + MatusConfig.wallpaper.launcherZoom);
         }
     }
 
     MatusSliderRow {
         enabled: MatusConfig.wallpaper.enabled
-        visible: MatusConfig.wallpaper.parallaxEnabled && MatusConfig.wallpaper.parallaxExtraZoom
+        visible: MatusConfig.wallpaper.parallaxEnabled && MatusConfig.wallpaper.launcherZoom
         first: false
         last: false
         connected: true
         width: parent.width
         iconName: "zoom_in_map"
-        title: "Extra zoom amount"
+        title: "Launcher zoom amount"
         subtitle: "How far the wallpaper zooms in for the launcher"
         sliderVariant: MatusSlider.Variant.XXS
-        value: Math.round((MatusConfig.wallpaper.parallaxExtraZoomAmount - 1.0) * 100)
+        value: Math.round((MatusConfig.wallpaper.launcherZoomAmount - 1.0) * 100)
         minValue: 1
         maxValue: 10
         unit: "%"
@@ -339,15 +354,15 @@ HubPageBase {
 
         onSliderValueChanged: newValue => {
             let calculatedZoom = 1.0 + (newValue / 100.0);
-            if (Math.abs(MatusConfig.wallpaper.parallaxExtraZoomAmount - calculatedZoom) > 0.001) {
-                MatusConfig.wallpaper.parallaxExtraZoomAmount = calculatedZoom;
-                MatusLogger.log("Set", "Wallpaper parallax extra zoom amount: " + newValue + "%");
+            if (Math.abs(MatusConfig.wallpaper.launcherZoomAmount - calculatedZoom) > 0.001) {
+                MatusConfig.wallpaper.launcherZoomAmount = calculatedZoom;
+                MatusLogger.log("Set", "Wallpaper launcher zoom amount: " + newValue + "%");
             }
         }
 
         onResetClicked: () => {
-            MatusConfig.wallpaper.parallaxExtraZoomAmount = 1.05;
-            MatusLogger.log("Set", "Wallpaper parallax extra zoom amount reset to 5%");
+            MatusConfig.wallpaper.launcherZoomAmount = 1.05;
+            MatusLogger.log("Set", "Wallpaper launcher zoom amount reset to 5%");
         }
     }
 

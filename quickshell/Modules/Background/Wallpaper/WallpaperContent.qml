@@ -63,23 +63,37 @@ Variants {
         // MatusOverlays is global, but popouts and the launcher exist only on the
         // bar screen — other screens' wallpapers must ignore the nudge entirely.
         readonly property bool parallaxIsBarScreen: MatusOverlays.barContent?.screen === modelData
-        readonly property real parallaxNudge: parallaxIsBarScreen ? parallaxOpenNudge : 0
 
-        // Follows the overlay's logical open state, not the registry slot (which
-        // survives until finishSlide() for the close animation) — isOpen flips at
-        // close-start so the settle runs while the panel slides away.
-        readonly property bool parallaxOverlayEngaged: MatusOverlays.activeOverlay !== null && MatusOverlays.activeOverlay.isOpen === true
+        // Panel parallax (parallaxPanel config): the active overlay — a bar popout
+        // or the expanded island, both publishing the parallaxPanX/Y contract — pans
+        // the wallpaper toward its own on-screen position. The nudge scales with how
+        // far the panel sits from screen center (X) and from the bar edge (Y), so
+        // popouts in different bar sections shift the wallpaper by different amounts:
+        // a far-right popout pans the max, a centered one barely moves. isOpen (not
+        // the registry slot, which survives until finishSlide()) means the settle
+        // runs while the panel slides away.
+        readonly property bool parallaxPanelEngaged: MatusConfig.wallpaper.parallaxPanel && parallaxIsBarScreen && MatusOverlays.activeOverlay !== null && MatusOverlays.activeOverlay.isOpen === true
+        readonly property var parallaxPanelOverlay: parallaxPanelEngaged ? MatusOverlays.activeOverlay : null
+        readonly property bool parallaxLauncherActive: parallaxIsBarScreen && MatusOverlays.drawersContent?.launcherActive === true
 
-        // Depth rule: wallpaper shifts opposite to the panel's entry edge — right
-        // popout +X, left -X, middle +Y, launcher -Y — from the centered 0.5 Y
-        // baseline that keeps vertical overscan symmetric.
-        readonly property real parallaxNudgeX: (parallaxOverlayEngaged && MatusOverlays.activeOverlay.isRight ? parallaxNudge : 0) - (parallaxOverlayEngaged && MatusOverlays.activeOverlay.isLeft ? parallaxNudge : 0)
-        readonly property real parallaxNudgeY: (parallaxOverlayEngaged && MatusOverlays.activeOverlay.isMiddle ? parallaxNudge : 0) - (MatusOverlays.drawersContent?.launcherActive ? parallaxNudge : 0)
+        readonly property real parallaxNudgeX: {
+            if (!parallaxPanelOverlay)
+                return 0;
+            return clampSigned1((parallaxPanelOverlay.parallaxPanX / modelData.width - 0.5) * 2) * parallaxOpenNudge;
+        }
+        readonly property real parallaxNudgeY: {
+            const launcher = parallaxLauncherActive ? -parallaxOpenNudge : 0;
+            if (!parallaxPanelOverlay)
+                return launcher;
+            // Y measures distance from the bar edge so top and bottom bars mirror.
+            const barEdge = MatusOverlays.barContent?.isBottom === true ? 1 : 0;
+            return clampSigned1((parallaxPanelOverlay.parallaxPanY / modelData.height - barEdge) * 2) * parallaxOpenNudge + launcher;
+        }
 
-        // Extra zoom (optional) when the launcher is opened.
+        // Launcher zoom (optional) when the launcher drawer is opened.
         // Applied as a Scale transform, not width/height — animating size would
         // re-derive x/y every frame and make the pan Behaviors chase the zoom.
-        readonly property real parallaxExtraZoom: (parallaxActive && MatusConfig.wallpaper.parallaxExtraZoom && parallaxIsBarScreen && MatusOverlays.drawersContent?.launcherActive === true) ? MatusConfig.wallpaper.parallaxExtraZoomAmount : 1.0
+        readonly property real parallaxLauncherZoom: (parallaxActive && MatusConfig.wallpaper.launcherZoom && parallaxLauncherActive) ? MatusConfig.wallpaper.launcherZoomAmount : 1.0
 
         // Latched pan fractions: seeded by a binding, then written ONLY by the
         // recompute handlers below so the settle decision always precedes the pan.
@@ -98,6 +112,10 @@ Variants {
 
         function clamp01(value) {
             return Math.max(0, Math.min(1, value));
+        }
+
+        function clampSigned1(value) {
+            return Math.max(-1, Math.min(1, value));
         }
 
         function resolveTransitionMode() {
@@ -192,7 +210,7 @@ Variants {
 
             width: parent.width * bgRoot.parallaxZoom
             height: parent.height * bgRoot.parallaxZoom
-            scale: bgRoot.parallaxExtraZoom
+            scale: bgRoot.parallaxLauncherZoom
             x: -(width - parent.width) * bgRoot.parallaxFractionX
             y: -(height - parent.height) * bgRoot.parallaxFractionY
             z: 1

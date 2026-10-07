@@ -374,8 +374,9 @@ Item {
                 property string transition: "zoomOut"
                 property bool parallaxEnabled: true
                 property real parallaxZoom: 1.07
-                property bool parallaxExtraZoom: true
-                property real parallaxExtraZoomAmount: 1.05
+                property bool parallaxPanel: true
+                property bool launcherZoom: true
+                property real launcherZoomAmount: 1.05
                 property string generator: ""
                 property bool useCustomGenerator: false
                 property string colorScheme: "smart"
