@@ -493,6 +493,7 @@ Item {
                     property real x: 0
                     property real y: 0
                     property string sizeMode: "2x2"
+                    property string style: "glass"
                 }
 
                 property JsonObject todo: JsonObject {
@@ -521,6 +522,7 @@ Item {
                     property bool vertical: false
                     property bool freePositioning: false
                     property string fillMode: "wave"
+                    property string style: "glass"
                     property bool showCpu: true
                     property bool showRam: true
                     property bool showGpu: true

@@ -34,6 +34,17 @@ Column {
         }
     ]
 
+    readonly property var styleModel: [
+        {
+            "text": "Glass",
+            "value": "glass"
+        },
+        {
+            "text": "Material",
+            "value": "material"
+        }
+    ]
+
     // --- Index helpers ---
 
     function sizeIndex() {
@@ -43,6 +54,15 @@ Column {
                 return i;
         }
         return 2;
+    }
+
+    function styleIndex() {
+        var s = MatusConfig.backgroundWidgets.calendar.style || "glass";
+        for (let i = 0; i < styleModel.length; i++) {
+            if (styleModel[i].value === s)
+                return i;
+        }
+        return 0;
     }
 
     // --- Bindings ---
@@ -69,6 +89,28 @@ Column {
             MatusConfig.backgroundWidgets.calendar.enabled = !MatusConfig.backgroundWidgets.calendar.enabled;
             MatusLogger.log("Set", "Calendar enabled: " + MatusConfig.backgroundWidgets.calendar.enabled);
         }
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.calendar.enabled
+        first: false
+        last: false
+        interactive: false
+        iconName: "category"
+        title: "Preset"
+        subtitle: "Ambient glass reflection or solid Material surface"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.styleModel
+                currentIndex: root.styleIndex()
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.calendar.style = root.styleModel[index].value;
+                    MatusLogger.log("Set", "Calendar preset: " + root.styleModel[index].value);
+                }
+            }
+        ]
     }
 
     MatusConnectedRow {
