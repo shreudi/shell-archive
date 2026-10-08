@@ -26,24 +26,6 @@ func New(verbose bool, shellArgs []string) *Supervisor {
 	}
 }
 
-// FindMimalloc scans standard system library directories for libmimalloc.so.
-func FindMimalloc() string {
-	candidates := []string{
-		"/usr/lib/libmimalloc.so",
-		"/usr/lib64/libmimalloc.so",
-		"/usr/lib/x86_64-linux-gnu/libmimalloc.so",
-		"/usr/local/lib/libmimalloc.so",
-		"/usr/local/lib64/libmimalloc.so",
-	}
-
-	for _, path := range candidates {
-		if info, err := os.Stat(path); err == nil && !info.IsDir() {
-			return path
-		}
-	}
-	return ""
-}
-
 // return with a custom QT_LOGGING_RULES
 func childEnvWithLoggingRule(base []string, rule string) []string {
 	for i, entry := range base {
@@ -67,19 +49,9 @@ func (s *Supervisor) Run() error {
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 
-	// Inherit environment and optionally inject libmimalloc
+	// Inherit environment; ignore Qt 6.12 added qCWarnings on redundant
+	// text-input enable/disable calls
 	env := os.Environ()
-	mimallocPath := FindMimalloc()
-	if mimallocPath != "" {
-		if s.Verbose {
-			logger.Debugf("Supervisor", "Preloading mimalloc: %s", mimallocPath)
-		}
-		env = append(env, "LD_PRELOAD="+mimallocPath)
-	} else if s.Verbose {
-		logger.Debugf("Supervisor", "libmimalloc.so not found; running with default memory allocator")
-	}
-
-	// ignore Qt 6.12 added qCWarnings on redundant text-input enable/disable calls
 	env = childEnvWithLoggingRule(env, "qt.qpa.wayland.textinput.warning=false")
 
 	cmd.Env = env
