@@ -356,8 +356,10 @@ Item {
         target: MatusIdleService
     }
 
-    // Matches the bar reveal (BarContent) so bar and drawer rise with one curve/duration.
+    // only animate reveal after shell ready
     Behavior on revealProgress {
+        enabled: MatusOverlays.shellReady
+
         MatusAnim {
             type: MatusAnim.SlowEffects
         }
