@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -43,6 +44,17 @@ func FindMimalloc() string {
 	return ""
 }
 
+// return with a custom QT_LOGGING_RULES
+func childEnvWithLoggingRule(base []string, rule string) []string {
+	for i, entry := range base {
+		if strings.HasPrefix(entry, "QT_LOGGING_RULES=") {
+			base[i] = entry + ";" + rule
+			return base
+		}
+	}
+	return append(base, "QT_LOGGING_RULES="+rule)
+}
+
 // Run executes the quickshell process with optimal environment flags and supervises its lifecycle.
 func (s *Supervisor) Run() error {
 	qsBin, err := exec.LookPath("qs")
@@ -66,6 +78,9 @@ func (s *Supervisor) Run() error {
 	} else if s.Verbose {
 		logger.Debugf("Supervisor", "libmimalloc.so not found; running with default memory allocator")
 	}
+
+	// ignore Qt 6.12 added qCWarnings on redundant text-input enable/disable calls
+	env = childEnvWithLoggingRule(env, "qt.qpa.wayland.textinput.warning=false")
 
 	cmd.Env = env
 
