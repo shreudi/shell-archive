@@ -254,6 +254,7 @@ Item {
 
                 property JsonObject island: JsonObject {
                     property string style: "simple"
+                    property bool transparent: false
                     property string groupStyle: "none"
                     property bool dotSpacer: true
                     property bool showClock: true

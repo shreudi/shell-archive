@@ -14,9 +14,6 @@ Item {
     // --- Public API ---
     property var bar: null
     property bool expanded: false
-    // Largest island footprint — the shadow layer renders at this fixed size so
-    // the width/height morph never re-allocates its FBO (perf.md §1: never put
-    // layers on size-animating items).
     property real maxWidth: 0
     property real maxHeight: 0
     property var morphCurve: MatusMotion.curveStandard
@@ -62,7 +59,7 @@ Item {
             height: root.height
             radius: root.effectiveRadius
             color: Theming.surface
-            opacity: Theming.floatSurfaceOpacity
+            opacity: MatusConfig.bar.island.transparent ? MatusConfig.appearance.baseTransparency : 1.0
 
             Behavior on radius {
                 NumberAnimation {
@@ -78,8 +75,6 @@ Item {
             id: notchShape
 
             visible: root.isNotch
-            // Glued to the island's screen edge (bezel seam), centered horizontally
-            // with one fillet overhang per side.
             x: (parent.width - width) / 2
             y: (parent.height - root.height) / 2
             width: root.width + 2 * root.roundedCornerRadius

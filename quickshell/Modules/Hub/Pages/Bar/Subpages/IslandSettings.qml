@@ -33,7 +33,7 @@ HubPageBase {
 
     MatusConnectedRow {
         first: true
-        last: root.isMaterial || root.dotSpacerVisible ? false : true
+        last: false
         interactive: false
         iconName: "interests"
         title: "Preset mode"
@@ -52,6 +52,20 @@ HubPageBase {
                 }
             }
         ]
+    }
+
+    MatusToggleRow {
+        first: true
+        last: root.isMaterial || root.dotSpacerVisible ? false : true
+        iconName: "lens_blur"
+        title: "Allow transparency"
+        checked: MatusConfig.bar.island.transparent
+        active: MatusConfig.bar.island.transparent
+        subtitle: MatusConfig.bar.island.transparent ? "Island will be transparent (and blurred if blur is on)" : "Island will be opaque"
+        onClicked: {
+            MatusConfig.bar.island.transparent = !MatusConfig.bar.island.transparent;
+            MatusLogger.log("Set", "Island transparency: " + MatusConfig.bar.island.transparent);
+        }
     }
 
     MatusConnectedRow {
