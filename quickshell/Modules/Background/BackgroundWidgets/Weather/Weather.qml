@@ -21,8 +21,28 @@ Item {
     readonly property var cfg: MatusConfig.backgroundWidgets.weather.card
     readonly property var wx: MatusWeatherService
     readonly property string backdropMode: root.cfg.backdropMode || "glass"
-    readonly property bool isGlass: root.backdropMode === "glass"
+    readonly property bool isMaterial: root.backdropMode === "material"
+    readonly property bool isBlur: root.backdropMode === "blur"
+    readonly property bool isGlass: !root.isMaterial && !root.isBlur
     readonly property string wallpaperSource: MatusWallpaperService.enabled && MatusWallpaperService.currentPath !== "" ? "file://" + MatusWallpaperService.cleanPath(MatusWallpaperService.currentPath) : ""
+
+    // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
+    readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
+    readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
+    readonly property real canvasX: {
+        const p1 = root.parent;
+        const p2 = p1 ? p1.parent : null;
+        const p3 = p2 ? p2.parent : null;
+        const p4 = p3 ? p3.parent : null;
+        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x;
+    }
+    readonly property real canvasY: {
+        const p1 = root.parent;
+        const p2 = p1 ? p1.parent : null;
+        const p3 = p2 ? p2.parent : null;
+        const p4 = p3 ? p3.parent : null;
+        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y;
+    }
 
     // Colors for Solid Material mode (matugen roles picked by config; on-colors follow the M3 pairing)
     readonly property color bgColor: Theming.roleColor(root.cfg.backgroundColor)
@@ -31,11 +51,11 @@ Item {
     readonly property color accentColorOn: Theming.roleOnColor(root.cfg.accentColor)
 
     // Card geometry & snap points
-    readonly property real cardSpacing: root.isGlass ? Math.round(12 * Theming.spacingMultiplier) : 12
-    readonly property real singleWidth: root.isGlass ? Math.round(132 * Theming.paddingMultiplier) : 132
-    readonly property real cardHeight: root.isGlass ? Math.round(128 * Theming.paddingMultiplier) : 120
+    readonly property real cardSpacing: !root.isMaterial ? Math.round(12 * Theming.spacingMultiplier) : 12
+    readonly property real singleWidth: !root.isMaterial ? Math.round(132 * Theming.paddingMultiplier) : 132
+    readonly property real cardHeight: !root.isMaterial ? Math.round(128 * Theming.paddingMultiplier) : 120
     readonly property real doubleHeight: root.cardHeight * 2 + root.cardSpacing
-    readonly property real cornerRadius: root.isGlass ? Math.round(26 * Theming.paddingMultiplier) : 30
+    readonly property real cornerRadius: !root.isMaterial ? Math.round(26 * Theming.paddingMultiplier) : 30
     readonly property real snapWidth1: root.singleWidth
     readonly property real snapWidth2: root.singleWidth * 2 + root.cardSpacing
     readonly property real snapWidth3: root.singleWidth * 3 + root.cardSpacing * 2
@@ -76,10 +96,16 @@ Item {
         target: root
     }
 
-    // Weather card container: Ambient Glass vs Solid Material
+    // Weather card container: Ambient Glass vs Solid Material vs Liquid Frosted Blur
     Loader {
         anchors.fill: parent
-        sourceComponent: root.isGlass ? glassContainer : materialContainer
+        sourceComponent: {
+            if (root.isMaterial)
+                return materialContainer;
+            if (root.isBlur)
+                return blurContainer;
+            return glassContainer;
+        }
     }
 
     // =========================================================================
@@ -661,7 +687,593 @@ Item {
         }
     }
 
+    // =========================================================================
+    // Liquid Frosted Blur Backdrop Container
+    // =========================================================================
+    Component {
+        id: blurContainer
+
+        Item {
+            id: blurWeatherContainer
+
+            anchors.fill: parent
+
+            // Reusable GPU Liquid Frosted Bokeh Blur Backdrop
+            MatusDitherBlur {
+                anchors.fill: parent
+                cornerRadius: root.cornerRadius
+                canvasX: root.canvasX
+                canvasY: root.canvasY
+                screenWidth: root.screenWidth
+                screenHeight: root.screenHeight
+            }
+
+            // Blur mode content switcher
+            Loader {
+                anchors.fill: parent
+                sourceComponent: {
+                    if (root.cfg.sizeMode === "1x1")
+                        return blurOneByOne;
+                    if (root.cfg.sizeMode === "1x2")
+                        return blurOneByTwo;
+                    if (root.isExpanded)
+                        return blurGrid;
+                    return blurOneByThree;
+                }
+            }
+        }
+    }
+
+    // =========================================================================
+    // Blur Mode: 1x1 Compact Tile
+    // =========================================================================
+    Component {
+        id: blurOneByOne
+
+        Item {
+            anchors.fill: parent
+
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: Math.round(14 * Theming.paddingMultiplier)
+                spacing: 0
+
+                // Top Condition Badge Row
+                RowLayout {
+                    Layout.fillWidth: true
+
+                    Item {
+                        Layout.preferredWidth: Math.round(34 * Theming.paddingMultiplier)
+                        Layout.preferredHeight: Math.round(34 * Theming.paddingMultiplier)
+
+                        MaterialShape {
+                            anchors.fill: parent
+                            shape: MaterialShape.Shape.Cookie12Sided
+                            color: Theming.primary
+
+                            MatusIcon {
+                                anchors.centerIn: parent
+                                text: root.wx.iconName
+                                fill: 1
+                                color: Theming.primaryOn
+                                font.pixelSize: Math.round(18 * Theming.fontMultiplier)
+                            }
+                        }
+                    }
+
+                    Item {
+                        Layout.fillWidth: true
+                    }
+
+                    // Feels like frosted micro badge
+                    Rectangle {
+                        visible: root.wx.feelsLike !== ""
+                        Layout.preferredHeight: Math.round(22 * Theming.paddingMultiplier)
+                        Layout.preferredWidth: blurFeelsText1x1.implicitWidth + Math.round(10 * Theming.paddingMultiplier)
+                        implicitHeight: Layout.preferredHeight
+                        implicitWidth: Layout.preferredWidth
+                        radius: height / 2
+                        color: Theming.withAlpha("#ffffff", 0.18)
+                        border.width: 1
+                        border.color: Theming.withAlpha("#ffffff", 0.35)
+
+                        MatusText {
+                            id: blurFeelsText1x1
+
+                            anchors.centerIn: parent
+                            text: root.wx.feelsLike
+                            size: Theming.fontSizeTiny
+                            weight: MatusText.Weight.Medium
+                            color: Theming.surfaceOn
+                        }
+                    }
+                }
+
+                Item {
+                    Layout.fillHeight: true
+                }
+
+                // Prominent Temperature
+                MatusText {
+                    text: root.wx.temperature
+                    size: Math.round(34 * Theming.fontMultiplier)
+                    weight: MatusText.Weight.Bold
+                    color: Theming.surfaceOn
+                }
+
+                // Condition / Location subtitle
+                MatusText {
+                    Layout.fillWidth: true
+                    text: root.wx.description || root.wx.location
+                    size: Theming.fontSizeTiny
+                    weight: MatusText.Weight.Medium
+                    opacity: 0.75
+                    elide: Text.ElideRight
+                    color: Theming.surfaceOn
+                }
+            }
+        }
+    }
+
+    // =========================================================================
+    // Blur Mode: 1x2 Horizontal Glance
+    // =========================================================================
+    Component {
+        id: blurOneByTwo
+
+        Item {
+            anchors.fill: parent
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.margins: Math.round(12 * Theming.paddingMultiplier)
+                spacing: Math.round(12 * Theming.spacingMultiplier)
+
+                // Left Hero Frosted Pod
+                Rectangle {
+                    Layout.preferredWidth: Math.round(84 * Theming.paddingMultiplier)
+                    Layout.fillHeight: true
+                    radius: Math.round(18 * Theming.paddingMultiplier)
+                    color: Theming.withAlpha("#ffffff", 0.18)
+                    border.width: 1
+                    border.color: Theming.withAlpha("#ffffff", 0.35)
+
+                    ColumnLayout {
+                        anchors.centerIn: parent
+                        spacing: Math.round(2 * Theming.spacingMultiplier)
+
+                        MatusIcon {
+                            Layout.alignment: Qt.AlignHCenter
+                            text: root.wx.iconName
+                            fill: 1
+                            color: Theming.primary
+                            font.pixelSize: Math.round(34 * Theming.fontMultiplier)
+                        }
+
+                        MatusText {
+                            Layout.alignment: Qt.AlignHCenter
+                            text: root.wx.temperature
+                            size: Math.round(18 * Theming.fontMultiplier)
+                            weight: MatusText.Weight.Bold
+                            color: Theming.primary
+                        }
+                    }
+                }
+
+                // Right Metadata & Metrics Column
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    spacing: Math.round(3 * Theming.spacingMultiplier)
+
+                    MatusText {
+                        Layout.fillWidth: true
+                        text: root.wx.location || "Weather"
+                        size: Theming.fontSizeMedium
+                        weight: MatusText.Weight.Bold
+                        color: Theming.surfaceOn
+                        elide: Text.ElideRight
+                    }
+
+                    MatusText {
+                        Layout.fillWidth: true
+                        text: root.wx.description + (root.wx.feelsLike ? (" • Feels " + root.wx.feelsLike) : "")
+                        size: Theming.fontSizeSmall
+                        weight: MatusText.Weight.Medium
+                        opacity: 0.75
+                        color: Theming.surfaceOn
+                        elide: Text.ElideRight
+                    }
+
+                    Item {
+                        Layout.fillHeight: true
+                    }
+
+                    // Bottom metric chips row
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: Math.round(6 * Theming.spacingMultiplier)
+
+                        BlurCapsuleChip {
+                            icon: "humidity_mid"
+                            value: root.wx.humidity || "--"
+                        }
+
+                        BlurCapsuleChip {
+                            icon: "air"
+                            value: root.wx.windSpeed || "--"
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // =========================================================================
+    // Blur Mode: 1x3 Wide Panoramic Glance
+    // =========================================================================
+    Component {
+        id: blurOneByThree
+
+        Item {
+            anchors.fill: parent
+
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: Math.round(14 * Theming.paddingMultiplier)
+                spacing: Math.round(8 * Theming.spacingMultiplier)
+
+                // Wide Top Header
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Math.round(10 * Theming.spacingMultiplier)
+
+                    MatusText {
+                        Layout.alignment: Qt.AlignVCenter
+                        text: root.wx.temperature
+                        size: Math.round(36 * Theming.fontMultiplier)
+                        weight: MatusText.Weight.Bold
+                        color: Theming.primary
+                    }
+
+                    ColumnLayout {
+                        Layout.alignment: Qt.AlignVCenter
+                        Layout.fillWidth: true
+                        spacing: 0
+
+                        MatusText {
+                            Layout.fillWidth: true
+                            text: root.wx.description || "Weather"
+                            size: Theming.fontSizeMedium
+                            weight: MatusText.Weight.Bold
+                            color: Theming.surfaceOn
+                            elide: Text.ElideRight
+                        }
+
+                        MatusText {
+                            Layout.fillWidth: true
+                            text: root.wx.location + (root.wx.feelsLike ? (" • Feels " + root.wx.feelsLike) : "")
+                            size: Theming.fontSizeSmall
+                            opacity: 0.75
+                            color: Theming.surfaceOn
+                            elide: Text.ElideRight
+                        }
+                    }
+
+                    // Condition Cookie Icon
+                    Item {
+                        Layout.alignment: Qt.AlignVCenter
+                        Layout.preferredWidth: Math.round(44 * Theming.paddingMultiplier)
+                        Layout.preferredHeight: Math.round(44 * Theming.paddingMultiplier)
+
+                        MaterialShape {
+                            anchors.fill: parent
+                            shape: MaterialShape.Shape.Cookie12Sided
+                            color: Theming.primary
+
+                            MatusIcon {
+                                anchors.centerIn: parent
+                                text: root.wx.iconName
+                                fill: 1
+                                color: Theming.primaryOn
+                                font.pixelSize: Math.round(22 * Theming.fontMultiplier)
+                            }
+                        }
+                    }
+                }
+
+                Item {
+                    Layout.fillHeight: true
+                }
+
+                // Bottom Frosted Metrics Row
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Math.round(6 * Theming.spacingMultiplier)
+
+                    BlurCapsuleChip {
+                        icon: "humidity_mid"
+                        value: root.wx.humidity || "--"
+                    }
+
+                    BlurCapsuleChip {
+                        icon: "air"
+                        value: root.wx.windSpeed || "--"
+                    }
+
+                    BlurCapsuleChip {
+                        icon: "cloud"
+                        value: root.wx.cloudCover || "--"
+                    }
+
+                    BlurCapsuleChip {
+                        icon: "speed"
+                        value: root.wx.pressure || "--"
+                    }
+
+                    Item {
+                        Layout.fillWidth: true
+                    }
+
+                    // Sunrise / Sunset Glance Tag
+                    ColumnLayout {
+                        visible: root.wx.sunrise !== "" && root.wx.sunset !== ""
+                        Layout.alignment: Qt.AlignVCenter
+                        spacing: Math.round(2 * Theming.spacingMultiplier)
+
+                        RowLayout {
+                            spacing: Math.round(4 * Theming.spacingMultiplier)
+
+                            MatusIcon {
+                                font.pixelSize: Math.round(11 * Theming.fontMultiplier)
+                                text: "wb_twilight"
+                                color: Theming.primary
+                            }
+
+                            MatusText {
+                                text: root.wx.sunrise
+                                size: Theming.fontSizeTiny
+                                weight: MatusText.Weight.Medium
+                                color: Theming.withAlpha(Theming.surfaceOn, 0.85)
+                            }
+                        }
+
+                        RowLayout {
+                            spacing: Math.round(4 * Theming.spacingMultiplier)
+
+                            MatusIcon {
+                                font.pixelSize: Math.round(11 * Theming.fontMultiplier)
+                                text: "nights_stay"
+                                color: Theming.primary
+                            }
+
+                            MatusText {
+                                text: root.wx.sunset
+                                size: Theming.fontSizeTiny
+                                weight: MatusText.Weight.Medium
+                                color: Theming.withAlpha(Theming.surfaceOn, 0.85)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // =========================================================================
+    // Blur Mode: 2x3 Expanded Metric & Forecast Grid
+    // =========================================================================
+    Component {
+        id: blurGrid
+
+        Item {
+            anchors.fill: parent
+
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: Math.round(14 * Theming.paddingMultiplier)
+                spacing: Math.round(10 * Theming.spacingMultiplier)
+
+                // Wide Top Header
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Math.round(10 * Theming.spacingMultiplier)
+
+                    MatusText {
+                        Layout.alignment: Qt.AlignVCenter
+                        text: root.wx.temperature
+                        size: Math.round(36 * Theming.fontMultiplier)
+                        weight: MatusText.Weight.Bold
+                        color: Theming.primary
+                    }
+
+                    ColumnLayout {
+                        Layout.alignment: Qt.AlignVCenter
+                        Layout.fillWidth: true
+                        spacing: 0
+
+                        MatusText {
+                            Layout.fillWidth: true
+                            text: root.wx.description || "Weather"
+                            size: Theming.fontSizeMedium
+                            weight: MatusText.Weight.Bold
+                            color: Theming.surfaceOn
+                            elide: Text.ElideRight
+                        }
+
+                        MatusText {
+                            Layout.fillWidth: true
+                            text: root.wx.location + (root.wx.feelsLike ? (" • Feels " + root.wx.feelsLike) : "")
+                            size: Theming.fontSizeSmall
+                            opacity: 0.75
+                            color: Theming.surfaceOn
+                            elide: Text.ElideRight
+                        }
+                    }
+
+                    // Condition Cookie Icon
+                    Item {
+                        Layout.alignment: Qt.AlignVCenter
+                        Layout.preferredWidth: Math.round(44 * Theming.paddingMultiplier)
+                        Layout.preferredHeight: Math.round(44 * Theming.paddingMultiplier)
+
+                        MaterialShape {
+                            anchors.fill: parent
+                            shape: MaterialShape.Shape.Cookie12Sided
+                            color: Theming.primary
+
+                            MatusIcon {
+                                anchors.centerIn: parent
+                                text: root.wx.iconName
+                                fill: 1
+                                color: Theming.primaryOn
+                                font.pixelSize: Math.round(22 * Theming.fontMultiplier)
+                            }
+                        }
+                    }
+                }
+
+                // Fading horizontal divider
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 1
+                    color: Theming.withAlpha(Theming.surfaceOn, 0.12)
+                }
+
+                // 3x2 Grid of frosted metric tiles
+                GridLayout {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    columns: 3
+                    rowSpacing: Math.round(8 * Theming.spacingMultiplier)
+                    columnSpacing: Math.round(8 * Theming.spacingMultiplier)
+
+                    BlurMetricTile {
+                        icon: "humidity_mid"
+                        value: root.wx.humidity
+                        label: "Humidity"
+                        highlighted: true
+                    }
+
+                    BlurMetricTile {
+                        icon: "air"
+                        value: root.wx.windSpeed
+                        label: "Wind"
+                    }
+
+                    BlurMetricTile {
+                        icon: "thermostat"
+                        value: root.wx.feelsLike
+                        label: "Feels like"
+                        highlighted: true
+                    }
+
+                    BlurMetricTile {
+                        icon: "cloud"
+                        value: root.wx.cloudCover
+                        label: "Cloud cover"
+                    }
+
+                    BlurMetricTile {
+                        icon: "rainy"
+                        value: root.wx.precipitation
+                        label: "Precipitation"
+                        highlighted: true
+                    }
+
+                    BlurMetricTile {
+                        icon: "speed"
+                        value: root.wx.pressure
+                        label: "Pressure"
+                    }
+                }
+            }
+        }
+    }
+
     // --- Inline Component Definitions ---
+
+    // Blur Metric Capsule Chip
+    component BlurCapsuleChip: Rectangle {
+        id: bChip
+
+        property string icon
+        property string value
+
+        Layout.preferredHeight: Math.round(24 * Theming.paddingMultiplier)
+        Layout.preferredWidth: blurChipRow.implicitWidth + Math.round(10 * Theming.paddingMultiplier)
+        implicitHeight: Layout.preferredHeight
+        implicitWidth: Layout.preferredWidth
+        radius: height / 2
+        color: Theming.withAlpha("#ffffff", 0.18)
+        border.width: 1
+        border.color: Theming.withAlpha("#ffffff", 0.35)
+
+        RowLayout {
+            id: blurChipRow
+
+            anchors.centerIn: parent
+            spacing: Math.round(3 * Theming.spacingMultiplier)
+
+            MatusIcon {
+                font.pixelSize: Math.round(12 * Theming.fontMultiplier)
+                text: bChip.icon
+                color: Theming.primary
+            }
+
+            MatusText {
+                text: bChip.value
+                size: Theming.fontSizeTiny
+                weight: MatusText.Weight.Medium
+                color: Theming.surfaceOn
+            }
+        }
+    }
+
+    // Blur Metric Tile of the expanded 2x3 grid
+    component BlurMetricTile: Rectangle {
+        id: bTile
+
+        property string icon
+        property string value
+        property string label
+        property bool highlighted: false
+
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        radius: Math.round(16 * Theming.paddingMultiplier)
+        color: bTile.highlighted ? Theming.withAlpha(Theming.primary, 0.15) : Theming.withAlpha("#ffffff", 0.18)
+        border.width: 1
+        border.color: bTile.highlighted ? Theming.withAlpha(Theming.primary, 0.35) : Theming.withAlpha("#ffffff", 0.35)
+
+        ColumnLayout {
+            anchors.centerIn: parent
+            spacing: Math.round(2 * Theming.spacingMultiplier)
+
+            MatusIcon {
+                Layout.alignment: Qt.AlignHCenter
+                text: bTile.icon
+                color: Theming.primary
+                font.pixelSize: Math.round(18 * Theming.fontMultiplier)
+            }
+
+            MatusText {
+                Layout.alignment: Qt.AlignHCenter
+                text: bTile.value || "--"
+                color: Theming.surfaceOn
+                size: Theming.fontSizeSmall
+                weight: MatusText.Weight.Bold
+            }
+
+            MatusText {
+                Layout.alignment: Qt.AlignHCenter
+                text: bTile.label
+                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                size: Theming.fontSizeTiny
+                weight: MatusText.Weight.Medium
+            }
+        }
+    }
 
     // Glass Metric Capsule Chip
     component GlassCapsuleChip: Rectangle {

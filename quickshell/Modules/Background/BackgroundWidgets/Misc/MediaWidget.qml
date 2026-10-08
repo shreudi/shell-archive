@@ -25,7 +25,26 @@ Item {
     property string style: MatusConfig.backgroundWidgets.media.style || "glass"
     property string backgroundMode: MatusConfig.backgroundWidgets.media.backgroundMode || "art"
     readonly property bool isMaterial: root.style === "material"
-    readonly property bool isGlass: !root.isMaterial
+    readonly property bool isBlur: root.style === "blur"
+    readonly property bool isGlass: !root.isMaterial && !root.isBlur
+
+    // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
+    readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
+    readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
+    readonly property real canvasX: {
+        const p1 = root.parent;
+        const p2 = p1 ? p1.parent : null;
+        const p3 = p2 ? p2.parent : null;
+        const p4 = p3 ? p3.parent : null;
+        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x;
+    }
+    readonly property real canvasY: {
+        const p1 = root.parent;
+        const p2 = p1 ? p1.parent : null;
+        const p3 = p2 ? p2.parent : null;
+        const p4 = p3 ? p3.parent : null;
+        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y;
+    }
 
     // --- Media & Player State ---
     readonly property var player: MatusMprisService.activePlayer
@@ -140,10 +159,16 @@ Item {
         }
     }
 
-    // Main Container Frame: Glass vs Solid Material
+    // Main Container Frame: Glass vs Solid Material vs Liquid Frosted Blur
     Loader {
         anchors.fill: parent
-        sourceComponent: root.isMaterial ? materialContainer : glassContainer
+        sourceComponent: {
+            if (root.isMaterial)
+                return materialContainer;
+            if (root.isBlur)
+                return blurContainer;
+            return glassContainer;
+        }
     }
 
     // =========================================================================
@@ -1675,6 +1700,783 @@ Item {
                             Layout.preferredHeight: Math.round(6 * Theming.paddingMultiplier)
                         }
 
+                        MatusWaveSlider {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: Math.round(24 * Theming.paddingMultiplier)
+                            revealActive: true
+                            value: root.trackPos
+                            from: 0
+                            to: root.player && root.player.lengthSupported ? Math.max(0.1, root.player.length) : 0.1
+                            isPlaying: root.isPlaying
+                            seekEnabled: root.player ? root.player.canSeek && root.player.positionSupported : false
+                            onSeekRequested: pos => {
+                                if (root.player && root.player.canSeek && root.player.positionSupported && isFinite(pos) && pos >= 0)
+                                    root.player.position = pos;
+                            }
+                        }
+
+                        RowLayout {
+                            Layout.fillWidth: true
+
+                            MatusText {
+                                text: root.formatTime(root.trackPos)
+                                size: Theming.fontSizeTiny
+                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                            }
+
+                            Item {
+                                Layout.fillWidth: true
+                            }
+
+                            MatusText {
+                                text: root.formatTime(root.trackLen)
+                                size: Theming.fontSizeTiny
+                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // =========================================================================
+    // Liquid Frosted Blur Backdrop Container
+    // =========================================================================
+    Component {
+        id: blurContainer
+
+        Item {
+            id: blurMediaContainer
+
+            anchors.fill: parent
+
+            // Reusable GPU Liquid Frosted Bokeh Blur Backdrop
+            MatusDitherBlur {
+                anchors.fill: parent
+                cornerRadius: root.cornerRadius
+                canvasX: root.canvasX
+                canvasY: root.canvasY
+                screenWidth: root.screenWidth
+                screenHeight: root.screenHeight
+            }
+
+            // Dynamic content loader adapting to current sizeMode for Blur Preset
+            Loader {
+                anchors.fill: parent
+                sourceComponent: {
+                    if (root.sizeMode === "1x1")
+                        return blurOneByOneContent;
+                    if (root.sizeMode === "1x2")
+                        return blurOneByTwoContent;
+                    if (root.sizeMode === "2x2")
+                        return blurTwoByTwoContent;
+                    if (root.sizeMode === "2x3")
+                        return blurTwoByThreeContent;
+                    return blurOneByThreeContent;
+                }
+            }
+        }
+    }
+
+    // =========================================================================
+    // Blur Mode: 1x1 Compact Art Tile
+    // =========================================================================
+    Component {
+        id: blurOneByOneContent
+
+        Item {
+            anchors.fill: parent
+
+            // Full-bleed album art thumbnail
+            MatusMaskedImage {
+                anchors.fill: parent
+                source: root.artUrl
+                sourceSize: Qt.size(240, 240)
+                radius: root.cornerRadius
+                color: Theming.surfaceContainerHigh
+                fallbackIcon: "music_note"
+                fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.4)
+                fallbackIconSize: Math.round(root.cardHeight * 0.35)
+            }
+
+            // Bottom subtle scrim for high-contrast control visibility
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: Math.round(54 * Theming.paddingMultiplier)
+                gradient: Gradient {
+                    orientation: Gradient.Vertical
+
+                    GradientStop {
+                        position: 0.0
+                        color: "transparent"
+                    }
+                    GradientStop {
+                        position: 1.0
+                        color: Theming.withAlpha("#000000", 0.75)
+                    }
+                }
+            }
+
+            // Overlay transport controls
+            RowLayout {
+                anchors.bottom: parent.bottom
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottomMargin: Math.round(8 * Theming.paddingMultiplier)
+                spacing: Math.round(4 * Theming.spacingMultiplier)
+                visible: root.hasPlayer
+
+                MediaCircleButton {
+                    iconName: "skip_previous"
+                    iconSize: Math.round(15 * Theming.paddingMultiplier)
+                    buttonSize: Math.round(26 * Theming.paddingMultiplier)
+                    onClicked: {
+                        if (root.player)
+                            root.player.previous();
+                    }
+                }
+
+                PlayPauseMorphButton {
+                    isPlaying: root.isPlaying
+                    buttonSize: Math.round(30 * Theming.paddingMultiplier)
+                    iconSize: Math.round(16 * Theming.paddingMultiplier)
+                    onClicked: {
+                        if (root.player)
+                            root.player.togglePlaying();
+                    }
+                }
+
+                MediaCircleButton {
+                    iconName: "skip_next"
+                    iconSize: Math.round(15 * Theming.paddingMultiplier)
+                    buttonSize: Math.round(26 * Theming.paddingMultiplier)
+                    onClicked: {
+                        if (root.player)
+                            root.player.next();
+                    }
+                }
+            }
+        }
+    }
+
+    // =========================================================================
+    // Blur Mode: 1x2 Horizontal Media Card
+    // =========================================================================
+    Component {
+        id: blurOneByTwoContent
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.margins: Math.round(12 * Theming.paddingMultiplier)
+            spacing: Math.round(12 * Theming.spacingMultiplier)
+
+            // Album art square
+            MatusMaskedImage {
+                Layout.preferredWidth: Math.round(92 * Theming.paddingMultiplier)
+                Layout.preferredHeight: Math.round(92 * Theming.paddingMultiplier)
+                Layout.alignment: Qt.AlignVCenter
+                radius: Math.round(18 * Theming.paddingMultiplier)
+                color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.8)
+                source: root.artUrl
+                sourceSize: Qt.size(240, 240)
+                fallbackIcon: "music_note"
+                fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.4)
+                fallbackIconSize: Math.round(32 * Theming.paddingMultiplier)
+            }
+
+            // Track details & compact transport column
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                spacing: Math.round(2 * Theming.spacingMultiplier)
+
+                MatusText {
+                    Layout.fillWidth: true
+                    text: root.trackTitle
+                    size: Theming.fontSizeNormal
+                    weight: MatusText.Weight.DemiBold
+                    color: Theming.surfaceOn
+                    elide: Text.ElideRight
+                }
+
+                MatusText {
+                    Layout.fillWidth: true
+                    text: root.trackArtist
+                    size: Theming.fontSizeSmall
+                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    elide: Text.ElideRight
+                }
+
+                Item {
+                    Layout.fillHeight: true
+                }
+
+                // Interactive seek progress bar
+                MediaSeekTrack {
+                    Layout.fillWidth: true
+                    position: root.trackPos
+                    duration: root.trackLen
+                    canSeek: root.player ? root.player.canSeek && root.player.positionSupported : false
+                }
+
+                // Transport buttons row
+                RowLayout {
+                    Layout.alignment: Qt.AlignRight
+                    spacing: Math.round(6 * Theming.spacingMultiplier)
+
+                    MediaCircleButton {
+                        iconName: "skip_previous"
+                        buttonSize: Math.round(28 * Theming.paddingMultiplier)
+                        iconSize: Math.round(15 * Theming.paddingMultiplier)
+                        onClicked: {
+                            if (root.player)
+                                root.player.previous();
+                        }
+                    }
+
+                    PlayPauseMorphButton {
+                        isPlaying: root.isPlaying
+                        buttonSize: Math.round(32 * Theming.paddingMultiplier)
+                        iconSize: Math.round(16 * Theming.paddingMultiplier)
+                        onClicked: {
+                            if (root.player)
+                                root.player.togglePlaying();
+                        }
+                    }
+
+                    MediaCircleButton {
+                        iconName: "skip_next"
+                        buttonSize: Math.round(28 * Theming.paddingMultiplier)
+                        iconSize: Math.round(15 * Theming.paddingMultiplier)
+                        onClicked: {
+                            if (root.player)
+                                root.player.next();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // =========================================================================
+    // Blur Mode: 2x2 Square Hero Card
+    // =========================================================================
+    Component {
+        id: blurTwoByTwoContent
+
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: Math.round(12 * Theming.paddingMultiplier)
+            spacing: Math.round(8 * Theming.spacingMultiplier)
+
+            // Hero album art thumbnail
+            MatusMaskedImage {
+                Layout.fillWidth: true
+                Layout.preferredHeight: Math.round(96 * Theming.paddingMultiplier)
+                radius: Math.round(16 * Theming.paddingMultiplier)
+                color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.8)
+                source: root.artUrl
+                sourceSize: Qt.size(240, 240)
+                fallbackIcon: "music_note"
+                fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.4)
+                fallbackIconSize: Math.round(40 * Theming.paddingMultiplier)
+            }
+
+            // Track metadata
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 1
+
+                MatusText {
+                    Layout.fillWidth: true
+                    text: root.trackTitle
+                    size: Theming.fontSizeNormal
+                    weight: MatusText.Weight.DemiBold
+                    color: Theming.surfaceOn
+                    elide: Text.ElideRight
+                }
+
+                MatusText {
+                    Layout.fillWidth: true
+                    text: root.trackArtist
+                    size: Theming.fontSizeSmall
+                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    elide: Text.ElideRight
+                }
+            }
+
+            // Seek progress bar & timestamps
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 2
+
+                MediaSeekTrack {
+                    Layout.fillWidth: true
+                    position: root.trackPos
+                    duration: root.trackLen
+                    canSeek: root.player ? root.player.canSeek && root.player.positionSupported : false
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+
+                    MatusText {
+                        text: root.formatTime(root.trackPos)
+                        size: Theming.fontSizeTiny
+                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    }
+
+                    Item {
+                        Layout.fillWidth: true
+                    }
+
+                    MatusText {
+                        text: root.formatTime(root.trackLen)
+                        size: Theming.fontSizeTiny
+                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    }
+                }
+            }
+
+            // Centered frosted control pill
+            Rectangle {
+                Layout.alignment: Qt.AlignHCenter
+                implicitWidth: blurHeroPillRow.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
+                implicitHeight: Math.round(36 * Theming.paddingMultiplier)
+                radius: height / 2
+                color: Theming.withAlpha("#ffffff", 0.18)
+                border.width: 1
+                border.color: Theming.withAlpha("#ffffff", 0.35)
+
+                RowLayout {
+                    id: blurHeroPillRow
+
+                    anchors.centerIn: parent
+                    spacing: Math.round(6 * Theming.spacingMultiplier)
+
+                    MediaCircleButton {
+                        iconName: "skip_previous"
+                        buttonSize: Math.round(28 * Theming.paddingMultiplier)
+                        iconSize: Math.round(15 * Theming.paddingMultiplier)
+                        onClicked: {
+                            if (root.player)
+                                root.player.previous();
+                        }
+                    }
+
+                    PlayPauseMorphButton {
+                        isPlaying: root.isPlaying
+                        buttonSize: Math.round(30 * Theming.paddingMultiplier)
+                        iconSize: Math.round(16 * Theming.paddingMultiplier)
+                        onClicked: {
+                            if (root.player)
+                                root.player.togglePlaying();
+                        }
+                    }
+
+                    MediaCircleButton {
+                        iconName: "skip_next"
+                        buttonSize: Math.round(28 * Theming.paddingMultiplier)
+                        iconSize: Math.round(15 * Theming.paddingMultiplier)
+                        onClicked: {
+                            if (root.player)
+                                root.player.next();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // =========================================================================
+    // Blur Mode: 1x3 Wide Card with Expandable Lyrics Drawer
+    // =========================================================================
+    Component {
+        id: blurOneByThreeContent
+
+        Column {
+            anchors.fill: parent
+            spacing: 0
+
+            // Top Header
+            Item {
+                width: parent.width
+                height: root.cardHeight
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.margins: Math.round(14 * Theming.paddingMultiplier)
+                    spacing: Math.round(14 * Theming.spacingMultiplier)
+
+                    // Album art square
+                    MatusMaskedImage {
+                        Layout.preferredWidth: Math.round(92 * Theming.paddingMultiplier)
+                        Layout.preferredHeight: Math.round(92 * Theming.paddingMultiplier)
+                        radius: Math.round(18 * Theming.paddingMultiplier)
+                        color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.8)
+                        source: root.artUrl
+                        sourceSize: Qt.size(240, 240)
+                        fallbackIcon: "music_note"
+                        fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.4)
+                        fallbackIconSize: Math.round(36 * Theming.paddingMultiplier)
+                    }
+
+                    // Track details & seek bar
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        spacing: Math.round(4 * Theming.spacingMultiplier)
+
+                        MatusText {
+                            Layout.fillWidth: true
+                            text: root.trackTitle
+                            size: Theming.fontSizeLarge
+                            weight: MatusText.Weight.Bold
+                            color: Theming.surfaceOn
+                            elide: Text.ElideRight
+                        }
+
+                        MatusText {
+                            Layout.fillWidth: true
+                            text: root.trackArtist
+                            size: Theming.fontSizeSmall
+                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                            elide: Text.ElideRight
+                        }
+
+                        Item {
+                            Layout.fillHeight: true
+                        }
+
+                        // Seek progress bar with timestamps
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: Math.round(6 * Theming.spacingMultiplier)
+
+                            MatusText {
+                                text: root.formatTime(root.trackPos)
+                                size: Theming.fontSizeTiny
+                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                            }
+
+                            MediaSeekTrack {
+                                Layout.fillWidth: true
+                                position: root.trackPos
+                                duration: root.trackLen
+                                canSeek: root.player ? root.player.canSeek && root.player.positionSupported : false
+                            }
+
+                            MatusText {
+                                text: root.formatTime(root.trackLen)
+                                size: Theming.fontSizeTiny
+                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                            }
+                        }
+                    }
+
+                    // Transport pill with lyrics toggle
+                    Rectangle {
+                        Layout.alignment: Qt.AlignVCenter
+                        implicitWidth: blurWidePillRow.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
+                        implicitHeight: Math.round(42 * Theming.paddingMultiplier)
+                        radius: height / 2
+                        color: Theming.withAlpha("#ffffff", 0.18)
+                        border.width: 1
+                        border.color: Theming.withAlpha("#ffffff", 0.35)
+
+                        RowLayout {
+                            id: blurWidePillRow
+
+                            anchors.centerIn: parent
+                            spacing: Math.round(6 * Theming.spacingMultiplier)
+
+                            MediaCircleButton {
+                                iconName: "lyrics"
+                                active: root.showLyrics
+                                activeColor: Theming.primary
+                                buttonSize: Math.round(30 * Theming.paddingMultiplier)
+                                iconSize: Math.round(16 * Theming.paddingMultiplier)
+                                onClicked: {
+                                    root.showLyrics = !root.showLyrics;
+                                }
+                            }
+
+                            MediaCircleButton {
+                                iconName: "skip_previous"
+                                buttonSize: Math.round(30 * Theming.paddingMultiplier)
+                                iconSize: Math.round(16 * Theming.paddingMultiplier)
+                                onClicked: {
+                                    if (root.player)
+                                        root.player.previous();
+                                }
+                            }
+
+                            PlayPauseMorphButton {
+                                isPlaying: root.isPlaying
+                                buttonSize: Math.round(32 * Theming.paddingMultiplier)
+                                iconSize: Math.round(17 * Theming.paddingMultiplier)
+                                onClicked: {
+                                    if (root.player)
+                                        root.player.togglePlaying();
+                                }
+                            }
+
+                            MediaCircleButton {
+                                iconName: "skip_next"
+                                buttonSize: Math.round(30 * Theming.paddingMultiplier)
+                                iconSize: Math.round(16 * Theming.paddingMultiplier)
+                                onClicked: {
+                                    if (root.player)
+                                        root.player.next();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Divider Line
+            Rectangle {
+                width: parent.width - Math.round(28 * Theming.paddingMultiplier)
+                anchors.horizontalCenter: parent.horizontalCenter
+                height: 1
+                color: Theming.withAlpha(Theming.surfaceOn, 0.12)
+                visible: root.showLyrics
+            }
+
+            // Expandable Lyrics Drawer
+            Item {
+                width: parent.width
+                height: root.showLyrics ? Math.round(138 * Theming.paddingMultiplier) : 0
+                clip: true
+                visible: root.showLyrics
+
+                Behavior on height {
+                    NumberAnimation {
+                        duration: MatusMotion.durationDefaultSpatial
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: MatusMotion.curveDefaultSpatial
+                    }
+                }
+
+                LyricsView {
+                    anchors.fill: parent
+                    anchors.margins: Math.round(8 * Theming.paddingMultiplier)
+                }
+            }
+        }
+    }
+
+    // =========================================================================
+    // Blur Mode: 2x3 Full Expanded Deck with Synced Lyrics / Ambient Fallback
+    // =========================================================================
+    Component {
+        id: blurTwoByThreeContent
+
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: Math.round(14 * Theming.paddingMultiplier)
+            spacing: Math.round(8 * Theming.spacingMultiplier)
+
+            // Top Header (52px)
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.preferredHeight: Math.round(52 * Theming.paddingMultiplier)
+                spacing: Math.round(12 * Theming.spacingMultiplier)
+
+                // Mini album art
+                MatusMaskedImage {
+                    Layout.preferredWidth: Math.round(48 * Theming.paddingMultiplier)
+                    Layout.preferredHeight: Math.round(48 * Theming.paddingMultiplier)
+                    radius: Math.round(12 * Theming.paddingMultiplier)
+                    color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.8)
+                    source: root.artUrl
+                    sourceSize: Qt.size(120, 120)
+                    fallbackIcon: "music_note"
+                    fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.4)
+                    fallbackIconSize: Math.round(24 * Theming.paddingMultiplier)
+                }
+
+                // Metadata
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 1
+
+                    MatusText {
+                        Layout.fillWidth: true
+                        text: root.trackTitle
+                        size: Theming.fontSizeNormal
+                        weight: MatusText.Weight.Bold
+                        color: Theming.surfaceOn
+                        elide: Text.ElideRight
+                    }
+
+                    MatusText {
+                        Layout.fillWidth: true
+                        text: root.trackArtist
+                        size: Theming.fontSizeSmall
+                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                        elide: Text.ElideRight
+                    }
+                }
+
+                // Compact top transport pill
+                Rectangle {
+                    implicitWidth: blurHeaderPillRow.implicitWidth + Math.round(12 * Theming.paddingMultiplier)
+                    implicitHeight: Math.round(36 * Theming.paddingMultiplier)
+                    radius: height / 2
+                    color: Theming.withAlpha("#ffffff", 0.18)
+                    border.width: 1
+                    border.color: Theming.withAlpha("#ffffff", 0.35)
+
+                    RowLayout {
+                        id: blurHeaderPillRow
+
+                        anchors.centerIn: parent
+                        spacing: Math.round(4 * Theming.spacingMultiplier)
+
+                        MediaCircleButton {
+                            iconName: "skip_previous"
+                            buttonSize: Math.round(28 * Theming.paddingMultiplier)
+                            iconSize: Math.round(16 * Theming.paddingMultiplier)
+                            onClicked: {
+                                if (root.player)
+                                    root.player.previous();
+                            }
+                        }
+
+                        PlayPauseMorphButton {
+                            isPlaying: root.isPlaying
+                            buttonSize: Math.round(28 * Theming.paddingMultiplier)
+                            iconSize: Math.round(15 * Theming.paddingMultiplier)
+                            onClicked: {
+                                if (root.player)
+                                    root.player.togglePlaying();
+                            }
+                        }
+
+                        MediaCircleButton {
+                            iconName: "skip_next"
+                            buttonSize: Math.round(28 * Theming.paddingMultiplier)
+                            iconSize: Math.round(16 * Theming.paddingMultiplier)
+                            onClicked: {
+                                if (root.player)
+                                    root.player.next();
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Divider Line
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 1
+                color: Theming.withAlpha(Theming.surfaceOn, 0.10)
+            }
+
+            // Main Deck Area: Synced Lyrics View OR Ambient Vinyl/Wave Fallback
+            Item {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+
+                // Synced Lyrics View (active when lyrics are found)
+                LyricsView {
+                    anchors.fill: parent
+                    anchors.margins: Math.round(8 * Theming.paddingMultiplier)
+                    visible: MatusLyricsService.lines && MatusLyricsService.lines.length > 0
+                }
+
+                // Ambient Music Deck Fallback (active when no lyrics are available)
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.margins: Math.round(8 * Theming.paddingMultiplier)
+                    spacing: Math.round(16 * Theming.spacingMultiplier)
+                    visible: !MatusLyricsService.lines || MatusLyricsService.lines.length === 0
+
+                    // Ambient Vinyl Art Disc
+                    Item {
+                        Layout.preferredWidth: Math.round(120 * Theming.paddingMultiplier)
+                        Layout.preferredHeight: Math.round(120 * Theming.paddingMultiplier)
+                        Layout.alignment: Qt.AlignCenter
+
+                        // Rotating vinyl disc ring
+                        Rectangle {
+                            id: blurVinylDisc
+
+                            anchors.fill: parent
+                            radius: width / 2
+                            color: Theming.withAlpha("#111111", 0.85)
+                            border.width: 1
+                            border.color: Theming.withAlpha("#ffffff", 0.15)
+
+                            RotationAnimation on rotation {
+                                running: root.isPlaying
+                                from: 0
+                                to: 360
+                                loops: Animation.Infinite
+                                duration: 8000
+                            }
+
+                            // Concentric groove lines
+                            Rectangle {
+                                anchors.centerIn: parent
+                                width: parent.width * 0.75
+                                height: parent.height * 0.75
+                                radius: width / 2
+                                color: "transparent"
+                                border.width: 1
+                                border.color: Theming.withAlpha("#ffffff", 0.08)
+                            }
+
+                            // Center album art disc
+                            MatusMaskedImage {
+                                anchors.centerIn: parent
+                                width: parent.width * 0.48
+                                height: parent.height * 0.48
+                                radius: width / 2
+                                color: Theming.primaryContainer
+                                source: root.artUrl
+                                sourceSize: Qt.size(120, 120)
+                                fallbackIcon: "music_note"
+                                fallbackIconColor: Theming.primaryOn
+                                fallbackIconSize: Math.round(20 * Theming.paddingMultiplier)
+                            }
+                        }
+                    }
+
+                    // Fallback track details & wave seek controls
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        Layout.alignment: Qt.AlignVCenter
+                        spacing: Math.round(6 * Theming.spacingMultiplier)
+
+                        MatusText {
+                            Layout.fillWidth: true
+                            text: root.trackTitle
+                            size: Theming.fontSizeLarge
+                            weight: MatusText.Weight.Bold
+                            color: Theming.surfaceOn
+                            elide: Text.ElideRight
+                        }
+
+                        MatusText {
+                            Layout.fillWidth: true
+                            text: root.trackArtist
+                            size: Theming.fontSizeNormal
+                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                            elide: Text.ElideRight
+                        }
+
+                        Item {
+                            Layout.preferredHeight: Math.round(6 * Theming.paddingMultiplier)
+                        }
+
+                        // Wave progress slider
                         MatusWaveSlider {
                             Layout.fillWidth: true
                             Layout.preferredHeight: Math.round(24 * Theming.paddingMultiplier)

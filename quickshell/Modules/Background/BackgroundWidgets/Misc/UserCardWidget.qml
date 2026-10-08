@@ -1638,53 +1638,14 @@ Item {
 
             anchors.fill: parent
 
-            // Wallpaper Image source (Full screen wallpaper texture for pixel-perfect UV mapping)
-            Image {
-                id: blurBgSource
-
-                width: root.screenWidth
-                height: root.screenHeight
-                source: root.wallpaperSource
-                sourceSize: Qt.size(Math.max(1, Math.round(root.screenWidth / 2)), Math.max(1, Math.round(root.screenHeight / 2)))
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-                cache: true
-                visible: false
-            }
-
-            // Custom GPU Liquid Frosted Bokeh Blur Shader
-            ShaderEffect {
-                id: ditherGlassShader
-
-                property variant sourceTex: blurBgSource
-                property real itemWidth: width
-                property real itemHeight: height
-                property real cornerRadius: root.cornerRadius
-                property vector2d uvOffset: Qt.vector2d(root.screenWidth > 0 ? root.canvasX / root.screenWidth : 0, root.screenHeight > 0 ? root.canvasY / root.screenHeight : 0)
-                property vector2d uvScale: Qt.vector2d(root.screenWidth > 0 ? width / root.screenWidth : 1, root.screenHeight > 0 ? height / root.screenHeight : 1)
-                property real blurRadius: 0.024
-                property real ditherStrength: 0.015
-                property real frostOpacity: 0.18
-                property real brightnessBoost: 0.08
-                property real saturation: 1.25
-                property real rimGlow: 0.70
-                property real _pad0: 0.0
-                property real _pad1: 0.0
-                property color tintColor: Theming.isDark ? Theming.withAlpha("#ffffff", 0.12) : Theming.withAlpha("#ffffff", 0.28)
-                property color highlightColor: Theming.withAlpha("#ffffff", 0.85)
-
+            // Reusable GPU Liquid Frosted Bokeh Blur Backdrop
+            MatusDitherBlur {
                 anchors.fill: parent
-                visible: root.wallpaperSource !== ""
-                blending: true
-                fragmentShader: Qt.resolvedUrl("../../../../Shaders/qsb/ditherglass.frag.qsb")
-            }
-
-            // Fallback dark ambient surface tint when no wallpaper source
-            Rectangle {
-                anchors.fill: parent
-                visible: root.wallpaperSource === ""
-                color: Theming.surfaceContainer
-                radius: root.cornerRadius
+                cornerRadius: root.cornerRadius
+                canvasX: root.canvasX
+                canvasY: root.canvasY
+                screenWidth: root.screenWidth
+                screenHeight: root.screenHeight
             }
 
             // Dynamic content loader adapting to current sizeMode for Blur Preset
