@@ -3,9 +3,12 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import Quickshell
+import Quickshell.Widgets
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Shapes
+import qs.Components.Visual
 
 // Cookie clock widget — M3 Expressive morphing cookie clock with configurable dial, hands, and date.
 // ALOT OF THE STUFF HERE ARE UNSCALED TO PRESERVE LOOK
@@ -13,19 +16,50 @@ Item {
     id: root
 
     // --- Public API ---
+    property string style: MatusConfig.backgroundWidgets.clock.analog.style || "material"
     readonly property real implicitSize: 230
+    readonly property bool isMaterial: root.style === "material"
+    readonly property bool isBlur: root.style === "blur"
+    readonly property bool isGlass: !root.isMaterial && !root.isBlur
 
     // --- Surface Visibility ---
     readonly property bool surfaceHidden: QsWindow.window ? !QsWindow.window.visible : false
 
+    // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
+    readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
+    readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
+    readonly property real canvasX: {
+        const p1 = root.parent;
+        const p2 = p1 ? p1.parent : null;
+        const p3 = p2 ? p2.parent : null;
+        const p4 = p3 ? p3.parent : null;
+        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x;
+    }
+    readonly property real canvasY: {
+        const p1 = root.parent;
+        const p2 = p1 ? p1.parent : null;
+        const p3 = p2 ? p2.parent : null;
+        const p4 = p3 ? p3.parent : null;
+        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y;
+    }
+    readonly property string wallpaperSource: MatusWallpaperService.enabled && MatusWallpaperService.currentPath !== "" ? "file://" + MatusWallpaperService.cleanPath(MatusWallpaperService.currentPath) : ""
+
+    readonly property real cornerRadius: Math.round(26 * Theming.paddingMultiplier)
+
     // --- Colors & Styling ---
-    readonly property color colBackground: Theming.withAlpha(Theming.primaryContainer, 0.95)
-    readonly property color colOnBackground: Theming.primaryContainerOn
+    readonly property color colBackground: {
+        if (root.isMaterial)
+            return Theming.withAlpha(Theming.primaryContainer, 0.95);
+        if (root.isBlur)
+            return Theming.isDark ? Theming.withAlpha("#ffffff", 0.12) : Theming.withAlpha("#ffffff", 0.24);
+        return Theming.withAlpha(Theming.surfaceContainer, root.wallpaperSource !== "" ? 0.50 : 0.90);
+    }
+    readonly property color colOnBackground: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
     readonly property color colHourHand: Theming.primary
     readonly property color colMinuteHand: Theming.tertiary
     readonly property color colSecondHand: Theming.secondary
-    readonly property color colDateContainer: Theming.secondaryContainer
-    readonly property color colOnDateContainer: Theming.secondaryContainerOn
+    readonly property color colDateContainer: root.isMaterial ? Theming.secondaryContainer : (root.isBlur ? Theming.withAlpha("#ffffff", 0.20) : Theming.surfaceContainerHigh)
+    readonly property color colOnDateContainer: root.isMaterial ? Theming.secondaryContainerOn : Theming.surfaceOn
 
     // --- Clock Time & Angles ---
     readonly property int clockHour: clock.date.getHours() % 12
@@ -43,7 +77,8 @@ Item {
         precision: MatusConfig.backgroundWidgets.clock.analog.cookie.secondHandStyle !== "hide" ? SystemClock.Seconds : SystemClock.Minutes
     }
 
-    // Cookie shape background container with optional continuous rotation
+
+
     Item {
         id: cookieContainer
 
@@ -58,7 +93,7 @@ Item {
             if (root.surfaceHidden)
                 return;
             if (MatusConfig.backgroundWidgets.clock.analog.cookie.constantlyRotate) {
-                ambientReset.stop();  // snaps any mid-unwind value back to 0
+                ambientReset.stop();
                 ambientSpin.start();
             } else if (ambientRotation > 0.5) {
                 ambientReset.to = ambientRotation > 180 ? 360 : 0;
@@ -79,7 +114,6 @@ Item {
             id: ambientSpin
 
             running: false
-            // 30s full revolution — deliberate raw value, no motion-ladder token for ambient loops
             duration: 30000
             from: 0
             to: 360
@@ -124,12 +158,102 @@ Item {
             shadowBlur: 0.6
         }
 
+        // The morphing cookie shape: solid surface for Material, and base mask for Glass/Blur
         MaterialShape {
             id: cookieShape
 
             anchors.fill: parent
-            color: root.colBackground
             shapeString: MatusConfig.backgroundWidgets.clock.analog.cookie.shape
+            color: root.isMaterial ? Theming.withAlpha(Theming.primaryContainer, 0.95) : Theming.surfaceContainer
+            layer.enabled: !root.isMaterial
+            layer.smooth: true
+        }
+
+        // Ambient Glass / Liquid Frosted Blur backdrop clipped to exact morphing cookie shape
+        Item {
+            id: effectsBackdrop
+
+            anchors.fill: parent
+            visible: !root.isMaterial
+            layer.enabled: visible
+            layer.smooth: true
+            layer.effect: MultiEffect {
+                maskEnabled: true
+                maskSource: cookieShape
+                maskSpreadAtMin: 1
+                maskThresholdMin: 0.5
+            }
+
+            // Liquid Frosted Blur backdrop (Exact MatusDitherBlur as UserCardWidget)
+            MatusDitherBlur {
+                anchors.fill: parent
+                visible: root.isBlur
+                cornerRadius: 0
+                canvasX: root.canvasX
+                canvasY: root.canvasY
+                screenWidth: root.screenWidth
+                screenHeight: root.screenHeight
+            }
+
+            // Ambient Glass backdrop (Exact UserCardWidget glass stack)
+            Item {
+                anchors.fill: parent
+                visible: root.isGlass
+
+                // Ambient blurred wallpaper image source (sampled by MultiEffect)
+                Image {
+                    id: bgSourceGlass
+
+                    anchors.fill: parent
+                    source: root.wallpaperSource
+                    sourceSize: Qt.size(480, 240)
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    cache: false
+                    visible: false
+                }
+
+                // MultiEffect GPU ambient blur layer (8ms performance budget)
+                MultiEffect {
+                    anchors.fill: parent
+                    source: bgSourceGlass
+                    blurEnabled: true
+                    blur: 1.0
+                    saturation: 0.25
+                    brightness: -0.20
+                    visible: root.wallpaperSource !== ""
+                    opacity: 0.65
+                }
+
+                // Dark ambient surface tint
+                Rectangle {
+                    anchors.fill: parent
+                    color: Theming.withAlpha(Theming.surfaceContainer, root.wallpaperSource !== "" ? 0.70 : 0.95)
+                }
+
+                // Glass glare specular gradient overlay
+                Rectangle {
+                    anchors.fill: parent
+                    border.width: 1
+                    border.color: Theming.withAlpha(Theming.primary, 0.18)
+                    gradient: Gradient {
+                        orientation: Gradient.Vertical
+
+                        GradientStop {
+                            position: 0.0
+                            color: Theming.withAlpha("#ffffff", 0.14)
+                        }
+                        GradientStop {
+                            position: 0.4
+                            color: Theming.withAlpha("#ffffff", 0.02)
+                        }
+                        GradientStop {
+                            position: 1.0
+                            color: Theming.withAlpha("#000000", 0.35)
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -586,14 +710,14 @@ Item {
                 MaterialShape {
                     anchors.fill: parent
                     shape: MaterialShape.Shape.Pentagon
-                    color: Theming.tertiaryContainer
+                    color: root.isMaterial ? Theming.tertiaryContainer : (root.isBlur ? Theming.withAlpha("#ffffff", 0.22) : Theming.primaryContainer)
                 }
 
                 // matus-text-keep: Titan One clock numeral (font.bold on display font).
                 Text {
                     anchors.centerIn: parent
                     text: Qt.formatDate(dateRoot.date, "d")
-                    color: Theming.tertiaryContainerOn
+                    color: root.isMaterial ? Theming.tertiaryContainerOn : (root.isBlur ? Theming.onSurface : Theming.primaryContainerOn)
                     font.family: Theming.fontFamilyDisplay
                     font.pixelSize: Math.round(22 * Theming.fontMultiplier)
                     font.bold: true
@@ -613,14 +737,14 @@ Item {
                 MaterialShape {
                     anchors.fill: parent
                     shape: MaterialShape.Shape.Pill
-                    color: Theming.secondaryContainer
+                    color: root.isMaterial ? Theming.secondaryContainer : (root.isBlur ? Theming.withAlpha("#ffffff", 0.16) : Theming.secondaryContainer)
                 }
 
                 // matus-text-keep: Titan One clock numeral (font.bold on display font).
                 Text {
                     anchors.centerIn: parent
                     text: Qt.formatDate(dateRoot.date, "MM")
-                    color: Theming.secondaryContainerOn
+                    color: root.isMaterial ? Theming.secondaryContainerOn : (root.isBlur ? Theming.onSurface : Theming.secondaryContainerOn)
                     font.family: Theming.fontFamilyDisplay
                     font.pixelSize: Math.round(20 * Theming.fontMultiplier)
                     font.bold: true

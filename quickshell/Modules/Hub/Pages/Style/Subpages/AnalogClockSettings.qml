@@ -13,6 +13,21 @@ Column {
 
     // --- Models ---
 
+    readonly property var styleModel: [
+        {
+            "text": "Glass",
+            "value": "glass"
+        },
+        {
+            "text": "Material",
+            "value": "material"
+        },
+        {
+            "text": "Blur",
+            "value": "blur"
+        }
+    ]
+
     readonly property var shapeModel: [
         {
             "text": "3 Sides",
@@ -149,6 +164,15 @@ Column {
 
     // --- Index helpers ---
 
+    function styleIndex() {
+        var s = MatusConfig.backgroundWidgets.clock.analog.style || "material";
+        for (let i = 0; i < styleModel.length; i++) {
+            if (styleModel[i].value === s)
+                return i;
+        }
+        return 1;
+    }
+
     function shapeIndex() {
         var s = MatusConfig.backgroundWidgets.clock.analog.cookie.shape;
         for (let i = 0; i < shapeModel.length; i++) {
@@ -227,6 +251,28 @@ Column {
             MatusConfig.backgroundWidgets.clock.analog.enabled = !MatusConfig.backgroundWidgets.clock.analog.enabled;
             MatusLogger.log("Set", "Analog clock enabled: " + MatusConfig.backgroundWidgets.clock.analog.enabled);
         }
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.clock.analog.enabled
+        first: false
+        last: false
+        interactive: false
+        iconName: "category"
+        title: "Preset"
+        subtitle: "Ambient glass reflection, frosted blur or solid Material surface"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.styleModel
+                currentIndex: root.styleIndex()
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.clock.analog.style = root.styleModel[index].value;
+                    MatusLogger.log("Set", "Clock preset: " + root.styleModel[index].value);
+                }
+            }
+        ]
     }
 
     MatusConnectedRow {

@@ -400,6 +400,7 @@ Item {
                 property JsonObject clock: JsonObject {
                     property JsonObject analog: JsonObject {
                         property bool enabled: true
+                        property string style: "material"
                         property real x: 840
                         property real y: 408
                         property JsonObject cookie: JsonObject {
