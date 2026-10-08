@@ -1,29 +1,31 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import qs.Core
 import qs.Services
-import qs.Components.Overlays
 
 // Polkit dialog is a floating window
 Item {
     id: root
 
-    // Destroyable loader, destroy on close and load on demand
-    MatusDestroyableLoader {
+    // Destroy on close and load on demand
+    LazyLoader {
         id: polkitLoader
 
-        sourceComponent: PolkitDialogContent {}
+        active: false
 
-        Connections {
-            function onAuthWindowVisibleChanged() {
-                if (polkitLoader.item && !polkitLoader.item.authWindowVisible) {
-                    polkitLoader.active = false;
-                }
-            }
+        PolkitDialogContent {}
+    }
 
-            target: polkitLoader.item
+    // Connection must live outside the loader
+    Connections {
+        function onAuthWindowVisibleChanged() {
+            if (polkitLoader.item && !polkitLoader.item.authWindowVisible)
+                polkitLoader.active = false;
         }
+
+        target: polkitLoader.item
     }
 
     Connections {

@@ -1,11 +1,11 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import Quickshell.Hyprland
 import qs.Core
 import qs.Services
 import qs.Components.Animations
-import qs.Components.Overlays
 import qs.Modules.Osd.Components
 
 // Standalone OSD window host: progress (volume/brightness/battery) and text
@@ -91,15 +91,13 @@ Item {
     }
 
     // Progress OSD window (volume, brightness, battery)
-    // Destroyable loader, destroyed on closeFinished
-    MatusDestroyableLoader {
+    // Lazy-init-then-persist: loads on first use, never destroyed
+    LazyLoader {
         id: osdProgressLoader
 
         active: false
-        visible: active
-        initInterval: 0
 
-        sourceComponent: OsdPanelWindow {
+        OsdPanelWindow {
             barRef: root.barRef
             implicitWidth: osdBar.implicitWidth
             implicitHeight: osdBar.implicitHeight + Theming.spacingMd
@@ -132,15 +130,13 @@ Item {
     }
 
     // Text OSD window (network, bluetooth, keyboard, low battery)
-    // Destroyable loader, destroyed on closeFinished
-    MatusDestroyableLoader {
+    // Lazy-init-then-persist: loads on first use, never destroyed
+    LazyLoader {
         id: osdTextLoader
 
         active: false
-        visible: active
-        initInterval: 0
 
-        sourceComponent: OsdPanelWindow {
+        OsdPanelWindow {
             barRef: root.barRef
             implicitWidth: textOsdInner.implicitWidth
             implicitHeight: textOsdInner.implicitHeight + Theming.spacingMd

@@ -65,9 +65,17 @@ Item {
     }
 
     implicitWidth: materialView.visible ? materialView.width : simplePill.implicitWidth
+
     implicitHeight: materialView.visible ? materialView.height : simplePill.implicitHeight
+
     width: implicitWidth
+
     height: implicitHeight
+
+    // Standing ref: night-light schedule timer keeps running while this widget exists.
+    MatusServiceRef {
+        service: MatusNightLightService
+    }
 
     // Simple look
     MatusBarPillWidget {

@@ -55,6 +55,7 @@ Item {
         id: overlay
 
         positionMode: BarPopout.PositionMode.Centered
+        fixedMiddlePan: true
         bar: root.bar
         popupWidth: content.implicitWidth + Theming.panelPadding * 2
         popupHeight: Math.min(content.implicitHeight + Theming.panelPadding * 2, root.maxHeight)

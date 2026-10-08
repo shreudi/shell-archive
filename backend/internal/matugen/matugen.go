@@ -123,11 +123,11 @@ func (s *Service) registerHandlers() {
 		if err := json.Unmarshal(raw, &req); err != nil {
 			return fmt.Errorf("invalid recolor request: %w", err)
 		}
-		go func() {
+		s.srv.Go(func() {
 			if err := s.Recolor(req); err != nil {
 				logger.Errorf("Matugen", "Recolor error: %v", err)
 			}
-		}()
+		})
 		return nil
 	})
 
@@ -137,11 +137,11 @@ func (s *Service) registerHandlers() {
 		if err := json.Unmarshal(raw, &req); err != nil {
 			return fmt.Errorf("invalid preview_recolor request: %w", err)
 		}
-		go func() {
+		s.srv.Go(func() {
 			if err := s.PreviewRecolor(req); err != nil {
 				logger.Errorf("Matugen", "Preview recolor error: %v", err)
 			}
-		}()
+		})
 		return nil
 	})
 
@@ -165,11 +165,11 @@ func (s *Service) registerHandlers() {
 		if err := json.Unmarshal(raw, &req); err != nil {
 			return err
 		}
-		go func() {
+		s.srv.Go(func() {
 			if _, err := s.EnsureSchemePreviews(req.Path, req.SourceIndex); err != nil {
 				logger.Errorf("Matugen", "Ensure scheme previews error: %v", err)
 			}
-		}()
+		})
 		return nil
 	})
 
@@ -182,11 +182,11 @@ func (s *Service) registerHandlers() {
 		if err := json.Unmarshal(raw, &req); err != nil {
 			return err
 		}
-		go func() {
+		s.srv.Go(func() {
 			if _, err := s.EnsureSourceColors(req.Path, req.Type); err != nil {
 				logger.Errorf("Matugen", "Ensure source colors error: %v", err)
 			}
-		}()
+		})
 		return nil
 	})
 

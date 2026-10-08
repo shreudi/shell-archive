@@ -357,7 +357,8 @@ Singleton {
 
     function getStyleOptions(id) {
         const w = root.getWidget(id);
-        return w.styleOptions || [];
+        // Canonical order: "simple" always first so style pickers list consistently;
+        return (w.styleOptions || []).slice().sort((a, b) => (b.value === "simple") - (a.value === "simple"));
     }
 
     function getAvailableWidgets(usedIds) {

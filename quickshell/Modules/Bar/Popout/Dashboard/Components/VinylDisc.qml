@@ -10,7 +10,8 @@ import qs.Components.Visual
 // Shared vinyl disc + spoke-halo visualiser (Home tab & Music visualiser tab):
 // a 1-pixel cava level texture feeds the GPU spokehalo shader ringed around a
 // rotating full-art disc (discart shader), with entrance fade/pop.
-// Owns its cava retain lifecycle while open; consumers pass isOpen + player
+// Pure visual consumer of cava data — cava retention is owned by the hosting
+// view (DashboardMusic / HomeVisualiser). Consumers pass isOpen + player
 // and size the assembly via the geometry properties below.
 Item {
     id: root
@@ -54,26 +55,17 @@ Item {
 
     onIsOpenChanged: {
         if (isOpen) {
-            MatusCavaService.retain();
             dataCanvas.requestPaint();
             resetEntrance();
             Qt.callLater(startEntrance);
-        } else {
-            MatusCavaService.release();
         }
     }
 
     Component.onCompleted: {
         if (isOpen) {
-            MatusCavaService.retain();
             dataCanvas.requestPaint();
             Qt.callLater(startEntrance);
         }
-    }
-
-    Component.onDestruction: {
-        if (isOpen)
-            MatusCavaService.release();
     }
 
     Connections {

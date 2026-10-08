@@ -34,6 +34,10 @@ ShellRoot {
 
     ReservationWindows {}
 
+    UnifiedShell {
+        id: unifiedShell
+    }
+
     ScreenCorners {}
 
     ColorPicker {}
@@ -43,10 +47,6 @@ ShellRoot {
     ScreenRecorder {}
 
     Lockscreen {}
-
-    UnifiedShell {
-        id: unifiedShell
-    }
 
     Osd {
         id: osdModule

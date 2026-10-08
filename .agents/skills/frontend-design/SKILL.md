@@ -72,7 +72,7 @@ Check `quickshell/Components/` (imported as `qs.Components.<Subfolder>`) before 
 | **Rows & Settings** (`qs.Components.Rows`) | `MatusRowLayout`, `MatusConnectedRow`, `MatusToggleRow`, `MatusStepperRow`, `MatusSliderRow`, `MatusTextInputRow` |
 | **Inputs** (`qs.Components.Inputs`) | `StyledTextInput`, `MatusStepper` |
 | **Sliders** (`qs.Components.Sliders`) | `MatusSlider`, `MatusWaveSlider` (single-pass GPU fragment shader) |
-| **Overlays** (`qs.Components.Overlays`) | `MatusCenteredModal`, `MatusConfirmPopup`, `MatusDestroyableLoader`, `MatusDetailHost`, `MatusFloatingWindow` |
+| **Overlays** (`qs.Components.Overlays`) | `MatusCenteredModal`, `MatusConfirmPopup`, `MatusDetailHost`, `MatusFloatingWindow` |
 | **Shapes** (`qs.Components.Shapes`) | `MaterialShape` (35 M3 presets via `M3Shapes` plugin), `MaterialStateCookie`, `MaterialLoadingIndicator`, `MaterialWatermark` |
 | **Visuals** (`qs.Components.Visual`) | `MatusText` (standard text primitive — all labels), `MatusCircularProgress`, `MatusConcavedRect`, `MatusDivider`, `MatusWavyDivider`, `MatusFadeEffect`, `MatusFadeFlickable`, `MatusIcon` (all icons), `MatusLoadingIndicator`, `MatusProgressIndicator`, `MatusRipple`, `MatusMaskedImage`, `MatusScrollBar`, `MatusSpinner`, `RoundCorner` |
 

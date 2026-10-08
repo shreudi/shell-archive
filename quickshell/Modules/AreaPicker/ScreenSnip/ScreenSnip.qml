@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
-import Quickshell.Io
 import qs.Core
 import qs.Services
 import qs.Modules.AreaPicker.Common
@@ -70,6 +69,7 @@ Item {
         closeFadeTimer.stop();
         root.closing = false;
         root.snipOpen = false;
+        root.initialized = false;
     }
 
     // Selection confirmed by an overlay: native-pixel rect relative to that
@@ -149,6 +149,12 @@ Item {
         root.previewOpen = false;
     }
 
+    // Destroy-on-close: re-arm the preview window on the next capture.
+    onPreviewOpenChanged: {
+        if (root.previewOpen)
+            thumbnailLoader.active = true;
+    }
+
     // Cancel fade: overlays animate over MatusMotion.durationFastEffects; the
     // buffer keeps the fade from being cut short by the session teardown.
     Timer {
@@ -158,6 +164,7 @@ Item {
         onTriggered: {
             root.closing = false;
             root.snipOpen = false;
+            root.initialized = false;
         }
     }
 
@@ -208,16 +215,27 @@ Item {
         target: MatusDaemonService
     }
 
-    SnipThumbnail {
-        previewOpen: root.previewOpen
-        snipEpoch: root.snipEpoch
-        snipWidth: root.snipWidth
-        snipHeight: root.snipHeight
-        cropPath: root.cropPath
-        screen: root.lastSnipScreen
-        onSaveRequested: root.saveSnip()
-        onEditRequested: root.editSnip()
-        onDismissRequested: root.dismissPreview()
+    // Destroy-on-close: the preview window exists only while a capture is
+    // shown or animating out (the thumbnail emits closeFinished when its hide
+    // animation completes).
+    LazyLoader {
+        id: thumbnailLoader
+
+        active: false
+
+        SnipThumbnail {
+            previewOpen: root.previewOpen
+            snipEpoch: root.snipEpoch
+            snipWidth: root.snipWidth
+            snipHeight: root.snipHeight
+            cropPath: root.cropPath
+            screen: root.lastSnipScreen
+
+            onSaveRequested: root.saveSnip()
+            onEditRequested: root.editSnip()
+            onDismissRequested: root.dismissPreview()
+            onCloseFinished: thumbnailLoader.active = false
+        }
     }
 
     Connections {

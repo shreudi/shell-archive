@@ -105,9 +105,12 @@ User configuration adjusts four dynamic layout multipliers stored in `MatusConfi
 *   `progressSize` (48px) & `progressThickness` (4px): Standard progress indicators.
 
 ### 3.4 Dock Dimensions (Scaled by `paddingMultiplier`)
-*   `dockIconSize` (`MatusConfig.dock.iconSize * paddingMultiplier`, default 35px): App icon size in the dock. User-configurable (20–60 via Hub steppers, clamped on config load).
-*   `dockBaseHeight` (`max(58, iconSize + 22)`, unscaled base): Input to `dockHeight` — grows past the 58px default so icons above ~36px never clip.
-*   `dockHeight` (`dockBaseHeight` float / `dockBaseHeight - connectedFrameThickness + dockDotStripBase` connected, × `paddingMultiplier`): Full dock bar height (reserved by exclusive zone). At the defaults this is 58px float / 52px connected.
+*   `dockIconSize` (`MatusConfig.dock.iconSize * paddingMultiplier`, default 40px): App icon size in the dock. User-configurable (20–60 via Hub steppers, clamped on config load).
+*   `dockIconSpacing` (`MatusConfig.dock.iconSpacing * spacingMultiplier`, default 12px): Gap between dock icons. User-configurable (0–24 via Hub stepper, clamped on config load).
+*   `dockMaterial` (`MatusConfig.dock.style === "material"`, unscaled): Master gate for the material dock style — shape containers behind icons, monochrome tint, chrome restyle. `dock.style` is Hub-selectable and clamped to `simple`/`material` on config load.
+*   `dockContainerSize` (`dockIconSize + round(8 * paddingMultiplier)`): Shape-container plate size behind each icon in material mode; inactive plates sit 4px smaller.
+*   `dockBaseHeight` (`max(58, iconSize + 26)`, unscaled base): Input to `dockHeight` — grows with icon size so larger icons never clip.
+*   `dockHeight` (`dockBaseHeight` float / `dockBaseHeight - connectedFrameThickness + dockDotStripBase` connected, × `paddingMultiplier`): Full dock bar height (reserved by exclusive zone). At the defaults this is 66px float / 60px connected.
 *   `dockConnected` (`(bar.mode === "connected" || (bar.isIsland && islandStyle === "notch")) && dock.mode === "connected"`, unscaled): Gate for the ring-strip/dot-overhang math — false in float dock mode, zeroing `dockDotStripBase` and `dockConnectedYOffset`.
 *   `dockPanelWidth` (520px): Launcher panel width when open.
 *   `dockMinWidth` (160px): Minimum dock pill width when collapsed.

@@ -173,7 +173,7 @@ Component.onDestruction: unregisterPopup()
 *   **Root Cause:** When an xdg toplevel `FloatingWindow` unmaps on close, Hyprland runs focus restoration. If the active regular workspace has no windows, Hyprland falls back to the most-recently-used workspace (the just-closed special workspace) and re-shows it.
 *   **Solution (`MatusFloatingWindow` Workspace Anchoring):** Standalone floating windows (Hub, Polkit) anchor the active regular workspace before unmap (`quickshell/Components/Overlays/MatusFloatingWindow.qml`):
     *   **Workspace Anchoring (`ws.activate()`):** On `close()`, dispatch `ws.activate()` for the current regular workspace (`id > 0 && !name.startsWith("special:")`). This informs Hyprland to retain focus on the current workspace even though it is empty.
-    *   **IPC-before-unmap ordering (`closeTimer`):** `close()` dispatches `ws.activate()` immediately, but delays `visible = false` and `closeFinished()` by 50ms via `closeTimer`. Because `ws.activate()` is asynchronous Hyprland IPC over a `QLocalSocket`, this 50ms head start guarantees the workspace anchor lands at Hyprland before the Wayland surface unmaps and before `MatusDestroyableLoader` destroys the window on `closeFinished`. Calling `ws.activate()` in the same turn as `visible = false` always loses the race against the Wayland unmap.
+    *   **IPC-before-unmap ordering (`closeTimer`):** `close()` dispatches `ws.activate()` immediately, but delays `visible = false` and `closeFinished()` by 50ms via `closeTimer`. Because `ws.activate()` is asynchronous Hyprland IPC over a `QLocalSocket`, this 50ms head start guarantees the workspace anchor lands at Hyprland before the Wayland surface unmaps and before the parent loader destroys the window on `closeFinished`. Calling `ws.activate()` in the same turn as `visible = false` always loses the race against the Wayland unmap.
 *   **Layer Surfaces (Unified Shell & Centered Modals):** Bar popouts are plain `Item`s hosted inside the single persistent `matushell:shell` window and never unmap. Centered modals (`MatusCenteredModal.qml`) use a fullscreen click-outside catcher `MouseArea` and let their ~150–250ms close animation naturally exceed any compositor refocus window.
 
 ---
@@ -188,7 +188,7 @@ function onToggleControlCenter() {
         controlCenterLoader.item.toggle();
 }
 ```
-*   **Note:** `MatusDestroyableLoader` wraps QtQuick's `Loader`, which does *not* force-complete on `item` access — that is why the tray loader legitimately uses the pending-args + `onLoaded` queue pattern for toggles arriving during incubation.
+*   **Note:** Plain QtQuick `Loader` does *not* force-complete on `item` access — that is why panels like ControlCenter, SystemTray, and Hub use native async `Loader` with pending method/args dispatch in `MatusOverlays.requestOverlay` without hitching incubation.
 
 ---
 
@@ -387,7 +387,7 @@ Component.onDestruction: if (retained) MatusStopwatchService.release()
 ---
 
 ## 26. Warm Loaders Construct While Already Open — Change Handlers Miss the Initial State
-*   **Problem:** A warm `MatusDestroyableLoader` can finish incubating its content *after* the host panel's `isOpen` already flipped true. A `revealActive: isOpen` binding then evaluates `true` at construction, so `onRevealActiveChanged` **never fires** and initial-state setup is silently skipped (`MatusWaveSlider._revealFactor` stayed 0 → wave progress pinned at zero until an open/close cycle happened to fire the handler).
+*   **Problem:** A warm native `Loader` can finish incubating its content *after* the host panel's `isOpen` already flipped true. A `revealActive: isOpen` binding then evaluates `true` at construction, so `onRevealActiveChanged` **never fires** and initial-state setup is silently skipped (`MatusWaveSlider._revealFactor` stayed 0 → wave progress pinned at zero until an open/close cycle happened to fire the handler).
 *   **Rule:** Any behavior gated on a property *change* that can be `true` at construction needs a `Component.onCompleted: if (prop) samePath()` safety net. Factor the open-time logic into a function and call it from both handlers. Existing nets: `MediaPlayerContent` entrance (`Qt.callLater(startEntrance)`), `MatusWaveSlider.startReveal()`. The inverse trap (both handlers firing on a real change + completion) is §24 — guard idempotently.
 
 ---
@@ -445,9 +445,9 @@ Image {
 ---
 
 ## 29. Stale `j/clients` Snapshot Latches Fullscreen Detection Across Shell Restarts
-*   **Problem:** Fullscreen detection built on `HyprlandToplevel.lastIpcObject` (e.g. `MatusOverlays.isMonitorFullscreen`) reads a **snapshot** of `j/clients` that quickshell only fetches at init and on the `configreloaded` event. Quickshell's own `fullscreen` event handler refreshes *workspaces only* (`j/workspaces` — quickshell source `src/wayland/hyprland/ipc/connection.cpp`, `onEvent`), never toplevels. Consequence: a window fullscreened or maximized **before the shell instance starts** (restart outside the shell lifecycle, `qs` hot reload during dev) records `lastIpcObject.fullscreen >= 1` in the init snapshot; when the window later exits fullscreen, no event ever re-queries `j/clients`, so the stale `> 0` check keeps reporting fullscreen and the shell (bar auto-hide, `ShellWindow.fullscreenDisabled`, reservations) stays hidden **for the whole shell lifetime**. The bug is invisible in normal use because windows fullscreened *after* shell start are caught live by the foreign-toplevel protocol (`toplevel.wayland.fullscreen`), which is why only the pre-shell-fullscreen case latches. For years this could be "fixed" by toggling Game Mode: `disable()` runs `hyprctl reload` → Hyprland emits `configreloaded` → quickshell refetches `j/clients` → stale flag cleared. That was healing the snapshot, not the gamemode state.
+*   **Problem:** Fullscreen detection built on `HyprlandToplevel.lastIpcObject` (e.g. `MatusHyprlandState.isMonitorFullscreen`) reads a **snapshot** of `j/clients` that quickshell only fetches at init and on the `configreloaded` event. Quickshell's own `fullscreen` event handler refreshes *workspaces only* (`j/workspaces` — quickshell source `src/wayland/hyprland/ipc/connection.cpp`, `onEvent`), never toplevels. Consequence: a window fullscreened or maximized **before the shell instance starts** (restart outside the shell lifecycle, `qs` hot reload during dev) records `lastIpcObject.fullscreen >= 1` in the init snapshot; when the window later exits fullscreen, no event ever re-queries `j/clients`, so the stale `> 0` check keeps reporting fullscreen and the shell (bar auto-hide, `ShellWindow.fullscreenDisabled`, reservations) stays hidden **for the whole shell lifetime**. The bug is invisible in normal use because windows fullscreened *after* shell start are caught live by the foreign-toplevel protocol (`toplevel.wayland.fullscreen`), which is why only the pre-shell-fullscreen case latches. For years this could be "fixed" by toggling Game Mode: `disable()` runs `hyprctl reload` → Hyprland emits `configreloaded` → quickshell refetches `j/clients` → stale flag cleared. That was healing the snapshot, not the gamemode state.
 *   **Rule:** Treat every `lastIpcObject` read as a point-in-time snapshot and route the events that mutate its fields to `Hyprland.refreshToplevels()`. Never assume quickshell's built-in event handling keeps toplevel IPC state fresh — it deliberately doesn't for `fullscreen`.
-*   **Pattern (`MatusOverlays.qml`)** — two-source detection: the OR of the live protocol state (instant, in-lifecycle) with the IPC snapshot (correct at init, must be kept fresh); caelestia does the same refresh in its `Hypr.qml` event router (`fullscreen`, `pin`, `changefloatingmode`, `minimize`, window/group events → `refreshToplevels()`):
+*   **Pattern (`MatusHyprlandState.qml`)** — two-source detection: the OR of the live protocol state (instant, in-lifecycle) with the IPC snapshot (correct at init, must be kept fresh); caelestia does the same refresh in its `Hypr.qml` event router (`fullscreen`, `pin`, `changefloatingmode`, `minimize`, window/group events → `refreshToplevels()`):
 ```qml
 Connections {
     function onRawEvent(event) {
@@ -466,4 +466,4 @@ MatusDebounce {
     onTriggered: Hyprland.refreshToplevels()
 }
 ```
-*   **Note on `fullscreen` JSON values:** `j/clients` encodes `fullscreen` as `0` = off, `1` = maximized, `2` = real fullscreen. `> 0` matches both fullscreen and maximized (matushell's chosen semantics — both hide the shell); caelestia uses `> 1` (real fullscreen only). Pick deliberately per consumer.
+*   **Note on `fullscreen` JSON values:** `j/clients` encodes `fullscreen` as `0` = off, `1` = maximized, `2` = real fullscreen. Matushell checks `fs === true || fs === 2` so maximized windows (`mode 1`) do not hide shell surfaces and only true fullscreen hides them; both the live Wayland protocol (`toplevel.wayland.fullscreen`) and the IPC snapshot are combined with logical OR.

@@ -265,7 +265,7 @@ Item {
             topFree: root.topFree
             bottomFree: root.bottomFree
             isCritical: root.isCritical
-            color: Theming.surfaceContainer // purposely not transparent
+            color: Theming.surface // purposely not transparent
             opacity: 1.0 - root.depth * 0.15 * (1.0 - root.fanProgress)
 
             // Mouse interaction: body hover, right-click toggles expand, middle-click dismisses
@@ -361,7 +361,7 @@ Item {
                         visible: root.hasExpandableContent && root.isInteractive
                         iconName: "expand_more"
                         iconColor: root.isCritical ? Theming.error : root.contentColor
-                        customBgColor: root.isCritical ? Theming.withAlpha(Theming.error, 0.18) : Theming.surfaceContainerHigh
+                        customBgColor: root.isCritical ? Theming.withAlpha(Theming.error, 0.18) : Theming.surfaceContainer
                         rotation: root.expanded ? 180 : 0
                         restShape: MaterialShape.Shape.Circle
                         morphShape: MaterialShape.Shape.Circle

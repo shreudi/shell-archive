@@ -20,6 +20,11 @@ ColumnLayout {
     width: parent.width
     spacing: Theming.spacingSm
 
+    // Ref held while the CC content tree is alive (warm loader flushes it on inactivity).
+    MatusServiceRef {
+        service: MatusNightLightService
+    }
+
     // Top row of quick actions
     RowLayout {
         Layout.fillWidth: true

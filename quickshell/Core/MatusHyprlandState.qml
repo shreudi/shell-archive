@@ -1,0 +1,74 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Hyprland
+
+// Live Hyprland window-state for shell surfaces. Consumed by reservation
+// hiding, shell reveal gating, dock/bar/background widgets.
+Singleton {
+    id: root
+
+    // True when any toplevel on this monitor's visible workspace is true
+    function isMonitorFullscreen(monitor) {
+        if (!monitor)
+            return false;
+
+        const sp = monitor.lastIpcObject ? monitor.lastIpcObject.specialWorkspace : null;
+        const visibleSpecialName = (sp && sp.name) ? sp.name : "";
+
+        return Hyprland.workspaces.values.some(function (workspace) {
+            if (!workspace.monitor || workspace.monitor.name !== monitor.name)
+                return false;
+
+            const isVisible = workspace.active || (visibleSpecialName !== "" && workspace.name === visibleSpecialName);
+            if (!isVisible)
+                return false;
+
+            return workspace.toplevels.values.some(function (toplevel) {
+                if (!toplevel)
+                    return false;
+
+                // Hyprland fullscreen enum: 0 none, 1 maximized, 2 fullscreen
+                // Only mode 2 true fullscreen hides.
+                const isWaylandFs = Boolean(toplevel.wayland && toplevel.wayland.fullscreen);
+                const fs = toplevel.lastIpcObject ? toplevel.lastIpcObject.fullscreen : 0;
+                const isIpcFs = fs === true || fs === 2;
+
+                return isWaylandFs || isIpcFs;
+            });
+        });
+    }
+
+    // Keeps lastIpcObject.specialWorkspace fresh for isMonitorFullscreen.
+    Connections {
+        function onRawEvent(event) {
+            if (event.name === "activespecial" || event.name === "activespecialv2") {
+                specialWsRefresh.schedule();
+            } else if (["fullscreen", "fullscreenstate", "minimize", "changefloatingmode", "pin", "openwindow", "closewindow", "movewindow"].includes(event.name)) {
+                toplevelsRefresh.schedule();
+            }
+        }
+
+        target: Hyprland
+    }
+
+    // make sure to always keep special workspaces up to date
+    MatusDebounce {
+        id: specialWsRefresh
+
+        interval: 150
+        onTriggered: {
+            Hyprland.refreshMonitors();
+            Hyprland.refreshWorkspaces();
+        }
+    }
+
+    // make sure to always keep toplevels up to date
+    MatusDebounce {
+        id: toplevelsRefresh
+
+        interval: 150
+        onTriggered: Hyprland.refreshToplevels()
+    }
+}

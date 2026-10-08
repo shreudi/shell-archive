@@ -143,6 +143,7 @@ Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
+            reuseItems: true
             boundsBehavior: Flickable.StopAtBounds
             spacing: Theming.spacingSm
             model: MatusNetworkService.wifiNetworks

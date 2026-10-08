@@ -95,3 +95,30 @@ func TestServerActionHandler(t *testing.T) {
 		t.Fatal("Timed out waiting for action handler to execute")
 	}
 }
+
+func TestServerGoWaitsForTrackedWork(t *testing.T) {
+	sockPath := fmt.Sprintf("/tmp/test_matus_go_%d.sock", time.Now().UnixNano())
+	defer os.Remove(sockPath)
+
+	srv := New(sockPath)
+	if err := srv.Start(); err != nil {
+		t.Fatalf("Failed to start server: %v", err)
+	}
+
+	done := make(chan struct{})
+	srv.Go(func() {
+		time.Sleep(100 * time.Millisecond)
+		close(done)
+	})
+
+	// Close must block until the tracked goroutine finishes; if Go leaked
+	// tracking, Close would return first and done would still be open.
+	if err := srv.Close(); err != nil {
+		t.Fatalf("Close failed: %v", err)
+	}
+	select {
+	case <-done:
+	default:
+		t.Fatal("Close returned before tracked goroutine finished")
+	}
+}

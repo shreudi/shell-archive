@@ -59,7 +59,7 @@ type Server struct {
 	quit       chan struct{}
 	wg         sync.WaitGroup
 	closed     bool
-	closedMu   sync.Mutex
+	closedMu   sync.RWMutex
 }
 
 // New creates a new Unix socket server instance.
@@ -77,6 +77,23 @@ func (s *Server) RegisterHandler(action string, handler ActionHandler) {
 	s.handlersMu.Lock()
 	defer s.handlersMu.Unlock()
 	s.handlers[action] = handler
+}
+
+// Go runs fn on a goroutine tracked by the server's WaitGroup, so Close waits
+// for in-flight handler work instead of racing it at shutdown.
+func (s *Server) Go(fn func()) {
+	// Add must happen under the read lock: Close takes the write lock before
+	// Wait, so no Add can land on a zero counter once draining has started.
+	s.closedMu.RLock()
+	defer s.closedMu.RUnlock()
+	if s.closed {
+		return
+	}
+	s.wg.Add(1)
+	go func() {
+		defer s.wg.Done()
+		fn()
+	}()
 }
 
 // Start begins listening on the Unix domain socket and accepting connections.

@@ -50,7 +50,7 @@ Every primary desktop shell component — status bar, dock/launcher drawers, fra
 | `ShellWindow.qml` | `quickshell/Modules/UnifiedShell/` | The `PanelWindow` definition: Sets `matushell:shell` namespace, `WlrLayer.Overlay`, `ExclusionMode.Ignore`, keyboard-focus escalation, dynamic input mask, and the z-stack of sub-loaders. |
 | `ShellMask.qml` | `quickshell/Modules/UnifiedShell/` | Dynamic `Region` input mask: Union of interactive hitboxes exposed by `BarContent` and `DrawersContent`. When popups are closed, all other screen regions pass through to desktop windows. When popups open, mask drops to `null` to capture click-outside dismissal scrim. |
 | `ShellBackgrounds.qml` | `quickshell/Modules/UnifiedShell/` | All visual background geometry in one multi-effect blurred layer: Frame ring, `BarBackground` (float/waterdrop/hugging), `DrawerBackground`, and `BarPopoutBackground`. |
-| `ShellOverlays.qml` | `quickshell/Modules/UnifiedShell/` | Hosts overlay panels behind `MatusDestroyableLoader` instances (warm: CC, Dashboard, Media, PowerProfile, Notifications; cold: SystemMonitor, Tray) and connects to `MatusOverlays` toggle signals. |
+| `ShellOverlays.qml` | `quickshell/Modules/UnifiedShell/` | Hosts overlay panels behind native `Loader` instances registered in `MatusOverlays` (warm: CC; destroy-on-close: Dashboard, Media, PowerProfile, NotificationPanel, SystemMonitor, ActiveWindow, Tray, PowerMenu, Hub) and connects to `MatusOverlays` toggle signals. |
 | `ShellShortcuts.qml` | `quickshell/Modules/UnifiedShell/` | Global Hyprland shortcuts router (`appid: matushell`); triggers overlay toggles via `MatusOverlays`. |
 | `ReservationWindows.qml`| `quickshell/Modules/UnifiedShell/` | 4 invisible `PanelWindow` strips per screen (`matushell:reservation`, `ExclusionMode.Normal`) reserving space for window tiling. |
 
@@ -70,7 +70,7 @@ Inside `ShellWindow.qml`, children are stacked by z-index:
 | **5** | `ShellShortcuts` | Primary screen | Non-visual keyboard shortcut bindings. |
 
 ### Critical `anchors.fill` Propagation Chain
-A Qt Quick `Loader` does **not** automatically resize loaded items to its parent geometry. `ShellOverlays` explicitly declares `anchors.fill: parent`. This screen-sized dimension cascades down through `MatusDestroyableLoader` → Panel root → `BarPopout` → `clickScrim`. Without it, the outside-click scrim collapses to `0×0`, preventing click-outside dismissal.
+A Qt Quick `Loader` does **not** automatically resize loaded items to its parent geometry. `ShellOverlays` explicitly declares `anchors.fill: parent`. This screen-sized dimension cascades down through the native `Loader` → Panel root → `BarPopout` → `clickScrim`. Without it, the outside-click scrim collapses to `0×0`, preventing click-outside dismissal.
 
 ---
 

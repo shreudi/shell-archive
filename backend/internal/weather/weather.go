@@ -162,11 +162,11 @@ func (s *Service) registerHandlers() {
 			if fetchLoc == "" {
 				fetchLoc = loc
 			}
-			go func() {
+			s.srv.Go(func() {
 				if _, err := s.Fetch(fetchLoc, false); err != nil {
 					logger.Errorf("Weather", "Initial auto-fetch error: %v", err)
 				}
-			}()
+			})
 		}
 		return nil
 	})
@@ -176,7 +176,7 @@ func (s *Service) registerHandlers() {
 		if len(raw) > 0 {
 			_ = json.Unmarshal(raw, &req)
 		}
-		go func() {
+		s.srv.Go(func() {
 			if _, err := s.Fetch(req.Location, req.Force); err != nil {
 				logger.Errorf("Weather", "Fetch error: %v", err)
 				// Push the last known (or empty) frame so QML clears its loading
@@ -188,7 +188,7 @@ func (s *Service) registerHandlers() {
 					s.srv.Broadcast("weather", data)
 				}
 			}
-		}()
+		})
 		return nil
 	})
 }
