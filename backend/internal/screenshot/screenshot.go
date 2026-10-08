@@ -103,14 +103,14 @@ func (s *Service) registerHandlers() {
 		if err := json.Unmarshal(raw, &req); err != nil {
 			return err
 		}
-		go func() {
+		s.srv.Go(func() {
 			data, err := s.SnipRegion(req)
 			if err != nil {
 				logger.Errorf("Screenshot", "snip_region failed: %v", err)
 				return
 			}
 			s.srv.Broadcast("snip_done", data)
-		}()
+		})
 		return nil
 	})
 
@@ -119,14 +119,14 @@ func (s *Service) registerHandlers() {
 		if err := json.Unmarshal(raw, &req); err != nil {
 			return err
 		}
-		go func() {
+		s.srv.Go(func() {
 			data, err := s.SnipFullscreen(req)
 			if err != nil {
 				logger.Errorf("Screenshot", "snip_fullscreen failed: %v", err)
 				return
 			}
 			s.srv.Broadcast("snip_done", data)
-		}()
+		})
 		return nil
 	})
 
@@ -135,14 +135,14 @@ func (s *Service) registerHandlers() {
 		if err := json.Unmarshal(raw, &req); err != nil {
 			return err
 		}
-		go func() {
+		s.srv.Go(func() {
 			data, err := s.PickColor(req)
 			if err != nil {
 				logger.Errorf("ColorPicker", "pick_color failed: %v", err)
 				return
 			}
 			s.srv.Broadcast("color_picked", data)
-		}()
+		})
 		return nil
 	})
 }

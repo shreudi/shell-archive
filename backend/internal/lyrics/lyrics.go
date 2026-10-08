@@ -65,7 +65,9 @@ func (s *Service) registerHandlers() {
 		if err := json.Unmarshal(raw, &req); err != nil {
 			return err
 		}
-		go func() {
+		s.srv.Go(func() {
+			// No caller deadline needed: dankgo bounds every provider fetch
+			// internally (12s lookup, 3s dial), so this goroutine always ends.
 			result, err := s.client.Lookup(context.Background(), lyrics.Request{
 				Title:    string(req.Title),
 				Artist:   string(req.Artist),
@@ -81,8 +83,8 @@ func (s *Service) registerHandlers() {
 			}
 			_ = s.srv.Reply(client, "lyrics", &lyricsReply{Result: result, Serial: req.Serial})
 			// Prune stale cache entries in the background, like DMS does
-			go s.client.Prune()
-		}()
+			s.srv.Go(s.client.Prune)
+		})
 		return nil
 	})
 }

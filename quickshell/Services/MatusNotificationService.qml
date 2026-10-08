@@ -31,6 +31,7 @@ Item {
     property bool _addGateBusy: false
     property var _pendingQueue: []
     property real lastPopupTick: 0
+    property int actionProcessCount: 0
 
     // --- History State ---
     // Persisted mirror of received notifications (plain JSON snapshots, newest first).
@@ -74,6 +75,14 @@ Item {
     // persistent notify-send client reports the invoked key through onAction;
     // "view" handlers typically open the matching dashboard view.
     function sendNotificationActions(icon, title, body, critical, appName, actions, onAction) {
+        // Cap concurrent -A clients: each pins a notify-send process for up to
+        // the 1h watchdog window, so un-actioned interactive notifications
+        // would otherwise pile up processes indefinitely
+        if (actionProcessCount >= 3) {
+            MatusLogger.warn("Notif", "Interactive notification cap hit, sending without actions");
+            sendNotification(icon, title, body, critical, appName, 10000);
+            return;
+        }
         const args = ["notify-send", "-a", appName || "Matushell"];
         if (critical)
             args.push("-u", "critical");
@@ -85,6 +94,10 @@ Item {
 
         const proc = actionProcessComp.createObject(root, {
             "command": args
+        });
+        actionProcessCount++;
+        proc.destroyed.connect(function () {
+            root.actionProcessCount--;
         });
         proc.actionTriggered.connect(onAction);
     }
@@ -321,6 +334,21 @@ Item {
             notificationRemoved(notifData);
         }
         _removeFromPopups(notifData);
+        // Purge from the add-gate queue too, or the drain would pop a closed
+        // (soon destroyed) wrapper and read dead bindings off it.
+        var qIdx = _pendingQueue.indexOf(notifData);
+        if (qIdx !== -1) {
+            var newQueue = _pendingQueue.slice();
+            newQueue.splice(qIdx, 1);
+            _pendingQueue = newQueue;
+        }
+        // Reclaim the wrapper — QML never GCs parented QObjects. dismiss()
+        // first: the dedup path splices unclosed entries, and quickshell never
+        // times tracked notifications out itself (the sending app would wait
+        // forever for NotificationClosed). Destroy is deferred so
+        // exit-animating cards finish reading notifData bindings.
+        notifData.dismiss();
+        notifData.scheduleDestroy();
     }
 
     function _historySnapshot(notifData) {

@@ -87,8 +87,13 @@ Singleton {
     function flushOverlay(key) {
         const entry = registry[key];
         if (entry && entry.loader) {
-            if (entry.loader.active && (!entry.loader.item || !entry.loader.item.isOpen))
+            if (entry.loader.active && (!entry.loader.item || !entry.loader.item.isOpen)) {
                 entry.loader.active = false;
+                // A mid-load flush must drop the queued toggle, or the stale
+                // method/args replay on the next activation
+                entry.pendingMethod = "";
+                entry.pendingArgs = null;
+            }
         }
     }
 
