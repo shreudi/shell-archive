@@ -2,10 +2,15 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import qs.Services
 
-// Cross-module coordination hub for the unified shell.
+// Cross-module coordination hub for the unified shell. Three concerns:
+//   1. REGISTRY — content modules publish themselves here during construction
+//      (Component.onCompleted); parents and siblings read the references back.
+//   2. TOGGLE SIGNALS — bar widgets and GlobalShortcuts emit; shell hosts
+//      consume. Emitters never hold overlay references.
+//   3. LIFECYCLE — overlay registry: warm-panel flush/evict policy (macro
+//      transitions, shared idle eviction timer).
 Singleton {
     id: root
 
@@ -20,7 +25,6 @@ Singleton {
     readonly property bool shellReady: MatusConfig.configLoaded && barContent !== null && drawersContent !== null
 
     // --- Overlay Lifecycle Registry ---
-    // Warm-panel lifecycle policy
     property int evictionInterval: 300000
     property var registry: ({})
     property var lastUsed: ({})
@@ -48,36 +52,6 @@ Singleton {
     signal flushOverlays
 
     // --- Helpers ---
-    function isMonitorFullscreen(monitor) {
-        if (!monitor)
-            return false;
-
-        const sp = monitor.lastIpcObject ? monitor.lastIpcObject.specialWorkspace : null;
-        const visibleSpecialName = (sp && sp.name) ? sp.name : "";
-
-        return Hyprland.workspaces.values.some(function (workspace) {
-            if (!workspace.monitor || workspace.monitor.name !== monitor.name)
-                return false;
-
-            const isVisible = workspace.active || (visibleSpecialName !== "" && workspace.name === visibleSpecialName);
-            if (!isVisible)
-                return false;
-
-            return workspace.toplevels.values.some(function (toplevel) {
-                if (!toplevel)
-                    return false;
-
-                // Hyprland fullscreen enum: 0 none, 1 maximized, 2 fullscreen
-                // Only mode 2 true fullscreen hides.
-                const isWaylandFs = Boolean(toplevel.wayland && toplevel.wayland.fullscreen);
-                const fs = toplevel.lastIpcObject ? toplevel.lastIpcObject.fullscreen : 0;
-                const isIpcFs = fs === true || fs === 2;
-
-                return isWaylandFs || isIpcFs;
-            });
-        });
-    }
-
     function registerOverlay(key, loader, warm, interval) {
         const entries = registry;
         const wasWarm = entries[key] && entries[key].warm;
@@ -155,7 +129,6 @@ Singleton {
         }
     }
 
-    // Tool handoff (AreaPicker FAB switch)
     function requestToolSwitch(tool) {
         toolSwitchTimer.targetTool = tool;
         toolSwitchTimer.restart();
@@ -179,45 +152,11 @@ Singleton {
         }
     }
 
-    // Macro-transition flush policy: sleep / lock / screen-off / explicit
-    // flushOverlays clear warm panels + heap
     onFlushOverlays: {
         flushWarmOverlays();
         gc();
     }
 
-    // Keeps lastIpcObject.specialWorkspace fresh for isMonitorFullscreen.
-    Connections {
-        function onRawEvent(event) {
-            if (event.name === "activespecial" || event.name === "activespecialv2") {
-                specialWsRefresh.schedule();
-            } else if (["fullscreen", "fullscreenstate", "minimize", "changefloatingmode", "pin", "openwindow", "closewindow", "movewindow"].includes(event.name)) {
-                toplevelsRefresh.schedule();
-            }
-        }
-
-        target: Hyprland
-    }
-
-    MatusDebounce {
-        id: specialWsRefresh
-
-        interval: 150
-        onTriggered: {
-            Hyprland.refreshMonitors();
-            Hyprland.refreshWorkspaces();
-        }
-    }
-
-    // make sure to always keep toplevels up to date
-    MatusDebounce {
-        id: toplevelsRefresh
-
-        interval: 150
-        onTriggered: Hyprland.refreshToplevels()
-    }
-
-    // Macro-transition flush consumers
     Connections {
         function onSleepRequested() {
             root.flushWarmOverlays();
@@ -258,7 +197,6 @@ Singleton {
         onTriggered: root.evictStaleOverlays()
     }
 
-    // Deferred AreaPicker tool-switch dispatch
     Timer {
         id: toolSwitchTimer
 

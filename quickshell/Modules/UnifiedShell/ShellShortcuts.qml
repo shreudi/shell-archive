@@ -17,7 +17,7 @@ Item {
         if (!MatusState.disableShellOnFullscreen)
             return false;
         const mon = Hyprland.focusedMonitor;
-        return MatusOverlays.isMonitorFullscreen(mon);
+        return MatusHyprlandState.isMonitorFullscreen(mon);
     }
 
     // Drawer shortcuts route through the drawers host once it has registered.

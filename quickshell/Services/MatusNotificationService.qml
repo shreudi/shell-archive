@@ -25,7 +25,7 @@ Item {
     readonly property int notificationCount: notifications.length
     readonly property int unreadCount: notificationCount
     readonly property alias dndEnabled: _internal.dndEnabled
-    readonly property bool fullscreenActive: MatusOverlays.isMonitorFullscreen(Hyprland.focusedMonitor)
+    readonly property bool fullscreenActive: MatusHyprlandState.isMonitorFullscreen(Hyprland.focusedMonitor)
 
     // --- Local State ---
     property bool _addGateBusy: false
