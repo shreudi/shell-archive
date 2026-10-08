@@ -54,6 +54,7 @@ Item {
         closeFadeTimer.stop();
         root.closing = false;
         root.isOpen = false;
+        root.initialized = false;
     }
 
     function confirmSelection(screenItem, monitorName, cropX, cropY, cropWidth, cropHeight, globalX, globalY, win) {
@@ -80,6 +81,7 @@ Item {
         onTriggered: {
             root.closing = false;
             root.isOpen = false;
+            root.initialized = false;
         }
     }
 

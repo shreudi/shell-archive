@@ -4,7 +4,6 @@ import QtQuick
 import Quickshell
 import qs.Core
 import qs.Services
-import qs.Components.Overlays
 import qs.Modules.Hub
 import qs.Modules.Bar.Modal
 import qs.Modules.Bar.Popout.ActiveWindow
@@ -23,12 +22,20 @@ Item {
 
     required property var bar
 
-    function flushWarmLoaders() {
-        controlCenterLoader.flush();
-        notificationPanelLoader.flush();
-        mediaPlayerLoader.flush();
-        dashboardLoader.flush();
-        powerProfileLoader.flush();
+    // Lifecycle registry
+    Component.onCompleted: {
+        MatusOverlays.registerOverlay("controlCenter", controlCenterLoader, true);
+        MatusOverlays.registerOverlay("mediaPlayer", mediaPlayerLoader, false);
+        MatusOverlays.registerOverlay("dashboard", dashboardLoader, false);
+        MatusOverlays.registerOverlay("powerProfile", powerProfileLoader, false);
+        MatusOverlays.registerOverlay("notificationPanel", notificationPanelLoader, false);
+        MatusOverlays.registerOverlay("systemMonitor", systemMonitorLoader, false);
+        MatusOverlays.registerOverlay("activeWindow", activeWindowLoader, false);
+        MatusOverlays.registerOverlay("systemTray", systemTrayLoader, false);
+        MatusOverlays.registerOverlay("powerMenu", powerMenuLoader, false);
+        MatusOverlays.registerOverlay("hub", hubLoader, false);
+        if (MatusNotificationService.popups.length > 0)
+            notificationsLoader.activeAsync = true;
     }
 
     // Fill the parent so descendants using anchors.fill propagate the screen-sized geometry.
@@ -36,258 +43,223 @@ Item {
     // clicks outside an open popup are swallowed by the shell surface instead of triggering closeRequested.
     anchors.fill: parent
 
-    // Notification preloaded to catch incoming events on boot.
+    // Notification toasts: instantiated on demand when popups exist and unloaded when all toasts dismiss
     LazyLoader {
-        loading: true
+        id: notificationsLoader
+
+        activeAsync: false
 
         Notifications {
-            id: notifications
-
             bar: root.bar
+            onCloseFinished: notificationsLoader.active = false
         }
     }
 
-    // These retain itself on close in ram, so can be toggled quickly as its often used.
-    MatusDestroyableLoader {
+    Loader {
         id: controlCenterLoader
 
+        active: false
         anchors.fill: parent
-        retainOnClose: true
         asynchronous: true
+        onLoaded: MatusOverlays.notifyLoaded("controlCenter")
 
         sourceComponent: ControlCenter {
             bar: root.bar
-            hubToggleFn: () => hubLoader.toggle()
+            hubToggleFn: () => MatusOverlays.requestOverlay("hub")
             // Destroy-on-close loader, so active tracks the Hub's open state.
             settingsOpen: hubLoader.active
         }
     }
 
-    MatusDestroyableLoader {
-        id: notificationPanelLoader
-
-        anchors.fill: parent
-        retainOnClose: true
-        asynchronous: true
-
-        sourceComponent: NotificationPanel {
-            bar: root.bar
-        }
-    }
-
-    MatusDestroyableLoader {
+    Loader {
         id: powerProfileLoader
 
+        active: false
         anchors.fill: parent
-        retainOnClose: true
         asynchronous: true
+        onLoaded: MatusOverlays.notifyLoaded("powerProfile")
 
         sourceComponent: PowerProfile {
             bar: root.bar
+            onCloseFinished: powerProfileLoader.active = false
         }
     }
 
-    MatusDestroyableLoader {
+    Loader {
         id: mediaPlayerLoader
 
+        active: false
         anchors.fill: parent
-        retainOnClose: true
         asynchronous: true
+        onLoaded: MatusOverlays.notifyLoaded("mediaPlayer")
 
         sourceComponent: MediaPlayer {
             bar: root.bar
+            onCloseFinished: mediaPlayerLoader.active = false
         }
     }
 
-    MatusDestroyableLoader {
+    Loader {
         id: dashboardLoader
 
+        active: false
         anchors.fill: parent
-        retainOnClose: true
         asynchronous: true
+        onLoaded: MatusOverlays.notifyLoaded("dashboard")
 
         sourceComponent: Dashboard {
             bar: root.bar
+            onCloseFinished: dashboardLoader.active = false
         }
     }
 
-    // These destroy on close to save memory, so they are loaded on demand.
-    MatusDestroyableLoader {
-        id: systemMonitorLoader
+    Loader {
+        id: notificationPanelLoader
 
+        active: false
         anchors.fill: parent
         asynchronous: true
+        onLoaded: MatusOverlays.notifyLoaded("notificationPanel")
+
+        sourceComponent: NotificationPanel {
+            bar: root.bar
+            onCloseFinished: notificationPanelLoader.active = false
+        }
+    }
+
+    Loader {
+        id: systemMonitorLoader
+
+        active: false
+        anchors.fill: parent
+        asynchronous: true
+        onLoaded: MatusOverlays.notifyLoaded("systemMonitor")
 
         sourceComponent: SystemMonitor {
             bar: root.bar
+            onCloseFinished: systemMonitorLoader.active = false
         }
     }
 
-    MatusDestroyableLoader {
+    Loader {
         id: activeWindowLoader
 
+        active: false
         anchors.fill: parent
         asynchronous: true
+        onLoaded: MatusOverlays.notifyLoaded("activeWindow")
 
         sourceComponent: ActiveWindow {
             bar: root.bar
+            onCloseFinished: activeWindowLoader.active = false
         }
     }
 
-    MatusDestroyableLoader {
+    Loader {
         id: systemTrayLoader
 
-        // Store args so they can be forwarded once the component finishes loading.
-        property var pendingWidget: null
-        property var pendingData: null
-
-        function toggleWithArgs(widget, data) {
-            if (!active) {
-                pendingWidget = widget;
-                pendingData = data;
-                active = true;
-            } else if (item) {
-                item.toggle(widget, data);
-            }
-        }
-
-        onLoaded: {
-            if (pendingWidget !== null) {
-                Qt.callLater(() => {
-                    if (item) {
-                        item.toggle(pendingWidget, pendingData);
-                    }
-                    pendingWidget = null;
-                    pendingData = null;
-                });
-            }
-        }
-
+        active: false
         anchors.fill: parent
+        asynchronous: true
+        onLoaded: MatusOverlays.notifyLoaded("systemTray")
 
         sourceComponent: SystemTray.SystemTrayPopup {
             bar: root.bar
+            onCloseFinished: systemTrayLoader.active = false
         }
     }
 
-    MatusDestroyableLoader {
+    LazyLoader {
         id: powerMenuLoader
 
-        sourceComponent: PowerMenu {
+        active: false
+
+        PowerMenu {
             bar: root.bar
+            onCloseFinished: powerMenuLoader.active = false
         }
     }
 
-    MatusDestroyableLoader {
+    LazyLoader {
         id: hubLoader
 
-        asynchronous: true
+        active: false
 
-        sourceComponent: Hub {}
+        Hub {
+            onCloseFinished: hubLoader.active = false
+        }
     }
 
     // To toggle overlays
     Connections {
         function onToggleControlCenter() {
-            controlCenterLoader.toggle();
+            MatusOverlays.requestOverlay("controlCenter");
         }
 
         function onTogglePowerMenu() {
-            // The island bar draws the session grid itself (DynamicIsland);
-            // the centered modal serves non-island bar styles, or island with
-            // the power add-on opted out.
+            // island renders a different one not this modal
             if (root.bar && root.bar.isIsland && MatusConfig.bar.island.power)
                 return;
-            powerMenuLoader.toggle();
+            MatusOverlays.requestOverlay("powerMenu");
         }
 
         function onToggleNotifPanel() {
-            notificationPanelLoader.toggle();
+            MatusOverlays.requestOverlay("notificationPanel");
         }
 
         function onToggleMediaPlayer(anchorWidget) {
             if (anchorWidget)
-                mediaPlayerLoader.toggleAs("toggleWithAnchor", [anchorWidget]);
+                MatusOverlays.requestOverlay("mediaPlayer", "toggleWithAnchor", [anchorWidget]);
             else
-                mediaPlayerLoader.toggle();
+                MatusOverlays.requestOverlay("mediaPlayer");
         }
 
         function onToggleDashboard(view, anchorWidget) {
             if (root.bar && root.bar.isIsland)
                 return;
 
-            dashboardLoader.toggleAs("toggleWithView", [view || "home", anchorWidget || null]);
+            MatusOverlays.requestOverlay("dashboard", "toggleWithView", [view || "home", anchorWidget || null]);
         }
 
         function onTogglePowerProfile(anchorWidget) {
             if (anchorWidget)
-                powerProfileLoader.toggleAs("toggleWithAnchor", [anchorWidget]);
+                MatusOverlays.requestOverlay("powerProfile", "toggleWithAnchor", [anchorWidget]);
             else
-                powerProfileLoader.toggle();
+                MatusOverlays.requestOverlay("powerProfile");
         }
 
         function onToggleSystemMonitor() {
-            systemMonitorLoader.toggle();
+            MatusOverlays.requestOverlay("systemMonitor");
         }
 
         function onToggleActiveWindow(anchorWidget) {
-            activeWindowLoader.toggleAs("toggleWithAnchor", [anchorWidget || null]);
+            MatusOverlays.requestOverlay("activeWindow", "toggleWithAnchor", [anchorWidget || null]);
         }
 
         function onToggleHub() {
-            hubLoader.toggle();
+            MatusOverlays.requestOverlay("hub");
         }
 
         function onToggleWallpaperPicker() {
-            hubLoader.toggleAs("toggleWallpaperPicker");
+            MatusOverlays.requestOverlay("hub", "toggleWallpaperPicker");
         }
 
         function onToggleWidgetSettings() {
-            hubLoader.toggleAs("toggleWidgetSettings");
+            MatusOverlays.requestOverlay("hub", "toggleWidgetSettings");
         }
 
         function onToggleSystemTray(anchorWidget, trayItemData) {
-            systemTrayLoader.toggleWithArgs(anchorWidget, trayItemData);
-        }
-
-        function onFlushOverlays() {
-            root.flushWarmLoaders();
-            gc();
+            MatusOverlays.requestOverlay("systemTray", "toggle", [anchorWidget, trayItemData]);
         }
 
         target: MatusOverlays
     }
 
-    // To flush warm loaders when going sleep, locking, or when screen is off
     Connections {
-        function onSleepRequested() {
-            root.flushWarmLoaders();
-            gc();
+        function onPopupAdded() {
+            notificationsLoader.activeAsync = true;
         }
 
-        function onLockRequested() {
-            root.flushWarmLoaders();
-            gc();
-        }
-
-        function onScreenIsOffChanged() {
-            if (MatusIdleService.screenIsOff) {
-                root.flushWarmLoaders();
-                gc();
-            }
-        }
-
-        target: MatusIdleService
-    }
-
-    // Flush warm loaders and close any open popouts when bar position changes at runtime
-    Connections {
-        function onPositionChanged() {
-            if (MatusOverlays.activeOverlay)
-                MatusOverlays.activeOverlay.close();
-            root.flushWarmLoaders();
-        }
-
-        target: MatusConfig.bar
+        target: MatusNotificationService
     }
 }

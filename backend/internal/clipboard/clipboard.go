@@ -105,11 +105,11 @@ func (s *Service) registerHandlers() {
 		if err := json.Unmarshal(raw, &req); err != nil {
 			return err
 		}
-		go func() {
+		s.srv.Go(func() {
 			if err := CopyEntry(req.ID, req.IsImage, req.ImageType); err != nil {
 				logger.Errorf("Clipboard", "Failed to copy entry %d: %v", req.ID, err)
 			}
-		}()
+		})
 		return nil
 	})
 
@@ -118,20 +118,20 @@ func (s *Service) registerHandlers() {
 		if err := json.Unmarshal(raw, &req); err != nil {
 			return err
 		}
-		go func() {
+		s.srv.Go(func() {
 			if err := DeleteEntry(req.ID); err != nil {
 				logger.Errorf("Clipboard", "Failed to delete entry %d: %v", req.ID, err)
 			}
-		}()
+		})
 		return nil
 	})
 
 	s.srv.RegisterHandler("wipe_clipboard", func(client net.Conn, raw []byte) error {
-		go func() {
+		s.srv.Go(func() {
 			if err := Wipe(); err != nil {
 				logger.Errorf("Clipboard", "Failed to wipe clipboard: %v", err)
 			}
-		}()
+		})
 		return nil
 	})
 
@@ -140,7 +140,7 @@ func (s *Service) registerHandlers() {
 		if err := json.Unmarshal(raw, &req); err != nil {
 			return err
 		}
-		go func() {
+		s.srv.Go(func() {
 			ext, path, err := DecodeImage(req.ID, req.ImageType)
 			if err != nil {
 				logger.Warnf("Clipboard", "Failed to decode image entry %d: %v", req.ID, err)
@@ -151,7 +151,7 @@ func (s *Service) registerHandlers() {
 				Ext:  ext,
 				Path: path,
 			})
-		}()
+		})
 		return nil
 	})
 }

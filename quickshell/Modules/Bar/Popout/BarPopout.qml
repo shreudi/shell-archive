@@ -22,9 +22,7 @@ Item {
     property var bar: MatusOverlays.barContent
     property string toggleWidgetId: ""
     property bool isOpen: false
-    // Registry marker: MatusOverlays.activeOverlay consumers (BarPopoutBackground,
-    // WallpaperContent) read popout-contract properties (bg*, isConnected, isOpen)
-    // that only BarPopout implements — non-popout publishers must be ignored.
+    // Registry marker: MatusOverlays.activeOverlay consumers
     readonly property bool isPopout: true
     property int popupWidth: 380
     property int popupHeight: 500
@@ -88,6 +86,14 @@ Item {
     readonly property real bgY: root.isBottom ? (bar ? (root.isConnected ? (bar.barTopY + 1 - bgHeight) : (bar.barTopY - Theming.barPadding - bgHeight)) : 0) : (popoutHost.y + (isConnected ? -1 : root.shadowMargin))
     readonly property real bgWidth: popupWidth + connectionPadding + ((tuckLeft || tuckRight) ? 1 : 0)
     readonly property real bgHeight: Math.max(0, (contentHeight + bottomCornerSize) * contentSpatialProgress) + (isConnected ? 1 : 0)
+
+    // Parallax pan contract
+    property bool fixedMiddlePan: positionMode === BarPopout.PositionMode.Centered
+    readonly property real parallaxPanX: {
+        if (fixedMiddlePan && bar)
+            return bar.width / 2;
+        return bgX + bgWidth / 2;
+    }
 
     signal closeRequested
     signal closeFinished
@@ -256,6 +262,8 @@ Item {
 
     Component.onDestruction: {
         unregisterPopup();
+        if (MatusOverlays.activeOverlay === root)
+            MatusOverlays.activeOverlay = null;
     }
 
     anchors.fill: parent

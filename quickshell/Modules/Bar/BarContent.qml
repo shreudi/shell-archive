@@ -73,7 +73,7 @@ Item {
 
     // --- Screen & Monitor State ---
     readonly property HyprlandMonitor monitor: screen ? Hyprland.monitorFor(screen) : null
-    readonly property bool fullscreen: MatusOverlays.isMonitorFullscreen(monitor)
+    readonly property bool fullscreen: MatusHyprlandState.isMonitorFullscreen(monitor)
     readonly property bool effectiveAutoHide: fullscreen || MatusConfig.bar.autoHide === "always" || (MatusConfig.bar.autoHide === "smart" && hasWindows)
 
     readonly property string visibleSpecialWsName: {

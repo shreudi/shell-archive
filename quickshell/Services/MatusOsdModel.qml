@@ -27,7 +27,7 @@ Item {
     property string textIcon: ""
     property string textText: ""
 
-    readonly property bool fullscreenActive: Hyprland.focusedWorkspace?.hasFullscreen ?? false
+    readonly property bool fullscreenActive: MatusHyprlandState.isMonitorFullscreen(Hyprland.focusedMonitor)
     readonly property bool fullscreenSuppressed: fullscreenActive && (!MatusConfig.appearance.osdFullscreenPopups || MatusState.disableShellOnFullscreen)
 
     // --- Local State ---

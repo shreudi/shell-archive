@@ -18,9 +18,11 @@ RowLayout {
 
     // --- Local State ---
     readonly property var activePlayer: MatusMprisService.activePlayer
+
     readonly property string mediaTitle: activePlayer ? (activePlayer.trackTitle || "Playing") : ""
 
     spacing: Theming.spacing
+    onActiveChanged: cavaBars.syncRetain()
 
     // Album art (rounded-rect crop, music_note placeholder)
     MatusMaskedImage {
@@ -46,22 +48,27 @@ RowLayout {
         Layout.maximumWidth: Math.round(240 * Theming.paddingMultiplier)
     }
 
-    // Mini frequency visualiser beside the track title. Holds a cava
-    // reference only while media mode shows so the daemon stream sleeps
-    // in every other island mode.
+    // Mini frequency visualiser beside the track title. Cava hold is
+    // sound-driven for 10 seconds
     MatusCavaBars {
         id: cavaBars
 
         property bool retained: false
 
+        readonly property bool soundActive: root.active && (!MatusCavaService.isSilent || (root.activePlayer && root.activePlayer.isPlaying))
+
         function syncRetain() {
-            if (visible && !retained) {
-                retained = true;
-                MatusCavaService.retain();
-            } else if (!visible && retained) {
-                retained = false;
-                MatusCavaService.release();
+            if (soundActive) {
+                silenceTimer.stop();
+                if (!retained) {
+                    retained = true;
+                    MatusCavaService.retain();
+                }
+                return;
             }
+
+            if (retained && !silenceTimer.running)
+                silenceTimer.restart();
         }
 
         visible: root.active
@@ -69,9 +76,21 @@ RowLayout {
         maxBarHeight: Math.round(16 * Theming.paddingMultiplier)
         Layout.alignment: Qt.AlignVCenter
 
-        onVisibleChanged: syncRetain()
+        onSoundActiveChanged: syncRetain()
         Component.onCompleted: syncRetain()
         Component.onDestruction: if (retained)
             MatusCavaService.release()
+
+        Timer {
+            id: silenceTimer
+
+            interval: 5000
+            onTriggered: {
+                if (cavaBars.retained && !cavaBars.soundActive) {
+                    cavaBars.retained = false;
+                    MatusCavaService.release();
+                }
+            }
+        }
     }
 }

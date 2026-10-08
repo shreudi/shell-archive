@@ -11,6 +11,28 @@ Item {
     // --- Public API ---
     property bool isOpen: false
 
+    // --- Local State ---
+    property bool cavaRetained: false
+
+    function syncCavaRetain() {
+        if (isOpen && !root.cavaRetained) {
+            root.cavaRetained = true;
+            MatusCavaService.retain();
+        } else if (!isOpen && root.cavaRetained) {
+            root.cavaRetained = false;
+            MatusCavaService.release();
+        }
+    }
+
+    onIsOpenChanged: root.syncCavaRetain()
+
+    Component.onCompleted: root.syncCavaRetain()
+
+    Component.onDestruction: {
+        if (root.cavaRetained)
+            MatusCavaService.release();
+    }
+
     VinylDisc {
         anchors.fill: parent
         isOpen: root.isOpen

@@ -30,10 +30,14 @@ Item {
     }
 
     // Watchdog: popup expiry never closes the notification server-side, so
-    // --wait clients would linger forever on un-actioned notifications.
+    // --wait clients would linger forever on un-actioned notifications. The
+    // destroy also reaps never-started processes, where onExited never fires.
     Timer {
         interval: 3600000 // 1h — far beyond any realistic action window
         running: true
-        onTriggered: process.running = false
+        onTriggered: {
+            process.running = false;
+            root.destroy();
+        }
     }
 }

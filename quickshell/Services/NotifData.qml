@@ -149,6 +149,12 @@ Item {
         }
     }
 
+    // Delayed self-reclaim (service calls this on removal): a fuse instead of
+    // a synchronous destroy so exit animations finish reading bindings
+    function scheduleDestroy() {
+        reclaimTimer.restart();
+    }
+
     function invokeAction(index) {
         if (index >= 0 && index < actions.length)
             actions[index].invoke();
@@ -205,5 +211,12 @@ Item {
 
         target: root.notification
         enabled: !!root.notification
+    }
+
+    Timer {
+        id: reclaimTimer
+
+        interval: 2000
+        onTriggered: root.destroy()
     }
 }

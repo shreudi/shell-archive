@@ -41,6 +41,11 @@ Item {
         }
     }
 
+    // Constructed per lock; released on unlock.
+    MatusServiceRef {
+        service: MatusNightLightService
+    }
+
     // Frosted glass background pill with MultiEffect blurred shadow (decoupled from buttons)
     Rectangle {
         id: bgRect

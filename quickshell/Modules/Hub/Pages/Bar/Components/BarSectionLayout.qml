@@ -271,7 +271,7 @@ MatusConnectedRect {
                             sourceComponent: MatusSplitButton {
                                 mode: MatusSplitButton.Mode.TextOnly
                                 type: MatusSplitButton.Type.Tonal
-                                model: rowCard.widgetInfo.styleOptions
+                                model: BarWidgetRegistry.getStyleOptions(rowCard.modelData)
                                 currentIndex: BarWidgetRegistry.getStyleIndex(rowCard.modelData)
                                 buttonHeight: Math.round(28 * Theming.paddingMultiplier)
                                 fontSize: Theming.fontSizeSmall

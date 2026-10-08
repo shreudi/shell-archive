@@ -23,6 +23,7 @@ Item {
     // --- Local State ---
     property int activeTab: 0
     readonly property var player: MatusMprisService.activePlayer
+    property bool cavaRetained: false
 
     // --- Layout & Geometry ---
     readonly property int leftColWidth: Math.round(420 * Theming.paddingMultiplier)
@@ -35,8 +36,27 @@ Item {
     // Bubble-up from the hero "Listening from" link so the popout can close
     signal focusRequested
 
+    function syncCavaRetain() {
+        if (isOpen && !root.cavaRetained) {
+            root.cavaRetained = true;
+            MatusCavaService.retain();
+        } else if (!isOpen && root.cavaRetained) {
+            root.cavaRetained = false;
+            MatusCavaService.release();
+        }
+    }
+
     implicitWidth: leftColWidth + Theming.spacingMd + rightColWidth
     implicitHeight: totalHeight
+
+    onIsOpenChanged: root.syncCavaRetain()
+
+    Component.onCompleted: root.syncCavaRetain()
+
+    Component.onDestruction: {
+        if (root.cavaRetained)
+            MatusCavaService.release();
+    }
 
     // Blurred album backdrop: masked to the controls deck + tab card shapes,
     // reading through their translucent fills (not the hero card)
