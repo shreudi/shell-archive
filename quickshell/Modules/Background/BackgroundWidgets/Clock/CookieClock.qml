@@ -44,16 +44,8 @@ Item {
     }
     readonly property string wallpaperSource: MatusWallpaperService.enabled && MatusWallpaperService.currentPath !== "" ? "file://" + MatusWallpaperService.cleanPath(MatusWallpaperService.currentPath) : ""
 
-    readonly property real cornerRadius: Math.round(26 * Theming.paddingMultiplier)
-
     // --- Colors & Styling ---
-    readonly property color colBackground: {
-        if (root.isMaterial)
-            return Theming.withAlpha(Theming.primaryContainer, 0.95);
-        if (root.isBlur)
-            return Theming.isDark ? Theming.withAlpha("#ffffff", 0.12) : Theming.withAlpha("#ffffff", 0.24);
-        return Theming.withAlpha(Theming.surfaceContainer, root.wallpaperSource !== "" ? 0.50 : 0.90);
-    }
+    readonly property color colBackground: Theming.withAlpha(Theming.primaryContainer, 0.95)
     readonly property color colOnBackground: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
     readonly property color colHourHand: Theming.primary
     readonly property color colMinuteHand: Theming.tertiary
@@ -77,8 +69,7 @@ Item {
         precision: MatusConfig.backgroundWidgets.clock.analog.cookie.secondHandStyle !== "hide" ? SystemClock.Seconds : SystemClock.Minutes
     }
 
-
-
+    // Cookie shape background container with optional continuous rotation
     Item {
         id: cookieContainer
 
@@ -149,110 +140,15 @@ Item {
             target: root
         }
 
-        // Drop shadow behind cookie shape
-        MultiEffect {
+        // Loader selecting background preset container
+        Loader {
             anchors.fill: parent
-            source: cookieShape
-            shadowEnabled: true
-            shadowColor: Theming.withAlpha(Theming.shadow, 0.3)
-            shadowBlur: 0.6
-        }
-
-        // The morphing cookie shape: solid surface for Material, and base mask for Glass/Blur
-        MaterialShape {
-            id: cookieShape
-
-            anchors.fill: parent
-            shapeString: MatusConfig.backgroundWidgets.clock.analog.cookie.shape
-            color: root.isMaterial ? Theming.withAlpha(Theming.primaryContainer, 0.95) : Theming.surfaceContainer
-            layer.enabled: !root.isMaterial
-            layer.smooth: true
-        }
-
-        // Ambient Glass / Liquid Frosted Blur backdrop clipped to exact morphing cookie shape
-        Item {
-            id: effectsBackdrop
-
-            anchors.fill: parent
-            visible: !root.isMaterial
-            layer.enabled: visible
-            layer.smooth: true
-            layer.effect: MultiEffect {
-                maskEnabled: true
-                maskSource: cookieShape
-                maskSpreadAtMin: 1
-                maskThresholdMin: 0.5
-            }
-
-            // Liquid Frosted Blur backdrop (Exact MatusDitherBlur as UserCardWidget)
-            MatusDitherBlur {
-                anchors.fill: parent
-                visible: root.isBlur
-                cornerRadius: 0
-                canvasX: root.canvasX
-                canvasY: root.canvasY
-                screenWidth: root.screenWidth
-                screenHeight: root.screenHeight
-            }
-
-            // Ambient Glass backdrop (Exact UserCardWidget glass stack)
-            Item {
-                anchors.fill: parent
-                visible: root.isGlass
-
-                // Ambient blurred wallpaper image source (sampled by MultiEffect)
-                Image {
-                    id: bgSourceGlass
-
-                    anchors.fill: parent
-                    source: root.wallpaperSource
-                    sourceSize: Qt.size(480, 240)
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    cache: false
-                    visible: false
-                }
-
-                // MultiEffect GPU ambient blur layer (8ms performance budget)
-                MultiEffect {
-                    anchors.fill: parent
-                    source: bgSourceGlass
-                    blurEnabled: true
-                    blur: 1.0
-                    saturation: 0.25
-                    brightness: -0.20
-                    visible: root.wallpaperSource !== ""
-                    opacity: 0.65
-                }
-
-                // Dark ambient surface tint
-                Rectangle {
-                    anchors.fill: parent
-                    color: Theming.withAlpha(Theming.surfaceContainer, root.wallpaperSource !== "" ? 0.70 : 0.95)
-                }
-
-                // Glass glare specular gradient overlay
-                Rectangle {
-                    anchors.fill: parent
-                    border.width: 1
-                    border.color: Theming.withAlpha(Theming.primary, 0.18)
-                    gradient: Gradient {
-                        orientation: Gradient.Vertical
-
-                        GradientStop {
-                            position: 0.0
-                            color: Theming.withAlpha("#ffffff", 0.14)
-                        }
-                        GradientStop {
-                            position: 0.4
-                            color: Theming.withAlpha("#ffffff", 0.02)
-                        }
-                        GradientStop {
-                            position: 1.0
-                            color: Theming.withAlpha("#000000", 0.35)
-                        }
-                    }
-                }
+            sourceComponent: {
+                if (root.isMaterial)
+                    return materialContainer;
+                if (root.isBlur)
+                    return blurContainer;
+                return glassContainer;
             }
         }
     }
@@ -354,6 +250,198 @@ Item {
             date: clock.date
             onColor: root.colOnDateContainer
             style: MatusConfig.backgroundWidgets.clock.analog.cookie.dateStyle
+        }
+    }
+
+    // =========================================================================
+    // Preset Background Containers
+    // =========================================================================
+
+    // Solid Material Preset: 100% original morphing cookie shape and drop shadow
+    Component {
+        id: materialContainer
+
+        Item {
+            anchors.fill: parent
+
+            // Drop shadow behind cookie shape
+            MultiEffect {
+                anchors.fill: parent
+                source: cookieShape
+                shadowEnabled: true
+                shadowColor: Theming.withAlpha(Theming.shadow, 0.3)
+                shadowBlur: 0.6
+            }
+
+            MaterialShape {
+                id: cookieShape
+
+                anchors.fill: parent
+                color: root.colBackground
+                shapeString: MatusConfig.backgroundWidgets.clock.analog.cookie.shape
+            }
+        }
+    }
+
+    // Ambient Glass Preset: Wallpaper blur + surface tint masked to cookie shape
+    Component {
+        id: glassContainer
+
+        Item {
+            anchors.fill: parent
+
+            // Offscreen cookie shape mask
+            MaterialShape {
+                id: cookieGlassMask
+
+                anchors.fill: parent
+                visible: false
+                layer.enabled: true
+                layer.smooth: true
+                shapeString: MatusConfig.backgroundWidgets.clock.analog.cookie.shape
+                color: "black"
+            }
+
+            // Shadow container wrapper
+            Item {
+                anchors.fill: parent
+                layer.enabled: true
+                layer.effect: MultiEffect {
+                    shadowEnabled: true
+                    shadowColor: Theming.withAlpha(Theming.shadow, 0.35)
+                    shadowBlur: 0.6
+                }
+
+                // Glass stack masked to the cookie shape
+                Item {
+                    anchors.fill: parent
+                    layer.enabled: true
+                    layer.smooth: true
+                    layer.effect: MultiEffect {
+                        maskEnabled: true
+                        maskSource: cookieGlassMask
+                        maskSpreadAtMin: 1
+                        maskThresholdMin: 0.5
+                    }
+
+                    // Content wrapper counter-rotated so glass background stays upright
+                    Item {
+                        anchors.centerIn: parent
+                        width: Math.ceil(parent.width * 1.5)
+                        height: Math.ceil(parent.height * 1.5)
+                        rotation: -cookieContainer.ambientRotation
+
+                        // Ambient blurred wallpaper image source
+                        Image {
+                            id: bgSourceGlass
+
+                            anchors.fill: parent
+                            source: root.wallpaperSource
+                            sourceSize: Qt.size(480, 240)
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                            cache: false
+                            visible: false
+                        }
+
+                        // MultiEffect GPU ambient blur layer
+                        MultiEffect {
+                            anchors.fill: parent
+                            source: bgSourceGlass
+                            blurEnabled: true
+                            blur: 1.0
+                            saturation: 0.25
+                            brightness: -0.20
+                            visible: root.wallpaperSource !== ""
+                            opacity: 0.65
+                        }
+
+                        // Dark ambient surface tint
+                        Rectangle {
+                            anchors.fill: parent
+                            color: Theming.withAlpha(Theming.surfaceContainer, root.wallpaperSource !== "" ? 0.70 : 0.95)
+                        }
+
+                        // Glass glare specular gradient overlay
+                        Rectangle {
+                            anchors.fill: parent
+                            gradient: Gradient {
+                                orientation: Gradient.Vertical
+
+                                GradientStop {
+                                    position: 0.0
+                                    color: Theming.withAlpha("#ffffff", 0.14)
+                                }
+                                GradientStop {
+                                    position: 0.4
+                                    color: Theming.withAlpha("#ffffff", 0.02)
+                                }
+                                GradientStop {
+                                    position: 1.0
+                                    color: Theming.withAlpha("#000000", 0.35)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Liquid Frosted Blur Preset: MatusDitherBlur masked to cookie shape
+    Component {
+        id: blurContainer
+
+        Item {
+            anchors.fill: parent
+
+            // Offscreen cookie shape mask
+            MaterialShape {
+                id: cookieBlurMask
+
+                anchors.fill: parent
+                visible: false
+                layer.enabled: true
+                layer.smooth: true
+                shapeString: MatusConfig.backgroundWidgets.clock.analog.cookie.shape
+                color: "black"
+            }
+
+            // Shadow container wrapper
+            Item {
+                anchors.fill: parent
+                layer.enabled: true
+                layer.effect: MultiEffect {
+                    shadowEnabled: true
+                    shadowColor: Theming.withAlpha(Theming.shadow, 0.35)
+                    shadowBlur: 0.6
+                }
+
+                // Liquid Frosted Blur backdrop masked to cookie shape
+                Item {
+                    anchors.fill: parent
+                    layer.enabled: true
+                    layer.smooth: true
+                    layer.effect: MultiEffect {
+                        maskEnabled: true
+                        maskSource: cookieBlurMask
+                        maskSpreadAtMin: 1
+                        maskThresholdMin: 0.5
+                    }
+
+                    MatusDitherBlur {
+                        anchors.centerIn: parent
+                        width: Math.ceil(parent.width * 1.5)
+                        height: Math.ceil(parent.height * 1.5)
+                        rotation: -cookieContainer.ambientRotation
+                        cornerRadius: 0
+                        canvasX: root.canvasX - (width - parent.width) / 2
+                        canvasY: root.canvasY - (height - parent.height) / 2
+                        screenWidth: root.screenWidth
+                        screenHeight: root.screenHeight
+                    }
+                }
+            }
         }
     }
 
@@ -710,14 +798,14 @@ Item {
                 MaterialShape {
                     anchors.fill: parent
                     shape: MaterialShape.Shape.Pentagon
-                    color: root.isMaterial ? Theming.tertiaryContainer : (root.isBlur ? Theming.withAlpha("#ffffff", 0.22) : Theming.primaryContainer)
+                    color: root.isMaterial ? Theming.tertiaryContainer : (root.isBlur ? Theming.withAlpha("#ffffff", 0.22) : Theming.withAlpha(Theming.primaryContainer, 0.85))
                 }
 
                 // matus-text-keep: Titan One clock numeral (font.bold on display font).
                 Text {
                     anchors.centerIn: parent
                     text: Qt.formatDate(dateRoot.date, "d")
-                    color: root.isMaterial ? Theming.tertiaryContainerOn : (root.isBlur ? Theming.onSurface : Theming.primaryContainerOn)
+                    color: root.isMaterial ? Theming.tertiaryContainerOn : (root.isBlur ? Theming.surfaceOn : Theming.primaryContainerOn)
                     font.family: Theming.fontFamilyDisplay
                     font.pixelSize: Math.round(22 * Theming.fontMultiplier)
                     font.bold: true
@@ -737,14 +825,14 @@ Item {
                 MaterialShape {
                     anchors.fill: parent
                     shape: MaterialShape.Shape.Pill
-                    color: root.isMaterial ? Theming.secondaryContainer : (root.isBlur ? Theming.withAlpha("#ffffff", 0.16) : Theming.secondaryContainer)
+                    color: root.isMaterial ? Theming.secondaryContainer : (root.isBlur ? Theming.withAlpha("#ffffff", 0.16) : Theming.withAlpha(Theming.secondaryContainer, 0.85))
                 }
 
                 // matus-text-keep: Titan One clock numeral (font.bold on display font).
                 Text {
                     anchors.centerIn: parent
                     text: Qt.formatDate(dateRoot.date, "MM")
-                    color: root.isMaterial ? Theming.secondaryContainerOn : (root.isBlur ? Theming.onSurface : Theming.secondaryContainerOn)
+                    color: root.isMaterial ? Theming.secondaryContainerOn : (root.isBlur ? Theming.surfaceOn : Theming.secondaryContainerOn)
                     font.family: Theming.fontFamilyDisplay
                     font.pixelSize: Math.round(20 * Theming.fontMultiplier)
                     font.bold: true

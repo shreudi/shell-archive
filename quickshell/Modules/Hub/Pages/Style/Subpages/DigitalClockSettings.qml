@@ -18,6 +18,21 @@ Column {
 
     // --- Models ---
 
+    readonly property var presetModel: [
+        {
+            "text": "Glass",
+            "value": "glass"
+        },
+        {
+            "text": "Material",
+            "value": "material"
+        },
+        {
+            "text": "Blur",
+            "value": "blur"
+        }
+    ]
+
     readonly property var digitalStyleModel: [
         {
             "text": "Pixel",
@@ -82,6 +97,15 @@ Column {
     ]
 
     // --- Index helpers ---
+
+    function presetIndex() {
+        var s = MatusConfig.backgroundWidgets.clock.digital.preset || "material";
+        for (let i = 0; i < presetModel.length; i++) {
+            if (presetModel[i].value === s)
+                return i;
+        }
+        return 1;
+    }
 
     function digitalStyleIndex() {
         var s = MatusConfig.backgroundWidgets.clock.digital.style;
@@ -151,6 +175,28 @@ Column {
         last: false
         interactive: false
         iconName: "category"
+        title: "Preset"
+        subtitle: "Ambient glass reflection, frosted blur or solid Material surface"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.presetModel
+                currentIndex: root.presetIndex()
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.clock.digital.preset = root.presetModel[index].value;
+                    MatusLogger.log("Set", "Digital clock preset: " + root.presetModel[index].value);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.clock.digital.enabled
+        first: false
+        last: false
+        interactive: false
+        iconName: "style"
         title: "Style"
         subtitle: "Giant pixel digits or stacked date and time"
         active: true

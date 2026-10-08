@@ -418,6 +418,7 @@ Item {
                     property JsonObject digital: JsonObject {
                         property bool enabled: false
                         property string style: "pixel"
+                        property string preset: "material"
                         property real x: 0
                         property real y: 0
                         property JsonObject pixel: JsonObject {

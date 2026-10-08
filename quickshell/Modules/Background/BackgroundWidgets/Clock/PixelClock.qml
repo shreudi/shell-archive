@@ -3,16 +3,51 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import Quickshell
+import Quickshell.Widgets
 import qs.Core
+import qs.Services
+import qs.Components.Visual
 
 // Pixel clock widget
 // ALOT OF THE STUFF HERE ARE UNSCALED TO PRESERVE LOOK
 Item {
     id: root
 
+    // --- Public API ---
+    property string preset: MatusConfig.backgroundWidgets.clock.digital.preset || "material"
+    readonly property bool isMaterial: root.preset === "material"
+    readonly property bool isBlur: root.preset === "blur"
+    readonly property bool isGlass: !root.isMaterial && !root.isBlur
+
+    // --- Screen & Canvas Coordinate Tracking ---
+    readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
+    readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
+    readonly property real canvasX: {
+        const p1 = root.parent;
+        const p2 = p1 ? p1.parent : null;
+        const p3 = p2 ? p2.parent : null;
+        const p4 = p3 ? p3.parent : null;
+        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x;
+    }
+    readonly property real canvasY: {
+        const p1 = root.parent;
+        const p2 = p1 ? p1.parent : null;
+        const p3 = p2 ? p2.parent : null;
+        const p4 = p3 ? p3.parent : null;
+        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y;
+    }
+    readonly property string wallpaperSource: MatusWallpaperService.enabled && MatusWallpaperService.currentPath !== "" ? "file://" + MatusWallpaperService.cleanPath(MatusWallpaperService.currentPath) : ""
+
     // --- Layout State ---
     readonly property bool isVertical: MatusConfig.backgroundWidgets.clock.digital.pixel.orientation === "vertical"
     readonly property bool is12Hour: MatusConfig.backgroundWidgets.clock.digital.pixel.hour12
+
+    // --- Padding & Card Dimensions ---
+    readonly property real padH: Math.round(24 * Theming.paddingMultiplier)
+    readonly property real padV: Math.round(18 * Theming.paddingMultiplier)
+    readonly property real cornerRadius: Math.round(24 * Theming.radiusMultiplier)
+    readonly property real baseWidth: root.isVertical ? 276 : 420
+    readonly property real baseHeight: root.isVertical ? 252 : 150
 
     // --- Clock Digits ---
     readonly property int hour24: clock.date.getHours()
@@ -28,21 +63,21 @@ Item {
     readonly property color tintSoft: Theming.roleColor(MatusConfig.backgroundWidgets.clock.digital.pixel.softColor)
     readonly property color tintBold: Theming.roleColor(MatusConfig.backgroundWidgets.clock.digital.pixel.boldColor)
     readonly property bool useTitan: MatusConfig.backgroundWidgets.clock.digital.pixel.font === "titan"
-    readonly property real fringeSize: root.isVertical ? root.width * 0.026 : root.height * 0.03
-    readonly property real tileW: root.isVertical ? root.width * 0.66 : root.width * 0.30
-    readonly property real tileH: root.isVertical ? root.height * 0.66 : root.height * 0.9
-    readonly property real glyphSize: root.isVertical ? root.height * 0.66 : root.height * 0.85
+    readonly property real fringeSize: root.isVertical ? root.baseWidth * 0.026 : root.baseHeight * 0.03
+    readonly property real tileW: root.isVertical ? root.baseWidth * 0.66 : root.baseWidth * 0.30
+    readonly property real tileH: root.isVertical ? root.baseHeight * 0.66 : root.baseHeight * 0.9
+    readonly property real glyphSize: root.isVertical ? root.baseHeight * 0.66 : root.baseHeight * 0.85
     readonly property real pos0X: root.isVertical ? 0 : 0
-    readonly property real pos1X: root.isVertical ? root.width * 0.30 : root.width * 0.15
-    readonly property real pos2X: root.isVertical ? 0 : root.width * 0.46
-    readonly property real pos3X: root.isVertical ? root.width * 0.30 : root.width * 0.60
-    readonly property real pos0Y: root.isVertical ? root.height * -0.04 : root.height * 0.05
+    readonly property real pos1X: root.isVertical ? root.baseWidth * 0.30 : root.baseWidth * 0.15
+    readonly property real pos2X: root.isVertical ? 0 : root.baseWidth * 0.46
+    readonly property real pos3X: root.isVertical ? root.baseWidth * 0.30 : root.baseWidth * 0.60
+    readonly property real pos0Y: root.isVertical ? root.baseHeight * -0.04 : root.baseHeight * 0.05
     readonly property real pos1Y: root.pos0Y
-    readonly property real pos2Y: root.isVertical ? root.height * 0.42 : root.height * 0.05
+    readonly property real pos2Y: root.isVertical ? root.baseHeight * 0.42 : root.baseHeight * 0.05
     readonly property real pos3Y: root.pos2Y
-    readonly property real colonX: root.pos1X + root.tileW + (root.pos2X - (root.pos1X + root.tileW)) / 2 - root.width * 0.03
-    readonly property real colonDotSize: root.height * 0.2
-    readonly property real colonGap: root.height * 0.04
+    readonly property real colonX: root.pos1X + root.tileW + (root.pos2X - (root.pos1X + root.tileW)) / 2 - root.baseWidth * 0.03
+    readonly property real colonDotSize: root.baseHeight * 0.2
+    readonly property real colonGap: root.baseHeight * 0.04
     readonly property var fringeSamples: root.ringSamples(16, root.fringeSize)
 
     // Ring of offset points used to punch a rounded fringe notch into earlier digits
@@ -63,8 +98,10 @@ Item {
         return pts;
     }
 
-    implicitWidth: root.isVertical ? 276 : 420
-    implicitHeight: root.isVertical ? 252 : 150
+    implicitWidth: baseWidth
+    implicitHeight: baseHeight
+    width: implicitWidth
+    height: implicitHeight
 
     SystemClock {
         id: clock
@@ -72,10 +109,166 @@ Item {
         precision: SystemClock.Minutes
     }
 
-    Item {
-        id: glyphStage
-
+    // Main Container Loader: Material (raw glyphs) vs Glass card vs Blur card
+    Loader {
         anchors.fill: parent
+        sourceComponent: {
+            if (root.isMaterial)
+                return materialContainer;
+            if (root.isBlur)
+                return blurContainer;
+            return glassContainer;
+        }
+    }
+
+    // =========================================================================
+    // Material Preset: 100% pure original pixel glyphs without card frame
+    // =========================================================================
+    Component {
+        id: materialContainer
+
+        GlyphStage {
+            anchors.fill: parent
+        }
+    }
+
+    // =========================================================================
+    // Glass Preset: Glass text mask
+    // =========================================================================
+    Component {
+        id: glassContainer
+
+        Item {
+            anchors.fill: parent
+
+            GlyphStage {
+                id: clockTextMaskGlass
+
+                width: root.baseWidth
+                height: root.baseHeight
+                anchors.centerIn: parent
+                visible: false
+                layer.enabled: true
+                layer.smooth: true
+            }
+
+            Item {
+                anchors.fill: parent
+                layer.enabled: true
+                layer.smooth: true
+                layer.effect: MultiEffect {
+                    maskEnabled: true
+                    maskSource: clockTextMaskGlass
+                    maskSpreadAtMin: 1
+                    maskThresholdMin: 0.5
+                }
+
+                // Ambient blurred wallpaper image source
+                Image {
+                    id: bgSourceGlass
+
+                    anchors.fill: parent
+                    source: root.wallpaperSource
+                    sourceSize: Qt.size(480, 240)
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    cache: false
+                    visible: false
+                }
+
+                // MultiEffect GPU ambient blur layer
+                MultiEffect {
+                    anchors.fill: parent
+                    source: bgSourceGlass
+                    blurEnabled: true
+                    blur: 1.0
+                    saturation: 0.25
+                    brightness: -0.20
+                    visible: root.wallpaperSource !== ""
+                    opacity: 0.65
+                }
+
+                // Dark ambient surface tint
+                Rectangle {
+                    anchors.fill: parent
+                    color: Theming.withAlpha(Theming.surfaceContainer, root.wallpaperSource !== "" ? 0.70 : 0.95)
+                }
+
+                // Glass glare specular gradient overlay
+                Rectangle {
+                    anchors.fill: parent
+                    gradient: Gradient {
+                        orientation: Gradient.Vertical
+
+                        GradientStop {
+                            position: 0.0
+                            color: Theming.withAlpha("#ffffff", 0.14)
+                        }
+                        GradientStop {
+                            position: 0.4
+                            color: Theming.withAlpha("#ffffff", 0.02)
+                        }
+                        GradientStop {
+                            position: 1.0
+                            color: Theming.withAlpha("#000000", 0.35)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // =========================================================================
+    // Blur Preset: Liquid Frosted Dithered Blur text
+    // =========================================================================
+    Component {
+        id: blurContainer
+
+        Item {
+            anchors.fill: parent
+
+            GlyphStage {
+                id: clockTextMaskBlur
+
+                width: root.baseWidth
+                height: root.baseHeight
+                anchors.centerIn: parent
+                visible: false
+                layer.enabled: true
+                layer.smooth: true
+            }
+
+            Item {
+                anchors.fill: parent
+                layer.enabled: true
+                layer.smooth: true
+                layer.effect: MultiEffect {
+                    maskEnabled: true
+                    maskSource: clockTextMaskBlur
+                    maskSpreadAtMin: 1
+                    maskThresholdMin: 0.5
+                }
+
+                MatusDitherBlur {
+                    anchors.fill: parent
+                    cornerRadius: 0
+                    canvasX: root.canvasX
+                    canvasY: root.canvasY
+                    screenWidth: root.screenWidth
+                    screenHeight: root.screenHeight
+                }
+            }
+        }
+    }
+
+    // =========================================================================
+    // Shared Pixel Clock Glyph Stage Component
+    // =========================================================================
+    component GlyphStage: Item {
+        id: stage
+
+        width: root.baseWidth
+        height: root.baseHeight
 
         // Digit A (hour tens) with notches where B/C/D overlap
         Item {
@@ -83,7 +276,7 @@ Item {
 
             anchors.fill: parent
             visible: false
-            layer.enabled: root.visible
+            layer.enabled: stage.visible
 
             GlyphTile {
                 x: root.pos0X
@@ -98,7 +291,7 @@ Item {
 
             anchors.fill: parent
             visible: false
-            layer.enabled: root.visible
+            layer.enabled: stage.visible
 
             Repeater {
                 model: root.fringeSamples
@@ -151,7 +344,7 @@ Item {
 
             anchors.fill: parent
             visible: false
-            layer.enabled: root.visible
+            layer.enabled: stage.visible
 
             GlyphTile {
                 x: root.pos1X
@@ -166,7 +359,7 @@ Item {
 
             anchors.fill: parent
             visible: false
-            layer.enabled: root.visible
+            layer.enabled: stage.visible
 
             Repeater {
                 model: root.fringeSamples
@@ -212,7 +405,7 @@ Item {
 
             anchors.fill: parent
             visible: false
-            layer.enabled: root.visible
+            layer.enabled: stage.visible
 
             GlyphTile {
                 x: root.pos2X
@@ -227,7 +420,7 @@ Item {
 
             anchors.fill: parent
             visible: false
-            layer.enabled: root.visible
+            layer.enabled: stage.visible
 
             Repeater {
                 model: root.fringeSamples
@@ -306,7 +499,7 @@ Item {
             text: root.meridian
             color: root.tintSoft
             font.family: Theming.fontFamilyDisplay
-            font.pixelSize: root.isVertical ? Math.round(root.width * 0.20) : Math.round(root.height * 0.50)
+            font.pixelSize: root.isVertical ? Math.round(root.baseWidth * 0.20) : Math.round(root.baseHeight * 0.50)
             renderType: Text.NativeRendering
             z: 4
         }
