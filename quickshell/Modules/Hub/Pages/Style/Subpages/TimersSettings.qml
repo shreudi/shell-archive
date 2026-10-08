@@ -4,13 +4,42 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
+import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
 
-// Timers settings — enable toggle and vertical layout switch. Inline section
-// of BackgroundWidgetsSettings (not a sub-page).
+// Timers settings — enable toggle, style preset, and vertical layout switch.
+// Inline section of BackgroundWidgetsSettings (not a sub-page).
 Column {
     id: root
+
+    // --- Models ---
+
+    readonly property var presetModel: [
+        {
+            "text": "Glass",
+            "value": "glass"
+        },
+        {
+            "text": "Material",
+            "value": "material"
+        },
+        {
+            "text": "Blur",
+            "value": "blur"
+        }
+    ]
+
+    // --- Index helpers ---
+
+    function presetIndex() {
+        var s = MatusConfig.backgroundWidgets.timers.style || "glass";
+        for (let i = 0; i < presetModel.length; i++) {
+            if (presetModel[i].value === s)
+                return i;
+        }
+        return 0;
+    }
 
     // --- Bindings ---
 
@@ -36,6 +65,28 @@ Column {
             MatusConfig.backgroundWidgets.timers.enabled = !MatusConfig.backgroundWidgets.timers.enabled;
             MatusLogger.log("Set", "Timers enabled: " + MatusConfig.backgroundWidgets.timers.enabled);
         }
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.timers.enabled
+        first: false
+        last: false
+        interactive: false
+        iconName: "category"
+        title: "Preset"
+        subtitle: "Ambient glass reflection, frosted blur or solid Material surface"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.presetModel
+                currentIndex: root.presetIndex()
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.timers.style = root.presetModel[index].value;
+                    MatusLogger.log("Set", "Timers preset: " + root.presetModel[index].value);
+                }
+            }
+        ]
     }
 
     MatusToggleRow {

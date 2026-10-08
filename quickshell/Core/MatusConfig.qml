@@ -519,6 +519,7 @@ Item {
                     property real x: 0
                     property real y: 0
                     property bool vertical: false
+                    property string style: "glass"
                 }
 
                 property JsonObject resources: JsonObject {
