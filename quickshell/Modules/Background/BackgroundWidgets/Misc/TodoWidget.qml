@@ -56,6 +56,12 @@ Item {
     property string filter: "all" // "all" | "pending" | "done"
     property string quickInputText: ""
 
+    // Active drag-to-reorder state (shared across delegates in the active list)
+    property string draggingTaskId: ""
+    property int draggingFromIndex: -1
+    property int draggingTargetIndex: -1
+    property bool isReorderingByDrag: false
+
     readonly property var allTasks: MatusTodoService.tasks || []
     readonly property int totalCount: allTasks.length
     readonly property int doneCount: allTasks.filter(t => t.done === true).length
@@ -129,6 +135,31 @@ Item {
             MatusTodoService.addTask(trimmed);
             root.quickInputText = "";
         }
+    }
+
+    function moveTaskInView(taskId, offset) {
+        const currentList = root.filteredTasks;
+        const viewIdx = currentList.findIndex(t => t.id === taskId);
+        if (viewIdx === -1)
+            return false;
+        const targetViewIdx = viewIdx + offset;
+        if (targetViewIdx < 0 || targetViewIdx >= currentList.length)
+            return false;
+
+        const targetTaskId = currentList[targetViewIdx].id;
+        const all = MatusTodoService.tasks.slice();
+        const fromIdx = all.findIndex(t => t.id === taskId);
+        if (fromIdx === -1)
+            return false;
+        const [removed] = all.splice(fromIdx, 1);
+        const newTargetIdx = all.findIndex(t => t.id === targetTaskId);
+        if (newTargetIdx === -1)
+            return false;
+        const insertIdx = offset > 0 ? newTargetIdx + 1 : newTargetIdx;
+        all.splice(insertIdx, 0, removed);
+        MatusTodoService.tasks = all;
+        MatusTodoService.save();
+        return true;
     }
 
     // --- Layout & Dimensions ---
@@ -707,6 +738,14 @@ Item {
                     delegate: GlassTaskDelegate {
                         width: list2x2.width
                     }
+                    displaced: Transition {
+                        NumberAnimation {
+                            property: "y"
+                            duration: root.isReorderingByDrag ? 0 : MatusMotion.durationFastSpatial
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: MatusMotion.curveFastSpatial
+                        }
+                    }
 
                     ScrollBar.vertical: MatusScrollBar {
                         flickable: list2x2
@@ -957,6 +996,14 @@ Item {
                         visible: root.filteredTasks.length > 0
                         delegate: GlassTaskDelegate {
                             width: list2x3.width
+                        }
+                        displaced: Transition {
+                            NumberAnimation {
+                                property: "y"
+                                duration: root.isReorderingByDrag ? 0 : MatusMotion.durationFastSpatial
+                                easing.type: Easing.BezierSpline
+                                easing.bezierCurve: MatusMotion.curveFastSpatial
+                            }
                         }
 
                         ScrollBar.vertical: MatusScrollBar {
@@ -1376,6 +1423,14 @@ Item {
                     delegate: MaterialTaskDelegate {
                         width: matList2x2.width
                     }
+                    displaced: Transition {
+                        NumberAnimation {
+                            property: "y"
+                            duration: root.isReorderingByDrag ? 0 : MatusMotion.durationFastSpatial
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: MatusMotion.curveFastSpatial
+                        }
+                    }
 
                     ScrollBar.vertical: MatusScrollBar {
                         flickable: matList2x2
@@ -1624,6 +1679,14 @@ Item {
                         visible: root.filteredTasks.length > 0
                         delegate: MaterialTaskDelegate {
                             width: matList2x3.width
+                        }
+                        displaced: Transition {
+                            NumberAnimation {
+                                property: "y"
+                                duration: root.isReorderingByDrag ? 0 : MatusMotion.durationFastSpatial
+                                easing.type: Easing.BezierSpline
+                                easing.bezierCurve: MatusMotion.curveFastSpatial
+                            }
                         }
 
                         ScrollBar.vertical: MatusScrollBar {
@@ -2047,6 +2110,14 @@ Item {
                     delegate: BlurTaskDelegate {
                         width: blurList2x2.width
                     }
+                    displaced: Transition {
+                        NumberAnimation {
+                            property: "y"
+                            duration: root.isReorderingByDrag ? 0 : MatusMotion.durationFastSpatial
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: MatusMotion.curveFastSpatial
+                        }
+                    }
 
                     ScrollBar.vertical: MatusScrollBar {
                         flickable: blurList2x2
@@ -2298,6 +2369,14 @@ Item {
                         delegate: BlurTaskDelegate {
                             width: blurList2x3.width
                         }
+                        displaced: Transition {
+                            NumberAnimation {
+                                property: "y"
+                                duration: root.isReorderingByDrag ? 0 : MatusMotion.durationFastSpatial
+                                easing.type: Easing.BezierSpline
+                                easing.bezierCurve: MatusMotion.curveFastSpatial
+                            }
+                        }
 
                         ScrollBar.vertical: MatusScrollBar {
                             flickable: blurList2x3
@@ -2529,11 +2608,61 @@ Item {
         readonly property string taskId: glassTaskCard.modelData.id
         readonly property string taskTitle: glassTaskCard.modelData.text
 
+        // Drag-to-reorder state
+        readonly property bool isDragging: root.draggingTaskId === glassTaskCard.taskId
+        property real visualOffset: {
+            if (root.draggingTaskId === "" || glassTaskCard.isDragging)
+                return 0;
+            const from = root.draggingFromIndex;
+            const target = root.draggingTargetIndex;
+            if (from === -1 || target === -1 || from === target)
+                return 0;
+            const step = glassTaskCard.height + 4;
+            if (from < target) {
+                if (glassTaskCard.index > from && glassTaskCard.index <= target)
+                    return -step;
+            } else if (from > target) {
+                if (glassTaskCard.index >= target && glassTaskCard.index < from)
+                    return step;
+            }
+            return 0;
+        }
+
+        property real dragY: 0
+        property real grabOffsetY: 0
+        property real lastCursorSceneY: 0
+
+        function updateDragFromSceneY(sceneY) {
+            glassTaskCard.lastCursorSceneY = sceneY;
+            const list = glassTaskCard.ListView.view;
+            if (!list || !list.contentItem)
+                return;
+            const cursorYInContent = list.contentItem.mapFromItem(null, 0, sceneY).y;
+            const desiredTop = cursorYInContent - glassTaskCard.grabOffsetY;
+            glassTaskCard.dragY = desiredTop - glassTaskCard.y;
+
+            const step = glassTaskCard.height + 4;
+            const totalItems = root.filteredTasks.length;
+            const rawTarget = Math.floor((desiredTop + step * 0.5) / step);
+            root.draggingTargetIndex = Math.max(0, Math.min(totalItems - 1, rawTarget));
+        }
+
         implicitHeight: Math.round(36 * Theming.paddingMultiplier)
         radius: Math.round(10 * Theming.paddingMultiplier)
-        color: glassTaskCard.isDone ? Theming.withAlpha(Theming.surfaceContainer, 0.35) : (cardMouse.containsMouse ? Theming.withAlpha(Theming.surfaceContainerHigh, 0.85) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.60))
-        border.width: 1
-        border.color: cardMouse.containsMouse ? Theming.withAlpha(Theming.primary, 0.35) : Theming.withAlpha(Theming.surfaceOn, 0.08)
+        color: glassTaskCard.isDragging ? Theming.withAlpha(Theming.primaryContainer, 0.90) : (glassTaskCard.isDone ? Theming.withAlpha(Theming.surfaceContainer, 0.35) : (cardMouse.containsMouse || delegateHover.hovered ? Theming.withAlpha(Theming.surfaceContainerHigh, 0.85) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.60)))
+        border.width: glassTaskCard.isDragging ? 1.5 : 1
+        border.color: glassTaskCard.isDragging ? Theming.primary : (cardMouse.containsMouse || delegateHover.hovered ? Theming.withAlpha(Theming.primary, 0.35) : Theming.withAlpha(Theming.surfaceOn, 0.08))
+        z: glassTaskCard.isDragging ? 100 : 1
+
+        transform: Translate {
+            y: glassTaskCard.isDragging ? glassTaskCard.dragY : glassTaskCard.visualOffset
+        }
+
+        Behavior on visualOffset {
+            MatusAnim {
+                type: MatusAnim.FastSpatial
+            }
+        }
 
         Behavior on color {
             MatusColorAnim {
@@ -2545,6 +2674,20 @@ Item {
             MatusColorAnim {
                 type: MatusAnim.FastEffects
             }
+        }
+
+        Connections {
+            function onContentYChanged() {
+                if (glassTaskCard.isDragging) {
+                    glassTaskCard.updateDragFromSceneY(glassTaskCard.lastCursorSceneY);
+                }
+            }
+
+            target: glassTaskCard.isDragging ? glassTaskCard.ListView.view : null
+        }
+
+        HoverHandler {
+            id: delegateHover
         }
 
         MouseArea {
@@ -2559,8 +2702,8 @@ Item {
         RowLayout {
             anchors.fill: parent
             anchors.leftMargin: Math.round(10 * Theming.paddingMultiplier)
-            anchors.rightMargin: Math.round(8 * Theming.paddingMultiplier)
-            spacing: Math.round(8 * Theming.spacingMultiplier)
+            anchors.rightMargin: Math.round(6 * Theming.paddingMultiplier)
+            spacing: Math.round(6 * Theming.spacingMultiplier)
 
             // Bouncy Interactive Checkbox
             Item {
@@ -2665,11 +2808,10 @@ Item {
                 }
             }
 
-            // Quick Delete Button (revealed on card hover)
-            Item {
-                Layout.preferredWidth: Math.round(22 * Theming.paddingMultiplier)
-                Layout.preferredHeight: Math.round(22 * Theming.paddingMultiplier)
-                opacity: cardMouse.containsMouse || deleteMouse.containsMouse ? 1.0 : 0.0
+            // Action Cluster (Move Up, Move Down, Drag Grip, Quick Delete)
+            RowLayout {
+                spacing: 2
+                opacity: delegateHover.hovered || cardMouse.containsMouse || glassTaskCard.isDragging ? 1.0 : 0.0
 
                 Behavior on opacity {
                     MatusAnim {
@@ -2677,30 +2819,175 @@ Item {
                     }
                 }
 
-                Rectangle {
-                    anchors.fill: parent
-                    radius: 999
-                    color: deleteMouse.containsMouse ? Theming.withAlpha(Theming.error, 0.20) : "transparent"
+                // Move Up Button
+                Item {
+                    Layout.preferredWidth: Math.round(18 * Theming.paddingMultiplier)
+                    Layout.preferredHeight: Math.round(18 * Theming.paddingMultiplier)
 
-                    MatusIcon {
-                        anchors.centerIn: parent
-                        font.pixelSize: Math.round(14 * Theming.paddingMultiplier)
-                        text: "close"
-                        color: deleteMouse.containsMouse ? Theming.error : Theming.withAlpha(Theming.surfaceOn, 0.50)
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 999
+                        color: upMouse.containsMouse ? Theming.withAlpha(Theming.surfaceOn, 0.12) : "transparent"
+
+                        MatusIcon {
+                            anchors.centerIn: parent
+                            font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
+                            text: "keyboard_arrow_up"
+                            color: upMouse.containsMouse ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.60)
+                        }
+                    }
+
+                    MouseArea {
+                        id: upMouse
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        preventStealing: true
+                        cursorShape: Qt.PointingHandCursor
+                        z: 2
+                        onClicked: mouse => {
+                            mouse.accepted = true;
+                            root.moveTaskInView(glassTaskCard.taskId, -1);
+                        }
                     }
                 }
 
-                MouseArea {
-                    id: deleteMouse
+                // Move Down Button
+                Item {
+                    Layout.preferredWidth: Math.round(18 * Theming.paddingMultiplier)
+                    Layout.preferredHeight: Math.round(18 * Theming.paddingMultiplier)
 
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    preventStealing: true
-                    cursorShape: Qt.PointingHandCursor
-                    z: 2
-                    onClicked: mouse => {
-                        mouse.accepted = true;
-                        MatusTodoService.removeTask(glassTaskCard.taskId);
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 999
+                        color: downMouse.containsMouse ? Theming.withAlpha(Theming.surfaceOn, 0.12) : "transparent"
+
+                        MatusIcon {
+                            anchors.centerIn: parent
+                            font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
+                            text: "keyboard_arrow_down"
+                            color: downMouse.containsMouse ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.60)
+                        }
+                    }
+
+                    MouseArea {
+                        id: downMouse
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        preventStealing: true
+                        cursorShape: Qt.PointingHandCursor
+                        z: 2
+                        onClicked: mouse => {
+                            mouse.accepted = true;
+                            root.moveTaskInView(glassTaskCard.taskId, 1);
+                        }
+                    }
+                }
+
+                // Interactive Drag Grip Handle (smooth drag up/down reorder)
+                Item {
+                    Layout.preferredWidth: Math.round(18 * Theming.paddingMultiplier)
+                    Layout.preferredHeight: Math.round(18 * Theming.paddingMultiplier)
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 999
+                        color: dragGripMouse.pressed || glassTaskCard.isDragging ? Theming.withAlpha(Theming.primary, 0.20) : (dragGripMouse.containsMouse ? Theming.withAlpha(Theming.surfaceOn, 0.12) : "transparent")
+
+                        MatusIcon {
+                            anchors.centerIn: parent
+                            font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
+                            text: "drag_indicator"
+                            color: dragGripMouse.pressed || glassTaskCard.isDragging ? Theming.primary : (dragGripMouse.containsMouse ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, 0.60))
+                        }
+                    }
+
+                    MouseArea {
+                        id: dragGripMouse
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        preventStealing: true
+                        cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                        z: 2
+
+                        onPressed: mouse => {
+                            mouse.accepted = true;
+                            root.isReorderingByDrag = true;
+                            root.draggingTaskId = glassTaskCard.taskId;
+                            root.draggingFromIndex = glassTaskCard.index;
+                            root.draggingTargetIndex = glassTaskCard.index;
+                            glassTaskCard.grabOffsetY = dragGripMouse.mapToItem(glassTaskCard, 0, mouse.y).y;
+                            glassTaskCard.dragY = 0;
+                            const sceneY = dragGripMouse.mapToItem(null, 0, mouse.y).y;
+                            glassTaskCard.updateDragFromSceneY(sceneY);
+                        }
+
+                        onPositionChanged: mouse => {
+                            if (!glassTaskCard.isDragging)
+                                return;
+                            const sceneY = dragGripMouse.mapToItem(null, 0, mouse.y).y;
+                            glassTaskCard.updateDragFromSceneY(sceneY);
+                        }
+
+                        onReleased: {
+                            if (glassTaskCard.isDragging) {
+                                const offset = root.draggingTargetIndex - root.draggingFromIndex;
+                                const id = root.draggingTaskId;
+                                root.draggingTaskId = "";
+                                root.draggingFromIndex = -1;
+                                root.draggingTargetIndex = -1;
+                                glassTaskCard.dragY = 0;
+                                if (offset !== 0) {
+                                    root.moveTaskInView(id, offset);
+                                }
+                                Qt.callLater(() => {
+                                    root.isReorderingByDrag = false;
+                                });
+                            }
+                        }
+
+                        onCanceled: {
+                            root.draggingTaskId = "";
+                            root.draggingFromIndex = -1;
+                            root.draggingTargetIndex = -1;
+                            root.isReorderingByDrag = false;
+                            glassTaskCard.dragY = 0;
+                        }
+                    }
+                }
+
+                // Quick Delete Button
+                Item {
+                    Layout.preferredWidth: Math.round(18 * Theming.paddingMultiplier)
+                    Layout.preferredHeight: Math.round(18 * Theming.paddingMultiplier)
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 999
+                        color: deleteMouse.containsMouse ? Theming.withAlpha(Theming.error, 0.20) : "transparent"
+
+                        MatusIcon {
+                            anchors.centerIn: parent
+                            font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
+                            text: "close"
+                            color: deleteMouse.containsMouse ? Theming.error : Theming.withAlpha(Theming.surfaceOn, 0.50)
+                        }
+                    }
+
+                    MouseArea {
+                        id: deleteMouse
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        preventStealing: true
+                        cursorShape: Qt.PointingHandCursor
+                        z: 2
+                        onClicked: mouse => {
+                            mouse.accepted = true;
+                            MatusTodoService.removeTask(glassTaskCard.taskId);
+                        }
                     }
                 }
             }
@@ -2978,14 +3265,86 @@ Item {
         readonly property string taskId: matTaskCard.modelData.id
         readonly property string taskTitle: matTaskCard.modelData.text
 
+        // Drag-to-reorder state
+        readonly property bool isDragging: root.draggingTaskId === matTaskCard.taskId
+        property real visualOffset: {
+            if (root.draggingTaskId === "" || matTaskCard.isDragging)
+                return 0;
+            const from = root.draggingFromIndex;
+            const target = root.draggingTargetIndex;
+            if (from === -1 || target === -1 || from === target)
+                return 0;
+            const step = matTaskCard.height + 4;
+            if (from < target) {
+                if (matTaskCard.index > from && matTaskCard.index <= target)
+                    return -step;
+            } else if (from > target) {
+                if (matTaskCard.index >= target && matTaskCard.index < from)
+                    return step;
+            }
+            return 0;
+        }
+
+        property real dragY: 0
+        property real grabOffsetY: 0
+        property real lastCursorSceneY: 0
+
+        function updateDragFromSceneY(sceneY) {
+            matTaskCard.lastCursorSceneY = sceneY;
+            const list = matTaskCard.ListView.view;
+            if (!list || !list.contentItem)
+                return;
+            const cursorYInContent = list.contentItem.mapFromItem(null, 0, sceneY).y;
+            const desiredTop = cursorYInContent - matTaskCard.grabOffsetY;
+            matTaskCard.dragY = desiredTop - matTaskCard.y;
+
+            const step = matTaskCard.height + 4;
+            const totalItems = root.filteredTasks.length;
+            const rawTarget = Math.floor((desiredTop + step * 0.5) / step);
+            root.draggingTargetIndex = Math.max(0, Math.min(totalItems - 1, rawTarget));
+        }
+
         implicitHeight: Math.round(36 * Theming.paddingMultiplier)
         radius: Math.round(10 * Theming.paddingMultiplier)
-        color: matTaskCard.isDone ? Theming.surfaceContainer : (matCardMouse.containsMouse ? Theming.surfaceContainerHighest : Theming.surfaceContainerLow)
+        color: matTaskCard.isDragging ? Theming.surfaceContainerHighest : (matTaskCard.isDone ? Theming.surfaceContainer : (matCardMouse.containsMouse || matDelegateHover.hovered ? Theming.surfaceContainerHighest : Theming.surfaceContainerLow))
+        border.width: matTaskCard.isDragging ? 1.5 : 0
+        border.color: matTaskCard.isDragging ? Theming.primary : "transparent"
+        z: matTaskCard.isDragging ? 100 : 1
+
+        transform: Translate {
+            y: matTaskCard.isDragging ? matTaskCard.dragY : matTaskCard.visualOffset
+        }
+
+        Behavior on visualOffset {
+            MatusAnim {
+                type: MatusAnim.FastSpatial
+            }
+        }
 
         Behavior on color {
             MatusColorAnim {
                 type: MatusAnim.FastEffects
             }
+        }
+
+        Behavior on border.color {
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
+
+        Connections {
+            function onContentYChanged() {
+                if (matTaskCard.isDragging) {
+                    matTaskCard.updateDragFromSceneY(matTaskCard.lastCursorSceneY);
+                }
+            }
+
+            target: matTaskCard.isDragging ? matTaskCard.ListView.view : null
+        }
+
+        HoverHandler {
+            id: matDelegateHover
         }
 
         MouseArea {
@@ -3000,8 +3359,8 @@ Item {
         RowLayout {
             anchors.fill: parent
             anchors.leftMargin: Math.round(10 * Theming.paddingMultiplier)
-            anchors.rightMargin: Math.round(8 * Theming.paddingMultiplier)
-            spacing: Math.round(8 * Theming.spacingMultiplier)
+            anchors.rightMargin: Math.round(6 * Theming.paddingMultiplier)
+            spacing: Math.round(6 * Theming.spacingMultiplier)
 
             // Bouncy Interactive Checkbox
             Item {
@@ -3104,11 +3463,10 @@ Item {
                 }
             }
 
-            // Quick Delete Button (revealed on card hover)
-            Item {
-                Layout.preferredWidth: Math.round(22 * Theming.paddingMultiplier)
-                Layout.preferredHeight: Math.round(22 * Theming.paddingMultiplier)
-                opacity: matCardMouse.containsMouse || matDeleteMouse.containsMouse ? 1.0 : 0.0
+            // Action Cluster (Move Up, Move Down, Drag Grip, Quick Delete)
+            RowLayout {
+                spacing: 2
+                opacity: matDelegateHover.hovered || matCardMouse.containsMouse || matTaskCard.isDragging ? 1.0 : 0.0
 
                 Behavior on opacity {
                     MatusAnim {
@@ -3116,30 +3474,175 @@ Item {
                     }
                 }
 
-                Rectangle {
-                    anchors.fill: parent
-                    radius: 999
-                    color: matDeleteMouse.containsMouse ? Theming.errorContainer : "transparent"
+                // Move Up Button
+                Item {
+                    Layout.preferredWidth: Math.round(18 * Theming.paddingMultiplier)
+                    Layout.preferredHeight: Math.round(18 * Theming.paddingMultiplier)
 
-                    MatusIcon {
-                        anchors.centerIn: parent
-                        font.pixelSize: Math.round(14 * Theming.paddingMultiplier)
-                        text: "close"
-                        color: matDeleteMouse.containsMouse ? Theming.errorContainerOn : Theming.surfaceVariantOn
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 999
+                        color: matUpMouse.containsMouse ? Theming.surfaceContainerHighest : "transparent"
+
+                        MatusIcon {
+                            anchors.centerIn: parent
+                            font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
+                            text: "keyboard_arrow_up"
+                            color: matUpMouse.containsMouse ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.60)
+                        }
+                    }
+
+                    MouseArea {
+                        id: matUpMouse
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        preventStealing: true
+                        cursorShape: Qt.PointingHandCursor
+                        z: 2
+                        onClicked: mouse => {
+                            mouse.accepted = true;
+                            root.moveTaskInView(matTaskCard.taskId, -1);
+                        }
                     }
                 }
 
-                MouseArea {
-                    id: matDeleteMouse
+                // Move Down Button
+                Item {
+                    Layout.preferredWidth: Math.round(18 * Theming.paddingMultiplier)
+                    Layout.preferredHeight: Math.round(18 * Theming.paddingMultiplier)
 
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    preventStealing: true
-                    cursorShape: Qt.PointingHandCursor
-                    z: 2
-                    onClicked: mouse => {
-                        mouse.accepted = true;
-                        MatusTodoService.removeTask(matTaskCard.taskId);
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 999
+                        color: matDownMouse.containsMouse ? Theming.surfaceContainerHighest : "transparent"
+
+                        MatusIcon {
+                            anchors.centerIn: parent
+                            font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
+                            text: "keyboard_arrow_down"
+                            color: matDownMouse.containsMouse ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.60)
+                        }
+                    }
+
+                    MouseArea {
+                        id: matDownMouse
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        preventStealing: true
+                        cursorShape: Qt.PointingHandCursor
+                        z: 2
+                        onClicked: mouse => {
+                            mouse.accepted = true;
+                            root.moveTaskInView(matTaskCard.taskId, 1);
+                        }
+                    }
+                }
+
+                // Interactive Drag Grip Handle (smooth drag up/down reorder)
+                Item {
+                    Layout.preferredWidth: Math.round(18 * Theming.paddingMultiplier)
+                    Layout.preferredHeight: Math.round(18 * Theming.paddingMultiplier)
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 999
+                        color: matDragGripMouse.pressed || matTaskCard.isDragging ? Theming.primaryContainer : (matDragGripMouse.containsMouse ? Theming.surfaceContainerHighest : "transparent")
+
+                        MatusIcon {
+                            anchors.centerIn: parent
+                            font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
+                            text: "drag_indicator"
+                            color: matDragGripMouse.pressed || matTaskCard.isDragging ? Theming.primary : (matDragGripMouse.containsMouse ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, 0.60))
+                        }
+                    }
+
+                    MouseArea {
+                        id: matDragGripMouse
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        preventStealing: true
+                        cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                        z: 2
+
+                        onPressed: mouse => {
+                            mouse.accepted = true;
+                            root.isReorderingByDrag = true;
+                            root.draggingTaskId = matTaskCard.taskId;
+                            root.draggingFromIndex = matTaskCard.index;
+                            root.draggingTargetIndex = matTaskCard.index;
+                            matTaskCard.grabOffsetY = matDragGripMouse.mapToItem(matTaskCard, 0, mouse.y).y;
+                            matTaskCard.dragY = 0;
+                            const sceneY = matDragGripMouse.mapToItem(null, 0, mouse.y).y;
+                            matTaskCard.updateDragFromSceneY(sceneY);
+                        }
+
+                        onPositionChanged: mouse => {
+                            if (!matTaskCard.isDragging)
+                                return;
+                            const sceneY = matDragGripMouse.mapToItem(null, 0, mouse.y).y;
+                            matTaskCard.updateDragFromSceneY(sceneY);
+                        }
+
+                        onReleased: {
+                            if (matTaskCard.isDragging) {
+                                const offset = root.draggingTargetIndex - root.draggingFromIndex;
+                                const id = root.draggingTaskId;
+                                root.draggingTaskId = "";
+                                root.draggingFromIndex = -1;
+                                root.draggingTargetIndex = -1;
+                                matTaskCard.dragY = 0;
+                                if (offset !== 0) {
+                                    root.moveTaskInView(id, offset);
+                                }
+                                Qt.callLater(() => {
+                                    root.isReorderingByDrag = false;
+                                });
+                            }
+                        }
+
+                        onCanceled: {
+                            root.draggingTaskId = "";
+                            root.draggingFromIndex = -1;
+                            root.draggingTargetIndex = -1;
+                            root.isReorderingByDrag = false;
+                            matTaskCard.dragY = 0;
+                        }
+                    }
+                }
+
+                // Quick Delete Button
+                Item {
+                    Layout.preferredWidth: Math.round(18 * Theming.paddingMultiplier)
+                    Layout.preferredHeight: Math.round(18 * Theming.paddingMultiplier)
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 999
+                        color: matDeleteMouse.containsMouse ? Theming.errorContainer : "transparent"
+
+                        MatusIcon {
+                            anchors.centerIn: parent
+                            font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
+                            text: "close"
+                            color: matDeleteMouse.containsMouse ? Theming.errorContainerOn : Theming.surfaceVariantOn
+                        }
+                    }
+
+                    MouseArea {
+                        id: matDeleteMouse
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        preventStealing: true
+                        cursorShape: Qt.PointingHandCursor
+                        z: 2
+                        onClicked: mouse => {
+                            mouse.accepted = true;
+                            MatusTodoService.removeTask(matTaskCard.taskId);
+                        }
                     }
                 }
             }
@@ -3419,11 +3922,61 @@ Item {
         readonly property string taskId: blurTaskCard.modelData.id
         readonly property string taskTitle: blurTaskCard.modelData.text
 
+        // Drag-to-reorder state
+        readonly property bool isDragging: root.draggingTaskId === blurTaskCard.taskId
+        property real visualOffset: {
+            if (root.draggingTaskId === "" || blurTaskCard.isDragging)
+                return 0;
+            const from = root.draggingFromIndex;
+            const target = root.draggingTargetIndex;
+            if (from === -1 || target === -1 || from === target)
+                return 0;
+            const step = blurTaskCard.height + 4;
+            if (from < target) {
+                if (blurTaskCard.index > from && blurTaskCard.index <= target)
+                    return -step;
+            } else if (from > target) {
+                if (blurTaskCard.index >= target && blurTaskCard.index < from)
+                    return step;
+            }
+            return 0;
+        }
+
+        property real dragY: 0
+        property real grabOffsetY: 0
+        property real lastCursorSceneY: 0
+
+        function updateDragFromSceneY(sceneY) {
+            blurTaskCard.lastCursorSceneY = sceneY;
+            const list = blurTaskCard.ListView.view;
+            if (!list || !list.contentItem)
+                return;
+            const cursorYInContent = list.contentItem.mapFromItem(null, 0, sceneY).y;
+            const desiredTop = cursorYInContent - blurTaskCard.grabOffsetY;
+            blurTaskCard.dragY = desiredTop - blurTaskCard.y;
+
+            const step = blurTaskCard.height + 4;
+            const totalItems = root.filteredTasks.length;
+            const rawTarget = Math.floor((desiredTop + step * 0.5) / step);
+            root.draggingTargetIndex = Math.max(0, Math.min(totalItems - 1, rawTarget));
+        }
+
         implicitHeight: Math.round(36 * Theming.paddingMultiplier)
         radius: Math.round(10 * Theming.paddingMultiplier)
-        color: blurTaskCard.isDone ? Theming.withAlpha("#ffffff", 0.05) : (blurCardMouse.containsMouse ? Theming.withAlpha("#ffffff", 0.20) : Theming.withAlpha("#ffffff", 0.12))
+        color: blurTaskCard.isDragging ? Theming.withAlpha("#ffffff", 0.28) : (blurTaskCard.isDone ? Theming.withAlpha("#ffffff", 0.05) : (blurCardMouse.containsMouse || blurDelegateHover.hovered ? Theming.withAlpha("#ffffff", 0.20) : Theming.withAlpha("#ffffff", 0.12)))
         border.width: 1
-        border.color: blurCardMouse.containsMouse ? Theming.withAlpha(Theming.primary, 0.40) : Theming.withAlpha("#ffffff", 0.12)
+        border.color: blurTaskCard.isDragging ? Theming.primary : (blurCardMouse.containsMouse || blurDelegateHover.hovered ? Theming.withAlpha(Theming.primary, 0.40) : Theming.withAlpha("#ffffff", 0.12))
+        z: blurTaskCard.isDragging ? 100 : 1
+
+        transform: Translate {
+            y: blurTaskCard.isDragging ? blurTaskCard.dragY : blurTaskCard.visualOffset
+        }
+
+        Behavior on visualOffset {
+            MatusAnim {
+                type: MatusAnim.FastSpatial
+            }
+        }
 
         Behavior on color {
             MatusColorAnim {
@@ -3435,6 +3988,20 @@ Item {
             MatusColorAnim {
                 type: MatusAnim.FastEffects
             }
+        }
+
+        Connections {
+            function onContentYChanged() {
+                if (blurTaskCard.isDragging) {
+                    blurTaskCard.updateDragFromSceneY(blurTaskCard.lastCursorSceneY);
+                }
+            }
+
+            target: blurTaskCard.isDragging ? blurTaskCard.ListView.view : null
+        }
+
+        HoverHandler {
+            id: blurDelegateHover
         }
 
         MouseArea {
@@ -3449,8 +4016,8 @@ Item {
         RowLayout {
             anchors.fill: parent
             anchors.leftMargin: Math.round(10 * Theming.paddingMultiplier)
-            anchors.rightMargin: Math.round(8 * Theming.paddingMultiplier)
-            spacing: Math.round(8 * Theming.spacingMultiplier)
+            anchors.rightMargin: Math.round(6 * Theming.paddingMultiplier)
+            spacing: Math.round(6 * Theming.spacingMultiplier)
 
             // Bouncy Interactive Checkbox
             Item {
@@ -3553,11 +4120,10 @@ Item {
                 }
             }
 
-            // Quick Delete Button (revealed on card hover)
-            Item {
-                Layout.preferredWidth: Math.round(22 * Theming.paddingMultiplier)
-                Layout.preferredHeight: Math.round(22 * Theming.paddingMultiplier)
-                opacity: blurCardMouse.containsMouse || blurDeleteMouse.containsMouse ? 1.0 : 0.0
+            // Action Cluster (Move Up, Move Down, Drag Grip, Quick Delete)
+            RowLayout {
+                spacing: 2
+                opacity: blurDelegateHover.hovered || blurCardMouse.containsMouse || blurTaskCard.isDragging ? 1.0 : 0.0
 
                 Behavior on opacity {
                     MatusAnim {
@@ -3565,30 +4131,175 @@ Item {
                     }
                 }
 
-                Rectangle {
-                    anchors.fill: parent
-                    radius: 999
-                    color: blurDeleteMouse.containsMouse ? Theming.withAlpha(Theming.error, 0.30) : "transparent"
+                // Move Up Button
+                Item {
+                    Layout.preferredWidth: Math.round(18 * Theming.paddingMultiplier)
+                    Layout.preferredHeight: Math.round(18 * Theming.paddingMultiplier)
 
-                    MatusIcon {
-                        anchors.centerIn: parent
-                        font.pixelSize: Math.round(14 * Theming.paddingMultiplier)
-                        text: "close"
-                        color: blurDeleteMouse.containsMouse ? Theming.error : Theming.withAlpha(Theming.surfaceOn, 0.60)
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 999
+                        color: blurUpMouse.containsMouse ? Theming.withAlpha("#ffffff", 0.16) : "transparent"
+
+                        MatusIcon {
+                            anchors.centerIn: parent
+                            font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
+                            text: "keyboard_arrow_up"
+                            color: blurUpMouse.containsMouse ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.60)
+                        }
+                    }
+
+                    MouseArea {
+                        id: blurUpMouse
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        preventStealing: true
+                        cursorShape: Qt.PointingHandCursor
+                        z: 2
+                        onClicked: mouse => {
+                            mouse.accepted = true;
+                            root.moveTaskInView(blurTaskCard.taskId, -1);
+                        }
                     }
                 }
 
-                MouseArea {
-                    id: blurDeleteMouse
+                // Move Down Button
+                Item {
+                    Layout.preferredWidth: Math.round(18 * Theming.paddingMultiplier)
+                    Layout.preferredHeight: Math.round(18 * Theming.paddingMultiplier)
 
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    preventStealing: true
-                    cursorShape: Qt.PointingHandCursor
-                    z: 2
-                    onClicked: mouse => {
-                        mouse.accepted = true;
-                        MatusTodoService.removeTask(blurTaskCard.taskId);
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 999
+                        color: blurDownMouse.containsMouse ? Theming.withAlpha("#ffffff", 0.16) : "transparent"
+
+                        MatusIcon {
+                            anchors.centerIn: parent
+                            font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
+                            text: "keyboard_arrow_down"
+                            color: blurDownMouse.containsMouse ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.60)
+                        }
+                    }
+
+                    MouseArea {
+                        id: blurDownMouse
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        preventStealing: true
+                        cursorShape: Qt.PointingHandCursor
+                        z: 2
+                        onClicked: mouse => {
+                            mouse.accepted = true;
+                            root.moveTaskInView(blurTaskCard.taskId, 1);
+                        }
+                    }
+                }
+
+                // Interactive Drag Grip Handle (smooth drag up/down reorder)
+                Item {
+                    Layout.preferredWidth: Math.round(18 * Theming.paddingMultiplier)
+                    Layout.preferredHeight: Math.round(18 * Theming.paddingMultiplier)
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 999
+                        color: blurDragGripMouse.pressed || blurTaskCard.isDragging ? Theming.withAlpha(Theming.primary, 0.30) : (blurDragGripMouse.containsMouse ? Theming.withAlpha("#ffffff", 0.16) : "transparent")
+
+                        MatusIcon {
+                            anchors.centerIn: parent
+                            font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
+                            text: "drag_indicator"
+                            color: blurDragGripMouse.pressed || blurTaskCard.isDragging ? Theming.primary : (blurDragGripMouse.containsMouse ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, 0.60))
+                        }
+                    }
+
+                    MouseArea {
+                        id: blurDragGripMouse
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        preventStealing: true
+                        cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                        z: 2
+
+                        onPressed: mouse => {
+                            mouse.accepted = true;
+                            root.isReorderingByDrag = true;
+                            root.draggingTaskId = blurTaskCard.taskId;
+                            root.draggingFromIndex = blurTaskCard.index;
+                            root.draggingTargetIndex = blurTaskCard.index;
+                            blurTaskCard.grabOffsetY = blurDragGripMouse.mapToItem(blurTaskCard, 0, mouse.y).y;
+                            blurTaskCard.dragY = 0;
+                            const sceneY = blurDragGripMouse.mapToItem(null, 0, mouse.y).y;
+                            blurTaskCard.updateDragFromSceneY(sceneY);
+                        }
+
+                        onPositionChanged: mouse => {
+                            if (!blurTaskCard.isDragging)
+                                return;
+                            const sceneY = blurDragGripMouse.mapToItem(null, 0, mouse.y).y;
+                            blurTaskCard.updateDragFromSceneY(sceneY);
+                        }
+
+                        onReleased: {
+                            if (blurTaskCard.isDragging) {
+                                const offset = root.draggingTargetIndex - root.draggingFromIndex;
+                                const id = root.draggingTaskId;
+                                root.draggingTaskId = "";
+                                root.draggingFromIndex = -1;
+                                root.draggingTargetIndex = -1;
+                                blurTaskCard.dragY = 0;
+                                if (offset !== 0) {
+                                    root.moveTaskInView(id, offset);
+                                }
+                                Qt.callLater(() => {
+                                    root.isReorderingByDrag = false;
+                                });
+                            }
+                        }
+
+                        onCanceled: {
+                            root.draggingTaskId = "";
+                            root.draggingFromIndex = -1;
+                            root.draggingTargetIndex = -1;
+                            root.isReorderingByDrag = false;
+                            blurTaskCard.dragY = 0;
+                        }
+                    }
+                }
+
+                // Quick Delete Button
+                Item {
+                    Layout.preferredWidth: Math.round(18 * Theming.paddingMultiplier)
+                    Layout.preferredHeight: Math.round(18 * Theming.paddingMultiplier)
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 999
+                        color: blurDeleteMouse.containsMouse ? Theming.withAlpha(Theming.error, 0.30) : "transparent"
+
+                        MatusIcon {
+                            anchors.centerIn: parent
+                            font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
+                            text: "close"
+                            color: blurDeleteMouse.containsMouse ? Theming.error : Theming.withAlpha(Theming.surfaceOn, 0.60)
+                        }
+                    }
+
+                    MouseArea {
+                        id: blurDeleteMouse
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        preventStealing: true
+                        cursorShape: Qt.PointingHandCursor
+                        z: 2
+                        onClicked: mouse => {
+                            mouse.accepted = true;
+                            MatusTodoService.removeTask(blurTaskCard.taskId);
+                        }
                     }
                 }
             }
