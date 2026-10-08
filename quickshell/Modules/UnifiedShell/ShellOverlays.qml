@@ -5,6 +5,7 @@ import Quickshell
 import qs.Core
 import qs.Services
 import qs.Modules.Hub
+import qs.Modules.Bar
 import qs.Modules.Bar.Modal
 import qs.Modules.Bar.Popout.ActiveWindow
 import qs.Modules.Bar.Popout.ControlCenter
@@ -43,7 +44,18 @@ Item {
     // clicks outside an open popup are swallowed by the shell surface instead of triggering closeRequested.
     anchors.fill: parent
 
-    // Notification toasts: instantiated on demand when popups exist and unloaded when all toasts dismiss
+    // Adaptive contrast scrim
+    LazyLoader {
+        id: adaptiveShadowLoader
+
+        active: root.bar && root.bar.isIsland && MatusConfig.bar.adaptiveShadow
+
+        AdaptiveShadow {
+            bar: root.bar
+        }
+    }
+
+    // Notification toasts only instantiated on demand
     LazyLoader {
         id: notificationsLoader
 
