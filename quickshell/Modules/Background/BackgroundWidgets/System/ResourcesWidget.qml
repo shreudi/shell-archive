@@ -1156,10 +1156,7 @@ Item {
                 anchors.bottomMargin: Math.round(2 * Theming.spacingMultiplier)
                 text: Math.round(matCard.valuePercent) + "%"
                 size: Theming.fontSizeDisplay
-                axes: ({
-                        "wght": 650,
-                        "wdth": 100
-                    })
+                weight: MatusText.Weight.Regular
                 color: Theming.surfaceOn
             }
 
@@ -1251,10 +1248,7 @@ Item {
                         anchors.bottomMargin: Math.round(2 * Theming.spacingMultiplier)
                         text: Math.round(matCard.valuePercent) + "%"
                         size: Theming.fontSizeDisplay
-                        axes: ({
-                                "wght": 650,
-                                "wdth": 100
-                            })
+                        weight: MatusText.Weight.Regular
                         color: matCard.activeOnColor
                     }
 
