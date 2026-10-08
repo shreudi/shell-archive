@@ -42,6 +42,10 @@ Column {
         {
             "text": "Material",
             "value": "material"
+        },
+        {
+            "text": "Blur",
+            "value": "blur"
         }
     ]
 
