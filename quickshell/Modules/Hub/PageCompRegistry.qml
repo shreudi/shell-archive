@@ -50,7 +50,7 @@ Singleton {
 
                 // id: 5
                 Component {
-                    CustomImagesPage {}
+                    WallpaperSettings {}
                 }
             }
         },

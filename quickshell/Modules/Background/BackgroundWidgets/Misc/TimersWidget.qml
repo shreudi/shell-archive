@@ -390,7 +390,7 @@ Item {
             MatusText {
                 text: MatusPomodoroService.timeString
                 size: Math.round(22 * Theming.fontMultiplier)
-                weight: MatusText.Weight.Bold
+                weight: root.isMaterial ? MatusText.Weight.Regular : MatusText.Weight.Bold
                 color: Theming.surfaceOn
                 features: ({
                         "tnum": 1
@@ -411,7 +411,7 @@ Item {
                     MatusSwapText {
                         text: MatusPomodoroService.modeName
                         size: Theming.fontSizeSmall
-                        weight: MatusText.Weight.Medium
+                        weight: root.isMaterial ? MatusText.Weight.Regular : MatusText.Weight.Medium
                         color: pomoCard.accentColor
                     }
                 }
@@ -537,7 +537,7 @@ Item {
                 MatusText {
                     text: stopwCard.timeParts.main
                     size: Math.round(20 * Theming.fontMultiplier)
-                    weight: MatusText.Weight.Bold
+                    weight: root.isMaterial ? MatusText.Weight.Regular : MatusText.Weight.Bold
                     color: Theming.surfaceOn
                     features: ({
                             "tnum": 1
@@ -547,7 +547,7 @@ Item {
                 MatusText {
                     text: stopwCard.timeParts.cs
                     size: Math.round(14 * Theming.fontMultiplier)
-                    weight: MatusText.Weight.Medium
+                    weight: root.isMaterial ? MatusText.Weight.Light : MatusText.Weight.Medium
                     color: Theming.withAlpha(Theming.surfaceOn, 0.70)
                     features: ({
                             "tnum": 1
@@ -561,7 +561,7 @@ Item {
                 MatusText {
                     text: "Stopwatch"
                     size: Theming.fontSizeSmall
-                    weight: MatusText.Weight.Medium
+                    weight: root.isMaterial ? MatusText.Weight.Regular : MatusText.Weight.Medium
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                 }
 
@@ -647,7 +647,7 @@ Item {
             MatusText {
                 text: MatusTimerService.timeString
                 size: Math.round(22 * Theming.fontMultiplier)
-                weight: MatusText.Weight.Bold
+                weight: root.isMaterial ? MatusText.Weight.Regular : MatusText.Weight.Bold
                 color: timerCard.isOverflow ? Theming.error : Theming.surfaceOn
                 features: ({
                         "tnum": 1
@@ -657,7 +657,7 @@ Item {
             MatusSwapText {
                 text: timerCard.isOverflow ? "Expired!" : "Countdown"
                 size: Theming.fontSizeSmall
-                weight: MatusText.Weight.Medium
+                weight: root.isMaterial ? MatusText.Weight.Regular : MatusText.Weight.Medium
                 color: timerCard.isOverflow ? Theming.error : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
             }
 
@@ -762,7 +762,7 @@ Item {
             anchors.centerIn: parent
             text: "+" + chip.minutes + "m"
             size: Theming.fontSizeTiny - 1
-            weight: MatusText.Weight.Medium
+            weight: root.isMaterial ? MatusText.Weight.Regular : MatusText.Weight.Medium
             color: Theming.surfaceOn
         }
 
