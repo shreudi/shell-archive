@@ -5,16 +5,7 @@ import Quickshell
 import Quickshell.Hyprland
 import qs.Services
 
-// Cross-module coordination hub for the unified shell. Four concerns:
-//   1. REGISTRY — content modules publish themselves here during construction
-//      (Component.onCompleted); parents and siblings read the references back
-//      (e.g. ReservationWindows reads barContent, ShellBackgrounds reads
-//      activeOverlay to render the popout background).
-//   2. TOGGLE SIGNALS — bar widgets and GlobalShortcuts emit; ShellOverlays /
-//      DrawersContent consume. Emitters never hold overlay references.
-//   3. HELPERS — fullscreen detection shared by all shell surfaces.
-//   4. LIFECYCLE — overlay lifecycle registry: warm-panel flush/evict policy
-//      (macro-transition flushes, shared idle eviction timer).
+// Cross-module coordination hub for the unified shell.
 Singleton {
     id: root
 
@@ -25,25 +16,14 @@ Singleton {
     property var systemTrayPopup: null
     property var activeOverlay: null
 
-    // ponytail: composite readiness gate. Visible shell surfaces wait on this
-    // before revealing, eliminating the default-config -> saved-config snap at
-    // boot. Colors are valid from frame 1 (baked Theming defaults), so only
-    // config + both content modules need to be ready.
+    // Composite readiness gate.
     readonly property bool shellReady: MatusConfig.configLoaded && barContent !== null && drawersContent !== null
 
     // --- Overlay Lifecycle Registry ---
-    // Warm-panel lifecycle policy, centralized here like DMS's PopoutService
-    // (flush on macro transitions). Entries: key -> { loader, warm, interval };
-    // written by hosts at Component.onCompleted. One shared eviction timer
-    // preserves matushell's inactivity guarantee (performance.md §12) — DMS has
-    // none (warm until lock). Wrapper inactivity timers shadow-run until the
-    // loader migration deletes them; both flush paths are idempotent.
+    // Warm-panel lifecycle policy
     property int evictionInterval: 300000
-
     property var registry: ({})
-
     property var lastUsed: ({})
-
     property int warmCount: 0
 
     // --- Toggle Signals (emitted by widgets + shortcuts, consumed by hosts) ---
@@ -68,8 +48,6 @@ Singleton {
     signal flushOverlays
 
     // --- Helpers ---
-    // workspace.active is always false for special workspaces, so visibility
-    // comes from lastIpcObject.specialWorkspace, kept fresh by the wiring below.
     function isMonitorFullscreen(monitor) {
         if (!monitor)
             return false;
@@ -93,7 +71,7 @@ Singleton {
                 // Only mode 2 true fullscreen hides.
                 const isWaylandFs = Boolean(toplevel.wayland && toplevel.wayland.fullscreen);
                 const fs = toplevel.lastIpcObject ? toplevel.lastIpcObject.fullscreen : 0;
-                const isIpcFs = fs === true || fs === 2; // legacy Hyprland reported a boolean
+                const isIpcFs = fs === true || fs === 2;
 
                 return isWaylandFs || isIpcFs;
             });
@@ -126,9 +104,6 @@ Singleton {
         registry = entries;
     }
 
-    // Freshness stamp: set on open (requestOverlay) and refreshed by the
-    // eviction tick while open, so eviction measures idle time like the
-    // wrapper timers do (interval from last open/close, not from first open).
     function touchOverlay(key) {
         const stamps = lastUsed;
         stamps[key] = Date.now();
@@ -149,8 +124,6 @@ Singleton {
                 flushOverlay(key);
     }
 
-    // Registry dispatch for toggle sites: touches the freshness stamp, then
-    // toggles via the loader (methodName/args forwarded to deep-link).
     function requestOverlay(key, methodName, args) {
         const entry = registry[key];
         if (!entry || !entry.loader)
@@ -164,9 +137,6 @@ Singleton {
             entry.pendingMethod = methodName || "toggle";
             entry.pendingArgs = args || null;
             entry.loader.active = true;
-            // Window-hosting LazyLoaders create synchronously on activation, so
-            // a pending toggle dispatches right away; async Loaders report in
-            // via their onLoaded handler.
             notifyLoaded(key);
         }
     }
@@ -183,6 +153,12 @@ Singleton {
             if (typeof entry.loader.item[method] === "function")
                 entry.loader.item[method].apply(entry.loader.item, args || []);
         }
+    }
+
+    // Tool handoff (AreaPicker FAB switch)
+    function requestToolSwitch(tool) {
+        toolSwitchTimer.targetTool = tool;
+        toolSwitchTimer.restart();
     }
 
     function evictStaleOverlays() {
@@ -204,15 +180,13 @@ Singleton {
     }
 
     // Macro-transition flush policy: sleep / lock / screen-off / explicit
-    // flushOverlays clear warm panels + heap; bar-position change closes the
-    // open overlay and flushes without gc (gc() stays macro-only, §12).
+    // flushOverlays clear warm panels + heap
     onFlushOverlays: {
         flushWarmOverlays();
         gc();
     }
 
     // Keeps lastIpcObject.specialWorkspace fresh for isMonitorFullscreen.
-    // Load-bearing do not move behind a lazy component.
     Connections {
         function onRawEvent(event) {
             if (event.name === "activespecial" || event.name === "activespecialv2") {
@@ -235,8 +209,7 @@ Singleton {
         }
     }
 
-    // make sure to always keep toplevels up to date, so that isMonitorFullscreen can be accurate
-    // and not stale leaving it stuck in fullscreen state
+    // make sure to always keep toplevels up to date
     MatusDebounce {
         id: toplevelsRefresh
 
@@ -244,9 +217,7 @@ Singleton {
         onTriggered: Hyprland.refreshToplevels()
     }
 
-    // Macro-transition flush consumers (handlers above own the policy; these
-    // Connections are the triggers) + the shared eviction tick, which is
-    // zero-cost while no warm entries are registered.
+    // Macro-transition flush consumers
     Connections {
         function onSleepRequested() {
             root.flushWarmOverlays();
@@ -285,5 +256,22 @@ Singleton {
         repeat: true
         running: root.warmCount > 0
         onTriggered: root.evictStaleOverlays()
+    }
+
+    // Deferred AreaPicker tool-switch dispatch
+    Timer {
+        id: toolSwitchTimer
+
+        property int targetTool: 0
+
+        interval: 50
+        onTriggered: {
+            if (targetTool === 1)
+                root.recordRequested(0);
+            else if (targetTool === 2)
+                root.pickColor();
+            else
+                root.snipRequested(0);
+        }
     }
 }

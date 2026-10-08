@@ -678,28 +678,10 @@ PanelWindow {
                 onSelected: function (index) {
                     if (index !== root.activeTool) {
                         root.host.closeInstant();
-                        handoffTimer.targetTool = index;
-                        handoffTimer.restart();
+                        MatusOverlays.requestToolSwitch(index);
                     }
                 }
             }
-        }
-    }
-
-    // Deferred tool switch timer
-    Timer {
-        id: handoffTimer
-
-        property int targetTool: 0
-
-        interval: 50
-        onTriggered: {
-            if (targetTool === 1)
-                MatusOverlays.recordRequested(0);
-            else if (targetTool === 2)
-                MatusOverlays.pickColor();
-            else
-                MatusOverlays.snipRequested(0);
         }
     }
 
