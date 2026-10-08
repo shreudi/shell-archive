@@ -90,11 +90,7 @@ PanelWindow {
     }
 
     // --- Z-Stack ---
-    // z0: full-window hover sink — gotchas §14: hover-enabled MouseAreas
-    // materializing under a stationary cursor (launcher rows, tray icons,
-    // bar/dock widgets) poison the pointer velocity tracker unless every
-    // hover pass in this window finds a hoverable leaf. Hover-only; never
-    // consumes clicks.
+    // z0: full-window hover sink
     MouseArea {
         anchors.fill: parent
         z: 0
@@ -113,11 +109,12 @@ PanelWindow {
     }
 
     // z2: bar content the bar itself
-    // Single instance on primary screen
+    // Single instance on primary screen.
+    // Held until the config is parsed
     Loader {
         id: barContentLoader
 
-        active: shellWindow.isPrimary
+        active: shellWindow.isPrimary && MatusConfig.configLoaded
         anchors.fill: parent
         z: 2
         opacity: shellWindow.revealOpacity
@@ -130,11 +127,11 @@ PanelWindow {
     }
 
     // z3: bar widgets, popouts and modals
-    // Single instance on primary screen
+    // Single instance on primary screen; gated with the bar
     Loader {
         id: overlaysLoader
 
-        active: shellWindow.isPrimary
+        active: shellWindow.isPrimary && MatusConfig.configLoaded
         anchors.fill: parent
         z: 3
         opacity: shellWindow.revealOpacity
@@ -145,12 +142,12 @@ PanelWindow {
     }
 
     // z4: drawers content (dock + launcher)
-    // single instance on the primary screen
-    // stacked above the bar for click-priority.
+    // single instance on the primary screen, stacked above the bar for
+    // click-priority, gated until config ready
     Loader {
         id: drawersContentLoader
 
-        active: shellWindow.isPrimary
+        active: shellWindow.isPrimary && MatusConfig.configLoaded
         anchors.fill: parent
         z: 4
         opacity: shellWindow.revealOpacity

@@ -24,6 +24,15 @@ Item {
     property real drawerWidth: drawers ? drawers.targetWidth : 0
     property real drawerHeight: drawers ? drawers.targetHeight : 0
     property real drawerRevealProgress: drawers ? drawers.targetRevealProgress : 0
+    // Whether the mirror is animated (used for the initial reveal animation)
+    property bool mirrorAnimated: false
+
+    onDrawersChanged: {
+        if (drawers !== null)
+            Qt.callLater(function () {
+                mirrorAnimated = true;
+            });
+    }
 
     anchors.fill: parent
 
@@ -41,6 +50,8 @@ Item {
     }
 
     Behavior on drawerRevealProgress {
+        enabled: root.mirrorAnimated
+
         MatusAnim {
             type: MatusAnim.SlowEffects
         }

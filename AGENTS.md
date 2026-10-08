@@ -370,6 +370,7 @@ All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLaye
 | --------------------------------------------------------------- | ----------------------------------------------------------------- |
 | Unified Shell (bar + dock + frame ring + all overlay content)   | `matushell:shell`                                                 |
 | Space reservation (bar top + dock bottom)                       | `matushell:reservation`                                           |
+| Adaptive contrast scrim (island bar gradient shadow)            | `matushell:adaptiveshadow`                                        |
 | Confirm popup (CC detail panels, Dock)                          | `matushell:cc:popup`                                              |
 | Power Menu                                                      | `matushell:powermenu`                                             |
 | Notifications (popups)                                          | `matushell:notifpopup`                                            |

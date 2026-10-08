@@ -29,6 +29,7 @@ readonly property bool shellReady: MatusConfig.configLoaded
 | Surface Type | Gating Strategy | Implementation | Purpose |
 | :--- | :--- | :--- | :--- |
 | **Unified Shell Window** (`ShellWindow.qml`) | **Opacity Gate** | `property real revealOpacity: MatusOverlays.shellReady && !fullscreenDisabled ? 1.0 : 0.0` with `Behavior on revealOpacity` | Maps the Wayland surface immediately on frame 1 so the compositor pre-allocates layer resources, then fades content in over 250ms (`MatusMotion.durationMedium1`). Gated on `!fullscreenDisabled` for direct scanout when fullscreen windows occupy the display. |
+| **Content loaders** (`barContentLoader`, `overlaysLoader`, `drawersContentLoader`) | **Creation Gate** | `active: isPrimary && MatusConfig.configLoaded` | `BarContent`/`DrawersContent` must be born with the **real** config: created earlier they evaluate `reveal` against default config (bar visible, dock enabled), then visibly retract right after the fade-in (the always-hide bar / disabled dock boot flash). Their `revealProgress` Behaviors are additionally held until `shellReady` so the first reveal application lands instantly — visible bars never slide in on boot. |
 | **Reservation Windows** (`ReservationWindows.qml`) | **Visible Gate** | `visible: MatusOverlays.shellReady && exclusiveZone > 0` | Keeps reservation strips unmapped until ready, preventing jarring window tiling jumps during boot. |
 
 ---

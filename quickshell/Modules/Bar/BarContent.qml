@@ -98,7 +98,7 @@ Item {
 
     // --- Reveal & Motion State ---
     readonly property bool hoverZoneActive: effectiveAutoHide && !fullscreen
-    property real revealProgress: 1
+    property real revealProgress: 0
     readonly property bool reveal: !MatusLockService.locked && !MatusLockService.lockPending && (!effectiveAutoHide || (hoverZoneActive && (topHoverZone.hovered || contentHoverZone.hovered || bottomHoverZone.hovered)) || MatusOverlays.activePopups > 0 || (isIsland && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)))
     readonly property real revealTranslateY: (1 - Math.min(1, revealProgress)) * (isBottom ? 1 : -1) * (root.contentHeight + (isBottom ? root.bottomPad : root.topPad) + Math.round(10 * Theming.paddingMultiplier))
     property real orientationOffsetX: 0
@@ -266,54 +266,6 @@ Item {
         }
     }
 
-    // Bar background shadow: soft top-edge gradient providing contrast for
-    // group-style "none" widgets without pills (mimics macOS menu bar style).
-    // Island-only: float/connected bars already have pills or frame chrome for contrast.
-    Rectangle {
-        id: barShadow
-
-        readonly property real shadowFactor: Math.max(0, Math.min(100, MatusConfig.bar.shadowStrength ?? 85)) / 100.0
-
-        visible: root.isIsland && MatusConfig.bar.shadow && opacity > 0.001
-        opacity: root.revealProgress
-        y: !root.isBottom ? 0 : (parent.height - height)
-        anchors.left: parent.left
-        anchors.right: parent.right
-        height: Math.round(Theming.barHeight + (root.isFloat || root.isIslandPill ? (root.isBottom ? root.bottomPad : root.topPad) : 0) + 48 * Theming.paddingMultiplier)
-        z: 0
-
-        transform: Translate {
-            y: root.revealTranslateY
-        }
-
-        gradient: Gradient {
-            GradientStop {
-                position: 0.0
-                color: root.isBottom ? "transparent" : Theming.withAlpha(Theming.surfaceContainerLowest, 1.0 * barShadow.shadowFactor)
-            }
-            GradientStop {
-                position: 0.25
-                color: root.isBottom ? Theming.withAlpha(Theming.surfaceContainerLowest, 0.03 * barShadow.shadowFactor) : Theming.withAlpha(Theming.surfaceContainerLowest, 0.70 * barShadow.shadowFactor)
-            }
-            GradientStop {
-                position: 0.50
-                color: root.isBottom ? Theming.withAlpha(Theming.surfaceContainerLowest, 0.12 * barShadow.shadowFactor) : Theming.withAlpha(Theming.surfaceContainerLowest, 0.35 * barShadow.shadowFactor)
-            }
-            GradientStop {
-                position: 0.72
-                color: root.isBottom ? Theming.withAlpha(Theming.surfaceContainerLowest, 0.35 * barShadow.shadowFactor) : Theming.withAlpha(Theming.surfaceContainerLowest, 0.12 * barShadow.shadowFactor)
-            }
-            GradientStop {
-                position: 0.88
-                color: root.isBottom ? Theming.withAlpha(Theming.surfaceContainerLowest, 0.70 * barShadow.shadowFactor) : Theming.withAlpha(Theming.surfaceContainerLowest, 0.03 * barShadow.shadowFactor)
-            }
-            GradientStop {
-                position: 1.0
-                color: root.isBottom ? Theming.withAlpha(Theming.surfaceContainerLowest, 1.0 * barShadow.shadowFactor) : "transparent"
-            }
-        }
-    }
-
     // Fullscreen click-outside catcher for Dynamic Island
     MouseArea {
         id: islandOutsideClickCatcher
@@ -455,7 +407,10 @@ Item {
         }
     }
 
+    // dont reveal anim until the shell is ready
     Behavior on revealProgress {
+        enabled: MatusOverlays.shellReady
+
         MatusAnim {
             type: MatusAnim.SlowEffects
         }
