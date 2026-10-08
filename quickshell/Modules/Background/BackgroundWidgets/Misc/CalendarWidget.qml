@@ -1597,6 +1597,8 @@ Item {
                             model: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
 
                             delegate: Item {
+                                required property string modelData
+
                                 Layout.fillWidth: true
                                 Layout.preferredWidth: Math.round(24 * Theming.paddingMultiplier)
                                 implicitHeight: Math.round(16 * Theming.paddingMultiplier)
@@ -1709,6 +1711,8 @@ Item {
                             model: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
 
                             delegate: Item {
+                                required property string modelData
+
                                 Layout.fillWidth: true
                                 Layout.preferredWidth: Math.round(28 * Theming.paddingMultiplier)
                                 implicitHeight: Math.round(20 * Theming.paddingMultiplier)
@@ -1908,6 +1912,8 @@ Item {
                             model: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
 
                             delegate: Item {
+                                required property string modelData
+
                                 Layout.fillWidth: true
                                 Layout.preferredWidth: Math.round(28 * Theming.paddingMultiplier)
                                 implicitHeight: Math.round(20 * Theming.paddingMultiplier)

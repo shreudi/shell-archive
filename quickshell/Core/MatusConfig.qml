@@ -500,12 +500,16 @@ Item {
                     property bool enabled: false
                     property real x: 0
                     property real y: 0
+                    property string sizeMode: "2x2"
+                    property string style: "glass"
                 }
 
                 property JsonObject notes: JsonObject {
                     property bool enabled: false
                     property real x: 0
                     property real y: 0
+                    property string sizeMode: "2x2"
+                    property string style: "glass"
                 }
 
                 property JsonObject timers: JsonObject {

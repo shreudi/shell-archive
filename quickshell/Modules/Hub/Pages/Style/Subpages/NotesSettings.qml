@@ -4,13 +4,70 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
+import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
 
-// Notes settings — enable toggle only (note editing lives on the widget).
-// Inline section of BackgroundWidgetsSettings (not a sub-page).
+// Notes settings — enable toggle, preset style, and card size selector. Inline section of
+// BackgroundWidgetsSettings (not a sub-page).
 Column {
     id: root
+
+    // --- Models ---
+
+    readonly property var sizeModel: [
+        {
+            "text": "1×1",
+            "value": "1x1"
+        },
+        {
+            "text": "1×2",
+            "value": "1x2"
+        },
+        {
+            "text": "2×2",
+            "value": "2x2"
+        },
+        {
+            "text": "2×3",
+            "value": "2x3"
+        }
+    ]
+
+    readonly property var styleModel: [
+        {
+            "text": "Glass",
+            "value": "glass"
+        },
+        {
+            "text": "Material",
+            "value": "material"
+        },
+        {
+            "text": "Blur",
+            "value": "blur"
+        }
+    ]
+
+    // --- Index helpers ---
+
+    function sizeIndex() {
+        var s = MatusConfig.backgroundWidgets.notes.sizeMode || "2x2";
+        for (let i = 0; i < sizeModel.length; i++) {
+            if (sizeModel[i].value === s)
+                return i;
+        }
+        return 2;
+    }
+
+    function styleIndex() {
+        var s = MatusConfig.backgroundWidgets.notes.style || "glass";
+        for (let i = 0; i < styleModel.length; i++) {
+            if (styleModel[i].value === s)
+                return i;
+        }
+        return 0;
+    }
 
     // --- Bindings ---
 
@@ -26,7 +83,7 @@ Column {
 
     MatusToggleRow {
         first: true
-        last: true
+        last: !MatusConfig.backgroundWidgets.notes.enabled
         iconName: "sticky_note_2"
         title: "Sticky notes"
         subtitle: "Notes widget backed by the shared notes store"
@@ -36,5 +93,49 @@ Column {
             MatusConfig.backgroundWidgets.notes.enabled = !MatusConfig.backgroundWidgets.notes.enabled;
             MatusLogger.log("Set", "Notes enabled: " + MatusConfig.backgroundWidgets.notes.enabled);
         }
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.notes.enabled
+        first: false
+        last: false
+        interactive: false
+        iconName: "category"
+        title: "Preset"
+        subtitle: "Ambient glass, solid Material, or liquid frosted blur"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.styleModel
+                currentIndex: root.styleIndex()
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.notes.style = root.styleModel[index].value;
+                    MatusLogger.log("Set", "Notes preset: " + root.styleModel[index].value);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.notes.enabled
+        first: false
+        last: true
+        interactive: false
+        iconName: "dashboard"
+        title: "Card size"
+        subtitle: "Tile, strip, deck, or studio layout"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.sizeModel
+                currentIndex: root.sizeIndex()
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.notes.sizeMode = root.sizeModel[index].value;
+                    MatusLogger.log("Set", "Notes size: " + root.sizeModel[index].value);
+                }
+            }
+        ]
     }
 }

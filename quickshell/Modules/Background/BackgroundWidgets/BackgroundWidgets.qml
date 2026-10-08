@@ -277,7 +277,7 @@ Variants {
                 }
             }
 
-            // Todo checklist widget (dragable, end4 port)
+            // Todo checklist widget (dragable, Material 3 expressive checklist)
             Loader {
                 id: todoWidget
 
@@ -286,6 +286,7 @@ Variants {
                 sourceComponent: BackgroundWidgetWrapper {
                     initialX: MatusConfig.backgroundWidgets.todo.x > 0 ? MatusConfig.backgroundWidgets.todo.x : Math.round((canvasWindow.width - 276) / 2)
                     initialY: MatusConfig.backgroundWidgets.todo.y > 0 ? MatusConfig.backgroundWidgets.todo.y : 300
+                    resizable: true
 
                     onPositionCommitted: (newX, newY) => {
                         MatusConfig.backgroundWidgets.todo.x = newX;
@@ -293,11 +294,22 @@ Variants {
                         MatusLogger.log("BgW", "Todo position committed: " + newX + ", " + newY);
                     }
 
-                    MiscWidgets.TodoWidget {}
+                    onWidthResized: newWidth => {
+                        var mid1 = (132 + 276) / 2;
+                        var mid2 = (276 + 420) / 2;
+                        var midMid = (mid1 + mid2) / 2;
+                        var mode = newWidth < mid1 ? "1x1" : (newWidth < midMid ? "1x2" : (newWidth < mid2 ? "2x2" : "2x3"));
+                        MatusConfig.backgroundWidgets.todo.sizeMode = mode;
+                    }
+
+                    MiscWidgets.TodoWidget {
+                        sizeMode: MatusConfig.backgroundWidgets.todo.sizeMode
+                        style: MatusConfig.backgroundWidgets.todo.style
+                    }
                 }
             }
 
-            // Sticky notes widget (dragable, end4 port)
+            // Sticky notes widget (dragable, Material 3 expressive deck)
             Loader {
                 id: notesWidget
 
@@ -306,6 +318,7 @@ Variants {
                 sourceComponent: BackgroundWidgetWrapper {
                     initialX: MatusConfig.backgroundWidgets.notes.x > 0 ? MatusConfig.backgroundWidgets.notes.x : Math.round((canvasWindow.width - 276) / 2)
                     initialY: MatusConfig.backgroundWidgets.notes.y > 0 ? MatusConfig.backgroundWidgets.notes.y : 440
+                    resizable: true
 
                     onPositionCommitted: (newX, newY) => {
                         MatusConfig.backgroundWidgets.notes.x = newX;
@@ -313,7 +326,17 @@ Variants {
                         MatusLogger.log("BgW", "Notes position committed: " + newX + ", " + newY);
                     }
 
-                    MiscWidgets.NotesWidget {}
+                    onWidthResized: newWidth => {
+                        var mid1 = (132 + 276) / 2;
+                        var mid2 = (276 + 420) / 2;
+                        var midMid = (mid1 + mid2) / 2;
+                        var mode = newWidth < mid1 ? "1x1" : (newWidth < midMid ? "1x2" : (newWidth < mid2 ? "2x2" : "2x3"));
+                        MatusConfig.backgroundWidgets.notes.sizeMode = mode;
+                    }
+
+                    MiscWidgets.NotesWidget {
+                        sizeMode: MatusConfig.backgroundWidgets.notes.sizeMode
+                    }
                 }
             }
 

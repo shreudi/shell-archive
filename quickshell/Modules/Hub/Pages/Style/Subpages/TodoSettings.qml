@@ -4,13 +4,70 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
+import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
 
-// Todo settings — enable toggle only (list editing lives on the widget).
-// Inline section of BackgroundWidgetsSettings (not a sub-page).
+// Todo settings — enable toggle, preset style, and card size selector. Inline section of
+// BackgroundWidgetsSettings (not a sub-page).
 Column {
     id: root
+
+    // --- Models ---
+
+    readonly property var sizeModel: [
+        {
+            "text": "1×1",
+            "value": "1x1"
+        },
+        {
+            "text": "1×2",
+            "value": "1x2"
+        },
+        {
+            "text": "2×2",
+            "value": "2x2"
+        },
+        {
+            "text": "2×3",
+            "value": "2x3"
+        }
+    ]
+
+    readonly property var styleModel: [
+        {
+            "text": "Glass",
+            "value": "glass"
+        },
+        {
+            "text": "Material",
+            "value": "material"
+        },
+        {
+            "text": "Blur",
+            "value": "blur"
+        }
+    ]
+
+    // --- Index helpers ---
+
+    function sizeIndex() {
+        var s = MatusConfig.backgroundWidgets.todo.sizeMode || "2x2";
+        for (let i = 0; i < sizeModel.length; i++) {
+            if (sizeModel[i].value === s)
+                return i;
+        }
+        return 2;
+    }
+
+    function styleIndex() {
+        var s = MatusConfig.backgroundWidgets.todo.style || "glass";
+        for (let i = 0; i < styleModel.length; i++) {
+            if (styleModel[i].value === s)
+                return i;
+        }
+        return 0;
+    }
 
     // --- Bindings ---
 
@@ -26,7 +83,7 @@ Column {
 
     MatusToggleRow {
         first: true
-        last: true
+        last: !MatusConfig.backgroundWidgets.todo.enabled
         iconName: "checklist"
         title: "To-do list"
         subtitle: "Checklist widget backed by the shared task store"
@@ -36,5 +93,49 @@ Column {
             MatusConfig.backgroundWidgets.todo.enabled = !MatusConfig.backgroundWidgets.todo.enabled;
             MatusLogger.log("Set", "Todo enabled: " + MatusConfig.backgroundWidgets.todo.enabled);
         }
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.todo.enabled
+        first: false
+        last: false
+        interactive: false
+        iconName: "category"
+        title: "Preset"
+        subtitle: "Ambient glass, solid Material, or liquid frosted blur"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.styleModel
+                currentIndex: root.styleIndex()
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.todo.style = root.styleModel[index].value;
+                    MatusLogger.log("Set", "Todo preset: " + root.styleModel[index].value);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.todo.enabled
+        first: false
+        last: true
+        interactive: false
+        iconName: "dashboard"
+        title: "Card size"
+        subtitle: "Tile, strip, deck, or studio layout"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.sizeModel
+                currentIndex: root.sizeIndex()
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.todo.sizeMode = root.sizeModel[index].value;
+                    MatusLogger.log("Set", "Todo size: " + root.sizeModel[index].value);
+                }
+            }
+        ]
     }
 }
