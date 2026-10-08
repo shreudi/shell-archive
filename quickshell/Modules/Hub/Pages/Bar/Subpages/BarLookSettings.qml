@@ -10,8 +10,8 @@ HubPageBase {
     id: root
 
     // --- Local State ---
-    readonly property bool barHeightStepperLast: !barWidthStepper.visible && !barEdgeMarginStepper.visible && !barSideMarginStepper.visible && !barFloatRadiusStepper.visible && !barBackgroundShadowToggle.visible && !barShadowStrengthStepper.visible
-    readonly property bool barWidthStepperLast: !barEdgeMarginStepper.visible && !barSideMarginStepper.visible && !barFloatRadiusStepper.visible && !barBackgroundShadowToggle.visible && !barShadowStrengthStepper.visible
+    readonly property bool barHeightStepperLast: !barWidthStepper.visible && !barEdgeMarginStepper.visible && !barSideMarginStepper.visible && !barFloatRadiusStepper.visible && !barAdaptiveShadowToggle.visible && !barShadowStrengthStepper.visible
+    readonly property bool barWidthStepperLast: !barEdgeMarginStepper.visible && !barSideMarginStepper.visible && !barFloatRadiusStepper.visible && !barAdaptiveShadowToggle.visible && !barShadowStrengthStepper.visible
 
     // --- Bindings ---
     title: "Bar Look"
@@ -274,7 +274,7 @@ HubPageBase {
 
         visible: MatusConfig.bar.mode === "float"
         first: false
-        last: !barBackgroundShadowToggle.visible
+        last: !barAdaptiveShadowToggle.visible
         title: "Corner radius"
         subtitle: "Rounding size of the bar corners"
         iconName: "rounded_corner"
@@ -290,26 +290,26 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        id: barBackgroundShadowToggle
+        id: barAdaptiveShadowToggle
 
         visible: MatusConfig.bar.mode === "island"
         first: false
         last: !barShadowStrengthStepper.visible
         iconName: "shadow"
-        title: "Bar background shadow"
-        subtitle: MatusConfig.bar.shadow ? "Soft gradient shadow behind the bar" : "Disabled"
-        active: MatusConfig.bar.shadow
-        checked: MatusConfig.bar.shadow
+        title: "Bar adaptive shadow"
+        subtitle: MatusConfig.bar.adaptiveShadow ? "Soft gradient shadow behind the bar in island mode" : "Disabled"
+        active: MatusConfig.bar.adaptiveShadow
+        checked: MatusConfig.bar.adaptiveShadow
         onToggled: {
-            MatusConfig.bar.shadow = !MatusConfig.bar.shadow;
-            MatusLogger.log("Set", "Bar background shadow: " + (MatusConfig.bar.shadow ? "enabled" : "disabled"));
+            MatusConfig.bar.adaptiveShadow = !MatusConfig.bar.adaptiveShadow;
+            MatusLogger.log("Set", "Bar adaptive shadow: " + (MatusConfig.bar.adaptiveShadow ? "enabled" : "disabled"));
         }
     }
 
     MatusStepperRow {
         id: barShadowStrengthStepper
 
-        visible: MatusConfig.bar.mode === "island" && MatusConfig.bar.shadow
+        visible: MatusConfig.bar.mode === "island" && MatusConfig.bar.adaptiveShadow
         first: false
         last: true
         title: "Shadow strength"

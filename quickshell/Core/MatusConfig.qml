@@ -40,7 +40,7 @@ Item {
         if (effectiveBlur) {
             luaScript += "hl.layer_rule({ name = 'matushell-ignore-alpha', match = { namespace = '^matushell:.*' }, ignore_alpha = " + ignoreVal + " }); ";
         }
-        luaScript += "hl.layer_rule({ name = 'matushell-nonblur', match = { namespace = '^matushell:(reservation|wallpaper|screencorners|bgwidgets|snip|colorpicker|notifimagecache)$' }, blur = false });";
+        luaScript += "hl.layer_rule({ name = 'matushell-nonblur', match = { namespace = '^matushell:(reservation|wallpaper|screencorners|bgwidgets|snip|colorpicker|notifimagecache|adaptiveshadow)$' }, blur = false });";
         Quickshell.execDetached(["hyprctl", "eval", luaScript]);
     }
 
@@ -152,7 +152,7 @@ Item {
                 property string connectedShape: "waterdrop"
                 property int connectedFrameThickness: 10
                 property string autoHide: "off"
-                property bool shadow: false
+                property bool adaptiveShadow: false
                 property int shadowStrength: 85
                 property string groupStyle: "pills"
                 property bool unifyGroupStyle: true
@@ -254,6 +254,7 @@ Item {
 
                 property JsonObject island: JsonObject {
                     property string style: "simple"
+                    property bool transparent: false
                     property string groupStyle: "none"
                     property bool dotSpacer: true
                     property bool showClock: true
