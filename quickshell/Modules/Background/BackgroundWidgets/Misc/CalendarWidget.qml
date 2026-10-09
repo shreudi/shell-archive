@@ -293,7 +293,7 @@ Item {
     }
 
     // =========================================================================
-    // 1x1 Desk Calendar Tear-Off Tile Mode
+    // Glass 1x1 Desk Calendar Tear-Off Tile Mode
     // =========================================================================
     Component {
         id: oneByOneContent
@@ -371,7 +371,7 @@ Item {
     }
 
     // =========================================================================
-    // 1x2 Horizontal Week Strip Glance Mode
+    // Glass 1x2 Horizontal Week Strip Glance Mode
     // =========================================================================
     Component {
         id: oneByTwoContent
@@ -397,7 +397,7 @@ Item {
                         id: monthRow
 
                         anchors.centerIn: parent
-                        spacing: Math.round(6 * Theming.spacingMultiplier)
+                        spacing: Math.round(4 * Theming.spacingMultiplier)
 
                         MatusIcon {
                             font.pixelSize: Math.round(14 * Theming.fontMultiplier)
@@ -406,7 +406,7 @@ Item {
                         }
 
                         MatusText {
-                            text: root.today.toLocaleDateString(Qt.locale(), "MMMM yyyy")
+                            text: root.today.toLocaleDateString(Qt.locale(), "MMM yyyy")
                             size: Theming.fontSizeSmall
                             weight: MatusText.Weight.Bold
                             color: Theming.surfaceOn
@@ -460,6 +460,8 @@ Item {
                             model: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
 
                             delegate: Item {
+                                required property string modelData
+
                                 Layout.fillWidth: true
                                 Layout.preferredWidth: Math.round(24 * Theming.paddingMultiplier)
                                 implicitHeight: Math.round(16 * Theming.paddingMultiplier)
@@ -485,6 +487,8 @@ Item {
                             model: root.getCurrentWeek()
 
                             delegate: Item {
+                                id: glassWeekCellDelegate
+
                                 required property var modelData
 
                                 Layout.fillWidth: true
@@ -493,9 +497,9 @@ Item {
                                 CalendarDayCell {
                                     anchors.centerIn: parent
                                     cellSize: Math.round(30 * Theming.paddingMultiplier)
-                                    day: parent.modelData.day
-                                    currentMonth: parent.modelData.currentMonth
-                                    isToday: parent.modelData.isToday
+                                    day: glassWeekCellDelegate.modelData.day
+                                    currentMonth: glassWeekCellDelegate.modelData.currentMonth
+                                    isToday: glassWeekCellDelegate.modelData.isToday
                                 }
                             }
                         }
@@ -506,7 +510,7 @@ Item {
     }
 
     // =========================================================================
-    // 2x2 Full Month Grid Deck Mode
+    // Glass 2x2 Full Month Grid Deck Mode
     // =========================================================================
     Component {
         id: twoByTwoContent
@@ -519,18 +523,15 @@ Item {
             // Top Navigation Header Row
             RowLayout {
                 Layout.fillWidth: true
-                spacing: Math.round(6 * Theming.spacingMultiplier)
+                spacing: Math.round(4 * Theming.spacingMultiplier)
 
                 MatusText {
+                    Layout.fillWidth: true
                     text: root.viewingDate.toLocaleDateString(Qt.locale(), "MMMM yyyy")
-                    size: Theming.fontSizeLarge
+                    size: Theming.fontSizeNormal
                     weight: MatusText.Weight.Bold
                     color: Theming.surfaceOn
                     elide: Text.ElideRight
-                }
-
-                Item {
-                    Layout.fillWidth: true
                 }
 
                 // Quick Today Reset Chip (visible only when shifted)
@@ -574,6 +575,8 @@ Item {
                             model: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
 
                             delegate: Item {
+                                required property string modelData
+
                                 Layout.fillWidth: true
                                 Layout.preferredWidth: Math.round(28 * Theming.paddingMultiplier)
                                 implicitHeight: Math.round(20 * Theming.paddingMultiplier)
@@ -599,6 +602,8 @@ Item {
                             model: root.weeks
 
                             delegate: RowLayout {
+                                id: glassTwoByTwoWeekRow
+
                                 required property var modelData
 
                                 Layout.fillWidth: true
@@ -606,9 +611,11 @@ Item {
                                 spacing: 0
 
                                 Repeater {
-                                    model: parent.modelData
+                                    model: glassTwoByTwoWeekRow.modelData
 
                                     delegate: Item {
+                                        id: glassTwoByTwoCellDelegate
+
                                         required property var modelData
 
                                         Layout.fillWidth: true
@@ -617,9 +624,9 @@ Item {
                                         CalendarDayCell {
                                             anchors.centerIn: parent
                                             cellSize: Math.round(28 * Theming.paddingMultiplier)
-                                            day: parent.modelData.day
-                                            currentMonth: parent.modelData.currentMonth
-                                            isToday: parent.modelData.isToday
+                                            day: glassTwoByTwoCellDelegate.modelData.day
+                                            currentMonth: glassTwoByTwoCellDelegate.modelData.currentMonth
+                                            isToday: glassTwoByTwoCellDelegate.modelData.isToday
                                         }
                                     }
                                 }
@@ -632,7 +639,7 @@ Item {
     }
 
     // =========================================================================
-    // 2x3 Hero Split Calendar Deck Mode
+    // Glass 2x3 Hero Split Calendar Deck Mode
     // =========================================================================
     Component {
         id: twoByThreeContent
@@ -734,18 +741,15 @@ Item {
                     // Month Navigation Header Row
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: Math.round(6 * Theming.spacingMultiplier)
+                        spacing: Math.round(4 * Theming.spacingMultiplier)
 
                         MatusText {
+                            Layout.fillWidth: true
                             text: root.viewingDate.toLocaleDateString(Qt.locale(), "MMMM yyyy")
                             size: Theming.fontSizeNormal
                             weight: MatusText.Weight.Bold
                             color: Theming.surfaceOn
                             elide: Text.ElideRight
-                        }
-
-                        Item {
-                            Layout.fillWidth: true
                         }
 
                         // Quick Today Reset Chip
@@ -775,6 +779,8 @@ Item {
                             model: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
 
                             delegate: Item {
+                                required property string modelData
+
                                 Layout.fillWidth: true
                                 Layout.preferredWidth: Math.round(28 * Theming.paddingMultiplier)
                                 implicitHeight: Math.round(20 * Theming.paddingMultiplier)
@@ -800,6 +806,8 @@ Item {
                             model: root.weeks
 
                             delegate: RowLayout {
+                                id: glassTwoByThreeWeekRow
+
                                 required property var modelData
 
                                 Layout.fillWidth: true
@@ -807,9 +815,11 @@ Item {
                                 spacing: 0
 
                                 Repeater {
-                                    model: parent.modelData
+                                    model: glassTwoByThreeWeekRow.modelData
 
                                     delegate: Item {
+                                        id: glassTwoByThreeCellDelegate
+
                                         required property var modelData
 
                                         Layout.fillWidth: true
@@ -818,9 +828,9 @@ Item {
                                         CalendarDayCell {
                                             anchors.centerIn: parent
                                             cellSize: Math.round(28 * Theming.paddingMultiplier)
-                                            day: parent.modelData.day
-                                            currentMonth: parent.modelData.currentMonth
-                                            isToday: parent.modelData.isToday
+                                            day: glassTwoByThreeCellDelegate.modelData.day
+                                            currentMonth: glassTwoByThreeCellDelegate.modelData.currentMonth
+                                            isToday: glassTwoByThreeCellDelegate.modelData.isToday
                                         }
                                     }
                                 }
@@ -965,7 +975,7 @@ Item {
                         id: matMonthRow
 
                         anchors.centerIn: parent
-                        spacing: Math.round(6 * Theming.spacingMultiplier)
+                        spacing: Math.round(4 * Theming.spacingMultiplier)
 
                         MatusIcon {
                             font.pixelSize: Math.round(14 * Theming.fontMultiplier)
@@ -974,7 +984,7 @@ Item {
                         }
 
                         MatusText {
-                            text: root.today.toLocaleDateString(Qt.locale(), "MMMM yyyy")
+                            text: root.today.toLocaleDateString(Qt.locale(), "MMM yyyy")
                             size: Theming.fontSizeSmall
                             weight: MatusText.Weight.Medium
                             color: Theming.surfaceOn
@@ -1026,6 +1036,8 @@ Item {
                             model: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
 
                             delegate: Item {
+                                required property string modelData
+
                                 Layout.fillWidth: true
                                 Layout.preferredWidth: Math.round(24 * Theming.paddingMultiplier)
                                 implicitHeight: Math.round(16 * Theming.paddingMultiplier)
@@ -1051,6 +1063,8 @@ Item {
                             model: root.getCurrentWeek()
 
                             delegate: Item {
+                                id: matWeekCellDelegate
+
                                 required property var modelData
 
                                 Layout.fillWidth: true
@@ -1059,9 +1073,9 @@ Item {
                                 MaterialCalendarDayCell {
                                     anchors.centerIn: parent
                                     cellSize: Math.round(30 * Theming.paddingMultiplier)
-                                    day: parent.modelData.day
-                                    currentMonth: parent.modelData.currentMonth
-                                    isToday: parent.modelData.isToday
+                                    day: matWeekCellDelegate.modelData.day
+                                    currentMonth: matWeekCellDelegate.modelData.currentMonth
+                                    isToday: matWeekCellDelegate.modelData.isToday
                                 }
                             }
                         }
@@ -1085,18 +1099,15 @@ Item {
             // Top Navigation Header Row
             RowLayout {
                 Layout.fillWidth: true
-                spacing: Math.round(6 * Theming.spacingMultiplier)
+                spacing: Math.round(4 * Theming.spacingMultiplier)
 
                 MatusText {
+                    Layout.fillWidth: true
                     text: root.viewingDate.toLocaleDateString(Qt.locale(), "MMMM yyyy")
-                    size: Theming.fontSizeLarge
+                    size: Theming.fontSizeNormal
                     weight: MatusText.Weight.Medium
                     color: Theming.surfaceOn
                     elide: Text.ElideRight
-                }
-
-                Item {
-                    Layout.fillWidth: true
                 }
 
                 // Quick Today Reset Chip (visible only when shifted)
@@ -1138,6 +1149,8 @@ Item {
                             model: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
 
                             delegate: Item {
+                                required property string modelData
+
                                 Layout.fillWidth: true
                                 Layout.preferredWidth: Math.round(28 * Theming.paddingMultiplier)
                                 implicitHeight: Math.round(20 * Theming.paddingMultiplier)
@@ -1163,6 +1176,8 @@ Item {
                             model: root.weeks
 
                             delegate: RowLayout {
+                                id: matTwoByTwoWeekRow
+
                                 required property var modelData
 
                                 Layout.fillWidth: true
@@ -1170,9 +1185,11 @@ Item {
                                 spacing: 0
 
                                 Repeater {
-                                    model: parent.modelData
+                                    model: matTwoByTwoWeekRow.modelData
 
                                     delegate: Item {
+                                        id: matTwoByTwoCellDelegate
+
                                         required property var modelData
 
                                         Layout.fillWidth: true
@@ -1181,9 +1198,9 @@ Item {
                                         MaterialCalendarDayCell {
                                             anchors.centerIn: parent
                                             cellSize: Math.round(28 * Theming.paddingMultiplier)
-                                            day: parent.modelData.day
-                                            currentMonth: parent.modelData.currentMonth
-                                            isToday: parent.modelData.isToday
+                                            day: matTwoByTwoCellDelegate.modelData.day
+                                            currentMonth: matTwoByTwoCellDelegate.modelData.currentMonth
+                                            isToday: matTwoByTwoCellDelegate.modelData.isToday
                                         }
                                     }
                                 }
@@ -1296,18 +1313,15 @@ Item {
                     // Month Navigation Header Row
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: Math.round(6 * Theming.spacingMultiplier)
+                        spacing: Math.round(4 * Theming.spacingMultiplier)
 
                         MatusText {
+                            Layout.fillWidth: true
                             text: root.viewingDate.toLocaleDateString(Qt.locale(), "MMMM yyyy")
                             size: Theming.fontSizeNormal
                             weight: MatusText.Weight.Medium
                             color: Theming.surfaceOn
                             elide: Text.ElideRight
-                        }
-
-                        Item {
-                            Layout.fillWidth: true
                         }
 
                         // Quick Today Reset Chip
@@ -1337,6 +1351,8 @@ Item {
                             model: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
 
                             delegate: Item {
+                                required property string modelData
+
                                 Layout.fillWidth: true
                                 Layout.preferredWidth: Math.round(28 * Theming.paddingMultiplier)
                                 implicitHeight: Math.round(20 * Theming.paddingMultiplier)
@@ -1362,6 +1378,8 @@ Item {
                             model: root.weeks
 
                             delegate: RowLayout {
+                                id: matTwoByThreeWeekRow
+
                                 required property var modelData
 
                                 Layout.fillWidth: true
@@ -1369,9 +1387,11 @@ Item {
                                 spacing: 0
 
                                 Repeater {
-                                    model: parent.modelData
+                                    model: matTwoByThreeWeekRow.modelData
 
                                     delegate: Item {
+                                        id: matTwoByThreeCellDelegate
+
                                         required property var modelData
 
                                         Layout.fillWidth: true
@@ -1380,9 +1400,9 @@ Item {
                                         MaterialCalendarDayCell {
                                             anchors.centerIn: parent
                                             cellSize: Math.round(28 * Theming.paddingMultiplier)
-                                            day: parent.modelData.day
-                                            currentMonth: parent.modelData.currentMonth
-                                            isToday: parent.modelData.isToday
+                                            day: matTwoByThreeCellDelegate.modelData.day
+                                            currentMonth: matTwoByThreeCellDelegate.modelData.currentMonth
+                                            isToday: matTwoByThreeCellDelegate.modelData.isToday
                                         }
                                     }
                                 }
@@ -1536,7 +1556,7 @@ Item {
                         id: blurMonthRow
 
                         anchors.centerIn: parent
-                        spacing: Math.round(6 * Theming.spacingMultiplier)
+                        spacing: Math.round(4 * Theming.spacingMultiplier)
 
                         MatusIcon {
                             font.pixelSize: Math.round(14 * Theming.fontMultiplier)
@@ -1545,7 +1565,7 @@ Item {
                         }
 
                         MatusText {
-                            text: root.today.toLocaleDateString(Qt.locale(), "MMMM yyyy")
+                            text: root.today.toLocaleDateString(Qt.locale(), "MMM yyyy")
                             size: Theming.fontSizeSmall
                             weight: MatusText.Weight.Bold
                             color: Theming.surfaceOn
@@ -1624,6 +1644,8 @@ Item {
                             model: root.getCurrentWeek()
 
                             delegate: Item {
+                                id: blurWeekCellDelegate
+
                                 required property var modelData
 
                                 Layout.fillWidth: true
@@ -1632,9 +1654,9 @@ Item {
                                 BlurCalendarDayCell {
                                     anchors.centerIn: parent
                                     cellSize: Math.round(30 * Theming.paddingMultiplier)
-                                    day: parent.modelData.day
-                                    currentMonth: parent.modelData.currentMonth
-                                    isToday: parent.modelData.isToday
+                                    day: blurWeekCellDelegate.modelData.day
+                                    currentMonth: blurWeekCellDelegate.modelData.currentMonth
+                                    isToday: blurWeekCellDelegate.modelData.isToday
                                 }
                             }
                         }
@@ -1658,18 +1680,15 @@ Item {
             // Top Navigation Header Row
             RowLayout {
                 Layout.fillWidth: true
-                spacing: Math.round(6 * Theming.spacingMultiplier)
+                spacing: Math.round(4 * Theming.spacingMultiplier)
 
                 MatusText {
+                    Layout.fillWidth: true
                     text: root.viewingDate.toLocaleDateString(Qt.locale(), "MMMM yyyy")
-                    size: Theming.fontSizeLarge
+                    size: Theming.fontSizeNormal
                     weight: MatusText.Weight.Bold
                     color: Theming.surfaceOn
                     elide: Text.ElideRight
-                }
-
-                Item {
-                    Layout.fillWidth: true
                 }
 
                 // Quick Today Reset Chip (visible only when shifted)
@@ -1738,6 +1757,8 @@ Item {
                             model: root.weeks
 
                             delegate: RowLayout {
+                                id: blurTwoByTwoWeekRow
+
                                 required property var modelData
 
                                 Layout.fillWidth: true
@@ -1745,9 +1766,11 @@ Item {
                                 spacing: 0
 
                                 Repeater {
-                                    model: parent.modelData
+                                    model: blurTwoByTwoWeekRow.modelData
 
                                     delegate: Item {
+                                        id: blurTwoByTwoCellDelegate
+
                                         required property var modelData
 
                                         Layout.fillWidth: true
@@ -1756,9 +1779,9 @@ Item {
                                         BlurCalendarDayCell {
                                             anchors.centerIn: parent
                                             cellSize: Math.round(28 * Theming.paddingMultiplier)
-                                            day: parent.modelData.day
-                                            currentMonth: parent.modelData.currentMonth
-                                            isToday: parent.modelData.isToday
+                                            day: blurTwoByTwoCellDelegate.modelData.day
+                                            currentMonth: blurTwoByTwoCellDelegate.modelData.currentMonth
+                                            isToday: blurTwoByTwoCellDelegate.modelData.isToday
                                         }
                                     }
                                 }
@@ -1871,18 +1894,15 @@ Item {
                     // Month Navigation Header Row
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: Math.round(6 * Theming.spacingMultiplier)
+                        spacing: Math.round(4 * Theming.spacingMultiplier)
 
                         MatusText {
+                            Layout.fillWidth: true
                             text: root.viewingDate.toLocaleDateString(Qt.locale(), "MMMM yyyy")
                             size: Theming.fontSizeNormal
                             weight: MatusText.Weight.Bold
                             color: Theming.surfaceOn
                             elide: Text.ElideRight
-                        }
-
-                        Item {
-                            Layout.fillWidth: true
                         }
 
                         // Quick Today Reset Chip
@@ -1939,6 +1959,8 @@ Item {
                             model: root.weeks
 
                             delegate: RowLayout {
+                                id: blurTwoByThreeWeekRow
+
                                 required property var modelData
 
                                 Layout.fillWidth: true
@@ -1946,9 +1968,11 @@ Item {
                                 spacing: 0
 
                                 Repeater {
-                                    model: parent.modelData
+                                    model: blurTwoByThreeWeekRow.modelData
 
                                     delegate: Item {
+                                        id: blurTwoByThreeCellDelegate
+
                                         required property var modelData
 
                                         Layout.fillWidth: true
@@ -1957,9 +1981,9 @@ Item {
                                         BlurCalendarDayCell {
                                             anchors.centerIn: parent
                                             cellSize: Math.round(28 * Theming.paddingMultiplier)
-                                            day: parent.modelData.day
-                                            currentMonth: parent.modelData.currentMonth
-                                            isToday: parent.modelData.isToday
+                                            day: blurTwoByThreeCellDelegate.modelData.day
+                                            currentMonth: blurTwoByThreeCellDelegate.modelData.currentMonth
+                                            isToday: blurTwoByThreeCellDelegate.modelData.isToday
                                         }
                                     }
                                 }
@@ -2020,7 +2044,7 @@ Item {
         signal clicked
 
         implicitHeight: Math.round(24 * Theming.paddingMultiplier)
-        implicitWidth: todayRow.implicitWidth + Math.round(12 * Theming.paddingMultiplier)
+        implicitWidth: todayText.implicitWidth + Math.round(16 * Theming.paddingMultiplier)
         radius: height / 2
         color: todayMouseArea.containsPress ? Theming.mix(Theming.primary, Theming.primaryOn, 0.75) : (todayMouseArea.containsMouse ? Theming.withAlpha(Theming.primary, 0.90) : Theming.primary)
 
@@ -2030,24 +2054,14 @@ Item {
             }
         }
 
-        RowLayout {
-            id: todayRow
+        MatusText {
+            id: todayText
 
             anchors.centerIn: parent
-            spacing: Math.round(4 * Theming.spacingMultiplier)
-
-            MatusIcon {
-                font.pixelSize: Math.round(12 * Theming.fontMultiplier)
-                text: "today"
-                color: Theming.primaryOn
-            }
-
-            MatusText {
-                text: "Today"
-                size: Theming.fontSizeSmaller
-                weight: MatusText.Weight.Bold
-                color: Theming.primaryOn
-            }
+            text: "Today"
+            size: Theming.fontSizeSmaller
+            weight: MatusText.Weight.Bold
+            color: Theming.primaryOn
         }
 
         MouseArea {
@@ -2149,7 +2163,7 @@ Item {
         signal clicked
 
         implicitHeight: Math.round(24 * Theming.paddingMultiplier)
-        implicitWidth: matTodayRow.implicitWidth + Math.round(12 * Theming.paddingMultiplier)
+        implicitWidth: matTodayText.implicitWidth + Math.round(16 * Theming.paddingMultiplier)
         radius: height / 2
         color: matTodayMouseArea.containsPress ? Theming.primary : (matTodayMouseArea.containsMouse ? Theming.mix(Theming.primaryContainer, Theming.primary, 0.8) : Theming.primaryContainer)
 
@@ -2159,24 +2173,14 @@ Item {
             }
         }
 
-        RowLayout {
-            id: matTodayRow
+        MatusText {
+            id: matTodayText
 
             anchors.centerIn: parent
-            spacing: Math.round(4 * Theming.spacingMultiplier)
-
-            MatusIcon {
-                font.pixelSize: Math.round(12 * Theming.fontMultiplier)
-                text: "today"
-                color: Theming.primaryContainerOn
-            }
-
-            MatusText {
-                text: "Today"
-                size: Theming.fontSizeSmaller
-                weight: MatusText.Weight.Medium
-                color: Theming.primaryContainerOn
-            }
+            text: "Today"
+            size: Theming.fontSizeSmaller
+            weight: MatusText.Weight.Medium
+            color: Theming.primaryContainerOn
         }
 
         MouseArea {
@@ -2278,7 +2282,7 @@ Item {
         signal clicked
 
         implicitHeight: Math.round(24 * Theming.paddingMultiplier)
-        implicitWidth: blurTodayRow.implicitWidth + Math.round(12 * Theming.paddingMultiplier)
+        implicitWidth: blurTodayText.implicitWidth + Math.round(16 * Theming.paddingMultiplier)
         radius: height / 2
         color: blurTodayMouseArea.containsPress ? Theming.mix(Theming.primary, Theming.primaryOn, 0.75) : (blurTodayMouseArea.containsMouse ? Theming.withAlpha(Theming.primary, 0.90) : Theming.primary)
 
@@ -2288,24 +2292,14 @@ Item {
             }
         }
 
-        RowLayout {
-            id: blurTodayRow
+        MatusText {
+            id: blurTodayText
 
             anchors.centerIn: parent
-            spacing: Math.round(4 * Theming.spacingMultiplier)
-
-            MatusIcon {
-                font.pixelSize: Math.round(12 * Theming.fontMultiplier)
-                text: "today"
-                color: Theming.primaryOn
-            }
-
-            MatusText {
-                text: "Today"
-                size: Theming.fontSizeSmaller
-                weight: MatusText.Weight.Bold
-                color: Theming.primaryOn
-            }
+            text: "Today"
+            size: Theming.fontSizeSmaller
+            weight: MatusText.Weight.Bold
+            color: Theming.primaryOn
         }
 
         MouseArea {
