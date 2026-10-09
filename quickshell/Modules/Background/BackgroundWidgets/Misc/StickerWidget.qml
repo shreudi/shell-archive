@@ -50,13 +50,13 @@ Item {
             id: stickerImage
 
             anchors.fill: parent
-            source: root.imagePath !== "" ? root.imagePath : ""
+            source: root.imagePath !== "" ? (root.imagePath.startsWith("/") ? "file://" + root.imagePath : root.imagePath) : ""
             fillMode: Image.PreserveAspectFit
             cache: false
             sourceSize: Qt.size(parent.width * 2, parent.height * 2)
             visible: root.imagePath !== ""
 
-            layer.enabled: true
+            layer.enabled: root.cfg.outlineWidth > 0
 
             layer.effect: MultiEffect {
                 shadowEnabled: root.cfg.outlineWidth > 0

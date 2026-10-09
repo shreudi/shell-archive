@@ -65,7 +65,7 @@ Item {
     readonly property real singleWidth: Math.round(132 * Theming.paddingMultiplier)
     readonly property real cardHeight: Math.round(128 * Theming.paddingMultiplier)
     readonly property real doubleCardHeight: Math.round(root.cardHeight * 2 + root.cardSpacing)
-    readonly property real cornerRadius: Math.round(26 * Theming.paddingMultiplier)
+    readonly property real cornerRadius: Math.round(26 * Theming.radiusMultiplier)
 
     readonly property real snapWidth1: root.singleWidth
     readonly property real snapWidth2: root.singleWidth * 2 + root.cardSpacing
@@ -196,8 +196,7 @@ Item {
     }
 
     Component.onDestruction: {
-        if (root.mode === "edit")
-            MatusState.desktopWidgetEditing = false;
+        MatusState.desktopWidgetEditing = false;
     }
 
     Behavior on widgetWidth {

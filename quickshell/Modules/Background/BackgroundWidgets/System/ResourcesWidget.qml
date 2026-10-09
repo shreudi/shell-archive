@@ -497,7 +497,7 @@ Item {
         // --- Local State ---
         readonly property real targetFill: Math.max(0.04, Math.min(0.98, card.valuePercent / 100))
         property real fillLevel: targetFill
-        readonly property real cornerRadius: Math.round(26 * Theming.paddingMultiplier)
+        readonly property real cornerRadius: Math.round(26 * Theming.radiusMultiplier)
         readonly property real badgeSize: Math.round(28 * Theming.paddingMultiplier)
         readonly property real iconSize: Math.round(15 * Theming.paddingMultiplier)
         readonly property real targetAmplitude: root.isWaveMode ? Math.round(4 * Theming.paddingMultiplier) : 0
@@ -900,7 +900,7 @@ Item {
         // --- Local State ---
         readonly property real targetFill: Math.max(0.04, Math.min(0.98, matCard.valuePercent / 100))
         property real fillLevel: targetFill
-        readonly property real cornerRadius: Math.round(26 * Theming.paddingMultiplier)
+        readonly property real cornerRadius: Math.round(26 * Theming.radiusMultiplier)
         readonly property real badgeSize: Math.round(28 * Theming.paddingMultiplier)
         readonly property real iconSize: Math.round(15 * Theming.paddingMultiplier)
         readonly property real targetAmplitude: root.isWaveMode ? Math.round(4 * Theming.paddingMultiplier) : 0
@@ -1290,7 +1290,7 @@ Item {
         // --- Local State ---
         readonly property real targetFill: Math.max(0.04, Math.min(0.98, blurCard.valuePercent / 100))
         property real fillLevel: targetFill
-        readonly property real cornerRadius: Math.round(26 * Theming.paddingMultiplier)
+        readonly property real cornerRadius: Math.round(26 * Theming.radiusMultiplier)
         readonly property real badgeSize: Math.round(28 * Theming.paddingMultiplier)
         readonly property real iconSize: Math.round(15 * Theming.paddingMultiplier)
         readonly property real targetAmplitude: root.isWaveMode ? Math.round(4 * Theming.paddingMultiplier) : 0

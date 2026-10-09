@@ -57,13 +57,13 @@ Item {
         // Natural shape with soft corners
         ClippingRectangle {
             anchors.fill: parent
-            radius: root.cornerRadius
+            radius: Math.round(root.cornerRadius * Theming.radiusMultiplier)
             color: "transparent"
             visible: root.isRounded
 
             Image {
                 anchors.fill: parent
-                source: root.imagePath !== "" ? root.imagePath : ""
+                source: root.imagePath !== "" ? (root.imagePath.startsWith("/") ? "file://" + root.imagePath : root.imagePath) : ""
                 fillMode: Image.PreserveAspectCrop
                 cache: false
                 sourceSize: Qt.size(parent.width, parent.height)
@@ -78,7 +78,7 @@ Item {
             height: imageShape.height
             shapeString: root.shapeName
             visible: false
-            layer.enabled: true
+            layer.enabled: !root.isRounded
             layer.smooth: true
         }
 
@@ -90,7 +90,7 @@ Item {
             shapeString: root.shapeName
             visible: !root.isRounded
 
-            layer.enabled: true
+            layer.enabled: !root.isRounded
             layer.effect: MultiEffect {
                 maskEnabled: true
                 maskSource: shapeMask
@@ -100,7 +100,7 @@ Item {
 
             Image {
                 anchors.fill: parent
-                source: root.imagePath !== "" ? root.imagePath : ""
+                source: root.imagePath !== "" ? (root.imagePath.startsWith("/") ? "file://" + root.imagePath : root.imagePath) : ""
                 fillMode: Image.PreserveAspectCrop
                 cache: false
                 sourceSize: Qt.size(parent.width, parent.height)

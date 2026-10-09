@@ -13,7 +13,7 @@ Item {
     id: root
 
     // --- Public API ---
-    property real cornerRadius: Math.round(26 * Theming.paddingMultiplier)
+    property real cornerRadius: Math.round(26 * Theming.radiusMultiplier)
     property real blurRadius: 0.024
     property real ditherStrength: 0.015
     property real frostOpacity: 0.18

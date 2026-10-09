@@ -18,6 +18,7 @@ HubPageBase {
     // --- Local State ---
     readonly property var shapeCycle: ["Rounded", "Cookie4Sided", "Circle", "Pill", "Gem", "Flower", "Heart"]
     readonly property var entries: MatusConfig.backgroundWidgets.customImage.images
+    property int idCounter: 0
 
     // --- Functions ---
 
@@ -37,8 +38,9 @@ HubPageBase {
 
     function addEntry(path) {
         var arr = MatusConfig.backgroundWidgets.customImage.images.slice();
+        root.idCounter++;
         arr.push({
-            id: Date.now().toString(36),
+            id: Date.now().toString(36) + "_" + root.idCounter.toString(36),
             path: path || "",
             size: 200,
             shape: "Rounded",

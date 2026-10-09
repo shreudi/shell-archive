@@ -96,7 +96,7 @@ Item {
     Item {
         anchors.fill: parent
         visible: root.isBlur
-        layer.enabled: true
+        layer.enabled: root.isBlur
         layer.smooth: true
         layer.effect: MultiEffect {
             maskEnabled: true
@@ -119,7 +119,7 @@ Item {
     Item {
         anchors.fill: parent
         visible: root.isGlass
-        layer.enabled: true
+        layer.enabled: root.isGlass
         layer.smooth: true
         layer.effect: MultiEffect {
             maskEnabled: true

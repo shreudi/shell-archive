@@ -52,7 +52,7 @@ Item {
     readonly property real cardSpacing: Math.round(12 * Theming.spacingMultiplier)
     readonly property real cardWidth: Math.round(132 * Theming.paddingMultiplier)
     readonly property real cardHeight: Math.round(132 * Theming.paddingMultiplier)
-    readonly property real cornerRadius: Math.round(26 * Theming.paddingMultiplier)
+    readonly property real cornerRadius: Math.round(26 * Theming.radiusMultiplier)
 
     readonly property real targetWidth: root.vertical ? root.cardWidth : (root.cardWidth * 3 + root.cardSpacing * 2)
     readonly property real targetHeight: root.vertical ? (root.cardHeight * 3 + root.cardSpacing * 2) : root.cardHeight

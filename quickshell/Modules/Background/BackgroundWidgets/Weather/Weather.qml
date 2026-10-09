@@ -50,11 +50,11 @@ Item {
     readonly property color accentColorOn: Theming.roleOnColor(root.cfg.accentColor)
 
     // Card geometry & snap points
-    readonly property real cardSpacing: !root.isMaterial ? Math.round(12 * Theming.spacingMultiplier) : 12
-    readonly property real singleWidth: !root.isMaterial ? Math.round(132 * Theming.paddingMultiplier) : 132
-    readonly property real cardHeight: !root.isMaterial ? Math.round(128 * Theming.paddingMultiplier) : 120
+    readonly property real cardSpacing: Math.round(12 * Theming.spacingMultiplier)
+    readonly property real singleWidth: Math.round(132 * Theming.paddingMultiplier)
+    readonly property real cardHeight: Math.round((root.isMaterial ? 120 : 128) * Theming.paddingMultiplier)
     readonly property real doubleHeight: root.cardHeight * 2 + root.cardSpacing
-    readonly property real cornerRadius: !root.isMaterial ? Math.round(26 * Theming.paddingMultiplier) : 30
+    readonly property real cornerRadius: Math.round((root.isMaterial ? 30 : 26) * Theming.radiusMultiplier)
     readonly property real snapWidth1: root.singleWidth
     readonly property real snapWidth2: root.singleWidth * 2 + root.cardSpacing
     readonly property real snapWidth3: root.singleWidth * 3 + root.cardSpacing * 2
