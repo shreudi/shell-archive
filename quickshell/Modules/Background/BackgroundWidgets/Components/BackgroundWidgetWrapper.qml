@@ -20,6 +20,7 @@ Item {
     property real initialY: 100
     // Width resize handle enabled; the host wires widthResized to config
     property bool resizable: false
+    property string resizeMode: "horizontal"
     readonly property bool dragging: dragArea.drag.active
     // Resolved once at completion by walking up to the host canvas
     property var canvas: null
@@ -35,6 +36,7 @@ Item {
     signal positionCommitted(real newX, real newY)
     // Live width updates while the resize handle is dragged
     signal widthResized(real newWidth)
+    signal resizeFinished(real finalWidth)
 
     // --- Canvas & Coordinate Math ---
 
@@ -198,12 +200,12 @@ Item {
 
         visible: root.resizable
         opacity: root.locked || !resizeHandle.revealed ? 0.0 : 1.0
-        width: 24
-        height: 24
+        width: Math.round(24 * Theming.paddingMultiplier)
+        height: Math.round(24 * Theming.paddingMultiplier)
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.margins: -8
-        radius: 8
+        anchors.margins: -Math.round(8 * Theming.paddingMultiplier)
+        radius: Math.round(8 * Theming.radiusMultiplier)
         color: Theming.primaryContainer
 
         Behavior on opacity {
@@ -218,28 +220,38 @@ Item {
 
             // --- Local State ---
             property real startGlobalX: 0
+            property real startGlobalY: 0
             property real startWidth: 0
 
             anchors.fill: parent
             hoverEnabled: true
             enabled: !root.locked
-            cursorShape: root.locked ? Qt.ArrowCursor : Qt.SizeHorCursor
+            preventStealing: true
+            cursorShape: root.locked ? Qt.ArrowCursor : (root.resizeMode === "diagonal" ? Qt.SizeFDiagCursor : Qt.SizeHorCursor)
             onPressed: mouse => {
                 const global = mapToItem(null, mouse.x, mouse.y);
                 startGlobalX = global.x;
+                startGlobalY = global.y;
                 startWidth = root.width;
             }
             onPositionChanged: mouse => {
                 if (!pressed)
                     return;
                 const global = mapToItem(null, mouse.x, mouse.y);
-                root.widthResized(Math.max(100, startWidth + (global.x - startGlobalX)));
+                const dx = global.x - startGlobalX;
+                const dy = global.y - startGlobalY;
+                const delta = root.resizeMode === "diagonal" ? (Math.abs(dx) > Math.abs(dy) ? dx : dy) : dx;
+                const maxW = root.canvas ? (root.canvas.width - root.x) : 9999;
+                root.widthResized(Math.min(maxW, Math.max(60, startWidth + delta)));
+            }
+            onReleased: {
+                root.resizeFinished(root.width);
             }
 
             MatusIcon {
                 anchors.centerIn: parent
-                text: "swap_horiz"
-                font.pixelSize: 15
+                text: root.resizeMode === "diagonal" ? "open_in_full" : "swap_horiz"
+                font.pixelSize: Math.round(15 * Theming.fontMultiplier)
                 color: Theming.primaryContainerOn
             }
         }
@@ -255,13 +267,13 @@ Item {
 
         visible: true
         opacity: root.locked || !settingsHandle.revealed ? 0.0 : 1.0
-        width: 24
-        height: 24
+        width: Math.round(24 * Theming.paddingMultiplier)
+        height: Math.round(24 * Theming.paddingMultiplier)
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: -8
+        anchors.bottomMargin: -Math.round(8 * Theming.paddingMultiplier)
         anchors.right: root.resizable ? resizeHandle.left : parent.right
-        anchors.rightMargin: root.resizable ? 8 : -8
-        radius: 8
+        anchors.rightMargin: root.resizable ? Math.round(8 * Theming.spacingMultiplier) : -Math.round(8 * Theming.paddingMultiplier)
+        radius: Math.round(8 * Theming.radiusMultiplier)
         color: Theming.primaryContainer
 
         Behavior on opacity {
@@ -286,7 +298,7 @@ Item {
             MatusIcon {
                 anchors.centerIn: parent
                 text: "settings"
-                font.pixelSize: 15
+                font.pixelSize: Math.round(15 * Theming.fontMultiplier)
                 color: Theming.primaryContainerOn
             }
         }

@@ -1,0 +1,52 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Effects
+import qs.Core
+import qs.Services
+import qs.Components.Visual
+
+// Free text on the desktop, end4 CustomTextWidget port. Content is edited
+// from the Hub (the bottom-layer canvas never takes keyboard focus, so
+// in-canvas TextEdit editing can't work here); the gear handle deep-links to
+// its settings. Raw sizes preserved — bgwidgets don't use design tokens.
+Item {
+    id: root
+
+    // --- Local State ---
+    readonly property var cfg: MatusConfig.backgroundWidgets.customText
+    readonly property color textColor: root.cfg.color === "" ? Theming.surfaceOn : Theming.roleColor(root.cfg.color)
+
+    implicitWidth: displayText.implicitWidth + Math.round(32 * Theming.paddingMultiplier)
+    implicitHeight: displayText.implicitHeight + Math.round(32 * Theming.paddingMultiplier)
+    width: implicitWidth
+    height: implicitHeight
+
+    // Soft drop shadow so free text reads over bright wallpapers
+    layer.enabled: true
+
+    layer.effect: MultiEffect {
+        shadowEnabled: true
+        shadowColor: Theming.withAlpha(Theming.shadow, 0.45)
+        shadowBlur: 0.4
+        shadowVerticalOffset: 2
+    }
+
+    MatusText {
+        id: displayText
+
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        // Optical centering: variable-font line boxes carry excess space
+        // below the baseline (same reason StackedClock pulls lines up)
+        anchors.verticalCenterOffset: Math.round(-root.cfg.fontSize * 0.1)
+        text: root.cfg.content !== "" ? root.cfg.content : "Your text"
+        color: root.textColor
+        opacity: root.cfg.content !== "" ? 1.0 : 0.5
+        size: root.cfg.fontSize
+        weight: MatusText.Weight.Medium
+        horizontalAlignment: root.cfg.alignment === "left" ? Text.AlignLeft : (root.cfg.alignment === "right" ? Text.AlignRight : Text.AlignHCenter)
+        elide: Text.ElideRight
+    }
+}

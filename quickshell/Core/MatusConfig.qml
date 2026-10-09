@@ -463,6 +463,7 @@ Item {
                 property JsonObject clock: JsonObject {
                     property JsonObject analog: JsonObject {
                         property bool enabled: true
+                        property string style: "material"
                         property real x: 840
                         property real y: 408
                         property JsonObject cookie: JsonObject {
@@ -480,8 +481,9 @@ Item {
                     property JsonObject digital: JsonObject {
                         property bool enabled: false
                         property string style: "pixel"
-                        property real x: 0
-                        property real y: 0
+                        property string preset: "material"
+                        property real x: -1
+                        property real y: -1
                         property JsonObject pixel: JsonObject {
                             property string orientation: "vertical"
                             property bool hour12: false
@@ -524,10 +526,11 @@ Item {
                     property bool enabled: true
                     property string style: "pill"
                     property JsonObject card: JsonObject {
-                        property real x: 0
-                        property real y: 0
+                        property real x: -1
+                        property real y: -1
                         property string sizeMode: "1x3"
                         property bool expanded: false
+                        property string backdropMode: "glass"
                         property string backgroundColor: "primaryContainer"
                         property string accentColor: "primary"
                     }
@@ -535,9 +538,115 @@ Item {
                     property JsonObject pill: JsonObject {
                         property real x: 1584
                         property real y: 360
+                        property string backdropMode: "material"
                         property string backgroundColor: "primaryContainer"
                         property string accentColor: "primary"
                     }
+                }
+
+                property JsonObject customText: JsonObject {
+                    property bool enabled: false
+                    property real x: 64
+                    property real y: 200
+                    property string content: ""
+                    property int fontSize: 32
+                    property string alignment: "center"
+                    property string color: ""
+                }
+
+                property JsonObject calendar: JsonObject {
+                    property bool enabled: false
+                    property real x: -1
+                    property real y: -1
+                    property string sizeMode: "2x2"
+                    property string style: "glass"
+                }
+
+                property JsonObject todo: JsonObject {
+                    property bool enabled: false
+                    property real x: -1
+                    property real y: -1
+                    property string sizeMode: "2x2"
+                    property string style: "glass"
+                }
+
+                property JsonObject notes: JsonObject {
+                    property bool enabled: false
+                    property real x: -1
+                    property real y: -1
+                    property string sizeMode: "2x2"
+                    property string style: "glass"
+                }
+
+                property JsonObject timers: JsonObject {
+                    property bool enabled: false
+                    property real x: -1
+                    property real y: -1
+                    property bool vertical: false
+                    property string style: "glass"
+                }
+
+                property JsonObject resources: JsonObject {
+                    property bool enabled: false
+                    property real x: -1
+                    property real y: -1
+                    property bool vertical: false
+                    property bool freePositioning: false
+                    property string fillMode: "wave"
+                    property string style: "glass"
+                    property bool showCpu: true
+                    property bool showRam: true
+                    property bool showGpu: true
+                    property bool showDisk: true
+                    property bool showBattery: false
+                    property real cpuX: -1
+                    property real cpuY: -1
+                    property real ramX: -1
+                    property real ramY: -1
+                    property real gpuX: -1
+                    property real gpuY: -1
+                    property real diskX: -1
+                    property real diskY: -1
+                    property real batteryX: -1
+                    property real batteryY: -1
+                }
+
+                property JsonObject usercard: JsonObject {
+                    property bool enabled: false
+                    property real x: -1
+                    property real y: -1
+                    property string sizeMode: "2x2"
+                    property string style: "glass"
+                }
+
+                property JsonObject media: JsonObject {
+                    property bool enabled: false
+                    property real x: -1
+                    property real y: -1
+                    property string sizeMode: "1x3"
+                    property string style: "glass"
+                    property string backgroundMode: "art"
+                }
+
+                property JsonObject customImage: JsonObject {
+                    property bool enabled: false
+                    property var images: []
+                }
+
+                property JsonObject sticker: JsonObject {
+                    property bool enabled: false
+                    property real x: -1
+                    property real y: -1
+                    property string path: ""
+                    property int size: 200
+                    property int outlineWidth: 8
+                }
+
+                property JsonObject imageConverter: JsonObject {
+                    property bool enabled: false
+                    property real x: -1
+                    property real y: -1
+                    property string style: "glass"
                 }
             }
 

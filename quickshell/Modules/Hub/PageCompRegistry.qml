@@ -52,6 +52,11 @@ Singleton {
                 Component {
                     WallpaperSettings {}
                 }
+
+                // id: 6
+                Component {
+                    CustomImagesPage {}
+                }
             }
         },
         // 1 — Status Bar

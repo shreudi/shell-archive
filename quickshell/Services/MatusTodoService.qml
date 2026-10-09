@@ -48,6 +48,18 @@ Item {
         save();
     }
 
+    function editTask(id, text) {
+        const trimmed = text.trim();
+        if (trimmed === "")
+            return;
+        root.tasks = root.tasks.map(t => t.id === id ? {
+                id: t.id,
+                text: trimmed,
+                done: t.done
+            } : t);
+        save();
+    }
+
     function removeTask(id) {
         root.tasks = root.tasks.filter(t => t.id !== id);
         save();

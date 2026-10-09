@@ -4,8 +4,8 @@ import QtQuick
 import Quickshell
 import qs.Core
 import qs.Services
-import qs.Modules.Hub
 import qs.Modules.Bar
+import qs.Modules.Hub
 import qs.Modules.Bar.Modal
 import qs.Modules.Bar.Popout.ActiveWindow
 import qs.Modules.Bar.Popout.ControlCenter

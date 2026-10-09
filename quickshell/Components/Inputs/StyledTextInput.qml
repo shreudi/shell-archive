@@ -236,11 +236,14 @@ Item {
         }
     }
 
-    // Floating label: rests as the placeholder, shrinks onto the top border gap when floated
+    // Floating label: rests as the placeholder, shrinks onto the top border gap when floated.
+    // Resting alignment follows the input alignment so centered inputs read centered;
+    // floated always docks left into the border gap.
     MatusText {
         id: label
 
-        anchors.left: parent.left
+        anchors.left: root.horizontalAlignment === Text.AlignHCenter && !root.labelFloated ? undefined : parent.left
+        anchors.horizontalCenter: root.horizontalAlignment === Text.AlignHCenter && !root.labelFloated ? parent.horizontalCenter : undefined
         anchors.top: root.alignTop ? parent.top : undefined
         anchors.topMargin: root.alignTop ? root.horizontalPadding : 0
         anchors.verticalCenter: root.alignTop ? undefined : parent.verticalCenter
@@ -263,6 +266,8 @@ Item {
 
                 AnchorChanges {
                     target: label
+                    anchors.left: parent.left
+                    anchors.horizontalCenter: undefined
                     anchors.top: undefined
                     anchors.verticalCenter: parent.top
                 }
