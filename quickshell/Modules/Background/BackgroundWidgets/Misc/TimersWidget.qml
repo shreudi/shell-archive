@@ -68,14 +68,12 @@ Item {
     height: implicitHeight
 
     // Retain high-precision rendering in stopwatch and countdown services while widget is alive
-    Component.onCompleted: {
-        MatusStopwatchService.retain();
-        MatusTimerService.retain();
+    MatusServiceRef {
+        service: MatusStopwatchService
     }
 
-    Component.onDestruction: {
-        MatusStopwatchService.release();
-        MatusTimerService.release();
+    MatusServiceRef {
+        service: MatusTimerService
     }
 
     Behavior on widgetWidth {

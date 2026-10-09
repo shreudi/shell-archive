@@ -110,8 +110,8 @@ Item {
 
     // --- Layout & Geometry ---
 
-    implicitWidth: 276
-    implicitHeight: 252
+    implicitWidth: Math.round(276 * Theming.paddingMultiplier)
+    implicitHeight: Math.round(252 * Theming.paddingMultiplier)
     width: implicitWidth
     height: implicitHeight
 
@@ -177,7 +177,7 @@ Item {
         id: contentItem
 
         anchors.fill: parent
-        radius: 30
+        radius: Math.round(30 * Theming.radiusMultiplier)
         color: Theming.primaryContainer
 
         ColumnLayout {
@@ -186,8 +186,8 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: 16
-            spacing: 12
+            anchors.margins: Math.round(16 * Theming.paddingMultiplier)
+            spacing: Math.round(12 * Theming.spacingMultiplier)
 
             MatusText {
                 Layout.fillWidth: true
@@ -202,8 +202,8 @@ Item {
                 id: dropZone
 
                 Layout.fillWidth: true
-                implicitHeight: 144
-                radius: 20
+                implicitHeight: Math.round(144 * Theming.paddingMultiplier)
+                radius: Math.round(20 * Theming.radiusMultiplier)
                 color: {
                     switch (root.dropStatus) {
                     case "hover":
@@ -248,19 +248,19 @@ Item {
 
                 MaterialLoadingIndicator {
                     anchors.centerIn: parent
-                    anchors.verticalCenterOffset: -14
+                    anchors.verticalCenterOffset: -Math.round(14 * Theming.paddingMultiplier)
                     visible: root.dropStatus === "converting"
                     loading: root.dropStatus === "converting"
                     containerColor: Theming.primary
                     shapeColor: Theming.primaryOn
-                    implicitSize: 48
+                    implicitSize: Math.round(48 * Theming.paddingMultiplier)
                 }
 
                 MatusIcon {
                     anchors.centerIn: parent
-                    anchors.verticalCenterOffset: -14
+                    anchors.verticalCenterOffset: -Math.round(14 * Theming.paddingMultiplier)
                     visible: root.dropStatus !== "converting"
-                    font.pixelSize: 32
+                    font.pixelSize: Math.round(32 * Theming.fontMultiplier)
                     fill: root.dropStatus === "done" ? 1 : 0
                     color: {
                         switch (root.dropStatus) {
@@ -290,10 +290,10 @@ Item {
 
                 MatusText {
                     anchors.centerIn: parent
-                    anchors.verticalCenterOffset: 22
+                    anchors.verticalCenterOffset: Math.round(22 * Theming.paddingMultiplier)
                     horizontalAlignment: Text.AlignHCenter
                     size: Theming.fontSizeSmall
-                    width: parent.width - 24
+                    width: parent.width - Math.round(24 * Theming.paddingMultiplier)
                     wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                     color: {
                         switch (root.dropStatus) {
@@ -357,10 +357,10 @@ Item {
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 8
+                spacing: Math.round(8 * Theming.spacingMultiplier)
 
                 MatusText {
-                    Layout.leftMargin: 3
+                    Layout.leftMargin: Math.round(3 * Theming.paddingMultiplier)
                     text: "Convert to:"
                     size: Theming.fontSizeSmall
                     color: Theming.primaryContainerOn

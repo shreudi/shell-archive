@@ -74,6 +74,15 @@ Item {
         }
 
         MaterialShape {
+            id: shapeMask
+
+            width: imageShape.width
+            height: imageShape.height
+            shapeString: root.shapeName
+            visible: false
+        }
+
+        MaterialShape {
             id: imageShape
 
             anchors.fill: parent
@@ -84,11 +93,7 @@ Item {
             layer.enabled: true
 
             layer.effect: OpacityMask {
-                maskSource: MaterialShape {
-                    width: imageShape.width
-                    height: imageShape.height
-                    shapeString: root.shapeName
-                }
+                maskSource: shapeMask
             }
 
             Image {

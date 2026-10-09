@@ -266,6 +266,8 @@ Item {
 
                 AnchorChanges {
                     target: label
+                    anchors.left: parent.left
+                    anchors.horizontalCenter: undefined
                     anchors.top: undefined
                     anchors.verticalCenter: parent.top
                 }

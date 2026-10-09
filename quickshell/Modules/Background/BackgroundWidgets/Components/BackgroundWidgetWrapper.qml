@@ -241,7 +241,8 @@ Item {
                 const dx = global.x - startGlobalX;
                 const dy = global.y - startGlobalY;
                 const delta = root.resizeMode === "diagonal" ? Math.max(dx, dy) : dx;
-                root.widthResized(Math.max(60, startWidth + delta));
+                const maxW = root.canvas ? (root.canvas.width - root.x) : 9999;
+                root.widthResized(Math.min(maxW, Math.max(60, startWidth + delta)));
             }
             onReleased: {
                 root.resizeFinished(root.width);
