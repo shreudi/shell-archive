@@ -360,7 +360,7 @@ Item {
                         MatusText {
                             Layout.alignment: Qt.AlignHCenter
                             text: String(root.today.getFullYear())
-                            size: Theming.fontSizeTiny
+                            size: Theming.fontSizeSmaller
                             weight: MatusText.Weight.Medium
                             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                         }
@@ -430,7 +430,7 @@ Item {
 
                         anchors.centerIn: parent
                         text: "Week " + root.currentWeekNumber
-                        size: Theming.fontSizeTiny
+                        size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.DemiBold
                         color: Theming.primary
                     }
@@ -710,7 +710,7 @@ Item {
 
                         anchors.centerIn: parent
                         text: root.today.getFullYear() + " • W" + root.currentWeekNumber
-                        size: Theming.fontSizeTiny
+                        size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.Medium
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                     }
@@ -928,7 +928,7 @@ Item {
                         MatusText {
                             Layout.alignment: Qt.AlignHCenter
                             text: String(root.today.getFullYear())
-                            size: Theming.fontSizeTiny
+                            size: Theming.fontSizeSmaller
                             weight: MatusText.Weight.Regular
                             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                         }
@@ -998,7 +998,7 @@ Item {
 
                         anchors.centerIn: parent
                         text: "Week " + root.currentWeekNumber
-                        size: Theming.fontSizeTiny
+                        size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.Medium
                         color: Theming.primaryContainerOn
                     }
@@ -1274,7 +1274,7 @@ Item {
 
                         anchors.centerIn: parent
                         text: root.today.getFullYear() + " • W" + root.currentWeekNumber
-                        size: Theming.fontSizeTiny
+                        size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.Regular
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                     }
@@ -1499,7 +1499,7 @@ Item {
                         MatusText {
                             Layout.alignment: Qt.AlignHCenter
                             text: String(root.today.getFullYear())
-                            size: Theming.fontSizeTiny
+                            size: Theming.fontSizeSmaller
                             weight: MatusText.Weight.Medium
                             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                         }
@@ -1569,7 +1569,7 @@ Item {
 
                         anchors.centerIn: parent
                         text: "Week " + root.currentWeekNumber
-                        size: Theming.fontSizeTiny
+                        size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.DemiBold
                         color: Theming.primary
                     }
@@ -1849,7 +1849,7 @@ Item {
 
                         anchors.centerIn: parent
                         text: root.today.getFullYear() + " • W" + root.currentWeekNumber
-                        size: Theming.fontSizeTiny
+                        size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.Medium
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                     }
@@ -2044,7 +2044,7 @@ Item {
 
             MatusText {
                 text: "Today"
-                size: Theming.fontSizeTiny
+                size: Theming.fontSizeSmaller
                 weight: MatusText.Weight.Bold
                 color: Theming.primaryOn
             }
@@ -2173,7 +2173,7 @@ Item {
 
             MatusText {
                 text: "Today"
-                size: Theming.fontSizeTiny
+                size: Theming.fontSizeSmaller
                 weight: MatusText.Weight.Medium
                 color: Theming.primaryContainerOn
             }
@@ -2302,7 +2302,7 @@ Item {
 
             MatusText {
                 text: "Today"
-                size: Theming.fontSizeTiny
+                size: Theming.fontSizeSmaller
                 weight: MatusText.Weight.Bold
                 color: Theming.primaryOn
             }

@@ -759,7 +759,7 @@ Item {
         MatusText {
             anchors.centerIn: parent
             text: "+" + chip.minutes + "m"
-            size: Theming.fontSizeTiny - 1
+            size: Theming.fontSizeSmallest
             weight: root.isMaterial ? MatusText.Weight.Regular : MatusText.Weight.Medium
             color: Theming.surfaceOn
         }

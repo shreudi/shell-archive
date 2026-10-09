@@ -17,6 +17,7 @@ Item {
     // entry on every palette swap — recolors and wallpaper previews alike
     // (see updateAutoTheme).
     property string currentTheme: "dark"
+    readonly property bool isDark: currentTheme === "dark"
 
     // The mode matugen actually runs with: session override if active, else
     // the persisted colorScheme preference.
@@ -158,6 +159,7 @@ Item {
     readonly property int fontSizeSmallest: Math.round(10 * fontMultiplier)
     readonly property int fontSizeSmaller: Math.round(12 * fontMultiplier)
     readonly property int fontSizeSmallie: Math.round(13 * fontMultiplier)
+    readonly property int fontSizeMedium: Math.round(14 * fontMultiplier)
     readonly property int fontSizeSmall: Math.round(15 * fontMultiplier)
     readonly property int fontSizeNormal: Math.round(16 * fontMultiplier)
     readonly property int fontSizeLarge: Math.round(17 * fontMultiplier)

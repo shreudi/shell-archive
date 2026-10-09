@@ -247,7 +247,7 @@ Item {
 
                             anchors.centerIn: parent
                             text: root.wx.feelsLike
-                            size: Theming.fontSizeTiny
+                            size: Theming.fontSizeSmaller
                             weight: MatusText.Weight.DemiBold
                             color: Theming.withAlpha(Theming.surfaceOn, 0.85)
                         }
@@ -270,7 +270,7 @@ Item {
                 MatusText {
                     Layout.fillWidth: true
                     text: root.wx.description || root.wx.location
-                    size: Theming.fontSizeTiny
+                    size: Theming.fontSizeSmaller
                     weight: MatusText.Weight.Medium
                     opacity: 0.70
                     elide: Text.ElideRight
@@ -495,7 +495,7 @@ Item {
 
                             MatusText {
                                 text: root.wx.sunrise
-                                size: Theming.fontSizeTiny
+                                size: Theming.fontSizeSmaller
                                 weight: MatusText.Weight.Medium
                                 color: Theming.withAlpha(Theming.surfaceOn, 0.85)
                             }
@@ -512,7 +512,7 @@ Item {
 
                             MatusText {
                                 text: root.wx.sunset
-                                size: Theming.fontSizeTiny
+                                size: Theming.fontSizeSmaller
                                 weight: MatusText.Weight.Medium
                                 color: Theming.withAlpha(Theming.surfaceOn, 0.85)
                             }
@@ -782,7 +782,7 @@ Item {
 
                             anchors.centerIn: parent
                             text: root.wx.feelsLike
-                            size: Theming.fontSizeTiny
+                            size: Theming.fontSizeSmaller
                             weight: MatusText.Weight.Medium
                             color: Theming.surfaceOn
                         }
@@ -805,7 +805,7 @@ Item {
                 MatusText {
                     Layout.fillWidth: true
                     text: root.wx.description || root.wx.location
-                    size: Theming.fontSizeTiny
+                    size: Theming.fontSizeSmaller
                     weight: MatusText.Weight.Medium
                     opacity: 0.75
                     elide: Text.ElideRight
@@ -1032,7 +1032,7 @@ Item {
 
                             MatusText {
                                 text: root.wx.sunrise
-                                size: Theming.fontSizeTiny
+                                size: Theming.fontSizeSmaller
                                 weight: MatusText.Weight.Medium
                                 color: Theming.withAlpha(Theming.surfaceOn, 0.85)
                             }
@@ -1049,7 +1049,7 @@ Item {
 
                             MatusText {
                                 text: root.wx.sunset
-                                size: Theming.fontSizeTiny
+                                size: Theming.fontSizeSmaller
                                 weight: MatusText.Weight.Medium
                                 color: Theming.withAlpha(Theming.surfaceOn, 0.85)
                             }
@@ -1223,7 +1223,7 @@ Item {
 
             MatusText {
                 text: bChip.value
-                size: Theming.fontSizeTiny
+                size: Theming.fontSizeSmaller
                 weight: MatusText.Weight.Medium
                 color: Theming.surfaceOn
             }
@@ -1269,7 +1269,7 @@ Item {
                 Layout.alignment: Qt.AlignHCenter
                 text: bTile.label
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                size: Theming.fontSizeTiny
+                size: Theming.fontSizeSmaller
                 weight: MatusText.Weight.Medium
             }
         }
@@ -1303,7 +1303,7 @@ Item {
 
             MatusText {
                 text: gChip.value
-                size: Theming.fontSizeTiny
+                size: Theming.fontSizeSmaller
                 weight: MatusText.Weight.DemiBold
                 color: Theming.withAlpha(Theming.surfaceOn, 0.85)
             }
@@ -1348,7 +1348,7 @@ Item {
                 text: gTile.label
                 opacity: 0.60
                 color: Theming.surfaceOn
-                size: Theming.fontSizeTiny
+                size: Theming.fontSizeSmaller
             }
         }
     }

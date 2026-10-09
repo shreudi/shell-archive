@@ -503,7 +503,7 @@ Item {
 
                     MatusText {
                         text: root.formatTime(root.trackPos)
-                        size: Theming.fontSizeTiny
+                        size: Theming.fontSizeSmaller
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                     }
 
@@ -513,7 +513,7 @@ Item {
 
                     MatusText {
                         text: root.formatTime(root.trackLen)
-                        size: Theming.fontSizeTiny
+                        size: Theming.fontSizeSmaller
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                     }
                 }
@@ -634,7 +634,7 @@ Item {
 
                             MatusText {
                                 text: root.formatTime(root.trackPos)
-                                size: Theming.fontSizeTiny
+                                size: Theming.fontSizeSmaller
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                             }
 
@@ -647,7 +647,7 @@ Item {
 
                             MatusText {
                                 text: root.formatTime(root.trackLen)
-                                size: Theming.fontSizeTiny
+                                size: Theming.fontSizeSmaller
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                             }
                         }
@@ -970,7 +970,7 @@ Item {
 
                             MatusText {
                                 text: root.formatTime(root.trackPos)
-                                size: Theming.fontSizeTiny
+                                size: Theming.fontSizeSmaller
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                             }
 
@@ -980,7 +980,7 @@ Item {
 
                             MatusText {
                                 text: root.formatTime(root.trackLen)
-                                size: Theming.fontSizeTiny
+                                size: Theming.fontSizeSmaller
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                             }
                         }
@@ -1266,7 +1266,7 @@ Item {
 
                     MatusText {
                         text: root.formatTime(root.trackPos)
-                        size: Theming.fontSizeTiny
+                        size: Theming.fontSizeSmaller
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                     }
 
@@ -1276,7 +1276,7 @@ Item {
 
                     MatusText {
                         text: root.formatTime(root.trackLen)
-                        size: Theming.fontSizeTiny
+                        size: Theming.fontSizeSmaller
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                     }
                 }
@@ -1398,7 +1398,7 @@ Item {
 
                             MatusText {
                                 text: root.formatTime(root.trackPos)
-                                size: Theming.fontSizeTiny
+                                size: Theming.fontSizeSmaller
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                             }
 
@@ -1411,7 +1411,7 @@ Item {
 
                             MatusText {
                                 text: root.formatTime(root.trackLen)
-                                size: Theming.fontSizeTiny
+                                size: Theming.fontSizeSmaller
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                             }
                         }
@@ -1720,7 +1720,7 @@ Item {
 
                             MatusText {
                                 text: root.formatTime(root.trackPos)
-                                size: Theming.fontSizeTiny
+                                size: Theming.fontSizeSmaller
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                             }
 
@@ -1730,7 +1730,7 @@ Item {
 
                             MatusText {
                                 text: root.formatTime(root.trackLen)
-                                size: Theming.fontSizeTiny
+                                size: Theming.fontSizeSmaller
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                             }
                         }
@@ -2024,7 +2024,7 @@ Item {
 
                     MatusText {
                         text: root.formatTime(root.trackPos)
-                        size: Theming.fontSizeTiny
+                        size: Theming.fontSizeSmaller
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                     }
 
@@ -2034,7 +2034,7 @@ Item {
 
                     MatusText {
                         text: root.formatTime(root.trackLen)
-                        size: Theming.fontSizeTiny
+                        size: Theming.fontSizeSmaller
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                     }
                 }
@@ -2157,7 +2157,7 @@ Item {
 
                             MatusText {
                                 text: root.formatTime(root.trackPos)
-                                size: Theming.fontSizeTiny
+                                size: Theming.fontSizeSmaller
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                             }
 
@@ -2170,7 +2170,7 @@ Item {
 
                             MatusText {
                                 text: root.formatTime(root.trackLen)
-                                size: Theming.fontSizeTiny
+                                size: Theming.fontSizeSmaller
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                             }
                         }
@@ -2497,7 +2497,7 @@ Item {
 
                             MatusText {
                                 text: root.formatTime(root.trackPos)
-                                size: Theming.fontSizeTiny
+                                size: Theming.fontSizeSmaller
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                             }
 
@@ -2507,7 +2507,7 @@ Item {
 
                             MatusText {
                                 text: root.formatTime(root.trackLen)
-                                size: Theming.fontSizeTiny
+                                size: Theming.fontSizeSmaller
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                             }
                         }

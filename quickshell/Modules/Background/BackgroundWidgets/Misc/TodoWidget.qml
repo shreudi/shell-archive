@@ -401,7 +401,7 @@ Item {
                     MatusText {
                         Layout.alignment: Qt.AlignHCenter
                         text: root.totalCount === 0 ? "All caught up! ✨" : (root.doneCount + " of " + root.totalCount + " done")
-                        size: Theming.fontSizeTiny
+                        size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.Regular
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                     }
@@ -491,7 +491,7 @@ Item {
                         MatusText {
                             Layout.alignment: Qt.AlignHCenter
                             text: root.totalCount === 0 ? "All caught up! ✨" : (root.doneCount + " of " + root.totalCount + " done")
-                            size: Theming.fontSizeTiny
+                            size: Theming.fontSizeSmaller
                             weight: MatusText.Weight.Regular
                             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                         }
@@ -546,7 +546,7 @@ Item {
                     MatusText {
                         Layout.fillWidth: true
                         text: "Tasks"
-                        size: Theming.fontSizeTiny
+                        size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.DemiBold
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                     }
@@ -579,7 +579,7 @@ Item {
 
                         MatusText {
                             text: root.pendingCount + " Pending"
-                            size: Theming.fontSizeTiny
+                            size: Theming.fontSizeSmaller
                             weight: MatusText.Weight.Medium
                             color: Theming.surfaceOn
                         }
@@ -607,7 +607,7 @@ Item {
 
                         MatusText {
                             text: root.doneCount + " Done"
-                            size: Theming.fontSizeTiny
+                            size: Theming.fontSizeSmaller
                             weight: MatusText.Weight.Medium
                             color: root.doneCount > 0 ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, 0.60)
                         }
@@ -851,7 +851,7 @@ Item {
                             MatusText {
                                 Layout.fillWidth: true
                                 text: root.totalCount === 0 ? "All caught up! ✨" : (root.doneCount + " of " + root.totalCount + " done")
-                                size: Theming.fontSizeTiny
+                                size: Theming.fontSizeSmaller
                                 weight: MatusText.Weight.Regular
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                                 elide: Text.ElideRight
@@ -1090,7 +1090,7 @@ Item {
                     MatusText {
                         Layout.alignment: Qt.AlignHCenter
                         text: root.totalCount === 0 ? "All caught up! ✨" : (root.doneCount + " of " + root.totalCount + " done")
-                        size: Theming.fontSizeTiny
+                        size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.Regular
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                     }
@@ -1180,7 +1180,7 @@ Item {
                         MatusText {
                             Layout.alignment: Qt.AlignHCenter
                             text: root.totalCount === 0 ? "All caught up! ✨" : (root.doneCount + " of " + root.totalCount + " done")
-                            size: Theming.fontSizeTiny
+                            size: Theming.fontSizeSmaller
                             weight: MatusText.Weight.Regular
                             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                         }
@@ -1235,7 +1235,7 @@ Item {
                     MatusText {
                         Layout.fillWidth: true
                         text: "Tasks"
-                        size: Theming.fontSizeTiny
+                        size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.Medium
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                     }
@@ -1266,7 +1266,7 @@ Item {
 
                         MatusText {
                             text: root.pendingCount + " Pending"
-                            size: Theming.fontSizeTiny
+                            size: Theming.fontSizeSmaller
                             weight: MatusText.Weight.Medium
                             color: Theming.surfaceOn
                         }
@@ -1292,7 +1292,7 @@ Item {
 
                         MatusText {
                             text: root.doneCount + " Done"
-                            size: Theming.fontSizeTiny
+                            size: Theming.fontSizeSmaller
                             weight: MatusText.Weight.Medium
                             color: root.doneCount > 0 ? Theming.primaryContainerOn : Theming.surfaceOn
                         }
@@ -1534,7 +1534,7 @@ Item {
                             MatusText {
                                 Layout.fillWidth: true
                                 text: root.totalCount === 0 ? "All caught up! ✨" : (root.doneCount + " of " + root.totalCount + " done")
-                                size: Theming.fontSizeTiny
+                                size: Theming.fontSizeSmaller
                                 weight: MatusText.Weight.Regular
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                                 elide: Text.ElideRight
@@ -1773,7 +1773,7 @@ Item {
                     MatusText {
                         Layout.alignment: Qt.AlignHCenter
                         text: root.totalCount === 0 ? "All caught up! ✨" : (root.doneCount + " of " + root.totalCount + " done")
-                        size: Theming.fontSizeTiny
+                        size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.Regular
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                     }
@@ -1863,7 +1863,7 @@ Item {
                         MatusText {
                             Layout.alignment: Qt.AlignHCenter
                             text: root.totalCount === 0 ? "All caught up! ✨" : (root.doneCount + " of " + root.totalCount + " done")
-                            size: Theming.fontSizeTiny
+                            size: Theming.fontSizeSmaller
                             weight: MatusText.Weight.Regular
                             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                         }
@@ -1918,7 +1918,7 @@ Item {
                     MatusText {
                         Layout.fillWidth: true
                         text: "Tasks"
-                        size: Theming.fontSizeTiny
+                        size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.DemiBold
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                     }
@@ -1951,7 +1951,7 @@ Item {
 
                         MatusText {
                             text: root.pendingCount + " Pending"
-                            size: Theming.fontSizeTiny
+                            size: Theming.fontSizeSmaller
                             weight: MatusText.Weight.Medium
                             color: Theming.surfaceOn
                         }
@@ -1979,7 +1979,7 @@ Item {
 
                         MatusText {
                             text: root.doneCount + " Done"
-                            size: Theming.fontSizeTiny
+                            size: Theming.fontSizeSmaller
                             weight: MatusText.Weight.Medium
                             color: root.doneCount > 0 ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.60)
                         }
@@ -2223,7 +2223,7 @@ Item {
                             MatusText {
                                 Layout.fillWidth: true
                                 text: root.totalCount === 0 ? "All caught up! ✨" : (root.doneCount + " of " + root.totalCount + " done")
-                                size: Theming.fontSizeTiny
+                                size: Theming.fontSizeSmaller
                                 weight: MatusText.Weight.Regular
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                                 elide: Text.ElideRight
@@ -2514,7 +2514,7 @@ Item {
 
             anchors.centerIn: parent
             text: glassChip.label
-            size: Theming.fontSizeTiny
+            size: Theming.fontSizeSmaller
             weight: glassChip.active ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
             color: glassChip.active ? Theming.primaryOn : Theming.surfaceOn
         }
@@ -3170,7 +3170,7 @@ Item {
 
             anchors.centerIn: parent
             text: matChip.label
-            size: Theming.fontSizeTiny
+            size: Theming.fontSizeSmaller
             weight: matChip.active ? MatusText.Weight.Medium : MatusText.Weight.Regular
             color: matChip.active ? Theming.primaryContainerOn : Theming.surfaceOn
         }
@@ -3826,7 +3826,7 @@ Item {
 
             anchors.centerIn: parent
             text: blurChip.label
-            size: Theming.fontSizeTiny
+            size: Theming.fontSizeSmaller
             weight: blurChip.active ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
             color: blurChip.active ? Theming.primaryOn : Theming.surfaceOn
         }

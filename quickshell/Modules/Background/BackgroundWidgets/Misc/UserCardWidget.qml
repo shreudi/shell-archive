@@ -381,7 +381,7 @@ Item {
 
                         MatusText {
                             text: root.greetingText
-                            size: Theming.fontSizeTiny
+                            size: Theming.fontSizeSmaller
                             weight: MatusText.Weight.DemiBold
                             color: Theming.primary
                         }
@@ -437,7 +437,7 @@ Item {
 
                                 MatusText {
                                     text: "Up " + root.compactUptime
-                                    size: Theming.fontSizeTiny
+                                    size: Theming.fontSizeSmaller
                                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                                 }
                             }
@@ -644,7 +644,7 @@ Item {
 
                                 anchors.centerIn: parent
                                 text: "@" + root.hostname
-                                size: Theming.fontSizeTiny
+                                size: Theming.fontSizeSmaller
                                 weight: MatusText.Weight.DemiBold
                                 color: Theming.primary
                             }
@@ -682,7 +682,7 @@ Item {
                         MatusText {
                             Layout.fillWidth: true
                             text: root.quip.text
-                            size: Theming.fontSizeTiny
+                            size: Theming.fontSizeSmaller
                             color: Theming.surfaceOn
                             elide: Text.ElideRight
                         }
@@ -909,7 +909,7 @@ Item {
 
                                     anchors.centerIn: parent
                                     text: "@" + root.hostname
-                                    size: Theming.fontSizeTiny
+                                    size: Theming.fontSizeSmaller
                                     weight: MatusText.Weight.DemiBold
                                     color: Theming.primary
                                 }
@@ -946,7 +946,7 @@ Item {
 
                             MatusText {
                                 text: root.quip.text
-                                size: Theming.fontSizeTiny
+                                size: Theming.fontSizeSmaller
                                 color: Theming.surfaceOn
                             }
                         }
@@ -1132,7 +1132,7 @@ Item {
 
                     MatusText {
                         text: root.greetingText
-                        size: Theming.fontSizeTiny
+                        size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.Medium
                         color: Theming.primary
                     }
@@ -1189,7 +1189,7 @@ Item {
 
                             MatusText {
                                 text: "Up " + root.compactUptime
-                                size: Theming.fontSizeTiny
+                                size: Theming.fontSizeSmaller
                                 weight: MatusText.Weight.Regular
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                             }
@@ -1317,7 +1317,7 @@ Item {
 
                             anchors.centerIn: parent
                             text: "@" + root.hostname
-                            size: Theming.fontSizeTiny
+                            size: Theming.fontSizeSmaller
                             weight: MatusText.Weight.Medium
                             color: Theming.primary
                         }
@@ -1356,7 +1356,7 @@ Item {
                     MatusText {
                         Layout.fillWidth: true
                         text: root.quip.text
-                        size: Theming.fontSizeTiny
+                        size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.Regular
                         color: Theming.surfaceOn
                         elide: Text.ElideRight
@@ -1504,7 +1504,7 @@ Item {
 
                                 anchors.centerIn: parent
                                 text: "@" + root.hostname
-                                size: Theming.fontSizeTiny
+                                size: Theming.fontSizeSmaller
                                 weight: MatusText.Weight.Medium
                                 color: Theming.primary
                             }
@@ -1542,7 +1542,7 @@ Item {
 
                         MatusText {
                             text: root.quip.text
-                            size: Theming.fontSizeTiny
+                            size: Theming.fontSizeSmaller
                             weight: MatusText.Weight.Regular
                             color: Theming.surfaceOn
                         }
@@ -1731,7 +1731,7 @@ Item {
 
                     MatusText {
                         text: root.greetingText
-                        size: Theming.fontSizeTiny
+                        size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.Medium
                         color: Theming.primary
                     }
@@ -1790,7 +1790,7 @@ Item {
 
                             MatusText {
                                 text: "Up " + root.compactUptime
-                                size: Theming.fontSizeTiny
+                                size: Theming.fontSizeSmaller
                                 weight: MatusText.Weight.Medium
                                 color: Theming.surfaceOn
                                 elide: Text.ElideRight
@@ -1923,7 +1923,7 @@ Item {
 
                             anchors.centerIn: parent
                             text: "@" + root.hostname
-                            size: Theming.fontSizeTiny
+                            size: Theming.fontSizeSmaller
                             weight: MatusText.Weight.Medium
                             color: Theming.primary
                         }
@@ -1964,7 +1964,7 @@ Item {
                     MatusText {
                         Layout.fillWidth: true
                         text: root.quip.text
-                        size: Theming.fontSizeTiny
+                        size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.Regular
                         color: Theming.surfaceOn
                         elide: Text.ElideRight
@@ -2134,7 +2134,7 @@ Item {
 
                                 anchors.centerIn: parent
                                 text: "@" + root.hostname
-                                size: Theming.fontSizeTiny
+                                size: Theming.fontSizeSmaller
                                 weight: MatusText.Weight.Medium
                                 color: Theming.primary
                             }
@@ -2174,7 +2174,7 @@ Item {
 
                         MatusText {
                             text: root.quip.text
-                            size: Theming.fontSizeTiny
+                            size: Theming.fontSizeSmaller
                             weight: MatusText.Weight.Regular
                             color: Theming.surfaceOn
                         }
@@ -2390,7 +2390,7 @@ Item {
         MatusText {
             Layout.alignment: Qt.AlignHCenter
             text: statCol.statLabel
-            size: Theming.fontSizeTiny
+            size: Theming.fontSizeSmaller
             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
         }
     }

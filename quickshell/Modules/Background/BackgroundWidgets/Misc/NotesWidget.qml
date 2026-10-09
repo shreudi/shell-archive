@@ -449,7 +449,7 @@ Item {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             text: root.heroNote && root.heroNote.body !== "" ? root.heroNote.body : "Tap to edit note..."
-                            size: Theming.fontSizeTiny
+                            size: Theming.fontSizeSmaller
                             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                             elide: Text.ElideRight
                             wrapMode: Text.Wrap
@@ -461,7 +461,7 @@ Item {
                             visible: root.heroNote === null
                             Layout.fillWidth: true
                             text: "Tap + to write a quick note"
-                            size: Theming.fontSizeTiny
+                            size: Theming.fontSizeSmaller
                             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                             wrapMode: Text.Wrap
                         }
@@ -519,7 +519,7 @@ Item {
 
                 MatusText {
                     text: MatusNotesService.notes.length + (MatusNotesService.notes.length === 1 ? " note" : " notes")
-                    size: Theming.fontSizeTiny
+                    size: Theming.fontSizeSmaller
                     weight: MatusText.Weight.Regular
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                 }
@@ -581,7 +581,7 @@ Item {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         text: root.heroNote ? (root.heroNote.body || "No additional text") : "Click + on the left to write a new note."
-                        size: Theming.fontSizeTiny
+                        size: Theming.fontSizeSmaller
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                         elide: Text.ElideRight
                         wrapMode: Text.Wrap
@@ -1089,7 +1089,7 @@ Item {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         text: root.heroNote ? (root.heroNote.body || "Empty content...") : "Tap + on the right to start creating notes and ideas."
-                        size: Theming.fontSizeTiny
+                        size: Theming.fontSizeSmaller
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                         elide: Text.ElideRight
                         wrapMode: Text.Wrap
@@ -1225,7 +1225,7 @@ Item {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             text: root.heroNote && root.heroNote.body !== "" ? root.heroNote.body : "Tap to edit note..."
-                            size: Theming.fontSizeTiny
+                            size: Theming.fontSizeSmaller
                             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                             elide: Text.ElideRight
                             wrapMode: Text.Wrap
@@ -1237,7 +1237,7 @@ Item {
                             visible: root.heroNote === null
                             Layout.fillWidth: true
                             text: "Tap + to write a quick note"
-                            size: Theming.fontSizeTiny
+                            size: Theming.fontSizeSmaller
                             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                             wrapMode: Text.Wrap
                         }
@@ -1292,7 +1292,7 @@ Item {
 
                 MatusText {
                     text: MatusNotesService.notes.length + (MatusNotesService.notes.length === 1 ? " note" : " notes")
-                    size: Theming.fontSizeTiny
+                    size: Theming.fontSizeSmaller
                     weight: MatusText.Weight.Regular
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                 }
@@ -1351,7 +1351,7 @@ Item {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         text: root.heroNote ? (root.heroNote.body || "No additional text") : "Click + on the left to write a new note."
-                        size: Theming.fontSizeTiny
+                        size: Theming.fontSizeSmaller
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                         elide: Text.ElideRight
                         wrapMode: Text.Wrap
@@ -1461,7 +1461,7 @@ Item {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         text: root.heroNote ? (root.heroNote.body || "Empty content...") : "Tap + on the right to start creating notes and ideas."
-                        size: Theming.fontSizeTiny
+                        size: Theming.fontSizeSmaller
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                         elide: Text.ElideRight
                         wrapMode: Text.Wrap
@@ -1593,7 +1593,7 @@ Item {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             text: root.heroNote && root.heroNote.body !== "" ? root.heroNote.body : "Tap to edit note..."
-                            size: Theming.fontSizeTiny
+                            size: Theming.fontSizeSmaller
                             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                             elide: Text.ElideRight
                             wrapMode: Text.Wrap
@@ -1605,7 +1605,7 @@ Item {
                             visible: root.heroNote === null
                             Layout.fillWidth: true
                             text: "Tap + to write a quick note"
-                            size: Theming.fontSizeTiny
+                            size: Theming.fontSizeSmaller
                             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                             wrapMode: Text.Wrap
                         }
@@ -1660,7 +1660,7 @@ Item {
 
                 MatusText {
                     text: MatusNotesService.notes.length + (MatusNotesService.notes.length === 1 ? " note" : " notes")
-                    size: Theming.fontSizeTiny
+                    size: Theming.fontSizeSmaller
                     weight: MatusText.Weight.Regular
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                 }
@@ -1719,7 +1719,7 @@ Item {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         text: root.heroNote ? (root.heroNote.body || "No additional text") : "Click + on the left to write a new note."
-                        size: Theming.fontSizeTiny
+                        size: Theming.fontSizeSmaller
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                         elide: Text.ElideRight
                         wrapMode: Text.Wrap
@@ -1829,7 +1829,7 @@ Item {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         text: root.heroNote ? (root.heroNote.body || "Empty content...") : "Tap + on the right to start creating notes and ideas."
-                        size: Theming.fontSizeTiny
+                        size: Theming.fontSizeSmaller
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                         elide: Text.ElideRight
                         wrapMode: Text.Wrap
