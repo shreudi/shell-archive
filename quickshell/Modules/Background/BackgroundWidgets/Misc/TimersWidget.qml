@@ -679,9 +679,9 @@ Item {
                     implicitHeight: Math.round(18 * Theming.paddingMultiplier)
                     implicitWidth: Math.round(18 * Theming.paddingMultiplier)
                     radius: height / 2
-                    color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.60)
+                    color: root.isBlur ? Theming.withAlpha("#ffffff", 0.16) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.60)
                     border.width: 1
-                    border.color: Theming.withAlpha(Theming.surfaceOn, 0.08)
+                    border.color: root.isBlur ? "transparent" : Theming.withAlpha(Theming.surfaceOn, 0.08)
 
                     MatusIcon {
                         anchors.centerIn: parent
@@ -752,16 +752,17 @@ Item {
         implicitHeight: Math.round(18 * Theming.paddingMultiplier)
         implicitWidth: Math.round(32 * Theming.paddingMultiplier)
         radius: height / 2
-        color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.60)
+        // Blur mode: translucent white frost instead of solid surface pill (matches other bgwidgets)
+        color: root.isBlur ? Theming.withAlpha("#ffffff", 0.16) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.60)
         border.width: 1
-        border.color: Theming.withAlpha(Theming.surfaceOn, 0.08)
+        border.color: root.isBlur ? "transparent" : Theming.withAlpha(Theming.surfaceOn, 0.08)
 
         MatusText {
             anchors.centerIn: parent
             text: "+" + chip.minutes + "m"
+            color: root.isBlur ? Theming.withAlpha(Theming.surfaceOn, 0.90) : Theming.surfaceOn
             size: Theming.fontSizeSmallest
             weight: root.isMaterial ? MatusText.Weight.Regular : MatusText.Weight.Medium
-            color: Theming.surfaceOn
         }
 
         MouseArea {
