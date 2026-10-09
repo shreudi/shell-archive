@@ -646,6 +646,7 @@ Item {
                     property bool enabled: false
                     property real x: -1
                     property real y: -1
+                    property string style: "glass"
                 }
             }
 
