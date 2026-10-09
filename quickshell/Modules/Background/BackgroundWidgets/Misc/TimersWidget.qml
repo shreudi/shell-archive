@@ -223,7 +223,7 @@ Item {
             sourceSize: Qt.size(480, 240)
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
-            cache: false
+            cache: true
             visible: false
         }
 

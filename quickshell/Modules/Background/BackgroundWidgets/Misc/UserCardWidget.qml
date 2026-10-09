@@ -295,7 +295,7 @@ Item {
                 sourceSize: Qt.size(480, 240)
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
-                cache: false
+                cache: true
                 visible: false
             }
 
@@ -480,7 +480,7 @@ Item {
                 sourceSize: Qt.size(512, 512)
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
-                cache: false
+                cache: true
                 visible: false
             }
 
@@ -550,7 +550,7 @@ Item {
                             sourceSize: Qt.size(512, 256)
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
-                            cache: false
+                            cache: true
                             visible: root.wallpaperSource !== ""
                         }
 
@@ -742,7 +742,7 @@ Item {
                 sourceSize: Qt.size(800, 480)
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
-                cache: false
+                cache: true
                 visible: false
             }
 
@@ -812,7 +812,7 @@ Item {
                             sourceSize: Qt.size(800, 320)
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
-                            cache: false
+                            cache: true
                             visible: root.wallpaperSource !== ""
                         }
 
@@ -1240,7 +1240,7 @@ Item {
                         sourceSize: Qt.size(512, 256)
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
-                        cache: false
+                        cache: true
                         visible: root.wallpaperSource !== ""
                     }
 
@@ -1424,7 +1424,7 @@ Item {
                         sourceSize: Qt.size(800, 320)
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
-                        cache: false
+                        cache: true
                         visible: root.wallpaperSource !== ""
                     }
 
@@ -1842,7 +1842,7 @@ Item {
                         sourceSize: Qt.size(512, 256)
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
-                        cache: false
+                        cache: true
                         visible: root.wallpaperSource !== ""
                     }
 
@@ -2021,7 +2021,7 @@ Item {
                         sourceSize: Qt.size(800, 320)
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
-                        cache: false
+                        cache: true
                         visible: root.wallpaperSource !== ""
                     }
 
