@@ -116,6 +116,8 @@ Item {
 
     // --- Functions ---
     function openNewNote() {
+        if (root.sizeMode === "1x1" || root.sizeMode === "1x2")
+            MatusConfig.backgroundWidgets.notes.sizeMode = "2x2";
         root.editingId = "";
         root.editingTitle = "";
         root.editingBody = "";
@@ -128,6 +130,8 @@ Item {
     function openNote(note) {
         if (!note)
             return;
+        if (root.sizeMode === "1x1" || root.sizeMode === "1x2")
+            MatusConfig.backgroundWidgets.notes.sizeMode = "2x2";
         root.editingId = note.id;
         root.editingTitle = note.title;
         root.editingBody = note.body;
@@ -870,6 +874,7 @@ Item {
                         fontAxes: Theming.fontAxesMedium
                         onTextEdited: t => root.editingTitle = t
                         onAccepted: bodyTextEdit.forceActiveFocus()
+                        Keys.onEscapePressed: root.saveAndBack()
                     }
 
                     // Body Input Area
@@ -925,6 +930,7 @@ Item {
                                 textFormat: TextEdit.PlainText
                                 onCursorRectangleChanged: bodyScroll.ensureCursorVisible()
                                 onTextChanged: root.editingBody = text
+                                Keys.onEscapePressed: root.saveAndBack()
                                 cursorDelegate: Rectangle {
                                     visible: bodyTextEdit.cursorVisible
                                     color: Theming.primary

@@ -54,7 +54,7 @@ Column {
         onClicked: {
             var hubState = QsWindow.window ? QsWindow.window.hubState : null;
             if (hubState)
-                hubState.openSubPage(5);
+                hubState.openSubPage(6);
         }
     }
 

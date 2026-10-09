@@ -20,7 +20,7 @@ Variants {
 
     // Skip the per-screen canvas windows entirely until config loads and any
     // widget is enabled. become an idle Bottom-layer surface otherwise.
-    readonly property bool anyWidgetEnabled: MatusConfig.visualiser.enabled || MatusConfig.backgroundWidgets.clock.analog.enabled || MatusConfig.backgroundWidgets.clock.digital.enabled || MatusConfig.backgroundWidgets.atAGlance.enabled || MatusConfig.backgroundWidgets.weather.enabled
+    readonly property bool anyWidgetEnabled: MatusConfig.visualiser.enabled || MatusConfig.backgroundWidgets.clock.analog.enabled || MatusConfig.backgroundWidgets.clock.digital.enabled || MatusConfig.backgroundWidgets.atAGlance.enabled || MatusConfig.backgroundWidgets.weather.enabled || MatusConfig.backgroundWidgets.calendar.enabled || MatusConfig.backgroundWidgets.todo.enabled || MatusConfig.backgroundWidgets.notes.enabled || MatusConfig.backgroundWidgets.timers.enabled || MatusConfig.backgroundWidgets.resources.enabled || MatusConfig.backgroundWidgets.usercard.enabled || MatusConfig.backgroundWidgets.media.enabled || MatusConfig.backgroundWidgets.customImage.enabled || MatusConfig.backgroundWidgets.sticker.enabled || MatusConfig.backgroundWidgets.customText.enabled || MatusConfig.backgroundWidgets.imageConverter.enabled
 
     model: root.anyWidgetEnabled && MatusConfig.configLoaded ? Quickshell.screens : []
 
@@ -38,10 +38,8 @@ Variants {
         screen: modelData
         WlrLayershell.layer: WlrLayer.Bottom
         WlrLayershell.namespace: "matushell:bgwidgets"
-        // OnDemand only while a widget edits text (todo/notes) — end4
-        // desktopWidgetKeyboardFocus pattern; None otherwise so keys and
-        // clicks pass through to windows
-        WlrLayershell.keyboardFocus: MatusState.desktopWidgetEditing ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+        // OnDemand only while a widget edits text (todo/notes) on primary screen
+        WlrLayershell.keyboardFocus: (canvasWindow.isPrimary && MatusState.desktopWidgetEditing) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
 

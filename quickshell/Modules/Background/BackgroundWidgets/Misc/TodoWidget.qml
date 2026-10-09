@@ -3049,8 +3049,7 @@ Item {
                 clip: true
 
                 onActiveFocusChanged: {
-                    if (activeFocus)
-                        MatusState.desktopWidgetEditing = true;
+                    MatusState.desktopWidgetEditing = activeFocus;
                 }
 
                 onAccepted: {
@@ -3704,8 +3703,7 @@ Item {
                 clip: true
 
                 onActiveFocusChanged: {
-                    if (activeFocus)
-                        MatusState.desktopWidgetEditing = true;
+                    MatusState.desktopWidgetEditing = activeFocus;
                 }
 
                 onAccepted: {
@@ -4361,8 +4359,7 @@ Item {
                 clip: true
 
                 onActiveFocusChanged: {
-                    if (activeFocus)
-                        MatusState.desktopWidgetEditing = true;
+                    MatusState.desktopWidgetEditing = activeFocus;
                 }
 
                 onAccepted: {
