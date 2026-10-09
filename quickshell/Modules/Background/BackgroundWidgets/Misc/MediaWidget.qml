@@ -1800,12 +1800,16 @@ Item {
                 fallbackIconSize: Math.round(root.cardHeight * 0.35)
             }
 
-            // Bottom subtle scrim for high-contrast control visibility
+            // Bottom subtle scrim for high-contrast control visibility.
+            // Rounded bottom corners: the blur container is a plain Item (no card
+            // clip), so a square scrim would paint over the art's rounded corners
             Rectangle {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 height: Math.round(54 * Theming.paddingMultiplier)
+                bottomLeftRadius: root.cornerRadius
+                bottomRightRadius: root.cornerRadius
                 gradient: Gradient {
                     orientation: Gradient.Vertical
 
@@ -2047,8 +2051,6 @@ Item {
                 implicitHeight: Math.round(36 * Theming.paddingMultiplier)
                 radius: height / 2
                 color: Theming.withAlpha("#ffffff", 0.18)
-                border.width: 1
-                border.color: Theming.withAlpha("#ffffff", 0.35)
 
                 RowLayout {
                     id: blurHeroPillRow
@@ -2183,8 +2185,6 @@ Item {
                         implicitHeight: Math.round(42 * Theming.paddingMultiplier)
                         radius: height / 2
                         color: Theming.withAlpha("#ffffff", 0.18)
-                        border.width: 1
-                        border.color: Theming.withAlpha("#ffffff", 0.35)
 
                         RowLayout {
                             id: blurWidePillRow
@@ -2328,8 +2328,6 @@ Item {
                     implicitHeight: Math.round(36 * Theming.paddingMultiplier)
                     radius: height / 2
                     color: Theming.withAlpha("#ffffff", 0.18)
-                    border.width: 1
-                    border.color: Theming.withAlpha("#ffffff", 0.35)
 
                     RowLayout {
                         id: blurHeaderPillRow
@@ -2410,8 +2408,6 @@ Item {
                             anchors.fill: parent
                             radius: width / 2
                             color: Theming.withAlpha("#111111", 0.85)
-                            border.width: 1
-                            border.color: Theming.withAlpha("#ffffff", 0.15)
 
                             RotationAnimation on rotation {
                                 running: root.isPlaying
@@ -2419,17 +2415,6 @@ Item {
                                 to: 360
                                 loops: Animation.Infinite
                                 duration: 8000
-                            }
-
-                            // Concentric groove lines
-                            Rectangle {
-                                anchors.centerIn: parent
-                                width: parent.width * 0.75
-                                height: parent.height * 0.75
-                                radius: width / 2
-                                color: "transparent"
-                                border.width: 1
-                                border.color: Theming.withAlpha("#ffffff", 0.08)
                             }
 
                             // Center album art disc
