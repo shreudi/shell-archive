@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
-import Quickshell
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
@@ -774,8 +773,6 @@ Item {
                         implicitWidth: Layout.preferredWidth
                         radius: height / 2
                         color: Theming.withAlpha("#ffffff", 0.18)
-                        border.width: 1
-                        border.color: Theming.withAlpha("#ffffff", 0.35)
 
                         MatusText {
                             id: blurFeelsText1x1
@@ -835,8 +832,6 @@ Item {
                     Layout.fillHeight: true
                     radius: Math.round(18 * Theming.paddingMultiplier)
                     color: Theming.withAlpha("#ffffff", 0.18)
-                    border.width: 1
-                    border.color: Theming.withAlpha("#ffffff", 0.35)
 
                     ColumnLayout {
                         anchors.centerIn: parent
@@ -1206,8 +1201,6 @@ Item {
         implicitWidth: Layout.preferredWidth
         radius: height / 2
         color: Theming.withAlpha("#ffffff", 0.18)
-        border.width: 1
-        border.color: Theming.withAlpha("#ffffff", 0.35)
 
         RowLayout {
             id: blurChipRow
