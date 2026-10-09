@@ -19,7 +19,6 @@ import qs.Components.Visual
 // - 1x1: Mini Sticky Note Glance / Quick Scratchpad tile
 // - 1x2: Compact Horizontal Glance & Quick Capture strip
 // - 2x2: Full Interactive Notes Deck with rich cards, pastel tints, and inline editor
-// - 2x3: Split Hero Studio Deck with hero note showcase and collection flow
 Item {
     id: root
 
@@ -111,6 +110,18 @@ Item {
         }
         const pinned = MatusNotesService.notes.find(n => n.pinned === true);
         return pinned || MatusNotesService.notes[0];
+    }
+
+    // Active note for the 2x3 dual-pane studio editor
+    readonly property var activeStudioNote: {
+        if (MatusNotesService.notes.length === 0)
+            return null;
+        if (root.selectedNoteId !== "") {
+            const found = MatusNotesService.notes.find(n => n.id === root.selectedNoteId);
+            if (found)
+                return found;
+        }
+        return MatusNotesService.notes[0];
     }
 
     // --- Functions ---
@@ -1067,118 +1078,12 @@ Item {
     }
 
     // =========================================================================
-    // 2x3 Split Hero Studio Deck Mode (Glass)
+    // 2x3 Dual-Pane Master-Detail Studio Deck Mode (Glass)
     // =========================================================================
     Component {
         id: twoByThreeContent
 
-        RowLayout {
-            anchors.fill: parent
-            anchors.margins: Math.round(12 * Theming.paddingMultiplier)
-            spacing: Math.round(10 * Theming.spacingMultiplier)
-
-            // Left Hero Date/Note Showcase Pane
-            Rectangle {
-                Layout.preferredWidth: Math.round(154 * Theming.paddingMultiplier)
-                Layout.fillHeight: true
-                radius: Math.round(18 * Theming.radiusMultiplier)
-                color: root.heroNote && root.heroNote.color !== "" ? Theming.withAlpha(root.heroNote.color, 0.28) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.70)
-                border.width: 1
-                border.color: Theming.withAlpha(Theming.surfaceOn, 0.08)
-
-                ColumnLayout {
-                    anchors.fill: parent
-                    anchors.margins: Math.round(10 * Theming.paddingMultiplier)
-                    spacing: Math.round(4 * Theming.spacingMultiplier)
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: Math.round(4 * Theming.spacingMultiplier)
-
-                        NoteHeaderBadge {}
-
-                        MatusText {
-                            Layout.fillWidth: true
-                            text: root.heroNote ? (root.heroNote.pinned ? "Pinned Note" : "Featured") : "Studio"
-                            size: Theming.fontSizeSmallest
-                            weight: MatusText.Weight.Medium
-                            color: Theming.primary
-                        }
-
-                        MatusIcon {
-                            visible: root.heroNote && root.heroNote.pinned
-                            text: "push_pin"
-                            font.pixelSize: Math.round(14 * Theming.fontMultiplier)
-                            fill: 1
-                            color: Theming.primary
-                        }
-                    }
-
-                    MatusText {
-                        Layout.fillWidth: true
-                        text: root.heroNote ? root.displayText(root.heroNote) : "No notes yet"
-                        size: Theming.fontSizeNormal
-                        weight: MatusText.Weight.Medium
-                        color: Theming.surfaceOn
-                        elide: Text.ElideRight
-                    }
-
-                    MatusText {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        text: root.heroNote ? (root.heroNote.body || "Empty content...") : "Tap + on the right to start creating notes and ideas."
-                        size: Theming.fontSizeSmaller
-                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                        elide: Text.ElideRight
-                        wrapMode: Text.Wrap
-                        maximumLineCount: 6
-                        lineHeight: 1.2
-                    }
-
-                    // Action bar
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: Math.round(4 * Theming.spacingMultiplier)
-
-                        MatusText {
-                            text: root.heroNote ? Qt.formatDateTime(new Date(root.heroNote.updatedAt || Date.now()), "d MMM, hh:mm") : ""
-                            size: Theming.fontSizeSmallest
-                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                        }
-
-                        Item {
-                            Layout.fillWidth: true
-                        }
-
-                        MatusIconButton {
-                            visible: root.heroNote !== null
-                            buttonSize: Math.round(24 * Theming.paddingMultiplier)
-                            iconSize: Math.round(12 * Theming.fontMultiplier)
-                            iconName: "edit"
-                            onClicked: {
-                                if (root.heroNote)
-                                    root.openNote(root.heroNote);
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Right Collection List / Inline Editor Pane
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                radius: Math.round(18 * Theming.radiusMultiplier)
-                color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.70)
-                border.width: 1
-                border.color: Theming.withAlpha(Theming.surfaceOn, 0.08)
-
-                Loader {
-                    anchors.fill: parent
-                    sourceComponent: twoByTwoContent
-                }
-            }
-        }
+        StudioNotesDeck {}
     }
 
     // =========================================================================
@@ -1447,106 +1352,7 @@ Item {
     Component {
         id: matTwoByThreeContent
 
-        RowLayout {
-            anchors.fill: parent
-            anchors.margins: Math.round(12 * Theming.paddingMultiplier)
-            spacing: Math.round(10 * Theming.spacingMultiplier)
-
-            Rectangle {
-                Layout.preferredWidth: Math.round(154 * Theming.paddingMultiplier)
-                Layout.fillHeight: true
-                radius: Math.round(18 * Theming.radiusMultiplier)
-                color: root.heroNote && root.heroNote.color !== "" ? Theming.withAlpha(root.heroNote.color, 0.24) : Theming.surfaceContainerHigh
-
-                ColumnLayout {
-                    anchors.fill: parent
-                    anchors.margins: Math.round(10 * Theming.paddingMultiplier)
-                    spacing: Math.round(4 * Theming.spacingMultiplier)
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: Math.round(4 * Theming.spacingMultiplier)
-
-                        NoteHeaderBadge {}
-
-                        MatusText {
-                            Layout.fillWidth: true
-                            text: root.heroNote ? (root.heroNote.pinned ? "Pinned Note" : "Featured") : "Studio"
-                            size: Theming.fontSizeSmallest
-                            weight: MatusText.Weight.Medium
-                            color: Theming.primary
-                        }
-
-                        MatusIcon {
-                            visible: root.heroNote && root.heroNote.pinned
-                            text: "push_pin"
-                            font.pixelSize: Math.round(14 * Theming.fontMultiplier)
-                            fill: 1
-                            color: Theming.primary
-                        }
-                    }
-
-                    MatusText {
-                        Layout.fillWidth: true
-                        text: root.heroNote ? root.displayText(root.heroNote) : "No notes yet"
-                        size: Theming.fontSizeNormal
-                        weight: MatusText.Weight.Medium
-                        color: Theming.surfaceOn
-                        elide: Text.ElideRight
-                    }
-
-                    MatusText {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        text: root.heroNote ? (root.heroNote.body || "Empty content...") : "Tap + on the right to start creating notes and ideas."
-                        size: Theming.fontSizeSmaller
-                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                        elide: Text.ElideRight
-                        wrapMode: Text.Wrap
-                        maximumLineCount: 6
-                        lineHeight: 1.2
-                    }
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: Math.round(4 * Theming.spacingMultiplier)
-
-                        MatusText {
-                            text: root.heroNote ? Qt.formatDateTime(new Date(root.heroNote.updatedAt || Date.now()), "d MMM, hh:mm") : ""
-                            size: Theming.fontSizeSmallest
-                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                        }
-
-                        Item {
-                            Layout.fillWidth: true
-                        }
-
-                        MatusIconButton {
-                            visible: root.heroNote !== null
-                            buttonSize: Math.round(24 * Theming.paddingMultiplier)
-                            iconSize: Math.round(12 * Theming.fontMultiplier)
-                            iconName: "edit"
-                            onClicked: {
-                                if (root.heroNote)
-                                    root.openNote(root.heroNote);
-                            }
-                        }
-                    }
-                }
-            }
-
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                radius: Math.round(18 * Theming.radiusMultiplier)
-                color: Theming.surfaceContainerHigh
-
-                Loader {
-                    anchors.fill: parent
-                    sourceComponent: matTwoByTwoContent
-                }
-            }
-        }
+        StudioNotesDeck {}
     }
 
     // =========================================================================
@@ -1815,106 +1621,7 @@ Item {
     Component {
         id: blurTwoByThreeContent
 
-        RowLayout {
-            anchors.fill: parent
-            anchors.margins: Math.round(12 * Theming.paddingMultiplier)
-            spacing: Math.round(10 * Theming.spacingMultiplier)
-
-            Rectangle {
-                Layout.preferredWidth: Math.round(154 * Theming.paddingMultiplier)
-                Layout.fillHeight: true
-                radius: Math.round(18 * Theming.radiusMultiplier)
-                color: root.heroNote && root.heroNote.color !== "" ? Theming.withAlpha(root.heroNote.color, 0.28) : Theming.withAlpha("#ffffff", 0.12)
-
-                ColumnLayout {
-                    anchors.fill: parent
-                    anchors.margins: Math.round(10 * Theming.paddingMultiplier)
-                    spacing: Math.round(4 * Theming.spacingMultiplier)
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: Math.round(4 * Theming.spacingMultiplier)
-
-                        NoteHeaderBadge {}
-
-                        MatusText {
-                            Layout.fillWidth: true
-                            text: root.heroNote ? (root.heroNote.pinned ? "Pinned Note" : "Featured") : "Studio"
-                            size: Theming.fontSizeSmallest
-                            weight: MatusText.Weight.Medium
-                            color: Theming.primary
-                        }
-
-                        MatusIcon {
-                            visible: root.heroNote && root.heroNote.pinned
-                            text: "push_pin"
-                            font.pixelSize: Math.round(14 * Theming.fontMultiplier)
-                            fill: 1
-                            color: Theming.primary
-                        }
-                    }
-
-                    MatusText {
-                        Layout.fillWidth: true
-                        text: root.heroNote ? root.displayText(root.heroNote) : "No notes yet"
-                        size: Theming.fontSizeNormal
-                        weight: MatusText.Weight.Medium
-                        color: Theming.surfaceOn
-                        elide: Text.ElideRight
-                    }
-
-                    MatusText {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        text: root.heroNote ? (root.heroNote.body || "Empty content...") : "Tap + on the right to start creating notes and ideas."
-                        size: Theming.fontSizeSmaller
-                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                        elide: Text.ElideRight
-                        wrapMode: Text.Wrap
-                        maximumLineCount: 6
-                        lineHeight: 1.2
-                    }
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: Math.round(4 * Theming.spacingMultiplier)
-
-                        MatusText {
-                            text: root.heroNote ? Qt.formatDateTime(new Date(root.heroNote.updatedAt || Date.now()), "d MMM, hh:mm") : ""
-                            size: Theming.fontSizeSmallest
-                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                        }
-
-                        Item {
-                            Layout.fillWidth: true
-                        }
-
-                        MatusIconButton {
-                            visible: root.heroNote !== null
-                            buttonSize: Math.round(24 * Theming.paddingMultiplier)
-                            iconSize: Math.round(12 * Theming.fontMultiplier)
-                            iconName: "edit"
-                            onClicked: {
-                                if (root.heroNote)
-                                    root.openNote(root.heroNote);
-                            }
-                        }
-                    }
-                }
-            }
-
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                radius: Math.round(18 * Theming.radiusMultiplier)
-                color: Theming.withAlpha("#ffffff", 0.10)
-
-                Loader {
-                    anchors.fill: parent
-                    sourceComponent: blurTwoByTwoContent
-                }
-            }
-        }
+        StudioNotesDeck {}
     }
 
     // =============================================================================
@@ -2148,6 +1855,531 @@ Item {
                             mouse.accepted = true;
                             cardDelegate.deleteClicked();
                         }
+                    }
+                }
+            }
+        }
+    }
+
+    // 2x3 Dual-Pane Master-Detail Studio Deck Component
+    component StudioNotesDeck: RowLayout {
+        id: studioDeck
+
+        readonly property color sidebarBg: root.isBlur ? Theming.withAlpha("#ffffff", 0.08) : (root.isMaterial ? Theming.surfaceContainerHigh : Theming.withAlpha(Theming.surfaceContainerHigh, 0.70))
+        readonly property color editorBg: root.isBlur ? Theming.withAlpha("#ffffff", 0.10) : (root.isMaterial ? Theming.surfaceContainerLow : Theming.withAlpha(Theming.surfaceContainer, 0.80))
+        readonly property bool showBorders: root.isGlass
+
+        // --- Local Buffer & Synchronization ---
+        property string loadedNoteId: ""
+        property bool seeding: false
+        property bool dirty: false
+
+        function commitPending() {
+            if (!studioDeck.dirty || !root.activeStudioNote || studioDeck.loadedNoteId !== root.activeStudioNote.id)
+                return;
+            studioDeck.dirty = false;
+            MatusNotesService.updateNote(root.activeStudioNote.id, studioTitleInput.text.trim(), studioBodyEdit.text.trim(), root.activeStudioNote.color);
+        }
+
+        function seedEditor(note) {
+            if (!note) {
+                studioDeck.loadedNoteId = "";
+                return;
+            }
+            studioDeck.commitPending();
+            studioDeck.seeding = true;
+            studioDeck.loadedNoteId = note.id;
+            studioTitleInput.text = note.title || "";
+            studioBodyEdit.text = note.body || "";
+            studioDeck.seeding = false;
+            studioDeck.dirty = false;
+        }
+
+        anchors.fill: parent
+        anchors.margins: Math.round(12 * Theming.paddingMultiplier)
+        spacing: Math.round(10 * Theming.spacingMultiplier)
+
+        Component.onCompleted: {
+            studioDeck.seedEditor(root.activeStudioNote);
+        }
+
+        Component.onDestruction: {
+            studioDeck.commitPending();
+        }
+
+        Timer {
+            id: autoSaveTimer
+
+            interval: 400
+            onTriggered: studioDeck.commitPending()
+        }
+
+        Connections {
+            function onActiveStudioNoteChanged() {
+                if (!studioDeck.dirty || (root.activeStudioNote && studioDeck.loadedNoteId !== root.activeStudioNote.id)) {
+                    studioDeck.seedEditor(root.activeStudioNote);
+                }
+            }
+
+            target: root
+        }
+
+        // --- Left Column: Notes Navigator Sidebar ---
+        Rectangle {
+            Layout.preferredWidth: Math.round(140 * Theming.paddingMultiplier)
+            Layout.fillHeight: true
+            radius: Math.round(16 * Theming.radiusMultiplier)
+            color: studioDeck.sidebarBg
+            border.width: studioDeck.showBorders ? 1 : 0
+            border.color: Theming.withAlpha(Theming.surfaceOn, 0.08)
+
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: Math.round(8 * Theming.paddingMultiplier)
+                spacing: Math.round(6 * Theming.spacingMultiplier)
+
+                // Sidebar Header Row
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Math.round(4 * Theming.spacingMultiplier)
+
+                    NoteHeaderBadge {}
+
+                    MatusText {
+                        Layout.fillWidth: true
+                        text: "Notes"
+                        size: Theming.fontSizeSmall
+                        weight: MatusText.Weight.Bold
+                        color: Theming.surfaceOn
+                        elide: Text.ElideRight
+                    }
+
+                    MatusIconButton {
+                        buttonSize: Math.round(26 * Theming.paddingMultiplier)
+                        iconSize: Math.round(14 * Theming.fontMultiplier)
+                        iconName: "add"
+                        morphShape: MaterialShape.Shape.Cookie9Sided
+                        customBgColor: Theming.primary
+                        iconColor: Theming.primaryOn
+                        customIcon: Theming.primaryOn
+                        customRipple: Theming.primaryOn
+                        onClicked: {
+                            studioDeck.commitPending();
+                            const newId = MatusNotesService.addNote();
+                            root.selectedNoteId = newId;
+                        }
+                    }
+                }
+
+                // Notes Scrollable List
+                ListView {
+                    id: studioListView
+
+                    visible: MatusNotesService.notes.length > 0
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    clip: true
+                    spacing: Math.round(4 * Theming.spacingMultiplier)
+                    model: ScriptModel {
+                        objectProp: "id"
+                        values: MatusNotesService.notes
+                    }
+
+                    delegate: Rectangle {
+                        id: studioItemDelegate
+
+                        required property var modelData
+
+                        readonly property bool isSelected: (root.selectedNoteId !== "" ? root.selectedNoteId === modelData.id : (MatusNotesService.notes.length > 0 && MatusNotesService.notes[0].id === modelData.id))
+                        readonly property bool isTinted: modelData && modelData.color !== undefined && modelData.color !== ""
+                        readonly property color cardTint: isTinted ? Qt.color(modelData.color) : Theming.primary
+                        readonly property color cardBg: {
+                            if (isTinted)
+                                return Theming.withAlpha(cardTint, root.isBlur ? (isSelected ? 0.35 : 0.22) : (root.isGlass ? (isSelected ? 0.38 : 0.25) : (isSelected ? 0.30 : 0.18)));
+                            if (isSelected)
+                                return Theming.withAlpha(Theming.primary, root.isBlur ? 0.24 : 0.20);
+                            if (root.isBlur)
+                                return Theming.withAlpha("#ffffff", modelData.pinned ? 0.16 : 0.08);
+                            if (root.isMaterial)
+                                return modelData.pinned ? Theming.surfaceContainerHighest : Theming.surfaceContainerHigh;
+                            return Theming.withAlpha(modelData.pinned ? Theming.surfaceContainerHighest : Theming.surfaceContainerHigh, 0.70);
+                        }
+
+                        width: studioListView.width
+                        implicitHeight: Math.round(44 * Theming.paddingMultiplier)
+                        radius: Math.round(10 * Theming.radiusMultiplier)
+                        color: cardBg
+                        border.width: isSelected ? 1.5 : (studioDeck.showBorders ? 1 : 0)
+                        border.color: isSelected ? (isTinted ? cardTint : Theming.primary) : Theming.withAlpha(Theming.surfaceOn, 0.08)
+
+                        Behavior on color {
+                            MatusColorAnim {
+                                type: MatusAnim.FastEffects
+                            }
+                        }
+
+                        Behavior on border.color {
+                            MatusColorAnim {
+                                type: MatusAnim.FastEffects
+                            }
+                        }
+
+                        // Hover overlay tint
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: parent.radius
+                            color: Theming.withAlpha(Theming.surfaceOn, studioHover.hovered ? Theming.opacityHover : 0)
+
+                            Behavior on color {
+                                MatusColorAnim {
+                                    type: MatusAnim.FastEffects
+                                }
+                            }
+                        }
+
+                        HoverHandler {
+                            id: studioHover
+                        }
+
+                        MouseArea {
+                            id: studioItemMa
+
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                studioDeck.commitPending();
+                                root.selectedNoteId = studioItemDelegate.modelData.id;
+                            }
+                        }
+
+                        ColumnLayout {
+                            anchors.fill: parent
+                            anchors.margins: Math.round(6 * Theming.paddingMultiplier)
+                            spacing: 0
+
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: Math.round(3 * Theming.spacingMultiplier)
+
+                                MatusIcon {
+                                    visible: studioItemDelegate.modelData.pinned === true
+                                    text: "push_pin"
+                                    font.pixelSize: Math.round(11 * Theming.fontMultiplier)
+                                    fill: 1
+                                    color: studioItemDelegate.isTinted ? studioItemDelegate.cardTint : Theming.primary
+                                }
+
+                                MatusText {
+                                    Layout.fillWidth: true
+                                    text: studioItemDelegate.modelData.title !== "" ? studioItemDelegate.modelData.title : (studioItemDelegate.modelData.body !== "" ? studioItemDelegate.modelData.body.split("\n")[0] : "Untitled")
+                                    size: Theming.fontSizeSmallest
+                                    weight: studioItemDelegate.isSelected ? MatusText.Weight.Bold : MatusText.Weight.Medium
+                                    color: Theming.surfaceOn
+                                    elide: Text.ElideRight
+                                    maximumLineCount: 1
+                                }
+                            }
+
+                            MatusText {
+                                Layout.fillWidth: true
+                                text: studioItemDelegate.modelData.body !== "" ? studioItemDelegate.modelData.body.replace(/\n/g, " ") : "Empty note"
+                                size: Theming.fontSizeSmallest
+                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                                elide: Text.ElideRight
+                                maximumLineCount: 1
+                            }
+                        }
+                    }
+
+                    ScrollBar.vertical: MatusScrollBar {
+                        flickable: studioListView
+                    }
+                }
+
+                // Empty state for sidebar
+                ColumnLayout {
+                    visible: MatusNotesService.notes.length === 0
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    Layout.alignment: Qt.AlignCenter
+                    spacing: Math.round(4 * Theming.spacingMultiplier)
+
+                    MatusIcon {
+                        Layout.alignment: Qt.AlignHCenter
+                        text: "edit_note"
+                        font.pixelSize: Math.round(28 * Theming.fontMultiplier)
+                        color: Theming.withAlpha(Theming.surfaceOn, 0.28)
+                    }
+
+                    MatusText {
+                        Layout.alignment: Qt.AlignHCenter
+                        text: "No notes"
+                        size: Theming.fontSizeSmaller
+                        color: Theming.withAlpha(Theming.surfaceOn, 0.50)
+                    }
+                }
+            }
+        }
+
+        // --- Right Column: Live Note Editor Pane ---
+        Rectangle {
+            readonly property bool isTinted: root.activeStudioNote && root.activeStudioNote.color !== undefined && root.activeStudioNote.color !== ""
+            readonly property color noteTint: isTinted ? Qt.color(root.activeStudioNote.color) : Theming.primary
+
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            radius: Math.round(16 * Theming.radiusMultiplier)
+            color: isTinted ? Theming.withAlpha(noteTint, root.isBlur ? 0.20 : (root.isGlass ? 0.24 : 0.18)) : studioDeck.editorBg
+            border.width: studioDeck.showBorders ? 1 : 0
+            border.color: isTinted ? Theming.withAlpha(noteTint, 0.35) : Theming.withAlpha(Theming.surfaceOn, 0.08)
+
+            Behavior on color {
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+
+            // When notes exist: Live Active Note Editor
+            ColumnLayout {
+                visible: root.activeStudioNote !== null
+                anchors.fill: parent
+                anchors.margins: Math.round(8 * Theming.paddingMultiplier)
+                spacing: Math.round(6 * Theming.spacingMultiplier)
+
+                // Header Row: Status, Pin, Delete
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Math.round(4 * Theming.spacingMultiplier)
+
+                    MatusText {
+                        Layout.fillWidth: true
+                        text: root.activeStudioNote ? Qt.formatDateTime(new Date(root.activeStudioNote.updatedAt || Date.now()), "d MMM yyyy, hh:mm") : ""
+                        size: Theming.fontSizeSmallest
+                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                        elide: Text.ElideRight
+                    }
+
+                    MatusIconButton {
+                        buttonSize: Math.round(24 * Theming.paddingMultiplier)
+                        iconSize: Math.round(13 * Theming.fontMultiplier)
+                        iconName: "push_pin"
+                        iconFill: root.activeStudioNote && root.activeStudioNote.pinned ? 1 : 0
+                        iconColor: root.activeStudioNote && root.activeStudioNote.pinned ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.6)
+                        onClicked: {
+                            if (root.activeStudioNote)
+                                MatusNotesService.togglePin(root.activeStudioNote.id);
+                        }
+                    }
+
+                    MatusIconButton {
+                        buttonSize: Math.round(24 * Theming.paddingMultiplier)
+                        iconSize: Math.round(13 * Theming.fontMultiplier)
+                        iconName: "delete"
+                        iconColor: Theming.error
+                        onClicked: {
+                            if (root.activeStudioNote) {
+                                autoSaveTimer.stop();
+                                studioDeck.dirty = false;
+                                const id = root.activeStudioNote.id;
+                                MatusNotesService.removeNote(id);
+                                root.selectedNoteId = "";
+                            }
+                        }
+                    }
+                }
+
+                // Title input
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: Math.round(30 * Theming.paddingMultiplier)
+                    radius: Math.round(8 * Theming.radiusMultiplier)
+                    color: root.isBlur ? Theming.withAlpha("#ffffff", 0.08) : (root.isMaterial ? Theming.surfaceContainerHigh : Theming.withAlpha(Theming.surfaceContainerHigh, 0.65))
+                    border.color: studioTitleInput.activeFocus ? Theming.primary : (root.isBlur ? Theming.withAlpha("#ffffff", 0.12) : Theming.withAlpha(Theming.surfaceOn, 0.10))
+                    border.width: studioTitleInput.activeFocus ? 1.5 : (studioDeck.showBorders ? 1 : 0)
+
+                    TextInput {
+                        id: studioTitleInput
+
+                        anchors.fill: parent
+                        anchors.leftMargin: Math.round(8 * Theming.paddingMultiplier)
+                        anchors.rightMargin: Math.round(8 * Theming.paddingMultiplier)
+                        verticalAlignment: TextInput.AlignVCenter
+                        color: Theming.surfaceOn
+                        selectionColor: Theming.withAlpha(Theming.primary, 0.4)
+                        selectedTextColor: Theming.surfaceOn
+                        font.family: Theming.fontFamily
+                        font.pixelSize: Theming.fontSizeSmall
+                        font.variableAxes: Theming.fontAxesMedium
+                        clip: true
+
+                        onActiveFocusChanged: {
+                            MatusState.desktopWidgetEditing = activeFocus;
+                            if (!activeFocus)
+                                studioDeck.commitPending();
+                        }
+
+                        onTextEdited: {
+                            if (!studioDeck.seeding) {
+                                studioDeck.dirty = true;
+                                autoSaveTimer.restart();
+                            }
+                        }
+
+                        onAccepted: {
+                            studioDeck.commitPending();
+                            studioBodyEdit.forceActiveFocus();
+                        }
+
+                        Keys.onEscapePressed: {
+                            focus = false;
+                            MatusState.desktopWidgetEditing = false;
+                            studioDeck.commitPending();
+                        }
+
+                        MatusText {
+                            anchors.fill: parent
+                            verticalAlignment: Text.AlignVCenter
+                            visible: !studioTitleInput.text && !studioTitleInput.activeFocus
+                            text: "Title..."
+                            size: Theming.fontSizeSmall
+                            weight: MatusText.Weight.Medium
+                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                        }
+                    }
+                }
+
+                // Body input
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    radius: Math.round(8 * Theming.radiusMultiplier)
+                    color: root.isBlur ? Theming.withAlpha("#ffffff", 0.08) : (root.isMaterial ? Theming.surfaceContainerHigh : Theming.withAlpha(Theming.surfaceContainerHigh, 0.65))
+                    border.color: studioBodyEdit.activeFocus ? Theming.primary : (root.isBlur ? Theming.withAlpha("#ffffff", 0.12) : Theming.withAlpha(Theming.surfaceOn, 0.10))
+                    border.width: studioBodyEdit.activeFocus ? 1.5 : (studioDeck.showBorders ? 1 : 0)
+
+                    Flickable {
+                        id: studioBodyScroll
+
+                        anchors.fill: parent
+                        anchors.margins: Math.round(6 * Theming.paddingMultiplier)
+                        contentWidth: width
+                        contentHeight: Math.max(height, studioBodyEdit.implicitHeight)
+                        clip: true
+
+                        TextEdit {
+                            id: studioBodyEdit
+
+                            width: studioBodyScroll.width
+                            height: Math.max(studioBodyScroll.height, implicitHeight)
+                            color: Theming.surfaceOn
+                            selectionColor: Theming.withAlpha(Theming.primary, 0.4)
+                            selectedTextColor: Theming.surfaceOn
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSizeSmall
+                            font.variableAxes: Theming.fontAxesRegular
+                            wrapMode: TextEdit.Wrap
+
+                            onActiveFocusChanged: {
+                                MatusState.desktopWidgetEditing = activeFocus;
+                                if (!activeFocus)
+                                    studioDeck.commitPending();
+                            }
+
+                            onTextChanged: {
+                                if (!studioDeck.seeding && activeFocus) {
+                                    studioDeck.dirty = true;
+                                    autoSaveTimer.restart();
+                                }
+                            }
+
+                            Keys.onEscapePressed: {
+                                focus = false;
+                                MatusState.desktopWidgetEditing = false;
+                                studioDeck.commitPending();
+                            }
+                        }
+
+                        MatusText {
+                            anchors.left: parent.left
+                            anchors.top: parent.top
+                            visible: (!root.activeStudioNote || !studioBodyEdit.text) && !studioBodyEdit.activeFocus
+                            text: "Write something..."
+                            size: Theming.fontSizeSmall
+                            weight: MatusText.Weight.Regular
+                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                        }
+                    }
+                }
+
+                // Color Swatches Row
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Math.round(6 * Theming.spacingMultiplier)
+
+                    Repeater {
+                        model: MatusNotesService.notePalette
+
+                        delegate: Rectangle {
+                            required property var modelData
+
+                            width: Math.round(18 * Theming.paddingMultiplier)
+                            height: width
+                            radius: width / 2
+                            color: modelData !== "" ? modelData : (root.isBlur ? Theming.withAlpha("#ffffff", 0.20) : Theming.surfaceContainerHighest)
+                            border.width: (root.activeStudioNote && root.activeStudioNote.color === modelData) ? 2 : 0
+                            border.color: Theming.primary
+
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    if (root.activeStudioNote) {
+                                        studioDeck.commitPending();
+                                        MatusNotesService.updateNote(root.activeStudioNote.id, studioTitleInput.text.trim(), studioBodyEdit.text.trim(), parent.modelData);
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Item {
+                        Layout.fillWidth: true
+                    }
+                }
+            }
+
+            // When no notes exist: Empty Prompt
+            ColumnLayout {
+                visible: root.activeStudioNote === null
+                anchors.fill: parent
+                anchors.margins: Math.round(16 * Theming.paddingMultiplier)
+                spacing: Math.round(8 * Theming.spacingMultiplier)
+                Layout.alignment: Qt.AlignCenter
+
+                MatusIcon {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: "note_add"
+                    font.pixelSize: Math.round(36 * Theming.fontMultiplier)
+                    color: Theming.withAlpha(Theming.surfaceOn, 0.28)
+                }
+
+                MatusText {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: "Studio is ready"
+                    size: Theming.fontSizeNormal
+                    weight: MatusText.Weight.Medium
+                    color: Theming.surfaceOn
+                }
+
+                MatusButton {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: "Create Note"
+                    iconName: "add"
+                    size: MatusButton.Size.S
+                    onClicked: {
+                        studioDeck.commitPending();
+                        const newId = MatusNotesService.addNote();
+                        root.selectedNoteId = newId;
                     }
                 }
             }
