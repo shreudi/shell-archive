@@ -7,7 +7,7 @@ import Quickshell.Wayland
 import qs.Core
 import qs.Services
 import qs.Modules.Background.BackgroundWidgets.AtAGlance as AtAGlanceWidgets
-import qs.Modules.Background.BackgroundWidgets.Clock
+import qs.Modules.Background.BackgroundWidgets.Clock as ClockWidgets
 import qs.Modules.Background.BackgroundWidgets.Components
 import qs.Modules.Background.BackgroundWidgets.Misc as MiscWidgets
 import qs.Modules.Background.BackgroundWidgets.System as SystemWidgets
@@ -20,7 +20,7 @@ Variants {
 
     // Skip the per-screen canvas windows entirely until config loads and any
     // widget is enabled. become an idle Bottom-layer surface otherwise.
-    readonly property bool anyWidgetEnabled: MatusConfig.visualiser.enabled || MatusConfig.backgroundWidgets.clock.analog.enabled || MatusConfig.backgroundWidgets.clock.digital.enabled || MatusConfig.backgroundWidgets.atAGlance.enabled || MatusConfig.backgroundWidgets.weather.enabled || MatusConfig.backgroundWidgets.calendar.enabled || MatusConfig.backgroundWidgets.todo.enabled || MatusConfig.backgroundWidgets.notes.enabled || MatusConfig.backgroundWidgets.timers.enabled || MatusConfig.backgroundWidgets.resources.enabled || MatusConfig.backgroundWidgets.usercard.enabled || MatusConfig.backgroundWidgets.media.enabled || MatusConfig.backgroundWidgets.customImage.enabled || MatusConfig.backgroundWidgets.sticker.enabled || MatusConfig.backgroundWidgets.customText.enabled || MatusConfig.backgroundWidgets.imageConverter.enabled
+    readonly property bool anyWidgetEnabled: MatusConfig.visualiser.enabled || MatusConfig.backgroundWidgets.clock.cookie.enabled || MatusConfig.backgroundWidgets.clock.pixel.enabled || MatusConfig.backgroundWidgets.clock.stacked.enabled || MatusConfig.backgroundWidgets.atAGlance.enabled || MatusConfig.backgroundWidgets.weather.card.enabled || MatusConfig.backgroundWidgets.weather.pill.enabled || MatusConfig.backgroundWidgets.calendar.enabled || MatusConfig.backgroundWidgets.todo.enabled || MatusConfig.backgroundWidgets.notes.enabled || MatusConfig.backgroundWidgets.timers.enabled || MatusConfig.backgroundWidgets.resources.enabled || MatusConfig.backgroundWidgets.usercard.enabled || MatusConfig.backgroundWidgets.media.enabled || MatusConfig.backgroundWidgets.customImage.enabled || MatusConfig.backgroundWidgets.sticker.enabled || MatusConfig.backgroundWidgets.customText.enabled || MatusConfig.backgroundWidgets.imageConverter.enabled
 
     model: root.anyWidgetEnabled && MatusConfig.configLoaded ? Quickshell.screens : []
 
@@ -117,43 +117,63 @@ Variants {
             anchors.fill: parent
             visible: canvasWindow.isPrimary
 
-            // Analog clock widget (dragable)
+            // Cookie clock widget (dragable)
             Loader {
-                id: analogClockWidget
+                id: cookieClockWidget
 
-                active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.clock.analog.enabled
+                active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.clock.cookie.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    initialX: MatusConfig.backgroundWidgets.clock.analog.x >= 0 ? MatusConfig.backgroundWidgets.clock.analog.x : Math.round((canvasWindow.width - 230) / 2)
-                    initialY: MatusConfig.backgroundWidgets.clock.analog.y >= 0 ? MatusConfig.backgroundWidgets.clock.analog.y : Math.round((canvasWindow.height - 230) / 2)
+                    initialX: MatusConfig.backgroundWidgets.clock.cookie.x >= 0 ? MatusConfig.backgroundWidgets.clock.cookie.x : Math.round((canvasWindow.width - 230) / 2)
+                    initialY: MatusConfig.backgroundWidgets.clock.cookie.y >= 0 ? MatusConfig.backgroundWidgets.clock.cookie.y : Math.round((canvasWindow.height - 230) / 2)
 
                     onPositionCommitted: (newX, newY) => {
-                        MatusConfig.backgroundWidgets.clock.analog.x = newX;
-                        MatusConfig.backgroundWidgets.clock.analog.y = newY;
-                        MatusLogger.log("BgW", "Analog clock position committed: " + newX + ", " + newY);
+                        MatusConfig.backgroundWidgets.clock.cookie.x = newX;
+                        MatusConfig.backgroundWidgets.clock.cookie.y = newY;
+                        MatusLogger.log("BgW", "Cookie clock position committed: " + newX + ", " + newY);
                     }
 
-                    AnalogClock {}
+                    ClockWidgets.CookieClock {}
                 }
             }
 
-            // Digital clock widget (dragable)
+            // Pixel clock widget (dragable)
             Loader {
-                id: digitalClockWidget
+                id: pixelClockWidget
 
-                active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.clock.digital.enabled
+                active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.clock.pixel.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    initialX: MatusConfig.backgroundWidgets.clock.digital.x >= 0 ? MatusConfig.backgroundWidgets.clock.digital.x : Math.round((canvasWindow.width - 230) / 2)
-                    initialY: MatusConfig.backgroundWidgets.clock.digital.y >= 0 ? MatusConfig.backgroundWidgets.clock.digital.y : Math.round((canvasWindow.height - 230) / 2)
+                    initialX: MatusConfig.backgroundWidgets.clock.pixel.x >= 0 ? MatusConfig.backgroundWidgets.clock.pixel.x : Math.round((canvasWindow.width - 276) / 2)
+                    initialY: MatusConfig.backgroundWidgets.clock.pixel.y >= 0 ? MatusConfig.backgroundWidgets.clock.pixel.y : Math.round((canvasWindow.height - 252) / 2)
 
                     onPositionCommitted: (newX, newY) => {
-                        MatusConfig.backgroundWidgets.clock.digital.x = newX;
-                        MatusConfig.backgroundWidgets.clock.digital.y = newY;
-                        MatusLogger.log("BgW", "Digital clock position committed: " + newX + ", " + newY);
+                        MatusConfig.backgroundWidgets.clock.pixel.x = newX;
+                        MatusConfig.backgroundWidgets.clock.pixel.y = newY;
+                        MatusLogger.log("BgW", "Pixel clock position committed: " + newX + ", " + newY);
                     }
 
-                    DigitalClock {}
+                    ClockWidgets.PixelClock {}
+                }
+            }
+
+            // Stacked clock widget (dragable)
+            Loader {
+                id: stackedClockWidget
+
+                active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.clock.stacked.enabled
+
+                sourceComponent: BackgroundWidgetWrapper {
+                    initialX: MatusConfig.backgroundWidgets.clock.stacked.x >= 0 ? MatusConfig.backgroundWidgets.clock.stacked.x : Math.round((canvasWindow.width - 230) / 2)
+                    initialY: MatusConfig.backgroundWidgets.clock.stacked.y >= 0 ? MatusConfig.backgroundWidgets.clock.stacked.y : Math.round((canvasWindow.height - 230) / 2)
+
+                    onPositionCommitted: (newX, newY) => {
+                        MatusConfig.backgroundWidgets.clock.stacked.x = newX;
+                        MatusConfig.backgroundWidgets.clock.stacked.y = newY;
+                        MatusLogger.log("BgW", "Stacked clock position committed: " + newX + ", " + newY);
+                    }
+
+                    ClockWidgets.StackedClock {}
                 }
             }
 
@@ -186,7 +206,7 @@ Variants {
             Loader {
                 id: weatherWidget
 
-                active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.weather.enabled && MatusConfig.backgroundWidgets.weather.style === "card"
+                active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.weather.card.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
                     initialX: MatusConfig.backgroundWidgets.weather.card.x >= 0 ? MatusConfig.backgroundWidgets.weather.card.x : Math.round((canvasWindow.width - 420) / 2)
@@ -213,7 +233,7 @@ Variants {
             Loader {
                 id: weatherPillWidget
 
-                active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.weather.enabled && MatusConfig.backgroundWidgets.weather.style === "pill"
+                active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.weather.pill.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
                     initialX: MatusConfig.backgroundWidgets.weather.pill.x >= 0 ? MatusConfig.backgroundWidgets.weather.pill.x : Math.round((canvasWindow.width - 240) / 2)

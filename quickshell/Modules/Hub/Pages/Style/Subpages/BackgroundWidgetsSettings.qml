@@ -40,9 +40,7 @@ HubPageBase {
     isSubPage: true
 
     // --- Sections ---
-    AnalogClockSettings {}
-
-    DigitalClockSettings {
+    BackgroundClockSettings {
         alignModel: root.stackedAlignModel
         keyIndex: root.keyIndex
     }
