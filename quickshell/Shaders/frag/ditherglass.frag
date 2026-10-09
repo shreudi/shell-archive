@@ -22,8 +22,8 @@ layout(std140, binding = 0) uniform buf {
     float brightnessBoost;
     float saturation;
     float rimGlow;
-    float _pad0;
-    float _pad1;
+    float pad0;
+    float pad1;
     vec4 tintColor;
     vec4 highlightColor;
 } ubuf;

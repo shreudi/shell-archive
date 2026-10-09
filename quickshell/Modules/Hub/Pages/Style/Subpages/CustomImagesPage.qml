@@ -160,9 +160,11 @@ HubPageBase {
                         onClicked: root.browseFor(modelData)
                     }
 
-                    MatusResetButton {
+                    MatusIconButton {
                         Layout.alignment: Qt.AlignVCenter
-                        isModified: true
+                        buttonSize: Theming.iconCircleSize
+                        iconSize: Theming.fontSizeNormal
+                        iconName: "delete"
                         onClicked: root.removeEntry(modelData.id)
                     }
                 }

@@ -123,8 +123,8 @@ Variants {
                 active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.clock.analog.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    initialX: MatusConfig.backgroundWidgets.clock.analog.x > 0 ? MatusConfig.backgroundWidgets.clock.analog.x : Math.round((canvasWindow.width - 230) / 2)
-                    initialY: MatusConfig.backgroundWidgets.clock.analog.y > 0 ? MatusConfig.backgroundWidgets.clock.analog.y : Math.round((canvasWindow.height - 230) / 2)
+                    initialX: MatusConfig.backgroundWidgets.clock.analog.x >= 0 ? MatusConfig.backgroundWidgets.clock.analog.x : Math.round((canvasWindow.width - 230) / 2)
+                    initialY: MatusConfig.backgroundWidgets.clock.analog.y >= 0 ? MatusConfig.backgroundWidgets.clock.analog.y : Math.round((canvasWindow.height - 230) / 2)
 
                     onPositionCommitted: (newX, newY) => {
                         MatusConfig.backgroundWidgets.clock.analog.x = newX;
@@ -143,8 +143,8 @@ Variants {
                 active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.clock.digital.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    initialX: MatusConfig.backgroundWidgets.clock.digital.x > 0 ? MatusConfig.backgroundWidgets.clock.digital.x : Math.round((canvasWindow.width - 230) / 2)
-                    initialY: MatusConfig.backgroundWidgets.clock.digital.y > 0 ? MatusConfig.backgroundWidgets.clock.digital.y : Math.round((canvasWindow.height - 230) / 2)
+                    initialX: MatusConfig.backgroundWidgets.clock.digital.x >= 0 ? MatusConfig.backgroundWidgets.clock.digital.x : Math.round((canvasWindow.width - 230) / 2)
+                    initialY: MatusConfig.backgroundWidgets.clock.digital.y >= 0 ? MatusConfig.backgroundWidgets.clock.digital.y : Math.round((canvasWindow.height - 230) / 2)
 
                     onPositionCommitted: (newX, newY) => {
                         MatusConfig.backgroundWidgets.clock.digital.x = newX;
@@ -163,8 +163,8 @@ Variants {
                 active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.atAGlance.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    initialX: MatusConfig.backgroundWidgets.atAGlance.x
-                    initialY: MatusConfig.backgroundWidgets.atAGlance.y
+                    initialX: MatusConfig.backgroundWidgets.atAGlance.x >= 0 ? MatusConfig.backgroundWidgets.atAGlance.x : 144
+                    initialY: MatusConfig.backgroundWidgets.atAGlance.y >= 0 ? MatusConfig.backgroundWidgets.atAGlance.y : 168
                     resizable: true
 
                     onPositionCommitted: (newX, newY) => {
@@ -173,8 +173,8 @@ Variants {
                         MatusLogger.log("BgW", "At a Glance position committed: " + newX + ", " + newY);
                     }
 
-                    onWidthResized: newWidth => {
-                        MatusConfig.backgroundWidgets.atAGlance.customWidth = newWidth;
+                    onResizeFinished: finalWidth => {
+                        MatusConfig.backgroundWidgets.atAGlance.customWidth = finalWidth;
                     }
 
                     AtAGlanceWidgets.AtAGlance {}
@@ -188,8 +188,8 @@ Variants {
                 active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.weather.enabled && MatusConfig.backgroundWidgets.weather.style === "card"
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    initialX: MatusConfig.backgroundWidgets.weather.card.x > 0 ? MatusConfig.backgroundWidgets.weather.card.x : Math.round((canvasWindow.width - 420) / 2)
-                    initialY: MatusConfig.backgroundWidgets.weather.card.y > 0 ? MatusConfig.backgroundWidgets.weather.card.y : 144
+                    initialX: MatusConfig.backgroundWidgets.weather.card.x >= 0 ? MatusConfig.backgroundWidgets.weather.card.x : Math.round((canvasWindow.width - 420) / 2)
+                    initialY: MatusConfig.backgroundWidgets.weather.card.y >= 0 ? MatusConfig.backgroundWidgets.weather.card.y : 144
                     resizable: true
 
                     onPositionCommitted: (newX, newY) => {
@@ -198,8 +198,8 @@ Variants {
                         MatusLogger.log("BgW", "Weather position committed: " + newX + ", " + newY);
                     }
 
-                    onWidthResized: newWidth => {
-                        MatusConfig.backgroundWidgets.weather.card.sizeMode = newWidth < 204 ? "1x1" : (newWidth < 348 ? "1x2" : "1x3");
+                    onResizeFinished: finalWidth => {
+                        MatusConfig.backgroundWidgets.weather.card.sizeMode = finalWidth < 204 ? "1x1" : (finalWidth < 348 ? "1x2" : "1x3");
                     }
 
                     WeatherWidgets.Weather {}
@@ -213,8 +213,8 @@ Variants {
                 active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.weather.enabled && MatusConfig.backgroundWidgets.weather.style === "pill"
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    initialX: MatusConfig.backgroundWidgets.weather.pill.x > 0 ? MatusConfig.backgroundWidgets.weather.pill.x : Math.round((canvasWindow.width - 240) / 2)
-                    initialY: MatusConfig.backgroundWidgets.weather.pill.y > 0 ? MatusConfig.backgroundWidgets.weather.pill.y : 144
+                    initialX: MatusConfig.backgroundWidgets.weather.pill.x >= 0 ? MatusConfig.backgroundWidgets.weather.pill.x : Math.round((canvasWindow.width - 240) / 2)
+                    initialY: MatusConfig.backgroundWidgets.weather.pill.y >= 0 ? MatusConfig.backgroundWidgets.weather.pill.y : 144
 
                     onPositionCommitted: (newX, newY) => {
                         MatusConfig.backgroundWidgets.weather.pill.x = newX;
@@ -233,8 +233,8 @@ Variants {
                 active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.customText.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    initialX: MatusConfig.backgroundWidgets.customText.x
-                    initialY: MatusConfig.backgroundWidgets.customText.y
+                    initialX: MatusConfig.backgroundWidgets.customText.x >= 0 ? MatusConfig.backgroundWidgets.customText.x : 64
+                    initialY: MatusConfig.backgroundWidgets.customText.y >= 0 ? MatusConfig.backgroundWidgets.customText.y : 200
 
                     onPositionCommitted: (newX, newY) => {
                         MatusConfig.backgroundWidgets.customText.x = newX;
@@ -253,8 +253,8 @@ Variants {
                 active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.calendar.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    initialX: MatusConfig.backgroundWidgets.calendar.x > 0 ? MatusConfig.backgroundWidgets.calendar.x : Math.round((canvasWindow.width - 276) / 2)
-                    initialY: MatusConfig.backgroundWidgets.calendar.y > 0 ? MatusConfig.backgroundWidgets.calendar.y : 144
+                    initialX: MatusConfig.backgroundWidgets.calendar.x >= 0 ? MatusConfig.backgroundWidgets.calendar.x : Math.round((canvasWindow.width - 276) / 2)
+                    initialY: MatusConfig.backgroundWidgets.calendar.y >= 0 ? MatusConfig.backgroundWidgets.calendar.y : 144
                     resizable: true
 
                     onPositionCommitted: (newX, newY) => {
@@ -263,13 +263,13 @@ Variants {
                         MatusLogger.log("BgW", "Calendar position committed: " + newX + ", " + newY);
                     }
 
-                    onWidthResized: newWidth => {
+                    onResizeFinished: finalWidth => {
                         // Stepped stops so one widening drag walks 1x1 → 1x2
                         // → 2x2 → 2x3 (1x2 and 2x2 share a width)
                         var mid1 = (132 + 276) / 2;
                         var mid2 = (276 + 420) / 2;
                         var midMid = (mid1 + mid2) / 2;
-                        var mode = newWidth < mid1 ? "1x1" : (newWidth < midMid ? "1x2" : (newWidth < mid2 ? "2x2" : "2x3"));
+                        var mode = finalWidth < mid1 ? "1x1" : (finalWidth < midMid ? "1x2" : (finalWidth < mid2 ? "2x2" : "2x3"));
                         MatusConfig.backgroundWidgets.calendar.sizeMode = mode;
                     }
 
@@ -286,8 +286,8 @@ Variants {
                 active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.todo.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    initialX: MatusConfig.backgroundWidgets.todo.x > 0 ? MatusConfig.backgroundWidgets.todo.x : Math.round((canvasWindow.width - 276) / 2)
-                    initialY: MatusConfig.backgroundWidgets.todo.y > 0 ? MatusConfig.backgroundWidgets.todo.y : 300
+                    initialX: MatusConfig.backgroundWidgets.todo.x >= 0 ? MatusConfig.backgroundWidgets.todo.x : Math.round((canvasWindow.width - 276) / 2)
+                    initialY: MatusConfig.backgroundWidgets.todo.y >= 0 ? MatusConfig.backgroundWidgets.todo.y : 300
                     resizable: true
 
                     onPositionCommitted: (newX, newY) => {
@@ -296,11 +296,11 @@ Variants {
                         MatusLogger.log("BgW", "Todo position committed: " + newX + ", " + newY);
                     }
 
-                    onWidthResized: newWidth => {
+                    onResizeFinished: finalWidth => {
                         var mid1 = (132 + 276) / 2;
                         var mid2 = (276 + 420) / 2;
                         var midMid = (mid1 + mid2) / 2;
-                        var mode = newWidth < mid1 ? "1x1" : (newWidth < midMid ? "1x2" : (newWidth < mid2 ? "2x2" : "2x3"));
+                        var mode = finalWidth < mid1 ? "1x1" : (finalWidth < midMid ? "1x2" : (finalWidth < mid2 ? "2x2" : "2x3"));
                         MatusConfig.backgroundWidgets.todo.sizeMode = mode;
                     }
 
@@ -318,8 +318,8 @@ Variants {
                 active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.notes.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    initialX: MatusConfig.backgroundWidgets.notes.x > 0 ? MatusConfig.backgroundWidgets.notes.x : Math.round((canvasWindow.width - 276) / 2)
-                    initialY: MatusConfig.backgroundWidgets.notes.y > 0 ? MatusConfig.backgroundWidgets.notes.y : 440
+                    initialX: MatusConfig.backgroundWidgets.notes.x >= 0 ? MatusConfig.backgroundWidgets.notes.x : Math.round((canvasWindow.width - 276) / 2)
+                    initialY: MatusConfig.backgroundWidgets.notes.y >= 0 ? MatusConfig.backgroundWidgets.notes.y : 440
                     resizable: true
 
                     onPositionCommitted: (newX, newY) => {
@@ -328,11 +328,11 @@ Variants {
                         MatusLogger.log("BgW", "Notes position committed: " + newX + ", " + newY);
                     }
 
-                    onWidthResized: newWidth => {
+                    onResizeFinished: finalWidth => {
                         var mid1 = (132 + 276) / 2;
                         var mid2 = (276 + 420) / 2;
                         var midMid = (mid1 + mid2) / 2;
-                        var mode = newWidth < mid1 ? "1x1" : (newWidth < midMid ? "1x2" : (newWidth < mid2 ? "2x2" : "2x3"));
+                        var mode = finalWidth < mid1 ? "1x1" : (finalWidth < midMid ? "1x2" : (finalWidth < mid2 ? "2x2" : "2x3"));
                         MatusConfig.backgroundWidgets.notes.sizeMode = mode;
                     }
 
@@ -349,8 +349,8 @@ Variants {
                 active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.timers.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    initialX: MatusConfig.backgroundWidgets.timers.x > 0 ? MatusConfig.backgroundWidgets.timers.x : Math.round((canvasWindow.width - 420) / 2)
-                    initialY: MatusConfig.backgroundWidgets.timers.y > 0 ? MatusConfig.backgroundWidgets.timers.y : 560
+                    initialX: MatusConfig.backgroundWidgets.timers.x >= 0 ? MatusConfig.backgroundWidgets.timers.x : Math.round((canvasWindow.width - 420) / 2)
+                    initialY: MatusConfig.backgroundWidgets.timers.y >= 0 ? MatusConfig.backgroundWidgets.timers.y : 560
 
                     onPositionCommitted: (newX, newY) => {
                         MatusConfig.backgroundWidgets.timers.x = newX;
@@ -371,8 +371,8 @@ Variants {
                 active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.resources.enabled && !MatusConfig.backgroundWidgets.resources.freePositioning
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    initialX: MatusConfig.backgroundWidgets.resources.x > 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)
-                    initialY: MatusConfig.backgroundWidgets.resources.y > 0 ? MatusConfig.backgroundWidgets.resources.y : 700
+                    initialX: MatusConfig.backgroundWidgets.resources.x >= 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)
+                    initialY: MatusConfig.backgroundWidgets.resources.y >= 0 ? MatusConfig.backgroundWidgets.resources.y : 700
 
                     onPositionCommitted: (newX, newY) => {
                         MatusConfig.backgroundWidgets.resources.x = newX;
@@ -393,8 +393,8 @@ Variants {
                 active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.resources.enabled && MatusConfig.backgroundWidgets.resources.freePositioning && MatusConfig.backgroundWidgets.resources.showCpu
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    initialX: MatusConfig.backgroundWidgets.resources.cpuX > 0 ? MatusConfig.backgroundWidgets.resources.cpuX : (MatusConfig.backgroundWidgets.resources.x > 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2))
-                    initialY: MatusConfig.backgroundWidgets.resources.cpuY > 0 ? MatusConfig.backgroundWidgets.resources.cpuY : (MatusConfig.backgroundWidgets.resources.y > 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
+                    initialX: MatusConfig.backgroundWidgets.resources.cpuX >= 0 ? MatusConfig.backgroundWidgets.resources.cpuX : (MatusConfig.backgroundWidgets.resources.x >= 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2))
+                    initialY: MatusConfig.backgroundWidgets.resources.cpuY >= 0 ? MatusConfig.backgroundWidgets.resources.cpuY : (MatusConfig.backgroundWidgets.resources.y >= 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
 
                     onPositionCommitted: (newX, newY) => {
                         MatusConfig.backgroundWidgets.resources.cpuX = newX;
@@ -415,8 +415,8 @@ Variants {
                 active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.resources.enabled && MatusConfig.backgroundWidgets.resources.freePositioning && MatusConfig.backgroundWidgets.resources.showRam
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    initialX: MatusConfig.backgroundWidgets.resources.ramX > 0 ? MatusConfig.backgroundWidgets.resources.ramX : (MatusConfig.backgroundWidgets.resources.x > 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)) + Math.round(144 * Theming.paddingMultiplier)
-                    initialY: MatusConfig.backgroundWidgets.resources.ramY > 0 ? MatusConfig.backgroundWidgets.resources.ramY : (MatusConfig.backgroundWidgets.resources.y > 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
+                    initialX: MatusConfig.backgroundWidgets.resources.ramX >= 0 ? MatusConfig.backgroundWidgets.resources.ramX : (MatusConfig.backgroundWidgets.resources.x >= 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)) + Math.round(144 * Theming.paddingMultiplier)
+                    initialY: MatusConfig.backgroundWidgets.resources.ramY >= 0 ? MatusConfig.backgroundWidgets.resources.ramY : (MatusConfig.backgroundWidgets.resources.y >= 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
 
                     onPositionCommitted: (newX, newY) => {
                         MatusConfig.backgroundWidgets.resources.ramX = newX;
@@ -437,8 +437,8 @@ Variants {
                 active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.resources.enabled && MatusConfig.backgroundWidgets.resources.freePositioning && MatusConfig.backgroundWidgets.resources.showGpu
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    initialX: MatusConfig.backgroundWidgets.resources.gpuX > 0 ? MatusConfig.backgroundWidgets.resources.gpuX : (MatusConfig.backgroundWidgets.resources.x > 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)) + Math.round(288 * Theming.paddingMultiplier)
-                    initialY: MatusConfig.backgroundWidgets.resources.gpuY > 0 ? MatusConfig.backgroundWidgets.resources.gpuY : (MatusConfig.backgroundWidgets.resources.y > 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
+                    initialX: MatusConfig.backgroundWidgets.resources.gpuX >= 0 ? MatusConfig.backgroundWidgets.resources.gpuX : (MatusConfig.backgroundWidgets.resources.x >= 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)) + Math.round(288 * Theming.paddingMultiplier)
+                    initialY: MatusConfig.backgroundWidgets.resources.gpuY >= 0 ? MatusConfig.backgroundWidgets.resources.gpuY : (MatusConfig.backgroundWidgets.resources.y >= 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
 
                     onPositionCommitted: (newX, newY) => {
                         MatusConfig.backgroundWidgets.resources.gpuX = newX;
@@ -459,8 +459,8 @@ Variants {
                 active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.resources.enabled && MatusConfig.backgroundWidgets.resources.freePositioning && MatusConfig.backgroundWidgets.resources.showDisk
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    initialX: MatusConfig.backgroundWidgets.resources.diskX > 0 ? MatusConfig.backgroundWidgets.resources.diskX : (MatusConfig.backgroundWidgets.resources.x > 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)) + Math.round(432 * Theming.paddingMultiplier)
-                    initialY: MatusConfig.backgroundWidgets.resources.diskY > 0 ? MatusConfig.backgroundWidgets.resources.diskY : (MatusConfig.backgroundWidgets.resources.y > 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
+                    initialX: MatusConfig.backgroundWidgets.resources.diskX >= 0 ? MatusConfig.backgroundWidgets.resources.diskX : (MatusConfig.backgroundWidgets.resources.x >= 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)) + Math.round(432 * Theming.paddingMultiplier)
+                    initialY: MatusConfig.backgroundWidgets.resources.diskY >= 0 ? MatusConfig.backgroundWidgets.resources.diskY : (MatusConfig.backgroundWidgets.resources.y >= 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
 
                     onPositionCommitted: (newX, newY) => {
                         MatusConfig.backgroundWidgets.resources.diskX = newX;
@@ -481,8 +481,8 @@ Variants {
                 active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.resources.enabled && MatusConfig.backgroundWidgets.resources.freePositioning && MatusConfig.backgroundWidgets.resources.showBattery
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    initialX: MatusConfig.backgroundWidgets.resources.batteryX > 0 ? MatusConfig.backgroundWidgets.resources.batteryX : (MatusConfig.backgroundWidgets.resources.x > 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)) + Math.round(576 * Theming.paddingMultiplier)
-                    initialY: MatusConfig.backgroundWidgets.resources.batteryY > 0 ? MatusConfig.backgroundWidgets.resources.batteryY : (MatusConfig.backgroundWidgets.resources.y > 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
+                    initialX: MatusConfig.backgroundWidgets.resources.batteryX >= 0 ? MatusConfig.backgroundWidgets.resources.batteryX : (MatusConfig.backgroundWidgets.resources.x >= 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)) + Math.round(576 * Theming.paddingMultiplier)
+                    initialY: MatusConfig.backgroundWidgets.resources.batteryY >= 0 ? MatusConfig.backgroundWidgets.resources.batteryY : (MatusConfig.backgroundWidgets.resources.y >= 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
 
                     onPositionCommitted: (newX, newY) => {
                         MatusConfig.backgroundWidgets.resources.batteryX = newX;
@@ -503,8 +503,8 @@ Variants {
                 active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.usercard.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    initialX: MatusConfig.backgroundWidgets.usercard.x > 0 ? MatusConfig.backgroundWidgets.usercard.x : Math.round((canvasWindow.width - 276) / 2)
-                    initialY: MatusConfig.backgroundWidgets.usercard.y > 0 ? MatusConfig.backgroundWidgets.usercard.y : 560
+                    initialX: MatusConfig.backgroundWidgets.usercard.x >= 0 ? MatusConfig.backgroundWidgets.usercard.x : Math.round((canvasWindow.width - 276) / 2)
+                    initialY: MatusConfig.backgroundWidgets.usercard.y >= 0 ? MatusConfig.backgroundWidgets.usercard.y : 560
                     resizable: true
 
                     onPositionCommitted: (newX, newY) => {
@@ -513,11 +513,11 @@ Variants {
                         MatusLogger.log("BgW", "Usercard position committed: " + newX + ", " + newY);
                     }
 
-                    onWidthResized: newWidth => {
+                    onResizeFinished: finalWidth => {
                         var mid1 = (132 + 276) / 2;
                         var mid2 = (276 + 420) / 2;
                         var midMid = (mid1 + mid2) / 2;
-                        var mode = newWidth < mid1 ? "1x1" : (newWidth < midMid ? "1x2" : (newWidth < mid2 ? "2x2" : "2x3"));
+                        var mode = finalWidth < mid1 ? "1x1" : (finalWidth < midMid ? "1x2" : (finalWidth < mid2 ? "2x2" : "2x3"));
                         MatusConfig.backgroundWidgets.usercard.sizeMode = mode;
                     }
 
@@ -534,8 +534,8 @@ Variants {
                 active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.media.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    initialX: MatusConfig.backgroundWidgets.media.x > 0 ? MatusConfig.backgroundWidgets.media.x : Math.round((canvasWindow.width - 420) / 2)
-                    initialY: MatusConfig.backgroundWidgets.media.y > 0 ? MatusConfig.backgroundWidgets.media.y : 700
+                    initialX: MatusConfig.backgroundWidgets.media.x >= 0 ? MatusConfig.backgroundWidgets.media.x : Math.round((canvasWindow.width - 420) / 2)
+                    initialY: MatusConfig.backgroundWidgets.media.y >= 0 ? MatusConfig.backgroundWidgets.media.y : 700
                     resizable: true
 
                     onPositionCommitted: (newX, newY) => {
@@ -544,12 +544,12 @@ Variants {
                         MatusLogger.log("BgW", "Media position committed: " + newX + ", " + newY);
                     }
 
-                    onWidthResized: newWidth => {
+                    onResizeFinished: finalWidth => {
                         var mid1 = (132 + 276) / 2;
                         var mid2 = (276 + 420) / 2;
                         var midMid = (mid1 + mid2) / 2;
                         var midHigh = (mid2 + 420) / 2;
-                        var mode = newWidth < mid1 ? "1x1" : (newWidth < midMid ? "1x2" : (newWidth < mid2 ? "2x2" : (newWidth < midHigh ? "1x3" : "2x3")));
+                        var mode = finalWidth < mid1 ? "1x1" : (finalWidth < midMid ? "1x2" : (finalWidth < mid2 ? "2x2" : (finalWidth < midHigh ? "1x3" : "2x3")));
                         MatusConfig.backgroundWidgets.media.sizeMode = mode;
                     }
 
@@ -569,8 +569,8 @@ Variants {
 
                     required property var modelData
 
-                    initialX: modelData.x > 0 ? modelData.x : Math.round((gridCanvas.width - 200) / 2)
-                    initialY: modelData.y > 0 ? modelData.y : 200
+                    initialX: (modelData.x !== undefined && modelData.x >= 0) ? modelData.x : Math.round((gridCanvas.width - 200) / 2)
+                    initialY: (modelData.y !== undefined && modelData.y >= 0) ? modelData.y : 200
                     resizable: true
                     resizeMode: "diagonal"
 
@@ -614,8 +614,8 @@ Variants {
                 active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.sticker.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    initialX: MatusConfig.backgroundWidgets.sticker.x
-                    initialY: MatusConfig.backgroundWidgets.sticker.y
+                    initialX: MatusConfig.backgroundWidgets.sticker.x >= 0 ? MatusConfig.backgroundWidgets.sticker.x : Math.round((canvasWindow.width - 200) / 2)
+                    initialY: MatusConfig.backgroundWidgets.sticker.y >= 0 ? MatusConfig.backgroundWidgets.sticker.y : 300
                     resizable: true
                     resizeMode: "diagonal"
 
@@ -646,8 +646,8 @@ Variants {
                 active: canvasWindow.isPrimary && MatusOverlays.shellReady && MatusConfig.backgroundWidgets.imageConverter.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    initialX: MatusConfig.backgroundWidgets.imageConverter.x
-                    initialY: MatusConfig.backgroundWidgets.imageConverter.y
+                    initialX: MatusConfig.backgroundWidgets.imageConverter.x >= 0 ? MatusConfig.backgroundWidgets.imageConverter.x : Math.round((canvasWindow.width - 276) / 2)
+                    initialY: MatusConfig.backgroundWidgets.imageConverter.y >= 0 ? MatusConfig.backgroundWidgets.imageConverter.y : 300
 
                     onPositionCommitted: (newX, newY) => {
                         MatusConfig.backgroundWidgets.imageConverter.x = newX;

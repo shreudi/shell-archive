@@ -1,8 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Qt5Compat.GraphicalEffects
-import Quickshell
+import QtQuick.Effects
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
@@ -59,14 +58,14 @@ Item {
 
             layer.enabled: true
 
-            layer.effect: DropShadow {
-                horizontalOffset: 0
-                verticalOffset: 0
-                radius: 4
-                spread: root.cfg.outlineWidth / 24
-                samples: 24
-                color: "#ffffff"
-                transparentBorder: true
+            layer.effect: MultiEffect {
+                shadowEnabled: root.cfg.outlineWidth > 0
+                shadowBlur: Math.min(1.0, root.cfg.outlineWidth / 24.0)
+                blurMax: 32
+                shadowColor: "#ffffff"
+                shadowOpacity: 1.0
+                shadowHorizontalOffset: 0
+                shadowVerticalOffset: 0
             }
         }
 
@@ -97,7 +96,7 @@ Item {
             }
             onDropped: drop => {
                 if (drop.hasUrls && drop.urls.length > 0) {
-                    var cleanPath = drop.urls[0].toString().replace(/^file:\/\//, "");
+                    var cleanPath = decodeURIComponent(drop.urls[0].toString().replace(/^file:\/\//, ""));
                     var ext = cleanPath.split(".").pop().toLowerCase();
                     var accepted = ["png", "svg", "webp", "gif"];
                     if (accepted.indexOf(ext) !== -1)

@@ -2,8 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Effects
-import Qt5Compat.GraphicalEffects
-import Quickshell
 import Quickshell.Widgets
 import qs.Core
 import qs.Components.Animations
@@ -80,6 +78,8 @@ Item {
             height: imageShape.height
             shapeString: root.shapeName
             visible: false
+            layer.enabled: true
+            layer.smooth: true
         }
 
         MaterialShape {
@@ -91,9 +91,11 @@ Item {
             visible: !root.isRounded
 
             layer.enabled: true
-
-            layer.effect: OpacityMask {
+            layer.effect: MultiEffect {
+                maskEnabled: true
                 maskSource: shapeMask
+                maskThresholdMin: 0.5
+                maskSpreadAtMin: 1.0
             }
 
             Image {
@@ -134,7 +136,7 @@ Item {
             }
             onDropped: drop => {
                 if (drop.hasUrls && drop.urls.length > 0) {
-                    var cleanPath = drop.urls[0].toString().replace(/^file:\/\//, "");
+                    var cleanPath = decodeURIComponent(drop.urls[0].toString().replace(/^file:\/\//, ""));
                     var ext = cleanPath.split(".").pop().toLowerCase();
                     var accepted = ["png", "jpg", "jpeg", "webp", "avif", "bmp", "gif", "tiff", "tif"];
                     if (accepted.indexOf(ext) !== -1)

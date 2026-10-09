@@ -61,8 +61,8 @@ Item {
         property real brightnessBoost: root.brightnessBoost
         property real saturation: root.saturation
         property real rimGlow: root.rimGlow
-        property real _pad0: 0.0
-        property real _pad1: 0.0
+        property real pad0: 0.0
+        property real pad1: 0.0
         property color tintColor: root.tintColor
         property color highlightColor: root.highlightColor
 

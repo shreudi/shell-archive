@@ -73,9 +73,12 @@ Item {
     }
 
     function enqueueFiles(urls) {
+        if (root.dropStatus === "converting")
+            return;
+
         var valid = [];
         for (var i = 0; i < urls.length; i++) {
-            var cleanPath = urls[i].toString().replace(/^file:\/\//, "");
+            var cleanPath = decodeURIComponent(urls[i].toString().replace(/^file:\/\//, ""));
             var ext = cleanPath.split(".").pop().toLowerCase();
             if (root.acceptedExtensions.indexOf(ext) !== -1)
                 valid.push(cleanPath);
