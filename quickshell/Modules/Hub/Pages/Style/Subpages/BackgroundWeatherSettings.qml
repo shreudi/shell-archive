@@ -41,6 +41,9 @@ Column {
     readonly property bool cardGlassMode: root.cardMode && (MatusConfig.backgroundWidgets.weather.card.backdropMode === "glass" || !MatusConfig.backgroundWidgets.weather.card.backdropMode)
     readonly property bool cardBlurMode: root.cardMode && MatusConfig.backgroundWidgets.weather.card.backdropMode === "blur"
     readonly property bool cardMaterialMode: root.cardMode && MatusConfig.backgroundWidgets.weather.card.backdropMode === "material"
+    readonly property bool pillGlassMode: root.pillMode && MatusConfig.backgroundWidgets.weather.pill.backdropMode === "glass"
+    readonly property bool pillBlurMode: root.pillMode && MatusConfig.backgroundWidgets.weather.pill.backdropMode === "blur"
+    readonly property bool pillMaterialMode: root.pillMode && (MatusConfig.backgroundWidgets.weather.pill.backdropMode === "material" || !MatusConfig.backgroundWidgets.weather.pill.backdropMode)
     readonly property bool showExpandedToggle: root.cardMode && MatusConfig.backgroundWidgets.weather.card.sizeMode === "1x3"
 
     // --- Index helpers ---
@@ -60,6 +63,15 @@ Column {
                 return i;
         }
         return 0;
+    }
+
+    function pillBackdropIndex() {
+        var s = MatusConfig.backgroundWidgets.weather.pill.backdropMode || "material";
+        for (let i = 0; i < root.cardBackdropModel.length; i++) {
+            if (root.cardBackdropModel[i].value === s)
+                return i;
+        }
+        return 1;
     }
 
     // --- Bindings ---
@@ -155,8 +167,29 @@ Column {
         }
     }
 
-    ColorPaletteGrid {
+    MatusConnectedRow {
         visible: root.pillMode
+        first: false
+        last: !root.pillMaterialMode
+        interactive: false
+        iconName: "blur_on"
+        title: "Pill backdrop"
+        subtitle: "Ambient glass reflection, blur, or solid Material surface"
+        active: true
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.cardBackdropModel
+                currentIndex: root.pillBackdropIndex()
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.weather.pill.backdropMode = root.cardBackdropModel[index].value;
+                    MatusLogger.log("Set", "Weather pill backdrop: " + root.cardBackdropModel[index].value);
+                }
+            }
+        ]
+    }
+
+    ColorPaletteGrid {
+        visible: root.pillMaterialMode
         iconName: "palette"
         title: "Pill background"
         subtitle: "Matugen role for the pill surface"

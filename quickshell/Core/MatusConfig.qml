@@ -538,6 +538,7 @@ Item {
                     property JsonObject pill: JsonObject {
                         property real x: 1584
                         property real y: 360
+                        property string backdropMode: "material"
                         property string backgroundColor: "primaryContainer"
                         property string accentColor: "primary"
                     }
