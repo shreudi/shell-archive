@@ -775,8 +775,8 @@ Item {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 text: card.subtitle
-                size: Theming.fontSizeSmallest
-                weight: MatusText.Weight.Regular
+                size: Theming.fontSizeSmaller
+                weight: MatusText.Weight.Medium
                 color: Theming.withAlpha(Theming.surfaceOn, 0.65)
                 elide: Text.ElideRight
             }
@@ -870,8 +870,8 @@ Item {
                         anchors.right: parent.right
                         anchors.bottom: parent.bottom
                         text: card.subtitle
-                        size: Theming.fontSizeSmallest
-                        weight: MatusText.Weight.Regular
+                        size: Theming.fontSizeSmaller
+                        weight: MatusText.Weight.Medium
                         color: Theming.withAlpha(card.activeOnColor, 0.8)
                         elide: Text.ElideRight
                     }
@@ -1168,8 +1168,8 @@ Item {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 text: matCard.subtitle
-                size: Theming.fontSizeSmallest
-                weight: MatusText.Weight.Regular
+                size: Theming.fontSizeSmaller
+                weight: MatusText.Weight.Medium
                 color: Theming.withAlpha(Theming.surfaceOn, 0.65)
                 elide: Text.ElideRight
             }
@@ -1260,8 +1260,8 @@ Item {
                         anchors.right: parent.right
                         anchors.bottom: parent.bottom
                         text: matCard.subtitle
-                        size: Theming.fontSizeSmallest
-                        weight: MatusText.Weight.Regular
+                        size: Theming.fontSizeSmaller
+                        weight: MatusText.Weight.Medium
                         color: Theming.withAlpha(matCard.activeOnColor, 0.8)
                         elide: Text.ElideRight
                     }
@@ -1402,21 +1402,13 @@ Item {
             screenHeight: root.screenHeight
         }
 
-        // Frosted ambient container tint overlay
+        // Frosted ambient container tint overlay (zero border in blur mode)
         Rectangle {
             anchors.fill: parent
             radius: blurCard.cornerRadius
             color: blurCard.isWarning ? Theming.withAlpha(Theming.errorContainer, 0.35) : Theming.withAlpha("#ffffff", 0.12)
-            border.width: 1
-            border.color: blurCard.isWarning ? Theming.withAlpha(Theming.error, 0.40) : Theming.withAlpha("#ffffff", 0.35)
 
             Behavior on color {
-                MatusColorAnim {
-                    type: MatusAnim.FastEffects
-                }
-            }
-
-            Behavior on border.color {
                 MatusColorAnim {
                     type: MatusAnim.FastEffects
                 }
@@ -1578,8 +1570,8 @@ Item {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 text: blurCard.subtitle
-                size: Theming.fontSizeSmallest
-                weight: MatusText.Weight.Regular
+                size: Theming.fontSizeSmaller
+                weight: MatusText.Weight.Medium
                 color: Theming.withAlpha(Theming.surfaceOn, 0.70)
                 elide: Text.ElideRight
             }
@@ -1673,8 +1665,8 @@ Item {
                         anchors.right: parent.right
                         anchors.bottom: parent.bottom
                         text: blurCard.subtitle
-                        size: Theming.fontSizeSmallest
-                        weight: MatusText.Weight.Regular
+                        size: Theming.fontSizeSmaller
+                        weight: MatusText.Weight.Medium
                         color: Theming.withAlpha(blurCard.activeOnColor, 0.80)
                         elide: Text.ElideRight
                     }
