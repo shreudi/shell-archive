@@ -4306,8 +4306,8 @@ Item {
         Layout.preferredHeight: Math.round(32 * Theming.paddingMultiplier)
         radius: Math.round(10 * Theming.paddingMultiplier)
         color: Theming.withAlpha("#ffffff", 0.12)
-        border.width: blurQuickInput.activeFocus ? 1.5 : 0
-        border.color: blurQuickInput.activeFocus ? Theming.primary : "transparent"
+        border.width: blurQuickInput.activeFocus ? 1.5 : 1
+        border.color: blurQuickInput.activeFocus ? Theming.primary : Theming.withAlpha("#ffffff", 0.12)
 
         Behavior on border.color {
             MatusColorAnim {

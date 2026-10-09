@@ -10,7 +10,6 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Buttons
-import qs.Components.Inputs
 import qs.Components.Shapes
 import qs.Components.Visual
 
@@ -865,16 +864,55 @@ Item {
                     }
 
                     // Title Input Field
-                    StyledTextInput {
-                        id: titleInput
-
+                    Rectangle {
                         Layout.fillWidth: true
-                        text: root.editingTitle
-                        placeholderText: "Title..."
-                        fontAxes: Theming.fontAxesMedium
-                        onTextEdited: t => root.editingTitle = t
-                        onAccepted: bodyTextEdit.forceActiveFocus()
-                        Keys.onEscapePressed: root.saveAndBack()
+                        Layout.preferredHeight: Math.round(36 * Theming.paddingMultiplier)
+                        radius: Math.round(10 * Theming.radiusMultiplier)
+                        color: root.isBlur ? Theming.withAlpha("#ffffff", 0.08) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.65)
+                        border.color: titleInput.activeFocus ? Theming.primary : (root.isBlur ? Theming.withAlpha("#ffffff", 0.12) : Theming.withAlpha(Theming.surfaceOn, 0.10))
+                        border.width: titleInput.activeFocus ? 2 : 1
+
+                        Behavior on border.color {
+                            MatusColorAnim {
+                                type: MatusAnim.FastEffects
+                            }
+                        }
+
+                        TapHandler {
+                            cursorShape: Qt.IBeamCursor
+                            onTapped: titleInput.forceActiveFocus()
+                        }
+
+                        TextInput {
+                            id: titleInput
+
+                            anchors.fill: parent
+                            anchors.leftMargin: Math.round(10 * Theming.paddingMultiplier)
+                            anchors.rightMargin: Math.round(10 * Theming.paddingMultiplier)
+                            verticalAlignment: TextInput.AlignVCenter
+                            text: root.editingTitle
+                            color: Theming.surfaceOn
+                            selectionColor: Theming.withAlpha(Theming.primary, 0.4)
+                            selectedTextColor: Theming.surfaceOn
+                            font.family: Theming.fontFamily
+                            font.pixelSize: Theming.fontSizeSmall
+                            font.variableAxes: Theming.fontAxesMedium
+                            clip: true
+
+                            onTextEdited: root.editingTitle = text
+                            onAccepted: bodyTextEdit.forceActiveFocus()
+                            Keys.onEscapePressed: root.saveAndBack()
+
+                            MatusText {
+                                anchors.fill: parent
+                                verticalAlignment: Text.AlignVCenter
+                                visible: !titleInput.text && !titleInput.activeFocus
+                                text: "Title..."
+                                size: Theming.fontSizeSmall
+                                weight: MatusText.Weight.Medium
+                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                            }
+                        }
                     }
 
                     // Body Input Area
@@ -883,7 +921,7 @@ Item {
                         Layout.fillHeight: true
                         radius: Math.round(12 * Theming.radiusMultiplier)
                         color: root.isBlur ? Theming.withAlpha("#ffffff", 0.08) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.65)
-                        border.color: bodyTextEdit.activeFocus ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.10)
+                        border.color: bodyTextEdit.activeFocus ? Theming.primary : (root.isBlur ? Theming.withAlpha("#ffffff", 0.12) : Theming.withAlpha(Theming.surfaceOn, 0.10))
                         border.width: bodyTextEdit.activeFocus ? 2 : 1
 
                         Behavior on border.color {
