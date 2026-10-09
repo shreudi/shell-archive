@@ -10,7 +10,6 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Buttons
-import qs.Components.Inputs
 import qs.Components.Shapes
 import qs.Components.Visual
 
@@ -1936,8 +1935,6 @@ Item {
                     implicitHeight: Math.round(28 * Theming.paddingMultiplier)
                     radius: Math.round(8 * Theming.paddingMultiplier)
                     color: Theming.withAlpha("#ffffff", 0.08)
-                    border.width: 1
-                    border.color: Theming.withAlpha("#ffffff", 0.12)
 
                     RowLayout {
                         anchors.centerIn: parent
@@ -1964,8 +1961,6 @@ Item {
                     implicitHeight: Math.round(28 * Theming.paddingMultiplier)
                     radius: Math.round(8 * Theming.paddingMultiplier)
                     color: root.doneCount > 0 ? Theming.withAlpha(Theming.primary, 0.22) : Theming.withAlpha("#ffffff", 0.06)
-                    border.width: 1
-                    border.color: root.doneCount > 0 ? Theming.withAlpha(Theming.primary, 0.38) : Theming.withAlpha("#ffffff", 0.08)
 
                     RowLayout {
                         anchors.centerIn: parent
@@ -2162,8 +2157,6 @@ Item {
                 Layout.fillHeight: true
                 radius: Math.round(18 * Theming.paddingMultiplier)
                 color: Theming.withAlpha("#ffffff", 0.08)
-                border.width: 1
-                border.color: Theming.withAlpha("#ffffff", 0.12)
 
                 ColumnLayout {
                     anchors.fill: parent
@@ -2199,8 +2192,6 @@ Item {
                         implicitHeight: blurHeroStatsCol.implicitHeight + Math.round(16 * Theming.paddingMultiplier)
                         radius: Math.round(12 * Theming.paddingMultiplier)
                         color: Theming.withAlpha("#ffffff", 0.10)
-                        border.width: 1
-                        border.color: Theming.withAlpha("#ffffff", 0.14)
                         clip: true
 
                         ColumnLayout {
@@ -3812,8 +3803,6 @@ Item {
         implicitWidth: blurChipText.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
         radius: height / 2
         color: blurChip.active ? Theming.primary : (blurChipMouse.containsMouse ? Theming.withAlpha("#ffffff", 0.20) : Theming.withAlpha("#ffffff", 0.10))
-        border.width: blurChip.active ? 0 : 1
-        border.color: Theming.withAlpha("#ffffff", 0.14)
 
         Behavior on color {
             MatusColorAnim {
@@ -3963,7 +3952,7 @@ Item {
         radius: Math.round(10 * Theming.paddingMultiplier)
         color: blurTaskCard.isDragging ? Theming.withAlpha("#ffffff", 0.28) : (blurTaskCard.isDone ? Theming.withAlpha("#ffffff", 0.05) : (blurCardMouse.containsMouse || blurDelegateHover.hovered ? Theming.withAlpha("#ffffff", 0.20) : Theming.withAlpha("#ffffff", 0.12)))
         border.width: 1
-        border.color: blurTaskCard.isDragging ? Theming.primary : (blurCardMouse.containsMouse || blurDelegateHover.hovered ? Theming.withAlpha(Theming.primary, 0.40) : Theming.withAlpha("#ffffff", 0.12))
+        border.color: blurTaskCard.isDragging ? Theming.primary : (blurCardMouse.containsMouse || blurDelegateHover.hovered ? Theming.withAlpha(Theming.primary, 0.40) : "transparent")
         z: blurTaskCard.isDragging ? 100 : 1
 
         transform: Translate {
@@ -4317,8 +4306,8 @@ Item {
         Layout.preferredHeight: Math.round(32 * Theming.paddingMultiplier)
         radius: Math.round(10 * Theming.paddingMultiplier)
         color: Theming.withAlpha("#ffffff", 0.12)
-        border.width: blurQuickInput.activeFocus ? 1.5 : 1
-        border.color: blurQuickInput.activeFocus ? Theming.primary : Theming.withAlpha("#ffffff", 0.16)
+        border.width: blurQuickInput.activeFocus ? 1.5 : 0
+        border.color: blurQuickInput.activeFocus ? Theming.primary : "transparent"
 
         Behavior on border.color {
             MatusColorAnim {
