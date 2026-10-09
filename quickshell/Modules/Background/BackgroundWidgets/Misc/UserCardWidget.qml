@@ -1642,6 +1642,7 @@ Item {
             MatusDitherBlur {
                 anchors.fill: parent
                 cornerRadius: root.cornerRadius
+                rimGlow: 0 // shader rim glow reads as a border; blur mode is borderless
                 canvasX: root.canvasX
                 canvasY: root.canvasY
                 screenWidth: root.screenWidth
@@ -1773,8 +1774,6 @@ Item {
                         implicitWidth: blurUptimeRow.implicitWidth + Math.round(10 * Theming.paddingMultiplier)
                         radius: height / 2
                         color: Theming.withAlpha("#ffffff", 0.22)
-                        border.width: 1
-                        border.color: Theming.withAlpha("#ffffff", 0.40)
 
                         RowLayout {
                             id: blurUptimeRow
@@ -1836,8 +1835,6 @@ Item {
                     anchors.fill: parent
                     radius: Math.round(16 * Theming.paddingMultiplier)
                     color: Theming.withAlpha("#ffffff", 0.15)
-                    border.width: 1
-                    border.color: Theming.withAlpha("#ffffff", 0.35)
 
                     Image {
                         anchors.fill: parent
@@ -1877,14 +1874,6 @@ Item {
                     fallbackIcon: "person"
                     fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.5)
                     fallbackIconSize: Math.round(28 * Theming.paddingMultiplier)
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: width / 2
-                        color: "transparent"
-                        border.width: 2
-                        border.color: Theming.withAlpha("#ffffff", 0.70)
-                    }
                 }
             }
 
@@ -1946,8 +1935,6 @@ Item {
                 implicitHeight: Math.round(28 * Theming.paddingMultiplier)
                 radius: Math.round(8 * Theming.radiusMultiplier)
                 color: Theming.withAlpha("#ffffff", 0.20)
-                border.width: 1
-                border.color: Theming.withAlpha("#ffffff", 0.35)
 
                 RowLayout {
                     anchors.fill: parent
@@ -2027,8 +2014,6 @@ Item {
                     anchors.fill: parent
                     radius: Math.round(18 * Theming.paddingMultiplier)
                     color: Theming.withAlpha("#ffffff", 0.15)
-                    border.width: 1
-                    border.color: Theming.withAlpha("#ffffff", 0.35)
 
                     Image {
                         anchors.fill: parent
@@ -2085,14 +2070,6 @@ Item {
                     fallbackIcon: "person"
                     fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.5)
                     fallbackIconSize: Math.round(32 * Theming.paddingMultiplier)
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: width / 2
-                        color: "transparent"
-                        border.width: 2
-                        border.color: Theming.withAlpha("#ffffff", 0.70)
-                    }
                 }
             }
 
@@ -2157,8 +2134,6 @@ Item {
                     implicitWidth: blurQuipRow.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
                     radius: Math.round(8 * Theming.radiusMultiplier)
                     color: Theming.withAlpha("#ffffff", 0.18)
-                    border.width: 1
-                    border.color: Theming.withAlpha("#ffffff", 0.35)
 
                     RowLayout {
                         id: blurQuipRow
@@ -2194,8 +2169,6 @@ Item {
                     Layout.fillHeight: true
                     radius: Math.round(16 * Theming.radiusMultiplier)
                     color: Theming.withAlpha("#ffffff", 0.18)
-                    border.width: 1
-                    border.color: Theming.withAlpha("#ffffff", 0.35)
 
                     RowLayout {
                         anchors.fill: parent
@@ -2284,8 +2257,6 @@ Item {
         implicitWidth: buttonSize
         implicitHeight: buttonSize
         radius: width / 2
-        border.width: circleBtn.frosted ? 1 : 0
-        border.color: circleBtn.frosted ? Theming.withAlpha("#ffffff", 0.40) : "transparent"
         color: {
             if (circleBtn.active)
                 return circleBtn.activeColor;
@@ -2305,9 +2276,13 @@ Item {
         }
 
         MatusIcon {
-            anchors.centerIn: parent
+            width: parent.width
+            height: parent.height
             text: circleBtn.iconName
             font.pixelSize: circleBtn.iconSize
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            transformOrigin: Item.Center
             fill: circleBtn.active ? 1 : 0
             color: circleBtn.active ? Theming.primaryOn : Theming.surfaceOn
         }
