@@ -2,8 +2,10 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.Core
 import qs.Components.Buttons
+import qs.Components.Overlays
 import qs.Components.Rows
 import qs.Modules.Hub.Components
 import qs.Modules.Hub.Pages.BackgroundWidgets.Components as BWComponents
@@ -73,6 +75,29 @@ HubPageBase {
         MatusConfig.backgroundWidgets.imageConverter.style = style;
         root.applyingGlobalStyle = false;
         MatusLogger.log("Set", "Global widget style: " + style);
+    }
+
+    // Fully clears the desktop canvas (disables them)
+    function removeAllWidgets() {
+        MatusConfig.visualiser.enabled = false;
+        MatusConfig.backgroundWidgets.clock.cookie.enabled = false;
+        MatusConfig.backgroundWidgets.clock.pixel.enabled = false;
+        MatusConfig.backgroundWidgets.clock.stacked.enabled = false;
+        MatusConfig.backgroundWidgets.atAGlance.enabled = false;
+        MatusConfig.backgroundWidgets.weather.card.enabled = false;
+        MatusConfig.backgroundWidgets.weather.pill.enabled = false;
+        MatusConfig.backgroundWidgets.calendar.enabled = false;
+        MatusConfig.backgroundWidgets.todo.enabled = false;
+        MatusConfig.backgroundWidgets.notes.enabled = false;
+        MatusConfig.backgroundWidgets.timers.enabled = false;
+        MatusConfig.backgroundWidgets.resources.enabled = false;
+        MatusConfig.backgroundWidgets.usercard.enabled = false;
+        MatusConfig.backgroundWidgets.media.enabled = false;
+        MatusConfig.backgroundWidgets.customImage.enabled = false;
+        MatusConfig.backgroundWidgets.sticker.enabled = false;
+        MatusConfig.backgroundWidgets.customText.enabled = false;
+        MatusConfig.backgroundWidgets.imageConverter.enabled = false;
+        MatusLogger.log("Set", "Removed all background widgets");
     }
 
     // --- Bindings ---
@@ -385,7 +410,7 @@ HubPageBase {
     // Custom & Personal
     MatusDetailConnectedRow {
         first: false
-        last: true
+        last: false
         iconName: "palette"
         title: "Custom & Personal"
 
@@ -497,5 +522,46 @@ HubPageBase {
                 }
             }
         }
+    }
+
+    // --- Remove All Widgets ---
+    MatusConnectedRow {
+        first: false
+        last: true
+        interactive: false
+        active: true
+        iconName: "layers_clear"
+        title: "Remove all widgets"
+        subtitle: "Fully clears the desktop canvas for a clean slate. Re-add widgets individually at any time."
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: [
+                    {
+                        "text": "Remove all"
+                    }
+                ]
+                currentIndex: -1
+                onSelected: function () {
+                    removeAllPopup.show();
+                }
+            }
+        ]
+    }
+
+    // Destructive-canvas-clear confirmation
+    MatusConfirmPopup {
+        id: removeAllPopup
+
+        bar: ({
+                "screen": Quickshell.screens[0]
+            })
+        confirmColor: Theming.error
+        confirmTextColor: Theming.errorOn
+        title: "Remove all widgets"
+        subtitle: "This clears the entire desktop canvas"
+        description: "Every widget and the audio visualiser will be fully removed from the desktop. Re-add the ones you want from the categories above."
+        confirmLabel: "Remove all"
+        onConfirmed: root.removeAllWidgets()
     }
 }
