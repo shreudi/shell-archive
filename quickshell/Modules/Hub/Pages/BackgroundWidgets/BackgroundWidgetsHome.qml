@@ -361,7 +361,7 @@ HubPageBase {
                         if ((MatusConfig.backgroundWidgets.customImage.images || []).length === 0) {
                             var arr = [];
                             arr.push({
-                                id: Date.now().toString(36),
+                                id: Date.now().toString(36) + "_1",
                                 path: "",
                                 size: 200,
                                 shape: "Rounded",
@@ -389,7 +389,7 @@ HubPageBase {
                         if ((MatusConfig.backgroundWidgets.sticker.stickers || []).length === 0) {
                             var arr = [];
                             arr.push({
-                                id: Date.now().toString(36),
+                                id: Date.now().toString(36) + "_1",
                                 path: "",
                                 size: 200,
                                 outlineWidth: 8,

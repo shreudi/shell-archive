@@ -177,67 +177,12 @@ HubPageBase {
     ]
 
     // --- Index helpers ---
-    function cookiePresetIndex() {
-        var s = MatusConfig.backgroundWidgets.clock.cookie.style || "material";
-        for (let i = 0; i < presetModel.length; i++) {
-            if (presetModel[i].value === s)
+    function keyIndex(model, val, defaultIdx = 0) {
+        for (let i = 0; i < model.length; i++) {
+            if (model[i].value === val)
                 return i;
         }
-        return 1;
-    }
-
-    function shapeIndex() {
-        var s = MatusConfig.backgroundWidgets.clock.cookie.shape;
-        for (let i = 0; i < shapeModel.length; i++) {
-            if (shapeModel[i].value === s)
-                return i;
-        }
-        return 0;
-    }
-
-    function dialIndex() {
-        var s = MatusConfig.backgroundWidgets.clock.cookie.dialNumberStyle;
-        for (let i = 0; i < dialModel.length; i++) {
-            if (dialModel[i].value === s)
-                return i;
-        }
-        return 0;
-    }
-
-    function hourHandIndex() {
-        var s = MatusConfig.backgroundWidgets.clock.cookie.hourHandStyle;
-        for (let i = 0; i < hourHandModel.length; i++) {
-            if (hourHandModel[i].value === s)
-                return i;
-        }
-        return 0;
-    }
-
-    function minuteHandIndex() {
-        var s = MatusConfig.backgroundWidgets.clock.cookie.minuteHandStyle;
-        for (let i = 0; i < minuteHandModel.length; i++) {
-            if (minuteHandModel[i].value === s)
-                return i;
-        }
-        return 0;
-    }
-
-    function secondHandIndex() {
-        var s = MatusConfig.backgroundWidgets.clock.cookie.secondHandStyle;
-        for (let i = 0; i < secondHandModel.length; i++) {
-            if (secondHandModel[i].value === s)
-                return i;
-        }
-        return 0;
-    }
-
-    function dateStyleIndex() {
-        var s = MatusConfig.backgroundWidgets.clock.cookie.dateStyle;
-        for (let i = 0; i < dateStyleModel.length; i++) {
-            if (dateStyleModel[i].value === s)
-                return i;
-        }
-        return 0;
+        return defaultIdx;
     }
 
     // --- Bindings ---
@@ -277,7 +222,7 @@ HubPageBase {
         rightChildren: [
             MatusConnectedButton {
                 model: root.presetModel
-                currentIndex: root.cookiePresetIndex()
+                currentIndex: root.keyIndex(root.presetModel, MatusConfig.backgroundWidgets.clock.cookie.style || "material", 1)
                 onSelected: function (index) {
                     MatusConfig.backgroundWidgets.clock.cookie.style = root.presetModel[index].value;
                     MatusLogger.log("Set", "Cookie clock preset: " + root.presetModel[index].value);
@@ -299,7 +244,7 @@ HubPageBase {
         rightChildren: [
             MatusConnectedButton {
                 model: root.shapeModel
-                currentIndex: root.shapeIndex()
+                currentIndex: root.keyIndex(root.shapeModel, MatusConfig.backgroundWidgets.clock.cookie.shape)
                 onSelected: function (index) {
                     MatusConfig.backgroundWidgets.clock.cookie.shape = root.shapeModel[index].value;
                     MatusLogger.log("Set", "Cookie clock shape: " + root.shapeModel[index].value);
@@ -321,7 +266,7 @@ HubPageBase {
         rightChildren: [
             MatusConnectedButton {
                 model: root.dialModel
-                currentIndex: root.dialIndex()
+                currentIndex: root.keyIndex(root.dialModel, MatusConfig.backgroundWidgets.clock.cookie.dialNumberStyle)
                 onSelected: function (index) {
                     MatusConfig.backgroundWidgets.clock.cookie.dialNumberStyle = root.dialModel[index].value;
                     MatusLogger.log("Set", "Cookie clock dial style: " + root.dialModel[index].value);
@@ -343,7 +288,7 @@ HubPageBase {
         rightChildren: [
             MatusConnectedButton {
                 model: root.hourHandModel
-                currentIndex: root.hourHandIndex()
+                currentIndex: root.keyIndex(root.hourHandModel, MatusConfig.backgroundWidgets.clock.cookie.hourHandStyle)
                 onSelected: function (index) {
                     MatusConfig.backgroundWidgets.clock.cookie.hourHandStyle = root.hourHandModel[index].value;
                     MatusLogger.log("Set", "Cookie clock hour hand: " + root.hourHandModel[index].value);
@@ -365,7 +310,7 @@ HubPageBase {
         rightChildren: [
             MatusConnectedButton {
                 model: root.minuteHandModel
-                currentIndex: root.minuteHandIndex()
+                currentIndex: root.keyIndex(root.minuteHandModel, MatusConfig.backgroundWidgets.clock.cookie.minuteHandStyle)
                 onSelected: function (index) {
                     MatusConfig.backgroundWidgets.clock.cookie.minuteHandStyle = root.minuteHandModel[index].value;
                     MatusLogger.log("Set", "Cookie clock minute hand: " + root.minuteHandModel[index].value);
@@ -387,7 +332,7 @@ HubPageBase {
         rightChildren: [
             MatusConnectedButton {
                 model: root.secondHandModel
-                currentIndex: root.secondHandIndex()
+                currentIndex: root.keyIndex(root.secondHandModel, MatusConfig.backgroundWidgets.clock.cookie.secondHandStyle)
                 onSelected: function (index) {
                     MatusConfig.backgroundWidgets.clock.cookie.secondHandStyle = root.secondHandModel[index].value;
                     MatusLogger.log("Set", "Cookie clock second hand: " + root.secondHandModel[index].value);
@@ -409,7 +354,7 @@ HubPageBase {
         rightChildren: [
             MatusConnectedButton {
                 model: root.dateStyleModel
-                currentIndex: root.dateStyleIndex()
+                currentIndex: root.keyIndex(root.dateStyleModel, MatusConfig.backgroundWidgets.clock.cookie.dateStyle)
                 onSelected: function (index) {
                     MatusConfig.backgroundWidgets.clock.cookie.dateStyle = root.dateStyleModel[index].value;
                     MatusLogger.log("Set", "Cookie clock date style: " + root.dateStyleModel[index].value);

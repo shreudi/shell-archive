@@ -258,19 +258,19 @@ Singleton {
                 }
             }
         },
-        // 4 — Network (WIP)
+        // 5 — Network (WIP)
         Component {
             WipPage {
                 title: "Network Settings"
             }
         },
-        // 5 — Connected Devices (WIP)
+        // 6 — Connected Devices (WIP)
         Component {
             WipPage {
                 title: "Connected Devices"
             }
         },
-        // 6 — Audio (WIP)
+        // 7 — Audio (WIP)
         Component {
             WipPage {
                 title: "Audio Settings"
@@ -302,19 +302,19 @@ Singleton {
                 }
             }
         },
-        // 8 — Plugins (WIP)
+        // 9 — Plugins (WIP)
         Component {
             WipPage {
                 title: "Plugins"
             }
         },
-        // 9 — Updates (WIP)
+        // 10 — Updates (WIP)
         Component {
             WipPage {
                 title: "Updates"
             }
         },
-        // 10 — User Account (sidebar user button only, not in the tab list)
+        // 11 — User Account (sidebar user button only, not in the tab list)
         Component {
             UserAccountView {}
         }

@@ -108,7 +108,7 @@ MatusConnectedRect {
 
                     Behavior on rotation {
                         MatusAnim {
-                            type: MatusAnim.FastEffects
+                            type: MatusAnim.StandardSmall
                         }
                     }
                 }
