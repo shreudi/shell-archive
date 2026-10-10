@@ -38,16 +38,8 @@ ColumnLayout {
 
         color: root.isAdded ? Theming.secondaryContainer : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
 
-        scale: tileMa.containsMouse ? 1.01 : 1.0
-
         Behavior on color {
             MatusColorAnim {
-                type: MatusAnim.FastEffects
-            }
-        }
-
-        Behavior on scale {
-            MatusAnim {
                 type: MatusAnim.FastEffects
             }
         }
@@ -156,14 +148,6 @@ ColumnLayout {
         bottomRightRadius: Theming.radiusLg
 
         color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
-
-        scale: settingsMa.containsMouse ? 1.01 : 1.0
-
-        Behavior on scale {
-            MatusAnim {
-                type: MatusAnim.FastEffects
-            }
-        }
 
         // Hover scrim
         Rectangle {
