@@ -8,9 +8,8 @@ import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
 
-// Todo settings — enable toggle, preset style, and card size selector. Inline section of
-// BackgroundWidgetsSettings (not a sub-page).
-Column {
+// Calendar settings — enable toggle and card size selector.
+HubPageBase {
     id: root
 
     // --- Models ---
@@ -52,7 +51,7 @@ Column {
     // --- Index helpers ---
 
     function sizeIndex() {
-        var s = MatusConfig.backgroundWidgets.todo.sizeMode || "2x2";
+        var s = MatusConfig.backgroundWidgets.calendar.sizeMode;
         for (let i = 0; i < sizeModel.length; i++) {
             if (sizeModel[i].value === s)
                 return i;
@@ -61,7 +60,7 @@ Column {
     }
 
     function styleIndex() {
-        var s = MatusConfig.backgroundWidgets.todo.style || "glass";
+        var s = MatusConfig.backgroundWidgets.calendar.style || "glass";
         for (let i = 0; i < styleModel.length; i++) {
             if (styleModel[i].value === s)
                 return i;
@@ -70,39 +69,38 @@ Column {
     }
 
     // --- Bindings ---
-
-    Layout.fillWidth: true
-    spacing: Math.round(2 * Theming.spacingMultiplier)
+    title: "Calendar Settings"
+    isSubPage: true
 
     // --- Rows ---
 
     HubSectionHeader {
-        first: false
-        text: "To-Do"
+        first: true
+        text: "Calendar"
     }
 
     MatusToggleRow {
         first: true
-        last: !MatusConfig.backgroundWidgets.todo.enabled
-        iconName: "checklist"
-        title: "To-do list"
-        subtitle: "Checklist widget backed by the shared task store"
-        active: MatusConfig.backgroundWidgets.todo.enabled
-        checked: MatusConfig.backgroundWidgets.todo.enabled
+        last: !MatusConfig.backgroundWidgets.calendar.enabled
+        iconName: "calendar_month"
+        title: "Calendar"
+        subtitle: "Month grid widget on the desktop"
+        active: MatusConfig.backgroundWidgets.calendar.enabled
+        checked: MatusConfig.backgroundWidgets.calendar.enabled
         onToggled: {
-            MatusConfig.backgroundWidgets.todo.enabled = !MatusConfig.backgroundWidgets.todo.enabled;
-            MatusLogger.log("Set", "Todo enabled: " + MatusConfig.backgroundWidgets.todo.enabled);
+            MatusConfig.backgroundWidgets.calendar.enabled = !MatusConfig.backgroundWidgets.calendar.enabled;
+            MatusLogger.log("Set", "Calendar enabled: " + MatusConfig.backgroundWidgets.calendar.enabled);
         }
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.todo.enabled
+        visible: MatusConfig.backgroundWidgets.calendar.enabled
         first: false
         last: false
         interactive: false
         iconName: "category"
         title: "Preset"
-        subtitle: "Ambient glass, solid Material, or liquid frosted blur"
+        subtitle: "Ambient glass reflection or solid Material surface"
         active: true
 
         rightChildren: [
@@ -110,21 +108,21 @@ Column {
                 model: root.styleModel
                 currentIndex: root.styleIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.todo.style = root.styleModel[index].value;
-                    MatusLogger.log("Set", "Todo preset: " + root.styleModel[index].value);
+                    MatusConfig.backgroundWidgets.calendar.style = root.styleModel[index].value;
+                    MatusLogger.log("Set", "Calendar preset: " + root.styleModel[index].value);
                 }
             }
         ]
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.todo.enabled
+        visible: MatusConfig.backgroundWidgets.calendar.enabled
         first: false
         last: true
         interactive: false
         iconName: "dashboard"
         title: "Card size"
-        subtitle: "Tile, strip, deck, or studio layout"
+        subtitle: "Tile, strip, grid, or hero layout"
         active: true
 
         rightChildren: [
@@ -132,8 +130,8 @@ Column {
                 model: root.sizeModel
                 currentIndex: root.sizeIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.todo.sizeMode = root.sizeModel[index].value;
-                    MatusLogger.log("Set", "Todo size: " + root.sizeModel[index].value);
+                    MatusConfig.backgroundWidgets.calendar.sizeMode = root.sizeModel[index].value;
+                    MatusLogger.log("Set", "Calendar size: " + root.sizeModel[index].value);
                 }
             }
         ]

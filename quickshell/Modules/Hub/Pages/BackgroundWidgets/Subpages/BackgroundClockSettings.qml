@@ -8,15 +8,26 @@ import qs.Components.Rows
 import qs.Components.Sliders
 import qs.Modules.Hub.Components
 
-// Clock settings — enable toggles and customization for Cookie, Pixel, and Stacked clocks. Inline section of BackgroundWidgetsSettings (not a sub-page).
-Column {
+// Clock settings — enable toggles and customization for Cookie, Pixel, and Stacked clocks.
+HubPageBase {
     id: root
 
-    // --- Shared inputs (injected by the host page) ---
-    required property var alignModel
-    required property var keyIndex
-
     // --- Models ---
+    readonly property var alignModel: [
+        {
+            "text": "Left",
+            "value": "left"
+        },
+        {
+            "text": "Center",
+            "value": "center"
+        },
+        {
+            "text": "Right",
+            "value": "right"
+        }
+    ]
+
     readonly property var presetModel: [
         {
             "text": "Glass",
@@ -220,6 +231,14 @@ Column {
 
     // --- Index helpers ---
 
+    function keyIndex(model, key) {
+        for (let i = 0; i < model.length; i++) {
+            if (model[i].value === key)
+                return i;
+        }
+        return 0;
+    }
+
     function cookiePresetIndex() {
         var s = MatusConfig.backgroundWidgets.clock.cookie.style || "material";
         for (let i = 0; i < presetModel.length; i++) {
@@ -329,9 +348,8 @@ Column {
     }
 
     // --- Bindings ---
-
-    Layout.fillWidth: true
-    spacing: Math.round(2 * Theming.spacingMultiplier)
+    title: "Clock Settings"
+    isSubPage: true
 
     // --- Rows ---
 

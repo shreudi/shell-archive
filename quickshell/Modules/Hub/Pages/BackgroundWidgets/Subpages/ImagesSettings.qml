@@ -10,8 +10,7 @@ import qs.Components.Rows
 import qs.Modules.Hub.Components
 
 // Image widgets settings — enable toggles and the custom images manage row.
-// Inline section of BackgroundWidgetsSettings (not a sub-page).
-Column {
+HubPageBase {
     id: root
 
     // --- Models ---
@@ -43,15 +42,14 @@ Column {
     }
 
     // --- Bindings ---
-
-    Layout.fillWidth: true
-    spacing: Math.round(2 * Theming.spacingMultiplier)
+    title: "Images & Stickers Settings"
+    isSubPage: true
 
     // --- Rows ---
 
     HubSectionHeader {
-        first: false
-        text: "Images"
+        first: true
+        text: "Images & Stickers"
     }
 
     MatusToggleRow {
@@ -80,9 +78,8 @@ Column {
         }
         active: true
         onClicked: {
-            var hubState = QsWindow.window ? QsWindow.window.hubState : null;
-            if (hubState)
-                hubState.openSubPage(6);
+            if (root.hubState)
+                root.hubState.openSubPage(14);
         }
     }
 

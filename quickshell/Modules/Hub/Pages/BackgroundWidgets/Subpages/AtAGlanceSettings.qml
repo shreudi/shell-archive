@@ -8,23 +8,43 @@ import qs.Components.Rows
 import qs.Components.Sliders
 import qs.Modules.Hub.Components
 
-// At a Glance settings — enable toggle, line and color rows. Inline section of BackgroundWidgetsSettings (not a sub-page).
-Column {
+// At a Glance settings — enable toggle, line and color rows.
+HubPageBase {
     id: root
 
-    // --- Shared inputs (injected by the host page) ---
-    required property var alignModel
-    required property var keyIndex
+    // --- Models ---
+    readonly property var alignModel: [
+        {
+            "text": "Left",
+            "value": "left"
+        },
+        {
+            "text": "Center",
+            "value": "center"
+        },
+        {
+            "text": "Right",
+            "value": "right"
+        }
+    ]
+
+    // --- Functions ---
+    function keyIndex(model, key) {
+        for (let i = 0; i < model.length; i++) {
+            if (model[i].value === key)
+                return i;
+        }
+        return 0;
+    }
 
     // --- Bindings ---
-
-    Layout.fillWidth: true
-    spacing: Math.round(2 * Theming.spacingMultiplier)
+    title: "At a Glance Settings"
+    isSubPage: true
 
     // --- Rows ---
 
     HubSectionHeader {
-        first: false
+        first: true
         text: "At a Glance"
     }
 

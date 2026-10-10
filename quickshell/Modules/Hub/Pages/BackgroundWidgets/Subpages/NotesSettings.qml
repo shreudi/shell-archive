@@ -8,9 +8,8 @@ import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
 
-// Notes settings — enable toggle, preset style, and card size selector. Inline section of
-// BackgroundWidgetsSettings (not a sub-page).
-Column {
+// Notes settings — enable toggle, preset style, and card size selector.
+HubPageBase {
     id: root
 
     // --- Models ---
@@ -70,15 +69,14 @@ Column {
     }
 
     // --- Bindings ---
-
-    Layout.fillWidth: true
-    spacing: Math.round(2 * Theming.spacingMultiplier)
+    title: "Sticky Notes Settings"
+    isSubPage: true
 
     // --- Rows ---
 
     HubSectionHeader {
-        first: false
-        text: "Notes"
+        first: true
+        text: "Sticky Notes"
     }
 
     MatusToggleRow {

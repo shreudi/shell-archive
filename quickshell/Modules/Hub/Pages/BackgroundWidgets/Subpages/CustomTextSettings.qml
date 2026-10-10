@@ -9,25 +9,40 @@ import qs.Components.Rows
 import qs.Modules.Hub.Components
 
 // Custom free-text settings — enable toggle, content row, size and alignment.
-// Inline section of BackgroundWidgetsSettings (not a sub-page).
-Column {
+HubPageBase {
     id: root
 
-    // --- Public API ---
-    property var alignModel: []
-    property var keyIndex: function (model, key) {
+    readonly property var alignModel: [
+        {
+            "text": "Left",
+            "value": "left"
+        },
+        {
+            "text": "Center",
+            "value": "center"
+        },
+        {
+            "text": "Right",
+            "value": "right"
+        }
+    ]
+
+    function keyIndex(model, key) {
+        for (let i = 0; i < model.length; i++) {
+            if (model[i].value === key)
+                return i;
+        }
         return 0;
     }
 
     // --- Bindings ---
-
-    Layout.fillWidth: true
-    spacing: Math.round(2 * Theming.spacingMultiplier)
+    title: "Custom Text Settings"
+    isSubPage: true
 
     // --- Rows ---
 
     HubSectionHeader {
-        first: false
+        first: true
         text: "Custom Text"
     }
 

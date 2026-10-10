@@ -7,8 +7,8 @@ import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
 
-// Weather settings — enable toggles and customization for Pill and Card weather widgets. Inline section of BackgroundWidgetsSettings (not a sub-page).
-Column {
+// Weather settings — enable toggles and customization for Pill and Card weather widgets.
+HubPageBase {
     id: root
 
     // --- Models ---
@@ -28,7 +28,9 @@ Column {
     ]
 
     readonly property bool pillMaterialMode: MatusConfig.backgroundWidgets.weather.pill.enabled && (MatusConfig.backgroundWidgets.weather.pill.backdropMode === "material" || !MatusConfig.backgroundWidgets.weather.pill.backdropMode)
+
     readonly property bool cardMaterialMode: MatusConfig.backgroundWidgets.weather.card.enabled && MatusConfig.backgroundWidgets.weather.card.backdropMode === "material"
+
     readonly property bool showExpandedToggle: MatusConfig.backgroundWidgets.weather.card.enabled && MatusConfig.backgroundWidgets.weather.card.sizeMode === "1x3"
 
     // --- Index helpers ---
@@ -51,13 +53,13 @@ Column {
     }
 
     // --- Bindings ---
-    Layout.fillWidth: true
-    spacing: Math.round(2 * Theming.spacingMultiplier)
+    title: "Weather Settings"
+    isSubPage: true
 
     // --- Rows ---
     HubSectionHeader {
-        first: false
-        text: "Weather"
+        first: true
+        text: "Weather Widgets"
     }
 
     // --- Weather Pill ---

@@ -19,6 +19,12 @@ Singleton {
             wip: false
         },
         {
+            icon: "widgets",
+            title: "Background Widgets",
+            subtitle: "Clocks, weather, desktop widgets",
+            wip: false
+        },
+        {
             icon: "crop_16_9",
             title: "Status Bar",
             subtitle: "Bar, Widgets, Dynamic Island",

@@ -43,20 +43,18 @@ MatusFloatingWindow {
         }
     }
 
-    // Deep link from the background-widget settings handle: Style tab (index 0),
-    // Background Widget Settings sub-page (index 4 in PageCompRegistry). Closes if
-    // already there (toggle semantics, mirroring toggleWallpaperPicker).
+    // Deep link from the background-widget settings handle: Background Widgets tab (index 1).
+    // Closes if already there (toggle semantics, mirroring toggleWallpaperPicker).
     function toggleWidgetSettings() {
         const stack = hubState.subPageIdxStack;
-        const onWidgetSettings = hubState.currentPageIdx === 0 && stack.length > 0 && stack[stack.length - 1] === 4;
+        const onWidgetSettings = hubState.currentPageIdx === 1 && stack.length === 0;
         if (isOpen && onWidgetSettings) {
             close();
         } else {
-            if (hubState.currentPageIdx === 0)
+            if (hubState.currentPageIdx === 1)
                 hubState.resetSubPages();
             else
-                hubState.currentPageIdx = 0;
-            hubState.openSubPage(4);
+                hubState.currentPageIdx = 1;
             if (!isOpen)
                 open();
         }

@@ -4,12 +4,14 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.Modules.Hub.Components
+import qs.Modules.Hub.Pages.BackgroundWidgets
 import qs.Modules.Hub.Pages.Bar
 import qs.Modules.Hub.Pages.Dock
 import qs.Modules.Hub.Pages.Lockscreen
 import qs.Modules.Hub.Pages.Services
 import qs.Modules.Hub.Pages.Style
 import qs.Modules.Hub.Pages.User
+import qs.Modules.Hub.Pages.BackgroundWidgets.Subpages
 import qs.Modules.Hub.Pages.Bar.Subpages
 import qs.Modules.Hub.Pages.Services.Subpages
 import qs.Modules.Hub.Pages.Style.Subpages
@@ -45,15 +47,83 @@ Singleton {
 
                 // id: 4
                 Component {
-                    BackgroundWidgetsSettings {}
+                    WallpaperSettings {}
+                }
+            }
+        },
+        // 1 — Background Widgets
+        Component {
+            HubStackPage {
+                Component {
+                    BackgroundWidgetsHome {}
+                }
+
+                // id: 1
+                Component {
+                    BackgroundClockSettings {}
+                }
+
+                // id: 2
+                Component {
+                    BackgroundWeatherSettings {}
+                }
+
+                // id: 3
+                Component {
+                    AtAGlanceSettings {}
+                }
+
+                // id: 4
+                Component {
+                    CalendarSettings {}
                 }
 
                 // id: 5
                 Component {
-                    WallpaperSettings {}
+                    TodoSettings {}
                 }
 
                 // id: 6
+                Component {
+                    NotesSettings {}
+                }
+
+                // id: 7
+                Component {
+                    TimersSettings {}
+                }
+
+                // id: 8
+                Component {
+                    ResourcesSettings {}
+                }
+
+                // id: 9
+                Component {
+                    MediaSettings {}
+                }
+
+                // id: 10
+                Component {
+                    VisualiserSettings {}
+                }
+
+                // id: 11
+                Component {
+                    ImagesSettings {}
+                }
+
+                // id: 12
+                Component {
+                    CustomTextSettings {}
+                }
+
+                // id: 13
+                Component {
+                    UserCardSettings {}
+                }
+
+                // id: 14
                 Component {
                     CustomImagesPage {}
                 }
