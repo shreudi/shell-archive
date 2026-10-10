@@ -31,12 +31,9 @@ MatusConnectedRect {
     width: parent ? parent.width : 200
     implicitWidth: parent ? parent.width : 200
     implicitHeight: layoutCol.implicitHeight
-    height: implicitHeight
     clip: true
 
     Layout.fillWidth: true
-    Layout.preferredWidth: parent ? parent.width : 200
-    Layout.preferredHeight: layoutCol.implicitHeight
 
     Column {
         id: layoutCol
@@ -58,8 +55,7 @@ MatusConnectedRect {
                 topRightRadius: root.topRightRadius
                 bottomLeftRadius: root.expanded ? 0 : root.bottomLeftRadius
                 bottomRightRadius: root.expanded ? 0 : root.bottomRightRadius
-                color: Theming.withAlpha(Theming.primary, Theming.opacityHover)
-                visible: headerMa.containsMouse
+                color: headerMa.containsMouse ? Theming.withAlpha(Theming.primary, Theming.opacityHover) : "transparent"
 
                 Behavior on color {
                     MatusColorAnim {

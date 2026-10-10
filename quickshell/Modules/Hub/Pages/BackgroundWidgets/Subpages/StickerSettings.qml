@@ -212,10 +212,10 @@ HubPageBase {
                             sourceSize: Qt.size(96, 96)
                             visible: entryCard.modelData.path && entryCard.modelData.path !== ""
 
-                            layer.enabled: (entryCard.modelData.outlineWidth || 8) > 0
+                            layer.enabled: (entryCard.modelData.outlineWidth !== undefined ? entryCard.modelData.outlineWidth : 8) > 0
                             layer.effect: MultiEffect {
-                                shadowEnabled: (entryCard.modelData.outlineWidth || 8) > 0
-                                shadowBlur: Math.min(1.0, (entryCard.modelData.outlineWidth || 8) / 24.0)
+                                shadowEnabled: (entryCard.modelData.outlineWidth !== undefined ? entryCard.modelData.outlineWidth : 8) > 0
+                                shadowBlur: Math.min(1.0, (entryCard.modelData.outlineWidth !== undefined ? entryCard.modelData.outlineWidth : 8) / 24.0)
                                 blurMax: 16
                                 shadowColor: "#ffffff"
                                 shadowOpacity: 1.0

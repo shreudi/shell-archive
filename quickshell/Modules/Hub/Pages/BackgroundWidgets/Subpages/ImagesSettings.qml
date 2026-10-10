@@ -17,7 +17,7 @@ HubPageBase {
 
     // --- Local State ---
     readonly property var shapeCycle: ["Rounded", "Cookie4Sided", "Circle", "Pill", "Gem", "Flower", "Heart"]
-    readonly property var entries: MatusConfig.backgroundWidgets.customImage.images
+    readonly property var entries: MatusConfig.backgroundWidgets.customImage.images || []
     property int idCounter: 0
 
     // --- Functions ---
@@ -27,7 +27,7 @@ HubPageBase {
     }
 
     function commitEntry(id, patch) {
-        var arr = MatusConfig.backgroundWidgets.customImage.images.slice();
+        var arr = (MatusConfig.backgroundWidgets.customImage.images || []).slice();
         for (let i = 0; i < arr.length; i++) {
             if (arr[i].id === id)
                 arr[i] = Object.assign({}, arr[i], patch);
@@ -36,7 +36,7 @@ HubPageBase {
     }
 
     function addEntry(path) {
-        var arr = MatusConfig.backgroundWidgets.customImage.images.slice();
+        var arr = (MatusConfig.backgroundWidgets.customImage.images || []).slice();
         root.idCounter++;
         arr.push({
             id: Date.now().toString(36) + "_" + root.idCounter.toString(36),
@@ -53,7 +53,7 @@ HubPageBase {
     }
 
     function removeEntry(id) {
-        var remaining = MatusConfig.backgroundWidgets.customImage.images.filter(e => e.id !== id);
+        var remaining = (MatusConfig.backgroundWidgets.customImage.images || []).filter(e => e.id !== id);
         MatusConfig.backgroundWidgets.customImage.images = remaining;
         if (remaining.length === 0)
             MatusConfig.backgroundWidgets.customImage.enabled = false;

@@ -40,18 +40,6 @@ Item {
         width: implicitWidth
         height: implicitHeight
 
-        Behavior on implicitWidth {
-            MatusAnim {
-                type: MatusAnim.FastSpatial
-            }
-        }
-
-        Behavior on implicitHeight {
-            MatusAnim {
-                type: MatusAnim.FastSpatial
-            }
-        }
-
         Image {
             id: stickerImage
 

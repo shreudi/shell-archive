@@ -40,7 +40,6 @@ HubPageBase {
         last: false
         iconName: "schedule"
         title: "Clocks"
-        expanded: true
 
         Item {
             width: parent ? parent.width : 0
@@ -355,11 +354,11 @@ HubPageBase {
 
                 BWComponents.BackgroundWidgetTile {
                     name: "Custom Images"
-                    subtitle: MatusConfig.backgroundWidgets.customImage.images.length > 0 ? (MatusConfig.backgroundWidgets.customImage.images.length + " pinned") : ""
-                    isAdded: MatusConfig.backgroundWidgets.customImage.enabled && MatusConfig.backgroundWidgets.customImage.images.length > 0
+                    subtitle: (MatusConfig.backgroundWidgets.customImage.images || []).length > 0 ? ((MatusConfig.backgroundWidgets.customImage.images || []).length + " pinned") : ""
+                    isAdded: MatusConfig.backgroundWidgets.customImage.enabled && (MatusConfig.backgroundWidgets.customImage.images || []).length > 0
                     subPageIdx: 14
                     onToggleAdded: {
-                        if (MatusConfig.backgroundWidgets.customImage.images.length === 0) {
+                        if ((MatusConfig.backgroundWidgets.customImage.images || []).length === 0) {
                             var arr = [];
                             arr.push({
                                 id: Date.now().toString(36),

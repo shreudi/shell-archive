@@ -106,7 +106,7 @@ Variants {
             // Custom image entries live in a plain array — rewrite it whole so
             // the config watcher persists every move, resize and drop
             function commitImageEntry(id, patch) {
-                var arr = MatusConfig.backgroundWidgets.customImage.images.slice();
+                var arr = (MatusConfig.backgroundWidgets.customImage.images || []).slice();
                 for (let i = 0; i < arr.length; i++) {
                     if (arr[i].id === id)
                         arr[i] = Object.assign({}, arr[i], patch);
@@ -615,7 +615,7 @@ Variants {
 
             // Custom images (dragable, end4 port): one wrapper per pinned entry
             Repeater {
-                model: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.customImage.enabled ? MatusConfig.backgroundWidgets.customImage.images : []
+                model: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.customImage.enabled ? (MatusConfig.backgroundWidgets.customImage.images || []) : []
 
                 delegate: BackgroundWidgetWrapper {
                     id: imageWrapper
@@ -652,7 +652,7 @@ Variants {
                         imagePath: modelData.path || ""
                         widgetSize: modelData.size || 200
                         shapeName: modelData.shape || "Rounded"
-                        cornerRadius: modelData.cornerRadius || 24
+                        cornerRadius: modelData.cornerRadius !== undefined ? modelData.cornerRadius : 24
                         onPathDropped: cleanPath => {
                             gridCanvas.commitImageEntry(modelData.id, {
                                 path: cleanPath
