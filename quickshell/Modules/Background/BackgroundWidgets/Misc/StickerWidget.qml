@@ -15,9 +15,9 @@ Item {
     id: root
 
     // --- Public API ---
-    property string imagePath: MatusConfig.backgroundWidgets.sticker.path || ""
-    property real widgetSize: MatusConfig.backgroundWidgets.sticker.size || 200
-    property int outlineWidth: MatusConfig.backgroundWidgets.sticker.outlineWidth !== undefined ? MatusConfig.backgroundWidgets.sticker.outlineWidth : 8
+    property string imagePath: ""
+    property real widgetSize: 200
+    property int outlineWidth: 8
 
     // --- Local State ---
     property bool dropHover: false

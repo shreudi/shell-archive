@@ -29,6 +29,7 @@ MatusConnectedRect {
     bottomRightRadius: !root.connected || (root.first && root.last) ? root.outerRadius : (root.last ? root.outerRadius : root.innerRadius)
 
     width: parent ? parent.width : 200
+    height: implicitHeight
     implicitWidth: parent ? parent.width : 200
     implicitHeight: layoutCol.implicitHeight
     clip: true
