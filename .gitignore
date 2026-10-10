@@ -39,8 +39,5 @@ backend/bin/
 *.qsb
 *.sock
 
-# Claw Code artifacts
-.claw/
-.sandbox-*/
-.clawd-todos.json
-
+# heaptrack artifacts
+heaptrack.*
