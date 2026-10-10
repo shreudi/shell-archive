@@ -108,7 +108,7 @@ HubPageBase {
         first: true
         last: false
         iconName: "widgets"
-        title: "Enabled background widgets"
+        title: "Enable background widgets"
         subtitle: MatusConfig.backgroundWidgets.enabled ? "Load background widgets on the desktop" : "Disabled all background widgets"
         active: MatusConfig.backgroundWidgets.enabled
         checked: MatusConfig.backgroundWidgets.enabled
