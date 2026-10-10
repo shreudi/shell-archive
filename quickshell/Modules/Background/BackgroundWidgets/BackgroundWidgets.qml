@@ -135,6 +135,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.clock.cookie.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
+                    settingsSubPage: 1
                     initialX: MatusConfig.backgroundWidgets.clock.cookie.x >= 0 ? MatusConfig.backgroundWidgets.clock.cookie.x : Math.round((canvasWindow.width - 230) / 2)
                     initialY: MatusConfig.backgroundWidgets.clock.cookie.y >= 0 ? MatusConfig.backgroundWidgets.clock.cookie.y : Math.round((canvasWindow.height - 230) / 2)
 
@@ -155,6 +156,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.clock.pixel.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
+                    settingsSubPage: 2
                     initialX: MatusConfig.backgroundWidgets.clock.pixel.x >= 0 ? MatusConfig.backgroundWidgets.clock.pixel.x : Math.round((canvasWindow.width - 276) / 2)
                     initialY: MatusConfig.backgroundWidgets.clock.pixel.y >= 0 ? MatusConfig.backgroundWidgets.clock.pixel.y : Math.round((canvasWindow.height - 252) / 2)
 
@@ -175,6 +177,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.clock.stacked.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
+                    settingsSubPage: 3
                     initialX: MatusConfig.backgroundWidgets.clock.stacked.x >= 0 ? MatusConfig.backgroundWidgets.clock.stacked.x : Math.round((canvasWindow.width - 230) / 2)
                     initialY: MatusConfig.backgroundWidgets.clock.stacked.y >= 0 ? MatusConfig.backgroundWidgets.clock.stacked.y : Math.round((canvasWindow.height - 230) / 2)
 
@@ -195,6 +198,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.atAGlance.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
+                    settingsSubPage: 6
                     initialX: MatusConfig.backgroundWidgets.atAGlance.x >= 0 ? MatusConfig.backgroundWidgets.atAGlance.x : 144
                     initialY: MatusConfig.backgroundWidgets.atAGlance.y >= 0 ? MatusConfig.backgroundWidgets.atAGlance.y : 168
                     resizable: true
@@ -220,6 +224,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.weather.card.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
+                    settingsSubPage: 5
                     initialX: MatusConfig.backgroundWidgets.weather.card.x >= 0 ? MatusConfig.backgroundWidgets.weather.card.x : Math.round((canvasWindow.width - 420) / 2)
                     initialY: MatusConfig.backgroundWidgets.weather.card.y >= 0 ? MatusConfig.backgroundWidgets.weather.card.y : 144
                     resizable: true
@@ -247,6 +252,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.weather.pill.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
+                    settingsSubPage: 4
                     initialX: MatusConfig.backgroundWidgets.weather.pill.x >= 0 ? MatusConfig.backgroundWidgets.weather.pill.x : Math.round((canvasWindow.width - 240) / 2)
                     initialY: MatusConfig.backgroundWidgets.weather.pill.y >= 0 ? MatusConfig.backgroundWidgets.weather.pill.y : 144
 
@@ -267,6 +273,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.customText.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
+                    settingsSubPage: 15
                     initialX: MatusConfig.backgroundWidgets.customText.x >= 0 ? MatusConfig.backgroundWidgets.customText.x : 64
                     initialY: MatusConfig.backgroundWidgets.customText.y >= 0 ? MatusConfig.backgroundWidgets.customText.y : 200
 
@@ -287,6 +294,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.calendar.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
+                    settingsSubPage: 7
                     initialX: MatusConfig.backgroundWidgets.calendar.x >= 0 ? MatusConfig.backgroundWidgets.calendar.x : Math.round((canvasWindow.width - 276) / 2)
                     initialY: MatusConfig.backgroundWidgets.calendar.y >= 0 ? MatusConfig.backgroundWidgets.calendar.y : 144
                     resizable: true
@@ -320,6 +328,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.todo.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
+                    settingsSubPage: 8
                     initialX: MatusConfig.backgroundWidgets.todo.x >= 0 ? MatusConfig.backgroundWidgets.todo.x : Math.round((canvasWindow.width - 276) / 2)
                     initialY: MatusConfig.backgroundWidgets.todo.y >= 0 ? MatusConfig.backgroundWidgets.todo.y : 300
                     resizable: true
@@ -352,6 +361,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.notes.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
+                    settingsSubPage: 9
                     initialX: MatusConfig.backgroundWidgets.notes.x >= 0 ? MatusConfig.backgroundWidgets.notes.x : Math.round((canvasWindow.width - 276) / 2)
                     initialY: MatusConfig.backgroundWidgets.notes.y >= 0 ? MatusConfig.backgroundWidgets.notes.y : 440
                     resizable: true
@@ -383,6 +393,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.timers.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
+                    settingsSubPage: 10
                     initialX: MatusConfig.backgroundWidgets.timers.x >= 0 ? MatusConfig.backgroundWidgets.timers.x : Math.round((canvasWindow.width - 420) / 2)
                     initialY: MatusConfig.backgroundWidgets.timers.y >= 0 ? MatusConfig.backgroundWidgets.timers.y : 560
 
@@ -405,6 +416,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.resources.enabled && !MatusConfig.backgroundWidgets.resources.freePositioning
 
                 sourceComponent: BackgroundWidgetWrapper {
+                    settingsSubPage: 11
                     initialX: MatusConfig.backgroundWidgets.resources.x >= 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)
                     initialY: MatusConfig.backgroundWidgets.resources.y >= 0 ? MatusConfig.backgroundWidgets.resources.y : 700
 
@@ -427,6 +439,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.resources.enabled && MatusConfig.backgroundWidgets.resources.freePositioning && MatusConfig.backgroundWidgets.resources.showCpu
 
                 sourceComponent: BackgroundWidgetWrapper {
+                    settingsSubPage: 11
                     initialX: MatusConfig.backgroundWidgets.resources.cpuX >= 0 ? MatusConfig.backgroundWidgets.resources.cpuX : (MatusConfig.backgroundWidgets.resources.x >= 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2))
                     initialY: MatusConfig.backgroundWidgets.resources.cpuY >= 0 ? MatusConfig.backgroundWidgets.resources.cpuY : (MatusConfig.backgroundWidgets.resources.y >= 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
 
@@ -449,6 +462,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.resources.enabled && MatusConfig.backgroundWidgets.resources.freePositioning && MatusConfig.backgroundWidgets.resources.showRam
 
                 sourceComponent: BackgroundWidgetWrapper {
+                    settingsSubPage: 11
                     initialX: MatusConfig.backgroundWidgets.resources.ramX >= 0 ? MatusConfig.backgroundWidgets.resources.ramX : (MatusConfig.backgroundWidgets.resources.x >= 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)) + Math.round(144 * Theming.paddingMultiplier)
                     initialY: MatusConfig.backgroundWidgets.resources.ramY >= 0 ? MatusConfig.backgroundWidgets.resources.ramY : (MatusConfig.backgroundWidgets.resources.y >= 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
 
@@ -471,6 +485,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.resources.enabled && MatusConfig.backgroundWidgets.resources.freePositioning && MatusConfig.backgroundWidgets.resources.showGpu
 
                 sourceComponent: BackgroundWidgetWrapper {
+                    settingsSubPage: 11
                     initialX: MatusConfig.backgroundWidgets.resources.gpuX >= 0 ? MatusConfig.backgroundWidgets.resources.gpuX : (MatusConfig.backgroundWidgets.resources.x >= 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)) + Math.round(288 * Theming.paddingMultiplier)
                     initialY: MatusConfig.backgroundWidgets.resources.gpuY >= 0 ? MatusConfig.backgroundWidgets.resources.gpuY : (MatusConfig.backgroundWidgets.resources.y >= 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
 
@@ -493,6 +508,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.resources.enabled && MatusConfig.backgroundWidgets.resources.freePositioning && MatusConfig.backgroundWidgets.resources.showDisk
 
                 sourceComponent: BackgroundWidgetWrapper {
+                    settingsSubPage: 11
                     initialX: MatusConfig.backgroundWidgets.resources.diskX >= 0 ? MatusConfig.backgroundWidgets.resources.diskX : (MatusConfig.backgroundWidgets.resources.x >= 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)) + Math.round(432 * Theming.paddingMultiplier)
                     initialY: MatusConfig.backgroundWidgets.resources.diskY >= 0 ? MatusConfig.backgroundWidgets.resources.diskY : (MatusConfig.backgroundWidgets.resources.y >= 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
 
@@ -515,6 +531,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.resources.enabled && MatusConfig.backgroundWidgets.resources.freePositioning && MatusConfig.backgroundWidgets.resources.showBattery
 
                 sourceComponent: BackgroundWidgetWrapper {
+                    settingsSubPage: 11
                     initialX: MatusConfig.backgroundWidgets.resources.batteryX >= 0 ? MatusConfig.backgroundWidgets.resources.batteryX : (MatusConfig.backgroundWidgets.resources.x >= 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)) + Math.round(576 * Theming.paddingMultiplier)
                     initialY: MatusConfig.backgroundWidgets.resources.batteryY >= 0 ? MatusConfig.backgroundWidgets.resources.batteryY : (MatusConfig.backgroundWidgets.resources.y >= 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
 
@@ -537,6 +554,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.usercard.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
+                    settingsSubPage: 16
                     initialX: MatusConfig.backgroundWidgets.usercard.x >= 0 ? MatusConfig.backgroundWidgets.usercard.x : Math.round((canvasWindow.width - 276) / 2)
                     initialY: MatusConfig.backgroundWidgets.usercard.y >= 0 ? MatusConfig.backgroundWidgets.usercard.y : 560
                     resizable: true
@@ -568,6 +586,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.media.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
+                    settingsSubPage: 12
                     initialX: MatusConfig.backgroundWidgets.media.x >= 0 ? MatusConfig.backgroundWidgets.media.x : Math.round((canvasWindow.width - 420) / 2)
                     initialY: MatusConfig.backgroundWidgets.media.y >= 0 ? MatusConfig.backgroundWidgets.media.y : 700
                     resizable: true
@@ -602,6 +621,8 @@ Variants {
                     id: imageWrapper
 
                     required property var modelData
+
+                    settingsSubPage: 14
 
                     initialX: (modelData.x !== undefined && modelData.x >= 0) ? modelData.x : Math.round((gridCanvas.width - 200) / 2)
                     initialY: (modelData.y !== undefined && modelData.y >= 0) ? modelData.y : 200
@@ -650,6 +671,8 @@ Variants {
 
                     required property var modelData
 
+                    settingsSubPage: 17
+
                     initialX: (modelData.x !== undefined && modelData.x >= 0) ? modelData.x : Math.round((gridCanvas.width - 200) / 2)
                     initialY: (modelData.y !== undefined && modelData.y >= 0) ? modelData.y : 300
                     resizable: true
@@ -694,6 +717,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.imageConverter.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
+                    settingsSubPage: 18
                     initialX: MatusConfig.backgroundWidgets.imageConverter.x >= 0 ? MatusConfig.backgroundWidgets.imageConverter.x : Math.round((canvasWindow.width - 276) / 2)
                     initialY: MatusConfig.backgroundWidgets.imageConverter.y >= 0 ? MatusConfig.backgroundWidgets.imageConverter.y : 300
 

@@ -30,6 +30,14 @@ QtObject {
         subPageOpened(idx);
     }
 
+    // Queue a sub-page for the replay path only — no subPageOpened broadcast.
+    // For deep links that swap the top-level page: the broadcast would reach
+    // the outgoing page (which rejects foreign indices and pops the stack)
+    // instead of the incoming page, which replays the stack on creation.
+    function queueSubPage(idx: int): void {
+        subPageIdxStack.push(idx);
+    }
+
     function closeSubPage(): void {
         subPageClosed();
         subPageIdxStack.pop();
