@@ -79,21 +79,6 @@ HubPageBase {
     title: "Background Widgets"
     titleIconName: "widgets"
 
-    // --- Desktop Canvas Overview ---
-    HubSectionHeader {
-        first: true
-        text: "Desktop Canvas"
-    }
-
-    MatusConnectedRow {
-        first: true
-        last: true
-        interactive: false
-        iconName: "desktop_windows"
-        title: "Canvas interaction"
-        subtitle: "Widgets render directly on the wallpaper. Right-click any widget on the desktop to toggle drag lock."
-    }
-
     // --- Global Style Section ---
     HubSectionHeader {
         first: false
