@@ -20,12 +20,19 @@ StackView {
 
     // --- Public API ---
     default property list<Component> pages
+    // Registry index of this category in PageRegistry (matches hubState.currentPageIdx).
+    // Prevents an outgoing or incubating StackPage from reacting to subpage signals
+    // or replaying stack state intended for another category.
+    property int pageIdx: -1
 
     // --- Local State ---
     readonly property HubState hubState: QsWindow.window?.hubState ?? null
 
     // --- Functions ---
     function openSubPage(idx: int, immediate: bool): void {
+        if (root.pageIdx >= 0 && root.hubState && root.hubState.currentPageIdx !== root.pageIdx)
+            return;
+
         const page = root.pages[idx];
         if (!page) {
             MatusLogger.warn("Hub", "HubStackPage: invalid sub-page index " + idx);
@@ -37,6 +44,8 @@ StackView {
 
     function replayFromState(): void {
         if (root.depth > 1 || !root.hubState)
+            return;
+        if (root.pageIdx >= 0 && root.hubState.currentPageIdx !== root.pageIdx)
             return;
 
         // Push index 0 (the home view) immediately, then replay any sub-pages
@@ -131,7 +140,7 @@ StackView {
         // outgoing page must not react before it is destroyed. Null-safe:
         // hubState resolves from the window scope, which may not exist yet
         // during incubation (enabled stays true; target is null anyway).
-        enabled: !root.hubState?.pageTransitioning
+        enabled: !root.hubState?.pageTransitioning && (root.pageIdx < 0 || !root.hubState || root.hubState.currentPageIdx === root.pageIdx)
         target: root.hubState
     }
 }

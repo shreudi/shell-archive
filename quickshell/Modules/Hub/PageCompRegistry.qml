@@ -26,6 +26,8 @@ Singleton {
         // 0 — Style & Theming
         Component {
             HubStackPage {
+                pageIdx: 0
+
                 Component {
                     StyleHome {}
                 }
@@ -54,6 +56,8 @@ Singleton {
         // 1 — Background Widgets
         Component {
             HubStackPage {
+                pageIdx: 1
+
                 Component {
                     BackgroundWidgetsHome {}
                 }
@@ -149,9 +153,11 @@ Singleton {
                 }
             }
         },
-        // 1 — Status Bar
+        // 2 — Status Bar
         Component {
             HubStackPage {
+                pageIdx: 2
+
                 Component {
                     BarHome {}
                 }
@@ -232,17 +238,21 @@ Singleton {
                 }
             }
         },
-        // 2 — Dock & Launcher
+        // 3 — Dock & Launcher
         Component {
             HubStackPage {
+                pageIdx: 3
+
                 Component {
                     DockHome {}
                 }
             }
         },
-        // 3 — Lockscreen
+        // 4 — Lockscreen
         Component {
             HubStackPage {
+                pageIdx: 4
+
                 Component {
                     LockscreenHome {}
                 }
@@ -266,9 +276,11 @@ Singleton {
                 title: "Audio Settings"
             }
         },
-        // 7 — Services
+        // 8 — Services
         Component {
             HubStackPage {
+                pageIdx: 8
+
                 Component {
                     ServicesHome {}
                 }

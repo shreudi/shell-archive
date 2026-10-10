@@ -134,6 +134,7 @@ Item {
 
     Connections {
         function onCurrentPageIdxChanged() {
+            root.loadGeneration++;
             switchAnim.restart();
         }
 
