@@ -125,7 +125,7 @@ Singleton {
 
                 // id: 14
                 Component {
-                    CustomImagesPage {}
+                    ImagesSettings {}
                 }
 
                 // id: 15
@@ -146,11 +146,6 @@ Singleton {
                 // id: 18
                 Component {
                     ImageConverterSettings {}
-                }
-
-                // id: 19
-                Component {
-                    ImagesSettings {}
                 }
             }
         },
