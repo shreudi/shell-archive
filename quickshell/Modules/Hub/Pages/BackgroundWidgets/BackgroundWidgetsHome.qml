@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
 import qs.Modules.Hub.Pages.BackgroundWidgets.Components as BWComponents
@@ -10,6 +11,67 @@ import qs.Modules.Hub.Pages.BackgroundWidgets.Components as BWComponents
 HubPageBase {
     id: root
 
+    // --- Global Style ---
+    readonly property var globalStyleModel: [
+        {
+            "text": "Glass",
+            "value": "glass"
+        },
+        {
+            "text": "Material",
+            "value": "material"
+        },
+        {
+            "text": "Blur",
+            "value": "blur"
+        },
+        {
+            "text": "Custom",
+            "value": "custom"
+        }
+    ]
+
+    // Every style-bearing widget preset, in one place (13 widgets)
+    function widgetStyles() {
+        var bw = MatusConfig.backgroundWidgets;
+        return [bw.clock.cookie.style, bw.clock.pixel.preset, bw.clock.stacked.preset, bw.weather.card.backdropMode, bw.weather.pill.backdropMode, bw.calendar.style, bw.todo.style, bw.notes.style, bw.timers.style, bw.resources.style, bw.usercard.style, bw.media.style, bw.imageConverter.style];
+    }
+
+    function globalStyleIndex() {
+        var styles = widgetStyles();
+        for (var i = 1; i < styles.length; i++) {
+            if (styles[i] !== styles[0])
+                return globalStyleModel.length - 1;
+        }
+        for (var j = 0; j < globalStyleModel.length; j++) {
+            if (globalStyleModel[j].value === styles[0])
+                return j;
+        }
+        return globalStyleModel.length - 1;
+    }
+
+    function applyGlobalStyle(index) {
+        if (index === globalStyleModel.length - 1)
+            return; // Custom is a derived state, not settable
+        var style = globalStyleModel[index].value;
+        var bw = MatusConfig.backgroundWidgets;
+        bw.clock.cookie.style = style;
+        bw.clock.pixel.preset = style;
+        bw.clock.stacked.preset = style;
+        bw.weather.card.backdropMode = style;
+        bw.weather.pill.backdropMode = style;
+        bw.calendar.style = style;
+        bw.todo.style = style;
+        bw.notes.style = style;
+        bw.timers.style = style;
+        bw.resources.style = style;
+        bw.usercard.style = style;
+        bw.media.style = style;
+        bw.imageConverter.style = style;
+        MatusLogger.log("Set", "Global widget style: " + style);
+    }
+
+    // --- Bindings ---
     title: "Background Widgets"
     titleIconName: "widgets"
 
@@ -26,6 +88,32 @@ HubPageBase {
         iconName: "desktop_windows"
         title: "Canvas interaction"
         subtitle: "Widgets render directly on the wallpaper. Right-click any widget on the desktop to toggle drag lock."
+    }
+
+    // --- Global Style Section ---
+    HubSectionHeader {
+        first: false
+        text: "Global Style"
+    }
+
+    MatusConnectedRow {
+        first: true
+        last: true
+        interactive: false
+        active: true
+        iconName: "style"
+        title: "Widget style"
+        subtitle: "One preset for every widget. Per-widget overrides show as Custom."
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.globalStyleModel
+                currentIndex: root.globalStyleIndex()
+                onSelected: function (index) {
+                    root.applyGlobalStyle(index);
+                }
+            }
+        ]
     }
 
     // --- Widget Categories Section ---
