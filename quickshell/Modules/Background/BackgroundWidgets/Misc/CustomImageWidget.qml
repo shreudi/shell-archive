@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Effects
 import Quickshell.Widgets
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
@@ -58,7 +59,9 @@ Item {
         ClippingRectangle {
             anchors.fill: parent
             radius: Math.round(root.cornerRadius * Theming.radiusMultiplier)
-            color: "transparent"
+            color: root.imagePath === "" ? Theming.withAlpha(Theming.surfaceContainerHigh, 0.75) : "transparent"
+            border.color: root.imagePath === "" ? Theming.withAlpha(Theming.primary, 0.45) : "transparent"
+            border.width: root.imagePath === "" ? 2 : 0
             visible: root.isRounded
 
             Image {
@@ -86,7 +89,7 @@ Item {
             id: imageShape
 
             anchors.fill: parent
-            color: Theming.primaryContainer
+            color: root.imagePath === "" ? Theming.withAlpha(Theming.surfaceContainerHigh, 0.75) : Theming.primaryContainer
             shapeString: root.shapeName
             visible: !root.isRounded
 
@@ -109,18 +112,39 @@ Item {
         }
 
         // Placeholder plus hover hint
-        MatusIcon {
+        Column {
             anchors.centerIn: parent
-            font.pixelSize: contentItem.implicitWidth / 3
-            text: root.dropHover ? "download" : "image"
-            fill: root.dropHover ? 1 : 0
-            color: root.dropHover ? Theming.primary : Theming.primaryContainerOn
+            spacing: Theming.spacingSm
             visible: root.imagePath === ""
 
-            Behavior on color {
-                MatusColorAnim {
-                    type: MatusAnim.FastEffects
-                }
+            MatusIcon {
+                anchors.horizontalCenter: parent.horizontalCenter
+                font.pixelSize: Math.max(32, Math.round(contentItem.implicitWidth / 4))
+                text: root.dropHover ? "download" : "add_photo_alternate"
+                color: root.dropHover ? Theming.primary : Theming.primary
+            }
+
+            MatusText {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: root.dropHover ? "Drop to pin" : "Drop or click"
+                size: Theming.fontSizeSmall
+                color: Theming.surfaceVariantOn
+            }
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            enabled: root.imagePath === ""
+            cursorShape: Qt.PointingHandCursor
+            onClicked: {
+                MatusYadService.pick({
+                    title: "Select Widget Image",
+                    fileFilter: "Images | *.png *.jpg *.jpeg *.webp *.avif *.bmp *.gif *.tiff *.tif",
+                    preview: true
+                }, function (path) {
+                    if (path && path !== "")
+                        root.pathDropped(path);
+                });
             }
         }
 

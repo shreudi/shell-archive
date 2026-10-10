@@ -60,72 +60,97 @@ Singleton {
 
                 // id: 1
                 Component {
-                    BackgroundClockSettings {}
+                    CookieClockSettings {}
                 }
 
                 // id: 2
                 Component {
-                    BackgroundWeatherSettings {}
+                    PixelClockSettings {}
                 }
 
                 // id: 3
                 Component {
-                    AtAGlanceSettings {}
+                    StackedClockSettings {}
                 }
 
                 // id: 4
                 Component {
-                    CalendarSettings {}
+                    WeatherPillSettings {}
                 }
 
                 // id: 5
                 Component {
-                    TodoSettings {}
+                    WeatherCardSettings {}
                 }
 
                 // id: 6
                 Component {
-                    NotesSettings {}
+                    AtAGlanceSettings {}
                 }
 
                 // id: 7
                 Component {
-                    TimersSettings {}
+                    CalendarSettings {}
                 }
 
                 // id: 8
                 Component {
-                    ResourcesSettings {}
+                    TodoSettings {}
                 }
 
                 // id: 9
                 Component {
-                    MediaSettings {}
+                    NotesSettings {}
                 }
 
                 // id: 10
                 Component {
-                    VisualiserSettings {}
+                    TimersSettings {}
                 }
 
                 // id: 11
                 Component {
-                    ImagesSettings {}
+                    ResourcesSettings {}
                 }
 
                 // id: 12
                 Component {
-                    CustomTextSettings {}
+                    MediaSettings {}
                 }
 
                 // id: 13
                 Component {
-                    UserCardSettings {}
+                    VisualiserSettings {}
                 }
 
                 // id: 14
                 Component {
                     CustomImagesPage {}
+                }
+
+                // id: 15
+                Component {
+                    CustomTextSettings {}
+                }
+
+                // id: 16
+                Component {
+                    UserCardSettings {}
+                }
+
+                // id: 17
+                Component {
+                    StickerSettings {}
+                }
+
+                // id: 18
+                Component {
+                    ImageConverterSettings {}
+                }
+
+                // id: 19
+                Component {
+                    ImagesSettings {}
                 }
             }
         },

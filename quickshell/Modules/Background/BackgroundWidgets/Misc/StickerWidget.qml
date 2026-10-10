@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 
@@ -69,17 +70,48 @@ Item {
             }
         }
 
-        MatusIcon {
-            anchors.centerIn: parent
-            font.pixelSize: contentItem.implicitWidth / 3
-            text: root.dropHover ? "download" : "image"
-            fill: root.dropHover ? 1 : 0
-            color: root.dropHover ? Theming.primary : Theming.primaryContainerOn
+        // Placeholder container plus hover hint
+        Rectangle {
+            anchors.fill: parent
+            radius: Math.round(16 * Theming.radiusMultiplier)
+            color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.75)
+            border.color: Theming.withAlpha(Theming.primary, 0.45)
+            border.width: 2
             visible: root.imagePath === ""
 
-            Behavior on color {
-                MatusColorAnim {
-                    type: MatusAnim.FastEffects
+            Column {
+                anchors.centerIn: parent
+                spacing: Theming.spacingSm
+
+                MatusIcon {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    font.pixelSize: Math.max(32, Math.round(contentItem.implicitWidth / 4))
+                    text: root.dropHover ? "download" : "auto_awesome"
+                    color: root.dropHover ? Theming.primary : Theming.primary
+                }
+
+                MatusText {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: root.dropHover ? "Drop sticker" : "Drop or click"
+                    size: Theming.fontSizeSmall
+                    color: Theming.surfaceVariantOn
+                }
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    MatusYadService.pick({
+                        title: "Select Sticker Image",
+                        fileFilter: "Images | *.png *.svg *.webp *.gif",
+                        preview: true
+                    }, function (path) {
+                        if (path && path !== "") {
+                            MatusConfig.backgroundWidgets.sticker.path = path;
+                            MatusLogger.log("Set", "Sticker path: " + path);
+                        }
+                    });
                 }
             }
         }

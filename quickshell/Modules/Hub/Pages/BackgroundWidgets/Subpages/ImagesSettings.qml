@@ -79,7 +79,7 @@ HubPageBase {
         active: true
         onClicked: {
             if (root.hubState)
-                root.hubState.openSubPage(14);
+                root.hubState.openSubPage(17);
         }
     }
 

@@ -1,9 +1,11 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Layouts
 import qs.Core
 import qs.Components.Rows
 import qs.Modules.Hub.Components
+import qs.Modules.Hub.Pages.BackgroundWidgets.Components as BWComponents
 
 HubPageBase {
     id: root
@@ -26,157 +28,375 @@ HubPageBase {
         subtitle: "Widgets render directly on the wallpaper. Right-click any widget on the desktop to toggle drag lock."
     }
 
-    // --- Time & Weather Section ---
+    // --- Widget Categories Section ---
     HubSectionHeader {
         first: false
-        text: "Time & Weather"
+        text: "Widget Categories"
     }
 
-    HubNavRow {
+    // Clocks
+    MatusDetailConnectedRow {
         first: true
         last: false
         iconName: "schedule"
-        title: "Clock"
-        subtitle: "Cookie, Pixel, and Stacked clock widgets"
-        active: MatusConfig.backgroundWidgets.clock.cookie.enabled || MatusConfig.backgroundWidgets.clock.pixel.enabled || MatusConfig.backgroundWidgets.clock.stacked.enabled
-        onClicked: root.hubState.openSubPage(1)
+        title: "Clocks"
+        expanded: true
+
+        Item {
+            width: parent ? parent.width : 0
+            implicitHeight: clockGrid.implicitHeight + Theming.spacingLg * 2
+
+            GridLayout {
+                id: clockGrid
+
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.margins: Theming.spacingLg
+                columns: 3
+                columnSpacing: Theming.spacingMd
+                rowSpacing: Theming.spacingLg
+
+                BWComponents.BackgroundWidgetTile {
+                    name: "Cookie Clock"
+                    isAdded: MatusConfig.backgroundWidgets.clock.cookie.enabled
+                    subPageIdx: 1
+                    onToggleAdded: {
+                        MatusConfig.backgroundWidgets.clock.cookie.enabled = !MatusConfig.backgroundWidgets.clock.cookie.enabled;
+                        MatusLogger.log("Set", "Cookie clock enabled: " + MatusConfig.backgroundWidgets.clock.cookie.enabled);
+                    }
+                    onOpenSettings: root.hubState.openSubPage(subPageIdx)
+                }
+
+                BWComponents.BackgroundWidgetTile {
+                    name: "Pixel Clock"
+                    isAdded: MatusConfig.backgroundWidgets.clock.pixel.enabled
+                    subPageIdx: 2
+                    onToggleAdded: {
+                        MatusConfig.backgroundWidgets.clock.pixel.enabled = !MatusConfig.backgroundWidgets.clock.pixel.enabled;
+                        MatusLogger.log("Set", "Pixel clock enabled: " + MatusConfig.backgroundWidgets.clock.pixel.enabled);
+                    }
+                    onOpenSettings: root.hubState.openSubPage(subPageIdx)
+                }
+
+                BWComponents.BackgroundWidgetTile {
+                    name: "Stacked Clock"
+                    isAdded: MatusConfig.backgroundWidgets.clock.stacked.enabled
+                    subPageIdx: 3
+                    onToggleAdded: {
+                        MatusConfig.backgroundWidgets.clock.stacked.enabled = !MatusConfig.backgroundWidgets.clock.stacked.enabled;
+                        MatusLogger.log("Set", "Stacked clock enabled: " + MatusConfig.backgroundWidgets.clock.stacked.enabled);
+                    }
+                    onOpenSettings: root.hubState.openSubPage(subPageIdx)
+                }
+            }
+        }
     }
 
-    HubNavRow {
+    // Weather
+    MatusDetailConnectedRow {
         first: false
         last: false
         iconName: "partly_cloudy_day"
         title: "Weather"
-        subtitle: "Weather pill and detailed weather card"
-        active: MatusConfig.backgroundWidgets.weather.pill.enabled || MatusConfig.backgroundWidgets.weather.card.enabled
-        onClicked: root.hubState.openSubPage(2)
+
+        Item {
+            width: parent ? parent.width : 0
+            implicitHeight: weatherGrid.implicitHeight + Theming.spacingLg * 2
+
+            GridLayout {
+                id: weatherGrid
+
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.margins: Theming.spacingLg
+                columns: 3
+                columnSpacing: Theming.spacingMd
+                rowSpacing: Theming.spacingLg
+
+                BWComponents.BackgroundWidgetTile {
+                    name: "Weather Pill"
+                    isAdded: MatusConfig.backgroundWidgets.weather.pill.enabled
+                    subPageIdx: 4
+                    onToggleAdded: {
+                        MatusConfig.backgroundWidgets.weather.pill.enabled = !MatusConfig.backgroundWidgets.weather.pill.enabled;
+                        MatusLogger.log("Set", "Weather pill enabled: " + MatusConfig.backgroundWidgets.weather.pill.enabled);
+                    }
+                    onOpenSettings: root.hubState.openSubPage(subPageIdx)
+                }
+
+                BWComponents.BackgroundWidgetTile {
+                    name: "Weather Card"
+                    isAdded: MatusConfig.backgroundWidgets.weather.card.enabled
+                    subPageIdx: 5
+                    onToggleAdded: {
+                        MatusConfig.backgroundWidgets.weather.card.enabled = !MatusConfig.backgroundWidgets.weather.card.enabled;
+                        MatusLogger.log("Set", "Weather card enabled: " + MatusConfig.backgroundWidgets.weather.card.enabled);
+                    }
+                    onOpenSettings: root.hubState.openSubPage(subPageIdx)
+                }
+
+                Item {
+                    Layout.fillWidth: true
+                }
+            }
+        }
     }
 
-    HubNavRow {
-        first: false
-        last: true
-        iconName: "widgets"
-        title: "At a Glance"
-        subtitle: "Greeting, date, and rotating status line"
-        active: MatusConfig.backgroundWidgets.atAGlance.enabled
-        onClicked: root.hubState.openSubPage(3)
-    }
-
-    // --- Productivity Section ---
-    HubSectionHeader {
-        first: false
-        text: "Productivity"
-    }
-
-    HubNavRow {
-        first: true
-        last: false
-        iconName: "calendar_month"
-        title: "Calendar"
-        subtitle: "Month view and card size layouts"
-        active: MatusConfig.backgroundWidgets.calendar.enabled
-        onClicked: root.hubState.openSubPage(4)
-    }
-
-    HubNavRow {
+    // Productivity
+    MatusDetailConnectedRow {
         first: false
         last: false
         iconName: "checklist"
-        title: "Todo Checklist"
-        subtitle: "Task checklist with interactive check items"
-        active: MatusConfig.backgroundWidgets.todo.enabled
-        onClicked: root.hubState.openSubPage(5)
+        title: "Productivity"
+
+        Item {
+            width: parent ? parent.width : 0
+            implicitHeight: prodGrid.implicitHeight + Theming.spacingLg * 2
+
+            GridLayout {
+                id: prodGrid
+
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.margins: Theming.spacingLg
+                columns: 3
+                columnSpacing: Theming.spacingMd
+                rowSpacing: Theming.spacingLg
+
+                BWComponents.BackgroundWidgetTile {
+                    name: "Calendar"
+                    isAdded: MatusConfig.backgroundWidgets.calendar.enabled
+                    subPageIdx: 7
+                    onToggleAdded: {
+                        MatusConfig.backgroundWidgets.calendar.enabled = !MatusConfig.backgroundWidgets.calendar.enabled;
+                        MatusLogger.log("Set", "Calendar enabled: " + MatusConfig.backgroundWidgets.calendar.enabled);
+                    }
+                    onOpenSettings: root.hubState.openSubPage(subPageIdx)
+                }
+
+                BWComponents.BackgroundWidgetTile {
+                    name: "Todo Checklist"
+                    isAdded: MatusConfig.backgroundWidgets.todo.enabled
+                    subPageIdx: 8
+                    onToggleAdded: {
+                        MatusConfig.backgroundWidgets.todo.enabled = !MatusConfig.backgroundWidgets.todo.enabled;
+                        MatusLogger.log("Set", "Todo enabled: " + MatusConfig.backgroundWidgets.todo.enabled);
+                    }
+                    onOpenSettings: root.hubState.openSubPage(subPageIdx)
+                }
+
+                BWComponents.BackgroundWidgetTile {
+                    name: "Sticky Notes"
+                    isAdded: MatusConfig.backgroundWidgets.notes.enabled
+                    subPageIdx: 9
+                    onToggleAdded: {
+                        MatusConfig.backgroundWidgets.notes.enabled = !MatusConfig.backgroundWidgets.notes.enabled;
+                        MatusLogger.log("Set", "Notes enabled: " + MatusConfig.backgroundWidgets.notes.enabled);
+                    }
+                    onOpenSettings: root.hubState.openSubPage(subPageIdx)
+                }
+
+                BWComponents.BackgroundWidgetTile {
+                    name: "Timers"
+                    isAdded: MatusConfig.backgroundWidgets.timers.enabled
+                    subPageIdx: 10
+                    onToggleAdded: {
+                        MatusConfig.backgroundWidgets.timers.enabled = !MatusConfig.backgroundWidgets.timers.enabled;
+                        MatusLogger.log("Set", "Timers enabled: " + MatusConfig.backgroundWidgets.timers.enabled);
+                    }
+                    onOpenSettings: root.hubState.openSubPage(subPageIdx)
+                }
+
+                Item {
+                    Layout.fillWidth: true
+                }
+
+                Item {
+                    Layout.fillWidth: true
+                }
+            }
+        }
     }
 
-    HubNavRow {
+    // System & Media
+    MatusDetailConnectedRow {
         first: false
-        last: false
-        iconName: "note"
-        title: "Sticky Notes"
-        subtitle: "Desktop note pads and scratchpad deck"
-        active: MatusConfig.backgroundWidgets.notes.enabled
-        onClicked: root.hubState.openSubPage(6)
-    }
-
-    HubNavRow {
-        first: false
-        last: true
-        iconName: "timer"
-        title: "Timers"
-        subtitle: "Pomodoro timer and stopwatch widgets"
-        active: MatusConfig.backgroundWidgets.timers.enabled
-        onClicked: root.hubState.openSubPage(7)
-    }
-
-    // --- System & Media Section ---
-    HubSectionHeader {
-        first: false
-        text: "System & Media"
-    }
-
-    HubNavRow {
-        first: true
         last: false
         iconName: "memory"
-        title: "System Resources"
-        subtitle: "CPU, RAM, GPU, disk, and battery monitors"
-        active: MatusConfig.backgroundWidgets.resources.enabled
-        onClicked: root.hubState.openSubPage(8)
+        title: "System & Media"
+
+        Item {
+            width: parent ? parent.width : 0
+            implicitHeight: sysGrid.implicitHeight + Theming.spacingLg * 2
+
+            GridLayout {
+                id: sysGrid
+
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.margins: Theming.spacingLg
+                columns: 3
+                columnSpacing: Theming.spacingMd
+                rowSpacing: Theming.spacingLg
+
+                BWComponents.BackgroundWidgetTile {
+                    name: "System Resources"
+                    isAdded: MatusConfig.backgroundWidgets.resources.enabled
+                    subPageIdx: 11
+                    onToggleAdded: {
+                        MatusConfig.backgroundWidgets.resources.enabled = !MatusConfig.backgroundWidgets.resources.enabled;
+                        MatusLogger.log("Set", "Resources enabled: " + MatusConfig.backgroundWidgets.resources.enabled);
+                    }
+                    onOpenSettings: root.hubState.openSubPage(subPageIdx)
+                }
+
+                BWComponents.BackgroundWidgetTile {
+                    name: "Media Player"
+                    isAdded: MatusConfig.backgroundWidgets.media.enabled
+                    subPageIdx: 12
+                    onToggleAdded: {
+                        MatusConfig.backgroundWidgets.media.enabled = !MatusConfig.backgroundWidgets.media.enabled;
+                        MatusLogger.log("Set", "Media enabled: " + MatusConfig.backgroundWidgets.media.enabled);
+                    }
+                    onOpenSettings: root.hubState.openSubPage(subPageIdx)
+                }
+
+                BWComponents.BackgroundWidgetTile {
+                    name: "Audio Visualiser"
+                    isAdded: MatusConfig.visualiser.enabled
+                    subPageIdx: 13
+                    onToggleAdded: {
+                        MatusConfig.visualiser.enabled = !MatusConfig.visualiser.enabled;
+                        MatusLogger.log("Set", "Visualiser enabled: " + MatusConfig.visualiser.enabled);
+                    }
+                    onOpenSettings: root.hubState.openSubPage(subPageIdx)
+                }
+
+                BWComponents.BackgroundWidgetTile {
+                    name: "Image Converter"
+                    isAdded: MatusConfig.backgroundWidgets.imageConverter.enabled
+                    subPageIdx: 18
+                    onToggleAdded: {
+                        MatusConfig.backgroundWidgets.imageConverter.enabled = !MatusConfig.backgroundWidgets.imageConverter.enabled;
+                        MatusLogger.log("Set", "Image converter enabled: " + MatusConfig.backgroundWidgets.imageConverter.enabled);
+                    }
+                    onOpenSettings: root.hubState.openSubPage(subPageIdx)
+                }
+
+                Item {
+                    Layout.fillWidth: true
+                }
+
+                Item {
+                    Layout.fillWidth: true
+                }
+            }
+        }
     }
 
-    HubNavRow {
-        first: false
-        last: false
-        iconName: "play_circle"
-        title: "Media Player"
-        subtitle: "Desktop playback controls and album art card"
-        active: MatusConfig.backgroundWidgets.media.enabled
-        onClicked: root.hubState.openSubPage(9)
-    }
-
-    HubNavRow {
+    // Custom & Personal
+    MatusDetailConnectedRow {
         first: false
         last: true
-        iconName: "graphic_eq"
-        title: "Audio Visualiser"
-        subtitle: "Live audio spectrum waveform behind the desktop"
-        active: MatusConfig.visualiser.enabled
-        onClicked: root.hubState.openSubPage(10)
-    }
+        iconName: "palette"
+        title: "Custom & Personal"
 
-    // --- Custom & Personal Section ---
-    HubSectionHeader {
-        first: false
-        text: "Custom & Personal"
-    }
+        Item {
+            width: parent ? parent.width : 0
+            implicitHeight: customGrid.implicitHeight + Theming.spacingLg * 2
 
-    HubNavRow {
-        first: true
-        last: false
-        iconName: "photo"
-        title: "Images & Stickers"
-        subtitle: "Photo stickers and pinned custom images"
-        active: MatusConfig.backgroundWidgets.customImage.enabled || MatusConfig.backgroundWidgets.sticker.enabled
-        onClicked: root.hubState.openSubPage(11)
-    }
+            GridLayout {
+                id: customGrid
 
-    HubNavRow {
-        first: false
-        last: false
-        iconName: "title"
-        title: "Custom Text"
-        subtitle: "Free-form text with custom typography"
-        active: MatusConfig.backgroundWidgets.customText.enabled
-        onClicked: root.hubState.openSubPage(12)
-    }
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.margins: Theming.spacingLg
+                columns: 3
+                columnSpacing: Theming.spacingMd
+                rowSpacing: Theming.spacingLg
 
-    HubNavRow {
-        first: false
-        last: true
-        iconName: "badge"
-        title: "User Card"
-        subtitle: "Profile avatar and system identity card"
-        active: MatusConfig.backgroundWidgets.usercard.enabled
-        onClicked: root.hubState.openSubPage(13)
+                BWComponents.BackgroundWidgetTile {
+                    name: "At a Glance"
+                    isAdded: MatusConfig.backgroundWidgets.atAGlance.enabled
+                    subPageIdx: 6
+                    onToggleAdded: {
+                        MatusConfig.backgroundWidgets.atAGlance.enabled = !MatusConfig.backgroundWidgets.atAGlance.enabled;
+                        MatusLogger.log("Set", "At a Glance enabled: " + MatusConfig.backgroundWidgets.atAGlance.enabled);
+                    }
+                    onOpenSettings: root.hubState.openSubPage(subPageIdx)
+                }
+
+                BWComponents.BackgroundWidgetTile {
+                    name: "Custom Text"
+                    isAdded: MatusConfig.backgroundWidgets.customText.enabled
+                    subPageIdx: 15
+                    onToggleAdded: {
+                        MatusConfig.backgroundWidgets.customText.enabled = !MatusConfig.backgroundWidgets.customText.enabled;
+                        MatusLogger.log("Set", "Custom text enabled: " + MatusConfig.backgroundWidgets.customText.enabled);
+                    }
+                    onOpenSettings: root.hubState.openSubPage(subPageIdx)
+                }
+
+                BWComponents.BackgroundWidgetTile {
+                    name: "User Card"
+                    isAdded: MatusConfig.backgroundWidgets.usercard.enabled
+                    subPageIdx: 16
+                    onToggleAdded: {
+                        MatusConfig.backgroundWidgets.usercard.enabled = !MatusConfig.backgroundWidgets.usercard.enabled;
+                        MatusLogger.log("Set", "User card enabled: " + MatusConfig.backgroundWidgets.usercard.enabled);
+                    }
+                    onOpenSettings: root.hubState.openSubPage(subPageIdx)
+                }
+
+                BWComponents.BackgroundWidgetTile {
+                    name: "Custom Images"
+                    subtitle: MatusConfig.backgroundWidgets.customImage.images.length > 0 ? (MatusConfig.backgroundWidgets.customImage.images.length + " pinned") : ""
+                    isAdded: MatusConfig.backgroundWidgets.customImage.enabled && MatusConfig.backgroundWidgets.customImage.images.length > 0
+                    subPageIdx: 14
+                    onToggleAdded: {
+                        if (MatusConfig.backgroundWidgets.customImage.images.length === 0) {
+                            var arr = [];
+                            arr.push({
+                                id: Date.now().toString(36),
+                                path: "",
+                                size: 200,
+                                shape: "Rounded",
+                                cornerRadius: 24,
+                                x: -1,
+                                y: -1
+                            });
+                            MatusConfig.backgroundWidgets.customImage.images = arr;
+                            MatusConfig.backgroundWidgets.customImage.enabled = true;
+                            MatusLogger.log("Set", "Custom image added to desktop");
+                        } else {
+                            MatusConfig.backgroundWidgets.customImage.enabled = !MatusConfig.backgroundWidgets.customImage.enabled;
+                            MatusLogger.log("Set", "Custom image enabled: " + MatusConfig.backgroundWidgets.customImage.enabled);
+                        }
+                    }
+                    onOpenSettings: root.hubState.openSubPage(subPageIdx)
+                }
+
+                BWComponents.BackgroundWidgetTile {
+                    name: "Sticker"
+                    subtitle: MatusConfig.backgroundWidgets.sticker.path !== "" ? MatusConfig.backgroundWidgets.sticker.path.split("/").pop() : ""
+                    isAdded: MatusConfig.backgroundWidgets.sticker.enabled
+                    subPageIdx: 17
+                    onToggleAdded: {
+                        MatusConfig.backgroundWidgets.sticker.enabled = !MatusConfig.backgroundWidgets.sticker.enabled;
+                        MatusLogger.log("Set", "Sticker enabled: " + MatusConfig.backgroundWidgets.sticker.enabled);
+                    }
+                    onOpenSettings: root.hubState.openSubPage(subPageIdx)
+                }
+
+                Item {
+                    Layout.fillWidth: true
+                }
+            }
+        }
     }
 }
