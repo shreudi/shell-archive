@@ -25,7 +25,7 @@ Item {
 
     // --- Public API ---
     property string sizeMode: MatusConfig.backgroundWidgets.todo.sizeMode || "2x2"
-    property string style: MatusConfig.backgroundWidgets.todo.style || "glass"
+    property string style: MatusConfig.backgroundWidgets.todo.style || "material"
 
     readonly property bool isMaterial: root.style === "material"
     readonly property bool isBlur: root.style === "blur"

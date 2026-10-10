@@ -22,7 +22,7 @@ Item {
     id: root
 
     // --- Public API ---
-    property string style: MatusConfig.backgroundWidgets.timers.style || "glass"
+    property string style: MatusConfig.backgroundWidgets.timers.style || "material"
     property bool vertical: MatusConfig.backgroundWidgets.timers.vertical || false
 
     readonly property bool isMaterial: root.style === "material"

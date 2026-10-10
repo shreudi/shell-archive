@@ -19,7 +19,7 @@ Item {
 
     // --- Public API ---
     property string sizeMode: "2x2"
-    property string style: MatusConfig.backgroundWidgets.usercard.style || "glass"
+    property string style: MatusConfig.backgroundWidgets.usercard.style || "material"
     readonly property bool isMaterial: root.style === "material"
     readonly property bool isBlur: root.style === "blur"
     readonly property bool isGlass: !root.isMaterial && !root.isBlur

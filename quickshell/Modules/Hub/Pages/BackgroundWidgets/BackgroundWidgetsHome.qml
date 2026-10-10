@@ -34,7 +34,7 @@ HubPageBase {
     // Every style-bearing widget preset, in one place (13 widgets)
     function widgetStyles() {
         var bw = MatusConfig.backgroundWidgets;
-        return [bw.clock.cookie.style, bw.clock.pixel.preset, bw.clock.stacked.preset, bw.weather.card.backdropMode, bw.weather.pill.backdropMode, bw.calendar.style, bw.todo.style, bw.notes.style, bw.timers.style, bw.resources.style, bw.usercard.style, bw.media.style, bw.imageConverter.style];
+        return [bw.clock.cookie.style, bw.clock.pixel.style, bw.clock.stacked.style, bw.weather.card.style, bw.weather.pill.style, bw.calendar.style, bw.todo.style, bw.notes.style, bw.timers.style, bw.resources.style, bw.usercard.style, bw.media.style, bw.imageConverter.style];
     }
 
     function globalStyleIndex() {
@@ -56,10 +56,10 @@ HubPageBase {
         var style = globalStyleModel[index].value;
         var bw = MatusConfig.backgroundWidgets;
         bw.clock.cookie.style = style;
-        bw.clock.pixel.preset = style;
-        bw.clock.stacked.preset = style;
-        bw.weather.card.backdropMode = style;
-        bw.weather.pill.backdropMode = style;
+        bw.clock.pixel.style = style;
+        bw.clock.stacked.style = style;
+        bw.weather.card.style = style;
+        bw.weather.pill.style = style;
         bw.calendar.style = style;
         bw.todo.style = style;
         bw.notes.style = style;

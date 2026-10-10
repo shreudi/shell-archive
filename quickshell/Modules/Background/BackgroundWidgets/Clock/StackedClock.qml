@@ -17,9 +17,9 @@ Item {
     id: root
 
     // --- Public API ---
-    property string preset: MatusConfig.backgroundWidgets.clock.stacked.preset || "material"
-    readonly property bool isMaterial: root.preset === "material"
-    readonly property bool isBlur: root.preset === "blur"
+    property string style: MatusConfig.backgroundWidgets.clock.stacked.style || "material"
+    readonly property bool isMaterial: root.style === "material"
+    readonly property bool isBlur: root.style === "blur"
     readonly property bool isGlass: !root.isMaterial && !root.isBlur
 
     // --- Screen & Canvas Coordinate Tracking ---

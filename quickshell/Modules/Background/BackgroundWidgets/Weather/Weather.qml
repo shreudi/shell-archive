@@ -19,9 +19,9 @@ Item {
     // --- Local State ---
     readonly property var cfg: MatusConfig.backgroundWidgets.weather.card
     readonly property var wx: MatusWeatherService
-    readonly property string backdropMode: root.cfg.backdropMode || "glass"
-    readonly property bool isMaterial: root.backdropMode === "material"
-    readonly property bool isBlur: root.backdropMode === "blur"
+    readonly property string style: root.cfg.style || "material"
+    readonly property bool isMaterial: root.style === "material"
+    readonly property bool isBlur: root.style === "blur"
     readonly property bool isGlass: !root.isMaterial && !root.isBlur
     readonly property string wallpaperSource: MatusWallpaperService.enabled && MatusWallpaperService.currentPath !== "" ? "file://" + MatusWallpaperService.cleanPath(MatusWallpaperService.currentPath) : ""
 

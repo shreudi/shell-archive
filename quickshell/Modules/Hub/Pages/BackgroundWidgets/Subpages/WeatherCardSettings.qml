@@ -26,18 +26,18 @@ HubPageBase {
         }
     ]
 
-    readonly property bool cardMaterialMode: MatusConfig.backgroundWidgets.weather.card.enabled && MatusConfig.backgroundWidgets.weather.card.backdropMode === "material"
+    readonly property bool cardMaterialMode: MatusConfig.backgroundWidgets.weather.card.enabled && MatusConfig.backgroundWidgets.weather.card.style === "material"
 
     readonly property bool showExpandedToggle: MatusConfig.backgroundWidgets.weather.card.enabled && MatusConfig.backgroundWidgets.weather.card.sizeMode === "1x3"
 
     // --- Index helpers ---
     function cardBackdropIndex() {
-        var s = MatusConfig.backgroundWidgets.weather.card.backdropMode || "glass";
+        var s = MatusConfig.backgroundWidgets.weather.card.style || "material";
         for (let i = 0; i < root.backdropModel.length; i++) {
             if (root.backdropModel[i].value === s)
                 return i;
         }
-        return 0;
+        return 1;
     }
 
     // --- Bindings ---
@@ -79,7 +79,7 @@ HubPageBase {
                 model: root.backdropModel
                 currentIndex: root.cardBackdropIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.weather.card.backdropMode = root.backdropModel[index].value;
+                    MatusConfig.backgroundWidgets.weather.card.style = root.backdropModel[index].value;
                     MatusLogger.log("Set", "Weather card backdrop: " + root.backdropModel[index].value);
                 }
             }

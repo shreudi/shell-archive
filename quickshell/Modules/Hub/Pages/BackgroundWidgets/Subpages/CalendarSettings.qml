@@ -59,12 +59,12 @@ HubPageBase {
     }
 
     function styleIndex() {
-        var s = MatusConfig.backgroundWidgets.calendar.style || "glass";
+        var s = MatusConfig.backgroundWidgets.calendar.style || "material";
         for (let i = 0; i < styleModel.length; i++) {
             if (styleModel[i].value === s)
                 return i;
         }
-        return 0;
+        return 1;
     }
 
     // --- Bindings ---

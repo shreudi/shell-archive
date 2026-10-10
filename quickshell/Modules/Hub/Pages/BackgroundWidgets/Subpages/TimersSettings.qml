@@ -31,12 +31,12 @@ HubPageBase {
     // --- Index helpers ---
 
     function presetIndex() {
-        var s = MatusConfig.backgroundWidgets.timers.style || "glass";
+        var s = MatusConfig.backgroundWidgets.timers.style || "material";
         for (let i = 0; i < presetModel.length; i++) {
             if (presetModel[i].value === s)
                 return i;
         }
-        return 0;
+        return 1;
     }
 
     // --- Bindings ---

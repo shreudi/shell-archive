@@ -17,7 +17,7 @@ Item {
     // --- Public API ---
     property bool vertical: false
     property string cardType: ""
-    property string style: MatusConfig.backgroundWidgets.resources.style || "glass"
+    property string style: MatusConfig.backgroundWidgets.resources.style || "material"
     readonly property bool isMaterial: root.style === "material"
     readonly property bool isBlur: root.style === "blur"
     readonly property bool isGlass: !root.isMaterial && !root.isBlur

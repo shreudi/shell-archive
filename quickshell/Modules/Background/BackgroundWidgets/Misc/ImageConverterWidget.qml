@@ -20,7 +20,7 @@ Item {
     id: root
 
     // --- Public API ---
-    property string style: MatusConfig.backgroundWidgets.imageConverter.style || "glass"
+    property string style: MatusConfig.backgroundWidgets.imageConverter.style || "material"
 
     readonly property bool isMaterial: root.style === "material"
     readonly property bool isBlur: root.style === "blur"
