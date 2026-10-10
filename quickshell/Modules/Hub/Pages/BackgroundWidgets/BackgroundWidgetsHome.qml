@@ -31,14 +31,16 @@ HubPageBase {
         }
     ]
 
-    // Every style-bearing widget preset, in one place (13 widgets)
-    function widgetStyles() {
-        var bw = MatusConfig.backgroundWidgets;
-        return [bw.clock.cookie.style, bw.clock.pixel.style, bw.clock.stacked.style, bw.weather.card.style, bw.weather.pill.style, bw.calendar.style, bw.todo.style, bw.notes.style, bw.timers.style, bw.resources.style, bw.usercard.style, bw.media.style, bw.imageConverter.style];
-    }
+    // Holds the master button on the target preset while the batch of config writes lands,
+    // so the highlight does not flap through "Custom" after each intermediate write.
+    property bool applyingGlobalStyle: false
+    property int pendingGlobalStyleIndex: 0
 
     function globalStyleIndex() {
-        var styles = widgetStyles();
+        if (root.applyingGlobalStyle)
+            return root.pendingGlobalStyleIndex;
+        var bw = MatusConfig.backgroundWidgets;
+        var styles = [bw.clock.cookie.style, bw.clock.pixel.style, bw.clock.stacked.style, bw.weather.card.style, bw.weather.pill.style, bw.calendar.style, bw.todo.style, bw.notes.style, bw.timers.style, bw.resources.style, bw.usercard.style, bw.media.style, bw.imageConverter.style];
         for (var i = 1; i < styles.length; i++) {
             if (styles[i] !== styles[0])
                 return globalStyleModel.length - 1;
@@ -53,21 +55,23 @@ HubPageBase {
     function applyGlobalStyle(index) {
         if (index === globalStyleModel.length - 1)
             return; // Custom is a derived state, not settable
+        root.applyingGlobalStyle = true;
+        root.pendingGlobalStyleIndex = index;
         var style = globalStyleModel[index].value;
-        var bw = MatusConfig.backgroundWidgets;
-        bw.clock.cookie.style = style;
-        bw.clock.pixel.style = style;
-        bw.clock.stacked.style = style;
-        bw.weather.card.style = style;
-        bw.weather.pill.style = style;
-        bw.calendar.style = style;
-        bw.todo.style = style;
-        bw.notes.style = style;
-        bw.timers.style = style;
-        bw.resources.style = style;
-        bw.usercard.style = style;
-        bw.media.style = style;
-        bw.imageConverter.style = style;
+        MatusConfig.backgroundWidgets.clock.cookie.style = style;
+        MatusConfig.backgroundWidgets.clock.pixel.style = style;
+        MatusConfig.backgroundWidgets.clock.stacked.style = style;
+        MatusConfig.backgroundWidgets.weather.card.style = style;
+        MatusConfig.backgroundWidgets.weather.pill.style = style;
+        MatusConfig.backgroundWidgets.calendar.style = style;
+        MatusConfig.backgroundWidgets.todo.style = style;
+        MatusConfig.backgroundWidgets.notes.style = style;
+        MatusConfig.backgroundWidgets.timers.style = style;
+        MatusConfig.backgroundWidgets.resources.style = style;
+        MatusConfig.backgroundWidgets.usercard.style = style;
+        MatusConfig.backgroundWidgets.media.style = style;
+        MatusConfig.backgroundWidgets.imageConverter.style = style;
+        root.applyingGlobalStyle = false;
         MatusLogger.log("Set", "Global widget style: " + style);
     }
 

@@ -103,6 +103,15 @@ Item {
         }
     }
 
+    // used for burst property write
+    Timer {
+        id: writeDebounceTimer
+
+        interval: 100
+        repeat: false
+        onTriggered: configFile.writeAdapter()
+    }
+
     FileView {
         id: configFile
 
@@ -122,7 +131,7 @@ Item {
         onAdapterUpdated: {
             if (_fileLoaded) {
                 blockReloadTimer.restart();
-                writeAdapter();
+                writeDebounceTimer.restart();
             }
         }
         onLoadFailed: function (error) {
