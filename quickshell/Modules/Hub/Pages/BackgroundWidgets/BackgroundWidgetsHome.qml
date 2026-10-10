@@ -382,13 +382,28 @@ HubPageBase {
                 }
 
                 BWComponents.BackgroundWidgetTile {
-                    name: "Sticker"
-                    subtitle: MatusConfig.backgroundWidgets.sticker.path !== "" ? MatusConfig.backgroundWidgets.sticker.path.split("/").pop() : ""
-                    isAdded: MatusConfig.backgroundWidgets.sticker.enabled
+                    name: "Stickers"
+                    subtitle: (MatusConfig.backgroundWidgets.sticker.stickers || []).length > 0 ? ((MatusConfig.backgroundWidgets.sticker.stickers || []).length + " pinned") : ""
+                    isAdded: MatusConfig.backgroundWidgets.sticker.enabled && (MatusConfig.backgroundWidgets.sticker.stickers || []).length > 0
                     subPageIdx: 17
                     onToggleAdded: {
-                        MatusConfig.backgroundWidgets.sticker.enabled = !MatusConfig.backgroundWidgets.sticker.enabled;
-                        MatusLogger.log("Set", "Sticker enabled: " + MatusConfig.backgroundWidgets.sticker.enabled);
+                        if ((MatusConfig.backgroundWidgets.sticker.stickers || []).length === 0) {
+                            var arr = [];
+                            arr.push({
+                                id: Date.now().toString(36),
+                                path: "",
+                                size: 200,
+                                outlineWidth: 8,
+                                x: -1,
+                                y: -1
+                            });
+                            MatusConfig.backgroundWidgets.sticker.stickers = arr;
+                            MatusConfig.backgroundWidgets.sticker.enabled = true;
+                            MatusLogger.log("Set", "Sticker added to desktop");
+                        } else {
+                            MatusConfig.backgroundWidgets.sticker.enabled = !MatusConfig.backgroundWidgets.sticker.enabled;
+                            MatusLogger.log("Set", "Stickers enabled: " + MatusConfig.backgroundWidgets.sticker.enabled);
+                        }
                     }
                     onOpenSettings: root.hubState.openSubPage(subPageIdx)
                 }

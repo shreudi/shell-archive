@@ -640,6 +640,7 @@ Item {
                     property string path: ""
                     property int size: 200
                     property int outlineWidth: 8
+                    property var stickers: []
                 }
 
                 property JsonObject imageConverter: JsonObject {

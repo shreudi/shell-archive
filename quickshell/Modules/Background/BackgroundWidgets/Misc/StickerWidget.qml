@@ -14,11 +14,16 @@ import qs.Components.Visual
 Item {
     id: root
 
+    // --- Public API ---
+    property string imagePath: MatusConfig.backgroundWidgets.sticker.path || ""
+    property real widgetSize: MatusConfig.backgroundWidgets.sticker.size || 200
+    property int outlineWidth: MatusConfig.backgroundWidgets.sticker.outlineWidth !== undefined ? MatusConfig.backgroundWidgets.sticker.outlineWidth : 8
+
     // --- Local State ---
-    readonly property var cfg: MatusConfig.backgroundWidgets.sticker
-    readonly property string imagePath: root.cfg.path
     property bool dropHover: false
-    property real widgetSize: root.cfg.size
+
+    // --- Signals ---
+    signal pathDropped(string cleanPath)
 
     // --- Layout & Geometry ---
 
@@ -57,11 +62,11 @@ Item {
             sourceSize: Qt.size(parent.width * 2, parent.height * 2)
             visible: root.imagePath !== ""
 
-            layer.enabled: root.cfg.outlineWidth > 0
+            layer.enabled: root.outlineWidth > 0
 
             layer.effect: MultiEffect {
-                shadowEnabled: root.cfg.outlineWidth > 0
-                shadowBlur: Math.min(1.0, root.cfg.outlineWidth / 24.0)
+                shadowEnabled: root.outlineWidth > 0
+                shadowBlur: Math.min(1.0, root.outlineWidth / 24.0)
                 blurMax: 32
                 shadowColor: "#ffffff"
                 shadowOpacity: 1.0
@@ -107,10 +112,8 @@ Item {
                         fileFilter: "Images | *.png *.svg *.webp *.gif",
                         preview: true
                     }, function (path) {
-                        if (path && path !== "") {
-                            MatusConfig.backgroundWidgets.sticker.path = path;
-                            MatusLogger.log("Set", "Sticker path: " + path);
-                        }
+                        if (path && path !== "")
+                            root.pathDropped(path);
                     });
                 }
             }
@@ -132,7 +135,7 @@ Item {
                     var ext = cleanPath.split(".").pop().toLowerCase();
                     var accepted = ["png", "svg", "webp", "gif"];
                     if (accepted.indexOf(ext) !== -1)
-                        MatusConfig.backgroundWidgets.sticker.path = cleanPath;
+                        root.pathDropped(cleanPath);
                 }
                 root.dropHover = false;
             }

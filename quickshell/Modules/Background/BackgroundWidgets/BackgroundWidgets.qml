@@ -114,6 +114,17 @@ Variants {
                 MatusConfig.backgroundWidgets.customImage.images = arr;
             }
 
+            // Sticker entries live in a plain array — rewrite it whole so
+            // the config watcher persists every move, resize and drop
+            function commitStickerEntry(id, patch) {
+                var arr = (MatusConfig.backgroundWidgets.sticker.stickers || []).slice();
+                for (let i = 0; i < arr.length; i++) {
+                    if (arr[i].id === id)
+                        arr[i] = Object.assign({}, arr[i], patch);
+                }
+                MatusConfig.backgroundWidgets.sticker.stickers = arr;
+            }
+
             anchors.fill: parent
             visible: canvasWindow.isPrimary
 
@@ -630,22 +641,25 @@ Variants {
                 }
             }
 
-            // Sticker widget (dragable, end4 port)
-            Loader {
-                id: stickerWidget
+            // Sticker widgets (dragable, end4 port): one wrapper per sticker entry
+            Repeater {
+                model: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.sticker.enabled ? (MatusConfig.backgroundWidgets.sticker.stickers || []) : []
 
-                active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.sticker.enabled
+                delegate: BackgroundWidgetWrapper {
+                    id: stickerWrapper
 
-                sourceComponent: BackgroundWidgetWrapper {
-                    initialX: MatusConfig.backgroundWidgets.sticker.x >= 0 ? MatusConfig.backgroundWidgets.sticker.x : Math.round((canvasWindow.width - 200) / 2)
-                    initialY: MatusConfig.backgroundWidgets.sticker.y >= 0 ? MatusConfig.backgroundWidgets.sticker.y : 300
+                    required property var modelData
+
+                    initialX: (modelData.x !== undefined && modelData.x >= 0) ? modelData.x : Math.round((gridCanvas.width - 200) / 2)
+                    initialY: (modelData.y !== undefined && modelData.y >= 0) ? modelData.y : 300
                     resizable: true
                     resizeMode: "diagonal"
 
                     onPositionCommitted: (newX, newY) => {
-                        MatusConfig.backgroundWidgets.sticker.x = newX;
-                        MatusConfig.backgroundWidgets.sticker.y = newY;
-                        MatusLogger.log("BgW", "Sticker position committed: " + newX + ", " + newY);
+                        gridCanvas.commitStickerEntry(modelData.id, {
+                            x: newX,
+                            y: newY
+                        });
                     }
 
                     onWidthResized: newWidth => {
@@ -653,11 +667,22 @@ Variants {
                     }
 
                     onResizeFinished: finalWidth => {
-                        MatusConfig.backgroundWidgets.sticker.size = Math.max(60, Math.round(stickerComp.widgetSize));
+                        gridCanvas.commitStickerEntry(modelData.id, {
+                            size: Math.max(60, Math.round(stickerComp.widgetSize))
+                        });
                     }
 
                     MiscWidgets.StickerWidget {
                         id: stickerComp
+
+                        imagePath: modelData.path || ""
+                        widgetSize: modelData.size || 200
+                        outlineWidth: modelData.outlineWidth !== undefined ? modelData.outlineWidth : 8
+                        onPathDropped: cleanPath => {
+                            gridCanvas.commitStickerEntry(modelData.id, {
+                                path: cleanPath
+                            });
+                        }
                     }
                 }
             }

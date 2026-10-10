@@ -4,9 +4,9 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Widgets
 import qs.Core
 import qs.Services
-import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Components.Sliders
@@ -17,20 +17,61 @@ HubPageBase {
     id: root
 
     // --- Local State ---
-    readonly property string stickerPath: MatusConfig.backgroundWidgets.sticker.path
-    readonly property bool hasSticker: root.stickerPath !== ""
-    readonly property int outlineWidth: MatusConfig.backgroundWidgets.sticker.outlineWidth !== undefined ? MatusConfig.backgroundWidgets.sticker.outlineWidth : 8
-    readonly property int stickerSize: MatusConfig.backgroundWidgets.sticker.size !== undefined ? MatusConfig.backgroundWidgets.sticker.size : 200
+    readonly property var entries: MatusConfig.backgroundWidgets.sticker.stickers || []
+    property int idCounter: 0
 
     // --- Functions ---
-    function browseForSticker() {
+    function entryFileName(entry) {
+        var p = entry.path || "";
+        return p !== "" ? p.split("/").pop() : "No image selected (showing placeholder)";
+    }
+
+    function commitEntry(id, patch) {
+        var arr = (MatusConfig.backgroundWidgets.sticker.stickers || []).slice();
+        for (let i = 0; i < arr.length; i++) {
+            if (arr[i].id === id)
+                arr[i] = Object.assign({}, arr[i], patch);
+        }
+        MatusConfig.backgroundWidgets.sticker.stickers = arr;
+    }
+
+    function addEntry(path) {
+        var arr = (MatusConfig.backgroundWidgets.sticker.stickers || []).slice();
+        root.idCounter++;
+        arr.push({
+            id: Date.now().toString(36) + "_" + root.idCounter.toString(36),
+            path: path || "",
+            size: 200,
+            outlineWidth: 8,
+            x: -1,
+            y: -1
+        });
+        MatusConfig.backgroundWidgets.sticker.stickers = arr;
+        MatusConfig.backgroundWidgets.sticker.enabled = true;
+        MatusLogger.log("Set", "Sticker added");
+    }
+
+    function removeEntry(id) {
+        var remaining = (MatusConfig.backgroundWidgets.sticker.stickers || []).filter(e => e.id !== id);
+        MatusConfig.backgroundWidgets.sticker.stickers = remaining;
+        if (remaining.length === 0)
+            MatusConfig.backgroundWidgets.sticker.enabled = false;
+        MatusLogger.log("Set", "Sticker removed");
+    }
+
+    function browseFor(entry) {
         MatusYadService.pick({
             title: "Select Sticker Image",
             fileFilter: "Images | *.png *.svg *.webp *.gif",
             preview: true
         }, function (path) {
             if (path && path !== "") {
-                MatusConfig.backgroundWidgets.sticker.path = path;
+                if (entry)
+                    root.commitEntry(entry.id, {
+                        path: path
+                    });
+                else
+                    root.addEntry(path);
                 MatusLogger.log("Set", "Sticker path: " + path);
             }
         });
@@ -40,86 +81,9 @@ HubPageBase {
     title: "Sticker Settings"
     isSubPage: true
 
-    // --- Live Preview Card ---
-    Rectangle {
-        Layout.fillWidth: true
-        implicitHeight: Math.round(180 * Theming.paddingMultiplier)
-        radius: Theming.radiusLg
-        color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)
-        clip: true
-
-        // Checkerboard / subtle background pattern hint
-        Rectangle {
-            anchors.fill: parent
-            radius: parent.radius
-            color: Theming.withAlpha(Theming.surfaceContainer, 0.4)
-        }
-
-        // Centered sticker preview with live outline glow
-        Item {
-            anchors.centerIn: parent
-            width: Math.round(120 * Theming.paddingMultiplier)
-            height: width
-
-            Image {
-                id: previewImage
-
-                anchors.fill: parent
-                source: root.hasSticker ? (root.stickerPath.startsWith("/") ? "file://" + root.stickerPath : root.stickerPath) : ""
-                fillMode: Image.PreserveAspectFit
-                cache: false
-                sourceSize: Qt.size(240, 240)
-                visible: root.hasSticker
-
-                layer.enabled: root.outlineWidth > 0
-                layer.effect: MultiEffect {
-                    shadowEnabled: root.outlineWidth > 0
-                    shadowBlur: Math.min(1.0, root.outlineWidth / 24.0)
-                    blurMax: 32
-                    shadowColor: "#ffffff"
-                    shadowOpacity: 1.0
-                    shadowHorizontalOffset: 0
-                    shadowVerticalOffset: 0
-                }
-            }
-
-            // Placeholder illustration when no image is selected
-            Column {
-                anchors.centerIn: parent
-                spacing: Theming.spacingSm
-                visible: !root.hasSticker
-
-                MatusIcon {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    font.pixelSize: Math.round(44 * Theming.fontMultiplier)
-                    text: "auto_awesome"
-                    color: Theming.primary
-                }
-
-                MatusText {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: "No image selected"
-                    size: Theming.fontSizeSmall
-                    color: Theming.surfaceVariantOn
-                }
-            }
-        }
-
-        // Quick browse button at top-right of preview card
-        MatusButton {
-            anchors.top: parent.top
-            anchors.right: parent.right
-            anchors.margins: Theming.spacingMd
-            size: MatusButton.Size.S
-            text: root.hasSticker ? "Change Image" : "Select Image"
-            iconName: "folder_open"
-            onClicked: root.browseForSticker()
-        }
-    }
-
-    // --- Rows ---
+    // --- Configuration Rows ---
     HubSectionHeader {
-        first: false
+        first: true
         text: "Configuration"
     }
 
@@ -127,96 +91,232 @@ HubPageBase {
         first: true
         last: false
         iconName: "visibility"
-        title: "Sticker on desktop"
-        subtitle: "Display this sticker on your desktop wallpaper"
+        title: "Stickers on desktop"
+        subtitle: "Display stickers on your desktop wallpaper"
         active: MatusConfig.backgroundWidgets.sticker.enabled
         checked: MatusConfig.backgroundWidgets.sticker.enabled
         onToggled: {
             MatusConfig.backgroundWidgets.sticker.enabled = !MatusConfig.backgroundWidgets.sticker.enabled;
-            MatusLogger.log("Set", "Sticker enabled: " + MatusConfig.backgroundWidgets.sticker.enabled);
+            MatusLogger.log("Set", "Stickers enabled: " + MatusConfig.backgroundWidgets.sticker.enabled);
         }
     }
 
     MatusConnectedRow {
         first: false
-        last: false
+        last: true
         interactive: false
-        iconName: "photo"
-        title: "Sticker image"
-        subtitle: root.hasSticker ? root.stickerPath.split("/").pop() : "Browse for an image (PNG, SVG, WebP, GIF)"
+        iconName: "auto_awesome"
+        title: "Add sticker"
+        subtitle: "Browse for a picture to pin as a desktop sticker"
         active: true
 
         rightChildren: [
-            MatusResetButton {
-                isModified: root.hasSticker
-                onClicked: {
-                    MatusConfig.backgroundWidgets.sticker.path = "";
-                    MatusLogger.log("Set", "Sticker path cleared");
-                }
-            },
             MatusButton {
                 size: MatusButton.Size.S
-                text: "Browse"
-                iconName: "folder_open"
+                text: "Add Sticker"
+                iconName: "add"
                 showIcon: true
-                onClicked: root.browseForSticker()
+                onClicked: root.browseFor(null)
             }
         ]
     }
 
-    MatusSliderRow {
-        id: sizeSlider
-
+    // --- Stickers List ---
+    HubSectionHeader {
         first: false
-        last: false
-        connected: true
-        title: "Sticker size"
-        subtitle: "Display dimensions of the sticker"
-        iconName: "photo_size_select_large"
-        sliderVariant: MatusSlider.Variant.XXS
-        value: root.stickerSize
-        minValue: 60
-        maxValue: 400
-        unit: " px"
-        defaultValue: 200
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.backgroundWidgets.sticker.size = newValue;
-            MatusLogger.log("Set", "Sticker size: " + newValue + "px");
-        }
-        onResetClicked: {
-            MatusConfig.backgroundWidgets.sticker.size = 200;
-            sizeSlider.value = Qt.binding(function () {
-                return MatusConfig.backgroundWidgets.sticker.size || 200;
-            });
-            MatusLogger.log("Set", "Sticker size reset to 200px");
+        text: "Stickers (" + root.entries.length + ")"
+    }
+
+    // Empty state card
+    Rectangle {
+        visible: root.entries.length === 0
+        Layout.fillWidth: true
+        implicitHeight: Math.round(140 * Theming.paddingMultiplier)
+        radius: Theming.radiusLg
+        color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)
+
+        Column {
+            anchors.centerIn: parent
+            spacing: Theming.spacingSm
+
+            MatusIcon {
+                anchors.horizontalCenter: parent.horizontalCenter
+                font.pixelSize: Math.round(40 * Theming.fontMultiplier)
+                text: "auto_awesome"
+                color: Theming.primary
+            }
+
+            MatusText {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: "No stickers pinned to desktop"
+                size: Theming.fontSizeNormal
+                weight: MatusText.Weight.Medium
+                color: Theming.surfaceVariantOn
+            }
+
+            MatusButton {
+                anchors.horizontalCenter: parent.horizontalCenter
+                size: MatusButton.Size.S
+                text: "Add First Sticker"
+                iconName: "add"
+                onClicked: root.addEntry("")
+            }
         }
     }
 
-    MatusSliderRow {
-        id: outlineSlider
+    // Dynamic Sticker Cards
+    Repeater {
+        model: root.entries
 
-        first: false
-        last: true
-        connected: true
-        title: "Outline glow width"
-        subtitle: "White silhouette glow around sticker edges"
-        iconName: "contrast"
-        sliderVariant: MatusSlider.Variant.XXS
-        value: root.outlineWidth
-        minValue: 0
-        maxValue: 24
-        unit: " px"
-        defaultValue: 8
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.backgroundWidgets.sticker.outlineWidth = newValue;
-            MatusLogger.log("Set", "Sticker outline: " + newValue + "px");
-        }
-        onResetClicked: {
-            MatusConfig.backgroundWidgets.sticker.outlineWidth = 8;
-            outlineSlider.value = Qt.binding(function () {
-                return MatusConfig.backgroundWidgets.sticker.outlineWidth || 8;
-            });
-            MatusLogger.log("Set", "Sticker outline reset to 8px");
+        delegate: Rectangle {
+            id: entryCard
+
+            required property var modelData
+            required property int index
+
+            Layout.fillWidth: true
+            implicitHeight: cardCol.implicitHeight + Math.round(24 * Theming.paddingMultiplier)
+            radius: Theming.radiusLg
+            color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)
+
+            ColumnLayout {
+                id: cardCol
+
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.margins: Math.round(12 * Theming.paddingMultiplier)
+                spacing: Theming.spacingMd
+
+                // Header row: thumbnail with glow, filename, browse, delete
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Theming.spacingMd
+
+                    // Thumbnail box
+                    ClippingRectangle {
+                        Layout.preferredWidth: Math.round(48 * Theming.paddingMultiplier)
+                        Layout.preferredHeight: Math.round(48 * Theming.paddingMultiplier)
+                        radius: Math.round(8 * Theming.radiusMultiplier)
+                        color: Theming.surfaceContainerHigh
+
+                        Image {
+                            id: thumbImg
+
+                            anchors.fill: parent
+                            anchors.margins: 4
+                            source: (entryCard.modelData.path && entryCard.modelData.path !== "") ? (entryCard.modelData.path.startsWith("/") ? "file://" + entryCard.modelData.path : entryCard.modelData.path) : ""
+                            fillMode: Image.PreserveAspectFit
+                            cache: false
+                            sourceSize: Qt.size(96, 96)
+                            visible: entryCard.modelData.path && entryCard.modelData.path !== ""
+
+                            layer.enabled: (entryCard.modelData.outlineWidth || 8) > 0
+                            layer.effect: MultiEffect {
+                                shadowEnabled: (entryCard.modelData.outlineWidth || 8) > 0
+                                shadowBlur: Math.min(1.0, (entryCard.modelData.outlineWidth || 8) / 24.0)
+                                blurMax: 16
+                                shadowColor: "#ffffff"
+                                shadowOpacity: 1.0
+                            }
+                        }
+
+                        MatusIcon {
+                            anchors.centerIn: parent
+                            visible: !entryCard.modelData.path || entryCard.modelData.path === ""
+                            text: "auto_awesome"
+                            color: Theming.primary
+                            font.pixelSize: Math.round(24 * Theming.fontMultiplier)
+                        }
+                    }
+
+                    // Metadata
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignVCenter
+                        spacing: 2
+
+                        MatusText {
+                            Layout.fillWidth: true
+                            text: root.entryFileName(entryCard.modelData)
+                            size: Theming.fontSizeNormal
+                            weight: MatusText.Weight.Medium
+                            color: Theming.surfaceOn
+                            elide: Text.ElideRight
+                        }
+
+                        MatusText {
+                            Layout.fillWidth: true
+                            text: (entryCard.modelData.size || 200) + "px · " + (entryCard.modelData.outlineWidth !== undefined ? entryCard.modelData.outlineWidth : 8) + "px glow"
+                            size: Theming.fontSizeSmall
+                            color: Theming.surfaceVariantOn
+                        }
+                    }
+
+                    // Browse image button
+                    MatusButton {
+                        Layout.alignment: Qt.AlignVCenter
+                        size: MatusButton.Size.S
+                        text: "Browse"
+                        iconName: "folder_open"
+                        onClicked: root.browseFor(entryCard.modelData)
+                    }
+
+                    // Delete button
+                    MatusIconButton {
+                        Layout.alignment: Qt.AlignVCenter
+                        buttonSize: Theming.iconCircleSize
+                        iconSize: Theming.iconSizeSm
+                        iconName: "delete"
+                        iconColor: Theming.error
+                        onClicked: root.removeEntry(entryCard.modelData.id)
+                    }
+                }
+
+                // Sizing slider
+                MatusSliderRow {
+                    Layout.fillWidth: true
+                    first: true
+                    last: false
+                    connected: false
+                    title: "Sticker size"
+                    subtitle: "Dimensions of this sticker on the desktop canvas"
+                    iconName: "photo_size_select_large"
+                    sliderVariant: MatusSlider.Variant.XXS
+                    value: entryCard.modelData.size || 200
+                    minValue: 60
+                    maxValue: 400
+                    unit: " px"
+                    defaultValue: 200
+                    onSliderValueChanged: function (newVal) {
+                        root.commitEntry(entryCard.modelData.id, {
+                            size: newVal
+                        });
+                    }
+                }
+
+                // Outline glow slider
+                MatusSliderRow {
+                    Layout.fillWidth: true
+                    first: false
+                    last: true
+                    connected: false
+                    title: "Outline glow width"
+                    subtitle: "White silhouette glow around sticker edges"
+                    iconName: "contrast"
+                    sliderVariant: MatusSlider.Variant.XXS
+                    value: entryCard.modelData.outlineWidth !== undefined ? entryCard.modelData.outlineWidth : 8
+                    minValue: 0
+                    maxValue: 24
+                    unit: " px"
+                    defaultValue: 8
+                    onSliderValueChanged: function (newVal) {
+                        root.commitEntry(entryCard.modelData.id, {
+                            outlineWidth: newVal
+                        });
+                    }
+                }
+            }
         }
     }
 }
