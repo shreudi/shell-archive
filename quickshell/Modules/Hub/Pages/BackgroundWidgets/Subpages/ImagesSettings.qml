@@ -90,7 +90,7 @@ HubPageBase {
 
     MatusToggleRow {
         first: true
-        last: false
+        last: root.entries.length === 0
         iconName: "visibility"
         title: "Custom images on desktop"
         subtitle: "Display pinned photos on your desktop wallpaper"
@@ -103,6 +103,7 @@ HubPageBase {
     }
 
     MatusConnectedRow {
+        visible: root.entries.length > 0
         first: false
         last: true
         interactive: false
@@ -158,9 +159,9 @@ HubPageBase {
             MatusButton {
                 anchors.horizontalCenter: parent.horizontalCenter
                 size: MatusButton.Size.S
-                text: "Add First Image"
+                text: "Add Image"
                 iconName: "add"
-                onClicked: root.addEntry("")
+                onClicked: root.browseFor(null)
             }
         }
     }

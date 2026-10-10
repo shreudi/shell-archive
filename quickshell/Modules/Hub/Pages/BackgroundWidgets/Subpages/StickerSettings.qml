@@ -89,7 +89,7 @@ HubPageBase {
 
     MatusToggleRow {
         first: true
-        last: false
+        last: root.entries.length === 0
         iconName: "visibility"
         title: "Stickers on desktop"
         subtitle: "Display stickers on your desktop wallpaper"
@@ -102,6 +102,7 @@ HubPageBase {
     }
 
     MatusConnectedRow {
+        visible: root.entries.length > 0
         first: false
         last: true
         interactive: false
@@ -157,9 +158,9 @@ HubPageBase {
             MatusButton {
                 anchors.horizontalCenter: parent.horizontalCenter
                 size: MatusButton.Size.S
-                text: "Add First Sticker"
+                text: "Add Sticker"
                 iconName: "add"
-                onClicked: root.addEntry("")
+                onClicked: root.browseFor(null)
             }
         }
     }
