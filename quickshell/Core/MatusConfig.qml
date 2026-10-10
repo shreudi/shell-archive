@@ -469,6 +469,8 @@ Item {
             }
 
             property JsonObject backgroundWidgets: JsonObject {
+                property bool enabled: true
+
                 property JsonObject clock: JsonObject {
                     property JsonObject cookie: JsonObject {
                         property bool enabled: true

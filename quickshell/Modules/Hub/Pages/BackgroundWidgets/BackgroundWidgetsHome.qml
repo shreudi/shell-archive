@@ -79,14 +79,22 @@ HubPageBase {
     title: "Background Widgets"
     titleIconName: "widgets"
 
-    // --- Global Style Section ---
-    HubSectionHeader {
-        first: false
-        text: "Global Style"
+    MatusToggleRow {
+        first: true
+        last: false
+        iconName: "widgets"
+        title: "Enabled background widgets"
+        subtitle: MatusConfig.backgroundWidgets.enabled ? "Load background widgets on the desktop" : "Disabled all background widgets"
+        active: MatusConfig.backgroundWidgets.enabled
+        checked: MatusConfig.backgroundWidgets.enabled
+        onToggled: {
+            MatusConfig.backgroundWidgets.enabled = !MatusConfig.backgroundWidgets.enabled;
+            MatusLogger.log("Set", "Background widgets enabled: " + MatusConfig.backgroundWidgets.enabled);
+        }
     }
 
     MatusConnectedRow {
-        first: true
+        first: false
         last: true
         interactive: false
         active: true
