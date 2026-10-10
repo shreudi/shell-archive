@@ -646,7 +646,7 @@ Item {
                         NumberAnimation {
                             duration: MatusMotion.scaledMs(600)
                             easing.type: Easing.BezierSpline
-                            easing.bezierCurve: MatusMotion.curveExpressiveDecel
+                            easing.bezierCurve: MatusMotion.curveEmphasizedDecel
                         }
                     }
                 }
@@ -1042,7 +1042,7 @@ Item {
                         NumberAnimation {
                             duration: MatusMotion.scaledMs(600)
                             easing.type: Easing.BezierSpline
-                            easing.bezierCurve: MatusMotion.curveExpressiveDecel
+                            easing.bezierCurve: MatusMotion.curveEmphasizedDecel
                         }
                     }
                 }
@@ -1441,7 +1441,7 @@ Item {
                         NumberAnimation {
                             duration: MatusMotion.scaledMs(600)
                             easing.type: Easing.BezierSpline
-                            easing.bezierCurve: MatusMotion.curveExpressiveDecel
+                            easing.bezierCurve: MatusMotion.curveEmphasizedDecel
                         }
                     }
                 }
