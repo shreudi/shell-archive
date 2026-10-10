@@ -9,8 +9,8 @@ import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
 
-// Audio visualiser settings — enable toggle, style and capture rows. Inline section of BackgroundWidgetsSettings (not a sub-page).
-Column {
+// Audio visualiser settings — enable toggle, style and capture rows.
+HubPageBase {
     id: root
 
     // --- Models ---
@@ -101,14 +101,13 @@ Column {
     }
 
     // --- Bindings ---
-
-    Layout.fillWidth: true
-    spacing: Math.round(2 * Theming.spacingMultiplier)
+    title: "Audio Visualiser Settings"
+    isSubPage: true
 
     // --- Rows ---
 
     HubSectionHeader {
-        first: false
+        first: true
         text: "Audio Visualiser"
     }
 

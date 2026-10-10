@@ -461,47 +461,47 @@ Item {
 
             property JsonObject backgroundWidgets: JsonObject {
                 property JsonObject clock: JsonObject {
-                    property JsonObject analog: JsonObject {
+                    property JsonObject cookie: JsonObject {
                         property bool enabled: true
                         property string style: "material"
                         property real x: 840
                         property real y: 408
-                        property JsonObject cookie: JsonObject {
-                            property string shape: "Cookie9Sided"
-                            property string dialNumberStyle: "full"
-                            property string hourHandStyle: "classic"
-                            property string minuteHandStyle: "classic"
-                            property string secondHandStyle: "line"
-                            property string dateStyle: "bubble"
-                            property bool timeIndicators: true
-                            property bool constantlyRotate: false
-                        }
+                        property string shape: "Cookie9Sided"
+                        property string dialNumberStyle: "full"
+                        property string hourHandStyle: "classic"
+                        property string minuteHandStyle: "classic"
+                        property string secondHandStyle: "line"
+                        property string dateStyle: "bubble"
+                        property bool timeIndicators: true
+                        property bool constantlyRotate: false
                     }
 
-                    property JsonObject digital: JsonObject {
+                    property JsonObject pixel: JsonObject {
                         property bool enabled: false
-                        property string style: "pixel"
                         property string preset: "material"
                         property real x: -1
                         property real y: -1
-                        property JsonObject pixel: JsonObject {
-                            property string orientation: "vertical"
-                            property bool hour12: false
-                            property string softColor: "primary"
-                            property string boldColor: "inverseSurface"
-                            property string font: "gsans"
-                        }
-                        property JsonObject stacked: JsonObject {
-                            property bool hour12: false
-                            property bool showDate: true
-                            property string timeColor: "primary"
-                            property string labelColor: "surface"
-                            property string alignment: "left"
-                            property string fontWeight: "medium"
-                            property string labelFontWeight: "light"
-                            property int fontSize: 84
-                            property int labelFontSize: 42
-                        }
+                        property string orientation: "vertical"
+                        property bool hour12: false
+                        property string softColor: "primary"
+                        property string boldColor: "inverseSurface"
+                        property string font: "gsans"
+                    }
+
+                    property JsonObject stacked: JsonObject {
+                        property bool enabled: false
+                        property string preset: "material"
+                        property real x: -1
+                        property real y: -1
+                        property bool hour12: false
+                        property bool showDate: true
+                        property string timeColor: "primary"
+                        property string labelColor: "surface"
+                        property string alignment: "left"
+                        property string fontWeight: "medium"
+                        property string labelFontWeight: "light"
+                        property int fontSize: 84
+                        property int labelFontSize: 42
                     }
                 }
 
@@ -523,9 +523,8 @@ Item {
                 }
 
                 property JsonObject weather: JsonObject {
-                    property bool enabled: true
-                    property string style: "pill"
                     property JsonObject card: JsonObject {
+                        property bool enabled: false
                         property real x: -1
                         property real y: -1
                         property string sizeMode: "1x3"
@@ -536,6 +535,7 @@ Item {
                     }
 
                     property JsonObject pill: JsonObject {
+                        property bool enabled: true
                         property real x: 1584
                         property real y: 360
                         property string backdropMode: "material"
@@ -640,6 +640,7 @@ Item {
                     property string path: ""
                     property int size: 200
                     property int outlineWidth: 8
+                    property var stickers: []
                 }
 
                 property JsonObject imageConverter: JsonObject {

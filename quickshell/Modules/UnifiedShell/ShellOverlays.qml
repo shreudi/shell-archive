@@ -256,8 +256,8 @@ Item {
             MatusOverlays.requestOverlay("hub", "toggleWallpaperPicker");
         }
 
-        function onToggleWidgetSettings() {
-            MatusOverlays.requestOverlay("hub", "toggleWidgetSettings");
+        function onToggleWidgetSettings(subPageIdx) {
+            MatusOverlays.requestOverlay("hub", "toggleWidgetSettings", [subPageIdx]);
         }
 
         function onToggleSystemTray(anchorWidget, trayItemData) {

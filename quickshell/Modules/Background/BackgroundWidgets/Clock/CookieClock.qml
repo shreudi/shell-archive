@@ -16,7 +16,7 @@ Item {
     id: root
 
     // --- Public API ---
-    property string style: MatusConfig.backgroundWidgets.clock.analog.style || "material"
+    property string style: MatusConfig.backgroundWidgets.clock.cookie.style || "material"
     readonly property real implicitSize: 230
     readonly property bool isMaterial: root.style === "material"
     readonly property bool isBlur: root.style === "blur"
@@ -63,10 +63,22 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
+    // Pre-entrance state — PopAnim.start() animates both to their final values
+    opacity: 0.0
+    scale: 0.9
+
+    Component.onCompleted: Qt.callLater(popAnim.start)
+
+    PopAnim {
+        id: popAnim
+
+        target: root
+    }
+
     SystemClock {
         id: clock
 
-        precision: MatusConfig.backgroundWidgets.clock.analog.cookie.secondHandStyle !== "hide" ? SystemClock.Seconds : SystemClock.Minutes
+        precision: MatusConfig.backgroundWidgets.clock.cookie.secondHandStyle !== "hide" ? SystemClock.Seconds : SystemClock.Minutes
     }
 
     // Cookie shape background container with optional continuous rotation
@@ -83,7 +95,7 @@ Item {
             ambientSpin.stop();
             if (root.surfaceHidden)
                 return;
-            if (MatusConfig.backgroundWidgets.clock.analog.cookie.constantlyRotate) {
+            if (MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate) {
                 ambientReset.stop();
                 ambientSpin.start();
             } else if (ambientRotation > 0.5) {
@@ -93,7 +105,7 @@ Item {
         }
 
         Component.onCompleted: {
-            if (MatusConfig.backgroundWidgets.clock.analog.cookie.constantlyRotate && !root.surfaceHidden)
+            if (MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate && !root.surfaceHidden)
                 ambientSpin.start();
         }
 
@@ -128,7 +140,7 @@ Item {
                 cookieContainer.settleRotation();
             }
 
-            target: MatusConfig.backgroundWidgets.clock.analog.cookie
+            target: MatusConfig.backgroundWidgets.clock.cookie
         }
 
         // Resume the spin (or finish the unwind) once the surface is visible again
@@ -157,7 +169,7 @@ Item {
     MinuteMarks {
         anchors.fill: parent
         color: root.colOnBackground
-        style: MatusConfig.backgroundWidgets.clock.analog.cookie.dialNumberStyle
+        style: MatusConfig.backgroundWidgets.clock.cookie.dialNumberStyle
     }
 
     // Digital time column in the center — fade with zoom settle (grow away, shrink in)
@@ -166,7 +178,7 @@ Item {
         color: Theming.withAlpha(root.colOnBackground, 0.4)
         hour: root.clockHour
         minute: root.clockMinute
-        opacity: MatusConfig.backgroundWidgets.clock.analog.cookie.timeIndicators ? 1 : 0
+        opacity: MatusConfig.backgroundWidgets.clock.cookie.timeIndicators ? 1 : 0
         visible: opacity > 0
         scale: 1.4 - 0.4 * opacity
 
@@ -192,7 +204,7 @@ Item {
             anchors.fill: parent
             clockMinute: root.clockMinute
             color: root.colMinuteHand
-            style: MatusConfig.backgroundWidgets.clock.analog.cookie.minuteHandStyle
+            style: MatusConfig.backgroundWidgets.clock.cookie.minuteHandStyle
         }
     }
 
@@ -208,7 +220,7 @@ Item {
             clockHour: root.clockHour
             clockMinute: root.clockMinute
             color: root.colHourHand
-            style: MatusConfig.backgroundWidgets.clock.analog.cookie.hourHandStyle
+            style: MatusConfig.backgroundWidgets.clock.cookie.hourHandStyle
         }
     }
 
@@ -223,7 +235,7 @@ Item {
             anchors.fill: parent
             clockSecond: root.clockSecond
             color: root.colSecondHand
-            style: MatusConfig.backgroundWidgets.clock.analog.cookie.secondHandStyle
+            style: MatusConfig.backgroundWidgets.clock.cookie.secondHandStyle
         }
     }
 
@@ -249,7 +261,7 @@ Item {
             color: root.colDateContainer
             date: clock.date
             onColor: root.colOnDateContainer
-            style: MatusConfig.backgroundWidgets.clock.analog.cookie.dateStyle
+            style: MatusConfig.backgroundWidgets.clock.cookie.dateStyle
         }
     }
 
@@ -278,7 +290,7 @@ Item {
 
                 anchors.fill: parent
                 color: root.colBackground
-                shapeString: MatusConfig.backgroundWidgets.clock.analog.cookie.shape
+                shapeString: MatusConfig.backgroundWidgets.clock.cookie.shape
             }
         }
     }
@@ -298,7 +310,7 @@ Item {
                 visible: false
                 layer.enabled: true
                 layer.smooth: true
-                shapeString: MatusConfig.backgroundWidgets.clock.analog.cookie.shape
+                shapeString: MatusConfig.backgroundWidgets.clock.cookie.shape
                 color: "black"
             }
 
@@ -403,7 +415,7 @@ Item {
                 visible: false
                 layer.enabled: true
                 layer.smooth: true
-                shapeString: MatusConfig.backgroundWidgets.clock.analog.cookie.shape
+                shapeString: MatusConfig.backgroundWidgets.clock.cookie.shape
                 color: "black"
             }
 

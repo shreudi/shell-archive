@@ -5,7 +5,7 @@ Agent Navigation Card:
 - Domain: Desktop Background Widgets, Canvas Drag Protocol, and Grid Snapping
 - Primary Surface: `matushell:bgwidgets` (WlrLayer.Background, Fullscreen, No Input Mask)
 - Primary Code Locations: `quickshell/Modules/Background/BackgroundWidgets/`, `quickshell/Modules/Background/BackgroundWidgets/Clock/`, `quickshell/Modules/Background/BackgroundWidgets/Visualiser/`, `quickshell/Modules/Background/BackgroundWidgets/AtAGlance/`
-- Key Symbols: `BackgroundWidgets`, `BackgroundWidgetWrapper`, `WidgetGridLines`, `PixelClock`, `AnalogClock`, `DigitalClock`, `CookieClock`, `AtAGlance`
+- Key Symbols: `BackgroundWidgets`, `BackgroundWidgetWrapper`, `WidgetGridLines`, `CookieClock`, `PixelClock`, `StackedClock`, `Weather`, `WeatherPill`, `AtAGlance`
 - Related Docs: .agents/docs/architecture/settings-hub.md, .agents/docs/ui/components.md, .agents/docs/constraints/gotchas.md
 - Relevant Skills: code-structure, frontend-design
 -->
@@ -55,9 +55,7 @@ Widgets use `BackgroundWidgetWrapper.qml` to handle positioning, drag handles, a
 
 | Widget | Component File | Description |
 | :--- | :--- | :--- |
-| **Analog Clock** | `AnalogClock.qml` | Classic radial analog clock with animated hands, customizable dial marks, and color accents. |
 | **Cookie Clock** | `CookieClock.qml` | M3 Expressive morphing cookie shape (`MaterialShape`) with animated rotation on state changes. |
-| **Digital Clock** | `DigitalClock.qml` | Clean digital typography clock with customizable date display and M3 color pairings. |
 | **Pixel Clock** | `PixelClock.qml` | Google Pixel-style overlapping large digits rendered in heavyweight display typography. |
 | **Stacked Clock** | `StackedClock.qml` | Vertical two-row digital clock (Hours on top, Minutes on bottom) with accent pill highlights. |
 

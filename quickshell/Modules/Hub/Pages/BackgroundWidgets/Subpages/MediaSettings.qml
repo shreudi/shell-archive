@@ -3,14 +3,12 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
-import qs.Services
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
 
-// Media player settings — enable toggle and card size selector. Inline
-// section of BackgroundWidgetsSettings (not a sub-page).
-Column {
+// Media player settings — enable toggle and card size selector.
+HubPageBase {
     id: root
 
     // --- Models ---
@@ -98,14 +96,13 @@ Column {
     }
 
     // --- Bindings ---
-
-    Layout.fillWidth: true
-    spacing: Math.round(2 * Theming.spacingMultiplier)
+    title: "Media Player Settings"
+    isSubPage: true
 
     // --- Rows ---
 
     HubSectionHeader {
-        first: false
+        first: true
         text: "Media Player"
     }
 

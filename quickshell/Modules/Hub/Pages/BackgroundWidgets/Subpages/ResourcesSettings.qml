@@ -3,14 +3,12 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
-import qs.Services
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
 
 // Resources settings — enable toggle, layout orientation, fill style, and per-card toggles.
-// Inline section of BackgroundWidgetsSettings.
-Column {
+HubPageBase {
     id: root
 
     // --- Fill Mode Model ---
@@ -67,15 +65,14 @@ Column {
     }
 
     // --- Bindings ---
-
-    Layout.fillWidth: true
-    spacing: Math.round(2 * Theming.spacingMultiplier)
+    title: "System Resources Settings"
+    isSubPage: true
 
     // --- Rows ---
 
     HubSectionHeader {
-        first: false
-        text: "Resources"
+        first: true
+        text: "System Resources"
     }
 
     MatusToggleRow {

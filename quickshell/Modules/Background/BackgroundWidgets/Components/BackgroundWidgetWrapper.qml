@@ -21,6 +21,9 @@ Item {
     // Width resize handle enabled; the host wires widthResized to config
     property bool resizable: false
     property string resizeMode: "horizontal"
+    // Hub sub-page index (Background Widgets tab) the settings gear deep-links
+    // to; -1 opens the tab home
+    property int settingsSubPage: -1
     readonly property bool dragging: dragArea.drag.active
     // Resolved once at completion by walking up to the host canvas
     property var canvas: null
@@ -291,8 +294,8 @@ Item {
             enabled: !root.locked
             cursorShape: root.locked ? Qt.ArrowCursor : Qt.PointingHandCursor
             onClicked: {
-                MatusOverlays.toggleWidgetSettings();
-                MatusLogger.log("BgW", "Widget settings requested");
+                MatusOverlays.toggleWidgetSettings(root.settingsSubPage);
+                MatusLogger.log("BgW", "Widget settings requested: sub-page " + root.settingsSubPage);
             }
 
             MatusIcon {

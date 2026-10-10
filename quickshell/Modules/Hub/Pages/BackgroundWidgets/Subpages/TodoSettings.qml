@@ -3,14 +3,12 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
-import qs.Services
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
 
-// Notes settings — enable toggle, preset style, and card size selector. Inline section of
-// BackgroundWidgetsSettings (not a sub-page).
-Column {
+// Todo settings — enable toggle, preset style, and card size selector.
+HubPageBase {
     id: root
 
     // --- Models ---
@@ -52,7 +50,7 @@ Column {
     // --- Index helpers ---
 
     function sizeIndex() {
-        var s = MatusConfig.backgroundWidgets.notes.sizeMode || "2x2";
+        var s = MatusConfig.backgroundWidgets.todo.sizeMode || "2x2";
         for (let i = 0; i < sizeModel.length; i++) {
             if (sizeModel[i].value === s)
                 return i;
@@ -61,7 +59,7 @@ Column {
     }
 
     function styleIndex() {
-        var s = MatusConfig.backgroundWidgets.notes.style || "glass";
+        var s = MatusConfig.backgroundWidgets.todo.style || "glass";
         for (let i = 0; i < styleModel.length; i++) {
             if (styleModel[i].value === s)
                 return i;
@@ -70,33 +68,32 @@ Column {
     }
 
     // --- Bindings ---
-
-    Layout.fillWidth: true
-    spacing: Math.round(2 * Theming.spacingMultiplier)
+    title: "Todo Checklist Settings"
+    isSubPage: true
 
     // --- Rows ---
 
     HubSectionHeader {
-        first: false
-        text: "Notes"
+        first: true
+        text: "To-Do Checklist"
     }
 
     MatusToggleRow {
         first: true
-        last: !MatusConfig.backgroundWidgets.notes.enabled
-        iconName: "sticky_note_2"
-        title: "Sticky notes"
-        subtitle: "Notes widget backed by the shared notes store"
-        active: MatusConfig.backgroundWidgets.notes.enabled
-        checked: MatusConfig.backgroundWidgets.notes.enabled
+        last: !MatusConfig.backgroundWidgets.todo.enabled
+        iconName: "checklist"
+        title: "To-do list"
+        subtitle: "Checklist widget backed by the shared task store"
+        active: MatusConfig.backgroundWidgets.todo.enabled
+        checked: MatusConfig.backgroundWidgets.todo.enabled
         onToggled: {
-            MatusConfig.backgroundWidgets.notes.enabled = !MatusConfig.backgroundWidgets.notes.enabled;
-            MatusLogger.log("Set", "Notes enabled: " + MatusConfig.backgroundWidgets.notes.enabled);
+            MatusConfig.backgroundWidgets.todo.enabled = !MatusConfig.backgroundWidgets.todo.enabled;
+            MatusLogger.log("Set", "Todo enabled: " + MatusConfig.backgroundWidgets.todo.enabled);
         }
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.notes.enabled
+        visible: MatusConfig.backgroundWidgets.todo.enabled
         first: false
         last: false
         interactive: false
@@ -110,15 +107,15 @@ Column {
                 model: root.styleModel
                 currentIndex: root.styleIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.notes.style = root.styleModel[index].value;
-                    MatusLogger.log("Set", "Notes preset: " + root.styleModel[index].value);
+                    MatusConfig.backgroundWidgets.todo.style = root.styleModel[index].value;
+                    MatusLogger.log("Set", "Todo preset: " + root.styleModel[index].value);
                 }
             }
         ]
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.notes.enabled
+        visible: MatusConfig.backgroundWidgets.todo.enabled
         first: false
         last: true
         interactive: false
@@ -132,8 +129,8 @@ Column {
                 model: root.sizeModel
                 currentIndex: root.sizeIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.notes.sizeMode = root.sizeModel[index].value;
-                    MatusLogger.log("Set", "Notes size: " + root.sizeModel[index].value);
+                    MatusConfig.backgroundWidgets.todo.sizeMode = root.sizeModel[index].value;
+                    MatusLogger.log("Set", "Todo size: " + root.sizeModel[index].value);
                 }
             }
         ]

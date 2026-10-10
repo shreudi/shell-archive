@@ -3,14 +3,12 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
-import qs.Services
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
 
-// Calendar settings — enable toggle and card size selector. Inline section of
-// BackgroundWidgetsSettings (not a sub-page).
-Column {
+// User profile card settings — enable toggle and card size selector.
+HubPageBase {
     id: root
 
     // --- Models ---
@@ -52,7 +50,7 @@ Column {
     // --- Index helpers ---
 
     function sizeIndex() {
-        var s = MatusConfig.backgroundWidgets.calendar.sizeMode;
+        var s = MatusConfig.backgroundWidgets.usercard.sizeMode;
         for (let i = 0; i < sizeModel.length; i++) {
             if (sizeModel[i].value === s)
                 return i;
@@ -61,7 +59,7 @@ Column {
     }
 
     function styleIndex() {
-        var s = MatusConfig.backgroundWidgets.calendar.style || "glass";
+        var s = MatusConfig.backgroundWidgets.usercard.style || "glass";
         for (let i = 0; i < styleModel.length; i++) {
             if (styleModel[i].value === s)
                 return i;
@@ -70,35 +68,56 @@ Column {
     }
 
     // --- Bindings ---
-
-    Layout.fillWidth: true
-    spacing: Math.round(2 * Theming.spacingMultiplier)
+    title: "User Card Settings"
+    isSubPage: true
 
     // --- Rows ---
 
     HubSectionHeader {
-        first: false
-        text: "Calendar"
+        first: true
+        text: "User Card"
     }
 
     MatusToggleRow {
         first: true
-        last: !MatusConfig.backgroundWidgets.calendar.enabled
-        iconName: "calendar_month"
-        title: "Calendar"
-        subtitle: "Month grid widget on the desktop"
-        active: MatusConfig.backgroundWidgets.calendar.enabled
-        checked: MatusConfig.backgroundWidgets.calendar.enabled
+        last: !MatusConfig.backgroundWidgets.usercard.enabled
+        iconName: "account_circle"
+        title: "User card"
+        subtitle: "Avatar, greeting and session shortcuts"
+        active: MatusConfig.backgroundWidgets.usercard.enabled
+        checked: MatusConfig.backgroundWidgets.usercard.enabled
         onToggled: {
-            MatusConfig.backgroundWidgets.calendar.enabled = !MatusConfig.backgroundWidgets.calendar.enabled;
-            MatusLogger.log("Set", "Calendar enabled: " + MatusConfig.backgroundWidgets.calendar.enabled);
+            MatusConfig.backgroundWidgets.usercard.enabled = !MatusConfig.backgroundWidgets.usercard.enabled;
+            MatusLogger.log("Set", "Usercard enabled: " + MatusConfig.backgroundWidgets.usercard.enabled);
         }
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.calendar.enabled
+        visible: MatusConfig.backgroundWidgets.usercard.enabled
         first: false
         last: false
+        interactive: false
+        iconName: "dashboard"
+        title: "Card size"
+        subtitle: "Avatar tile, greeting, profile or stats layout"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.sizeModel
+                currentIndex: root.sizeIndex()
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.usercard.sizeMode = root.sizeModel[index].value;
+                    MatusLogger.log("Set", "Usercard size: " + root.sizeModel[index].value);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.usercard.enabled
+        first: false
+        last: true
         interactive: false
         iconName: "category"
         title: "Preset"
@@ -110,30 +129,8 @@ Column {
                 model: root.styleModel
                 currentIndex: root.styleIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.calendar.style = root.styleModel[index].value;
-                    MatusLogger.log("Set", "Calendar preset: " + root.styleModel[index].value);
-                }
-            }
-        ]
-    }
-
-    MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.calendar.enabled
-        first: false
-        last: true
-        interactive: false
-        iconName: "dashboard"
-        title: "Card size"
-        subtitle: "Tile, strip, grid, or hero layout"
-        active: true
-
-        rightChildren: [
-            MatusConnectedButton {
-                model: root.sizeModel
-                currentIndex: root.sizeIndex()
-                onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.calendar.sizeMode = root.sizeModel[index].value;
-                    MatusLogger.log("Set", "Calendar size: " + root.sizeModel[index].value);
+                    MatusConfig.backgroundWidgets.usercard.style = root.styleModel[index].value;
+                    MatusLogger.log("Set", "Usercard preset: " + root.styleModel[index].value);
                 }
             }
         ]

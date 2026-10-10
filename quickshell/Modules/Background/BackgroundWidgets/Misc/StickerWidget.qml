@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 
@@ -13,11 +14,16 @@ import qs.Components.Visual
 Item {
     id: root
 
+    // --- Public API ---
+    property string imagePath: ""
+    property real widgetSize: 200
+    property int outlineWidth: 8
+
     // --- Local State ---
-    readonly property var cfg: MatusConfig.backgroundWidgets.sticker
-    readonly property string imagePath: root.cfg.path
     property bool dropHover: false
-    property real widgetSize: root.cfg.size
+
+    // --- Signals ---
+    signal pathDropped(string cleanPath)
 
     // --- Layout & Geometry ---
 
@@ -34,18 +40,6 @@ Item {
         width: implicitWidth
         height: implicitHeight
 
-        Behavior on implicitWidth {
-            MatusAnim {
-                type: MatusAnim.FastSpatial
-            }
-        }
-
-        Behavior on implicitHeight {
-            MatusAnim {
-                type: MatusAnim.FastSpatial
-            }
-        }
-
         Image {
             id: stickerImage
 
@@ -56,11 +50,11 @@ Item {
             sourceSize: Qt.size(parent.width * 2, parent.height * 2)
             visible: root.imagePath !== ""
 
-            layer.enabled: root.cfg.outlineWidth > 0
+            layer.enabled: root.outlineWidth > 0
 
             layer.effect: MultiEffect {
-                shadowEnabled: root.cfg.outlineWidth > 0
-                shadowBlur: Math.min(1.0, root.cfg.outlineWidth / 24.0)
+                shadowEnabled: root.outlineWidth > 0
+                shadowBlur: Math.min(1.0, root.outlineWidth / 24.0)
                 blurMax: 32
                 shadowColor: "#ffffff"
                 shadowOpacity: 1.0
@@ -69,17 +63,46 @@ Item {
             }
         }
 
-        MatusIcon {
-            anchors.centerIn: parent
-            font.pixelSize: contentItem.implicitWidth / 3
-            text: root.dropHover ? "download" : "image"
-            fill: root.dropHover ? 1 : 0
-            color: root.dropHover ? Theming.primary : Theming.primaryContainerOn
+        // Placeholder container plus hover hint
+        Rectangle {
+            anchors.fill: parent
+            radius: Math.round(16 * Theming.radiusMultiplier)
+            color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.75)
+            border.color: Theming.withAlpha(Theming.primary, 0.45)
+            border.width: 2
             visible: root.imagePath === ""
 
-            Behavior on color {
-                MatusColorAnim {
-                    type: MatusAnim.FastEffects
+            Column {
+                anchors.centerIn: parent
+                spacing: Theming.spacingSm
+
+                MatusIcon {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    font.pixelSize: Math.max(32, Math.round(contentItem.implicitWidth / 4))
+                    text: root.dropHover ? "download" : "auto_awesome"
+                    color: root.dropHover ? Theming.primary : Theming.primary
+                }
+
+                MatusText {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: root.dropHover ? "Drop sticker" : "Drop or click"
+                    size: Theming.fontSizeSmall
+                    color: Theming.surfaceVariantOn
+                }
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    MatusYadService.pick({
+                        title: "Select Sticker Image",
+                        fileFilter: "Images | *.png *.svg *.webp *.gif",
+                        preview: true
+                    }, function (path) {
+                        if (path && path !== "")
+                            root.pathDropped(path);
+                    });
                 }
             }
         }
@@ -100,7 +123,7 @@ Item {
                     var ext = cleanPath.split(".").pop().toLowerCase();
                     var accepted = ["png", "svg", "webp", "gif"];
                     if (accepted.indexOf(ext) !== -1)
-                        MatusConfig.backgroundWidgets.sticker.path = cleanPath;
+                        root.pathDropped(cleanPath);
                 }
                 root.dropHover = false;
             }

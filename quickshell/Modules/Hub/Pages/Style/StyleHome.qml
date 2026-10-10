@@ -278,7 +278,7 @@ HubPageBase {
         iconName: "wallpaper"
         title: "Wallpaper Settings"
         subtitle: "Manage wallpapers, parallax and transitions"
-        onClicked: root.hubState.openSubPage(5)
+        onClicked: root.hubState.openSubPage(4)
     }
 
     HubNavRow {
@@ -301,19 +301,10 @@ HubPageBase {
     // Style & Appearance Card
     HubNavRow {
         first: true
-        last: false
+        last: true
         iconName: "palette"
         title: "Appearance Settings"
-        subtitle: "Customise appearance, scaling and animations "
+        subtitle: "Customise appearance, scaling and animations"
         onClicked: root.hubState.openSubPage(3)
-    }
-
-    HubNavRow {
-        first: false
-        last: true
-        iconName: "graphic_eq"
-        title: "Background Widget Settings"
-        subtitle: "Configure background widgets"
-        onClicked: root.hubState.openSubPage(4)
     }
 }

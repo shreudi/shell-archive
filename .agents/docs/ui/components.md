@@ -281,6 +281,11 @@ Connected list card row containing a value stepper.
 *   **Signals:** `valueModified(real newValue)`.
 *   **Visual:** Extends `MatusConnectedRow` (non-interactive row body), embedding a `MatusStepper` in the `rightChildren` slot.
 
+### 4.10 `MatusDetailConnectedRow` (`quickshell/Components/Rows/`)
+Expandable connected card row integrating `MatusConnectedRect` with an embedded warm `MatusDetailHost`. Clicking anywhere on the header row toggles the expanded state and smoothly reveals the detail content with an animated chevron.
+*   **Properties:** `title` (`string`), `iconName` (`string`), `expanded` (`bool`), `innerContent` (default alias → `MatusDetailHost.sourceComponent`), `source`, `sourceComponent`.
+*   **Visual:** Inherits `MatusConnectedRect` and keeps standard `radiusLg` / `radiusTrack` rounding across group connections without height distortion when expanded. Ideal for expandable category accordions such as Background Widgets in the Settings Hub.
+
 ---
 
 ## 5. Overlays (`quickshell/Components/Overlays/`)

@@ -4,12 +4,14 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.Modules.Hub.Components
+import qs.Modules.Hub.Pages.BackgroundWidgets
 import qs.Modules.Hub.Pages.Bar
 import qs.Modules.Hub.Pages.Dock
 import qs.Modules.Hub.Pages.Lockscreen
 import qs.Modules.Hub.Pages.Services
 import qs.Modules.Hub.Pages.Style
 import qs.Modules.Hub.Pages.User
+import qs.Modules.Hub.Pages.BackgroundWidgets.Subpages
 import qs.Modules.Hub.Pages.Bar.Subpages
 import qs.Modules.Hub.Pages.Services.Subpages
 import qs.Modules.Hub.Pages.Style.Subpages
@@ -24,6 +26,8 @@ Singleton {
         // 0 — Style & Theming
         Component {
             HubStackPage {
+                pageIdx: 0
+
                 Component {
                     StyleHome {}
                 }
@@ -45,23 +49,115 @@ Singleton {
 
                 // id: 4
                 Component {
-                    BackgroundWidgetsSettings {}
+                    WallpaperSettings {}
+                }
+            }
+        },
+        // 1 — Background Widgets
+        Component {
+            HubStackPage {
+                pageIdx: 1
+
+                Component {
+                    BackgroundWidgetsHome {}
+                }
+
+                // id: 1
+                Component {
+                    CookieClockSettings {}
+                }
+
+                // id: 2
+                Component {
+                    PixelClockSettings {}
+                }
+
+                // id: 3
+                Component {
+                    StackedClockSettings {}
+                }
+
+                // id: 4
+                Component {
+                    WeatherPillSettings {}
                 }
 
                 // id: 5
                 Component {
-                    WallpaperSettings {}
+                    WeatherCardSettings {}
                 }
 
                 // id: 6
                 Component {
-                    CustomImagesPage {}
+                    AtAGlanceSettings {}
+                }
+
+                // id: 7
+                Component {
+                    CalendarSettings {}
+                }
+
+                // id: 8
+                Component {
+                    TodoSettings {}
+                }
+
+                // id: 9
+                Component {
+                    NotesSettings {}
+                }
+
+                // id: 10
+                Component {
+                    TimersSettings {}
+                }
+
+                // id: 11
+                Component {
+                    ResourcesSettings {}
+                }
+
+                // id: 12
+                Component {
+                    MediaSettings {}
+                }
+
+                // id: 13
+                Component {
+                    VisualiserSettings {}
+                }
+
+                // id: 14
+                Component {
+                    ImagesSettings {}
+                }
+
+                // id: 15
+                Component {
+                    CustomTextSettings {}
+                }
+
+                // id: 16
+                Component {
+                    UserCardSettings {}
+                }
+
+                // id: 17
+                Component {
+                    StickerSettings {}
+                }
+
+                // id: 18
+                Component {
+                    ImageConverterSettings {}
                 }
             }
         },
-        // 1 — Status Bar
+        // 2 — Status Bar
         Component {
             HubStackPage {
+                pageIdx: 2
+
                 Component {
                     BarHome {}
                 }
@@ -142,43 +238,49 @@ Singleton {
                 }
             }
         },
-        // 2 — Dock & Launcher
+        // 3 — Dock & Launcher
         Component {
             HubStackPage {
+                pageIdx: 3
+
                 Component {
                     DockHome {}
                 }
             }
         },
-        // 3 — Lockscreen
+        // 4 — Lockscreen
         Component {
             HubStackPage {
+                pageIdx: 4
+
                 Component {
                     LockscreenHome {}
                 }
             }
         },
-        // 4 — Network (WIP)
+        // 5 — Network (WIP)
         Component {
             WipPage {
                 title: "Network Settings"
             }
         },
-        // 5 — Connected Devices (WIP)
+        // 6 — Connected Devices (WIP)
         Component {
             WipPage {
                 title: "Connected Devices"
             }
         },
-        // 6 — Audio (WIP)
+        // 7 — Audio (WIP)
         Component {
             WipPage {
                 title: "Audio Settings"
             }
         },
-        // 7 — Services
+        // 8 — Services
         Component {
             HubStackPage {
+                pageIdx: 8
+
                 Component {
                     ServicesHome {}
                 }
@@ -200,19 +302,19 @@ Singleton {
                 }
             }
         },
-        // 8 — Plugins (WIP)
+        // 9 — Plugins (WIP)
         Component {
             WipPage {
                 title: "Plugins"
             }
         },
-        // 9 — Updates (WIP)
+        // 10 — Updates (WIP)
         Component {
             WipPage {
                 title: "Updates"
             }
         },
-        // 10 — User Account (sidebar user button only, not in the tab list)
+        // 11 — User Account (sidebar user button only, not in the tab list)
         Component {
             UserAccountView {}
         }

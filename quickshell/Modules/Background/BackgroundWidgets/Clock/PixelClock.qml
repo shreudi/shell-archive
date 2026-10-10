@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Visual
 
 // Pixel clock widget
@@ -14,7 +15,7 @@ Item {
     id: root
 
     // --- Public API ---
-    property string preset: MatusConfig.backgroundWidgets.clock.digital.preset || "material"
+    property string preset: MatusConfig.backgroundWidgets.clock.pixel.preset || "material"
     readonly property bool isMaterial: root.preset === "material"
     readonly property bool isBlur: root.preset === "blur"
     readonly property bool isGlass: !root.isMaterial && !root.isBlur
@@ -39,8 +40,8 @@ Item {
     readonly property string wallpaperSource: MatusWallpaperService.enabled && MatusWallpaperService.currentPath !== "" ? "file://" + MatusWallpaperService.cleanPath(MatusWallpaperService.currentPath) : ""
 
     // --- Layout State ---
-    readonly property bool isVertical: MatusConfig.backgroundWidgets.clock.digital.pixel.orientation === "vertical"
-    readonly property bool is12Hour: MatusConfig.backgroundWidgets.clock.digital.pixel.hour12
+    readonly property bool isVertical: MatusConfig.backgroundWidgets.clock.pixel.orientation === "vertical"
+    readonly property bool is12Hour: MatusConfig.backgroundWidgets.clock.pixel.hour12
 
     // --- Padding & Card Dimensions ---
     readonly property real padH: Math.round(24 * Theming.paddingMultiplier)
@@ -60,9 +61,9 @@ Item {
     readonly property string glyphBottomRight: root.minuteStr.charAt(1)
 
     // --- Colors & Geometry ---
-    readonly property color tintSoft: Theming.roleColor(MatusConfig.backgroundWidgets.clock.digital.pixel.softColor)
-    readonly property color tintBold: Theming.roleColor(MatusConfig.backgroundWidgets.clock.digital.pixel.boldColor)
-    readonly property bool useTitan: MatusConfig.backgroundWidgets.clock.digital.pixel.font === "titan"
+    readonly property color tintSoft: Theming.roleColor(MatusConfig.backgroundWidgets.clock.pixel.softColor)
+    readonly property color tintBold: Theming.roleColor(MatusConfig.backgroundWidgets.clock.pixel.boldColor)
+    readonly property bool useTitan: MatusConfig.backgroundWidgets.clock.pixel.font === "titan"
     readonly property real fringeSize: root.isVertical ? root.baseWidth * 0.026 : root.baseHeight * 0.03
     readonly property real tileW: root.isVertical ? root.baseWidth * 0.66 : root.baseWidth * 0.30
     readonly property real tileH: root.isVertical ? root.baseHeight * 0.66 : root.baseHeight * 0.9
@@ -102,6 +103,18 @@ Item {
     implicitHeight: baseHeight
     width: implicitWidth
     height: implicitHeight
+
+    // Pre-entrance state — PopAnim.start() animates both to their final values
+    opacity: 0.0
+    scale: 0.9
+
+    Component.onCompleted: Qt.callLater(popAnim.start)
+
+    PopAnim {
+        id: popAnim
+
+        target: root
+    }
 
     SystemClock {
         id: clock

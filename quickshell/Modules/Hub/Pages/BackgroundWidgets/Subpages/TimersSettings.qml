@@ -3,14 +3,12 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
-import qs.Services
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
 
 // Timers settings — enable toggle, style preset, and vertical layout switch.
-// Inline section of BackgroundWidgetsSettings (not a sub-page).
-Column {
+HubPageBase {
     id: root
 
     // --- Models ---
@@ -42,15 +40,14 @@ Column {
     }
 
     // --- Bindings ---
-
-    Layout.fillWidth: true
-    spacing: Math.round(2 * Theming.spacingMultiplier)
+    title: "Productivity Timers Settings"
+    isSubPage: true
 
     // --- Rows ---
 
     HubSectionHeader {
-        first: false
-        text: "Timers"
+        first: true
+        text: "Productivity Timers"
     }
 
     MatusToggleRow {

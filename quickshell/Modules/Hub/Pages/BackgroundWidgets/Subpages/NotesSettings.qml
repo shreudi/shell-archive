@@ -3,14 +3,12 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
-import qs.Services
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
 
-// User profile card settings — enable toggle and card size selector. Inline
-// section of BackgroundWidgetsSettings (not a sub-page).
-Column {
+// Notes settings — enable toggle, preset style, and card size selector.
+HubPageBase {
     id: root
 
     // --- Models ---
@@ -52,7 +50,7 @@ Column {
     // --- Index helpers ---
 
     function sizeIndex() {
-        var s = MatusConfig.backgroundWidgets.usercard.sizeMode;
+        var s = MatusConfig.backgroundWidgets.notes.sizeMode || "2x2";
         for (let i = 0; i < sizeModel.length; i++) {
             if (sizeModel[i].value === s)
                 return i;
@@ -61,7 +59,7 @@ Column {
     }
 
     function styleIndex() {
-        var s = MatusConfig.backgroundWidgets.usercard.style || "glass";
+        var s = MatusConfig.backgroundWidgets.notes.style || "glass";
         for (let i = 0; i < styleModel.length; i++) {
             if (styleModel[i].value === s)
                 return i;
@@ -70,61 +68,38 @@ Column {
     }
 
     // --- Bindings ---
-
-    Layout.fillWidth: true
-    spacing: Math.round(2 * Theming.spacingMultiplier)
+    title: "Sticky Notes Settings"
+    isSubPage: true
 
     // --- Rows ---
 
     HubSectionHeader {
-        first: false
-        text: "User Card"
+        first: true
+        text: "Sticky Notes"
     }
 
     MatusToggleRow {
         first: true
-        last: !MatusConfig.backgroundWidgets.usercard.enabled
-        iconName: "account_circle"
-        title: "User card"
-        subtitle: "Avatar, greeting and session shortcuts"
-        active: MatusConfig.backgroundWidgets.usercard.enabled
-        checked: MatusConfig.backgroundWidgets.usercard.enabled
+        last: !MatusConfig.backgroundWidgets.notes.enabled
+        iconName: "sticky_note_2"
+        title: "Sticky notes"
+        subtitle: "Notes widget backed by the shared notes store"
+        active: MatusConfig.backgroundWidgets.notes.enabled
+        checked: MatusConfig.backgroundWidgets.notes.enabled
         onToggled: {
-            MatusConfig.backgroundWidgets.usercard.enabled = !MatusConfig.backgroundWidgets.usercard.enabled;
-            MatusLogger.log("Set", "Usercard enabled: " + MatusConfig.backgroundWidgets.usercard.enabled);
+            MatusConfig.backgroundWidgets.notes.enabled = !MatusConfig.backgroundWidgets.notes.enabled;
+            MatusLogger.log("Set", "Notes enabled: " + MatusConfig.backgroundWidgets.notes.enabled);
         }
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.usercard.enabled
+        visible: MatusConfig.backgroundWidgets.notes.enabled
         first: false
         last: false
         interactive: false
-        iconName: "dashboard"
-        title: "Card size"
-        subtitle: "Avatar tile, greeting, profile or stats layout"
-        active: true
-
-        rightChildren: [
-            MatusConnectedButton {
-                model: root.sizeModel
-                currentIndex: root.sizeIndex()
-                onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.usercard.sizeMode = root.sizeModel[index].value;
-                    MatusLogger.log("Set", "Usercard size: " + root.sizeModel[index].value);
-                }
-            }
-        ]
-    }
-
-    MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.usercard.enabled
-        first: false
-        last: true
-        interactive: false
         iconName: "category"
         title: "Preset"
-        subtitle: "Ambient glass reflection or solid Material surface"
+        subtitle: "Ambient glass, solid Material, or liquid frosted blur"
         active: true
 
         rightChildren: [
@@ -132,8 +107,30 @@ Column {
                 model: root.styleModel
                 currentIndex: root.styleIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.usercard.style = root.styleModel[index].value;
-                    MatusLogger.log("Set", "Usercard preset: " + root.styleModel[index].value);
+                    MatusConfig.backgroundWidgets.notes.style = root.styleModel[index].value;
+                    MatusLogger.log("Set", "Notes preset: " + root.styleModel[index].value);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.notes.enabled
+        first: false
+        last: true
+        interactive: false
+        iconName: "dashboard"
+        title: "Card size"
+        subtitle: "Tile, strip, deck, or studio layout"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.sizeModel
+                currentIndex: root.sizeIndex()
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.notes.sizeMode = root.sizeModel[index].value;
+                    MatusLogger.log("Set", "Notes size: " + root.sizeModel[index].value);
                 }
             }
         ]

@@ -7,6 +7,7 @@ import Quickshell
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Visual
 
 // Stacked clock widget — day name + ordinal date stacked above a large time
@@ -16,7 +17,7 @@ Item {
     id: root
 
     // --- Public API ---
-    property string preset: MatusConfig.backgroundWidgets.clock.digital.preset || "material"
+    property string preset: MatusConfig.backgroundWidgets.clock.stacked.preset || "material"
     readonly property bool isMaterial: root.preset === "material"
     readonly property bool isBlur: root.preset === "blur"
     readonly property bool isGlass: !root.isMaterial && !root.isBlur
@@ -46,7 +47,7 @@ Item {
     readonly property real cornerRadius: Math.round(24 * Theming.radiusMultiplier)
 
     // --- Local State ---
-    readonly property var cfg: MatusConfig.backgroundWidgets.clock.digital.stacked
+    readonly property var cfg: MatusConfig.backgroundWidgets.clock.stacked
 
     // --- Clock Time & Date ---
     readonly property date now: clock.date
@@ -96,6 +97,18 @@ Item {
     implicitHeight: contentHeight
     width: implicitWidth
     height: implicitHeight
+
+    // Pre-entrance state — PopAnim.start() animates both to their final values
+    opacity: 0.0
+    scale: 0.9
+
+    Component.onCompleted: Qt.callLater(popAnim.start)
+
+    PopAnim {
+        id: popAnim
+
+        target: root
+    }
 
     // Measure intrinsic content size through an offscreen dummy layout
     ClockContent {
