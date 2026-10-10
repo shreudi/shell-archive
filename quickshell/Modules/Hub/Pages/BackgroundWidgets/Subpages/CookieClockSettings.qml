@@ -236,28 +236,6 @@ HubPageBase {
         first: false
         last: false
         interactive: false
-        iconName: "shapes"
-        title: "Cookie shape"
-        subtitle: "M3 Expressive morphing cookie lobe count"
-        active: true
-
-        rightChildren: [
-            MatusConnectedButton {
-                model: root.shapeModel
-                currentIndex: root.keyIndex(root.shapeModel, MatusConfig.backgroundWidgets.clock.cookie.shape)
-                onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.cookie.shape = root.shapeModel[index].value;
-                    MatusLogger.log("Set", "Cookie clock shape: " + root.shapeModel[index].value);
-                }
-            }
-        ]
-    }
-
-    MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.clock.cookie.enabled
-        first: false
-        last: false
-        interactive: false
         iconName: "dialpad"
         title: "Dial style"
         subtitle: "Numeral markers or clean dial silhouette"
@@ -358,6 +336,29 @@ HubPageBase {
                 onSelected: function (index) {
                     MatusConfig.backgroundWidgets.clock.cookie.dateStyle = root.dateStyleModel[index].value;
                     MatusLogger.log("Set", "Cookie clock date style: " + root.dateStyleModel[index].value);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.clock.cookie.enabled
+        first: false
+        last: false
+        interactive: false
+        iconName: "shapes"
+        title: "Cookie shape"
+        subtitle: "M3 Expressive morphing cookie lobe count"
+        active: true
+
+        rightChildren: [
+            MatusSplitButton {
+                mode: MatusSplitButton.Mode.TextOnly
+                model: root.shapeModel
+                currentIndex: root.keyIndex(root.shapeModel, MatusConfig.backgroundWidgets.clock.cookie.shape)
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.clock.cookie.shape = root.shapeModel[index].value;
+                    MatusLogger.log("Set", "Cookie clock shape: " + root.shapeModel[index].value);
                 }
             }
         ]
