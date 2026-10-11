@@ -23,7 +23,7 @@ Item {
     property color tintColor: Theming.isDark ? Theming.withAlpha("#ffffff", 0.12) : Theming.withAlpha("#ffffff", 0.28)
     property color highlightColor: Theming.withAlpha("#ffffff", 0.85)
     property color fallbackColor: Theming.surfaceContainer
-    property string wallpaperSource: MatusWallpaperService.enabled && MatusWallpaperService.currentPath !== "" ? "file://" + MatusWallpaperService.cleanPath(MatusWallpaperService.currentPath) : ""
+    property string wallpaperSource: MatusWallpaperService.appliedBackdropUrl
 
     // --- Screen & Canvas Coordinate Tracking (passed from host widget or resolved from window) ---
     property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width

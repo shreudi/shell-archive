@@ -29,7 +29,7 @@ Item {
     readonly property string username: MatusSystemService.username || "User"
     readonly property string hostname: MatusSystemService.hostname || ""
     readonly property string avatarSource: MatusFaceService.faceUrl
-    readonly property string wallpaperSource: MatusWallpaperService.enabled && MatusWallpaperService.currentPath !== "" ? "file://" + MatusWallpaperService.cleanPath(MatusWallpaperService.currentPath) : ""
+    readonly property string wallpaperSource: MatusWallpaperService.appliedBackdropUrl
 
     // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width

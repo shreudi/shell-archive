@@ -51,9 +51,8 @@ Item {
     readonly property string artUrl: root.player && root.player.trackArtUrl ? root.player.trackArtUrl.toString() : ""
     readonly property string effectiveBgSource: {
         if (root.backgroundMode === "wallpaper") {
-            if (MatusWallpaperService.enabled && MatusWallpaperService.currentPath !== "")
-                return "file://" + MatusWallpaperService.cleanPath(MatusWallpaperService.currentPath);
-            return "";
+            // Extracted frame for animated wallpapers — raw video is not decodable.
+            return MatusWallpaperService.appliedBackdropUrl;
         }
         return root.artUrl;
     }
