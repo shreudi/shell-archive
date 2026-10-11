@@ -177,6 +177,7 @@ HubPageBase {
             required property int index
 
             Layout.fillWidth: true
+            Layout.topMargin: Theming.spacingMd
             implicitHeight: cardCol.implicitHeight + Math.round(24 * Theming.paddingMultiplier)
             radius: Theming.radiusLg
             color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)
