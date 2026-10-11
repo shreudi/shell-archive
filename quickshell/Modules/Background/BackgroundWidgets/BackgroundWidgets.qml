@@ -704,6 +704,7 @@ Variants {
                         imagePath: modelData.path || ""
                         widgetSize: modelData.size || 200
                         outlineWidth: modelData.outlineWidth !== undefined ? modelData.outlineWidth : 8
+                        glowColor: modelData.glowColor || "white"
                         onPathDropped: cleanPath => {
                             gridCanvas.commitStickerEntry(modelData.id, {
                                 path: cleanPath

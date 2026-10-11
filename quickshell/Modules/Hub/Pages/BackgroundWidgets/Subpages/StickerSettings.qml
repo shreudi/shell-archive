@@ -42,6 +42,7 @@ HubPageBase {
             path: path || "",
             size: 200,
             outlineWidth: 8,
+            glowColor: "white",
             x: -1,
             y: -1
         });
@@ -290,10 +291,10 @@ HubPageBase {
                 MatusSliderRow {
                     Layout.fillWidth: true
                     first: false
-                    last: true
+                    last: false
                     connected: false
                     title: "Outline glow width"
-                    subtitle: "White silhouette glow around sticker edges"
+                    subtitle: "Silhouette glow around sticker edges"
                     iconName: "contrast"
                     sliderVariant: MatusSlider.Variant.XXS
                     value: entryCard.modelData.outlineWidth !== undefined ? entryCard.modelData.outlineWidth : 8
@@ -306,6 +307,32 @@ HubPageBase {
                             outlineWidth: newVal
                         });
                     }
+                }
+
+                // Glow colour selector
+                MatusConnectedRow {
+                    Layout.fillWidth: true
+                    first: false
+                    last: true
+                    interactive: false
+                    iconName: "invert_colors"
+                    title: "Glow colour"
+                    subtitle: "Colour of the glow silhouette"
+
+                    rightChildren: [
+                        MatusConnectedButton {
+                            mode: MatusConnectedButton.Mode.TextOnly
+                            model: ["Black", "White", "Primary"]
+                            currentIndex: entryCard.modelData.glowColor === "black" ? 0 : entryCard.modelData.glowColor === "primary" ? 2 : 1
+                            onSelected: function (index) {
+                                const colour = index === 0 ? "black" : index === 2 ? "primary" : "white";
+                                root.commitEntry(entryCard.modelData.id, {
+                                    glowColor: colour
+                                });
+                                MatusLogger.log("Set", "Sticker glow colour: " + colour);
+                            }
+                        }
+                    ]
                 }
             }
         }
