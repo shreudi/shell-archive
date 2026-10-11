@@ -10,6 +10,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Buttons
+import qs.Components.Shapes
 import qs.Components.Visual
 
 // Material 3 Expressive User Profile desktop widget: avatar tile, time-of-day greeting,
@@ -1245,13 +1246,20 @@ Item {
                     }
 
                     // Top-right Settings Button
-                    UserCircleButton {
+                    MatusIconButton {
                         anchors.top: parent.top
                         anchors.right: parent.right
                         anchors.margins: Math.round(6 * Theming.paddingMultiplier)
                         iconName: "settings"
                         buttonSize: Math.round(28 * Theming.paddingMultiplier)
                         iconSize: Math.round(15 * Theming.paddingMultiplier)
+                        engage: MatusIconButton.Engage.Leap
+                        morphShape: MaterialShape.Shape.Cookie9Sided
+                        customBgColor: Theming.withAlpha(Theming.surface, 0.65)
+                        customHover: Theming.primary
+                        iconColor: Theming.surfaceOn
+                        customIcon: Theming.primaryOn
+                        customRipple: Theming.primary
                         onClicked: MatusOverlays.toggleHub()
                     }
                 }
@@ -1380,17 +1388,31 @@ Item {
                     onClicked: root.lockNow()
                 }
 
-                UserCircleButton {
+                MatusIconButton {
                     iconName: "settings"
                     buttonSize: Math.round(36 * Theming.paddingMultiplier)
                     iconSize: Math.round(17 * Theming.paddingMultiplier)
+                    engage: MatusIconButton.Engage.Leap
+                    morphShape: MaterialShape.Shape.Cookie9Sided
+                    customBgColor: Theming.withAlpha(Theming.primaryContainerOn, 0.10)
+                    customHover: Theming.primary
+                    iconColor: Theming.primaryContainerOn
+                    customIcon: Theming.primaryOn
+                    customRipple: Theming.primary
                     onClicked: MatusOverlays.toggleHub()
                 }
 
-                UserCircleButton {
+                MatusIconButton {
                     iconName: "power_settings_new"
                     buttonSize: Math.round(36 * Theming.paddingMultiplier)
                     iconSize: Math.round(17 * Theming.paddingMultiplier)
+                    engage: MatusIconButton.Engage.Leap
+                    morphShape: MaterialShape.Shape.Cookie9Sided
+                    customBgColor: Theming.withAlpha(Theming.primaryContainerOn, 0.10)
+                    customHover: Theming.error
+                    iconColor: Theming.primaryContainerOn
+                    customIcon: Theming.errorOn
+                    customRipple: Theming.error
                     onClicked: MatusOverlays.togglePowerMenu()
                 }
             }
@@ -1430,13 +1452,20 @@ Item {
                     }
 
                     // Top-right Settings Button
-                    UserCircleButton {
+                    MatusIconButton {
                         anchors.top: parent.top
                         anchors.right: parent.right
                         anchors.margins: Math.round(8 * Theming.paddingMultiplier)
                         iconName: "settings"
                         buttonSize: Math.round(30 * Theming.paddingMultiplier)
                         iconSize: Math.round(16 * Theming.paddingMultiplier)
+                        engage: MatusIconButton.Engage.Leap
+                        morphShape: MaterialShape.Shape.Cookie9Sided
+                        customBgColor: Theming.withAlpha(Theming.surface, 0.65)
+                        customHover: Theming.primary
+                        iconColor: Theming.surfaceOn
+                        customIcon: Theming.primaryOn
+                        customRipple: Theming.primary
                         onClicked: MatusOverlays.toggleHub()
                     }
                 }
@@ -1618,10 +1647,17 @@ Item {
                         onClicked: root.lockNow()
                     }
 
-                    UserCircleButton {
+                    MatusIconButton {
                         iconName: "power_settings_new"
                         buttonSize: Math.round(44 * Theming.paddingMultiplier)
                         iconSize: Math.round(19 * Theming.paddingMultiplier)
+                        engage: MatusIconButton.Engage.Leap
+                        morphShape: MaterialShape.Shape.Cookie9Sided
+                        customBgColor: Theming.withAlpha(Theming.primaryContainerOn, 0.10)
+                        customHover: Theming.error
+                        iconColor: Theming.primaryContainerOn
+                        customIcon: Theming.errorOn
+                        customRipple: Theming.error
                         onClicked: MatusOverlays.togglePowerMenu()
                     }
                 }

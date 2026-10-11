@@ -1975,22 +1975,6 @@ Item {
                         color: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
                         elide: Text.ElideRight
                     }
-
-                    MatusIconButton {
-                        buttonSize: Math.round(26 * Theming.paddingMultiplier)
-                        iconSize: Math.round(14 * Theming.fontMultiplier)
-                        iconName: "add"
-                        morphShape: MaterialShape.Shape.Cookie9Sided
-                        customBgColor: Theming.primary
-                        iconColor: Theming.primaryOn
-                        customIcon: Theming.primaryOn
-                        customRipple: Theming.primaryOn
-                        onClicked: {
-                            studioDeck.commitPending();
-                            const newId = MatusNotesService.addNote();
-                            root.selectedNoteId = newId;
-                        }
-                    }
                 }
 
                 // Notes Scrollable List
@@ -2138,6 +2122,22 @@ Item {
                         text: "No notes"
                         size: Theming.fontSizeSmaller
                         color: Theming.withAlpha(Theming.surfaceOn, 0.50)
+                    }
+                }
+
+                // Anchored New Note Button
+                MatusButton {
+                    Layout.fillWidth: true
+                    size: MatusButton.Size.XS
+                    text: "New Note"
+                    iconName: "add"
+                    textAlignment: Text.AlignHCenter
+                    customColor: Theming.primary
+                    customTextColor: Theming.primaryOn
+                    onClicked: {
+                        studioDeck.commitPending();
+                        const newId = MatusNotesService.addNote();
+                        root.selectedNoteId = newId;
                     }
                 }
             }
