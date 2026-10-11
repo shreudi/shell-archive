@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -16,6 +17,10 @@ import (
 	"matus/internal/logger"
 	"matus/internal/server"
 )
+
+// maxPlayableCacheBytes caps the total disk space occupied by transcoded video
+// proxies (~1.5GB). Older proxies are LRU-evicted when this limit is exceeded.
+const maxPlayableCacheBytes = 1536 * 1024 * 1024
 
 // PlayablePool builds low-cost playback proxies for oversized video wallpapers.
 // A 4K60 source decoded and uploaded as full-res textures every frame burns CPU
@@ -52,6 +57,8 @@ func NewPlayablePool(playDir string) *PlayablePool {
 	}
 
 	_ = os.MkdirAll(playDir, 0755)
+	tp.cleanOrphanedTmp()
+	tp.pruneCache()
 
 	tp.wg.Add(1)
 	go tp.worker()
@@ -278,7 +285,75 @@ func (tp *PlayablePool) generatePlayable(task playableTask) {
 		return
 	}
 	logger.Infof("Matugen/Playable", "Proxy ready: %s", dest)
+	tp.pruneCache()
 	tp.notify(src, dest, task.cap, task.fps)
+}
+
+// cleanOrphanedTmp cleans up unfinalized .tmp.* files left behind if the
+// daemon was abruptly killed or crashed mid-transcode.
+func (tp *PlayablePool) cleanOrphanedTmp() {
+	entries, err := os.ReadDir(tp.playDir)
+	if err != nil {
+		return
+	}
+	for _, entry := range entries {
+		if strings.Contains(entry.Name(), ".tmp.") {
+			_ = os.Remove(filepath.Join(tp.playDir, entry.Name()))
+		}
+	}
+}
+
+// pruneCache bounds the total video proxy cache size by deleting the oldest
+// modified proxies when the total directory size exceeds maxPlayableCacheBytes.
+func (tp *PlayablePool) pruneCache() {
+	entries, err := os.ReadDir(tp.playDir)
+	if err != nil {
+		return
+	}
+
+	type proxyFile struct {
+		path    string
+		size    int64
+		modTime time.Time
+	}
+
+	var files []proxyFile
+	var totalSize int64
+
+	for _, entry := range entries {
+		if entry.IsDir() || strings.Contains(entry.Name(), ".tmp.") {
+			continue
+		}
+		info, err := entry.Info()
+		if err != nil {
+			continue
+		}
+		files = append(files, proxyFile{
+			path:    filepath.Join(tp.playDir, entry.Name()),
+			size:    info.Size(),
+			modTime: info.ModTime(),
+		})
+		totalSize += info.Size()
+	}
+
+	if totalSize <= maxPlayableCacheBytes {
+		return
+	}
+
+	sort.Slice(files, func(i, j int) bool {
+		return files[i].modTime.Before(files[j].modTime)
+	})
+
+	targetSize := int64(float64(maxPlayableCacheBytes) * 0.75)
+	for _, f := range files {
+		if totalSize <= targetSize {
+			break
+		}
+		if err := os.Remove(f.path); err == nil {
+			totalSize -= f.size
+			logger.Infof("Matugen/Playable", "Evicted old proxy %s to stay within cache limit", f.path)
+		}
+	}
 }
 
 // registerPlayableHandler wires the ensure_playable socket action. Runs the

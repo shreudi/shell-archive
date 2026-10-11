@@ -171,3 +171,25 @@ func TestGeneratePlayableProxy(t *testing.T) {
 		t.Fatal("timed out waiting for proxy transcode")
 	}
 }
+
+func TestCleanOrphanedTmp(t *testing.T) {
+	dir := t.TempDir()
+	tmpFile := filepath.Join(dir, "test.tmp.1234.mp4")
+	realFile := filepath.Join(dir, "valid_play1080p60.mp4")
+	if err := os.WriteFile(tmpFile, []byte("garbage"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(realFile, []byte("valid"), 0644); err != nil {
+		t.Fatal(err)
+	}
+
+	tp := NewPlayablePool(dir)
+	defer tp.Stop()
+
+	if _, err := os.Stat(tmpFile); !os.IsNotExist(err) {
+		t.Errorf("orphaned tmp file should have been cleaned up")
+	}
+	if _, err := os.Stat(realFile); err != nil {
+		t.Errorf("valid proxy file should remain: %v", err)
+	}
+}
