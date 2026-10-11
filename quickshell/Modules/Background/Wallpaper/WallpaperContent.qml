@@ -152,10 +152,16 @@ Variants {
                 return;
             const mode = previewing ? "fade" : resolveTransitionMode();
             if (liveTarget) {
+                // Upgrading a still layer that already displays this wallpaper's
+                // extracted frame (preview apply / preview stop): the poster is
+                // pixel-identical to what's beneath, so skip the entrance.
+                const posterUrl = MatusWallpaperService.previewUrlFor(currentPath);
+                const upgradingStill = currentLayer !== null && MatusWallpaperService.cleanPath(currentLayer.source) === MatusWallpaperService.cleanPath(posterUrl);
                 currentLayer = animatedLayerComp.createObject(staticWallpaperContainer, {
                     "host": bgRoot,
                     "source": currentPath,
-                    "startScale": scaleForMode(mode)
+                    "startScale": scaleForMode(mode),
+                    "skipEntrance": upgradingStill
                 });
                 return;
             }

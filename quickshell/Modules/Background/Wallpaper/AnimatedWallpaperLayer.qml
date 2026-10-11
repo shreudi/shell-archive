@@ -17,8 +17,8 @@ Item {
     // --- Public API ---
     required property var host
     required property url source
-    // Zoom entrance start: mirrors WallpaperLayer.startScale.
     required property real startScale
+    required property bool skipEntrance
 
     // --- Local State ---
 
@@ -35,12 +35,16 @@ Item {
     // for free because host.currentLayer has already moved to the new layer.
     readonly property bool playAllowed: host.currentLayer === root && !MatusLockService.locked && !MatusIdleService.screenIsOff
 
-    anchors.fill: parent
-    opacity: 0
-    scale: root.startScale
+    function startEntrance() {
+        if (!root.skipEntrance)
+            enterAnim.restart();
+    }
 
-    onLayerReadyChanged: if (layerReady)
-        enterAnim.restart()
+    anchors.fill: parent
+    opacity: root.skipEntrance ? 1 : 0
+    scale: root.skipEntrance ? 1.0 : root.startScale
+
+    onLayerReadyChanged: root.startEntrance()
 
     Image {
         id: poster
@@ -59,7 +63,7 @@ Item {
         // load after the daemon extracts the artifacts.
         onStatusChanged: {
             if (status === Image.Ready) {
-                enterAnim.restart();
+                root.startEntrance();
                 return;
             }
             if (status !== Image.Error)
@@ -68,7 +72,7 @@ Item {
             if (source !== thumb) {
                 source = thumb;
             } else {
-                enterAnim.restart();
+                root.startEntrance();
                 MatusWallpaperService.ensureThumb(root.source);
             }
         }
@@ -85,9 +89,7 @@ Item {
         }
     }
 
-    // Media deferred past the entrance fade: QtMultimedia source setup blocks
-    // the QML thread noticeably (backend probe + decoder init), so it must not
-    // compete with the launcher-close animation on apply.
+    // loaded live media is delayed for a more seemless transition
     Loader {
         id: mediaLoader
 
@@ -98,7 +100,7 @@ Item {
     }
 
     Timer {
-        interval: 180
+        interval: 500
         running: true
         onTriggered: mediaLoader.active = true
     }
