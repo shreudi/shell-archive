@@ -239,7 +239,7 @@ HubPageBase {
                         value: "static"
                     }
                 ]
-                currentIndex: ["auto", "performance", "quality", "static"].indexOf(MatusConfig.wallpaper.animatedMode)
+                currentIndex: Math.max(0, ["auto", "performance", "quality", "static"].indexOf(MatusConfig.wallpaper.animatedMode))
                 onSelected: function (index) {
                     MatusConfig.wallpaper.animatedMode = model[index].value;
                     MatusLogger.log("Set", "Wallpaper animated mode: " + model[index].value);
