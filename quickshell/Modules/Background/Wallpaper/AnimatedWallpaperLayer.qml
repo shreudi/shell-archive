@@ -32,14 +32,17 @@ Item {
 
     readonly property bool isGif: source.toString().toLowerCase().endsWith(".gif")
 
+    // Covered by an ephemeral preview layer while in the carousel/picker
+    readonly property bool isCoveredByPreview: Boolean(host && host.appliedLayer === root && host.previewActive)
+
     // Fullscreen on this monitor unloads the media player to save VRAM and CPU/GPU decode
     // for games and fullscreen apps, falling back to the extracted static poster frame.
     readonly property bool isFullscreen: Boolean(host && host.fullscreen)
 
     // Plays only while current, unlocked, awake, and not in fullscreen.
     // Superseded layers pause for free because host.currentLayer has already moved to the new layer.
-    readonly property bool mediaActive: host.currentLayer === root && !isFullscreen && !MatusLockService.locked && !MatusIdleService.screenIsOff
-    readonly property bool playAllowed: mediaActive
+    readonly property bool mediaActive: (host.currentLayer === root || isCoveredByPreview) && !isFullscreen && !MatusLockService.locked && !MatusIdleService.screenIsOff
+    readonly property bool playAllowed: mediaActive && !isCoveredByPreview
 
     function startEntrance() {
         if (root.entranceStarted || root.skipEntrance)
@@ -175,14 +178,14 @@ Item {
     // Superseded layer: linger only until the newest layer is ready, then clear
     // out after its entrance has visibly completed (mirrors WallpaperLayer).
     Timer {
-        running: root.host.currentLayer !== null && root.host.currentLayer !== root && root.host.currentLayer.layerReady === true
+        running: !root.isCoveredByPreview && root.host.currentLayer !== null && root.host.currentLayer !== root && root.host.currentLayer.layerReady === true
         interval: 750
         onTriggered: root.destroy()
     }
 
     // Safety fallback: ensure superseded layers are destroyed even if the new layer stalls
     Timer {
-        running: root.host.currentLayer !== null && root.host.currentLayer !== root
+        running: !root.isCoveredByPreview && root.host.currentLayer !== null && root.host.currentLayer !== root
         interval: 6000
         onTriggered: root.destroy()
     }

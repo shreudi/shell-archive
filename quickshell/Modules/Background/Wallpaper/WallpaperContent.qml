@@ -52,6 +52,8 @@ Variants {
         // Ready — a fresh Image per change means its Ready can never be mistaken
         // for a previous source's (the race the old dual-layer swap had).
         property var currentLayer: null
+        property var appliedLayer: null
+        readonly property bool previewActive: MatusWallpaperService.previewPath.length > 0
 
         // --- Parallax State ---
 
@@ -146,18 +148,54 @@ Variants {
             // Carousel previews always fade — zoom transitions on every scroll
             // step are nauseating; the user's configured transition only applies
             // to real wallpaper changes.
-            const previewing = MatusWallpaperService.previewPath.length > 0;
+            const previewing = bgRoot.previewActive;
             const animated = MatusWallpaperService.isAnimated(currentPath);
             // Live target: applied animated wallpapers play, statics and animated
             // PREVIEWS render still images. On apply of the previewed wallpaper the
             // path is unchanged, so the isLive mismatch is what forces the
             // static-preview layer to upgrade to the live player here.
             const liveTarget = animated && !previewing;
-            if (currentLayer && MatusWallpaperService.cleanPath(currentLayer.source) === MatusWallpaperService.cleanPath(currentPath) && currentLayer.isLive === liveTarget)
+
+            // 1. Previewing from carousel/picker:
+            if (previewing) {
+                // Latch the active applied layer underneath before stacking preview
+                if (appliedLayer === null && currentLayer !== null)
+                    appliedLayer = currentLayer;
+
+                liveSwapTimer.stop();
+                createStillLayer(true);
                 return;
+            }
+
+            // 2. Not previewing:
+            // Returning from a cancelled preview back to the unchanged appliedLayer:
+            if (appliedLayer !== null && currentLayer !== appliedLayer && MatusWallpaperService.cleanPath(appliedLayer.source) === MatusWallpaperService.cleanPath(currentPath)) {
+                if (currentLayer !== null)
+                    currentLayer.destroy();
+                currentLayer = appliedLayer;
+                liveSwapTimer.stop();
+                return;
+            }
+
+            // Check if already on the desired target
+            if (currentLayer && MatusWallpaperService.cleanPath(currentLayer.source) === MatusWallpaperService.cleanPath(currentPath) && currentLayer.isLive === liveTarget) {
+                if (appliedLayer !== null && appliedLayer !== currentLayer) {
+                    appliedLayer.destroy();
+                    appliedLayer = currentLayer;
+                }
+                return;
+            }
+
+            // Confirmed wallpaper change (or initial boot):
+            // Destroy any previous applied layer that was held underneath during preview
+            if (appliedLayer !== null && appliedLayer !== currentLayer) {
+                appliedLayer.destroy();
+                appliedLayer = null;
+            }
+
             if (!liveTarget) {
                 liveSwapTimer.stop();
-                createStillLayer(previewing);
+                createStillLayer(false);
                 return;
             }
             if (currentLayer === null) {
@@ -186,6 +224,8 @@ Variants {
                 "startScale": scaleForMode(resolveTransitionMode()),
                 "skipEntrance": upgradingStill
             });
+            if (!bgRoot.previewActive)
+                appliedLayer = currentLayer;
         }
 
         // Still layers swap immediately; animated previews fade (mode forced by
@@ -202,6 +242,8 @@ Variants {
                 "baseFallback": defaultWallpaper,
                 "startScale": scaleForMode(previewing ? "fade" : resolveTransitionMode())
             });
+            if (!previewing)
+                appliedLayer = currentLayer;
         }
 
         // Recompute-and-latch handlers: classify first (nudge release -> slow
@@ -379,6 +421,7 @@ Variants {
 
         // false for static
         readonly property bool isLive: false
+        readonly property bool isCoveredByPreview: Boolean(host && host.appliedLayer === wpLayer && host.previewActive)
 
         anchors.fill: parent
         fillMode: Image.PreserveAspectCrop
@@ -428,14 +471,14 @@ Variants {
         // Superseded layer: linger only until the newest layer is ready, then
         // clear out after its entrance has visibly completed.
         Timer {
-            running: host.currentLayer !== null && host.currentLayer !== wpLayer && host.currentLayer.layerReady === true
+            running: !wpLayer.isCoveredByPreview && host.currentLayer !== null && host.currentLayer !== wpLayer && host.currentLayer.layerReady === true
             interval: 750
             onTriggered: wpLayer.destroy()
         }
 
         // Safety fallback: ensure superseded layers are destroyed even if the new layer stalls
         Timer {
-            running: host.currentLayer !== null && host.currentLayer !== wpLayer
+            running: !wpLayer.isCoveredByPreview && host.currentLayer !== null && host.currentLayer !== wpLayer
             interval: 6000
             onTriggered: wpLayer.destroy()
         }
