@@ -177,7 +177,7 @@ Generates an ephemeral in-memory theme preview without writing to disk or updati
   ```
 
 #### `ensure_thumb`
-Asynchronously generates a cached thumbnail for a wallpaper image. Static images resize via `magick`; animated sources (mp4/mkv/webm/mov/avi/m4v/gif — see `animatedExts` in `animated.go`) decode ONE frame via `ffmpeg` (`ffprobe`-guided seek at 25% duration, capped 8s; GIFs seek frame 0) and write two derived images from that single decode:
+Asynchronously generates a cached thumbnail for a wallpaper image. Static images resize via `magick`; animated sources (mp4/mkv/webm/mov/avi/m4v/gif — see `animatedExts` in `animated.go`) decode the FIRST frame via `ffmpeg` (frame 0 — playback also starts at position 0, so the extracted poster and the first live frame are identical and the still → live handoff is seamless) and write two derived images from that single decode:
 - `<hash>.jpg` — 400px thumb (same key as statics, so matugen's `resolveTarget` and QML `thumbUrl` work unchanged)
 - `<hash>_preview.jpg` — ≤1920px frame used as the carousel desktop preview and the live layer's poster frame
 - **Request:** `{"action": "ensure_thumb", "path": "/path/to/wall.mp4"}`

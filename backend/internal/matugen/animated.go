@@ -33,29 +33,12 @@ func IsAnimated(path string) bool {
 	return animatedExts[strings.ToLower(filepath.Ext(path))]
 }
 
-// mediaProbe carries the stream/format fields frame extraction needs.
+// mediaProbe carries the stream fields frame extraction needs.
 type mediaProbe struct {
 	Streams []struct {
 		Width  int `json:"width"`
 		Height int `json:"height"`
 	} `json:"streams"`
-	Format struct {
-		Duration string `json:"duration"`
-	} `json:"format"`
-}
-
-// seekSeconds picks a frame-grab position: early enough to skip fade-in
-// intros, capped so long videos don't decode-scrub, zero for loops without
-// reliable duration (GIFs). Frames before ~0.5s are fine as-is.
-func seekSeconds(duration float64, isGif bool) string {
-	if isGif || duration <= 0.5 {
-		return "0"
-	}
-	seek := duration * 0.25
-	if seek > 8 {
-		seek = 8
-	}
-	return strconv.FormatFloat(seek, 'f', 2, 64)
 }
 
 // scaleArg returns an ffmpeg scale target capping the long side (short side
@@ -77,14 +60,13 @@ func scaleArg(width, height, cap int) string {
 	return "-2:" + strconv.Itoa(cap)
 }
 
-// probeMedia reads stream dimensions and container duration via ffprobe.
+// probeMedia reads stream dimensions via ffprobe.
 func probeMedia(src string) (mediaProbe, error) {
 	var probe mediaProbe
 	out, err := exec.Command("ffprobe",
 		"-v", "error",
 		"-select_streams", "v:0",
 		"-show_entries", "stream=width,height",
-		"-show_entries", "format=duration",
 		"-of", "json",
 		src,
 	).Output()
@@ -100,20 +82,13 @@ func probeMedia(src string) (mediaProbe, error) {
 	return probe, nil
 }
 
-// frameExtractArgs builds one ffmpeg invocation that decodes a single frame
-// and writes both derived images (preview frame + 400px thumb) from it.
+// frameExtractArgs builds one ffmpeg invocation that decodes the FIRST frame
+// and writes both derived images (preview frame + 400px thumb) from it. Frame
+// 0 is deliberate: playback starts at position 0, so the still poster and the
+// first live frame are identical and the still → live handoff is seamless.
 func frameExtractArgs(src string, probe mediaProbe, previewCap, thumbCap int, previewDest, thumbDest string) []string {
-	isGif := strings.EqualFold(filepath.Ext(src), ".gif")
-	duration, _ := strconv.ParseFloat(probe.Format.Duration, 64)
+	args := []string{"-nostdin", "-v", "error", "-y", "-i", src}
 
-	args := []string{"-nostdin", "-v", "error", "-y"}
-	if seek := seekSeconds(duration, isGif); seek != "0" {
-		args = append(args, "-ss", seek)
-	}
-	args = append(args, "-i", src)
-
-	// Single decode, two scaled outputs: split feeds one filter branch per
-	// image; unscaled branches map the split leg directly.
 	args = append(args, "-frames:v", "1")
 
 	previewScale := ""

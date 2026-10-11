@@ -53,40 +53,18 @@ func TestScaleArg(t *testing.T) {
 	}
 }
 
-func TestSeekSeconds(t *testing.T) {
-	cases := []struct {
-		name     string
-		duration float64
-		isGif    bool
-		want     string
-	}{
-		{"gif never seeks", 30, true, "0"},
-		{"no duration", 0, false, "0"},
-		{"short loop", 0.4, false, "0"},
-		{"quarter of 4s", 4, false, "1.00"},
-		{"long video capped at 8s", 120, false, "8.00"},
-	}
-	for _, c := range cases {
-		if got := seekSeconds(c.duration, c.isGif); got != c.want {
-			t.Errorf("%s: seekSeconds(%v,%v) = %q, want %q", c.name, c.duration, c.isGif, got, c.want)
-		}
-	}
-}
-
 func TestFrameExtractArgs(t *testing.T) {
 	probe := mediaProbe{}
 	probe.Streams = append(probe.Streams, struct {
 		Width  int `json:"width"`
 		Height int `json:"height"`
 	}{Width: 3840, Height: 2160})
-	probe.Format.Duration = "12"
-
 	args := frameExtractArgs("/w/clip.mp4", probe, 1920, 400, "/cache/p.jpg", "/cache/t.jpg")
 	joined := strings.Join(args, " ")
 
 	for _, want := range []string{
 		"-i /w/clip.mp4",
-		"-ss 3.00",      // 25% of 12s
+		"-frames:v 1",   // first frame only
 		"split=2",       // single decode, two outputs
 		"scale=1920:-2", // preview leg
 		"scale=400:-2",  // thumb leg
@@ -98,14 +76,15 @@ func TestFrameExtractArgs(t *testing.T) {
 		}
 	}
 
+	if strings.Contains(joined, "-ss") {
+		t.Errorf("frame grab must be frame 0 (no seek) for a seamless handoff; got: %s", joined)
+	}
+
 	// Unfiltered probe (no streams): split legs map directly.
 	bare := frameExtractArgs("/w/clip.gif", mediaProbe{}, 1920, 400, "/cache/p.jpg", "/cache/t.jpg")
 	joinedBare := strings.Join(bare, " ")
 	if !strings.Contains(joinedBare, "-map [legA]") || !strings.Contains(joinedBare, "-map [legB]") {
 		t.Errorf("streamless probe should map bare legs; got: %s", joinedBare)
-	}
-	if strings.Contains(joinedBare, "-ss") {
-		t.Errorf("gif probe without duration must not seek; got: %s", joinedBare)
 	}
 }
 
