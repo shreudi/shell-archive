@@ -596,7 +596,7 @@ HubPageBase {
                             text: {
                                 if (root.searchQuery.trim() !== "")
                                     return "No wallpapers match \"" + root.searchQuery + "\"";
-                                return (root.activeCategory === 0 ? "No images found in\n" : "No wallpapers in this category in\n") + MatusWallpaperService.effectiveDirectory;
+                                return (root.activeCategory === 0 ? "No images found in\n" : "No wallpapers in this category in\n") + MatusWallpaperService.cleanPath(MatusWallpaperService.effectiveDirectory);
                             }
                             color: Theming.surfaceVariantOn
                             horizontalAlignment: Text.AlignHCenter

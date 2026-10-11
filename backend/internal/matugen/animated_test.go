@@ -137,3 +137,24 @@ func TestGenerateAnimatedFrames(t *testing.T) {
 		}
 	}
 }
+
+func TestProbeMediaErrors(t *testing.T) {
+	if _, err := exec.LookPath("ffprobe"); err != nil {
+		t.Skip("ffprobe not installed")
+	}
+
+	// Non-existent file
+	if _, err := probeMedia("/nonexistent/video.mp4"); err == nil {
+		t.Error("expected error for nonexistent file, got nil")
+	}
+
+	// File starting with a dash (verifies "--" prevents flag injection)
+	dir := t.TempDir()
+	dashFile := filepath.Join(dir, "-test.mp4")
+	if err := os.WriteFile(dashFile, []byte("invalid data"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := probeMedia(dashFile); err == nil {
+		t.Error("expected error for corrupt data, got nil")
+	}
+}

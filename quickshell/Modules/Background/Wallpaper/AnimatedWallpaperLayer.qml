@@ -133,6 +133,9 @@ Item {
             var thumb = MatusWallpaperService.thumbUrl(root.source);
             if (source !== thumb) {
                 source = thumb;
+            } else if (root.host && root.host.defaultWallpaper && source !== root.host.defaultWallpaper) {
+                source = root.host.defaultWallpaper;
+                root.startEntrance();
             } else {
                 root.startEntrance();
                 MatusWallpaperService.ensureThumb(root.source);

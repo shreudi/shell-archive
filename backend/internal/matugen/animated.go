@@ -97,8 +97,6 @@ func probeMedia(src string) (mediaProbe, error) {
 func frameExtractArgs(src string, probe mediaProbe, previewCap, thumbCap int, previewDest, thumbDest string) []string {
 	args := []string{"-nostdin", "-v", "error", "-y", "-i", src}
 
-	args = append(args, "-frames:v", "1")
-
 	previewScale := ""
 	thumbScale := ""
 	if len(probe.Streams) > 0 {
@@ -136,14 +134,14 @@ func (tp *ThumbnailPool) generateAnimated(src string) {
 
 	if _, err := exec.LookPath("ffmpeg"); err != nil {
 		logger.Warnf("Matugen/Thumb", "ffmpeg not found, cannot generate animated thumbnails for %s", src)
-		tp.fallbackGifStatic(src, dest, prev)
+		tp.fallbackGifStatic(src, dest)
 		return
 	}
 
 	probe, err := probeMedia(src)
 	if err != nil {
 		logger.Warnf("Matugen/Thumb", "ffprobe failed for %s: %v", src, err)
-		tp.fallbackGifStatic(src, dest, prev)
+		tp.fallbackGifStatic(src, dest)
 		return
 	}
 
@@ -160,7 +158,7 @@ func (tp *ThumbnailPool) generateAnimated(src string) {
 	cmd := exec.CommandContext(ctx, "ffmpeg", frameExtractArgs(src, probe, previewFrameCap, tp.size, previewTmp, thumbTmp)...)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		logger.Warnf("Matugen/Thumb", "ffmpeg frame extraction failed for %s: %v (%s)", src, err, string(out))
-		tp.fallbackGifStatic(src, dest, prev)
+		tp.fallbackGifStatic(src, dest)
 		return
 	}
 
@@ -176,7 +174,7 @@ func (tp *ThumbnailPool) generateAnimated(src string) {
 // fallbackGifStatic regenerates just the 400px thumb via ImageMagick when the
 // ffmpeg path failed on a GIF (which magick can decode). The preview stays
 // missing; consumers fall back to the thumb.
-func (tp *ThumbnailPool) fallbackGifStatic(src, dest, prev string) {
+func (tp *ThumbnailPool) fallbackGifStatic(src, dest string) {
 	if !strings.EqualFold(filepath.Ext(src), ".gif") || fileNonEmpty(dest) {
 		return
 	}

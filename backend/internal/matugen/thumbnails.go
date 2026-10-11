@@ -98,6 +98,7 @@ func (tp *ThumbnailPool) Ensure(srcPath string) {
 	select {
 	case tp.tasks <- clean:
 	default:
+		logger.Warnf("Matugen/Thumb", "Task queue full, dropping thumb generation for %s", clean)
 		tp.inFlight.Delete(clean)
 	}
 }
