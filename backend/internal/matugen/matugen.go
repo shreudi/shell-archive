@@ -49,6 +49,7 @@ type Service struct {
 	currentLink   string
 	matugenImgDir string
 	thumbs        *ThumbnailPool
+	playables     *PlayablePool
 
 	previewMu     sync.Mutex
 	previewCancel context.CancelFunc
@@ -72,6 +73,7 @@ func New(srv *server.Server) *Service {
 	currentLink := filepath.Join(configHome, "matushell", "current")
 	cacheDir := filepath.Join(cacheBase, "matushell")
 	thumbDir := filepath.Join(cacheDir, "wallthumbs")
+	playDir := filepath.Join(cacheDir, "wallanim")
 	schemeDir := filepath.Join(cacheDir, "scheme-previews")
 	sourceDir := filepath.Join(cacheDir, "source-colors")
 	colorsPath := filepath.Join(cacheDir, "colors.json")
@@ -92,7 +94,22 @@ func New(srv *server.Server) *Service {
 		currentLink:   currentLink,
 		matugenImgDir: matugenImgDir,
 		thumbs:        NewThumbnailPool(thumbDir, 400, 4),
+		playables:     NewPlayablePool(playDir),
 		indexes:       make(map[string]int),
+	}
+	// Cards listening for thumb_ready refresh their failure fallbacks once the
+	// artifacts actually land (animated extraction is slower than a resize).
+	s.thumbs.onReady = func(src string) {
+		if s.srv != nil {
+			s.srv.Broadcast("thumb_ready", map[string]any{"path": src})
+		}
+	}
+	// The live layer swaps onto the proxy once it lands; the poster frame
+	// covers the player source swap (layerReady drops, poster fades out).
+	s.playables.onReady = func(src, playable string, cap, fps int) {
+		if s.srv != nil {
+			s.srv.Broadcast("playable_ready", map[string]any{"path": src, "playable": playable, "cap": cap, "fps": fps})
+		}
 	}
 
 	s.loadIndexes()
@@ -104,6 +121,9 @@ func New(srv *server.Server) *Service {
 func (s *Service) Close() {
 	if s.thumbs != nil {
 		s.thumbs.Stop()
+	}
+	if s.playables != nil {
+		s.playables.Stop()
 	}
 	s.previewMu.Lock()
 	if s.previewCancel != nil {
@@ -202,6 +222,11 @@ func (s *Service) registerHandlers() {
 		return nil
 	})
 
+	// Ensure Playable Proxy
+	if s.playables != nil {
+		s.playables.registerPlayableHandler(s.srv)
+	}
+
 	// Source Indexes
 	s.srv.RegisterHandler("get_source_indexes", func(client net.Conn, raw []byte) error {
 		s.broadcastIndexes()
@@ -243,6 +268,16 @@ func (s *Service) updateCurrentLink(cleanPath string) {
 		_ = os.Remove(s.currentLink)
 		_ = os.Symlink(cleanPath, s.currentLink)
 	}
+}
+
+// ensureAnimatedSource guarantees the 400px frame exists for animated
+// sources — matugen cannot read video/gif files, so recolors must block on
+// the frame grab. Runs inline: recolors already execute off the QML thread.
+func (s *Service) ensureAnimatedSource(clean string) bool {
+	if s.thumbs == nil || !IsAnimated(clean) {
+		return true
+	}
+	return s.thumbs.EnsureSync(clean)
 }
 
 // resolveTarget returns the 400px thumbnail path if available on disk, else original image.
@@ -310,6 +345,9 @@ func (s *Service) Recolor(req RecolorRequest) error {
 		logger.Infof("Matugen", "Recolor completed (custom generator): %s", clean)
 	} else {
 		s.clearMatugenCache(clean)
+		if !s.ensureAnimatedSource(clean) {
+			return fmt.Errorf("cannot recolor animated wallpaper %s: frame extraction failed", clean)
+		}
 		target := s.resolveTarget(clean)
 
 		cmd := exec.Command("matugen", "image", target,
@@ -381,6 +419,9 @@ func (s *Service) PreviewRecolor(req PreviewRecolorRequest) error {
 	}
 
 	s.clearMatugenCache(clean)
+	if !s.ensureAnimatedSource(clean) {
+		return fmt.Errorf("cannot preview recolor animated wallpaper %s: frame extraction failed", clean)
+	}
 	target := s.resolveTarget(clean)
 
 	cmd := exec.CommandContext(ctx, "matugen", "--dry-run",
@@ -434,6 +475,9 @@ func (s *Service) EnsureSchemePreviews(wpPath string, sourceIndex int) (*SchemeP
 		}
 	}
 
+	if !s.ensureAnimatedSource(clean) {
+		return nil, fmt.Errorf("cannot preview animated wallpaper %s: frame extraction failed", clean)
+	}
 	target := s.resolveTarget(clean)
 	s.clearMatugenCache(clean)
 
@@ -512,6 +556,9 @@ func (s *Service) EnsureSourceColors(wpPath string, schemeType string) (*SourceC
 		}
 	}
 
+	if !s.ensureAnimatedSource(clean) {
+		return nil, fmt.Errorf("cannot extract source colors for animated wallpaper %s: frame extraction failed", clean)
+	}
 	target := s.resolveTarget(clean)
 	s.clearMatugenCache(clean)
 

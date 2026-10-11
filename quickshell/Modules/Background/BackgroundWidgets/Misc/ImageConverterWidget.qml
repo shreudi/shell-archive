@@ -47,7 +47,7 @@ Item {
         const p4 = p3 ? p3.parent : null;
         return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y;
     }
-    readonly property string wallpaperSource: MatusWallpaperService.enabled && MatusWallpaperService.currentPath !== "" ? "file://" + MatusWallpaperService.cleanPath(MatusWallpaperService.currentPath) : ""
+    readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
     // --- Local State ---
     readonly property var formatOptions: [

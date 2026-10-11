@@ -125,7 +125,8 @@ Matushell separates system interactions across an explicit 5-tier integration la
 - **Backend:** Go daemon (`internal/recorder`) wrapping `gpu-screen-recorder`; manages active recording state, timer, and file outputs.
 
 ### 2.23 Wallpaper Management (`MatusWallpaperService.qml`)
-- **Backend:** Wallpaper discovery, dynamic carousel previews, transition animations, and Matugen auto-recolor dispatch.
+- **Backend:** Wallpaper discovery (static + animated), dynamic carousel previews, transition animations, and Matugen auto-recolor dispatch.
+- **Animated wallpapers (video/GIF):** sources matching `animatedExtensions` (must stay in sync with `backend/internal/matugen/animated.go`) render via `AnimatedWallpaperLayer.qml` — `MediaPlayer`+`VideoOutput` for video, `AnimatedImage` for GIF — created ONLY for the applied wallpaper. Carousel previews show the daemon's extracted static frame (`<hash>_preview.jpg`) so scrolling never churns decoders; the same frame doubles as the live layer's poster, making apply a seamless frame swap. Playback pauses on session lock (`MatusLockService.locked`) and sleep (`MatusIdleService.sleepRequested`); superseded layers pause automatically because `host.currentLayer` has moved on. Requires `qt6-multimedia` at runtime (import is lazy — static-only setups never load it) and `ffmpeg` for frame extraction (missing ffmpeg degrades GIFs to an ImageMagick thumb and disables live video).
 
 ### 2.24 Sticky Notes & Todo Management (`MatusNotesService.qml` & `MatusTodoService.qml`)
 - **Backend:** Persistent desktop Markdown notes and checklist task data stored in JSON caches.

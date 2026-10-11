@@ -18,8 +18,12 @@ HubPageBase {
     id: root
 
     property int activeProvider: 0
+    property int activeCategory: 0
     property string searchQuery: ""
     property string typedQuery: ""
+
+    // Extension sets per category filter — indices match the category split button model.
+    readonly property var categoryExtensions: [["jpg", "jpeg", "png", "webp", "avif", "mp4", "m4v", "mkv", "webm", "mov", "avi", "gif"], ["jpg", "jpeg", "png", "webp", "avif"], ["gif"], ["mp4", "m4v", "mkv", "webm", "mov", "avi"]]
 
     title: "Select wallpaper"
     isSubPage: true
@@ -117,6 +121,38 @@ HubPageBase {
                                     root.searchQuery = "";
                                     searchInput.text = "";
                                 }
+                            }
+                        }
+
+                        // Category filter — narrows the grid to static images, GIFs, or videos.
+                        MatusSplitButton {
+                            id: categorySplitBtn
+
+                            mode: MatusSplitButton.Mode.IconOnly
+                            type: MatusSplitButton.Type.Tonal
+                            menuWidth: Math.round(180 * Theming.paddingMultiplier)
+                            menuOnTop: false
+                            model: [
+                                {
+                                    text: "All",
+                                    icon: "grid_view"
+                                },
+                                {
+                                    text: "Static",
+                                    icon: "image"
+                                },
+                                {
+                                    text: "GIF",
+                                    icon: "animation"
+                                },
+                                {
+                                    text: "Video",
+                                    icon: "movie"
+                                }
+                            ]
+                            currentIndex: root.activeCategory
+                            onSelected: function (index) {
+                                root.activeCategory = index;
                             }
                         }
 
@@ -246,11 +282,11 @@ HubPageBase {
                             model: FolderListModel {
                                 folder: MatusWallpaperService.effectiveDirectory
                                 nameFilters: {
+                                    const exts = root.categoryExtensions[root.activeCategory] || root.categoryExtensions[0];
                                     var q = root.searchQuery.trim();
-                                    if (q === "") {
-                                        return ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.avif"];
-                                    }
-                                    return ["*" + q + "*.jpg", "*" + q + "*.jpeg", "*" + q + "*.png", "*" + q + "*.webp", "*" + q + "*.avif"];
+                                    if (q === "")
+                                        return exts.map(e => "*." + e);
+                                    return exts.map(e => "*" + q + "*." + e);
                                 }
                                 showDirs: false
                                 showDotAndDotDot: false
@@ -265,9 +301,17 @@ HubPageBase {
                                 required property string fileName
                                 required property int index
                                 property bool thumbFailed: false
+                                property bool thumbRequested: false
+                                property bool thumbTimedOut: false
                                 readonly property bool isCurrent: MatusWallpaperService.isCurrentWallpaper(fileUrl)
+                                readonly property bool isAnimated: MatusWallpaperService.isAnimated(fileUrl)
 
-                                onFileUrlChanged: thumbFailed = false
+                                onFileUrlChanged: {
+                                    thumbFailed = false;
+                                    thumbRequested = false;
+                                    thumbTimedOut = false;
+                                    thumbImage.applySource();
+                                }
 
                                 width: GridView.view.cellWidth - Theming.spacingMd
                                 height: GridView.view.cellHeight - Theming.spacingMd
@@ -287,11 +331,25 @@ HubPageBase {
                                         }
                                     }
 
+                                    Timer {
+                                        interval: 8000
+                                        running: wpDelegate.thumbRequested && thumbImage.status !== Image.Ready && !wpDelegate.thumbTimedOut
+                                        onTriggered: wpDelegate.thumbTimedOut = true
+                                    }
+
                                     MaterialLoadingIndicator {
                                         anchors.centerIn: parent
                                         implicitSize: Math.min(thumb.width, thumb.height) - Theming.spacingMd
-                                        loading: thumbImage.status === Image.Loading
+                                        loading: thumbImage.status === Image.Loading || (wpDelegate.thumbRequested && thumbImage.status !== Image.Ready && !wpDelegate.thumbTimedOut)
                                         visible: loading
+                                    }
+
+                                    MatusIcon {
+                                        anchors.centerIn: parent
+                                        text: "broken_image"
+                                        color: Theming.surfaceVariantOn
+                                        font.pixelSize: Theming.iconSizeLg
+                                        visible: !thumbImage.visible && wpDelegate.thumbTimedOut
                                     }
 
                                     ClippingRectangle {
@@ -304,8 +362,18 @@ HubPageBase {
                                         Image {
                                             id: thumbImage
 
+                                            // Source applied imperatively so daemon thumb_ready
+                                            // completions can force a reload after a failed attempt.
+                                            // Animated failure fallback is the extracted frame —
+                                            // the raw video is not decodable by Image.
+                                            function applySource() {
+                                                if (wpDelegate.thumbFailed)
+                                                    source = wpDelegate.isAnimated ? MatusWallpaperService.previewUrlFor(wpDelegate.fileUrl) : wpDelegate.fileUrl;
+                                                else
+                                                    source = MatusWallpaperService.thumbUrl(wpDelegate.fileUrl);
+                                            }
+
                                             anchors.fill: parent
-                                            source: wpDelegate.thumbFailed ? wpDelegate.fileUrl : MatusWallpaperService.thumbUrl(wpDelegate.fileUrl)
                                             fillMode: Image.PreserveAspectCrop
                                             asynchronous: true
                                             // Hide until decoded so a recycled card never flashes the
@@ -313,9 +381,47 @@ HubPageBase {
                                             visible: status === Image.Ready
                                             sourceSize.width: MatusWallpaperService.thumbDecodeSize
                                             sourceSize.height: MatusWallpaperService.thumbDecodeSize
+                                            Component.onCompleted: applySource()
                                             onStatusChanged: if (status === Image.Error && !wpDelegate.thumbFailed) {
                                                 wpDelegate.thumbFailed = true;
-                                                MatusWallpaperService.ensureThumb(wpDelegate.fileUrl);
+                                                applySource();
+                                                if (!wpDelegate.thumbRequested) {
+                                                    wpDelegate.thumbRequested = true;
+                                                    MatusWallpaperService.ensureThumb(wpDelegate.fileUrl);
+                                                }
+                                            }
+                                        }
+
+                                        // Extracted-frame generation lands after the first failed
+                                        // load; retry matching cards once the daemon signals readiness.
+                                        Connections {
+                                            function onThumbReady(path) {
+                                                if (wpDelegate.thumbFailed && MatusWallpaperService.cleanPath(path) === MatusWallpaperService.cleanPath(wpDelegate.fileUrl)) {
+                                                    wpDelegate.thumbFailed = false;
+                                                    wpDelegate.thumbTimedOut = false;
+                                                    thumbImage.applySource();
+                                                }
+                                            }
+
+                                            target: MatusWallpaperService
+                                        }
+
+                                        // Animated-source chip (video vs GIF glyph)
+                                        Rectangle {
+                                            anchors.bottom: parent.bottom
+                                            anchors.right: parent.right
+                                            anchors.margins: Theming.spacingSm
+                                            width: Math.round(Theming.iconCircleSize * 0.75)
+                                            height: width
+                                            radius: width / 2
+                                            color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
+                                            visible: wpDelegate.isAnimated
+
+                                            MatusIcon {
+                                                anchors.centerIn: parent
+                                                text: wpDelegate.fileName.toLowerCase().endsWith(".gif") ? "animation" : "movie"
+                                                color: Theming.surfaceOn
+                                                font.pixelSize: Theming.iconSizeSm
                                             }
                                         }
 
@@ -504,7 +610,11 @@ HubPageBase {
                         MatusText {
                             anchors.centerIn: parent
                             visible: grid.count === 0 && MatusConfig.wallpaper.enabled
-                            text: root.searchQuery.trim() !== "" ? "No wallpapers match \"" + root.searchQuery + "\"" : "No images found in\n" + MatusWallpaperService.effectiveDirectory
+                            text: {
+                                if (root.searchQuery.trim() !== "")
+                                    return "No wallpapers match \"" + root.searchQuery + "\"";
+                                return (root.activeCategory === 0 ? "No images found in\n" : "No wallpapers in this category in\n") + MatusWallpaperService.cleanPath(MatusWallpaperService.effectiveDirectory);
+                            }
                             color: Theming.surfaceVariantOn
                             horizontalAlignment: Text.AlignHCenter
                             size: Theming.fontSizeSmall

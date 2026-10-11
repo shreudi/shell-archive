@@ -199,15 +199,32 @@ WlSessionLockSurface {
         Image {
             id: wallpaperSource
 
+            property bool loadFailed: false
+            readonly property url defaultWallpaper: Qt.resolvedUrl("../../assets/wallpaper/matushell.png")
+
             width: root.parallaxActive ? (parent.width * root.parallaxZoom) : parent.width
             height: root.parallaxActive ? (parent.height * root.parallaxZoom) : parent.height
             x: root.parallaxActive ? (-(width - parent.width) * root.parallaxFractionX) : 0
             y: root.parallaxActive ? (-(height - parent.height) * root.parallaxFractionY) : 0
-            source: MatusWallpaperService.enabled && MatusWallpaperService.currentPath !== "" ? "file://" + MatusWallpaperService.cleanPath(MatusWallpaperService.currentPath) : Qt.resolvedUrl("../../assets/wallpaper/matushell.png")
+            source: (!loadFailed && MatusWallpaperService.stillImageUrl !== "") ? MatusWallpaperService.stillImageUrl : defaultWallpaper
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             cache: true
             sourceSize: Qt.size(Math.round(width * Screen.devicePixelRatio), Math.round(height * Screen.devicePixelRatio))
+            onStatusChanged: {
+                if (status === Image.Error)
+                    loadFailed = true;
+                else if (status === Image.Ready)
+                    loadFailed = false;
+            }
+
+            Connections {
+                function onStillImageUrlChanged() {
+                    wallpaperSource.loadFailed = false;
+                }
+
+                target: MatusWallpaperService
+            }
         }
     }
 

@@ -35,6 +35,8 @@ func TestCleanPath(t *testing.T) {
 		{"file:///home/user/wall.png", "/home/user/wall.png"},
 		{"/home/user/wall.png/", "/home/user/wall.png"},
 		{"file:///home/user/wall.png/", "/home/user/wall.png"},
+		{"file:///home/user/my%20wall.png", "/home/user/my wall.png"},
+		{"/home/user/my%20wall.png/", "/home/user/my wall.png"},
 	}
 
 	for _, tc := range testCases {

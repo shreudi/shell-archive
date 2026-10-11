@@ -8,9 +8,11 @@ import qs.Core
 import qs.Services
 
 // Per-screen wallpaper renderer on the bottommost Wayland layer.
-// Each wallpaper change layers a fresh Image on top that fades in once decoded
+// Each wallpaper change layers a fresh layer on top that fades in once ready
 // (caelestia-style create-on-top), hosted on an oversized plane that pans with
-// workspaces/panels for parallax.
+// workspaces/panels for parallax. Statics render as Image; applied animated
+// wallpapers (video/GIF) render live via AnimatedWallpaperLayer, while
+// animated previews use the daemon's extracted static frame instead.
 // Recolor is triggered separately by MatusWallpaperService.applyWallpaper.
 Variants {
     id: root
@@ -25,6 +27,10 @@ Variants {
         id: bgRoot
 
         required property var modelData
+
+        // --- Monitor & Screen State ---
+        readonly property HyprlandMonitor monitor: Hyprland.monitorFor(modelData)
+        readonly property bool fullscreen: MatusHyprlandState.isMonitorFullscreen(monitor)
 
         // --- Local State ---
 
@@ -46,6 +52,8 @@ Variants {
         // Ready — a fresh Image per change means its Ready can never be mistaken
         // for a previous source's (the race the old dual-layer swap had).
         property var currentLayer: null
+        property var appliedLayer: null
+        readonly property bool previewActive: MatusWallpaperService.previewPath.length > 0
 
         // --- Parallax State ---
 
@@ -132,23 +140,133 @@ Variants {
             return mode === "zoomIn" ? 0.9 : mode === "zoomOut" ? 1.1 : 1.0;
         }
 
-        // Layer the current wallpaper on a fresh Image; it fades in on top once
-        // its own decode fires Ready, and superseded layers self-destruct.
+        // Layer the current wallpaper on a fresh layer; it fades in on top once
+        // ready, and superseded layers self-destruct.
         function showCurrent() {
             if (currentPath === "" || currentPath === undefined)
-                return;
-            if (currentLayer && MatusWallpaperService.cleanPath(currentLayer.source) === MatusWallpaperService.cleanPath(currentPath))
                 return;
             // Carousel previews always fade — zoom transitions on every scroll
             // step are nauseating; the user's configured transition only applies
             // to real wallpaper changes.
-            const mode = MatusWallpaperService.previewPath.length > 0 ? "fade" : resolveTransitionMode();
-            currentLayer = wallpaperLayerComp.createObject(staticWallpaperContainer, {
+            const previewing = bgRoot.previewActive;
+            const animated = MatusWallpaperService.isAnimated(currentPath);
+            // Live target: applied animated wallpapers play, statics and animated
+            // PREVIEWS render still images. Static mode degrades animated
+            // sources to their extracted frame (zero decode cost). On apply of
+            // the previewed wallpaper the path is unchanged, so the isLive
+            // mismatch is what forces the static-preview layer to upgrade to
+            // the live player here.
+            const liveTarget = animated && !previewing && MatusWallpaperService.liveAllowed();
+
+            // 1. Previewing from carousel/picker:
+            if (previewing) {
+                // Latch the active applied layer underneath before stacking preview
+                if (appliedLayer === null && currentLayer !== null)
+                    appliedLayer = currentLayer;
+
+                // If previewing the already applied wallpaper, revert to appliedLayer
+                if (appliedLayer !== null && MatusWallpaperService.cleanPath(appliedLayer.source) === MatusWallpaperService.cleanPath(currentPath)) {
+                    if (currentLayer !== appliedLayer) {
+                        const prev = currentLayer;
+                        currentLayer = appliedLayer;
+                        if (prev !== null) {
+                            if (prev.fadeOutAndDestroy)
+                                prev.fadeOutAndDestroy();
+                            else
+                                prev.destroy();
+                        }
+                    }
+                    liveSwapTimer.stop();
+                    return;
+                }
+
+                liveSwapTimer.stop();
+                createStillLayer(true);
+                return;
+            }
+
+            // 2. Not previewing:
+            // Returning from a cancelled preview back to the unchanged appliedLayer:
+            if (appliedLayer !== null && currentLayer !== appliedLayer && MatusWallpaperService.cleanPath(appliedLayer.source) === MatusWallpaperService.cleanPath(currentPath)) {
+                const prev = currentLayer;
+                currentLayer = appliedLayer;
+                liveSwapTimer.stop();
+                if (prev !== null) {
+                    if (prev.fadeOutAndDestroy)
+                        prev.fadeOutAndDestroy();
+                    else
+                        prev.destroy();
+                }
+                return;
+            }
+
+            // Check if already on the desired target
+            if (currentLayer && MatusWallpaperService.cleanPath(currentLayer.source) === MatusWallpaperService.cleanPath(currentPath) && currentLayer.isLive === liveTarget) {
+                if (appliedLayer !== null && appliedLayer !== currentLayer) {
+                    appliedLayer.destroy();
+                    appliedLayer = currentLayer;
+                }
+                return;
+            }
+
+            // Confirmed wallpaper change (or initial boot):
+            // Destroy any previous applied layer that was held underneath during preview
+            if (appliedLayer !== null && appliedLayer !== currentLayer) {
+                appliedLayer.destroy();
+                appliedLayer = null;
+            }
+
+            if (!liveTarget) {
+                liveSwapTimer.stop();
+                createStillLayer(false);
+                return;
+            }
+            if (currentLayer === null) {
+                liveSwapTimer.stop();
+                createLiveLayer();
+                return;
+            }
+            // The live swap itself is deferred so surface transitions on top
+            // (launcher close + zoom settle, Hub window focus) finish before the
+            // still → live handoff; the timer re-validates at fire time.
+            liveSwapTimer.restart();
+        }
+
+        // Called only with liveTarget holding at fire time.
+        function createLiveLayer() {
+            if (MatusWallpaperService.previewPath.length > 0)
+                return;
+            // Upgrading a still layer that already displays this wallpaper's
+            // extracted frame (preview apply / preview stop): the poster is
+            // pixel-identical to what's beneath, so skip the entrance.
+            const posterUrl = MatusWallpaperService.previewUrlFor(currentPath);
+            const upgradingStill = currentLayer !== null && MatusWallpaperService.cleanPath(currentLayer.source) === MatusWallpaperService.cleanPath(posterUrl);
+            currentLayer = animatedLayerComp.createObject(staticWallpaperContainer, {
                 "host": bgRoot,
                 "source": currentPath,
-                "fallbackSource": defaultWallpaper,
-                "startScale": scaleForMode(mode)
+                "startScale": scaleForMode(resolveTransitionMode()),
+                "skipEntrance": upgradingStill
             });
+            if (!bgRoot.previewActive)
+                appliedLayer = currentLayer;
+        }
+
+        // Still layers swap immediately; animated previews fade (mode forced by
+        // the caller — zoom on every carousel step is nauseating).
+        function createStillLayer(previewing) {
+            const animated = MatusWallpaperService.isAnimated(currentPath);
+            const sourceUrl = animated ? MatusWallpaperService.previewUrlFor(currentPath) : currentPath;
+            if (animated)
+                MatusWallpaperService.ensureThumb(currentPath);
+            currentLayer = wallpaperLayerComp.createObject(staticWallpaperContainer, {
+                "host": bgRoot,
+                "source": sourceUrl,
+                "fallbackSource": animated ? MatusWallpaperService.thumbUrl(currentPath) : defaultWallpaper,
+                "baseFallback": defaultWallpaper,
+                "startScale": scaleForMode(previewing ? "fade" : resolveTransitionMode())
+            });
+            if (!previewing)
+                appliedLayer = currentLayer;
         }
 
         // Recompute-and-latch handlers: classify first (nudge release -> slow
@@ -190,6 +308,33 @@ Variants {
         }
 
         onCurrentPathChanged: showCurrent()
+
+        // Apply of the previewed wallpaper keeps currentPath unchanged — the
+        // previewPath flip is what re-runs showCurrent to upgrade the static
+        // preview layer to the live player.
+        Connections {
+            function onPreviewPathChanged() {
+                showCurrent();
+            }
+
+            target: MatusWallpaperService
+        }
+
+        Connections {
+            function onAnimatedModeChanged() {
+                showCurrent();
+            }
+
+            target: MatusConfig.wallpaper
+        }
+
+        // Delay swap from still to live for more seemless transition
+        Timer {
+            id: liveSwapTimer
+
+            interval: 350
+            onTriggered: createLiveLayer()
+        }
 
         // Fallback behind the wallpaper (loading, decode error, no image picked yet).
         Rectangle {
@@ -276,22 +421,43 @@ Variants {
 
             WallpaperLayer {}
         }
+
+        Component {
+            id: animatedLayerComp
+
+            AnimatedWallpaperLayer {}
+        }
     }
 
-    // One fresh Image per wallpaper change: fades in on top once decoded, with an
+    // One fresh layer per wallpaper change: fades in on top once ready, with an
     // optional zoom entrance; superseded layers self-destruct shortly after the
-    // newest one is Ready (studied from caelestia's Wallpaper.qml — a fresh Image
-    // per change means its Ready can never be mistaken for an older source,
-    // unlike swapping sources on shared layers). Fallback to the bundled default
-    // on decode error.
+    // newest one is ready (studied from caelestia's Wallpaper.qml — a fresh layer
+    // per change means its ready can never be mistaken for an older source,
+    // unlike swapping sources on shared layers). Statics decode from the file;
+    // animated previews decode the daemon's extracted frame with a
+    // frame → thumb → default fallback chain.
     component WallpaperLayer: Image {
         id: wpLayer
 
         // --- Public API ---
         required property var host
         required property url fallbackSource
+        // Last link of the error chain (animated previews: thumb → default).
+        required property url baseFallback
         // Zoom entrance start: 0.9 zoomIn / 1.1 zoomOut / 1.0 plain fade.
         required property real startScale
+
+        // Unifies readiness with AnimatedWallpaperLayer for the host teardown timer.
+        readonly property bool layerReady: status === Image.Ready
+
+        // false for static
+        readonly property bool isLive: false
+        readonly property bool isCoveredByPreview: Boolean(host && host.appliedLayer === wpLayer && host.previewActive)
+
+        function fadeOutAndDestroy() {
+            enterAnim.stop();
+            exitAnim.restart();
+        }
 
         anchors.fill: parent
         fillMode: Image.PreserveAspectCrop
@@ -301,11 +467,16 @@ Variants {
         cache: false
         sourceSize: Qt.size(Math.round(width * Screen.devicePixelRatio), Math.round(height * Screen.devicePixelRatio))
         opacity: 0
+        Component.onDestruction: {
+            source = "";
+        }
         onStatusChanged: {
-            if (status === Image.Error && source !== fallbackSource)
-                source = fallbackSource;
-            else if (status === Image.Ready)
+            if (status === Image.Ready)
                 enterAnim.restart();
+            else if (status === Image.Error && source !== fallbackSource)
+                source = fallbackSource;
+            else if (status === Image.Error && source !== baseFallback)
+                source = baseFallback;
         }
 
         // Hardcoded entrance timings (500ms opacity OutCubic, 700ms zoom OutExpo)
@@ -332,11 +503,29 @@ Variants {
             }
         }
 
-        // Superseded layer: linger only until the newest layer is Ready, then
+        NumberAnimation {
+            id: exitAnim
+
+            target: wpLayer
+            property: "opacity"
+            to: 0
+            duration: 350
+            easing.type: Easing.OutCubic
+            onFinished: wpLayer.destroy()
+        }
+
+        // Superseded layer: linger only until the newest layer is ready, then
         // clear out after its entrance has visibly completed.
         Timer {
-            running: host.currentLayer !== null && host.currentLayer !== wpLayer && host.currentLayer.status === Image.Ready
+            running: !wpLayer.isCoveredByPreview && host.currentLayer !== null && host.currentLayer !== wpLayer && host.currentLayer.layerReady === true
             interval: 750
+            onTriggered: wpLayer.destroy()
+        }
+
+        // Safety fallback: ensure superseded layers are destroyed even if the new layer stalls
+        Timer {
+            running: !wpLayer.isCoveredByPreview && host.currentLayer !== null && host.currentLayer !== wpLayer
+            interval: 6000
             onTriggered: wpLayer.destroy()
         }
     }

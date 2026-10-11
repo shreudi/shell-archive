@@ -69,7 +69,7 @@ HubPageBase {
                         anchors.fill: parent
                         visible: MatusConfig.wallpaper.enabled
                         opacity: MatusConfig.wallpaper.enabled ? 1.0 : 0.0
-                        source: "file://" + MatusWallpaperService.resolvedPath()
+                        source: MatusWallpaperService.stillImageUrl !== "" ? MatusWallpaperService.stillImageUrl : Qt.resolvedUrl("../../../../assets/wallpaper/matushell.png")
                         sourceSize: Qt.size(1040, 584)
                         cache: false
                         fillMode: Image.PreserveAspectCrop

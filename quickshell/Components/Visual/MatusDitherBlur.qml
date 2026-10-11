@@ -23,7 +23,7 @@ Item {
     property color tintColor: Theming.isDark ? Theming.withAlpha("#ffffff", 0.12) : Theming.withAlpha("#ffffff", 0.28)
     property color highlightColor: Theming.withAlpha("#ffffff", 0.85)
     property color fallbackColor: Theming.surfaceContainer
-    property string wallpaperSource: MatusWallpaperService.enabled && MatusWallpaperService.currentPath !== "" ? "file://" + MatusWallpaperService.cleanPath(MatusWallpaperService.currentPath) : ""
+    property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
     // --- Screen & Canvas Coordinate Tracking (passed from host widget or resolved from window) ---
     property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
@@ -67,15 +67,15 @@ Item {
         property color highlightColor: root.highlightColor
 
         anchors.fill: parent
-        visible: root.wallpaperSource !== ""
+        visible: root.wallpaperSource !== "" && blurBgSource.status === Image.Ready
         blending: true
         fragmentShader: Qt.resolvedUrl("../../Shaders/qsb/ditherglass.frag.qsb")
     }
 
-    // Fallback solid surface tint when no wallpaper source
+    // Fallback solid surface tint when no wallpaper source or while texture loads
     Rectangle {
         anchors.fill: parent
-        visible: root.wallpaperSource === ""
+        visible: !ditherGlassShader.visible
         color: root.fallbackColor
         radius: root.cornerRadius
     }

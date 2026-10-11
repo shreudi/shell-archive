@@ -209,7 +209,7 @@ Item {
 
             folder: MatusWallpaperService.effectiveDirectory
             nameFilters: {
-                const exts = ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.avif"];
+                const exts = ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.avif", "*.mp4", "*.m4v", "*.mkv", "*.webm", "*.mov", "*.avi", "*.gif"];
                 const q = root.searchQuery;
                 if (q === "")
                     return exts;
@@ -230,11 +230,19 @@ Item {
             required property string fileName
             required property int index
             property bool thumbFailed: false
+            property bool thumbRequested: false
+            property bool thumbTimedOut: false
             readonly property bool isCurrent: ListView.isCurrentItem
+            readonly property bool isAnimated: MatusWallpaperService.isAnimated(fileUrl)
             readonly property real centerNorm: (wpCard.x - carousel.contentX + wpCard.width / 2 - carousel.width / 2) / root.focusFalloff
             readonly property int indexOffset: wpCard.index - carousel.currentIndex
 
-            onFileUrlChanged: thumbFailed = false
+            onFileUrlChanged: {
+                thumbFailed = false;
+                thumbRequested = false;
+                thumbTimedOut = false;
+                thumbImage.applySource();
+            }
 
             width: wpCard.indexOffset === 0 ? root.cardWidthMax : Math.abs(wpCard.indexOffset) === 1 ? root.midWidth : root.pillWidth
             height: root.cardHeight
@@ -266,10 +274,20 @@ Item {
 
                         readonly property real parallaxNorm: Math.max(-1, Math.min(1, wpCard.centerNorm))
 
+                        // Source applied imperatively so daemon thumb_ready
+                        // completions can force a reload after a failed attempt.
+                        // Animated failure fallback is the extracted frame —
+                        // the raw video is not decodable by Image.
+                        function applySource() {
+                            if (wpCard.thumbFailed)
+                                source = wpCard.isAnimated ? MatusWallpaperService.previewUrlFor(wpCard.fileUrl) : wpCard.fileUrl;
+                            else
+                                source = MatusWallpaperService.thumbUrl(wpCard.fileUrl);
+                        }
+
                         x: -root.parallaxPad - parallaxNorm * root.parallaxPad
                         width: root.cardWidthMax + 2 * root.parallaxPad
                         height: parent.height
-                        source: wpCard.thumbFailed ? wpCard.fileUrl : MatusWallpaperService.thumbUrl(wpCard.fileUrl)
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
                         // Hide until decoded so a recycled card never flashes the previous
@@ -277,18 +295,70 @@ Item {
                         visible: status === Image.Ready
                         sourceSize.width: MatusWallpaperService.thumbDecodeSize
                         sourceSize.height: MatusWallpaperService.thumbDecodeSize
+                        Component.onCompleted: applySource()
                         onStatusChanged: if (status === Image.Error && !wpCard.thumbFailed) {
                             wpCard.thumbFailed = true;
-                            MatusWallpaperService.ensureThumb(wpCard.fileUrl);
+                            applySource();
+                            if (!wpCard.thumbRequested) {
+                                wpCard.thumbRequested = true;
+                                MatusWallpaperService.ensureThumb(wpCard.fileUrl);
+                            }
                         }
                     }
+                }
+
+                // Extracted-frame generation lands after the first failed load;
+                // retry matching cards exactly once the daemon signals readiness.
+                Connections {
+                    function onThumbReady(path) {
+                        if (wpCard.thumbFailed && MatusWallpaperService.cleanPath(path) === MatusWallpaperService.cleanPath(wpCard.fileUrl)) {
+                            wpCard.thumbFailed = false;
+                            wpCard.thumbTimedOut = false;
+                            thumbImage.applySource();
+                        }
+                    }
+
+                    target: MatusWallpaperService
+                }
+
+                // Animated-source chip (video vs GIF glyph)
+                Rectangle {
+                    anchors.bottom: parent.bottom
+                    anchors.right: parent.right
+                    anchors.margins: Theming.spacingSm
+                    width: Math.round(Theming.iconCircleSize * 0.75)
+                    height: width
+                    radius: width / 2
+                    color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
+                    visible: wpCard.isAnimated
+
+                    MatusIcon {
+                        anchors.centerIn: parent
+                        text: wpCard.fileName.toLowerCase().endsWith(".gif") ? "animation" : "movie"
+                        color: Theming.surfaceOn
+                        font.pixelSize: Theming.iconSizeSm
+                    }
+                }
+
+                Timer {
+                    interval: 8000
+                    running: wpCard.thumbRequested && thumbImage.status !== Image.Ready && !wpCard.thumbTimedOut
+                    onTriggered: wpCard.thumbTimedOut = true
                 }
 
                 MaterialLoadingIndicator {
                     anchors.centerIn: parent
                     implicitSize: Math.min(thumb.width, thumb.height) - Theming.spacingMd
-                    loading: thumbImage.status === Image.Loading
+                    loading: thumbImage.status === Image.Loading || (wpCard.thumbRequested && thumbImage.status !== Image.Ready && !wpCard.thumbTimedOut)
                     visible: loading
+                }
+
+                MatusIcon {
+                    anchors.centerIn: parent
+                    text: "broken_image"
+                    color: Theming.surfaceVariantOn
+                    font.pixelSize: Theming.iconSizeLg
+                    visible: !thumbImage.visible && wpCard.thumbTimedOut
                 }
 
                 Rectangle {

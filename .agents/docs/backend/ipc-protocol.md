@@ -177,8 +177,26 @@ Generates an ephemeral in-memory theme preview without writing to disk or updati
   ```
 
 #### `ensure_thumb`
-Asynchronously generates a cached thumbnail for a wallpaper image.
-- **Request:** `{"action": "ensure_thumb", "path": "/path/to/wall.jpg"}`
+Asynchronously generates a cached thumbnail for a wallpaper image. Static images resize via `magick`; animated sources (mp4/mkv/webm/mov/avi/m4v/gif — see `animatedExts` in `animated.go`) decode the FIRST frame via `ffmpeg` (frame 0 — playback also starts at position 0, so the extracted poster and the first live frame are identical and the still → live handoff is seamless) and write two derived images from that single decode:
+- `<hash>.jpg` — 400px thumb (same key as statics, so matugen's `resolveTarget` and QML `thumbUrl` work unchanged)
+- `<hash>_preview.jpg` — ≤1920px frame used as the carousel desktop preview and the live layer's poster frame
+- **Request:** `{"action": "ensure_thumb", "path": "/path/to/wall.mp4"}`
+- **Response Broadcast (`"thumb_ready"`):** fired after generation (success or graceful fallback) so QML cards can refresh failure fallbacks:
+  ```json
+  {"type": "thumb_ready", "data": {"path": "/path/to/wall.mp4"}}
+  ```
+
+The recolor and preview_recolor paths additionally call `EnsureSync` internally for animated sources — matugen cannot read video files, so the frame grab must complete (~sub-second) before `matugen image <thumb>` runs.
+
+#### `ensure_playable`
+Transcodes a cached H264 playback proxy for an oversized video wallpaper so the live layer decodes/uploads a quarter of the pixels. Same content, capped long side, optional fps cap, audio stripped, CRF 18:
+- `<hash>_play<cap>p<fps>.mp4` — e.g. `abc123_play1920p60.mp4` under `~/.cache/matushell/wallanim/`; per-caps filenames so quality-mode switches never need invalidation
+- Sources at or under the cap need no proxy, except AV1/VP9 (no hardware decode on older GPUs — those always proxy to H264); GIFs are excluded (AnimatedImage path)
+- **Request:** `{"action": "ensure_playable", "path": "/path/to/wall.mp4", "cap": 1920, "fps": 60}`
+- **Response Broadcast (`"playable_ready"`):** emitted when a proxy lands, or with `playable: ""` when the original video satisfies requirements without transcoding:
+  ```json
+  {"type": "playable_ready", "data": {"path": "/path/to/wall.mp4", "playable": "/home/user/.cache/matushell/wallanim/abc123_play1920p60.mp4", "cap": 1920, "fps": 60}}
+  ```
 
 #### `ensure_source_colors`
 Extracts dominant source colors and their corresponding primary/surface container trios for a wallpaper.
