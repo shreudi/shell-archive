@@ -188,6 +188,16 @@ Asynchronously generates a cached thumbnail for a wallpaper image. Static images
 
 The recolor and preview_recolor paths additionally call `EnsureSync` internally for animated sources — matugen cannot read video files, so the frame grab must complete (~sub-second) before `matugen image <thumb>` runs.
 
+#### `ensure_playable`
+Transcodes a cached H264 playback proxy for an oversized video wallpaper so the live layer decodes/uploads a quarter of the pixels. Same content, capped long side, optional fps cap, audio stripped, CRF 18:
+- `<hash>_play<cap>p<fps>.mp4` — e.g. `abc123_play1920p60.mp4` under `~/.cache/matushell/wallanim/`; per-caps filenames so quality-mode switches never need invalidation
+- Sources at or under the cap need no proxy, except AV1/VP9 (no hardware decode on older GPUs — those always proxy to H264); GIFs are excluded (AnimatedImage path)
+- **Request:** `{"action": "ensure_playable", "path": "/path/to/wall.mp4", "cap": 1920, "fps": 60}`
+- **Response Broadcast (`"playable_ready"`):** fired only when a proxy actually lands (failures keep playing the original):
+  ```json
+  {"type": "playable_ready", "data": {"path": "/path/to/wall.mp4", "playable": "/home/user/.cache/matushell/wallanim/abc123_play1920p60.mp4", "cap": 1920, "fps": 60}}
+  ```
+
 #### `ensure_source_colors`
 Extracts dominant source colors and their corresponding primary/surface container trios for a wallpaper.
 - **Request:** `{"action": "ensure_source_colors", "path": "/path/to/wall.jpg", "type": "scheme-expressive"}`

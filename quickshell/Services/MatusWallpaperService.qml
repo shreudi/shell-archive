@@ -77,6 +77,22 @@ Item {
     // generation on it and the cache keys must agree.
     readonly property var animatedExtensions: ["mp4", "m4v", "mkv", "webm", "mov", "avi", "gif"]
 
+    // Resolved proxies by "cleanpath|capxfps" key; a present entry swaps the
+    // live player off the full-res original. Reassigned wholesale on update
+    // so bindings re-evaluate.
+    property var playableMap: ({})
+    property var playableRequested: ({})
+
+    // True while the performance mode should hold the live player paused:
+    // power-saver profile or a discharging laptop battery.
+    readonly property bool ecoPauseActive: {
+        if (!animatedCaps().eco)
+            return false;
+        if (MatusPowerProfileService.available && MatusPowerProfileService.activeProfile === "power-saver")
+            return true;
+        return MatusBatteryService.isPresent && MatusBatteryService.status === "Discharging";
+    }
+
     // --- Local State ---
 
     // Thumbnail cache (~/.cache/matushell/wallthumbs): keyed by djb2 hash of absolute
@@ -93,6 +109,9 @@ Item {
     // Fired when the daemon finishes generating a wallpaper's thumbnails —
     // cards refresh their failure fallbacks once the artifacts actually exist.
     signal thumbReady(string path)
+
+    // Fired when a playback proxy lands; the live layer swaps onto it.
+    signal playableReady(string path)
 
     // --- Public Functions ---
 
@@ -188,6 +207,93 @@ Item {
         if (dot < 0)
             return false;
         return animatedExtensions.indexOf(s.substring(dot + 1).toLowerCase()) !== -1;
+    }
+
+    // Proxy-eligible video: animated, but not GIF (GIFs play through
+    // AnimatedImage, which the proxy transcode does not cover).
+    function isVideo(path) {
+        if (!isAnimated(path))
+            return false;
+        return !asString(path).toLowerCase().endsWith(".gif");
+    }
+
+    // Playback policy per animatedMode: resolution cap (long side), fps cap,
+    // battery-saver pause, and whether live playback exists at all.
+    function animatedCaps() {
+        switch (MatusConfig.wallpaper.animatedMode) {
+        case "performance":
+            return {
+                "cap": 1280,
+                "fps": 30,
+                "eco": true,
+                "live": true
+            };
+        case "quality":
+            return {
+                "cap": 0,
+                "fps": 0,
+                "eco": false,
+                "live": true
+            };
+        case "static":
+            return {
+                "cap": 0,
+                "fps": 0,
+                "eco": false,
+                "live": false
+            };
+        default:
+            return {
+                "cap": 1920,
+                "fps": 60,
+                "eco": false,
+                "live": true
+            };
+        }
+    }
+
+    function liveAllowed() {
+        return animatedCaps().live;
+    }
+
+    // Cache key mirrors the daemon's PlayablePath params so per-mode
+    // artifacts coexist when the user switches quality modes.
+    function playableKey(path, cap, fps) {
+        return cleanPath(path) + "|" + cap + "x" + fps;
+    }
+
+    // Proxy URL when resolved, else the original file. Bindings re-evaluate
+    // on playableMap reassignment, driving the player's seamless swap.
+    function playbackUrlFor(path) {
+        var caps = animatedCaps();
+        if (!caps.live || caps.cap <= 0 || !isVideo(path))
+            return asString(path);
+        var hit = playableMap[playableKey(path, caps.cap, caps.fps)];
+        if (typeof hit === "string" && hit.length > 0)
+            return "file://" + hit;
+        return asString(path);
+    }
+
+    // Fire-and-forget proxy request with a request-once guard per caps key.
+    function ensurePlayable(path) {
+        var caps = animatedCaps();
+        if (!caps.live || caps.cap <= 0 || !isVideo(path))
+            return;
+        var clean = cleanPath(path);
+        if (!clean)
+            return;
+        var key = playableKey(clean, caps.cap, caps.fps);
+        if (playableRequested[key] || playableMap[key])
+            return;
+        var next = Object.assign({}, playableRequested);
+        next[key] = true;
+        playableRequested = next;
+        if (MatusDaemonService.isConnected)
+            MatusDaemonService.send("ensure_playable", {
+                "path": clean,
+                "cap": caps.cap,
+                "fps": caps.fps
+            });
     }
 
     // Path of the still image representing a wallpaper: animated sources use
@@ -299,6 +405,13 @@ Item {
                 root.thumbReady(data.path);
                 if (cleanPath(data.path) === cleanPath(resolvedPath()))
                     root.refreshStillImageUrl(true);
+            } else if (type === "playable_ready" && data && data.path) {
+                if (data.playable && data.playable.length > 0) {
+                    var next = Object.assign({}, root.playableMap);
+                    next[playableKey(data.path, data.cap, data.fps)] = data.playable;
+                    root.playableMap = next;
+                }
+                root.playableReady(data.path);
             }
         }
 

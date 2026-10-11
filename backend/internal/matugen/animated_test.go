@@ -56,8 +56,10 @@ func TestScaleArg(t *testing.T) {
 func TestFrameExtractArgs(t *testing.T) {
 	probe := mediaProbe{}
 	probe.Streams = append(probe.Streams, struct {
-		Width  int `json:"width"`
-		Height int `json:"height"`
+		Width        int    `json:"width"`
+		Height       int    `json:"height"`
+		CodecName    string `json:"codec_name"`
+		AvgFrameRate string `json:"avg_frame_rate"`
 	}{Width: 3840, Height: 2160})
 	args := frameExtractArgs("/w/clip.mp4", probe, 1920, 400, "/cache/p.jpg", "/cache/t.jpg")
 	joined := strings.Join(args, " ")

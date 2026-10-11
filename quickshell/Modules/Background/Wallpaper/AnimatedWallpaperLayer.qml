@@ -39,10 +39,17 @@ Item {
     // for games and fullscreen apps, falling back to the extracted static poster frame.
     readonly property bool isFullscreen: Boolean(host && host.fullscreen)
 
-    // Plays only while current, unlocked, awake, and not in fullscreen.
-    // Superseded layers pause for free because host.currentLayer has already moved to the new layer.
-    readonly property bool mediaActive: (host.currentLayer === root || isCoveredByPreview) && !isFullscreen && !MatusLockService.locked && !MatusIdleService.screenIsOff
+    // Plays only while current, unlocked, awake, not eco-paused, and not in
+    // fullscreen. Proxy URL when resolved, else the original file.
+    readonly property bool mediaActive: (host.currentLayer === root || isCoveredByPreview) && !isFullscreen && !MatusLockService.locked && !MatusIdleService.screenIsOff && !MatusWallpaperService.ecoPauseActive
     readonly property bool playAllowed: mediaActive && !isCoveredByPreview
+    readonly property url playbackSource: MatusWallpaperService.playbackUrlFor(root.source)
+
+    function syncPlayable() {
+        if (root.isGif)
+            return;
+        MatusWallpaperService.ensurePlayable(root.source);
+    }
 
     function startEntrance() {
         if (root.entranceStarted || root.skipEntrance)
@@ -58,6 +65,7 @@ Item {
     Component.onCompleted: {
         if (root.mediaActive)
             mediaActivateTimer.restart();
+        root.syncPlayable();
     }
 
     Component.onDestruction: {
@@ -68,6 +76,15 @@ Item {
     onLayerReadyChanged: if (root.layerReady)
         root.startEntrance()
 
+    // Proxy landing swaps the player source: drop to the poster for the
+    // handoff (it fades out again on the new stream's first frames) and
+    // request the current caps in case the mode changed mid-transcode.
+    onPlaybackSourceChanged: {
+        if (root.layerReady)
+            root.layerReady = false;
+        root.syncPlayable();
+    }
+
     onMediaActiveChanged: {
         if (!mediaActive) {
             mediaActivateTimer.stop();
@@ -77,6 +94,17 @@ Item {
         } else {
             mediaActivateTimer.restart();
         }
+    }
+
+    // The ensure is fire-and-forget: if the socket was down at creation,
+    // retry once it connects instead of playing full-res forever.
+    Connections {
+        function onIsConnectedChanged() {
+            if (MatusDaemonService.isConnected)
+                root.syncPlayable();
+        }
+
+        target: MatusDaemonService
     }
 
     Image {
@@ -235,7 +263,7 @@ Item {
             MediaPlayer {
                 id: player
 
-                source: root.source
+                source: root.playbackSource
                 loops: MediaPlayer.Infinite
                 videoOutput: output
                 // No audioOutput — wallpapers are silent.

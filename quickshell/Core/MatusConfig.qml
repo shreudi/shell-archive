@@ -450,6 +450,7 @@ Item {
                 property string path: ""
                 property var directories: []
                 property string transition: "zoomOut"
+                property string animatedMode: "auto"
                 property bool parallaxEnabled: true
                 property real parallaxZoom: 1.07
                 property bool parallaxPanel: true

@@ -33,11 +33,14 @@ func IsAnimated(path string) bool {
 	return animatedExts[strings.ToLower(filepath.Ext(path))]
 }
 
-// mediaProbe carries the stream fields frame extraction needs.
+// mediaProbe carries the stream fields frame extraction and proxy
+// transcoding need.
 type mediaProbe struct {
 	Streams []struct {
-		Width  int `json:"width"`
-		Height int `json:"height"`
+		Width        int    `json:"width"`
+		Height       int    `json:"height"`
+		CodecName    string `json:"codec_name"`
+		AvgFrameRate string `json:"avg_frame_rate"`
 	} `json:"streams"`
 }
 
@@ -66,7 +69,7 @@ func probeMedia(src string) (mediaProbe, error) {
 	out, err := exec.Command("ffprobe",
 		"-v", "error",
 		"-select_streams", "v:0",
-		"-show_entries", "stream=width,height",
+		"-show_entries", "stream=width,height,codec_name,avg_frame_rate",
 		"-of", "json",
 		src,
 	).Output()

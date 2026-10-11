@@ -49,6 +49,7 @@ type Service struct {
 	currentLink   string
 	matugenImgDir string
 	thumbs        *ThumbnailPool
+	playables     *PlayablePool
 
 	previewMu     sync.Mutex
 	previewCancel context.CancelFunc
@@ -72,6 +73,7 @@ func New(srv *server.Server) *Service {
 	currentLink := filepath.Join(configHome, "matushell", "current")
 	cacheDir := filepath.Join(cacheBase, "matushell")
 	thumbDir := filepath.Join(cacheDir, "wallthumbs")
+	playDir := filepath.Join(cacheDir, "wallanim")
 	schemeDir := filepath.Join(cacheDir, "scheme-previews")
 	sourceDir := filepath.Join(cacheDir, "source-colors")
 	colorsPath := filepath.Join(cacheDir, "colors.json")
@@ -92,6 +94,7 @@ func New(srv *server.Server) *Service {
 		currentLink:   currentLink,
 		matugenImgDir: matugenImgDir,
 		thumbs:        NewThumbnailPool(thumbDir, 400, 4),
+		playables:     NewPlayablePool(playDir),
 		indexes:       make(map[string]int),
 	}
 	// Cards listening for thumb_ready refresh their failure fallbacks once the
@@ -99,6 +102,13 @@ func New(srv *server.Server) *Service {
 	s.thumbs.onReady = func(src string) {
 		if s.srv != nil {
 			s.srv.Broadcast("thumb_ready", map[string]any{"path": src})
+		}
+	}
+	// The live layer swaps onto the proxy once it lands; the poster frame
+	// covers the player source swap (layerReady drops, poster fades out).
+	s.playables.onReady = func(src, playable string, cap, fps int) {
+		if s.srv != nil {
+			s.srv.Broadcast("playable_ready", map[string]any{"path": src, "playable": playable, "cap": cap, "fps": fps})
 		}
 	}
 
@@ -111,6 +121,9 @@ func New(srv *server.Server) *Service {
 func (s *Service) Close() {
 	if s.thumbs != nil {
 		s.thumbs.Stop()
+	}
+	if s.playables != nil {
+		s.playables.Stop()
 	}
 	s.previewMu.Lock()
 	if s.previewCancel != nil {
@@ -208,6 +221,11 @@ func (s *Service) registerHandlers() {
 		s.thumbs.Ensure(req.Path)
 		return nil
 	})
+
+	// Ensure Playable Proxy
+	if s.playables != nil {
+		s.playables.registerPlayableHandler(s.srv)
+	}
 
 	// Source Indexes
 	s.srv.RegisterHandler("get_source_indexes", func(client net.Conn, raw []byte) error {

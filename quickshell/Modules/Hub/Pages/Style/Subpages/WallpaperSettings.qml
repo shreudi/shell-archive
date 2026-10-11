@@ -148,7 +148,7 @@ HubPageBase {
         enabled: MatusConfig.wallpaper.enabled
         active: MatusConfig.wallpaper.enabled
         first: false
-        last: true
+        last: false
         interactive: false
         iconName: "animation"
         title: "Transition (Only works for wallpaper hub picker)"
@@ -190,6 +190,59 @@ HubPageBase {
                 onSelected: function (index) {
                     MatusConfig.wallpaper.transition = model[index].value;
                     MatusLogger.log("Set", "Wallpaper transition: " + model[index].value);
+                }
+            }
+        ]
+    }
+
+    // Animated video quality: oversized sources play a cached proxy
+    // (same look on screen, a quarter of the pixels to decode and upload).
+    MatusConnectedRow {
+        enabled: MatusConfig.wallpaper.enabled
+        active: MatusConfig.wallpaper.enabled
+        first: false
+        last: true
+        interactive: false
+        iconName: "movie"
+        title: "Animated wallpaper quality"
+        subtitle: {
+            switch (MatusConfig.wallpaper.animatedMode) {
+            case "performance":
+                return "720p proxy + battery pause";
+            case "quality":
+                return "Original file, full cost";
+            case "static":
+                return "Still frame only";
+            default:
+                return "1080p proxy when needed";
+            }
+        }
+
+        rightChildren: [
+            MatusSplitButton {
+                mode: MatusSplitButton.Mode.TextOnly
+                model: [
+                    {
+                        text: "Auto",
+                        value: "auto"
+                    },
+                    {
+                        text: "Performance",
+                        value: "performance"
+                    },
+                    {
+                        text: "Quality",
+                        value: "quality"
+                    },
+                    {
+                        text: "Static",
+                        value: "static"
+                    }
+                ]
+                currentIndex: ["auto", "performance", "quality", "static"].indexOf(MatusConfig.wallpaper.animatedMode)
+                onSelected: function (index) {
+                    MatusConfig.wallpaper.animatedMode = model[index].value;
+                    MatusLogger.log("Set", "Wallpaper animated mode: " + model[index].value);
                 }
             }
         ]

@@ -151,10 +151,12 @@ Variants {
             const previewing = bgRoot.previewActive;
             const animated = MatusWallpaperService.isAnimated(currentPath);
             // Live target: applied animated wallpapers play, statics and animated
-            // PREVIEWS render still images. On apply of the previewed wallpaper the
-            // path is unchanged, so the isLive mismatch is what forces the
-            // static-preview layer to upgrade to the live player here.
-            const liveTarget = animated && !previewing;
+            // PREVIEWS render still images. Static mode degrades animated
+            // sources to their extracted frame (zero decode cost). On apply of
+            // the previewed wallpaper the path is unchanged, so the isLive
+            // mismatch is what forces the static-preview layer to upgrade to
+            // the live player here.
+            const liveTarget = animated && !previewing && MatusWallpaperService.liveAllowed();
 
             // 1. Previewing from carousel/picker:
             if (previewing) {
