@@ -89,7 +89,7 @@ Item {
         }
     }
 
-    // loaded live media is delayed for a more seemless transition
+    // Media starts shortly after the layer appears
     Loader {
         id: mediaLoader
 

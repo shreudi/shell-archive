@@ -145,29 +145,44 @@ Variants {
             const previewing = MatusWallpaperService.previewPath.length > 0;
             const animated = MatusWallpaperService.isAnimated(currentPath);
             // Live target: applied animated wallpapers play, statics and animated
-            // PREVIEWS render still images.
+            // PREVIEWS render still images. On apply of the previewed wallpaper the
+            // path is unchanged, so the isLive mismatch is what forces the
             // static-preview layer to upgrade to the live player here.
             const liveTarget = animated && !previewing;
             if (currentLayer && MatusWallpaperService.cleanPath(currentLayer.source) === MatusWallpaperService.cleanPath(currentPath) && currentLayer.isLive === liveTarget)
                 return;
-            const mode = previewing ? "fade" : resolveTransitionMode();
-            if (liveTarget) {
-                // Upgrading a still layer that already displays this wallpaper's
-                // extracted frame (preview apply / preview stop): the poster is
-                // pixel-identical to what's beneath, so skip the entrance.
-                const posterUrl = MatusWallpaperService.previewUrlFor(currentPath);
-                const upgradingStill = currentLayer !== null && MatusWallpaperService.cleanPath(currentLayer.source) === MatusWallpaperService.cleanPath(posterUrl);
-                currentLayer = animatedLayerComp.createObject(staticWallpaperContainer, {
-                    "host": bgRoot,
-                    "source": currentPath,
-                    "startScale": scaleForMode(mode),
-                    "skipEntrance": upgradingStill
-                });
+            if (!liveTarget) {
+                liveSwapTimer.stop();
+                createStillLayer(previewing);
                 return;
             }
-            // Animated wallpapers preview as their extracted static frame; it is
-            // also the live layer's poster, so apply is a seamless frame swap.
-            // Fire-and-forget: heals a missing preview/thumb on the daemon.
+            // The live swap itself is deferred so surface transitions on top
+            // (launcher close + zoom settle, Hub window focus) finish before the
+            // still → live handoff; the timer re-validates at fire time.
+            liveSwapTimer.restart();
+        }
+
+        // Called only with liveTarget holding at fire time.
+        function createLiveLayer() {
+            if (MatusWallpaperService.previewPath.length > 0)
+                return;
+            // Upgrading a still layer that already displays this wallpaper's
+            // extracted frame (preview apply / preview stop): the poster is
+            // pixel-identical to what's beneath, so skip the entrance.
+            const posterUrl = MatusWallpaperService.previewUrlFor(currentPath);
+            const upgradingStill = currentLayer !== null && MatusWallpaperService.cleanPath(currentLayer.source) === MatusWallpaperService.cleanPath(posterUrl);
+            currentLayer = animatedLayerComp.createObject(staticWallpaperContainer, {
+                "host": bgRoot,
+                "source": currentPath,
+                "startScale": scaleForMode(resolveTransitionMode()),
+                "skipEntrance": upgradingStill
+            });
+        }
+
+        // Still layers swap immediately; animated previews fade (mode forced by
+        // the caller — zoom on every carousel step is nauseating).
+        function createStillLayer(previewing) {
+            const animated = MatusWallpaperService.isAnimated(currentPath);
             const sourceUrl = animated ? MatusWallpaperService.previewUrlFor(currentPath) : currentPath;
             if (animated)
                 MatusWallpaperService.ensureThumb(currentPath);
@@ -176,7 +191,7 @@ Variants {
                 "source": sourceUrl,
                 "fallbackSource": animated ? MatusWallpaperService.thumbUrl(currentPath) : defaultWallpaper,
                 "baseFallback": defaultWallpaper,
-                "startScale": scaleForMode(mode)
+                "startScale": scaleForMode(previewing ? "fade" : resolveTransitionMode())
             });
         }
 
@@ -229,6 +244,14 @@ Variants {
             }
 
             target: MatusWallpaperService
+        }
+
+        // Delay swap from still to live for more seemless transition
+        Timer {
+            id: liveSwapTimer
+
+            interval: 1000
+            onTriggered: createLiveLayer()
         }
 
         // Fallback behind the wallpaper (loading, decode error, no image picked yet).
