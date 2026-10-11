@@ -246,11 +246,11 @@ HubPageBase {
                             model: FolderListModel {
                                 folder: MatusWallpaperService.effectiveDirectory
                                 nameFilters: {
+                                    const exts = ["jpg", "jpeg", "png", "webp", "avif", "mp4", "m4v", "mkv", "webm", "mov", "avi", "gif"];
                                     var q = root.searchQuery.trim();
-                                    if (q === "") {
-                                        return ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.avif"];
-                                    }
-                                    return ["*" + q + "*.jpg", "*" + q + "*.jpeg", "*" + q + "*.png", "*" + q + "*.webp", "*" + q + "*.avif"];
+                                    if (q === "")
+                                        return exts.map(e => "*." + e);
+                                    return exts.map(e => "*" + q + "*." + e);
                                 }
                                 showDirs: false
                                 showDotAndDotDot: false
@@ -266,8 +266,12 @@ HubPageBase {
                                 required property int index
                                 property bool thumbFailed: false
                                 readonly property bool isCurrent: MatusWallpaperService.isCurrentWallpaper(fileUrl)
+                                readonly property bool isAnimated: MatusWallpaperService.isAnimated(fileUrl)
 
-                                onFileUrlChanged: thumbFailed = false
+                                onFileUrlChanged: {
+                                    thumbFailed = false;
+                                    thumbImage.applySource();
+                                }
 
                                 width: GridView.view.cellWidth - Theming.spacingMd
                                 height: GridView.view.cellHeight - Theming.spacingMd
@@ -304,8 +308,18 @@ HubPageBase {
                                         Image {
                                             id: thumbImage
 
+                                            // Source applied imperatively so daemon thumb_ready
+                                            // completions can force a reload after a failed attempt.
+                                            // Animated failure fallback is the extracted frame —
+                                            // the raw video is not decodable by Image.
+                                            function applySource() {
+                                                if (wpDelegate.thumbFailed)
+                                                    source = wpDelegate.isAnimated ? MatusWallpaperService.previewUrlFor(wpDelegate.fileUrl) : wpDelegate.fileUrl;
+                                                else
+                                                    source = MatusWallpaperService.thumbUrl(wpDelegate.fileUrl);
+                                            }
+
                                             anchors.fill: parent
-                                            source: wpDelegate.thumbFailed ? wpDelegate.fileUrl : MatusWallpaperService.thumbUrl(wpDelegate.fileUrl)
                                             fillMode: Image.PreserveAspectCrop
                                             asynchronous: true
                                             // Hide until decoded so a recycled card never flashes the
@@ -313,9 +327,43 @@ HubPageBase {
                                             visible: status === Image.Ready
                                             sourceSize.width: MatusWallpaperService.thumbDecodeSize
                                             sourceSize.height: MatusWallpaperService.thumbDecodeSize
+                                            Component.onCompleted: applySource()
                                             onStatusChanged: if (status === Image.Error && !wpDelegate.thumbFailed) {
                                                 wpDelegate.thumbFailed = true;
+                                                applySource();
                                                 MatusWallpaperService.ensureThumb(wpDelegate.fileUrl);
+                                            }
+                                        }
+
+                                        // Extracted-frame generation lands after the first failed
+                                        // load; retry matching cards once the daemon signals readiness.
+                                        Connections {
+                                            function onThumbReady(path) {
+                                                if (wpDelegate.thumbFailed && MatusWallpaperService.cleanPath(path) === MatusWallpaperService.cleanPath(wpDelegate.fileUrl)) {
+                                                    wpDelegate.thumbFailed = false;
+                                                    thumbImage.applySource();
+                                                }
+                                            }
+
+                                            target: MatusWallpaperService
+                                        }
+
+                                        // Animated-source chip (video vs GIF glyph)
+                                        Rectangle {
+                                            anchors.bottom: parent.bottom
+                                            anchors.right: parent.right
+                                            anchors.margins: Theming.spacingSm
+                                            width: Math.round(Theming.iconCircleSize * 0.75)
+                                            height: width
+                                            radius: width / 2
+                                            color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
+                                            visible: wpDelegate.isAnimated
+
+                                            MatusIcon {
+                                                anchors.centerIn: parent
+                                                text: wpDelegate.fileName.toLowerCase().endsWith(".gif") ? "animation" : "movie"
+                                                color: Theming.surfaceOn
+                                                font.pixelSize: Theming.iconSizeSm
                                             }
                                         }
 

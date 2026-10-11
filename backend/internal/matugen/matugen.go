@@ -94,6 +94,13 @@ func New(srv *server.Server) *Service {
 		thumbs:        NewThumbnailPool(thumbDir, 400, 4),
 		indexes:       make(map[string]int),
 	}
+	// Cards listening for thumb_ready refresh their failure fallbacks once the
+	// artifacts actually land (animated extraction is slower than a resize).
+	s.thumbs.onReady = func(src string) {
+		if s.srv != nil {
+			s.srv.Broadcast("thumb_ready", map[string]any{"path": src})
+		}
+	}
 
 	s.loadIndexes()
 	s.registerHandlers()
@@ -245,6 +252,16 @@ func (s *Service) updateCurrentLink(cleanPath string) {
 	}
 }
 
+// ensureAnimatedSource guarantees the 400px frame exists for animated
+// sources — matugen cannot read video/gif files, so recolors must block on
+// the frame grab. Runs inline: recolors already execute off the QML thread.
+func (s *Service) ensureAnimatedSource(clean string) {
+	if s.thumbs == nil || !IsAnimated(clean) {
+		return
+	}
+	s.thumbs.EnsureSync(clean)
+}
+
 // resolveTarget returns the 400px thumbnail path if available on disk, else original image.
 func (s *Service) resolveTarget(wpPath string) string {
 	clean := CleanPath(wpPath)
@@ -310,6 +327,7 @@ func (s *Service) Recolor(req RecolorRequest) error {
 		logger.Infof("Matugen", "Recolor completed (custom generator): %s", clean)
 	} else {
 		s.clearMatugenCache(clean)
+		s.ensureAnimatedSource(clean)
 		target := s.resolveTarget(clean)
 
 		cmd := exec.Command("matugen", "image", target,
@@ -381,6 +399,7 @@ func (s *Service) PreviewRecolor(req PreviewRecolorRequest) error {
 	}
 
 	s.clearMatugenCache(clean)
+	s.ensureAnimatedSource(clean)
 	target := s.resolveTarget(clean)
 
 	cmd := exec.CommandContext(ctx, "matugen", "--dry-run",

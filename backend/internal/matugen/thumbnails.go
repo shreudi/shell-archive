@@ -11,6 +11,9 @@ import (
 	"matus/internal/logger"
 )
 
+// Preview frame cap: animated previews/posters never exceed this dimension.
+const previewFrameCap = 1920
+
 // ThumbnailPool manages asynchronous wallpaper thumbnail generation.
 type ThumbnailPool struct {
 	thumbDir string
@@ -19,6 +22,10 @@ type ThumbnailPool struct {
 	inFlight sync.Map
 	wg       sync.WaitGroup
 	quit     chan struct{}
+
+	// onReady fires after a source's artifacts are (re)generated so the shell can
+	// refresh cards that had shown a failure fallback. Optional.
+	onReady func(src string)
 }
 
 // NewThumbnailPool initializes a thumbnail worker pool.
@@ -48,13 +55,24 @@ func NewThumbnailPool(thumbDir string, size int, workers int) *ThumbnailPool {
 }
 
 // ThumbPath returns the absolute path to the cached thumbnail for an image.
+// For animated sources this is a 400px frame grab (same key as statics, so
+// matugen's resolveTarget and QML thumbUrl work unchanged).
 func (tp *ThumbnailPool) ThumbPath(srcPath string) string {
 	clean := CleanPath(srcPath)
 	h := HashPath(clean)
 	return filepath.Join(tp.thumbDir, h+".jpg")
 }
 
+// PreviewPath returns the cached full-size static frame for animated
+// wallpapers (carousel desktop preview / player poster frame).
+func (tp *ThumbnailPool) PreviewPath(srcPath string) string {
+	clean := CleanPath(srcPath)
+	h := HashPath(clean)
+	return filepath.Join(tp.thumbDir, h+"_preview.jpg")
+}
+
 // Ensure queues an image for thumbnail generation if it does not already exist.
+// Animated sources wait for both the thumb and the preview frame.
 func (tp *ThumbnailPool) Ensure(srcPath string) {
 	clean := CleanPath(srcPath)
 	if clean == "" {
@@ -63,7 +81,9 @@ func (tp *ThumbnailPool) Ensure(srcPath string) {
 
 	dest := tp.ThumbPath(clean)
 	if info, err := os.Stat(dest); err == nil && info.Size() > 0 {
-		return
+		if !IsAnimated(clean) || tp.previewExists(clean) {
+			return
+		}
 	}
 
 	if _, loaded := tp.inFlight.LoadOrStore(clean, struct{}{}); loaded {
@@ -75,6 +95,33 @@ func (tp *ThumbnailPool) Ensure(srcPath string) {
 	default:
 		tp.inFlight.Delete(clean)
 	}
+}
+
+// EnsureSync generates the thumbnail inline and returns only once the
+// artifact is on disk. For animated sources matugen cannot read the raw file,
+// so the recolor path must block on the frame grab (~sub-second ffmpeg seek).
+func (tp *ThumbnailPool) EnsureSync(srcPath string) {
+	clean := CleanPath(srcPath)
+	if clean == "" {
+		return
+	}
+	if info, err := os.Stat(tp.ThumbPath(clean)); err == nil && info.Size() > 0 {
+		return
+	}
+
+	// A pool worker already generating the same source wins; wait for it.
+	if _, loaded := tp.inFlight.LoadOrStore(clean, struct{}{}); loaded {
+		for i := 0; i < 80; i++ {
+			time.Sleep(50 * time.Millisecond)
+			if _, busy := tp.inFlight.Load(clean); !busy {
+				return
+			}
+		}
+		return
+	}
+
+	tp.generate(clean)
+	tp.inFlight.Delete(clean)
 }
 
 // Stop terminates worker goroutines.
@@ -100,7 +147,24 @@ func (tp *ThumbnailPool) worker() {
 	}
 }
 
+func (tp *ThumbnailPool) previewExists(srcPath string) bool {
+	info, err := os.Stat(tp.PreviewPath(srcPath))
+	return err == nil && info.Size() > 0
+}
+
+// generate dispatches by source kind and notifies listeners afterwards.
 func (tp *ThumbnailPool) generate(src string) {
+	if IsAnimated(src) {
+		tp.generateAnimated(src)
+	} else {
+		tp.generateStatic(src)
+	}
+	if tp.onReady != nil {
+		tp.onReady(src)
+	}
+}
+
+func (tp *ThumbnailPool) generateStatic(src string) {
 	dest := tp.ThumbPath(src)
 	if info, err := os.Stat(dest); err == nil && info.Size() > 0 {
 		return

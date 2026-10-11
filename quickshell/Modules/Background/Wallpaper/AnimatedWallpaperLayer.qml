@@ -1,0 +1,197 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtMultimedia
+import qs.Services
+
+// Live animated wallpaper layer — video (MediaPlayer + VideoOutput) or GIF
+// (AnimatedImage) inside the oversized parallax container. Created ONLY for
+// the applied animated wallpaper; carousel previews render the daemon's
+// extracted static frame instead so scrolling never churns players. A poster
+// frame (the same extracted static) bridges the gap until media frames paint.
+// The file-level QtMultimedia import loads lazily with this layer, so
+// static-only setups never pay for the multimedia plugin.
+Item {
+    id: root
+
+    // --- Public API ---
+    required property var host
+    required property url source
+    // Zoom entrance start: mirrors WallpaperLayer.startScale.
+    required property real startScale
+
+    // --- Local State ---
+
+    // True once media frames actually paint; hides the poster and drives the
+    // host's superseded-layer teardown timer.
+    property bool layerReady: false
+
+    // True: live player layer
+    readonly property bool isLive: true
+
+    readonly property bool isGif: source.toString().toLowerCase().endsWith(".gif")
+
+    // Plays only while current, unlocked, and awake. Superseded layers pause
+    // for free because host.currentLayer has already moved to the new layer.
+    readonly property bool playAllowed: host.currentLayer === root && !MatusLockService.locked && !MatusIdleService.sleepRequested
+
+    anchors.fill: parent
+    opacity: 0
+    scale: root.startScale
+
+    onLayerReadyChanged: if (layerReady)
+        enterAnim.restart()
+
+    Image {
+        id: poster
+
+        anchors.fill: parent
+        source: MatusWallpaperService.previewUrlFor(root.source)
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: true
+        cache: false
+        sourceSize: Qt.size(Math.round(width * Screen.devicePixelRatio), Math.round(height * Screen.devicePixelRatio))
+        visible: !root.layerReady
+
+        // Fallback chain: preview frame → 400px thumb → transparent (media
+        // covers eventually). Entrance fade starts on the first ready frame or
+        // once nothing is left to wait for, and thumb_ready retries a failed
+        // load after the daemon extracts the artifacts.
+        onStatusChanged: {
+            if (status === Image.Ready) {
+                enterAnim.restart();
+                return;
+            }
+            if (status !== Image.Error)
+                return;
+            var thumb = MatusWallpaperService.thumbUrl(root.source);
+            if (source !== thumb) {
+                source = thumb;
+            } else {
+                enterAnim.restart();
+                MatusWallpaperService.ensureThumb(root.source);
+            }
+        }
+
+        Connections {
+            function onThumbReady(path) {
+                if (poster.status !== Image.Ready && MatusWallpaperService.cleanPath(path) === MatusWallpaperService.cleanPath(root.source)) {
+                    poster.source = "";
+                    poster.source = MatusWallpaperService.previewUrlFor(root.source);
+                }
+            }
+
+            target: MatusWallpaperService
+        }
+    }
+
+    // Media deferred past the entrance fade: QtMultimedia source setup blocks
+    // the QML thread noticeably (backend probe + decoder init), so it must not
+    // compete with the launcher-close animation on apply.
+    Loader {
+        id: mediaLoader
+
+        anchors.fill: parent
+        asynchronous: true
+        active: false
+        sourceComponent: root.isGif ? gifComponent : videoComponent
+    }
+
+    Timer {
+        interval: 180
+        running: true
+        onTriggered: mediaLoader.active = true
+    }
+
+    // Hardcoded entrance timings mirror WallpaperLayer (500ms opacity OutCubic,
+    // 700ms zoom OutExpo) — unique to the wallpaper crossfade, intentionally
+    // not tokenized.
+    ParallelAnimation {
+        id: enterAnim
+
+        NumberAnimation {
+            target: root
+            property: "opacity"
+            from: 0
+            to: 1
+            duration: 500
+            easing.type: Easing.OutCubic
+        }
+
+        NumberAnimation {
+            target: root
+            property: "scale"
+            from: root.startScale
+            to: 1.0
+            duration: 700
+            easing.type: Easing.OutExpo
+        }
+    }
+
+    // Superseded layer: linger only until the newest layer is ready, then clear
+    // out after its entrance has visibly completed (mirrors WallpaperLayer).
+    Timer {
+        running: root.host.currentLayer !== null && root.host.currentLayer !== root && root.host.currentLayer.layerReady === true
+        interval: 750
+        onTriggered: root.destroy()
+    }
+
+    Component {
+        id: gifComponent
+
+        AnimatedImage {
+            anchors.fill: parent
+            asynchronous: true
+            cache: false
+            fillMode: AnimatedImage.PreserveAspectCrop
+            playing: root.playAllowed
+            source: root.source
+            onStatusChanged: root.layerReady = status === AnimatedImage.Ready
+        }
+    }
+
+    Component {
+        id: videoComponent
+
+        Item {
+            id: videoHost
+
+            function syncPlayback() {
+                if (root.playAllowed)
+                    player.play();
+                else
+                    player.pause();
+            }
+
+            anchors.fill: parent
+
+            Component.onCompleted: syncPlayback()
+
+            MediaPlayer {
+                id: player
+
+                source: root.source
+                loops: MediaPlayer.Infinite
+                videoOutput: output
+                // No audioOutput — wallpapers are silent.
+                onPlaybackStateChanged: root.layerReady = playbackState === MediaPlayer.PlayingState
+            }
+
+            VideoOutput {
+                id: output
+
+                anchors.fill: parent
+                fillMode: VideoOutput.PreserveAspectCrop
+                endOfStreamPolicy: VideoOutput.KeepLastFrame
+            }
+
+            Connections {
+                function onPlayAllowedChanged() {
+                    syncPlayback();
+                }
+
+                target: root
+            }
+        }
+    }
+}

@@ -71,12 +71,25 @@ Item {
     // wallthumb cache
     readonly property int thumbDecodeSize: 400
 
+    // True for video/GIF sources rendered live by AnimatedWallpaperLayer.
+    // Keep the extension list in sync with animatedExts
+    // (backend/internal/matugen/animated.go) — the daemon branches thumb
+    // generation on it and the cache keys must agree.
+    readonly property var animatedExtensions: ["mp4", "m4v", "mkv", "webm", "mov", "avi", "gif"]
+
     // --- Local State ---
 
     // Thumbnail cache (~/.cache/matushell/wallthumbs): keyed by djb2 hash of absolute
     // path (no content hash — wallpapers are write-once; rm -rf the dir to force regen).
     // First picker open misses and warms the cache, subsequent opens hit instantly.
     readonly property string cacheBase: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "")
+
+    // Still-image version URL of the applied wallpaper
+    property string appliedBackdropUrl: ""
+
+    // Fired when the daemon finishes generating a wallpaper's thumbnails —
+    // cards refresh their failure fallbacks once the artifacts actually exist.
+    signal thumbReady(string path)
 
     // --- Public Functions ---
 
@@ -166,6 +179,37 @@ Item {
         return a.length > 0 && a === b;
     }
 
+    function isAnimated(path) {
+        var s = asString(path);
+        var dot = s.lastIndexOf(".");
+        if (dot < 0)
+            return false;
+        return animatedExtensions.indexOf(s.substring(dot + 1).toLowerCase()) !== -1;
+    }
+
+    // Path of the still image representing a wallpaper: animated sources use
+    // the daemon-extracted preview frame, statics the file itself. Feeds the
+    // carousel desktop preview and the live player's poster frame.
+    function previewPathFor(path) {
+        var clean = cleanPath(path);
+        if (!isAnimated(clean))
+            return clean;
+        return thumbDir + "/" + thumbKey(clean) + "_preview.jpg";
+    }
+
+    function previewUrlFor(path) {
+        return "file://" + previewPathFor(path);
+    }
+
+    // Recomputes appliedBackdropUrl used on thumb_ready after a late extraction lands.
+    function refreshAppliedBackdrop(force) {
+        var url = enabled && currentPath.length > 0 ? previewUrlFor(resolvedPath()) : "";
+        if (!force && url === appliedBackdropUrl)
+            return;
+        appliedBackdropUrl = "";
+        appliedBackdropUrl = url;
+    }
+
     function thumbKey(path) {
         return hashPath(cleanPath(path));
     }
@@ -177,6 +221,8 @@ Item {
     function thumbUrl(path) {
         return "file://" + thumbPath(path);
     }
+
+    // --- Public Functions ---
 
     // Fire-and-forget thumbnail generation via daemon.
     function ensureThumb(sourcePath) {
@@ -229,5 +275,23 @@ Item {
         if (typeof p === "string")
             return p;
         return p && p.toString ? p.toString() : "";
+    }
+
+    // --- Listeners & Timers ---
+
+    onCurrentPathChanged: refreshAppliedBackdrop(false)
+
+    onEnabledChanged: refreshAppliedBackdrop(false)
+
+    Connections {
+        function onMessageReceived(type, data) {
+            if (type === "thumb_ready" && data && data.path) {
+                root.thumbReady(data.path);
+                if (cleanPath(data.path) === cleanPath(resolvedPath()))
+                    root.refreshAppliedBackdrop(true);
+            }
+        }
+
+        target: MatusDaemonService
     }
 }

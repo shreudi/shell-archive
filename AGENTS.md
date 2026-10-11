@@ -162,7 +162,7 @@ Matushell/
 │   ├── Shaders/              # GLSL fragment shaders (compiled to .qsb)
 │   ├── Modules/
 │   │   ├── Background/       # Background surfaces (bottom layers, separate windows)
-│   │   │   ├── Wallpaper/          # Wallpaper manager (Wallpaper host + WallpaperContent)
+│   │   │   ├── Wallpaper/          # Wallpaper manager (Wallpaper host + WallpaperContent + AnimatedWallpaperLayer)
 │   │   │   └── BackgroundWidgets/  # BackgroundWidgets canvas (host + Components/ + Visualiser/ + Clock/)
 │   │   ├── Bar/              # Status bar
 │   │   │   ├── BarContent.qml      # Bar host: widgets, sections, auto-hide (z2 in unified shell)
