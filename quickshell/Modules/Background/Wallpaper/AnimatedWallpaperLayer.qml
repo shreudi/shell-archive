@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtMultimedia
+import qs.Core
 import qs.Services
 
 // Live animated wallpaper layer — video (MediaPlayer + VideoOutput) or GIF
@@ -162,7 +163,7 @@ Item {
             enabled: root.mediaActive
 
             NumberAnimation {
-                duration: 200
+                duration: MatusMotion.durationDefaultEffects
             }
         }
     }
