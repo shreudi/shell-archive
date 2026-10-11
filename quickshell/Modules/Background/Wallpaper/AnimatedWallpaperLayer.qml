@@ -92,7 +92,6 @@ Item {
     onMediaActiveChanged: {
         if (!mediaActive) {
             mediaActivateTimer.stop();
-            poster.opacity = 1;
             mediaLoader.active = false;
             root.layerReady = false;
         } else {
@@ -121,7 +120,7 @@ Item {
         asynchronous: true
         cache: false
         sourceSize: Qt.size(Math.round(width * Screen.devicePixelRatio), Math.round(height * Screen.devicePixelRatio))
-        opacity: root.layerReady ? 0 : 1
+        opacity: (!root.mediaActive || !root.layerReady) ? 1 : 0
         visible: opacity > 0
 
         // Fallback chain: preview frame → 400px thumb → transparent (media
@@ -159,6 +158,8 @@ Item {
         }
 
         Behavior on opacity {
+            enabled: root.mediaActive
+
             NumberAnimation {
                 duration: 200
             }
@@ -264,10 +265,13 @@ Item {
             id: videoHost
 
             function syncPlayback() {
-                if (root.playAllowed && player.source.toString() !== "")
+                if (root.playAllowed && player.source.toString() !== "") {
                     player.play();
-                else
+                    if (player.playbackState === MediaPlayer.PlayingState)
+                        root.layerReady = true;
+                } else {
                     player.pause();
+                }
             }
 
             anchors.fill: parent
