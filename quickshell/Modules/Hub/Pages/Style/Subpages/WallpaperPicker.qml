@@ -302,12 +302,14 @@ HubPageBase {
                                 required property int index
                                 property bool thumbFailed: false
                                 property bool thumbRequested: false
+                                property bool thumbTimedOut: false
                                 readonly property bool isCurrent: MatusWallpaperService.isCurrentWallpaper(fileUrl)
                                 readonly property bool isAnimated: MatusWallpaperService.isAnimated(fileUrl)
 
                                 onFileUrlChanged: {
                                     thumbFailed = false;
                                     thumbRequested = false;
+                                    thumbTimedOut = false;
                                     thumbImage.applySource();
                                 }
 
@@ -329,11 +331,25 @@ HubPageBase {
                                         }
                                     }
 
+                                    Timer {
+                                        interval: 8000
+                                        running: wpDelegate.thumbRequested && thumbImage.status !== Image.Ready && !wpDelegate.thumbTimedOut
+                                        onTriggered: wpDelegate.thumbTimedOut = true
+                                    }
+
                                     MaterialLoadingIndicator {
                                         anchors.centerIn: parent
                                         implicitSize: Math.min(thumb.width, thumb.height) - Theming.spacingMd
-                                        loading: thumbImage.status === Image.Loading || (wpDelegate.thumbRequested && thumbImage.status !== Image.Ready)
+                                        loading: thumbImage.status === Image.Loading || (wpDelegate.thumbRequested && thumbImage.status !== Image.Ready && !wpDelegate.thumbTimedOut)
                                         visible: loading
+                                    }
+
+                                    MatusIcon {
+                                        anchors.centerIn: parent
+                                        text: "broken_image"
+                                        color: Theming.surfaceVariantOn
+                                        font.pixelSize: Theming.iconSizeLg
+                                        visible: !thumbImage.visible && wpDelegate.thumbTimedOut
                                     }
 
                                     ClippingRectangle {
@@ -382,6 +398,7 @@ HubPageBase {
                                             function onThumbReady(path) {
                                                 if (wpDelegate.thumbFailed && MatusWallpaperService.cleanPath(path) === MatusWallpaperService.cleanPath(wpDelegate.fileUrl)) {
                                                     wpDelegate.thumbFailed = false;
+                                                    wpDelegate.thumbTimedOut = false;
                                                     thumbImage.applySource();
                                                 }
                                             }

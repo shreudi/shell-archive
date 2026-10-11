@@ -231,6 +231,7 @@ Item {
             required property int index
             property bool thumbFailed: false
             property bool thumbRequested: false
+            property bool thumbTimedOut: false
             readonly property bool isCurrent: ListView.isCurrentItem
             readonly property bool isAnimated: MatusWallpaperService.isAnimated(fileUrl)
             readonly property real centerNorm: (wpCard.x - carousel.contentX + wpCard.width / 2 - carousel.width / 2) / root.focusFalloff
@@ -239,6 +240,7 @@ Item {
             onFileUrlChanged: {
                 thumbFailed = false;
                 thumbRequested = false;
+                thumbTimedOut = false;
                 thumbImage.applySource();
             }
 
@@ -311,6 +313,7 @@ Item {
                     function onThumbReady(path) {
                         if (wpCard.thumbFailed && MatusWallpaperService.cleanPath(path) === MatusWallpaperService.cleanPath(wpCard.fileUrl)) {
                             wpCard.thumbFailed = false;
+                            wpCard.thumbTimedOut = false;
                             thumbImage.applySource();
                         }
                     }
@@ -337,11 +340,25 @@ Item {
                     }
                 }
 
+                Timer {
+                    interval: 8000
+                    running: wpCard.thumbRequested && thumbImage.status !== Image.Ready && !wpCard.thumbTimedOut
+                    onTriggered: wpCard.thumbTimedOut = true
+                }
+
                 MaterialLoadingIndicator {
                     anchors.centerIn: parent
                     implicitSize: Math.min(thumb.width, thumb.height) - Theming.spacingMd
-                    loading: thumbImage.status === Image.Loading || (wpCard.thumbRequested && thumbImage.status !== Image.Ready)
+                    loading: thumbImage.status === Image.Loading || (wpCard.thumbRequested && thumbImage.status !== Image.Ready && !wpCard.thumbTimedOut)
                     visible: loading
+                }
+
+                MatusIcon {
+                    anchors.centerIn: parent
+                    text: "broken_image"
+                    color: Theming.surfaceVariantOn
+                    font.pixelSize: Theming.iconSizeLg
+                    visible: !thumbImage.visible && wpCard.thumbTimedOut
                 }
 
                 Rectangle {
