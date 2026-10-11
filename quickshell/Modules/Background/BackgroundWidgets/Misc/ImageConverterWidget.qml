@@ -339,8 +339,9 @@ Item {
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
             size: Theming.fontSizeSmaller
+            weight: MatusText.Weight.Medium
             color: root.contentColor
-            opacity: 0.4
+            opacity: 0.5
             text: "PNG · JPG · WEBP · AVIF · BMP · PDF · TIFF"
         }
 
@@ -361,7 +362,7 @@ Item {
                 case "error":
                     return Theming.withAlpha(Theming.error, 0.15);
                 default:
-                    return Theming.withAlpha(Theming.surface, 0.2);
+                    return root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.06) : Theming.withAlpha(Theming.surface, 0.2);
                 }
             }
             border.color: {
@@ -376,7 +377,7 @@ Item {
                     return Theming.error;
                 // Idle outline only on the solid Material card; it reads too heavy on glass/blur
                 default:
-                    return root.isMaterial ? Theming.primaryContainerOn : "transparent";
+                    return root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.35) : "transparent";
                 }
             }
             border.width: root.dropStatus === "hover" ? 2 : 1
@@ -440,6 +441,7 @@ Item {
                 anchors.verticalCenterOffset: Math.round(22 * Theming.paddingMultiplier)
                 horizontalAlignment: Text.AlignHCenter
                 size: Theming.fontSizeSmall
+                weight: MatusText.Weight.Medium
                 width: parent.width - Math.round(24 * Theming.paddingMultiplier)
                 wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                 color: {
@@ -454,7 +456,7 @@ Item {
                         return root.contentColor;
                     }
                 }
-                opacity: root.dropStatus === "idle" ? 0.6 : 1.0
+                opacity: root.dropStatus === "idle" ? 0.70 : 1.0
                 text: {
                     switch (root.dropStatus) {
                     case "idle":
@@ -510,8 +512,9 @@ Item {
                 Layout.leftMargin: Math.round(3 * Theming.paddingMultiplier)
                 text: "Convert to:"
                 size: Theming.fontSizeSmall
+                weight: MatusText.Weight.Medium
                 color: root.contentColor
-                opacity: 0.7
+                opacity: 0.75
                 Layout.alignment: Qt.AlignVCenter
             }
 

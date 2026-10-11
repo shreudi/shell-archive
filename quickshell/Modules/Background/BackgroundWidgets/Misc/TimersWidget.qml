@@ -147,16 +147,22 @@ Item {
 
             // Pomodoro Material Card
             MaterialCardFrame {
+                cardColor: Theming.tertiaryContainer
+
                 PomodoroCardContent {}
             }
 
             // Stopwatch Material Card
             MaterialCardFrame {
+                cardColor: Theming.secondaryContainer
+
                 StopwatchCardContent {}
             }
 
             // Countdown Material Card
             MaterialCardFrame {
+                cardColor: Theming.primaryContainer
+
                 CountdownCardContent {}
             }
         }
@@ -284,13 +290,14 @@ Item {
         id: matFrame
 
         default property alias content: frameContent.data
+        property color cardColor: Theming.surfaceContainer
 
         implicitWidth: root.cardWidth
         implicitHeight: root.cardHeight
         width: implicitWidth
         height: implicitHeight
         radius: root.cornerRadius
-        color: Theming.surfaceContainer
+        color: matFrame.cardColor
 
         Item {
             id: frameContent
@@ -341,8 +348,8 @@ Item {
         id: pomoCard
 
         readonly property bool isBreak: MatusPomodoroService.mode === 1
-        readonly property color accentColor: pomoCard.isBreak ? Theming.tertiary : Theming.primary
-        readonly property color accentOnColor: pomoCard.isBreak ? Theming.tertiaryOn : Theming.primaryOn
+        readonly property color accentColor: pomoCard.isBreak ? Theming.secondary : Theming.tertiary
+        readonly property color accentOnColor: pomoCard.isBreak ? Theming.secondaryOn : Theming.tertiaryOn
         readonly property color accentBgColor: MatusPomodoroService.active ? pomoCard.accentColor : Theming.withAlpha(pomoCard.accentColor, 0.22)
 
         implicitWidth: root.cardWidth
@@ -388,8 +395,8 @@ Item {
             MatusText {
                 text: MatusPomodoroService.timeString
                 size: Math.round(22 * Theming.fontMultiplier)
-                weight: root.isMaterial ? MatusText.Weight.Regular : MatusText.Weight.Bold
-                color: Theming.surfaceOn
+                weight: MatusText.Weight.Bold
+                color: root.isMaterial ? Theming.tertiaryContainerOn : Theming.surfaceOn
                 features: ({
                         "tnum": 1
                     })
@@ -409,8 +416,9 @@ Item {
                     MatusSwapText {
                         text: MatusPomodoroService.modeName
                         size: Theming.fontSizeSmall
-                        weight: root.isMaterial ? MatusText.Weight.Regular : MatusText.Weight.Medium
-                        color: pomoCard.accentColor
+                        weight: MatusText.Weight.Medium
+                        color: root.isMaterial ? Theming.tertiaryContainerOn : pomoCard.accentColor
+                        opacity: root.isMaterial ? 0.6 : 1.0
                     }
                 }
 
@@ -535,8 +543,8 @@ Item {
                 MatusText {
                     text: stopwCard.timeParts.main
                     size: Math.round(20 * Theming.fontMultiplier)
-                    weight: root.isMaterial ? MatusText.Weight.Regular : MatusText.Weight.Bold
-                    color: Theming.surfaceOn
+                    weight: MatusText.Weight.Bold
+                    color: root.isMaterial ? Theming.secondaryContainerOn : Theming.surfaceOn
                     features: ({
                             "tnum": 1
                         })
@@ -545,8 +553,8 @@ Item {
                 MatusText {
                     text: stopwCard.timeParts.cs
                     size: Math.round(14 * Theming.fontMultiplier)
-                    weight: root.isMaterial ? MatusText.Weight.Light : MatusText.Weight.Medium
-                    color: Theming.withAlpha(Theming.surfaceOn, 0.70)
+                    weight: MatusText.Weight.Medium
+                    color: root.isMaterial ? Theming.withAlpha(Theming.secondaryContainerOn, 0.70) : Theming.withAlpha(Theming.surfaceOn, 0.70)
                     features: ({
                             "tnum": 1
                         })
@@ -559,8 +567,9 @@ Item {
                 MatusText {
                     text: "Stopwatch"
                     size: Theming.fontSizeSmall
-                    weight: root.isMaterial ? MatusText.Weight.Regular : MatusText.Weight.Medium
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    weight: MatusText.Weight.Medium
+                    color: root.isMaterial ? Theming.secondaryContainerOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    opacity: root.isMaterial ? 0.6 : 1.0
                 }
 
                 // Reset Chip (visible when paused with elapsed time)
@@ -594,8 +603,8 @@ Item {
     component CountdownCardContent: Item {
         id: timerCard
 
-        readonly property color accentColor: timerCard.isOverflow ? Theming.error : Theming.tertiary
-        readonly property color accentOnColor: timerCard.isOverflow ? Theming.errorOn : Theming.tertiaryOn
+        readonly property color accentColor: timerCard.isOverflow ? Theming.error : Theming.primary
+        readonly property color accentOnColor: timerCard.isOverflow ? Theming.errorOn : Theming.primaryOn
         readonly property color accentBgColor: MatusTimerService.active ? timerCard.accentColor : Theming.withAlpha(timerCard.accentColor, 0.22)
         readonly property bool isOverflow: MatusTimerService.overflowing
 
@@ -645,8 +654,8 @@ Item {
             MatusText {
                 text: MatusTimerService.timeString
                 size: Math.round(22 * Theming.fontMultiplier)
-                weight: root.isMaterial ? MatusText.Weight.Regular : MatusText.Weight.Bold
-                color: timerCard.isOverflow ? Theming.error : Theming.surfaceOn
+                weight: MatusText.Weight.Bold
+                color: timerCard.isOverflow ? Theming.error : (root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn)
                 features: ({
                         "tnum": 1
                     })
@@ -655,8 +664,9 @@ Item {
             MatusSwapText {
                 text: timerCard.isOverflow ? "Expired!" : "Countdown"
                 size: Theming.fontSizeSmall
-                weight: root.isMaterial ? MatusText.Weight.Regular : MatusText.Weight.Medium
-                color: timerCard.isOverflow ? Theming.error : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                weight: MatusText.Weight.Medium
+                color: timerCard.isOverflow ? Theming.error : (root.isMaterial ? Theming.primaryContainerOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary))
+                opacity: root.isMaterial && !timerCard.isOverflow ? 0.6 : 1.0
             }
 
             // Quick Add Chips (+1m, +5m, Reset)
@@ -753,16 +763,16 @@ Item {
         implicitWidth: Math.round(32 * Theming.paddingMultiplier)
         radius: height / 2
         // Blur mode: translucent white frost instead of solid surface pill (matches other bgwidgets)
-        color: root.isBlur ? Theming.withAlpha("#ffffff", 0.16) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.60)
+        color: root.isBlur ? Theming.withAlpha("#ffffff", 0.16) : (root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.15) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.60))
         border.width: 1
-        border.color: root.isBlur ? "transparent" : Theming.withAlpha(Theming.surfaceOn, 0.08)
+        border.color: (root.isBlur || root.isMaterial) ? "transparent" : Theming.withAlpha(Theming.surfaceOn, 0.08)
 
         MatusText {
             anchors.centerIn: parent
             text: "+" + chip.minutes + "m"
-            color: root.isBlur ? Theming.withAlpha(Theming.surfaceOn, 0.90) : Theming.surfaceOn
+            color: root.isBlur ? Theming.withAlpha(Theming.surfaceOn, 0.90) : (root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn)
             size: Theming.fontSizeSmallest
-            weight: root.isMaterial ? MatusText.Weight.Regular : MatusText.Weight.Medium
+            weight: MatusText.Weight.DemiBold
         }
 
         MouseArea {
