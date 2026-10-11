@@ -130,7 +130,7 @@ HubPageBase {
 
                             mode: MatusSplitButton.Mode.IconOnly
                             type: MatusSplitButton.Type.Tonal
-                            menuWidth: 180
+                            menuWidth: Math.round(180 * Theming.paddingMultiplier)
                             menuOnTop: false
                             model: [
                                 {
@@ -332,7 +332,7 @@ HubPageBase {
                                     MaterialLoadingIndicator {
                                         anchors.centerIn: parent
                                         implicitSize: Math.min(thumb.width, thumb.height) - Theming.spacingMd
-                                        loading: thumbImage.status === Image.Loading
+                                        loading: thumbImage.status === Image.Loading || (wpDelegate.thumbRequested && thumbImage.status !== Image.Ready)
                                         visible: loading
                                     }
 

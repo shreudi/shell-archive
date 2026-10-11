@@ -1,6 +1,7 @@
 package matugen
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -66,11 +67,15 @@ func scaleArg(width, height, cap int) string {
 // probeMedia reads stream dimensions via ffprobe.
 func probeMedia(src string) (mediaProbe, error) {
 	var probe mediaProbe
-	out, err := exec.Command("ffprobe",
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+
+	out, err := exec.CommandContext(ctx, "ffprobe",
 		"-v", "error",
 		"-select_streams", "v:0",
 		"-show_entries", "stream=width,height,codec_name,avg_frame_rate",
 		"-of", "json",
+		"--",
 		src,
 	).Output()
 	if err != nil {
@@ -149,7 +154,10 @@ func (tp *ThumbnailPool) generateAnimated(src string) {
 		_ = os.Remove(thumbTmp)
 	}()
 
-	cmd := exec.Command("ffmpeg", frameExtractArgs(src, probe, previewFrameCap, tp.size, previewTmp, thumbTmp)...)
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+
+	cmd := exec.CommandContext(ctx, "ffmpeg", frameExtractArgs(src, probe, previewFrameCap, tp.size, previewTmp, thumbTmp)...)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		logger.Warnf("Matugen/Thumb", "ffmpeg frame extraction failed for %s: %v (%s)", src, err, string(out))
 		tp.fallbackGifStatic(src, dest, prev)

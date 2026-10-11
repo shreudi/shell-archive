@@ -435,7 +435,6 @@ Variants {
         opacity: 0
         Component.onDestruction: {
             source = "";
-            gc();
         }
         onStatusChanged: {
             if (status === Image.Ready)

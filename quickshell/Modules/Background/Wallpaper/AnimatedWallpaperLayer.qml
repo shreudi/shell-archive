@@ -70,7 +70,6 @@ Item {
 
     Component.onDestruction: {
         mediaLoader.active = false;
-        gc();
     }
 
     onLayerReadyChanged: if (root.layerReady)
@@ -88,9 +87,9 @@ Item {
     onMediaActiveChanged: {
         if (!mediaActive) {
             mediaActivateTimer.stop();
+            poster.opacity = 1;
             mediaLoader.active = false;
             root.layerReady = false;
-            gc();
         } else {
             mediaActivateTimer.restart();
         }
@@ -110,6 +109,7 @@ Item {
     Image {
         id: poster
 
+        z: 1
         anchors.fill: parent
         source: MatusWallpaperService.previewUrlFor(root.source)
         fillMode: Image.PreserveAspectCrop

@@ -340,7 +340,7 @@ Item {
                 MaterialLoadingIndicator {
                     anchors.centerIn: parent
                     implicitSize: Math.min(thumb.width, thumb.height) - Theming.spacingMd
-                    loading: thumbImage.status === Image.Loading
+                    loading: thumbImage.status === Image.Loading || (wpCard.thumbRequested && thumbImage.status !== Image.Ready)
                     visible: loading
                 }
 

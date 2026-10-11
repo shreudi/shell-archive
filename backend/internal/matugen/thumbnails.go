@@ -1,6 +1,7 @@
 package matugen
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"os/exec"
@@ -79,6 +80,9 @@ func (tp *ThumbnailPool) Ensure(srcPath string) {
 	if clean == "" {
 		return
 	}
+	if info, err := os.Stat(clean); err != nil || !info.Mode().IsRegular() {
+		return
+	}
 
 	dest := tp.ThumbPath(clean)
 	if info, err := os.Stat(dest); err == nil && info.Size() > 0 {
@@ -106,13 +110,16 @@ func (tp *ThumbnailPool) EnsureSync(srcPath string) bool {
 	if clean == "" {
 		return false
 	}
+	if info, err := os.Stat(clean); err != nil || !info.Mode().IsRegular() {
+		return false
+	}
 	if fileNonEmpty(tp.ThumbPath(clean)) {
 		return true
 	}
 
 	// A pool worker already generating the same source wins; wait for it.
 	if _, loaded := tp.inFlight.LoadOrStore(clean, struct{}{}); loaded {
-		for i := 0; i < 80; i++ {
+		for i := 0; i < 400; i++ {
 			time.Sleep(50 * time.Millisecond)
 			if _, busy := tp.inFlight.Load(clean); !busy {
 				break
@@ -180,7 +187,10 @@ func (tp *ThumbnailPool) generateStatic(src string) {
 		input = src + "[0]"
 	}
 
-	cmd := exec.Command("magick", input, "-resize", sizeSpec, "jpeg:"+tmp)
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+
+	cmd := exec.CommandContext(ctx, "magick", input, "-resize", sizeSpec, "jpeg:"+tmp)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		_ = os.Remove(tmp)
 		logger.Warnf("Matugen/Thumb", "Failed to generate thumbnail for %s: %v (%s)", src, err, string(out))
