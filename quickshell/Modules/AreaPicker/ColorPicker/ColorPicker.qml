@@ -26,6 +26,8 @@ Item {
             root.pickerOpen = false;
 
         root.pickerOpen = true;
+        // Hold the frames pick_color uses this frame
+        MatusDaemonService.send("snip_arm", {});
         MatusLogger.log("Pick", "Opening color picker");
     }
 
@@ -45,15 +47,18 @@ Item {
     }
 
     function confirmPick(screenItem, monitorName, pixelX, pixelY) {
-        root.closeInstant();
         MatusLogger.log("Pick", "Sampling color on " + monitorName + " at (" + pixelX + ", " + pixelY + ")");
         MatusSoundService.play("color-picker");
+        // Sent before closeInstant: a frozen sample reads the held frame and
+        // matches the loupe pixel exactly.
         MatusDaemonService.send("pick_color", {
             "monitor": monitorName,
             "x": pixelX,
             "y": pixelY,
-            "copy": true
+            "copy": true,
+            "frozen": true
         });
+        root.closeInstant();
     }
 
     // --- Listeners & Timers ---
@@ -65,6 +70,7 @@ Item {
             root.closing = false;
             root.pickerOpen = false;
             root.initialized = false;
+            MatusDaemonService.send("snip_disarm", {});
         }
     }
 
@@ -73,7 +79,7 @@ Item {
             root.open();
         }
 
-        // Tool switch / other overlay triggers: close instantly
+        // Tool switch / other overlay triggers: close instantly.
         function onSnipRequested() {
             if (root.pickerOpen)
                 root.closeInstant();
@@ -82,6 +88,7 @@ Item {
         function onRecordRequested() {
             if (root.pickerOpen)
                 root.closeInstant();
+            MatusDaemonService.send("snip_disarm", {});
         }
 
         target: MatusOverlays
@@ -95,6 +102,8 @@ Item {
             const hex = data.hex || "";
             MatusLogger.log("Pick", "Color picked: " + hex);
             MatusOverlays.showTextOsd("palette", "Copied " + hex);
+            // Sample consumed its hold release the other monitors' frames after
+            MatusDaemonService.send("snip_disarm", {});
         }
 
         target: MatusDaemonService
@@ -104,17 +113,20 @@ Item {
         function onSleepRequested() {
             root.closeInstant();
             root.initialized = false;
+            MatusDaemonService.send("snip_disarm", {});
         }
 
         function onLockRequested() {
             root.closeInstant();
             root.initialized = false;
+            MatusDaemonService.send("snip_disarm", {});
         }
 
         function onScreenIsOffChanged() {
             if (MatusIdleService.screenIsOff) {
                 root.closeInstant();
                 root.initialized = false;
+                MatusDaemonService.send("snip_disarm", {});
             }
         }
 

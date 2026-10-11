@@ -307,8 +307,18 @@ When active, the daemon continuously broadcasts raw bar magnitude slices:
 
 ### 3.4 Screenshot, Snipping & Loupe (`screenshot`)
 
+#### `snip_arm`
+Captures every output once and holds the frames in memory while the area picker overlays are open. Confirm actions with `"frozen": true` crop/sample from the held frame — the exact freeze the overlays displayed — instead of a post-teardown re-capture that would race the overlay teardown into the shot. Holds are consumed on use, released by `snip_disarm`, and expire after 30s (TTL backstop). Overwriting via a second `snip_arm` (tool switch snip↔color) releases the previous holds.
+- **Request:** `{ "action": "snip_arm" }`
+- **Response:** none (fire-and-forget; QML gates on its own `ScreencopyView.hasContent`)
+
+#### `snip_disarm`
+Releases all held freeze frames. Sent on cancel fade, tool switches away from both pickers (record), idle/sleep/lock/screen-off, and after `snip_done`/`color_picked` (the confirmed monitor's hold was consumed; this frees the other monitors').
+- **Request:** `{ "action": "snip_disarm" }`
+- **Response:** none
+
 #### `snip_region`
-Captures a sub-rectangle region from the Wayland compositor via `zwlr_screencopy_manager_v1`, crops in memory, and writes to PNG/clipboard.
+Crops a sub-rectangle from the Wayland compositor via `zwlr_screencopy_manager_v1`, crops in memory, and writes to PNG/clipboard. With `"frozen": true`, crops from the frame held by `snip_arm` (falls back to a fresh capture when no hold exists).
 - **Request:**
   ```json
   {
@@ -320,7 +330,8 @@ Captures a sub-rectangle region from the Wayland compositor via `zwlr_screencopy
     "height": 600,
     "copy": true,
     "save": true,
-    "path": ""
+    "path": "",
+    "frozen": true
   }
   ```
 - **Response Broadcast (`"snip_done"`):**
@@ -338,7 +349,7 @@ Captures a sub-rectangle region from the Wayland compositor via `zwlr_screencopy
   ```
 
 #### `snip_fullscreen`
-Captures an entire output display.
+Captures an entire output display. Never frozen — the `FullscreenNow` shortcut means capture *now* (fresh capture by design); the picker's fullscreen-mode confirm goes through `snip_region` with `"frozen": true` instead.
 - **Request:**
   ```json
   {
@@ -351,7 +362,7 @@ Captures an entire output display.
   ```
 
 #### `pick_color`
-Samples the exact RGB pixel at `(x, y)` on the specified Wayland monitor output.
+Samples the exact RGB pixel at `(x, y)` on the specified Wayland monitor output. With `"frozen": true`, samples from the frame held by `snip_arm` so the copied color matches the loupe pixel exactly.
 - **Request:**
   ```json
   {
@@ -359,7 +370,8 @@ Samples the exact RGB pixel at `(x, y)` on the specified Wayland monitor output.
     "monitor": "DP-1",
     "x": 540,
     "y": 920,
-    "copy": true
+    "copy": true,
+    "frozen": true
   }
   ```
 - **Response Broadcast (`"color_picked"`):**

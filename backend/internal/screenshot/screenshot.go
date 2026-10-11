@@ -38,11 +38,24 @@ const (
 	formatXRGB8888 uint32 = 1
 	formatABGR8888 uint32 = 0x34324241
 	formatXBGR8888 uint32 = 0x34324258
+
+	// holdTTL bounds how long a snip_arm freeze frame may be consumed after
+	// arming; backstop against a missed snip_disarm leaking whole-frame buffers.
+	holdTTL = 30 * time.Second
 )
 
 type outputTarget struct {
 	wlOutput *client.Output
 	name     string
+}
+
+// heldFrame is a frozen output capture stored by snip_arm while the area
+// picker overlays are open.
+type heldFrame struct {
+	buf       *ShmBuffer
+	format    uint32
+	yInverted bool
+	armedAt   time.Time
 }
 
 // Service handles native Wayland screencopy, in-memory cropping, PNG encoding, and clipboard delivery.
@@ -55,6 +68,7 @@ type Service struct {
 	shm        *client.Shm
 	screencopy *wlr_screencopy.ZwlrScreencopyManagerV1
 	outputs    map[uint32]*outputTarget
+	holds      map[string]*heldFrame
 	quit       chan struct{}
 }
 
@@ -63,6 +77,7 @@ func New(srv *server.Server) *Service {
 	s := &Service{
 		srv:     srv,
 		outputs: make(map[uint32]*outputTarget),
+		holds:   make(map[string]*heldFrame),
 		quit:    make(chan struct{}),
 	}
 	s.registerHandlers()
@@ -85,6 +100,7 @@ func New(srv *server.Server) *Service {
 func (s *Service) Close() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.releaseHolds()
 	select {
 	case <-s.quit:
 	default:
@@ -126,6 +142,30 @@ func (s *Service) registerHandlers() {
 				return
 			}
 			s.srv.Broadcast("snip_done", data)
+		})
+		return nil
+	})
+
+	s.srv.RegisterHandler("snip_arm", func(client net.Conn, raw []byte) error {
+		var req SnipArmRequest
+		if err := json.Unmarshal(raw, &req); err != nil {
+			return err
+		}
+		s.srv.Go(func() {
+			if err := s.SnipArm(); err != nil {
+				logger.Errorf("Screenshot", "snip_arm failed: %v", err)
+			}
+		})
+		return nil
+	})
+
+	s.srv.RegisterHandler("snip_disarm", func(client net.Conn, raw []byte) error {
+		var req SnipDisarmRequest
+		if err := json.Unmarshal(raw, &req); err != nil {
+			return err
+		}
+		s.srv.Go(func() {
+			s.SnipDisarm()
 		})
 		return nil
 	})
@@ -386,13 +426,100 @@ func (s *Service) captureOutput(monitorName string) (*ShmBuffer, uint32, bool, e
 	return shmBuf, format, yInverted, nil
 }
 
+// storeHold keeps a freshly captured freeze frame for monitor, releasing any
+// previous hold. Callers must hold s.mu.
+func (s *Service) storeHold(monitor string, h *heldFrame) {
+	if old, ok := s.holds[monitor]; ok {
+		_ = old.buf.Close()
+	}
+	s.holds[monitor] = h
+}
+
+// takeHold consumes the held frame for monitor, returning nil when absent or
+// stale. Callers must hold s.mu.
+func (s *Service) takeHold(monitor string) *heldFrame {
+	h, ok := s.holds[monitor]
+	if !ok {
+		return nil
+	}
+	delete(s.holds, monitor)
+	if time.Since(h.armedAt) > holdTTL {
+		_ = h.buf.Close()
+		return nil
+	}
+	return h
+}
+
+// releaseHolds closes and clears every held freeze frame. Callers must hold s.mu.
+func (s *Service) releaseHolds() {
+	for name, h := range s.holds {
+		_ = h.buf.Close()
+		delete(s.holds, name)
+	}
+}
+
+// SnipArm captures every output once and holds the frames in memory so
+// confirm-time operations (frozen: true) crop from the exact freeze the
+// picker overlays displayed instead of a post-teardown re-capture.
+func (s *Service) SnipArm() error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if err := s.ensureConnected(); err != nil {
+		return fmt.Errorf("screencopy connect: %w", err)
+	}
+
+	start := time.Now()
+	held := 0
+	for _, out := range s.outputs {
+		if out.name == "" || out.wlOutput == nil {
+			continue
+		}
+		buf, format, yInverted, err := s.captureOutput(out.name)
+		if err != nil {
+			logger.Warnf("Screenshot", "snip_arm capture %s failed: %v", out.name, err)
+			continue
+		}
+		s.storeHold(out.name, &heldFrame{buf: buf, format: format, yInverted: yInverted, armedAt: time.Now()})
+		held++
+	}
+
+	if held == 0 {
+		return fmt.Errorf("snip_arm captured no outputs")
+	}
+	logger.Debugf("Screenshot", "snip_arm holds %d frame(s) (took %v)", held, time.Since(start))
+	return nil
+}
+
+// SnipDisarm releases all held freeze frames.
+func (s *Service) SnipDisarm() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.releaseHolds()
+}
+
+// frameFor returns the pixels to crop or sample from: the held freeze frame
+// when frozen is requested and available, otherwise a fresh capture. The
+// returned buffer is owned by the caller (Close it when done). Callers must
+// hold s.mu.
+func (s *Service) frameFor(monitor string, frozen bool) (*ShmBuffer, uint32, bool, error) {
+	if frozen {
+		if h := s.takeHold(monitor); h != nil {
+			logger.Debugf("Screenshot", "using held freeze frame for %s", monitor)
+			return h.buf, h.format, h.yInverted, nil
+		}
+		logger.Debugf("Screenshot", "no freeze frame held for %s, capturing fresh", monitor)
+	}
+	return s.captureOutput(monitor)
+}
+
 // SnipRegion captures an output, crops the specified rectangle in memory, writes PNG, and copies to clipboard.
 func (s *Service) SnipRegion(req SnipRegionRequest) (*SnipDoneData, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
 	start := time.Now()
-	shmBuf, format, yInverted, err := s.captureOutput(req.Monitor)
+	shmBuf, format, yInverted, err := s.frameFor(req.Monitor, req.Frozen)
 	if err != nil {
 		return nil, fmt.Errorf("screencopy capture: %w", err)
 	}
@@ -433,7 +560,7 @@ func (s *Service) SnipFullscreen(req SnipFullscreenRequest) (*SnipDoneData, erro
 	defer s.mu.Unlock()
 
 	start := time.Now()
-	shmBuf, format, yInverted, err := s.captureOutput(req.Monitor)
+	shmBuf, format, yInverted, err := s.frameFor(req.Monitor, req.Frozen)
 	if err != nil {
 		return nil, fmt.Errorf("screencopy capture: %w", err)
 	}
@@ -474,7 +601,7 @@ func (s *Service) PickColor(req PickColorRequest) (*ColorPickedData, error) {
 	defer s.mu.Unlock()
 
 	start := time.Now()
-	shmBuf, format, yInverted, err := s.captureOutput(req.Monitor)
+	shmBuf, format, yInverted, err := s.frameFor(req.Monitor, req.Frozen)
 	if err != nil {
 		return nil, fmt.Errorf("screencopy capture: %w", err)
 	}
