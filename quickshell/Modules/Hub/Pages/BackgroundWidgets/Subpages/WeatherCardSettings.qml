@@ -28,7 +28,7 @@ HubPageBase {
 
     readonly property bool cardMaterialMode: MatusConfig.backgroundWidgets.weather.card.enabled && MatusConfig.backgroundWidgets.weather.card.style === "material"
 
-    readonly property bool showExpandedToggle: MatusConfig.backgroundWidgets.weather.card.enabled && MatusConfig.backgroundWidgets.weather.card.sizeMode === "1x3"
+    readonly property bool showExpandedToggle: MatusConfig.backgroundWidgets.weather.card.enabled && (MatusConfig.backgroundWidgets.weather.card.sizeMode === "1x3" || MatusConfig.backgroundWidgets.weather.card.sizeMode === "2x3")
 
     // --- Index helpers ---
     function cardBackdropIndex() {
@@ -120,11 +120,13 @@ HubPageBase {
         iconName: "open_in_full"
         title: "Expanded metric grid"
         subtitle: "Grow the card into a 2x3 six-tile grid"
-        active: MatusConfig.backgroundWidgets.weather.card.expanded
-        checked: MatusConfig.backgroundWidgets.weather.card.expanded
+        active: MatusConfig.backgroundWidgets.weather.card.sizeMode === "2x3" || MatusConfig.backgroundWidgets.weather.card.expanded
+        checked: MatusConfig.backgroundWidgets.weather.card.sizeMode === "2x3" || MatusConfig.backgroundWidgets.weather.card.expanded
         onToggled: {
-            MatusConfig.backgroundWidgets.weather.card.expanded = !MatusConfig.backgroundWidgets.weather.card.expanded;
-            MatusLogger.log("Set", "Weather card expanded: " + MatusConfig.backgroundWidgets.weather.card.expanded);
+            const willExpand = !(MatusConfig.backgroundWidgets.weather.card.sizeMode === "2x3" || MatusConfig.backgroundWidgets.weather.card.expanded);
+            MatusConfig.backgroundWidgets.weather.card.sizeMode = willExpand ? "2x3" : "1x3";
+            MatusConfig.backgroundWidgets.weather.card.expanded = willExpand;
+            MatusLogger.log("Set", "Weather card expanded: " + willExpand);
         }
     }
 }

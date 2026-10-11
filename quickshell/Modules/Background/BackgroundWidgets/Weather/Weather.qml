@@ -58,9 +58,9 @@ Item {
     readonly property real snapWidth1: root.singleWidth
     readonly property real snapWidth2: root.singleWidth * 2 + root.cardSpacing
     readonly property real snapWidth3: root.singleWidth * 3 + root.cardSpacing * 2
-    readonly property bool isExpanded: root.cfg.sizeMode === "1x3" && root.cfg.expanded
+    readonly property bool isExpanded: root.cfg.sizeMode === "2x3" || (root.cfg.sizeMode === "1x3" && root.cfg.expanded)
 
-    implicitWidth: root.cfg.sizeMode === "1x1" ? root.snapWidth1 : root.cfg.sizeMode === "1x2" ? root.snapWidth2 : root.snapWidth3
+    implicitWidth: root.cfg.sizeMode === "1x1" ? root.snapWidth1 : (root.cfg.sizeMode === "1x2" ? root.snapWidth2 : root.snapWidth3)
     implicitHeight: root.isExpanded ? root.doubleHeight : root.cardHeight
     // Self-size the root — the wrapper reads implicit* only (AtAGlance pattern)
     width: implicitWidth
@@ -676,7 +676,7 @@ Item {
 
             WideContent {
                 anchors.fill: parent
-                visible: root.cfg.sizeMode === "1x3" && !root.isExpanded
+                visible: !root.isExpanded && root.cfg.sizeMode !== "1x1" && root.cfg.sizeMode !== "1x2"
             }
 
             GridContent {

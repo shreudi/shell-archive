@@ -236,9 +236,12 @@ Variants {
                     }
 
                     onWidthResized: newWidth => {
-                        var stop1 = 204 * Theming.paddingMultiplier;
-                        var stop2 = 348 * Theming.paddingMultiplier;
-                        MatusConfig.backgroundWidgets.weather.card.sizeMode = newWidth < stop1 ? "1x1" : (newWidth < stop2 ? "1x2" : "1x3");
+                        var mid1 = (132 + 276) * Theming.paddingMultiplier / 2;
+                        var mid2 = (276 + 420) * Theming.paddingMultiplier / 2;
+                        var midHigh = (mid2 + 420 * Theming.paddingMultiplier) / 2;
+                        var mode = newWidth < mid1 ? "1x1" : (newWidth < mid2 ? "1x2" : (newWidth < midHigh ? "1x3" : "2x3"));
+                        MatusConfig.backgroundWidgets.weather.card.sizeMode = mode;
+                        MatusConfig.backgroundWidgets.weather.card.expanded = (mode === "2x3");
                     }
 
                     WeatherWidgets.Weather {}
