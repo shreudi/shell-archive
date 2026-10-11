@@ -51,6 +51,8 @@ Item {
             root.snipOpen = false;
         }
         root.snipOpen = true;
+        // Hold the exact frame the overlays freeze
+        MatusDaemonService.send("snip_arm", {});
         if (mode === ScreenSnip.Mode.Window)
             Hyprland.refreshToplevels();
         MatusLogger.log("Snip", "Opening snipper (mode " + mode + ")");
@@ -77,17 +79,20 @@ Item {
     // the thumbnail opens when snip_done arrives from daemon.
     function confirmSnip(screenItem, monitorName, cropX, cropY, cropWidth, cropHeight) {
         root.lastSnipScreen = screenItem;
-        root.closeInstant();
         MatusLogger.log("Snip", "Capturing " + monitorName + " " + cropWidth + "x" + cropHeight + "+" + cropX + "+" + cropY);
         MatusSoundService.play("screen-capture");
+        // Sent before closeInstant: a frozen crop reads the held frame and can
+        // never race the overlay teardown into the shot.
         MatusDaemonService.send("snip_region", {
             "monitor": monitorName,
             "x": cropX,
             "y": cropY,
             "width": cropWidth,
             "height": cropHeight,
-            "copy": true
+            "copy": true,
+            "frozen": true
         });
+        root.closeInstant();
     }
 
     function dismissPreview() {
@@ -96,8 +101,10 @@ Item {
 
     // Direct fullscreen capture without opening picker overlays.
     function snipFullscreenDirect() {
-        if (root.snipOpen)
+        if (root.snipOpen) {
             root.closeInstant();
+            MatusDaemonService.send("snip_disarm", {});
+        }
 
         let targetScreen = null;
         let monName = "";
@@ -165,6 +172,7 @@ Item {
             root.closing = false;
             root.snipOpen = false;
             root.initialized = false;
+            MatusDaemonService.send("snip_disarm", {});
         }
     }
 
@@ -190,11 +198,15 @@ Item {
             if (!root.snipOpen)
                 return;
             root.closeInstant();
+            MatusDaemonService.send("snip_disarm", {});
         }
 
         function onPickColor() {
             if (!root.snipOpen)
                 return;
+            // No disarm here: ColorPicker.open() re-arms immediately and the
+            // store-overwrite releases our holds. A disarm could land after
+            // that arm (handler order is undefined) and wipe the new frames.
             root.closeInstant();
         }
 
@@ -210,6 +222,10 @@ Item {
             root.snipWidth = data.width || 0;
             root.snipHeight = data.height || 0;
             root.previewOpen = true;
+            // Capture consumed its hold; release the other monitors' frames —
+            // unless a fast re-trigger already re-armed a newer session.
+            if (!root.snipOpen)
+                MatusDaemonService.send("snip_disarm", {});
         }
 
         target: MatusDaemonService
@@ -243,12 +259,14 @@ Item {
             root.closeInstant();
             root.previewOpen = false;
             root.initialized = false;
+            MatusDaemonService.send("snip_disarm", {});
         }
 
         function onLockRequested() {
             root.closeInstant();
             root.previewOpen = false;
             root.initialized = false;
+            MatusDaemonService.send("snip_disarm", {});
         }
 
         function onScreenIsOffChanged() {
@@ -256,6 +274,7 @@ Item {
                 root.closeInstant();
                 root.previewOpen = false;
                 root.initialized = false;
+                MatusDaemonService.send("snip_disarm", {});
             }
         }
 

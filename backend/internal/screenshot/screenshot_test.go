@@ -2,11 +2,13 @@ package screenshot
 
 import (
 	"bytes"
+	"fmt"
 	"image"
 	"image/png"
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 )
 
 func TestCreateShmBuffer(t *testing.T) {
@@ -156,4 +158,125 @@ func TestSamplePixel(t *testing.T) {
 	if _, _, _, err := samplePixel(zeroBuf, formatARGB8888, false, 0, 0); err == nil {
 		t.Errorf("Expected error for zero buffer dimensions, got nil")
 	}
+}
+
+func TestHoldConsume(t *testing.T) {
+	s := &Service{holds: make(map[string]*heldFrame)}
+
+	buf, err := CreateShmBuffer(8, 8, 32)
+	if err != nil {
+		t.Fatalf("CreateShmBuffer failed: %v", err)
+	}
+	defer func() { _ = buf.Close() }()
+
+	s.storeHold("DP-1", &heldFrame{buf: buf, format: formatARGB8888, armedAt: time.Now()})
+
+	h := s.takeHold("DP-1")
+	if h == nil {
+		t.Fatal("takeHold returned nil for a live hold")
+	}
+	if h.buf != buf {
+		t.Error("takeHold returned wrong buffer")
+	}
+	if _, ok := s.holds["DP-1"]; ok {
+		t.Error("hold not removed after consume")
+	}
+	if s.takeHold("DP-1") != nil {
+		t.Error("second takeHold should return nil (consumed)")
+	}
+	if s.takeHold("unknown") != nil {
+		t.Error("takeHold for unknown monitor should return nil")
+	}
+}
+
+func TestHoldTTL(t *testing.T) {
+	s := &Service{holds: make(map[string]*heldFrame)}
+
+	buf, err := CreateShmBuffer(8, 8, 32)
+	if err != nil {
+		t.Fatalf("CreateShmBuffer failed: %v", err)
+	}
+	defer func() { _ = buf.Close() }()
+
+	s.storeHold("DP-1", &heldFrame{buf: buf, format: formatARGB8888, armedAt: time.Now().Add(-2 * holdTTL)})
+
+	if s.takeHold("DP-1") != nil {
+		t.Error("stale hold should not be returned")
+	}
+	if len(s.holds) != 0 {
+		t.Errorf("stale hold should be deleted, %d remain", len(s.holds))
+	}
+}
+
+func TestPurgeExpiredHolds(t *testing.T) {
+	s := &Service{holds: make(map[string]*heldFrame)}
+
+	stale, err := CreateShmBuffer(8, 8, 32)
+	if err != nil {
+		t.Fatalf("CreateShmBuffer failed: %v", err)
+	}
+	fresh, err := CreateShmBuffer(8, 8, 32)
+	if err != nil {
+		t.Fatalf("CreateShmBuffer failed: %v", err)
+	}
+	defer func() { _ = fresh.Close() }()
+
+	s.holds["DP-1"] = &heldFrame{buf: stale, format: formatARGB8888, armedAt: time.Now().Add(-2 * holdTTL)}
+	s.holds["DP-2"] = &heldFrame{buf: fresh, format: formatARGB8888, armedAt: time.Now()}
+
+	s.purgeExpiredHolds()
+
+	if _, ok := s.holds["DP-1"]; ok {
+		t.Error("stale hold should be purged")
+	}
+	if _, ok := s.holds["DP-2"]; !ok {
+		t.Error("fresh hold should survive the purge")
+	}
+}
+
+func TestSnipDisarmReleasesAll(t *testing.T) {
+	s := &Service{holds: make(map[string]*heldFrame)}
+
+	bufs := make([]*ShmBuffer, 2)
+	for i := range bufs {
+		buf, err := CreateShmBuffer(8, 8, 32)
+		if err != nil {
+			t.Fatalf("CreateShmBuffer failed: %v", err)
+		}
+		bufs[i] = buf
+		s.storeHold(fmt.Sprintf("DP-%d", i+1), &heldFrame{buf: buf, format: formatARGB8888, armedAt: time.Now()})
+	}
+	defer func() {
+		for _, b := range bufs {
+			_ = b.Close()
+		}
+	}()
+
+	s.SnipDisarm()
+	if len(s.holds) != 0 {
+		t.Errorf("SnipDisarm left %d hold(s)", len(s.holds))
+	}
+}
+
+func TestStoreHoldReplacesPrevious(t *testing.T) {
+	s := &Service{holds: make(map[string]*heldFrame)}
+
+	first, err := CreateShmBuffer(8, 8, 32)
+	if err != nil {
+		t.Fatalf("CreateShmBuffer failed: %v", err)
+	}
+	second, err := CreateShmBuffer(16, 16, 64)
+	if err != nil {
+		t.Fatalf("CreateShmBuffer failed: %v", err)
+	}
+	defer func() { _ = second.Close() }()
+
+	s.storeHold("DP-1", &heldFrame{buf: first, format: formatARGB8888, armedAt: time.Now()})
+	s.storeHold("DP-1", &heldFrame{buf: second, format: formatARGB8888, armedAt: time.Now()})
+
+	h := s.takeHold("DP-1")
+	if h == nil || h.buf != second {
+		t.Error("storeHold should replace the previous hold")
+	}
+	_ = first.Close()
 }

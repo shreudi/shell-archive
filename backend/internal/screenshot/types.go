@@ -1,6 +1,8 @@
 package screenshot
 
 // SnipRegionRequest represents a region screenshot request from Quickshell.
+// Frozen crops read the frame held by snip_arm (the picker's freeze frame)
+// instead of re-capturing after the overlays have already torn down.
 type SnipRegionRequest struct {
 	Monitor string `json:"monitor"`
 	X       int    `json:"x"`
@@ -10,6 +12,7 @@ type SnipRegionRequest struct {
 	Copy    bool   `json:"copy"`
 	Save    bool   `json:"save"`
 	Path    string `json:"path"`
+	Frozen  bool   `json:"frozen"`
 }
 
 // SnipFullscreenRequest represents a fullscreen screenshot request from Quickshell.
@@ -18,6 +21,7 @@ type SnipFullscreenRequest struct {
 	Copy    bool   `json:"copy"`
 	Save    bool   `json:"save"`
 	Path    string `json:"path"`
+	Frozen  bool   `json:"frozen"`
 }
 
 // SnipDoneData represents the response payload emitted when a snip succeeds.
@@ -35,7 +39,15 @@ type PickColorRequest struct {
 	X       int    `json:"x"`
 	Y       int    `json:"y"`
 	Copy    bool   `json:"copy"`
+	Frozen  bool   `json:"frozen"`
 }
+
+// SnipArmRequest asks the daemon to capture and hold every output's frame
+// while the area picker overlays are open (no parameters).
+type SnipArmRequest struct{}
+
+// SnipDisarmRequest releases all held freeze frames (no parameters).
+type SnipDisarmRequest struct{}
 
 // ColorPickedData represents the response payload emitted when a color is sampled.
 type ColorPickedData struct {
