@@ -193,7 +193,7 @@ Transcodes a cached H264 playback proxy for an oversized video wallpaper so the 
 - `<hash>_play<cap>p<fps>.mp4` — e.g. `abc123_play1920p60.mp4` under `~/.cache/matushell/wallanim/`; per-caps filenames so quality-mode switches never need invalidation
 - Sources at or under the cap need no proxy, except AV1/VP9 (no hardware decode on older GPUs — those always proxy to H264); GIFs are excluded (AnimatedImage path)
 - **Request:** `{"action": "ensure_playable", "path": "/path/to/wall.mp4", "cap": 1920, "fps": 60}`
-- **Response Broadcast (`"playable_ready"`):** fired only when a proxy actually lands (failures keep playing the original):
+- **Response Broadcast (`"playable_ready"`):** emitted when a proxy lands, or with `playable: ""` when the original video satisfies requirements without transcoding:
   ```json
   {"type": "playable_ready", "data": {"path": "/path/to/wall.mp4", "playable": "/home/user/.cache/matushell/wallanim/abc123_play1920p60.mp4", "cap": 1920, "fps": 60}}
   ```
