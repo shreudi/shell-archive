@@ -244,7 +244,7 @@ Variants {
                         MatusConfig.backgroundWidgets.weather.card.expanded = (mode === "2x3");
                     }
 
-                    WeatherWidgets.Weather {}
+                    WeatherWidgets.WeatherCard {}
                 }
             }
 
