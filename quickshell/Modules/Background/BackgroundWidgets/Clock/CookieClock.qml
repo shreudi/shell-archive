@@ -620,26 +620,26 @@ Item {
         property int minute: 0
         property color color: Theming.primaryContainerOn
 
-        spacing: -8
+        spacing: -15
 
-        // matus-text-keep: Titan One clock numeral (font.bold on display font).
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: ("0" + (colRoot.hour === 0 ? 12 : colRoot.hour)).slice(-2)
             color: colRoot.color
             font.family: Theming.fontFamilyDisplay
-            font.pixelSize: Math.round(36 * Theming.fontMultiplier)
-            font.bold: true
+            font.pixelSize: Math.round(70 * Theming.fontMultiplier)
+            font.weight: Font.Medium
+            font.letterSpacing: 4
         }
 
-        // matus-text-keep: Titan One clock numeral (font.bold on display font).
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: ("0" + colRoot.minute).slice(-2)
             color: colRoot.color
             font.family: Theming.fontFamilyDisplay
-            font.pixelSize: Math.round(36 * Theming.fontMultiplier)
-            font.bold: true
+            font.pixelSize: Math.round(70 * Theming.fontMultiplier)
+            font.weight: Font.Medium
+            font.letterSpacing: 4
         }
     }
 
