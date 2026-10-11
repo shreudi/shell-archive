@@ -26,7 +26,7 @@ Item {
             root.pickerOpen = false;
 
         root.pickerOpen = true;
-        // Hold the frames pick_color uses this frame
+        // Hold the frames pick_color samples from during this session.
         MatusDaemonService.send("snip_arm", {});
         MatusLogger.log("Pick", "Opening color picker");
     }
@@ -102,8 +102,10 @@ Item {
             const hex = data.hex || "";
             MatusLogger.log("Pick", "Color picked: " + hex);
             MatusOverlays.showTextOsd("palette", "Copied " + hex);
-            // Sample consumed its hold release the other monitors' frames after
-            MatusDaemonService.send("snip_disarm", {});
+            // Sample consumed its hold; release the other monitors' frames —
+            // unless a fast re-pick already re-armed a newer session.
+            if (!root.pickerOpen)
+                MatusDaemonService.send("snip_disarm", {});
         }
 
         target: MatusDaemonService

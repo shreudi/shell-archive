@@ -40,7 +40,8 @@ const (
 	formatXBGR8888 uint32 = 0x34324258
 
 	// holdTTL bounds how long a snip_arm freeze frame may be consumed after
-	// arming; backstop against a missed snip_disarm leaking whole-frame buffers.
+	// arming.
+	// snip_arm is the backstop that reclaims buffers after a missed snip_disarm.
 	holdTTL = 30 * time.Second
 )
 
@@ -458,9 +459,21 @@ func (s *Service) releaseHolds() {
 	}
 }
 
+// purgeExpiredHolds closes and drops holds past their TTL, reclaiming full-frame
+// buffers left behind by a missed snip_disarm. Callers must hold s.mu.
+func (s *Service) purgeExpiredHolds() {
+	for name, h := range s.holds {
+		if time.Since(h.armedAt) > holdTTL {
+			_ = h.buf.Close()
+			delete(s.holds, name)
+		}
+	}
+}
+
 // SnipArm captures every output once and holds the frames in memory so
-// confirm-time operations (frozen: true) crop from the exact freeze the
-// picker overlays displayed instead of a post-teardown re-capture.
+// confirm-time operations (frozen: true) crop from a frame grabbed at arm
+// time, near-simultaneous with, but not literally the same capture as, the
+// overlays' own ScreencopyView backdrops
 func (s *Service) SnipArm() error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -468,6 +481,9 @@ func (s *Service) SnipArm() error {
 	if err := s.ensureConnected(); err != nil {
 		return fmt.Errorf("screencopy connect: %w", err)
 	}
+
+	// Backstop for a missed snip_disarm: reclaim stale full-frame buffers.
+	s.purgeExpiredHolds()
 
 	start := time.Now()
 	held := 0
@@ -478,7 +494,7 @@ func (s *Service) SnipArm() error {
 		buf, format, yInverted, err := s.captureOutput(out.name)
 		if err != nil {
 			logger.Warnf("Screenshot", "snip_arm capture %s failed: %v", out.name, err)
-			continue
+			break
 		}
 		s.storeHold(out.name, &heldFrame{buf: buf, format: format, yInverted: yInverted, armedAt: time.Now()})
 		held++
@@ -508,7 +524,7 @@ func (s *Service) frameFor(monitor string, frozen bool) (*ShmBuffer, uint32, boo
 			logger.Debugf("Screenshot", "using held freeze frame for %s", monitor)
 			return h.buf, h.format, h.yInverted, nil
 		}
-		logger.Debugf("Screenshot", "no freeze frame held for %s, capturing fresh", monitor)
+		logger.Warnf("Screenshot", "no freeze frame held for %s, capturing fresh", monitor)
 	}
 	return s.captureOutput(monitor)
 }

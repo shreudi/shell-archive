@@ -222,8 +222,10 @@ Item {
             root.snipWidth = data.width || 0;
             root.snipHeight = data.height || 0;
             root.previewOpen = true;
-            // Capture consumed its hold; release the other monitors' frames.
-            MatusDaemonService.send("snip_disarm", {});
+            // Capture consumed its hold; release the other monitors' frames —
+            // unless a fast re-trigger already re-armed a newer session.
+            if (!root.snipOpen)
+                MatusDaemonService.send("snip_disarm", {});
         }
 
         target: MatusDaemonService

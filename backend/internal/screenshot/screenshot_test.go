@@ -208,6 +208,32 @@ func TestHoldTTL(t *testing.T) {
 	}
 }
 
+func TestPurgeExpiredHolds(t *testing.T) {
+	s := &Service{holds: make(map[string]*heldFrame)}
+
+	stale, err := CreateShmBuffer(8, 8, 32)
+	if err != nil {
+		t.Fatalf("CreateShmBuffer failed: %v", err)
+	}
+	fresh, err := CreateShmBuffer(8, 8, 32)
+	if err != nil {
+		t.Fatalf("CreateShmBuffer failed: %v", err)
+	}
+	defer func() { _ = fresh.Close() }()
+
+	s.holds["DP-1"] = &heldFrame{buf: stale, format: formatARGB8888, armedAt: time.Now().Add(-2 * holdTTL)}
+	s.holds["DP-2"] = &heldFrame{buf: fresh, format: formatARGB8888, armedAt: time.Now()}
+
+	s.purgeExpiredHolds()
+
+	if _, ok := s.holds["DP-1"]; ok {
+		t.Error("stale hold should be purged")
+	}
+	if _, ok := s.holds["DP-2"]; !ok {
+		t.Error("fresh hold should survive the purge")
+	}
+}
+
 func TestSnipDisarmReleasesAll(t *testing.T) {
 	s := &Service{holds: make(map[string]*heldFrame)}
 

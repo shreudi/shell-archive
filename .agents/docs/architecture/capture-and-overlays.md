@@ -37,7 +37,7 @@ The AreaPicker module provides three specialized screen capture modes sharing a 
 - **Pipeline:**
   1. Triggered via global shortcut (`Super+Shift+S`) or UI button.
   2. `snip_arm`: the Go daemon captures every output **once** and holds the frames in memory — these are the canonical freeze frames.
-  3. Displays `AreaPickerOverlay` across all active screens (`matushell:snip`); each overlay's backdrop is a single-shot `ScreencopyView { live: false }` of the same freeze moment.
+  3. Displays `AreaPickerOverlay` across all active screens (`matushell:snip`); each overlay's backdrop is its own single-shot `ScreencopyView { live: false }` — a separate grab taken when the overlay maps, not literally the daemon's held frame.
   4. Supports three modes: **Region selection** (rubber-band drag), **Window selection** (auto-snapping to Hyprland window rects), and **Fullscreen capture**.
   5. On release, the confirm sends `snip_region` with `"frozen": true` **before** tearing the overlays down: the daemon crops the held frame in memory (never a re-capture, which would race the overlay teardown into the shot and drift from the selected freeze), encodes PNG, writes to clipboard, and triggers `SnipThumbnail.qml` (`matushell:snippreview`). `snip_done` then disarms the remaining holds.
   6. The preview toast displays the snippet with quick action buttons: Save to disk, Open in image editor, Pin to screen, Copy again.
@@ -54,7 +54,7 @@ The AreaPicker module provides three specialized screen capture modes sharing a 
 ### 2.3 Loupe Color Picker (`ColorPicker.qml` & `ColorPickerOverlay.qml`)
 - **Pipeline:**
   1. Triggered via `Super+Shift+C` (`matushell:colorpicker`).
-  2. `snip_arm` holds every output's frame; the loupe overlays magnify a single-shot `ScreencopyView { live: false }` of that freeze.
+  2. `snip_arm` holds every output's frame; the loupe overlays magnify their own single-shot `ScreencopyView { live: false }` grabbed at overlay-map time (not the daemon's held frame).
   3. Renders a magnified GPU fragment shader loupe (`quickshell/Shaders/frag/loupe.frag`) centered under the mouse cursor.
   4. Computes live RGB, HEX, and HSL color values under the crosshairs.
   5. Clicking samples the pixel via `pick_color` with `"frozen": true` (sent before teardown) so the copied color comes from the exact loupe pixel, copies HEX to clipboard, plays an audio confirmation tone, and `color_picked` disarms the remaining holds.
