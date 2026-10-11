@@ -120,6 +120,13 @@ Item {
         path: root.configPath
         watchChanges: true
         blockLoading: true
+
+        Component.onDestruction: {
+            if (writeDebounceTimer.running) {
+                configFile.writeAdapter();
+            }
+        }
+
         onFileChanged: {
             if (!blockReloadTimer.running) {
                 manualReloadTimer.restart();

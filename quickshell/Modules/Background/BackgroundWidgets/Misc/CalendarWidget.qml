@@ -2138,8 +2138,6 @@ Item {
         implicitHeight: Math.round(26 * Theming.paddingMultiplier)
         radius: height / 2
         color: matNavMouseArea.containsPress ? Theming.withAlpha(Theming.primaryContainerOn, 0.20) : (matNavMouseArea.containsMouse ? Theming.withAlpha(Theming.primaryContainerOn, 0.12) : "transparent")
-        border.width: 1
-        border.color: Theming.primary
 
         Behavior on color {
             MatusColorAnim {

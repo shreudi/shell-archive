@@ -370,7 +370,7 @@ HubPageBase {
         last: false
         iconName: "more_horiz"
         title: "Time indicators"
-        subtitle: "Hour tick markers around the dial perimeter"
+        subtitle: "Digital time readout inside the clock dial"
         active: MatusConfig.backgroundWidgets.clock.cookie.timeIndicators
         checked: MatusConfig.backgroundWidgets.clock.cookie.timeIndicators
         onToggled: {

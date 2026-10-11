@@ -839,9 +839,9 @@ Item {
                             iconName: "push_pin"
                             active: root.isPinned
                             iconFill: root.isPinned ? 1 : 0
-                            customBgColor: root.isPinned ? Theming.primaryContainer : (root.isBlur ? Theming.withAlpha("#ffffff", 0.16) : Theming.surfaceContainerHighest)
-                            iconColor: root.isPinned ? Theming.primaryContainerOn : Theming.surfaceOn
-                            customIcon: root.isPinned ? Theming.primaryContainerOn : Theming.surfaceOn
+                            customBgColor: root.isPinned ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.08)
+                            iconColor: root.isPinned ? Theming.primaryOn : Theming.surfaceOn
+                            customIcon: root.isPinned ? Theming.primaryOn : Theming.surfaceOn
                             onClicked: root.isPinned = !root.isPinned
                         }
 
@@ -1677,18 +1677,18 @@ Item {
         readonly property color matCycleBg: {
             const cycle = cardDelegate.index % 3;
             if (cycle === 0)
-                return Theming.primaryContainer;
+                return Theming.tertiaryContainer;
             if (cycle === 1)
                 return Theming.secondaryContainer;
-            return Theming.tertiaryContainer;
+            return Theming.surfaceContainerHighest;
         }
         readonly property color matCycleFg: {
             const cycle = cardDelegate.index % 3;
             if (cycle === 0)
-                return Theming.primaryContainerOn;
+                return Theming.tertiaryContainerOn;
             if (cycle === 1)
                 return Theming.secondaryContainerOn;
-            return Theming.tertiaryContainerOn;
+            return Theming.surfaceOn;
         }
         readonly property color cardBg: {
             if (isTinted)

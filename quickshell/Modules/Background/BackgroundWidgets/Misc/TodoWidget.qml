@@ -3148,7 +3148,7 @@ Item {
         implicitHeight: Math.round(24 * Theming.paddingMultiplier)
         implicitWidth: matChipText.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
         radius: height / 2
-        color: matChip.active ? Theming.primaryContainer : (matChipMouse.containsMouse ? Theming.surfaceContainerHighest : Theming.surfaceContainerHigh)
+        color: matChip.active ? Theming.primary : (matChipMouse.containsMouse ? Theming.surfaceContainerHighest : Theming.surfaceContainerHigh)
 
         Behavior on color {
             MatusColorAnim {
@@ -3163,7 +3163,7 @@ Item {
             text: matChip.label
             size: Theming.fontSizeSmaller
             weight: matChip.active ? MatusText.Weight.Medium : MatusText.Weight.Regular
-            color: matChip.active ? Theming.primaryContainerOn : Theming.surfaceOn
+            color: matChip.active ? Theming.primaryOn : (matChipMouse.containsMouse ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, 0.70))
         }
 
         MouseArea {
@@ -3188,7 +3188,7 @@ Item {
 
         implicitHeight: Math.round(28 * Theming.paddingMultiplier)
         radius: Math.round(8 * Theming.paddingMultiplier)
-        color: matCatRoot.active ? Theming.primaryContainer : (matCatMouse.containsMouse ? Theming.surfaceContainerHigh : "transparent")
+        color: matCatRoot.active ? Theming.primary : (matCatMouse.containsMouse ? Theming.surfaceContainerHigh : "transparent")
 
         Behavior on color {
             MatusColorAnim {
@@ -3205,14 +3205,14 @@ Item {
             MatusIcon {
                 text: matCatRoot.iconName
                 font.pixelSize: Math.round(13 * Theming.fontMultiplier)
-                color: matCatRoot.active ? Theming.primaryContainerOn : (matCatMouse.containsMouse ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, 0.60))
+                color: matCatRoot.active ? Theming.primaryOn : (matCatMouse.containsMouse ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, 0.60))
             }
 
             MatusText {
                 Layout.fillWidth: true
                 size: Theming.fontSizeSmall
                 weight: matCatRoot.active ? MatusText.Weight.Medium : MatusText.Weight.Regular
-                color: matCatRoot.active ? Theming.primaryContainerOn : (matCatMouse.containsMouse ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, 0.85))
+                color: matCatRoot.active ? Theming.primaryOn : (matCatMouse.containsMouse ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, 0.85))
                 text: matCatRoot.label
                 elide: Text.ElideRight
             }
