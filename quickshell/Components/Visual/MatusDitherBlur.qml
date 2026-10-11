@@ -67,15 +67,15 @@ Item {
         property color highlightColor: root.highlightColor
 
         anchors.fill: parent
-        visible: root.wallpaperSource !== ""
+        visible: root.wallpaperSource !== "" && blurBgSource.status === Image.Ready
         blending: true
         fragmentShader: Qt.resolvedUrl("../../Shaders/qsb/ditherglass.frag.qsb")
     }
 
-    // Fallback solid surface tint when no wallpaper source
+    // Fallback solid surface tint when no wallpaper source or while texture loads
     Rectangle {
         anchors.fill: parent
-        visible: root.wallpaperSource === ""
+        visible: !ditherGlassShader.visible
         color: root.fallbackColor
         radius: root.cornerRadius
     }
