@@ -203,7 +203,7 @@ WlSessionLockSurface {
             height: root.parallaxActive ? (parent.height * root.parallaxZoom) : parent.height
             x: root.parallaxActive ? (-(width - parent.width) * root.parallaxFractionX) : 0
             y: root.parallaxActive ? (-(height - parent.height) * root.parallaxFractionY) : 0
-            source: MatusWallpaperService.appliedBackdropUrl !== "" ? MatusWallpaperService.appliedBackdropUrl : Qt.resolvedUrl("../../assets/wallpaper/matushell.png")
+            source: MatusWallpaperService.stillImageUrl !== "" ? MatusWallpaperService.stillImageUrl : Qt.resolvedUrl("../../assets/wallpaper/matushell.png")
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             cache: true

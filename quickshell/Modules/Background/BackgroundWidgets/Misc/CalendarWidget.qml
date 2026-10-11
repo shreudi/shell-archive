@@ -49,7 +49,7 @@ Item {
     // --- Date & Calendar State ---
     property int monthShift: 0
 
-    readonly property string wallpaperSource: MatusWallpaperService.appliedBackdropUrl
+    readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
     readonly property var today: clock.date
     readonly property bool isCurrentMonthViewing: root.monthShift === 0
 

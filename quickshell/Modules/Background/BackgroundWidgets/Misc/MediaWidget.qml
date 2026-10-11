@@ -52,7 +52,7 @@ Item {
     readonly property string effectiveBgSource: {
         if (root.backgroundMode === "wallpaper") {
             // Extracted frame for animated wallpapers — raw video is not decodable.
-            return MatusWallpaperService.appliedBackdropUrl;
+            return MatusWallpaperService.stillImageUrl;
         }
         return root.artUrl;
     }

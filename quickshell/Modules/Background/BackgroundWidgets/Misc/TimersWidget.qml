@@ -46,7 +46,7 @@ Item {
         const p4 = p3 ? p3.parent : null;
         return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y;
     }
-    readonly property string wallpaperSource: MatusWallpaperService.appliedBackdropUrl
+    readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
     // --- Layout & Dimension Tokens ---
     readonly property real cardSpacing: Math.round(12 * Theming.spacingMultiplier)

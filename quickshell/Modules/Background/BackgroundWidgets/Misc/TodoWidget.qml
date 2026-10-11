@@ -49,7 +49,7 @@ Item {
         return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y;
     }
 
-    readonly property string wallpaperSource: MatusWallpaperService.appliedBackdropUrl
+    readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
     // --- Task State & Filters ---
     property string filter: "all" // "all" | "pending" | "done"

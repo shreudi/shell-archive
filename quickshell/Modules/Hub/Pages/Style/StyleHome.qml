@@ -69,7 +69,7 @@ HubPageBase {
                         anchors.fill: parent
                         visible: MatusConfig.wallpaper.enabled
                         opacity: MatusConfig.wallpaper.enabled ? 1.0 : 0.0
-                        source: MatusWallpaperService.appliedBackdropUrl
+                        source: MatusWallpaperService.stillImageUrl
                         sourceSize: Qt.size(1040, 584)
                         cache: false
                         fillMode: Image.PreserveAspectCrop

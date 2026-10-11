@@ -84,8 +84,11 @@ Item {
     // First picker open misses and warms the cache, subsequent opens hit instantly.
     readonly property string cacheBase: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "")
 
-    // Still-image version URL of the applied wallpaper
-    property string appliedBackdropUrl: ""
+    // Resolved still image of the applied wallpaper — the daemon-extracted
+    // frame for animated sources, the file itself for statics. The one URL any
+    // Image consumer can decode; binds StyleHome preview, BackgroundWidgets,
+    // dither blurs, and the lockscreen background.
+    property string stillImageUrl: ""
 
     // Fired when the daemon finishes generating a wallpaper's thumbnails —
     // cards refresh their failure fallbacks once the artifacts actually exist.
@@ -201,13 +204,16 @@ Item {
         return "file://" + previewPathFor(path);
     }
 
-    // Recomputes appliedBackdropUrl used on thumb_ready after a late extraction lands.
-    function refreshAppliedBackdrop(force) {
+    // Recomputes stillImageUrl. Force pulses an empty-then-set reassignment so
+    // consumers' Image sources reload even when the URL string is unchanged
+    // (same-value source sets are no-ops) — used on thumb_ready after a late
+    // extraction lands.
+    function refreshStillImageUrl(force) {
         var url = enabled && currentPath.length > 0 ? previewUrlFor(resolvedPath()) : "";
-        if (!force && url === appliedBackdropUrl)
+        if (!force && url === stillImageUrl)
             return;
-        appliedBackdropUrl = "";
-        appliedBackdropUrl = url;
+        stillImageUrl = "";
+        stillImageUrl = url;
     }
 
     function thumbKey(path) {
@@ -279,16 +285,16 @@ Item {
 
     // --- Listeners & Timers ---
 
-    onCurrentPathChanged: refreshAppliedBackdrop(false)
+    onCurrentPathChanged: refreshStillImageUrl(false)
 
-    onEnabledChanged: refreshAppliedBackdrop(false)
+    onEnabledChanged: refreshStillImageUrl(false)
 
     Connections {
         function onMessageReceived(type, data) {
             if (type === "thumb_ready" && data && data.path) {
                 root.thumbReady(data.path);
                 if (cleanPath(data.path) === cleanPath(resolvedPath()))
-                    root.refreshAppliedBackdrop(true);
+                    root.refreshStillImageUrl(true);
             }
         }
 
