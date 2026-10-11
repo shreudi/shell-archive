@@ -16,10 +16,10 @@ Item {
 
     // --- Local State ---
     readonly property var cfg: MatusConfig.backgroundWidgets.weather.pill
-    readonly property string backdropMode: root.cfg.backdropMode || "material"
-    readonly property bool isMaterial: root.backdropMode === "material"
-    readonly property bool isBlur: root.backdropMode === "blur"
-    readonly property bool isGlass: root.backdropMode === "glass"
+    readonly property string style: root.cfg.style || "material"
+    readonly property bool isMaterial: root.style === "material"
+    readonly property bool isBlur: root.style === "blur"
+    readonly property bool isGlass: root.style === "glass"
 
     // Colors (matugen roles picked by config; on-colors follow the M3 pairing)
     readonly property color bgColor: Theming.roleColor(root.cfg.backgroundColor)

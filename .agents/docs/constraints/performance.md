@@ -69,6 +69,7 @@ Use reactive APIs instead of spawning shell tools on intervals:
 
 *   **Rule (watchChanges):** Use `FileView` with `watchChanges: true` for in-place files (e.g., `/proc/meminfo`). Do not call `cat` via `Process`.
 *   **Rule (JSON.parse):** Never place `JSON.parse` inside a property binding (re-evaluates on every change). Parse inside `onLoaded` signal handlers and store the result in a writable `property var`.
+*   **Rule (Adapter Write Bursts):** Never call `writeAdapter()` directly per change from `onAdapterUpdated`. Every `JsonObject` property NOTIFY re-serializes the whole adapter on the UI thread, and `FileView` has no write queue — starting a new write first blocks the UI thread cancelling the in-flight one (`fileview.cpp` `cancelAsync` → `waitForJob()`, "This really shouldn't block but it isn't worth fixing for now"). `MatusConfig` coalesces bursts (slider drags, bulk style writes) through a 100ms `writeDebounceTimer` so one burst costs one serialize + one write.
 
 ---
 

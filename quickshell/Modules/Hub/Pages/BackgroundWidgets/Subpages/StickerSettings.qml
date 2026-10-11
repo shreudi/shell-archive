@@ -42,6 +42,7 @@ HubPageBase {
             path: path || "",
             size: 200,
             outlineWidth: 8,
+            glowColor: "white",
             x: -1,
             y: -1
         });
@@ -175,6 +176,7 @@ HubPageBase {
             required property int index
 
             Layout.fillWidth: true
+            Layout.topMargin: Theming.spacingMd
             implicitHeight: cardCol.implicitHeight + Math.round(24 * Theming.paddingMultiplier)
             radius: Theming.radiusLg
             color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)
@@ -264,47 +266,80 @@ HubPageBase {
                     }
                 }
 
-                // Sizing slider
-                MatusSliderRow {
+                // Connected group: sizing + glow rows (Hub contentCol spacing)
+                ColumnLayout {
                     Layout.fillWidth: true
-                    first: true
-                    last: false
-                    connected: false
-                    title: "Sticker size"
-                    subtitle: "Dimensions of this sticker on the desktop canvas"
-                    iconName: "photo_size_select_large"
-                    sliderVariant: MatusSlider.Variant.XXS
-                    value: entryCard.modelData.size || 200
-                    minValue: 60
-                    maxValue: 400
-                    unit: " px"
-                    defaultValue: 200
-                    onSliderValueChanged: function (newVal) {
-                        root.commitEntry(entryCard.modelData.id, {
-                            size: newVal
-                        });
-                    }
-                }
+                    spacing: Math.round(2 * Theming.spacingMultiplier)
 
-                // Outline glow slider
-                MatusSliderRow {
-                    Layout.fillWidth: true
-                    first: false
-                    last: true
-                    connected: false
-                    title: "Outline glow width"
-                    subtitle: "White silhouette glow around sticker edges"
-                    iconName: "contrast"
-                    sliderVariant: MatusSlider.Variant.XXS
-                    value: entryCard.modelData.outlineWidth !== undefined ? entryCard.modelData.outlineWidth : 8
-                    minValue: 0
-                    maxValue: 24
-                    unit: " px"
-                    defaultValue: 8
-                    onSliderValueChanged: function (newVal) {
-                        root.commitEntry(entryCard.modelData.id, {
-                            outlineWidth: newVal
-                        });
+                    // Sizing slider
+                    MatusSliderRow {
+                        Layout.fillWidth: true
+                        first: true
+                        last: false
+                        connected: false
+                        title: "Sticker size"
+                        subtitle: "Dimensions of this sticker on the desktop canvas"
+                        iconName: "photo_size_select_large"
+                        sliderVariant: MatusSlider.Variant.XXS
+                        value: entryCard.modelData.size || 200
+                        minValue: 60
+                        maxValue: 400
+                        unit: " px"
+                        defaultValue: 200
+                        onSliderValueChanged: function (newVal) {
+                            root.commitEntry(entryCard.modelData.id, {
+                                size: newVal
+                            });
+                        }
+                    }
+
+                    // Outline glow slider
+                    MatusSliderRow {
+                        Layout.fillWidth: true
+                        first: false
+                        last: false
+                        connected: false
+                        title: "Outline glow width"
+                        subtitle: "Silhouette glow around sticker edges"
+                        iconName: "contrast"
+                        sliderVariant: MatusSlider.Variant.XXS
+                        value: entryCard.modelData.outlineWidth !== undefined ? entryCard.modelData.outlineWidth : 8
+                        minValue: 0
+                        maxValue: 24
+                        unit: " px"
+                        defaultValue: 8
+                        onSliderValueChanged: function (newVal) {
+                            root.commitEntry(entryCard.modelData.id, {
+                                outlineWidth: newVal
+                            });
+                        }
+                    }
+
+                    // Glow colour selector
+                    MatusConnectedRow {
+                        Layout.fillWidth: true
+                        first: false
+                        last: true
+                        interactive: false
+                        iconName: "invert_colors"
+                        title: "Glow colour"
+                        subtitle: "Colour of the glow silhouette"
+                        active: true
+
+                        rightChildren: [
+                            MatusConnectedButton {
+                                mode: MatusConnectedButton.Mode.TextOnly
+                                model: ["Black", "White", "Primary"]
+                                currentIndex: entryCard.modelData.glowColor === "black" ? 0 : entryCard.modelData.glowColor === "primary" ? 2 : 1
+                                onSelected: function (index) {
+                                    const colour = index === 0 ? "black" : index === 2 ? "primary" : "white";
+                                    root.commitEntry(entryCard.modelData.id, {
+                                        glowColor: colour
+                                    });
+                                    MatusLogger.log("Set", "Sticker glow colour: " + colour);
+                                }
+                            }
+                        ]
                     }
                 }
             }

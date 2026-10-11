@@ -18,6 +18,8 @@ Item {
     property string imagePath: ""
     property real widgetSize: 200
     property int outlineWidth: 8
+    // "black" | "white" | "primary"
+    property string glowColor: "white"
 
     // --- Local State ---
     property bool dropHover: false
@@ -56,7 +58,7 @@ Item {
                 shadowEnabled: root.outlineWidth > 0
                 shadowBlur: Math.min(1.0, root.outlineWidth / 24.0)
                 blurMax: 32
-                shadowColor: "#ffffff"
+                shadowColor: root.glowColor === "black" ? "#000000" : root.glowColor === "primary" ? Theming.primary : "#ffffff"
                 shadowOpacity: 1.0
                 shadowHorizontalOffset: 0
                 shadowVerticalOffset: 0

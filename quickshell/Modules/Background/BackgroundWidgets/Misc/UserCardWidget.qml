@@ -10,6 +10,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Buttons
+import qs.Components.Shapes
 import qs.Components.Visual
 
 // Material 3 Expressive User Profile desktop widget: avatar tile, time-of-day greeting,
@@ -19,7 +20,7 @@ Item {
 
     // --- Public API ---
     property string sizeMode: "2x2"
-    property string style: MatusConfig.backgroundWidgets.usercard.style || "glass"
+    property string style: MatusConfig.backgroundWidgets.usercard.style || "material"
     readonly property bool isMaterial: root.style === "material"
     readonly property bool isBlur: root.style === "blur"
     readonly property bool isGlass: !root.isMaterial && !root.isBlur
@@ -1037,7 +1038,7 @@ Item {
         ClippingRectangle {
             anchors.fill: parent
             radius: root.cornerRadius
-            color: Theming.surfaceContainer
+            color: Theming.primaryContainer
 
             // Dynamic content loader adapting to current sizeMode for Material Preset
             Loader {
@@ -1143,8 +1144,8 @@ Item {
                     Layout.fillWidth: true
                     text: "Hi, " + root.username + "!"
                     size: Theming.fontSizeLarge
-                    weight: MatusText.Weight.Medium
-                    color: Theming.surfaceOn
+                    weight: MatusText.Weight.DemiBold
+                    color: Theming.primaryContainerOn
                     elide: Text.ElideRight
                 }
 
@@ -1154,7 +1155,7 @@ Item {
                     text: root.todayString
                     size: Theming.fontSizeSmall
                     weight: MatusText.Weight.Regular
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    color: Theming.withAlpha(Theming.primaryContainerOn, 0.65)
                     elide: Text.ElideRight
                 }
 
@@ -1173,7 +1174,7 @@ Item {
                         implicitHeight: Math.round(24 * Theming.paddingMultiplier)
                         implicitWidth: matUptimeRow.implicitWidth + Math.round(10 * Theming.paddingMultiplier)
                         radius: height / 2
-                        color: Theming.surfaceContainerHigh
+                        color: Theming.withAlpha(Theming.primaryContainerOn, 0.08)
 
                         RowLayout {
                             id: matUptimeRow
@@ -1184,14 +1185,14 @@ Item {
                             MatusIcon {
                                 font.pixelSize: Math.round(12 * Theming.fontMultiplier)
                                 text: "schedule"
-                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                                color: Theming.withAlpha(Theming.primaryContainerOn, 0.70)
                             }
 
                             MatusText {
                                 text: "Up " + root.compactUptime
                                 size: Theming.fontSizeSmaller
                                 weight: MatusText.Weight.Regular
-                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                                color: Theming.withAlpha(Theming.primaryContainerOn, 0.70)
                             }
                         }
                     }
@@ -1245,13 +1246,20 @@ Item {
                     }
 
                     // Top-right Settings Button
-                    UserCircleButton {
+                    MatusIconButton {
                         anchors.top: parent.top
                         anchors.right: parent.right
                         anchors.margins: Math.round(6 * Theming.paddingMultiplier)
                         iconName: "settings"
                         buttonSize: Math.round(28 * Theming.paddingMultiplier)
                         iconSize: Math.round(15 * Theming.paddingMultiplier)
+                        engage: MatusIconButton.Engage.Leap
+                        morphShape: MaterialShape.Shape.Cookie9Sided
+                        customBgColor: Theming.withAlpha(Theming.surface, 0.65)
+                        customHover: Theming.primary
+                        iconColor: Theming.surfaceOn
+                        customIcon: Theming.primaryOn
+                        customRipple: Theming.primary
                         onClicked: MatusOverlays.toggleHub()
                     }
                 }
@@ -1299,8 +1307,8 @@ Item {
                     MatusText {
                         text: root.username
                         size: Theming.fontSizeLarge
-                        weight: MatusText.Weight.Medium
-                        color: Theming.surfaceOn
+                        weight: MatusText.Weight.DemiBold
+                        color: Theming.primaryContainerOn
                         elide: Text.ElideRight
                     }
 
@@ -1329,7 +1337,7 @@ Item {
                     text: "Up • " + MatusSystemService.uptimeString
                     size: Theming.fontSizeSmall
                     weight: MatusText.Weight.Regular
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    color: Theming.withAlpha(Theming.primaryContainerOn, 0.65)
                     elide: Text.ElideRight
                 }
             }
@@ -1339,7 +1347,7 @@ Item {
                 Layout.fillWidth: true
                 implicitHeight: Math.round(28 * Theming.paddingMultiplier)
                 radius: Math.round(8 * Theming.radiusMultiplier)
-                color: Theming.surfaceContainerHigh
+                color: Theming.withAlpha(Theming.primaryContainerOn, 0.08)
 
                 RowLayout {
                     anchors.fill: parent
@@ -1356,9 +1364,10 @@ Item {
                     MatusText {
                         Layout.fillWidth: true
                         text: root.quip.text
-                        size: Theming.fontSizeSmaller
+                        size: Theming.fontSizeSmallie
                         weight: MatusText.Weight.Regular
-                        color: Theming.surfaceOn
+                        color: Theming.primaryContainerOn
+                        opacity: 0.85
                         elide: Text.ElideRight
                     }
                 }
@@ -1379,17 +1388,31 @@ Item {
                     onClicked: root.lockNow()
                 }
 
-                UserCircleButton {
+                MatusIconButton {
                     iconName: "settings"
                     buttonSize: Math.round(36 * Theming.paddingMultiplier)
                     iconSize: Math.round(17 * Theming.paddingMultiplier)
+                    engage: MatusIconButton.Engage.Leap
+                    morphShape: MaterialShape.Shape.Cookie9Sided
+                    customBgColor: Theming.withAlpha(Theming.primaryContainerOn, 0.10)
+                    customHover: Theming.primary
+                    iconColor: Theming.primaryContainerOn
+                    customIcon: Theming.primaryOn
+                    customRipple: Theming.primary
                     onClicked: MatusOverlays.toggleHub()
                 }
 
-                UserCircleButton {
+                MatusIconButton {
                     iconName: "power_settings_new"
                     buttonSize: Math.round(36 * Theming.paddingMultiplier)
                     iconSize: Math.round(17 * Theming.paddingMultiplier)
+                    engage: MatusIconButton.Engage.Leap
+                    morphShape: MaterialShape.Shape.Cookie9Sided
+                    customBgColor: Theming.withAlpha(Theming.primaryContainerOn, 0.10)
+                    customHover: Theming.error
+                    iconColor: Theming.primaryContainerOn
+                    customIcon: Theming.errorOn
+                    customRipple: Theming.error
                     onClicked: MatusOverlays.togglePowerMenu()
                 }
             }
@@ -1429,13 +1452,20 @@ Item {
                     }
 
                     // Top-right Settings Button
-                    UserCircleButton {
+                    MatusIconButton {
                         anchors.top: parent.top
                         anchors.right: parent.right
                         anchors.margins: Math.round(8 * Theming.paddingMultiplier)
                         iconName: "settings"
                         buttonSize: Math.round(30 * Theming.paddingMultiplier)
                         iconSize: Math.round(16 * Theming.paddingMultiplier)
+                        engage: MatusIconButton.Engage.Leap
+                        morphShape: MaterialShape.Shape.Cookie9Sided
+                        customBgColor: Theming.withAlpha(Theming.surface, 0.65)
+                        customHover: Theming.primary
+                        iconColor: Theming.surfaceOn
+                        customIcon: Theming.primaryOn
+                        customRipple: Theming.primary
                         onClicked: MatusOverlays.toggleHub()
                     }
                 }
@@ -1487,8 +1517,8 @@ Item {
                         MatusText {
                             text: root.username
                             size: Theming.fontSizeLarge
-                            weight: MatusText.Weight.Medium
-                            color: Theming.surfaceOn
+                            weight: MatusText.Weight.DemiBold
+                            color: Theming.primaryContainerOn
                             elide: Text.ElideRight
                         }
 
@@ -1516,7 +1546,7 @@ Item {
                         text: root.greetingText + " • " + root.todayString
                         size: Theming.fontSizeSmall
                         weight: MatusText.Weight.Regular
-                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                        color: Theming.withAlpha(Theming.primaryContainerOn, 0.65)
                         elide: Text.ElideRight
                     }
                 }
@@ -1526,7 +1556,7 @@ Item {
                     implicitHeight: Math.round(28 * Theming.paddingMultiplier)
                     implicitWidth: matQuipRow.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
                     radius: Math.round(8 * Theming.radiusMultiplier)
-                    color: Theming.surfaceContainerHigh
+                    color: Theming.withAlpha(Theming.primaryContainerOn, 0.08)
 
                     RowLayout {
                         id: matQuipRow
@@ -1544,7 +1574,8 @@ Item {
                             text: root.quip.text
                             size: Theming.fontSizeSmaller
                             weight: MatusText.Weight.Regular
-                            color: Theming.surfaceOn
+                            color: Theming.primaryContainerOn
+                            opacity: 0.85
                         }
                     }
                 }
@@ -1561,7 +1592,7 @@ Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     radius: Math.round(16 * Theming.radiusMultiplier)
-                    color: Theming.surfaceContainerHigh
+                    color: Theming.withAlpha(Theming.primaryContainerOn, 0.08)
 
                     RowLayout {
                         anchors.fill: parent
@@ -1573,13 +1604,13 @@ Item {
                             Layout.alignment: Qt.AlignCenter
                             statValue: root.uptimeDays
                             statLabel: "days"
-                            statWeight: MatusText.Weight.Medium
+                            statWeight: MatusText.Weight.DemiBold
                         }
 
                         Rectangle {
                             Layout.preferredWidth: 1
                             Layout.preferredHeight: Math.round(28 * Theming.paddingMultiplier)
-                            color: Theming.withAlpha(Theming.surfaceOn, 0.12)
+                            color: Theming.withAlpha(Theming.primaryContainerOn, 0.15)
                         }
 
                         UserStatColumn {
@@ -1587,13 +1618,13 @@ Item {
                             Layout.alignment: Qt.AlignCenter
                             statValue: root.uptimeHours
                             statLabel: "hours"
-                            statWeight: MatusText.Weight.Medium
+                            statWeight: MatusText.Weight.DemiBold
                         }
 
                         Rectangle {
                             Layout.preferredWidth: 1
                             Layout.preferredHeight: Math.round(28 * Theming.paddingMultiplier)
-                            color: Theming.withAlpha(Theming.surfaceOn, 0.12)
+                            color: Theming.withAlpha(Theming.primaryContainerOn, 0.15)
                         }
 
                         UserStatColumn {
@@ -1601,7 +1632,7 @@ Item {
                             Layout.alignment: Qt.AlignCenter
                             statValue: root.uptimeMinutes
                             statLabel: "min"
-                            statWeight: MatusText.Weight.Medium
+                            statWeight: MatusText.Weight.DemiBold
                         }
                     }
                 }
@@ -1616,10 +1647,17 @@ Item {
                         onClicked: root.lockNow()
                     }
 
-                    UserCircleButton {
+                    MatusIconButton {
                         iconName: "power_settings_new"
                         buttonSize: Math.round(44 * Theming.paddingMultiplier)
                         iconSize: Math.round(19 * Theming.paddingMultiplier)
+                        engage: MatusIconButton.Engage.Leap
+                        morphShape: MaterialShape.Shape.Cookie9Sided
+                        customBgColor: Theming.withAlpha(Theming.primaryContainerOn, 0.10)
+                        customHover: Theming.error
+                        iconColor: Theming.primaryContainerOn
+                        customIcon: Theming.errorOn
+                        customRipple: Theming.error
                         onClicked: MatusOverlays.togglePowerMenu()
                     }
                 }
@@ -2261,13 +2299,17 @@ Item {
             if (circleBtn.active)
                 return circleBtn.activeColor;
             if (btnMouseArea.containsPress)
-                return Theming.withAlpha(Theming.surfaceOn, 0.22);
+                return root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.20) : Theming.withAlpha(Theming.surfaceOn, 0.22);
             if (btnMouseArea.containsMouse)
-                return Theming.withAlpha(Theming.surfaceOn, 0.14);
+                return root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.12) : Theming.withAlpha(Theming.surfaceOn, 0.14);
             if (circleBtn.frosted)
                 return Theming.withAlpha("#ffffff", 0.22);
+            if (root.isMaterial)
+                return "transparent";
             return Theming.withAlpha(Theming.surfaceContainerHigh, 0.85);
         }
+        border.width: root.isMaterial ? 1 : 0
+        border.color: Theming.primaryContainerOn
 
         Behavior on color {
             MatusColorAnim {
@@ -2284,7 +2326,7 @@ Item {
             verticalAlignment: Text.AlignVCenter
             transformOrigin: Item.Center
             fill: circleBtn.active ? 1 : 0
-            color: circleBtn.active ? Theming.primaryOn : Theming.surfaceOn
+            color: circleBtn.active ? Theming.primaryOn : (root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn)
         }
 
         MouseArea {
@@ -2307,7 +2349,11 @@ Item {
 
         implicitHeight: buttonHeight
         radius: height / 2
-        color: lockMouseArea.containsPress ? Theming.mix(Theming.primary, Theming.primaryOn, 0.75) : (lockMouseArea.containsMouse ? Theming.withAlpha(Theming.primary, 0.90) : Theming.primary)
+        color: {
+            if (root.isMaterial)
+                return lockMouseArea.containsPress ? Theming.withAlpha(Theming.primaryContainerOn, 0.80) : (lockMouseArea.containsMouse ? Theming.withAlpha(Theming.primaryContainerOn, 0.90) : Theming.primaryContainerOn);
+            return lockMouseArea.containsPress ? Theming.mix(Theming.primary, Theming.primaryOn, 0.75) : (lockMouseArea.containsMouse ? Theming.withAlpha(Theming.primary, 0.90) : Theming.primary);
+        }
 
         Behavior on color {
             MatusColorAnim {
@@ -2323,14 +2369,14 @@ Item {
                 font.pixelSize: Math.round(16 * Theming.fontMultiplier)
                 text: "lock"
                 fill: 1
-                color: Theming.primaryOn
+                color: root.isMaterial ? Theming.primaryContainer : Theming.primaryOn
             }
 
             MatusText {
                 text: "Lock"
                 size: Theming.fontSizeSmall
                 weight: MatusText.Weight.DemiBold
-                color: Theming.primaryOn
+                color: root.isMaterial ? Theming.primaryContainer : Theming.primaryOn
             }
         }
 
@@ -2350,7 +2396,7 @@ Item {
 
         property var statValue: 0
         property string statLabel: ""
-        property var statWeight: MatusText.Weight.Bold
+        property var statWeight: MatusText.Weight.DemiBold
 
         spacing: 0
 
@@ -2359,14 +2405,14 @@ Item {
             text: String(statCol.statValue)
             size: Theming.fontSizeNormal
             weight: statCol.statWeight
-            color: Theming.surfaceOn
+            color: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
         }
 
         MatusText {
             Layout.alignment: Qt.AlignHCenter
             text: statCol.statLabel
             size: Theming.fontSizeSmaller
-            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+            color: root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.60) : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
         }
     }
 }

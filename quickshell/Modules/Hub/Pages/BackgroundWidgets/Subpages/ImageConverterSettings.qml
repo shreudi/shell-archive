@@ -28,12 +28,12 @@ HubPageBase {
 
     // --- Index helpers ---
     function converterPresetIndex() {
-        var s = MatusConfig.backgroundWidgets.imageConverter.style || "glass";
+        var s = MatusConfig.backgroundWidgets.imageConverter.style || "material";
         for (let i = 0; i < converterPresetModel.length; i++) {
             if (converterPresetModel[i].value === s)
                 return i;
         }
-        return 0;
+        return 1;
     }
 
     // --- Bindings ---

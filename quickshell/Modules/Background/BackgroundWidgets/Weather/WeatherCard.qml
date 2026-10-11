@@ -19,9 +19,9 @@ Item {
     // --- Local State ---
     readonly property var cfg: MatusConfig.backgroundWidgets.weather.card
     readonly property var wx: MatusWeatherService
-    readonly property string backdropMode: root.cfg.backdropMode || "glass"
-    readonly property bool isMaterial: root.backdropMode === "material"
-    readonly property bool isBlur: root.backdropMode === "blur"
+    readonly property string style: root.cfg.style || "material"
+    readonly property bool isMaterial: root.style === "material"
+    readonly property bool isBlur: root.style === "blur"
     readonly property bool isGlass: !root.isMaterial && !root.isBlur
     readonly property string wallpaperSource: MatusWallpaperService.enabled && MatusWallpaperService.currentPath !== "" ? "file://" + MatusWallpaperService.cleanPath(MatusWallpaperService.currentPath) : ""
 
@@ -58,9 +58,9 @@ Item {
     readonly property real snapWidth1: root.singleWidth
     readonly property real snapWidth2: root.singleWidth * 2 + root.cardSpacing
     readonly property real snapWidth3: root.singleWidth * 3 + root.cardSpacing * 2
-    readonly property bool isExpanded: root.cfg.sizeMode === "1x3" && root.cfg.expanded
+    readonly property bool isExpanded: root.cfg.sizeMode === "2x3"
 
-    implicitWidth: root.cfg.sizeMode === "1x1" ? root.snapWidth1 : root.cfg.sizeMode === "1x2" ? root.snapWidth2 : root.snapWidth3
+    implicitWidth: root.cfg.sizeMode === "1x1" ? root.snapWidth1 : (root.cfg.sizeMode === "1x2" ? root.snapWidth2 : root.snapWidth3)
     implicitHeight: root.isExpanded ? root.doubleHeight : root.cardHeight
     // Self-size the root — the wrapper reads implicit* only (AtAGlance pattern)
     width: implicitWidth
@@ -676,7 +676,7 @@ Item {
 
             WideContent {
                 anchors.fill: parent
-                visible: root.cfg.sizeMode === "1x3" && !root.isExpanded
+                visible: !root.isExpanded && root.cfg.sizeMode !== "1x1" && root.cfg.sizeMode !== "1x2"
             }
 
             GridContent {
@@ -1369,7 +1369,7 @@ Item {
                 text: root.wx.description
                 elide: Text.ElideRight
                 color: root.bgColorOn
-                size: Theming.fontSizeSmallie
+                size: Theming.fontSizeSmall
                 weight: MatusText.Weight.DemiBold
             }
 
@@ -1379,7 +1379,7 @@ Item {
                 opacity: 0.6
                 elide: Text.ElideRight
                 color: root.bgColorOn
-                size: Theming.fontSizeSmaller
+                size: Theming.fontSizeSmallie
             }
         }
 
@@ -1480,7 +1480,7 @@ Item {
                 text: root.wx.location
                 elide: Text.ElideRight
                 color: root.bgColorOn
-                size: Theming.fontSizeSmallie
+                size: Theming.fontSizeSmall
                 weight: MatusText.Weight.DemiBold
             }
 
@@ -1490,7 +1490,7 @@ Item {
                 opacity: 0.6
                 elide: Text.ElideRight
                 color: root.bgColorOn
-                size: Theming.fontSizeSmaller
+                size: Theming.fontSizeSmallie
             }
 
             Item {

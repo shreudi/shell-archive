@@ -11,6 +11,25 @@ HubPageBase {
     id: root
 
     // --- Models ---
+    readonly property var sizeModel: [
+        {
+            "text": "1×1",
+            "value": "1x1"
+        },
+        {
+            "text": "1×2",
+            "value": "1x2"
+        },
+        {
+            "text": "1×3",
+            "value": "1x3"
+        },
+        {
+            "text": "2×3",
+            "value": "2x3"
+        }
+    ]
+
     readonly property var backdropModel: [
         {
             "text": "Glass",
@@ -26,18 +45,25 @@ HubPageBase {
         }
     ]
 
-    readonly property bool cardMaterialMode: MatusConfig.backgroundWidgets.weather.card.enabled && MatusConfig.backgroundWidgets.weather.card.backdropMode === "material"
-
-    readonly property bool showExpandedToggle: MatusConfig.backgroundWidgets.weather.card.enabled && MatusConfig.backgroundWidgets.weather.card.sizeMode === "1x3"
+    readonly property bool cardMaterialMode: MatusConfig.backgroundWidgets.weather.card.enabled && MatusConfig.backgroundWidgets.weather.card.style === "material"
 
     // --- Index helpers ---
+    function cardSizeIndex() {
+        var s = MatusConfig.backgroundWidgets.weather.card.sizeMode;
+        for (let i = 0; i < root.sizeModel.length; i++) {
+            if (root.sizeModel[i].value === s)
+                return i;
+        }
+        return 2;
+    }
+
     function cardBackdropIndex() {
-        var s = MatusConfig.backgroundWidgets.weather.card.backdropMode || "glass";
+        var s = MatusConfig.backgroundWidgets.weather.card.style || "material";
         for (let i = 0; i < root.backdropModel.length; i++) {
             if (root.backdropModel[i].value === s)
                 return i;
         }
-        return 0;
+        return 1;
     }
 
     // --- Bindings ---
@@ -67,7 +93,29 @@ HubPageBase {
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.weather.card.enabled
         first: false
-        last: !root.cardMaterialMode && !root.showExpandedToggle
+        last: false
+        interactive: false
+        iconName: "aspect_ratio"
+        title: "Card size"
+        subtitle: "Choose the widget footprint on the desktop canvas"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.sizeModel
+                currentIndex: root.cardSizeIndex()
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.weather.card.sizeMode = root.sizeModel[index].value;
+                    MatusLogger.log("Set", "Weather card size: " + root.sizeModel[index].value);
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.weather.card.enabled
+        first: false
+        last: !root.cardMaterialMode
         interactive: false
         iconName: "blur_on"
         title: "Card backdrop"
@@ -79,7 +127,7 @@ HubPageBase {
                 model: root.backdropModel
                 currentIndex: root.cardBackdropIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.weather.card.backdropMode = root.backdropModel[index].value;
+                    MatusConfig.backgroundWidgets.weather.card.style = root.backdropModel[index].value;
                     MatusLogger.log("Set", "Weather card backdrop: " + root.backdropModel[index].value);
                 }
             }
@@ -101,7 +149,7 @@ HubPageBase {
 
     ColorPaletteGrid {
         visible: root.cardMaterialMode
-        last: !root.showExpandedToggle
+        last: true
         iconName: "palette"
         title: "Card accent"
         subtitle: "Matugen role for temperature, icons and highlights"
@@ -110,21 +158,6 @@ HubPageBase {
         onPicked: function (value) {
             MatusConfig.backgroundWidgets.weather.card.accentColor = value;
             MatusLogger.log("Set", "Weather card accent: " + value);
-        }
-    }
-
-    MatusToggleRow {
-        visible: root.showExpandedToggle
-        first: false
-        last: true
-        iconName: "open_in_full"
-        title: "Expanded metric grid"
-        subtitle: "Grow the card into a 2x3 six-tile grid"
-        active: MatusConfig.backgroundWidgets.weather.card.expanded
-        checked: MatusConfig.backgroundWidgets.weather.card.expanded
-        onToggled: {
-            MatusConfig.backgroundWidgets.weather.card.expanded = !MatusConfig.backgroundWidgets.weather.card.expanded;
-            MatusLogger.log("Set", "Weather card expanded: " + MatusConfig.backgroundWidgets.weather.card.expanded);
         }
     }
 }

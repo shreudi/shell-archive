@@ -69,7 +69,7 @@ HubPageBase {
     }
 
     function pixelPresetIndex() {
-        var s = MatusConfig.backgroundWidgets.clock.pixel.preset || "material";
+        var s = MatusConfig.backgroundWidgets.clock.pixel.style || "material";
         for (let i = 0; i < presetModel.length; i++) {
             if (presetModel[i].value === s)
                 return i;
@@ -134,7 +134,7 @@ HubPageBase {
                 model: root.presetModel
                 currentIndex: root.pixelPresetIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.pixel.preset = root.presetModel[index].value;
+                    MatusConfig.backgroundWidgets.clock.pixel.style = root.presetModel[index].value;
                     MatusLogger.log("Set", "Pixel clock preset: " + root.presetModel[index].value);
                 }
             }

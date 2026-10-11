@@ -17,7 +17,7 @@ Item {
     // --- Public API ---
     property bool vertical: false
     property string cardType: ""
-    property string style: MatusConfig.backgroundWidgets.resources.style || "glass"
+    property string style: MatusConfig.backgroundWidgets.resources.style || "material"
     readonly property bool isMaterial: root.style === "material"
     readonly property bool isBlur: root.style === "blur"
     readonly property bool isGlass: !root.isMaterial && !root.isBlur
@@ -646,7 +646,7 @@ Item {
                         NumberAnimation {
                             duration: MatusMotion.scaledMs(600)
                             easing.type: Easing.BezierSpline
-                            easing.bezierCurve: MatusMotion.curveExpressiveDecel
+                            easing.bezierCurve: MatusMotion.curveEmphasizedDecel
                         }
                     }
                 }
@@ -907,7 +907,16 @@ Item {
         property real currentAmplitude: targetAmplitude
         readonly property color activeWaveColor: matCard.isWarning ? Theming.error : matCard.accentColor
         readonly property color activeOnColor: matCard.isWarning ? Theming.errorOn : matCard.accentOn
-        readonly property color activeCardBg: matCard.isWarning ? Theming.errorContainer : Theming.surfaceContainer
+        readonly property color activeCardBg: matCard.isWarning ? Theming.errorContainer : matCard.containerColor
+        readonly property color containerOnColor: {
+            if (matCard.isWarning)
+                return Theming.errorContainerOn;
+            if (matCard.containerColor === Theming.secondaryContainer)
+                return Theming.secondaryContainerOn;
+            if (matCard.containerColor === Theming.tertiaryContainer)
+                return Theming.tertiaryContainerOn;
+            return Theming.primaryContainerOn;
+        }
 
         // Shape morphing pool index & rotation
         readonly property int targetPoolIndex: {
@@ -1042,7 +1051,7 @@ Item {
                         NumberAnimation {
                             duration: MatusMotion.scaledMs(600)
                             easing.type: Easing.BezierSpline
-                            easing.bezierCurve: MatusMotion.curveExpressiveDecel
+                            easing.bezierCurve: MatusMotion.curveEmphasizedDecel
                         }
                     }
                 }
@@ -1103,7 +1112,7 @@ Item {
                 MaterialShape {
                     anchors.fill: parent
                     shapeString: matCard.shapePreset
-                    color: Theming.withAlpha(matCard.activeWaveColor, 0.18)
+                    color: matCard.activeWaveColor
 
                     Behavior on color {
                         MatusColorAnim {
@@ -1117,7 +1126,7 @@ Item {
                     text: matCard.iconName
                     font.pixelSize: matCard.iconSize
                     fill: 1
-                    color: matCard.activeWaveColor
+                    color: matCard.activeOnColor
 
                     Behavior on color {
                         MatusColorAnim {
@@ -1134,8 +1143,8 @@ Item {
                 anchors.verticalCenter: matDryBadge.verticalCenter
                 text: matCard.title
                 size: Theming.fontSizeSmall
-                weight: MatusText.Weight.Medium
-                color: Theming.surfaceOn
+                weight: MatusText.Weight.DemiBold
+                color: matCard.containerOnColor
             }
 
             // Top Header: Secondary Metric
@@ -1144,8 +1153,8 @@ Item {
                 anchors.verticalCenter: matDryBadge.verticalCenter
                 text: matCard.headerMetric
                 size: Theming.fontSizeSmallest
-                weight: MatusText.Weight.Regular
-                color: Theming.withAlpha(Theming.surfaceOn, 0.7)
+                weight: MatusText.Weight.Medium
+                color: Theming.withAlpha(matCard.containerOnColor, 0.7)
             }
 
             // Big Percentage Value
@@ -1156,8 +1165,8 @@ Item {
                 anchors.bottomMargin: Math.round(2 * Theming.spacingMultiplier)
                 text: Math.round(matCard.valuePercent) + "%"
                 size: Theming.fontSizeDisplay
-                weight: MatusText.Weight.Regular
-                color: Theming.surfaceOn
+                weight: MatusText.Weight.DemiBold
+                color: matCard.containerOnColor
             }
 
             // Subtitle
@@ -1170,7 +1179,7 @@ Item {
                 text: matCard.subtitle
                 size: Theming.fontSizeSmaller
                 weight: MatusText.Weight.Medium
-                color: Theming.withAlpha(Theming.surfaceOn, 0.65)
+                color: Theming.withAlpha(matCard.containerOnColor, 0.65)
                 elide: Text.ElideRight
             }
         }
@@ -1226,7 +1235,7 @@ Item {
                         anchors.verticalCenter: matSubmergedBadge.verticalCenter
                         text: matCard.title
                         size: Theming.fontSizeSmall
-                        weight: MatusText.Weight.Medium
+                        weight: MatusText.Weight.DemiBold
                         color: matCard.activeOnColor
                     }
 
@@ -1236,7 +1245,7 @@ Item {
                         anchors.verticalCenter: matSubmergedBadge.verticalCenter
                         text: matCard.headerMetric
                         size: Theming.fontSizeSmallest
-                        weight: MatusText.Weight.Regular
+                        weight: MatusText.Weight.Medium
                         color: Theming.withAlpha(matCard.activeOnColor, 0.85)
                     }
 
@@ -1248,7 +1257,7 @@ Item {
                         anchors.bottomMargin: Math.round(2 * Theming.spacingMultiplier)
                         text: Math.round(matCard.valuePercent) + "%"
                         size: Theming.fontSizeDisplay
-                        weight: MatusText.Weight.Regular
+                        weight: MatusText.Weight.DemiBold
                         color: matCard.activeOnColor
                     }
 
@@ -1441,7 +1450,7 @@ Item {
                         NumberAnimation {
                             duration: MatusMotion.scaledMs(600)
                             easing.type: Easing.BezierSpline
-                            easing.bezierCurve: MatusMotion.curveExpressiveDecel
+                            easing.bezierCurve: MatusMotion.curveEmphasizedDecel
                         }
                     }
                 }

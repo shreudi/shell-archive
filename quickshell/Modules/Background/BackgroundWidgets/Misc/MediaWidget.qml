@@ -22,7 +22,7 @@ Item {
 
     // --- Public API ---
     property string sizeMode: "1x3"
-    property string style: MatusConfig.backgroundWidgets.media.style || "glass"
+    property string style: MatusConfig.backgroundWidgets.media.style || "material"
     property string backgroundMode: MatusConfig.backgroundWidgets.media.backgroundMode || "art"
     readonly property bool isMaterial: root.style === "material"
     readonly property bool isBlur: root.style === "blur"
@@ -999,7 +999,7 @@ Item {
         ClippingRectangle {
             anchors.fill: parent
             radius: root.cornerRadius
-            color: Theming.surfaceContainer
+            color: Theming.primaryContainer
 
             // Dynamic content loader adapting to current sizeMode for Material Preset
             Loader {
@@ -1036,7 +1036,7 @@ Item {
                 radius: root.cornerRadius
                 color: Theming.surfaceContainerHigh
                 fallbackIcon: "music_note"
-                fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.4)
+                fallbackIconColor: Theming.withAlpha(Theming.primaryContainerOn, 0.45)
                 fallbackIconSize: Math.round(root.cardHeight * 0.35)
             }
 
@@ -1122,7 +1122,7 @@ Item {
                 source: root.artUrl
                 sourceSize: Qt.size(240, 240)
                 fallbackIcon: "music_note"
-                fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.4)
+                fallbackIconColor: Theming.withAlpha(Theming.primaryContainerOn, 0.45)
                 fallbackIconSize: Math.round(32 * Theming.paddingMultiplier)
             }
 
@@ -1134,19 +1134,20 @@ Item {
 
                 MatusText {
                     Layout.fillWidth: true
-                    text: root.trackTitle
-                    size: Theming.fontSizeNormal
-                    weight: MatusText.Weight.Medium
-                    color: Theming.surfaceOn
+                    text: root.trackArtist
+                    size: Theming.fontSizeSmall
+                    weight: MatusText.Weight.DemiBold
+                    color: Theming.primaryContainerOn
                     elide: Text.ElideRight
                 }
 
                 MatusText {
                     Layout.fillWidth: true
-                    text: root.trackArtist
-                    size: Theming.fontSizeSmall
+                    text: root.trackTitle
+                    size: Theming.fontSizeSmaller
                     weight: MatusText.Weight.Regular
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    color: Theming.primaryContainerOn
+                    opacity: 0.65
                     elide: Text.ElideRight
                 }
 
@@ -1221,7 +1222,7 @@ Item {
                 source: root.artUrl
                 sourceSize: Qt.size(240, 240)
                 fallbackIcon: "music_note"
-                fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.4)
+                fallbackIconColor: Theming.withAlpha(Theming.primaryContainerOn, 0.45)
                 fallbackIconSize: Math.round(40 * Theming.paddingMultiplier)
             }
 
@@ -1232,19 +1233,20 @@ Item {
 
                 MatusText {
                     Layout.fillWidth: true
-                    text: root.trackTitle
+                    text: root.trackArtist
                     size: Theming.fontSizeNormal
-                    weight: MatusText.Weight.Medium
-                    color: Theming.surfaceOn
+                    weight: MatusText.Weight.DemiBold
+                    color: Theming.primaryContainerOn
                     elide: Text.ElideRight
                 }
 
                 MatusText {
                     Layout.fillWidth: true
-                    text: root.trackArtist
+                    text: root.trackTitle
                     size: Theming.fontSizeSmall
                     weight: MatusText.Weight.Regular
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    color: Theming.primaryContainerOn
+                    opacity: 0.65
                     elide: Text.ElideRight
                 }
             }
@@ -1267,7 +1269,7 @@ Item {
                     MatusText {
                         text: root.formatTime(root.trackPos)
                         size: Theming.fontSizeSmaller
-                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                        color: Theming.withAlpha(Theming.primaryContainerOn, 0.65)
                     }
 
                     Item {
@@ -1277,7 +1279,7 @@ Item {
                     MatusText {
                         text: root.formatTime(root.trackLen)
                         size: Theming.fontSizeSmaller
-                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                        color: Theming.withAlpha(Theming.primaryContainerOn, 0.65)
                     }
                 }
             }
@@ -1288,7 +1290,7 @@ Item {
                 implicitWidth: matHeroPillRow.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
                 implicitHeight: Math.round(36 * Theming.paddingMultiplier)
                 radius: height / 2
-                color: Theming.surfaceContainerHigh
+                color: Theming.withAlpha(Theming.primaryContainerOn, 0.10)
 
                 RowLayout {
                     id: matHeroPillRow
@@ -1359,7 +1361,7 @@ Item {
                         source: root.artUrl
                         sourceSize: Qt.size(240, 240)
                         fallbackIcon: "music_note"
-                        fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.4)
+                        fallbackIconColor: Theming.withAlpha(Theming.primaryContainerOn, 0.45)
                         fallbackIconSize: Math.round(36 * Theming.paddingMultiplier)
                     }
 
@@ -1371,19 +1373,20 @@ Item {
 
                         MatusText {
                             Layout.fillWidth: true
-                            text: root.trackTitle
-                            size: Theming.fontSizeLarge
-                            weight: MatusText.Weight.Medium
-                            color: Theming.surfaceOn
+                            text: root.trackArtist
+                            size: Theming.fontSizeNormal
+                            weight: MatusText.Weight.DemiBold
+                            color: Theming.primaryContainerOn
                             elide: Text.ElideRight
                         }
 
                         MatusText {
                             Layout.fillWidth: true
-                            text: root.trackArtist
+                            text: root.trackTitle
                             size: Theming.fontSizeSmall
                             weight: MatusText.Weight.Regular
-                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                            color: Theming.primaryContainerOn
+                            opacity: 0.65
                             elide: Text.ElideRight
                         }
 
@@ -1399,7 +1402,7 @@ Item {
                             MatusText {
                                 text: root.formatTime(root.trackPos)
                                 size: Theming.fontSizeSmaller
-                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                                color: Theming.withAlpha(Theming.primaryContainerOn, 0.65)
                             }
 
                             MediaSeekTrack {
@@ -1412,7 +1415,7 @@ Item {
                             MatusText {
                                 text: root.formatTime(root.trackLen)
                                 size: Theming.fontSizeSmaller
-                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                                color: Theming.withAlpha(Theming.primaryContainerOn, 0.65)
                             }
                         }
                     }
@@ -1423,7 +1426,7 @@ Item {
                         implicitWidth: matWidePillRow.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
                         implicitHeight: Math.round(42 * Theming.paddingMultiplier)
                         radius: height / 2
-                        color: Theming.surfaceContainerHigh
+                        color: Theming.withAlpha(Theming.primaryContainerOn, 0.10)
 
                         RowLayout {
                             id: matWidePillRow
@@ -1481,7 +1484,7 @@ Item {
                 width: parent.width - Math.round(28 * Theming.paddingMultiplier)
                 anchors.horizontalCenter: parent.horizontalCenter
                 height: 1
-                color: Theming.withAlpha(Theming.surfaceOn, 0.10)
+                color: Theming.withAlpha(Theming.primaryContainerOn, 0.15)
                 visible: root.showLyrics
             }
 
@@ -1534,7 +1537,7 @@ Item {
                     source: root.artUrl
                     sourceSize: Qt.size(120, 120)
                     fallbackIcon: "music_note"
-                    fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.4)
+                    fallbackIconColor: Theming.withAlpha(Theming.primaryContainerOn, 0.45)
                     fallbackIconSize: Math.round(24 * Theming.paddingMultiplier)
                 }
 
@@ -1545,19 +1548,20 @@ Item {
 
                     MatusText {
                         Layout.fillWidth: true
-                        text: root.trackTitle
+                        text: root.trackArtist
                         size: Theming.fontSizeNormal
-                        weight: MatusText.Weight.Medium
-                        color: Theming.surfaceOn
+                        weight: MatusText.Weight.DemiBold
+                        color: Theming.primaryContainerOn
                         elide: Text.ElideRight
                     }
 
                     MatusText {
                         Layout.fillWidth: true
-                        text: root.trackArtist
+                        text: root.trackTitle
                         size: Theming.fontSizeSmall
                         weight: MatusText.Weight.Regular
-                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                        color: Theming.primaryContainerOn
+                        opacity: 0.65
                         elide: Text.ElideRight
                     }
                 }
@@ -1567,7 +1571,7 @@ Item {
                     implicitWidth: matHeaderPillRow.implicitWidth + Math.round(12 * Theming.paddingMultiplier)
                     implicitHeight: Math.round(36 * Theming.paddingMultiplier)
                     radius: height / 2
-                    color: Theming.surfaceContainerHigh
+                    color: Theming.withAlpha(Theming.primaryContainerOn, 0.10)
 
                     RowLayout {
                         id: matHeaderPillRow
@@ -1612,7 +1616,7 @@ Item {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 1
-                color: Theming.withAlpha(Theming.surfaceOn, 0.10)
+                color: Theming.withAlpha(Theming.primaryContainerOn, 0.15)
             }
 
             // Main Deck Area: Synced Lyrics View OR Ambient Vinyl/Wave Fallback

@@ -82,7 +82,7 @@ HubPageBase {
     }
 
     function stackedPresetIndex() {
-        var s = MatusConfig.backgroundWidgets.clock.stacked.preset || "material";
+        var s = MatusConfig.backgroundWidgets.clock.stacked.style || "material";
         for (let i = 0; i < presetModel.length; i++) {
             if (presetModel[i].value === s)
                 return i;
@@ -129,7 +129,7 @@ HubPageBase {
                 model: root.presetModel
                 currentIndex: root.stackedPresetIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.stacked.preset = root.presetModel[index].value;
+                    MatusConfig.backgroundWidgets.clock.stacked.style = root.presetModel[index].value;
                     MatusLogger.log("Set", "Stacked clock preset: " + root.presetModel[index].value);
                 }
             }

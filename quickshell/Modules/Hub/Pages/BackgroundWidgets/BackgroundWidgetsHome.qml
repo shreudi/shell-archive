@@ -2,7 +2,10 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.Core
+import qs.Components.Buttons
+import qs.Components.Overlays
 import qs.Components.Rows
 import qs.Modules.Hub.Components
 import qs.Modules.Hub.Pages.BackgroundWidgets.Components as BWComponents
@@ -10,22 +13,129 @@ import qs.Modules.Hub.Pages.BackgroundWidgets.Components as BWComponents
 HubPageBase {
     id: root
 
+    // --- Global Style ---
+    readonly property var globalStyleModel: [
+        {
+            "text": "Glass",
+            "value": "glass"
+        },
+        {
+            "text": "Material",
+            "value": "material"
+        },
+        {
+            "text": "Blur",
+            "value": "blur"
+        },
+        {
+            "text": "Custom",
+            "value": "custom"
+        }
+    ]
+
+    // Holds the master button on the target preset while the batch of config writes lands,
+    // so the highlight does not flap through "Custom" after each intermediate write.
+    property bool applyingGlobalStyle: false
+    property int pendingGlobalStyleIndex: 0
+
+    function globalStyleIndex() {
+        if (root.applyingGlobalStyle)
+            return root.pendingGlobalStyleIndex;
+        var bw = MatusConfig.backgroundWidgets;
+        var styles = [bw.clock.cookie.style, bw.clock.pixel.style, bw.clock.stacked.style, bw.weather.card.style, bw.weather.pill.style, bw.calendar.style, bw.todo.style, bw.notes.style, bw.timers.style, bw.resources.style, bw.usercard.style, bw.media.style, bw.imageConverter.style];
+        for (var i = 1; i < styles.length; i++) {
+            if (styles[i] !== styles[0])
+                return globalStyleModel.length - 1;
+        }
+        for (var j = 0; j < globalStyleModel.length; j++) {
+            if (globalStyleModel[j].value === styles[0])
+                return j;
+        }
+        return globalStyleModel.length - 1;
+    }
+
+    function applyGlobalStyle(index) {
+        if (index === globalStyleModel.length - 1)
+            return; // Custom is a derived state, not settable
+        root.applyingGlobalStyle = true;
+        root.pendingGlobalStyleIndex = index;
+        var style = globalStyleModel[index].value;
+        MatusConfig.backgroundWidgets.clock.cookie.style = style;
+        MatusConfig.backgroundWidgets.clock.pixel.style = style;
+        MatusConfig.backgroundWidgets.clock.stacked.style = style;
+        MatusConfig.backgroundWidgets.weather.card.style = style;
+        MatusConfig.backgroundWidgets.weather.pill.style = style;
+        MatusConfig.backgroundWidgets.calendar.style = style;
+        MatusConfig.backgroundWidgets.todo.style = style;
+        MatusConfig.backgroundWidgets.notes.style = style;
+        MatusConfig.backgroundWidgets.timers.style = style;
+        MatusConfig.backgroundWidgets.resources.style = style;
+        MatusConfig.backgroundWidgets.usercard.style = style;
+        MatusConfig.backgroundWidgets.media.style = style;
+        MatusConfig.backgroundWidgets.imageConverter.style = style;
+        root.applyingGlobalStyle = false;
+        MatusLogger.log("Set", "Global widget style: " + style);
+    }
+
+    // Fully clears the desktop canvas (disables them)
+    function removeAllWidgets() {
+        MatusConfig.visualiser.enabled = false;
+        MatusConfig.backgroundWidgets.clock.cookie.enabled = false;
+        MatusConfig.backgroundWidgets.clock.pixel.enabled = false;
+        MatusConfig.backgroundWidgets.clock.stacked.enabled = false;
+        MatusConfig.backgroundWidgets.atAGlance.enabled = false;
+        MatusConfig.backgroundWidgets.weather.card.enabled = false;
+        MatusConfig.backgroundWidgets.weather.pill.enabled = false;
+        MatusConfig.backgroundWidgets.calendar.enabled = false;
+        MatusConfig.backgroundWidgets.todo.enabled = false;
+        MatusConfig.backgroundWidgets.notes.enabled = false;
+        MatusConfig.backgroundWidgets.timers.enabled = false;
+        MatusConfig.backgroundWidgets.resources.enabled = false;
+        MatusConfig.backgroundWidgets.usercard.enabled = false;
+        MatusConfig.backgroundWidgets.media.enabled = false;
+        MatusConfig.backgroundWidgets.customImage.enabled = false;
+        MatusConfig.backgroundWidgets.sticker.enabled = false;
+        MatusConfig.backgroundWidgets.customText.enabled = false;
+        MatusConfig.backgroundWidgets.imageConverter.enabled = false;
+        MatusLogger.log("Set", "Removed all background widgets");
+    }
+
+    // --- Bindings ---
     title: "Background Widgets"
     titleIconName: "widgets"
 
-    // --- Desktop Canvas Overview ---
-    HubSectionHeader {
+    MatusToggleRow {
         first: true
-        text: "Desktop Canvas"
+        last: false
+        iconName: "widgets"
+        title: "Enable background widgets"
+        subtitle: MatusConfig.backgroundWidgets.enabled ? "Load background widgets on the desktop" : "All background widgets disabled"
+        active: MatusConfig.backgroundWidgets.enabled
+        checked: MatusConfig.backgroundWidgets.enabled
+        onToggled: {
+            MatusConfig.backgroundWidgets.enabled = !MatusConfig.backgroundWidgets.enabled;
+            MatusLogger.log("Set", "Background widgets enabled: " + MatusConfig.backgroundWidgets.enabled);
+        }
     }
 
     MatusConnectedRow {
-        first: true
+        first: false
         last: true
         interactive: false
-        iconName: "desktop_windows"
-        title: "Canvas interaction"
-        subtitle: "Widgets render directly on the wallpaper. Right-click any widget on the desktop to toggle drag lock."
+        active: true
+        iconName: "style"
+        title: "Widget style"
+        subtitle: "One preset for every widget. Per-widget overrides show as Custom."
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.globalStyleModel
+                currentIndex: root.globalStyleIndex()
+                onSelected: function (index) {
+                    root.applyGlobalStyle(index);
+                }
+            }
+        ]
     }
 
     // --- Widget Categories Section ---
@@ -300,7 +410,7 @@ HubPageBase {
     // Custom & Personal
     MatusDetailConnectedRow {
         first: false
-        last: true
+        last: false
         iconName: "palette"
         title: "Custom & Personal"
 
@@ -412,5 +522,46 @@ HubPageBase {
                 }
             }
         }
+    }
+
+    // --- Remove All Widgets ---
+    MatusConnectedRow {
+        first: false
+        last: true
+        interactive: false
+        active: true
+        iconName: "layers_clear"
+        title: "Remove all widgets"
+        subtitle: "Fully clears the desktop canvas for a clean slate. Re-add widgets individually at any time."
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: [
+                    {
+                        "text": "Remove all"
+                    }
+                ]
+                currentIndex: -1
+                onSelected: function () {
+                    removeAllPopup.show();
+                }
+            }
+        ]
+    }
+
+    // Destructive-canvas-clear confirmation
+    MatusConfirmPopup {
+        id: removeAllPopup
+
+        bar: ({
+                "screen": Quickshell.screens[0]
+            })
+        confirmColor: Theming.error
+        confirmTextColor: Theming.errorOn
+        title: "Remove all widgets"
+        subtitle: "This clears the entire desktop canvas"
+        description: "Every widget and the audio visualiser will be fully removed from the desktop. Re-add the ones you want from the categories above."
+        confirmLabel: "Remove all"
+        onConfirmed: root.removeAllWidgets()
     }
 }

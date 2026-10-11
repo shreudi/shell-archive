@@ -19,8 +19,8 @@ Variants {
     id: root
 
     // Skip the per-screen canvas windows entirely until config loads and any
-    // widget is enabled. become an idle Bottom-layer surface otherwise.
-    readonly property bool anyWidgetEnabled: MatusConfig.visualiser.enabled || MatusConfig.backgroundWidgets.clock.cookie.enabled || MatusConfig.backgroundWidgets.clock.pixel.enabled || MatusConfig.backgroundWidgets.clock.stacked.enabled || MatusConfig.backgroundWidgets.atAGlance.enabled || MatusConfig.backgroundWidgets.weather.card.enabled || MatusConfig.backgroundWidgets.weather.pill.enabled || MatusConfig.backgroundWidgets.calendar.enabled || MatusConfig.backgroundWidgets.todo.enabled || MatusConfig.backgroundWidgets.notes.enabled || MatusConfig.backgroundWidgets.timers.enabled || MatusConfig.backgroundWidgets.resources.enabled || MatusConfig.backgroundWidgets.usercard.enabled || MatusConfig.backgroundWidgets.media.enabled || MatusConfig.backgroundWidgets.customImage.enabled || MatusConfig.backgroundWidgets.sticker.enabled || MatusConfig.backgroundWidgets.customText.enabled || MatusConfig.backgroundWidgets.imageConverter.enabled
+    // widget is enabled.
+    readonly property bool anyWidgetEnabled: MatusConfig.backgroundWidgets.enabled && (MatusConfig.visualiser.enabled || MatusConfig.backgroundWidgets.clock.cookie.enabled || MatusConfig.backgroundWidgets.clock.pixel.enabled || MatusConfig.backgroundWidgets.clock.stacked.enabled || MatusConfig.backgroundWidgets.atAGlance.enabled || MatusConfig.backgroundWidgets.weather.card.enabled || MatusConfig.backgroundWidgets.weather.pill.enabled || MatusConfig.backgroundWidgets.calendar.enabled || MatusConfig.backgroundWidgets.todo.enabled || MatusConfig.backgroundWidgets.notes.enabled || MatusConfig.backgroundWidgets.timers.enabled || MatusConfig.backgroundWidgets.resources.enabled || MatusConfig.backgroundWidgets.usercard.enabled || MatusConfig.backgroundWidgets.media.enabled || MatusConfig.backgroundWidgets.customImage.enabled || MatusConfig.backgroundWidgets.sticker.enabled || MatusConfig.backgroundWidgets.customText.enabled || MatusConfig.backgroundWidgets.imageConverter.enabled)
 
     model: root.anyWidgetEnabled && MatusConfig.configLoaded ? Quickshell.screens : []
 
@@ -236,12 +236,14 @@ Variants {
                     }
 
                     onWidthResized: newWidth => {
-                        var stop1 = 204 * Theming.paddingMultiplier;
-                        var stop2 = 348 * Theming.paddingMultiplier;
-                        MatusConfig.backgroundWidgets.weather.card.sizeMode = newWidth < stop1 ? "1x1" : (newWidth < stop2 ? "1x2" : "1x3");
+                        var mid1 = (132 + 276) * Theming.paddingMultiplier / 2;
+                        var mid2 = (276 + 420) * Theming.paddingMultiplier / 2;
+                        var mid3 = 492 * Theming.paddingMultiplier;
+                        var mode = newWidth < mid1 ? "1x1" : (newWidth < mid2 ? "1x2" : (newWidth < mid3 ? "1x3" : "2x3"));
+                        MatusConfig.backgroundWidgets.weather.card.sizeMode = mode;
                     }
 
-                    WeatherWidgets.Weather {}
+                    WeatherWidgets.WeatherCard {}
                 }
             }
 
@@ -701,6 +703,7 @@ Variants {
                         imagePath: modelData.path || ""
                         widgetSize: modelData.size || 200
                         outlineWidth: modelData.outlineWidth !== undefined ? modelData.outlineWidth : 8
+                        glowColor: modelData.glowColor || "white"
                         onPathDropped: cleanPath => {
                             gridCanvas.commitStickerEntry(modelData.id, {
                                 path: cleanPath

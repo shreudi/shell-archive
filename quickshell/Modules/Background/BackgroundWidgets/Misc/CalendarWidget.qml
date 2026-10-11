@@ -22,7 +22,7 @@ Item {
 
     // --- Public API ---
     property string sizeMode: "2x2"
-    property string style: MatusConfig.backgroundWidgets.calendar.style || "glass"
+    property string style: MatusConfig.backgroundWidgets.calendar.style || "material"
 
     readonly property bool isMaterial: root.style === "material"
     readonly property bool isBlur: root.style === "blur"
@@ -853,7 +853,7 @@ Item {
 
             anchors.fill: parent
             radius: root.cornerRadius
-            color: Theming.surfaceContainer
+            color: Theming.primaryContainer
 
             Loader {
                 anchors.fill: parent
@@ -887,7 +887,7 @@ Item {
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredHeight: Math.round(44 * Theming.paddingMultiplier)
-                    color: Theming.primaryContainer
+                    color: Theming.primary
                     topLeftRadius: root.cornerRadius
                     topRightRadius: root.cornerRadius
 
@@ -898,22 +898,23 @@ Item {
                         MatusText {
                             text: root.today.toLocaleDateString(Qt.locale(), "MMM").toUpperCase()
                             size: Theming.fontSizeSmall
-                            weight: MatusText.Weight.Medium
-                            color: Theming.primaryContainerOn
+                            weight: MatusText.Weight.DemiBold
+                            color: Theming.primaryOn
                         }
 
                         MatusText {
                             text: "•"
                             size: Theming.fontSizeSmall
-                            weight: MatusText.Weight.Medium
-                            color: Theming.withAlpha(Theming.primaryContainerOn, 0.60)
+                            weight: MatusText.Weight.DemiBold
+                            color: Theming.withAlpha(Theming.primaryOn, 0.70)
                         }
 
                         MatusText {
                             text: root.today.toLocaleDateString(Qt.locale(), "ddd").toUpperCase()
                             size: Theming.fontSizeSmall
-                            weight: MatusText.Weight.Medium
-                            color: Theming.primaryContainerOn
+                            weight: MatusText.Weight.DemiBold
+                            color: Theming.primaryOn
+                            opacity: 0.8
                         }
                     }
                 }
@@ -930,9 +931,9 @@ Item {
                         MatusText {
                             Layout.alignment: Qt.AlignHCenter
                             text: String(root.today.getDate())
-                            size: Math.round(52 * Theming.fontMultiplier)
-                            weight: MatusText.Weight.Medium
-                            color: Theming.surfaceOn
+                            size: Math.round(56 * Theming.fontMultiplier)
+                            weight: MatusText.Weight.DemiBold
+                            color: Theming.primaryContainerOn
                         }
 
                         MatusText {
@@ -940,7 +941,7 @@ Item {
                             text: String(root.today.getFullYear())
                             size: Theming.fontSizeSmaller
                             weight: MatusText.Weight.Regular
-                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                            color: Theming.withAlpha(Theming.primaryContainerOn, 0.60)
                         }
                     }
                 }
@@ -969,7 +970,7 @@ Item {
                     implicitHeight: Math.round(26 * Theming.paddingMultiplier)
                     implicitWidth: matMonthRow.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
                     radius: height / 2
-                    color: Theming.surfaceContainerHigh
+                    color: Theming.primary
 
                     RowLayout {
                         id: matMonthRow
@@ -980,14 +981,14 @@ Item {
                         MatusIcon {
                             font.pixelSize: Math.round(14 * Theming.fontMultiplier)
                             text: "calendar_month"
-                            color: Theming.primary
+                            color: Theming.primaryOn
                         }
 
                         MatusText {
-                            text: root.today.toLocaleDateString(Qt.locale(), "MMM yyyy")
-                            size: Theming.fontSizeSmall
-                            weight: MatusText.Weight.Medium
-                            color: Theming.surfaceOn
+                            text: root.today.toLocaleDateString(Qt.locale(), "MMMM yyyy")
+                            size: Theming.fontSizeSmallie
+                            weight: MatusText.Weight.DemiBold
+                            color: Theming.primaryOn
                         }
                     }
                 }
@@ -1001,7 +1002,7 @@ Item {
                     implicitHeight: Math.round(22 * Theming.paddingMultiplier)
                     implicitWidth: matWeekText.implicitWidth + Math.round(10 * Theming.paddingMultiplier)
                     radius: height / 2
-                    color: Theming.primaryContainer
+                    color: Theming.withAlpha(Theming.primaryContainerOn, 0.12)
 
                     MatusText {
                         id: matWeekText
@@ -1009,7 +1010,7 @@ Item {
                         anchors.centerIn: parent
                         text: "Week " + root.currentWeekNumber
                         size: Theming.fontSizeSmaller
-                        weight: MatusText.Weight.Medium
+                        weight: MatusText.Weight.DemiBold
                         color: Theming.primaryContainerOn
                     }
                 }
@@ -1046,8 +1047,9 @@ Item {
                                     anchors.centerIn: parent
                                     text: modelData
                                     size: Theming.fontSizeSmaller
-                                    weight: MatusText.Weight.Medium
-                                    color: Theming.primary
+                                    weight: MatusText.Weight.DemiBold
+                                    color: Theming.primaryContainerOn
+                                    opacity: 0.5
                                 }
                             }
                         }
@@ -1106,7 +1108,7 @@ Item {
                     text: root.viewingDate.toLocaleDateString(Qt.locale(), "MMMM yyyy")
                     size: Theming.fontSizeNormal
                     weight: MatusText.Weight.Medium
-                    color: Theming.surfaceOn
+                    color: Theming.primaryContainerOn
                     elide: Text.ElideRight
                 }
 
@@ -1159,8 +1161,9 @@ Item {
                                     anchors.centerIn: parent
                                     text: modelData
                                     size: Theming.fontSizeSmaller
-                                    weight: MatusText.Weight.Medium
-                                    color: Theming.primary
+                                    weight: MatusText.Weight.DemiBold
+                                    color: Theming.primaryContainerOn
+                                    opacity: 0.6
                                 }
                             }
                         }
@@ -1237,7 +1240,7 @@ Item {
                     MaterialShape {
                         anchors.fill: parent
                         shapeString: "Cookie4"
-                        color: Theming.primaryContainer
+                        color: Theming.primary
                     }
 
                     MatusIcon {
@@ -1245,7 +1248,7 @@ Item {
                         text: "calendar_month"
                         font.pixelSize: Math.round(22 * Theming.paddingMultiplier)
                         fill: 1
-                        color: Theming.primaryContainerOn
+                        color: Theming.primaryOn
                     }
                 }
 
@@ -1257,8 +1260,9 @@ Item {
                 MatusText {
                     text: root.today.toLocaleDateString(Qt.locale(), "MMMM").toUpperCase()
                     size: Theming.fontSizeNormal
-                    weight: MatusText.Weight.Medium
-                    color: Theming.primary
+                    weight: MatusText.Weight.DemiBold
+                    color: Theming.primaryContainerOn
+                    opacity: 0.6
                     elide: Text.ElideRight
                 }
 
@@ -1266,8 +1270,9 @@ Item {
                 MatusText {
                     text: root.today.toLocaleDateString(Qt.locale(), "dddd")
                     size: Theming.fontSizeLarge
-                    weight: MatusText.Weight.Medium
-                    color: Theming.surfaceOn
+                    weight: MatusText.Weight.DemiBold
+                    color: Theming.primaryContainerOn
+                    opacity: 0.8
                     elide: Text.ElideRight
                 }
 
@@ -1275,7 +1280,7 @@ Item {
                 MatusText {
                     text: String(root.today.getDate())
                     size: Math.round(64 * Theming.fontMultiplier)
-                    weight: MatusText.Weight.Medium
+                    weight: MatusText.Weight.DemiBold
                     color: Theming.primary
                 }
 
@@ -1284,7 +1289,7 @@ Item {
                     implicitHeight: Math.round(20 * Theming.paddingMultiplier)
                     implicitWidth: matYearWeekText.implicitWidth + Math.round(10 * Theming.paddingMultiplier)
                     radius: height / 2
-                    color: Theming.surfaceContainerHigh
+                    color: Theming.withAlpha(Theming.primaryContainerOn, 0.12)
 
                     MatusText {
                         id: matYearWeekText
@@ -1293,7 +1298,7 @@ Item {
                         text: root.today.getFullYear() + " • W" + root.currentWeekNumber
                         size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.Regular
-                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                        color: Theming.withAlpha(Theming.primaryContainerOn, 0.70)
                     }
                 }
             }
@@ -1320,7 +1325,7 @@ Item {
                             text: root.viewingDate.toLocaleDateString(Qt.locale(), "MMMM yyyy")
                             size: Theming.fontSizeNormal
                             weight: MatusText.Weight.Medium
-                            color: Theming.surfaceOn
+                            color: Theming.primaryContainerOn
                             elide: Text.ElideRight
                         }
 
@@ -1361,8 +1366,9 @@ Item {
                                     anchors.centerIn: parent
                                     text: modelData
                                     size: Theming.fontSizeSmaller
-                                    weight: MatusText.Weight.Medium
-                                    color: Theming.primary
+                                    weight: MatusText.Weight.DemiBold
+                                    color: Theming.primaryContainerOn
+                                    opacity: 0.6
                                 }
                             }
                         }
@@ -2131,7 +2137,7 @@ Item {
         implicitWidth: Math.round(26 * Theming.paddingMultiplier)
         implicitHeight: Math.round(26 * Theming.paddingMultiplier)
         radius: height / 2
-        color: matNavMouseArea.containsPress ? Theming.surfaceContainerHighest : (matNavMouseArea.containsMouse ? Theming.surfaceContainerHigh : Theming.surfaceContainer)
+        color: matNavMouseArea.containsPress ? Theming.withAlpha(Theming.primaryContainerOn, 0.20) : (matNavMouseArea.containsMouse ? Theming.withAlpha(Theming.primaryContainerOn, 0.12) : "transparent")
 
         Behavior on color {
             MatusColorAnim {
@@ -2143,7 +2149,7 @@ Item {
             anchors.centerIn: parent
             text: matNavBtn.iconName
             font.pixelSize: Math.round(14 * Theming.fontMultiplier)
-            color: Theming.surfaceOn
+            color: Theming.primaryContainerOn
         }
 
         MouseArea {
@@ -2165,7 +2171,7 @@ Item {
         implicitHeight: Math.round(24 * Theming.paddingMultiplier)
         implicitWidth: matTodayText.implicitWidth + Math.round(16 * Theming.paddingMultiplier)
         radius: height / 2
-        color: matTodayMouseArea.containsPress ? Theming.primary : (matTodayMouseArea.containsMouse ? Theming.mix(Theming.primaryContainer, Theming.primary, 0.8) : Theming.primaryContainer)
+        color: matTodayMouseArea.containsPress ? Theming.mix(Theming.primary, Theming.primaryOn, 0.8) : Theming.primary
 
         Behavior on color {
             MatusColorAnim {
@@ -2179,8 +2185,8 @@ Item {
             anchors.centerIn: parent
             text: "Today"
             size: Theming.fontSizeSmaller
-            weight: MatusText.Weight.Medium
-            color: Theming.primaryContainerOn
+            weight: MatusText.Weight.DemiBold
+            color: Theming.primaryOn
         }
 
         MouseArea {
@@ -2209,9 +2215,9 @@ Item {
             if (matDayCell.isToday)
                 return Theming.primary;
             if (matCellMouseArea.containsPress)
-                return Theming.surfaceContainerHighest;
+                return Theming.withAlpha(Theming.primaryContainerOn, 0.18);
             if (matCellMouseArea.containsMouse)
-                return Theming.surfaceContainerHigh;
+                return Theming.withAlpha(Theming.primaryContainerOn, 0.10);
             return "transparent";
         }
 
@@ -2225,9 +2231,9 @@ Item {
             anchors.centerIn: parent
             text: String(matDayCell.day)
             size: Theming.fontSizeSmaller
-            weight: matDayCell.isToday ? MatusText.Weight.Medium : (matDayCell.currentMonth ? MatusText.Weight.Medium : MatusText.Weight.Regular)
-            color: matDayCell.isToday ? Theming.primaryOn : Theming.surfaceOn
-            opacity: matDayCell.currentMonth ? 1.0 : 0.38
+            weight: matDayCell.isToday ? MatusText.Weight.DemiBold : (matDayCell.currentMonth ? MatusText.Weight.Medium : MatusText.Weight.Regular)
+            color: matDayCell.isToday ? Theming.primaryOn : Theming.primaryContainerOn
+            opacity: matDayCell.currentMonth ? 1.0 : 0.30
         }
 
         MouseArea {

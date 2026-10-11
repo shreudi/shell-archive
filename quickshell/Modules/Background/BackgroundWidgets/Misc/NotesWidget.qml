@@ -24,7 +24,7 @@ Item {
 
     // --- Public API ---
     property string sizeMode: MatusConfig.backgroundWidgets.notes.sizeMode || "2x2"
-    property string style: MatusConfig.backgroundWidgets.notes.style || "glass"
+    property string style: MatusConfig.backgroundWidgets.notes.style || "material"
 
     readonly property bool isMaterial: root.style === "material"
     readonly property bool isBlur: root.style === "blur"
@@ -323,7 +323,7 @@ Item {
 
             anchors.fill: parent
             radius: root.cornerRadius
-            color: Theming.surfaceContainer
+            color: Theming.primaryContainer
 
             Loader {
                 anchors.fill: parent
@@ -688,7 +688,7 @@ Item {
                             text: "Notes"
                             size: Theming.fontSizeLarge
                             weight: MatusText.Weight.Medium
-                            color: Theming.surfaceOn
+                            color: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
                         }
 
                         NoteCountBadge {
@@ -839,9 +839,9 @@ Item {
                             iconName: "push_pin"
                             active: root.isPinned
                             iconFill: root.isPinned ? 1 : 0
-                            customBgColor: root.isPinned ? Theming.primaryContainer : (root.isBlur ? Theming.withAlpha("#ffffff", 0.16) : Theming.surfaceContainerHighest)
-                            iconColor: root.isPinned ? Theming.primaryContainerOn : Theming.surfaceOn
-                            customIcon: root.isPinned ? Theming.primaryContainerOn : Theming.surfaceOn
+                            customBgColor: root.isPinned ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.08)
+                            iconColor: root.isPinned ? Theming.primaryOn : Theming.surfaceOn
+                            customIcon: root.isPinned ? Theming.primaryOn : Theming.surfaceOn
                             onClicked: root.isPinned = !root.isPinned
                         }
 
@@ -1103,7 +1103,7 @@ Item {
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredHeight: Math.round(36 * Theming.paddingMultiplier)
-                    color: root.heroNote && root.heroNote.color !== "" ? Theming.mix(root.heroNote.color, Theming.primaryContainer, 0.5) : Theming.primaryContainer
+                    color: root.heroNote && root.heroNote.color !== "" ? Theming.mix(root.heroNote.color, Theming.primary, 0.6) : Theming.primary
                     topLeftRadius: root.cornerRadius
                     topRightRadius: root.cornerRadius
 
@@ -1117,22 +1117,22 @@ Item {
                             text: root.heroNote && root.heroNote.pinned ? "push_pin" : "sticky_note_2"
                             font.pixelSize: Math.round(14 * Theming.fontMultiplier)
                             fill: root.heroNote && root.heroNote.pinned ? 1 : 0
-                            color: Theming.primaryContainerOn
+                            color: Theming.primaryOn
                         }
 
                         MatusText {
                             Layout.fillWidth: true
                             text: root.heroNote ? (root.heroNote.pinned ? "Pinned" : "Note") : "Notes"
                             size: Theming.fontSizeSmallest
-                            weight: MatusText.Weight.Medium
-                            color: Theming.primaryContainerOn
+                            weight: MatusText.Weight.DemiBold
+                            color: Theming.primaryOn
                             elide: Text.ElideRight
                         }
 
                         MatusIcon {
                             text: "add"
                             font.pixelSize: Math.round(14 * Theming.fontMultiplier)
-                            color: Theming.primaryContainerOn
+                            color: Theming.primaryOn
                         }
                     }
 
@@ -1156,8 +1156,8 @@ Item {
                             Layout.fillWidth: true
                             text: root.heroNote ? root.displayText(root.heroNote) : "No notes yet"
                             size: Theming.fontSizeSmall
-                            weight: MatusText.Weight.Medium
-                            color: Theming.surfaceOn
+                            weight: MatusText.Weight.DemiBold
+                            color: Theming.primaryContainerOn
                             elide: Text.ElideRight
                             maximumLineCount: 1
                         }
@@ -1168,7 +1168,7 @@ Item {
                             Layout.fillHeight: true
                             text: root.heroNote && root.heroNote.body !== "" ? root.heroNote.body : "Tap to edit note..."
                             size: Theming.fontSizeSmaller
-                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                            color: Theming.withAlpha(Theming.primaryContainerOn, 0.70)
                             elide: Text.ElideRight
                             wrapMode: Text.Wrap
                             maximumLineCount: 3
@@ -1180,7 +1180,7 @@ Item {
                             Layout.fillWidth: true
                             text: "Tap + to write a quick note"
                             size: Theming.fontSizeSmaller
-                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                            color: Theming.withAlpha(Theming.primaryContainerOn, 0.50)
                             wrapMode: Text.Wrap
                         }
                     }
@@ -1221,22 +1221,22 @@ Item {
                     MaterialShape {
                         anchors.fill: parent
                         shapeString: "Cookie9Sided"
-                        color: Theming.primaryContainer
+                        color: Theming.primary
                     }
 
                     MatusIcon {
                         anchors.centerIn: parent
                         text: "sticky_note_2"
                         font.pixelSize: Math.round(18 * Theming.fontMultiplier)
-                        color: Theming.primaryContainerOn
+                        color: Theming.primaryOn
                     }
                 }
 
                 MatusText {
                     text: MatusNotesService.notes.length + (MatusNotesService.notes.length === 1 ? " note" : " notes")
                     size: Theming.fontSizeSmaller
-                    weight: MatusText.Weight.Regular
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    weight: MatusText.Weight.Medium
+                    color: Theming.withAlpha(Theming.primaryContainerOn, 0.65)
                 }
 
                 Item {
@@ -1260,7 +1260,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 radius: Math.round(16 * Theming.radiusMultiplier)
-                color: root.heroNote && root.heroNote.color !== "" ? Theming.withAlpha(root.heroNote.color, 0.24) : Theming.surfaceContainerHigh
+                color: root.heroNote && root.heroNote.color !== "" ? Theming.withAlpha(root.heroNote.color, 0.24) : Theming.withAlpha(Theming.primaryContainerOn, 0.08)
 
                 ColumnLayout {
                     anchors.fill: parent
@@ -1275,8 +1275,8 @@ Item {
                             Layout.fillWidth: true
                             text: root.heroNote ? root.displayText(root.heroNote) : "No notes yet"
                             size: Theming.fontSizeSmall
-                            weight: MatusText.Weight.Medium
-                            color: Theming.surfaceOn
+                            weight: MatusText.Weight.DemiBold
+                            color: Theming.primaryContainerOn
                             elide: Text.ElideRight
                         }
 
@@ -1294,7 +1294,7 @@ Item {
                         Layout.fillHeight: true
                         text: root.heroNote ? (root.heroNote.body || "No additional text") : "Click + on the left to write a new note."
                         size: Theming.fontSizeSmaller
-                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                        color: Theming.withAlpha(Theming.primaryContainerOn, 0.70)
                         elide: Text.ElideRight
                         wrapMode: Text.Wrap
                         maximumLineCount: 2
@@ -1308,7 +1308,7 @@ Item {
                         MatusText {
                             text: root.heroNote ? Qt.formatDateTime(new Date(root.heroNote.updatedAt || Date.now()), "d MMM, hh:mm") : ""
                             size: Theming.fontSizeSmallest
-                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                            color: Theming.withAlpha(Theming.primaryContainerOn, 0.55)
                         }
 
                         Item {
@@ -1318,7 +1318,7 @@ Item {
                         MatusIcon {
                             text: "edit"
                             font.pixelSize: Math.round(12 * Theming.fontMultiplier)
-                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                            color: Theming.withAlpha(Theming.primaryContainerOn, 0.55)
                         }
                     }
                 }
@@ -1635,14 +1635,14 @@ Item {
         MaterialShape {
             anchors.fill: parent
             shapeString: "Cookie9Sided"
-            color: Theming.primaryContainer
+            color: root.isMaterial ? Theming.primary : Theming.primaryContainer
         }
 
         MatusIcon {
             anchors.centerIn: parent
             text: "sticky_note_2"
             font.pixelSize: Math.round(16 * Theming.fontMultiplier)
-            color: Theming.primaryContainerOn
+            color: root.isMaterial ? Theming.primaryOn : Theming.primaryContainerOn
         }
     }
 
@@ -1654,7 +1654,7 @@ Item {
         implicitHeight: Math.round(18 * Theming.paddingMultiplier)
         implicitWidth: countText.implicitWidth + Math.round(10 * Theming.paddingMultiplier)
         radius: height / 2
-        color: root.isBlur ? Theming.withAlpha("#ffffff", 0.16) : Theming.surfaceContainerHighest
+        color: root.isBlur ? Theming.withAlpha("#ffffff", 0.16) : (root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.15) : Theming.surfaceContainerHighest)
 
         MatusText {
             id: countText
@@ -1663,7 +1663,7 @@ Item {
             text: String(parent.count)
             size: Theming.fontSizeSmallest
             weight: MatusText.Weight.Medium
-            color: Theming.surfaceOn
+            color: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
         }
     }
 
@@ -1674,14 +1674,37 @@ Item {
         property var noteData: null
         readonly property bool isTinted: noteData && noteData.color !== undefined && noteData.color !== ""
         readonly property color cardTint: isTinted ? Qt.color(noteData.color) : Theming.primary
+        readonly property color matCycleBg: {
+            const cycle = cardDelegate.index % 3;
+            if (cycle === 0)
+                return Theming.tertiaryContainer;
+            if (cycle === 1)
+                return Theming.secondaryContainer;
+            return Theming.surfaceContainerHighest;
+        }
+        readonly property color matCycleFg: {
+            const cycle = cardDelegate.index % 3;
+            if (cycle === 0)
+                return Theming.tertiaryContainerOn;
+            if (cycle === 1)
+                return Theming.secondaryContainerOn;
+            return Theming.surfaceOn;
+        }
         readonly property color cardBg: {
             if (isTinted)
                 return Theming.withAlpha(cardTint, root.isBlur ? 0.26 : (root.isGlass ? 0.28 : 0.22));
             if (root.isBlur)
                 return Theming.withAlpha("#ffffff", noteData && noteData.pinned ? 0.18 : 0.10);
             if (root.isMaterial)
-                return noteData && noteData.pinned ? Theming.surfaceContainerHighest : Theming.surfaceContainerHigh;
+                return matCycleBg;
             return Theming.withAlpha(noteData && noteData.pinned ? Theming.surfaceContainerHighest : Theming.surfaceContainerHigh, 0.75);
+        }
+        readonly property color cardContentColor: {
+            if (isTinted)
+                return Theming.surfaceOn;
+            if (root.isMaterial)
+                return matCycleFg;
+            return Theming.surfaceOn;
         }
 
         signal cardClicked
@@ -1748,8 +1771,8 @@ Item {
                     Layout.fillWidth: true
                     text: root.displayText(cardDelegate.noteData)
                     size: Theming.fontSizeNormal
-                    weight: MatusText.Weight.Medium
-                    color: Theming.surfaceOn
+                    weight: MatusText.Weight.DemiBold
+                    color: cardDelegate.cardContentColor
                     elide: Text.ElideRight
                     maximumLineCount: 1
                 }
@@ -1764,7 +1787,7 @@ Item {
                         anchors.centerIn: parent
                         text: "push_pin"
                         fill: cardDelegate.noteData && cardDelegate.noteData.pinned ? 1 : 0
-                        color: cardDelegate.noteData && cardDelegate.noteData.pinned ? (cardDelegate.isTinted ? cardDelegate.cardTint : Theming.primary) : Theming.withAlpha(Theming.surfaceOn, 0.4)
+                        color: cardDelegate.noteData && cardDelegate.noteData.pinned ? (cardDelegate.isTinted ? cardDelegate.cardTint : (root.isMaterial ? cardDelegate.cardContentColor : Theming.primary)) : Theming.withAlpha(cardDelegate.cardContentColor, 0.4)
                         font.pixelSize: Math.round(15 * Theming.fontMultiplier)
 
                         Behavior on color {
@@ -1791,7 +1814,7 @@ Item {
                 Layout.fillWidth: true
                 text: cardDelegate.noteData ? cardDelegate.noteData.body : ""
                 size: Theming.fontSizeSmallie
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                color: root.isMaterial ? Theming.withAlpha(cardDelegate.cardContentColor, 0.75) : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                 elide: Text.ElideRight
                 maximumLineCount: 2
                 wrapMode: Text.Wrap
@@ -1807,7 +1830,7 @@ Item {
                     implicitHeight: Math.round(18 * Theming.paddingMultiplier)
                     implicitWidth: dateRow.implicitWidth + Math.round(10 * Theming.paddingMultiplier)
                     radius: height / 2
-                    color: root.isBlur ? Theming.withAlpha("#ffffff", 0.12) : Theming.withAlpha(Theming.surfaceOn, 0.08)
+                    color: root.isMaterial ? Theming.withAlpha(cardDelegate.cardContentColor, 0.12) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.12) : Theming.withAlpha(Theming.surfaceOn, 0.08))
 
                     RowLayout {
                         id: dateRow
@@ -1818,14 +1841,14 @@ Item {
                         MatusIcon {
                             text: "schedule"
                             font.pixelSize: Math.round(10 * Theming.fontMultiplier)
-                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                            color: root.isMaterial ? cardDelegate.cardContentColor : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                         }
 
                         MatusText {
                             text: Qt.formatDateTime(new Date((cardDelegate.noteData && cardDelegate.noteData.updatedAt) || Date.now()), "d MMM, hh:mm")
                             size: Theming.fontSizeSmallest
                             weight: MatusText.Weight.Regular
-                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                            color: root.isMaterial ? cardDelegate.cardContentColor : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                         }
                     }
                 }
@@ -1864,8 +1887,8 @@ Item {
     component StudioNotesDeck: RowLayout {
         id: studioDeck
 
-        readonly property color sidebarBg: root.isBlur ? Theming.withAlpha("#ffffff", 0.08) : (root.isMaterial ? Theming.surfaceContainerHigh : Theming.withAlpha(Theming.surfaceContainerHigh, 0.70))
-        readonly property color editorBg: root.isBlur ? Theming.withAlpha("#ffffff", 0.10) : (root.isMaterial ? Theming.surfaceContainerLow : Theming.withAlpha(Theming.surfaceContainer, 0.80))
+        readonly property color sidebarBg: root.isBlur ? Theming.withAlpha("#ffffff", 0.08) : (root.isMaterial ? Theming.surfaceContainer : Theming.withAlpha(Theming.surfaceContainer, 0.70))
+        readonly property color editorBg: root.isBlur ? Theming.withAlpha("#ffffff", 0.10) : (root.isMaterial ? Theming.surfaceContainer : Theming.withAlpha(Theming.surfaceContainer, 0.80))
         readonly property bool showBorders: root.isGlass
 
         // --- Local Buffer & Synchronization ---
@@ -1948,25 +1971,9 @@ Item {
                         Layout.fillWidth: true
                         text: "Notes"
                         size: Theming.fontSizeSmall
-                        weight: MatusText.Weight.Bold
-                        color: Theming.surfaceOn
+                        weight: MatusText.Weight.DemiBold
+                        color: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
                         elide: Text.ElideRight
-                    }
-
-                    MatusIconButton {
-                        buttonSize: Math.round(26 * Theming.paddingMultiplier)
-                        iconSize: Math.round(14 * Theming.fontMultiplier)
-                        iconName: "add"
-                        morphShape: MaterialShape.Shape.Cookie9Sided
-                        customBgColor: Theming.primary
-                        iconColor: Theming.primaryOn
-                        customIcon: Theming.primaryOn
-                        customRipple: Theming.primaryOn
-                        onClicked: {
-                            studioDeck.commitPending();
-                            const newId = MatusNotesService.addNote();
-                            root.selectedNoteId = newId;
-                        }
                     }
                 }
 
@@ -2072,7 +2079,7 @@ Item {
                                     Layout.fillWidth: true
                                     text: studioItemDelegate.modelData.title !== "" ? studioItemDelegate.modelData.title : (studioItemDelegate.modelData.body !== "" ? studioItemDelegate.modelData.body.split("\n")[0] : "Untitled")
                                     size: Theming.fontSizeSmallest
-                                    weight: studioItemDelegate.isSelected ? MatusText.Weight.Bold : MatusText.Weight.Medium
+                                    weight: studioItemDelegate.isSelected ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
                                     color: Theming.surfaceOn
                                     elide: Text.ElideRight
                                     maximumLineCount: 1
@@ -2115,6 +2122,22 @@ Item {
                         text: "No notes"
                         size: Theming.fontSizeSmaller
                         color: Theming.withAlpha(Theming.surfaceOn, 0.50)
+                    }
+                }
+
+                // Anchored New Note Button
+                MatusButton {
+                    Layout.fillWidth: true
+                    size: MatusButton.Size.XS
+                    text: "New Note"
+                    iconName: "add"
+                    textAlignment: Text.AlignHCenter
+                    customColor: Theming.primary
+                    customTextColor: Theming.primaryOn
+                    onClicked: {
+                        studioDeck.commitPending();
+                        const newId = MatusNotesService.addNote();
+                        root.selectedNoteId = newId;
                     }
                 }
             }

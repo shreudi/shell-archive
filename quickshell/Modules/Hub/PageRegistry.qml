@@ -21,7 +21,7 @@ Singleton {
         {
             icon: "widgets",
             title: "Background Widgets",
-            subtitle: "Clocks, weather, desktop widgets",
+            subtitle: "Desktop widgets",
             wip: false
         },
         {

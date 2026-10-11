@@ -103,6 +103,15 @@ Item {
         }
     }
 
+    // used for burst property write
+    Timer {
+        id: writeDebounceTimer
+
+        interval: 100
+        repeat: false
+        onTriggered: configFile.writeAdapter()
+    }
+
     FileView {
         id: configFile
 
@@ -111,6 +120,13 @@ Item {
         path: root.configPath
         watchChanges: true
         blockLoading: true
+
+        Component.onDestruction: {
+            if (writeDebounceTimer.running) {
+                configFile.writeAdapter();
+            }
+        }
+
         onFileChanged: {
             if (!blockReloadTimer.running) {
                 manualReloadTimer.restart();
@@ -122,7 +138,7 @@ Item {
         onAdapterUpdated: {
             if (_fileLoaded) {
                 blockReloadTimer.restart();
-                writeAdapter();
+                writeDebounceTimer.restart();
             }
         }
         onLoadFailed: function (error) {
@@ -460,6 +476,8 @@ Item {
             }
 
             property JsonObject backgroundWidgets: JsonObject {
+                property bool enabled: true
+
                 property JsonObject clock: JsonObject {
                     property JsonObject cookie: JsonObject {
                         property bool enabled: true
@@ -478,7 +496,7 @@ Item {
 
                     property JsonObject pixel: JsonObject {
                         property bool enabled: false
-                        property string preset: "material"
+                        property string style: "material"
                         property real x: -1
                         property real y: -1
                         property string orientation: "vertical"
@@ -490,7 +508,7 @@ Item {
 
                     property JsonObject stacked: JsonObject {
                         property bool enabled: false
-                        property string preset: "material"
+                        property string style: "material"
                         property real x: -1
                         property real y: -1
                         property bool hour12: false
@@ -528,8 +546,7 @@ Item {
                         property real x: -1
                         property real y: -1
                         property string sizeMode: "1x3"
-                        property bool expanded: false
-                        property string backdropMode: "glass"
+                        property string style: "material"
                         property string backgroundColor: "primaryContainer"
                         property string accentColor: "primary"
                     }
@@ -538,7 +555,7 @@ Item {
                         property bool enabled: true
                         property real x: 1584
                         property real y: 360
-                        property string backdropMode: "material"
+                        property string style: "material"
                         property string backgroundColor: "primaryContainer"
                         property string accentColor: "primary"
                     }
@@ -559,7 +576,7 @@ Item {
                     property real x: -1
                     property real y: -1
                     property string sizeMode: "2x2"
-                    property string style: "glass"
+                    property string style: "material"
                 }
 
                 property JsonObject todo: JsonObject {
@@ -567,7 +584,7 @@ Item {
                     property real x: -1
                     property real y: -1
                     property string sizeMode: "2x2"
-                    property string style: "glass"
+                    property string style: "material"
                 }
 
                 property JsonObject notes: JsonObject {
@@ -575,7 +592,7 @@ Item {
                     property real x: -1
                     property real y: -1
                     property string sizeMode: "2x2"
-                    property string style: "glass"
+                    property string style: "material"
                 }
 
                 property JsonObject timers: JsonObject {
@@ -583,7 +600,7 @@ Item {
                     property real x: -1
                     property real y: -1
                     property bool vertical: false
-                    property string style: "glass"
+                    property string style: "material"
                 }
 
                 property JsonObject resources: JsonObject {
@@ -593,7 +610,7 @@ Item {
                     property bool vertical: false
                     property bool freePositioning: false
                     property string fillMode: "wave"
-                    property string style: "glass"
+                    property string style: "material"
                     property bool showCpu: true
                     property bool showRam: true
                     property bool showGpu: true
@@ -616,7 +633,7 @@ Item {
                     property real x: -1
                     property real y: -1
                     property string sizeMode: "2x2"
-                    property string style: "glass"
+                    property string style: "material"
                 }
 
                 property JsonObject media: JsonObject {
@@ -624,7 +641,7 @@ Item {
                     property real x: -1
                     property real y: -1
                     property string sizeMode: "1x3"
-                    property string style: "glass"
+                    property string style: "material"
                     property string backgroundMode: "art"
                 }
 
@@ -647,7 +664,7 @@ Item {
                     property bool enabled: false
                     property real x: -1
                     property real y: -1
-                    property string style: "glass"
+                    property string style: "material"
                 }
             }
 

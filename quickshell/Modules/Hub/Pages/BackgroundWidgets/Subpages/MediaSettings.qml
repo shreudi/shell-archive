@@ -64,7 +64,7 @@ HubPageBase {
         }
     ]
 
-    readonly property bool isGlass: (MatusConfig.backgroundWidgets.media.style || "glass") === "glass"
+    readonly property bool isGlass: (MatusConfig.backgroundWidgets.media.style || "material") === "glass"
 
     // --- Index helpers ---
 
@@ -78,12 +78,12 @@ HubPageBase {
     }
 
     function styleIndex() {
-        var s = MatusConfig.backgroundWidgets.media.style || "glass";
+        var s = MatusConfig.backgroundWidgets.media.style || "material";
         for (let i = 0; i < styleModel.length; i++) {
             if (styleModel[i].value === s)
                 return i;
         }
-        return 0;
+        return 1;
     }
 
     function backgroundIndex() {
