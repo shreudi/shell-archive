@@ -18,8 +18,12 @@ HubPageBase {
     id: root
 
     property int activeProvider: 0
+    property int activeCategory: 0
     property string searchQuery: ""
     property string typedQuery: ""
+
+    // Extension sets per category filter — indices match the category split button model.
+    readonly property var categoryExtensions: [["jpg", "jpeg", "png", "webp", "avif", "mp4", "m4v", "mkv", "webm", "mov", "avi", "gif"], ["jpg", "jpeg", "png", "webp", "avif"], ["gif"], ["mp4", "m4v", "mkv", "webm", "mov", "avi"]]
 
     title: "Select wallpaper"
     isSubPage: true
@@ -117,6 +121,38 @@ HubPageBase {
                                     root.searchQuery = "";
                                     searchInput.text = "";
                                 }
+                            }
+                        }
+
+                        // Category filter — narrows the grid to static images, GIFs, or videos.
+                        MatusSplitButton {
+                            id: categorySplitBtn
+
+                            mode: MatusSplitButton.Mode.IconOnly
+                            type: MatusSplitButton.Type.Tonal
+                            menuWidth: 180
+                            menuOnTop: false
+                            model: [
+                                {
+                                    text: "All",
+                                    icon: "grid_view"
+                                },
+                                {
+                                    text: "Static",
+                                    icon: "image"
+                                },
+                                {
+                                    text: "GIF",
+                                    icon: "animation"
+                                },
+                                {
+                                    text: "Video",
+                                    icon: "movie"
+                                }
+                            ]
+                            currentIndex: root.activeCategory
+                            onSelected: function (index) {
+                                root.activeCategory = index;
                             }
                         }
 
@@ -246,7 +282,7 @@ HubPageBase {
                             model: FolderListModel {
                                 folder: MatusWallpaperService.effectiveDirectory
                                 nameFilters: {
-                                    const exts = ["jpg", "jpeg", "png", "webp", "avif", "mp4", "m4v", "mkv", "webm", "mov", "avi", "gif"];
+                                    const exts = root.categoryExtensions[root.activeCategory] || root.categoryExtensions[0];
                                     var q = root.searchQuery.trim();
                                     if (q === "")
                                         return exts.map(e => "*." + e);
@@ -552,7 +588,11 @@ HubPageBase {
                         MatusText {
                             anchors.centerIn: parent
                             visible: grid.count === 0 && MatusConfig.wallpaper.enabled
-                            text: root.searchQuery.trim() !== "" ? "No wallpapers match \"" + root.searchQuery + "\"" : "No images found in\n" + MatusWallpaperService.effectiveDirectory
+                            text: {
+                                if (root.searchQuery.trim() !== "")
+                                    return "No wallpapers match \"" + root.searchQuery + "\"";
+                                return (root.activeCategory === 0 ? "No images found in\n" : "No wallpapers in this category in\n") + MatusWallpaperService.effectiveDirectory;
+                            }
                             color: Theming.surfaceVariantOn
                             horizontalAlignment: Text.AlignHCenter
                             size: Theming.fontSizeSmall
