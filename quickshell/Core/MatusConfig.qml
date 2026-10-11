@@ -546,7 +546,6 @@ Item {
                         property real x: -1
                         property real y: -1
                         property string sizeMode: "1x3"
-                        property bool expanded: false
                         property string style: "material"
                         property string backgroundColor: "primaryContainer"
                         property string accentColor: "primary"
