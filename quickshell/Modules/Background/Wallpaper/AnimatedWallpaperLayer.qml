@@ -41,7 +41,7 @@ Item {
 
     // Plays only while current, unlocked, awake, not eco-paused, and not in
     // fullscreen. Proxy URL when resolved, else the original file.
-    readonly property bool mediaActive: (host.currentLayer === root || isCoveredByPreview) && !isFullscreen && !MatusLockService.locked && !MatusIdleService.screenIsOff && !MatusWallpaperService.ecoPauseActive
+    readonly property bool mediaActive: (host.currentLayer === root || host.appliedLayer === root) && !isFullscreen && !MatusLockService.locked && !MatusIdleService.screenIsOff && !MatusWallpaperService.ecoPauseActive
     readonly property bool playAllowed: mediaActive && !isCoveredByPreview
     readonly property url playbackSource: MatusWallpaperService.playbackUrlFor(root.source)
 
@@ -56,6 +56,11 @@ Item {
             return;
         root.entranceStarted = true;
         enterAnim.restart();
+    }
+
+    function fadeOutAndDestroy() {
+        enterAnim.stop();
+        exitAnim.restart();
     }
 
     anchors.fill: parent
@@ -204,6 +209,17 @@ Item {
             duration: 700
             easing.type: Easing.OutExpo
         }
+    }
+
+    NumberAnimation {
+        id: exitAnim
+
+        target: root
+        property: "opacity"
+        to: 0
+        duration: 350
+        easing.type: Easing.OutCubic
+        onFinished: root.destroy()
     }
 
     // Superseded layer: linger only until the newest layer is ready, then clear

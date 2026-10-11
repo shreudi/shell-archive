@@ -164,6 +164,22 @@ Variants {
                 if (appliedLayer === null && currentLayer !== null)
                     appliedLayer = currentLayer;
 
+                // If previewing the already applied wallpaper, revert to appliedLayer
+                if (appliedLayer !== null && MatusWallpaperService.cleanPath(appliedLayer.source) === MatusWallpaperService.cleanPath(currentPath)) {
+                    if (currentLayer !== appliedLayer) {
+                        const prev = currentLayer;
+                        currentLayer = appliedLayer;
+                        if (prev !== null) {
+                            if (prev.fadeOutAndDestroy)
+                                prev.fadeOutAndDestroy();
+                            else
+                                prev.destroy();
+                        }
+                    }
+                    liveSwapTimer.stop();
+                    return;
+                }
+
                 liveSwapTimer.stop();
                 createStillLayer(true);
                 return;
@@ -172,10 +188,15 @@ Variants {
             // 2. Not previewing:
             // Returning from a cancelled preview back to the unchanged appliedLayer:
             if (appliedLayer !== null && currentLayer !== appliedLayer && MatusWallpaperService.cleanPath(appliedLayer.source) === MatusWallpaperService.cleanPath(currentPath)) {
-                if (currentLayer !== null)
-                    currentLayer.destroy();
+                const prev = currentLayer;
                 currentLayer = appliedLayer;
                 liveSwapTimer.stop();
+                if (prev !== null) {
+                    if (prev.fadeOutAndDestroy)
+                        prev.fadeOutAndDestroy();
+                    else
+                        prev.destroy();
+                }
                 return;
             }
 
@@ -425,6 +446,11 @@ Variants {
         readonly property bool isLive: false
         readonly property bool isCoveredByPreview: Boolean(host && host.appliedLayer === wpLayer && host.previewActive)
 
+        function fadeOutAndDestroy() {
+            enterAnim.stop();
+            exitAnim.restart();
+        }
+
         anchors.fill: parent
         fillMode: Image.PreserveAspectCrop
         // Async decode is mandatory — layers swap on every carousel step, and a
@@ -467,6 +493,17 @@ Variants {
                 duration: 700
                 easing.type: Easing.OutExpo
             }
+        }
+
+        NumberAnimation {
+            id: exitAnim
+
+            target: wpLayer
+            property: "opacity"
+            to: 0
+            duration: 350
+            easing.type: Easing.OutCubic
+            onFinished: wpLayer.destroy()
         }
 
         // Superseded layer: linger only until the newest layer is ready, then
