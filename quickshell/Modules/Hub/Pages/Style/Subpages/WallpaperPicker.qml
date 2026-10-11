@@ -301,11 +301,13 @@ HubPageBase {
                                 required property string fileName
                                 required property int index
                                 property bool thumbFailed: false
+                                property bool thumbRequested: false
                                 readonly property bool isCurrent: MatusWallpaperService.isCurrentWallpaper(fileUrl)
                                 readonly property bool isAnimated: MatusWallpaperService.isAnimated(fileUrl)
 
                                 onFileUrlChanged: {
                                     thumbFailed = false;
+                                    thumbRequested = false;
                                     thumbImage.applySource();
                                 }
 
@@ -367,7 +369,10 @@ HubPageBase {
                                             onStatusChanged: if (status === Image.Error && !wpDelegate.thumbFailed) {
                                                 wpDelegate.thumbFailed = true;
                                                 applySource();
-                                                MatusWallpaperService.ensureThumb(wpDelegate.fileUrl);
+                                                if (!wpDelegate.thumbRequested) {
+                                                    wpDelegate.thumbRequested = true;
+                                                    MatusWallpaperService.ensureThumb(wpDelegate.fileUrl);
+                                                }
                                             }
                                         }
 

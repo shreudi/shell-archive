@@ -230,6 +230,7 @@ Item {
             required property string fileName
             required property int index
             property bool thumbFailed: false
+            property bool thumbRequested: false
             readonly property bool isCurrent: ListView.isCurrentItem
             readonly property bool isAnimated: MatusWallpaperService.isAnimated(fileUrl)
             readonly property real centerNorm: (wpCard.x - carousel.contentX + wpCard.width / 2 - carousel.width / 2) / root.focusFalloff
@@ -237,6 +238,7 @@ Item {
 
             onFileUrlChanged: {
                 thumbFailed = false;
+                thumbRequested = false;
                 thumbImage.applySource();
             }
 
@@ -295,7 +297,10 @@ Item {
                         onStatusChanged: if (status === Image.Error && !wpCard.thumbFailed) {
                             wpCard.thumbFailed = true;
                             applySource();
-                            MatusWallpaperService.ensureThumb(wpCard.fileUrl);
+                            if (!wpCard.thumbRequested) {
+                                wpCard.thumbRequested = true;
+                                MatusWallpaperService.ensureThumb(wpCard.fileUrl);
+                            }
                         }
                     }
                 }

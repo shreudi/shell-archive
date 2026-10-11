@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 
@@ -97,16 +98,16 @@ func (tp *ThumbnailPool) Ensure(srcPath string) {
 	}
 }
 
-// EnsureSync generates the thumbnail inline and returns only once the
+// EnsureSync generates the thumbnail inline and returns true only once the
 // artifact is on disk. For animated sources matugen cannot read the raw file,
 // so the recolor path must block on the frame grab (~sub-second ffmpeg seek).
-func (tp *ThumbnailPool) EnsureSync(srcPath string) {
+func (tp *ThumbnailPool) EnsureSync(srcPath string) bool {
 	clean := CleanPath(srcPath)
 	if clean == "" {
-		return
+		return false
 	}
-	if info, err := os.Stat(tp.ThumbPath(clean)); err == nil && info.Size() > 0 {
-		return
+	if fileNonEmpty(tp.ThumbPath(clean)) {
+		return true
 	}
 
 	// A pool worker already generating the same source wins; wait for it.
@@ -114,14 +115,15 @@ func (tp *ThumbnailPool) EnsureSync(srcPath string) {
 		for i := 0; i < 80; i++ {
 			time.Sleep(50 * time.Millisecond)
 			if _, busy := tp.inFlight.Load(clean); !busy {
-				return
+				break
 			}
 		}
-		return
+		return fileNonEmpty(tp.ThumbPath(clean))
 	}
+	defer tp.inFlight.Delete(clean)
 
 	tp.generate(clean)
-	tp.inFlight.Delete(clean)
+	return fileNonEmpty(tp.ThumbPath(clean))
 }
 
 // Stop terminates worker goroutines.
@@ -159,7 +161,7 @@ func (tp *ThumbnailPool) generate(src string) {
 	} else {
 		tp.generateStatic(src)
 	}
-	if tp.onReady != nil {
+	if tp.onReady != nil && fileNonEmpty(tp.ThumbPath(src)) {
 		tp.onReady(src)
 	}
 }
@@ -173,7 +175,12 @@ func (tp *ThumbnailPool) generateStatic(src string) {
 	tmp := fmt.Sprintf("%s.tmp.%d.%d", dest, os.Getpid(), time.Now().UnixNano())
 	sizeSpec := fmt.Sprintf("%dx%d", tp.size, tp.size)
 
-	cmd := exec.Command("magick", src, "-resize", sizeSpec, "jpeg:"+tmp)
+	input := src
+	if strings.EqualFold(filepath.Ext(src), ".gif") {
+		input = src + "[0]"
+	}
+
+	cmd := exec.Command("magick", input, "-resize", sizeSpec, "jpeg:"+tmp)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		_ = os.Remove(tmp)
 		logger.Warnf("Matugen/Thumb", "Failed to generate thumbnail for %s: %v (%s)", src, err, string(out))
