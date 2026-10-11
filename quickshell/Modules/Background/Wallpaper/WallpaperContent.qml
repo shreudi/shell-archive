@@ -320,6 +320,14 @@ Variants {
             target: MatusWallpaperService
         }
 
+        Connections {
+            function onAnimatedModeChanged() {
+                showCurrent();
+            }
+
+            target: MatusConfig.wallpaper
+        }
+
         // Delay swap from still to live for more seemless transition
         Timer {
             id: liveSwapTimer

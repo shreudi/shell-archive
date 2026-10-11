@@ -26,6 +26,7 @@ Item {
     // host's superseded-layer teardown timer.
     property bool layerReady: false
     property bool entranceStarted: false
+    property bool mediaFailed: false
 
     // True: live player layer
     readonly property bool isLive: true
@@ -39,9 +40,9 @@ Item {
     // for games and fullscreen apps, falling back to the extracted static poster frame.
     readonly property bool isFullscreen: Boolean(host && host.fullscreen)
 
-    // Plays only while current, unlocked, awake, not eco-paused, and not in
+    // Plays only while current, unlocked, awake, not eco-paused, live allowed, and not in
     // fullscreen. Proxy URL when resolved, else the original file.
-    readonly property bool mediaActive: (host.currentLayer === root || host.appliedLayer === root) && !isFullscreen && !MatusLockService.locked && !MatusIdleService.screenIsOff && !MatusWallpaperService.ecoPauseActive
+    readonly property bool mediaActive: (host.currentLayer === root || host.appliedLayer === root) && MatusWallpaperService.liveAllowed() && !isFullscreen && !MatusLockService.locked && !MatusIdleService.screenIsOff && !MatusWallpaperService.ecoPauseActive
     readonly property bool playAllowed: mediaActive && !isCoveredByPreview
     readonly property url playbackSource: MatusWallpaperService.playbackUrlFor(root.source)
 
@@ -120,7 +121,7 @@ Item {
         asynchronous: true
         cache: false
         sourceSize: Qt.size(Math.round(width * Screen.devicePixelRatio), Math.round(height * Screen.devicePixelRatio))
-        opacity: (!root.mediaActive || !root.layerReady) ? 1 : 0
+        opacity: (!root.mediaActive || !root.layerReady || root.mediaFailed) ? 1 : 0
         visible: opacity > 0
 
         // Fallback chain: preview frame → 400px thumb → transparent (media
@@ -252,8 +253,12 @@ Item {
                 source = "";
             }
             onStatusChanged: {
-                if (status === AnimatedImage.Ready || status === AnimatedImage.Error)
+                if (status === AnimatedImage.Ready) {
                     root.layerReady = true;
+                } else if (status === AnimatedImage.Error) {
+                    root.mediaFailed = true;
+                    root.layerReady = true;
+                }
             }
         }
     }
@@ -304,6 +309,7 @@ Item {
                         videoHost.syncPlayback();
                         return;
                     }
+                    root.mediaFailed = true;
                     root.layerReady = true;
                 }
             }

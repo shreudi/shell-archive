@@ -1,6 +1,7 @@
 package matugen
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net"
@@ -10,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"matus/internal/logger"
 	"matus/internal/server"
@@ -252,7 +254,18 @@ func (tp *PlayablePool) generatePlayable(task playableTask) {
 	tmp := strings.TrimSuffix(dest, ".mp4") + fmt.Sprintf(".tmp.%d.mp4", os.Getpid())
 	_ = os.Remove(tmp)
 
-	cmd := exec.Command("ffmpeg", playableArgs(src, probe, task.cap, task.fps, tmp)...)
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
+	defer cancel()
+
+	go func() {
+		select {
+		case <-tp.quit:
+			cancel()
+		case <-ctx.Done():
+		}
+	}()
+
+	cmd := exec.CommandContext(ctx, "ffmpeg", playableArgs(src, probe, task.cap, task.fps, tmp)...)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		_ = os.Remove(tmp)
 		logger.Warnf("Matugen/Playable", "proxy transcode failed for %s: %v (%s)", src, err, string(out))

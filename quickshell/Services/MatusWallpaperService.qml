@@ -285,15 +285,16 @@ Item {
         var key = playableKey(clean, caps.cap, caps.fps);
         if (playableRequested[key] || playableMap[key])
             return;
+        if (!MatusDaemonService.isConnected)
+            return;
         var next = Object.assign({}, playableRequested);
         next[key] = true;
         playableRequested = next;
-        if (MatusDaemonService.isConnected)
-            MatusDaemonService.send("ensure_playable", {
-                "path": clean,
-                "cap": caps.cap,
-                "fps": caps.fps
-            });
+        MatusDaemonService.send("ensure_playable", {
+            "path": clean,
+            "cap": caps.cap,
+            "fps": caps.fps
+        });
     }
 
     // Path of the still image representing a wallpaper: animated sources use
