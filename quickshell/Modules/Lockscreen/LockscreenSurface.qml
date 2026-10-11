@@ -208,6 +208,10 @@ WlSessionLockSurface {
             asynchronous: true
             cache: true
             sourceSize: Qt.size(Math.round(width * Screen.devicePixelRatio), Math.round(height * Screen.devicePixelRatio))
+            onStatusChanged: {
+                if (status === Image.Error && source !== Qt.resolvedUrl("../../assets/wallpaper/matushell.png"))
+                    source = Qt.resolvedUrl("../../assets/wallpaper/matushell.png");
+            }
         }
     }
 

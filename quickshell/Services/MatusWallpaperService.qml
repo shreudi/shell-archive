@@ -209,7 +209,8 @@ Item {
     // (same-value source sets are no-ops) — used on thumb_ready after a late
     // extraction lands.
     function refreshStillImageUrl(force) {
-        var url = enabled && currentPath.length > 0 ? previewUrlFor(resolvedPath()) : "";
+        var p = resolvedPath();
+        var url = enabled && p.length > 0 ? previewUrlFor(p) : "";
         if (!force && url === stillImageUrl)
             return;
         stillImageUrl = "";
@@ -227,8 +228,6 @@ Item {
     function thumbUrl(path) {
         return "file://" + thumbPath(path);
     }
-
-    // --- Public Functions ---
 
     // Fire-and-forget thumbnail generation via daemon.
     function ensureThumb(sourcePath) {
@@ -287,6 +286,8 @@ Item {
     }
 
     // --- Listeners & Timers ---
+
+    Component.onCompleted: refreshStillImageUrl(false)
 
     onCurrentPathChanged: refreshStillImageUrl(false)
 
