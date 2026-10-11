@@ -25,6 +25,7 @@ Item {
     // True once media frames actually paint; hides the poster and drives the
     // host's superseded-layer teardown timer.
     property bool layerReady: false
+    property bool entranceStarted: false
 
     // True: live player layer
     readonly property bool isLive: true
@@ -36,15 +37,18 @@ Item {
     readonly property bool playAllowed: host.currentLayer === root && !MatusLockService.locked && !MatusIdleService.screenIsOff
 
     function startEntrance() {
-        if (!root.skipEntrance)
-            enterAnim.restart();
+        if (root.entranceStarted || root.skipEntrance)
+            return;
+        root.entranceStarted = true;
+        enterAnim.restart();
     }
 
     anchors.fill: parent
     opacity: root.skipEntrance ? 1 : 0
     scale: root.skipEntrance ? 1.0 : root.startScale
 
-    onLayerReadyChanged: root.startEntrance()
+    onLayerReadyChanged: if (root.layerReady)
+        root.startEntrance()
 
     Image {
         id: poster
@@ -55,7 +59,8 @@ Item {
         asynchronous: true
         cache: false
         sourceSize: Qt.size(Math.round(width * Screen.devicePixelRatio), Math.round(height * Screen.devicePixelRatio))
-        visible: !root.layerReady
+        opacity: root.layerReady ? 0 : 1
+        visible: opacity > 0
 
         // Fallback chain: preview frame → 400px thumb → transparent (media
         // covers eventually). Entrance fade starts on the first ready frame or
@@ -86,6 +91,12 @@ Item {
             }
 
             target: MatusWallpaperService
+        }
+
+        Behavior on opacity {
+            NumberAnimation {
+                duration: 200
+            }
         }
     }
 
@@ -138,6 +149,13 @@ Item {
         onTriggered: root.destroy()
     }
 
+    // Safety fallback: ensure superseded layers are destroyed even if the new layer stalls
+    Timer {
+        running: root.host.currentLayer !== null && root.host.currentLayer !== root
+        interval: 6000
+        onTriggered: root.destroy()
+    }
+
     Component {
         id: gifComponent
 
@@ -148,7 +166,10 @@ Item {
             fillMode: AnimatedImage.PreserveAspectCrop
             playing: root.playAllowed
             source: root.source
-            onStatusChanged: root.layerReady = status === AnimatedImage.Ready
+            onStatusChanged: {
+                if (status === AnimatedImage.Ready || status === AnimatedImage.Error)
+                    root.layerReady = true;
+            }
         }
     }
 
@@ -176,7 +197,13 @@ Item {
                 loops: MediaPlayer.Infinite
                 videoOutput: output
                 // No audioOutput — wallpapers are silent.
-                onPlaybackStateChanged: root.layerReady = playbackState === MediaPlayer.PlayingState
+                onPlaybackStateChanged: {
+                    if (playbackState === MediaPlayer.PlayingState)
+                        root.layerReady = true;
+                }
+                onErrorOccurred: function (error, errorString) {
+                    root.layerReady = true;
+                }
             }
 
             VideoOutput {

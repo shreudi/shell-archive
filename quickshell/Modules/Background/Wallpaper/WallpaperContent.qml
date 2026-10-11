@@ -156,6 +156,11 @@ Variants {
                 createStillLayer(previewing);
                 return;
             }
+            if (currentLayer === null) {
+                liveSwapTimer.stop();
+                createLiveLayer();
+                return;
+            }
             // The live swap itself is deferred so surface transitions on top
             // (launcher close + zoom settle, Hub window focus) finish before the
             // still → live handoff; the timer re-validates at fire time.
@@ -417,6 +422,13 @@ Variants {
         Timer {
             running: host.currentLayer !== null && host.currentLayer !== wpLayer && host.currentLayer.layerReady === true
             interval: 750
+            onTriggered: wpLayer.destroy()
+        }
+
+        // Safety fallback: ensure superseded layers are destroyed even if the new layer stalls
+        Timer {
+            running: host.currentLayer !== null && host.currentLayer !== wpLayer
+            interval: 6000
             onTriggered: wpLayer.destroy()
         }
     }
