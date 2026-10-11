@@ -32,9 +32,14 @@ Item {
 
     readonly property bool isGif: source.toString().toLowerCase().endsWith(".gif")
 
-    // Plays only while current, unlocked, and awake. Superseded layers pause
-    // for free because host.currentLayer has already moved to the new layer.
-    readonly property bool playAllowed: host.currentLayer === root && !MatusLockService.locked && !MatusIdleService.screenIsOff
+    // Fullscreen on this monitor unloads the media player to save VRAM and CPU/GPU decode
+    // for games and fullscreen apps, falling back to the extracted static poster frame.
+    readonly property bool isFullscreen: Boolean(host && host.fullscreen)
+
+    // Plays only while current, unlocked, awake, and not in fullscreen.
+    // Superseded layers pause for free because host.currentLayer has already moved to the new layer.
+    readonly property bool mediaActive: host.currentLayer === root && !isFullscreen && !MatusLockService.locked && !MatusIdleService.screenIsOff
+    readonly property bool playAllowed: mediaActive
 
     function startEntrance() {
         if (root.entranceStarted || root.skipEntrance)
@@ -47,8 +52,29 @@ Item {
     opacity: root.skipEntrance ? 1 : 0
     scale: root.skipEntrance ? 1.0 : root.startScale
 
+    Component.onCompleted: {
+        if (root.mediaActive)
+            mediaActivateTimer.restart();
+    }
+
+    Component.onDestruction: {
+        mediaLoader.active = false;
+        gc();
+    }
+
     onLayerReadyChanged: if (root.layerReady)
         root.startEntrance()
+
+    onMediaActiveChanged: {
+        if (!mediaActive) {
+            mediaActivateTimer.stop();
+            mediaLoader.active = false;
+            root.layerReady = false;
+            gc();
+        } else {
+            mediaActivateTimer.restart();
+        }
+    }
 
     Image {
         id: poster
@@ -111,9 +137,14 @@ Item {
     }
 
     Timer {
-        interval: 500
-        running: true
-        onTriggered: mediaLoader.active = true
+        id: mediaActivateTimer
+
+        interval: 300
+        running: false
+        onTriggered: {
+            if (root.mediaActive)
+                mediaLoader.active = true;
+        }
     }
 
     // Hardcoded entrance timings mirror WallpaperLayer (500ms opacity OutCubic,
@@ -166,6 +197,9 @@ Item {
             fillMode: AnimatedImage.PreserveAspectCrop
             playing: root.playAllowed
             source: root.source
+            Component.onDestruction: {
+                source = "";
+            }
             onStatusChanged: {
                 if (status === AnimatedImage.Ready || status === AnimatedImage.Error)
                     root.layerReady = true;
@@ -189,6 +223,11 @@ Item {
             anchors.fill: parent
 
             Component.onCompleted: syncPlayback()
+
+            Component.onDestruction: {
+                player.stop();
+                player.source = "";
+            }
 
             MediaPlayer {
                 id: player

@@ -28,6 +28,10 @@ Variants {
 
         required property var modelData
 
+        // --- Monitor & Screen State ---
+        readonly property HyprlandMonitor monitor: Hyprland.monitorFor(modelData)
+        readonly property bool fullscreen: MatusHyprlandState.isMonitorFullscreen(monitor)
+
         // --- Local State ---
 
         // Empty until config loads so the bundled default isn't shown when a saved
@@ -384,6 +388,10 @@ Variants {
         cache: false
         sourceSize: Qt.size(Math.round(width * Screen.devicePixelRatio), Math.round(height * Screen.devicePixelRatio))
         opacity: 0
+        Component.onDestruction: {
+            source = "";
+            gc();
+        }
         onStatusChanged: {
             if (status === Image.Ready)
                 enterAnim.restart();
