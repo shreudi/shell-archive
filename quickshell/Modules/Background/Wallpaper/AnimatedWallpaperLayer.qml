@@ -248,7 +248,7 @@ Item {
             id: videoHost
 
             function syncPlayback() {
-                if (root.playAllowed)
+                if (root.playAllowed && player.source.toString() !== "")
                     player.play();
                 else
                     player.pause();
@@ -270,11 +270,20 @@ Item {
                 loops: MediaPlayer.Infinite
                 videoOutput: output
                 // No audioOutput — wallpapers are silent.
+                onSourceChanged: {
+                    if (source.toString() !== "")
+                        videoHost.syncPlayback();
+                }
                 onPlaybackStateChanged: {
                     if (playbackState === MediaPlayer.PlayingState)
                         root.layerReady = true;
                 }
                 onErrorOccurred: function (error, errorString) {
+                    if (player.source.toString() !== root.source.toString()) {
+                        player.source = root.source;
+                        videoHost.syncPlayback();
+                        return;
+                    }
                     root.layerReady = true;
                 }
             }
@@ -289,6 +298,10 @@ Item {
 
             Connections {
                 function onPlayAllowedChanged() {
+                    syncPlayback();
+                }
+
+                function onPlaybackSourceChanged() {
                     syncPlayback();
                 }
 
