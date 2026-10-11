@@ -358,6 +358,7 @@ PACMAN_PACKAGES=(
   ddcutil
   eza
   fastfetch
+  ffmpeg
   fontconfig
   foot
   fzf
@@ -381,6 +382,7 @@ PACMAN_PACKAGES=(
   python
   qt6-base
   qt6-declarative
+  qt6-multimedia
   qt6-shadertools
   qt6-svg
   qt6-tools
