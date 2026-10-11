@@ -259,7 +259,7 @@ Variants {
         Timer {
             id: liveSwapTimer
 
-            interval: 1000
+            interval: 350
             onTriggered: createLiveLayer()
         }
 
