@@ -1124,7 +1124,7 @@ Item {
                             Layout.fillWidth: true
                             text: root.heroNote ? (root.heroNote.pinned ? "Pinned" : "Note") : "Notes"
                             size: Theming.fontSizeSmallest
-                            weight: MatusText.Weight.Bold
+                            weight: MatusText.Weight.DemiBold
                             color: Theming.primaryOn
                             elide: Text.ElideRight
                         }
@@ -1156,7 +1156,7 @@ Item {
                             Layout.fillWidth: true
                             text: root.heroNote ? root.displayText(root.heroNote) : "No notes yet"
                             size: Theming.fontSizeSmall
-                            weight: MatusText.Weight.Bold
+                            weight: MatusText.Weight.DemiBold
                             color: Theming.primaryContainerOn
                             elide: Text.ElideRight
                             maximumLineCount: 1
@@ -1275,7 +1275,7 @@ Item {
                             Layout.fillWidth: true
                             text: root.heroNote ? root.displayText(root.heroNote) : "No notes yet"
                             size: Theming.fontSizeSmall
-                            weight: MatusText.Weight.Bold
+                            weight: MatusText.Weight.DemiBold
                             color: Theming.primaryContainerOn
                             elide: Text.ElideRight
                         }
@@ -1971,8 +1971,8 @@ Item {
                         Layout.fillWidth: true
                         text: "Notes"
                         size: Theming.fontSizeSmall
-                        weight: MatusText.Weight.Bold
-                        color: Theming.surfaceOn
+                        weight: MatusText.Weight.DemiBold
+                        color: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
                         elide: Text.ElideRight
                     }
 
@@ -2095,7 +2095,7 @@ Item {
                                     Layout.fillWidth: true
                                     text: studioItemDelegate.modelData.title !== "" ? studioItemDelegate.modelData.title : (studioItemDelegate.modelData.body !== "" ? studioItemDelegate.modelData.body.split("\n")[0] : "Untitled")
                                     size: Theming.fontSizeSmallest
-                                    weight: studioItemDelegate.isSelected ? MatusText.Weight.Bold : MatusText.Weight.Medium
+                                    weight: studioItemDelegate.isSelected ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
                                     color: Theming.surfaceOn
                                     elide: Text.ElideRight
                                     maximumLineCount: 1

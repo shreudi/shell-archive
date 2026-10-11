@@ -1143,7 +1143,7 @@ Item {
                     Layout.fillWidth: true
                     text: "Hi, " + root.username + "!"
                     size: Theming.fontSizeLarge
-                    weight: MatusText.Weight.Bold
+                    weight: MatusText.Weight.DemiBold
                     color: Theming.primaryContainerOn
                     elide: Text.ElideRight
                 }
@@ -1299,7 +1299,7 @@ Item {
                     MatusText {
                         text: root.username
                         size: Theming.fontSizeLarge
-                        weight: MatusText.Weight.Bold
+                        weight: MatusText.Weight.DemiBold
                         color: Theming.primaryContainerOn
                         elide: Text.ElideRight
                     }
@@ -1356,7 +1356,7 @@ Item {
                     MatusText {
                         Layout.fillWidth: true
                         text: root.quip.text
-                        size: Theming.fontSizeSmaller
+                        size: Theming.fontSizeSmallie
                         weight: MatusText.Weight.Regular
                         color: Theming.primaryContainerOn
                         opacity: 0.85
@@ -1488,7 +1488,7 @@ Item {
                         MatusText {
                             text: root.username
                             size: Theming.fontSizeLarge
-                            weight: MatusText.Weight.Bold
+                            weight: MatusText.Weight.DemiBold
                             color: Theming.primaryContainerOn
                             elide: Text.ElideRight
                         }
@@ -1575,7 +1575,7 @@ Item {
                             Layout.alignment: Qt.AlignCenter
                             statValue: root.uptimeDays
                             statLabel: "days"
-                            statWeight: MatusText.Weight.Bold
+                            statWeight: MatusText.Weight.DemiBold
                         }
 
                         Rectangle {
@@ -1589,7 +1589,7 @@ Item {
                             Layout.alignment: Qt.AlignCenter
                             statValue: root.uptimeHours
                             statLabel: "hours"
-                            statWeight: MatusText.Weight.Bold
+                            statWeight: MatusText.Weight.DemiBold
                         }
 
                         Rectangle {
@@ -1603,7 +1603,7 @@ Item {
                             Layout.alignment: Qt.AlignCenter
                             statValue: root.uptimeMinutes
                             statLabel: "min"
-                            statWeight: MatusText.Weight.Bold
+                            statWeight: MatusText.Weight.DemiBold
                         }
                     }
                 }
@@ -2360,7 +2360,7 @@ Item {
 
         property var statValue: 0
         property string statLabel: ""
-        property var statWeight: MatusText.Weight.Bold
+        property var statWeight: MatusText.Weight.DemiBold
 
         spacing: 0
 

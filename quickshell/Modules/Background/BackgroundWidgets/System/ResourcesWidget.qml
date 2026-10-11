@@ -1143,7 +1143,7 @@ Item {
                 anchors.verticalCenter: matDryBadge.verticalCenter
                 text: matCard.title
                 size: Theming.fontSizeSmall
-                weight: MatusText.Weight.Bold
+                weight: MatusText.Weight.DemiBold
                 color: matCard.containerOnColor
             }
 
@@ -1165,7 +1165,7 @@ Item {
                 anchors.bottomMargin: Math.round(2 * Theming.spacingMultiplier)
                 text: Math.round(matCard.valuePercent) + "%"
                 size: Theming.fontSizeDisplay
-                weight: MatusText.Weight.Bold
+                weight: MatusText.Weight.DemiBold
                 color: matCard.containerOnColor
             }
 
@@ -1235,7 +1235,7 @@ Item {
                         anchors.verticalCenter: matSubmergedBadge.verticalCenter
                         text: matCard.title
                         size: Theming.fontSizeSmall
-                        weight: MatusText.Weight.Medium
+                        weight: MatusText.Weight.DemiBold
                         color: matCard.activeOnColor
                     }
 
@@ -1245,7 +1245,7 @@ Item {
                         anchors.verticalCenter: matSubmergedBadge.verticalCenter
                         text: matCard.headerMetric
                         size: Theming.fontSizeSmallest
-                        weight: MatusText.Weight.Regular
+                        weight: MatusText.Weight.Medium
                         color: Theming.withAlpha(matCard.activeOnColor, 0.85)
                     }
 
@@ -1257,7 +1257,7 @@ Item {
                         anchors.bottomMargin: Math.round(2 * Theming.spacingMultiplier)
                         text: Math.round(matCard.valuePercent) + "%"
                         size: Theming.fontSizeDisplay
-                        weight: MatusText.Weight.Regular
+                        weight: MatusText.Weight.DemiBold
                         color: matCard.activeOnColor
                     }
 

@@ -395,7 +395,7 @@ Item {
             MatusText {
                 text: MatusPomodoroService.timeString
                 size: Math.round(22 * Theming.fontMultiplier)
-                weight: MatusText.Weight.Bold
+                weight: MatusText.Weight.DemiBold
                 color: root.isMaterial ? Theming.tertiaryContainerOn : Theming.surfaceOn
                 features: ({
                         "tnum": 1
@@ -543,7 +543,7 @@ Item {
                 MatusText {
                     text: stopwCard.timeParts.main
                     size: Math.round(20 * Theming.fontMultiplier)
-                    weight: MatusText.Weight.Bold
+                    weight: MatusText.Weight.DemiBold
                     color: root.isMaterial ? Theming.secondaryContainerOn : Theming.surfaceOn
                     features: ({
                             "tnum": 1
@@ -654,7 +654,7 @@ Item {
             MatusText {
                 text: MatusTimerService.timeString
                 size: Math.round(22 * Theming.fontMultiplier)
-                weight: MatusText.Weight.Bold
+                weight: MatusText.Weight.DemiBold
                 color: timerCard.isOverflow ? Theming.error : (root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn)
                 features: ({
                         "tnum": 1

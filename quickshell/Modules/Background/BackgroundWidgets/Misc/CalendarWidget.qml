@@ -898,21 +898,21 @@ Item {
                         MatusText {
                             text: root.today.toLocaleDateString(Qt.locale(), "MMM").toUpperCase()
                             size: Theming.fontSizeSmall
-                            weight: MatusText.Weight.Bold
+                            weight: MatusText.Weight.DemiBold
                             color: Theming.primaryOn
                         }
 
                         MatusText {
                             text: "•"
                             size: Theming.fontSizeSmall
-                            weight: MatusText.Weight.Bold
+                            weight: MatusText.Weight.DemiBold
                             color: Theming.withAlpha(Theming.primaryOn, 0.70)
                         }
 
                         MatusText {
                             text: root.today.toLocaleDateString(Qt.locale(), "ddd").toUpperCase()
                             size: Theming.fontSizeSmall
-                            weight: MatusText.Weight.Bold
+                            weight: MatusText.Weight.DemiBold
                             color: Theming.primaryOn
                             opacity: 0.8
                         }
@@ -932,7 +932,7 @@ Item {
                             Layout.alignment: Qt.AlignHCenter
                             text: String(root.today.getDate())
                             size: Math.round(56 * Theming.fontMultiplier)
-                            weight: MatusText.Weight.Bold
+                            weight: MatusText.Weight.DemiBold
                             color: Theming.primaryContainerOn
                         }
 
@@ -986,8 +986,8 @@ Item {
 
                         MatusText {
                             text: root.today.toLocaleDateString(Qt.locale(), "MMMM yyyy")
-                            size: Theming.fontSizeSmall
-                            weight: MatusText.Weight.Bold
+                            size: Theming.fontSizeSmallie
+                            weight: MatusText.Weight.DemiBold
                             color: Theming.primaryOn
                         }
                     }
@@ -1010,7 +1010,7 @@ Item {
                         anchors.centerIn: parent
                         text: "Week " + root.currentWeekNumber
                         size: Theming.fontSizeSmaller
-                        weight: MatusText.Weight.Bold
+                        weight: MatusText.Weight.DemiBold
                         color: Theming.primaryContainerOn
                     }
                 }
@@ -1047,7 +1047,7 @@ Item {
                                     anchors.centerIn: parent
                                     text: modelData
                                     size: Theming.fontSizeSmaller
-                                    weight: MatusText.Weight.Bold
+                                    weight: MatusText.Weight.DemiBold
                                     color: Theming.primaryContainerOn
                                     opacity: 0.5
                                 }
@@ -1161,7 +1161,7 @@ Item {
                                     anchors.centerIn: parent
                                     text: modelData
                                     size: Theming.fontSizeSmaller
-                                    weight: MatusText.Weight.Bold
+                                    weight: MatusText.Weight.DemiBold
                                     color: Theming.primaryContainerOn
                                     opacity: 0.6
                                 }
@@ -1260,7 +1260,7 @@ Item {
                 MatusText {
                     text: root.today.toLocaleDateString(Qt.locale(), "MMMM").toUpperCase()
                     size: Theming.fontSizeNormal
-                    weight: MatusText.Weight.Bold
+                    weight: MatusText.Weight.DemiBold
                     color: Theming.primaryContainerOn
                     opacity: 0.6
                     elide: Text.ElideRight
@@ -1280,7 +1280,7 @@ Item {
                 MatusText {
                     text: String(root.today.getDate())
                     size: Math.round(64 * Theming.fontMultiplier)
-                    weight: MatusText.Weight.Bold
+                    weight: MatusText.Weight.DemiBold
                     color: Theming.primary
                 }
 
@@ -1366,7 +1366,7 @@ Item {
                                     anchors.centerIn: parent
                                     text: modelData
                                     size: Theming.fontSizeSmaller
-                                    weight: MatusText.Weight.Bold
+                                    weight: MatusText.Weight.DemiBold
                                     color: Theming.primaryContainerOn
                                     opacity: 0.6
                                 }
@@ -2187,7 +2187,7 @@ Item {
             anchors.centerIn: parent
             text: "Today"
             size: Theming.fontSizeSmaller
-            weight: MatusText.Weight.Bold
+            weight: MatusText.Weight.DemiBold
             color: Theming.primaryOn
         }
 
@@ -2233,7 +2233,7 @@ Item {
             anchors.centerIn: parent
             text: String(matDayCell.day)
             size: Theming.fontSizeSmaller
-            weight: matDayCell.isToday ? MatusText.Weight.Bold : (matDayCell.currentMonth ? MatusText.Weight.Medium : MatusText.Weight.Regular)
+            weight: matDayCell.isToday ? MatusText.Weight.DemiBold : (matDayCell.currentMonth ? MatusText.Weight.Medium : MatusText.Weight.Regular)
             color: matDayCell.isToday ? Theming.primaryOn : Theming.primaryContainerOn
             opacity: matDayCell.currentMonth ? 1.0 : 0.30
         }

@@ -1369,7 +1369,7 @@ Item {
                 text: root.wx.description
                 elide: Text.ElideRight
                 color: root.bgColorOn
-                size: Theming.fontSizeSmallie
+                size: Theming.fontSizeSmall
                 weight: MatusText.Weight.DemiBold
             }
 
@@ -1379,7 +1379,7 @@ Item {
                 opacity: 0.6
                 elide: Text.ElideRight
                 color: root.bgColorOn
-                size: Theming.fontSizeSmaller
+                size: Theming.fontSizeSmallie
             }
         }
 
@@ -1480,7 +1480,7 @@ Item {
                 text: root.wx.location
                 elide: Text.ElideRight
                 color: root.bgColorOn
-                size: Theming.fontSizeSmallie
+                size: Theming.fontSizeSmall
                 weight: MatusText.Weight.DemiBold
             }
 
@@ -1490,7 +1490,7 @@ Item {
                 opacity: 0.6
                 elide: Text.ElideRight
                 color: root.bgColorOn
-                size: Theming.fontSizeSmaller
+                size: Theming.fontSizeSmallie
             }
 
             Item {
