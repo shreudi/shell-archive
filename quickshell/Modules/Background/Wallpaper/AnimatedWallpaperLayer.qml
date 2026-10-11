@@ -33,7 +33,7 @@ Item {
 
     // Plays only while current, unlocked, and awake. Superseded layers pause
     // for free because host.currentLayer has already moved to the new layer.
-    readonly property bool playAllowed: host.currentLayer === root && !MatusLockService.locked && !MatusIdleService.sleepRequested
+    readonly property bool playAllowed: host.currentLayer === root && !MatusLockService.locked && !MatusIdleService.screenIsOff
 
     anchors.fill: parent
     opacity: 0
