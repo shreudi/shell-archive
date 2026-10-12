@@ -1,4 +1,4 @@
--- Matugen template: emits a Lua color table consumed by the Hyprland Lua config.
+-- Matushell template: emits a Lua color table consumed by the Hyprland Lua config.
 -- Mirrors the full token set previously provided by scheme/current.conf so the
 -- shell and downstream consumers keep working. Colors are hex without '#'.
 return {

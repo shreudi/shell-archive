@@ -1,4 +1,4 @@
--- Colorscheme built from matugen's colors.json, reloaded on wallpaper change
+-- Matushell colorscheme, built from matugen's nvim.json, reloaded on wallpaper change
 
 local scheme_path = vim.fn.expand("~/.cache/matugen/nvim.json")
 local scheme_dir = vim.fn.fnamemodify(scheme_path, ":h")
@@ -103,9 +103,9 @@ local function apply(p, mode)
         vim.cmd("syntax reset")
     end
     vim.o.background = mode or "dark"
-    vim.g.colors_name = "matugen"
+    vim.g.colors_name = "matushell"
 
-    local transparent = vim.g.matugen_transparent ~= false
+    local transparent = vim.g.matushell_transparent ~= false
     local bg = transparent and "NONE" or p.surface
     local container_bg = transparent and "NONE" or p.surface_container
     local container_low_bg = transparent and "NONE" or p.surface_container_low
@@ -307,7 +307,7 @@ end
 local verify_timer
 
 local function read_apply()
-    if vim.g.colors_name ~= "matugen" then
+    if vim.g.colors_name ~= "matushell" then
         return true
     end
     local p, mode = read_scheme()
@@ -315,7 +315,7 @@ local function read_apply()
         return false
     end
     apply(p, mode)
-    pcall(vim.api.nvim_exec_autocmds, "ColorScheme", { pattern = "matugen", modeline = false })
+    pcall(vim.api.nvim_exec_autocmds, "ColorScheme", { pattern = "matushell", modeline = false })
     return true
 end
 
@@ -343,7 +343,7 @@ local function trigger()
 end
 
 local function watch()
-    if vim.g.matugen_watching then
+    if vim.g.matushell_watching then
         return
     end
     local handle = uv.new_fs_event()
@@ -366,7 +366,7 @@ local function watch()
         handle:close()
         return
     end
-    vim.g.matugen_watching = true
+    vim.g.matushell_watching = true
 end
 
 local palette, scheme_mode = read_scheme()
@@ -377,6 +377,6 @@ else
     if vim.fn.exists("syntax_on") == 1 then
         vim.cmd("syntax reset")
     end
-    vim.g.colors_name = "matugen"
+    vim.g.colors_name = "matushell"
 end
 watch()

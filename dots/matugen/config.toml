@@ -34,22 +34,22 @@ output_path = "~/.cache/matugen/nvim.json"
 # the plugin loader
 [templates.neovim-plugin]
 input_path = '~/.config/matugen/templates/nvim-plugin.lua'
-output_path = '~/.config/nvim/lua/plugins/matugen.lua'
+output_path = '~/.config/nvim/lua/plugins/matushell.lua'
 
 # the colorscheme mapper that reads nvim.json
 [templates.neovim-colors]
 input_path = '~/.config/matugen/templates/nvim-colors.lua'
-output_path = '~/.config/nvim/colors/matugen.lua'
+output_path = '~/.config/nvim/colors/matushell.lua'
 
 # VS Code Matugen Theme extension
 [templates.vscode]
 input_path = '~/.config/matugen/templates/vscode-colors.json'
 output_path = '~/.cache/matugen/vscode-colors.json'
 
-# Zed Matugen
+# Zed Matushell theme
 [templates.zed]
 input_path = '~/.config/matugen/templates/zed-colors.json'
-output_path = '~/.config/zed/themes/matugen.json'
+output_path = '~/.config/zed/themes/matushell.json'
 
 # Obsidian
 [templates.obsidian]
@@ -77,13 +77,13 @@ output_path = '~/.config/vesktop/themes/matus-material.theme.css'
 # Spicetify
 [templates.spicetify-matte]
 input_path = '~/.config/matugen/templates/spicetify-matte.ini'
-output_path = '~/.config/spicetify/Themes/matugen-matte/color.ini'
-pre_hook = 'cp -r ~/.config/matugen/spicetify/Matte/* ~/.config/spicetify/Themes/matugen-matte/'
+output_path = '~/.config/spicetify/Themes/matushell-matte/color.ini'
+pre_hook = 'cp -r ~/.config/matugen/spicetify/Matte/* ~/.config/spicetify/Themes/matushell-matte/'
 
 [templates.spicetify-material]
 input_path = '~/.config/matugen/templates/spicetify-material.ini'
-output_path = '~/.config/spicetify/Themes/matugen-material/color.ini'
-pre_hook = 'mkdir -p ~/.config/matugen/spicetify/Material/ && cp -r ~/.config/matugen/spicetify/Material/* ~/.config/spicetify/Themes/matugen-material/'
+output_path = '~/.config/spicetify/Themes/matushell-material/color.ini'
+pre_hook = 'mkdir -p ~/.config/matugen/spicetify/Material/ && cp -r ~/.config/matugen/spicetify/Material/* ~/.config/spicetify/Themes/matushell-material/'
 
 # Papirus Folder
 [templates.papirus-folders]
