@@ -25,6 +25,9 @@ HubPageBase {
     // Extension sets per category filter — indices match the category split button model.
     readonly property var categoryExtensions: [["jpg", "jpeg", "png", "webp", "avif", "mp4", "m4v", "mkv", "webm", "mov", "avi", "gif"], ["jpg", "jpeg", "png", "webp", "avif"], ["gif"], ["mp4", "m4v", "mkv", "webm", "mov", "avi"]]
 
+    // Simple swap fade on the grid (animation lives below it)
+    onActiveCategoryChanged: gridFade.restart()
+
     title: "Select wallpaper"
     isSubPage: true
     useScrollView: false
@@ -253,31 +256,6 @@ HubPageBase {
                             bottomMargin: Theming.spacingMd
                             cellWidth: Math.floor((width - leftMargin - rightMargin) / 3)
                             cellHeight: Math.floor(cellWidth * 0.6)
-
-                            add: Transition {
-                                MatusAnim {
-                                    properties: "opacity,scale"
-                                    from: 0.0
-                                    type: MatusAnim.FastEffects
-                                }
-                            }
-
-                            remove: Transition {
-                                MatusAnim {
-                                    properties: "opacity,scale"
-                                    to: 0.0
-                                    type: MatusAnim.FastEffects
-                                }
-                            }
-
-                            displaced: Transition {
-                                // Grid reflow is the utilitarian list-shift family (§1),
-                                // matching the Phase 2 notifications displaced call.
-                                MatusAnim {
-                                    properties: "x,y"
-                                    type: MatusAnim.Standard
-                                }
-                            }
 
                             model: FolderListModel {
                                 folder: MatusWallpaperService.effectiveDirectory
