@@ -25,6 +25,37 @@ HubPageBase {
     // Extension sets per category filter — indices match the category split button model.
     readonly property var categoryExtensions: [["jpg", "jpeg", "png", "webp", "avif", "mp4", "m4v", "mkv", "webm", "mov", "avi", "gif"], ["jpg", "jpeg", "png", "webp", "avif"], ["gif"], ["mp4", "m4v", "mkv", "webm", "mov", "avi"]]
 
+    // Sort modes for the grid — indices match the sort split button model.
+    // Time = file modification date; QDir::Time is most-recent-FIRST by default
+    // (unlike Name), so Newest is plain Time and Oldest sets sortReversed.
+    readonly property var sortModes: [
+        {
+            "text": "A-Z",
+            "icon": "sort_by_alpha",
+            "field": FolderListModel.Name,
+            "reversed": false
+        },
+        {
+            "text": "Z-A",
+            "icon": "sort",
+            "field": FolderListModel.Name,
+            "reversed": true
+        },
+        {
+            "text": "Newest",
+            "icon": "fiber_new",
+            "field": FolderListModel.Time,
+            "reversed": false
+        },
+        {
+            "text": "Oldest",
+            "icon": "history",
+            "field": FolderListModel.Time,
+            "reversed": true
+        }
+    ]
+    property int activeSort: 0
+
     title: "Select wallpaper"
     isSubPage: true
     useScrollView: false
@@ -156,6 +187,21 @@ HubPageBase {
                             }
                         }
 
+                        // Sort order — alphabetical or by modification date.
+                        MatusSplitButton {
+                            id: sortSplitBtn
+
+                            mode: MatusSplitButton.Mode.TextOnly
+                            menuWidth: Math.round(160 * Theming.paddingMultiplier)
+                            menuOnTop: false
+                            type: MatusSplitButton.Type.Tonal
+                            model: root.sortModes
+                            currentIndex: root.activeSort
+                            onSelected: function (index) {
+                                root.activeSort = index;
+                            }
+                        }
+
                         // Folder selector — shows all added folders; click to switch grid source.
                         MatusSplitButton {
                             id: folderSplitBtn
@@ -254,31 +300,6 @@ HubPageBase {
                             cellWidth: Math.floor((width - leftMargin - rightMargin) / 3)
                             cellHeight: Math.floor(cellWidth * 0.6)
 
-                            add: Transition {
-                                MatusAnim {
-                                    properties: "opacity,scale"
-                                    from: 0.0
-                                    type: MatusAnim.FastEffects
-                                }
-                            }
-
-                            remove: Transition {
-                                MatusAnim {
-                                    properties: "opacity,scale"
-                                    to: 0.0
-                                    type: MatusAnim.FastEffects
-                                }
-                            }
-
-                            displaced: Transition {
-                                // Grid reflow is the utilitarian list-shift family (§1),
-                                // matching the Phase 2 notifications displaced call.
-                                MatusAnim {
-                                    properties: "x,y"
-                                    type: MatusAnim.Standard
-                                }
-                            }
-
                             model: FolderListModel {
                                 folder: MatusWallpaperService.effectiveDirectory
                                 nameFilters: {
@@ -288,6 +309,8 @@ HubPageBase {
                                         return exts.map(e => "*." + e);
                                     return exts.map(e => "*" + q + "*." + e);
                                 }
+                                sortField: root.sortModes[root.activeSort].field
+                                sortReversed: root.sortModes[root.activeSort].reversed
                                 showDirs: false
                                 showDotAndDotDot: false
                                 caseSensitive: false

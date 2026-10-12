@@ -112,13 +112,20 @@ Item {
     }
 
     // Called by Launcher.close() — lets the active view pause live effects
-    // while it sits retained-but-hidden until the next open.
+    // while it sits retained-but-hidden until the next open, and drops the
+    // search so warm views never resurrect a stale filter. Mode/loader swap
+    // waits for present() to avoid flashing AppView over the fading view.
     function notifyClosed() {
         const loaders = [appLoader, clipboardLoader, emojiLoader, calculatorLoader, wallpaperLoader];
         for (let i = 0; i < loaders.length; i++) {
             if (loaders[i].item && loaders[i].item.dismiss)
                 loaders[i].item.dismiss();
         }
+        modeSwitching = true;
+        searchField.text = "";
+        commandFilterText = "";
+        activeCommand = null;
+        modeSwitching = false;
     }
 
     // --- Public Entry Points ---

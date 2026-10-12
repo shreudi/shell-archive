@@ -67,6 +67,9 @@ Item {
     // settled index would otherwise preview on the real desktop.
     function dismiss() {
         suspended = true;
+        // Drop any live search
+        searchDebounce.stop();
+        searchQuery = "";
         previewDebounce.stop();
         glideResetTimer.stop();
         carouselGliding = false;
@@ -213,6 +216,14 @@ Item {
                 const q = root.searchQuery;
                 if (q === "")
                     return exts;
+                const typed = q.replace(/^\*+/, "");
+                const dot = typed.lastIndexOf(".");
+                const ext = (dot >= 0 ? typed.substring(dot + 1) : typed).toLowerCase();
+                const typeExts = exts.filter(e => e.substring(2) === ext);
+                if (typeExts.length > 0) {
+                    const stem = dot > 0 ? typed.substring(0, dot) : "";
+                    return typeExts.map(e => (stem === "" ? "" : "*" + stem) + e);
+                }
                 return exts.map(e => "*" + q + "*" + e.substring(1));
             }
             showDirs: false

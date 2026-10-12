@@ -201,6 +201,7 @@ WlSessionLockSurface {
 
             property bool loadFailed: false
             readonly property url defaultWallpaper: Qt.resolvedUrl("../../assets/wallpaper/matushell.png")
+            readonly property real cacheZoom: (MatusConfig.wallpaper.parallaxEnabled && MatusConfig.wallpaper.parallaxZoom > 1.0) ? MatusConfig.wallpaper.parallaxZoom : 1.0
 
             width: root.parallaxActive ? (parent.width * root.parallaxZoom) : parent.width
             height: root.parallaxActive ? (parent.height * root.parallaxZoom) : parent.height
@@ -208,9 +209,10 @@ WlSessionLockSurface {
             y: root.parallaxActive ? (-(height - parent.height) * root.parallaxFractionY) : 0
             source: (!loadFailed && MatusWallpaperService.stillImageUrl !== "") ? MatusWallpaperService.stillImageUrl : defaultWallpaper
             fillMode: Image.PreserveAspectCrop
-            asynchronous: true
+            // don't use asynchronous loading here, because it can cause a black flash when the wallpaper stillImage is loading
+            asynchronous: false
             cache: true
-            sourceSize: Qt.size(Math.round(width * Screen.devicePixelRatio), Math.round(height * Screen.devicePixelRatio))
+            sourceSize: Qt.size(Math.round(parent.width * cacheZoom * Screen.devicePixelRatio), Math.round(parent.height * cacheZoom * Screen.devicePixelRatio))
             onStatusChanged: {
                 if (status === Image.Error)
                     loadFailed = true;

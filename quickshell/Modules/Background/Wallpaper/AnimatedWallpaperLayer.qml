@@ -120,9 +120,12 @@ Item {
         source: MatusWallpaperService.previewUrlFor(root.source)
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
-        cache: false
+        // cache: true to share stillImage with lockscreen
+        cache: true
         sourceSize: Qt.size(Math.round(width * Screen.devicePixelRatio), Math.round(height * Screen.devicePixelRatio))
-        opacity: (!root.mediaActive || !root.layerReady || root.mediaFailed) ? 1 : 0
+        // switch to the still image directly on lock request during workspace switch
+        // so the transition to the lock surface is seamless
+        opacity: (!root.mediaActive || MatusLockService.lockPending || !root.layerReady || root.mediaFailed) ? 1 : 0
         visible: opacity > 0
 
         // Fallback chain: preview frame → 400px thumb → transparent (media
@@ -271,13 +274,10 @@ Item {
             id: videoHost
 
             function syncPlayback() {
-                if (root.playAllowed && player.source.toString() !== "") {
+                if (root.playAllowed && player.source.toString() !== "")
                     player.play();
-                    if (player.playbackState === MediaPlayer.PlayingState)
-                        root.layerReady = true;
-                } else {
+                else
                     player.pause();
-                }
             }
 
             anchors.fill: parent
@@ -295,14 +295,22 @@ Item {
                 source: root.playbackSource
                 loops: MediaPlayer.Infinite
                 videoOutput: output
-                // No audioOutput — wallpapers are silent.
+                // No audioOutput, wallpapers are silent
                 onSourceChanged: {
                     if (source.toString() !== "")
                         videoHost.syncPlayback();
                 }
+                // sourceRect only fires when the frame size changes value, and
+                // KeepLastFrame keeps it non-zero, so a dimension-identical proxy
+                // swap never re-fires it, playing with a frame already held is
+                // the ready signal for that swap. A fresh activation holds no
+                // frame yet (rect still empty), so it keeps waiting for
+                // sourceRect and the entrance starts exactly on the first real
+                // frame instead of racing the poster fade with a double anim.
                 onPlaybackStateChanged: {
-                    if (playbackState === MediaPlayer.PlayingState)
-                        root.layerReady = true;
+                    if (playbackState !== MediaPlayer.PlayingState || output.sourceRect.width <= 0)
+                        return;
+                    root.layerReady = true;
                 }
                 onErrorOccurred: function (error, errorString) {
                     if (player.source.toString() !== root.source.toString()) {
@@ -321,6 +329,13 @@ Item {
                 anchors.fill: parent
                 fillMode: VideoOutput.PreserveAspectCrop
                 endOfStreamPolicy: VideoOutput.KeepLastFrame
+
+                // make sure to wait for layerReady before starting the entrance animation
+                // otherwise a flash of the old wallpaper will be visible before the new one is ready
+                onSourceRectChanged: {
+                    if (sourceRect.width > 0 && sourceRect.height > 0 && !root.layerReady)
+                        root.layerReady = true;
+                }
             }
 
             Connections {

@@ -464,7 +464,8 @@ Variants {
         // Async decode is mandatory — layers swap on every carousel step, and a
         // synchronous full-res decode stalls the whole QML thread.
         asynchronous: true
-        cache: false
+        // cache: true to share with lockscreen
+        cache: true
         sourceSize: Qt.size(Math.round(width * Screen.devicePixelRatio), Math.round(height * Screen.devicePixelRatio))
         opacity: 0
         Component.onDestruction: {

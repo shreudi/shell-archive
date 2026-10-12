@@ -20,7 +20,7 @@ Item {
     // No content reset here — swapping the loader back to AppView mid-close
     // would flash it over the fading view; present() resets synchronously on
     // next open (same frame as isOpen = true), so the swap is never visible.
-    // notifyClosed() lets the active view pause live effects instead.
+    // notifyClosed() pauses live effects and clears the search instead.
     function close() {
         isOpen = false;
         launcherContent.notifyClosed();
