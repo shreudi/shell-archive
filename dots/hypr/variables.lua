@@ -105,16 +105,16 @@ return {
     kbSmartFloat               = "SUPER + Space", -- tile / float (900x600, centered)
 
     -- Window management
-    kbCloseWindow              = "SUPER  + Q",
+    kbCloseWindow              = "SUPER + Q",
     kbWindowFullscreen         = "SUPER + SHIFT + F",
     kbWindowMaximized          = "SUPER + F",
     kbToggleSplit              = "SUPER + R",
     kbToggleGroup              = "SUPER + W",
 
-    kbWindowMoveLeft           = { "SUPER + SHIFT + Left", "SUPER + SHIFT + H" },
-    kbWindowMoveDown           = { "SUPER + SHIFT + Down", "SUPER + SHIFT + J" },
-    kbWindowMoveUp             = { "SUPER + SHIFT + Up", "SUPER + SHIFT + K" },
-    kbWindowMoveRight          = { "SUPER + SHIFT + Right", "SUPER + SHIFT + L" },
+    kbWindowMoveLeft           = "SUPER + SHIFT + Left",
+    kbWindowMoveDown           = "SUPER + SHIFT + Down",
+    kbWindowMoveUp             = "SUPER + SHIFT + Up",
+    kbWindowMoveRight          = "SUPER + SHIFT + Right",
 
     kbMouseMove                = "SUPER + SHIFT + mouse:272",
     kbMouseResize              = "SUPER + SHIFT + mouse:273",
@@ -135,19 +135,21 @@ return {
     kbNormalizeWindow          = "CTRL + SUPER + ALT + Backslash", -- 55x70 + center
 
     -- Focus
-    kbFocusLeft                = { "SUPER + Left", "SUPER + H" },
-    kbFocusDown                = { "SUPER + Down", "SUPER + J" },
-    kbFocusUp                  = { "SUPER + Up", "SUPER + K" },
-    kbFocusRight               = { "SUPER + Right", "SUPER + L" },
+    -- No H/L aliases: SUPER+H opens the Hub and SUPER+L locks the session;
+    -- duplicate keyspecs fire both binds.
+    kbFocusLeft                = "SUPER + Left",
+    kbFocusDown                = "SUPER + Down",
+    kbFocusUp                  = "SUPER + Up",
+    kbFocusRight               = "SUPER + Right",
     kbFocusLastWindow          = "SUPER + End",
     kbFocusFirstWindow         = "SUPER + Home",
-    kbToggleLastWorkspace      = "SUPER + Tab",
+    kbToggleLastWorkspace      = "ALT + Tab",
 
     -- Resize
     kbWindowIncreaseWidth      = "SUPER + Equal",
     kbWindowDecreaseWidth      = "SUPER + Minus",
-    kbWindowIncreaseHeight     = { "SUPER + SHIFT + Equal", "SUPER + SHIFT + equal" },
-    kbWindowDecreaseHeight     = { "SUPER + SHIFT + Minus", "SUPER + SHIFT + minus" },
+    kbWindowIncreaseHeight     = "SUPER + SHIFT + Equal",
+    kbWindowDecreaseHeight     = "SUPER + SHIFT + Minus",
     kbWindowExpandLeft         = "SUPER + code:20",
     kbWindowShrinkLeft         = "SUPER + code:21",
     kbWindowFillScreen         = "SUPER + CTRL + F",
@@ -211,9 +213,9 @@ return {
     -- Panels
     kbHub                      = "SUPER + H",
     kbNotifications            = "SUPER + N",
-    kbControlCenter            = "SUPER + C",
     kbLock                     = "SUPER + L",
     kbPowerMenu                = "CTRL + ALT + Delete",
+    kbControlCenter            = "SUPER + ALT + C",
     kbMediaPlayer              = "SUPER + ALT + M",
     kbSystemMonitor            = "SUPER + ALT + S",
     kbWallpaperCarousel        = "SUPER + SHIFT + W",
