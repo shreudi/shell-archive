@@ -1,6 +1,7 @@
 #!/bin/bash
 
 set -euo pipefail
+set -o errtrace
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -14,7 +15,7 @@ ok() { echo -e "${GREEN}[ OK ]${NC} $*"; }
 warn() { echo -e "${YELLOW}[WARN]${NC} $*"; }
 err() { echo -e "${RED}[ERR]${NC} $*"; }
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 PROJECT_ROOT="$SCRIPT_DIR"
 
 BACKUP_DIR=""
@@ -27,7 +28,7 @@ DEPS_ONLY=false
 show_usage() {
   echo "Usage: $0 [OPTIONS]"
   echo ""
-  echo "  (no args)   Full install: deps + dotfiles (copy/symlink) + sudoers + shaders + emojis"
+  echo "  (no args)   Full install: deps + dotfiles (copy) + sudoers + shaders + emojis"
   echo "  -d, --deps  Dependencies only (asks which dot deps to include before installing)"
   echo "  -h, --help  Show this help message"
 }
@@ -60,6 +61,8 @@ done
 # and hyprland is a major dependency. The matugen dotfiles additionally pull
 # the app-theming extras (adw-gtk-theme, darkly, papirus-folders,
 # materialyoucolor, qtengine) — the shell itself only needs the matugen binary.
+# Everything deploys as a copy; an existing symlink install is migrated to a
+# real dir by install_config.
 
 declare -A DOT_WANT=(
   [HYPR]=false
@@ -71,18 +74,6 @@ declare -A DOT_WANT=(
   [THUNAR]=false
   [ZSH]=false
   [FASTFETCH]=false
-)
-
-declare -A DOT_MODE=(
-  [HYPR]=copy
-  [MATUGEN]=copy
-  [FONTCONFIG]=copy
-  [KITTY]=copy
-  [FOOT]=copy
-  [YAZI]=copy
-  [THUNAR]=copy
-  [ZSH]=copy
-  [FASTFETCH]=copy
 )
 
 # --- Dependency helpers ---
@@ -165,24 +156,13 @@ install_user_font() {
 
 # --- Dot selection ---
 
-# Ask whether a dotfile group should be installed; in full-install mode also
-# ask copy vs symlink. Records into WANT_<KEY> / DOT_MODE_<KEY>.
+# Ask whether a dotfile group should be installed. Records into WANT_<KEY>.
 ask_dot_group() {
   local key="$1"
   local name="$2"
-  local ask_mode="${3:-yes}"
 
   if prompt_yesno "  Install $name?" true; then
     DOT_WANT["$key"]=true
-    if [ "$ask_mode" = "yes" ] && [ "$DEPS_ONLY" = false ]; then
-      local choice
-      choice=$(prompt_choice "  $name — (c)opy or (s)ymlink?" "c" "c s")
-      if [ "$choice" = "c" ]; then
-        DOT_MODE["$key"]=copy
-      else
-        DOT_MODE["$key"]=symlink
-      fi
-    fi
   else
     DOT_WANT["$key"]=false
   fi
@@ -206,8 +186,7 @@ ask_dot_choices() {
   ask_dot_group FOOT "foot"
   ask_dot_group YAZI "yazi"
   ask_dot_group THUNAR "thunar+xfce4"
-  # ZSH config is copy only
-  ask_dot_group ZSH "zshrc" no
+  ask_dot_group ZSH "zshrc"
   ask_dot_group FASTFETCH "fastfetch"
   echo ""
 }
@@ -274,7 +253,7 @@ install_config() {
   fi
 
   local src_canon
-  src_canon=$(cd "$src" && pwd)
+  src_canon=$(cd "$src" && pwd -P)
 
   if [ ! -e "$dest" ] && [ ! -L "$dest" ]; then
     mkdir -p "$(dirname "$dest")"
@@ -421,7 +400,7 @@ deploy_dot_group() {
     return 1
   fi
 
-  install_config "$src" "$dest" "${DOT_MODE[$key]}"
+  install_config "$src" "$dest" "copy"
   echo ""
 }
 
@@ -445,18 +424,19 @@ deploy_hypr_config() {
   fi
 
   local src_canon
-  src_canon=$(cd "$src" && pwd)
+  src_canon=$(cd "$src" && pwd -P)
 
-  # Fresh install or already symlinked to the repo: nothing to protect.
+  # Fresh install, or already symlinked to the repo: install_config migrates a
+  # repo symlink to a real dir (copy) and there is nothing to protect.
   if [ ! -e "$dest" ] || { [ -L "$dest" ] && [ "$(readlink -f "$dest")" = "$src_canon" ]; }; then
-    install_config "$src" "$dest" "${DOT_MODE[HYPR]}"
+    install_config "$src" "$dest" "copy"
     echo ""
     return 0
   fi
 
   # Real dir without a user/ overrides folder: default behavior is safe.
   if [ ! -d "$dest/user" ]; then
-    install_config "$src" "$dest" "${DOT_MODE[HYPR]}"
+    install_config "$src" "$dest" "copy"
     echo ""
     return 0
   fi
@@ -469,35 +449,50 @@ deploy_hypr_config() {
   ensure_backup_dir
   local staging
   staging=$(mktemp -d "$HOME/.config/hypr-user-keep.XXXXXX")
+  local staged_user="$staging/user"
+
+  # Between the first mv and the restore below, the kept overrides exist only
+  # in staging: on any failure or Ctrl-C, put the original config and the
+  # overrides back instead of stranding them in an unnamed temp dir.
+  restore_kept_user() {
+    local rc=$?
+    trap - ERR INT TERM
+    if [ ! -e "$dest" ] && [ -d "$BACKUP_DIR/hypr" ]; then
+      mv "$BACKUP_DIR/hypr" "$dest" 2>/dev/null || true
+      warn "Interrupted — original hypr config restored from $BACKUP_DIR/hypr"
+    fi
+    if [ -d "$staged_user" ]; then
+      if [ ! -e "$dest/user" ]; then
+        mkdir -p "$dest" 2>/dev/null || true
+        if mv "$staged_user" "$dest/user" 2>/dev/null; then
+          warn "Interrupted — kept user overrides restored to $dest/user"
+          rm -rf "$staging" 2>/dev/null || true
+        else
+          warn "Interrupted — user overrides could not be restored, they are in: $staging"
+        fi
+      else
+        warn "Interrupted — user overrides left in: $staging"
+      fi
+    fi
+    exit "$rc"
+  }
+  trap restore_kept_user ERR INT TERM
+
   mv "$dest/user" "$staging/user"
   mv "$dest" "$BACKUP_DIR/hypr"
   warn "Moved existing hypr config to $BACKUP_DIR/hypr"
 
-  if [ "${DOT_MODE[HYPR]}" = "symlink" ] && [ "$choice" = "k" ]; then
-    # Symlinked config + kept overrides: link everything except user/, which
-    # stays a real folder at the same path.
-    mkdir -p "$dest"
-    local entry base
-    for entry in "$src_canon"/* "$src_canon"/.[!.]*; do
-      [ -e "$entry" ] || continue
-      base=$(basename "$entry")
-      [ "$base" = "user" ] && continue
-      ln -s "$entry" "$dest/$base"
-    done
-    ok "hypr linked to $src_canon (user overrides kept as real files)"
-    mv "$staging/user" "$dest/user"
+  install_config "$src" "$dest" "copy"
+  if [ "$choice" = "k" ]; then
+    rm -rf "$dest/user"
+    mv "$staged_user" "$dest/user"
+    ok "Kept existing user overrides at $dest/user"
   else
-    install_config "$src" "$dest" "${DOT_MODE[HYPR]}"
-    if [ "$choice" = "k" ]; then
-      rm -rf "$dest/user"
-      mv "$staging/user" "$dest/user"
-      ok "Kept existing user overrides at $dest/user"
-    else
-      mv "$staging/user" "$BACKUP_DIR/hypr-user"
-      warn "Backed up previous user overrides to $BACKUP_DIR/hypr-user"
-    fi
+    mv "$staged_user" "$BACKUP_DIR/hypr-user"
+    warn "Backed up previous user overrides to $BACKUP_DIR/hypr-user"
   fi
   rm -rf "$staging"
+  trap - ERR INT TERM
   echo ""
 }
 
@@ -719,9 +714,9 @@ deploy_dot_group "yazi" "$PROJECT_ROOT/dots/yazi" "$HOME/.config/yazi" "YAZI" ||
 
 # Thunar + XFCE4 deployed together (Thunar prefs span both dirs)
 if [ "${DOT_WANT[THUNAR]}" = true ]; then
-  install_config "$PROJECT_ROOT/dots/Thunar" "$HOME/.config/Thunar" "${DOT_MODE[THUNAR]}"
+  install_config "$PROJECT_ROOT/dots/Thunar" "$HOME/.config/Thunar" "copy"
   echo ""
-  install_config "$PROJECT_ROOT/dots/xfce4" "$HOME/.config/xfce4" "${DOT_MODE[THUNAR]}"
+  install_config "$PROJECT_ROOT/dots/xfce4" "$HOME/.config/xfce4" "copy"
   echo ""
   if command -v xdg-mime >/dev/null 2>&1; then
     xdg-mime default thunar.desktop inode/directory 2>/dev/null &&
