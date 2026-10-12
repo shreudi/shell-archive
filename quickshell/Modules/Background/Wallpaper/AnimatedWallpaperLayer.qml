@@ -124,7 +124,7 @@ Item {
         cache: true
         sourceSize: Qt.size(Math.round(width * Screen.devicePixelRatio), Math.round(height * Screen.devicePixelRatio))
         // switch to the still image directly on lock request during workspace switch
-        // soo transition to lock surface is seamless
+        // so the transition to the lock surface is seamless
         opacity: (!root.mediaActive || MatusLockService.lockPending || !root.layerReady || root.mediaFailed) ? 1 : 0
         visible: opacity > 0
 
@@ -299,6 +299,18 @@ Item {
                 onSourceChanged: {
                     if (source.toString() !== "")
                         videoHost.syncPlayback();
+                }
+                // sourceRect only fires when the frame size changes value, and
+                // KeepLastFrame keeps it non-zero, so a dimension-identical proxy
+                // swap never re-fires it, playing with a frame already held is
+                // the ready signal for that swap. A fresh activation holds no
+                // frame yet (rect still empty), so it keeps waiting for
+                // sourceRect and the entrance starts exactly on the first real
+                // frame instead of racing the poster fade with a double anim.
+                onPlaybackStateChanged: {
+                    if (playbackState !== MediaPlayer.PlayingState || output.sourceRect.width <= 0)
+                        return;
+                    root.layerReady = true;
                 }
                 onErrorOccurred: function (error, errorString) {
                     if (player.source.toString() !== root.source.toString()) {

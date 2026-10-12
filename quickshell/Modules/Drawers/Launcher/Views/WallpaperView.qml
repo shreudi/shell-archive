@@ -70,7 +70,6 @@ Item {
         // Drop any live search
         searchDebounce.stop();
         searchQuery = "";
-        wallModel.seedCurrentIndex();
         previewDebounce.stop();
         glideResetTimer.stop();
         carouselGliding = false;
