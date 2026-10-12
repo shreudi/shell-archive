@@ -259,6 +259,21 @@
     --input-border: {{colors.outline_variant.default.hex}} !important;
     --deprecated-text-input-border: {{colors.outline_variant.default.hex}} !important;
     --background-code: {{colors.surface_container.default.hex}} !important;
+    --background-code-addition: color-mix(in srgb, {{colors.tertiary.default.hex}} 20%, transparent) !important;
+    --background-code-deletion: color-mix(in srgb, {{colors.error.default.hex}} 20%, transparent) !important;
+    --textbox-markdown-syntax: {{colors.on_surface_variant.default.hex}} !important;
+    --text-code: {{colors.on_surface.default.hex}} !important;
+    --text-code-builtin: {{colors.primary.default.hex}} !important;
+    --text-code-bullet: {{colors.on_surface_variant.default.hex}} !important;
+    --text-code-comment: {{colors.outline.default.hex}} !important;
+    --text-code-keyword: {{colors.secondary.default.hex}} !important;
+    --text-code-section: {{colors.tertiary.default.hex}} !important;
+    --text-code-string: {{colors.tertiary.default.hex}} !important;
+    --text-code-tag: {{colors.error.default.hex}} !important;
+    --text-code-title: {{colors.primary.default.hex}} !important;
+    --text-code-variable: {{colors.on_surface.default.hex}} !important;
+    --text-code-addition: {{colors.tertiary.default.hex}} !important;
+    --text-code-deletion: {{colors.error.default.hex}} !important;
     --spoiler-hidden-background: {{colors.surface_container_highest.default.hex}} !important;
     --spoiler-revealed-background: {{colors.surface_container.default.hex}} !important;
 
