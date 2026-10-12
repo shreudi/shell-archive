@@ -67,6 +67,10 @@ Item {
     // settled index would otherwise preview on the real desktop.
     function dismiss() {
         suspended = true;
+        // Drop any live search
+        searchDebounce.stop();
+        searchQuery = "";
+        wallModel.seedCurrentIndex();
         previewDebounce.stop();
         glideResetTimer.stop();
         carouselGliding = false;
