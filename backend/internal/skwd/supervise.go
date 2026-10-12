@@ -1,8 +1,11 @@
 package skwd
 
 import (
+	"encoding/json"
 	"errors"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"sync"
 	"sync/atomic"
 	"syscall"
@@ -56,6 +59,44 @@ func (s *Supervisor) IsRunning() bool {
 	return s.running.Load()
 }
 
+// EnsureConfigBackgroundLayer guarantees that skwd-wall-v2 config sets paper.wallpaperLayer to "background".
+func EnsureConfigBackgroundLayer() {
+	configDir := os.Getenv("XDG_CONFIG_HOME")
+	if configDir == "" {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			home = os.Getenv("HOME")
+		}
+		configDir = filepath.Join(home, ".config")
+	}
+	cfgPath := filepath.Join(configDir, "skwd-wall-v2", "config.json")
+	_ = os.MkdirAll(filepath.Dir(cfgPath), 0700)
+
+	var root map[string]any
+	data, err := os.ReadFile(cfgPath)
+	if err == nil {
+		_ = json.Unmarshal(data, &root)
+	}
+	if root == nil {
+		root = make(map[string]any)
+	}
+
+	paper, ok := root["paper"].(map[string]any)
+	if !ok || paper == nil {
+		paper = make(map[string]any)
+		root["paper"] = paper
+	}
+
+	if paper["wallpaperLayer"] != "background" {
+		paper["wallpaperLayer"] = "background"
+		out, err := json.MarshalIndent(root, "", "  ")
+		if err == nil {
+			_ = os.WriteFile(cfgPath, out, 0600)
+			logger.Infof("SKWD", "Configured skwd-wall-v2 wallpaperLayer to background in %s", cfgPath)
+		}
+	}
+}
+
 // EnsureRunning starts skwd-walld if it is not already running and rate limits respawns.
 func (s *Supervisor) EnsureRunning(alreadyConnected bool) error {
 	s.mu.Lock()
@@ -69,6 +110,8 @@ func (s *Supervisor) EnsureRunning(alreadyConnected bool) error {
 		return nil
 	}
 
+	EnsureConfigBackgroundLayer()
+
 	now := time.Now()
 	if !s.lastSpawn.IsZero() && now.Sub(s.lastSpawn) < minRespawnCooldown {
 		logger.Warnf("SKWD", "Spawn rate-limited (last spawn was %v ago)", now.Sub(s.lastSpawn))
@@ -77,6 +120,7 @@ func (s *Supervisor) EnsureRunning(alreadyConnected bool) error {
 
 	s.lastSpawn = now
 	cmd := exec.Command(s.walldPath, "--wait-for-session")
+	cmd.Env = append(os.Environ(), "SKWD_VK_LAYER=background")
 	// Run in its own process group
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 

@@ -46,7 +46,8 @@ Variants {
         property var currentLayer: null
         property var appliedLayer: null
         readonly property bool previewActive: MatusWallpaperService.previewPath.length > 0
-        readonly property bool isDelegatedLive: currentLayer !== null && currentLayer.isLive && !currentLayer.isGif && MatusWallpaperService.delegated(currentPath) && currentLayer.layerReady
+        readonly property bool isDelegatedLive: currentLayer !== null && currentLayer.isLive && !currentLayer.isGif && MatusWallpaperService.delegated(currentPath) && currentLayer.layerReady && !bgRoot.previewActive
+        property bool delegatedSurfaceHidden: false
 
         // --- Parallax State ---
 
@@ -262,9 +263,11 @@ Variants {
         }
 
         screen: modelData
+        visible: !delegatedSurfaceHidden || !isDelegatedLive
         exclusionMode: ExclusionMode.Ignore
-        WlrLayershell.layer: WlrLayer.Background
+        WlrLayershell.layer: WlrLayer.Bottom
         WlrLayershell.namespace: "matushell:wallpaper"
+        mask: Region {}
         color: isDelegatedLive ? "transparent" : "black"
         anchors {
             top: true
@@ -280,6 +283,15 @@ Variants {
         }
 
         onCurrentPathChanged: showCurrent()
+
+        onIsDelegatedLiveChanged: {
+            if (isDelegatedLive) {
+                hideSurfaceTimer.restart();
+            } else {
+                hideSurfaceTimer.stop();
+                delegatedSurfaceHidden = false;
+            }
+        }
 
         // previewPath flip re-runs showCurrent, upgrading the static preview to live.
         Connections {
@@ -304,6 +316,17 @@ Variants {
 
             interval: 350
             onTriggered: createLiveLayer()
+        }
+
+        // Unmaps the bottom layer surface once poster crossfade over skwd finishes
+        Timer {
+            id: hideSurfaceTimer
+
+            interval: 350
+            onTriggered: {
+                if (bgRoot.isDelegatedLive)
+                    bgRoot.delegatedSurfaceHidden = true;
+            }
         }
 
         // Fallback behind the wallpaper (loading, decode error, no image picked yet).

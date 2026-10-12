@@ -63,6 +63,11 @@ Item {
             gifActivateTimer.restart();
     }
 
+    onIsDelegatedChanged: {
+        if (root.isDelegated)
+            root.syncDelegation();
+    }
+
     onLayerReadyChanged: {
         if (root.layerReady)
             root.startEntrance();
@@ -81,11 +86,23 @@ Item {
     // Walld apply listener: gates poster fade-out when walld confirms readiness
     Connections {
         function onWalldApplied(path, output) {
-            if (root.isDelegated && MatusWallpaperService.cleanPath(path) === MatusWallpaperService.cleanPath(root.source))
+            if (root.isDelegated && (path === "" || MatusWallpaperService.cleanPath(path) === MatusWallpaperService.cleanPath(root.source)))
                 root.layerReady = true;
         }
 
         target: MatusWallpaperService
+    }
+
+    // Safety fallback: prevents staying stuck on poster if walld event is delayed
+    Timer {
+        id: fallbackReadyTimer
+
+        interval: 1000
+        running: root.isDelegated && !root.layerReady
+        onTriggered: {
+            if (root.isDelegated && !root.layerReady)
+                root.layerReady = true;
+        }
     }
 
     // Poster still frame bridges the startup / transition gap

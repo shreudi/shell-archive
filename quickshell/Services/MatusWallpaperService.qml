@@ -95,7 +95,7 @@ Item {
     property string walldAppliedPath: ""
 
     // True while animated wallpaper playback should be paused via skwd-walld.
-    readonly property bool walldPlaybackPaused: !enabled || MatusLockService.locked || MatusIdleService.screenIsOff || ecoPauseActive
+    readonly property bool walldPlaybackPaused: !enabled || MatusLockService.locked || MatusIdleService.screenIsOff || ecoPauseActive || previewPath.length > 0
 
     // --- Local State ---
 
@@ -233,7 +233,7 @@ Item {
 
     // Delegated video wallpaper: offloaded to skwd-walld when available.
     function delegated(path) {
-        return isVideo(path) && liveAllowed() && walldAvailable;
+        return isVideo(path) && liveAllowed();
     }
 
     function syncWalldPause() {
@@ -405,17 +405,30 @@ Item {
             } else if (type === "skwd_status" && data) {
                 root.walldAvailable = Boolean(data.available);
                 root.walldConnected = Boolean(data.connected);
+                if (data.outputs && Array.isArray(data.outputs) && data.outputs.length > 0) {
+                    var outPath = data.outputs[0].current || data.outputs[0].path || "";
+                    if (outPath.length > 0) {
+                        root.walldAppliedPath = cleanPath(outPath);
+                        root.walldApplied(cleanPath(outPath), data.outputs[0].name || "*");
+                    }
+                }
                 if (root.walldConnected && root.delegated(root.currentPath))
                     root.syncWalldPause();
+            } else if (type === "skwd_apply_reply" && data) {
+                if (data.ok) {
+                    root.walldAppliedPath = cleanPath(root.currentPath);
+                    root.walldApplied(cleanPath(root.currentPath), "*");
+                }
             } else if (type === "skwd_wall_applied" && data) {
-                if (data.path) {
-                    root.walldAppliedPath = cleanPath(data.path);
-                    root.walldApplied(cleanPath(data.path), data.output || "*");
+                var appliedP = data.path || root.currentPath;
+                if (appliedP) {
+                    root.walldAppliedPath = cleanPath(appliedP);
+                    root.walldApplied(cleanPath(appliedP), data.output || "*");
                 }
             } else if (type === "skwd_wall_apply_result" && data) {
-                if (data.ok && data.path) {
-                    root.walldAppliedPath = cleanPath(data.path);
-                    root.walldApplied(cleanPath(data.path), data.output || "*");
+                if (data.ok) {
+                    root.walldAppliedPath = cleanPath(root.currentPath);
+                    root.walldApplied(cleanPath(root.currentPath), data.output || "*");
                 }
             }
         }
