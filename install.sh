@@ -616,7 +616,7 @@ if [ "${DOT_WANT[MATUGEN]}" = true ]; then
 fi
 
 if [ "${DOT_WANT[ZSH]}" = true ]; then
-  PACMAN_PACKAGES+=(eza fzf lazygit zoxide zsh zsh-autosuggestions zsh-syntax-highlighting)
+  PACMAN_PACKAGES+=(eza figlet fzf lazygit zoxide zsh zsh-autosuggestions zsh-syntax-highlighting)
   AUR_PACKAGES+=(oh-my-zsh-git)
 fi
 
