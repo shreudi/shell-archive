@@ -123,7 +123,9 @@ Item {
         // cache: true to share stillImage with lockscreen
         cache: true
         sourceSize: Qt.size(Math.round(width * Screen.devicePixelRatio), Math.round(height * Screen.devicePixelRatio))
-        opacity: (!root.mediaActive || !root.layerReady || root.mediaFailed) ? 1 : 0
+        // switch to the still image directly on lock request during workspace switch
+        // soo transition to lock surface is seamless
+        opacity: (!root.mediaActive || MatusLockService.lockPending || !root.layerReady || root.mediaFailed) ? 1 : 0
         visible: opacity > 0
 
         // Fallback chain: preview frame → 400px thumb → transparent (media
