@@ -59,7 +59,8 @@ func (s *Supervisor) IsRunning() bool {
 	return s.running.Load()
 }
 
-// EnsureConfigBackgroundLayer guarantees that skwd-wall-v2 config sets paper.wallpaperLayer to "background".
+// EnsureConfigBackgroundLayer guarantees that skwd-wall-v2 config sets paper.wallpaperLayer to "background"
+// and disables wallpaper change desktop notifications.
 func EnsureConfigBackgroundLayer() {
 	configDir := os.Getenv("XDG_CONFIG_HOME")
 	if configDir == "" {
@@ -81,6 +82,8 @@ func EnsureConfigBackgroundLayer() {
 		root = make(map[string]any)
 	}
 
+	modified := false
+
 	paper, ok := root["paper"].(map[string]any)
 	if !ok || paper == nil {
 		paper = make(map[string]any)
@@ -89,12 +92,33 @@ func EnsureConfigBackgroundLayer() {
 
 	if paper["wallpaperLayer"] != "background" {
 		paper["wallpaperLayer"] = "background"
+		modified = true
+	}
+
+	general, ok := root["general"].(map[string]any)
+	if !ok || general == nil {
+		general = make(map[string]any)
+		root["general"] = general
+	}
+
+	if notify, ok := general["notifyOnWallpaperChange"].(bool); !ok || notify {
+		general["notifyOnWallpaperChange"] = false
+		modified = true
+	}
+
+	if modified {
 		out, err := json.MarshalIndent(root, "", "  ")
 		if err == nil {
 			_ = os.WriteFile(cfgPath, out, 0600)
-			logger.Infof("SKWD", "Configured skwd-wall-v2 wallpaperLayer to background in %s", cfgPath)
+			logger.Infof("SKWD", "Configured skwd-wall-v2 settings (wallpaperLayer=background, notify=false) in %s", cfgPath)
 		}
 	}
+}
+
+// StopRenderer terminates any active skwd renderer processes (skwd-wall-vk or skwd-wall-still).
+func StopRenderer() {
+	cmd := exec.Command("pkill", "-TERM", "-f", "skwd-wall-vk|skwd-wall-still")
+	_ = cmd.Run()
 }
 
 // EnsureRunning starts skwd-walld if it is not already running and rate limits respawns.

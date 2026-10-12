@@ -173,14 +173,11 @@ Item {
         MatusLogger.log("Wp", "Running color generator on \"" + clean + "\"");
         MatusMatugenService.recolor();
 
-        // Delegate video wallpaper to skwd-walld if eligible, otherwise pause walld
+        // Delegate video wallpaper to skwd-walld if eligible, otherwise stop walld
         if (delegated(clean)) {
             applyToWalld(clean);
         } else if (walldConnected || walldAvailable) {
-            MatusDaemonService.send("skwd_set_paused", {
-                "paused": true,
-                "output": "*"
-            });
+            stopWalld();
         }
     }
 
@@ -198,6 +195,8 @@ Item {
             return;
         previewPath = clean;
         MatusLogger.log("Wp", "Previewing wallpaper: " + clean);
+        if (delegated(currentPath) && (walldConnected || walldAvailable))
+            stopWalld();
     }
 
     // Reverts the background to the applied wallpaper (Escape / launcher close).
@@ -206,6 +205,8 @@ Item {
             return;
         previewPath = "";
         MatusLogger.log("Wp", "Stopped wallpaper preview");
+        if (delegated(currentPath))
+            applyToWalld(currentPath);
     }
 
     // Case-insensitive, protocol-agnostic.
@@ -253,8 +254,15 @@ Item {
             "path": clean,
             "output": "*",
             "mute": true,
-            "no_transition": true
+            "no_transition": true,
+            "notify": false
         });
+    }
+
+    function stopWalld() {
+        if (!walldConnected && !walldAvailable)
+            return;
+        MatusDaemonService.send("skwd_stop", {});
     }
 
     // Playback policy per animatedMode: eco pause and whether live playback exists.

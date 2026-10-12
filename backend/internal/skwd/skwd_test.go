@@ -224,4 +224,28 @@ func TestServiceHandlers(t *testing.T) {
 	if _, hasAvailable := dataMap["available"]; !hasAvailable {
 		t.Errorf("expected 'available' key in skwd_status data")
 	}
+
+	// Send skwd_stop action
+	stopPayload := []byte(`{"action":"skwd_stop"}` + "\n")
+	if _, err := clientConn.Write(stopPayload); err != nil {
+		t.Fatalf("failed to send skwd_stop: %v", err)
+	}
+
+	var stopMsg server.OutgoingMessage
+	for {
+		stopReplyLine, err := reader.ReadBytes('\n')
+		if err != nil {
+			t.Fatalf("failed to read stop reply: %v", err)
+		}
+		if err := json.Unmarshal(stopReplyLine, &stopMsg); err != nil {
+			continue
+		}
+		if stopMsg.Type == "skwd_stop_reply" {
+			break
+		}
+	}
+
+	if stopMsg.Type != "skwd_stop_reply" {
+		t.Errorf("expected reply type skwd_stop_reply, got %q", stopMsg.Type)
+	}
 }

@@ -265,7 +265,7 @@ Variants {
         screen: modelData
         visible: !delegatedSurfaceHidden || !isDelegatedLive
         exclusionMode: ExclusionMode.Ignore
-        WlrLayershell.layer: WlrLayer.Bottom
+        WlrLayershell.layer: WlrLayer.Background
         WlrLayershell.namespace: "matushell:wallpaper"
         mask: Region {}
         color: isDelegatedLive ? "transparent" : "black"

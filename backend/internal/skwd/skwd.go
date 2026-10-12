@@ -124,6 +124,12 @@ func (s *Service) registerHandlers() {
 	s.srv.RegisterHandler("skwd.set_paused", pauseHandler)
 	s.srv.RegisterHandler("skwd.setPaused", pauseHandler)
 
+	stopHandler := func(client net.Conn, raw []byte) error {
+		return s.handleStop(client, raw)
+	}
+	s.srv.RegisterHandler("skwd_stop", stopHandler)
+	s.srv.RegisterHandler("skwd.stop", stopHandler)
+
 	statusHandler := func(client net.Conn, raw []byte) error {
 		return s.handleStatus(client, raw)
 	}
@@ -183,6 +189,7 @@ func (s *Service) handleApply(client net.Conn, raw []byte) error {
 		"output":        output,
 		"mute":          mute,
 		"no_transition": noTransition,
+		"notify":        false,
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
@@ -254,6 +261,22 @@ func (s *Service) handleSetPaused(client net.Conn, raw []byte) error {
 	_ = s.srv.Reply(client, "skwd_set_paused_reply", map[string]any{
 		"ok":     true,
 		"result": result,
+	})
+	return nil
+}
+
+func (s *Service) handleStop(client net.Conn, _ []byte) error {
+	StopRenderer()
+	if s.client.IsConnected() {
+		ctx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
+		defer cancel()
+		_, _ = s.client.Call(ctx, "wall.set_paused", map[string]any{
+			"paused": true,
+			"output": "*",
+		})
+	}
+	_ = s.srv.Reply(client, "skwd_stop_reply", map[string]any{
+		"ok": true,
 	})
 	return nil
 }

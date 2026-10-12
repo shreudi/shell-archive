@@ -101,6 +101,7 @@ func (s *Service) Reconcile() {
 			"output":        "*",
 			"mute":          true,
 			"no_transition": true,
+			"notify":        false,
 		})
 		if err != nil {
 			logger.Warnf("SKWD", "Reconcile apply failed: %v", err)
@@ -114,7 +115,8 @@ func (s *Service) Reconcile() {
 			"output": "*",
 		})
 	} else {
-		// Static wallpaper or static animatedMode: pause walld playback
+		// Static wallpaper or static animatedMode: stop renderer and pause walld
+		StopRenderer()
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 		defer cancel()
 		_, _ = s.client.Call(ctx, "wall.set_paused", map[string]any{
