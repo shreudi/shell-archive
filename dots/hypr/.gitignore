@@ -1,5 +1,3 @@
-state/current-shell
-state/current-animation
-state/gamemode.lua
 scheme/current.lua
-scheme/current.conf
+state/*
+!state/.gitkeep

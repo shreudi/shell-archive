@@ -14,7 +14,8 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 5, bezier = "default
 hl.animation({ leaf = "windowsMove", enabled = true, speed = 4, bezier = "default" })
 hl.animation({ leaf = "fade", enabled = true, speed = vars.animationSpeed, bezier = "default" })
 hl.animation({ leaf = "border", enabled = true, speed = vars.animationSpeed, bezier = "default" })
-hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 4, bezier = "specialWorkSwitch", style = "slidefadevert 15%" })
+hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 4, bezier = "specialWorkSwitch", style =
+"slidefadevert 15%" })
 
 hl.animation({ leaf = "layersIn", enabled = true, speed = 5, bezier = "emphasizedDecel", style = "slide" })
 hl.animation({ leaf = "layersOut", enabled = true, speed = 4, bezier = "emphasizedAccel", style = "slide" })

@@ -3,8 +3,8 @@ local vars = require("variables")
 -- PATH extensions for user-installed binaries (manually built matugen)
 local home = os.getenv("HOME")
 if home then
-	local path = os.getenv("PATH") or ""
-	hl.env("PATH", home .. "/.cargo/bin:" .. home .. "/.local/bin:" .. path)
+    local path = os.getenv("PATH") or ""
+    hl.env("PATH", home .. "/.cargo/bin:" .. home .. "/.local/bin:" .. path)
 end
 
 -- Cursor
@@ -35,7 +35,7 @@ hl.env("XDG_SESSION_DESKTOP", "Hyprland")
 -- Others
 hl.env("_JAVA_AWT_WM_NONREPARENTING", "1")
 
--- NVIDIA Hardware Optimization & Explicit Sync
+-- NVIDIA hardware optimization & explicit sync (ignored on non-NVIDIA systems)
 hl.env("OGL_DEDICATED_HW_STATE_PER_CONTEXT", "1")
 hl.env("NVD_BACKEND", "direct")
 hl.env("__GL_GSYNC_ALLOWED", "1")

@@ -34,31 +34,22 @@ output_path = "~/.cache/matugen/nvim.json"
 # the plugin loader
 [templates.neovim-plugin]
 input_path = '~/.config/matugen/templates/nvim-plugin.lua'
-output_path = '~/.config/nvim/lua/plugins/matugen.lua'
+output_path = '~/.config/nvim/lua/plugins/matushell.lua'
 
 # the colorscheme mapper that reads nvim.json
 [templates.neovim-colors]
 input_path = '~/.config/matugen/templates/nvim-colors.lua'
-output_path = '~/.config/nvim/colors/matugen.lua'
+output_path = '~/.config/nvim/colors/matushell.lua'
 
 # VS Code Matugen Theme extension
 [templates.vscode]
 input_path = '~/.config/matugen/templates/vscode-colors.json'
 output_path = '~/.cache/matugen/vscode-colors.json'
 
-# Zed Matugen
+# Zed Matushell theme
 [templates.zed]
 input_path = '~/.config/matugen/templates/zed-colors.json'
-output_path = '~/.config/zed/themes/matugen.json'
-
-# Matugens colors
-[templates.colors-json]
-input_path = '~/.config/matugen/templates/matugen.colors'
-output_path = '~/.cache/matugen/matugen.colors'
-
-[templates.colors-raw]
-input_path = '~/.config/matugen/templates/colors'
-output_path = '~/.cache/matugen/colors'
+output_path = '~/.config/zed/themes/matushell.json'
 
 # Obsidian
 [templates.obsidian]
@@ -71,24 +62,28 @@ input_path = '~/.config/matugen/templates/cava'
 output_path = '~/.config/cava/config'
 
 # Vesktop
+[templates.vesktop-stock]
+input_path = '~/.config/matugen/templates/discord-stock.css'
+output_path = '~/.config/vesktop/themes/matus-stock.theme.css'
+
 [templates.vesktop-midnight]
 input_path = '~/.config/matugen/templates/discord-midnight.css'
-output_path = '~/.config/vesktop/themes/discord-midnight.theme.css'
+output_path = '~/.config/vesktop/themes/matus-midnight.theme.css'
 
 [templates.vesktop-material]
 input_path = '~/.config/matugen/templates/discord-material.css'
-output_path = '~/.config/vesktop/themes/discord-material.theme.css'
+output_path = '~/.config/vesktop/themes/matus-material.theme.css'
 
 # Spicetify
 [templates.spicetify-matte]
 input_path = '~/.config/matugen/templates/spicetify-matte.ini'
-output_path = '~/.config/spicetify/Themes/matugen-matte/color.ini'
-pre_hook = 'cp -r ~/.config/matugen/spicetify/Matte/* ~/.config/spicetify/Themes/matugen-matte/'
+output_path = '~/.config/spicetify/Themes/matushell-matte/color.ini'
+pre_hook = 'cp -r ~/.config/matugen/spicetify/Matte/* ~/.config/spicetify/Themes/matushell-matte/'
 
 [templates.spicetify-material]
 input_path = '~/.config/matugen/templates/spicetify-material.ini'
-output_path = '~/.config/spicetify/Themes/matugen-material/color.ini'
-pre_hook = 'mkdir -p ~/.config/matugen/spicetify/Material/ && cp -r ~/.config/matugen/spicetify/Material/* ~/.config/spicetify/Themes/matugen-material/'
+output_path = '~/.config/spicetify/Themes/matushell-material/color.ini'
+pre_hook = 'mkdir -p ~/.config/matugen/spicetify/Material/ && cp -r ~/.config/matugen/spicetify/Material/* ~/.config/spicetify/Themes/matushell-material/'
 
 # Papirus Folder
 [templates.papirus-folders]
@@ -96,7 +91,6 @@ input_path = '~/.config/matugen/templates/papirus-color'
 colors_to_compare = [
     { name = "black",      color = "#4f4f4f" },
     { name = "blue",       color = "#5294e2" },
-    #{ name = "bluegrey",   color = "#607d8b" },
     { name = "brown",      color = "#ae8e6c" },
     { name = "carmine",    color = "#a30002" },
     { name = "cyan",       color = "#00bcd4" },
@@ -106,7 +100,6 @@ colors_to_compare = [
     { name = "grey",       color = "#8e8e8e" },
     { name = "indigo",     color = "#5c6bc0" },
     { name = "magenta",    color = "#ca71df" },
-    #{ name = "nordic",     color = "#81a1c1" },
     { name = "orange",     color = "#ee923a" },
     { name = "palebrown",  color = "#d1bfae" },
     { name = "paleorange", color = "#eeca8f" },
@@ -145,6 +138,7 @@ output_path = '~/.config/qtengine/matushell.colors'
 input_path = '~/.config/matugen/templates/qtengine.json'
 output_path = '~/.config/qtengine/config.json'
 
+# Steam
 [templates.steam-material]
 input_path = '~/.config/matugen/templates/steam-material.css'
 output_path = '~/.steam/steam/millennium/themes/Material-Theme/css/main/colors/matugen.css'

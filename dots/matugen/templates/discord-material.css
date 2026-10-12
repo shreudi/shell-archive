@@ -1,94 +1,163 @@
 /**
- * @name Matugen Material
+ * @name Matushell Material
  * @version 3.0.6
- * @description A fork of 'Material Discord' for Noctalia Shell
- * @author CapnKitten
+ * @description A fork of 'Material Discord' for Matushell, recolored with the wallpaper's Material You scheme
+ * @author CapnKitten (matushell template)
  *
  * @website http://github.com/CapnKitten
  * @source https://github.com/CapnKitten/BetterDiscord/blob/master/Themes/Material-Discord/css/source.css
  * @donate https://paypal.me/capnkitten
  * @invite jzJkA6Z
- */
+*/
 
 @import url("https://capnkitten.github.io/BetterDiscord/Themes/Material-Discord/css/source.css");
 
 /* Material You addon */
 @import url("https://capnkitten.github.io/BetterDiscord/Themes/Material-Discord/css/addons/material-you/source.css");
 
+:root {
+	--app-watermark-one: "Matushell";
+	--app-watermark-two: "Discord";
+}
 
-
-
-/* MATERIAL YOU DARK THEME SETTINGS */
+/* dark appearance */
 .theme-dark {
-    --saturation-modifier: 0.31;
-    --lightness-modifier: 0.225;
-    --text-lightness-modifier: 1.0;
+	--saturation-modifier: 0.31;
+	--lightness-modifier: 0.225;
+	--text-lightness-modifier: 1.0;
+
+	/* accent */
+	--accent-hue: {{colors.primary.dark.hue}};
+	--accent-saturation: {{colors.primary.dark.saturation}}%;
+	--accent-lightness: {{colors.primary.dark.lightness}}%;
+	--accent-text-color: {{colors.on_primary.dark.hex}};
+
+	/* app */
+	--app-bg: {{colors.surface.dark.hex}};
+	--main-color: {{colors.surface.dark.hex}};
+	--main-alt: {{colors.surface.dark.hex}};
+	--server-color: {{colors.surface.dark.hex}};
+	--status-picker-color: {{colors.surface_container.dark.hex}};
+	--sidebar-panel-color: {{colors.surface_container.dark.hex}};
+	--chat-color: {{colors.surface.dark.hex}};
+	--tooltip-color: {{colors.inverse_surface.dark.hex}};
+	--tooltip-text-color: {{colors.inverse_on_surface.dark.hex}};
+
+	/* message */
+	--message-color: {{colors.surface_container.dark.hex}};
+	--message-color-hover: {{colors.surface_container_high.dark.hex}} !important;
+	--message-color-alt: {{colors.surface_container_low.dark.hex}};
+	--attachment-color: {{colors.surface_container_high.dark.hex}};
+
+	/* card */
+	--card-color-filled: {{colors.surface_container.dark.hex}};
+	--card-color-hover: {{colors.surface_container_high.dark.hex}};
+	--card-color-active: {{colors.surface_container_highest.dark.hex}};
+	--card-color-alt: {{colors.secondary_container.dark.hex}};
+	--card-color-alt-hover: color-mix(in srgb, {{colors.secondary_container.dark.hex}} 88%, {{colors.on_secondary.dark.hex}});
+	--card-border-color: {{colors.surface_container.dark.hex}};
+	--card-header-text-color: {{colors.on_surface.dark.hex}};
+
+	/* slider & switch */
+	--switch-knob-color: {{colors.outline.dark.hex}};
+	--switch-slider-color: {{colors.surface_container_highest.dark.hex}};
+
+	/* input */
+	--input-color: {{colors.surface_container_high.dark.hex}};
+	--input-color-alt: {{colors.surface_container_highest.dark.hex}};
+	--input-border-color: {{colors.outline_variant.dark.hex}};
+	--input-text-color: {{colors.on_surface.dark.hex}};
+	--input-placeholder-text-default: {{colors.outline.dark.hex}};
+	--channel-text-area-placeholder: {{colors.outline.dark.hex}};
+
+	/* muted channel text, distinct from active */
+	--text-tertiary: {{colors.on_surface_variant.dark.hex}} !important;
+
+	/* code blocks */
+	--background-code: var(--attachment-color);
+	--background-code-addition: color-mix(in srgb, {{colors.tertiary.dark.hex}} 20%, transparent);
+	--background-code-deletion: color-mix(in srgb, {{colors.error.dark.hex}} 20%, transparent);
+	--text-code: {{colors.on_surface.dark.hex}};
+	--text-code-builtin: {{colors.primary.dark.hex}};
+	--text-code-bullet: {{colors.on_surface_variant.dark.hex}};
+	--text-code-comment: {{colors.outline.dark.hex}};
+	--text-code-keyword: {{colors.secondary.dark.hex}};
+	--text-code-section: {{colors.tertiary.dark.hex}};
+	--text-code-string: {{colors.tertiary.dark.hex}};
+	--text-code-tag: {{colors.error.dark.hex}};
+	--text-code-title: {{colors.primary.dark.hex}};
+	--text-code-variable: {{colors.on_surface.dark.hex}};
+	--text-code-addition: {{colors.tertiary.dark.hex}};
+	--text-code-deletion: {{colors.error.dark.hex}};
 }
 
-/* MATERIAL YOU LIGHT THEME SETTINGS */
+/* light appearance */
 .theme-light {
-    --saturation-modifier: 0.74;
-    --lightness-modifier: 2.125;
-    --text-lightness-modifier: 1.0;
-}
+	--saturation-modifier: 0.74;
+	--lightness-modifier: 2.125;
+	--text-lightness-modifier: 1.0;
 
-:root, .theme-dark, .theme-light {
-  /* See options at https://github.com/CapnKitten/Material-Discord */
-  /* Accent */
-  --accent-hue: {{colors.primary.default.hue}};
-  --accent-saturation: {{colors.primary.default.saturation}}%;
-  --accent-lightness: {{colors.primary.default.lightness}}%;
-  --accent-text-color: {{colors.on_primary.default.hex}};
+	/* accent */
+	--accent-hue: {{colors.primary.light.hue}};
+	--accent-saturation: {{colors.primary.light.saturation}}%;
+	--accent-lightness: {{colors.primary.light.lightness}}%;
+	--accent-text-color: {{colors.on_primary.light.hex}};
 
-  /* App */
-  --app-bg: {{colors.surface.default.hex}};
-  --main-color: {{colors.surface.default.hex}};
-  --main-alt: {{colors.surface.default.hex}};
-  --server-color: {{colors.surface.default.hex}};
-  --status-picker-color: {{colors.surface_container.default.hex}};
-  --sidebar-panel-color: {{colors.surface_container.default.hex}};
-  --chat-color: {{colors.surface.default.hex}};
-  --tooltip-color: {{colors.surface.default.hex}};
-  --tooltip-text-color: {{colors.on_surface.default.hex}};
+	/* app */
+	--app-bg: {{colors.surface.light.hex}};
+	--main-color: {{colors.surface.light.hex}};
+	--main-alt: {{colors.surface.light.hex}};
+	--server-color: {{colors.surface.light.hex}};
+	--status-picker-color: {{colors.surface_container.light.hex}};
+	--sidebar-panel-color: {{colors.surface_container.light.hex}};
+	--chat-color: {{colors.surface.light.hex}};
+	--tooltip-color: {{colors.inverse_surface.light.hex}};
+	--tooltip-text-color: {{colors.inverse_on_surface.light.hex}};
 
-  /* Message */
-  --message-color: {{colors.surface_container.default.hex}};
-  --message-color-hover: hsl(
-    var(--accent-hue),
-    calc(var(--accent-saturation) * var(--saturation-modifier) * var(--saturation-factor)),
-    calc(var(--accent-lightness) * var(--lightness-modifier) * var(--ui-darkness-modifier) * 4)
-  ) !important;
-  --message-color-alt: {{colors.on_secondary.default.hex}};
-  --attachment-color: {{colors.on_primary.default.hex}};
-  --main-textarea-color: {{colors.primary.default.hex}};
-  --main-textarea-button-color: {{colors.on_primary.default.hex}};
-  --main-textarea-color-alt: {{colors.secondary.default.hex}};
-  --main-textarea-border: {{colors.surface_container.default.hex}};
+	/* message */
+	--message-color: {{colors.surface_container.light.hex}};
+	--message-color-hover: {{colors.surface_container_high.light.hex}} !important;
+	--message-color-alt: {{colors.surface_container_low.light.hex}};
+	--attachment-color: {{colors.surface_container_high.light.hex}};
 
-  /* Card */
-  --card-color-filled: {{colors.surface_container.default.hex}};
-  --card-color-hover: {{colors.inverse_primary.default.hex}};
-  --card-color-active: {{colors.inverse_primary.default.hex}};
-  --card-color-alt: {{colors.secondary_container.default.hex}};
-  --card-color-alt-hover: {{colors.secondary.default.hex}};
-  --card-border-color: {{colors.surface_container.default.hex}};
-  --card-header-text-color: {{colors.on_surface.default.hex}};
+	/* card */
+	--card-color-filled: {{colors.surface_container.light.hex}};
+	--card-color-hover: {{colors.surface_container_high.light.hex}};
+	--card-color-active: {{colors.surface_container_highest.light.hex}};
+	--card-color-alt: {{colors.secondary_container.light.hex}};
+	--card-color-alt-hover: color-mix(in srgb, {{colors.secondary_container.light.hex}} 88%, {{colors.on_secondary.light.hex}});
+	--card-border-color: {{colors.surface_container.light.hex}};
+	--card-header-text-color: {{colors.on_surface.light.hex}};
 
-  /* Slider & Switch */
-  --switch-knob-color: {{colors.surface_container.default.hex}};
-  --switch-slider-color: {{colors.surface.default.hex}};
+	/* slider & switch */
+	--switch-knob-color: {{colors.outline.light.hex}};
+	--switch-slider-color: {{colors.surface_container_highest.light.hex}};
 
-  /* Input */
-  --input-text-color: {{colors.on_surface.default.hex}};
+	/* input */
+	--input-color: {{colors.surface_container_high.light.hex}};
+	--input-color-alt: {{colors.surface_container_highest.light.hex}};
+	--input-border-color: {{colors.outline_variant.light.hex}};
+	--input-text-color: {{colors.on_surface.light.hex}};
+	--input-placeholder-text-default: {{colors.outline.light.hex}};
+	--channel-text-area-placeholder: {{colors.outline.light.hex}};
 
-  /* Misc */
-  --app-watermark-one: "Noctalia";
-  --app-watermark-two: "Discord";
+	/* muted channel text, distinct from active */
+	--text-tertiary: {{colors.on_surface_variant.light.hex}} !important;
 
-  /* Ensure channels-default is different from the active one - works in dark mode / light mode is another story... */
-  --text-tertiary: hsl(
-        var(--accent-hue),
-        calc(var(--accent-saturation) * var(--saturation-modifier) * 0.78 * var(--saturation-factor)),
-        calc(var(--accent-lightness) * var(--lightness-modifier) * var(--ui-darkness-modifier) * var(--text-lightness-modifier) * 3.0)
-    ) !important;
+	/* code blocks */
+	--background-code: var(--attachment-color);
+	--background-code-addition: color-mix(in srgb, {{colors.tertiary.light.hex}} 20%, transparent);
+	--background-code-deletion: color-mix(in srgb, {{colors.error.light.hex}} 20%, transparent);
+	--text-code: {{colors.on_surface.light.hex}};
+	--text-code-builtin: {{colors.primary.light.hex}};
+	--text-code-bullet: {{colors.on_surface_variant.light.hex}};
+	--text-code-comment: {{colors.outline.light.hex}};
+	--text-code-keyword: {{colors.secondary.light.hex}};
+	--text-code-section: {{colors.tertiary.light.hex}};
+	--text-code-string: {{colors.tertiary.light.hex}};
+	--text-code-tag: {{colors.error.light.hex}};
+	--text-code-title: {{colors.primary.light.hex}};
+	--text-code-variable: {{colors.on_surface.light.hex}};
+	--text-code-addition: {{colors.tertiary.light.hex}};
+	--text-code-deletion: {{colors.error.light.hex}};
 }

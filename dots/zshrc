@@ -95,11 +95,12 @@ alias lg='lazygit'
 
 ##### START UPS ASCII #####
 welcome_banner() {
-    if [[ $(tput cols) -ge 110 ]]; then
-        local padding="    "
-        echo -ne "\e[36m"
-        sed "s/^/$padding/" ~/.config/fastfetch/ascii/welcome.txt
-        echo -e "\e[0m"
+    if [[ $(tput cols) -ge 110 ]] && command -v figlet >/dev/null; then
+        local padding="    " banner
+        # $( ) drops trailing newlines
+        banner=$(figlet -f smslant "Matushell" | sed "s/^/$padding/")
+        banner=${banner%"${banner##*[![:space:]]}"}
+        printf '\e[36m%s\e[0m\n' "$banner"
     fi
 }
 
