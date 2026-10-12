@@ -101,14 +101,22 @@ Item {
     function updatePreview() {
         if (root.suspended || !root.indexSeeded || carousel.count === 0)
             return;
+        const targetUrl = wallModel.get(carousel.currentIndex, "fileUrl");
+        if (MatusConfig.wallpaper.parallaxEnabled && MatusWallpaperService.isVideo(targetUrl))
+            return;
         // If carousel moved drop any live source-colour dry run
         MatusMatugenService.previewSourceIndex = -1;
-        MatusWallpaperService.startPreview(wallModel.get(carousel.currentIndex, "fileUrl"));
+        MatusWallpaperService.startPreview(targetUrl);
     }
 
     function activateCurrent() {
         if (carousel.count === 0)
             return;
+        const targetUrl = wallModel.get(carousel.currentIndex, "fileUrl");
+        if (MatusConfig.wallpaper.parallaxEnabled && MatusWallpaperService.isVideo(targetUrl)) {
+            MatusLogger.warn("Launcher", "Cannot apply video wallpaper while parallax is active");
+            return;
+        }
         // After choosing wallpaper hold the preview colour for abit before using colour
         // from applyWallpaper (as matugen can take some time doing user's posthook)
         // so colour doesnt flicker briefly to previous.
@@ -120,7 +128,7 @@ Item {
             closeRequested();
             return;
         }
-        MatusWallpaperService.applyWallpaper(wallModel.get(carousel.currentIndex, "fileUrl"));
+        MatusWallpaperService.applyWallpaper(targetUrl);
         MatusLogger.log("Launcher", "Applied wallpaper from carousel");
         closeRequested();
     }
@@ -169,6 +177,15 @@ Item {
         onTriggered: root.carouselGliding = false
     }
 
+    Connections {
+        function onParallaxEnabledChanged() {
+            root.indexSeeded = false;
+            wallModel.seedCurrentIndex();
+        }
+
+        target: MatusConfig.wallpaper
+    }
+
     // Center-snapping thumbnail carousel
     ListView {
         id: carousel
@@ -212,7 +229,9 @@ Item {
 
             folder: MatusWallpaperService.effectiveDirectory
             nameFilters: {
-                const exts = ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.avif", "*.mp4", "*.m4v", "*.mkv", "*.webm", "*.mov", "*.avi", "*.gif"];
+                const staticAndGifExts = ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.avif", "*.gif"];
+                const videoExts = ["*.mp4", "*.m4v", "*.mkv", "*.webm", "*.mov", "*.avi"];
+                const exts = MatusConfig.wallpaper.parallaxEnabled ? staticAndGifExts : staticAndGifExts.concat(videoExts);
                 const q = root.searchQuery;
                 if (q === "")
                     return exts;
@@ -245,6 +264,8 @@ Item {
             property bool thumbTimedOut: false
             readonly property bool isCurrent: ListView.isCurrentItem
             readonly property bool isAnimated: MatusWallpaperService.isAnimated(fileUrl)
+            readonly property bool isVideo: isAnimated && !fileName.toLowerCase().endsWith(".gif")
+            readonly property bool isBlockedByParallax: isVideo && MatusConfig.wallpaper.parallaxEnabled
             readonly property real centerNorm: (wpCard.x - carousel.contentX + wpCard.width / 2 - carousel.width / 2) / root.focusFalloff
             readonly property int indexOffset: wpCard.index - carousel.currentIndex
 
@@ -272,6 +293,7 @@ Item {
                 anchors.fill: parent
                 radius: Theming.radiusLg
                 color: Theming.surfaceContainerHigh
+                opacity: wpCard.isBlockedByParallax ? Theming.opacityDisabled : 1.0
 
                 ClippingRectangle {
                     id: thumbClip
@@ -340,13 +362,13 @@ Item {
                     width: Math.round(Theming.iconCircleSize * 0.75)
                     height: width
                     radius: width / 2
-                    color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
+                    color: wpCard.isBlockedByParallax ? Theming.errorContainer : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
                     visible: wpCard.isAnimated
 
                     MatusIcon {
                         anchors.centerIn: parent
-                        text: wpCard.fileName.toLowerCase().endsWith(".gif") ? "animation" : "movie"
-                        color: Theming.surfaceOn
+                        text: wpCard.isBlockedByParallax ? "block" : (wpCard.fileName.toLowerCase().endsWith(".gif") ? "animation" : "movie")
+                        color: wpCard.isBlockedByParallax ? Theming.errorContainerOn : Theming.surfaceOn
                         font.pixelSize: Theming.iconSizeSm
                     }
                 }
@@ -424,8 +446,10 @@ Item {
 
                 MouseArea {
                     anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
+                    cursorShape: wpCard.isBlockedByParallax ? Qt.ForbiddenCursor : Qt.PointingHandCursor
                     onClicked: {
+                        if (wpCard.isBlockedByParallax)
+                            return;
                         if (wpCard.isCurrent) {
                             root.activateCurrent();
                         } else {
