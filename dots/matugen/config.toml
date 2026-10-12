@@ -71,13 +71,17 @@ input_path = '~/.config/matugen/templates/cava'
 output_path = '~/.config/cava/config'
 
 # Vesktop
+[templates.vesktop-stock]
+input_path = '~/.config/matugen/templates/discord-stock.css'
+output_path = '~/.config/vesktop/themes/matus-stock.theme.css'
+
 [templates.vesktop-midnight]
 input_path = '~/.config/matugen/templates/discord-midnight.css'
-output_path = '~/.config/vesktop/themes/discord-midnight.theme.css'
+output_path = '~/.config/vesktop/themes/matus-midnight.theme.css'
 
 [templates.vesktop-material]
 input_path = '~/.config/matugen/templates/discord-material.css'
-output_path = '~/.config/vesktop/themes/discord-material.theme.css'
+output_path = '~/.config/vesktop/themes/matus-material.theme.css'
 
 # Spicetify
 [templates.spicetify-matte]
