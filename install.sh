@@ -1,7 +1,6 @@
 #!/bin/bash
 
 set -euo pipefail
-set -o errtrace
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -448,51 +447,72 @@ deploy_hypr_config() {
 
   ensure_backup_dir
   local staging
-  staging=$(mktemp -d "$HOME/.config/hypr-user-keep.XXXXXX")
+  staging=$(mktemp -d "$HOME/.config/hypr-user-keep.XXXXXX") || {
+    err "Could not create staging dir — aborting, nothing was changed"
+    exit 1
+  }
   local staged_user="$staging/user"
 
   # Between the first mv and the restore below, the kept overrides exist only
-  # in staging: on any failure or Ctrl-C, put the original config and the
-  # overrides back instead of stranding them in an unnamed temp dir.
+  # in staging. Command failures are checked explicitly (errexit is disabled
+  # inside this function because the caller runs it in a || context); the
+  # INT/TERM trap covers Ctrl-C mid-copy, which explicit checks cannot.
   restore_kept_user() {
-    local rc=$?
-    trap - ERR INT TERM
+    trap - INT TERM
     if [ ! -e "$dest" ] && [ -d "$BACKUP_DIR/hypr" ]; then
       mv "$BACKUP_DIR/hypr" "$dest" 2>/dev/null || true
       warn "Interrupted — original hypr config restored from $BACKUP_DIR/hypr"
     fi
-    if [ -d "$staged_user" ]; then
-      if [ ! -e "$dest/user" ]; then
-        mkdir -p "$dest" 2>/dev/null || true
-        if mv "$staged_user" "$dest/user" 2>/dev/null; then
-          warn "Interrupted — kept user overrides restored to $dest/user"
-          rm -rf "$staging" 2>/dev/null || true
-        else
-          warn "Interrupted — user overrides could not be restored, they are in: $staging"
-        fi
+    if [ -d "$staged_user" ] && [ ! -e "$dest/user" ]; then
+      mkdir -p "$dest" 2>/dev/null || true
+      if mv "$staged_user" "$dest/user" 2>/dev/null; then
+        warn "Interrupted — kept user overrides restored to $dest/user"
+        rm -rf "$staging" 2>/dev/null || true
       else
-        warn "Interrupted — user overrides left in: $staging"
+        warn "Interrupted — user overrides could not be restored, they are in: $staging"
       fi
+    elif [ -d "$staged_user" ]; then
+      warn "Interrupted — user overrides left in: $staging"
     fi
-    exit "$rc"
+    exit 1
   }
-  trap restore_kept_user ERR INT TERM
+  trap restore_kept_user INT TERM
 
-  mv "$dest/user" "$staging/user"
-  mv "$dest" "$BACKUP_DIR/hypr"
+  if ! mv "$dest/user" "$staging/user"; then
+    trap - INT TERM
+    rm -rf "$staging"
+    err "Failed to stage $dest/user — aborting before any change"
+    exit 1
+  fi
+  if ! mv "$dest" "$BACKUP_DIR/hypr"; then
+    mv "$staging/user" "$dest/user"
+    trap - INT TERM
+    rm -rf "$staging"
+    err "Failed to back up $dest — aborting, user overrides restored"
+    exit 1
+  fi
   warn "Moved existing hypr config to $BACKUP_DIR/hypr"
 
-  install_config "$src" "$dest" "copy"
+  if ! install_config "$src" "$dest" "copy"; then
+    restore_kept_user
+  fi
   if [ "$choice" = "k" ]; then
     rm -rf "$dest/user"
-    mv "$staged_user" "$dest/user"
-    ok "Kept existing user overrides at $dest/user"
+    if mv "$staged_user" "$dest/user"; then
+      ok "Kept existing user overrides at $dest/user"
+      rm -rf "$staging"
+    else
+      warn "Could not restore user overrides — they are kept in: $staging"
+    fi
   else
-    mv "$staged_user" "$BACKUP_DIR/hypr-user"
-    warn "Backed up previous user overrides to $BACKUP_DIR/hypr-user"
+    if mv "$staged_user" "$BACKUP_DIR/hypr-user"; then
+      warn "Backed up previous user overrides to $BACKUP_DIR/hypr-user"
+      rm -rf "$staging"
+    else
+      warn "Could not store old user overrides — they are kept in: $staging"
+    fi
   fi
-  rm -rf "$staging"
-  trap - ERR INT TERM
+  trap - INT TERM
   echo ""
 }
 
