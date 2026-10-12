@@ -51,15 +51,6 @@ output_path = '~/.cache/matugen/vscode-colors.json'
 input_path = '~/.config/matugen/templates/zed-colors.json'
 output_path = '~/.config/zed/themes/matugen.json'
 
-# Matugens colors
-[templates.colors-json]
-input_path = '~/.config/matugen/templates/matugen.colors'
-output_path = '~/.cache/matugen/matugen.colors'
-
-[templates.colors-raw]
-input_path = '~/.config/matugen/templates/colors'
-output_path = '~/.cache/matugen/colors'
-
 # Obsidian
 [templates.obsidian]
 input_path = '~/.config/matugen/templates/obsidian.css'
@@ -100,7 +91,6 @@ input_path = '~/.config/matugen/templates/papirus-color'
 colors_to_compare = [
     { name = "black",      color = "#4f4f4f" },
     { name = "blue",       color = "#5294e2" },
-    #{ name = "bluegrey",   color = "#607d8b" },
     { name = "brown",      color = "#ae8e6c" },
     { name = "carmine",    color = "#a30002" },
     { name = "cyan",       color = "#00bcd4" },
@@ -110,7 +100,6 @@ colors_to_compare = [
     { name = "grey",       color = "#8e8e8e" },
     { name = "indigo",     color = "#5c6bc0" },
     { name = "magenta",    color = "#ca71df" },
-    #{ name = "nordic",     color = "#81a1c1" },
     { name = "orange",     color = "#ee923a" },
     { name = "palebrown",  color = "#d1bfae" },
     { name = "paleorange", color = "#eeca8f" },
@@ -149,6 +138,7 @@ output_path = '~/.config/qtengine/matushell.colors'
 input_path = '~/.config/matugen/templates/qtengine.json'
 output_path = '~/.config/qtengine/config.json'
 
+# Steam
 [templates.steam-material]
 input_path = '~/.config/matugen/templates/steam-material.css'
 output_path = '~/.steam/steam/millennium/themes/Material-Theme/css/main/colors/matugen.css'
