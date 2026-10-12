@@ -1,6 +1,5 @@
 local vars = require("variables")
 
--- PATH extensions for user-installed binaries (manually built matugen)
 local home = os.getenv("HOME")
 if home then
     local path = os.getenv("PATH") or ""

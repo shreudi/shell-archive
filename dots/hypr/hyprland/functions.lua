@@ -1,6 +1,4 @@
--- Shared Lua helpers: keybind registration with string-or-array keyspecs and
--- screen-relative/percentage resize builders. Pure functions (no side effects
--- on require); used by the keybind modules.
+-- Shared Lua helpers
 
 local function normalise_keybind(key)
     return key:gsub("%s+", ""):lower()

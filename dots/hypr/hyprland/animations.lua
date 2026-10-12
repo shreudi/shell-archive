@@ -1,6 +1,5 @@
 -- Animation profile loader. The active profile is set by the animationProfile
--- variable (see variables.lua / user/variables.lua overrides); profiles are
--- self-contained files under animations/.
+-- variable (see variables.lua / user/variables.lua overrides)
 local vars = require("variables")
 
 local profiles = { "m3-expressive", "m3-hybrid", "m3-standard", "simple" }

@@ -1,5 +1,4 @@
--- Core keybinds. Every bind reads its keyspec(s) from a kb* variable in
--- variables.lua (overridable in user/variables.lua); matushell-specific globals
+-- Core keybinds. matushell-specific globals
 -- live in shell/matus.lua.
 local vars                   = require("variables")
 local fn                     = require("hyprland.functions")
@@ -47,7 +46,7 @@ fn.create_bind(vars.kbWindowMoveDown, hl.dsp.window.move({ direction = "d" }))
 fn.create_bind(vars.kbWindowMoveUp, hl.dsp.window.move({ direction = "u" }))
 fn.create_bind(vars.kbWindowMoveRight, hl.dsp.window.move({ direction = "r" }))
 
--- Mouse move/resize (mouse-ness comes from the keyspec, not an opt)
+-- Mouse move/resize
 fn.create_bind(vars.kbMouseMove, hl.dsp.window.drag(), { desc = "Move window" })
 fn.create_bind(vars.kbMouseResize, hl.dsp.window.resize(), { desc = "Resize window" })
 

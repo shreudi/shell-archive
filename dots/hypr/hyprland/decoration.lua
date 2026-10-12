@@ -25,7 +25,6 @@ hl.config({
             vibrancy_darkness = vars.blurVibrancyDark,
         },
 
-        -- latest git required
         motion_blur      = {
             enabled = vars.motionBlurEnabled,
             samples = vars.motionBlurSamples,
