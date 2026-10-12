@@ -1,5 +1,4 @@
 -- M3 Standard. Clean curves without overshoot. Smooth and predictable.
--- Durations from M3 motion spec (1ds = 100ms).
 local vars = require("variables")
 
 hl.config({ animations = { enabled = vars.animationsEnabled } })
@@ -21,7 +20,14 @@ hl.animation({ leaf = "windowsMove", enabled = true, speed = 5, bezier = "standa
 
 -- Workspace animations
 hl.animation({ leaf = "workspaces", enabled = true, speed = 8, bezier = "standardSlowSpatial", style = "slide" })
-hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 4, bezier = "emphasizedDecel", style = "slidefadevert 15%" })
+hl.animation({
+    leaf = "specialWorkspace",
+    enabled = true,
+    speed = 4,
+    bezier = "emphasizedDecel",
+    style =
+    "slidefadevert 15%"
+})
 
 -- Fade & border animations
 hl.animation({ leaf = "fade", enabled = true, speed = 3, bezier = "standard" })

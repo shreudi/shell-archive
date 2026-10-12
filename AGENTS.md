@@ -353,7 +353,8 @@ Everything goes through the root `Makefile` — never invoke `scripts/dev/*.sh` 
   - In shell scripts: `hyprctl dispatch "hl.dsp.global('matushell:<name>')"`
 - Keybinds are defined in Lua:
   - Core window-management binds: `dots/hypr/hyprland/keybinds.lua` (always loaded, shell-agnostic)
-  - Shell-specific binds (matushell globals, gestures): `dots/hypr/shell/matus.lua` (loaded only when `current-shell == "matus"`)
+  - Shell-specific binds (matushell globals): `dots/hypr/shell/matus.lua` (always loaded — it is the only shell module)
+  - User overrides: `dots/hypr/user/variables.lua` (variable overrides merged over `variables.lua`) and `dots/hypr/user/hyprland.lua` (free-form config — monitors, extra binds/rules)
   - Syntax: `hl.bind("<keyspec>", hl.dsp.global("matushell:<name>"))` or `hl.bind("<keyspec>", hl.dsp.exec_cmd("<cmd>"), { locked = true })`
 - When adding new GlobalShortcuts or OSD types: add the shortcut in the relevant module, add the keybind in the appropriate `.lua` file, and add a test case in `scripts/dev/test-shortcuts.sh`, but DO NOT RUN THEM LET USER MANUALLY RUN AND TEST AND NEVER RUN THIS YOURSELF.
 - OSD architecture uses a split approach — see `.agents/docs/architecture/system-services.md` section 3 for details:

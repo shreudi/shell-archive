@@ -1,224 +1,198 @@
 local vars = require("variables")
 
---hl.layer_rule({ match = { namespace = "^caelestia-*" }, blur = false, ignore_alpha = 0.0 })
+-- Tags an array of window matches. If `field` is given, matches should be an
+-- array of strings. Otherwise, it should be an array of tables.
+local function tagged_rule(tag, matches, field)
+    for _, match in ipairs(matches) do
+        if field then
+            local t = {}
+            t[field] = match
+            match = t
+        end
+        hl.window_rule({ match = match, tag = "+" .. tag })
+    end
+end
+
+local function create_tag(tag, rules)
+    local rule = { match = { tag = tag } }
+    for k, v in pairs(rules) do
+        rule[k] = v
+    end
+    hl.window_rule(rule)
+end
+
+-- All tags
+local opaque_tag            = "opaque"
+local float_tag             = "float"
+local float_50_60_tag       = "float_50_60"
+local float_60_70_tag       = "float_60_70"
+local float_70_80_tag       = "float_70_80"
+local xwl_popup_tag         = "xwl_popup"
+local system_monitor_tag    = "system_monitor"
+local music_player_tag      = "music_player"
+local communication_app_tag = "communication_app"
+local todo_app_tag          = "todo_app"
+
 
 ----------------------
----- Opacity ----------
+---- Window rules ----
 ----------------------
 
+-- Fullscreen windows are never translucent
 hl.window_rule({ match = { fullscreen = true }, opacity = "1.0 override" })
--- hl.window_rule({
--- 	match = { class = "thunar" },
--- 	opacity = "1.0 override",
--- 	no_blur = true,
--- })
 
 -- opacity mode: single (opacitySingleMode == 1). Split mode (0) adds nothing.
 if vars.opacitySingleMode == 1 then
-	hl.window_rule({ match = { fullscreen = false }, opacity = vars.singleWindowOpacity .. " override" })
+    hl.window_rule({ match = { fullscreen = false }, opacity = vars.singleWindowOpacity .. " override" })
 end
-
-----------------------
----- Opaque apps ------
-----------------------
-
-hl.window_rule({ match = { class = "equibop|org\\.quickshell|imv|swappy" }, opaque = true })
-hl.window_rule({
-	match = { class = "krita|gimp|inkscape|darktable|resolve|kdenlive|shotcut|blender|godot" },
-	opaque = true,
-})
-
-----------------------
----- Centering --------
-----------------------
 
 -- Center all floating windows (not xwayland cause popups)
 hl.window_rule({ match = { float = true, xwayland = false }, center = true })
 
+-- Picture in picture
+hl.window_rule({
+    match             = { title = "Picture(-| )in(-| )[Pp]icture" },
+    move              = "100%-w-2% 100%-w-3%",
+    keep_aspect_ratio = true,
+    float             = true,
+    pin               = true,
+})
+
+
 ----------------------
----- Float ------------
+---- Tagged rules ----
 ----------------------
 
-hl.window_rule({ match = { class = "guifetch" }, float = true })
-hl.window_rule({ match = { class = "yad" }, float = true })
-hl.window_rule({ match = { class = "zenity" }, float = true })
-hl.window_rule({ match = { class = "wev" }, float = true })
-hl.window_rule({ match = { class = "org\\.gnome\\.FileRoller" }, float = true })
-hl.window_rule({ match = { class = "file-roller" }, float = true })
-hl.window_rule({ match = { class = "blueman-manager" }, float = true })
-hl.window_rule({ match = { class = "com\\.github\\.GradienceTeam\\.Gradience" }, float = true })
-hl.window_rule({ match = { class = "feh" }, float = true })
-hl.window_rule({ match = { class = "imv" }, float = true })
-hl.window_rule({ match = { class = "system-config-printer" }, float = true })
-hl.window_rule({ match = { class = "org\\.quickshell" }, float = true })
+-- Opaque apps
+tagged_rule(opaque_tag, {
+    "equibop",                       -- Discord client
+    "org.quickshell",                -- Quickshell
+    "imv|swappy",                    -- Image viewers
+    "krita|gimp|inkscape|darktable", -- Image editors
+    "resolve|kdenlive|shotcut",      -- Video editors
+    "blender|godot",                 -- 3D editors
+}, "class")
+
+-- Floating apps
+tagged_rule(float_tag, {
+    "guifetch",                           -- System info
+    "yad|zenity",                         -- Dialogs
+    "wev",                                -- Input detector
+    "org.gnome.FileRoller|file-roller",   -- Archive manager
+    "blueman-manager",                    -- Bluetooth GUI
+    "com.github.GradienceTeam.Gradience", -- GTK themer (deprecated)
+    "feh|imv",                            -- Image viewers
+    "org.quickshell",                     -- Quickshell
+}, "class")
+tagged_rule(float_tag, {
+    "File (Operation|Upload)( Progress)?", -- File manager operation progress
+    ".* Properties",                       -- File properties
+    "^Rename( \".*\")?$",                  -- File rename dialogs
+    "Export Image as PNG",                 -- GIMP export
+    "GIMP Crash Debug",                    -- GIMP crash dialog
+}, "title")
+
+-- Sized floaters
+-- 50% x 60%
+tagged_rule(float_50_60_tag, {
+    "nwg-look",              -- GTK theme manager
+    "system-config-printer", -- Printer config
+}, "class")
+-- 60% x 70%
+tagged_rule(float_60_70_tag, {
+    "(Select|Open)( a)? (File|Folder)(s)?", -- File dialogs
+    "Save As",                              -- Save dialogs
+    "Library",                              -- Save dialogs (some apps)
+}, "title")
+tagged_rule(float_60_70_tag, {
+    "org.pulseaudio.pavucontrol|yad-icon-browser", -- Audio control / GTK icon browser
+}, "class")
+tagged_rule(float_60_70_tag, {
+    { class = "foot", title = "nmtui" }, -- Network manager TUI
+})
+-- 70% x 80%
+tagged_rule(float_70_80_tag, {
+    "org.gnome.Settings", -- System settings
+}, "class")
+
+-- Xwayland popups
+tagged_rule(xwl_popup_tag, {
+    { xwayland = true, title = "win[0-9]+" },
+    { xwayland = true, title = "",         class = "", initial_title = "", initial_class = "" },
+})
+
+-- Special workspaces
+tagged_rule(system_monitor_tag, { "btop" }, "class")
+tagged_rule(music_player_tag, {
+    "feishin|Spotify|Supersonic|Cider|Plexamp",                    -- Native players
+    "com.github.th_ch.youtube_music|com-maxrave-simpmusic-MainKt", -- Web players
+}, "class")
+tagged_rule(music_player_tag, {
+    "Spotify( Free)?|Youtube Music", -- Spotify wayland has no class for some reason
+}, "initial_title")
+tagged_rule(communication_app_tag, {
+    "discord|equibop|vesktop|whatsapp", -- Chat clients
+}, "class")
+tagged_rule(todo_app_tag, {
+    "Todoist|obsidian", -- Todo apps
+}, "class")
+tagged_rule(todo_app_tag, {
+    "Obsidian", -- Obsidian wayland
+}, "initial_title")
+
+
+-----------------------
+---- Per app rules ----
+-----------------------
+
+-- Sized floaters with literal sizes
 hl.window_rule({ match = { class = "waypaper" }, float = true })
 hl.window_rule({ match = { class = "waypaper" }, size = "800 600" })
 hl.window_rule({ match = { class = "waypaper" }, center = true })
-
-----------------------
----- Tile -------------
-----------------------
-
-hl.window_rule({ match = { class = "^(org\\.wezfurlong\\.wezterm)$" }, tile = true })
-hl.window_rule({ match = { class = "^(gnome-control-center)$" }, tile = true })
-hl.window_rule({ match = { class = "^(pavucontrol)$" }, tile = true })
-hl.window_rule({ match = { class = "^(nm-connection-editor)$" }, tile = true })
-
-----------------------
----- Float, resize, center presets ----
-----------------------
-
--- foot/nmtui
-hl.window_rule({ match = { class = "foot", title = "nmtui" }, float = true })
-hl.window_rule({ match = { class = "foot", title = "nmtui" }, size = "60% 70%" })
-hl.window_rule({ match = { class = "foot", title = "nmtui" }, center = true })
--- GNOME Settings
-hl.window_rule({ match = { class = "org\\.gnome\\.Settings" }, float = true })
-hl.window_rule({ match = { class = "org\\.gnome\\.Settings" }, size = "70% 80%" })
-hl.window_rule({ match = { class = "org\\.gnome\\.Settings" }, center = true })
--- pavucontrol / yad-icon-browser
-hl.window_rule({ match = { class = "org\\.pulseaudio\\.pavucontrol|yad-icon-browser" }, float = true })
-hl.window_rule({ match = { class = "org\\.pulseaudio\\.pavucontrol|yad-icon-browser" }, size = "60% 70%" })
-hl.window_rule({ match = { class = "org\\.pulseaudio\\.pavucontrol|yad-icon-browser" }, center = true })
--- nwg-look
-hl.window_rule({ match = { class = "nwg-look" }, float = true })
-hl.window_rule({ match = { class = "nwg-look" }, size = "50% 60%" })
-hl.window_rule({ match = { class = "nwg-look" }, center = true })
 
 -- Polkit
 hl.window_rule({ match = { class = "^(org.kde.polkit-kde-authentication-agent-1)$" }, float = true })
 hl.window_rule({ match = { class = "^(org.kde.polkit-kde-authentication-agent-1)$" }, center = true })
 hl.window_rule({ match = { class = "^(org.kde.polkit-kde-authentication-agent-1)$" }, pin = true })
 
-----------------------
----- GNOME rounding ---
-----------------------
+-- Force tiling on apps that float themselves
+hl.window_rule({ match = { class = "^(org\\.wezfurlong\\.wezterm)$" }, tile = true })
+hl.window_rule({ match = { class = "^(gnome-control-center)$" }, tile = true })
+hl.window_rule({ match = { class = "^(pavucontrol)$" }, tile = true })
+hl.window_rule({ match = { class = "^(nm-connection-editor)$" }, tile = true })
 
+-- GNOME rounding
 hl.window_rule({ match = { class = "^(org\\.gnome\\.)" }, rounding = 12 })
 
-----------------------
----- Special workspaces ----
-----------------------
-
-hl.window_rule({ match = { class = "btop" }, workspace = "special:sysmon" })
-hl.window_rule({
-	match = {
-		class = "feishin|Spotify|Supersonic|Cider|com.github.th_ch.youtube_music|brave-cinhimbnkkaeohfgghhklpknlkffjgod|Plexamp|com-maxrave-simpmusic-MainKt",
-	},
-	workspace = "special:music",
-})
-hl.window_rule({ match = { initial_title = "Spotify( Free)?|Youtube Music" }, workspace = "special:music" })
-hl.window_rule({ match = { class = "discord|equibop|vesktop|whatsapp" }, workspace = "special:communication" })
-hl.window_rule({ match = { class = "Todoist|obsidian" }, workspace = "special:todo" })
-hl.window_rule({ match = { initial_title = "Obsidian" }, workspace = "special:todo" })
-
-----------------------
----- Dialogs ----------
-----------------------
-
-hl.window_rule({ match = { title = "(Select|Open)( a)? (File|Folder)(s)?" }, float = true })
-hl.window_rule({ match = { title = "File (Operation|Upload)( Progress)?" }, float = true })
-hl.window_rule({ match = { title = ".* Properties" }, float = true })
-hl.window_rule({ match = { title = "Export Image as PNG" }, float = true })
-hl.window_rule({ match = { title = "GIMP Crash Debug" }, float = true })
-hl.window_rule({ match = { title = "Save As" }, float = true })
-hl.window_rule({ match = { title = "Library" }, float = true })
-
-----------------------
----- Picture in Picture ----
-----------------------
-
-hl.window_rule({ match = { title = "Picture(-| )in(-| )[Pp]icture" }, move = "100%-w-2% 100%-w-3%" })
-hl.window_rule({ match = { title = "Picture(-| )in(-| )[Pp]icture" }, keep_aspect_ratio = true })
-hl.window_rule({ match = { title = "Picture(-| )in(-| )[Pp]icture" }, float = true })
-hl.window_rule({ match = { title = "Picture(-| )in(-| )[Pp]icture" }, pin = true })
-
-----------------------
----- Ueberzugpp ------
-----------------------
-
-hl.window_rule({ match = { class = "^(ueberzugpp_.*)$" }, float = true })
-hl.window_rule({ match = { class = "^(ueberzugpp_.*)$" }, no_initial_focus = true })
-
-----------------------
----- Steam -----------
-----------------------
-
+-- Steam
 hl.window_rule({ match = { class = "^(steam)$" }, rounding = 10 })
-hl.window_rule({ match = { title = "^(Friends List)$", class = "^(steam)$" }, float = true })
+hl.window_rule({ match = { class = "^(steam)$", title = "^(Friends List)$" }, float = true })
 hl.window_rule({ match = { class = "^(steam)$", title = "^(notificationtoasts)" }, no_initial_focus = true })
 hl.window_rule({ match = { class = "^(steam)$", title = "^(notificationtoasts)" }, pin = true })
 
-----------------------
----- Games - workspace 4 ----
-----------------------
 
-hl.window_rule({ match = { initial_class = "^(steam_app_.*)$" }, workspace = "4 silent" })
-hl.window_rule({ match = { content = 3 }, workspace = "4" })
-hl.window_rule({ match = { class = "^(gamescope)$" }, workspace = "4" })
-hl.window_rule({ match = { class = "^(gamescope)$" }, immediate = true })
-hl.window_rule({ match = { class = "^(steam_app_(default|[0-9]+)|gamescope)$" }, workspace = "4" })
+-------------------------
+---- Tag definitions ----
+-------------------------
+-- These have to come after all uses of window tagging. Thank you Hyprland...
 
-----------------------
----- Games optimizations ----
-----------------------
-
-hl.window_rule({ match = { class = "^(steam_app_(default|[0-9]+)|gamescope)$" }, fullscreen = 0 })
-hl.window_rule({ match = { class = "^(steam_app_(default|[0-9]+)|gamescope)$" }, opaque = true })
-hl.window_rule({ match = { class = "^(steam_app_(default|[0-9]+)|gamescope)$" }, immediate = true })
-hl.window_rule({ match = { class = "^(steam_app_(default|[0-9]+)|gamescope)$" }, idle_inhibit = "always" })
-hl.window_rule({ match = { class = "^(steam_app_.*)$" }, suppress_event = "activate" })
-hl.window_rule({ match = { class = "^(steam_app_.*)$" }, suppress_event = "activatefocus" })
-
-----------------------
----- Warframe --------
-----------------------
-
-hl.window_rule({
-	name = "warframe-lock",
-	match = { class = "^(steam_app_230410|Warframe.*|steam_app_default)$" },
-	workspace = "4",
-	suppress_event = "activate activatefocus fullscreen maximize",
-	opaque = true,
-	immediate = true,
+create_tag(opaque_tag, { opaque = true })
+create_tag(float_tag, { float = true })
+create_tag(float_50_60_tag, { float = true, size = "(monitor_w*0.5) (monitor_h*0.6)", center = true })
+create_tag(float_60_70_tag, { float = true, size = "(monitor_w*0.6) (monitor_h*0.7)", center = true })
+create_tag(float_70_80_tag, { float = true, size = "(monitor_w*0.7) (monitor_h*0.8)", center = true })
+create_tag(xwl_popup_tag, {
+    no_dim    = true,
+    no_shadow = true,
+    no_blur   = true,
+    opaque    = true,
+    rounding  = math.min(10, vars.windowRounding), -- Popups are usually small, so we want to limit the rounding
 })
+create_tag(system_monitor_tag, { workspace = "special:sysmon" })
+create_tag(music_player_tag, { workspace = "special:music" })
+create_tag(communication_app_tag, { workspace = "special:communication" })
+create_tag(todo_app_tag, { workspace = "special:todo" })
 
-----------------------
----- Minecraft launcher consoles ----
-----------------------
-
-hl.window_rule({ match = { class = "com-atlauncher-App", title = "ATLauncher Console" }, float = true })
-hl.window_rule({ match = { class = "PandoraLauncher", title = "Minecraft Game Output" }, float = true })
-
-----------------------
----- Autodesk Fusion 360 ----
-----------------------
-
-hl.window_rule({ match = { title = "Fusion360|(Marking Menu)", class = "fusion360\\.exe" }, no_blur = true })
-
-----------------------
----- Xwayland popups ----
-----------------------
-
-hl.window_rule({ match = { xwayland = true, title = "win[0-9]+" }, tag = "+xwl_popup" })
-hl.window_rule({
-	match = { xwayland = true, title = "", class = "", initial_title = "", initial_class = "" },
-	tag = "+xwl_popup",
-})
-hl.window_rule({
-	match = { tag = "xwl_popup" },
-	no_dim = true,
-	no_shadow = true,
-	no_blur = true,
-	opaque = true,
-	rounding = 10,
-})
-
-----------------------
----- Zoom ------------
-----------------------
-
-hl.window_rule({ match = { class = "^(zoom)$" }, float = true })
 
 -------------------------
 ---- Workspace rules ----
