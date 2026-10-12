@@ -692,6 +692,24 @@ Pauses or resumes video playback for power-saving, lock, or screen-off gating.
   }
   ```
 
+#### `skwd_stop` (alias: `skwd.stop`)
+Terminates the active video renderer surface (`skwd-wall-vk`) and pauses `skwd-walld` playback when switching to static wallpaper or previewing.
+- **Request:**
+  ```json
+  {
+    "action": "skwd_stop"
+  }
+  ```
+- **Reply (`"skwd_stop_reply"`):**
+  ```json
+  {
+    "type": "skwd_stop_reply",
+    "data": {
+      "ok": true
+    }
+  }
+  ```
+
 #### `skwd_status` (alias: `skwd.status`)
 Queries availability, supervision status, and active output assignments.
 - **Request:**

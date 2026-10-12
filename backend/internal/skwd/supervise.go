@@ -34,6 +34,8 @@ type Supervisor struct {
 
 // NewSupervisor checks for the skwd-walld binary and initializes supervision.
 func NewSupervisor() *Supervisor {
+	EnsureSkwdConfig()
+
 	path, err := exec.LookPath("skwd-walld")
 	if err != nil {
 		logger.Debugf("SKWD", "skwd-walld binary is not available in PATH")
@@ -59,9 +61,9 @@ func (s *Supervisor) IsRunning() bool {
 	return s.running.Load()
 }
 
-// EnsureConfigBackgroundLayer guarantees that skwd-wall-v2 config sets paper.wallpaperLayer to "background"
-// and disables wallpaper change desktop notifications.
-func EnsureConfigBackgroundLayer() {
+// EnsureSkwdConfig guarantees that ~/.config/skwd-wall-v2/config.json is configured
+// for matushell integration: wallpaperLayer=background, notify=false, matugen=false, restoreOnStartup=false.
+func EnsureSkwdConfig() {
 	configDir := os.Getenv("XDG_CONFIG_HOME")
 	if configDir == "" {
 		home, err := os.UserHomeDir()
@@ -84,25 +86,42 @@ func EnsureConfigBackgroundLayer() {
 
 	modified := false
 
+	// 1. paper.wallpaperLayer = "background"
 	paper, ok := root["paper"].(map[string]any)
 	if !ok || paper == nil {
 		paper = make(map[string]any)
 		root["paper"] = paper
 	}
-
 	if paper["wallpaperLayer"] != "background" {
 		paper["wallpaperLayer"] = "background"
 		modified = true
 	}
 
+	// 2. general.notifyOnWallpaperChange = false
 	general, ok := root["general"].(map[string]any)
 	if !ok || general == nil {
 		general = make(map[string]any)
 		root["general"] = general
 	}
-
 	if notify, ok := general["notifyOnWallpaperChange"].(bool); !ok || notify {
 		general["notifyOnWallpaperChange"] = false
+		modified = true
+	}
+
+	// 3. features.matugen = false (matushell manages matugen internally)
+	features, ok := root["features"].(map[string]any)
+	if !ok || features == nil {
+		features = make(map[string]any)
+		root["features"] = features
+	}
+	if matugen, ok := features["matugen"].(bool); !ok || matugen {
+		features["matugen"] = false
+		modified = true
+	}
+
+	// 4. restoreOnStartup = false (matushell config is the authority)
+	if restore, ok := root["restoreOnStartup"].(bool); !ok || restore {
+		root["restoreOnStartup"] = false
 		modified = true
 	}
 
@@ -110,7 +129,9 @@ func EnsureConfigBackgroundLayer() {
 		out, err := json.MarshalIndent(root, "", "  ")
 		if err == nil {
 			_ = os.WriteFile(cfgPath, out, 0600)
-			logger.Infof("SKWD", "Configured skwd-wall-v2 settings (wallpaperLayer=background, notify=false) in %s", cfgPath)
+			logger.Infof("SKWD", "Configured skwd-wall-v2 settings in %s", cfgPath)
+		} else {
+			logger.Warnf("SKWD", "Failed to write skwd-wall-v2 config: %v", err)
 		}
 	}
 }
@@ -126,6 +147,8 @@ func (s *Supervisor) EnsureRunning(alreadyConnected bool) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
+	EnsureSkwdConfig()
+
 	if s.walldPath == "" {
 		return ErrWalldNotFound
 	}
@@ -133,8 +156,6 @@ func (s *Supervisor) EnsureRunning(alreadyConnected bool) error {
 	if alreadyConnected || s.running.Load() {
 		return nil
 	}
-
-	EnsureConfigBackgroundLayer()
 
 	now := time.Now()
 	if !s.lastSpawn.IsZero() && now.Sub(s.lastSpawn) < minRespawnCooldown {
