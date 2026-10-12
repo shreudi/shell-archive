@@ -175,15 +175,14 @@ ask_dot_choices() {
     echo -e "${BOLD}--- Dotfiles selection ---${NC}"
   fi
   echo ""
-  info "Optional dependencies (zsh, kitty, fontconfig, yazi, fastfetch) are installed only when their dotfiles are selected."
-  info "foot, hyprland, matugen and thunar are core dependencies and always install (the matugen dot adds the app-theming extras)."
+  info "Optional dependencies are installed only when their dotfiles are selected."
   echo ""
-  ask_dot_group HYPR "hypr"
-  ask_dot_group MATUGEN "matugen"
+  ask_dot_group HYPR "hypr config (binds and rules)"
+  ask_dot_group MATUGEN "matugen extra (full app theming)"
   ask_dot_group FONTCONFIG "fontconfig"
-  ask_dot_group KITTY "kitty"
-  ask_dot_group FOOT "foot"
-  ask_dot_group YAZI "yazi"
+  ask_dot_group KITTY "kitty (theming and config)"
+  ask_dot_group FOOT "foot (theming and config)"
+  ask_dot_group YAZI "yazi (theming)"
   ask_dot_group THUNAR "thunar+xfce4"
   ask_dot_group ZSH "zshrc"
   ask_dot_group FASTFETCH "fastfetch"
@@ -801,9 +800,9 @@ echo ""
 
 printf "%b" "$BOLD"
 cat <<'BANNER'
-    __  ______  ________  _______ __  __________    __ 
-   /  |/  /   |/_  __/ / / / ___// / / / ____/ /   / / 
-  / /|_/ / /| | / / / / / /\__ \/ /_/ / __/ / /   / /  
+    __  ______  ________  _______ __  __________    __
+   /  |/  /   |/_  __/ / / / ___// / / / ____/ /   / /
+  / /|_/ / /| | / / / / / /\__ \/ /_/ / __/ / /   / /
  / /  / / ___ |/ / / /_/ /___/ / __  / /___/ /___/ /___
 /_/  /_/_/  |_/_/  \____//____/_/ /_/_____/_____/_____/
 BANNER
