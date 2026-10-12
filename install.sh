@@ -28,7 +28,7 @@ show_usage() {
   echo "Usage: $0 [OPTIONS]"
   echo ""
   echo "  (no args)   Full install: deps + dotfiles (copy/symlink) + sudoers + shaders + emojis"
-  echo "  -d, --deps  Dependencies only"
+  echo "  -d, --deps  Dependencies only (asks which dot deps to include before installing)"
   echo "  -h, --help  Show this help message"
 }
 
@@ -50,6 +50,40 @@ while [[ $# -gt 0 ]]; do
     ;;
   esac
 done
+
+# --- Dot selection state ---
+# Optional per-dot dependencies (zsh, kitty, fontconfig, yazi, fastfetch) are
+# only installed when their dotfiles are selected, so the choice must be
+# recorded before the deps phase runs. foot / hypr / matugen / thunar packages
+# stay core regardless of the choice: default binds launch foot, matugen is
+# driven directly by the shell, thunar is the file manager (taskbar target),
+# and hyprland is a major dependency. The matugen dotfiles additionally pull
+# the app-theming extras (adw-gtk-theme, darkly, papirus-folders,
+# materialyoucolor, qtengine) — the shell itself only needs the matugen binary.
+
+declare -A DOT_WANT=(
+  [HYPR]=false
+  [MATUGEN]=false
+  [FONTCONFIG]=false
+  [KITTY]=false
+  [FOOT]=false
+  [YAZI]=false
+  [THUNAR]=false
+  [ZSH]=false
+  [FASTFETCH]=false
+)
+
+declare -A DOT_MODE=(
+  [HYPR]=copy
+  [MATUGEN]=copy
+  [FONTCONFIG]=copy
+  [KITTY]=copy
+  [FOOT]=copy
+  [YAZI]=copy
+  [THUNAR]=copy
+  [ZSH]=copy
+  [FASTFETCH]=copy
+)
 
 # --- Dependency helpers ---
 
@@ -118,11 +152,64 @@ install_user_font() {
     info "Installing $display_name to user fonts..."
     mkdir -p "$dest_dir"
     cp "$src_font" "$dest_dir/$font_file"
-    fc-cache -f "$dest_dir"
-    ok "$display_name registered in font cache"
+    if command -v fc-cache &>/dev/null; then
+      fc-cache -f "$dest_dir"
+      ok "$display_name registered in font cache"
+    else
+      warn "fc-cache not found, skipping font cache refresh for $display_name"
+    fi
   else
     warn "$font_file not found in quickshell/assets/fonts/ (skipping system registration)"
   fi
+}
+
+# --- Dot selection ---
+
+# Ask whether a dotfile group should be installed; in full-install mode also
+# ask copy vs symlink. Records into WANT_<KEY> / DOT_MODE_<KEY>.
+ask_dot_group() {
+  local key="$1"
+  local name="$2"
+  local ask_mode="${3:-yes}"
+
+  if prompt_yesno "  Install $name?" true; then
+    DOT_WANT["$key"]=true
+    if [ "$ask_mode" = "yes" ] && [ "$DEPS_ONLY" = false ]; then
+      local choice
+      choice=$(prompt_choice "  $name — (c)opy or (s)ymlink?" "c" "c s")
+      if [ "$choice" = "c" ]; then
+        DOT_MODE["$key"]=copy
+      else
+        DOT_MODE["$key"]=symlink
+      fi
+    fi
+  else
+    DOT_WANT["$key"]=false
+  fi
+}
+
+ask_dot_choices() {
+  echo ""
+  if [ "$DEPS_ONLY" = true ]; then
+    echo -e "${BOLD}--- Optional dot deps selection ---${NC}"
+  else
+    echo -e "${BOLD}--- Dotfiles selection ---${NC}"
+  fi
+  echo ""
+  info "Optional dependencies (zsh, kitty, fontconfig, yazi, fastfetch) are installed only when their dotfiles are selected."
+  info "foot, hyprland, matugen and thunar are core dependencies and always install (the matugen dot adds the app-theming extras)."
+  echo ""
+  ask_dot_group HYPR "hypr"
+  ask_dot_group MATUGEN "matugen"
+  ask_dot_group FONTCONFIG "fontconfig"
+  ask_dot_group KITTY "kitty"
+  ask_dot_group FOOT "foot"
+  ask_dot_group YAZI "yazi"
+  ask_dot_group THUNAR "thunar+xfce4"
+  # ZSH config is copy only
+  ask_dot_group ZSH "zshrc" no
+  ask_dot_group FASTFETCH "fastfetch"
+  echo ""
 }
 
 # --- Full install helpers ---
@@ -144,7 +231,7 @@ prompt_yesno() {
     hint="[y/N]"
   fi
   local response
-  read -rp "$prompt_text $hint " response
+  read -rp "$prompt_text $hint " response || response=""
   if [ -z "$response" ]; then
     [ "$default_yes" = true ] && return 0 || return 1
   fi
@@ -161,7 +248,7 @@ prompt_choice() {
   local valid_letters="$*"
   local response
   while true; do
-    read -rp "$prompt_text [$default_letter] " response
+    read -rp "$prompt_text [$default_letter] " response || response="$default_letter"
     response="${response:-$default_letter}"
     response="$(echo "$response" | tr '[:upper:]' '[:lower:]')"
     for letter in $valid_letters; do
@@ -320,6 +407,100 @@ fetch_emojis() {
   fi
 }
 
+# Deploy a dotfile group pre-selected in the dot selection phase. Returns 1
+# when the group was not selected.
+deploy_dot_group() {
+  local name="$1"
+  local src="$2"
+  local dest="$3"
+  local key="$4"
+
+  if [ "${DOT_WANT[$key]}" != true ]; then
+    info "Skipping $name (not selected)"
+    echo ""
+    return 1
+  fi
+
+  install_config "$src" "$dest" "${DOT_MODE[$key]}"
+  echo ""
+}
+
+# --- Hypr user overrides ---
+# dots/hypr/user holds personal overrides that hyprland.lua requires, so on
+# re-installs over an existing real config dir ask before touching it: user
+# overrides are never removed or backed up unless explicitly confirmed.
+deploy_hypr_config() {
+  if [ "${DOT_WANT[HYPR]}" != true ]; then
+    info "Skipping hypr (not selected)"
+    echo ""
+    return 1
+  fi
+
+  local src="$PROJECT_ROOT/dots/hypr"
+  local dest="$HOME/.config/hypr"
+
+  if [ ! -d "$src" ]; then
+    err "Source directory not found: $src"
+    return 1
+  fi
+
+  local src_canon
+  src_canon=$(cd "$src" && pwd)
+
+  # Fresh install or already symlinked to the repo: nothing to protect.
+  if [ ! -e "$dest" ] || { [ -L "$dest" ] && [ "$(readlink -f "$dest")" = "$src_canon" ]; }; then
+    install_config "$src" "$dest" "${DOT_MODE[HYPR]}"
+    echo ""
+    return 0
+  fi
+
+  # Real dir without a user/ overrides folder: default behavior is safe.
+  if [ ! -d "$dest/user" ]; then
+    install_config "$src" "$dest" "${DOT_MODE[HYPR]}"
+    echo ""
+    return 0
+  fi
+
+  echo "  Existing hypr user overrides found at $dest/user"
+  local choice
+  choice=$(prompt_choice "  (R)eplace them (backed up) or (k)eep them untouched?" "k" "r k")
+  echo ""
+
+  ensure_backup_dir
+  local staging
+  staging=$(mktemp -d "$HOME/.config/hypr-user-keep.XXXXXX")
+  mv "$dest/user" "$staging/user"
+  mv "$dest" "$BACKUP_DIR/hypr"
+  warn "Moved existing hypr config to $BACKUP_DIR/hypr"
+
+  if [ "${DOT_MODE[HYPR]}" = "symlink" ] && [ "$choice" = "k" ]; then
+    # Symlinked config + kept overrides: link everything except user/, which
+    # stays a real folder at the same path.
+    mkdir -p "$dest"
+    local entry base
+    for entry in "$src_canon"/* "$src_canon"/.[!.]*; do
+      [ -e "$entry" ] || continue
+      base=$(basename "$entry")
+      [ "$base" = "user" ] && continue
+      ln -s "$entry" "$dest/$base"
+    done
+    ok "hypr linked to $src_canon (user overrides kept as real files)"
+    mv "$staging/user" "$dest/user"
+  else
+    install_config "$src" "$dest" "${DOT_MODE[HYPR]}"
+    if [ "$choice" = "k" ]; then
+      rm -rf "$dest/user"
+      mv "$staging/user" "$dest/user"
+      ok "Kept existing user overrides at $dest/user"
+    else
+      mv "$staging/user" "$BACKUP_DIR/hypr-user"
+      warn "Backed up previous user overrides to $BACKUP_DIR/hypr-user"
+    fi
+  fi
+  rm -rf "$staging"
+  echo ""
+}
+
 # --- Banner ---
 
 echo ""
@@ -331,7 +512,7 @@ fi
 echo -e "${BOLD}============================================${NC}"
 echo ""
 
-# --- DEPS PHASE (always runs) ---
+# --- AUR helper (required in all modes) ---
 
 AUR_HELPER=$(detect_aur_helper)
 
@@ -346,8 +527,14 @@ fi
 info "Using AUR helper: $AUR_HELPER"
 echo ""
 
-PACMAN_PACKAGES=(
-  adw-gtk-theme
+# --- DOT SELECTION (before deps so optional dot deps install only when chosen) ---
+
+ask_dot_choices
+
+# --- DEPS PHASE (always runs) ---
+
+# Core packages — always installed, regardless of dot choices.
+CORE_PACMAN_PACKAGES=(
   bluez
   bluez-utils
   brightnessctl
@@ -356,12 +543,8 @@ PACMAN_PACKAGES=(
   cpupower
   curl
   ddcutil
-  eza
-  fastfetch
   ffmpeg
-  fontconfig
   foot
-  fzf
   gnome-keyring
   go
   gpu-screen-recorder
@@ -369,8 +552,6 @@ PACMAN_PACKAGES=(
   hyprsunset
   imagemagick
   jq
-  kitty
-  lazygit
   libnotify
   libpulse
   libqalculate
@@ -397,25 +578,49 @@ PACMAN_PACKAGES=(
   xdg-desktop-portal-hyprland
   xdg-utils
   yad
-  yazi
-  zoxide
-  zsh
-  zsh-autosuggestions
-  zsh-syntax-highlighting
 )
 
-AUR_PACKAGES=(
+CORE_AUR_PACKAGES=(
   bibata-cursor-theme-bin
-  darkly-bin
-  oh-my-zsh-git
-  papirus-folders
-  python-materialyoucolor
   qt6-m3shapes-git
-  qtengine
   ttf-google-sans
   ttf-material-symbols-variable
   yamis-icon-theme-git
 )
+
+# Optional per-dot packages — appended only when the matching dotfiles are selected.
+PACMAN_PACKAGES=("${CORE_PACMAN_PACKAGES[@]}")
+AUR_PACKAGES=("${CORE_AUR_PACKAGES[@]}")
+
+if [ "${DOT_WANT[MATUGEN]}" = true ]; then
+  # The shell only needs the matugen binary; the app-theming templates and
+  # hooks ship with the matugen dotfiles: adw-gtk-theme + darkly/qtengine
+  # (GTK/Qt apps), papirus-folders (folder-color post-hook) and
+  # materialyoucolor (harmonizer script).
+  PACMAN_PACKAGES+=(adw-gtk-theme)
+  AUR_PACKAGES+=(darkly-bin papirus-folders python-materialyoucolor qtengine)
+fi
+
+if [ "${DOT_WANT[ZSH]}" = true ]; then
+  PACMAN_PACKAGES+=(eza fzf lazygit zoxide zsh zsh-autosuggestions zsh-syntax-highlighting)
+  AUR_PACKAGES+=(oh-my-zsh-git)
+fi
+
+if [ "${DOT_WANT[KITTY]}" = true ]; then
+  PACMAN_PACKAGES+=(kitty)
+fi
+
+if [ "${DOT_WANT[FONTCONFIG]}" = true ]; then
+  PACMAN_PACKAGES+=(fontconfig)
+fi
+
+if [ "${DOT_WANT[YAZI]}" = true ]; then
+  PACMAN_PACKAGES+=(yazi)
+fi
+
+if [ "${DOT_WANT[FASTFETCH]}" = true ]; then
+  PACMAN_PACKAGES+=(fastfetch)
+fi
 
 echo -e "${BOLD}--- pacman packages ---${NC}"
 install_pacman "${PACMAN_PACKAGES[@]}"
@@ -453,6 +658,31 @@ else
   exit 1
 fi
 
+# Declined optional groups are expected to be absent — surface them so the
+# check doesn't look incomplete.
+SKIPPED_GROUPS=()
+if [ "${DOT_WANT[ZSH]}" = false ]; then
+  SKIPPED_GROUPS+=("zsh")
+fi
+if [ "${DOT_WANT[KITTY]}" = false ]; then
+  SKIPPED_GROUPS+=("kitty")
+fi
+if [ "${DOT_WANT[FONTCONFIG]}" = false ]; then
+  SKIPPED_GROUPS+=("fontconfig")
+fi
+if [ "${DOT_WANT[YAZI]}" = false ]; then
+  SKIPPED_GROUPS+=("yazi")
+fi
+if [ "${DOT_WANT[FASTFETCH]}" = false ]; then
+  SKIPPED_GROUPS+=("fastfetch")
+fi
+if [ "${DOT_WANT[MATUGEN]}" = false ]; then
+  SKIPPED_GROUPS+=("matugen theming")
+fi
+if [ ${#SKIPPED_GROUPS[@]} -gt 0 ]; then
+  warn "Optional dot deps not installed (dotfiles not selected): ${SKIPPED_GROUPS[*]}"
+fi
+
 echo ""
 
 # --- Exit if deps-only mode ---
@@ -474,55 +704,24 @@ echo ""
 echo -e "${BOLD}--- Dotfiles ---${NC}"
 echo ""
 
-# Per-config install helper: Y/n gate then copy/symlink choice (default: copy)
-deploy_dotfile() {
-  local name="$1"
-  local src="$2"
-  local dest="$3"
+deploy_hypr_config || true
 
-  if prompt_yesno "  Install $name?" true; then
-    local choice
-    choice=$(prompt_choice "  $name — (c)opy or (s)ymlink?" "c" "c s")
-    echo ""
-    if [ "$choice" = "c" ]; then
-      install_config "$src" "$dest" "copy"
-    else
-      install_config "$src" "$dest" "symlink"
-    fi
-    echo ""
-    return 0
-  else
-    info "Skipping $name"
-    echo ""
-    return 1
-  fi
-}
-
-deploy_dotfile "hypr" "$PROJECT_ROOT/dots/hypr" "$HOME/.config/hypr" || true
-
-if deploy_dotfile "matugen" "$PROJECT_ROOT/dots/matugen" "$HOME/.config/matugen"; then
+if deploy_dot_group "matugen" "$PROJECT_ROOT/dots/matugen" "$HOME/.config/matugen" "MATUGEN"; then
   echo -e "${BOLD}--- papirus-folders sudoers (matugen post-hook) ---${NC}"
   setup_papirus_sudoers
   echo ""
 fi
 
-deploy_dotfile "fontconfig" "$PROJECT_ROOT/dots/fontconfig" "$HOME/.config/fontconfig" || true
-deploy_dotfile "kitty" "$PROJECT_ROOT/dots/kitty" "$HOME/.config/kitty" || true
-deploy_dotfile "foot" "$PROJECT_ROOT/dots/foot" "$HOME/.config/foot" || true
-deploy_dotfile "yazi" "$PROJECT_ROOT/dots/yazi" "$HOME/.config/yazi" || true
+deploy_dot_group "fontconfig" "$PROJECT_ROOT/dots/fontconfig" "$HOME/.config/fontconfig" "FONTCONFIG" || true
+deploy_dot_group "kitty" "$PROJECT_ROOT/dots/kitty" "$HOME/.config/kitty" "KITTY" || true
+deploy_dot_group "foot" "$PROJECT_ROOT/dots/foot" "$HOME/.config/foot" "FOOT" || true
+deploy_dot_group "yazi" "$PROJECT_ROOT/dots/yazi" "$HOME/.config/yazi" "YAZI" || true
 
 # Thunar + XFCE4 deployed together (Thunar prefs span both dirs)
-if prompt_yesno "  Install thunar+xfce4?" true; then
-  choice=$(prompt_choice "  thunar+xfce4 — (c)opy or (s)ymlink?" "c" "c s")
+if [ "${DOT_WANT[THUNAR]}" = true ]; then
+  install_config "$PROJECT_ROOT/dots/Thunar" "$HOME/.config/Thunar" "${DOT_MODE[THUNAR]}"
   echo ""
-  if [ "$choice" = "c" ]; then
-    mode="copy"
-  else
-    mode="symlink"
-  fi
-  install_config "$PROJECT_ROOT/dots/Thunar" "$HOME/.config/Thunar" "$mode"
-  echo ""
-  install_config "$PROJECT_ROOT/dots/xfce4" "$HOME/.config/xfce4" "$mode"
+  install_config "$PROJECT_ROOT/dots/xfce4" "$HOME/.config/xfce4" "${DOT_MODE[THUNAR]}"
   echo ""
   if command -v xdg-mime >/dev/null 2>&1; then
     xdg-mime default thunar.desktop inode/directory 2>/dev/null &&
@@ -531,12 +730,12 @@ if prompt_yesno "  Install thunar+xfce4?" true; then
   fi
   echo ""
 else
-  info "Skipping thunar+xfce4"
+  info "Skipping thunar+xfce4 (not selected)"
   echo ""
 fi
 
 # ZSH config is copy only
-if prompt_yesno "  Install zshrc?" true; then
+if [ "${DOT_WANT[ZSH]}" = true ]; then
   echo ""
   zshrc_src="$PROJECT_ROOT/dots/zshrc"
   zshrc_dest="$HOME/.zshrc"
@@ -551,15 +750,18 @@ if prompt_yesno "  Install zshrc?" true; then
   ok ".zshrc copied -> $zshrc_dest"
   echo ""
 else
-  info "Skipping zshrc"
+  info "Skipping zshrc (not selected)"
   echo ""
 fi
 
-# Fastfetch config
-deploy_dotfile "fastfetch" "$PROJECT_ROOT/dots/fastfetch" "$HOME/.config/fastfetch" || true
+deploy_dot_group "fastfetch" "$PROJECT_ROOT/dots/fastfetch" "$HOME/.config/fastfetch" "FASTFETCH" || true
 
-fc-cache -f
-ok "Font cache refreshed"
+if command -v fc-cache &>/dev/null; then
+  fc-cache -f
+  ok "Font cache refreshed"
+else
+  warn "fc-cache not found, skipping font cache refresh"
+fi
 echo ""
 
 echo -e "${BOLD}--- Backend ---${NC}"
