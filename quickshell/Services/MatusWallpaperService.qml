@@ -77,12 +77,6 @@ Item {
     // generation on it and the cache keys must agree.
     readonly property var animatedExtensions: ["mp4", "m4v", "mkv", "webm", "mov", "avi", "gif"]
 
-    // Resolved proxies by "cleanpath|capxfps" key; a present entry swaps the
-    // live player off the full-res original. Reassigned wholesale on update
-    // so bindings re-evaluate.
-    property var playableMap: ({})
-    property var playableRequested: ({})
-
     // True while the performance mode should hold the live player paused:
     // power-saver profile or a discharging laptop battery.
     readonly property bool ecoPauseActive: {
@@ -92,6 +86,16 @@ Item {
             return true;
         return MatusBatteryService.isPresent && MatusBatteryService.status === "Discharging";
     }
+
+    // --- Skwd-Walld Integration ---
+
+    // True when skwd-walld daemon is available and running on the system.
+    property bool walldAvailable: false
+    property bool walldConnected: false
+    property string walldAppliedPath: ""
+
+    // True while animated wallpaper playback should be paused via skwd-walld.
+    readonly property bool walldPlaybackPaused: !enabled || MatusLockService.locked || MatusIdleService.screenIsOff || ecoPauseActive
 
     // --- Local State ---
 
@@ -110,8 +114,8 @@ Item {
     // cards refresh their failure fallbacks once the artifacts actually exist.
     signal thumbReady(string path)
 
-    // Fired when a playback proxy lands; the live layer swaps onto it.
-    signal playableReady(string path)
+    // Fired when skwd-walld confirms a video wallpaper has been applied.
+    signal walldApplied(string path, string output)
 
     // --- Public Functions ---
 
@@ -168,6 +172,16 @@ Item {
         Theming.clearModeOverride(); // clear session override so persisted preference applies
         MatusLogger.log("Wp", "Running color generator on \"" + clean + "\"");
         MatusMatugenService.recolor();
+
+        // Delegate video wallpaper to skwd-walld if eligible, otherwise pause walld
+        if (delegated(clean)) {
+            applyToWalld(clean);
+        } else if (walldConnected || walldAvailable) {
+            MatusDaemonService.send("skwd_set_paused", {
+                "paused": true,
+                "output": "*"
+            });
+        }
     }
 
     // Shows a wallpaper on the background without persisting or recoloring.
@@ -217,35 +231,47 @@ Item {
         return !asString(path).toLowerCase().endsWith(".gif");
     }
 
-    // Playback policy per animatedMode: resolution cap (long side), fps cap,
-    // battery-saver pause, and whether live playback exists at all.
+    // Delegated video wallpaper: offloaded to skwd-walld when available.
+    function delegated(path) {
+        return isVideo(path) && liveAllowed() && walldAvailable;
+    }
+
+    function syncWalldPause() {
+        if (!walldConnected && !walldAvailable)
+            return;
+        MatusDaemonService.send("skwd_set_paused", {
+            "paused": walldPlaybackPaused,
+            "output": "*"
+        });
+    }
+
+    function applyToWalld(path) {
+        var clean = cleanPath(path);
+        if (!clean || !delegated(clean))
+            return;
+        MatusDaemonService.send("skwd_apply", {
+            "path": clean,
+            "output": "*",
+            "mute": true,
+            "no_transition": true
+        });
+    }
+
+    // Playback policy per animatedMode: eco pause and whether live playback exists.
     function animatedCaps() {
         switch (MatusConfig.wallpaper.animatedMode) {
         case "performance":
             return {
-                "cap": 1280,
-                "fps": 30,
                 "eco": true,
-                "live": true
-            };
-        case "quality":
-            return {
-                "cap": 0,
-                "fps": 0,
-                "eco": false,
                 "live": true
             };
         case "static":
             return {
-                "cap": 0,
-                "fps": 0,
                 "eco": false,
                 "live": false
             };
         default:
             return {
-                "cap": 1920,
-                "fps": 60,
                 "eco": false,
                 "live": true
             };
@@ -254,47 +280,6 @@ Item {
 
     function liveAllowed() {
         return animatedCaps().live;
-    }
-
-    // Cache key mirrors the daemon's PlayablePath params so per-mode
-    // artifacts coexist when the user switches quality modes.
-    function playableKey(path, cap, fps) {
-        return cleanPath(path) + "|" + cap + "x" + fps;
-    }
-
-    // Proxy URL when resolved, else the original file. Bindings re-evaluate
-    // on playableMap reassignment, driving the player's seamless swap.
-    function playbackUrlFor(path) {
-        var caps = animatedCaps();
-        if (!caps.live || caps.cap <= 0 || !isVideo(path))
-            return asString(path);
-        var hit = playableMap[playableKey(path, caps.cap, caps.fps)];
-        if (typeof hit === "string" && hit.length > 0)
-            return "file://" + hit;
-        return asString(path);
-    }
-
-    // Fire-and-forget proxy request with a request-once guard per caps key.
-    function ensurePlayable(path) {
-        var caps = animatedCaps();
-        if (!caps.live || caps.cap <= 0 || !isVideo(path))
-            return;
-        var clean = cleanPath(path);
-        if (!clean)
-            return;
-        var key = playableKey(clean, caps.cap, caps.fps);
-        if (playableRequested[key] || playableMap[key])
-            return;
-        if (!MatusDaemonService.isConnected)
-            return;
-        var next = Object.assign({}, playableRequested);
-        next[key] = true;
-        playableRequested = next;
-        MatusDaemonService.send("ensure_playable", {
-            "path": clean,
-            "cap": caps.cap,
-            "fps": caps.fps
-        });
     }
 
     // Path of the still image representing a wallpaper: animated sources use
@@ -394,25 +379,44 @@ Item {
 
     // --- Listeners & Timers ---
 
-    Component.onCompleted: refreshStillImageUrl(false)
+    Component.onCompleted: {
+        refreshStillImageUrl(false);
+        if (MatusDaemonService.isConnected)
+            MatusDaemonService.send("skwd_status", {});
+    }
 
     onCurrentPathChanged: refreshStillImageUrl(false)
 
     onEnabledChanged: refreshStillImageUrl(false)
 
+    onWalldPlaybackPausedChanged: syncWalldPause()
+
     Connections {
+        function onIsConnectedChanged() {
+            if (MatusDaemonService.isConnected)
+                MatusDaemonService.send("skwd_status", {});
+        }
+
         function onMessageReceived(type, data) {
             if (type === "thumb_ready" && data && data.path) {
                 root.thumbReady(data.path);
                 if (cleanPath(data.path) === cleanPath(resolvedPath()))
                     root.refreshStillImageUrl(true);
-            } else if (type === "playable_ready" && data && data.path) {
-                if (data.playable && data.playable.length > 0) {
-                    var next = Object.assign({}, root.playableMap);
-                    next[playableKey(data.path, data.cap, data.fps)] = data.playable;
-                    root.playableMap = next;
+            } else if (type === "skwd_status" && data) {
+                root.walldAvailable = Boolean(data.available);
+                root.walldConnected = Boolean(data.connected);
+                if (root.walldConnected && root.delegated(root.currentPath))
+                    root.syncWalldPause();
+            } else if (type === "skwd_wall_applied" && data) {
+                if (data.path) {
+                    root.walldAppliedPath = cleanPath(data.path);
+                    root.walldApplied(cleanPath(data.path), data.output || "*");
                 }
-                root.playableReady(data.path);
+            } else if (type === "skwd_wall_apply_result" && data) {
+                if (data.ok && data.path) {
+                    root.walldAppliedPath = cleanPath(data.path);
+                    root.walldApplied(cleanPath(data.path), data.output || "*");
+                }
             }
         }
 

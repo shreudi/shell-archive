@@ -46,6 +46,7 @@ Variants {
         property var currentLayer: null
         property var appliedLayer: null
         readonly property bool previewActive: MatusWallpaperService.previewPath.length > 0
+        readonly property bool isDelegatedLive: currentLayer !== null && currentLayer.isLive && !currentLayer.isGif && MatusWallpaperService.delegated(currentPath) && currentLayer.layerReady
 
         // --- Parallax State ---
 
@@ -264,7 +265,7 @@ Variants {
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Background
         WlrLayershell.namespace: "matushell:wallpaper"
-        color: "black"
+        color: isDelegatedLive ? "transparent" : "black"
         anchors {
             top: true
             bottom: true
@@ -311,6 +312,7 @@ Variants {
 
             anchors.fill: parent
             color: Theming.surface
+            visible: !bgRoot.isDelegatedLive
             z: -1
         }
 

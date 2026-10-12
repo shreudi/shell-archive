@@ -645,6 +645,91 @@ Queries or sets the system power profile over D-Bus `net.hadess.PowerProfiles`.
 
 ---
 
+### 3.13 Animated Wallpaper Proxy & Supervision (`skwd`)
+
+Proxies video wallpaper application, playback state, and event broadcasts to the `skwd-walld` daemon over `$XDG_RUNTIME_DIR/skwd-wall-v2/wall.sock` (JSON-RPC).
+
+#### `skwd_apply` (alias: `skwd.apply`)
+Requests `skwd-walld` to render an animated/video wallpaper on one or all outputs.
+- **Request:**
+  ```json
+  {
+    "action": "skwd_apply",
+    "path": "/home/user/Pictures/Wallpapers/video.mp4",
+    "output": "*",
+    "mute": true,
+    "no_transition": true
+  }
+  ```
+- **Reply (`"skwd_apply_reply"`):**
+  ```json
+  {
+    "type": "skwd_apply_reply",
+    "data": {
+      "ok": true,
+      "result": { "applied": "*" }
+    }
+  }
+  ```
+
+#### `skwd_set_paused` (aliases: `skwd.set_paused`, `skwd.setPaused`)
+Pauses or resumes video playback for power-saving, lock, or screen-off gating.
+- **Request:**
+  ```json
+  {
+    "action": "skwd_set_paused",
+    "paused": true,
+    "output": "*"
+  }
+  ```
+- **Reply (`"skwd_set_paused_reply"`):**
+  ```json
+  {
+    "type": "skwd_set_paused_reply",
+    "data": {
+      "ok": true
+    }
+  }
+  ```
+
+#### `skwd_status` (alias: `skwd.status`)
+Queries availability, supervision status, and active output assignments.
+- **Request:**
+  ```json
+  {
+    "action": "skwd_status"
+  }
+  ```
+- **Response Broadcast / Reply (`"skwd_status"`):**
+  ```json
+  {
+    "type": "skwd_status",
+    "data": {
+      "available": true,
+      "running": true,
+      "connected": true,
+      "outputs": [
+        {
+          "name": "DP-3",
+          "current": "/home/user/Pictures/Wallpapers/video.mp4",
+          "paused": false,
+          "type": "video"
+        }
+      ]
+    }
+  }
+  ```
+
+#### Events Broadcast
+Events pushed by `skwd-walld` are broadcast to Quickshell clients as `skwd_event` (and `skwd.event`), plus typed messages:
+- `"skwd_event"`: `{ "event": string, "data": any }`
+- `"skwd_wall_applied"`: `{ "key": string, "type": "video", "output": string, ... }`
+- `"skwd_wall_apply_result"`: `{ "request_id": number, "ok": boolean, "output": string }`
+- `"skwd_outputs_changed"`: `{ "outputs": [ ... ] }`
+- `"skwd_playback_changed"`: `{ ... }`
+
+---
+
 ## 4. QML Frontend Consumer Contract (`MatusDaemonService.qml`)
 
 In QML, `quickshell/Services/MatusDaemonService.qml` wraps the socket connection using `Quickshell.Io.Socket` and `SplitParser`:

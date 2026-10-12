@@ -1,0 +1,279 @@
+package skwd
+
+import (
+	"context"
+	"encoding/json"
+	"net"
+	"sync"
+	"time"
+
+	"matus/internal/logger"
+	"matus/internal/server"
+)
+
+// Service encapsulates the skwd-walld proxy, process supervisor, and IPC actions.
+type Service struct {
+	srv        *server.Server
+	client     *Client
+	supervisor *Supervisor
+	mu         sync.RWMutex
+	quit       chan struct{}
+	closeOnce  sync.Once
+}
+
+// New creates and registers the skwd daemon service.
+func New(srv *server.Server) *Service {
+	s := &Service{
+		srv:        srv,
+		supervisor: NewSupervisor(),
+		quit:       make(chan struct{}),
+	}
+
+	s.client = NewClient(
+		ResolveSocketPath(),
+		s.handleWalldEvent,
+		s.handleWalldStateChange,
+	)
+
+	s.registerHandlers()
+	s.client.Start()
+
+	// Initial check to spawn walld if available
+	if s.supervisor.IsAvailable() {
+		go func() {
+			time.Sleep(500 * time.Millisecond)
+			_ = s.supervisor.EnsureRunning(s.client.IsConnected())
+		}()
+	}
+
+	return s
+}
+
+// Close gracefully stops the client and supervisor.
+func (s *Service) Close() {
+	s.closeOnce.Do(func() {
+		close(s.quit)
+		if s.client != nil {
+			_ = s.client.Close()
+		}
+		if s.supervisor != nil {
+			s.supervisor.Stop()
+		}
+	})
+}
+
+// Client returns the underlying IPC client (useful for testing or direct queries).
+func (s *Service) Client() *Client {
+	return s.client
+}
+
+// Supervisor returns the underlying process supervisor.
+func (s *Service) Supervisor() *Supervisor {
+	return s.supervisor
+}
+
+func (s *Service) handleWalldEvent(ev Event) {
+	logger.Debugf("SKWD", "Walld event: %s", ev.Event)
+
+	// Broadcast generic event to Quickshell clients
+	eventPayload := map[string]any{
+		"event": ev.Event,
+		"data":  ev.Data,
+	}
+	s.srv.Broadcast("skwd_event", eventPayload)
+	s.srv.Broadcast("skwd.event", eventPayload)
+
+	// Broadcast specific high-value event types directly
+	switch ev.Event {
+	case "skwd.wall.applied":
+		s.srv.Broadcast("skwd_wall_applied", ev.Data)
+	case "skwd.wall.apply_result":
+		s.srv.Broadcast("skwd_wall_apply_result", ev.Data)
+	case "skwd.wall.outputs_changed":
+		s.srv.Broadcast("skwd_outputs_changed", ev.Data)
+	case "skwd.wall.playback":
+		s.srv.Broadcast("skwd_playback_changed", ev.Data)
+	}
+}
+
+func (s *Service) handleWalldStateChange(connected bool) {
+	status := map[string]any{
+		"available": s.supervisor.IsAvailable(),
+		"running":   s.supervisor.IsRunning() || connected,
+		"connected": connected,
+	}
+	s.srv.Broadcast("skwd_status", status)
+	s.srv.Broadcast("skwd.status", status)
+
+	if connected {
+		go s.Reconcile()
+	}
+}
+
+func (s *Service) registerHandlers() {
+	applyHandler := func(client net.Conn, raw []byte) error {
+		return s.handleApply(client, raw)
+	}
+	s.srv.RegisterHandler("skwd_apply", applyHandler)
+	s.srv.RegisterHandler("skwd.apply", applyHandler)
+
+	pauseHandler := func(client net.Conn, raw []byte) error {
+		return s.handleSetPaused(client, raw)
+	}
+	s.srv.RegisterHandler("skwd_set_paused", pauseHandler)
+	s.srv.RegisterHandler("skwd.set_paused", pauseHandler)
+	s.srv.RegisterHandler("skwd.setPaused", pauseHandler)
+
+	statusHandler := func(client net.Conn, raw []byte) error {
+		return s.handleStatus(client, raw)
+	}
+	s.srv.RegisterHandler("skwd_status", statusHandler)
+	s.srv.RegisterHandler("skwd.status", statusHandler)
+}
+
+type applyParams struct {
+	Path         string `json:"path"`
+	Output       string `json:"output,omitempty"`
+	Mute         *bool  `json:"mute,omitempty"`
+	NoTransition *bool  `json:"no_transition,omitempty"`
+}
+
+func (s *Service) handleApply(client net.Conn, raw []byte) error {
+	var req applyParams
+	if err := json.Unmarshal(raw, &req); err != nil {
+		_ = s.srv.Reply(client, "skwd_apply_reply", map[string]any{
+			"ok":    false,
+			"error": "invalid json payload",
+		})
+		return err
+	}
+
+	if req.Path == "" {
+		_ = s.srv.Reply(client, "skwd_apply_reply", map[string]any{
+			"ok":    false,
+			"error": "path is required",
+		})
+		return nil
+	}
+
+	output := req.Output
+	if output == "" {
+		output = "*"
+	}
+
+	mute := true
+	if req.Mute != nil {
+		mute = *req.Mute
+	}
+
+	noTransition := true
+	if req.NoTransition != nil {
+		noTransition = *req.NoTransition
+	}
+
+	// Ensure walld is alive
+	if s.supervisor.IsAvailable() && !s.client.IsConnected() {
+		_ = s.supervisor.EnsureRunning(false)
+	}
+
+	// Prepare wall.apply request for walld
+	walldParams := map[string]any{
+		"type":          "video",
+		"path":          req.Path,
+		"output":        output,
+		"mute":          mute,
+		"no_transition": noTransition,
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	result, err := s.client.Call(ctx, "wall.apply", walldParams)
+	if err != nil {
+		logger.Warnf("SKWD", "wall.apply failed: %v", err)
+		_ = s.srv.Reply(client, "skwd_apply_reply", map[string]any{
+			"ok":    false,
+			"error": err.Error(),
+		})
+		return nil
+	}
+
+	// Always ensure playback is unpaused when applying a new wallpaper
+	unpauseCtx, unpauseCancel := context.WithTimeout(context.Background(), 1*time.Second)
+	defer unpauseCancel()
+	_, _ = s.client.Call(unpauseCtx, "wall.set_paused", map[string]any{
+		"paused": false,
+		"output": output,
+	})
+
+	_ = s.srv.Reply(client, "skwd_apply_reply", map[string]any{
+		"ok":     true,
+		"result": result,
+	})
+	return nil
+}
+
+type setPausedParams struct {
+	Paused bool   `json:"paused"`
+	Output string `json:"output,omitempty"`
+}
+
+func (s *Service) handleSetPaused(client net.Conn, raw []byte) error {
+	var req setPausedParams
+	if err := json.Unmarshal(raw, &req); err != nil {
+		_ = s.srv.Reply(client, "skwd_set_paused_reply", map[string]any{
+			"ok":    false,
+			"error": "invalid json payload",
+		})
+		return err
+	}
+
+	output := req.Output
+	if output == "" {
+		output = "*"
+	}
+
+	walldParams := map[string]any{
+		"paused": req.Paused,
+		"output": output,
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+
+	result, err := s.client.Call(ctx, "wall.set_paused", walldParams)
+	if err != nil {
+		logger.Warnf("SKWD", "wall.set_paused failed: %v", err)
+		_ = s.srv.Reply(client, "skwd_set_paused_reply", map[string]any{
+			"ok":    false,
+			"error": err.Error(),
+		})
+		return nil
+	}
+
+	_ = s.srv.Reply(client, "skwd_set_paused_reply", map[string]any{
+		"ok":     true,
+		"result": result,
+	})
+	return nil
+}
+
+func (s *Service) handleStatus(client net.Conn, _ []byte) error {
+	var outputs json.RawMessage
+	if s.client.IsConnected() {
+		ctx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
+		defer cancel()
+		if out, err := s.client.Call(ctx, "wall.outputs", map[string]any{}); err == nil {
+			outputs = out
+		}
+	}
+
+	status := map[string]any{
+		"available": s.supervisor.IsAvailable(),
+		"running":   s.supervisor.IsRunning() || s.client.IsConnected(),
+		"connected": s.client.IsConnected(),
+		"outputs":   outputs,
+	}
+
+	return s.srv.Reply(client, "skwd_status", status)
+}
