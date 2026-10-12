@@ -208,7 +208,8 @@ WlSessionLockSurface {
             y: root.parallaxActive ? (-(height - parent.height) * root.parallaxFractionY) : 0
             source: (!loadFailed && MatusWallpaperService.stillImageUrl !== "") ? MatusWallpaperService.stillImageUrl : defaultWallpaper
             fillMode: Image.PreserveAspectCrop
-            asynchronous: true
+            // dont use asynchronous loading here, because it can cause a black flash when the wallpaper stillImage is loading
+            asynchronous: false
             cache: true
             sourceSize: Qt.size(Math.round(width * Screen.devicePixelRatio), Math.round(height * Screen.devicePixelRatio))
             onStatusChanged: {
