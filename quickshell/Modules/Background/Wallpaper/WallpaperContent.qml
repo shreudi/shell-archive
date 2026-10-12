@@ -7,18 +7,14 @@ import Quickshell.Wayland
 import qs.Core
 import qs.Services
 
-// Per-screen wallpaper renderer on the bottommost Wayland layer.
-// Each wallpaper change layers a fresh layer on top that fades in once ready
-// (caelestia-style create-on-top), hosted on an oversized plane that pans with
-// workspaces/panels for parallax. Statics render as Image; applied animated
-// wallpapers (video/GIF) render live via AnimatedWallpaperLayer, while
-// animated previews use the daemon's extracted static frame instead.
-// Recolor is triggered separately by MatusWallpaperService.applyWallpaper.
+// Per-screen wallpaper renderer on the bottommost Wayland layer. Each change
+// layers a fresh layer on top (caelestia-style create-on-top) on an oversized
+// plane that pans with workspaces/panels for parallax. Recolor is triggered
+// separately by MatusWallpaperService.applyWallpaper.
 Variants {
     id: root
 
-    // Forces the wallpaper service singleton to instantiate at boot so its startup
-    // matugen + current-wallpaper symlink hooks fire (singleton loads on first reference).
+    // Anchors MatusWallpaperService at boot so startup matugen + symlink hooks fire.
     property string wpServiceAnchor: MatusWallpaperService.currentPath
 
     model: Quickshell.screens
@@ -34,10 +30,8 @@ Variants {
 
         // --- Local State ---
 
-        // Empty until config loads so the bundled default isn't shown when a saved
-        // path exists (avoids default→saved wallpaper flash at boot).
-        // Live carousel preview (MatusWallpaperService.previewPath) overrides the
-        // applied wallpaper; clearing it crossfades back with no matugen run.
+        // Empty until config loads (avoids default→saved flash); the carousel
+        // preview overrides the applied wallpaper (crossfade back, no matugen run).
         property string currentPath: {
             if (!MatusConfig.configLoaded)
                 return "";
@@ -48,17 +42,14 @@ Variants {
         }
         readonly property url defaultWallpaper: Qt.resolvedUrl("../../../assets/wallpaper/matushell.png")
         readonly property var transitionModes: ["fade", "zoomIn", "zoomOut"]
-        // Newest wallpaper layer. Older layers self-destruct once a newer one is
-        // Ready — a fresh Image per change means its Ready can never be mistaken
-        // for a previous source's (the race the old dual-layer swap had).
+        // Newest layer; older layers self-destruct once it is Ready.
         property var currentLayer: null
         property var appliedLayer: null
         readonly property bool previewActive: MatusWallpaperService.previewPath.length > 0
 
         // --- Parallax State ---
 
-        // workspace parallax: oversized container panned across the
-        // overscan slack, each workspace maps to a fixed offset along the image.
+        // Workspace parallax: each workspace maps to a fixed offset along the oversized plane.
         readonly property bool parallaxActive: MatusConfig.wallpaper.parallaxEnabled && MatusConfig.wallpaper.parallaxZoom > 1.0
         readonly property real parallaxZoom: parallaxActive ? MatusConfig.wallpaper.parallaxZoom : 1.0
         readonly property int parallaxChunkSize: 10
@@ -68,16 +59,11 @@ Variants {
         readonly property int parallaxWsId: Math.max(1, Hyprland.monitorFor(modelData)?.activeWorkspace?.id ?? 1)
         readonly property real parallaxWorkspaceFraction: ((parallaxWsId - 1) % parallaxChunkSize) / (parallaxChunkSize - 1)
 
-        // MatusOverlays is global, but popouts and the launcher exist only on the
-        // bar screen — other screens' wallpapers must ignore the nudge entirely.
+        // Popouts/launcher nudge only exist on the bar screen.
         readonly property bool parallaxIsBarScreen: MatusOverlays.barContent?.screen === modelData
 
-        // Panel parallax (parallaxPanel config): 1D axis separation —
-        // - Side popouts pan horizontally (X) proportional to their on-screen slot.
-        // - Middle panels (DynamicIsland, Dashboard) pan vertically (Y) from the bar edge.
-        // - Launcher drawer pans vertically (Y) from the bottom edge.
-        // isOpen (not the registry slot, which survives until finishSlide()) means
-        // the settle runs while the panel slides away.
+        // Panel parallax: side popouts pan X, middle panels and the launcher pan Y.
+        // isOpen (not the registry slot) so the settle runs while the panel slides away.
         readonly property bool parallaxPanelEngaged: MatusConfig.wallpaper.parallaxPanel && parallaxIsBarScreen && MatusOverlays.activeOverlay !== null && MatusOverlays.activeOverlay.isOpen === true
         readonly property var parallaxPanelOverlay: parallaxPanelEngaged ? MatusOverlays.activeOverlay : null
         readonly property bool parallaxPanelIsMiddle: parallaxPanelOverlay ? (parallaxPanelOverlay.fixedMiddlePan === true) : false
@@ -97,20 +83,15 @@ Variants {
             return (barEdge === 1 ? -parallaxOpenNudge : parallaxOpenNudge) + launcher;
         }
 
-        // Launcher zoom (optional) when the launcher drawer is opened.
-        // Applied as a Scale transform, not width/height — animating size would
-        // re-derive x/y every frame and make the pan Behaviors chase the zoom.
+        // Launcher zoom as Scale transform — animating size would make the pan Behaviors chase it.
         readonly property real parallaxLauncherZoom: (parallaxActive && MatusConfig.wallpaper.launcherZoom && parallaxLauncherActive) ? MatusConfig.wallpaper.launcherZoomAmount : 1.0
 
-        // Latched pan fractions: seeded by a binding, then written ONLY by the
-        // recompute handlers below so the settle decision always precedes the pan.
+        // Latched pan fractions, written only by the recompute handlers below.
         property real parallaxFractionX: clamp01(parallaxWorkspaceFraction + parallaxNudgeX)
         property real parallaxFractionY: clamp01(0.5 + parallaxNudgeY)
 
-        // Nudge-magnitude decrease means release (slow settle); increase/equal or
-        // workspace switch keeps the regular pan. Per-axis flags are mandatory —
-        // X and Y can change in the same turn (side popout swapped for a middle
-        // one) and a shared flag would mis-time the other axis.
+        // Nudge decrease = release (slow settle). Per-axis flags: X and Y can
+        // change in the same turn; a shared flag would mis-time the other axis.
         property bool parallaxSettlingX: false
         property bool parallaxSettlingY: false
         property real parallaxPrevNudgeX: 0
@@ -140,8 +121,7 @@ Variants {
             return mode === "zoomIn" ? 0.9 : mode === "zoomOut" ? 1.1 : 1.0;
         }
 
-        // Layer the current wallpaper on a fresh layer; it fades in on top once
-        // ready, and superseded layers self-destruct.
+        // Layer the current wallpaper on a fresh layer, fading in on top once ready.
         function showCurrent() {
             if (currentPath === "" || currentPath === undefined)
                 return;
@@ -150,12 +130,9 @@ Variants {
             // to real wallpaper changes.
             const previewing = bgRoot.previewActive;
             const animated = MatusWallpaperService.isAnimated(currentPath);
-            // Live target: applied animated wallpapers play, statics and animated
-            // PREVIEWS render still images. Static mode degrades animated
-            // sources to their extracted frame (zero decode cost). On apply of
-            // the previewed wallpaper the path is unchanged, so the isLive
-            // mismatch is what forces the static-preview layer to upgrade to
-            // the live player here.
+            // Animated wallpapers play live; statics and animated PREVIEWS render
+            // stills (zero decode cost). On apply the path is unchanged — the
+            // isLive mismatch is what upgrades the still preview to the live player.
             const liveTarget = animated && !previewing && MatusWallpaperService.liveAllowed();
 
             // 1. Previewing from carousel/picker:
@@ -209,8 +186,7 @@ Variants {
                 return;
             }
 
-            // Confirmed wallpaper change (or initial boot):
-            // Destroy any previous applied layer that was held underneath during preview
+            // Confirmed change (or boot): destroy any applied layer held underneath during preview
             if (appliedLayer !== null && appliedLayer !== currentLayer) {
                 appliedLayer.destroy();
                 appliedLayer = null;
@@ -236,9 +212,7 @@ Variants {
         function createLiveLayer() {
             if (MatusWallpaperService.previewPath.length > 0)
                 return;
-            // Upgrading a still layer that already displays this wallpaper's
-            // extracted frame (preview apply / preview stop): the poster is
-            // pixel-identical to what's beneath, so skip the entrance.
+            // Upgrading a still layer showing this wallpaper's extracted frame: skip the entrance.
             const posterUrl = MatusWallpaperService.previewUrlFor(currentPath);
             const upgradingStill = currentLayer !== null && MatusWallpaperService.cleanPath(currentLayer.source) === MatusWallpaperService.cleanPath(posterUrl);
             currentLayer = animatedLayerComp.createObject(staticWallpaperContainer, {
@@ -251,8 +225,7 @@ Variants {
                 appliedLayer = currentLayer;
         }
 
-        // Still layers swap immediately; animated previews fade (mode forced by
-        // the caller — zoom on every carousel step is nauseating).
+        // Still layers swap immediately; animated previews always fade — zoom per scroll step is nauseating.
         function createStillLayer(previewing) {
             const animated = MatusWallpaperService.isAnimated(currentPath);
             const sourceUrl = animated ? MatusWallpaperService.previewUrlFor(currentPath) : currentPath;
@@ -269,8 +242,7 @@ Variants {
                 appliedLayer = currentLayer;
         }
 
-        // Recompute-and-latch handlers: classify first (nudge release -> slow
-        // settle, anything else -> regular pan), then move the latched fraction.
+        // Recompute-and-latch: classify settle vs regular pan, then move the fraction.
         onParallaxNudgeXChanged: {
             parallaxSettlingX = Math.abs(parallaxNudgeX) < Math.abs(parallaxPrevNudgeX);
             parallaxPrevNudgeX = parallaxNudgeX;
@@ -301,17 +273,14 @@ Variants {
         }
         Component.onCompleted: {
             showCurrent();
-            // Seed the release classifiers: a window spawned mid-popout (hotplug)
-            // must not misclassify its first close as a non-settle.
+            // Seed release classifiers: a window spawned mid-popout (hotplug) must not misclassify its first close.
             parallaxPrevNudgeX = parallaxNudgeX;
             parallaxPrevNudgeY = parallaxNudgeY;
         }
 
         onCurrentPathChanged: showCurrent()
 
-        // Apply of the previewed wallpaper keeps currentPath unchanged — the
-        // previewPath flip is what re-runs showCurrent to upgrade the static
-        // preview layer to the live player.
+        // previewPath flip re-runs showCurrent, upgrading the static preview to live.
         Connections {
             function onPreviewPathChanged() {
                 showCurrent();
@@ -328,7 +297,7 @@ Variants {
             target: MatusConfig.wallpaper
         }
 
-        // Delay swap from still to live for more seemless transition
+        // Delays the still → live swap so surface transitions on top settle first
         Timer {
             id: liveSwapTimer
 
@@ -345,10 +314,8 @@ Variants {
             z: -1
         }
 
-        // Wallpaper layers on an oversized, pannable plane: x/y pans across the
-        // overscan slack while entrance fades compose on the images inside. Curves must
-        // be non-overshoot (overshoot reveals wallpaper edges), and Behaviors only
-        // run while parallax is active so toggling the feature snaps, not animates.
+        // Oversized pannable plane; non-overshoot curves (overshoot reveals edges),
+        // Behaviors gated on parallax so toggling snaps instead of animating.
         Item {
             id: staticWallpaperContainer
 
@@ -409,13 +376,11 @@ Variants {
                 }
             }
 
-            // Created wallpaper layers stack here in creation order — the
-            // newest paints on top while its entrance runs.
+            // Wallpaper layers stack here — newest paints on top while its entrance runs.
         }
 
-        // Component wrapper so showCurrent() can instantiate the layer
-        // dynamically. Lives inside bgRoot — a direct Variants child would be
-        // re-templated per screen (with modelData injected) instead of hosted.
+        // createObject() wrapper — lives inside bgRoot so the Variants delegate
+        // doesn't re-template it per screen (with modelData injected).
         Component {
             id: wallpaperLayerComp
 
@@ -429,13 +394,8 @@ Variants {
         }
     }
 
-    // One fresh layer per wallpaper change: fades in on top once ready, with an
-    // optional zoom entrance; superseded layers self-destruct shortly after the
-    // newest one is ready (studied from caelestia's Wallpaper.qml — a fresh layer
-    // per change means its ready can never be mistaken for an older source,
-    // unlike swapping sources on shared layers). Statics decode from the file;
-    // animated previews decode the daemon's extracted frame with a
-    // frame → thumb → default fallback chain.
+    // One fresh layer per change (caelestia-style create-on-top): a new layer's
+    // Ready can never be mistaken for an older source's, unlike source swapping.
     component WallpaperLayer: Image {
         id: wpLayer
 
@@ -447,22 +407,18 @@ Variants {
         // Zoom entrance start: 0.9 zoomIn / 1.1 zoomOut / 1.0 plain fade.
         required property real startScale
 
-        // Unifies readiness with AnimatedWallpaperLayer for the host teardown timer.
+        // Matches AnimatedWallpaperLayer for the host teardown timer.
         readonly property bool layerReady: status === Image.Ready
 
-        // false for static
         readonly property bool isLive: false
-        readonly property bool isCoveredByPreview: Boolean(host && host.appliedLayer === wpLayer && host.previewActive)
 
         function fadeOutAndDestroy() {
-            enterAnim.stop();
-            exitAnim.restart();
+            lifecycle.fadeOutAndDestroy();
         }
 
         anchors.fill: parent
         fillMode: Image.PreserveAspectCrop
-        // Async decode is mandatory — layers swap on every carousel step, and a
-        // synchronous full-res decode stalls the whole QML thread.
+        // Async decode: layers swap on every carousel step; sync stalls the thread
         asynchronous: true
         // cache: true to share with lockscreen
         cache: true
@@ -473,61 +429,19 @@ Variants {
         }
         onStatusChanged: {
             if (status === Image.Ready)
-                enterAnim.restart();
+                lifecycle.enter();
             else if (status === Image.Error && source !== fallbackSource)
                 source = fallbackSource;
             else if (status === Image.Error && source !== baseFallback)
                 source = baseFallback;
         }
 
-        // Hardcoded entrance timings (500ms opacity OutCubic, 700ms zoom OutExpo)
-        // — unique to the wallpaper crossfade, intentionally not tokenized.
-        ParallelAnimation {
-            id: enterAnim
-
-            NumberAnimation {
-                target: wpLayer
-                property: "opacity"
-                from: 0
-                to: 1
-                duration: 500
-                easing.type: Easing.OutCubic
-            }
-
-            NumberAnimation {
-                target: wpLayer
-                property: "scale"
-                from: wpLayer.startScale
-                to: 1.0
-                duration: 700
-                easing.type: Easing.OutExpo
-            }
-        }
-
-        NumberAnimation {
-            id: exitAnim
+        // Entrance/exit crossfade + superseded-layer retirement, shared with AnimatedWallpaperLayer
+        WallpaperLayerLifecycle {
+            id: lifecycle
 
             target: wpLayer
-            property: "opacity"
-            to: 0
-            duration: 350
-            easing.type: Easing.OutCubic
-            onFinished: wpLayer.destroy()
-        }
-
-        // Superseded layer: linger only until the newest layer is ready, then
-        // clear out after its entrance has visibly completed.
-        Timer {
-            running: !wpLayer.isCoveredByPreview && host.currentLayer !== null && host.currentLayer !== wpLayer && host.currentLayer.layerReady === true
-            interval: 750
-            onTriggered: wpLayer.destroy()
-        }
-
-        // Safety fallback: ensure superseded layers are destroyed even if the new layer stalls
-        Timer {
-            running: !wpLayer.isCoveredByPreview && host.currentLayer !== null && host.currentLayer !== wpLayer
-            interval: 6000
-            onTriggered: wpLayer.destroy()
+            host: wpLayer.host
         }
     }
 }
