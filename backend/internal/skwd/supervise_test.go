@@ -32,6 +32,7 @@ func TestEnsureSkwdConfig(t *testing.T) {
 			"general": {"notifyOnWallpaperChange": true, "locale": "en"},
 			"features": {"matugen": true},
 			"restoreOnStartup": true,
+			"playback": {"fullscreen": false, "customPlayback": "keep"},
 			"userSection": {"keep": "me"}
 		}`)
 
@@ -66,6 +67,16 @@ func TestEnsureSkwdConfig(t *testing.T) {
 		}
 		if root["restoreOnStartup"] != false {
 			t.Errorf("restoreOnStartup = %v; want false", root["restoreOnStartup"])
+		}
+		playback := root["playback"].(map[string]any)
+		if playback["fullscreen"] != true {
+			t.Errorf("playback.fullscreen = %v; want true", playback["fullscreen"])
+		}
+		if playback["fullscreenScope"] != "display" {
+			t.Errorf("playback.fullscreenScope = %v; want display", playback["fullscreenScope"])
+		}
+		if playback["customPlayback"] != "keep" {
+			t.Errorf("user key playback.customPlayback lost: %v", playback["customPlayback"])
 		}
 		if root["userSection"].(map[string]any)["keep"] != "me" {
 			t.Errorf("userSection was wiped: %v", root["userSection"])
@@ -102,7 +113,7 @@ func TestEnsureSkwdConfig(t *testing.T) {
 		if err := json.Unmarshal(data, &root); err != nil {
 			t.Fatalf("config is not valid JSON: %v", err)
 		}
-		if root["restoreOnStartup"] != false || root["paper"] == nil || root["general"] == nil || root["features"] == nil {
+		if root["restoreOnStartup"] != false || root["paper"] == nil || root["general"] == nil || root["features"] == nil || root["playback"] == nil {
 			t.Errorf("fresh config missing integration keys: %s", string(data))
 		}
 	})

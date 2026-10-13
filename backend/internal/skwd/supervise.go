@@ -120,9 +120,24 @@ func EnsureSkwdConfig() {
 		modified = true
 	}
 
-	// 4. restoreOnStartup = false (matushell config is the authority)
+	// 4. restoreOnStartup = false (matushell manage it instead)
 	if restore, ok := root["restoreOnStartup"].(bool); !ok || restore {
 		root["restoreOnStartup"] = false
+		modified = true
+	}
+
+	// 5. playback.fullscreen = true
+	playback, ok := root["playback"].(map[string]any)
+	if !ok || playback == nil {
+		playback = make(map[string]any)
+		root["playback"] = playback
+	}
+	if fs, ok := playback["fullscreen"].(bool); !ok || !fs {
+		playback["fullscreen"] = true
+		modified = true
+	}
+	if scope, ok := playback["fullscreenScope"].(string); !ok || scope != "display" {
+		playback["fullscreenScope"] = "display"
 		modified = true
 	}
 
