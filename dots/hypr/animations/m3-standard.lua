@@ -19,14 +19,19 @@ hl.animation({ leaf = "windowsOut", enabled = true, speed = 2, bezier = "standar
 hl.animation({ leaf = "windowsMove", enabled = true, speed = 5, bezier = "standardDefaultSpatial" })
 
 -- Workspace animations
-hl.animation({ leaf = "workspaces", enabled = true, speed = 8, bezier = "standardSlowSpatial", style = "slide" })
+hl.animation({
+    leaf = "workspaces",
+    enabled = true,
+    speed = 8,
+    bezier = "standardSlowSpatial",
+    style = vars.workspaceStyle,
+})
 hl.animation({
     leaf = "specialWorkspace",
     enabled = true,
     speed = 4,
     bezier = "emphasizedDecel",
-    style =
-    "slidefadevert 15%"
+    style = "slidefadevert 15%",
 })
 
 -- Fade & border animations

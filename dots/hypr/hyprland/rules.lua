@@ -22,17 +22,16 @@ local function create_tag(tag, rules)
 end
 
 -- All tags
-local opaque_tag            = "opaque"
-local float_tag             = "float"
-local float_50_60_tag       = "float_50_60"
-local float_60_70_tag       = "float_60_70"
-local float_70_80_tag       = "float_70_80"
-local xwl_popup_tag         = "xwl_popup"
-local system_monitor_tag    = "system_monitor"
-local music_player_tag      = "music_player"
+local opaque_tag = "opaque"
+local float_tag = "float"
+local float_50_60_tag = "float_50_60"
+local float_60_70_tag = "float_60_70"
+local float_70_80_tag = "float_70_80"
+local xwl_popup_tag = "xwl_popup"
+local system_monitor_tag = "system_monitor"
+local music_player_tag = "music_player"
 local communication_app_tag = "communication_app"
-local todo_app_tag          = "todo_app"
-
+local todo_app_tag = "todo_app"
 
 ----------------------
 ---- Window rules ----
@@ -51,13 +50,12 @@ hl.window_rule({ match = { float = true, xwayland = false }, center = true })
 
 -- Picture in picture
 hl.window_rule({
-    match             = { title = "Picture(-| )in(-| )[Pp]icture" },
-    move              = "100%-w-2% 100%-w-3%",
+    match = { title = "Picture(-| )in(-| )[Pp]icture" },
+    move = "100%-w-2% 100%-w-3%",
     keep_aspect_ratio = true,
-    float             = true,
-    pin               = true,
+    float = true,
+    pin = true,
 })
-
 
 ----------------------
 ---- Tagged rules ----
@@ -65,10 +63,10 @@ hl.window_rule({
 
 -- Opaque apps
 tagged_rule(opaque_tag, {
-    "equibop",                       -- Discord client
     "org.quickshell",                -- Quickshell
     "imv|swappy",                    -- Image viewers
     "krita|gimp|inkscape|darktable", -- Image editors
+    "mpv|org.gnome.Showtime",        -- Video viewers
     "resolve|kdenlive|shotcut",      -- Video editors
     "blender|godot",                 -- 3D editors
 }, "class")
@@ -87,7 +85,7 @@ tagged_rule(float_tag, {
 tagged_rule(float_tag, {
     "File (Operation|Upload)( Progress)?", -- File manager operation progress
     ".* Properties",                       -- File properties
-    "^Rename( \".*\")?$",                  -- File rename dialogs
+    '^Rename( ".*")?$',                    -- File rename dialogs
     "Export Image as PNG",                 -- GIMP export
     "GIMP Crash Debug",                    -- GIMP crash dialog
 }, "title")
@@ -140,7 +138,6 @@ tagged_rule(todo_app_tag, {
     "Obsidian", -- Obsidian wayland
 }, "initial_title")
 
-
 -----------------------
 ---- Per app rules ----
 -----------------------
@@ -170,7 +167,6 @@ hl.window_rule({ match = { class = "^(steam)$", title = "^(Friends List)$" }, fl
 hl.window_rule({ match = { class = "^(steam)$", title = "^(notificationtoasts)" }, no_initial_focus = true })
 hl.window_rule({ match = { class = "^(steam)$", title = "^(notificationtoasts)" }, pin = true })
 
-
 -------------------------
 ---- Tag definitions ----
 -------------------------
@@ -182,17 +178,16 @@ create_tag(float_50_60_tag, { float = true, size = "(monitor_w*0.5) (monitor_h*0
 create_tag(float_60_70_tag, { float = true, size = "(monitor_w*0.6) (monitor_h*0.7)", center = true })
 create_tag(float_70_80_tag, { float = true, size = "(monitor_w*0.7) (monitor_h*0.8)", center = true })
 create_tag(xwl_popup_tag, {
-    no_dim    = true,
+    no_dim = true,
     no_shadow = true,
-    no_blur   = true,
-    opaque    = true,
-    rounding  = math.min(10, vars.windowRounding), -- Popups are usually small, so we want to limit the rounding
+    no_blur = true,
+    opaque = true,
+    rounding = math.min(10, vars.windowRounding), -- Popups are usually small, so we want to limit the rounding
 })
 create_tag(system_monitor_tag, { workspace = "special:sysmon" })
 create_tag(music_player_tag, { workspace = "special:music" })
 create_tag(communication_app_tag, { workspace = "special:communication" })
 create_tag(todo_app_tag, { workspace = "special:todo" })
-
 
 -------------------------
 ---- Workspace rules ----
