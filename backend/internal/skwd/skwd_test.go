@@ -176,7 +176,16 @@ func TestClientEventDispatch(t *testing.T) {
 }
 
 func TestServiceHandlers(t *testing.T) {
+	// Isolate from the live session before New(): the constructor resolves the
+	// real walld socket, EnsureSkwdConfig writes the real user config, and the
+	// skwd_stop handler pkills renderer processes. A stripped PATH also hides
+	// the skwd-walld binary so nothing spawns.
 	tmpDir := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", tmpDir)
+	t.Setenv("XDG_RUNTIME_DIR", tmpDir)
+	t.Setenv("HOME", tmpDir)
+	t.Setenv("PATH", tmpDir)
+
 	daemonSockPath := filepath.Join(tmpDir, "matus_daemon_test.sock")
 	srv := server.New(daemonSockPath)
 	if err := srv.Start(); err != nil {

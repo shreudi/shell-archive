@@ -22,9 +22,8 @@ var videoExtensions = map[string]bool{
 
 type minimalConfig struct {
 	Wallpaper struct {
-		Path         string `json:"path"`
-		AnimatedMode string `json:"animatedMode"`
-		Enabled      *bool  `json:"enabled"`
+		Path    string `json:"path"`
+		Enabled *bool  `json:"enabled"`
 	} `json:"wallpaper"`
 }
 
@@ -87,10 +86,11 @@ func (s *Service) Reconcile() {
 	}
 
 	wpPath := cleanPath(cfg.Wallpaper.Path)
-	animatedMode := strings.ToLower(cfg.Wallpaper.AnimatedMode)
 
-	// If wallpaper is a video and animated mode is not static
-	if wpPath != "" && isVideoPath(wpPath) && animatedMode != "static" {
+	// Video wallpaper: delegate to walld. animatedMode is deprecated (settings
+	// row removed) — honoring a stale persisted "static" would strand video
+	// wallpapers on still frames with no UI to re-enable playback.
+	if wpPath != "" && isVideoPath(wpPath) {
 		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 		defer cancel()
 
@@ -107,13 +107,7 @@ func (s *Service) Reconcile() {
 			logger.Warnf("SKWD", "Reconcile apply failed: %v", err)
 			return
 		}
-
-		unpauseCtx, unpauseCancel := context.WithTimeout(context.Background(), 1*time.Second)
-		defer unpauseCancel()
-		_, _ = s.client.Call(unpauseCtx, "wall.set_paused", map[string]any{
-			"paused": false,
-			"output": "*",
-		})
+		// No unpause: pause state belongs to the shell's gating (lock/screen-off/eco).
 	} else {
 		// Static wallpaper or static animatedMode: stop renderer and pause walld
 		StopRenderer()

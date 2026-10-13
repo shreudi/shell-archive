@@ -1,6 +1,7 @@
 package skwd
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"os"
@@ -28,6 +29,7 @@ type Supervisor struct {
 	mu        sync.Mutex
 	lastSpawn time.Time
 	running   atomic.Bool
+	connected func() bool
 	quit      chan struct{}
 	closeOnce sync.Once
 }
@@ -77,8 +79,14 @@ func EnsureSkwdConfig() {
 
 	var root map[string]any
 	data, err := os.ReadFile(cfgPath)
-	if err == nil {
-		_ = json.Unmarshal(data, &root)
+	if err == nil && len(bytes.TrimSpace(data)) > 0 {
+		if err := json.Unmarshal(data, &root); err != nil {
+			// Never clobber a config we cannot parse: merging into a fresh map
+			// would wipe every user key we don't manage. Bail and let walld's
+			// own defaults ride.
+			logger.Warnf("SKWD", "skwd-wall-v2 config is not valid JSON; skipping integration setup: %v", err)
+			return
+		}
 	}
 	if root == nil {
 		root = make(map[string]any)
@@ -127,12 +135,22 @@ func EnsureSkwdConfig() {
 
 	if modified {
 		out, err := json.MarshalIndent(root, "", "  ")
-		if err == nil {
-			_ = os.WriteFile(cfgPath, out, 0600)
-			logger.Infof("SKWD", "Configured skwd-wall-v2 settings in %s", cfgPath)
-		} else {
-			logger.Warnf("SKWD", "Failed to write skwd-wall-v2 config: %v", err)
+		if err != nil {
+			logger.Warnf("SKWD", "Failed to encode skwd-wall-v2 config: %v", err)
+			return
 		}
+		// Atomic temp+rename so walld (or a crash) never observes a half-written file.
+		tmp := cfgPath + ".tmp"
+		if err := os.WriteFile(tmp, out, 0600); err != nil {
+			logger.Warnf("SKWD", "Failed to write skwd-wall-v2 config: %v", err)
+			return
+		}
+		if err := os.Rename(tmp, cfgPath); err != nil {
+			logger.Warnf("SKWD", "Failed to finalize skwd-wall-v2 config: %v", err)
+			_ = os.Remove(tmp)
+			return
+		}
+		logger.Infof("SKWD", "Configured skwd-wall-v2 settings in %s", cfgPath)
 	}
 }
 
@@ -192,6 +210,23 @@ func (s *Supervisor) EnsureRunning(alreadyConnected bool) error {
 		} else {
 			logger.Infof("SKWD", "skwd-walld exited cleanly")
 		}
+
+		// Auto-respawn after the cooldown so a mid-session crash cannot leave
+		// the animated wallpaper dead until the next manual apply
+		select {
+		case <-s.quit:
+			return
+		case <-time.After(minRespawnCooldown):
+		}
+		select {
+		case <-s.quit:
+			return
+		default:
+		}
+		if s.connected != nil && s.connected() {
+			return // another walld instance is already serving the socket
+		}
+		_ = s.EnsureRunning(false)
 	}(cmd)
 
 	return nil

@@ -117,6 +117,14 @@ Item {
     // Fired when skwd-walld confirms a video wallpaper has been applied.
     signal walldApplied(string path, string output)
 
+    // Fired when the daemon fails a video apply (walld missing/dead) — live
+    // layers keep the poster up as the still-frame degrade (plan fallback contract).
+    signal walldApplyFailed(string path, string error)
+
+    // Fired when walld playback is deliberately stopped (preview handoff) —
+    // live layers drop readiness so the poster re-bridges the next apply.
+    signal walldStopped
+
     // --- Public Functions ---
 
     // Dedupes by normalized path.
@@ -224,8 +232,8 @@ Item {
         return animatedExtensions.indexOf(s.substring(dot + 1).toLowerCase()) !== -1;
     }
 
-    // Proxy-eligible video: animated, but not GIF (GIFs play through
-    // AnimatedImage, which the proxy transcode does not cover).
+    // Video: animated but not GIF — GIFs play in-shell via AnimatedImage;
+    // videos delegate to skwd-walld.
     function isVideo(path) {
         if (!isAnimated(path))
             return false;
@@ -263,27 +271,23 @@ Item {
         if (!walldConnected && !walldAvailable)
             return;
         MatusDaemonService.send("skwd_stop", {});
+        root.walldStopped();
     }
 
-    // Playback policy per animatedMode: eco pause and whether live playback exists.
+    // Playback policy: eco pause and whether live playback exists. animatedMode
+    // is deprecated (settings row removed) — only a persisted "performance" eco
+    // semantic is honored; a stale "static" must not strand video wallpapers on
+    // still frames with no UI to re-enable playback.
     function animatedCaps() {
-        switch (MatusConfig.wallpaper.animatedMode) {
-        case "performance":
+        if (MatusConfig.wallpaper.animatedMode === "performance")
             return {
                 "eco": true,
                 "live": true
             };
-        case "static":
-            return {
-                "eco": false,
-                "live": false
-            };
-        default:
-            return {
-                "eco": false,
-                "live": true
-            };
-        }
+        return {
+            "eco": false,
+            "live": true
+        };
     }
 
     function liveAllowed() {
@@ -426,12 +430,22 @@ Item {
                 if (data.ok) {
                     root.walldAppliedPath = cleanPath(root.currentPath);
                     root.walldApplied(cleanPath(root.currentPath), "*");
+                    // Walld may auto-play a freshly applied wall: re-assert the
+                    // gating state so a restart race can never leave video
+                    // decoding unpaused behind the lock/screen-off/eco.
+                    if (root.walldPlaybackPaused)
+                        root.syncWalldPause();
+                } else {
+                    MatusLogger.warn("Wp", "Walld apply failed: " + (data.error || "unknown error"));
+                    root.walldApplyFailed(cleanPath(root.currentPath), data.error || "unknown error");
                 }
             } else if (type === "skwd_wall_applied" && data) {
                 var appliedP = data.path || root.currentPath;
                 if (appliedP) {
                     root.walldAppliedPath = cleanPath(appliedP);
                     root.walldApplied(cleanPath(appliedP), data.output || "*");
+                    if (root.walldPlaybackPaused)
+                        root.syncWalldPause();
                 }
             } else if (type === "skwd_wall_apply_result" && data) {
                 if (data.ok) {

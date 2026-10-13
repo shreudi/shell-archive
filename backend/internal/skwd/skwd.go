@@ -34,6 +34,7 @@ func New(srv *server.Server) *Service {
 		s.handleWalldEvent,
 		s.handleWalldStateChange,
 	)
+	s.supervisor.connected = s.client.IsConnected
 
 	s.registerHandlers()
 	s.client.Start()
@@ -41,7 +42,17 @@ func New(srv *server.Server) *Service {
 	// Initial check to spawn walld if available
 	if s.supervisor.IsAvailable() {
 		go func() {
-			time.Sleep(500 * time.Millisecond)
+			select {
+			case <-s.quit:
+				return
+			case <-time.After(500 * time.Millisecond):
+			}
+			// Close may have raced the sleep; never spawn after shutdown.
+			select {
+			case <-s.quit:
+				return
+			default:
+			}
 			_ = s.supervisor.EnsureRunning(s.client.IsConnected())
 		}()
 	}
@@ -205,13 +216,9 @@ func (s *Service) handleApply(client net.Conn, raw []byte) error {
 		return nil
 	}
 
-	// Always ensure playback is unpaused when applying a new wallpaper
-	unpauseCtx, unpauseCancel := context.WithTimeout(context.Background(), 1*time.Second)
-	defer unpauseCancel()
-	_, _ = s.client.Call(unpauseCtx, "wall.set_paused", map[string]any{
-		"paused": false,
-		"output": output,
-	})
+	// Playback state is owned by the shell: QML sends wall.set_paused for
+	// lock/screen-off/eco transitions (plan §2 gating split). Unpausing here
+	// would defeat that gating on every re-apply/reconcile.
 
 	_ = s.srv.Reply(client, "skwd_apply_reply", map[string]any{
 		"ok":     true,

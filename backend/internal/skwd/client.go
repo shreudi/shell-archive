@@ -296,17 +296,23 @@ func (c *Client) handleLine(raw []byte) {
 
 	// Route 1: Outbound request response
 	if in.ID != 0 {
+		// Send under the map lock: failInFlight closes channels only while
+		// holding it, so a concurrent Close can never close our target between
+		// lookup and send. Buffered(1) + duplicate drop keeps the send
+		// non-blocking even for a misbehaving walld.
 		c.inFlightMu.Lock()
 		ch, ok := c.inFlight[in.ID]
-		c.inFlightMu.Unlock()
-
 		if ok && ch != nil {
-			ch <- &Response{
+			select {
+			case ch <- &Response{
 				ID:     in.ID,
 				Result: in.Result,
 				Error:  in.Error,
+			}:
+			default:
 			}
 		}
+		c.inFlightMu.Unlock()
 		return
 	}
 

@@ -37,7 +37,9 @@ Item {
         if (!root.isDelegated)
             return;
         MatusWallpaperService.applyToWalld(root.source);
-        if (MatusWallpaperService.walldAppliedPath === MatusWallpaperService.cleanPath(root.source))
+        // Only trust a matching walldAppliedPath while walld is actually
+        // connected — a stale path from a dead walld must not hide our surface.
+        if (MatusWallpaperService.walldConnected && MatusWallpaperService.walldAppliedPath === MatusWallpaperService.cleanPath(root.source))
             root.layerReady = true;
     }
 
@@ -83,24 +85,53 @@ Item {
         }
     }
 
-    // Walld apply listener: gates poster fade-out when walld confirms readiness
+    // Walld listener: lifts the poster when walld confirms readiness, and
+    // re-bridges it on failures, deliberate stops, or walld going away —
+    // the surface must never unmap over a dead walld (black desktop).
     Connections {
         function onWalldApplied(path, output) {
-            if (root.isDelegated && (path === "" || MatusWallpaperService.cleanPath(path) === MatusWallpaperService.cleanPath(root.source)))
+            if (root.isDelegated && (path === "" || MatusWallpaperService.cleanPath(path) === MatusWallpaperService.cleanPath(root.source))) {
+                root.mediaFailed = false;
                 root.layerReady = true;
+            }
+        }
+
+        function onWalldApplyFailed(path, error) {
+            if (root.isDelegated && (path === "" || MatusWallpaperService.cleanPath(path) === MatusWallpaperService.cleanPath(root.source))) {
+                // Still-frame degrade: keep the surface mapped with the poster up.
+                root.mediaFailed = true;
+                root.layerReady = false;
+                root.startEntrance();
+            }
+        }
+
+        function onWalldStopped() {
+            if (root.isDelegated) {
+                root.layerReady = false;
+                root.mediaFailed = false;
+            }
+        }
+
+        function onWalldConnectedChanged() {
+            if (!MatusWallpaperService.walldConnected && root.isDelegated) {
+                root.layerReady = false;
+                root.mediaFailed = false;
+            }
         }
 
         target: MatusWallpaperService
     }
 
-    // Safety fallback: prevents staying stuck on poster if walld event is delayed
+    // Safety fallback: prevents staying stuck on poster if walld is slow to
+    // confirm. Gated on connectivity and no failure — a missing/crashed walld
+    // must keep the poster (still-frame degrade), never unmap the surface.
     Timer {
         id: fallbackReadyTimer
 
         interval: 1000
-        running: root.isDelegated && !root.layerReady
+        running: root.isDelegated && !root.layerReady && !root.mediaFailed && MatusWallpaperService.walldConnected
         onTriggered: {
-            if (root.isDelegated && !root.layerReady)
+            if (root.isDelegated && !root.layerReady && !root.mediaFailed && MatusWallpaperService.walldConnected)
                 root.layerReady = true;
         }
     }

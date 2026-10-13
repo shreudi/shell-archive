@@ -233,6 +233,7 @@ The Go side lives entirely under `backend/` — entry point `cmd/matus/main.go`,
 | `supervisor` | Runs and supervises the Quickshell child process (incl. mimalloc detection) |
 | `metrics`    | System metrics collectors (CPU, disk, GPU, memory, network)                 |
 | `matugen`    | Material You theme generation, wallpaper thumbnails, scheme hashing         |
+| `skwd`       | skwd-walld integration (animated wallpaper delegation, supervision, reconciliation) |
 | `cava`       | Cava audio visualiser data                                                  |
 | `clipboard`  | Clipboard history                                                           |
 | `display`    | Display/brightness control (ddcutil)                                        |
