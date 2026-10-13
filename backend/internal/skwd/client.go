@@ -31,7 +31,13 @@ type Client struct {
 	closeOnce     sync.Once
 }
 
-// ResolveSocketPath determines the wall.sock path according to the environment.
+// ResolveSocketPath mirrors upstream wall-proto's resolution exactly
+// (crates/wall-proto/src/socket.rs): walld CREATES its socket at
+// $XDG_RUNTIME_DIR/skwd-wall-v2/wall.sock and honors SKWD_WALL_V2_SOCK.
+// The "skwd-wall-v2" directory name is the suite's runtime namespace for the
+// whole daemon stack (socket, config, cache — upstream naming that collides
+// with the GUI client's name; not ours to change), so we must target the
+// same path and keep the same override var working for helm parity.
 func ResolveSocketPath() string {
 	if sock := os.Getenv("SKWD_WALL_V2_SOCK"); sock != "" {
 		return sock

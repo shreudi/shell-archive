@@ -223,7 +223,7 @@ Matushell/
 
 The Go side lives entirely under `backend/` — entry point `cmd/matus/main.go`, subsystems in `internal/`. The daemon owns everything that must outlive or offload from the QML thread, and QML talks to it only via `quickshell/Services/MatusDaemonService` (Unix socket, newline-delimited JSON).
 
-**CLI commands** (`matus <command>`): `run` (start daemon + supervise Quickshell; `-d` detach, `--no-qs` daemon-only), `kill`, `logs` (`-f` follow, `-o` previous session), `shell <target> <method>` (invoke QML IPC handlers directly from the CLI), `wallpaper`, `theme`, and toggles `dnd`/`gamemode`/`keepawake`/`cava` (`enable|disable|toggle|status`), `version`.
+**CLI commands** (`matus <command>`): `run` (start daemon + supervise Quickshell; `-d` detach, `--no-qs` daemon-only), `kill`, `logs` (`-f` follow, `-o` previous session), `shell <target> <method>` (invoke QML IPC handlers directly from the CLI), `wallpaper`, `theme`, `skwd` (`status|pause|resume|apply|stop|start` for the walld video daemon), and toggles `dnd`/`gamemode`/`keepawake`/`cava` (`enable|disable|toggle|status`), `version`.
 
 **Runtime**: socket at `$XDG_RUNTIME_DIR/matus.sock` (fallback `/tmp/matus.sock`); pid file, logs, and cache in `~/.cache/matushell/`. The server broadcasts metrics/events to all connected clients and dispatches inbound actions; per-connection write mutexes keep the JSON framing intact.
 

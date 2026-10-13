@@ -637,7 +637,7 @@ Queries or sets the system power profile over D-Bus `net.hadess.PowerProfiles`.
 
 ### 3.13 Animated Wallpaper Proxy & Supervision (`skwd`)
 
-Proxies video wallpaper application, playback state, and event broadcasts to the `skwd-walld` daemon over `$XDG_RUNTIME_DIR/skwd-wall-v2/wall.sock` (JSON-RPC; override with `SKWD_WALL_V2_SOCK`).
+Proxies video wallpaper application, playback state, and event broadcasts to the `skwd-walld` daemon over `$XDG_RUNTIME_DIR/skwd-wall-v2/wall.sock` (JSON-RPC; override with `SKWD_WALL_V2_SOCK`). The `skwd-wall-v2` directory name is upstream's runtime namespace for the whole daemon stack — walld's socket, config (`~/.config/skwd-wall-v2/`), and cache all live under it, and despite colliding with the suite's GUI client name it is walld's own path resolution (mirrored in `internal/skwd/client.go`), so it cannot be renamed from the matushell side.
 
 #### `skwd_apply` (alias: `skwd.apply`)
 Requests `skwd-walld` to render an animated/video wallpaper on one or all outputs.

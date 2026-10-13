@@ -254,6 +254,8 @@ Commands:
   pause                    Pause animated wallpaper playback on all outputs
   resume                   Resume animated wallpaper playback on all outputs
   apply <path> [-o OUT]    Apply video wallpaper to an output (default: all outputs)
+  stop                     Unload skwd-walld entirely (frees renderer VRAM; respawns suppressed)
+  start                    Respawn skwd-walld after a stop (reconciliation re-applies the video)
 `,
 }
 
@@ -1069,6 +1071,25 @@ func handleSkwd(args []string) {
 			os.Exit(1)
 		}
 		fmt.Printf("skwd apply: %s\n", strings.TrimSpace(string(resp)))
+
+	case "stop":
+		// Full unload (skwd_shutdown): walld and its renderers are killed and
+		// respawns suppressed — unlike the playback pause/resume verbs above,
+		// this frees the renderer's VRAM until 'matus skwd start'.
+		resp, err := sendDaemonAction("skwd_shutdown", nil)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
+		fmt.Printf("skwd-walld unloaded (VRAM reclaimed): %s\n", strings.TrimSpace(string(resp)))
+
+	case "start":
+		resp, err := sendDaemonAction("skwd_resume", nil)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
+		fmt.Printf("skwd-walld respawned: %s\n", strings.TrimSpace(string(resp)))
 
 	default:
 		fmt.Fprintf(os.Stderr, "Unknown skwd action: %s\nRun 'matus skwd --help' for usage.\n", action)
