@@ -193,6 +193,7 @@ Missing binary, dead socket, or failed apply never crashes the shell: live layer
 
 ### Contract Sources of Truth
 
+- Deep reference (package map, ownership matrix, WE roadmap): `.agents/docs/backend/skwd-integration.md`.
 - Wire level: `.agents/docs/backend/ipc-protocol.md` (skwd section) — verbs, aliases, replies, broadcast events.
 - Design rationale + recorded deviations: `.agents/docs/plans/skwd-walld-integration.md` (read the Implementation Notes block first).
 - Upstream source (opensrc): `~/.opensrc/repos/github.com/liixini/skwd-deck/main` (`crates/wall-proto` wire protocol, `crates/skwd-walld` daemon, `crates/skwd-wall-core` config model, `skwd-helm` CLI for manual testing) and `~/.opensrc/repos/github.com/liixini/skwd-paper/main` (the renderer). License boundary: GPL-3.0-or-later — process-boundary NDJSON IPC only, no code copying into matushell.

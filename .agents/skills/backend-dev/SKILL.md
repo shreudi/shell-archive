@@ -138,7 +138,7 @@ Animated (video) wallpapers render OUT of process: the Go `internal/skwd` subsys
 - **Three-hop chain:** QML `MatusWallpaperService` → `matus.sock` (`skwd_*` actions) → `internal/skwd` → `wall.sock` NDJSON (`wall.*` verbs) → walld → Paper renderer (own layer-shell surface).
 - **Ownership split (never duplicate):** walld watches fullscreen/audio itself (armed via `EnsureSkwdConfig`: `playback.fullscreen = true`, `fullscreenScope = "display"` — it ships OFF upstream); the shell sends `wall.set_paused` only for its own gating (session lock, screen-off, eco pause) and re-asserts it on apply confirmation. GIFs stay in-shell (`AnimatedImage`); parallax is still-only.
 - **Supervision:** spawn/respawn with a 30s cooldown, process-group kill (`Setpgid`), boot reconciliation re-applies on every walld connect, and `skwd_shutdown`/`skwd_resume` fully unload/resume walld for Game Mode (VRAM reclaim). Missing walld degrades to the daemon-extracted poster frame — never crash, never fall back to QtMultimedia (removed).
-- **Contract sources of truth:** wire level `.agents/docs/backend/ipc-protocol.md` (skwd section); design + recorded deviations `.agents/docs/plans/skwd-walld-integration.md`; upstream source `~/.opensrc/repos/github.com/liixini/{skwd-deck,skwd-paper}/main`.
+- **Contract sources of truth:** wire level `.agents/docs/backend/ipc-protocol.md` (skwd section); deep reference (deck/paper package map, WE roadmap) `.agents/docs/backend/skwd-integration.md`; design + recorded deviations `.agents/docs/plans/skwd-walld-integration.md`; upstream source `~/.opensrc/repos/github.com/liixini/{skwd-deck,skwd-paper}/main`.
 
 ---
 
