@@ -3,6 +3,7 @@ package skwd
 import (
 	"context"
 	"encoding/json"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -10,22 +11,6 @@ import (
 
 	"matus/internal/logger"
 )
-
-var videoExtensions = map[string]bool{
-	".mp4":  true,
-	".m4v":  true,
-	".mkv":  true,
-	".webm": true,
-	".mov":  true,
-	".avi":  true,
-}
-
-type minimalConfig struct {
-	Wallpaper struct {
-		Path    string `json:"path"`
-		Enabled *bool  `json:"enabled"`
-	} `json:"wallpaper"`
-}
 
 func readMatusConfig() (*minimalConfig, error) {
 	configHome := os.Getenv("XDG_CONFIG_HOME")
@@ -55,9 +40,15 @@ func isVideoPath(path string) bool {
 	return videoExtensions[ext]
 }
 
+// cleanPath normalizes a wallpaper path for walld and for cache-key agreement
+// with matugen (hash.go CleanPath) and QML (MatusWallpaperService.cleanPath):
+// strip file://, percent-decode, strip trailing slashes.
 func cleanPath(p string) string {
 	if strings.HasPrefix(p, "file://") {
 		p = strings.TrimPrefix(p, "file://")
+	}
+	if decoded, err := url.PathUnescape(p); err == nil {
+		p = decoded
 	}
 	return strings.TrimRight(p, "/")
 }
@@ -109,8 +100,8 @@ func (s *Service) Reconcile() {
 		}
 		// No unpause: pause state belongs to the shell's gating (lock/screen-off/eco).
 	} else {
-		// Static wallpaper or static animatedMode: stop renderer and pause walld
-		StopRenderer()
+		// Static wallpaper: pause walld playback — the renderer lifecycle stays
+		// walld's own concern (see handleStop).
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 		defer cancel()
 		_, _ = s.client.Call(ctx, "wall.set_paused", map[string]any{

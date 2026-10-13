@@ -86,13 +86,12 @@ func (s *Service) Supervisor() *Supervisor {
 func (s *Service) handleWalldEvent(ev Event) {
 	logger.Debugf("SKWD", "Walld event: %s", ev.Event)
 
-	// Broadcast generic event to Quickshell clients
+	// Broadcast generic passthrough event to Quickshell clients
 	eventPayload := map[string]any{
 		"event": ev.Event,
 		"data":  ev.Data,
 	}
 	s.srv.Broadcast("skwd_event", eventPayload)
-	s.srv.Broadcast("skwd.event", eventPayload)
 
 	// Broadcast specific high-value event types directly
 	switch ev.Event {
@@ -114,7 +113,6 @@ func (s *Service) handleWalldStateChange(connected bool) {
 		"connected": connected,
 	}
 	s.srv.Broadcast("skwd_status", status)
-	s.srv.Broadcast("skwd.status", status)
 
 	if connected {
 		go s.Reconcile()
@@ -146,13 +144,6 @@ func (s *Service) registerHandlers() {
 	}
 	s.srv.RegisterHandler("skwd_status", statusHandler)
 	s.srv.RegisterHandler("skwd.status", statusHandler)
-}
-
-type applyParams struct {
-	Path         string `json:"path"`
-	Output       string `json:"output,omitempty"`
-	Mute         *bool  `json:"mute,omitempty"`
-	NoTransition *bool  `json:"no_transition,omitempty"`
 }
 
 func (s *Service) handleApply(client net.Conn, raw []byte) error {
@@ -227,11 +218,6 @@ func (s *Service) handleApply(client net.Conn, raw []byte) error {
 	return nil
 }
 
-type setPausedParams struct {
-	Paused bool   `json:"paused"`
-	Output string `json:"output,omitempty"`
-}
-
 func (s *Service) handleSetPaused(client net.Conn, raw []byte) error {
 	var req setPausedParams
 	if err := json.Unmarshal(raw, &req); err != nil {
@@ -273,7 +259,8 @@ func (s *Service) handleSetPaused(client net.Conn, raw []byte) error {
 }
 
 func (s *Service) handleStop(client net.Conn, _ []byte) error {
-	StopRenderer()
+	// Pause-only: walld supervises its own renderer lifecycle (plan §3.1), so
+	// killing renderer processes system-wide would fight that supervision.
 	if s.client.IsConnected() {
 		ctx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
 		defer cancel()

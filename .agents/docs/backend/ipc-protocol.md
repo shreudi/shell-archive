@@ -729,7 +729,7 @@ Queries availability, supervision status, and active output assignments.
   ```
 
 #### Events Broadcast
-Events pushed by `skwd-walld` are broadcast to Quickshell clients as `skwd_event` (and `skwd.event`), plus typed messages:
+Events pushed by `skwd-walld` are broadcast to Quickshell clients as `skwd_event`, plus typed messages:
 - `"skwd_event"`: `{ "event": string, "data": any }`
 - `"skwd_wall_applied"`: `{ "key": string, "type": "video", "output": string, ... }`
 - `"skwd_wall_apply_result"`: `{ "request_id": number, "ok": boolean, "output": string }`

@@ -4,7 +4,6 @@ import (
 	"bufio"
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"net"
 	"os"
@@ -15,59 +14,6 @@ import (
 
 	"matus/internal/logger"
 )
-
-var (
-	// ErrNotConnected indicates the client is currently disconnected from walld.
-	ErrNotConnected = errors.New("skwd-walld socket is not connected")
-	// ErrClientClosed indicates the client has been shut down.
-	ErrClientClosed = errors.New("skwd client is closed")
-	// ErrRequestTimeout indicates the JSON-RPC request timed out.
-	ErrRequestTimeout = errors.New("skwd request timed out")
-)
-
-const (
-	writeDeadline    = 3 * time.Second
-	reconnectBackoff = 2 * time.Second
-)
-
-// Request defines the JSON-RPC 2.0 style envelope expected by wall-proto.
-type Request struct {
-	Method string `json:"method"`
-	Params any    `json:"params"`
-	ID     uint64 `json:"id"`
-}
-
-// Response defines the JSON-RPC response envelope.
-type Response struct {
-	ID     uint64          `json:"id"`
-	Result json.RawMessage `json:"result,omitempty"`
-	Error  *RPCError       `json:"error,omitempty"`
-}
-
-// RPCError captures JSON-RPC error codes and messages from walld.
-type RPCError struct {
-	Code    int    `json:"code"`
-	Message string `json:"message"`
-}
-
-func (e *RPCError) Error() string {
-	return fmt.Sprintf("rpc error %d: %s", e.Code, e.Message)
-}
-
-// Event defines an unprompted server-pushed event from walld.
-type Event struct {
-	Event string          `json:"event"`
-	Data  json.RawMessage `json:"data"`
-}
-
-// inboundLine distinguishes responses from broadcast events.
-type inboundLine struct {
-	ID     uint64          `json:"id,omitempty"`
-	Result json.RawMessage `json:"result,omitempty"`
-	Error  *RPCError       `json:"error,omitempty"`
-	Event  string          `json:"event,omitempty"`
-	Data   json.RawMessage `json:"data,omitempty"`
-}
 
 // Client manages the Unix domain socket connection to skwd-walld.
 type Client struct {

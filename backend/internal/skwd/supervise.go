@@ -3,7 +3,6 @@ package skwd
 import (
 	"bytes"
 	"encoding/json"
-	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -14,13 +13,6 @@ import (
 
 	"matus/internal/logger"
 )
-
-var (
-	// ErrWalldNotFound is returned when skwd-walld executable is not found in PATH.
-	ErrWalldNotFound = errors.New("skwd-walld binary not found in PATH")
-)
-
-const minRespawnCooldown = 30 * time.Second
 
 // Supervisor manages the child lifecycle of skwd-walld.
 type Supervisor struct {
@@ -154,12 +146,6 @@ func EnsureSkwdConfig() {
 	}
 }
 
-// StopRenderer terminates any active skwd renderer processes (skwd-wall-vk or skwd-wall-still).
-func StopRenderer() {
-	cmd := exec.Command("pkill", "-TERM", "-f", "skwd-wall-vk|skwd-wall-still")
-	_ = cmd.Run()
-}
-
 // EnsureRunning starts skwd-walld if it is not already running and rate limits respawns.
 func (s *Supervisor) EnsureRunning(alreadyConnected bool) error {
 	s.mu.Lock()
@@ -241,7 +227,10 @@ func (s *Supervisor) Stop() {
 
 		if s.cmd != nil && s.cmd.Process != nil && s.running.Load() {
 			logger.Infof("SKWD", "Stopping skwd-walld (PID %d)", s.cmd.Process.Pid)
-			_ = s.cmd.Process.Signal(syscall.SIGTERM)
+			// Signal the whole process group: walld runs under Setpgid and
+			// supervises its renderer children — killing only the leader would
+			// orphan them.
+			_ = syscall.Kill(-s.cmd.Process.Pid, syscall.SIGTERM)
 
 			// Wait up to 2 seconds before force killing
 			done := make(chan struct{})
@@ -254,7 +243,7 @@ func (s *Supervisor) Stop() {
 			case <-done:
 			case <-time.After(2 * time.Second):
 				logger.Warnf("SKWD", "skwd-walld did not exit in time; killing")
-				_ = s.cmd.Process.Kill()
+				_ = syscall.Kill(-s.cmd.Process.Pid, syscall.SIGKILL)
 			}
 			s.cmd = nil
 			s.running.Store(false)

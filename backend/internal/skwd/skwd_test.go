@@ -31,6 +31,11 @@ func TestResolveSocketPath(t *testing.T) {
 			runtimeDir: "/run/user/1000",
 			wantPrefix: "/run/user/1000/skwd-wall-v2/wall.sock",
 		},
+		{
+			name:       "temp dir fallback",
+			runtimeDir: "",
+			wantPrefix: filepath.Join(os.TempDir(), "skwd-wall-v2", "wall.sock"),
+		},
 	}
 
 	for _, tt := range tests {

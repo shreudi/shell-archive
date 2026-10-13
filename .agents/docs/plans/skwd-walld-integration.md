@@ -3,18 +3,18 @@
 <!--
 Agent Navigation Card:
 - Domain: Wallpaper pipeline re-architecture — skwd-deck/skwd-walld integration, QtMultimedia removal
-- Status: IMPLEMENTED (Phases 0-5 complete: Go backend subsystem `internal/skwd`, boot reconciliation, QML service delegation, transparent layer handoff, QtMultimedia & proxy transcode removed)
+- Status: IMPLEMENTED (Go backend subsystem `internal/skwd`, supervision with respawn cooldown, boot reconciliation, QML service delegation, transparent layer handoff, QtMultimedia & proxy transcode removed). Deviations from the plan as written are recorded in the Implementation Notes block below.
 - Key Symbols: `skwd-walld`, `wall-proto`, `wall.set_paused`, `MatusWallpaperService`, `AnimatedWallpaperLayer`, `internal/skwd`
 - Related Docs: `.agents/docs/backend/architecture.md`, `.agents/docs/backend/ipc-protocol.md`, `.agents/docs/constraints/performance.md`
 - Relevant Skills: backend-dev, code-structure, frontend-design, docs-writer
 -->
 
-> **⚠️ THIS IS A PLAN, NOT A RECORD OF DONE WORK.**
-> It was written after a source-level study of the skwd suite (branch state of early 2026) and of matushell at that moment. Both sides are moving targets:
+> **Implementation notes — deviations from the plan as written (update here first when they change):**
 >
-> 1. **Re-verify the skwd suite.** Fetch and read fresh: `https://github.com/liixini/skwd-deck` (crates: `skwd-walld`, `wall-proto`, `skwd-wall-scan`, `skwd-wall-core`, `skwd-helm`, `skwd-config`, `wall-rules`), `https://github.com/liixini/skwd-wall` (picker GUI — context only), and **`https://github.com/liixini/skwd-paper` — NEVER studied yet, contains `paper-control` (the protocol structs walld's renderer speaks) and the Paper renderer binary that produced the benchmark numbers below.** The skwd suite is pre-1.0 beta (skwd-wall was `1.0.0-beta.24`); verbs, params and event names can change without notice.
-> 2. **Re-verify matushell's current state.** Both QML and Go may have drifted since this plan was written. Re-read every file listed in §4 and check `git log` before touching anything. Line numbers below are anchors from planning time, not contract.
-> 3. If any verified fact in §3 contradicts what you find in Phase 0, **update this document first**, then proceed.
+> 1. `matugen/animated.go` is RETAINED although Phase 5 said to delete it: `ensure_thumb` still needs its ffmpeg frame extraction for poster frames and thumbnails.
+> 2. Boot reconciliation re-applies unconditionally on every walld connect instead of divergence-gating via `wall.outputs` (Phase 2 mechanism). Config-as-source-of-truth still holds; revisit only if connect-flap re-apply spam becomes real.
+> 3. Playback pause state is shell-owned: the daemon never sends an unpause (plan §2 gating split — QML re-asserts `wall.set_paused` on apply confirmation), and walld crashes auto-respawn after `minRespawnCooldown` (30s).
+> 4. The §3 "verified facts" below are planning-time research, not shipped contract — the wire-level truth lives in `.agents/docs/backend/ipc-protocol.md` (skwd section).
 
 ---
 
