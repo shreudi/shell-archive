@@ -39,7 +39,7 @@ This directory contains the authoritative developer documentation, architecture 
 
 | Document | Primary Focus | Key Concepts & Symbols |
 | :--- | :--- | :--- |
-| **[architecture.md](backend/architecture.md)** | Go daemon lifecycle, supervisor, subsystems, Wayland client | `backend/cmd/matus/`, `backend/internal/`, `server`, `metrics`, `screenshot`, `cava`, `dankgo`, `wlr-screencopy` |
+| **[architecture.md](backend/architecture.md)** | Go daemon lifecycle, supervisor, subsystems, Wayland client, skwd-walld delegation | `backend/cmd/matus/`, `backend/internal/`, `server`, `metrics`, `screenshot`, `cava`, `dankgo`, `skwd-walld`, `wlr-screencopy` |
 | **[ipc-protocol.md](backend/ipc-protocol.md)** | Complete JSON wire protocol & message schema catalog | `$XDG_RUNTIME_DIR/matus.sock`, newline-delimited JSON (`ndjson`), inbound actions, outbound events, mutex write locks |
 | **[cli-reference.md](backend/cli-reference.md)** | CLI commands, flags, environment variables, and IPC proxies | `matus run`, `matus kill`, `matus logs`, `matus shell`, `matus wallpaper`, `matus theme`, `matus <toggle>` |
 

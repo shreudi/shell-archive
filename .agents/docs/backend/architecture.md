@@ -4,9 +4,9 @@
 Agent Navigation Card:
 - Domain: Go Backend Daemon & Supervisor Architecture
 - Primary Code Locations: `backend/cmd/matus/`, `backend/internal/`, `quickshell/Services/MatusDaemonService.qml`
-- Reference Implementations: `AvengeMedia/DankMaterialShell`, `AvengeMedia/dankgo`
-- Key Symbols: `matus`, `matus.sock`, `Server`, `Service`, `ZwlrScreencopyManagerV1`
-- Related Docs: .agents/docs/backend/ipc-protocol.md, .agents/docs/backend/cli-reference.md, .agents/docs/architecture/system-services.md
+- Reference Implementations: `AvengeMedia/DankMaterialShell`, `AvengeMedia/dankgo`, `liixini/skwd-deck`, `liixini/skwd-paper`
+- Key Symbols: `matus`, `matus.sock`, `Server`, `Service`, `ZwlrScreencopyManagerV1`, `skwd-walld`, `wall.sock`
+- Related Docs: .agents/docs/backend/ipc-protocol.md, .agents/docs/backend/cli-reference.md, .agents/docs/architecture/system-services.md, .agents/docs/plans/skwd-walld-integration.md
 - Relevant Skills: backend-dev, code-structure
 -->
 
@@ -38,6 +38,8 @@ Agent Navigation Card:
 │  │                 │  │ • power (D-Bus PowerProfiles & sysfs)            │  │
 │  │                 │  │ • recorder (gpu-screen-recorder wrapper)         │  │
 │  │                 │  │ • weather (Open-Meteo & IP-API cache)            │  │
+│  │                 │  │ • skwd (walld delegation: client/supervise/     │  │
+│  │                 │  │   reconcile)                                    │  │
 │  │                 │  │ • supervisor (Quickshell lifecycle + mimalloc)   │  │
 │  └────────┬────────┘  └──────────────────────────────────────────────────┘  │
 └───────────┼─────────────────────────────────────────────────────────────────┘
@@ -92,6 +94,7 @@ backend/
 │   ├── recorder/             # gpu-screen-recorder wrapper with live elapsed-time tracking
 │   ├── screenshot/           # Native Wayland screencopy, POSIX shm, in-memory crop & loupe color picker
 │   ├── server/               # Unix domain socket server, connection management & JSON framing
+│   ├── skwd/                 # skwd-walld delegation: NDJSON client, spawn/supervision, boot reconciliation
 │   ├── supervisor/           # Quickshell child process supervisor with mimalloc detection
 │   └── weather/              # Open-Meteo weather client with geolocation & disk caching
 ├── Makefile                  # Build targets (build, run, test, fmt, vet, lint, generate)
@@ -164,7 +167,39 @@ Matushell's screenshot and color picker subsystems implement zero-copy Wayland p
 
 ---
 
-## 5. Concurrency & Socket Thread Safety
+## 5. External Daemon Delegation (`skwd-walld` & `skwd-paper`)
+
+Animated (video) wallpaper rendering lives OUT of the shell process entirely. The `internal/skwd` subsystem owns the lifecycle of the external `skwd-walld` daemon (AUR `skwd-deck-bin`, which pulls `skwd-paper-bin`) — the same process-boundary pattern as `internal/recorder` (gpu-screen-recorder), but with a persistent supervised child instead of per-capture spawns. Motivation: QtMultimedia inside the QML process cost ~200 MB RSS and hundreds of MiB of VRAM for video wallpapers; walld renders 4K at roughly half the shell's total footprint (see the plan §1 measurements).
+
+### Delegation Chain
+
+```
+QML MatusWallpaperService ──matus.sock (skwd_* actions)──▶ internal/skwd ──wall.sock NDJSON──▶ skwd-walld ──supervises──▶ Paper renderer
+     (decision + gating)                                      (proxy + supervision)        (wall.* verbs)      (own layer-shell surface)
+```
+
+- `internal/skwd/client.go` — NDJSON JSON-RPC client (`{"method","params","id"}` / `{"id","result"|"error"}` / `{"event","data"}`) over `$XDG_RUNTIME_DIR/skwd-wall-v2/wall.sock` (`SKWD_WALL_V2_SOCK` override), auto-reconnect (fixed 2s poll), response/event routing, in-flight failure propagation.
+- `internal/skwd/supervise.go` — spawn/supervision with a 30s respawn cooldown, process-group kill (`Setpgid`, SIGTERM → SIGKILL escalation), single-Wait ownership, and `EnsureSkwdConfig` (arms walld's own config: `wallpaperLayer=background`, `notify=false`, `matugen=false`, `restoreOnStartup=false`, `playback.fullscreen=true` + `fullscreenScope="display"`).
+- `internal/skwd/reconcile.go` — boot/reconnect reconciliation: re-applies the configured video or pauses walld per `~/.config/matushell/config.json` (config stays source of truth).
+- `internal/skwd/skwd.go` — IPC surface (`skwd_apply`/`skwd_set_paused`/`skwd_stop`/`skwd_shutdown`/`skwd_resume`/`skwd_status` + aliases) and walld-event fan-out to QML broadcasts (`skwd_wall_applied`, `skwd_wall_apply_result`, …).
+
+### Ownership Split (do not duplicate upstream watchers)
+
+walld ships fullscreen/audio playback watchers OFF by default; `EnsureSkwdConfig` arms the fullscreen watcher (`playback.fullscreen=true`, per-`"display"` scope). The shell therefore sends `wall.set_paused` ONLY for its own gating — session lock, screen-off, eco pause — and re-asserts pause on every apply confirmation (shell-owned pause; walld restarts never unpause behind the lock). GIFs never delegate (`AnimatedImage` in-shell), and parallax is still-only: video wallpapers degrade to their poster frame under parallax.
+
+### Degradation Contract
+
+Missing binary, dead socket, or failed apply never crashes the shell: live layers keep the daemon-extracted poster frame (still-frame degrade), `skwd_shutdown`/`skwd_resume` fully unload/resume walld for Game Mode (renderer VRAM reclaim), and reconciliation re-applies the video when walld returns.
+
+### Contract Sources of Truth
+
+- Wire level: `.agents/docs/backend/ipc-protocol.md` (skwd section) — verbs, aliases, replies, broadcast events.
+- Design rationale + recorded deviations: `.agents/docs/plans/skwd-walld-integration.md` (read the Implementation Notes block first).
+- Upstream source (opensrc): `~/.opensrc/repos/github.com/liixini/skwd-deck/main` (`crates/wall-proto` wire protocol, `crates/skwd-walld` daemon, `crates/skwd-wall-core` config model, `skwd-helm` CLI for manual testing) and `~/.opensrc/repos/github.com/liixini/skwd-paper/main` (the renderer). License boundary: GPL-3.0-or-later — process-boundary NDJSON IPC only, no code copying into matushell.
+
+---
+
+## 6. Concurrency & Socket Thread Safety
 
 The daemon handles multiple concurrent clients (e.g. Quickshell, CLI invocations, background watch hooks).
 
@@ -193,11 +228,14 @@ Long-running tasks (like `ddcutil` brightness scans or weather HTTP requests) do
 
 ---
 
-## 6. Runtime Paths & State Management
+## 7. Runtime Paths & State Management
 
 | Path | Purpose | Permissions / Lifecycle |
 | :--- | :--- | :--- |
 | `$XDG_RUNTIME_DIR/matus.sock` | Unix domain socket for IPC | `0600` (user-only), deleted on shutdown |
+| `$XDG_RUNTIME_DIR/skwd-wall-v2/wall.sock` | skwd-walld control socket (`SKWD_WALL_V2_SOCK` overrides) | Owned by walld; client auto-reconnects |
+| `~/.config/skwd-wall-v2/config.json` | walld integration config, rewritten by `EnsureSkwdConfig` | User keys outside the managed ones are preserved |
+| `~/.cache/matushell/wallthumbs/` | Animated poster frames + thumbnails (`<hash>_preview.jpg`) | Persistent disk cache |
 | `~/.cache/matushell/matus.pid` | Process ID file for daemon discovery | Stored on boot, verified with `signal(0)` |
 | `~/.cache/matushell/matus.log` | Active session log output | Append mode; rotated to `matus.log.old` on restart |
 | `~/.cache/matushell/weather.json` | Cached Open-Meteo forecast | 30-minute validity threshold |
@@ -206,7 +244,7 @@ Long-running tasks (like `ddcutil` brightness scans or weather HTTP requests) do
 
 ---
 
-## 7. Developer & Contribution Rules
+## 8. Developer & Contribution Rules
 
 1. **Subsystem Isolation:** Subsystems must never import or reach into sibling subsystems directly. All inter-service communication routes through `server.Server` actions or broadcast events.
 2. **Testing:** Every subsystem must include table-driven unit tests (`*_test.go`). Run `make test` before submitting changes.

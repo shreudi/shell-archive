@@ -22,7 +22,7 @@ Agent skills (`.agents/skills/`) provide specialized workflows. Load the relevan
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `code-structure`       | Adding new services, refactoring shared logic, deciding where code belongs (Core vs Services vs Components vs Modules vs Backend), boot anchoring, extracting repeated patterns            |
 | `frontend-design`      | Creating new UI components, choosing design tokens & multipliers, Material 3 Expressive aesthetics (ii-p3drovfx, end4-pC, Caelestia), component catalog reuse, M3 motion ladder              |
-| `backend-dev`          | Developing or refactoring Go daemon subsystems in `backend/`, Unix socket IPC (`matus.sock`), DankMaterialShell/dankgo Wayland proto patterns, POSIX shm screencopy, process supervision    |
+| `backend-dev`          | Developing or refactoring Go daemon subsystems in `backend/`, Unix socket IPC (`matus.sock`), DankMaterialShell/dankgo Wayland proto patterns, skwd-walld delegation (client/supervision/reconciliation), POSIX shm screencopy, process supervision    |
 | `code-review`          | Reviewing code quality against Qt conventions, no `_` prefixes, token multipliers, strict 8ms performance budget, Wayland gotchas, bar widget chrome rules, and Go backend standards         |
 | `docs-writer`          | Solved a non-obvious problem, discovered a reusable pattern, or made a design decision worth capturing for future reference in `.agents/docs/` (with Agent Navigation Cards)                        |
 | `refactor-readability` | Writing or refactoring QML code — naming, comment style, section ordering, separation of concerns. Its rules are **authoritative** for new and refactored code (see Code write styling below) |
@@ -84,13 +84,15 @@ Reference repositories:
 | [pctrade/end4-pC](https://github.com/pctrade/end4-pC)                             | **Material designs inspiration & M3 Expressive components** — chips, checkboxes, connected buttons, material shapes, full M3 UI patterns |
 | [quickshell-mirror/quickshell](https://github.com/quickshell-mirror/quickshell)   | **Primary source of truth** for all Quickshell APIs: built-in services, API signatures, C++ source for exact behavior                    |
 | [AvengeMedia/DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell) | **Go backend** reference — daemon architecture, service structuring, IPC patterns                                                        |
+| [liixini/skwd-deck](https://github.com/liixini/skwd-deck)                         | **Wallpaper delegation runtime** — `skwd-walld` source of truth: `wall-proto` wire protocol, RPC catalog, playback watchers, config model  |
+| [liixini/skwd-paper](https://github.com/liixini/skwd-paper)                       | **Wallpaper renderer** — the wgpu layer-shell renderer `skwd-walld` supervises; rendering/composition behavior beneath the shell          |
 | [caelestia-dots/shell](https://github.com/caelestia-dots/shell)                   | **Unified shell & best code practices** — one-surface architecture, rounded-corner frag features, jelly-drop hugging panels              |
 
 Rules:
 
 - **ALWAYS refetch before using** to ensure you see the latest git history. Force a clean fetch by removing the repo folder from `~/.opensrc/repos/` first.
 - **ALWAYS spawn explore subagents when exploring opensrc repositories** — never grep/read massive external files in your main context. Delegate the search and ask for exact API signatures or component patterns back.
-- **Reference before implementing**: before building a component or pattern from scratch, check if a reference project already solved it (ii/end4 for M3 designs and components, DankMaterial for the Go backend, Caelestia for the unified shell and code practices). When the user points to a reference project, fetch it and study the relevant code.
+- **Reference before implementing**: before building a component or pattern from scratch, check if a reference project already solved it (ii/end4 for M3 designs and components, DankMaterial for the Go backend, Caelestia for the unified shell and code practices, skwd-deck/skwd-paper for the wallpaper delegation wire contract and rendering behavior). When the user points to a reference project, fetch it and study the relevant code.
 
 ### Core principles
 

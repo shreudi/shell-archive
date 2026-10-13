@@ -4,7 +4,7 @@
 Agent Navigation Card:
 - Domain: Master Optimization Roadmap & Architectural Milestones
 - Status: Living Roadmap (Completed Milestones + Open Work Packages)
-- Primary References: AvengeMedia/DankMaterialShell, pctrade/end4-pC, caelestia-dots/shell
+- Primary References: AvengeMedia/DankMaterialShell, pctrade/end4-pC, caelestia-dots/shell, liixini/skwd-deck, liixini/skwd-paper
 - Related Docs: .agents/docs/constraints/performance.md, .agents/docs/backend/architecture.md, .agents/docs/architecture/unified-shell.md
 - Relevant Skills: prime, code-structure
 -->
