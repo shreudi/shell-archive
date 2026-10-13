@@ -125,7 +125,7 @@ func New(srv *server.Server) *Service {
 | `supervisor` | Starts Quickshell as child process, injects `mimalloc` (`LD_PRELOAD`) if present, manages restarts | `os/exec`, `mimalloc.so` |
 | `metrics` | Samples CPU stats (`/proc/stat`), RAM (`/proc/meminfo`), Disk (`statfs`), GPU (`nvidia-smi` / amdgpu sysfs / DRM fdinfo deltas), Network rates (`/proc/net/dev`) | `/proc`, `sysfs`, `nvidia-smi` |
 | `matugen` | Executes Matugen CLI for Material You palettes, hashes scheme states, generates 16-color previews and thumbnail caches | `matugen`, `image/png`, `crypto/sha256` |
-| `skwd` | Delegates animated wallpapers to the external `skwd-walld` daemon: NDJSON client with auto-reconnect, spawn/supervision with respawn cooldown, boot reconciliation, and `skwd_apply`/`skwd_set_paused`/`skwd_stop`/`skwd_status` IPC actions | `skwd-walld` binary, `wall.sock` NDJSON, `os/exec` |
+| `skwd` | Delegates animated wallpapers to the external `skwd-walld` daemon: NDJSON client with auto-reconnect, spawn/supervision with respawn cooldown, boot reconciliation, and `skwd_apply`/`skwd_set_paused`/`skwd_stop`/`skwd_shutdown`/`skwd_resume`/`skwd_status` IPC actions | `skwd-walld` binary, `wall.sock` NDJSON, `os/exec` |
 | `cava` | Reference-counted CAVA lifecycle (`cava_retain` / `cava_release`), parses stdout byte streams into bar height slices | `cava` binary, stdout pipe |
 | `clipboard` | Intercepts `wl-paste --watch`, manages deduplicated history entries, decodes base64/image blobs to disk, manages wipe/delete | `wl-paste`, `cliphist` |
 | `screenshot` | Direct Wayland frame capturing (`zwlr_screencopy_manager_v1`), POSIX shm allocations (`memfd_create`), in-memory sub-rectangle crop, RGB loupe color picker | `github.com/AvengeMedia/dankgo`, `memfd` |

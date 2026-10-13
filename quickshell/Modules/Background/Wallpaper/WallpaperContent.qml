@@ -135,7 +135,9 @@ Variants {
             // Animated wallpapers play live; statics and animated PREVIEWS render
             // stills (zero decode cost). On apply the path is unchanged — the
             // isLive mismatch is what upgrades the still preview to the live player.
-            const liveTarget = animated && !previewing && MatusWallpaperService.liveAllowed();
+            // GIFs play in-shell; delegated video additionally requires walld and
+            // no parallax — under parallax video degrades to its poster still.
+            const liveTarget = animated && !previewing && (MatusWallpaperService.isVideo(currentPath) ? MatusWallpaperService.delegated(currentPath) : MatusWallpaperService.liveAllowed());
 
             // 1. Previewing from carousel/picker:
             if (previewing) {
@@ -304,6 +306,13 @@ Variants {
 
         Connections {
             function onAnimatedModeChanged() {
+                showCurrent();
+            }
+
+            function onParallaxEnabledChanged() {
+                // Swap the (possibly still-delegated) live layer for the matching
+                // still/live layer — the isDelegatedLive binding alone would leave
+                // the transparent video surface stranded over baseColor.
                 showCurrent();
             }
 

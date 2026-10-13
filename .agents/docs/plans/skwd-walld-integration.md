@@ -16,6 +16,8 @@ Agent Navigation Card:
 > 3. Playback pause state is shell-owned: the daemon never sends an unpause (plan §2 gating split — QML re-asserts `wall.set_paused` on apply confirmation), and walld crashes auto-respawn after `minRespawnCooldown` (30s). Disabling the wallpaper (Game Mode / WallpaperIpc) goes further and fully unloads walld (`skwd_shutdown`) to free the renderer's VRAM; re-enabling sends `skwd_resume` and reconciliation re-applies the video.
 > 4. walld's fullscreen watcher ships OFF by default upstream (`playback.fullscreen: false` in skwd-wall-core's config model), so §2's "walld handles fullscreen itself" only holds because `EnsureSkwdConfig` arms it: `playback.fullscreen = true` with `fullscreenScope = "display"` (per-output pause — other monitors keep playing). Audio-based mute stays off; the shell never duplicates these watchers.
 > 5. The §3 "verified facts" below are planning-time research, not shipped contract — the wire-level truth lives in `.agents/docs/backend/ipc-protocol.md` (skwd section).
+> 6. Phase 5's `animatedMode: "static"` = never-delegate semantic is deliberately DROPPED: a stale persisted "static" now plays live. Rationale: the settings row was removed, so honoring "static" would strand video wallpapers on still frames with no UI to re-enable playback (see `MatusWallpaperService.animatedCaps`).
+> 7. The plan's client.go bullet promised exponential reconnect; shipped is a fixed 2s poll (`reconnectBackoff`). Walld respawns are already rate-limited by the supervisor's 30s cooldown, so the simple poll was kept.
 
 ---
 

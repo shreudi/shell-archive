@@ -13,8 +13,6 @@ var (
 	ErrNotConnected = errors.New("skwd-walld socket is not connected")
 	// ErrClientClosed indicates the client has been shut down.
 	ErrClientClosed = errors.New("skwd client is closed")
-	// ErrRequestTimeout indicates the JSON-RPC request timed out.
-	ErrRequestTimeout = errors.New("skwd request timed out")
 	// ErrWalldNotFound is returned when skwd-walld executable is not found in PATH.
 	ErrWalldNotFound = errors.New("skwd-walld binary not found in PATH")
 )
@@ -23,6 +21,9 @@ const (
 	writeDeadline      = 3 * time.Second
 	reconnectBackoff   = 2 * time.Second
 	minRespawnCooldown = 30 * time.Second
+	// Ceiling for one NDJSON line from walld — mirrors the matus server's own
+	// inbound cap; walld thumbnail-blob events fit well under it.
+	maxWalldLineSize = 8 * 1024 * 1024
 )
 
 // Request defines the JSON-RPC 2.0 style envelope expected by wall-proto.

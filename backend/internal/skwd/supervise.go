@@ -18,6 +18,7 @@ import (
 type Supervisor struct {
 	walldPath   string
 	cmd         *exec.Cmd
+	waitDone    chan struct{} // closed by the single Wait owner once the child is reaped
 	mu          sync.Mutex
 	lastSpawn   time.Time
 	running     atomic.Bool
@@ -167,6 +168,14 @@ func (s *Supervisor) EnsureRunning(alreadyConnected bool) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
+	// A Stop that lands before we take the lock must win: spawning after
+	// Stop's killChild completed would orphan walld with no supervisor.
+	select {
+	case <-s.quit:
+		return nil
+	default:
+	}
+
 	EnsureSkwdConfig()
 
 	if s.walldPath == "" {
@@ -211,10 +220,16 @@ func (s *Supervisor) EnsureRunning(alreadyConnected bool) error {
 
 	s.cmd = cmd
 	s.running.Store(true)
+	waitDone := make(chan struct{})
+	s.waitDone = waitDone
 	logger.Infof("SKWD", "Spawned skwd-walld (PID %d)", cmd.Process.Pid)
 
 	go func(c *exec.Cmd) {
 		err := c.Wait()
+		// Single Wait owner (os/exec forbids concurrent Wait on one Cmd):
+		// signal completion before taking mu so killChild's select can observe
+		// it while still holding the lock.
+		close(waitDone)
 		s.mu.Lock()
 		if s.cmd == c {
 			s.cmd = nil
@@ -288,18 +303,16 @@ func (s *Supervisor) killChild() {
 	logger.Infof("SKWD", "Stopping skwd-walld (PID %d)", s.cmd.Process.Pid)
 	_ = syscall.Kill(-s.cmd.Process.Pid, syscall.SIGTERM)
 
-	// Wait up to 2 seconds before force killing
-	done := make(chan struct{})
-	go func(c *exec.Cmd) {
-		_ = c.Wait()
-		close(done)
-	}(s.cmd)
-
-	select {
-	case <-done:
-	case <-time.After(2 * time.Second):
-		logger.Warnf("SKWD", "skwd-walld did not exit in time; killing")
-		_ = syscall.Kill(-s.cmd.Process.Pid, syscall.SIGKILL)
+	// Wait on the crash-waiter's channel instead of calling c.Wait() again —
+	// two concurrent Wait calls on one Cmd are a data race.
+	waitDone := s.waitDone
+	if waitDone != nil {
+		select {
+		case <-waitDone:
+		case <-time.After(2 * time.Second):
+			logger.Warnf("SKWD", "skwd-walld did not exit in time; killing")
+			_ = syscall.Kill(-s.cmd.Process.Pid, syscall.SIGKILL)
+		}
 	}
 	s.cmd = nil
 	s.running.Store(false)

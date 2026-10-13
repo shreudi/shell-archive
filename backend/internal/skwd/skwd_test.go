@@ -4,10 +4,13 @@ import (
 	"bufio"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net"
 	"os"
 	"path/filepath"
+	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -180,11 +183,282 @@ func TestClientEventDispatch(t *testing.T) {
 	}
 }
 
+// recordedCall is one wall.* request observed by the mock walld server.
+type recordedCall struct {
+	Method string
+	Params map[string]any
+}
+
+// startMockWalld serves a fake wall.sock that answers every request with an
+// empty success result and records wall.* methods for assertions. The returned
+// stop function drops the listener AND the accepted connections, simulating a
+// walld crash; call it again on the same path to simulate a restart.
+func startMockWalld(t *testing.T, sockPath string) (chan recordedCall, func()) {
+	t.Helper()
+	listener, err := net.Listen("unix", sockPath)
+	if err != nil {
+		t.Fatalf("failed to listen on mock socket: %v", err)
+	}
+
+	recorded := make(chan recordedCall, 16)
+	var mu sync.Mutex
+	conns := make([]net.Conn, 0, 4)
+	stopped := false
+	go func() {
+		for {
+			conn, err := listener.Accept()
+			if err != nil {
+				return
+			}
+			mu.Lock()
+			if stopped {
+				mu.Unlock()
+				_ = conn.Close()
+				continue
+			}
+			conns = append(conns, conn)
+			mu.Unlock()
+			go func(c net.Conn) {
+				defer func() { _ = c.Close() }()
+				reader := bufio.NewReader(c)
+				for {
+					line, err := reader.ReadBytes('\n')
+					if err != nil {
+						return
+					}
+					var req Request
+					if err := json.Unmarshal(line, &req); err != nil {
+						continue
+					}
+					resp := Response{ID: req.ID, Result: json.RawMessage(`{"ok":true}`)}
+					data, _ := json.Marshal(resp)
+					_, _ = c.Write(append(data, '\n'))
+					if strings.HasPrefix(req.Method, "wall.") {
+						params, _ := req.Params.(map[string]any)
+						recorded <- recordedCall{Method: req.Method, Params: params}
+					}
+				}
+			}(conn)
+		}
+	}()
+
+	// stop simulates a walld crash: drop the listener, the socket file, and
+	// every accepted connection so the client's read loop hits EOF.
+	stop := func() {
+		mu.Lock()
+		stopped = true
+		for _, c := range conns {
+			_ = c.Close()
+		}
+		mu.Unlock()
+		_ = listener.Close()
+		_ = os.Remove(sockPath)
+	}
+	t.Cleanup(stop)
+	return recorded, stop
+}
+
+// awaitCall reads the next recorded wall.* call, failing on timeout.
+func awaitCall(t *testing.T, recorded chan recordedCall) recordedCall {
+	t.Helper()
+	select {
+	case call := <-recorded:
+		return call
+	case <-time.After(3 * time.Second):
+		t.Fatalf("timed out waiting for a wall.* call")
+		return recordedCall{}
+	}
+}
+
+func TestClientReconnectAfterServerDrop(t *testing.T) {
+	tmpDir := t.TempDir()
+	sockPath := filepath.Join(tmpDir, "mock_reconnect_wall.sock")
+
+	_, stopWalldMock := startMockWalld(t, sockPath)
+
+	stateChanges := make(chan bool, 4)
+	client := NewClient(sockPath, nil, func(connected bool) {
+		stateChanges <- connected
+	})
+	client.Start()
+	defer func() { _ = client.Close() }()
+
+	waitForState(t, stateChanges, true, "initial connect")
+
+	stopWalldMock()
+	awaitState(t, stateChanges, false, 5*time.Second, "disconnect after server drop")
+
+	// Restart walld on the same path; the reconnect loop must recover.
+	startMockWalld(t, sockPath)
+	waitForState(t, stateChanges, true, "reconnect after walld restart")
+
+	// The reconnected client must be usable: a Call round-trips.
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	if _, err := client.Call(ctx, "wall.outputs", map[string]any{}); err != nil {
+		t.Fatalf("Call after reconnect failed: %v", err)
+	}
+}
+
+// waitForState fails unless the next state change is the wanted one.
+func waitForState(t *testing.T, ch chan bool, want bool, label string) {
+	t.Helper()
+	select {
+	case got := <-ch:
+		if got != want {
+			t.Fatalf("%s: state = %v; want %v", label, got, want)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatalf("%s: timed out waiting for state %v", label, want)
+	}
+}
+
+// awaitState tolerates other transitions in between while polling for want.
+func awaitState(t *testing.T, ch chan bool, want bool, timeout time.Duration, label string) {
+	t.Helper()
+	deadline := time.After(timeout)
+	for {
+		select {
+		case got := <-ch:
+			if got == want {
+				return
+			}
+		case <-deadline:
+			t.Fatalf("%s: timed out waiting for state %v", label, want)
+		}
+	}
+}
+
+func TestClientMalformedLineAndRPCError(t *testing.T) {
+	tmpDir := t.TempDir()
+	sockPath := filepath.Join(tmpDir, "mock_garbage_wall.sock")
+
+	listener, err := net.Listen("unix", sockPath)
+	if err != nil {
+		t.Fatalf("failed to listen on mock socket: %v", err)
+	}
+	defer func() { _ = listener.Close() }()
+
+	// Server: one garbage line first, then an RPC error response for the call.
+	go func() {
+		conn, err := listener.Accept()
+		if err != nil {
+			return
+		}
+		defer func() { _ = conn.Close() }()
+
+		reader := bufio.NewReader(conn)
+		for {
+			line, err := reader.ReadBytes('\n')
+			if err != nil {
+				return
+			}
+			var req Request
+			if json.Unmarshal(line, &req) != nil {
+				continue
+			}
+			_, _ = conn.Write([]byte("@@@ not json @@@\n"))
+			resp := Response{ID: req.ID, Error: &RPCError{Code: 42, Message: "boom"}}
+			data, _ := json.Marshal(resp)
+			_, _ = conn.Write(append(data, '\n'))
+		}
+	}()
+
+	client := NewClient(sockPath, nil, nil)
+	client.Start()
+	defer func() { _ = client.Close() }()
+
+	for i := 0; i < 20; i++ {
+		if client.IsConnected() {
+			break
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	if !client.IsConnected() {
+		t.Fatalf("client failed to connect to mock socket")
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	_, err = client.Call(ctx, "wall.apply", map[string]any{})
+	if err == nil {
+		t.Fatal("expected RPC error, got nil")
+	}
+	var rpcErr *RPCError
+	if !errors.As(err, &rpcErr) {
+		t.Fatalf("expected *RPCError, got %T: %v", err, err)
+	}
+	if rpcErr.Code != 42 || rpcErr.Message != "boom" {
+		t.Errorf("unexpected RPC error: %+v", rpcErr)
+	}
+
+	// The malformed line must not have killed the connection: a second call
+	// still round-trips (garbage precedes every response here).
+	_, err = client.Call(ctx, "wall.outputs", map[string]any{})
+	var secondErr *RPCError
+	if !errors.As(err, &secondErr) {
+		t.Fatalf("connection did not survive malformed line: %v", err)
+	}
+}
+
+func TestClientEventBufferReuse(t *testing.T) {
+	tmpDir := t.TempDir()
+	sockPath := filepath.Join(tmpDir, "mock_reuse_wall.sock")
+
+	listener, err := net.Listen("unix", sockPath)
+	if err != nil {
+		t.Fatalf("failed to listen on mock socket: %v", err)
+	}
+	defer func() { _ = listener.Close() }()
+
+	events := make(chan Event, 2)
+	client := NewClient(sockPath, func(ev Event) {
+		events <- ev
+	}, nil)
+
+	go func() {
+		conn, err := listener.Accept()
+		if err != nil {
+			return
+		}
+		defer func() { _ = conn.Close() }()
+
+		time.Sleep(100 * time.Millisecond)
+		// Two events in ONE write: the read loop's buffer is reused between
+		// lines, so the second event's payload must arrive intact.
+		first := []byte("{\"event\":\"skwd.wall.applied\",\"data\":{\"path\":\"/a.mp4\"}}\n")
+		second := []byte("{\"event\":\"skwd.wall.applied\",\"data\":{\"path\":\"/much/longer/path/that/would/corrupt-if-reused-wrong/b.mp4\"}}\n")
+		_, _ = conn.Write(append(first, second...))
+	}()
+
+	client.Start()
+	defer func() { _ = client.Close() }()
+
+	got := make([]Event, 0, 2)
+	deadline := time.After(3 * time.Second)
+	for len(got) < 2 {
+		select {
+		case ev := <-events:
+			got = append(got, ev)
+		case <-deadline:
+			t.Fatalf("timed out waiting for both events (got %d)", len(got))
+		}
+	}
+
+	var secondData map[string]any
+	if err := json.Unmarshal(got[1].Data, &secondData); err != nil {
+		t.Fatalf("second event payload corrupted (buffer reuse?): %v", err)
+	}
+	if secondData["path"] != "/much/longer/path/that/would/corrupt-if-reused-wrong/b.mp4" {
+		t.Errorf("second event path = %v", secondData["path"])
+	}
+}
+
 func TestServiceHandlers(t *testing.T) {
 	// Isolate from the live session before New(): the constructor resolves the
 	// real walld socket, EnsureSkwdConfig writes the real user config, and the
-	// skwd_stop handler pkills renderer processes. A stripped PATH also hides
-	// the skwd-walld binary so nothing spawns.
+	// boot goroutine would spawn a real walld if one were on PATH. A stripped
+	// PATH hides the skwd-walld binary so nothing spawns.
 	tmpDir := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", tmpDir)
 	t.Setenv("XDG_RUNTIME_DIR", tmpDir)
@@ -238,6 +512,9 @@ func TestServiceHandlers(t *testing.T) {
 	if _, hasAvailable := dataMap["available"]; !hasAvailable {
 		t.Errorf("expected 'available' key in skwd_status data")
 	}
+	if outputs, hasOutputs := dataMap["outputs"]; !hasOutputs || outputs == nil {
+		t.Errorf("expected outputs to default to an array (not null/absent), got %v", outputs)
+	}
 
 	// Send skwd_stop action
 	stopPayload := []byte(`{"action":"skwd_stop"}` + "\n")
@@ -261,5 +538,69 @@ func TestServiceHandlers(t *testing.T) {
 
 	if stopMsg.Type != "skwd_stop_reply" {
 		t.Errorf("expected reply type skwd_stop_reply, got %q", stopMsg.Type)
+	}
+}
+
+func TestHandleApplyMissingPathReply(t *testing.T) {
+	// Same isolation contract as TestServiceHandlers.
+	tmpDir := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", tmpDir)
+	t.Setenv("XDG_RUNTIME_DIR", tmpDir)
+	t.Setenv("HOME", tmpDir)
+	t.Setenv("PATH", tmpDir)
+
+	daemonSockPath := filepath.Join(tmpDir, "matus_daemon_test.sock")
+	srv := server.New(daemonSockPath)
+	if err := srv.Start(); err != nil {
+		t.Fatalf("failed to start server: %v", err)
+	}
+	defer func() { _ = srv.Close() }()
+
+	svc := New(srv)
+	defer svc.Close()
+
+	clientConn, err := net.Dial("unix", daemonSockPath)
+	if err != nil {
+		t.Fatalf("failed to connect to daemon socket: %v", err)
+	}
+	defer func() { _ = clientConn.Close() }()
+
+	reader := bufio.NewReader(clientConn)
+
+	if _, err := clientConn.Write([]byte(`{"action":"skwd_apply"}` + "\n")); err != nil {
+		t.Fatalf("failed to send skwd_apply: %v", err)
+	}
+
+	var reply server.OutgoingMessage
+	deadline := time.After(3 * time.Second)
+	for {
+		lineCh := make(chan struct{})
+		go func() {
+			defer close(lineCh)
+			line, err := reader.ReadBytes('\n')
+			if err != nil {
+				return
+			}
+			_ = json.Unmarshal(line, &reply)
+		}()
+		select {
+		case <-lineCh:
+		case <-deadline:
+			t.Fatalf("timed out waiting for skwd_apply_reply")
+		}
+		if reply.Type == "skwd_apply_reply" {
+			break
+		}
+	}
+
+	dataMap, ok := reply.Data.(map[string]any)
+	if !ok {
+		t.Fatalf("expected data map in reply, got %T", reply.Data)
+	}
+	if dataMap["ok"] != false {
+		t.Errorf("ok = %v; want false", dataMap["ok"])
+	}
+	if dataMap["error"] != "path is required" {
+		t.Errorf("error = %v; want %q", dataMap["error"], "path is required")
 	}
 }

@@ -245,8 +245,10 @@ Item {
     }
 
     // Delegated video wallpaper: offloaded to skwd-walld when available.
+    // Parallax is still-only (picker/settings promise "Static & GIF only") —
+    // a video under parallax degrades to its poster frame so the pan applies.
     function delegated(path) {
-        return isVideo(path) && liveAllowed();
+        return isVideo(path) && liveAllowed() && !MatusConfig.wallpaper.parallaxEnabled;
     }
 
     function syncWalldPause() {
@@ -307,6 +309,18 @@ Item {
         } else if (walldConnected || !walldUnloaded) {
             shutdownWalld();
         }
+    }
+
+    // Enforces the parallax still-only promise against walld state flips: boot
+    // reconciliation re-applies a video even while parallax is enabled, so the
+    // shell stops playback whenever a video is (or becomes) current under
+    // parallax — the poster still shows instead. The disable-side re-apply is
+    // handled by the fresh live layer's syncDelegation in WallpaperContent.
+    function syncWalldParallaxStop() {
+        if (!MatusConfig.wallpaper.parallaxEnabled || walldUnloaded)
+            return;
+        if (isVideo(currentPath))
+            stopWalld();
     }
 
     // Playback policy: eco pause and whether live playback exists. animatedMode
@@ -444,10 +458,30 @@ Item {
 
     onWalldPlaybackPausedChanged: syncWalldPause()
 
+    // Enabling parallax demotes video wallpapers to their poster frame (see
+    // delegated() and syncWalldParallaxStop).
+    Connections {
+        function onParallaxEnabledChanged() {
+            if (MatusConfig.wallpaper.parallaxEnabled)
+                syncWalldParallaxStop();
+        }
+
+        target: MatusConfig.wallpaper
+    }
+
     Connections {
         function onIsConnectedChanged() {
-            if (MatusDaemonService.isConnected)
+            if (MatusDaemonService.isConnected) {
                 MatusDaemonService.send("skwd_status", {});
+                return;
+            }
+            // The daemon took walld down with it (supervisor.Stop on shutdown):
+            // stale connected/available state would keep the wallpaper window
+            // hidden over a dead walld until the daemon returns. Flipping
+            // walldConnected off re-bridges every live layer's poster.
+            root.walldConnected = false;
+            root.walldAvailable = false;
+            root.walldAppliedPath = "";
         }
 
         function onMessageReceived(type, data) {
@@ -468,6 +502,7 @@ Item {
                 if (root.walldConnected && root.delegated(root.currentPath))
                     root.syncWalldPause();
                 root.syncWalldUnload();
+                root.syncWalldParallaxStop();
             } else if (type === "skwd_apply_reply" && data) {
                 if (data.ok) {
                     root.walldAppliedPath = cleanPath(root.currentPath);
@@ -493,6 +528,11 @@ Item {
                 if (data.ok) {
                     root.walldAppliedPath = cleanPath(root.currentPath);
                     root.walldApplied(cleanPath(root.currentPath), data.output || "*");
+                } else {
+                    // Async renderer failure AFTER walld accepted the apply:
+                    // re-bridge the poster or the surface stays unmapped over a
+                    // dead renderer (persistent black desktop).
+                    root.walldApplyFailed(cleanPath(root.currentPath), data.error || "apply failed");
                 }
             }
         }

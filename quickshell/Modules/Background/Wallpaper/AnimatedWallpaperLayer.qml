@@ -125,10 +125,13 @@ Item {
     // Safety fallback: prevents staying stuck on poster if walld is slow to
     // confirm. Gated on connectivity and no failure — a missing/crashed walld
     // must keep the poster (still-frame degrade), never unmap the surface.
+    // 3s so a cold renderer start (vulkan/4K probe) can finish beneath the
+    // poster before it fades — 1s could unmap the surface over a not-yet-
+    // rendering walld (bounded black flash).
     Timer {
         id: fallbackReadyTimer
 
-        interval: 1000
+        interval: 3000
         running: root.isDelegated && !root.layerReady && !root.mediaFailed && MatusWallpaperService.walldConnected
         onTriggered: {
             if (root.isDelegated && !root.layerReady && !root.mediaFailed && MatusWallpaperService.walldConnected)

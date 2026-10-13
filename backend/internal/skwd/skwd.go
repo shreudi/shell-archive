@@ -73,16 +73,6 @@ func (s *Service) Close() {
 	})
 }
 
-// Client returns the underlying IPC client (useful for testing or direct queries).
-func (s *Service) Client() *Client {
-	return s.client
-}
-
-// Supervisor returns the underlying process supervisor.
-func (s *Service) Supervisor() *Supervisor {
-	return s.supervisor
-}
-
 func (s *Service) handleWalldEvent(ev Event) {
 	logger.Debugf("SKWD", "Walld event: %s", ev.Event)
 
@@ -120,42 +110,24 @@ func (s *Service) handleWalldStateChange(connected bool) {
 }
 
 func (s *Service) registerHandlers() {
-	applyHandler := func(client net.Conn, raw []byte) error {
-		return s.handleApply(client, raw)
-	}
-	s.srv.RegisterHandler("skwd_apply", applyHandler)
-	s.srv.RegisterHandler("skwd.apply", applyHandler)
+	s.srv.RegisterHandler("skwd_apply", s.handleApply)
+	s.srv.RegisterHandler("skwd.apply", s.handleApply)
 
-	pauseHandler := func(client net.Conn, raw []byte) error {
-		return s.handleSetPaused(client, raw)
-	}
-	s.srv.RegisterHandler("skwd_set_paused", pauseHandler)
-	s.srv.RegisterHandler("skwd.set_paused", pauseHandler)
-	s.srv.RegisterHandler("skwd.setPaused", pauseHandler)
+	s.srv.RegisterHandler("skwd_set_paused", s.handleSetPaused)
+	s.srv.RegisterHandler("skwd.set_paused", s.handleSetPaused)
+	s.srv.RegisterHandler("skwd.setPaused", s.handleSetPaused)
 
-	stopHandler := func(client net.Conn, raw []byte) error {
-		return s.handleStop(client, raw)
-	}
-	s.srv.RegisterHandler("skwd_stop", stopHandler)
-	s.srv.RegisterHandler("skwd.stop", stopHandler)
+	s.srv.RegisterHandler("skwd_stop", s.handleStop)
+	s.srv.RegisterHandler("skwd.stop", s.handleStop)
 
-	shutdownHandler := func(client net.Conn, raw []byte) error {
-		return s.handleShutdown(client, raw)
-	}
-	s.srv.RegisterHandler("skwd_shutdown", shutdownHandler)
-	s.srv.RegisterHandler("skwd.shutdown", shutdownHandler)
+	s.srv.RegisterHandler("skwd_shutdown", s.handleShutdown)
+	s.srv.RegisterHandler("skwd.shutdown", s.handleShutdown)
 
-	resumeHandler := func(client net.Conn, raw []byte) error {
-		return s.handleResume(client, raw)
-	}
-	s.srv.RegisterHandler("skwd_resume", resumeHandler)
-	s.srv.RegisterHandler("skwd.resume", resumeHandler)
+	s.srv.RegisterHandler("skwd_resume", s.handleResume)
+	s.srv.RegisterHandler("skwd.resume", s.handleResume)
 
-	statusHandler := func(client net.Conn, raw []byte) error {
-		return s.handleStatus(client, raw)
-	}
-	s.srv.RegisterHandler("skwd_status", statusHandler)
-	s.srv.RegisterHandler("skwd.status", statusHandler)
+	s.srv.RegisterHandler("skwd_status", s.handleStatus)
+	s.srv.RegisterHandler("skwd.status", s.handleStatus)
 }
 
 func (s *Service) handleApply(client net.Conn, raw []byte) error {
@@ -312,7 +284,9 @@ func (s *Service) handleResume(client net.Conn, _ []byte) error {
 }
 
 func (s *Service) handleStatus(client net.Conn, _ []byte) error {
-	var outputs json.RawMessage
+	// Default to an empty array so walld-absent replies never carry "outputs":
+	// null (doc §3.13 shows an array; QML guards anyway, the CLI prints it).
+	outputs := json.RawMessage("[]")
 	if s.client.IsConnected() {
 		ctx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
 		defer cancel()

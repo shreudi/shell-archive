@@ -637,7 +637,7 @@ Queries or sets the system power profile over D-Bus `net.hadess.PowerProfiles`.
 
 ### 3.13 Animated Wallpaper Proxy & Supervision (`skwd`)
 
-Proxies video wallpaper application, playback state, and event broadcasts to the `skwd-walld` daemon over `$XDG_RUNTIME_DIR/skwd-wall-v2/wall.sock` (JSON-RPC).
+Proxies video wallpaper application, playback state, and event broadcasts to the `skwd-walld` daemon over `$XDG_RUNTIME_DIR/skwd-wall-v2/wall.sock` (JSON-RPC; override with `SKWD_WALL_V2_SOCK`).
 
 #### `skwd_apply` (alias: `skwd.apply`)
 Requests `skwd-walld` to render an animated/video wallpaper on one or all outputs.
@@ -677,13 +677,16 @@ Pauses or resumes video playback for power-saving, lock, or screen-off gating.
   {
     "type": "skwd_set_paused_reply",
     "data": {
-      "ok": true
+      "ok": true,
+      "result": { "paused": true }
     }
   }
   ```
 
+  `result` carries walld's own response payload and is omitted on failure (`ok: false` + `error`).
+
 #### `skwd_stop` (alias: `skwd.stop`)
-Terminates the active video renderer surface (`skwd-wall-vk`) and pauses `skwd-walld` playback when switching to static wallpaper or previewing.
+Pauses `skwd-walld` playback on all outputs when switching to a static wallpaper or previewing (pause-only: the renderer lifecycle stays walld's own).
 - **Request:**
   ```json
   {
@@ -743,6 +746,8 @@ Queries availability, supervision status, and active output assignments.
     }
   }
   ```
+
+  `outputs` is always an array — `[]` when walld is absent or the query fails. The connect/disconnect broadcast of the same event name omits `outputs` entirely.
 
 #### Events Broadcast
 Events pushed by `skwd-walld` are broadcast to Quickshell clients as `skwd_event`, plus typed messages:

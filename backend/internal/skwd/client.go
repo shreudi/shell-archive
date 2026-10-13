@@ -208,15 +208,20 @@ func (c *Client) tryConnect() {
 }
 
 func (c *Client) readLoop(conn net.Conn) {
-	reader := bufio.NewReader(conn)
-	for {
-		line, err := reader.ReadBytes('\n')
-		if err != nil {
-			logger.Warnf("SKWD", "Disconnected from skwd-walld socket: %v", err)
-			break
+	// Bounded scanner so a misbehaving walld cannot grow daemon memory with an
+	// unbounded line; overflowing the cap tears the connection down and the
+	// reconnect loop recovers (same discipline as the matus server's 1MB cap).
+	scanner := bufio.NewScanner(conn)
+	scanner.Buffer(make([]byte, 64*1024), maxWalldLineSize)
+	for scanner.Scan() {
+		line := scanner.Bytes()
+		if len(line) == 0 {
+			continue
 		}
-
 		c.handleLine(line)
+	}
+	if err := scanner.Err(); err != nil {
+		logger.Warnf("SKWD", "Disconnected from skwd-walld socket: %v", err)
 	}
 
 	c.connMu.Lock()
