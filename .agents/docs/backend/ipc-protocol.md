@@ -700,6 +700,22 @@ Terminates the active video renderer surface (`skwd-wall-vk`) and pauses `skwd-w
   }
   ```
 
+#### `skwd_shutdown` (alias: `skwd.shutdown`)
+Fully unloads walld: kills the supervised process group and suppresses respawns until `skwd_resume`. Used by the shell when the wallpaper is disabled (Game Mode) to reclaim the renderer's VRAM — the extracted still frame shows instead. Idempotent.
+- **Request:** `{"action": "skwd_shutdown"}`
+- **Response Reply (`"skwd_shutdown_reply"`):**
+  ```json
+  {"type": "skwd_shutdown_reply", "data": {"ok": true}}
+  ```
+
+#### `skwd_resume` (alias: `skwd.resume`)
+Clears a `skwd_shutdown` unload and respawns walld when the socket is not connected; boot reconciliation re-applies the configured wallpaper once it reconnects.
+- **Request:** `{"action": "skwd_resume"}`
+- **Response Reply (`"skwd_resume_reply"`):**
+  ```json
+  {"type": "skwd_resume_reply", "data": {"ok": true}}
+  ```
+
 #### `skwd_status` (alias: `skwd.status`)
 Queries availability, supervision status, and active output assignments.
 - **Request:**

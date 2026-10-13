@@ -97,6 +97,10 @@ Item {
     // True while animated wallpaper playback should be paused via skwd-walld.
     readonly property bool walldPlaybackPaused: !enabled || MatusLockService.locked || MatusIdleService.screenIsOff || ecoPauseActive || previewPath.length > 0
 
+    // True while walld was fully unloaded at our request (wallpaper disabled /
+    // Game Mode): renderer VRAM freed, the extracted still frame shows instead.
+    property bool walldUnloaded: false
+
     // --- Local State ---
 
     // Thumbnail cache (~/.cache/matushell/wallthumbs): keyed by djb2 hash of absolute
@@ -274,6 +278,37 @@ Item {
         root.walldStopped();
     }
 
+    // Fully unloads walld (Game Mode / wallpaper-disable): frees the renderer's
+    // VRAM. The extracted still frame shows instead; resumeWalld brings it back.
+    function shutdownWalld() {
+        walldUnloaded = true;
+        if (!walldConnected && !walldAvailable)
+            return;
+        MatusLogger.log("Wp", "Unloading walld (VRAM reclaim)");
+        MatusDaemonService.send("skwd_shutdown", {});
+        root.walldStopped();
+    }
+
+    // Undoes shutdownWalld; the daemon respawns walld and reconciliation
+    // re-applies the video once it reconnects.
+    function resumeWalld() {
+        if (!walldUnloaded)
+            return;
+        walldUnloaded = false;
+        MatusLogger.log("Wp", "Resuming walld");
+        MatusDaemonService.send("skwd_resume", {});
+    }
+
+    // Keeps the unload state in sync with the enabled toggle, including walld
+    // respawns that raced an earlier shutdown request.
+    function syncWalldUnload() {
+        if (enabled) {
+            resumeWalld();
+        } else if (walldConnected || !walldUnloaded) {
+            shutdownWalld();
+        }
+    }
+
     // Playback policy: eco pause and whether live playback exists. animatedMode
     // is deprecated (settings row removed) — only a persisted "performance" eco
     // semantic is honored; a stale "static" must not strand video wallpapers on
@@ -291,7 +326,9 @@ Item {
     }
 
     function liveAllowed() {
-        return animatedCaps().live;
+        // Disabled wallpaper (Game Mode / WallpaperIpc) always degrades to the
+        // extracted still — live playback only exists while enabled.
+        return enabled && animatedCaps().live;
     }
 
     // Path of the still image representing a wallpaper: animated sources use
@@ -395,11 +432,15 @@ Item {
         refreshStillImageUrl(false);
         if (MatusDaemonService.isConnected)
             MatusDaemonService.send("skwd_status", {});
+        syncWalldUnload();
     }
 
     onCurrentPathChanged: refreshStillImageUrl(false)
 
-    onEnabledChanged: refreshStillImageUrl(false)
+    onEnabledChanged: {
+        refreshStillImageUrl(false);
+        syncWalldUnload();
+    }
 
     onWalldPlaybackPausedChanged: syncWalldPause()
 
@@ -426,6 +467,7 @@ Item {
                 }
                 if (root.walldConnected && root.delegated(root.currentPath))
                     root.syncWalldPause();
+                root.syncWalldUnload();
             } else if (type === "skwd_apply_reply" && data) {
                 if (data.ok) {
                     root.walldAppliedPath = cleanPath(root.currentPath);

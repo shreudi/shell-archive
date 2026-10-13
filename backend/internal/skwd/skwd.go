@@ -139,6 +139,18 @@ func (s *Service) registerHandlers() {
 	s.srv.RegisterHandler("skwd_stop", stopHandler)
 	s.srv.RegisterHandler("skwd.stop", stopHandler)
 
+	shutdownHandler := func(client net.Conn, raw []byte) error {
+		return s.handleShutdown(client, raw)
+	}
+	s.srv.RegisterHandler("skwd_shutdown", shutdownHandler)
+	s.srv.RegisterHandler("skwd.shutdown", shutdownHandler)
+
+	resumeHandler := func(client net.Conn, raw []byte) error {
+		return s.handleResume(client, raw)
+	}
+	s.srv.RegisterHandler("skwd_resume", resumeHandler)
+	s.srv.RegisterHandler("skwd.resume", resumeHandler)
+
 	statusHandler := func(client net.Conn, raw []byte) error {
 		return s.handleStatus(client, raw)
 	}
@@ -273,6 +285,30 @@ func (s *Service) handleStop(client net.Conn, _ []byte) error {
 		"ok": true,
 	})
 	return nil
+}
+
+// handleShutdown fully unloads walld (Game Mode / wallpaper-disable): the
+// renderer's VRAM is freed and respawns are suppressed until skwd_resume.
+func (s *Service) handleShutdown(client net.Conn, _ []byte) error {
+	s.supervisor.StopTemporarily()
+	logger.Infof("SKWD", "Walld unloaded by shell (VRAM reclaimed)")
+	return s.srv.Reply(client, "skwd_shutdown_reply", map[string]any{
+		"ok": true,
+	})
+}
+
+// handleResume clears an unload and brings walld back; Reconcile re-applies
+// the configured wallpaper once the client reconnects.
+func (s *Service) handleResume(client net.Conn, _ []byte) error {
+	s.supervisor.Resume()
+	if !s.client.IsConnected() {
+		go func() {
+			_ = s.supervisor.EnsureRunning(false)
+		}()
+	}
+	return s.srv.Reply(client, "skwd_resume_reply", map[string]any{
+		"ok": true,
+	})
 }
 
 func (s *Service) handleStatus(client net.Conn, _ []byte) error {

@@ -13,7 +13,7 @@ Agent Navigation Card:
 >
 > 1. `matugen/animated.go` is RETAINED although Phase 5 said to delete it: `ensure_thumb` still needs its ffmpeg frame extraction for poster frames and thumbnails.
 > 2. Boot reconciliation re-applies unconditionally on every walld connect instead of divergence-gating via `wall.outputs` (Phase 2 mechanism). Config-as-source-of-truth still holds; revisit only if connect-flap re-apply spam becomes real.
-> 3. Playback pause state is shell-owned: the daemon never sends an unpause (plan §2 gating split — QML re-asserts `wall.set_paused` on apply confirmation), and walld crashes auto-respawn after `minRespawnCooldown` (30s).
+> 3. Playback pause state is shell-owned: the daemon never sends an unpause (plan §2 gating split — QML re-asserts `wall.set_paused` on apply confirmation), and walld crashes auto-respawn after `minRespawnCooldown` (30s). Disabling the wallpaper (Game Mode / WallpaperIpc) goes further and fully unloads walld (`skwd_shutdown`) to free the renderer's VRAM; re-enabling sends `skwd_resume` and reconciliation re-applies the video.
 > 4. The §3 "verified facts" below are planning-time research, not shipped contract — the wire-level truth lives in `.agents/docs/backend/ipc-protocol.md` (skwd section).
 
 ---

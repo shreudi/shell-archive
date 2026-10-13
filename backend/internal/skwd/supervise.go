@@ -16,14 +16,15 @@ import (
 
 // Supervisor manages the child lifecycle of skwd-walld.
 type Supervisor struct {
-	walldPath string
-	cmd       *exec.Cmd
-	mu        sync.Mutex
-	lastSpawn time.Time
-	running   atomic.Bool
-	connected func() bool
-	quit      chan struct{}
-	closeOnce sync.Once
+	walldPath   string
+	cmd         *exec.Cmd
+	mu          sync.Mutex
+	lastSpawn   time.Time
+	running     atomic.Bool
+	userStopped atomic.Bool
+	connected   func() bool
+	quit        chan struct{}
+	closeOnce   sync.Once
 }
 
 // NewSupervisor checks for the skwd-walld binary and initializes supervision.
@@ -157,6 +158,11 @@ func (s *Supervisor) EnsureRunning(alreadyConnected bool) error {
 		return ErrWalldNotFound
 	}
 
+	if s.userStopped.Load() {
+		logger.Debugf("SKWD", "walld spawn suppressed: unloaded by shell")
+		return nil
+	}
+
 	if alreadyConnected || s.running.Load() {
 		return nil
 	}
@@ -176,6 +182,16 @@ func (s *Supervisor) EnsureRunning(alreadyConnected bool) error {
 	if err := cmd.Start(); err != nil {
 		logger.Errorf("SKWD", "Failed to start skwd-walld: %v", err)
 		return err
+	}
+
+	// A shutdown may have raced the spawn; honor it immediately.
+	if s.userStopped.Load() {
+		_ = syscall.Kill(-cmd.Process.Pid, syscall.SIGTERM)
+		logger.Infof("SKWD", "Spawned skwd-walld (PID %d); unload requested, stopping", cmd.Process.Pid)
+		go func(c *exec.Cmd) {
+			_ = c.Wait()
+		}(cmd)
+		return nil
 	}
 
 	s.cmd = cmd
@@ -218,35 +234,58 @@ func (s *Supervisor) EnsureRunning(alreadyConnected bool) error {
 	return nil
 }
 
-// Stop terminates the supervised child process.
+// Stop terminates the supervised child process for good (daemon shutdown).
 func (s *Supervisor) Stop() {
 	s.closeOnce.Do(func() {
 		close(s.quit)
-		s.mu.Lock()
-		defer s.mu.Unlock()
-
-		if s.cmd != nil && s.cmd.Process != nil && s.running.Load() {
-			logger.Infof("SKWD", "Stopping skwd-walld (PID %d)", s.cmd.Process.Pid)
-			// Signal the whole process group: walld runs under Setpgid and
-			// supervises its renderer children — killing only the leader would
-			// orphan them.
-			_ = syscall.Kill(-s.cmd.Process.Pid, syscall.SIGTERM)
-
-			// Wait up to 2 seconds before force killing
-			done := make(chan struct{})
-			go func(c *exec.Cmd) {
-				_ = c.Wait()
-				close(done)
-			}(s.cmd)
-
-			select {
-			case <-done:
-			case <-time.After(2 * time.Second):
-				logger.Warnf("SKWD", "skwd-walld did not exit in time; killing")
-				_ = syscall.Kill(-s.cmd.Process.Pid, syscall.SIGKILL)
-			}
-			s.cmd = nil
-			s.running.Store(false)
-		}
+		s.killChild()
 	})
+}
+
+// StopTemporarily kills the supervised walld and suppresses respawns until
+// Resume — the Game Mode unload path that frees the renderer's VRAM.
+func (s *Supervisor) StopTemporarily() {
+	s.userStopped.Store(true)
+	s.killChild()
+}
+
+// Resume clears a StopTemporarily so EnsureRunning can spawn again. It also
+// resets the spawn limiter: resuming is user-intent, not a crash loop, and
+// must not be refused by the cooldown left over from the previous spawn.
+func (s *Supervisor) Resume() {
+	s.userStopped.Store(false)
+	s.mu.Lock()
+	s.lastSpawn = time.Time{}
+	s.mu.Unlock()
+}
+
+// killChild terminates the running child's process group, escalating to
+// SIGKILL after 2 seconds. walld supervises its renderer children in the same
+// group, so killing only the leader would orphan them.
+func (s *Supervisor) killChild() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if s.cmd == nil || s.cmd.Process == nil || !s.running.Load() {
+		return
+	}
+
+	logger.Infof("SKWD", "Stopping skwd-walld (PID %d)", s.cmd.Process.Pid)
+	_ = syscall.Kill(-s.cmd.Process.Pid, syscall.SIGTERM)
+
+	// Wait up to 2 seconds before force killing
+	done := make(chan struct{})
+	go func(c *exec.Cmd) {
+		_ = c.Wait()
+		close(done)
+	}(s.cmd)
+
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		logger.Warnf("SKWD", "skwd-walld did not exit in time; killing")
+		_ = syscall.Kill(-s.cmd.Process.Pid, syscall.SIGKILL)
+	}
+	s.cmd = nil
+	s.running.Store(false)
 }

@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 )
 
 // seedConfig writes a config file into an isolated XDG_CONFIG_HOME and returns
@@ -105,6 +106,57 @@ func TestEnsureSkwdConfig(t *testing.T) {
 			t.Errorf("fresh config missing integration keys: %s", string(data))
 		}
 	})
+}
+
+func TestSupervisorUnloadSuppressesSpawn(t *testing.T) {
+	binDir := t.TempDir()
+	fake := filepath.Join(binDir, "skwd-walld")
+	if err := os.WriteFile(fake, []byte("#!/bin/sh\nexec sleep 30\n"), 0755); err != nil {
+		t.Fatalf("failed to write fake walld: %v", err)
+	}
+	t.Setenv("PATH", binDir)
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+
+	s := NewSupervisor()
+	defer s.Stop()
+
+	s.StopTemporarily()
+	if !s.IsAvailable() {
+		t.Fatal("binary should stay available after unload")
+	}
+	if err := s.EnsureRunning(false); err != nil {
+		t.Fatalf("EnsureRunning while unloaded: %v", err)
+	}
+	if s.IsRunning() {
+		t.Fatal("spawn not suppressed after StopTemporarily")
+	}
+
+	s.Resume()
+	if err := s.EnsureRunning(false); err != nil {
+		t.Fatalf("EnsureRunning after Resume: %v", err)
+	}
+	deadline := time.Now().Add(3 * time.Second)
+	for !s.IsRunning() && time.Now().Before(deadline) {
+		time.Sleep(20 * time.Millisecond)
+	}
+	if !s.IsRunning() {
+		t.Fatal("walld not running after Resume")
+	}
+
+	// Unload again and resume within the 30s spawn cooldown: an intentional
+	// resume bypasses the crash cooldown and must spawn immediately.
+	s.StopTemporarily()
+	s.Resume()
+	if err := s.EnsureRunning(false); err != nil {
+		t.Fatalf("EnsureRunning after in-cooldown Resume: %v", err)
+	}
+	deadline = time.Now().Add(3 * time.Second)
+	for !s.IsRunning() && time.Now().Before(deadline) {
+		time.Sleep(20 * time.Millisecond)
+	}
+	if !s.IsRunning() {
+		t.Fatal("walld not respawned after Resume within spawn cooldown")
+	}
 }
 
 func TestEnsureSkwdConfigIdempotent(t *testing.T) {
