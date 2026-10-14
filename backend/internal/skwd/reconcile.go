@@ -78,6 +78,17 @@ func (s *Service) Reconcile() {
 		// A walld serving an apply means any unload suppression is stale.
 		s.supervisor.Resume()
 
+		// handleApply may have applied this exact path moments ago — the spawn
+		// its waitConnected blocked on is the connect that triggered this
+		// reconcile, and walld would just no-op the duplicate.
+		s.lastApplyMu.Lock()
+		recent := s.lastApplyPath == wpPath && time.Since(s.lastApplyAt) < 5*time.Second
+		s.lastApplyMu.Unlock()
+		if recent {
+			logger.Debugf("SKWD", "Reconcile: %s freshly applied, skipping duplicate", wpPath)
+			return
+		}
+
 		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 		defer cancel()
 

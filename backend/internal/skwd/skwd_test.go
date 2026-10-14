@@ -499,6 +499,31 @@ func TestClientEventBufferReuse(t *testing.T) {
 	}
 }
 
+func TestClientNudgeBeatsReconnectBackoff(t *testing.T) {
+	sockPath := filepath.Join(t.TempDir(), "nudge_wall.sock")
+
+	client := NewClient(sockPath, nil, nil)
+	client.Start()
+	defer func() { _ = client.Close() }()
+
+	// Let the first poll fail against the missing socket.
+	time.Sleep(200 * time.Millisecond)
+
+	_, stop := startMockWalld(t, sockPath)
+	defer stop()
+	client.Nudge()
+
+	// Without the nudge the next poll would land up to 2s after the socket
+	// appeared; the nudge must pull the connect inside a fraction of that.
+	deadline := time.Now().Add(1200 * time.Millisecond)
+	for !client.IsConnected() && time.Now().Before(deadline) {
+		time.Sleep(20 * time.Millisecond)
+	}
+	if !client.IsConnected() {
+		t.Fatal("nudge did not trigger a connection within 1.2s")
+	}
+}
+
 func TestServiceHandlers(t *testing.T) {
 	// Isolate from the live session before New(): the constructor resolves the
 	// real walld socket, EnsureSkwdConfig writes the real user config, and the

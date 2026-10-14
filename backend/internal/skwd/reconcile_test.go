@@ -190,6 +190,28 @@ func TestReconcileVideoClearsUnloadSuppression(t *testing.T) {
 	}
 }
 
+func TestReconcileSkipsFreshlyAppliedPath(t *testing.T) {
+	recorded, svc := newReconcileHarness(t, `{"wallpaper":{"path":"file:///home/u/wall.mp4","enabled":true,"parallaxEnabled":false}}`)
+
+	// Drain the auto-reconcile apply, then record a recent on-demand apply of
+	// the same path like handleApply would: the connect-triggered reconcile
+	// must skip the duplicate.
+	assertReconcileCall(t, awaitCall(t, recorded), "wall.apply", nil)
+	svc.lastApplyPath = "/home/u/wall.mp4"
+	svc.lastApplyAt = time.Now()
+	svc.Reconcile()
+	select {
+	case call := <-recorded:
+		t.Fatalf("reconcile duplicated a fresh apply: %s", call.Method)
+	case <-time.After(300 * time.Millisecond):
+	}
+
+	// A different path must still reconcile.
+	svc.lastApplyPath = "/home/u/other.mp4"
+	svc.Reconcile()
+	assertReconcileCall(t, awaitCall(t, recorded), "wall.apply", nil)
+}
+
 func TestWalldWantedByConfig(t *testing.T) {
 	tests := []struct {
 		name   string

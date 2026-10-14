@@ -28,6 +28,7 @@ type Client struct {
 	onEvent       func(Event)
 	onStateChange func(bool)
 	quit          chan struct{}
+	nudge         chan struct{} // wakes reconnectLoop before the backoff elapses
 	closeOnce     sync.Once
 }
 
@@ -59,8 +60,19 @@ func NewClient(socketPath string, onEvent func(Event), onStateChange func(bool))
 		onEvent:       onEvent,
 		onStateChange: onStateChange,
 		quit:          make(chan struct{}),
+		nudge:         make(chan struct{}, 1),
 	}
 	return c
+}
+
+// Nudge wakes the reconnect loop so a just-created socket is picked up
+// immediately instead of up to one backoff later. Coalesces; safe from any
+// goroutine.
+func (c *Client) Nudge() {
+	select {
+	case c.nudge <- struct{}{}:
+	default:
+	}
 }
 
 // Start launches the background reconnect loop.
@@ -172,6 +184,7 @@ func (c *Client) reconnectLoop() {
 		select {
 		case <-c.quit:
 			return
+		case <-c.nudge:
 		case <-time.After(reconnectBackoff):
 		}
 	}

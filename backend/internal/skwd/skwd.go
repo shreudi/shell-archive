@@ -19,6 +19,12 @@ type Service struct {
 	mu         sync.RWMutex
 	quit       chan struct{}
 	closeOnce  sync.Once
+
+	// Dedupe for the connect-triggered reconcile racing an on-demand apply:
+	// handleApply records what it just applied, Reconcile skips the same path.
+	lastApplyMu   sync.Mutex
+	lastApplyPath string
+	lastApplyAt   time.Time
 }
 
 // New creates and registers the skwd daemon service.
@@ -54,6 +60,7 @@ func New(srv *server.Server) *Service {
 			default:
 			}
 			_ = s.supervisor.EnsureRunning(s.client.IsConnected())
+			s.client.Nudge()
 		}()
 	}
 
@@ -74,19 +81,21 @@ func (s *Service) Close() {
 }
 
 // waitConnected polls for the walld socket; EnsureRunning returns before
-// walld has created it.
+// walld has created it. Each tick nudges the client's 2s reconnect poll so
+// the fresh socket is picked up immediately.
 func (s *Service) waitConnected(timeout time.Duration) bool {
 	deadline := time.After(timeout)
 	for {
 		if s.client.IsConnected() {
 			return true
 		}
+		s.client.Nudge()
 		select {
 		case <-s.quit:
 			return false
 		case <-deadline:
 			return false
-		case <-time.After(25 * time.Millisecond):
+		case <-time.After(50 * time.Millisecond):
 		}
 	}
 }
@@ -223,6 +232,11 @@ func (s *Service) handleApply(client net.Conn, raw []byte) error {
 		return nil
 	}
 
+	s.lastApplyMu.Lock()
+	s.lastApplyPath = req.Path
+	s.lastApplyAt = time.Now()
+	s.lastApplyMu.Unlock()
+
 	// Playback state is owned by the shell: QML sends wall.set_paused for
 	// lock/screen-off/eco transitions (plan §2 gating split). Unpausing here
 	// would defeat that gating on every re-apply/reconcile.
@@ -308,6 +322,7 @@ func (s *Service) handleResume(client net.Conn, _ []byte) error {
 	if !s.client.IsConnected() {
 		go func() {
 			_ = s.supervisor.EnsureRunning(false)
+			s.client.Nudge()
 		}()
 	}
 	return s.srv.Reply(client, "skwd_resume_reply", map[string]any{

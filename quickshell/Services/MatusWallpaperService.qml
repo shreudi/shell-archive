@@ -204,8 +204,6 @@ Item {
             return;
         previewPath = clean;
         MatusLogger.log("Wp", "Previewing wallpaper: " + clean);
-        if (delegated(currentPath) && (walldConnected || walldAvailable))
-            stopWalld();
     }
 
     // Reverts the background to the applied wallpaper (Escape / launcher close).
@@ -248,8 +246,11 @@ Item {
         return isVideo(path) && liveAllowed() && !MatusConfig.wallpaper.parallaxEnabled;
     }
 
+    // Pauses/resumes walld playback via the shell's gating (lock, screen-off,
+    // eco, previewing). Only meaningful while connected; reconnect re-asserts
+    // via the skwd_status handler.
     function syncWalldPause() {
-        if (!walldConnected && !walldAvailable)
+        if (!walldConnected)
             return;
         MatusDaemonService.send("skwd_set_paused", {
             "paused": walldPlaybackPaused,
@@ -259,7 +260,9 @@ Item {
 
     function applyToWalld(path) {
         var clean = cleanPath(path);
-        if (!clean || !delegated(clean))
+        // Only the APPLIED wallpaper may delegate: superseded layers re-evaluate
+        // on walld state flips and must never re-apply their old source.
+        if (!clean || clean !== cleanPath(currentPath) || !delegated(clean))
             return;
         // An apply is render intent: drop the unload flag (daemon mirrors this
         // in handleApply).
@@ -273,15 +276,9 @@ Item {
         });
     }
 
-    function stopWalld() {
-        if (!walldConnected && !walldAvailable)
-            return;
-        MatusDaemonService.send("skwd_stop", {});
-        root.walldStopped();
-    }
-
-    // Fully unloads walld (Game Mode / wallpaper-disable): frees the renderer's
-    // VRAM. The extracted still frame shows instead; resumeWalld brings it back.
+    // Fully unloads walld (non-delegated wallpaper / disabled): frees the
+    // renderer's VRAM. The extracted still frame shows instead; resumeWalld
+    // brings it back.
     function shutdownWalld() {
         walldUnloaded = true;
         if (!walldConnected && !walldAvailable)

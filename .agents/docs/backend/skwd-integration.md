@@ -81,7 +81,7 @@ Two structural rules with teeth:
 
 | File | Responsibility | Key symbols |
 | :--- | :--- | :--- |
-| `client.go` | NDJSON JSON-RPC client: single-write framing, id-correlated in-flight map, event routing, 2s reconnect poll, bounded reads (8MB line cap) | `ResolveSocketPath`, `Call`, `readLoop`, `handleLine`, `failInFlight` |
+| `client.go` | NDJSON JSON-RPC client: single-write framing, id-correlated in-flight map, event routing, 2s reconnect poll (nudgeable for on-demand spawns), bounded reads (8MB line cap) | `ResolveSocketPath`, `Call`, `Nudge`, `readLoop`, `handleLine`, `failInFlight` |
 | `supervise.go` | Spawn/supervise walld: discovery, config arming, 30s respawn cooldown, single-Wait ownership, process-group SIGTERM→SIGKILL, unload suppression | `NewSupervisor`, `EnsureSkwdConfig`, `EnsureRunning`, `StopTemporarily`, `Resume`, `killChild` |
 | `reconcile.go` | Config-as-source-of-truth on every walld connect: delegated video→`Resume`+`wall.apply`; disabled, static/GIF, or parallax-blocked→full unload (pause fallback for an external walld) | `Reconcile`, `walldWanted`, `readMatusConfig`, `isVideoPath`, `cleanPath`, `unloadWalld` |
 | `skwd.go` | IPC surface + event fan-out + boot spawn gate | `registerHandlers` (`skwd_apply`/`skwd_set_paused`/`skwd_stop`/`skwd_shutdown`/`skwd_resume`/`skwd_status` + aliases), `handleApply` (clears unload suppression, spawns on demand, waits out the boot), `walldWantedByConfig`, `handleWalldEvent` → `skwd_wall_*` broadcasts |
