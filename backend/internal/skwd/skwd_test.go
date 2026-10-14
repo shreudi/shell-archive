@@ -17,6 +17,51 @@ import (
 	"matus/internal/server"
 )
 
+func TestMain(m *testing.M) {
+	// Re-exec guard: the on-demand spawn test runs this binary as a fake walld.
+	if os.Getenv("SKWD_TEST_FAKE_WALLD") == "1" {
+		runFakeWalld()
+		return
+	}
+	os.Exit(m.Run())
+}
+
+// runFakeWalld serves a fake wall.sock under $XDG_RUNTIME_DIR until killed.
+func runFakeWalld() {
+	sockPath := filepath.Join(os.Getenv("XDG_RUNTIME_DIR"), "skwd-wall-v2", "wall.sock")
+	if err := os.MkdirAll(filepath.Dir(sockPath), 0700); err != nil {
+		os.Exit(1)
+	}
+	_ = os.Remove(sockPath)
+	listener, err := net.Listen("unix", sockPath)
+	if err != nil {
+		os.Exit(1)
+	}
+	for {
+		conn, err := listener.Accept()
+		if err != nil {
+			return
+		}
+		go func(c net.Conn) {
+			defer func() { _ = c.Close() }()
+			reader := bufio.NewReader(c)
+			for {
+				line, err := reader.ReadBytes('\n')
+				if err != nil {
+					return
+				}
+				var req Request
+				if json.Unmarshal(line, &req) != nil {
+					continue
+				}
+				resp := Response{ID: req.ID, Result: json.RawMessage(`{"ok":true}`)}
+				data, _ := json.Marshal(resp)
+				_, _ = c.Write(append(data, '\n'))
+			}
+		}(conn)
+	}
+}
+
 func TestResolveSocketPath(t *testing.T) {
 	tests := []struct {
 		name       string
@@ -538,6 +583,82 @@ func TestServiceHandlers(t *testing.T) {
 
 	if stopMsg.Type != "skwd_stop_reply" {
 		t.Errorf("expected reply type skwd_stop_reply, got %q", stopMsg.Type)
+	}
+}
+
+func TestHandleApplySpawnsUnloadedWalld(t *testing.T) {
+	// Regression: an explicit apply must clear the respawn suppression and
+	// spawn walld on demand.
+	tmpDir := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", tmpDir)
+	t.Setenv("XDG_RUNTIME_DIR", tmpDir)
+	t.Setenv("HOME", tmpDir)
+
+	binDir := t.TempDir()
+	fake := filepath.Join(binDir, "skwd-walld")
+	script := fmt.Sprintf("#!/bin/sh\nSKWD_TEST_FAKE_WALLD=1 exec %q\n", os.Args[0])
+	if err := os.WriteFile(fake, []byte(script), 0755); err != nil {
+		t.Fatalf("failed to write fake walld: %v", err)
+	}
+	t.Setenv("PATH", binDir)
+	daemonSockPath := filepath.Join(tmpDir, "matus_daemon_test.sock")
+	srv := server.New(daemonSockPath)
+	if err := srv.Start(); err != nil {
+		t.Fatalf("failed to start server: %v", err)
+	}
+	defer func() { _ = srv.Close() }()
+
+	svc := New(srv)
+	defer svc.Close()
+
+	// Arm the unload the way a static apply / Game Mode would.
+	svc.supervisor.StopTemporarily()
+
+	clientConn, err := net.Dial("unix", daemonSockPath)
+	if err != nil {
+		t.Fatalf("failed to connect to daemon socket: %v", err)
+	}
+	defer func() { _ = clientConn.Close() }()
+	reader := bufio.NewReader(clientConn)
+
+	if _, err := clientConn.Write([]byte(`{"action":"skwd_apply","path":"/home/u/wall.mp4","output":"*"}` + "\n")); err != nil {
+		t.Fatalf("failed to send skwd_apply: %v", err)
+	}
+
+	var reply server.OutgoingMessage
+	deadline := time.After(15 * time.Second)
+	for {
+		lineCh := make(chan struct{})
+		go func() {
+			defer close(lineCh)
+			line, err := reader.ReadBytes('\n')
+			if err != nil {
+				return
+			}
+			_ = json.Unmarshal(line, &reply)
+		}()
+		select {
+		case <-lineCh:
+		case <-deadline:
+			t.Fatalf("timed out waiting for skwd_apply_reply (connected=%v running=%v)", svc.client.IsConnected(), svc.supervisor.IsRunning())
+		}
+		if reply.Type == "skwd_apply_reply" {
+			break
+		}
+	}
+
+	dataMap, ok := reply.Data.(map[string]any)
+	if !ok {
+		t.Fatalf("expected data map in reply, got %T", reply.Data)
+	}
+	if dataMap["ok"] != true {
+		t.Fatalf("apply did not succeed after on-demand spawn: %v", dataMap["error"])
+	}
+	if !svc.client.IsConnected() {
+		t.Error("client not connected after on-demand spawn")
+	}
+	if !svc.supervisor.IsRunning() {
+		t.Error("supervisor not running after on-demand spawn")
 	}
 }
 

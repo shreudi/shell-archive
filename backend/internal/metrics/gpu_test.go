@@ -158,7 +158,7 @@ func TestCleanGpuName(t *testing.T) {
 	cases := map[string]string{
 		"NVIDIA Corporation GA104 [GeForce RTX 3070] (rev a1)":                         "GeForce RTX 3070",
 		"Advanced Micro Devices, Inc. [AMD/ATI] Navi 31 [Radeon RX 7900 XTX] (rev c8)": "Radeon RX 7900 XTX",
-		"Advanced Micro Devices, Inc. [AMD/ATI] Device 164e (rev c1)":                   "Device 164e",
+		"Advanced Micro Devices, Inc. [AMD/ATI] Device 164e (rev c1)":                  "Device 164e",
 		"Intel Corporation Raptor Lake-S [UHD Graphics 770]":                           "UHD 770",
 		"Intel Raptor Lake-S GT1 [UHD Graphics 730]":                                   "UHD 730",
 		"NVIDIA GeForce RTX 4080":                                                      "NVIDIA GeForce RTX 4080", // nvidia-smi style, no brackets
@@ -244,5 +244,3 @@ func TestSetSelectedIndex(t *testing.T) {
 		t.Errorf("expected redundant change to return false")
 	}
 }
-
-

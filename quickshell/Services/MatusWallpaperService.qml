@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtCore
-import Quickshell
 import qs.Core
 import qs.Services
 
@@ -97,8 +96,8 @@ Item {
     // True while animated wallpaper playback should be paused via skwd-walld.
     readonly property bool walldPlaybackPaused: !enabled || MatusLockService.locked || MatusIdleService.screenIsOff || ecoPauseActive || previewPath.length > 0
 
-    // True while walld was fully unloaded at our request (wallpaper disabled /
-    // Game Mode): renderer VRAM freed, the extracted still frame shows instead.
+    // True while walld was fully unloaded at our request (non-delegated
+    // wallpaper / disabled): renderer VRAM freed, the still frame shows instead.
     property bool walldUnloaded: false
 
     // --- Local State ---
@@ -185,11 +184,9 @@ Item {
         MatusLogger.log("Wp", "Running color generator on \"" + clean + "\"");
         MatusMatugenService.recolor();
 
-        // Delegate video wallpaper to skwd-walld if eligible, otherwise stop walld
+        // Non-delegated applies unload walld via the onCurrentPathChanged sync.
         if (delegated(clean)) {
             applyToWalld(clean);
-        } else if (walldConnected || walldAvailable) {
-            stopWalld();
         }
     }
 
@@ -264,6 +261,9 @@ Item {
         var clean = cleanPath(path);
         if (!clean || !delegated(clean))
             return;
+        // An apply is render intent: drop the unload flag (daemon mirrors this
+        // in handleApply).
+        walldUnloaded = false;
         MatusDaemonService.send("skwd_apply", {
             "path": clean,
             "output": "*",
@@ -301,26 +301,14 @@ Item {
         MatusDaemonService.send("skwd_resume", {});
     }
 
-    // Keeps the unload state in sync with the enabled toggle, including walld
-    // respawns that raced an earlier shutdown request.
+    // Walld is only wanted while the APPLIED wallpaper is a delegated video;
+    // previews never route here — browse pauses keep walld warm.
     function syncWalldUnload() {
-        if (enabled) {
+        if (delegated(currentPath)) {
             resumeWalld();
         } else if (walldConnected || !walldUnloaded) {
             shutdownWalld();
         }
-    }
-
-    // Enforces the parallax still-only promise against walld state flips: boot
-    // reconciliation re-applies a video even while parallax is enabled, so the
-    // shell stops playback whenever a video is (or becomes) current under
-    // parallax — the poster still shows instead. The disable-side re-apply is
-    // handled by the fresh live layer's syncDelegation in WallpaperContent.
-    function syncWalldParallaxStop() {
-        if (!MatusConfig.wallpaper.parallaxEnabled || walldUnloaded)
-            return;
-        if (isVideo(currentPath))
-            stopWalld();
     }
 
     // Playback policy: eco pause and whether live playback exists. animatedMode
@@ -449,7 +437,10 @@ Item {
         syncWalldUnload();
     }
 
-    onCurrentPathChanged: refreshStillImageUrl(false)
+    onCurrentPathChanged: {
+        refreshStillImageUrl(false);
+        syncWalldUnload();
+    }
 
     onEnabledChanged: {
         refreshStillImageUrl(false);
@@ -458,12 +449,11 @@ Item {
 
     onWalldPlaybackPausedChanged: syncWalldPause()
 
-    // Enabling parallax demotes video wallpapers to their poster frame (see
-    // delegated() and syncWalldParallaxStop).
+    // Parallax toggles re-classify delegation (enable: unload; disable:
+    // re-applies via the fresh live layer's syncDelegation in WallpaperContent).
     Connections {
         function onParallaxEnabledChanged() {
-            if (MatusConfig.wallpaper.parallaxEnabled)
-                syncWalldParallaxStop();
+            syncWalldUnload();
         }
 
         target: MatusConfig.wallpaper
@@ -502,7 +492,6 @@ Item {
                 if (root.walldConnected && root.delegated(root.currentPath))
                     root.syncWalldPause();
                 root.syncWalldUnload();
-                root.syncWalldParallaxStop();
             } else if (type === "skwd_apply_reply" && data) {
                 if (data.ok) {
                     root.walldAppliedPath = cleanPath(root.currentPath);

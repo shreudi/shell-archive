@@ -114,28 +114,47 @@ func assertReconcileCall(t *testing.T, call recordedCall, wantMethod string, wan
 
 func TestReconcile(t *testing.T) {
 	tests := []struct {
-		name       string
-		config     string
-		wantMethod string
-		wantParams map[string]any
+		name         string
+		config       string
+		wantMethod   string
+		wantParams   map[string]any
+		wantUnloaded bool
 	}{
 		{
-			name:       "disabled wallpaper pauses walld",
-			config:     `{"wallpaper":{"path":"file:///home/u/wall.mp4","enabled":false}}`,
-			wantMethod: "wall.set_paused",
-			wantParams: map[string]any{"paused": true, "output": "*"},
+			name:         "disabled wallpaper unloads walld",
+			config:       `{"wallpaper":{"path":"file:///home/u/wall.mp4","enabled":false}}`,
+			wantMethod:   "wall.set_paused",
+			wantParams:   map[string]any{"paused": true, "output": "*"},
+			wantUnloaded: true,
 		},
 		{
-			name:       "video wallpaper is delegated",
-			config:     `{"wallpaper":{"path":"file:///home/u/wall.mp4","enabled":true}}`,
-			wantMethod: "wall.apply",
-			wantParams: map[string]any{"type": "video", "path": "/home/u/wall.mp4", "output": "*"},
+			name:         "video wallpaper is delegated",
+			config:       `{"wallpaper":{"path":"file:///home/u/wall.mp4","enabled":true,"parallaxEnabled":false}}`,
+			wantMethod:   "wall.apply",
+			wantParams:   map[string]any{"type": "video", "path": "/home/u/wall.mp4", "output": "*"},
+			wantUnloaded: false,
 		},
 		{
-			name:       "static wallpaper pauses walld",
-			config:     `{"wallpaper":{"path":"file:///home/u/photo.jpg","enabled":true}}`,
-			wantMethod: "wall.set_paused",
-			wantParams: map[string]any{"paused": true, "output": "*"},
+			name:         "static wallpaper unloads walld",
+			config:       `{"wallpaper":{"path":"file:///home/u/photo.jpg","enabled":true,"parallaxEnabled":false}}`,
+			wantMethod:   "wall.set_paused",
+			wantParams:   map[string]any{"paused": true, "output": "*"},
+			wantUnloaded: true,
+		},
+		{
+			name:         "parallax-blocked video unloads walld",
+			config:       `{"wallpaper":{"path":"file:///home/u/wall.mp4","enabled":true,"parallaxEnabled":true}}`,
+			wantMethod:   "wall.set_paused",
+			wantParams:   map[string]any{"paused": true, "output": "*"},
+			wantUnloaded: true,
+		},
+		{ // Absent parallax must match the QML default (true), or the boot gate
+			// and the QML unload sync would disagree.
+			name:         "absent parallax key defaults to parallax-on",
+			config:       `{"wallpaper":{"path":"file:///home/u/wall.mp4","enabled":true}}`,
+			wantMethod:   "wall.set_paused",
+			wantParams:   map[string]any{"paused": true, "output": "*"},
+			wantUnloaded: true,
 		},
 	}
 
@@ -144,11 +163,74 @@ func TestReconcile(t *testing.T) {
 			recorded, svc := newReconcileHarness(t, tt.config)
 
 			// Auto-reconcile fired on connect; drain and assert it, then run an
-			// explicit reconcile and assert it produces the same call.
+			// explicit reconcile and assert the same result. The pause on unload
+			// paths is the external-walld fallback: the mock walld is not our
+			// child, so it survives StopTemporarily and gets paused.
 			assertReconcileCall(t, awaitCall(t, recorded), tt.wantMethod, tt.wantParams)
 			svc.Reconcile()
 			assertReconcileCall(t, awaitCall(t, recorded), tt.wantMethod, tt.wantParams)
+			if got := svc.supervisor.userStopped.Load(); got != tt.wantUnloaded {
+				t.Errorf("unload suppression = %v; want %v", got, tt.wantUnloaded)
+			}
 		})
+	}
+}
+
+func TestReconcileVideoClearsUnloadSuppression(t *testing.T) {
+	recorded, svc := newReconcileHarness(t, `{"wallpaper":{"path":"file:///home/u/wall.mp4","enabled":true,"parallaxEnabled":false}}`)
+
+	// Drain the auto-reconcile apply, arm the suppression, then reconcile:
+	// the video branch must clear it.
+	assertReconcileCall(t, awaitCall(t, recorded), "wall.apply", nil)
+	svc.supervisor.StopTemporarily()
+	svc.Reconcile()
+	assertReconcileCall(t, awaitCall(t, recorded), "wall.apply", nil)
+	if svc.supervisor.userStopped.Load() {
+		t.Error("video reconcile did not clear unload suppression")
+	}
+}
+
+func TestWalldWantedByConfig(t *testing.T) {
+	tests := []struct {
+		name   string
+		config string
+		want   bool
+	}{
+		{name: "delegated video", config: `{"wallpaper":{"path":"file:///home/u/wall.mp4","enabled":true,"parallaxEnabled":false}}`, want: true},
+		{name: "video under parallax", config: `{"wallpaper":{"path":"file:///home/u/wall.mp4","enabled":true,"parallaxEnabled":true}}`, want: false},
+		{name: "absent parallax key defaults on", config: `{"wallpaper":{"path":"file:///home/u/wall.mp4","enabled":true}}`, want: false},
+		{name: "absent enabled key defaults on", config: `{"wallpaper":{"path":"file:///home/u/wall.mp4","parallaxEnabled":false}}`, want: true},
+		{name: "static wallpaper", config: `{"wallpaper":{"path":"file:///home/u/photo.jpg","enabled":true,"parallaxEnabled":false}}`, want: false},
+		{name: "gif wallpaper", config: `{"wallpaper":{"path":"file:///home/u/anim.gif","enabled":true,"parallaxEnabled":false}}`, want: false},
+		{name: "disabled wallpaper", config: `{"wallpaper":{"path":"file:///home/u/wall.mp4","enabled":false,"parallaxEnabled":false}}`, want: false},
+		{name: "empty path", config: `{"wallpaper":{"enabled":true,"parallaxEnabled":false}}`, want: false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tmpDir := t.TempDir()
+			t.Setenv("XDG_CONFIG_HOME", tmpDir)
+			t.Setenv("HOME", tmpDir)
+			cfgDir := filepath.Join(tmpDir, "matushell")
+			if err := os.MkdirAll(cfgDir, 0700); err != nil {
+				t.Fatalf("failed to create config dir: %v", err)
+			}
+			if err := os.WriteFile(filepath.Join(cfgDir, "config.json"), []byte(tt.config), 0600); err != nil {
+				t.Fatalf("failed to seed matushell config: %v", err)
+			}
+
+			if got := walldWantedByConfig(); got != tt.want {
+				t.Errorf("walldWantedByConfig() = %v; want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestWalldWantedByConfigMissingFile(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	t.Setenv("HOME", t.TempDir())
+	if walldWantedByConfig() {
+		t.Error("missing config must not arm the boot spawn")
 	}
 }
 

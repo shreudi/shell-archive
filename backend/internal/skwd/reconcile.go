@@ -54,6 +54,8 @@ func cleanPath(p string) string {
 }
 
 // Reconcile checks the active wallpaper in ~/.config/matushell/config.json against walld state.
+// Walld is only wanted for a delegated video wallpaper; everything else
+// unloads it — a resident paused walld holds RAM/VRAM for nothing.
 func (s *Service) Reconcile() {
 	if !s.client.IsConnected() {
 		return
@@ -65,23 +67,17 @@ func (s *Service) Reconcile() {
 		return
 	}
 
-	if cfg.Wallpaper.Enabled != nil && !*cfg.Wallpaper.Enabled {
-		// Wallpaper is disabled
-		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
-		defer cancel()
-		_, _ = s.client.Call(ctx, "wall.set_paused", map[string]any{
-			"paused": true,
-			"output": "*",
-		})
-		return
-	}
-
+	// Absent keys fall back to the QML defaults (enabled=true, parallax=true).
+	enabled := cfg.Wallpaper.Enabled == nil || *cfg.Wallpaper.Enabled
+	parallax := cfg.Wallpaper.ParallaxEnabled == nil || *cfg.Wallpaper.ParallaxEnabled
 	wpPath := cleanPath(cfg.Wallpaper.Path)
 
-	// Video wallpaper: delegate to walld. animatedMode is deprecated (settings
-	// row removed) — honoring a stale persisted "static" would strand video
-	// wallpapers on still frames with no UI to re-enable playback.
-	if wpPath != "" && isVideoPath(wpPath) {
+	// animatedMode is deprecated (settings row removed) — honoring a stale
+	// persisted "static" would strand video wallpapers on still frames.
+	if walldWanted(cfg) {
+		// A walld serving an apply means any unload suppression is stale.
+		s.supervisor.Resume()
+
 		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 		defer cancel()
 
@@ -96,12 +92,43 @@ func (s *Service) Reconcile() {
 		})
 		if err != nil {
 			logger.Warnf("SKWD", "Reconcile apply failed: %v", err)
-			return
 		}
 		// No unpause: pause state belongs to the shell's gating (lock/screen-off/eco).
-	} else {
-		// Static wallpaper: pause walld playback — the renderer lifecycle stays
-		// walld's own concern (see handleStop).
+		return
+	}
+
+	// Static, GIF, parallax-blocked, or disabled: nothing to render — unload
+	// instead of parking walld paused under the still wallpaper layer.
+	switch {
+	case !enabled:
+		s.unloadWalld("wallpaper disabled")
+	case parallax:
+		s.unloadWalld("parallax active (still/GIF only)")
+	default:
+		s.unloadWalld("static wallpaper")
+	}
+}
+
+// walldWanted is the delegation predicate shared by the boot gate and
+// Reconcile; absent keys fall back to the QML defaults so both sides of the
+// daemon/QML seam agree.
+func walldWanted(cfg *minimalConfig) bool {
+	if cfg.Wallpaper.Enabled != nil && !*cfg.Wallpaper.Enabled {
+		return false
+	}
+	if cfg.Wallpaper.ParallaxEnabled == nil || *cfg.Wallpaper.ParallaxEnabled {
+		return false
+	}
+	wpPath := cleanPath(cfg.Wallpaper.Path)
+	return wpPath != "" && isVideoPath(wpPath)
+}
+
+// unloadWalld stops the supervised walld and suppresses respawns; an external
+// walld survives the group kill, so fall back to pausing its playback.
+func (s *Service) unloadWalld(reason string) {
+	logger.Infof("SKWD", "Unloading walld: %s", reason)
+	s.supervisor.StopTemporarily()
+	if s.client.IsConnected() {
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 		defer cancel()
 		_, _ = s.client.Call(ctx, "wall.set_paused", map[string]any{

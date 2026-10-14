@@ -69,6 +69,7 @@ Full details: Go side in `backend/architecture.md` §5, wire contract in `ipc-pr
 | Fullscreen, other-app audio pause | walld (built-in watchers, armed off-by-default) | `EnsureSkwdConfig` writes `playback.fullscreen = true`, `fullscreenScope = "display"` |
 | Session lock, screen-off, eco pause | matushell | QML `walldPlaybackPaused` → `skwd_set_paused`; re-asserted on every apply confirmation |
 | Which wallpaper, which output | matushell | `Reconcile()` re-applies config on every walld (re)connect |
+| Whether walld is resident at all | matushell | Non-delegated applied wallpaper (static/GIF/parallax/disabled) → unload: QML `syncWalldUnload`, Go `Reconcile`/`walldWanted`; `skwd_apply` respawns on demand. Previews and lock/screen-off/eco stay pause-only so resume is instant |
 | Decode, render, VRAM | skwd-paper renderers | walld spawns/supervises; we group-kill walld |
 
 Two structural rules with teeth:
@@ -82,8 +83,8 @@ Two structural rules with teeth:
 | :--- | :--- | :--- |
 | `client.go` | NDJSON JSON-RPC client: single-write framing, id-correlated in-flight map, event routing, 2s reconnect poll, bounded reads (8MB line cap) | `ResolveSocketPath`, `Call`, `readLoop`, `handleLine`, `failInFlight` |
 | `supervise.go` | Spawn/supervise walld: discovery, config arming, 30s respawn cooldown, single-Wait ownership, process-group SIGTERM→SIGKILL, unload suppression | `NewSupervisor`, `EnsureSkwdConfig`, `EnsureRunning`, `StopTemporarily`, `Resume`, `killChild` |
-| `reconcile.go` | Config-as-source-of-truth on every walld connect: disabled→pause, video→`wall.apply`, static→pause | `Reconcile`, `readMatusConfig`, `isVideoPath`, `cleanPath` |
-| `skwd.go` | IPC surface + event fan-out | `registerHandlers` (`skwd_apply`/`skwd_set_paused`/`skwd_stop`/`skwd_shutdown`/`skwd_resume`/`skwd_status` + aliases), `handleWalldEvent` → `skwd_wall_*` broadcasts |
+| `reconcile.go` | Config-as-source-of-truth on every walld connect: delegated video→`Resume`+`wall.apply`; disabled, static/GIF, or parallax-blocked→full unload (pause fallback for an external walld) | `Reconcile`, `walldWanted`, `readMatusConfig`, `isVideoPath`, `cleanPath`, `unloadWalld` |
+| `skwd.go` | IPC surface + event fan-out + boot spawn gate | `registerHandlers` (`skwd_apply`/`skwd_set_paused`/`skwd_stop`/`skwd_shutdown`/`skwd_resume`/`skwd_status` + aliases), `handleApply` (clears unload suppression, spawns on demand, waits out the boot), `walldWantedByConfig`, `handleWalldEvent` → `skwd_wall_*` broadcasts |
 | `types.go` | Wire types, errors, video-extension table (sync with QML `animatedExtensions` minus gif) | `Request`/`Response`/`Event`/`RPCError`, `videoExtensions` |
 
 CLI wrapper: `matus skwd status|pause|resume|apply|stop|start` (`backend/cmd/matus/main.go`) — `stop`/`start` are the unload/respawn pair (VRAM reclaim); `pause`/`resume` are playback-only.
@@ -92,7 +93,7 @@ CLI wrapper: `matus skwd status|pause|resume|apply|stop|start` (`backend/cmd/mat
 
 | File | Responsibility |
 | :--- | :--- |
-| `MatusWallpaperService.qml` | Decision + gating: `delegated()` (video ∧ live-allowed ∧ no parallax), `syncWalldPause`, `syncWalldUnload`, `syncWalldParallaxStop`, apply/stop/resume wrappers over `MatusDaemonService.send` |
+| `MatusWallpaperService.qml` | Decision + gating: `delegated()` (video ∧ live-allowed ∧ no parallax), `syncWalldPause`, `syncWalldUnload` (unload unless the applied wallpaper is delegated video), apply/pause/stop/resume wrappers over `MatusDaemonService.send` |
 | `AnimatedWallpaperLayer.qml` | The delegated surface: poster bridge (`previewUrlFor`), `layerReady` gating, walld event listeners (`walldApplied`/`walldApplyFailed`/`walldStopped`), `fallbackReadyTimer` (3s safety) |
 | `WallpaperContent.qml` | Layering: `isDelegatedLive` (transparent window + eventual unmap via `delegatedSurfaceHidden`), `showCurrent()` `liveTarget` (GIFs stay in-shell; video delegates only without parallax) |
 

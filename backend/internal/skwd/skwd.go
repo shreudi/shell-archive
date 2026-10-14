@@ -39,8 +39,8 @@ func New(srv *server.Server) *Service {
 	s.registerHandlers()
 	s.client.Start()
 
-	// Initial check to spawn walld if available
-	if s.supervisor.IsAvailable() {
+	// Boot spawn only when the persisted wallpaper is a delegated video.
+	if s.supervisor.IsAvailable() && walldWantedByConfig() {
 		go func() {
 			select {
 			case <-s.quit:
@@ -71,6 +71,34 @@ func (s *Service) Close() {
 			s.supervisor.Stop()
 		}
 	})
+}
+
+// waitConnected polls for the walld socket; EnsureRunning returns before
+// walld has created it.
+func (s *Service) waitConnected(timeout time.Duration) bool {
+	deadline := time.After(timeout)
+	for {
+		if s.client.IsConnected() {
+			return true
+		}
+		select {
+		case <-s.quit:
+			return false
+		case <-deadline:
+			return false
+		case <-time.After(25 * time.Millisecond):
+		}
+	}
+}
+
+// walldWantedByConfig reports whether the persisted wallpaper needs a resident
+// walld at boot; an unreadable config never arms the spawn.
+func walldWantedByConfig() bool {
+	cfg, err := readMatusConfig()
+	if err != nil {
+		return false
+	}
+	return walldWanted(cfg)
 }
 
 func (s *Service) handleWalldEvent(ev Event) {
@@ -163,9 +191,13 @@ func (s *Service) handleApply(client net.Conn, raw []byte) error {
 		noTransition = *req.NoTransition
 	}
 
-	// Ensure walld is alive
+	// An apply is render intent: clear any unload suppression, then spawn and
+	// wait out walld's boot — the QML poster frame bridges the latency.
+	s.supervisor.Resume()
+
 	if s.supervisor.IsAvailable() && !s.client.IsConnected() {
 		_ = s.supervisor.EnsureRunning(false)
+		s.waitConnected(walldBootTimeout)
 	}
 
 	// Prepare wall.apply request for walld
@@ -242,9 +274,9 @@ func (s *Service) handleSetPaused(client net.Conn, raw []byte) error {
 	return nil
 }
 
+// handleStop pauses playback only — the transient launcher-preview handoff;
+// persistent non-delegated states unload instead (see Reconcile).
 func (s *Service) handleStop(client net.Conn, _ []byte) error {
-	// Pause-only: walld supervises its own renderer lifecycle (plan §3.1), so
-	// killing renderer processes system-wide would fight that supervision.
 	if s.client.IsConnected() {
 		ctx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
 		defer cancel()

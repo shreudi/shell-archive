@@ -189,7 +189,7 @@ walld ships fullscreen/audio playback watchers OFF by default; `EnsureSkwdConfig
 
 ### Degradation Contract
 
-Missing binary, dead socket, or failed apply never crashes the shell: live layers keep the daemon-extracted poster frame (still-frame degrade), `skwd_shutdown`/`skwd_resume` fully unload/resume walld for Game Mode (renderer VRAM reclaim), and reconciliation re-applies the video when walld returns.
+Missing binary, dead socket, or failed apply never crashes the shell: live layers keep the daemon-extracted poster frame (still-frame degrade), walld is fully unloaded unless the applied wallpaper is a delegated video (static/GIF/parallax/disabled states reclaim the renderer's VRAM; boot spawns walld only for a delegated-video config), `skwd_apply` respawns on demand (clearing unload suppression), and reconciliation re-applies the video when walld returns.
 
 ### Contract Sources of Truth
 

@@ -21,6 +21,7 @@ const (
 	writeDeadline      = 3 * time.Second
 	reconnectBackoff   = 2 * time.Second
 	minRespawnCooldown = 30 * time.Second
+	walldBootTimeout   = 5 * time.Second // post-spawn connection wait in handleApply
 	// Ceiling for one NDJSON line from walld — mirrors the matus server's own
 	// inbound cap; walld thumbnail-blob events fit well under it.
 	maxWalldLineSize = 8 * 1024 * 1024
@@ -90,10 +91,12 @@ var videoExtensions = map[string]bool{
 	".avi":  true,
 }
 
-// minimalConfig is the slice of ~/.config/matushell/config.json reconciliation needs.
+// minimalConfig is the slice of ~/.config/matushell/config.json the boot gate
+// and reconciliation need; pointer fields fall back to QML defaults when absent.
 type minimalConfig struct {
 	Wallpaper struct {
-		Path    string `json:"path"`
-		Enabled *bool  `json:"enabled"`
+		Path            string `json:"path"`
+		Enabled         *bool  `json:"enabled"`
+		ParallaxEnabled *bool  `json:"parallaxEnabled"`
 	} `json:"wallpaper"`
 }
