@@ -986,6 +986,14 @@ func handleToggleTarget(target string, args []string) {
 }
 
 func sendDaemonAction(action string, params map[string]any) ([]byte, error) {
+	return sendDaemonActionTimeout(action, params, 5*time.Second)
+}
+
+// sendDaemonActionTimeout is sendDaemonAction with an explicit reply deadline.
+// skwd_apply waits out walld's cold boot (spawn + waitConnected plus the
+// wall.apply call), so its reply can legitimately exceed the default 5s —
+// a too-short deadline would print an error while the apply still succeeds.
+func sendDaemonActionTimeout(action string, params map[string]any, timeout time.Duration) ([]byte, error) {
 	sockPath := defaultSocketPath()
 	conn, err := net.Dial("unix", sockPath)
 	if err != nil {
@@ -1002,7 +1010,7 @@ func sendDaemonAction(action string, params map[string]any) ([]byte, error) {
 		return nil, err
 	}
 	data = append(data, '\n')
-	_ = conn.SetDeadline(time.Now().Add(5 * time.Second))
+	_ = conn.SetDeadline(time.Now().Add(timeout))
 	if _, err := conn.Write(data); err != nil {
 		return nil, err
 	}
@@ -1062,10 +1070,10 @@ func handleSkwd(args []string) {
 				i++
 			}
 		}
-		resp, err := sendDaemonAction("skwd_apply", map[string]any{
+		resp, err := sendDaemonActionTimeout("skwd_apply", map[string]any{
 			"path":   path,
 			"output": output,
-		})
+		}, 15*time.Second)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
