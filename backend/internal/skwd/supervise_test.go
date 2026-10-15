@@ -3,8 +3,10 @@ package skwd
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -167,6 +169,99 @@ func TestSupervisorUnloadSuppressesSpawn(t *testing.T) {
 	}
 	if !s.IsRunning() {
 		t.Fatal("walld not respawned after Resume within spawn cooldown")
+	}
+}
+
+// StopTemporarily on a running child must group-kill it and fully reap it:
+// running clears promptly and the pid answers kill(pid,0) with ESRCH (a
+// zombie would still answer nil).
+func TestSupervisorStopTemporarilyKillsAndReapsChild(t *testing.T) {
+	binDir := t.TempDir()
+	fake := filepath.Join(binDir, "skwd-walld")
+	if err := os.WriteFile(fake, []byte("#!/bin/sh\nexec sleep 30\n"), 0755); err != nil {
+		t.Fatalf("failed to write fake walld: %v", err)
+	}
+	t.Setenv("PATH", binDir)
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+
+	s := NewSupervisor()
+	defer s.Stop()
+
+	if err := s.EnsureRunning(false); err != nil {
+		t.Fatalf("EnsureRunning: %v", err)
+	}
+	deadline := time.Now().Add(3 * time.Second)
+	for !s.IsRunning() && time.Now().Before(deadline) {
+		time.Sleep(20 * time.Millisecond)
+	}
+	if !s.IsRunning() {
+		t.Fatal("walld not running after spawn")
+	}
+
+	s.mu.Lock()
+	pid := s.cmd.Process.Pid
+	s.mu.Unlock()
+
+	s.StopTemporarily()
+
+	deadline = time.Now().Add(2 * time.Second)
+	for s.IsRunning() && time.Now().Before(deadline) {
+		time.Sleep(20 * time.Millisecond)
+	}
+	if s.IsRunning() {
+		t.Fatal("child still marked running after StopTemporarily")
+	}
+	if err := syscall.Kill(pid, 0); !errors.Is(err, syscall.ESRCH) {
+		t.Fatalf("child pid %d not reaped after unload: kill(pid,0) = %v (want ESRCH)", pid, err)
+	}
+}
+
+// The post-spawn unload re-check is the fixed spawn/kill race: an unload that
+// lands between Start() and the check must SIGTERM the raced child (group
+// kill), never mark it running, and stay suppressed afterwards. The seam pins
+// the window deterministically.
+func TestSupervisorUnloadDuringSpawnRacesKill(t *testing.T) {
+	binDir := t.TempDir()
+	fake := filepath.Join(binDir, "skwd-walld")
+	if err := os.WriteFile(fake, []byte("#!/bin/sh\nexec sleep 30\n"), 0755); err != nil {
+		t.Fatalf("failed to write fake walld: %v", err)
+	}
+	t.Setenv("PATH", binDir)
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+
+	s := NewSupervisor()
+	defer s.Stop()
+
+	var racedPid int
+	s.postSpawnHook = func(pid int) {
+		racedPid = pid
+		s.userStopped.Store(true)
+	}
+
+	if err := s.EnsureRunning(false); err != nil {
+		t.Fatalf("EnsureRunning: %v", err)
+	}
+	if s.IsRunning() {
+		t.Fatal("raced unload must not mark the supervisor running")
+	}
+
+	deadline := time.Now().Add(3 * time.Second)
+	for time.Now().Before(deadline) {
+		if err := syscall.Kill(racedPid, 0); errors.Is(err, syscall.ESRCH) {
+			break
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	if err := syscall.Kill(racedPid, 0); !errors.Is(err, syscall.ESRCH) {
+		t.Fatalf("raced child pid %d still alive or unreaped: kill(pid,0) = %v", racedPid, err)
+	}
+
+	// The suppression stays armed: no respawn on the next EnsureRunning.
+	if err := s.EnsureRunning(false); err != nil {
+		t.Fatalf("EnsureRunning after raced unload: %v", err)
+	}
+	if s.IsRunning() {
+		t.Fatal("spawn not suppressed after raced unload")
 	}
 }
 

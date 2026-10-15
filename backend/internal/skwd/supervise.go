@@ -26,6 +26,11 @@ type Supervisor struct {
 	connected   func() bool
 	quit        chan struct{}
 	closeOnce   sync.Once
+
+	// postSpawnHook is a test seam: it runs after Start() but before the
+	// post-spawn unload re-check so tests can pin the spawn-vs-unload race
+	// window deterministically instead of relying on scheduling luck.
+	postSpawnHook func(pid int)
 }
 
 // NewSupervisor checks for the skwd-walld binary and initializes supervision.
@@ -209,6 +214,9 @@ func (s *Supervisor) EnsureRunning(alreadyConnected bool) error {
 	}
 
 	// A shutdown may have raced the spawn; honor it immediately.
+	if s.postSpawnHook != nil {
+		s.postSpawnHook(cmd.Process.Pid)
+	}
 	if s.userStopped.Load() {
 		_ = syscall.Kill(-cmd.Process.Pid, syscall.SIGTERM)
 		logger.Infof("SKWD", "Spawned skwd-walld (PID %d); unload requested, stopping", cmd.Process.Pid)

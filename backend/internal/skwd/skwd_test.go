@@ -750,3 +750,108 @@ func TestHandleApplyMissingPathReply(t *testing.T) {
 		t.Errorf("error = %v; want %q", dataMap["error"], "path is required")
 	}
 }
+
+// handleStop must forward wall.set_paused{paused:true} to a connected walld
+// and never unload it: repeated stops keep walld warm with no suppression
+// armed — the pause-only contract the launcher-preview handoff relies on.
+func TestHandleStopForwardsPauseAndStaysWarm(t *testing.T) {
+	recorded, svc := newReconcileHarness(t, `{"wallpaper":{"path":"file:///home/u/wall.mp4","enabled":true,"parallaxEnabled":false}}`)
+
+	// Drain the connect-triggered reconcile apply.
+	awaitCall(t, recorded)
+
+	client, serverConn := net.Pipe()
+	defer func() { _ = client.Close() }()
+	defer func() { _ = serverConn.Close() }()
+	// Drain the reply writes so Reply never blocks on the unbuffered pipe.
+	go func() {
+		buf := make([]byte, 4096)
+		for {
+			if _, err := serverConn.Read(buf); err != nil {
+				return
+			}
+		}
+	}()
+
+	for i := 0; i < 2; i++ {
+		if err := svc.handleStop(client, nil); err != nil {
+			t.Fatalf("handleStop %d returned error: %v", i, err)
+		}
+		call := awaitCall(t, recorded)
+		if call.Method != "wall.set_paused" {
+			t.Fatalf("stop %d sent %q; want wall.set_paused", i, call.Method)
+		}
+		if call.Params["paused"] != true {
+			t.Errorf("stop %d paused = %v; want true", i, call.Params["paused"])
+		}
+	}
+
+	if svc.supervisor.userStopped.Load() {
+		t.Error("handleStop armed the unload suppression; it must stay pause-only")
+	}
+	if !svc.client.IsConnected() {
+		t.Error("walld disconnected after handleStop; it must stay warm")
+	}
+}
+
+// A Call still in flight when walld drops must fail fast with
+// ErrNotConnected (failInFlight) instead of hanging until its ctx deadline —
+// handleApply callers otherwise wait out the full 5s on a dead socket.
+func TestClientCallFailsWhenServerDropsMidFlight(t *testing.T) {
+	tmpDir := t.TempDir()
+	sockPath := filepath.Join(tmpDir, "mock_midflight_wall.sock")
+
+	// Server accepts and never replies: the call stays in flight.
+	listener, err := net.Listen("unix", sockPath)
+	if err != nil {
+		t.Fatalf("failed to listen on mock socket: %v", err)
+	}
+	drop := make(chan struct{})
+	go func() {
+		conn, err := listener.Accept()
+		if err != nil {
+			return
+		}
+		<-drop
+		_ = conn.Close()
+	}()
+
+	client := NewClient(sockPath, nil, nil)
+	client.Start()
+	defer func() { _ = client.Close() }()
+
+	for i := 0; i < 20; i++ {
+		if client.IsConnected() {
+			break
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	if !client.IsConnected() {
+		t.Fatalf("client failed to connect to mock socket")
+	}
+
+	callDone := make(chan error, 1)
+	go func() {
+		// Long ctx: only the socket drop can wake this call in time.
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		_, err := client.Call(ctx, "wall.apply", map[string]any{})
+		callDone <- err
+	}()
+
+	// Let the request get written, then crash walld: drop the socket file and
+	// the connection so the read loop hits EOF and failInFlight fires.
+	time.Sleep(200 * time.Millisecond)
+	_ = os.Remove(sockPath)
+	close(drop)
+	_ = listener.Close()
+
+	select {
+	case err := <-callDone:
+		if !errors.Is(err, ErrNotConnected) {
+			t.Fatalf("mid-flight Call error = %v; want ErrNotConnected", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("mid-flight Call hung after server drop; failInFlight never fired")
+	}
+}
