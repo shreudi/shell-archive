@@ -23,7 +23,14 @@ HubPageBase {
     property string typedQuery: ""
 
     // Extension sets per category filter — indices match the category split button model.
-    readonly property var categoryExtensions: [["jpg", "jpeg", "png", "webp", "avif", "mp4", "m4v", "mkv", "webm", "mov", "avi", "gif"], ["jpg", "jpeg", "png", "webp", "avif"], ["gif"], ["mp4", "m4v", "mkv", "webm", "mov", "avi"]]
+    // Parallax renders stills only in QML — animated sources (GIF + video)
+    // delegate to skwd and drop out of the categories.
+    readonly property var staticExts: ["jpg", "jpeg", "png", "webp", "avif"]
+    readonly property var gifExts: ["gif"]
+    readonly property var videoExts: ["mp4", "m4v", "mkv", "webm", "mov", "avi"]
+    readonly property var allExts: MatusConfig.wallpaper.parallaxEnabled ? staticExts : staticExts.concat(gifExts, videoExts)
+
+    readonly property var categoryExtensions: [root.allExts, root.staticExts, MatusConfig.wallpaper.parallaxEnabled ? [] : root.gifExts, MatusConfig.wallpaper.parallaxEnabled ? [] : root.videoExts]
 
     // Sort modes for the grid — indices match the sort split button model.
     // Time = file modification date; QDir::Time is most-recent-FIRST by default
@@ -163,7 +170,16 @@ HubPageBase {
                             type: MatusSplitButton.Type.Tonal
                             menuWidth: Math.round(180 * Theming.paddingMultiplier)
                             menuOnTop: false
-                            model: [
+                            model: MatusConfig.wallpaper.parallaxEnabled ? [
+                                {
+                                    text: "All",
+                                    icon: "grid_view"
+                                },
+                                {
+                                    text: "Static",
+                                    icon: "image"
+                                }
+                            ] : [
                                 {
                                     text: "All",
                                     icon: "grid_view"
@@ -181,7 +197,7 @@ HubPageBase {
                                     icon: "movie"
                                 }
                             ]
-                            currentIndex: root.activeCategory
+                            currentIndex: Math.min(root.activeCategory, model.length - 1)
                             onSelected: function (index) {
                                 root.activeCategory = index;
                             }
@@ -328,6 +344,7 @@ HubPageBase {
                                 property bool thumbTimedOut: false
                                 readonly property bool isCurrent: MatusWallpaperService.isCurrentWallpaper(fileUrl)
                                 readonly property bool isAnimated: MatusWallpaperService.isAnimated(fileUrl)
+                                readonly property bool isBlockedByParallax: isAnimated && MatusConfig.wallpaper.parallaxEnabled
 
                                 onFileUrlChanged: {
                                     thumbFailed = false;
@@ -345,7 +362,8 @@ HubPageBase {
                                     anchors.fill: parent
                                     radius: Theming.radiusMd
                                     color: Theming.surfaceContainerHigh
-                                    scale: thumbHover.hovered ? 1.02 : 1.0
+                                    opacity: wpDelegate.isBlockedByParallax ? Theming.opacityDisabled : 1.0
+                                    scale: thumbHover.hovered && !wpDelegate.isBlockedByParallax ? 1.02 : 1.0
                                     z: thumbHover.hovered ? 1 : 0
 
                                     Behavior on scale {
@@ -437,13 +455,13 @@ HubPageBase {
                                             width: Math.round(Theming.iconCircleSize * 0.75)
                                             height: width
                                             radius: width / 2
-                                            color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
+                                            color: wpDelegate.isBlockedByParallax ? Theming.errorContainer : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
                                             visible: wpDelegate.isAnimated
 
                                             MatusIcon {
                                                 anchors.centerIn: parent
-                                                text: wpDelegate.fileName.toLowerCase().endsWith(".gif") ? "animation" : "movie"
-                                                color: Theming.surfaceOn
+                                                text: wpDelegate.isBlockedByParallax ? "block" : (wpDelegate.fileName.toLowerCase().endsWith(".gif") ? "animation" : "movie")
+                                                color: wpDelegate.isBlockedByParallax ? Theming.errorContainerOn : Theming.surfaceOn
                                                 font.pixelSize: Theming.iconSizeSm
                                             }
                                         }
@@ -485,7 +503,12 @@ HubPageBase {
                                         id: thumbMouse
 
                                         anchors.fill: parent
-                                        onClicked: MatusWallpaperService.applyWallpaper(wpDelegate.fileUrl)
+                                        onClicked: {
+                                            if (wpDelegate.isBlockedByParallax)
+                                                return;
+                                            // Hub picker is the only apply that earns a transition.
+                                            MatusWallpaperService.applyWallpaper(wpDelegate.fileUrl, true);
+                                        }
                                     }
 
                                     // Passive card-level hover — stays true while the
@@ -493,7 +516,7 @@ HubPageBase {
                                     HoverHandler {
                                         id: thumbHover
 
-                                        cursorShape: Qt.PointingHandCursor
+                                        cursorShape: wpDelegate.isBlockedByParallax ? Qt.ForbiddenCursor : Qt.PointingHandCursor
                                         onHoveredChanged: {
                                             if (thumbHover.hovered) {
                                                 nameAnim.reset();
@@ -665,6 +688,16 @@ HubPageBase {
         onTriggered: {
             root.searchQuery = root.typedQuery;
         }
+    }
+
+    Connections {
+        function onParallaxEnabledChanged() {
+            // GIF and video categories vanish under parallax — clamp off them.
+            if (MatusConfig.wallpaper.parallaxEnabled && root.activeCategory >= 2)
+                root.activeCategory = 0;
+        }
+
+        target: MatusConfig.wallpaper
     }
 
     // Local WIP placeholder for not-yet-implemented providers (Wallhaven, etc.).

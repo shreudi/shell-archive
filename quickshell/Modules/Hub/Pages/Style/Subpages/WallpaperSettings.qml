@@ -35,15 +35,139 @@ HubPageBase {
         }
     }
 
+    MatusConnectedRow {
+        id: transitionRow
+
+        // transitions for wallpaper handled in qml
+        readonly property var qmlModes: [
+            {
+                text: "Random",
+                value: "random",
+                desc: "Random mix of all effects"
+            },
+            {
+                text: "Fade",
+                value: "fade",
+                desc: "Cross-fade"
+            },
+            {
+                text: "Zoom in",
+                value: "zoomIn",
+                desc: "Zoom in"
+            },
+            {
+                text: "Zoom out",
+                value: "zoomOut",
+                desc: "Zoom out"
+            }
+        ]
+        // transitions from skwd
+        readonly property var skwdModes: [
+            {
+                text: "Random",
+                value: "random",
+                desc: "Random skwd effect per apply"
+            },
+            {
+                text: "Fade",
+                value: "fade",
+                desc: "Plain dissolve"
+            },
+            {
+                text: "Iris",
+                value: "iris",
+                desc: "Circular reveal"
+            },
+            {
+                text: "Crossfade",
+                value: "crossfade",
+                desc: "Shader cross-fade"
+            },
+            {
+                text: "Zoom blur",
+                value: "zoom-blur-pull",
+                desc: "Zoom blur pull"
+            },
+            {
+                text: "Pixelate",
+                value: "pixelate",
+                desc: "Pixel dissolve"
+            },
+            {
+                text: "Glitch",
+                value: "glitch",
+                desc: "Digital glitch"
+            },
+            {
+                text: "Morph",
+                value: "morph",
+                desc: "Warp morph"
+            },
+            {
+                text: "Wipe",
+                value: "directional-wipe",
+                desc: "Directional wipe"
+            },
+            {
+                text: "Ink",
+                value: "ink-splash",
+                desc: "Ink splash"
+            },
+            {
+                text: "Smoke",
+                value: "smoke",
+                desc: "Smoke drift"
+            },
+            {
+                text: "Sand galaxy",
+                value: "sand-galaxy",
+                desc: "Sand particle galaxy"
+            }
+        ]
+        readonly property bool skwdActive: MatusWallpaperService.delegated(MatusConfig.wallpaper.path)
+        readonly property var activeModes: skwdActive ? skwdModes : qmlModes
+        readonly property int activeIndex: {
+            const value = skwdActive ? MatusConfig.wallpaper.skwdTransition : MatusConfig.wallpaper.transition;
+            const idx = activeModes.findIndex(mode => mode.value === value);
+            return idx >= 0 ? idx : 0;
+        }
+
+        enabled: MatusConfig.wallpaper.enabled
+        active: MatusConfig.wallpaper.enabled
+        first: false
+        last: false
+        interactive: false
+        iconName: "animation"
+        title: "Transition (Only works for wallpaper hub picker)"
+        subtitle: activeModes[activeIndex].desc
+
+        rightChildren: [
+            MatusSplitButton {
+                mode: MatusSplitButton.Mode.TextOnly
+                model: transitionRow.activeModes
+                currentIndex: transitionRow.activeIndex
+                onSelected: function (index) {
+                    if (transitionRow.skwdActive) {
+                        MatusConfig.wallpaper.skwdTransition = model[index].value;
+                        MatusLogger.log("Set", "skwd wallpaper transition: " + model[index].value);
+                    } else {
+                        MatusConfig.wallpaper.transition = model[index].value;
+                        MatusLogger.log("Set", "Wallpaper transition: " + model[index].value);
+                    }
+                }
+            }
+        ]
+    }
+
     MatusToggleRow {
         enabled: MatusConfig.wallpaper.enabled
         active: MatusConfig.wallpaper.enabled
         checked: MatusConfig.wallpaper.parallaxEnabled
         first: false
-        last: false
+        last: !MatusConfig.wallpaper.parallaxEnabled
         iconName: "transition_slide"
-        title: "Wallpaper parallax"
-        subtitle: "Shift the wallpaper on workspace and panel changes"
+        title: "Wallpaper parallax (Static images only)"
+        subtitle: "Shift on workspace and panel changes (video wallpapers disabled while active)"
         onToggled: {
             MatusConfig.wallpaper.parallaxEnabled = !MatusConfig.wallpaper.parallaxEnabled;
             MatusLogger.log("Set", "Wallpaper parallax: " + MatusConfig.wallpaper.parallaxEnabled);
@@ -117,7 +241,7 @@ HubPageBase {
         enabled: MatusConfig.wallpaper.enabled
         visible: MatusConfig.wallpaper.parallaxEnabled
         first: false
-        last: false
+        last: true
         connected: true
         width: parent.width
         iconName: "zoom_in"
@@ -142,109 +266,5 @@ HubPageBase {
             MatusConfig.wallpaper.parallaxZoom = 1.07;
             MatusLogger.log("Set", "Wallpaper parallax zoom reset to 7%");
         }
-    }
-
-    MatusConnectedRow {
-        enabled: MatusConfig.wallpaper.enabled
-        active: MatusConfig.wallpaper.enabled
-        first: false
-        last: false
-        interactive: false
-        iconName: "animation"
-        title: "Transition (Only works for wallpaper hub picker)"
-        subtitle: {
-            switch (MatusConfig.wallpaper.transition) {
-            case "fade":
-                return "Cross-fade";
-            case "zoomIn":
-                return "Zoom in";
-            case "zoomOut":
-                return "Zoom out";
-            default:
-                return "Random mix of all effects";
-            }
-        }
-
-        rightChildren: [
-            MatusSplitButton {
-                mode: MatusSplitButton.Mode.TextOnly
-                model: [
-                    {
-                        text: "Random",
-                        value: "random"
-                    },
-                    {
-                        text: "Fade",
-                        value: "fade"
-                    },
-                    {
-                        text: "Zoom in",
-                        value: "zoomIn"
-                    },
-                    {
-                        text: "Zoom out",
-                        value: "zoomOut"
-                    }
-                ]
-                currentIndex: ["random", "fade", "zoomIn", "zoomOut"].indexOf(MatusConfig.wallpaper.transition)
-                onSelected: function (index) {
-                    MatusConfig.wallpaper.transition = model[index].value;
-                    MatusLogger.log("Set", "Wallpaper transition: " + model[index].value);
-                }
-            }
-        ]
-    }
-
-    // Animated video quality: oversized sources play a cached proxy
-    // (same look on screen, a quarter of the pixels to decode and upload).
-    MatusConnectedRow {
-        enabled: MatusConfig.wallpaper.enabled
-        active: MatusConfig.wallpaper.enabled
-        first: false
-        last: true
-        interactive: false
-        iconName: "movie"
-        title: "Animated wallpaper quality"
-        subtitle: {
-            switch (MatusConfig.wallpaper.animatedMode) {
-            case "performance":
-                return "720p proxy + battery pause";
-            case "quality":
-                return "Original file, full cost";
-            case "static":
-                return "Still frame only";
-            default:
-                return "1080p proxy when needed";
-            }
-        }
-
-        rightChildren: [
-            MatusSplitButton {
-                mode: MatusSplitButton.Mode.TextOnly
-                model: [
-                    {
-                        text: "Auto",
-                        value: "auto"
-                    },
-                    {
-                        text: "Performance",
-                        value: "performance"
-                    },
-                    {
-                        text: "Quality",
-                        value: "quality"
-                    },
-                    {
-                        text: "Static",
-                        value: "static"
-                    }
-                ]
-                currentIndex: Math.max(0, ["auto", "performance", "quality", "static"].indexOf(MatusConfig.wallpaper.animatedMode))
-                onSelected: function (index) {
-                    MatusConfig.wallpaper.animatedMode = model[index].value;
-                    MatusLogger.log("Set", "Wallpaper animated mode: " + model[index].value);
-                }
-            }
-        ]
     }
 }

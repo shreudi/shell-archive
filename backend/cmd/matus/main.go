@@ -2,11 +2,14 @@ package main
 
 import (
 	"bufio"
+	"encoding/json"
 	"fmt"
+	"net"
 	"os"
 	"os/exec"
 	"os/signal"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"syscall"
@@ -25,6 +28,7 @@ import (
 	"matus/internal/recorder"
 	"matus/internal/screenshot"
 	"matus/internal/server"
+	"matus/internal/skwd"
 	"matus/internal/supervisor"
 	"matus/internal/weather"
 )
@@ -58,9 +62,7 @@ func qsTargetArgs() []string {
 			return []string{"-p", shellPath}
 		}
 	}
-	// Last resort: documented install location (mirrors the dots/hypr scripts).
-	// '-c matushell' cannot resolve anymore since shell.qml no longer sits at
-	// the config root after the quickshell/ layout move.
+	// Last resort to $HOME/.config/quickshell/matushell/quickshell/shell.qml
 	if home, err := os.UserHomeDir(); err == nil {
 		shellPath := filepath.Join(home, ".config", "quickshell", "matushell", "quickshell", "shell.qml")
 		if _, err := os.Stat(shellPath); err == nil {
@@ -158,6 +160,7 @@ Commands:
   gamemode     Game Mode
   keepawake    Idle Inhibition (keep awake)
   cava         Cava Audio Visualiser
+  skwd         Skwd-walld wallpaper daemon status and control
   version      Print version
   help         Help for matus or a command
 
@@ -240,6 +243,19 @@ Examples:
   matus theme dark               # shortcut for 'mode dark'
   matus theme scheme expressive  # 'scheme-expressive' also works
 `,
+	"skwd": `Usage:
+  matus skwd [command] [args...]
+
+Control and inspect the skwd-walld wallpaper daemon via the matus daemon.
+
+Commands:
+  status                   Query walld supervision, socket connection, and output status
+  pause                    Pause animated wallpaper playback on all outputs
+  resume                   Resume animated wallpaper playback on all outputs
+  apply <path> [-o OUT]    Apply wallpaper (still/GIF/video) to an output (default: all)
+  stop                     Unload skwd-walld entirely (frees renderer VRAM; respawns suppressed)
+  start                    Respawn skwd-walld after a stop (reconciliation re-applies the wallpaper)
+`,
 }
 
 func printHelp(topic string) {
@@ -298,6 +314,8 @@ func main() {
 		handleToggleTarget("keepawake", os.Args[2:])
 	case "cava":
 		handleToggleTarget("cava", os.Args[2:])
+	case "skwd":
+		handleSkwd(os.Args[2:])
 	case "version", "-v", "--version":
 		printVersion()
 	case "help", "-h", "--help":
@@ -363,7 +381,7 @@ func handleRun(args []string) {
 
 	logPath := getLogPath()
 
-	// 1. Handle background detachment (-d / --detach / --daemonize)
+	// Handle background detachment (-d / --detach / --daemonize)
 	if detach && os.Getenv("MATUS_DETACHED") != "1" {
 		exe, err := os.Executable()
 		if err != nil {
@@ -414,7 +432,7 @@ func handleRun(args []string) {
 		os.Exit(0)
 	}
 
-	// 2. Configure logger level and destination
+	// Configure logger level and destination
 	if os.Getenv("MATUS_DETACHED") == "1" {
 		if logFile, err := os.OpenFile(logPath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644); err == nil {
 			logger.SetOutput(logFile)
@@ -450,7 +468,7 @@ func handleRun(args []string) {
 
 	logger.Debugf("Main", "Initializing matus daemon %s (socket: %s, qs-args: %v)", version, socketPath, qsArgs)
 
-	// 3. Initialize and start Unix domain socket server
+	// Initialise and start Unix domain socket server
 	srv := server.New(socketPath)
 	if err := srv.Start(); err != nil {
 		logger.Errorf("Main", "Failed to start socket server: %v", err)
@@ -460,23 +478,20 @@ func handleRun(args []string) {
 		_ = srv.Close()
 	}()
 
-	// 4. Initialize and start background metric collectors
+	// Initialise services
 	metricsCollector := metrics.New(srv, 2000*time.Millisecond)
 	metricsCollector.Start()
 	defer metricsCollector.Stop()
 
-	// 5. Initialize Matugen & Thumbnail service
 	matugenService := matugen.New(srv)
 	defer matugenService.Close()
 
-	// 6. Initialize Weather & Lyrics network services
 	weatherService := weather.New(srv)
 	defer weatherService.Close()
 
 	lyricsService := lyrics.New(srv)
 	defer lyricsService.Close()
 
-	// 7. Initialize Hardware & Process Supervision services
 	displayService := display.New(srv)
 	defer displayService.Close()
 
@@ -501,11 +516,14 @@ func handleRun(args []string) {
 	screenshotService := screenshot.New(srv)
 	defer screenshotService.Close()
 
-	// 8. Setup graceful shutdown for daemon
+	skwdService := skwd.New(srv)
+	defer skwdService.Close()
+
+	// Setup graceful shutdown for daemon
 	sigChan := make(chan os.Signal, 1)
 	signal.Notify(sigChan, os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
 
-	// 9. If --no-qs, block on signal; otherwise launch supervisor
+	// If --no-qs, block on signal, otherwise launch supervisor
 	if noQs {
 		logger.Infof("Main", "Daemon running in standalone mode (PID %d)", os.Getpid())
 		sig := <-sigChan
@@ -920,13 +938,11 @@ func handleTheme(args []string) {
 		if !strings.HasPrefix(cleanScheme, "scheme-") {
 			cleanScheme = "scheme-" + cleanScheme
 		}
-		for _, st := range matugen.SchemeTypes {
-			if st == cleanScheme {
-				if err := execIpcCall("theme", "setSchemeType", sub); err != nil {
-					os.Exit(1)
-				}
-				return
+		if slices.Contains(matugen.SchemeTypes, cleanScheme) {
+			if err := execIpcCall("theme", "setSchemeType", sub); err != nil {
+				os.Exit(1)
 			}
+			return
 		}
 		fmt.Fprintf(os.Stderr, "Unknown theme action: %s\nRun 'matus theme --help' for usage.\n", args[0])
 		os.Exit(1)
@@ -959,6 +975,126 @@ func handleToggleTarget(target string, args []string) {
 		os.Exit(1)
 	}
 	if err != nil {
+		os.Exit(1)
+	}
+}
+
+func sendDaemonAction(action string, params map[string]any) ([]byte, error) {
+	return sendDaemonActionTimeout(action, params, 5*time.Second)
+}
+
+// sendDaemonActionTimeout is sendDaemonAction with an explicit reply deadline.
+// skwd_apply waits out walld's cold boot (spawn + waitConnected plus the
+// wall.apply call), so its reply can legitimately exceed the default 5s —
+// a too-short deadline would print an error while the apply still succeeds.
+func sendDaemonActionTimeout(action string, params map[string]any, timeout time.Duration) ([]byte, error) {
+	sockPath := defaultSocketPath()
+	conn, err := net.Dial("unix", sockPath)
+	if err != nil {
+		return nil, fmt.Errorf("daemon is not running (%w)", err)
+	}
+	defer func() { _ = conn.Close() }()
+
+	payload := map[string]any{"action": action}
+	for k, v := range params {
+		payload[k] = v
+	}
+	data, err := json.Marshal(payload)
+	if err != nil {
+		return nil, err
+	}
+	data = append(data, '\n')
+	_ = conn.SetDeadline(time.Now().Add(timeout))
+	if _, err := conn.Write(data); err != nil {
+		return nil, err
+	}
+	reader := bufio.NewReader(conn)
+	return reader.ReadBytes('\n')
+}
+
+func handleSkwd(args []string) {
+	if len(args) > 0 && isHelpFlag(args[0]) {
+		printHelp("skwd")
+		return
+	}
+
+	action := "status"
+	if len(args) > 0 {
+		action = args[0]
+	}
+
+	switch action {
+	case "status":
+		resp, err := sendDaemonAction("skwd_status", nil)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
+		var msg server.OutgoingMessage
+		_ = json.Unmarshal(resp, &msg)
+		pretty, _ := json.MarshalIndent(msg.Data, "", "  ")
+		fmt.Println(string(pretty))
+
+	case "pause":
+		resp, err := sendDaemonAction("skwd_set_paused", map[string]any{"paused": true})
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
+		fmt.Printf("skwd-walld paused: %s\n", strings.TrimSpace(string(resp)))
+
+	case "resume":
+		resp, err := sendDaemonAction("skwd_set_paused", map[string]any{"paused": false})
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
+		fmt.Printf("skwd-walld resumed: %s\n", strings.TrimSpace(string(resp)))
+
+	case "apply":
+		if len(args) < 2 {
+			fmt.Fprintf(os.Stderr, "Usage: matus skwd apply <path> [-o <output>]\n")
+			os.Exit(1)
+		}
+		path := resolveWallpaperPath(args[1])
+		output := "*"
+		for i := 2; i < len(args); i++ {
+			if (args[i] == "-o" || args[i] == "--output") && i+1 < len(args) {
+				output = args[i+1]
+				i++
+			}
+		}
+		resp, err := sendDaemonActionTimeout("skwd_apply", map[string]any{
+			"path":   path,
+			"output": output,
+		}, 15*time.Second)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
+		fmt.Printf("skwd apply: %s\n", strings.TrimSpace(string(resp)))
+
+	case "stop":
+		// Full unload (skwd_shutdown): walld and its renderers are killed and
+		// respawns suppressed — unlike the playback pause/resume verbs above,
+		// this frees the renderer's VRAM until 'matus skwd start'.
+		resp, err := sendDaemonAction("skwd_shutdown", nil)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
+		fmt.Printf("skwd-walld unloaded (VRAM reclaimed): %s\n", strings.TrimSpace(string(resp)))
+
+	case "start":
+		resp, err := sendDaemonAction("skwd_resume", nil)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
+		fmt.Printf("skwd-walld respawned: %s\n", strings.TrimSpace(string(resp)))
+
+	default:
+		fmt.Fprintf(os.Stderr, "Unknown skwd action: %s\nRun 'matus skwd --help' for usage.\n", action)
 		os.Exit(1)
 	}
 }

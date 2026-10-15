@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtCore
-import Quickshell
 import qs.Core
 import qs.Services
 
@@ -12,21 +11,14 @@ Item {
 
     // --- Public API ---
 
-    // Service-level enable toggle. Set false by WallpaperIpc or Game Mode to unload wallpaper surfaces.
     property bool enabled: true
 
     // Live carousel preview: WallpaperContent shows this instead of the applied
-    // wallpaper while set. Never persisted; the previewed path also drives the
-    // live color preview in MatusMatugenService (dry-run palette for
-    // Theming, no file writes).
+    // wallpaper while set
     property string previewPath: ""
-
-    // file:// URL, or "" when unset.
     readonly property string currentPath: MatusConfig.wallpaper.path
 
-    // Active folder index in the picker (ephemeral, resets to 0 on restart).
     property int selectedDirectoryIndex: 0
-
     // Normalized user-added directories (file:// stripped for internal use).
     readonly property var directories: {
         var dirs = MatusConfig.wallpaper.directories;
@@ -37,7 +29,7 @@ Item {
         });
     }
 
-    // [{text, value}] for MatusSplitButton — last two path segments so deep paths stay readable.
+    // [{text, value}] for MatusSplitButton
     readonly property var directoryModel: {
         var dirs = root.directories;
         if (dirs.length === 0)
@@ -66,56 +58,63 @@ Item {
 
     readonly property string cacheDir: cacheBase + "/matushell"
     readonly property string thumbDir: cacheDir + "/wallthumbs"
-
-    // Square decode request for thumbnail views: matches the daemon's 400px max-dim
-    // wallthumb cache
     readonly property int thumbDecodeSize: 400
 
-    // True for video/GIF sources rendered live by AnimatedWallpaperLayer.
-    // Keep the extension list in sync with animatedExts
-    // (backend/internal/matugen/animated.go) — the daemon branches thumb
-    // generation on it and the cache keys must agree.
+    // True for video/GIF sources walld renders them
     readonly property var animatedExtensions: ["mp4", "m4v", "mkv", "webm", "mov", "avi", "gif"]
 
-    // Resolved proxies by "cleanpath|capxfps" key; a present entry swaps the
-    // live player off the full-res original. Reassigned wholesale on update
-    // so bindings re-evaluate.
-    property var playableMap: ({})
-    property var playableRequested: ({})
-
-    // True while the performance mode should hold the live player paused:
-    // power-saver profile or a discharging laptop battery.
+    // True when eco gating should pause walld playback: power-saver profile or
+    // a discharging laptop battery
     readonly property bool ecoPauseActive: {
-        if (!animatedCaps().eco)
-            return false;
         if (MatusPowerProfileService.available && MatusPowerProfileService.activeProfile === "power-saver")
             return true;
         return MatusBatteryService.isPresent && MatusBatteryService.status === "Discharging";
     }
 
+    // --- Skwd-Walld Integration ---
+
+    property bool walldAvailable: false
+    property bool walldConnected: false
+    property string walldAppliedPath: ""
+    property bool walldRenderReady: false
+    property bool walldApplyPending: false
+    // Renderer failed after walld accepted the apply
+    property bool walldDegraded: false
+
+    // True while walld playback should be paused (lock, screen-off, eco,
+    // previewing)
+    readonly property bool walldPlaybackPaused: !enabled || MatusLockService.locked || MatusIdleService.screenIsOff || ecoPauseActive || previewPath.length > 0
+
+    // True while walld was fully unloaded at our request (parallax / disabled)
+    property bool walldUnloaded: false
+
+    // Walld owns the desktop while this hold, WallpaperContent unmaps its
+    // surface and walld's renderer presents beneath.
+    readonly property bool walldRendering: walldConnected && !walldDegraded && !walldUnloaded && delegated(currentPath) && previewPath.length === 0 && (walldRenderReady || walldApplyPending)
+
+    // Whether the current apply may use the configured transition
+    property bool applyUsesTransition: true
+
     // --- Local State ---
 
-    // Thumbnail cache (~/.cache/matushell/wallthumbs): keyed by djb2 hash of absolute
-    // path (no content hash — wallpapers are write-once; rm -rf the dir to force regen).
-    // First picker open misses and warms the cache, subsequent opens hit instantly.
+    // Thumbnail cache (~/.cache/matushell/wallthumbs): keyed by djb2 hash
     readonly property string cacheBase: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "")
 
-    // Resolved still image of the applied wallpaper — the daemon-extracted
-    // frame for animated sources, the file itself for statics. The one URL any
-    // Image consumer can decode; binds StyleHome preview, BackgroundWidgets,
-    // dither blurs, and the lockscreen background.
+    // Resolved still image of the applied wallpaper
     property string stillImageUrl: ""
 
-    // Fired when the daemon finishes generating a wallpaper's thumbnails —
-    // cards refresh their failure fallbacks once the artifacts actually exist.
+    // Fired when the daemon finishes generating a wallpaper's thumbnails
     signal thumbReady(string path)
 
-    // Fired when a playback proxy lands; the live layer swaps onto it.
-    signal playableReady(string path)
+    // Fired when skwd-walld confirms a video wallpaper has been applied
+    signal walldApplied(string path, string output)
+
+    // Fired when the daemon fails a video apply (walld missing/dead)
+    signal walldApplyFailed(string path, string error)
 
     // --- Public Functions ---
 
-    // Dedupes by normalized path.
+    // Dedupes by normalised path.
     function addDirectory(path) {
         var clean = cleanPath(path);
         if (!clean)
@@ -148,33 +147,33 @@ Item {
     }
 
     // Persists path, refreshes the current-wallpaper symlink, and regenerates
-    // the color scheme (delegated to MatusMatugenService — it writes the
-    // palette file which Theming.qml watches, closing the recolor loop).
-    function applyWallpaper(path) {
+    // the color scheme
+    function applyWallpaper(path, useTransition) {
         var clean = cleanPath(path);
         if (!clean || clean.length === 0) {
             MatusLogger.warn("Wp", "applyWallpaper called with empty path");
             return;
         }
-        // Hold the live preview palette first — clearing previewPath below
-        // would otherwise flash the shell back to the old applied colors for
-        // the whole recolor (post-hooks included); the hold releases when the
-        // new palette lands.
+        applyUsesTransition = useTransition === true;
+        // Hold the live preview palette first the hold releases when the new
+        // palette lands, without it the shell would flash back to the old
+        // applied colors for the whole recolor
         MatusMatugenService.holdPreview();
         MatusConfig.wallpaper.path = "file://" + clean;
-        // Clear before the recolor so the background transitions preview → applied in one step.
-        previewPath = "";
         MatusMatugenService.startupRecolorDone = true; // an apply counts as the startup recolor
         Theming.clearModeOverride(); // clear session override so persisted preference applies
         MatusLogger.log("Wp", "Running color generator on \"" + clean + "\"");
         MatusMatugenService.recolor();
+
+        // Delegated, hold the preview until walld confirms the apply
+        if (delegated(clean)) {
+            applyToWalld(clean, useTransition === true);
+        } else {
+            previewPath = "";
+        }
     }
 
-    // Shows a wallpaper on the background without persisting or recoloring.
-    // Same-path calls are skipped so re-seeding never re-crossfades — compared
-    // against what's DISPLAYED (preview target, else applied), not the applied
-    // path, otherwise scrolling back to the applied card couldn't revert the
-    // active preview to it.
+    // Shows a wallpaper on the background for preview
     function startPreview(path) {
         var clean = cleanPath(path);
         if (!clean || clean.length === 0)
@@ -192,6 +191,8 @@ Item {
             return;
         previewPath = "";
         MatusLogger.log("Wp", "Stopped wallpaper preview");
+        if (delegated(currentPath))
+            applyToWalld(currentPath, false);
     }
 
     // Case-insensitive, protocol-agnostic.
@@ -209,97 +210,75 @@ Item {
         return animatedExtensions.indexOf(s.substring(dot + 1).toLowerCase()) !== -1;
     }
 
-    // Proxy-eligible video: animated, but not GIF (GIFs play through
-    // AnimatedImage, which the proxy transcode does not cover).
-    function isVideo(path) {
-        if (!isAnimated(path))
-            return false;
-        return !asString(path).toLowerCase().endsWith(".gif");
+    // Delegated wallpaper: skwd renders EVERYTHING (stills, GIFs, videos)
+    function delegated(path) {
+        return enabled && MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.parallaxEnabled;
     }
 
-    // Playback policy per animatedMode: resolution cap (long side), fps cap,
-    // battery-saver pause, and whether live playback exists at all.
-    function animatedCaps() {
-        switch (MatusConfig.wallpaper.animatedMode) {
-        case "performance":
-            return {
-                "cap": 1280,
-                "fps": 30,
-                "eco": true,
-                "live": true
-            };
-        case "quality":
-            return {
-                "cap": 0,
-                "fps": 0,
-                "eco": false,
-                "live": true
-            };
-        case "static":
-            return {
-                "cap": 0,
-                "fps": 0,
-                "eco": false,
-                "live": false
-            };
-        default:
-            return {
-                "cap": 1920,
-                "fps": 60,
-                "eco": false,
-                "live": true
-            };
-        }
-    }
-
-    function liveAllowed() {
-        return animatedCaps().live;
-    }
-
-    // Cache key mirrors the daemon's PlayablePath params so per-mode
-    // artifacts coexist when the user switches quality modes.
-    function playableKey(path, cap, fps) {
-        return cleanPath(path) + "|" + cap + "x" + fps;
-    }
-
-    // Proxy URL when resolved, else the original file. Bindings re-evaluate
-    // on playableMap reassignment, driving the player's seamless swap.
-    function playbackUrlFor(path) {
-        var caps = animatedCaps();
-        if (!caps.live || caps.cap <= 0 || !isVideo(path))
-            return asString(path);
-        var hit = playableMap[playableKey(path, caps.cap, caps.fps)];
-        if (typeof hit === "string" && hit.length > 0)
-            return "file://" + hit;
-        return asString(path);
-    }
-
-    // Fire-and-forget proxy request with a request-once guard per caps key.
-    function ensurePlayable(path) {
-        var caps = animatedCaps();
-        if (!caps.live || caps.cap <= 0 || !isVideo(path))
+    // Pauses/resumes walld playback via the shell's gating (lock, screen-off,
+    // eco, previewing)
+    function syncWalldPause() {
+        if (!walldConnected)
             return;
-        var clean = cleanPath(path);
-        if (!clean)
-            return;
-        var key = playableKey(clean, caps.cap, caps.fps);
-        if (playableRequested[key] || playableMap[key])
-            return;
-        if (!MatusDaemonService.isConnected)
-            return;
-        var next = Object.assign({}, playableRequested);
-        next[key] = true;
-        playableRequested = next;
-        MatusDaemonService.send("ensure_playable", {
-            "path": clean,
-            "cap": caps.cap,
-            "fps": caps.fps
+        MatusDaemonService.send("skwd_set_paused", {
+            "paused": walldPlaybackPaused,
+            "output": "*"
         });
     }
 
-    // Path of the still image representing a wallpaper: animated sources use
-    // the daemon-extracted preview frame, statics the file itself. Feeds the
-    // carousel desktop preview and the live player's poster frame.
+    function applyToWalld(path, useTransition) {
+        var clean = cleanPath(path);
+        if (!clean || clean !== cleanPath(currentPath) || !delegated(clean))
+            return;
+        walldUnloaded = false;
+        walldApplyPending = true;
+        walldRenderReady = false;
+        var params = {
+            "path": clean,
+            "output": "*",
+            "mute": true,
+            // only hub wallpaper picker use transitions
+            "no_transition": useTransition !== true,
+            "notify": false
+        };
+        // transition:true FORCES the transition regardless of walld's own config
+        if (useTransition === true) {
+            params.transition = true;
+            params.transition_shader = MatusConfig.wallpaper.skwdTransition;
+        }
+        MatusDaemonService.send("skwd_apply", params);
+    }
+
+    // Fully unloads walld
+    function shutdownWalld() {
+        walldUnloaded = true;
+        walldApplyPending = false;
+        walldRenderReady = false;
+        if (!walldConnected && !walldAvailable)
+            return;
+        MatusLogger.log("Wp", "Unloading walld (VRAM reclaim)");
+        MatusDaemonService.send("skwd_shutdown", {});
+    }
+
+    // Undoes shutdownWalld, the daemon respawns walld
+    function resumeWalld() {
+        if (!walldUnloaded)
+            return;
+        walldUnloaded = false;
+        MatusLogger.log("Wp", "Resuming walld");
+        MatusDaemonService.send("skwd_resume", {});
+    }
+
+    // Walld is wanted whenever delegation holds
+    function syncWalldUnload() {
+        if (delegated(currentPath)) {
+            resumeWalld();
+        } else if (walldConnected || !walldUnloaded) {
+            shutdownWalld();
+        }
+    }
+
+    // Path of the still image representing a wallpaper
     function previewPathFor(path) {
         var clean = cleanPath(path);
         if (!isAnimated(clean))
@@ -311,13 +290,10 @@ Item {
         return "file://" + previewPathFor(path);
     }
 
-    // Recomputes stillImageUrl. Force pulses an empty-then-set reassignment so
-    // consumers' Image sources reload even when the URL string is unchanged
-    // (same-value source sets are no-ops) — used on thumb_ready after a late
-    // extraction lands.
+    // Recomputes stillImageUrl
     function refreshStillImageUrl(force) {
         var p = resolvedPath();
-        var url = enabled && p.length > 0 ? previewUrlFor(p) : "";
+        var url = enabled && MatusConfig.wallpaper.enabled && p.length > 0 ? previewUrlFor(p) : "";
         if (!force && url === stillImageUrl)
             return;
         stillImageUrl = "";
@@ -336,7 +312,7 @@ Item {
         return "file://" + thumbPath(path);
     }
 
-    // Fire-and-forget thumbnail generation via daemon.
+    // Fire-and-forget thumbnail generation via daemon
     function ensureThumb(sourcePath) {
         var clean = cleanPath(sourcePath);
         if (!clean)
@@ -394,25 +370,117 @@ Item {
 
     // --- Listeners & Timers ---
 
-    Component.onCompleted: refreshStillImageUrl(false)
+    Component.onCompleted: {
+        refreshStillImageUrl(false);
+        if (MatusDaemonService.isConnected)
+            MatusDaemonService.send("skwd_status", {});
+        syncWalldUnload();
+    }
 
-    onCurrentPathChanged: refreshStillImageUrl(false)
+    onCurrentPathChanged: {
+        refreshStillImageUrl(false);
+        syncWalldUnload();
+    }
 
-    onEnabledChanged: refreshStillImageUrl(false)
+    onEnabledChanged: {
+        refreshStillImageUrl(false);
+        syncWalldUnload();
+    }
+
+    onWalldPlaybackPausedChanged: syncWalldPause()
+
+    // When wallpaper is disabled unload walld
+    Connections {
+        function onEnabledChanged() {
+            refreshStillImageUrl(false);
+            syncWalldUnload();
+        }
+
+        // When parallax is enabled unload walld
+        function onParallaxEnabledChanged() {
+            syncWalldUnload();
+        }
+
+        target: MatusConfig.wallpaper
+    }
 
     Connections {
+        function onIsConnectedChanged() {
+            if (MatusDaemonService.isConnected) {
+                MatusDaemonService.send("skwd_status", {});
+                return;
+            }
+            root.walldConnected = false;
+            root.walldAvailable = false;
+            root.walldAppliedPath = "";
+            root.walldRenderReady = false;
+            root.walldApplyPending = false;
+        }
+
         function onMessageReceived(type, data) {
             if (type === "thumb_ready" && data && data.path) {
                 root.thumbReady(data.path);
                 if (cleanPath(data.path) === cleanPath(resolvedPath()))
                     root.refreshStillImageUrl(true);
-            } else if (type === "playable_ready" && data && data.path) {
-                if (data.playable && data.playable.length > 0) {
-                    var next = Object.assign({}, root.playableMap);
-                    next[playableKey(data.path, data.cap, data.fps)] = data.playable;
-                    root.playableMap = next;
+            } else if (type === "skwd_status" && data) {
+                root.walldAvailable = Boolean(data.available);
+                root.walldConnected = Boolean(data.connected);
+                if (!root.walldConnected) {
+                    root.walldRenderReady = false;
+                    root.walldApplyPending = false;
                 }
-                root.playableReady(data.path);
+                var outList = Array.isArray(data.outputs) ? data.outputs : (data.outputs && Array.isArray(data.outputs.outputs) ? data.outputs.outputs : null);
+                if (outList && outList.length > 0) {
+                    var outPath = outList[0].current || outList[0].path || "";
+                    if (outPath.length > 0) {
+                        root.walldAppliedPath = cleanPath(outPath);
+                        // Outputs report walld's active render assignment.
+                        root.walldRenderReady = true;
+                        root.walldDegraded = false;
+                        root.walldApplied(cleanPath(outPath), outList[0].name || "*");
+                    }
+                }
+                if (root.walldConnected && root.delegated(root.currentPath))
+                    root.syncWalldPause();
+                root.syncWalldUnload();
+            } else if (type === "skwd_apply_reply" && data) {
+                root.walldApplyPending = false;
+                if (data.ok) {
+                    root.walldAppliedPath = cleanPath(root.currentPath);
+                    // Preview handoff: walld now presents the new wall beneath
+                    // the held preview
+                    if (root.previewPath.length > 0)
+                        root.previewPath = "";
+                    root.walldApplied(cleanPath(root.currentPath), "*");
+                    // Walld may auto-play a freshly applied wall
+                    if (root.walldPlaybackPaused)
+                        root.syncWalldPause();
+                } else {
+                    MatusLogger.warn("Wp", "Walld apply failed: " + (data.error || "unknown error"));
+                    if (root.previewPath.length > 0)
+                        root.previewPath = "";
+                    root.walldApplyFailed(cleanPath(root.currentPath), data.error || "unknown error");
+                }
+            } else if (type === "skwd_wall_applied" && data) {
+                var appliedP = data.path || root.currentPath;
+                if (appliedP) {
+                    root.walldAppliedPath = cleanPath(appliedP);
+                    root.walldRenderReady = true;
+                    root.walldDegraded = false;
+                    root.walldApplied(cleanPath(appliedP), data.output || "*");
+                    if (root.walldPlaybackPaused)
+                        root.syncWalldPause();
+                }
+            } else if (type === "skwd_wall_apply_result" && data) {
+                if (data.ok) {
+                    root.walldAppliedPath = cleanPath(root.currentPath);
+                    root.walldApplied(cleanPath(root.currentPath), data.output || "*");
+                } else {
+                    // Async renderer failure AFTER walld accepted the apply
+                    root.walldDegraded = true;
+                    root.walldRenderReady = false;
+                    root.walldApplyFailed(cleanPath(root.currentPath), data.error || data.detail || "apply failed");
+                }
             }
         }
 

@@ -22,7 +22,7 @@ Agent skills (`.agents/skills/`) provide specialized workflows. Load the relevan
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `code-structure`       | Adding new services, refactoring shared logic, deciding where code belongs (Core vs Services vs Components vs Modules vs Backend), boot anchoring, extracting repeated patterns            |
 | `frontend-design`      | Creating new UI components, choosing design tokens & multipliers, Material 3 Expressive aesthetics (ii-p3drovfx, end4-pC, Caelestia), component catalog reuse, M3 motion ladder              |
-| `backend-dev`          | Developing or refactoring Go daemon subsystems in `backend/`, Unix socket IPC (`matus.sock`), DankMaterialShell/dankgo Wayland proto patterns, POSIX shm screencopy, process supervision    |
+| `backend-dev`          | Developing or refactoring Go daemon subsystems in `backend/`, Unix socket IPC (`matus.sock`), DankMaterialShell/dankgo Wayland proto patterns, skwd-walld delegation (client/supervision/reconciliation), POSIX shm screencopy, process supervision    |
 | `code-review`          | Reviewing code quality against Qt conventions, no `_` prefixes, token multipliers, strict 8ms performance budget, Wayland gotchas, bar widget chrome rules, and Go backend standards         |
 | `docs-writer`          | Solved a non-obvious problem, discovered a reusable pattern, or made a design decision worth capturing for future reference in `.agents/docs/` (with Agent Navigation Cards)                        |
 | `refactor-readability` | Writing or refactoring QML code — naming, comment style, section ordering, separation of concerns. Its rules are **authoritative** for new and refactored code (see Code write styling below) |
@@ -38,6 +38,7 @@ Agent skills (`.agents/skills/`) provide specialized workflows. Load the relevan
 | `.agents/docs/constraints/gotchas.md`               | **ALWAYS (mandatory for every task)**: Critical Wayland, Qt Scene Graph, FBO shadow trapping, `activePopups` lifecycle, seat grabs, and idle gotchas      |
 | `.agents/docs/backend/architecture.md`              | Modifying or adding Go daemon subsystems, process supervisor lifecycle, or native Wayland (`dankgo` / `wlr-screencopy`) integrations                      |
 | `.agents/docs/backend/ipc-protocol.md`              | Adding or changing daemon IPC JSON actions, outbound events, parameter schemas, or socket message framing                                                 |
+| `.agents/docs/backend/skwd-integration.md`          | Modifying the skwd-walld integration (all-types wallpaper delegation, supervision/reconciliation), touching the walld contract, or planning Wallpaper Engine support |
 | `.agents/docs/backend/cli-reference.md`             | Modifying CLI commands, flags, environment variables, or Quickshell IPC forwarding                                                                        |
 | `.agents/docs/architecture/unified-shell.md`        | Modifying the unified shell surface, z-stack, input mask, overlays hosting, popout render contract, or reservation windows                                |
 | `.agents/docs/architecture/bar-panels.md`           | Modifying status bar layout, widget engine, grouping chrome (`MatusBarGroup`/`MatusBarChrome`), or auto-hide                                              |
@@ -84,13 +85,15 @@ Reference repositories:
 | [pctrade/end4-pC](https://github.com/pctrade/end4-pC)                             | **Material designs inspiration & M3 Expressive components** — chips, checkboxes, connected buttons, material shapes, full M3 UI patterns |
 | [quickshell-mirror/quickshell](https://github.com/quickshell-mirror/quickshell)   | **Primary source of truth** for all Quickshell APIs: built-in services, API signatures, C++ source for exact behavior                    |
 | [AvengeMedia/DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell) | **Go backend** reference — daemon architecture, service structuring, IPC patterns                                                        |
+| [liixini/skwd-deck](https://github.com/liixini/skwd-deck)                         | **Wallpaper delegation runtime** — `skwd-walld` source of truth: `wall-proto` wire protocol, RPC catalog, playback watchers, config model  |
+| [liixini/skwd-paper](https://github.com/liixini/skwd-paper)                       | **Wallpaper renderer** — the wgpu layer-shell renderer `skwd-walld` supervises; rendering/composition behavior beneath the shell          |
 | [caelestia-dots/shell](https://github.com/caelestia-dots/shell)                   | **Unified shell & best code practices** — one-surface architecture, rounded-corner frag features, jelly-drop hugging panels              |
 
 Rules:
 
 - **ALWAYS refetch before using** to ensure you see the latest git history. Force a clean fetch by removing the repo folder from `~/.opensrc/repos/` first.
 - **ALWAYS spawn explore subagents when exploring opensrc repositories** — never grep/read massive external files in your main context. Delegate the search and ask for exact API signatures or component patterns back.
-- **Reference before implementing**: before building a component or pattern from scratch, check if a reference project already solved it (ii/end4 for M3 designs and components, DankMaterial for the Go backend, Caelestia for the unified shell and code practices). When the user points to a reference project, fetch it and study the relevant code.
+- **Reference before implementing**: before building a component or pattern from scratch, check if a reference project already solved it (ii/end4 for M3 designs and components, DankMaterial for the Go backend, Caelestia for the unified shell and code practices, skwd-deck/skwd-paper for the wallpaper delegation wire contract and rendering behavior). When the user points to a reference project, fetch it and study the relevant code.
 
 ### Core principles
 
@@ -162,7 +165,7 @@ Matushell/
 │   ├── Shaders/              # GLSL fragment shaders (compiled to .qsb)
 │   ├── Modules/
 │   │   ├── Background/       # Background surfaces (bottom layers, separate windows)
-│   │   │   ├── Wallpaper/          # Wallpaper manager (Wallpaper host + WallpaperContent + AnimatedWallpaperLayer)
+│   │   │   ├── Wallpaper/          # Wallpaper manager (Wallpaper host + WallpaperContent + WallpaperLayerLifecycle)
 │   │   │   └── BackgroundWidgets/  # BackgroundWidgets canvas (host + Components/ + Visualiser/ + Clock/)
 │   │   ├── Bar/              # Status bar
 │   │   │   ├── BarContent.qml      # Bar host: widgets, sections, auto-hide (z2 in unified shell)
@@ -221,7 +224,7 @@ Matushell/
 
 The Go side lives entirely under `backend/` — entry point `cmd/matus/main.go`, subsystems in `internal/`. The daemon owns everything that must outlive or offload from the QML thread, and QML talks to it only via `quickshell/Services/MatusDaemonService` (Unix socket, newline-delimited JSON).
 
-**CLI commands** (`matus <command>`): `run` (start daemon + supervise Quickshell; `-d` detach, `--no-qs` daemon-only), `kill`, `logs` (`-f` follow, `-o` previous session), `shell <target> <method>` (invoke QML IPC handlers directly from the CLI), `wallpaper`, `theme`, and toggles `dnd`/`gamemode`/`keepawake`/`cava` (`enable|disable|toggle|status`), `version`.
+**CLI commands** (`matus <command>`): `run` (start daemon + supervise Quickshell; `-d` detach, `--no-qs` daemon-only), `kill`, `logs` (`-f` follow, `-o` previous session), `shell <target> <method>` (invoke QML IPC handlers directly from the CLI), `wallpaper`, `theme`, `skwd` (`status|pause|resume|apply|stop|start` for the walld wallpaper daemon), and toggles `dnd`/`gamemode`/`keepawake`/`cava` (`enable|disable|toggle|status`), `version`.
 
 **Runtime**: socket at `$XDG_RUNTIME_DIR/matus.sock` (fallback `/tmp/matus.sock`); pid file, logs, and cache in `~/.cache/matushell/`. The server broadcasts metrics/events to all connected clients and dispatches inbound actions; per-connection write mutexes keep the JSON framing intact.
 
@@ -233,6 +236,7 @@ The Go side lives entirely under `backend/` — entry point `cmd/matus/main.go`,
 | `supervisor` | Runs and supervises the Quickshell child process (incl. mimalloc detection) |
 | `metrics`    | System metrics collectors (CPU, disk, GPU, memory, network)                 |
 | `matugen`    | Material You theme generation, wallpaper thumbnails, scheme hashing         |
+| `skwd`       | skwd-walld integration (animated wallpaper delegation, supervision, reconciliation) |
 | `cava`       | Cava audio visualiser data                                                  |
 | `clipboard`  | Clipboard history                                                           |
 | `display`    | Display/brightness control (ddcutil)                                        |
@@ -386,7 +390,7 @@ All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLaye
 
 > Control Center, Media Player, Notification Panel, Power Profile, and System Tray are no longer separate `PanelWindow` surfaces — they render as `Item` children inside the unified `matushell:shell` surface via `BarPopout` (`quickshell/Modules/Bar/Popout/`). Only `MatusCenteredModal` (Confirm popup, Power Menu) still creates its own `PanelWindow` and consumes a `windowNamespace`. Hub is a regular toplevel window matched by Hyprland window rules (class + title), not a layer surface.
 
-Layer rules are defined in `dots/hypr/shell/matus.lua` (static rules) and dynamically injected by `MatusConfig.updateHyprlandIgnoreAlpha` (blur/ignore_alpha based on user config). Both target the `^matushell:.*` regex pattern. When adding a new `PanelWindow`, always:
+Layer rules are defined in `dots/hypr/shell/matus.lua` (static rules) and dynamically injected by `MatusConfig.updateHyprlandLayerRules` (blur/ignore_alpha per user config, plus `no_anim` pins for the skwd wallpaper renderers — walld remaps their layers on every wallpaper change). Both target the `^matushell:.*` pattern plus explicit `^skwd-paper.*`/`^skwd-wall.*` pins for the skwd renderers. When adding a new `PanelWindow`, always:
 
 1. Import `Quickshell.Wayland`
 2. Set `WlrLayershell.namespace: "matushell:<name>"`

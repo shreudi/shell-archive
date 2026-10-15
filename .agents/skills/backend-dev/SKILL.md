@@ -1,6 +1,6 @@
 ---
 name: backend-dev
-description: Development guide for the Matushell Go backend daemon (matus). Covers Unix domain socket IPC, newline-delimited JSON framing, DankMaterialShell and dankgo Wayland proto patterns, subsystem modularity, POSIX shm screencopy, and process supervision.
+description: Development guide for the Matushell Go backend daemon (matus). Covers Unix domain socket IPC, newline-delimited JSON framing, DankMaterialShell and dankgo Wayland proto patterns, skwd-walld wallpaper delegation (NDJSON client, supervision, reconciliation), subsystem modularity, POSIX shm screencopy, and process supervision.
 ---
 
 # Go Backend Development Skill (`matus`)
@@ -21,10 +21,17 @@ Matushell's Go backend daemon is modeled after **`AvengeMedia/DankMaterialShell`
 │   Daemon lifecycle, supervisor pattern, modular internal/ packages          │
 │ • dankgo (github.com/AvengeMedia/dankgo):                                   │
 │   Pure Go Wayland client, wl_shm buffer pools, go-wayland-scanner bindings  │
+│ • skwd-deck (github.com/liixini/skwd-deck):                                 │
+│   Wallpaper delegation runtime — `skwd-walld` daemon, `wall-proto` NDJSON   │
+│   wire protocol (crates/wall-proto/src/envelope.rs), RPC catalog            │
+│   (rpc_catalog.rs), playback watchers (crates/skwd-walld/src/infrastructure │
+│   /playback/), config model (skwd-wall-core)                                │
+│ • skwd-paper (github.com/liixini/skwd-paper):                               │
+│   The wgpu layer-shell wallpaper renderer that `skwd-walld` supervises      │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-When unsure about daemon IPC patterns, Wayland protocol wire bindings, or subsystem structuring, research `DankMaterialShell` and `dankgo`.
+When unsure about daemon IPC patterns, Wayland protocol wire bindings, or subsystem structuring, research `DankMaterialShell` and `dankgo`. When unsure about the wallpaper delegation contract — walld verbs, event names, pause semantics, or config keys — research `skwd-deck`/`skwd-paper` source, then verify against the shipped contract in `.agents/docs/backend/ipc-protocol.md` (skwd section) and the plan's Implementation Notes.
 
 ---
 
@@ -124,7 +131,18 @@ Matushell implements pure Go Wayland client bindings for fast screencopy, region
 
 ---
 
-## 5. Build, Lint & Verification
+## 5. External Daemon Delegation (`skwd-walld` & `skwd-paper`)
+
+Animated (video) wallpapers render OUT of process: the Go `internal/skwd` subsystem spawns/supervises `skwd-walld` (AUR `skwd-deck-bin`, which pulls `skwd-paper-bin`), proxies its socket, and broadcasts events to QML. QML keeps decision + gating; walld keeps decode + render.
+
+- **Three-hop chain:** QML `MatusWallpaperService` → `matus.sock` (`skwd_*` actions) → `internal/skwd` → `wall.sock` NDJSON (`wall.*` verbs) → walld → Paper renderer (own layer-shell surface).
+- **Ownership split (never duplicate):** walld watches fullscreen/audio itself (armed via `EnsureSkwdConfig`: `playback.fullscreen = true`, `fullscreenScope = "display"` — it ships OFF upstream); the shell sends `wall.set_paused` only for its own gating (session lock, screen-off, eco pause — a no-op for stills) and re-asserts it on apply confirmation. ALL wallpaper types delegate (stills apply as `"static"`, videos as `"video"`, GIFs content-probe to one of the two — `classify.go`); the QML layer renders only parallax stills, previews, and the failure fallback. Parallax is stills-only.
+- **Supervision:** spawn/respawn with a 30s cooldown, process-group kill (`Setpgid`), boot reconciliation re-applies on every walld connect, and `skwd_shutdown`/`skwd_resume` fully unload/resume walld for Game Mode (VRAM reclaim). Missing walld degrades to the QML poster frame — never crash, never a black desktop, never a QtMultimedia fallback (removed).
+- **Contract sources of truth:** wire level `.agents/docs/backend/ipc-protocol.md` (skwd section); deep reference (deck/paper package map, WE roadmap, design + recorded deviations) `.agents/docs/backend/skwd-integration.md`; upstream source `~/.opensrc/repos/github.com/liixini/{skwd-deck,skwd-paper}/main`.
+
+---
+
+## 6. Build, Lint & Verification
 
 All backend tasks must pass the standard Make targets:
 

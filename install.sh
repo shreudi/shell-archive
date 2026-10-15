@@ -577,7 +577,6 @@ CORE_PACMAN_PACKAGES=(
   python
   qt6-base
   qt6-declarative
-  qt6-multimedia
   qt6-shadertools
   qt6-svg
   qt6-tools
@@ -597,6 +596,8 @@ CORE_PACMAN_PACKAGES=(
 CORE_AUR_PACKAGES=(
   bibata-cursor-theme-bin
   qt6-m3shapes-git
+  skwd-deck-bin
+  skwd-paper-bin
   ttf-google-sans
   ttf-material-symbols-variable
   yamis-icon-theme-git

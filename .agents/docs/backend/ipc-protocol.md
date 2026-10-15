@@ -188,16 +188,6 @@ Asynchronously generates a cached thumbnail for a wallpaper image. Static images
 
 The recolor and preview_recolor paths additionally call `EnsureSync` internally for animated sources — matugen cannot read video files, so the frame grab must complete (~sub-second) before `matugen image <thumb>` runs.
 
-#### `ensure_playable`
-Transcodes a cached H264 playback proxy for an oversized video wallpaper so the live layer decodes/uploads a quarter of the pixels. Same content, capped long side, optional fps cap, audio stripped, CRF 18:
-- `<hash>_play<cap>p<fps>.mp4` — e.g. `abc123_play1920p60.mp4` under `~/.cache/matushell/wallanim/`; per-caps filenames so quality-mode switches never need invalidation
-- Sources at or under the cap need no proxy, except AV1/VP9 (no hardware decode on older GPUs — those always proxy to H264); GIFs are excluded (AnimatedImage path)
-- **Request:** `{"action": "ensure_playable", "path": "/path/to/wall.mp4", "cap": 1920, "fps": 60}`
-- **Response Broadcast (`"playable_ready"`):** emitted when a proxy lands, or with `playable: ""` when the original video satisfies requirements without transcoding:
-  ```json
-  {"type": "playable_ready", "data": {"path": "/path/to/wall.mp4", "playable": "/home/user/.cache/matushell/wallanim/abc123_play1920p60.mp4", "cap": 1920, "fps": 60}}
-  ```
-
 #### `ensure_source_colors`
 Extracts dominant source colors and their corresponding primary/surface container trios for a wallpaper.
 - **Request:** `{"action": "ensure_source_colors", "path": "/path/to/wall.jpg", "type": "scheme-expressive"}`
@@ -642,6 +632,131 @@ Queries or sets the system power profile over D-Bus `net.hadess.PowerProfiles`.
     }
   }
   ```
+
+---
+
+### 3.13 Wallpaper Proxy & Supervision (`skwd`)
+
+Proxies wallpaper application (stills, GIFs, and videos — delegation is type-agnostic and gated only on parallax), playback state, and event broadcasts to the `skwd-walld` daemon over `$XDG_RUNTIME_DIR/skwd-wall-v2/wall.sock` (JSON-RPC; override with `SKWD_WALL_V2_SOCK`). The `skwd-wall-v2` directory name is upstream's runtime namespace for the whole daemon stack — walld's socket, config (`~/.config/skwd-wall-v2/`), and cache all live under it, and despite colliding with the suite's GUI client name it is walld's own path resolution (mirrored in `internal/skwd/client.go`), so it cannot be renamed from the matushell side.
+
+#### `skwd_apply` (alias: `skwd.apply`)
+Requests `skwd-walld` to render a wallpaper (still, GIF, or video) on one or all outputs. The wire kind is derived from the path by the daemon (`classify.go`): videos → `"video"`, stills → `"static"`, GIFs → content-probed (animated → `"video"` via wall-vk's ffmpeg pipeline, single-frame → `"static"` frozen frame) — upstream does NO extension auto-detection on the apply path, so the kind is always explicit. An apply is render intent: it clears any unload suppression (parallax / Game Mode), spawns walld on demand when the socket is down, waits out the boot before the RPC, and reconciliation re-asserts the same state on every reconnect.
+- **Request:**
+  ```json
+  {
+    "action": "skwd_apply",
+    "path": "/home/user/Pictures/Wallpapers/video.mp4",
+    "output": "*",
+    "mute": true,
+    "no_transition": true
+  }
+  ```
+  Applies default to instant (`no_transition: true`). A transitioning caller (Hub picker applies) instead sends `"no_transition": false` and may pin `"transition_shader"` (walld's config default shader would otherwise win) and `"transition"`; both are forwarded to `wall.apply` verbatim and omitted when unset.
+- **Reply (`"skwd_apply_reply"`):**
+  ```json
+  {
+    "type": "skwd_apply_reply",
+    "data": {
+      "ok": true,
+      "result": { "applied": "*" }
+    }
+  }
+  ```
+
+#### `skwd_set_paused` (aliases: `skwd.set_paused`, `skwd.setPaused`)
+Pauses or resumes video playback for power-saving, lock, or screen-off gating.
+- **Request:**
+  ```json
+  {
+    "action": "skwd_set_paused",
+    "paused": true,
+    "output": "*"
+  }
+  ```
+- **Reply (`"skwd_set_paused_reply"`):**
+  ```json
+  {
+    "type": "skwd_set_paused_reply",
+    "data": {
+      "ok": true,
+      "result": { "paused": true }
+    }
+  }
+  ```
+
+  `result` carries walld's own response payload and is omitted on failure (`ok: false` + `error`).
+
+#### `skwd_stop` (alias: `skwd.stop`)
+Pauses `skwd-walld` playback on all outputs (pause-only: the renderer lifecycle stays walld's own). Reserved for transient handoffs where walld must stay warm so the next apply resumes instantly — the shell's launcher previews currently pause via `skwd_set_paused` instead, so nothing sends `skwd_stop` today; persistent non-delegated states unload instead (see `skwd_shutdown`). A no-op for stills (walld pauses only animated kinds), so a uniform pause re-assert stays type-agnostic.
+- **Request:**
+  ```json
+  {
+    "action": "skwd_stop"
+  }
+  ```
+- **Reply (`"skwd_stop_reply"`):**
+  ```json
+  {
+    "type": "skwd_stop_reply",
+    "data": {
+      "ok": true
+    }
+  }
+  ```
+
+#### `skwd_shutdown` (alias: `skwd.shutdown`)
+Fully unloads walld: kills the supervised process group and suppresses respawns until `skwd_resume`. Used by the shell whenever delegation does not hold — parallax active (QML renders stills only) or disabled wallpaper / Game Mode — since a resident walld under the parallax layer holds RAM/VRAM for nothing. The QML poster frame shows instead. Idempotent; boot spawns walld whenever the persisted config delegates (any type, parallax off).
+- **Request:** `{"action": "skwd_shutdown"}`
+- **Response Reply (`"skwd_shutdown_reply"`):**
+  ```json
+  {"type": "skwd_shutdown_reply", "data": {"ok": true}}
+  ```
+
+#### `skwd_resume` (alias: `skwd.resume`)
+Clears a `skwd_shutdown` unload and respawns walld when the socket is not connected; boot reconciliation re-applies the configured wallpaper once it reconnects. Also implied by any `skwd_apply` on an unloaded walld.
+- **Request:** `{"action": "skwd_resume"}`
+- **Response Reply (`"skwd_resume_reply"`):**
+  ```json
+  {"type": "skwd_resume_reply", "data": {"ok": true}}
+  ```
+
+#### `skwd_status` (alias: `skwd.status`)
+Queries availability, supervision status, and active output assignments.
+- **Request:**
+  ```json
+  {
+    "action": "skwd_status"
+  }
+  ```
+- **Response Broadcast / Reply (`"skwd_status"`):**
+  ```json
+  {
+    "type": "skwd_status",
+    "data": {
+      "available": true,
+      "running": true,
+      "connected": true,
+      "outputs": [
+        {
+          "name": "DP-3",
+          "current": "/home/user/Pictures/Wallpapers/video.mp4",
+          "paused": false,
+          "type": "video"
+        }
+      ]
+    }
+  }
+  ```
+
+  `outputs` is always an array — `[]` when walld is absent or the query fails. The connect/disconnect broadcast of the same event name omits `outputs` entirely.
+
+#### Events Broadcast
+Events pushed by `skwd-walld` are broadcast to Quickshell clients as `skwd_event`, plus typed messages:
+- `"skwd_event"`: `{ "event": string, "data": any }`
+- `"skwd_wall_applied"`: `{ "key": string, "type": "static"|"video", "path": string, "output": string, "random": boolean }` — published once per committed output; `type` mirrors the applied wire kind
+- `"skwd_wall_apply_result"`: `{ "request_id": number, "ok": boolean, "output": string }` — failures carry `error_kind` + `detail` (not `error`)
+- `"skwd_outputs_changed"`: `{ "outputs": [ ... ] }`
+- `"skwd_playback_changed"`: `{ ... }`
 
 ---
 

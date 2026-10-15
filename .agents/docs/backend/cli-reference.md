@@ -145,6 +145,20 @@ matus cava toggle         # Toggle CAVA visualiser
 
 ---
 
+### `matus skwd`
+Controls and inspects the `skwd-walld` animated wallpaper daemon via the `matus` daemon socket.
+
+```bash
+matus skwd status                 # Inspect walld supervision, socket connection, and output status
+matus skwd pause                  # Pause animated wallpaper playback on all outputs
+matus skwd resume                 # Resume animated wallpaper playback on all outputs
+matus skwd apply <path> [-o OUT]  # Apply a wallpaper (still/GIF/video) to an output (default: all outputs)
+matus skwd stop                   # Unload skwd-walld entirely (frees renderer VRAM; respawns suppressed)
+matus skwd start                  # Respawn skwd-walld after a stop (reconciliation re-applies the wallpaper)
+```
+
+---
+
 ### `matus clipnotify`
 Dedicated internal CLI hook executed by `wl-paste --watch` to process new clipboard entries and trigger toast notifications with lock deduplication.
 

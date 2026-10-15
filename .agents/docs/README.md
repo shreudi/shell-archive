@@ -39,7 +39,8 @@ This directory contains the authoritative developer documentation, architecture 
 
 | Document | Primary Focus | Key Concepts & Symbols |
 | :--- | :--- | :--- |
-| **[architecture.md](backend/architecture.md)** | Go daemon lifecycle, supervisor, subsystems, Wayland client | `backend/cmd/matus/`, `backend/internal/`, `server`, `metrics`, `screenshot`, `cava`, `dankgo`, `wlr-screencopy` |
+| **[architecture.md](backend/architecture.md)** | Go daemon lifecycle, supervisor, subsystems, Wayland client, skwd-walld delegation | `backend/cmd/matus/`, `backend/internal/`, `server`, `metrics`, `screenshot`, `cava`, `dankgo`, `skwd-walld`, `wlr-screencopy` |
+| **[skwd-integration.md](backend/skwd-integration.md)** | skwd suite deep reference: deck/paper package map, video wallpaper delegation, Wallpaper Engine roadmap | `internal/skwd`, `skwd-walld`, `wall.sock`, `wall-proto`, `skwd-wall-vk`, `MatusWallpaperService`, `delegated()` |
 | **[ipc-protocol.md](backend/ipc-protocol.md)** | Complete JSON wire protocol & message schema catalog | `$XDG_RUNTIME_DIR/matus.sock`, newline-delimited JSON (`ndjson`), inbound actions, outbound events, mutex write locks |
 | **[cli-reference.md](backend/cli-reference.md)** | CLI commands, flags, environment variables, and IPC proxies | `matus run`, `matus kill`, `matus logs`, `matus shell`, `matus wallpaper`, `matus theme`, `matus <toggle>` |
 
@@ -63,7 +64,7 @@ This directory contains the authoritative developer documentation, architecture 
 | Document | Primary Focus | Key Constraints & Rules |
 | :--- | :--- | :--- |
 | **[performance.md](constraints/performance.md)** | Strict 8ms frame budget, GPU layer/FBO rules, process costs | 8ms frame budget, single-FBO `ClippingRectangle`, timer throttling, retain/release lifecycle, process limits |
-| **[gotchas.md](constraints/gotchas.md)** | Quickshell, Wayland, and Qt Quick failure modes & workarounds | 25 numbered failure modes: `IdleMonitor` seat grabs, `FileView` JSON parse corruption, input masks, event loops |
+| **[gotchas.md](constraints/gotchas.md)** | Quickshell, Wayland, and Qt Quick failure modes & workarounds | 30 numbered failure modes: `IdleMonitor` seat grabs, `FileView` JSON parse corruption, input masks, event loops |
 
 ---
 

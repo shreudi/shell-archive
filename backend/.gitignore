@@ -10,6 +10,7 @@ bin/
 *.out
 *.test
 *.prof
+.gocache/*
 
 # Socket files
 *.sock
