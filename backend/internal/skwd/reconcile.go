@@ -35,13 +35,11 @@ func readMatusConfig() (*minimalConfig, error) {
 	return &cfg, nil
 }
 
-// cleanPath normalizes a wallpaper path for walld and for cache-key agreement
+// cleanPath normalises a wallpaper path for walld and for cache-key agreement
 // with matugen (hash.go CleanPath) and QML (MatusWallpaperService.cleanPath):
 // strip file://, percent-decode, strip trailing slashes.
 func cleanPath(p string) string {
-	if strings.HasPrefix(p, "file://") {
-		p = strings.TrimPrefix(p, "file://")
-	}
+	p = strings.TrimPrefix(p, "file://")
 	if decoded, err := url.PathUnescape(p); err == nil {
 		p = decoded
 	}
@@ -49,10 +47,7 @@ func cleanPath(p string) string {
 }
 
 // Reconcile checks the active wallpaper in ~/.config/matushell/config.json against walld state.
-// Walld is wanted for ANY wallpaper type while parallax is off — stills, GIFs,
-// and videos all delegate (type-agnostic); the QML layer only renders parallax
-// stills, previews, and the failure fallback. Everything else unloads walld —
-// a resident walld holding RAM/VRAM under the parallax layer is dead weight.
+// Walld is wanted for ANY wallpaper type while parallax is off (stills, GIFs, and Videos)
 func (s *Service) Reconcile() {
 	if !s.client.IsConnected() {
 		return
@@ -69,23 +64,15 @@ func (s *Service) Reconcile() {
 	parallax := cfg.Wallpaper.ParallaxEnabled == nil || *cfg.Wallpaper.ParallaxEnabled
 	wpPath := cleanPath(cfg.Wallpaper.Path)
 
-	// An apply was triggered recently (e.g. on-demand apply spawning walld);
-	// guard against unloading or sending conflicting applies while in flight.
 	s.lastApplyMu.Lock()
 	recentApply := time.Since(s.lastApplyAt) < 5*time.Second
 	samePathRecent := s.lastApplyPath == wpPath && recentApply
 	lastApplied := s.lastApplyPath
 	s.lastApplyMu.Unlock()
 
-	// animatedMode is deprecated (settings row removed) — honoring a stale
-	// persisted "static" would strand animated wallpapers on still frames.
 	if walldWanted(cfg) {
-		// A walld serving an apply means any unload suppression is stale.
 		s.supervisor.Resume()
 
-		// handleApply may have applied this exact path moments ago — the spawn
-		// its waitConnected blocked on is the connect that triggered this
-		// reconcile, and walld would just no-op the duplicate.
 		if samePathRecent {
 			logger.Debugf("SKWD", "Reconcile: %s freshly applied, skipping duplicate", wpPath)
 			return
@@ -106,18 +93,14 @@ func (s *Service) Reconcile() {
 		if err != nil {
 			logger.Warnf("SKWD", "Reconcile apply failed: %v", err)
 		}
-		// No unpause: pause state belongs to the shell's gating (lock/screen-off/eco).
 		return
 	}
 
-	// An apply is in flight or freshly completed; do not unload walld out from under it.
 	if recentApply {
 		logger.Debugf("SKWD", "Reconcile: apply recently triggered (%s), skipping unload", lastApplied)
 		return
 	}
 
-	// Parallax-blocked or disabled: nothing to render — unload instead of
-	// parking walld under the QML-rendered parallax layer.
 	if !enabled {
 		s.unloadWalld("wallpaper disabled")
 	} else if parallax {
@@ -126,9 +109,7 @@ func (s *Service) Reconcile() {
 }
 
 // walldWanted is the delegation predicate shared by the boot gate and
-// Reconcile; absent keys fall back to the QML defaults so both sides of the
-// daemon/QML seam agree. Type-agnostic by design: the wire kind is decided at
-// apply time (wallpaperType), never here — the boot gate must not touch disk.
+// Reconcile
 func walldWanted(cfg *minimalConfig) bool {
 	if cfg.Wallpaper.Enabled != nil && !*cfg.Wallpaper.Enabled {
 		return false
@@ -139,8 +120,7 @@ func walldWanted(cfg *minimalConfig) bool {
 	return cleanPath(cfg.Wallpaper.Path) != ""
 }
 
-// unloadWalld stops the supervised walld and suppresses respawns; an external
-// walld survives the group kill, so fall back to pausing its playback.
+// unloadWalld stops the supervised walld and suppresses respawns
 func (s *Service) unloadWalld(reason string) {
 	logger.Infof("SKWD", "Unloading walld: %s", reason)
 	s.supervisor.StopTemporarily()

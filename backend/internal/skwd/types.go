@@ -21,9 +21,8 @@ const (
 	writeDeadline      = 3 * time.Second
 	reconnectBackoff   = 2 * time.Second
 	minRespawnCooldown = 30 * time.Second
-	walldBootTimeout   = 5 * time.Second // post-spawn connection wait in handleApply
-	// Ceiling for one NDJSON line from walld — mirrors the matus server's own
-	// inbound cap; walld thumbnail-blob events fit well under it.
+	walldBootTimeout   = 5 * time.Second
+	// Ceiling for one NDJSON line from walld
 	maxWalldLineSize = 8 * 1024 * 1024
 )
 
@@ -82,9 +81,7 @@ type setPausedParams struct {
 	Output string `json:"output,omitempty"`
 }
 
-// videoExtensions classifies delegated video files (wall.apply kind "video");
-// must stay in sync with the QML animatedExtensions minus gif (GIFs classify
-// by content probe — see classify.go).
+// videoExtensions classifies delegated video files (wall.apply kind "video")
 var videoExtensions = map[string]bool{
 	".mp4":  true,
 	".m4v":  true,

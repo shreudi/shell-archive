@@ -2,19 +2,15 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-// Shared transition + retirement lifecycle for wallpaper layers (still and
-// live): entrance crossfade, exit fade-to-destroy, superseded-layer teardown.
-// Timings are hardcoded — unique to the wallpaper crossfade, intentionally
-// not tokenized.
+// Shared transition + retirement lifecycle for wallpaper layers
 Item {
     id: lifecycle
 
     // --- Public API ---
-    // Target contract: opacity, scale, startScale (not "layer" — FINAL Item property)
     required property var target
     required property var host
 
-    // True while an ephemeral carousel/picker preview covers the target layer
+    // True while carousel preview covers the target layer
     readonly property bool covered: Boolean(host && host.appliedLayer === target && host.previewActive)
 
     function enter() {
@@ -26,7 +22,7 @@ Item {
         exitAnim.restart();
     }
 
-    // Superseded layer: linger until the newest layer's entrance completes; safety timer for stalls.
+    // Superseded layer, linger until the newest layer's entrance completes, safety timer for stalls.
     Timer {
         running: !lifecycle.covered && lifecycle.host.currentLayer !== null && lifecycle.host.currentLayer !== lifecycle.target && lifecycle.host.currentLayer.layerReady === true
         interval: 750

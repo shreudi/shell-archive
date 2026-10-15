@@ -18,7 +18,7 @@ import (
 type Supervisor struct {
 	walldPath   string
 	cmd         *exec.Cmd
-	waitDone    chan struct{} // closed by the single Wait owner once the child is reaped
+	waitDone    chan struct{}
 	mu          sync.Mutex
 	lastSpawn   time.Time
 	running     atomic.Bool
@@ -27,9 +27,7 @@ type Supervisor struct {
 	quit        chan struct{}
 	closeOnce   sync.Once
 
-	// postSpawnHook is a test seam: it runs after Start() but before the
-	// post-spawn unload re-check so tests can pin the spawn-vs-unload race
-	// window deterministically instead of relying on scheduling luck.
+	// postSpawnHook is a test seam
 	postSpawnHook func(pid int)
 }
 
@@ -80,9 +78,6 @@ func EnsureSkwdConfig() {
 	data, err := os.ReadFile(cfgPath)
 	if err == nil && len(bytes.TrimSpace(data)) > 0 {
 		if err := json.Unmarshal(data, &root); err != nil {
-			// Never clobber a config we cannot parse: merging into a fresh map
-			// would wipe every user key we don't manage. Bail and let walld's
-			// own defaults ride.
 			logger.Warnf("SKWD", "skwd-wall-v2 config is not valid JSON; skipping integration setup: %v", err)
 			return
 		}
@@ -281,15 +276,13 @@ func (s *Supervisor) Stop() {
 }
 
 // StopTemporarily kills the supervised walld and suppresses respawns until
-// Resume — the Game Mode unload path that frees the renderer's VRAM.
+// Resume
 func (s *Supervisor) StopTemporarily() {
 	s.userStopped.Store(true)
 	s.killChild()
 }
 
-// Resume clears a StopTemporarily so EnsureRunning can spawn again. It also
-// resets the spawn limiter: resuming is user-intent, not a crash loop, and
-// must not be refused by the cooldown left over from the previous spawn.
+// Resume clears a StopTemporarily so EnsureRunning can spawn again
 func (s *Supervisor) Resume() {
 	s.userStopped.Store(false)
 	s.mu.Lock()
@@ -298,8 +291,7 @@ func (s *Supervisor) Resume() {
 }
 
 // killChild terminates the running child's process group, escalating to
-// SIGKILL after 2 seconds. walld supervises its renderer children in the same
-// group, so killing only the leader would orphan them.
+// SIGKILL after 2 seconds
 func (s *Supervisor) killChild() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -311,8 +303,6 @@ func (s *Supervisor) killChild() {
 	logger.Infof("SKWD", "Stopping skwd-walld (PID %d)", s.cmd.Process.Pid)
 	_ = syscall.Kill(-s.cmd.Process.Pid, syscall.SIGTERM)
 
-	// Wait on the crash-waiter's channel instead of calling c.Wait() again —
-	// two concurrent Wait calls on one Cmd are a data race.
 	waitDone := s.waitDone
 	if waitDone != nil {
 		select {

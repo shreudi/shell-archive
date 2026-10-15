@@ -28,17 +28,13 @@ type Client struct {
 	onEvent       func(Event)
 	onStateChange func(bool)
 	quit          chan struct{}
-	nudge         chan struct{} // wakes reconnectLoop before the backoff elapses
+	nudge         chan struct{}
 	closeOnce     sync.Once
 }
 
-// ResolveSocketPath mirrors upstream wall-proto's resolution exactly
+// ResolveSocketPath mirrors wall-proto's resolution exactly
 // (crates/wall-proto/src/socket.rs): walld CREATES its socket at
 // $XDG_RUNTIME_DIR/skwd-wall-v2/wall.sock and honors SKWD_WALL_V2_SOCK.
-// The "skwd-wall-v2" directory name is the suite's runtime namespace for the
-// whole daemon stack (socket, config, cache — upstream naming that collides
-// with the GUI client's name; not ours to change), so we must target the
-// same path and keep the same override var working for helm parity.
 func ResolveSocketPath() string {
 	if sock := os.Getenv("SKWD_WALL_V2_SOCK"); sock != "" {
 		return sock
@@ -66,8 +62,7 @@ func NewClient(socketPath string, onEvent func(Event), onStateChange func(bool))
 }
 
 // Nudge wakes the reconnect loop so a just-created socket is picked up
-// immediately instead of up to one backoff later. Coalesces; safe from any
-// goroutine.
+// immediately instead of up to one backoff later.
 func (c *Client) Nudge() {
 	select {
 	case c.nudge <- struct{}{}:
@@ -238,8 +233,7 @@ func (c *Client) tryConnect() {
 
 func (c *Client) readLoop(conn net.Conn) {
 	// Bounded scanner so a misbehaving walld cannot grow daemon memory with an
-	// unbounded line; overflowing the cap tears the connection down and the
-	// reconnect loop recovers (same discipline as the matus server's 1MB cap).
+	// unbounded line
 	scanner := bufio.NewScanner(conn)
 	scanner.Buffer(make([]byte, 64*1024), maxWalldLineSize)
 	for scanner.Scan() {
@@ -276,10 +270,6 @@ func (c *Client) handleLine(raw []byte) {
 
 	// Route 1: Outbound request response
 	if in.ID != 0 {
-		// Send under the map lock: failInFlight closes channels only while
-		// holding it, so a concurrent Close can never close our target between
-		// lookup and send. Buffered(1) + duplicate drop keeps the send
-		// non-blocking even for a misbehaving walld.
 		c.inFlightMu.Lock()
 		ch, ok := c.inFlight[in.ID]
 		if ok && ch != nil {
@@ -308,8 +298,7 @@ func (c *Client) handleLine(raw []byte) {
 }
 
 // failInFlight closes every pending call channel so blocked Call sites wake
-// with ErrNotConnected (Call also selects on quit, so a Close racing an
-// in-flight call resolves either way).
+// with ErrNotConnected
 func (c *Client) failInFlight() {
 	c.inFlightMu.Lock()
 	defer c.inFlightMu.Unlock()

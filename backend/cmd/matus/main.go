@@ -9,6 +9,7 @@ import (
 	"os/exec"
 	"os/signal"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"syscall"
@@ -61,9 +62,7 @@ func qsTargetArgs() []string {
 			return []string{"-p", shellPath}
 		}
 	}
-	// Last resort: documented install location (mirrors the dots/hypr scripts).
-	// '-c matushell' cannot resolve anymore since shell.qml no longer sits at
-	// the config root after the quickshell/ layout move.
+	// Last resort to $HOME/.config/quickshell/matushell/quickshell/shell.qml
 	if home, err := os.UserHomeDir(); err == nil {
 		shellPath := filepath.Join(home, ".config", "quickshell", "matushell", "quickshell", "shell.qml")
 		if _, err := os.Stat(shellPath); err == nil {
@@ -382,7 +381,7 @@ func handleRun(args []string) {
 
 	logPath := getLogPath()
 
-	// 1. Handle background detachment (-d / --detach / --daemonize)
+	// Handle background detachment (-d / --detach / --daemonize)
 	if detach && os.Getenv("MATUS_DETACHED") != "1" {
 		exe, err := os.Executable()
 		if err != nil {
@@ -433,7 +432,7 @@ func handleRun(args []string) {
 		os.Exit(0)
 	}
 
-	// 2. Configure logger level and destination
+	// Configure logger level and destination
 	if os.Getenv("MATUS_DETACHED") == "1" {
 		if logFile, err := os.OpenFile(logPath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644); err == nil {
 			logger.SetOutput(logFile)
@@ -469,7 +468,7 @@ func handleRun(args []string) {
 
 	logger.Debugf("Main", "Initializing matus daemon %s (socket: %s, qs-args: %v)", version, socketPath, qsArgs)
 
-	// 3. Initialize and start Unix domain socket server
+	// Initialise and start Unix domain socket server
 	srv := server.New(socketPath)
 	if err := srv.Start(); err != nil {
 		logger.Errorf("Main", "Failed to start socket server: %v", err)
@@ -479,23 +478,20 @@ func handleRun(args []string) {
 		_ = srv.Close()
 	}()
 
-	// 4. Initialize and start background metric collectors
+	// Initialise services
 	metricsCollector := metrics.New(srv, 2000*time.Millisecond)
 	metricsCollector.Start()
 	defer metricsCollector.Stop()
 
-	// 5. Initialize Matugen & Thumbnail service
 	matugenService := matugen.New(srv)
 	defer matugenService.Close()
 
-	// 6. Initialize Weather & Lyrics network services
 	weatherService := weather.New(srv)
 	defer weatherService.Close()
 
 	lyricsService := lyrics.New(srv)
 	defer lyricsService.Close()
 
-	// 7. Initialize Hardware & Process Supervision services
 	displayService := display.New(srv)
 	defer displayService.Close()
 
@@ -523,11 +519,11 @@ func handleRun(args []string) {
 	skwdService := skwd.New(srv)
 	defer skwdService.Close()
 
-	// 8. Setup graceful shutdown for daemon
+	// Setup graceful shutdown for daemon
 	sigChan := make(chan os.Signal, 1)
 	signal.Notify(sigChan, os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
 
-	// 9. If --no-qs, block on signal; otherwise launch supervisor
+	// If --no-qs, block on signal, otherwise launch supervisor
 	if noQs {
 		logger.Infof("Main", "Daemon running in standalone mode (PID %d)", os.Getpid())
 		sig := <-sigChan
@@ -942,13 +938,11 @@ func handleTheme(args []string) {
 		if !strings.HasPrefix(cleanScheme, "scheme-") {
 			cleanScheme = "scheme-" + cleanScheme
 		}
-		for _, st := range matugen.SchemeTypes {
-			if st == cleanScheme {
-				if err := execIpcCall("theme", "setSchemeType", sub); err != nil {
-					os.Exit(1)
-				}
-				return
+		if slices.Contains(matugen.SchemeTypes, cleanScheme) {
+			if err := execIpcCall("theme", "setSchemeType", sub); err != nil {
+				os.Exit(1)
 			}
+			return
 		}
 		fmt.Fprintf(os.Stderr, "Unknown theme action: %s\nRun 'matus theme --help' for usage.\n", args[0])
 		os.Exit(1)

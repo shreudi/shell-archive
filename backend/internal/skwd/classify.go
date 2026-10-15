@@ -10,19 +10,13 @@ import (
 )
 
 // Wire kinds of the walld wall.apply contract (wall-proto renderer::kind).
-// There is no GIF kind: an animated GIF applies as "video" (wall-vk plays it
-// through its ffmpeg pipeline), a single-frame GIF as "static" (frozen first
-// frame) — decided by content probe, mirroring upstream paper-control's
-// is_video_path.
+// There is no GIF kind: an animated GIF applies as "video"
 const (
 	wallKindStatic = "static"
 	wallKindVideo  = "video"
 )
 
-// wallpaperType maps a wallpaper path to the wall.apply wire kind. The apply
-// path does no extension auto-detection upstream (absent type defaults to
-// "static", so an mp4 would fail decode), which is why matushell always sends
-// it explicitly. Unknown extensions ride the static default.
+// wallpaperType maps a wallpaper path to the wall.apply wire kind.
 func wallpaperType(path string) string {
 	ext := strings.ToLower(filepath.Ext(path))
 	switch {
@@ -38,7 +32,7 @@ func wallpaperType(path string) string {
 	}
 }
 
-// isAnimatedGIF walks the GIF block structure counting image descriptors —
+// isAnimatedGIF walks the GIF block structure counting image descriptors
 // the same ≥2-frame rule upstream uses (paper-control animated_gif) but
 // without decoding pixel data, so memory stays flat regardless of GIF size.
 // Any malformed structure or EOF before a second frame means "not animated".

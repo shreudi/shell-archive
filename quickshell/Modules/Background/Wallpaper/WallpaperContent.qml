@@ -8,17 +8,11 @@ import qs.Core
 import qs.Services
 
 // Per-screen wallpaper fallback renderer on the bottommost Wayland layer.
-// skwd-walld renders the applied wallpaper beneath this surface (which then
-// unmaps); QML takes over only for parallax (stills only — animated sources
-// degrade to their poster frame), carousel previews, and as the failure
-// fallback so the desktop is never black over a dead walld. Each change layers
-// a fresh layer on top (caelestia-style create-on-top) on an oversized plane
-// that pans with workspaces/panels for parallax. Recolor is triggered
-// separately by MatusWallpaperService.applyWallpaper.
+// skwd-walld renders the applied wallpaper beneath this surface
 Variants {
     id: root
 
-    // Anchors MatusWallpaperService at boot so startup matugen + symlink hooks fire.
+    // Anchors MatusWallpaperService at boot so startup matugen + symlink runs
     property string wpServiceAnchor: MatusWallpaperService.currentPath
 
     model: Quickshell.screens
@@ -30,8 +24,7 @@ Variants {
 
         // --- Local State ---
 
-        // Empty until config loads (avoids default→saved flash); the carousel
-        // preview overrides the applied wallpaper (crossfade back, no matugen run).
+        // Empty until config loads
         property string currentPath: {
             if (!MatusConfig.configLoaded)
                 return "";
@@ -42,33 +35,27 @@ Variants {
         }
         readonly property url defaultWallpaper: Qt.resolvedUrl("../../../assets/wallpaper/matushell.png")
         readonly property var transitionModes: ["fade", "zoomIn", "zoomOut"]
-        // Newest layer; older layers self-destruct once it is Ready.
         property var currentLayer: null
         property var appliedLayer: null
         readonly property bool previewActive: MatusWallpaperService.previewPath.length > 0
-        // Walld owns the desktop while this holds: the surface stays hidden and
-        // walld's renderer presents beneath. A pending apply keeps it hidden
-        // through the swap; preview/parallax/failure re-maps the poster.
         readonly property bool walldRendering: MatusWallpaperService.walldRendering
         property bool delegatedSurfaceHidden: false
 
         // --- Parallax State ---
 
-        // Workspace parallax: each workspace maps to a fixed offset along the oversized plane.
         readonly property bool parallaxActive: MatusConfig.wallpaper.parallaxEnabled && MatusConfig.wallpaper.parallaxZoom > 1.0
         readonly property real parallaxZoom: parallaxActive ? MatusConfig.wallpaper.parallaxZoom : 1.0
         readonly property int parallaxChunkSize: 10
         readonly property real parallaxOpenNudge: 1 / (parallaxChunkSize - 1) / 2
 
-        // Per-screen active workspace; special/negative ids clamp to position 0.
+        // Per-screen active workspace special/negative ids clamp to position 0.
         readonly property int parallaxWsId: Math.max(1, Hyprland.monitorFor(modelData)?.activeWorkspace?.id ?? 1)
         readonly property real parallaxWorkspaceFraction: ((parallaxWsId - 1) % parallaxChunkSize) / (parallaxChunkSize - 1)
 
-        // Popouts/launcher nudge only exist on the bar screen.
+        // Popouts/launcher nudge only exist on the bar screen
         readonly property bool parallaxIsBarScreen: MatusOverlays.barContent?.screen === modelData
 
-        // Panel parallax: side popouts pan X, middle panels and the launcher pan Y.
-        // isOpen (not the registry slot) so the settle runs while the panel slides away.
+        // Panel parallax side popouts pan X, middle panels and the launcher pan Y.
         readonly property bool parallaxPanelEngaged: MatusConfig.wallpaper.parallaxPanel && parallaxIsBarScreen && MatusOverlays.activeOverlay !== null && MatusOverlays.activeOverlay.isOpen === true
         readonly property var parallaxPanelOverlay: parallaxPanelEngaged ? MatusOverlays.activeOverlay : null
         readonly property bool parallaxPanelIsMiddle: parallaxPanelOverlay ? (parallaxPanelOverlay.fixedMiddlePan === true) : false
@@ -83,20 +70,19 @@ Variants {
             const launcher = parallaxLauncherActive ? -parallaxOpenNudge : 0;
             if (!parallaxPanelOverlay || !parallaxPanelIsMiddle)
                 return launcher;
-            // Y measures distance from the bar edge so top and bottom bars mirror.
             const barEdge = MatusOverlays.barContent?.isBottom === true ? 1 : 0;
             return (barEdge === 1 ? -parallaxOpenNudge : parallaxOpenNudge) + launcher;
         }
 
-        // Launcher zoom as Scale transform — animating size would make the pan Behaviors chase it.
+        // Launcher zoom as Scale transform
         readonly property real parallaxLauncherZoom: (parallaxActive && MatusConfig.wallpaper.launcherZoom && parallaxLauncherActive) ? MatusConfig.wallpaper.launcherZoomAmount : 1.0
 
-        // Latched pan fractions, written only by the recompute handlers below.
+        // Latched pan fractions
         property real parallaxFractionX: clamp01(parallaxWorkspaceFraction + parallaxNudgeX)
         property real parallaxFractionY: clamp01(0.5 + parallaxNudgeY)
 
         // Nudge decrease = release (slow settle). Per-axis flags: X and Y can
-        // change in the same turn; a shared flag would mis-time the other axis.
+        // change in the same turn
         property bool parallaxSettlingX: false
         property bool parallaxSettlingY: false
         property real parallaxPrevNudgeX: 0
@@ -111,9 +97,7 @@ Variants {
             return Math.max(-1, Math.min(1, value));
         }
 
-        // The URL a still layer displays for this path: the file itself, or the
-        // daemon-extracted poster frame for animated sources (video/GIF are
-        // never decoded in-shell — walld renders them beneath the surface).
+        // The URL for still preview or skwd renderer
         function layerSourceFor(path) {
             const clean = MatusWallpaperService.cleanPath(path);
             return MatusWallpaperService.isAnimated(clean) ? MatusWallpaperService.previewUrlFor(clean) : path;
@@ -130,10 +114,7 @@ Variants {
             return transitionModes[Math.floor(Math.random() * transitionModes.length)];
         }
 
-        // Entrance for a newly applied layer: Hub picker applies honor the
-        // configured transition; launcher/IPC applies are instant (their
-        // preview already showed the target — animating like-for-like pixels
-        // is noise). "none" = skipEntrance.
+        // Entrance for a newly applied layer
         function resolveEntranceMode() {
             return MatusWallpaperService.applyUsesTransition ? resolveTransitionMode() : "none";
         }
@@ -143,15 +124,10 @@ Variants {
         }
 
         // Layer the current wallpaper on a fresh layer, fading in on top once ready.
-        // Animated sources layer their poster frame: walld presents the live
-        // media beneath the hidden surface, or the poster IS the render while
-        // previewing / falling back.
         function showCurrent() {
             if (currentPath === "" || currentPath === undefined)
                 return;
-            // Carousel previews always fade — zoom transitions on every scroll
-            // step are nauseating; the user's configured transition only applies
-            // to real wallpaper changes.
+            // Carousel previews always fade
             const previewing = bgRoot.previewActive;
             const targetSource = layerSourceFor(currentPath);
 
@@ -180,8 +156,8 @@ Variants {
                 return;
             }
 
-            // 2. Not previewing — returning from a cancelled preview back to the
-            // unchanged appliedLayer:
+            // 2. Not previewing, returning from a cancelled preview back to the
+            // unchanged appliedLayer
             if (appliedLayer !== null && currentLayer !== appliedLayer && MatusWallpaperService.cleanPath(appliedLayer.source) === MatusWallpaperService.cleanPath(targetSource)) {
                 const prev = currentLayer;
                 currentLayer = appliedLayer;
@@ -205,8 +181,7 @@ Variants {
             }
 
             // 4. Confirmed change (or boot): retire any held applied layer and
-            // stack the new one. While walld renders the delegated wall beneath
-            // the hidden surface, this layer stands by as the failure fallback.
+            // stack the new one.
             if (appliedLayer !== null && appliedLayer !== currentLayer) {
                 appliedLayer.destroy();
                 appliedLayer = null;
@@ -214,10 +189,7 @@ Variants {
             createStillLayer(false, resolveEntranceMode());
         }
 
-        // Still layers swap immediately; carousel previews always fade (hardcoded
-        // — zoom per scroll step is nauseating). Applies resolve the entrance via
-        // resolveEntranceMode: Hub applies use the configured transition,
-        // launcher/IPC applies are instant.
+        // Still layers swap immediately, carousel previews always fade
         function createStillLayer(previewing, entranceMode) {
             const animated = MatusWallpaperService.isAnimated(currentPath);
             const sourceUrl = animated ? MatusWallpaperService.previewUrlFor(currentPath) : currentPath;
@@ -236,7 +208,7 @@ Variants {
                 appliedLayer = currentLayer;
         }
 
-        // Recompute-and-latch: classify settle vs regular pan, then move the fraction.
+        // Recompute-and-latch
         onParallaxNudgeXChanged: {
             parallaxSettlingX = Math.abs(parallaxNudgeX) < Math.abs(parallaxPrevNudgeX);
             parallaxPrevNudgeX = parallaxNudgeX;
@@ -271,7 +243,6 @@ Variants {
             showCurrent();
             if (walldRendering)
                 hideSurfaceTimer.restart();
-            // Seed release classifiers: a window spawned mid-popout (hotplug) must not misclassify its first close.
             parallaxPrevNudgeX = parallaxNudgeX;
             parallaxPrevNudgeY = parallaxNudgeY;
         }
@@ -287,8 +258,6 @@ Variants {
             }
         }
 
-        // previewPath flip re-runs showCurrent; the service holds it through a
-        // delegated apply so the surface unmaps straight onto fresh pixels.
         Connections {
             function onPreviewPathChanged() {
                 showCurrent();
@@ -300,8 +269,7 @@ Variants {
         Connections {
             function onParallaxEnabledChanged() {
                 // Swap the layer stack between the delegated still and the
-                // parallax-rendered one; the walldRendering flip alone would
-                // leave a stale layer beneath the transparent surface.
+                // parallax-rendered one
                 showCurrent();
             }
 
@@ -309,8 +277,6 @@ Variants {
         }
 
         Connections {
-            // Late thumbnail extraction: re-poke the current layer if it fell
-            // back off a not-yet-extracted poster frame (animated source).
             function onThumbReady(path) {
                 if (currentLayer && MatusWallpaperService.cleanPath(path) === MatusWallpaperService.cleanPath(currentPath) && currentLayer.source !== MatusWallpaperService.previewUrlFor(currentPath))
                     currentLayer.retryPoster(MatusWallpaperService.previewUrlFor(currentPath));
@@ -320,7 +286,6 @@ Variants {
         }
 
         // Unmaps the bottom layer surface once walld's renderer is confirmed
-        // presenting beneath it
         Timer {
             id: hideSurfaceTimer
 
@@ -331,7 +296,7 @@ Variants {
             }
         }
 
-        // Fallback behind the wallpaper (loading, decode error, no image picked yet).
+        // Fallback behind the wallpaper
         Rectangle {
             id: baseColor
 
@@ -341,8 +306,7 @@ Variants {
             z: -1
         }
 
-        // Oversized pannable plane; non-overshoot curves (overshoot reveals edges),
-        // Behaviors gated on parallax so toggling snaps instead of animating.
+        // Oversized pannable plane
         Item {
             id: staticWallpaperContainer
 
@@ -402,12 +366,9 @@ Variants {
                     easing.bezierCurve: MatusMotion.curveStandardDecel
                 }
             }
-
-            // Wallpaper layers stack here — newest paints on top while its entrance runs.
         }
 
-        // createObject() wrapper — lives inside bgRoot so the Variants delegate
-        // doesn't re-template it per screen (with modelData injected).
+        // createObject() wrapper
         Component {
             id: wallpaperLayerComp
 
@@ -415,22 +376,16 @@ Variants {
         }
     }
 
-    // One fresh layer per change (caelestia-style create-on-top): a new layer's
-    // Ready can never be mistaken for an older source's, unlike source swapping.
+    // One fresh layer per change
     component WallpaperLayer: Image {
         id: wpLayer
 
         // --- Public API ---
         required property var host
         required property url fallbackSource
-        // Last link of the error chain (animated posters: thumb → default).
         required property url baseFallback
-        // Zoom entrance start: 0.9 zoomIn / 1.1 zoomOut / 1.0 plain fade.
         required property real startScale
-        // Instant-swap layers skip the entrance entirely (opacity/scale stay 1).
         property bool skipEntrance: false
-
-        // Gates the superseded-layer teardown timers.
         readonly property bool layerReady: status === Image.Ready
 
         function fadeOutAndDestroy() {
@@ -445,9 +400,7 @@ Variants {
 
         anchors.fill: parent
         fillMode: Image.PreserveAspectCrop
-        // Async decode: layers swap on every carousel step; sync stalls the thread
         asynchronous: true
-        // cache: true to share with lockscreen
         cache: true
         sourceSize: Qt.size(Math.round(width * Screen.devicePixelRatio), Math.round(height * Screen.devicePixelRatio))
         opacity: skipEntrance ? 1 : 0
@@ -464,7 +417,7 @@ Variants {
                 source = baseFallback;
         }
 
-        // Entrance/exit crossfade + superseded-layer retirement.
+        // Entrance/exit crossfade
         WallpaperLayerLifecycle {
             id: lifecycle
 

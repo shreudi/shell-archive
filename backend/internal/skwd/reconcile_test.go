@@ -15,7 +15,7 @@ import (
 )
 
 // writeTestGIF writes a minimal GIF with the given frame count and returns
-// its path — the animated-GIF content probe (classify.go) needs real files.
+// its path
 func writeTestGIF(t *testing.T, frames int) string {
 	t.Helper()
 	out := gif.GIF{Delay: make([]int, frames)}

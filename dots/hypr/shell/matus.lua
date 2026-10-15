@@ -8,13 +8,9 @@ local release          = { release = true }
 local locked_repeating = { locked = true, repeating = true }
 
 ---- Layer rules ----
--- Disable Hyprland layer animations, matushell uses its own QML anims.
 hl.layer_rule({ match = { namespace = "^matushell:.*" }, no_anim = true })
--- Same for the skwd wallpaper renderers: walld remaps their layers on every
--- wallpaper change, and Hyprland's open anim on those looks broken.
 hl.layer_rule({ match = { namespace = "^skwd-paper.*" }, no_anim = true })
 hl.layer_rule({ match = { namespace = "^skwd-wall.*" }, no_anim = true })
--- Disable Hyprland blur, matushell controls their own blur.
 hl.layer_rule({ name = "matushell-blur", match = { namespace = "^matushell:.*" }, blur = false, ignore_alpha = 0.0 })
 hl.layer_rule({
     match = { namespace = "^matushell:(reservation|wallpaper|screencorners|bgwidgets|snip|colorpicker|notifimagecache|adaptiveshadow)$" },

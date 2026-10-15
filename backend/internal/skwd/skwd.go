@@ -20,8 +20,7 @@ type Service struct {
 	quit       chan struct{}
 	closeOnce  sync.Once
 
-	// Dedupe for the connect-triggered reconcile racing an on-demand apply:
-	// handleApply records what it just applied, Reconcile skips the same path.
+	// Dedupe for the connect-triggered reconcile racing an on-demand apply
 	lastApplyMu   sync.Mutex
 	lastApplyPath string
 	lastApplyAt   time.Time
@@ -45,8 +44,7 @@ func New(srv *server.Server) *Service {
 	s.registerHandlers()
 	s.client.Start()
 
-	// Boot spawn only when the persisted config delegates (any type, parallax
-	// off) — walld renders stills, GIFs, and videos alike.
+	// Boot spawn only when the persisted config delegates
 	if s.supervisor.IsAvailable() && walldWantedByConfig() {
 		go func() {
 			select {
@@ -81,8 +79,8 @@ func (s *Service) Close() {
 	})
 }
 
-// waitConnected polls for the walld socket; EnsureRunning returns before
-// walld has created it. Each tick nudges the client's 2s reconnect poll so
+// waitConnected polls for the walld socket
+// Each tick nudges the client's 2s reconnect poll so
 // the fresh socket is picked up immediately.
 func (s *Service) waitConnected(timeout time.Duration) bool {
 	deadline := time.After(timeout)
@@ -102,7 +100,7 @@ func (s *Service) waitConnected(timeout time.Duration) bool {
 }
 
 // walldWantedByConfig reports whether the persisted wallpaper needs a resident
-// walld at boot; an unreadable config never arms the spawn.
+// walld at boot
 func walldWantedByConfig() bool {
 	cfg, err := readMatusConfig()
 	if err != nil {
@@ -202,16 +200,11 @@ func (s *Service) handleApply(client net.Conn, raw []byte) error {
 		noTransition = *req.NoTransition
 	}
 
-	// An apply is render intent: record early so the connect-triggered
-	// Reconcile does not race to kill walld or send duplicate applies while
-	// the boot is in flight.
 	s.lastApplyMu.Lock()
 	s.lastApplyPath = req.Path
 	s.lastApplyAt = time.Now()
 	s.lastApplyMu.Unlock()
 
-	// Clear any unload suppression, then spawn and wait out walld's boot — the
-	// QML poster frame bridges the latency.
 	s.supervisor.Resume()
 
 	if s.supervisor.IsAvailable() && !s.client.IsConnected() {
@@ -219,11 +212,7 @@ func (s *Service) handleApply(client net.Conn, raw []byte) error {
 		s.waitConnected(walldBootTimeout)
 	}
 
-	// Prepare wall.apply request for walld. The wire kind is always explicit —
-	// the apply path does no extension auto-detection upstream (an mp4 without
-	// type would default to "static" and fail decode). Transitions: applies
-	// default to instant; a transitioning caller may pin the shader (walld's
-	// config default would otherwise win).
+	// Prepare wall.apply request for walld
 	walldParams := map[string]any{
 		"type":          wallpaperType(req.Path),
 		"path":          req.Path,
@@ -261,7 +250,7 @@ func (s *Service) handleApply(client net.Conn, raw []byte) error {
 	s.lastApplyMu.Unlock()
 
 	// Playback state is owned by the shell: QML sends wall.set_paused for
-	// lock/screen-off/eco transitions (plan §2 gating split). Unpausing here
+	// lock/screen-off/eco transitions. Unpausing here
 	// would defeat that gating on every re-apply/reconcile.
 
 	_ = s.srv.Reply(client, "skwd_apply_reply", map[string]any{
@@ -311,10 +300,8 @@ func (s *Service) handleSetPaused(client net.Conn, raw []byte) error {
 	return nil
 }
 
-// handleStop pauses playback only — a transient, walld-stays-warm handoff.
-// Reserved for external callers: the shell's launcher previews pause via
-// skwd_set_paused instead. Persistent non-delegated states unload instead
-// (see Reconcile).
+// handleStop pauses playback only, walld-stays-warm handoff.
+// eg the shell's launcher previews pause via skwd_set_paused instead.
 func (s *Service) handleStop(client net.Conn, _ []byte) error {
 	if s.client.IsConnected() {
 		ctx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
@@ -330,8 +317,7 @@ func (s *Service) handleStop(client net.Conn, _ []byte) error {
 	return nil
 }
 
-// handleShutdown fully unloads walld (Game Mode / wallpaper-disable): the
-// renderer's VRAM is freed and respawns are suppressed until skwd_resume.
+// handleShutdown fully unloads walld (Game Mode / wallpaper-disable)
 func (s *Service) handleShutdown(client net.Conn, _ []byte) error {
 	s.supervisor.StopTemporarily()
 	logger.Infof("SKWD", "Walld unloaded by shell (VRAM reclaimed)")
@@ -340,8 +326,7 @@ func (s *Service) handleShutdown(client net.Conn, _ []byte) error {
 	})
 }
 
-// handleResume clears an unload and brings walld back; Reconcile re-applies
-// the configured wallpaper once the client reconnects.
+// handleResume clears an unload and brings walld back
 func (s *Service) handleResume(client net.Conn, _ []byte) error {
 	s.supervisor.Resume()
 	if !s.client.IsConnected() {
@@ -356,8 +341,6 @@ func (s *Service) handleResume(client net.Conn, _ []byte) error {
 }
 
 func (s *Service) handleStatus(client net.Conn, _ []byte) error {
-	// Default to an empty array so walld-absent replies never carry "outputs":
-	// null (doc §3.13 shows an array; QML guards anyway, the CLI prints it).
 	outputs := json.RawMessage("[]")
 	if s.client.IsConnected() {
 		ctx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
