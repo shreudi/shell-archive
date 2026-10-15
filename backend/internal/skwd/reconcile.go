@@ -69,6 +69,14 @@ func (s *Service) Reconcile() {
 	parallax := cfg.Wallpaper.ParallaxEnabled == nil || *cfg.Wallpaper.ParallaxEnabled
 	wpPath := cleanPath(cfg.Wallpaper.Path)
 
+	// An apply was triggered recently (e.g. on-demand apply spawning walld);
+	// guard against unloading or sending conflicting applies while in flight.
+	s.lastApplyMu.Lock()
+	recentApply := time.Since(s.lastApplyAt) < 5*time.Second
+	samePathRecent := s.lastApplyPath == wpPath && recentApply
+	lastApplied := s.lastApplyPath
+	s.lastApplyMu.Unlock()
+
 	// animatedMode is deprecated (settings row removed) — honoring a stale
 	// persisted "static" would strand animated wallpapers on still frames.
 	if walldWanted(cfg) {
@@ -78,10 +86,7 @@ func (s *Service) Reconcile() {
 		// handleApply may have applied this exact path moments ago — the spawn
 		// its waitConnected blocked on is the connect that triggered this
 		// reconcile, and walld would just no-op the duplicate.
-		s.lastApplyMu.Lock()
-		recent := s.lastApplyPath == wpPath && time.Since(s.lastApplyAt) < 5*time.Second
-		s.lastApplyMu.Unlock()
-		if recent {
+		if samePathRecent {
 			logger.Debugf("SKWD", "Reconcile: %s freshly applied, skipping duplicate", wpPath)
 			return
 		}
@@ -102,6 +107,12 @@ func (s *Service) Reconcile() {
 			logger.Warnf("SKWD", "Reconcile apply failed: %v", err)
 		}
 		// No unpause: pause state belongs to the shell's gating (lock/screen-off/eco).
+		return
+	}
+
+	// An apply is in flight or freshly completed; do not unload walld out from under it.
+	if recentApply {
+		logger.Debugf("SKWD", "Reconcile: apply recently triggered (%s), skipping unload", lastApplied)
 		return
 	}
 

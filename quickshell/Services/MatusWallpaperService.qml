@@ -509,14 +509,19 @@ Item {
             } else if (type === "skwd_status" && data) {
                 root.walldAvailable = Boolean(data.available);
                 root.walldConnected = Boolean(data.connected);
-                if (data.outputs && Array.isArray(data.outputs) && data.outputs.length > 0) {
-                    var outPath = data.outputs[0].current || data.outputs[0].path || "";
+                if (!root.walldConnected) {
+                    root.walldRenderReady = false;
+                    root.walldApplyPending = false;
+                }
+                var outList = Array.isArray(data.outputs) ? data.outputs : (data.outputs && Array.isArray(data.outputs.outputs) ? data.outputs.outputs : null);
+                if (outList && outList.length > 0) {
+                    var outPath = outList[0].current || outList[0].path || "";
                     if (outPath.length > 0) {
                         root.walldAppliedPath = cleanPath(outPath);
                         // Outputs report walld's active render assignment.
                         root.walldRenderReady = true;
                         root.walldDegraded = false;
-                        root.walldApplied(cleanPath(outPath), data.outputs[0].name || "*");
+                        root.walldApplied(cleanPath(outPath), outList[0].name || "*");
                     }
                 }
                 if (root.walldConnected && root.delegated(root.currentPath))

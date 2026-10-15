@@ -19,16 +19,6 @@ const (
 	wallKindVideo  = "video"
 )
 
-// staticExtensions classifies delegatable still images; aligned with the QML
-// pickers' still extension lists (WallpaperView / Hub WallpaperPicker).
-var staticExtensions = map[string]bool{
-	".jpg":  true,
-	".jpeg": true,
-	".png":  true,
-	".webp": true,
-	".avif": true,
-}
-
 // wallpaperType maps a wallpaper path to the wall.apply wire kind. The apply
 // path does no extension auto-detection upstream (absent type defaults to
 // "static", so an mp4 would fail decode), which is why matushell always sends

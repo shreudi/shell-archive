@@ -178,6 +178,7 @@ func (s *Service) handleApply(client net.Conn, raw []byte) error {
 		return err
 	}
 
+	req.Path = cleanPath(req.Path)
 	if req.Path == "" {
 		_ = s.srv.Reply(client, "skwd_apply_reply", map[string]any{
 			"ok":    false,
@@ -201,8 +202,16 @@ func (s *Service) handleApply(client net.Conn, raw []byte) error {
 		noTransition = *req.NoTransition
 	}
 
-	// An apply is render intent: clear any unload suppression, then spawn and
-	// wait out walld's boot — the QML poster frame bridges the latency.
+	// An apply is render intent: record early so the connect-triggered
+	// Reconcile does not race to kill walld or send duplicate applies while
+	// the boot is in flight.
+	s.lastApplyMu.Lock()
+	s.lastApplyPath = req.Path
+	s.lastApplyAt = time.Now()
+	s.lastApplyMu.Unlock()
+
+	// Clear any unload suppression, then spawn and wait out walld's boot — the
+	// QML poster frame bridges the latency.
 	s.supervisor.Resume()
 
 	if s.supervisor.IsAvailable() && !s.client.IsConnected() {
@@ -236,6 +245,10 @@ func (s *Service) handleApply(client net.Conn, raw []byte) error {
 	result, err := s.client.Call(ctx, "wall.apply", walldParams)
 	if err != nil {
 		logger.Warnf("SKWD", "wall.apply failed: %v", err)
+		s.lastApplyMu.Lock()
+		s.lastApplyPath = ""
+		s.lastApplyAt = time.Time{}
+		s.lastApplyMu.Unlock()
 		_ = s.srv.Reply(client, "skwd_apply_reply", map[string]any{
 			"ok":    false,
 			"error": err.Error(),
@@ -244,7 +257,6 @@ func (s *Service) handleApply(client net.Conn, raw []byte) error {
 	}
 
 	s.lastApplyMu.Lock()
-	s.lastApplyPath = req.Path
 	s.lastApplyAt = time.Now()
 	s.lastApplyMu.Unlock()
 
@@ -351,7 +363,14 @@ func (s *Service) handleStatus(client net.Conn, _ []byte) error {
 		ctx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
 		defer cancel()
 		if out, err := s.client.Call(ctx, "wall.outputs", map[string]any{}); err == nil {
-			outputs = out
+			var wrapper struct {
+				Outputs json.RawMessage `json:"outputs"`
+			}
+			if err := json.Unmarshal(out, &wrapper); err == nil && len(wrapper.Outputs) > 0 {
+				outputs = wrapper.Outputs
+			} else if len(out) > 0 && out[0] == '[' {
+				outputs = out
+			}
 		}
 	}
 

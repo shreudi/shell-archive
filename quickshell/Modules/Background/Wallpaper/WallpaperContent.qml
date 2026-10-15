@@ -269,6 +269,8 @@ Variants {
         }
         Component.onCompleted: {
             showCurrent();
+            if (walldRendering)
+                hideSurfaceTimer.restart();
             // Seed release classifiers: a window spawned mid-popout (hotplug) must not misclassify its first close.
             parallaxPrevNudgeX = parallaxNudgeX;
             parallaxPrevNudgeY = parallaxNudgeY;

@@ -150,6 +150,7 @@ func (c *Client) Call(ctx context.Context, method string, params any) (json.RawM
 
 	if writeErr != nil {
 		logger.Warnf("SKWD", "Socket write failed for method %s (id %d): %v", method, id, writeErr)
+		_ = conn.Close()
 		return nil, fmt.Errorf("write error: %w", writeErr)
 	}
 
@@ -203,14 +204,14 @@ func (c *Client) tryConnect() {
 
 	// Close may have fired while we were dialing; discard the connection
 	// instead of republishing it over Close's teardown.
+	c.connMu.Lock()
 	select {
 	case <-c.quit:
+		c.connMu.Unlock()
 		_ = conn.Close()
 		return
 	default:
 	}
-
-	c.connMu.Lock()
 	c.conn = conn
 	c.connected.Store(true)
 	c.connMu.Unlock()
