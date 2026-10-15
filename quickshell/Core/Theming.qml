@@ -689,7 +689,7 @@ Item {
             parseColors();
             updateAutoTheme();
             // ponytail: re-apply dynamic alpha/blur rules wiped by Hyprland's matugen-triggered config reload
-            MatusConfig.updateHyprlandIgnoreAlpha();
+            MatusConfig.updateHyprlandLayerRules();
         }
     }
 

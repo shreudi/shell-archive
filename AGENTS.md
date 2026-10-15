@@ -390,7 +390,7 @@ All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLaye
 
 > Control Center, Media Player, Notification Panel, Power Profile, and System Tray are no longer separate `PanelWindow` surfaces — they render as `Item` children inside the unified `matushell:shell` surface via `BarPopout` (`quickshell/Modules/Bar/Popout/`). Only `MatusCenteredModal` (Confirm popup, Power Menu) still creates its own `PanelWindow` and consumes a `windowNamespace`. Hub is a regular toplevel window matched by Hyprland window rules (class + title), not a layer surface.
 
-Layer rules are defined in `dots/hypr/shell/matus.lua` (static rules) and dynamically injected by `MatusConfig.updateHyprlandIgnoreAlpha` (blur/ignore_alpha based on user config). Both target the `^matushell:.*` regex pattern. When adding a new `PanelWindow`, always:
+Layer rules are defined in `dots/hypr/shell/matus.lua` (static rules) and dynamically injected by `MatusConfig.updateHyprlandLayerRules` (blur/ignore_alpha per user config, plus `no_anim` pins for the skwd wallpaper renderers — walld remaps their layers on every wallpaper change). Both target the `^matushell:.*` regex pattern. When adding a new `PanelWindow`, always:
 
 1. Import `Quickshell.Wayland`
 2. Set `WlrLayershell.namespace: "matushell:<name>"`

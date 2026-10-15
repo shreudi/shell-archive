@@ -115,7 +115,7 @@ Connections {
     target: Hyprland
     function onRawEvent(event) {
         if (event.name === "configreloaded" && root.configLoaded) {
-            root.updateHyprlandIgnoreAlpha();
+            root.updateHyprlandLayerRules();
         }
     }
 }

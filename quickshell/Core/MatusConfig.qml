@@ -32,7 +32,7 @@ Item {
 
     // --- Dynamic Hyprland Layer Rules ---
 
-    function updateHyprlandIgnoreAlpha() {
+    function updateHyprlandLayerRules() {
         var isTransparent = appearance.baseTransparency > 0 && appearance.baseTransparency < 1.0;
         var effectiveBlur = appearance.blurEnabled && isTransparent;
         var ignoreVal = Math.max(0, appearance.baseTransparency - 0.03).toFixed(2);
@@ -40,7 +40,9 @@ Item {
         if (effectiveBlur) {
             luaScript += "hl.layer_rule({ name = 'matushell-ignore-alpha', match = { namespace = '^matushell:.*' }, ignore_alpha = " + ignoreVal + " }); ";
         }
-        luaScript += "hl.layer_rule({ name = 'matushell-nonblur', match = { namespace = '^matushell:(reservation|wallpaper|screencorners|bgwidgets|snip|colorpicker|notifimagecache|adaptiveshadow)$' }, blur = false });";
+        luaScript += "hl.layer_rule({ name = 'matushell-nonblur', match = { namespace = '^matushell:(reservation|wallpaper|screencorners|bgwidgets|snip|colorpicker|notifimagecache|adaptiveshadow)$' }, blur = false }); ";
+        luaScript += "hl.layer_rule({ name = 'skwd-paper-noanim', match = { namespace = '^skwd-paper.*' }, no_anim = true }); ";
+        luaScript += "hl.layer_rule({ name = 'skwd-wall-noanim', match = { namespace = '^skwd-wall.*' }, no_anim = true });";
         Quickshell.execDetached(["hyprctl", "eval", luaScript]);
     }
 
@@ -58,12 +60,12 @@ Item {
     }
 
     onConfigLoadedChanged: if (configLoaded)
-        updateHyprlandIgnoreAlpha()
+        updateHyprlandLayerRules()
 
     Connections {
         function onRawEvent(event) {
             if (event.name === "configreloaded" && root.configLoaded) {
-                root.updateHyprlandIgnoreAlpha();
+                root.updateHyprlandLayerRules();
             }
         }
 
@@ -73,11 +75,11 @@ Item {
     Connections {
         function onBaseTransparencyChanged() {
             if (root.configLoaded)
-                root.updateHyprlandIgnoreAlpha();
+                root.updateHyprlandLayerRules();
         }
         function onBlurEnabledChanged() {
             if (root.configLoaded)
-                root.updateHyprlandIgnoreAlpha();
+                root.updateHyprlandLayerRules();
         }
 
         target: adapter.appearance
