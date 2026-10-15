@@ -268,10 +268,11 @@ Item {
 
     // Delegated wallpaper: skwd renders EVERYTHING (stills, GIFs, videos)
     // beneath the shell surface. Type-agnostic — the QML layer only renders
-    // for parallax (stills only), previews, and the failure fallback. The path
-    // param keeps call sites self-documenting.
+    // for parallax (stills only), previews, and the failure fallback. Both
+    // enable flags gate: the manager toggle (persisted) and the session flag
+    // (Game Mode / WallpaperIpc). The path param keeps call sites readable.
     function delegated(path) {
-        return enabled && !MatusConfig.wallpaper.parallaxEnabled;
+        return enabled && MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.parallaxEnabled;
     }
 
     // Pauses/resumes walld playback via the shell's gating (lock, screen-off,
@@ -370,7 +371,7 @@ Item {
     // extraction lands.
     function refreshStillImageUrl(force) {
         var p = resolvedPath();
-        var url = enabled && p.length > 0 ? previewUrlFor(p) : "";
+        var url = enabled && MatusConfig.wallpaper.enabled && p.length > 0 ? previewUrlFor(p) : "";
         if (!force && url === stillImageUrl)
             return;
         stillImageUrl = "";
@@ -466,9 +467,16 @@ Item {
 
     onWalldPlaybackPausedChanged: syncWalldPause()
 
-    // Parallax toggles re-classify delegation: enabling unloads walld (QML
-    // stills take over); disabling resumes it (reconciliation re-applies).
+    // Wallpaper manager / parallax toggles re-classify delegation: manager off
+    // or parallax on unloads walld (nothing delegated to render); flipping back
+    // resumes it (daemon respawns and reconciliation re-applies). Manager off
+    // also blanks the still image, matching Game Mode's degrade.
     Connections {
+        function onEnabledChanged() {
+            refreshStillImageUrl(false);
+            syncWalldUnload();
+        }
+
         function onParallaxEnabledChanged() {
             syncWalldUnload();
         }
