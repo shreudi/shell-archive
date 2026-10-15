@@ -161,7 +161,7 @@ Commands:
   gamemode     Game Mode
   keepawake    Idle Inhibition (keep awake)
   cava         Cava Audio Visualiser
-  skwd         Skwd-walld video wallpaper daemon status and control
+  skwd         Skwd-walld wallpaper daemon status and control
   version      Print version
   help         Help for matus or a command
 
@@ -247,15 +247,15 @@ Examples:
 	"skwd": `Usage:
   matus skwd [command] [args...]
 
-Control and inspect the skwd-walld video wallpaper daemon via the matus daemon.
+Control and inspect the skwd-walld wallpaper daemon via the matus daemon.
 
 Commands:
   status                   Query walld supervision, socket connection, and output status
   pause                    Pause animated wallpaper playback on all outputs
   resume                   Resume animated wallpaper playback on all outputs
-  apply <path> [-o OUT]    Apply video wallpaper to an output (default: all outputs)
+  apply <path> [-o OUT]    Apply wallpaper (still/GIF/video) to an output (default: all)
   stop                     Unload skwd-walld entirely (frees renderer VRAM; respawns suppressed)
-  start                    Respawn skwd-walld after a stop (reconciliation re-applies the video)
+  start                    Respawn skwd-walld after a stop (reconciliation re-applies the wallpaper)
 `,
 }
 

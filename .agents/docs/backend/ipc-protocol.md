@@ -635,12 +635,12 @@ Queries or sets the system power profile over D-Bus `net.hadess.PowerProfiles`.
 
 ---
 
-### 3.13 Animated Wallpaper Proxy & Supervision (`skwd`)
+### 3.13 Wallpaper Proxy & Supervision (`skwd`)
 
-Proxies video wallpaper application, playback state, and event broadcasts to the `skwd-walld` daemon over `$XDG_RUNTIME_DIR/skwd-wall-v2/wall.sock` (JSON-RPC; override with `SKWD_WALL_V2_SOCK`). The `skwd-wall-v2` directory name is upstream's runtime namespace for the whole daemon stack — walld's socket, config (`~/.config/skwd-wall-v2/`), and cache all live under it, and despite colliding with the suite's GUI client name it is walld's own path resolution (mirrored in `internal/skwd/client.go`), so it cannot be renamed from the matushell side.
+Proxies wallpaper application (stills, GIFs, and videos — delegation is type-agnostic and gated only on parallax), playback state, and event broadcasts to the `skwd-walld` daemon over `$XDG_RUNTIME_DIR/skwd-wall-v2/wall.sock` (JSON-RPC; override with `SKWD_WALL_V2_SOCK`). The `skwd-wall-v2` directory name is upstream's runtime namespace for the whole daemon stack — walld's socket, config (`~/.config/skwd-wall-v2/`), and cache all live under it, and despite colliding with the suite's GUI client name it is walld's own path resolution (mirrored in `internal/skwd/client.go`), so it cannot be renamed from the matushell side.
 
 #### `skwd_apply` (alias: `skwd.apply`)
-Requests `skwd-walld` to render an animated/video wallpaper on one or all outputs. An apply is render intent: it clears any unload suppression (static wallpaper / Game Mode / parallax), spawns walld on demand when the socket is down, waits out the boot before the RPC, and reconciliation re-asserts the same state on every reconnect.
+Requests `skwd-walld` to render a wallpaper (still, GIF, or video) on one or all outputs. The wire kind is derived from the path by the daemon (`classify.go`): videos → `"video"`, stills → `"static"`, GIFs → content-probed (animated → `"video"` via wall-vk's ffmpeg pipeline, single-frame → `"static"` frozen frame) — upstream does NO extension auto-detection on the apply path, so the kind is always explicit. An apply is render intent: it clears any unload suppression (parallax / Game Mode), spawns walld on demand when the socket is down, waits out the boot before the RPC, and reconciliation re-asserts the same state on every reconnect.
 - **Request:**
   ```json
   {
@@ -686,7 +686,7 @@ Pauses or resumes video playback for power-saving, lock, or screen-off gating.
   `result` carries walld's own response payload and is omitted on failure (`ok: false` + `error`).
 
 #### `skwd_stop` (alias: `skwd.stop`)
-Pauses `skwd-walld` playback on all outputs (pause-only: the renderer lifecycle stays walld's own). Used for transient handoffs — launcher previews — where walld must stay warm so the next apply resumes instantly; persistent non-delegated states unload instead (see `skwd_shutdown`).
+Pauses `skwd-walld` playback on all outputs (pause-only: the renderer lifecycle stays walld's own). Used for transient handoffs — launcher previews — where walld must stay warm so the next apply resumes instantly; persistent non-delegated states unload instead (see `skwd_shutdown`). A no-op for stills (walld pauses only animated kinds), so the shell's uniform pause re-assert stays type-agnostic.
 - **Request:**
   ```json
   {
@@ -704,7 +704,7 @@ Pauses `skwd-walld` playback on all outputs (pause-only: the renderer lifecycle 
   ```
 
 #### `skwd_shutdown` (alias: `skwd.shutdown`)
-Fully unloads walld: kills the supervised process group and suppresses respawns until `skwd_resume`. Used by the shell whenever the applied wallpaper is not a live-delegated video (static, GIF, parallax-blocked, or disabled wallpaper / Game Mode) — a paused walld holds its resident RAM and renderer VRAM under the still wallpaper layer for nothing. The extracted still frame shows instead. Idempotent; boot spawns walld only when the persisted config has a delegated video wallpaper.
+Fully unloads walld: kills the supervised process group and suppresses respawns until `skwd_resume`. Used by the shell whenever delegation does not hold — parallax active (QML renders stills only) or disabled wallpaper / Game Mode — since a resident walld under the parallax layer holds RAM/VRAM for nothing. The QML poster frame shows instead. Idempotent; boot spawns walld whenever the persisted config delegates (any type, parallax off).
 - **Request:** `{"action": "skwd_shutdown"}`
 - **Response Reply (`"skwd_shutdown_reply"`):**
   ```json
@@ -752,8 +752,8 @@ Queries availability, supervision status, and active output assignments.
 #### Events Broadcast
 Events pushed by `skwd-walld` are broadcast to Quickshell clients as `skwd_event`, plus typed messages:
 - `"skwd_event"`: `{ "event": string, "data": any }`
-- `"skwd_wall_applied"`: `{ "key": string, "type": "video", "output": string, ... }`
-- `"skwd_wall_apply_result"`: `{ "request_id": number, "ok": boolean, "output": string }`
+- `"skwd_wall_applied"`: `{ "key": string, "type": "static"|"video", "path": string, "output": string, "random": boolean }` — published once per committed output; `type` mirrors the applied wire kind
+- `"skwd_wall_apply_result"`: `{ "request_id": number, "ok": boolean, "output": string }` — failures carry `error_kind` + `detail` (not `error`)
 - `"skwd_outputs_changed"`: `{ "outputs": [ ... ] }`
 - `"skwd_playback_changed"`: `{ ... }`
 

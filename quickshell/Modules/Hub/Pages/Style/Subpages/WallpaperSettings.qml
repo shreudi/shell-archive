@@ -42,7 +42,7 @@ HubPageBase {
         first: false
         last: false
         iconName: "transition_slide"
-        title: "Wallpaper parallax (Static & GIF only)"
+        title: "Wallpaper parallax (Static images only)"
         subtitle: "Shift on workspace and panel changes (video wallpapers disabled while active)"
         onToggled: {
             MatusConfig.wallpaper.parallaxEnabled = !MatusConfig.wallpaper.parallaxEnabled;

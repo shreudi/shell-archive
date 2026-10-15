@@ -35,11 +35,6 @@ func readMatusConfig() (*minimalConfig, error) {
 	return &cfg, nil
 }
 
-func isVideoPath(path string) bool {
-	ext := strings.ToLower(filepath.Ext(path))
-	return videoExtensions[ext]
-}
-
 // cleanPath normalizes a wallpaper path for walld and for cache-key agreement
 // with matugen (hash.go CleanPath) and QML (MatusWallpaperService.cleanPath):
 // strip file://, percent-decode, strip trailing slashes.
@@ -54,8 +49,10 @@ func cleanPath(p string) string {
 }
 
 // Reconcile checks the active wallpaper in ~/.config/matushell/config.json against walld state.
-// Walld is only wanted for a delegated video wallpaper; everything else
-// unloads it — a resident paused walld holds RAM/VRAM for nothing.
+// Walld is wanted for ANY wallpaper type while parallax is off — stills, GIFs,
+// and videos all delegate (type-agnostic); the QML layer only renders parallax
+// stills, previews, and the failure fallback. Everything else unloads walld —
+// a resident walld holding RAM/VRAM under the parallax layer is dead weight.
 func (s *Service) Reconcile() {
 	if !s.client.IsConnected() {
 		return
@@ -73,7 +70,7 @@ func (s *Service) Reconcile() {
 	wpPath := cleanPath(cfg.Wallpaper.Path)
 
 	// animatedMode is deprecated (settings row removed) — honoring a stale
-	// persisted "static" would strand video wallpapers on still frames.
+	// persisted "static" would strand animated wallpapers on still frames.
 	if walldWanted(cfg) {
 		// A walld serving an apply means any unload suppression is stale.
 		s.supervisor.Resume()
@@ -92,9 +89,9 @@ func (s *Service) Reconcile() {
 		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 		defer cancel()
 
-		logger.Infof("SKWD", "Reconciling video wallpaper: %s", wpPath)
+		logger.Infof("SKWD", "Reconciling %s wallpaper: %s", wallpaperType(wpPath), wpPath)
 		_, err := s.client.Call(ctx, "wall.apply", map[string]any{
-			"type":          "video",
+			"type":          wallpaperType(wpPath),
 			"path":          wpPath,
 			"output":        "*",
 			"mute":          true,
@@ -108,21 +105,19 @@ func (s *Service) Reconcile() {
 		return
 	}
 
-	// Static, GIF, parallax-blocked, or disabled: nothing to render — unload
-	// instead of parking walld paused under the still wallpaper layer.
-	switch {
-	case !enabled:
+	// Parallax-blocked or disabled: nothing to render — unload instead of
+	// parking walld under the QML-rendered parallax layer.
+	if !enabled {
 		s.unloadWalld("wallpaper disabled")
-	case parallax:
-		s.unloadWalld("parallax active (still/GIF only)")
-	default:
-		s.unloadWalld("static wallpaper")
+	} else if parallax {
+		s.unloadWalld("parallax active (stills only)")
 	}
 }
 
 // walldWanted is the delegation predicate shared by the boot gate and
 // Reconcile; absent keys fall back to the QML defaults so both sides of the
-// daemon/QML seam agree.
+// daemon/QML seam agree. Type-agnostic by design: the wire kind is decided at
+// apply time (wallpaperType), never here — the boot gate must not touch disk.
 func walldWanted(cfg *minimalConfig) bool {
 	if cfg.Wallpaper.Enabled != nil && !*cfg.Wallpaper.Enabled {
 		return false
@@ -130,8 +125,7 @@ func walldWanted(cfg *minimalConfig) bool {
 	if cfg.Wallpaper.ParallaxEnabled == nil || *cfg.Wallpaper.ParallaxEnabled {
 		return false
 	}
-	wpPath := cleanPath(cfg.Wallpaper.Path)
-	return wpPath != "" && isVideoPath(wpPath)
+	return cleanPath(cfg.Wallpaper.Path) != ""
 }
 
 // unloadWalld stops the supervised walld and suppresses respawns; an external

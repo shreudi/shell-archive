@@ -23,12 +23,14 @@ HubPageBase {
     property string typedQuery: ""
 
     // Extension sets per category filter — indices match the category split button model.
+    // Parallax renders stills only in QML — animated sources (GIF + video)
+    // delegate to skwd and drop out of the categories.
     readonly property var staticExts: ["jpg", "jpeg", "png", "webp", "avif"]
     readonly property var gifExts: ["gif"]
     readonly property var videoExts: ["mp4", "m4v", "mkv", "webm", "mov", "avi"]
-    readonly property var allExts: MatusConfig.wallpaper.parallaxEnabled ? staticExts.concat(gifExts) : staticExts.concat(gifExts, videoExts)
+    readonly property var allExts: MatusConfig.wallpaper.parallaxEnabled ? staticExts : staticExts.concat(gifExts, videoExts)
 
-    readonly property var categoryExtensions: [root.allExts, root.staticExts, root.gifExts, MatusConfig.wallpaper.parallaxEnabled ? [] : root.videoExts]
+    readonly property var categoryExtensions: [root.allExts, root.staticExts, MatusConfig.wallpaper.parallaxEnabled ? [] : root.gifExts, MatusConfig.wallpaper.parallaxEnabled ? [] : root.videoExts]
 
     // Sort modes for the grid — indices match the sort split button model.
     // Time = file modification date; QDir::Time is most-recent-FIRST by default
@@ -176,10 +178,6 @@ HubPageBase {
                                 {
                                     text: "Static",
                                     icon: "image"
-                                },
-                                {
-                                    text: "GIF",
-                                    icon: "animation"
                                 }
                             ] : [
                                 {
@@ -346,8 +344,7 @@ HubPageBase {
                                 property bool thumbTimedOut: false
                                 readonly property bool isCurrent: MatusWallpaperService.isCurrentWallpaper(fileUrl)
                                 readonly property bool isAnimated: MatusWallpaperService.isAnimated(fileUrl)
-                                readonly property bool isVideo: isAnimated && !fileName.toLowerCase().endsWith(".gif")
-                                readonly property bool isBlockedByParallax: isVideo && MatusConfig.wallpaper.parallaxEnabled
+                                readonly property bool isBlockedByParallax: isAnimated && MatusConfig.wallpaper.parallaxEnabled
 
                                 onFileUrlChanged: {
                                     thumbFailed = false;
@@ -694,7 +691,8 @@ HubPageBase {
 
     Connections {
         function onParallaxEnabledChanged() {
-            if (MatusConfig.wallpaper.parallaxEnabled && root.activeCategory >= 3)
+            // GIF and video categories vanish under parallax — clamp off them.
+            if (MatusConfig.wallpaper.parallaxEnabled && root.activeCategory >= 2)
                 root.activeCategory = 0;
         }
 

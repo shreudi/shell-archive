@@ -152,9 +152,9 @@ Controls and inspects the `skwd-walld` animated wallpaper daemon via the `matus`
 matus skwd status                 # Inspect walld supervision, socket connection, and output status
 matus skwd pause                  # Pause animated wallpaper playback on all outputs
 matus skwd resume                 # Resume animated wallpaper playback on all outputs
-matus skwd apply <path> [-o OUT]  # Apply a video wallpaper to an output (default: all outputs)
+matus skwd apply <path> [-o OUT]  # Apply a wallpaper (still/GIF/video) to an output (default: all outputs)
 matus skwd stop                   # Unload skwd-walld entirely (frees renderer VRAM; respawns suppressed)
-matus skwd start                  # Respawn skwd-walld after a stop (reconciliation re-applies the video)
+matus skwd start                  # Respawn skwd-walld after a stop (reconciliation re-applies the wallpaper)
 ```
 
 ---

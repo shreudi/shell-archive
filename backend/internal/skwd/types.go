@@ -80,8 +80,9 @@ type setPausedParams struct {
 	Output string `json:"output,omitempty"`
 }
 
-// videoExtensions classifies delegated video files; must stay in sync with the
-// QML animatedExtensions minus gif (GIFs stay in-shell via AnimatedImage).
+// videoExtensions classifies delegated video files (wall.apply kind "video");
+// must stay in sync with the QML animatedExtensions minus gif (GIFs classify
+// by content probe — see classify.go).
 var videoExtensions = map[string]bool{
 	".mp4":  true,
 	".m4v":  true,

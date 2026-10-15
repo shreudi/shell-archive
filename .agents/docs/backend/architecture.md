@@ -169,7 +169,7 @@ Matushell's screenshot and color picker subsystems implement zero-copy Wayland p
 
 ## 5. External Daemon Delegation (`skwd-walld` & `skwd-paper`)
 
-Animated (video) wallpaper rendering lives OUT of the shell process entirely. The `internal/skwd` subsystem owns the lifecycle of the external `skwd-walld` daemon (AUR `skwd-deck-bin`, which pulls `skwd-paper-bin`) — the same process-boundary pattern as `internal/recorder` (gpu-screen-recorder), but with a persistent supervised child instead of per-capture spawns. Motivation: QtMultimedia inside the QML process cost ~200 MB RSS and hundreds of MiB of VRAM for video wallpapers; walld renders 4K at roughly half the shell's total footprint (see the plan §1 measurements).
+Animated/wallpaper rendering lives OUT of the shell process entirely — since the all-types delegation, walld renders stills, GIFs, AND videos; the QML layer only renders parallax stills, previews, and the failure fallback. The `internal/skwd` subsystem owns the lifecycle of the external `skwd-walld` daemon (AUR `skwd-deck-bin`, which pulls `skwd-paper-bin`) — the same process-boundary pattern as `internal/recorder` (gpu-screen-recorder), but with a persistent supervised child instead of per-capture spawns. Motivation: QtMultimedia inside the QML process cost ~200 MB RSS and hundreds of MiB of VRAM for video wallpapers; walld renders 4K at roughly half the shell's total footprint (see the plan §1 measurements).
 
 ### Delegation Chain
 
@@ -180,16 +180,16 @@ QML MatusWallpaperService ──matus.sock (skwd_* actions)──▶ internal/sk
 
 - `internal/skwd/client.go` — NDJSON JSON-RPC client (`{"method","params","id"}` / `{"id","result"|"error"}` / `{"event","data"}`) over `$XDG_RUNTIME_DIR/skwd-wall-v2/wall.sock` (`SKWD_WALL_V2_SOCK` override), auto-reconnect (fixed 2s poll), response/event routing, in-flight failure propagation.
 - `internal/skwd/supervise.go` — spawn/supervision with a 30s respawn cooldown, process-group kill (`Setpgid`, SIGTERM → SIGKILL escalation), single-Wait ownership, and `EnsureSkwdConfig` (arms walld's own config: `wallpaperLayer=background`, `notify=false`, `matugen=false`, `restoreOnStartup=false`, `playback.fullscreen=true` + `fullscreenScope="display"`).
-- `internal/skwd/reconcile.go` — boot/reconnect reconciliation: re-applies the configured video or pauses walld per `~/.config/matushell/config.json` (config stays source of truth).
+- `internal/skwd/reconcile.go` — boot/reconnect reconciliation: re-applies the configured wallpaper (any type; kind derived by `classify.go`) or unloads walld per `~/.config/matushell/config.json` (config stays source of truth).
 - `internal/skwd/skwd.go` — IPC surface (`skwd_apply`/`skwd_set_paused`/`skwd_stop`/`skwd_shutdown`/`skwd_resume`/`skwd_status` + aliases) and walld-event fan-out to QML broadcasts (`skwd_wall_applied`, `skwd_wall_apply_result`, …).
 
 ### Ownership Split (do not duplicate upstream watchers)
 
-walld ships fullscreen/audio playback watchers OFF by default; `EnsureSkwdConfig` arms the fullscreen watcher (`playback.fullscreen=true`, per-`"display"` scope). The shell therefore sends `wall.set_paused` ONLY for its own gating — session lock, screen-off, eco pause — and re-asserts pause on every apply confirmation (shell-owned pause; walld restarts never unpause behind the lock). GIFs never delegate (`AnimatedImage` in-shell), and parallax is still-only: video wallpapers degrade to their poster frame under parallax.
+walld ships fullscreen/audio playback watchers OFF by default; `EnsureSkwdConfig` arms the fullscreen watcher (`playback.fullscreen=true`, per-`"display"` scope). The shell therefore sends `wall.set_paused` ONLY for its own gating — session lock, screen-off, eco pause — and re-asserts pause on every apply confirmation (shell-owned pause; walld restarts never unpause behind the lock; a no-op for stills). Delegation is type-agnostic and gated purely on parallax: parallax off → walld renders everything (stills apply as `"static"`, animated GIFs probe to `"video"`); parallax on → the QML layer renders stills only, and animated wallpapers degrade to their poster frame.
 
 ### Degradation Contract
 
-Missing binary, dead socket, or failed apply never crashes the shell: live layers keep the daemon-extracted poster frame (still-frame degrade), walld is fully unloaded unless the applied wallpaper is a delegated video (static/GIF/parallax/disabled states reclaim the renderer's VRAM; boot spawns walld only for a delegated-video config), `skwd_apply` respawns on demand (clearing unload suppression), and reconciliation re-applies the video when walld returns.
+Missing binary, dead socket, or failed apply never crashes the shell: the QML surface re-maps over the daemon-extracted poster frame (still-frame degrade; `AnimatedWallpaperLayer` is gone — `WallpaperContent` hosts the fallback), walld is fully unloaded unless the applied wallpaper delegates (parallax/disabled states reclaim the renderer's VRAM; boot spawns walld whenever the config delegates, any type), `skwd_apply` respawns on demand (clearing unload suppression), and reconciliation re-applies the wallpaper when walld returns.
 
 ### Contract Sources of Truth
 

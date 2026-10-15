@@ -70,16 +70,18 @@ Item {
     // wallthumb cache
     readonly property int thumbDecodeSize: 400
 
-    // True for video/GIF sources rendered live by AnimatedWallpaperLayer.
+    // True for video/GIF sources — walld renders them; the extracted frame
+    // doubles as their poster/still everywhere in QML.
     // Keep the extension list in sync with animatedExts
     // (backend/internal/matugen/animated.go) — the daemon branches thumb
     // generation on it and the cache keys must agree.
     readonly property var animatedExtensions: ["mp4", "m4v", "mkv", "webm", "mov", "avi", "gif"]
 
-    // True while the performance mode should hold the live player paused:
-    // power-saver profile or a discharging laptop battery.
+    // True when eco gating should pause walld playback: power-saver profile or
+    // a discharging laptop battery, honored only with a persisted "performance"
+    // animatedMode (deprecated UI — a stale value must not strand playback).
     readonly property bool ecoPauseActive: {
-        if (!animatedCaps().eco)
+        if (MatusConfig.wallpaper.animatedMode !== "performance")
             return false;
         if (MatusPowerProfileService.available && MatusPowerProfileService.activeProfile === "power-saver")
             return true;
@@ -91,14 +93,31 @@ Item {
     // True when skwd-walld daemon is available and running on the system.
     property bool walldAvailable: false
     property bool walldConnected: false
+    // Path walld last confirmed applied (skwd_wall_applied / outputs state).
     property string walldAppliedPath: ""
+    // Walld confirmed its renderer is actually presenting the applied wall.
+    property bool walldRenderReady: false
+    // An skwd_apply is in flight; keeps the QML surface hidden through the swap
+    // so the old wallpaper never flashes between unmap and render.
+    property bool walldApplyPending: false
+    // Renderer failed after walld accepted the apply — the QML surface re-maps
+    // and the poster frame shows (never a black desktop over a dead renderer).
+    property bool walldDegraded: false
 
-    // True while animated wallpaper playback should be paused via skwd-walld.
+    // True while walld playback should be paused (lock, screen-off, eco,
+    // previewing). Stills no-op the pause; the uniform re-assert keeps gating
+    // type-agnostic.
     readonly property bool walldPlaybackPaused: !enabled || MatusLockService.locked || MatusIdleService.screenIsOff || ecoPauseActive || previewPath.length > 0
 
-    // True while walld was fully unloaded at our request (non-delegated
-    // wallpaper / disabled): renderer VRAM freed, the still frame shows instead.
+    // True while walld was fully unloaded at our request (parallax / disabled):
+    // renderer VRAM freed, the still frame shows instead.
     property bool walldUnloaded: false
+
+    // Walld owns the desktop while this holds: WallpaperContent unmaps its
+    // surface and walld's renderer presents beneath. A pending apply keeps the
+    // surface hidden through the swap — unless walld itself is down (apply
+    // booting it), where the mapped poster bridges the gap.
+    readonly property bool walldRendering: walldConnected && !walldDegraded && !walldUnloaded && delegated(currentPath) && previewPath.length === 0 && (walldRenderReady || walldApplyPending)
 
     // --- Local State ---
 
@@ -123,10 +142,6 @@ Item {
     // Fired when the daemon fails a video apply (walld missing/dead) — live
     // layers keep the poster up as the still-frame degrade (plan fallback contract).
     signal walldApplyFailed(string path, string error)
-
-    // Fired when walld playback is deliberately stopped (preview handoff) —
-    // live layers drop readiness so the poster re-bridges the next apply.
-    signal walldStopped
 
     // --- Public Functions ---
 
@@ -171,22 +186,24 @@ Item {
             MatusLogger.warn("Wp", "applyWallpaper called with empty path");
             return;
         }
-        // Hold the live preview palette first — clearing previewPath below
-        // would otherwise flash the shell back to the old applied colors for
-        // the whole recolor (post-hooks included); the hold releases when the
-        // new palette lands.
+        // Hold the live preview palette first — the hold releases when the new
+        // palette lands; without it the shell would flash back to the old
+        // applied colors for the whole recolor (post-hooks included).
         MatusMatugenService.holdPreview();
         MatusConfig.wallpaper.path = "file://" + clean;
-        // Clear before the recolor so the background transitions preview → applied in one step.
-        previewPath = "";
         MatusMatugenService.startupRecolorDone = true; // an apply counts as the startup recolor
         Theming.clearModeOverride(); // clear session override so persisted preference applies
         MatusLogger.log("Wp", "Running color generator on \"" + clean + "\"");
         MatusMatugenService.recolor();
 
-        // Non-delegated applies unload walld via the onCurrentPathChanged sync.
+        // Delegated: hold the preview until walld confirms the apply (handler
+        // below) — the swap happens entirely beneath the hidden surface, so no
+        // old-wallpaper flash. Non-delegated: drop it now; the QML layer itself
+        // renders the applied wallpaper.
         if (delegated(clean)) {
             applyToWalld(clean);
+        } else {
+            previewPath = "";
         }
     }
 
@@ -231,19 +248,20 @@ Item {
         return animatedExtensions.indexOf(s.substring(dot + 1).toLowerCase()) !== -1;
     }
 
-    // Video: animated but not GIF — GIFs play in-shell via AnimatedImage;
-    // videos delegate to skwd-walld.
+    // Video: animated but not GIF. Both delegate to skwd-walld; the distinction
+    // remains for picker chips and parallax gating copy.
     function isVideo(path) {
         if (!isAnimated(path))
             return false;
         return !asString(path).toLowerCase().endsWith(".gif");
     }
 
-    // Delegated video wallpaper: offloaded to skwd-walld when available.
-    // Parallax is still-only (picker/settings promise "Static & GIF only") —
-    // a video under parallax degrades to its poster frame so the pan applies.
+    // Delegated wallpaper: skwd renders EVERYTHING (stills, GIFs, videos)
+    // beneath the shell surface. Type-agnostic — the QML layer only renders
+    // for parallax (stills only), previews, and the failure fallback. The path
+    // param keeps call sites self-documenting.
     function delegated(path) {
-        return isVideo(path) && liveAllowed() && !MatusConfig.wallpaper.parallaxEnabled;
+        return enabled && !MatusConfig.wallpaper.parallaxEnabled;
     }
 
     // Pauses/resumes walld playback via the shell's gating (lock, screen-off,
@@ -265,8 +283,10 @@ Item {
         if (!clean || clean !== cleanPath(currentPath) || !delegated(clean))
             return;
         // An apply is render intent: drop the unload flag (daemon mirrors this
-        // in handleApply).
+        // in handleApply) and hold the surface hidden through the swap.
         walldUnloaded = false;
+        walldApplyPending = true;
+        walldRenderReady = false;
         MatusDaemonService.send("skwd_apply", {
             "path": clean,
             "output": "*",
@@ -281,11 +301,12 @@ Item {
     // brings it back.
     function shutdownWalld() {
         walldUnloaded = true;
+        walldApplyPending = false;
+        walldRenderReady = false;
         if (!walldConnected && !walldAvailable)
             return;
         MatusLogger.log("Wp", "Unloading walld (VRAM reclaim)");
         MatusDaemonService.send("skwd_shutdown", {});
-        root.walldStopped();
     }
 
     // Undoes shutdownWalld; the daemon respawns walld and reconciliation
@@ -298,7 +319,7 @@ Item {
         MatusDaemonService.send("skwd_resume", {});
     }
 
-    // Walld is only wanted while the APPLIED wallpaper is a delegated video;
+    // Walld is wanted whenever delegation holds (any type, parallax off);
     // previews never route here — browse pauses keep walld warm.
     function syncWalldUnload() {
         if (delegated(currentPath)) {
@@ -306,28 +327,6 @@ Item {
         } else if (walldConnected || !walldUnloaded) {
             shutdownWalld();
         }
-    }
-
-    // Playback policy: eco pause and whether live playback exists. animatedMode
-    // is deprecated (settings row removed) — only a persisted "performance" eco
-    // semantic is honored; a stale "static" must not strand video wallpapers on
-    // still frames with no UI to re-enable playback.
-    function animatedCaps() {
-        if (MatusConfig.wallpaper.animatedMode === "performance")
-            return {
-                "eco": true,
-                "live": true
-            };
-        return {
-            "eco": false,
-            "live": true
-        };
-    }
-
-    function liveAllowed() {
-        // Disabled wallpaper (Game Mode / WallpaperIpc) always degrades to the
-        // extracted still — live playback only exists while enabled.
-        return enabled && animatedCaps().live;
     }
 
     // Path of the still image representing a wallpaper: animated sources use
@@ -446,8 +445,8 @@ Item {
 
     onWalldPlaybackPausedChanged: syncWalldPause()
 
-    // Parallax toggles re-classify delegation (enable: unload; disable:
-    // re-applies via the fresh live layer's syncDelegation in WallpaperContent).
+    // Parallax toggles re-classify delegation: enabling unloads walld (QML
+    // stills take over); disabling resumes it (reconciliation re-applies).
     Connections {
         function onParallaxEnabledChanged() {
             syncWalldUnload();
@@ -463,12 +462,14 @@ Item {
                 return;
             }
             // The daemon took walld down with it (supervisor.Stop on shutdown):
-            // stale connected/available state would keep the wallpaper window
-            // hidden over a dead walld until the daemon returns. Flipping
-            // walldConnected off re-bridges every live layer's poster.
+            // stale state would keep the wallpaper surface hidden over a dead
+            // walld until the daemon returns. Flipping these off re-maps the
+            // QML surface over the poster frame.
             root.walldConnected = false;
             root.walldAvailable = false;
             root.walldAppliedPath = "";
+            root.walldRenderReady = false;
+            root.walldApplyPending = false;
         }
 
         function onMessageReceived(type, data) {
@@ -483,6 +484,9 @@ Item {
                     var outPath = data.outputs[0].current || data.outputs[0].path || "";
                     if (outPath.length > 0) {
                         root.walldAppliedPath = cleanPath(outPath);
+                        // Outputs report walld's active render assignment.
+                        root.walldRenderReady = true;
+                        root.walldDegraded = false;
                         root.walldApplied(cleanPath(outPath), data.outputs[0].name || "*");
                     }
                 }
@@ -490,22 +494,33 @@ Item {
                     root.syncWalldPause();
                 root.syncWalldUnload();
             } else if (type === "skwd_apply_reply" && data) {
+                root.walldApplyPending = false;
                 if (data.ok) {
                     root.walldAppliedPath = cleanPath(root.currentPath);
+                    // Preview handoff: walld now presents the new wall beneath
+                    // the held preview — drop it so the surface unmaps onto
+                    // fresh pixels (render readiness lands via wall_applied).
+                    if (root.previewPath.length > 0)
+                        root.previewPath = "";
                     root.walldApplied(cleanPath(root.currentPath), "*");
                     // Walld may auto-play a freshly applied wall: re-assert the
-                    // gating state so a restart race can never leave video
-                    // decoding unpaused behind the lock/screen-off/eco.
+                    // gating state so a restart race can never leave decoding
+                    // unpaused behind the lock/screen-off/eco.
                     if (root.walldPlaybackPaused)
                         root.syncWalldPause();
                 } else {
                     MatusLogger.warn("Wp", "Walld apply failed: " + (data.error || "unknown error"));
+                    if (root.previewPath.length > 0)
+                        root.previewPath = "";
                     root.walldApplyFailed(cleanPath(root.currentPath), data.error || "unknown error");
                 }
             } else if (type === "skwd_wall_applied" && data) {
                 var appliedP = data.path || root.currentPath;
                 if (appliedP) {
                     root.walldAppliedPath = cleanPath(appliedP);
+                    // Walld's own applied event: the renderer is presenting.
+                    root.walldRenderReady = true;
+                    root.walldDegraded = false;
                     root.walldApplied(cleanPath(appliedP), data.output || "*");
                     if (root.walldPlaybackPaused)
                         root.syncWalldPause();
@@ -516,9 +531,12 @@ Item {
                     root.walldApplied(cleanPath(root.currentPath), data.output || "*");
                 } else {
                     // Async renderer failure AFTER walld accepted the apply:
-                    // re-bridge the poster or the surface stays unmapped over a
-                    // dead renderer (persistent black desktop).
-                    root.walldApplyFailed(cleanPath(root.currentPath), data.error || "apply failed");
+                    // re-map the QML surface or it stays hidden over a dead
+                    // renderer (persistent black desktop). walld reports the
+                    // reason in "detail", not "error".
+                    root.walldDegraded = true;
+                    root.walldRenderReady = false;
+                    root.walldApplyFailed(cleanPath(root.currentPath), data.error || data.detail || "apply failed");
                 }
             }
         }

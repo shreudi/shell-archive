@@ -3,8 +3,8 @@
 <!--
 Agent Navigation Card:
 - Domain: Wallpaper pipeline re-architecture — skwd-deck/skwd-walld integration, QtMultimedia removal
-- Status: IMPLEMENTED (Go backend subsystem `internal/skwd`, supervision with respawn cooldown, boot reconciliation, QML service delegation, transparent layer handoff, QtMultimedia & proxy transcode removed). Deviations from the plan as written are recorded in the Implementation Notes block below.
-- Key Symbols: `skwd-walld`, `wall-proto`, `wall.set_paused`, `MatusWallpaperService`, `AnimatedWallpaperLayer`, `internal/skwd`
+- Status: IMPLEMENTED (Go backend subsystem `internal/skwd`, supervision with respawn cooldown, boot reconciliation, QML service delegation, transparent layer handoff, QtMultimedia & proxy transcode removed; later superseded by all-types delegation — stills/GIFs/videos all delegate, see deviation note 8). Deviations from the plan as written are recorded in the Implementation Notes block below.
+- Key Symbols: `skwd-walld`, `wall-proto`, `wall.set_paused`, `MatusWallpaperService.walldRendering`, `internal/skwd`, `classify.go`
 - Related Docs: `.agents/docs/backend/architecture.md`, `.agents/docs/backend/ipc-protocol.md`, `.agents/docs/constraints/performance.md`
 - Relevant Skills: backend-dev, code-structure, frontend-design, docs-writer
 -->
@@ -18,6 +18,7 @@ Agent Navigation Card:
 > 5. The §3 "verified facts" below are planning-time research, not shipped contract — the wire-level truth lives in `.agents/docs/backend/ipc-protocol.md` (skwd section).
 > 6. Phase 5's `animatedMode: "static"` = never-delegate semantic is deliberately DROPPED: a stale persisted "static" now plays live. Rationale: the settings row was removed, so honoring "static" would strand video wallpapers on still frames with no UI to re-enable playback (see `MatusWallpaperService.animatedCaps`).
 > 7. The plan's client.go bullet promised exponential reconnect; shipped is a fixed 2s poll (`reconnectBackoff`). Walld respawns are already rate-limited by the supervisor's 30s cooldown, so the simple poll was kept.
+> 8. **All-types delegation (supersedes the video-only scope):** the plan delegated videos only and kept GIFs in-shell (`AnimatedImage`) + stills in QML. Shipped now: walld renders EVERYTHING (stills, GIFs, videos) whenever parallax is off — delegation is type-agnostic (`delegated()` = enabled ∧ no parallax), the wire kind is derived in Go (`classify.go`: stills `"static"`, videos `"video"`, GIFs ≥2-frame content-probe), `AnimatedWallpaperLayer.qml` is DELETED, and `WallpaperContent` is the parallax-stills + preview + failure-fallback renderer. Rationale: eliminates the awkward walld spawn/unload dance on every still↔video switch; user-verified that skwd is more performant than the in-shell path. Surface visibility is service-driven `walldRendering` (connected ∧ render-ready-or-pending ∧ no preview) instead of per-layer `layerReady`.
 
 ---
 

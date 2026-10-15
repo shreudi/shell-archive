@@ -209,9 +209,11 @@ func (s *Service) handleApply(client net.Conn, raw []byte) error {
 		s.waitConnected(walldBootTimeout)
 	}
 
-	// Prepare wall.apply request for walld
+	// Prepare wall.apply request for walld. The wire kind is always explicit —
+	// the apply path does no extension auto-detection upstream (an mp4 without
+	// type would default to "static" and fail decode).
 	walldParams := map[string]any{
-		"type":          "video",
+		"type":          wallpaperType(req.Path),
 		"path":          req.Path,
 		"output":        output,
 		"mute":          mute,

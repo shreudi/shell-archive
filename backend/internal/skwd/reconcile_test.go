@@ -1,6 +1,10 @@
 package skwd
 
 import (
+	"bytes"
+	"image"
+	"image/color"
+	"image/gif"
 	"os"
 	"path/filepath"
 	"testing"
@@ -9,25 +13,50 @@ import (
 	"matus/internal/server"
 )
 
-func TestIsVideoPath(t *testing.T) {
+// writeTestGIF writes a minimal GIF with the given frame count and returns
+// its path — the animated-GIF content probe (classify.go) needs real files.
+func writeTestGIF(t *testing.T, frames int) string {
+	t.Helper()
+	out := gif.GIF{Delay: make([]int, frames)}
+	for i := 0; i < frames; i++ {
+		out.Image = append(out.Image, image.NewPaletted(image.Rect(0, 0, 1, 1), color.Palette{color.RGBA{R: uint8(i * 128), A: 0xff}}))
+	}
+	var buf bytes.Buffer
+	if err := gif.EncodeAll(&buf, &out); err != nil {
+		t.Fatalf("failed to encode test gif: %v", err)
+	}
+	path := filepath.Join(t.TempDir(), "anim.gif")
+	if err := os.WriteFile(path, buf.Bytes(), 0600); err != nil {
+		t.Fatalf("failed to write test gif: %v", err)
+	}
+	return path
+}
+
+func TestWallpaperType(t *testing.T) {
+	single := writeTestGIF(t, 1)
+	animated := writeTestGIF(t, 2)
+
 	tests := []struct {
 		name string
 		path string
-		want bool
+		want string
 	}{
-		{name: "mp4", path: "/home/u/wall.mp4", want: true},
-		{name: "uppercase extension", path: "/home/u/WALL.MKV", want: true},
-		{name: "webm", path: "/home/u/clip.webm", want: true},
-		{name: "gif is not delegated", path: "/home/u/anim.gif", want: false},
-		{name: "static image", path: "/home/u/photo.jpg", want: false},
-		{name: "no extension", path: "/home/u/wallpaper", want: false},
-		{name: "empty path", path: "", want: false},
+		{name: "mp4", path: "/home/u/wall.mp4", want: wallKindVideo},
+		{name: "uppercase extension", path: "/home/u/WALL.MKV", want: wallKindVideo},
+		{name: "webm", path: "/home/u/clip.webm", want: wallKindVideo},
+		{name: "static image", path: "/home/u/photo.jpg", want: wallKindStatic},
+		{name: "webp", path: "/home/u/photo.webp", want: wallKindStatic},
+		{name: "single-frame gif", path: single, want: wallKindStatic},
+		{name: "animated gif", path: animated, want: wallKindVideo},
+		{name: "missing gif probes as static", path: "/home/u/gone.gif", want: wallKindStatic},
+		{name: "unknown extension rides static default", path: "/home/u/wallpaper", want: wallKindStatic},
+		{name: "empty path", path: "", want: wallKindStatic},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := isVideoPath(tt.path); got != tt.want {
-				t.Errorf("isVideoPath(%q) = %v; want %v", tt.path, got, tt.want)
+			if got := wallpaperType(tt.path); got != tt.want {
+				t.Errorf("wallpaperType(%q) = %q; want %q", tt.path, got, tt.want)
 			}
 		})
 	}
@@ -135,14 +164,14 @@ func TestReconcile(t *testing.T) {
 			wantUnloaded: false,
 		},
 		{
-			name:         "static wallpaper unloads walld",
+			name:         "static wallpaper is delegated",
 			config:       `{"wallpaper":{"path":"file:///home/u/photo.jpg","enabled":true,"parallaxEnabled":false}}`,
-			wantMethod:   "wall.set_paused",
-			wantParams:   map[string]any{"paused": true, "output": "*"},
-			wantUnloaded: true,
+			wantMethod:   "wall.apply",
+			wantParams:   map[string]any{"type": "static", "path": "/home/u/photo.jpg", "output": "*"},
+			wantUnloaded: false,
 		},
 		{
-			name:         "parallax-blocked video unloads walld",
+			name:         "parallax unloads walld (stills only)",
 			config:       `{"wallpaper":{"path":"file:///home/u/wall.mp4","enabled":true,"parallaxEnabled":true}}`,
 			wantMethod:   "wall.set_paused",
 			wantParams:   map[string]any{"paused": true, "output": "*"},
@@ -174,6 +203,21 @@ func TestReconcile(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestReconcileGIFClassification(t *testing.T) {
+	single := writeTestGIF(t, 1)
+	animated := writeTestGIF(t, 2)
+
+	t.Run("single-frame gif delegates as static", func(t *testing.T) {
+		recorded, _ := newReconcileHarness(t, `{"wallpaper":{"path":"file://`+single+`","enabled":true,"parallaxEnabled":false}}`)
+		assertReconcileCall(t, awaitCall(t, recorded), "wall.apply", map[string]any{"type": "static", "output": "*"})
+	})
+
+	t.Run("animated gif delegates as video", func(t *testing.T) {
+		recorded, _ := newReconcileHarness(t, `{"wallpaper":{"path":"file://`+animated+`","enabled":true,"parallaxEnabled":false}}`)
+		assertReconcileCall(t, awaitCall(t, recorded), "wall.apply", map[string]any{"type": "video", "output": "*"})
+	})
 }
 
 func TestReconcileVideoClearsUnloadSuppression(t *testing.T) {
@@ -222,8 +266,8 @@ func TestWalldWantedByConfig(t *testing.T) {
 		{name: "video under parallax", config: `{"wallpaper":{"path":"file:///home/u/wall.mp4","enabled":true,"parallaxEnabled":true}}`, want: false},
 		{name: "absent parallax key defaults on", config: `{"wallpaper":{"path":"file:///home/u/wall.mp4","enabled":true}}`, want: false},
 		{name: "absent enabled key defaults on", config: `{"wallpaper":{"path":"file:///home/u/wall.mp4","parallaxEnabled":false}}`, want: true},
-		{name: "static wallpaper", config: `{"wallpaper":{"path":"file:///home/u/photo.jpg","enabled":true,"parallaxEnabled":false}}`, want: false},
-		{name: "gif wallpaper", config: `{"wallpaper":{"path":"file:///home/u/anim.gif","enabled":true,"parallaxEnabled":false}}`, want: false},
+		{name: "static wallpaper wanted (type-agnostic gate)", config: `{"wallpaper":{"path":"file:///home/u/photo.jpg","enabled":true,"parallaxEnabled":false}}`, want: true},
+		{name: "gif wallpaper wanted (probe happens at apply time)", config: `{"wallpaper":{"path":"file:///home/u/anim.gif","enabled":true,"parallaxEnabled":false}}`, want: true},
 		{name: "disabled wallpaper", config: `{"wallpaper":{"path":"file:///home/u/wall.mp4","enabled":false,"parallaxEnabled":false}}`, want: false},
 		{name: "empty path", config: `{"wallpaper":{"enabled":true,"parallaxEnabled":false}}`, want: false},
 	}

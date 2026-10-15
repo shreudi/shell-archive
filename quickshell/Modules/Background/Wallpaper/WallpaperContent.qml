@@ -7,9 +7,13 @@ import Quickshell.Wayland
 import qs.Core
 import qs.Services
 
-// Per-screen wallpaper renderer on the bottommost Wayland layer. Each change
-// layers a fresh layer on top (caelestia-style create-on-top) on an oversized
-// plane that pans with workspaces/panels for parallax. Recolor is triggered
+// Per-screen wallpaper fallback renderer on the bottommost Wayland layer.
+// skwd-walld renders the applied wallpaper beneath this surface (which then
+// unmaps); QML takes over only for parallax (stills only — animated sources
+// degrade to their poster frame), carousel previews, and as the failure
+// fallback so the desktop is never black over a dead walld. Each change layers
+// a fresh layer on top (caelestia-style create-on-top) on an oversized plane
+// that pans with workspaces/panels for parallax. Recolor is triggered
 // separately by MatusWallpaperService.applyWallpaper.
 Variants {
     id: root
@@ -46,7 +50,10 @@ Variants {
         property var currentLayer: null
         property var appliedLayer: null
         readonly property bool previewActive: MatusWallpaperService.previewPath.length > 0
-        readonly property bool isDelegatedLive: currentLayer !== null && currentLayer.isLive && !currentLayer.isGif && MatusWallpaperService.delegated(currentPath) && currentLayer.layerReady && !bgRoot.previewActive
+        // Walld owns the desktop while this holds: the surface stays hidden and
+        // walld's renderer presents beneath. A pending apply keeps it hidden
+        // through the swap; preview/parallax/failure re-maps the poster.
+        readonly property bool walldRendering: MatusWallpaperService.walldRendering
         property bool delegatedSurfaceHidden: false
 
         // --- Parallax State ---
@@ -108,6 +115,14 @@ Variants {
             return Math.max(-1, Math.min(1, value));
         }
 
+        // The URL a still layer displays for this path: the file itself, or the
+        // daemon-extracted poster frame for animated sources (video/GIF are
+        // never decoded in-shell — walld renders them beneath the surface).
+        function layerSourceFor(path) {
+            const clean = MatusWallpaperService.cleanPath(path);
+            return MatusWallpaperService.isAnimated(clean) ? MatusWallpaperService.previewUrlFor(clean) : path;
+        }
+
         function resolveTransitionMode() {
             const pref = MatusConfig.wallpaper.transition;
             if (pref === "fade")
@@ -124,6 +139,9 @@ Variants {
         }
 
         // Layer the current wallpaper on a fresh layer, fading in on top once ready.
+        // Animated sources layer their poster frame: walld presents the live
+        // media beneath the hidden surface, or the poster IS the render while
+        // previewing / falling back.
         function showCurrent() {
             if (currentPath === "" || currentPath === undefined)
                 return;
@@ -131,13 +149,7 @@ Variants {
             // step are nauseating; the user's configured transition only applies
             // to real wallpaper changes.
             const previewing = bgRoot.previewActive;
-            const animated = MatusWallpaperService.isAnimated(currentPath);
-            // Animated wallpapers play live; statics and animated PREVIEWS render
-            // stills (zero decode cost). On apply the path is unchanged — the
-            // isLive mismatch is what upgrades the still preview to the live player.
-            // GIFs play in-shell; delegated video additionally requires walld and
-            // no parallax — under parallax video degrades to its poster still.
-            const liveTarget = animated && !previewing && (MatusWallpaperService.isVideo(currentPath) ? MatusWallpaperService.delegated(currentPath) : MatusWallpaperService.liveAllowed());
+            const targetSource = layerSourceFor(currentPath);
 
             // 1. Previewing from carousel/picker:
             if (previewing) {
@@ -146,7 +158,7 @@ Variants {
                     appliedLayer = currentLayer;
 
                 // If previewing the already applied wallpaper, revert to appliedLayer
-                if (appliedLayer !== null && MatusWallpaperService.cleanPath(appliedLayer.source) === MatusWallpaperService.cleanPath(currentPath)) {
+                if (appliedLayer !== null && MatusWallpaperService.cleanPath(appliedLayer.source) === MatusWallpaperService.cleanPath(targetSource)) {
                     if (currentLayer !== appliedLayer) {
                         const prev = currentLayer;
                         currentLayer = appliedLayer;
@@ -157,21 +169,18 @@ Variants {
                                 prev.destroy();
                         }
                     }
-                    liveSwapTimer.stop();
                     return;
                 }
 
-                liveSwapTimer.stop();
                 createStillLayer(true);
                 return;
             }
 
-            // 2. Not previewing:
-            // Returning from a cancelled preview back to the unchanged appliedLayer:
-            if (appliedLayer !== null && currentLayer !== appliedLayer && MatusWallpaperService.cleanPath(appliedLayer.source) === MatusWallpaperService.cleanPath(currentPath)) {
+            // 2. Not previewing — returning from a cancelled preview back to the
+            // unchanged appliedLayer:
+            if (appliedLayer !== null && currentLayer !== appliedLayer && MatusWallpaperService.cleanPath(appliedLayer.source) === MatusWallpaperService.cleanPath(targetSource)) {
                 const prev = currentLayer;
                 currentLayer = appliedLayer;
-                liveSwapTimer.stop();
                 if (prev !== null) {
                     if (prev.fadeOutAndDestroy)
                         prev.fadeOutAndDestroy();
@@ -181,8 +190,9 @@ Variants {
                 return;
             }
 
-            // Check if already on the desired target
-            if (currentLayer && MatusWallpaperService.cleanPath(currentLayer.source) === MatusWallpaperService.cleanPath(currentPath) && currentLayer.isLive === liveTarget) {
+            // 3. Already layered with the target (re-runs while walld owns the
+            // hidden surface): just consolidate the applied layer reference.
+            if (currentLayer && MatusWallpaperService.cleanPath(currentLayer.source) === MatusWallpaperService.cleanPath(targetSource)) {
                 if (appliedLayer !== null && appliedLayer !== currentLayer) {
                     appliedLayer.destroy();
                     appliedLayer = currentLayer;
@@ -190,43 +200,14 @@ Variants {
                 return;
             }
 
-            // Confirmed change (or boot): destroy any applied layer held underneath during preview
+            // 4. Confirmed change (or boot): retire any held applied layer and
+            // stack the new one. While walld renders the delegated wall beneath
+            // the hidden surface, this layer stands by as the failure fallback.
             if (appliedLayer !== null && appliedLayer !== currentLayer) {
                 appliedLayer.destroy();
                 appliedLayer = null;
             }
-
-            if (!liveTarget) {
-                liveSwapTimer.stop();
-                createStillLayer(false);
-                return;
-            }
-            if (currentLayer === null) {
-                liveSwapTimer.stop();
-                createLiveLayer();
-                return;
-            }
-            // The live swap itself is deferred so surface transitions on top
-            // (launcher close + zoom settle, Hub window focus) finish before the
-            // still → live handoff; the timer re-validates at fire time.
-            liveSwapTimer.restart();
-        }
-
-        // Called only with liveTarget holding at fire time.
-        function createLiveLayer() {
-            if (MatusWallpaperService.previewPath.length > 0)
-                return;
-            // Upgrading a still layer showing this wallpaper's extracted frame: skip the entrance.
-            const posterUrl = MatusWallpaperService.previewUrlFor(currentPath);
-            const upgradingStill = currentLayer !== null && MatusWallpaperService.cleanPath(currentLayer.source) === MatusWallpaperService.cleanPath(posterUrl);
-            currentLayer = animatedLayerComp.createObject(staticWallpaperContainer, {
-                "host": bgRoot,
-                "source": currentPath,
-                "startScale": scaleForMode(resolveTransitionMode()),
-                "skipEntrance": upgradingStill
-            });
-            if (!bgRoot.previewActive)
-                appliedLayer = currentLayer;
+            createStillLayer(false);
         }
 
         // Still layers swap immediately; animated previews always fade — zoom per scroll step is nauseating.
@@ -265,12 +246,12 @@ Variants {
         }
 
         screen: modelData
-        visible: !delegatedSurfaceHidden || !isDelegatedLive
+        visible: !delegatedSurfaceHidden || !walldRendering
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Background
         WlrLayershell.namespace: "matushell:wallpaper"
         mask: Region {}
-        color: isDelegatedLive ? "transparent" : "black"
+        color: walldRendering ? "transparent" : "black"
         anchors {
             top: true
             bottom: true
@@ -286,8 +267,8 @@ Variants {
 
         onCurrentPathChanged: showCurrent()
 
-        onIsDelegatedLiveChanged: {
-            if (isDelegatedLive) {
+        onWalldRenderingChanged: {
+            if (walldRendering) {
                 hideSurfaceTimer.restart();
             } else {
                 hideSurfaceTimer.stop();
@@ -295,7 +276,8 @@ Variants {
             }
         }
 
-        // previewPath flip re-runs showCurrent, upgrading the static preview to live.
+        // previewPath flip re-runs showCurrent; the service holds it through a
+        // delegated apply so the surface unmaps straight onto fresh pixels.
         Connections {
             function onPreviewPathChanged() {
                 showCurrent();
@@ -305,35 +287,35 @@ Variants {
         }
 
         Connections {
-            function onAnimatedModeChanged() {
-                showCurrent();
-            }
-
             function onParallaxEnabledChanged() {
-                // Swap the (possibly still-delegated) live layer for the matching
-                // still/live layer — the isDelegatedLive binding alone would leave
-                // the transparent video surface stranded over baseColor.
+                // Swap the layer stack between the delegated still and the
+                // parallax-rendered one; the walldRendering flip alone would
+                // leave a stale layer beneath the transparent surface.
                 showCurrent();
             }
 
             target: MatusConfig.wallpaper
         }
 
-        // Delays the still → live swap so surface transitions on top settle first
-        Timer {
-            id: liveSwapTimer
+        Connections {
+            // Late thumbnail extraction: re-poke the current layer if it fell
+            // back off a not-yet-extracted poster frame (animated source).
+            function onThumbReady(path) {
+                if (currentLayer && MatusWallpaperService.cleanPath(path) === MatusWallpaperService.cleanPath(currentPath) && currentLayer.source !== MatusWallpaperService.previewUrlFor(currentPath))
+                    currentLayer.retryPoster(MatusWallpaperService.previewUrlFor(currentPath));
+            }
 
-            interval: 350
-            onTriggered: createLiveLayer()
+            target: MatusWallpaperService
         }
 
-        // Unmaps the bottom layer surface once poster crossfade over skwd finishes
+        // Unmaps the bottom layer surface once walld's renderer is confirmed
+        // presenting beneath it
         Timer {
             id: hideSurfaceTimer
 
             interval: 350
             onTriggered: {
-                if (bgRoot.isDelegatedLive)
+                if (bgRoot.walldRendering)
                     bgRoot.delegatedSurfaceHidden = true;
             }
         }
@@ -344,7 +326,7 @@ Variants {
 
             anchors.fill: parent
             color: Theming.surface
-            visible: !bgRoot.isDelegatedLive
+            visible: !bgRoot.walldRendering
             z: -1
         }
 
@@ -420,12 +402,6 @@ Variants {
 
             WallpaperLayer {}
         }
-
-        Component {
-            id: animatedLayerComp
-
-            AnimatedWallpaperLayer {}
-        }
     }
 
     // One fresh layer per change (caelestia-style create-on-top): a new layer's
@@ -436,18 +412,22 @@ Variants {
         // --- Public API ---
         required property var host
         required property url fallbackSource
-        // Last link of the error chain (animated previews: thumb → default).
+        // Last link of the error chain (animated posters: thumb → default).
         required property url baseFallback
         // Zoom entrance start: 0.9 zoomIn / 1.1 zoomOut / 1.0 plain fade.
         required property real startScale
 
-        // Matches AnimatedWallpaperLayer for the host teardown timer.
+        // Gates the superseded-layer teardown timers.
         readonly property bool layerReady: status === Image.Ready
-
-        readonly property bool isLive: false
 
         function fadeOutAndDestroy() {
             lifecycle.fadeOutAndDestroy();
+        }
+
+        // Retry a poster frame after its late extraction lands (thumb_ready).
+        function retryPoster(url) {
+            if (source !== url)
+                source = url;
         }
 
         anchors.fill: parent
@@ -470,7 +450,7 @@ Variants {
                 source = baseFallback;
         }
 
-        // Entrance/exit crossfade + superseded-layer retirement, shared with AnimatedWallpaperLayer
+        // Entrance/exit crossfade + superseded-layer retirement.
         WallpaperLayerLifecycle {
             id: lifecycle
 

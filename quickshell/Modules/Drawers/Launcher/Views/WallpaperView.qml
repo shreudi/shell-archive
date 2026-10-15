@@ -102,7 +102,7 @@ Item {
         if (root.suspended || !root.indexSeeded || carousel.count === 0)
             return;
         const targetUrl = wallModel.get(carousel.currentIndex, "fileUrl");
-        if (MatusConfig.wallpaper.parallaxEnabled && MatusWallpaperService.isVideo(targetUrl))
+        if (MatusConfig.wallpaper.parallaxEnabled && MatusWallpaperService.isAnimated(targetUrl))
             return;
         // If carousel moved drop any live source-colour dry run
         MatusMatugenService.previewSourceIndex = -1;
@@ -113,8 +113,8 @@ Item {
         if (carousel.count === 0)
             return;
         const targetUrl = wallModel.get(carousel.currentIndex, "fileUrl");
-        if (MatusConfig.wallpaper.parallaxEnabled && MatusWallpaperService.isVideo(targetUrl)) {
-            MatusLogger.warn("Launcher", "Cannot apply video wallpaper while parallax is active");
+        if (MatusConfig.wallpaper.parallaxEnabled && MatusWallpaperService.isAnimated(targetUrl)) {
+            MatusLogger.warn("Launcher", "Cannot apply animated wallpaper while parallax is active");
             return;
         }
         // After choosing wallpaper hold the preview colour for abit before using colour
@@ -229,9 +229,11 @@ Item {
 
             folder: MatusWallpaperService.effectiveDirectory
             nameFilters: {
-                const staticAndGifExts = ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.avif", "*.gif"];
-                const videoExts = ["*.mp4", "*.m4v", "*.mkv", "*.webm", "*.mov", "*.avi"];
-                const exts = MatusConfig.wallpaper.parallaxEnabled ? staticAndGifExts : staticAndGifExts.concat(videoExts);
+                // Parallax renders stills only in QML — animated sources (GIF +
+                // video) delegate to skwd and are excluded from the picker.
+                const stillExts = ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.avif"];
+                const animatedExts = ["*.gif", "*.mp4", "*.m4v", "*.mkv", "*.webm", "*.mov", "*.avi"];
+                const exts = MatusConfig.wallpaper.parallaxEnabled ? stillExts : stillExts.concat(animatedExts);
                 const q = root.searchQuery;
                 if (q === "")
                     return exts;
@@ -264,8 +266,7 @@ Item {
             property bool thumbTimedOut: false
             readonly property bool isCurrent: ListView.isCurrentItem
             readonly property bool isAnimated: MatusWallpaperService.isAnimated(fileUrl)
-            readonly property bool isVideo: isAnimated && !fileName.toLowerCase().endsWith(".gif")
-            readonly property bool isBlockedByParallax: isVideo && MatusConfig.wallpaper.parallaxEnabled
+            readonly property bool isBlockedByParallax: isAnimated && MatusConfig.wallpaper.parallaxEnabled
             readonly property real centerNorm: (wpCard.x - carousel.contentX + wpCard.width / 2 - carousel.width / 2) / root.focusFalloff
             readonly property int indexOffset: wpCard.index - carousel.currentIndex
 

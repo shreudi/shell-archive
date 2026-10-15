@@ -11,9 +11,9 @@ Agent Navigation Card:
 
 ## 1. Why this doc exists
 
-The skwd suite is one of matushell's largest internal dependencies: it renders every animated video wallpaper, owns half of the playback gating, and is the designated path to Wallpaper Engine scene support. This is the deep-reference doc for the integration; `backend/architecture.md` §5 is the summary, `ipc-protocol.md` §3.13 is the wire contract, and the plan doc records design decisions and their deviations.
+The skwd suite is one of matushell's largest internal dependencies: it renders every wallpaper — stills, GIFs, and videos alike — owns half of the playback gating, and is the designated path to Wallpaper Engine scene support. This is the deep-reference doc for the integration; `backend/architecture.md` §5 is the summary, `ipc-protocol.md` §3.13 is the wire contract, and the plan doc records design decisions and their deviations.
 
-The core trade, decided with the user and not up for relitigating: video decode + render live **out of process** in skwd's renderer, trading ~200 MB RSS and hundreds of MiB of in-shell VRAM (the deleted QtMultimedia path) for a supervised external daemon. Everything else — which wallpaper, which output, when it pauses — stays in matushell.
+The core trade, decided with the user and not up for relitigating: ALL wallpaper decode + render lives **out of process** in skwd's renderers, trading ~200 MB RSS and hundreds of MiB of in-shell VRAM (the deleted QtMultimedia path) for a supervised external daemon. Everything else — which wallpaper, which output, when it pauses — stays in matushell. Delegation is **type-agnostic and gated purely on parallax**: parallax off → walld renders everything; parallax on → the QML layer renders stills only (animated sources degrade to their poster frame).
 
 ## 2. The suite, package by package
 
@@ -37,8 +37,8 @@ Two AUR packages, two planes. matushell installs **both** and talks only to the 
 | Component | Upstream description | Role in our integration |
 | :--- | :--- | :--- |
 | `skwd-paper-v2` | Renderer manager (`paper-cli` crate) | Spawns/generation-tracks renderer processes, assigns outputs, signals readiness. Internal seam — walld drives it, matushell must not |
-| `skwd-wall-vk` | Standalone Vulkan video and **scene** renderer | Renders live video (and WE scenes) on its own layer-shell surface beneath the shell. This is what plays your wallpaper right now |
-| `skwd-wall-still` | Standalone Wayland shared-memory still renderer | Renders stills when walld's stack draws them |
+| `skwd-wall-vk` | Standalone Vulkan video and **scene** renderer | Renders live video **and animated GIFs** (no GIF wire kind — an animated GIF applies as `type: "video"` and vk plays it through its ffmpeg pipeline) on its own layer-shell surface beneath the shell |
+| `skwd-wall-still` | Standalone Wayland shared-memory still renderer | Renders every delegated still (`type: "static"`; single-frame GIFs land here too, frozen) |
 | `paper-control` | Renderer control, framing, readiness, and media contracts | The **internal** walld↔renderer protocol. Not a public contract; never build against it |
 | `paper-scene` | Wallpaper Engine scene format parsing | **The future WE support.** Scene parsing + library audit — upstream capability exists, our integration does not (yet) |
 | `paper-audio` | Shared cpal + ffmpeg audio playback | Renderer-side audio (we always apply with `mute: true`) |
@@ -58,7 +58,7 @@ matus (Go daemon, backend/internal/skwd)
             (transient skwd-wall-scan helpers as needed)
 ```
 
-The layer-shell surfaces of the renderers sit on the Wayland background layer beneath the shell; the shell's own `matushell:wallpaper` window goes transparent (then unmaps) only after walld confirms the apply — the poster frame bridges the gap and re-bridges on every failure path.
+The layer-shell surfaces of the renderers sit on the Wayland background layer beneath the shell; the shell's own `matushell:wallpaper` window unmaps while walld is presenting and re-maps (showing the poster frame) on every preview, parallax toggle, or failure path.
 
 ## 4. How the halves cooperate
 
@@ -69,13 +69,13 @@ Full details: Go side in `backend/architecture.md` §5, wire contract in `ipc-pr
 | Fullscreen, other-app audio pause | walld (built-in watchers, armed off-by-default) | `EnsureSkwdConfig` writes `playback.fullscreen = true`, `fullscreenScope = "display"` |
 | Session lock, screen-off, eco pause | matushell | QML `walldPlaybackPaused` → `skwd_set_paused`; re-asserted on every apply confirmation |
 | Which wallpaper, which output | matushell | `Reconcile()` re-applies config on every walld (re)connect |
-| Whether walld is resident at all | matushell | Non-delegated applied wallpaper (static/GIF/parallax/disabled) → unload: QML `syncWalldUnload`, Go `Reconcile`/`walldWanted`; `skwd_apply` respawns on demand. Previews and lock/screen-off/eco stay pause-only so resume is instant |
+| Whether walld is resident at all | matushell | Non-delegated applied wallpaper (parallax/disabled) → unload: QML `syncWalldUnload`, Go `Reconcile`/`walldWanted`; `skwd_apply` respawns on demand. Previews and lock/screen-off/eco stay pause-only so resume is instant |
 | Decode, render, VRAM | skwd-paper renderers | walld spawns/supervises; we group-kill walld |
 
 Two structural rules with teeth:
 
 1. **Shell-owned pause**: the Go side never unpauses. A walld crash + respawn must never leave video decoding behind the lock — QML re-asserts gating on `skwd_apply_reply`, `skwd_wall_applied`, and reconnect (`skwd_status` → `syncWalldPause`).
-2. **The surface never unmaps over a dead walld**: every failure path (missing binary, socket death, failed apply) re-bridges the extracted poster frame (`layerReady` drop, `mediaFailed`). Black desktop is the bug class this integration must never ship.
+2. **The surface never unmaps over a dead walld**: every failure path (missing binary, socket death, failed apply) re-maps the QML surface with the extracted poster frame (`walldDegraded`, `walldConnected` drop). Black desktop is the bug class this integration must never ship.
 
 ## 5. Go internals map (`backend/internal/skwd/`)
 
@@ -83,19 +83,21 @@ Two structural rules with teeth:
 | :--- | :--- | :--- |
 | `client.go` | NDJSON JSON-RPC client: single-write framing, id-correlated in-flight map, event routing, 2s reconnect poll (nudgeable for on-demand spawns), bounded reads (8MB line cap) | `ResolveSocketPath`, `Call`, `Nudge`, `readLoop`, `handleLine`, `failInFlight` |
 | `supervise.go` | Spawn/supervise walld: discovery, config arming, 30s respawn cooldown, single-Wait ownership, process-group SIGTERM→SIGKILL, unload suppression | `NewSupervisor`, `EnsureSkwdConfig`, `EnsureRunning`, `StopTemporarily`, `Resume`, `killChild` |
-| `reconcile.go` | Config-as-source-of-truth on every walld connect: delegated video→`Resume`+`wall.apply`; disabled, static/GIF, or parallax-blocked→full unload (pause fallback for an external walld) | `Reconcile`, `walldWanted`, `readMatusConfig`, `isVideoPath`, `cleanPath`, `unloadWalld` |
-| `skwd.go` | IPC surface + event fan-out + boot spawn gate | `registerHandlers` (`skwd_apply`/`skwd_set_paused`/`skwd_stop`/`skwd_shutdown`/`skwd_resume`/`skwd_status` + aliases), `handleApply` (clears unload suppression, spawns on demand, waits out the boot), `walldWantedByConfig`, `handleWalldEvent` → `skwd_wall_*` broadcasts |
+| `reconcile.go` | Config-as-source-of-truth on every walld connect: parallax off → apply (any type); parallax on or disabled → full unload (pause fallback for an external walld) | `Reconcile`, `walldWanted`, `readMatusConfig`, `cleanPath`, `unloadWalld` |
+| `classify.go` | Wire-kind classification for `wall.apply` — upstream does NO extension auto-detect on the apply path, so the kind is always explicit. Animated vs single-frame GIFs decided by a ≥2-frame content probe (mirrors upstream `animated_gif` without decoding pixels) | `wallpaperType`, `isAnimatedGIF`, `wallKindStatic`, `wallKindVideo` |
+| `skwd.go` | IPC surface + event fan-out + boot spawn gate | `registerHandlers` (`skwd_apply`/`skwd_set_paused`/`skwd_stop`/`skwd_shutdown`/`skwd_resume`/`skwd_status` + aliases), `handleApply` (derives type, clears unload suppression, spawns on demand, waits out the boot), `walldWantedByConfig`, `handleWalldEvent` → `skwd_wall_*` broadcasts |
 | `types.go` | Wire types, errors, video-extension table (sync with QML `animatedExtensions` minus gif) | `Request`/`Response`/`Event`/`RPCError`, `videoExtensions` |
 
 CLI wrapper: `matus skwd status|pause|resume|apply|stop|start` (`backend/cmd/matus/main.go`) — `stop`/`start` are the unload/respawn pair (VRAM reclaim); `pause`/`resume` are playback-only.
+
+Wire-kind notes from upstream source (wall-proto / paper-control): accepted kinds are exactly `static | video | we` — there is no GIF kind; animated GIFs ride `video` (ffmpeg pipeline), single-frame GIFs `static` (frozen frame). `no_transition: true` gives instant swaps for stills AND videos (transitions exist upstream but are deliberately unused). `wall.set_paused` is a clean no-op for stills, so the uniform pause re-assert stays type-agnostic. Always send `notify: false` — walld would otherwise drive its own matugen pass over matushell's.
 
 ## 6. QML internals map
 
 | File | Responsibility |
 | :--- | :--- |
-| `MatusWallpaperService.qml` | Decision + gating: `delegated()` (video ∧ live-allowed ∧ no parallax), `syncWalldPause`, `syncWalldUnload` (unload unless the applied wallpaper is delegated video), apply/pause/stop/resume wrappers over `MatusDaemonService.send` |
-| `AnimatedWallpaperLayer.qml` | The delegated surface: poster bridge (`previewUrlFor`), `layerReady` gating, walld event listeners (`walldApplied`/`walldApplyFailed`/`walldStopped`), `fallbackReadyTimer` (3s safety) |
-| `WallpaperContent.qml` | Layering: `isDelegatedLive` (transparent window + eventual unmap via `delegatedSurfaceHidden`), `showCurrent()` `liveTarget` (GIFs stay in-shell; video delegates only without parallax) |
+| `MatusWallpaperService.qml` | Decision + gating: `delegated()` (enabled ∧ no parallax — type-agnostic), `walldRendering` (surface-visibility contract: connected ∧ render-ready-or-pending ∧ no preview), `syncWalldPause`, `syncWalldUnload` (unload unless the applied wallpaper delegates), apply/pause/stop/resume wrappers over `MatusDaemonService.send`. Holds the preview through an apply until walld confirms it, so the swap happens beneath the hidden surface |
+| `WallpaperContent.qml` | Fallback + parallax renderer: parallax stills (real file, pan applies), carousel previews (poster frames), and the failure fallback — whenever `walldRendering` drops (walld dead/degraded/preview/parallax) the surface re-maps over the poster; animated sources never decode in-shell |
 
 ## 7. Wallpaper Engine (the future)
 
@@ -108,7 +110,7 @@ What our side will need when it happens: scene detection in the wallpaper scanne
 
 ## 8. Verification & debugging
 
-- **Tests**: `cd backend && go test ./internal/skwd/` — the mock-walld harness (`startMockWalld`) covers reconnect, reconciliation branches, malformed input, and handler replies. Run with `-race` when touching supervision: the single-Wait ownership rule exists because `-race` caught the original double-`Wait` bug.
+- **Tests**: `cd backend && go test ./internal/skwd/` — the mock-walld harness (`startMockWalld`) covers reconnect, reconciliation branches (still/GIF/video delegation, parallax unload), GIF content-probe classification, malformed input, and handler replies. Run with `-race` when touching supervision: the single-Wait ownership rule exists because `-race` caught the original double-`Wait` bug.
 - **Manual probing**: `skwd-helm` (upstream CLI) against the same socket — `skwd-helm status`, `skwd-helm watch` (raw event stream), `skwd-helm apply <file>`. `matus skwd status` is the shell-side view.
 - **Live tree**: `pgrep -af skwd` should show exactly `walld --wait-for-session` and its per-output `wall-vk` children.
 - **Upstream source**: `~/.opensrc/repos/github.com/liixini/{skwd-deck,skwd-paper}/main` (fetch via `npx opensrc`); the plan's §3 "verified facts" are planning-time research — trust `wall-proto` source and our wire doc over them.
