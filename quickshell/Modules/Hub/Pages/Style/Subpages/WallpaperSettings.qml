@@ -241,7 +241,7 @@ HubPageBase {
         enabled: MatusConfig.wallpaper.enabled
         visible: MatusConfig.wallpaper.parallaxEnabled
         first: false
-        last: false
+        last: true
         connected: true
         width: parent.width
         iconName: "zoom_in"

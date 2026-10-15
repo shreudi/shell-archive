@@ -16,7 +16,6 @@ type Service struct {
 	srv        *server.Server
 	client     *Client
 	supervisor *Supervisor
-	mu         sync.RWMutex
 	quit       chan struct{}
 	closeOnce  sync.Once
 

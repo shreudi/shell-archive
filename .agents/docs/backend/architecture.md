@@ -6,7 +6,7 @@ Agent Navigation Card:
 - Primary Code Locations: `backend/cmd/matus/`, `backend/internal/`, `quickshell/Services/MatusDaemonService.qml`
 - Reference Implementations: `AvengeMedia/DankMaterialShell`, `AvengeMedia/dankgo`, `liixini/skwd-deck`, `liixini/skwd-paper`
 - Key Symbols: `matus`, `matus.sock`, `Server`, `Service`, `ZwlrScreencopyManagerV1`, `skwd-walld`, `wall.sock`
-- Related Docs: .agents/docs/backend/ipc-protocol.md, .agents/docs/backend/cli-reference.md, .agents/docs/architecture/system-services.md, .agents/docs/plans/skwd-walld-integration.md
+- Related Docs: .agents/docs/backend/ipc-protocol.md, .agents/docs/backend/cli-reference.md, .agents/docs/architecture/system-services.md, .agents/docs/backend/skwd-integration.md
 - Relevant Skills: backend-dev, code-structure
 -->
 
@@ -193,9 +193,8 @@ Missing binary, dead socket, or failed apply never crashes the shell: the QML su
 
 ### Contract Sources of Truth
 
-- Deep reference (package map, ownership matrix, WE roadmap): `.agents/docs/backend/skwd-integration.md`.
+- Deep reference & design rationale (package map, ownership matrix, recorded deviations, WE roadmap): `.agents/docs/backend/skwd-integration.md`.
 - Wire level: `.agents/docs/backend/ipc-protocol.md` (skwd section) — verbs, aliases, replies, broadcast events.
-- Design rationale + recorded deviations: `.agents/docs/plans/skwd-walld-integration.md` (read the Implementation Notes block first).
 - Upstream source (opensrc): `~/.opensrc/repos/github.com/liixini/skwd-deck/main` (`crates/wall-proto` wire protocol, `crates/skwd-walld` daemon, `crates/skwd-wall-core` config model, `skwd-helm` CLI for manual testing) and `~/.opensrc/repos/github.com/liixini/skwd-paper/main` (the renderer). License boundary: GPL-3.0-or-later — process-boundary NDJSON IPC only, no code copying into matushell.
 
 ---

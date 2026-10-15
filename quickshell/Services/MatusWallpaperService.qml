@@ -66,8 +66,6 @@ Item {
     // True when eco gating should pause walld playback: power-saver profile or
     // a discharging laptop battery
     readonly property bool ecoPauseActive: {
-        if (MatusConfig.wallpaper.animatedMode !== "performance")
-            return false;
         if (MatusPowerProfileService.available && MatusPowerProfileService.activeProfile === "power-saver")
             return true;
         return MatusBatteryService.isPresent && MatusBatteryService.status === "Discharging";
@@ -210,13 +208,6 @@ Item {
         if (dot < 0)
             return false;
         return animatedExtensions.indexOf(s.substring(dot + 1).toLowerCase()) !== -1;
-    }
-
-    // Video: animated but not GIF. Both delegate to skwd-walld
-    function isVideo(path) {
-        if (!isAnimated(path))
-            return false;
-        return !asString(path).toLowerCase().endsWith(".gif");
     }
 
     // Delegated wallpaper: skwd renders EVERYTHING (stills, GIFs, videos)

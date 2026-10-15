@@ -451,11 +451,8 @@ Item {
                 property bool enabled: true
                 property string path: ""
                 property var directories: []
-                property string transition: "zoomOut"
-                // skwd-side transition shader (wall.apply transition_shader) —
-                // used when the wallpaper delegates (parallax off).
+                property string transition: "fade"
                 property string skwdTransition: "fade"
-                property string animatedMode: "auto"
                 property bool parallaxEnabled: true
                 property real parallaxZoom: 1.07
                 property bool parallaxPanel: true
