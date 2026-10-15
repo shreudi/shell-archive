@@ -651,6 +651,7 @@ Requests `skwd-walld` to render a wallpaper (still, GIF, or video) on one or all
     "no_transition": true
   }
   ```
+  Applies default to instant (`no_transition: true`). A transitioning caller (Hub picker applies) instead sends `"no_transition": false` and may pin `"transition_shader"` (walld's config default shader would otherwise win) and `"transition"`; both are forwarded to `wall.apply` verbatim and omitted when unset.
 - **Reply (`"skwd_apply_reply"`):**
   ```json
   {

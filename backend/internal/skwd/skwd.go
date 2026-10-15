@@ -211,7 +211,9 @@ func (s *Service) handleApply(client net.Conn, raw []byte) error {
 
 	// Prepare wall.apply request for walld. The wire kind is always explicit —
 	// the apply path does no extension auto-detection upstream (an mp4 without
-	// type would default to "static" and fail decode).
+	// type would default to "static" and fail decode). Transitions: applies
+	// default to instant; a transitioning caller may pin the shader (walld's
+	// config default would otherwise win).
 	walldParams := map[string]any{
 		"type":          wallpaperType(req.Path),
 		"path":          req.Path,
@@ -219,6 +221,12 @@ func (s *Service) handleApply(client net.Conn, raw []byte) error {
 		"mute":          mute,
 		"no_transition": noTransition,
 		"notify":        false,
+	}
+	if req.Transition != nil {
+		walldParams["transition"] = *req.Transition
+	}
+	if req.TransitionShader != "" {
+		walldParams["transition_shader"] = req.TransitionShader
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)

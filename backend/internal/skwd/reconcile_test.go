@@ -5,6 +5,7 @@ import (
 	"image"
 	"image/color"
 	"image/gif"
+	"net"
 	"os"
 	"path/filepath"
 	"testing"
@@ -218,6 +219,55 @@ func TestReconcileGIFClassification(t *testing.T) {
 		recorded, _ := newReconcileHarness(t, `{"wallpaper":{"path":"file://`+animated+`","enabled":true,"parallaxEnabled":false}}`)
 		assertReconcileCall(t, awaitCall(t, recorded), "wall.apply", map[string]any{"type": "video", "output": "*"})
 	})
+}
+
+// handleApply must forward transition intent to walld: instant by default,
+// and a transitioning caller may pin the shader.
+func TestHandleApplyForwardsTransitionParams(t *testing.T) {
+	recorded, svc := newReconcileHarness(t, `{"wallpaper":{"path":"file:///home/u/wall.mp4","enabled":true,"parallaxEnabled":false}}`)
+
+	// Drain the connect-triggered reconcile apply.
+	awaitCall(t, recorded)
+
+	client, serverConn := net.Pipe()
+	defer func() { _ = client.Close() }()
+	defer func() { _ = serverConn.Close() }()
+	// Drain the reply writes so Reply never blocks on the unbuffered pipe.
+	go func() {
+		buf := make([]byte, 4096)
+		for {
+			if _, err := serverConn.Read(buf); err != nil {
+				return
+			}
+		}
+	}()
+
+	// Default: instant (no_transition true, no shader pinned).
+	if err := svc.handleApply(client, []byte(`{"path":"/home/u/photo.jpg"}`)); err != nil {
+		t.Fatalf("handleApply returned error: %v", err)
+	}
+	call := awaitCall(t, recorded)
+	if call.Params["no_transition"] != true {
+		t.Errorf("default no_transition = %v; want true", call.Params["no_transition"])
+	}
+	if _, ok := call.Params["transition_shader"]; ok {
+		t.Errorf("default apply pinned a shader: %v", call.Params["transition_shader"])
+	}
+
+	// Transitioning apply: no_transition false + the requested shader.
+	if err := svc.handleApply(client, []byte(`{"path":"/home/u/photo.jpg","no_transition":false,"transition_shader":"iris"}`)); err != nil {
+		t.Fatalf("handleApply returned error: %v", err)
+	}
+	call = awaitCall(t, recorded)
+	if call.Params["no_transition"] != false {
+		t.Errorf("transitioning no_transition = %v; want false", call.Params["no_transition"])
+	}
+	if call.Params["transition_shader"] != "iris" {
+		t.Errorf("transition_shader = %v; want iris", call.Params["transition_shader"])
+	}
+	if call.Params["type"] != wallKindStatic {
+		t.Errorf("type = %v; want %v", call.Params["type"], wallKindStatic)
+	}
 }
 
 func TestReconcileVideoClearsUnloadSuppression(t *testing.T) {

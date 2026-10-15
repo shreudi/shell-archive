@@ -90,7 +90,7 @@ Two structural rules with teeth:
 
 CLI wrapper: `matus skwd status|pause|resume|apply|stop|start` (`backend/cmd/matus/main.go`) — `stop`/`start` are the unload/respawn pair (VRAM reclaim); `pause`/`resume` are playback-only.
 
-Wire-kind notes from upstream source (wall-proto / paper-control): accepted kinds are exactly `static | video | we` — there is no GIF kind; animated GIFs ride `video` (ffmpeg pipeline), single-frame GIFs `static` (frozen frame). `no_transition: true` gives instant swaps for stills AND videos (transitions exist upstream but are deliberately unused). `wall.set_paused` is a clean no-op for stills, so the uniform pause re-assert stays type-agnostic. Always send `notify: false` — walld would otherwise drive its own matugen pass over matushell's.
+Wire-kind notes from upstream source (wall-proto / paper-control): accepted kinds are exactly `static | video | we` — there is no GIF kind; animated GIFs ride `video` (ffmpeg pipeline), single-frame GIFs `static` (frozen frame). Transitions: applies are instant by default (`no_transition: true` — an absolute veto at every upstream layer); Hub picker applies instead send `transition: true` + `transition_shader` from `skwdTransition` (`transition: true` forces ON even when walld's config disables transitions or runs performance mode; unknown shader names degrade to plain fade upstream, never an error). Stills transition via a temporary wall-vk overlay; `wall.set_paused` is a clean no-op for stills, so the uniform pause re-assert stays type-agnostic. Always send `notify: false` — walld would otherwise drive its own matugen pass over matushell's.
 
 ## 6. QML internals map
 

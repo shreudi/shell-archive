@@ -119,6 +119,11 @@ Item {
     // booting it), where the mapped poster bridges the gap.
     readonly property bool walldRendering: walldConnected && !walldDegraded && !walldUnloaded && delegated(currentPath) && previewPath.length === 0 && (walldRenderReady || walldApplyPending)
 
+    // Whether the current apply may use the configured transition; WallpaperContent
+    // resolves the QML entrance from this and applyToWalld the walld-side one.
+    // Defaults true so a boot layer entrance keeps its configured fade/zoom.
+    property bool applyUsesTransition: true
+
     // --- Local State ---
 
     // Thumbnail cache (~/.cache/matushell/wallthumbs): keyed by djb2 hash of absolute
@@ -180,12 +185,17 @@ Item {
     // Persists path, refreshes the current-wallpaper symlink, and regenerates
     // the color scheme (delegated to MatusMatugenService — it writes the
     // palette file which Theming.qml watches, closing the recolor loop).
-    function applyWallpaper(path) {
+    function applyWallpaper(path, useTransition) {
         var clean = cleanPath(path);
         if (!clean || clean.length === 0) {
             MatusLogger.warn("Wp", "applyWallpaper called with empty path");
             return;
         }
+        // Entrance intent first: WallpaperContent reads this synchronously when
+        // the path change below re-runs showCurrent. Hub picker applies
+        // transition; launcher/IPC applies are instant — their preview already
+        // shows the target, so animating like-for-like pixels is noise.
+        applyUsesTransition = useTransition === true;
         // Hold the live preview palette first — the hold releases when the new
         // palette lands; without it the shell would flash back to the old
         // applied colors for the whole recolor (post-hooks included).
@@ -201,7 +211,7 @@ Item {
         // old-wallpaper flash. Non-delegated: drop it now; the QML layer itself
         // renders the applied wallpaper.
         if (delegated(clean)) {
-            applyToWalld(clean);
+            applyToWalld(clean, useTransition === true);
         } else {
             previewPath = "";
         }
@@ -230,7 +240,7 @@ Item {
         previewPath = "";
         MatusLogger.log("Wp", "Stopped wallpaper preview");
         if (delegated(currentPath))
-            applyToWalld(currentPath);
+            applyToWalld(currentPath, false);
     }
 
     // Case-insensitive, protocol-agnostic.
@@ -276,7 +286,7 @@ Item {
         });
     }
 
-    function applyToWalld(path) {
+    function applyToWalld(path, useTransition) {
         var clean = cleanPath(path);
         // Only the APPLIED wallpaper may delegate: superseded layers re-evaluate
         // on walld state flips and must never re-apply their old source.
@@ -287,13 +297,24 @@ Item {
         walldUnloaded = false;
         walldApplyPending = true;
         walldRenderReady = false;
-        MatusDaemonService.send("skwd_apply", {
+        var params = {
             "path": clean,
             "output": "*",
             "mute": true,
-            "no_transition": true,
+            // Previews make applies like-for-like — only Hub picker applies
+            // (useTransition) earn walld's transition.
+            "no_transition": useTransition !== true,
             "notify": false
-        });
+        };
+        // transition:true FORCES the transition regardless of walld's own config
+        // (enabled/performance-mode only gate the un-overridden path); the
+        // shader is pinned so walld's config default ("random") never wins.
+        // Unknown names degrade to plain fade upstream — never an error.
+        if (useTransition === true) {
+            params.transition = true;
+            params.transition_shader = MatusConfig.wallpaper.skwdTransition;
+        }
+        MatusDaemonService.send("skwd_apply", params);
     }
 
     // Fully unloads walld (non-delegated wallpaper / disabled): frees the

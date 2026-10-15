@@ -506,7 +506,8 @@ HubPageBase {
                                         onClicked: {
                                             if (wpDelegate.isBlockedByParallax)
                                                 return;
-                                            MatusWallpaperService.applyWallpaper(wpDelegate.fileUrl);
+                                            // Hub picker is the only apply that earns a transition.
+                                            MatusWallpaperService.applyWallpaper(wpDelegate.fileUrl, true);
                                         }
                                     }
 

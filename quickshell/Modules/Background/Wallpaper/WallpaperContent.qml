@@ -134,6 +134,14 @@ Variants {
             return transitionModes[Math.floor(Math.random() * transitionModes.length)];
         }
 
+        // Entrance for a newly applied layer: Hub picker applies honor the
+        // configured transition; launcher/IPC applies are instant (their
+        // preview already showed the target — animating like-for-like pixels
+        // is noise). "none" = skipEntrance.
+        function resolveEntranceMode() {
+            return MatusWallpaperService.applyUsesTransition ? resolveTransitionMode() : "none";
+        }
+
         function scaleForMode(mode) {
             return mode === "zoomIn" ? 0.9 : mode === "zoomOut" ? 1.1 : 1.0;
         }
@@ -207,21 +215,26 @@ Variants {
                 appliedLayer.destroy();
                 appliedLayer = null;
             }
-            createStillLayer(false);
+            createStillLayer(false, resolveEntranceMode());
         }
 
-        // Still layers swap immediately; animated previews always fade — zoom per scroll step is nauseating.
-        function createStillLayer(previewing) {
+        // Still layers swap immediately; carousel previews always fade (hardcoded
+        // — zoom per scroll step is nauseating). Applies resolve the entrance via
+        // resolveEntranceMode: Hub applies use the configured transition,
+        // launcher/IPC applies are instant.
+        function createStillLayer(previewing, entranceMode) {
             const animated = MatusWallpaperService.isAnimated(currentPath);
             const sourceUrl = animated ? MatusWallpaperService.previewUrlFor(currentPath) : currentPath;
             if (animated)
                 MatusWallpaperService.ensureThumb(currentPath);
+            const mode = previewing ? "fade" : (entranceMode !== undefined ? entranceMode : resolveTransitionMode());
             currentLayer = wallpaperLayerComp.createObject(staticWallpaperContainer, {
                 "host": bgRoot,
                 "source": sourceUrl,
                 "fallbackSource": animated ? MatusWallpaperService.thumbUrl(currentPath) : defaultWallpaper,
                 "baseFallback": defaultWallpaper,
-                "startScale": scaleForMode(previewing ? "fade" : resolveTransitionMode())
+                "startScale": scaleForMode(mode),
+                "skipEntrance": mode === "none"
             });
             if (!previewing)
                 appliedLayer = currentLayer;
@@ -416,6 +429,8 @@ Variants {
         required property url baseFallback
         // Zoom entrance start: 0.9 zoomIn / 1.1 zoomOut / 1.0 plain fade.
         required property real startScale
+        // Instant-swap layers skip the entrance entirely (opacity/scale stay 1).
+        property bool skipEntrance: false
 
         // Gates the superseded-layer teardown timers.
         readonly property bool layerReady: status === Image.Ready
@@ -437,14 +452,15 @@ Variants {
         // cache: true to share with lockscreen
         cache: true
         sourceSize: Qt.size(Math.round(width * Screen.devicePixelRatio), Math.round(height * Screen.devicePixelRatio))
-        opacity: 0
+        opacity: skipEntrance ? 1 : 0
         Component.onDestruction: {
             source = "";
         }
         onStatusChanged: {
-            if (status === Image.Ready)
-                lifecycle.enter();
-            else if (status === Image.Error && source !== fallbackSource)
+            if (status === Image.Ready) {
+                if (!skipEntrance)
+                    lifecycle.enter();
+            } else if (status === Image.Error && source !== fallbackSource)
                 source = fallbackSource;
             else if (status === Image.Error && source !== baseFallback)
                 source = baseFallback;
