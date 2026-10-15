@@ -25,8 +25,22 @@ Item {
         const rev = root.revision; // binding dependency: map arrives async
         if (!name || !root.scanDone)
             return "";
-        const path = root.paths[name.toLowerCase()];
-        return path !== undefined ? "file://" + path : "";
+
+        // Extract clean basename without path or extension
+        const base = name.slice(name.lastIndexOf("/") + 1).replace(/\.(png|svg|xpm)$/i, "").toLowerCase();
+        let path = root.paths[base];
+        if (path !== undefined)
+            return "file://" + path;
+
+        // Try last segment of reverse-DNS IDs (e.g. "dev.zed.zed" -> "zed")
+        if (base.includes(".")) {
+            const lastPart = base.slice(base.lastIndexOf(".") + 1);
+            path = root.paths[lastPart];
+            if (path !== undefined)
+                return "file://" + path;
+        }
+
+        return "";
     }
 
     // One-shot boot scan. The index overwrites per line, so ordering matters:
