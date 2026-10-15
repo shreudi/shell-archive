@@ -25,7 +25,13 @@ Button {
     // --- Derived Entry State ---
     readonly property bool dockAtTop: MatusConfig.bar.position === "bottom"
     readonly property bool isSeparator: appToplevel?.appId === "SEPARATOR"
-    readonly property var desktopEntry: (isSeparator || !appToplevel) ? null : DesktopEntries.heuristicLookup(appToplevel.appId)
+    readonly property var desktopEntry: {
+        // Read entriesRevision so binding re-evaluates when DesktopEntries finishes scanning or rescans
+        const rev = MatusTaskbarService.entriesRevision;
+        if (isSeparator || !appToplevel || !appToplevel.appId)
+            return null;
+        return DesktopEntries.heuristicLookup(appToplevel.appId);
+    }
     readonly property bool appIsActive: !isSeparator && (appToplevel?.toplevels?.some(t => t.activated === true) || false)
     readonly property bool appIsRunning: !isSeparator && (appToplevel?.toplevelCount ?? 0) > 0
     readonly property bool showIndicators: !isSeparator && appIsRunning
@@ -46,16 +52,40 @@ Button {
     readonly property int containerShape: appIsActive ? rolledActiveShape : (appToplevel?.pinned ? MaterialShape.Shape.Circle : MaterialShape.Shape.Square)
 
     readonly property string iconSource: {
+        if (root.isSeparator)
+            return "";
+
+        const entryIcon = root.desktopEntry?.icon || "";
+        const rawAppId = root.appToplevel?.appId || "";
+
         // Material mode prefers uses the monochrome theme
         if (root.materialStyle) {
-            const themed = MatusIconThemeService.resolve(root.desktopEntry?.icon || root.appToplevel?.appId || "");
+            let themed = MatusIconThemeService.resolve(entryIcon);
+            if (themed === "" && rawAppId !== "")
+                themed = MatusIconThemeService.resolve(rawAppId);
             if (themed !== "")
                 return themed;
         }
-        if (root.desktopEntry && root.desktopEntry.icon)
-            return Quickshell.iconPath(root.desktopEntry.icon, true);
-        if (root.appToplevel && root.appToplevel.appId)
-            return Quickshell.iconPath(root.appToplevel.appId, true);
+
+        // 1. Try desktop entry icon
+        if (entryIcon !== "") {
+            const resolved = root.resolveThemedIcon(entryIcon);
+            if (resolved !== "")
+                return resolved;
+        }
+
+        // 2. Try appId directly or reverse-DNS segment
+        if (rawAppId !== "") {
+            const resolved = root.resolveThemedIcon(rawAppId);
+            if (resolved !== "")
+                return resolved;
+        }
+
+        // 3. Fallback: ask IconImageProvider with executable fallback so it never renders blank
+        const fallbackTarget = entryIcon || rawAppId;
+        if (fallbackTarget !== "")
+            return Quickshell.iconPath(fallbackTarget, "application-x-executable");
+
         return "";
     }
 
@@ -63,6 +93,45 @@ Button {
     signal previewHoverChanged(bool hovered)
 
     // --- Functions ---
+    function resolveThemedIcon(name) {
+        if (!name)
+            return "";
+
+        // File URL or absolute path
+        if (name.startsWith("file://"))
+            return name;
+        if (name.startsWith("/"))
+            return "file://" + name;
+
+        // Strip file extensions commonly found in .desktop files (e.g. app.png, icon.svg)
+        const clean = name.replace(/\.(png|svg|xpm)$/i, "");
+
+        // Try exact theme match
+        let path = Quickshell.iconPath(clean, true);
+        if (path !== "")
+            return path;
+
+        // Try lowercased theme match
+        const lower = clean.toLowerCase();
+        if (lower !== clean) {
+            path = Quickshell.iconPath(lower, true);
+            if (path !== "")
+                return path;
+        }
+
+        // Try last segment of reverse-DNS IDs (e.g. "dev.zed.Zed" -> "zed")
+        if (clean.includes(".")) {
+            const lastPart = clean.slice(clean.lastIndexOf(".") + 1).toLowerCase();
+            if (lastPart !== "" && lastPart !== lower) {
+                path = Quickshell.iconPath(lastPart, true);
+                if (path !== "")
+                    return path;
+            }
+        }
+
+        return "";
+    }
+
     function rollActiveShape() {
         rolledActiveShape = activeShapePool[Math.floor(Math.random() * activeShapePool.length)];
     }
@@ -158,8 +227,8 @@ Button {
                 sourceSize: Qt.size(Math.round(root.iconSize * 2), Math.round(root.iconSize * 2))
                 fillMode: Image.PreserveAspectFit
                 mipmap: true
-                asynchronous: true
-                layer.enabled: MatusConfig.dock.iconStyle !== 0 || root.materialStyle
+                asynchronous: false
+                layer.enabled: (root.iconSource !== "") && (MatusConfig.dock.iconStyle !== 0 || root.materialStyle)
                 layer.effect: MultiEffect {
                     // Material style: true monochrome tinted to the container's
                     // on-color. Simple style: Hub-adjustable effect parameters.

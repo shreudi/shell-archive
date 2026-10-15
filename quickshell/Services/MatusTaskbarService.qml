@@ -11,6 +11,7 @@ Item {
 
     property var pinnedApps: MatusConfig.dock.pinnedApps
     property var apps: []
+    property int entriesRevision: 0
     // Cache of TaskbarAppEntry QtObjects keyed by appId. Preserves object identity
     // across updates so delegate bindings track property changes without rebuilds.
     property var _appCache: ({})
@@ -196,6 +197,17 @@ Item {
         }
 
         target: MatusConfig.dock
+    }
+
+    // Re-evaluate app entries and notify delegates when Quickshell finishes scanning
+    // or rescanning desktop entries in the background.
+    Connections {
+        function onApplicationsChanged() {
+            root.entriesRevision++;
+            updateTimer.restart();
+        }
+
+        target: DesktopEntries
     }
 
     Component {
