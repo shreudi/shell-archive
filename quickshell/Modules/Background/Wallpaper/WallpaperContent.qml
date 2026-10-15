@@ -28,10 +28,6 @@ Variants {
 
         required property var modelData
 
-        // --- Monitor & Screen State ---
-        readonly property HyprlandMonitor monitor: Hyprland.monitorFor(modelData)
-        readonly property bool fullscreen: MatusHyprlandState.isMonitorFullscreen(monitor)
-
         // --- Local State ---
 
         // Empty until config loads (avoids default→saved flash); the carousel
