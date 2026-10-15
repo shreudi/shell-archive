@@ -97,7 +97,7 @@ func (c *Client) Close() error {
 		c.connected.Store(false)
 		c.connMu.Unlock()
 
-		c.failInFlight(ErrClientClosed)
+		c.failInFlight()
 		if c.onStateChange != nil {
 			c.onStateChange(false)
 		}
@@ -201,6 +201,15 @@ func (c *Client) tryConnect() {
 		return
 	}
 
+	// Close may have fired while we were dialing; discard the connection
+	// instead of republishing it over Close's teardown.
+	select {
+	case <-c.quit:
+		_ = conn.Close()
+		return
+	default:
+	}
+
 	c.connMu.Lock()
 	c.conn = conn
 	c.connected.Store(true)
@@ -251,7 +260,7 @@ func (c *Client) readLoop(conn net.Conn) {
 	c.connected.Store(false)
 	c.connMu.Unlock()
 
-	c.failInFlight(ErrNotConnected)
+	c.failInFlight()
 	if c.onStateChange != nil {
 		c.onStateChange(false)
 	}
@@ -297,7 +306,10 @@ func (c *Client) handleLine(raw []byte) {
 	}
 }
 
-func (c *Client) failInFlight(err error) {
+// failInFlight closes every pending call channel so blocked Call sites wake
+// with ErrNotConnected (Call also selects on quit, so a Close racing an
+// in-flight call resolves either way).
+func (c *Client) failInFlight() {
 	c.inFlightMu.Lock()
 	defer c.inFlightMu.Unlock()
 
