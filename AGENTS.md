@@ -38,7 +38,7 @@ Agent skills (`.agents/skills/`) provide specialized workflows. Load the relevan
 | `.agents/docs/constraints/gotchas.md`               | **ALWAYS (mandatory for every task)**: Critical Wayland, Qt Scene Graph, FBO shadow trapping, `activePopups` lifecycle, seat grabs, and idle gotchas      |
 | `.agents/docs/backend/architecture.md`              | Modifying or adding Go daemon subsystems, process supervisor lifecycle, or native Wayland (`dankgo` / `wlr-screencopy`) integrations                      |
 | `.agents/docs/backend/ipc-protocol.md`              | Adding or changing daemon IPC JSON actions, outbound events, parameter schemas, or socket message framing                                                 |
-| `.agents/docs/backend/skwd-integration.md`          | Modifying the skwd-walld integration (video wallpaper delegation, supervision/reconciliation), touching the walld contract, or planning Wallpaper Engine support |
+| `.agents/docs/backend/skwd-integration.md`          | Modifying the skwd-walld integration (all-types wallpaper delegation, supervision/reconciliation), touching the walld contract, or planning Wallpaper Engine support |
 | `.agents/docs/backend/cli-reference.md`             | Modifying CLI commands, flags, environment variables, or Quickshell IPC forwarding                                                                        |
 | `.agents/docs/architecture/unified-shell.md`        | Modifying the unified shell surface, z-stack, input mask, overlays hosting, popout render contract, or reservation windows                                |
 | `.agents/docs/architecture/bar-panels.md`           | Modifying status bar layout, widget engine, grouping chrome (`MatusBarGroup`/`MatusBarChrome`), or auto-hide                                              |
@@ -165,7 +165,7 @@ Matushell/
 │   ├── Shaders/              # GLSL fragment shaders (compiled to .qsb)
 │   ├── Modules/
 │   │   ├── Background/       # Background surfaces (bottom layers, separate windows)
-│   │   │   ├── Wallpaper/          # Wallpaper manager (Wallpaper host + WallpaperContent + AnimatedWallpaperLayer)
+│   │   │   ├── Wallpaper/          # Wallpaper manager (Wallpaper host + WallpaperContent + WallpaperLayerLifecycle)
 │   │   │   └── BackgroundWidgets/  # BackgroundWidgets canvas (host + Components/ + Visualiser/ + Clock/)
 │   │   ├── Bar/              # Status bar
 │   │   │   ├── BarContent.qml      # Bar host: widgets, sections, auto-hide (z2 in unified shell)
@@ -224,7 +224,7 @@ Matushell/
 
 The Go side lives entirely under `backend/` — entry point `cmd/matus/main.go`, subsystems in `internal/`. The daemon owns everything that must outlive or offload from the QML thread, and QML talks to it only via `quickshell/Services/MatusDaemonService` (Unix socket, newline-delimited JSON).
 
-**CLI commands** (`matus <command>`): `run` (start daemon + supervise Quickshell; `-d` detach, `--no-qs` daemon-only), `kill`, `logs` (`-f` follow, `-o` previous session), `shell <target> <method>` (invoke QML IPC handlers directly from the CLI), `wallpaper`, `theme`, `skwd` (`status|pause|resume|apply|stop|start` for the walld video daemon), and toggles `dnd`/`gamemode`/`keepawake`/`cava` (`enable|disable|toggle|status`), `version`.
+**CLI commands** (`matus <command>`): `run` (start daemon + supervise Quickshell; `-d` detach, `--no-qs` daemon-only), `kill`, `logs` (`-f` follow, `-o` previous session), `shell <target> <method>` (invoke QML IPC handlers directly from the CLI), `wallpaper`, `theme`, `skwd` (`status|pause|resume|apply|stop|start` for the walld wallpaper daemon), and toggles `dnd`/`gamemode`/`keepawake`/`cava` (`enable|disable|toggle|status`), `version`.
 
 **Runtime**: socket at `$XDG_RUNTIME_DIR/matus.sock` (fallback `/tmp/matus.sock`); pid file, logs, and cache in `~/.cache/matushell/`. The server broadcasts metrics/events to all connected clients and dispatches inbound actions; per-connection write mutexes keep the JSON framing intact.
 
@@ -390,7 +390,7 @@ All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLaye
 
 > Control Center, Media Player, Notification Panel, Power Profile, and System Tray are no longer separate `PanelWindow` surfaces — they render as `Item` children inside the unified `matushell:shell` surface via `BarPopout` (`quickshell/Modules/Bar/Popout/`). Only `MatusCenteredModal` (Confirm popup, Power Menu) still creates its own `PanelWindow` and consumes a `windowNamespace`. Hub is a regular toplevel window matched by Hyprland window rules (class + title), not a layer surface.
 
-Layer rules are defined in `dots/hypr/shell/matus.lua` (static rules) and dynamically injected by `MatusConfig.updateHyprlandLayerRules` (blur/ignore_alpha per user config, plus `no_anim` pins for the skwd wallpaper renderers — walld remaps their layers on every wallpaper change). Both target the `^matushell:.*` regex pattern. When adding a new `PanelWindow`, always:
+Layer rules are defined in `dots/hypr/shell/matus.lua` (static rules) and dynamically injected by `MatusConfig.updateHyprlandLayerRules` (blur/ignore_alpha per user config, plus `no_anim` pins for the skwd wallpaper renderers — walld remaps their layers on every wallpaper change). Both target the `^matushell:.*` pattern plus explicit `^skwd-paper.*`/`^skwd-wall.*` pins for the skwd renderers. When adding a new `PanelWindow`, always:
 
 1. Import `Quickshell.Wayland`
 2. Set `WlrLayershell.namespace: "matushell:<name>"`

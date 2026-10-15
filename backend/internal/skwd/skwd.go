@@ -45,7 +45,8 @@ func New(srv *server.Server) *Service {
 	s.registerHandlers()
 	s.client.Start()
 
-	// Boot spawn only when the persisted wallpaper is a delegated video.
+	// Boot spawn only when the persisted config delegates (any type, parallax
+	// off) — walld renders stills, GIFs, and videos alike.
 	if s.supervisor.IsAvailable() && walldWantedByConfig() {
 		go func() {
 			select {
@@ -298,8 +299,10 @@ func (s *Service) handleSetPaused(client net.Conn, raw []byte) error {
 	return nil
 }
 
-// handleStop pauses playback only — the transient launcher-preview handoff;
-// persistent non-delegated states unload instead (see Reconcile).
+// handleStop pauses playback only — a transient, walld-stays-warm handoff.
+// Reserved for external callers: the shell's launcher previews pause via
+// skwd_set_paused instead. Persistent non-delegated states unload instead
+// (see Reconcile).
 func (s *Service) handleStop(client net.Conn, _ []byte) error {
 	if s.client.IsConnected() {
 		ctx, cancel := context.WithTimeout(context.Background(), 1*time.Second)

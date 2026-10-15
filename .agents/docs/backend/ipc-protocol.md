@@ -687,7 +687,7 @@ Pauses or resumes video playback for power-saving, lock, or screen-off gating.
   `result` carries walld's own response payload and is omitted on failure (`ok: false` + `error`).
 
 #### `skwd_stop` (alias: `skwd.stop`)
-Pauses `skwd-walld` playback on all outputs (pause-only: the renderer lifecycle stays walld's own). Used for transient handoffs — launcher previews — where walld must stay warm so the next apply resumes instantly; persistent non-delegated states unload instead (see `skwd_shutdown`). A no-op for stills (walld pauses only animated kinds), so the shell's uniform pause re-assert stays type-agnostic.
+Pauses `skwd-walld` playback on all outputs (pause-only: the renderer lifecycle stays walld's own). Reserved for transient handoffs where walld must stay warm so the next apply resumes instantly — the shell's launcher previews currently pause via `skwd_set_paused` instead, so nothing sends `skwd_stop` today; persistent non-delegated states unload instead (see `skwd_shutdown`). A no-op for stills (walld pauses only animated kinds), so a uniform pause re-assert stays type-agnostic.
 - **Request:**
   ```json
   {
