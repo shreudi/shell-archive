@@ -36,23 +36,98 @@ Item {
     readonly property int edgePad: Math.max(0, Math.round((carousel.width - root.cardWidthMax) / 2) - root.carouselSpacing)
 
     // Source-colour chooser gate
-    readonly property bool sourceChooserActive: root.indexSeeded && MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator && MatusMatugenService.sourceColors.length > 0 && MatusWallpaperService.isCurrentWallpaper(wallModel.get(carousel.currentIndex, "fileUrl"))
+    readonly property bool sourceChooserActive: root.indexSeeded && MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator && MatusMatugenService.sourceColors.length > 0 && MatusWallpaperService.isCurrentWallpaper(root.currentItemUrl())
     readonly property bool sourcePreviewActive: root.sourceChooserActive && MatusMatugenService.previewSourceIndex >= 0
+
+    // Unified model merging local directory wallpapers and Wallpaper Engine workshop items
+    readonly property var unifiedModel: {
+        var items = [];
+        var rawQ = root.searchQuery.toLowerCase().trim();
+        var isWeQuery = rawQ === "we" || rawQ === "wallpaper engine" || rawQ.indexOf("we ") === 0 || rawQ.indexOf("we:") === 0;
+        var weSubQuery = isWeQuery ? rawQ.replace(/^we:?\s*/, "").trim() : rawQ;
+
+        // 1. Local wallpapers (from FolderListModel)
+        // Omit local files when the user explicitly searches for "we"
+        if (!isWeQuery && wallModel.status === FolderListModel.Ready) {
+            for (var i = 0; i < wallModel.count; i++) {
+                items.push({
+                    "fileUrl": wallModel.get(i, "fileUrl"),
+                    "fileName": wallModel.get(i, "fileName"),
+                    "isWE": false
+                });
+            }
+        }
+
+        // 2. Wallpaper Engine items
+        if (MatusWallpaperService.weAvailable && MatusWallpaperService.weItems) {
+            var list = MatusWallpaperService.weItems;
+            for (var j = 0; j < list.length; j++) {
+                var it = list[j];
+                if (!it)
+                    continue;
+
+                if (rawQ !== "") {
+                    if (isWeQuery) {
+                        if (weSubQuery !== "") {
+                            var matchSubTitle = it.title && it.title.toLowerCase().indexOf(weSubQuery) !== -1;
+                            var matchSubId = it.id && it.id.indexOf(weSubQuery) !== -1;
+                            if (!matchSubTitle && !matchSubId)
+                                continue;
+                        }
+                    } else {
+                        var matchTitle = it.title && it.title.toLowerCase().indexOf(rawQ) !== -1;
+                        var matchId = it.id && it.id.indexOf(rawQ) !== -1;
+                        var matchTag = "wallpaper engine".indexOf(rawQ) !== -1 || "we".indexOf(rawQ) !== -1;
+                        var matchType = it.type && it.type.toLowerCase() === rawQ;
+                        if (!matchTitle && !matchId && !matchTag && !matchType)
+                            continue;
+                    }
+                }
+
+                items.push({
+                    "fileUrl": "file://" + it.path,
+                    "fileName": it.title || it.id || "",
+                    "isWE": true
+                });
+            }
+        }
+
+        return items;
+    }
 
     signal closeRequested
 
+    // --- Helpers ---
+    function currentItemUrl() {
+        if (carousel.count === 0 || carousel.currentIndex < 0 || carousel.currentIndex >= root.unifiedModel.length)
+            return "";
+        var item = root.unifiedModel[carousel.currentIndex];
+        return item ? item.fileUrl : "";
+    }
+
     // --- View Contract ---
     function resetToCurrent() {
-        if (wallModel.status !== FolderListModel.Ready || wallModel.count === 0) {
+        if (root.unifiedModel.length === 0) {
             root.indexSeeded = false;
             return;
         }
         root.indexSeeded = true;
-        const idx = wallModel.indexOf(MatusWallpaperService.currentPath);
-        const targetIdx = idx >= 0 ? idx : 0;
+        var targetIdx = 0;
+        for (var i = 0; i < root.unifiedModel.length; i++) {
+            if (MatusWallpaperService.isCurrentWallpaper(root.unifiedModel[i].fileUrl)) {
+                targetIdx = i;
+                break;
+            }
+        }
         carousel.currentIndex = targetIdx;
         carousel.positionViewAtIndex(targetIdx, ListView.Center);
         root.updatePreview();
+    }
+
+    function seedCurrentIndex() {
+        if (root.indexSeeded || carousel.count === 0)
+            return;
+        root.resetToCurrent();
     }
 
     function refresh() {
@@ -101,7 +176,9 @@ Item {
     function updatePreview() {
         if (root.suspended || !root.indexSeeded || carousel.count === 0)
             return;
-        const targetUrl = wallModel.get(carousel.currentIndex, "fileUrl");
+        const targetUrl = root.currentItemUrl();
+        if (!targetUrl || targetUrl.length === 0)
+            return;
         if (MatusConfig.wallpaper.parallaxEnabled && MatusWallpaperService.isAnimated(targetUrl))
             return;
         // If carousel moved drop any live source-colour dry run
@@ -112,7 +189,9 @@ Item {
     function activateCurrent() {
         if (carousel.count === 0)
             return;
-        const targetUrl = wallModel.get(carousel.currentIndex, "fileUrl");
+        const targetUrl = root.currentItemUrl();
+        if (!targetUrl || targetUrl.length === 0)
+            return;
         if (MatusConfig.wallpaper.parallaxEnabled && MatusWallpaperService.isAnimated(targetUrl)) {
             MatusLogger.warn("Launcher", "Cannot apply animated wallpaper while parallax is active");
             return;
@@ -133,11 +212,20 @@ Item {
         closeRequested();
     }
 
+    // The card row: 16:9 main focus, 1:1 side and 9:16 flanks
+    implicitWidth: cardWidthMax + 2 * (carouselSpacing + midWidth) + 2 * (carouselSpacing + pillWidth)
+    implicitHeight: cardHeight
+
     onFilterTextChanged: searchDebounce.schedule()
 
     onSearchQueryChanged: {
         root.indexSeeded = false;
-        wallModel.seedCurrentIndex();
+        root.seedCurrentIndex();
+    }
+
+    onUnifiedModelChanged: {
+        if (!root.indexSeeded)
+            root.seedCurrentIndex();
     }
 
     // Mode switch / view swap / launcher close destroys the instance and revert
@@ -148,10 +236,6 @@ Item {
         MatusMatugenService.previewSourceIndex = -1;
         MatusWallpaperService.stopPreview();
     }
-
-    // The card row: 16:9 main focus, 1:1 side and 9:16 flanks
-    implicitWidth: cardWidthMax + 2 * (carouselSpacing + midWidth) + 2 * (carouselSpacing + pillWidth)
-    implicitHeight: cardHeight
 
     // Debounces keystrokes before re-filtering
     MatusDebounce {
@@ -180,10 +264,50 @@ Item {
     Connections {
         function onParallaxEnabledChanged() {
             root.indexSeeded = false;
-            wallModel.seedCurrentIndex();
+            root.seedCurrentIndex();
         }
 
         target: MatusConfig.wallpaper
+    }
+
+    Connections {
+        function onWeItemsChanged() {
+            root.indexSeeded = false;
+            root.seedCurrentIndex();
+        }
+
+        target: MatusWallpaperService
+    }
+
+    FolderListModel {
+        id: wallModel
+
+        folder: MatusWallpaperService.effectiveDirectory
+        nameFilters: {
+            // Parallax renders stills only in QML — animated sources (GIF +
+            // video) delegate to skwd and are excluded from the picker.
+            const stillExts = ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.avif"];
+            const animatedExts = ["*.gif", "*.mp4", "*.m4v", "*.mkv", "*.webm", "*.mov", "*.avi"];
+            const exts = MatusConfig.wallpaper.parallaxEnabled ? stillExts : stillExts.concat(animatedExts);
+            const q = root.searchQuery;
+            if (q === "")
+                return exts;
+            const typed = q.replace(/^\*+/, "");
+            const dot = typed.lastIndexOf(".");
+            const ext = (dot >= 0 ? typed.substring(dot + 1) : typed).toLowerCase();
+            const typeExts = exts.filter(e => e.substring(2) === ext);
+            if (typeExts.length > 0) {
+                const stem = dot > 0 ? typed.substring(0, dot) : "";
+                return typeExts.map(e => (stem === "" ? "" : "*" + stem) + e);
+            }
+            return exts.map(e => "*" + q + "*" + e.substring(1));
+        }
+        showDirs: false
+        showDotAndDotDot: false
+        caseSensitive: false
+        sortCaseSensitive: false
+        onStatusChanged: root.seedCurrentIndex()
+        onCountChanged: root.seedCurrentIndex()
     }
 
     // Center-snapping thumbnail carousel
@@ -206,7 +330,7 @@ Item {
         onCurrentIndexChanged: {
             // Index churn during a model reset (search filter change) is not user
             // navigation: re-baseline so the settle can never latch a glide.
-            if (wallModel.status === FolderListModel.Ready) {
+            if (wallModel.status === FolderListModel.Ready || MatusWallpaperService.weAvailable) {
                 const now = Date.now();
                 root.carouselGliding = now - root.lastCarouselMove < MatusMotion.durationFastSpatial;
                 root.lastCarouselMove = now;
@@ -218,48 +342,14 @@ Item {
             }
             previewDebounce.schedule();
         }
-        model: FolderListModel {
-            id: wallModel
-
-            function seedCurrentIndex() {
-                if (root.indexSeeded || status !== FolderListModel.Ready || count === 0)
-                    return;
-                root.resetToCurrent();
-            }
-
-            folder: MatusWallpaperService.effectiveDirectory
-            nameFilters: {
-                // Parallax renders stills only in QML — animated sources (GIF +
-                // video) delegate to skwd and are excluded from the picker.
-                const stillExts = ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.avif"];
-                const animatedExts = ["*.gif", "*.mp4", "*.m4v", "*.mkv", "*.webm", "*.mov", "*.avi"];
-                const exts = MatusConfig.wallpaper.parallaxEnabled ? stillExts : stillExts.concat(animatedExts);
-                const q = root.searchQuery;
-                if (q === "")
-                    return exts;
-                const typed = q.replace(/^\*+/, "");
-                const dot = typed.lastIndexOf(".");
-                const ext = (dot >= 0 ? typed.substring(dot + 1) : typed).toLowerCase();
-                const typeExts = exts.filter(e => e.substring(2) === ext);
-                if (typeExts.length > 0) {
-                    const stem = dot > 0 ? typed.substring(0, dot) : "";
-                    return typeExts.map(e => (stem === "" ? "" : "*" + stem) + e);
-                }
-                return exts.map(e => "*" + q + "*" + e.substring(1));
-            }
-            showDirs: false
-            showDotAndDotDot: false
-            caseSensitive: false
-            sortCaseSensitive: false
-            onStatusChanged: seedCurrentIndex()
-            onCountChanged: seedCurrentIndex()
-        }
+        model: root.unifiedModel
 
         delegate: Item {
             id: wpCard
 
             required property url fileUrl
             required property string fileName
+            required property bool isWE
             required property int index
             property bool thumbFailed: false
             property bool thumbRequested: false
@@ -269,6 +359,7 @@ Item {
             readonly property bool isBlockedByParallax: isAnimated && MatusConfig.wallpaper.parallaxEnabled
             readonly property real centerNorm: (wpCard.x - carousel.contentX + wpCard.width / 2 - carousel.width / 2) / root.focusFalloff
             readonly property int indexOffset: wpCard.index - carousel.currentIndex
+            readonly property var weItem: wpCard.isWE ? MatusWallpaperService.weItemFor(fileUrl) : null
 
             onFileUrlChanged: {
                 thumbFailed = false;
@@ -355,7 +446,7 @@ Item {
                     target: MatusWallpaperService
                 }
 
-                // Animated-source chip (video vs GIF glyph)
+                // Animated-source chip (video vs GIF vs WE glyph)
                 Rectangle {
                     anchors.bottom: parent.bottom
                     anchors.right: parent.right
@@ -368,9 +459,46 @@ Item {
 
                     MatusIcon {
                         anchors.centerIn: parent
-                        text: wpCard.isBlockedByParallax ? "block" : (wpCard.fileName.toLowerCase().endsWith(".gif") ? "animation" : "movie")
+                        text: wpCard.isBlockedByParallax ? "block" : (wpCard.isWE ? (wpCard.weItem && wpCard.weItem.type === "video" ? "movie" : "animation") : (wpCard.fileName.toLowerCase().endsWith(".gif") ? "animation" : "movie"))
                         color: wpCard.isBlockedByParallax ? Theming.errorContainerOn : Theming.surfaceOn
                         font.pixelSize: Theming.iconSizeSm
+                    }
+                }
+
+                // Wallpaper Engine badge (top-left) — distinct indicator with "toys" glyph + "WE" text
+                Rectangle {
+                    id: weBadge
+
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.margins: Theming.spacingSm
+                    height: Math.round(Theming.iconCircleSize * 0.75)
+                    width: weBadgeRow.implicitWidth + Theming.spacing
+                    radius: height / 2
+                    color: Theming.withAlpha(Theming.secondaryContainer, 0.90)
+                    visible: wpCard.isWE
+                    z: 2
+
+                    Row {
+                        id: weBadgeRow
+
+                        anchors.centerIn: parent
+                        spacing: Theming.spacingXs
+
+                        MatusIcon {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "toys"
+                            font.pixelSize: Theming.iconSizeSm
+                            color: Theming.secondaryContainerOn
+                        }
+
+                        MatusText {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "WE"
+                            size: Theming.fontSizeSmaller
+                            weight: MatusText.Weight.Bold
+                            color: Theming.secondaryContainerOn
+                        }
                     }
                 }
 
@@ -418,9 +546,10 @@ Item {
                     id: namePill
 
                     anchors.top: parent.top
-                    anchors.left: parent.left
-                    anchors.margins: Theming.spacingSm
-                    width: Math.min(nameText.implicitWidth + 2 * Theming.spacing, wpCard.width - 2 * Theming.spacing)
+                    anchors.left: wpCard.isWE ? weBadge.right : parent.left
+                    anchors.leftMargin: wpCard.isWE ? Theming.spacingXs : Theming.spacingSm
+                    anchors.topMargin: Theming.spacingSm
+                    width: Math.min(nameText.implicitWidth + 2 * Theming.spacing, wpCard.width - (wpCard.isWE ? weBadge.width + Theming.spacingXs : 0) - 2 * Theming.spacing)
                     implicitHeight: nameText.implicitHeight + 2 * Theming.spacingSm
                     radius: height / 2
                     color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
