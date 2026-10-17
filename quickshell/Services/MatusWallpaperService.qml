@@ -267,7 +267,7 @@ Item {
         }
         var id = extractWeId(clean);
         if (id && id.length > 0) {
-            var cachedThumb = cacheBase + "/../skwd-wall-v2/we-thumbs/" + id + ".webp";
+            var cachedThumb = cacheBase + "/skwd-wall-v2/we-thumbs/" + id + ".webp";
             return cachedThumb;
         }
         return clean;
@@ -520,6 +520,10 @@ Item {
                 root.weAvailable = Boolean(data.ok && root.weItems && root.weItems.length > 0);
                 root.weLoaded = true;
                 MatusLogger.log("Wp", "Loaded " + root.weItems.length + " Wallpaper Engine items from " + root.weWorkshopDir);
+                if (root.isWallpaperEngine(root.currentPath)) {
+                    root.refreshStillImageUrl(true);
+                    root.thumbReady(root.currentPath);
+                }
             } else if (type === "skwd_status" && data) {
                 root.walldAvailable = Boolean(data.available);
                 root.walldConnected = Boolean(data.connected);
