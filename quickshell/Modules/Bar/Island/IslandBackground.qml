@@ -80,6 +80,7 @@ Item {
             width: root.width + 2 * root.roundedCornerRadius
             height: root.height
             color: Theming.connectedSurface
+            opacity: MatusConfig.bar.island.transparent ? Theming.connectedSurfaceOpacity : 1.0
             connectTop: !root.isBottom
             connectBottom: root.isBottom
             connectLeft: true
