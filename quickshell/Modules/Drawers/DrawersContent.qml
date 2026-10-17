@@ -59,7 +59,7 @@ Item {
     readonly property bool launcherActive: launcherLoader.item && launcherLoader.item.isOpen
     readonly property bool showDock: !launcherActive && dockInstance.isActive
     readonly property bool dockHoverZoneActive: MatusConfig.dock.enabled && (!MatusConfig.dock.pinned || dockInstance.visHideDock)
-    readonly property real roundedCornerRadius: Theming.bulgeSizeSm
+    readonly property real roundedCornerRadius: MatusConfig.dock.roundCornerRadius
 
     // Instant reveal target — DrawerBackground binds an animated mirror to this
     // (see its drawerRevealProgress Behavior for the cross-FBO rationale).
@@ -311,7 +311,7 @@ Item {
                 const maxX = screen ? screen.x + screen.width - width - margin : drawerViewport.width - width - margin;
                 return Math.max(minX, Math.min(desired, Math.max(minX, maxX)));
             }
-            const margin = Math.max(Theming.radiusLg, MatusConfig.dock.floatRadius) + Theming.bulgeSizeSm + Theming.spacingSm;
+            const margin = Math.max(Theming.radiusLg, MatusConfig.dock.floatRadius) + root.roundedCornerRadius + Theming.spacingSm;
             const minX = drawerViewport.x + margin;
             const maxX = drawerViewport.x + drawerViewport.width - width - margin;
             return Math.max(minX, Math.min(desired, Math.max(minX, maxX)));
@@ -321,7 +321,7 @@ Item {
         // the card is never wider than the bounds, and a fitting row centers exactly.
         maxWidth: {
             const isFloatPreview = MatusConfig.dock.previewMode === "float";
-            const m = isFloatPreview ? (Theming.spacingXl * 2) : (Math.max(Theming.radiusLg, MatusConfig.dock.floatRadius) + Theming.bulgeSizeSm + Theming.spacingSm);
+            const m = isFloatPreview ? (Theming.spacingXl * 2) : (Math.max(Theming.radiusLg, MatusConfig.dock.floatRadius) + root.roundedCornerRadius + Theming.spacingSm);
             const availableWidth = isFloatPreview ? (screen ? screen.width : drawerViewport.width) : drawerViewport.width;
             const room = availableWidth - 2 * m;
             const p = dockPreview.cardPadding;

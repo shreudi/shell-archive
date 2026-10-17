@@ -25,9 +25,56 @@ HubPageBase {
     title: "Dynamic Island"
     isSubPage: true
 
-    // Rest State: Idle glances
+    // Shape
     HubSectionHeader {
         first: true
+        text: "Shape"
+    }
+
+    MatusConnectedRow {
+        first: true
+        last: MatusConfig.bar.islandStyle !== "notch"
+        interactive: false
+        iconName: "dock_to_bottom"
+        title: "Island style"
+        active: true
+        subtitle: MatusConfig.bar.islandStyle === "notch" ? "Flush with top screen bezel notch" : "Floating dynamic island pill"
+
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["Pill", "Notch"]
+                currentIndex: MatusConfig.bar.islandStyle === "notch" ? 1 : 0
+                onSelected: function (index) {
+                    const style = index === 1 ? "notch" : "pill";
+                    MatusConfig.bar.islandStyle = style;
+                    MatusLogger.log("Set", "Bar island style: " + style);
+                }
+            }
+        ]
+    }
+
+    MatusStepperRow {
+        visible: MatusConfig.bar.islandStyle === "notch"
+        first: false
+        last: true
+        title: "Round corner size"
+        subtitle: "Rounding size of the concaved fillets joining the screen bezel"
+        iconName: "rounded_corner"
+        value: MatusConfig.bar.island.roundCornerRadius
+        from: 0
+        to: 40
+        stepSize: 2
+        suffix: " px"
+        onValueModified: function (newValue) {
+            MatusConfig.bar.island.roundCornerRadius = newValue;
+            MatusLogger.log("Set", "Island notch round corner size: " + newValue + "px");
+        }
+    }
+
+    // Rest State: Idle glances
+    HubSectionHeader {
+        first: false
         text: "Idle"
     }
 

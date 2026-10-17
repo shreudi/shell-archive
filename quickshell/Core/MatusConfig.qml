@@ -282,6 +282,7 @@ Item {
                     property bool power: true
                     property bool polkit: true
                     property bool workspaces: true
+                    property int roundCornerRadius: 22
 
                     property JsonObject clock: JsonObject {
                         property string format: "hh:mm"
@@ -291,6 +292,14 @@ Item {
 
                     property JsonObject weather: JsonObject {
                         property string iconSide: "left"
+                    }
+
+                    onRoundCornerRadiusChanged: {
+                        const clamped = Math.max(0, Math.min(40, roundCornerRadius));
+                        if (clamped !== roundCornerRadius) {
+                            MatusLogger.error("Cfg", "bar.island.roundCornerRadius " + roundCornerRadius + " out of range (0-40), clamped to " + clamped);
+                            roundCornerRadius = clamped;
+                        }
                     }
                 }
 
@@ -322,6 +331,7 @@ Item {
                 property string mode: "float"
                 property int floatEdgeMargin: 18
                 property int floatRadius: 30
+                property int roundCornerRadius: 22
                 property string previewMode: "float"
 
                 // Clamp hand-edited values to the Hub stepper ranges with logging if out of range
@@ -401,6 +411,14 @@ Item {
                     if (clamped !== floatRadius) {
                         MatusLogger.error("Cfg", "dock.floatRadius " + floatRadius + " out of range (0-30), clamped to " + clamped);
                         floatRadius = clamped;
+                    }
+                }
+
+                onRoundCornerRadiusChanged: {
+                    const clamped = Math.max(0, Math.min(40, roundCornerRadius));
+                    if (clamped !== roundCornerRadius) {
+                        MatusLogger.error("Cfg", "dock.roundCornerRadius " + roundCornerRadius + " out of range (0-40), clamped to " + clamped);
+                        roundCornerRadius = clamped;
                     }
                 }
             }

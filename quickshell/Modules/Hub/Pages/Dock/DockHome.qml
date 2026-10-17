@@ -134,6 +134,24 @@ HubPageBase {
         }
     }
 
+    MatusStepperRow {
+        visible: MatusConfig.dock.enabled && MatusConfig.dock.mode === "connected"
+        first: false
+        last: false
+        title: "Round corner size"
+        subtitle: "Rounding size of the concaved edge corners"
+        iconName: "rounded_corner"
+        value: MatusConfig.dock.roundCornerRadius
+        from: 0
+        to: 40
+        stepSize: 2
+        suffix: " px"
+        onValueModified: function (newValue) {
+            MatusConfig.dock.roundCornerRadius = newValue;
+            MatusLogger.log("Set", "Dock connected round corner size: " + newValue + "px");
+        }
+    }
+
     MatusConnectedRow {
         visible: MatusConfig.dock.enabled && MatusConfig.dock.style === "simple"
         first: false

@@ -23,7 +23,7 @@ Item {
     readonly property bool isBottom: bar ? bar.isBottom : (MatusConfig.bar.position === "bottom")
     readonly property bool isPill: isIsland && bar.isIslandPill
     readonly property bool isNotch: isIsland && bar.isIslandNotch
-    readonly property real roundedCornerRadius: Theming.bulgeSizeSm
+    readonly property real roundedCornerRadius: MatusConfig.bar.island.roundCornerRadius
     readonly property real islandRadius: Theming.radiusLg
     readonly property real compactRadius: root.height / 2
     readonly property real effectiveRadius: root.expanded ? islandRadius : compactRadius
@@ -36,7 +36,7 @@ Item {
     Item {
         id: shadowHost
 
-        width: Math.max(root.width, root.maxWidth) + 2 * root.shadowMargin
+        width: Math.max(root.width, root.maxWidth) + 2 * (root.shadowMargin + root.roundedCornerRadius)
         height: Math.max(root.height, root.maxHeight) + 2 * root.shadowMargin
         anchors.centerIn: parent
         layer.enabled: MatusConfig.appearance.shadowsEnabled
@@ -90,33 +90,33 @@ Item {
             topRightRadius: root.isBottom ? root.effectiveRadius : 0
             bottomLeftRadius: !root.isBottom ? root.effectiveRadius : 0
             bottomRightRadius: !root.isBottom ? root.effectiveRadius : 0
-            fillets: !root.isBottom ? [
-                {
-                    "x": 0,
-                    "y": -1,
-                    "size": root.roundedCornerRadius,
-                    "corner": MatusConcavedRect.CornerEnum.TopRight
-                },
-                {
-                    "x": width - root.roundedCornerRadius,
-                    "y": -1,
-                    "size": root.roundedCornerRadius,
-                    "corner": MatusConcavedRect.CornerEnum.TopLeft
-                }
-            ] : [
-                {
-                    "x": 0,
-                    "y": height - root.roundedCornerRadius + 1,
-                    "size": root.roundedCornerRadius,
-                    "corner": MatusConcavedRect.CornerEnum.BottomRight
-                },
-                {
-                    "x": width - root.roundedCornerRadius,
-                    "y": height - root.roundedCornerRadius + 1,
-                    "size": root.roundedCornerRadius,
-                    "corner": MatusConcavedRect.CornerEnum.BottomLeft
-                }
-            ]
+            fillets: root.roundedCornerRadius <= 0 ? [] : (!root.isBottom ? [
+                    {
+                        "x": 0,
+                        "y": -1,
+                        "size": root.roundedCornerRadius,
+                        "corner": MatusConcavedRect.CornerEnum.TopRight
+                    },
+                    {
+                        "x": width - root.roundedCornerRadius,
+                        "y": -1,
+                        "size": root.roundedCornerRadius,
+                        "corner": MatusConcavedRect.CornerEnum.TopLeft
+                    }
+                ] : [
+                    {
+                        "x": 0,
+                        "y": height - root.roundedCornerRadius + 1,
+                        "size": root.roundedCornerRadius,
+                        "corner": MatusConcavedRect.CornerEnum.BottomRight
+                    },
+                    {
+                        "x": width - root.roundedCornerRadius,
+                        "y": height - root.roundedCornerRadius + 1,
+                        "size": root.roundedCornerRadius,
+                        "corner": MatusConcavedRect.CornerEnum.BottomLeft
+                    }
+                ])
 
             Behavior on topLeftRadius {
                 NumberAnimation {
