@@ -167,7 +167,10 @@ HubPageBase {
 
     // Dynamic Sticker Cards
     Repeater {
-        model: root.entries
+        model: ScriptModel {
+            objectProp: "id"
+            values: root.entries
+        }
 
         delegate: Rectangle {
             id: entryCard
@@ -273,6 +276,8 @@ HubPageBase {
 
                     // Sizing slider
                     MatusSliderRow {
+                        id: sizeSlider
+
                         Layout.fillWidth: true
                         first: true
                         last: false
@@ -281,7 +286,8 @@ HubPageBase {
                         subtitle: "Dimensions of this sticker on the desktop canvas"
                         iconName: "photo_size_select_large"
                         sliderVariant: MatusSlider.Variant.XXS
-                        value: entryCard.modelData.size || 200
+                        updateOnRelease: true
+                        value: entryCard.modelData.size !== undefined ? entryCard.modelData.size : 200
                         minValue: 60
                         maxValue: 400
                         unit: " px"
@@ -291,10 +297,21 @@ HubPageBase {
                                 size: newVal
                             });
                         }
+                        onResetClicked: {
+                            root.commitEntry(entryCard.modelData.id, {
+                                size: 200
+                            });
+                            sizeSlider.value = Qt.binding(function () {
+                                return entryCard.modelData.size !== undefined ? entryCard.modelData.size : 200;
+                            });
+                            MatusLogger.log("Set", "Sticker size reset to 200px");
+                        }
                     }
 
                     // Outline glow slider
                     MatusSliderRow {
+                        id: glowWidthSlider
+
                         Layout.fillWidth: true
                         first: false
                         last: false
@@ -303,6 +320,7 @@ HubPageBase {
                         subtitle: "Silhouette glow around sticker edges"
                         iconName: "contrast"
                         sliderVariant: MatusSlider.Variant.XXS
+                        updateOnRelease: true
                         value: entryCard.modelData.outlineWidth !== undefined ? entryCard.modelData.outlineWidth : 8
                         minValue: 0
                         maxValue: 24
@@ -312,6 +330,15 @@ HubPageBase {
                             root.commitEntry(entryCard.modelData.id, {
                                 outlineWidth: newVal
                             });
+                        }
+                        onResetClicked: {
+                            root.commitEntry(entryCard.modelData.id, {
+                                outlineWidth: 8
+                            });
+                            glowWidthSlider.value = Qt.binding(function () {
+                                return entryCard.modelData.outlineWidth !== undefined ? entryCard.modelData.outlineWidth : 8;
+                            });
+                            MatusLogger.log("Set", "Sticker outline glow width reset to 8px");
                         }
                     }
 

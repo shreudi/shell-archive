@@ -168,7 +168,10 @@ HubPageBase {
 
     // Dynamic Image Cards
     Repeater {
-        model: root.entries
+        model: ScriptModel {
+            objectProp: "id"
+            values: root.entries
+        }
 
         delegate: Rectangle {
             id: entryCard
@@ -279,6 +282,8 @@ HubPageBase {
 
                 // Sizing slider
                 MatusSliderRow {
+                    id: sizeSlider
+
                     Layout.fillWidth: true
                     first: true
                     last: (entryCard.modelData.shape || "Rounded") !== "Rounded"
@@ -287,7 +292,8 @@ HubPageBase {
                     subtitle: "Dimensions of this photo on the desktop canvas"
                     iconName: "photo_size_select_large"
                     sliderVariant: MatusSlider.Variant.XXS
-                    value: entryCard.modelData.size || 200
+                    updateOnRelease: true
+                    value: entryCard.modelData.size !== undefined ? entryCard.modelData.size : 200
                     minValue: 80
                     maxValue: 400
                     unit: " px"
@@ -297,10 +303,21 @@ HubPageBase {
                             size: newVal
                         });
                     }
+                    onResetClicked: {
+                        root.commitEntry(entryCard.modelData.id, {
+                            size: 200
+                        });
+                        sizeSlider.value = Qt.binding(function () {
+                            return entryCard.modelData.size !== undefined ? entryCard.modelData.size : 200;
+                        });
+                        MatusLogger.log("Set", "Custom image size reset to 200px");
+                    }
                 }
 
                 // Corner radius slider (when shape is Rounded)
                 MatusSliderRow {
+                    id: radiusSlider
+
                     Layout.fillWidth: true
                     visible: (entryCard.modelData.shape || "Rounded") === "Rounded"
                     first: false
@@ -310,6 +327,7 @@ HubPageBase {
                     subtitle: "Soft corner curvature on the natural shape"
                     iconName: "rounded_corner"
                     sliderVariant: MatusSlider.Variant.XXS
+                    updateOnRelease: true
                     value: entryCard.modelData.cornerRadius !== undefined ? entryCard.modelData.cornerRadius : 24
                     minValue: 0
                     maxValue: 64
@@ -319,6 +337,15 @@ HubPageBase {
                         root.commitEntry(entryCard.modelData.id, {
                             cornerRadius: newVal
                         });
+                    }
+                    onResetClicked: {
+                        root.commitEntry(entryCard.modelData.id, {
+                            cornerRadius: 24
+                        });
+                        radiusSlider.value = Qt.binding(function () {
+                            return entryCard.modelData.cornerRadius !== undefined ? entryCard.modelData.cornerRadius : 24;
+                        });
+                        MatusLogger.log("Set", "Custom image corner radius reset to 24px");
                     }
                 }
             }
