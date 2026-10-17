@@ -256,15 +256,65 @@ func (s *Service) updateCurrentLink(cleanPath string) {
 // sources — matugen cannot read video/gif files, so recolors must block on
 // the frame grab. Runs inline: recolors already execute off the QML thread.
 func (s *Service) ensureAnimatedSource(clean string) bool {
-	if s.thumbs == nil || !IsAnimated(clean) {
+	if s.thumbs == nil || !IsAnimated(clean) || resolveWEPreview(clean) != "" {
 		return true
 	}
 	return s.thumbs.EnsureSync(clean)
 }
 
+// resolveWEPreview finds a valid preview image for a Wallpaper Engine item.
+func resolveWEPreview(clean string) string {
+	if strings.HasPrefix(clean, "we:") {
+		id := strings.TrimPrefix(clean, "we:")
+		home, _ := os.UserHomeDir()
+		thumb := filepath.Join(home, ".cache", "skwd-wall-v2", "we-thumbs", id+".webp")
+		if info, err := os.Stat(thumb); err == nil && info.Size() > 0 {
+			return thumb
+		}
+		clean = filepath.Join(home, ".steam", "steam", "steamapps", "workshop", "content", "431960", id)
+	}
+
+	if strings.HasSuffix(clean, "project.json") {
+		clean = filepath.Dir(clean)
+	}
+
+	// Try skwd-wall-v2 cached thumb by workshop id first
+	id := filepath.Base(clean)
+	home, _ := os.UserHomeDir()
+	thumb := filepath.Join(home, ".cache", "skwd-wall-v2", "we-thumbs", id+".webp")
+	if info, err := os.Stat(thumb); err == nil && info.Size() > 0 {
+		return thumb
+	}
+
+	projectPath := filepath.Join(clean, "project.json")
+	if data, err := os.ReadFile(projectPath); err == nil {
+		var proj struct {
+			Preview string `json:"preview"`
+		}
+		if err := json.Unmarshal(data, &proj); err == nil && proj.Preview != "" {
+			cand := filepath.Join(clean, proj.Preview)
+			if info, err := os.Stat(cand); err == nil && info.Size() > 0 {
+				return cand
+			}
+		}
+	}
+
+	for _, ext := range []string{"preview.gif", "preview.jpg", "preview.png", "preview.webp"} {
+		cand := filepath.Join(clean, ext)
+		if info, err := os.Stat(cand); err == nil && info.Size() > 0 {
+			return cand
+		}
+	}
+
+	return ""
+}
+
 // resolveTarget returns the 400px thumbnail path if available on disk, else original image.
 func (s *Service) resolveTarget(wpPath string) string {
 	clean := CleanPath(wpPath)
+	if wePrev := resolveWEPreview(clean); wePrev != "" {
+		return wePrev
+	}
 	if s.thumbs != nil {
 		thumb := s.thumbs.ThumbPath(clean)
 		if info, err := os.Stat(thumb); err == nil && info.Size() > 0 {

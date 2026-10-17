@@ -88,6 +88,13 @@ Item {
     // True while walld was fully unloaded at our request (parallax / disabled)
     property bool walldUnloaded: false
 
+    // --- Wallpaper Engine ---
+
+    property var weItems: []
+    property bool weAvailable: false
+    property bool weLoaded: false
+    property string weWorkshopDir: ""
+
     // Walld owns the desktop while this hold, WallpaperContent unmaps its
     // surface and walld's renderer presents beneath.
     readonly property bool walldRendering: walldConnected && !walldDegraded && !walldUnloaded && delegated(currentPath) && previewPath.length === 0 && (walldRenderReady || walldApplyPending)
@@ -197,13 +204,85 @@ Item {
 
     // Case-insensitive, protocol-agnostic.
     function isCurrentWallpaper(path) {
-        var a = key(root.currentPath);
-        var b = key(path);
-        return a.length > 0 && a === b;
+        var a = cleanPath(root.currentPath);
+        var b = cleanPath(path);
+        if (!a || !b)
+            return false;
+        if (a.toLowerCase() === b.toLowerCase())
+            return true;
+        if (isWallpaperEngine(a) && isWallpaperEngine(b)) {
+            var idA = extractWeId(a);
+            var idB = extractWeId(b);
+            return idA.length > 0 && idA === idB;
+        }
+        return false;
+    }
+
+    function isWallpaperEngine(path) {
+        var s = cleanPath(path);
+        if (!s || s.length === 0)
+            return false;
+        if (s.indexOf("we:") === 0 || s.indexOf("431960") !== -1 || s.endsWith("project.json"))
+            return true;
+        for (var i = 0; i < root.weItems.length; i++) {
+            var item = root.weItems[i];
+            if (item && (item.path === s || item.id === s))
+                return true;
+        }
+        return false;
+    }
+
+    function extractWeId(path) {
+        var s = cleanPath(path);
+        if (!s || s.length === 0)
+            return "";
+        if (s.indexOf("we:") === 0)
+            return s.substring(3);
+        if (s.endsWith("/project.json"))
+            s = s.substring(0, s.length - 13);
+        var lastSlash = s.lastIndexOf("/");
+        var cand = lastSlash >= 0 ? s.substring(lastSlash + 1) : s;
+        return /^\d+$/.test(cand) ? cand : "";
+    }
+
+    function weItemFor(path) {
+        var s = cleanPath(path);
+        var id = extractWeId(s);
+        for (var i = 0; i < root.weItems.length; i++) {
+            var item = root.weItems[i];
+            if (item && (item.path === s || item.id === id || ("we:" + item.id) === s))
+                return item;
+        }
+        return null;
+    }
+
+    function wePreviewPathFor(path) {
+        var clean = cleanPath(path);
+        var item = weItemFor(clean);
+        if (item) {
+            if (item.thumb && item.thumb.length > 0)
+                return item.thumb;
+            if (item.preview && item.preview.length > 0)
+                return item.preview;
+        }
+        var id = extractWeId(clean);
+        if (id && id.length > 0) {
+            var cachedThumb = cacheBase + "/../skwd-wall-v2/we-thumbs/" + id + ".webp";
+            return cachedThumb;
+        }
+        return clean;
+    }
+
+    function refreshWallpaperEngine() {
+        if (!MatusDaemonService.isConnected)
+            return;
+        MatusDaemonService.send("skwd_we_list", {});
     }
 
     function isAnimated(path) {
         var s = asString(path);
+        if (isWallpaperEngine(s))
+            return true;
         var dot = s.lastIndexOf(".");
         if (dot < 0)
             return false;
@@ -241,6 +320,11 @@ Item {
             "no_transition": useTransition !== true,
             "notify": false
         };
+        if (isWallpaperEngine(clean)) {
+            var weId = extractWeId(clean);
+            if (weId.length > 0)
+                params.we_id = weId;
+        }
         // transition:true FORCES the transition regardless of walld's own config
         if (useTransition === true) {
             params.transition = true;
@@ -281,6 +365,8 @@ Item {
     // Path of the still image representing a wallpaper
     function previewPathFor(path) {
         var clean = cleanPath(path);
+        if (isWallpaperEngine(clean))
+            return wePreviewPathFor(clean);
         if (!isAnimated(clean))
             return clean;
         return thumbDir + "/" + thumbKey(clean) + "_preview.jpg";
@@ -309,13 +395,16 @@ Item {
     }
 
     function thumbUrl(path) {
+        var clean = cleanPath(path);
+        if (isWallpaperEngine(clean))
+            return previewUrlFor(clean);
         return "file://" + thumbPath(path);
     }
 
     // Fire-and-forget thumbnail generation via daemon
     function ensureThumb(sourcePath) {
         var clean = cleanPath(sourcePath);
-        if (!clean)
+        if (!clean || isWallpaperEngine(clean))
             return;
         if (MatusDaemonService.isConnected)
             MatusDaemonService.send("ensure_thumb", {
@@ -372,8 +461,10 @@ Item {
 
     Component.onCompleted: {
         refreshStillImageUrl(false);
-        if (MatusDaemonService.isConnected)
+        if (MatusDaemonService.isConnected) {
             MatusDaemonService.send("skwd_status", {});
+            refreshWallpaperEngine();
+        }
         syncWalldUnload();
     }
 
@@ -408,6 +499,7 @@ Item {
         function onIsConnectedChanged() {
             if (MatusDaemonService.isConnected) {
                 MatusDaemonService.send("skwd_status", {});
+                root.refreshWallpaperEngine();
                 return;
             }
             root.walldConnected = false;
@@ -422,6 +514,12 @@ Item {
                 root.thumbReady(data.path);
                 if (cleanPath(data.path) === cleanPath(resolvedPath()))
                     root.refreshStillImageUrl(true);
+            } else if (type === "skwd_we_list_reply" && data) {
+                root.weItems = data.items || [];
+                root.weWorkshopDir = data.dir || "";
+                root.weAvailable = Boolean(data.ok && root.weItems && root.weItems.length > 0);
+                root.weLoaded = true;
+                MatusLogger.log("Wp", "Loaded " + root.weItems.length + " Wallpaper Engine items from " + root.weWorkshopDir);
             } else if (type === "skwd_status" && data) {
                 root.walldAvailable = Boolean(data.available);
                 root.walldConnected = Boolean(data.connected);

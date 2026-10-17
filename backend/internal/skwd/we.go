@@ -1,0 +1,173 @@
+package skwd
+
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+)
+
+// WEItem describes an installed Steam Workshop Wallpaper Engine item.
+type WEItem struct {
+	ID          string `json:"id"`
+	Title       string `json:"title"`
+	Type        string `json:"type"`       // "scene" or "video"
+	Path        string `json:"path"`       // absolute directory path
+	File        string `json:"file"`       // relative filename from project.json
+	Preview     string `json:"preview"`    // absolute path to preview image/gif/webp
+	Thumb       string `json:"thumb"`      // path to skwd thumb if present
+	VideoFile   string `json:"video_file"` // absolute path to video file if type is video
+	Description string `json:"description"`
+}
+
+// rawProjectJSON captures the fields we extract from Wallpaper Engine project.json.
+type rawProjectJSON struct {
+	Title       string `json:"title"`
+	Type        string `json:"type"`
+	File        string `json:"file"`
+	Preview     string `json:"preview"`
+	Description string `json:"description"`
+}
+
+// DefaultWorkshopDir resolves the Wallpaper Engine Steam Workshop directory.
+// Default per prompt: /home/marv/.steam/steam/steamapps/workshop/content/431960
+func DefaultWorkshopDir() string {
+	if custom := os.Getenv("STEAM_WORKSHOP_DIR"); custom != "" {
+		if info, err := os.Stat(custom); err == nil && info.IsDir() {
+			return custom
+		}
+	}
+
+	home, err := os.UserHomeDir()
+	if err != nil {
+		home = os.Getenv("HOME")
+	}
+
+	candidates := []string{
+		filepath.Join(home, ".steam", "steam", "steamapps", "workshop", "content", "431960"),
+		filepath.Join(home, ".local", "share", "Steam", "steamapps", "workshop", "content", "431960"),
+		filepath.Join(home, ".steam", "debian-installation", "steamapps", "workshop", "content", "431960"),
+		filepath.Join(home, ".var", "app", "com.valvesoftware.Steam", ".local", "share", "Steam", "steamapps", "workshop", "content", "431960"),
+	}
+
+	for _, dir := range candidates {
+		if info, err := os.Stat(dir); err == nil && info.IsDir() {
+			return dir
+		}
+	}
+
+	return filepath.Join(home, ".steam", "steam", "steamapps", "workshop", "content", "431960")
+}
+
+// ScanWEItems scans the workshop content directory for installed Wallpaper Engine items.
+func ScanWEItems(workshopDir string) []WEItem {
+	if workshopDir == "" {
+		workshopDir = DefaultWorkshopDir()
+	}
+
+	entries, err := os.ReadDir(workshopDir)
+	if err != nil {
+		return nil
+	}
+
+	home, _ := os.UserHomeDir()
+	skwdThumbDir := filepath.Join(home, ".cache", "skwd-wall-v2", "we-thumbs")
+
+	items := make([]WEItem, 0, len(entries))
+
+	for _, entry := range entries {
+		if !entry.IsDir() {
+			continue
+		}
+
+		itemDir := filepath.Join(workshopDir, entry.Name())
+		projectPath := filepath.Join(itemDir, "project.json")
+
+		data, err := os.ReadFile(projectPath)
+		if err != nil {
+			continue
+		}
+
+		var proj rawProjectJSON
+		if err := json.Unmarshal(data, &proj); err != nil {
+			continue
+		}
+
+		id := entry.Name()
+		title := strings.TrimSpace(proj.Title)
+		if title == "" {
+			title = id
+		}
+
+		projType := strings.ToLower(strings.TrimSpace(proj.Type))
+		if projType != "video" {
+			projType = "scene"
+		}
+
+		// Locate preview image
+		previewPath := ""
+		if proj.Preview != "" {
+			candidate := filepath.Join(itemDir, proj.Preview)
+			if fileNonEmpty(candidate) {
+				previewPath = candidate
+			}
+		}
+
+		// Fallback preview detection if project.json preview missing
+		if previewPath == "" {
+			for _, ext := range []string{"preview.gif", "preview.jpg", "preview.png", "preview.webp"} {
+				candidate := filepath.Join(itemDir, ext)
+				if fileNonEmpty(candidate) {
+					previewPath = candidate
+					break
+				}
+			}
+		}
+
+		// Check skwd-wall-v2 cached thumb
+		thumbPath := ""
+		if skwdThumbDir != "" {
+			candidate := filepath.Join(skwdThumbDir, id+".webp")
+			if fileNonEmpty(candidate) {
+				thumbPath = candidate
+			}
+		}
+
+		// If preview was still not found, fall back to skwd thumb
+		if previewPath == "" && thumbPath != "" {
+			previewPath = thumbPath
+		}
+
+		videoFile := ""
+		if projType == "video" && proj.File != "" {
+			candVideo := filepath.Join(itemDir, proj.File)
+			if fileNonEmpty(candVideo) {
+				videoFile = candVideo
+			}
+		}
+
+		items = append(items, WEItem{
+			ID:          id,
+			Title:       title,
+			Type:        projType,
+			Path:        itemDir,
+			File:        proj.File,
+			Preview:     previewPath,
+			Thumb:       thumbPath,
+			VideoFile:   videoFile,
+			Description: proj.Description,
+		})
+	}
+
+	sort.Slice(items, func(i, j int) bool {
+		return strings.ToLower(items[i].Title) < strings.ToLower(items[j].Title)
+	})
+
+	return items
+}
+
+func fileNonEmpty(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && info.Size() > 0
+}

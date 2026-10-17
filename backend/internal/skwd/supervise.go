@@ -142,6 +142,18 @@ func EnsureSkwdConfig() {
 		modified = true
 	}
 
+	// 6. paths.steamWorkshop
+	paths, ok := root["paths"].(map[string]any)
+	if !ok || paths == nil {
+		paths = make(map[string]any)
+		root["paths"] = paths
+	}
+	wsDir := DefaultWorkshopDir()
+	if paths["steamWorkshop"] != wsDir {
+		paths["steamWorkshop"] = wsDir
+		modified = true
+	}
+
 	if modified {
 		out, err := json.MarshalIndent(root, "", "  ")
 		if err != nil {

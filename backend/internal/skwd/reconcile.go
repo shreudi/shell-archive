@@ -81,15 +81,20 @@ func (s *Service) Reconcile() {
 		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 		defer cancel()
 
-		logger.Infof("SKWD", "Reconciling %s wallpaper: %s", wallpaperType(wpPath), wpPath)
-		_, err := s.client.Call(ctx, "wall.apply", map[string]any{
-			"type":          wallpaperType(wpPath),
+		wType := wallpaperType(wpPath)
+		logger.Infof("SKWD", "Reconciling %s wallpaper: %s", wType, wpPath)
+		walldParams := map[string]any{
+			"type":          wType,
 			"path":          wpPath,
 			"output":        "*",
 			"mute":          true,
 			"no_transition": true,
 			"notify":        false,
-		})
+		}
+		if wType == wallKindWE {
+			walldParams["we_id"] = ExtractWeID(wpPath)
+		}
+		_, err := s.client.Call(ctx, "wall.apply", walldParams)
 		if err != nil {
 			logger.Warnf("SKWD", "Reconcile apply failed: %v", err)
 		}

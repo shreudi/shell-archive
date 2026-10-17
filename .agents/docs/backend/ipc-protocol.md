@@ -750,6 +750,38 @@ Queries availability, supervision status, and active output assignments.
 
   `outputs` is always an array — `[]` when walld is absent or the query fails. The connect/disconnect broadcast of the same event name omits `outputs` entirely.
 
+#### `skwd_we_list` (alias: `skwd.we_list`)
+Scans the local Steam Workshop directory (`steamapps/workshop/content/431960`) and returns installed Wallpaper Engine items.
+- **Request:**
+  ```json
+  {
+    "action": "skwd_we_list"
+  }
+  ```
+- **Response Reply (`"skwd_we_list_reply"`):**
+  ```json
+  {
+    "type": "skwd_we_list_reply",
+    "data": {
+      "ok": true,
+      "dir": "/home/user/.steam/steam/steamapps/workshop/content/431960",
+      "items": [
+        {
+          "id": "1250971693",
+          "title": "Chill & Study",
+          "type": "scene",
+          "path": "/home/user/.steam/.../1250971693",
+          "file": "scene.json",
+          "preview": "/home/user/.steam/.../preview.gif",
+          "thumb": "/home/user/.cache/skwd-wall-v2/we-thumbs/1250971693.webp",
+          "video_file": "",
+          "description": "..."
+        }
+      ]
+    }
+  }
+  ```
+
 #### Events Broadcast
 Events pushed by `skwd-walld` are broadcast to Quickshell clients as `skwd_event`, plus typed messages:
 - `"skwd_event"`: `{ "event": string, "data": any }`

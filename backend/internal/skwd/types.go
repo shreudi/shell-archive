@@ -68,6 +68,7 @@ type inboundLine struct {
 // applyParams are the parameters of the skwd_apply IPC action.
 type applyParams struct {
 	Path             string `json:"path"`
+	WeID             string `json:"we_id,omitempty"`
 	Output           string `json:"output,omitempty"`
 	Mute             *bool  `json:"mute,omitempty"`
 	NoTransition     *bool  `json:"no_transition,omitempty"`

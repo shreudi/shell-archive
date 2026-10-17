@@ -163,6 +163,19 @@ func (s *Service) registerHandlers() {
 
 	s.srv.RegisterHandler("skwd_status", s.handleStatus)
 	s.srv.RegisterHandler("skwd.status", s.handleStatus)
+
+	s.srv.RegisterHandler("skwd_we_list", s.handleWEList)
+	s.srv.RegisterHandler("skwd.we_list", s.handleWEList)
+}
+
+func (s *Service) handleWEList(client net.Conn, raw []byte) error {
+	workshopDir := DefaultWorkshopDir()
+	items := ScanWEItems(workshopDir)
+	return s.srv.Reply(client, "skwd_we_list_reply", map[string]any{
+		"ok":    true,
+		"items": items,
+		"dir":   workshopDir,
+	})
 }
 
 func (s *Service) handleApply(client net.Conn, raw []byte) error {
@@ -212,13 +225,21 @@ func (s *Service) handleApply(client net.Conn, raw []byte) error {
 	}
 
 	// Prepare wall.apply request for walld
+	wType := wallpaperType(req.Path)
 	walldParams := map[string]any{
-		"type":          wallpaperType(req.Path),
+		"type":          wType,
 		"path":          req.Path,
 		"output":        output,
 		"mute":          mute,
 		"no_transition": noTransition,
 		"notify":        false,
+	}
+	if wType == wallKindWE {
+		weID := req.WeID
+		if weID == "" {
+			weID = ExtractWeID(req.Path)
+		}
+		walldParams["we_id"] = weID
 	}
 	if req.Transition != nil {
 		walldParams["transition"] = *req.Transition

@@ -22,6 +22,46 @@ HubPageBase {
     property string searchQuery: ""
     property string typedQuery: ""
 
+    property int weActiveCategory: 0
+    property int weActiveSort: 0
+    property string weSearchQuery: ""
+    property string weTypedQuery: ""
+
+    readonly property var filteredWeItems: {
+        var list = MatusWallpaperService.weItems;
+        if (!list || list.length === 0)
+            return [];
+        var q = root.weSearchQuery.toLowerCase().trim();
+        var cat = root.weActiveCategory;
+        var filtered = [];
+        for (var i = 0; i < list.length; i++) {
+            var item = list[i];
+            if (!item)
+                continue;
+            if (cat === 1 && item.type !== "scene")
+                continue;
+            if (cat === 2 && item.type !== "video")
+                continue;
+            if (q !== "") {
+                var titleMatch = item.title && item.title.toLowerCase().indexOf(q) !== -1;
+                var idMatch = item.id && item.id.indexOf(q) !== -1;
+                if (!titleMatch && !idMatch)
+                    continue;
+            }
+            filtered.push(item);
+        }
+        if (root.weActiveSort === 1) {
+            filtered.sort(function (a, b) {
+                return (b.title || "").localeCompare(a.title || "");
+            });
+        } else {
+            filtered.sort(function (a, b) {
+                return (a.title || "").localeCompare(b.title || "");
+            });
+        }
+        return filtered;
+    }
+
     // Extension sets per category filter — indices match the category split button model.
     // Parallax renders stills only in QML — animated sources (GIF + video)
     // delegate to skwd and drop out of the categories.
@@ -101,6 +141,8 @@ HubPageBase {
                 currentIndex: root.activeProvider
                 onSelected: function (index) {
                     root.activeProvider = index;
+                    if (index === 2 && MatusWallpaperService.weItems.length === 0)
+                        MatusWallpaperService.refreshWallpaperEngine();
                 }
             }
 
@@ -673,9 +715,483 @@ HubPageBase {
                     description: "Wallhaven integration is currently under development."
                 }
 
-                // Provider 2: Wallpaper Engine (WIP)
-                WipProvider {
-                    description: "Wallpaper Engine integration is currently under development."
+                // Provider 2: Wallpaper Engine
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    spacing: Theming.spacingMd
+
+                    // Parallax blocker banner — Wallpaper Engine requires delegation (parallax off)
+                    Item {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        visible: MatusConfig.wallpaper.parallaxEnabled
+
+                        ColumnLayout {
+                            anchors.centerIn: parent
+                            spacing: Theming.spacingMd
+                            width: Math.min(parent.width - 2 * Theming.spacingXl, Math.round(480 * Theming.paddingMultiplier))
+
+                            Rectangle {
+                                Layout.alignment: Qt.AlignHCenter
+                                width: Math.round(56 * Theming.paddingMultiplier)
+                                height: width
+                                radius: width / 2
+                                color: Theming.withAlpha(Theming.primary, 0.12)
+
+                                MatusIcon {
+                                    anchors.centerIn: parent
+                                    text: "layers_clear"
+                                    color: Theming.primary
+                                    font.pixelSize: Theming.iconSizeXXl
+                                }
+                            }
+
+                            MatusText {
+                                Layout.alignment: Qt.AlignHCenter
+                                text: "Wallpaper Engine Disabled"
+                                size: Theming.fontSizeLarge
+                                weight: MatusText.Weight.DemiBold
+                                horizontalAlignment: Text.AlignHCenter
+                            }
+
+                            MatusText {
+                                Layout.alignment: Qt.AlignHCenter
+                                Layout.fillWidth: true
+                                text: "Wallpaper Engine rendering requires external delegation via skwd, which is disabled while Parallax is turned on."
+                                color: Theming.surfaceVariantOn
+                                size: Theming.fontSizeSmall
+                                horizontalAlignment: Text.AlignHCenter
+                                wrapMode: Text.WordWrap
+                            }
+
+                            MatusButton {
+                                Layout.alignment: Qt.AlignHCenter
+                                iconName: "check"
+                                text: "Disable Parallax"
+                                customColor: Theming.primary
+                                customTextColor: Theming.primaryOn
+                                onClicked: {
+                                    MatusConfig.wallpaper.parallaxEnabled = false;
+                                    MatusLogger.log("Wp", "Disabled parallax to enable Wallpaper Engine");
+                                }
+                            }
+                        }
+                    }
+
+                    // Main Wallpaper Engine content — active only when parallax is off
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        spacing: Theming.spacingMd
+                        visible: !MatusConfig.wallpaper.parallaxEnabled
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: Theming.spacingSm
+
+                            StyledTextInput {
+                                id: weSearchInput
+
+                                Layout.fillWidth: true
+                                radius: weSearchInput.height / 2
+                                placeholderText: "Search Wallpaper Engine..."
+                                showUnfocusedBorder: true
+                                text: root.weTypedQuery
+                                rightPadding: root.weTypedQuery !== "" ? Math.round(36 * Theming.paddingMultiplier) : weSearchInput.horizontalPadding
+                                onTextEdited: function (newText) {
+                                    root.weTypedQuery = newText;
+                                    weSearchDebounce.schedule();
+                                }
+
+                                Keys.onEscapePressed: function (event) {
+                                    weSearchDebounce.stop();
+                                    root.weTypedQuery = "";
+                                    root.weSearchQuery = "";
+                                    weSearchInput.text = "";
+                                    root.forceActiveFocus();
+                                    event.accepted = true;
+                                }
+
+                                MatusIconButton {
+                                    visible: root.weTypedQuery !== ""
+                                    iconName: "close"
+                                    anchors.right: parent.right
+                                    anchors.rightMargin: Theming.spacingSm
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    buttonSize: Theming.iconSizeXXl
+                                    iconSize: Theming.iconSize
+                                    onClicked: {
+                                        weSearchDebounce.stop();
+                                        root.weTypedQuery = "";
+                                        root.weSearchQuery = "";
+                                        weSearchInput.text = "";
+                                    }
+                                }
+                            }
+
+                            MatusSplitButton {
+                                id: weCategorySplitBtn
+
+                                mode: MatusSplitButton.Mode.IconOnly
+                                type: MatusSplitButton.Type.Tonal
+                                menuWidth: Math.round(180 * Theming.paddingMultiplier)
+                                menuOnTop: false
+                                model: [
+                                    {
+                                        text: "All",
+                                        icon: "grid_view"
+                                    },
+                                    {
+                                        text: "Scenes",
+                                        icon: "animation"
+                                    },
+                                    {
+                                        text: "Videos",
+                                        icon: "movie"
+                                    }
+                                ]
+                                currentIndex: root.weActiveCategory
+                                onSelected: function (index) {
+                                    root.weActiveCategory = index;
+                                }
+                            }
+
+                            MatusSplitButton {
+                                id: weSortSplitBtn
+
+                                mode: MatusSplitButton.Mode.TextOnly
+                                menuWidth: Math.round(140 * Theming.paddingMultiplier)
+                                menuOnTop: false
+                                type: MatusSplitButton.Type.Tonal
+                                model: [
+                                    {
+                                        text: "A-Z",
+                                        icon: "sort_by_alpha"
+                                    },
+                                    {
+                                        text: "Z-A",
+                                        icon: "sort"
+                                    }
+                                ]
+                                currentIndex: root.weActiveSort
+                                onSelected: function (index) {
+                                    root.weActiveSort = index;
+                                }
+                            }
+
+                            MatusButton {
+                                iconName: "refresh"
+                                text: "Refresh"
+                                customColor: Theming.secondaryContainer
+                                customTextColor: Theming.secondaryContainerOn
+                                onClicked: {
+                                    MatusLogger.log("Wp", "Refreshing Wallpaper Engine items");
+                                    MatusWallpaperService.refreshWallpaperEngine();
+                                }
+                            }
+                        }
+
+                        Item {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+
+                            GridView {
+                                id: weGrid
+
+                                anchors.fill: parent
+                                clip: true
+                                flickableDirection: Flickable.VerticalFlick
+                                reuseItems: true
+                                layer.enabled: true
+                                layer.effect: MatusFadeEffect {
+                                    view: weGrid
+                                }
+                                leftMargin: Theming.spacingMd
+                                topMargin: Theming.spacingMd
+                                bottomMargin: Theming.spacingMd
+                                cellWidth: Math.floor((width - leftMargin - rightMargin) / 3)
+                                cellHeight: Math.floor(cellWidth * 0.6)
+
+                                model: root.filteredWeItems
+
+                                delegate: Item {
+                                    id: weDelegate
+
+                                    required property var modelData
+                                    required property int index
+
+                                    readonly property string itemPath: modelData.path || ""
+                                    readonly property string itemTitle: modelData.title || modelData.id || ""
+                                    readonly property string itemType: modelData.type || "scene"
+                                    readonly property string itemPreview: modelData.thumb ? ("file://" + modelData.thumb) : (modelData.preview ? ("file://" + modelData.preview) : "")
+                                    readonly property bool isCurrent: MatusWallpaperService.isCurrentWallpaper(itemPath)
+
+                                    width: GridView.view.cellWidth - Theming.spacingMd
+                                    height: GridView.view.cellHeight - Theming.spacingMd
+
+                                    Rectangle {
+                                        id: weThumb
+
+                                        anchors.fill: parent
+                                        radius: Theming.radiusMd
+                                        color: Theming.surfaceContainerHigh
+                                        scale: weThumbHover.hovered ? 1.02 : 1.0
+                                        z: weThumbHover.hovered ? 1 : 0
+
+                                        Behavior on scale {
+                                            MatusAnim {
+                                                type: MatusAnim.FastEffects
+                                            }
+                                        }
+
+                                        ClippingRectangle {
+                                            id: weThumbClip
+
+                                            anchors.fill: parent
+                                            radius: weThumb.radius
+                                            color: "transparent"
+
+                                            Image {
+                                                id: weThumbImg
+
+                                                anchors.fill: parent
+                                                fillMode: Image.PreserveAspectCrop
+                                                asynchronous: true
+                                                visible: status === Image.Ready
+                                                source: weDelegate.itemPreview
+                                                sourceSize.width: MatusWallpaperService.thumbDecodeSize
+                                                sourceSize.height: MatusWallpaperService.thumbDecodeSize
+                                            }
+
+                                            MaterialLoadingIndicator {
+                                                anchors.centerIn: parent
+                                                implicitSize: Math.min(weThumb.width, weThumb.height) - Theming.spacingMd
+                                                loading: weThumbImg.status === Image.Loading
+                                                visible: loading
+                                            }
+
+                                            MatusIcon {
+                                                anchors.centerIn: parent
+                                                text: "broken_image"
+                                                color: Theming.surfaceVariantOn
+                                                font.pixelSize: Theming.iconSizeLg
+                                                visible: weThumbImg.status === Image.Error
+                                            }
+
+                                            // Type chip (bottom-right: scene vs video)
+                                            Rectangle {
+                                                anchors.bottom: parent.bottom
+                                                anchors.right: parent.right
+                                                anchors.margins: Theming.spacingSm
+                                                width: Math.round(Theming.iconCircleSize * 0.75)
+                                                height: width
+                                                radius: width / 2
+                                                color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
+
+                                                MatusIcon {
+                                                    anchors.centerIn: parent
+                                                    text: weDelegate.itemType === "video" ? "movie" : "animation"
+                                                    color: Theming.surfaceOn
+                                                    font.pixelSize: Theming.iconSizeSm
+                                                }
+                                            }
+
+                                            // Hover highlight overlay
+                                            Rectangle {
+                                                anchors.fill: parent
+                                                color: "white"
+                                                opacity: weThumbHover.hovered ? 0.10 : 0.0
+
+                                                Behavior on opacity {
+                                                    MatusAnim {
+                                                        type: MatusAnim.FastEffects
+                                                    }
+                                                }
+                                            }
+                                        }
+
+                                        // Current wallpaper badge (top-right)
+                                        Rectangle {
+                                            anchors.top: parent.top
+                                            anchors.right: parent.right
+                                            anchors.margins: Theming.spacingSm
+                                            width: Math.round(Theming.iconCircleSize * 0.75)
+                                            height: width
+                                            radius: width / 2
+                                            color: Theming.primaryContainer
+                                            visible: weDelegate.isCurrent
+
+                                            MatusIcon {
+                                                anchors.centerIn: parent
+                                                text: "check"
+                                                color: Theming.primaryContainerOn
+                                                font.pixelSize: Theming.iconSizeSm
+                                            }
+                                        }
+
+                                        // Click MouseArea
+                                        MouseArea {
+                                            id: weThumbMouse
+
+                                            anchors.fill: parent
+                                            onClicked: {
+                                                MatusWallpaperService.applyWallpaper(weDelegate.itemPath, true);
+                                            }
+                                        }
+
+                                        // Hover Handler
+                                        HoverHandler {
+                                            id: weThumbHover
+
+                                            cursorShape: Qt.PointingHandCursor
+                                            onHoveredChanged: {
+                                                if (weThumbHover.hovered) {
+                                                    weNameAnim.reset();
+                                                    weNameAnim.start();
+                                                    if (weDelegate.isCurrent)
+                                                        MatusMatugenService.ensureSourceColors();
+                                                } else {
+                                                    weNameAnim.reset();
+                                                }
+                                            }
+                                        }
+
+                                        // Hover title pill (top-left)
+                                        Rectangle {
+                                            id: weNamePill
+
+                                            anchors.top: parent.top
+                                            anchors.left: parent.left
+                                            anchors.margins: Theming.spacingSm
+                                            width: Math.min(weNameText.implicitWidth + 2 * Theming.spacing, weDelegate.width - 2 * Theming.spacing)
+                                            implicitHeight: weNameText.implicitHeight + 2 * Theming.spacingSm
+                                            radius: height / 2
+                                            color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
+                                            opacity: 0.0
+                                            visible: opacity > 0.01
+
+                                            MatusText {
+                                                id: weNameText
+
+                                                anchors.fill: parent
+                                                anchors.leftMargin: Theming.spacing
+                                                anchors.rightMargin: Theming.spacing
+                                                text: weDelegate.itemTitle
+                                                elide: Text.ElideMiddle
+                                                size: Theming.fontSizeSmaller
+                                            }
+
+                                            FadeAnim {
+                                                id: weNameAnim
+
+                                                target: weNamePill
+                                                delayBase: 120
+                                            }
+                                        }
+
+                                        // Hover swatch dock (bottom-center)
+                                        Rectangle {
+                                            id: weSwatchDock
+
+                                            readonly property bool show: weThumbHover.hovered && weDelegate.isCurrent && MatusMatugenService.sourceColors.length > 0
+
+                                            anchors.bottom: parent.bottom
+                                            anchors.horizontalCenter: parent.horizontalCenter
+                                            anchors.margins: Theming.spacingSm
+                                            implicitWidth: weSwatchRow.implicitWidth + 2 * Theming.spacing
+                                            implicitHeight: weSwatchRow.implicitHeight + 2 * Theming.spacing
+                                            radius: height / 2
+                                            color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
+                                            opacity: 0.0
+                                            visible: opacity > 0.01
+
+                                            onShowChanged: {
+                                                if (weSwatchDock.show) {
+                                                    weSwatchAnim.reset();
+                                                    weSwatchAnim.start();
+                                                } else {
+                                                    weSwatchAnim.reset();
+                                                }
+                                            }
+
+                                            Row {
+                                                id: weSwatchRow
+
+                                                anchors.centerIn: parent
+                                                spacing: Theming.spacing
+
+                                                Repeater {
+                                                    model: MatusMatugenService.sourceColors.length
+
+                                                    delegate: Item {
+                                                        id: weSwatchSlot
+
+                                                        required property int index
+
+                                                        readonly property bool active: MatusMatugenService.sourceIndex === weSwatchSlot.index
+                                                        readonly property var colors: MatusMatugenService.sourceSwatchFor(weSwatchSlot.index)
+
+                                                        width: Math.round(30 * Theming.paddingMultiplier)
+                                                        height: width
+
+                                                        MatusColorSwatch {
+                                                            anchors.fill: parent
+                                                            colors: weSwatchSlot.colors
+                                                            opacity: weSwatchSlot.active || weSwatchMa.containsMouse ? 1.0 : Theming.opacityHint
+                                                            scale: weSwatchMa.containsMouse ? 1.15 : 1.0
+
+                                                            Behavior on scale {
+                                                                MatusAnim {
+                                                                    type: MatusAnim.FastEffects
+                                                                }
+                                                            }
+                                                        }
+
+                                                        MouseArea {
+                                                            id: weSwatchMa
+
+                                                            anchors.fill: parent
+                                                            hoverEnabled: true
+                                                            cursorShape: Qt.PointingHandCursor
+                                                            onClicked: MatusMatugenService.setSourceIndex(weSwatchSlot.index)
+                                                        }
+                                                    }
+                                                }
+                                            }
+
+                                            FadeAnim {
+                                                id: weSwatchAnim
+
+                                                target: weSwatchDock
+                                                delayBase: 120
+                                            }
+                                        }
+                                    }
+                                }
+
+                                ScrollBar.vertical: MatusScrollBar {
+                                    flickable: weGrid
+                                }
+                            }
+
+                            // Empty-state text
+                            MatusText {
+                                anchors.centerIn: parent
+                                visible: weGrid.count === 0 && !MatusConfig.wallpaper.parallaxEnabled
+                                text: {
+                                    if (root.weSearchQuery.trim() !== "")
+                                        return "No Wallpaper Engine items match \"" + root.weSearchQuery + "\"";
+                                    if (MatusWallpaperService.weItems.length === 0)
+                                        return "No Wallpaper Engine items found in\n" + (MatusWallpaperService.weWorkshopDir || "/home/marv/.steam/steam/steamapps/workshop/content/431960");
+                                    return "No Wallpaper Engine items in this category";
+                                }
+                                color: Theming.surfaceVariantOn
+                                horizontalAlignment: Text.AlignHCenter
+                                size: Theming.fontSizeSmall
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -687,6 +1203,15 @@ HubPageBase {
         interval: 150
         onTriggered: {
             root.searchQuery = root.typedQuery;
+        }
+    }
+
+    MatusDebounce {
+        id: weSearchDebounce
+
+        interval: 150
+        onTriggered: {
+            root.weSearchQuery = root.weTypedQuery;
         }
     }
 

@@ -112,6 +112,9 @@ func isDaemonRunning() (int, bool) {
 
 func resolveWallpaperPath(path string) string {
 	trimmed := strings.TrimSpace(path)
+	if strings.HasPrefix(trimmed, "we:") {
+		return trimmed
+	}
 	if strings.HasPrefix(trimmed, "~/") || trimmed == "~" {
 		home, err := os.UserHomeDir()
 		if err == nil {

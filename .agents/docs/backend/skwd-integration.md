@@ -103,14 +103,33 @@ Wire-kind notes from upstream source (wall-proto / paper-control): accepted kind
 | `WallpaperSettings.qml` | Style subpage settings: contextual transition selector showing either QML transitions (`transition`) or skwd transition shaders (`skwdTransition` — Fade, Iris, Crossfade, Zoom blur pull, Pixelate, Glitch, Morph, Wipe, Ink, Smoke, Sand galaxy) based on delegation; parallax toggles and zoom depth |
 | `WallpaperPicker.qml` & `WallpaperView.qml` | Hub wallpaper picker and Drawer launcher carousel: dynamically exclude/block animated wallpapers when parallax is active; Hub picker applies with `useTransition: true` while carousel scrolling uses instant swaps |
 
-## 7. Wallpaper Engine (the future)
+## 7. Wallpaper Engine Integration
 
-Not implemented in matushell. What already exists upstream, so the landing is prepared:
+Wallpaper Engine workshop items (both native scenes and videos) are integrated and rendered out-of-process via `skwd-walld` and `skwd-wall-vk`.
 
-- `wall.apply` accepts `type: "we"` and paper-scene parses WE scene packages (`paper-vk` renders "video **and scene**" — one renderer for both).
-- `skwd-wall-scan` / `paper` tooling can produce scene thumbnails offscreen.
+### 7.1 Workshop Content & Discovery
+- **Location**: Installed workshop content defaults to `~/.steam/steam/steamapps/workshop/content/431960` (AppID 431960, with fallback check for `~/.local/share/Steam/steamapps/workshop/content/431960` or `STEAM_WORKSHOP_DIR`).
+- **Scanning**: The Go daemon scans the workshop content directory (`ScanWEItems` in `backend/internal/skwd/we.go`), reading `project.json` in each workshop ID directory (`title`, `type` ["scene" | "video"], `preview`, `file`, `video_file`).
+- **IPC Action**: `skwd_we_list` / `skwd.we_list` returns the catalog to Quickshell clients (`skwd_we_list_reply`), which populates `MatusWallpaperService.weItems`.
 
-What our side will need when it happens: scene detection in the wallpaper scanner (directories with `project.json`/`scene.json`), picker/settings presentation (a scene is a directory, not a file — `cleanPath`/extension checks need a directory-aware variant), matugen thumbnail delegation (likely walld's offscreen capture instead of ffmpeg frame-grab), and **zero** gating changes (the ownership matrix is type-agnostic). WE is out-of-scope for the initial revamp — keep it that way until there's a dedicated plan.
+### 7.2 Wire Contract (`wall.apply`)
+- When applying a Wallpaper Engine item:
+  - Wire type is `type: "we"`.
+  - Required identifier is `we_id: "<workshop_id>"` (e.g. `"1250971693"`).
+  - Optional `path` carries the item directory.
+  - Upstream `skwd-walld` examines `project.json`: scenes dispatch to `skwd-wall-vk` with `--scene <dir>`, while video items dispatch to `skwd-wall-vk` with the resolved video file path.
+- In `backend/internal/skwd/`:
+  - `IsWallpaperEngine(path)` recognizes `we:<id>`, `project.json` files, and workshop directories.
+  - `ExtractWeID(path)` extracts the numeric ID.
+  - `handleApply` and `Reconcile` automatically populate `type: "we"` and `we_id` on `wall.apply`.
+
+### 7.3 Palette & Thumbnails (`matugen`)
+- `matugen.go` resolves target paths via `resolveWEPreview`: checks `project.json` preview entry (`preview.gif` / `preview.jpg` / `preview.png`), or cached thumbnails from `~/.cache/skwd-wall-v2/we-thumbs/<we_id>.webp`.
+- Frame extraction is bypassed for WE items since static/GIF preview assets already exist.
+
+### 7.4 Gating & Parallax
+- In accordance with the core architecture, Wallpaper Engine wallpapers **only render when parallax is disabled** (`!MatusConfig.wallpaper.parallaxEnabled`).
+- Under parallax, `WallpaperPicker.qml` presents an informative banner with a direct "Disable Parallax" toggle, and `WallpaperContent.qml` gracefully degrades to the preview poster frame.
 
 ## 8. Verification & debugging
 
