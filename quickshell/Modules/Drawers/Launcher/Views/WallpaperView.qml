@@ -77,7 +77,7 @@ Item {
                     } else {
                         var matchTitle = it.title && it.title.toLowerCase().indexOf(rawQ) !== -1;
                         var matchId = it.id && it.id.indexOf(rawQ) !== -1;
-                        var matchTag = "wallpaper engine".indexOf(rawQ) !== -1 || "we".indexOf(rawQ) !== -1;
+                        var matchTag = rawQ === "wallpaper engine" || rawQ === "we";
                         var matchType = it.type && it.type.toLowerCase() === rawQ;
                         if (!matchTitle && !matchId && !matchTag && !matchType)
                             continue;
@@ -87,7 +87,8 @@ Item {
                 items.push({
                     "fileUrl": "file://" + it.path,
                     "fileName": it.title || it.id || "",
-                    "isWE": true
+                    "isWE": true,
+                    "weItem": it
                 });
             }
         }
@@ -545,11 +546,15 @@ Item {
                 Rectangle {
                     id: namePill
 
+                    readonly property real leftOffset: (wpCard.isWE ? weBadge.width + Theming.spacingXs : 0) + Theming.spacingSm
+                    readonly property real rightReserved: (wpCard.isCurrent ? Math.round(Theming.iconCircleSize * 0.75) + Theming.spacingSm : 0) + Theming.spacingSm
+                    readonly property real maxPillWidth: Math.max(0, wpCard.width - leftOffset - rightReserved)
+
                     anchors.top: parent.top
                     anchors.left: wpCard.isWE ? weBadge.right : parent.left
                     anchors.leftMargin: wpCard.isWE ? Theming.spacingXs : Theming.spacingSm
                     anchors.topMargin: Theming.spacingSm
-                    width: Math.min(nameText.implicitWidth + 2 * Theming.spacing, wpCard.width - (wpCard.isWE ? weBadge.width + Theming.spacingXs : 0) - 2 * Theming.spacing)
+                    width: Math.min(nameText.implicitWidth + 2 * Theming.spacing, maxPillWidth)
                     implicitHeight: nameText.implicitHeight + 2 * Theming.spacingSm
                     radius: height / 2
                     color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)

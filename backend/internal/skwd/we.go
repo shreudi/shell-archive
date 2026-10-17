@@ -31,7 +31,7 @@ type rawProjectJSON struct {
 }
 
 // DefaultWorkshopDir resolves the Wallpaper Engine Steam Workshop directory.
-// Default per prompt: /home/marv/.steam/steam/steamapps/workshop/content/431960
+// Checks STEAM_WORKSHOP_DIR environment variable, followed by standard Steam library paths.
 func DefaultWorkshopDir() string {
 	if custom := os.Getenv("STEAM_WORKSHOP_DIR"); custom != "" {
 		if info, err := os.Stat(custom); err == nil && info.IsDir() {
@@ -68,7 +68,7 @@ func ScanWEItems(workshopDir string) []WEItem {
 
 	entries, err := os.ReadDir(workshopDir)
 	if err != nil {
-		return nil
+		return make([]WEItem, 0)
 	}
 
 	home, _ := os.UserHomeDir()
@@ -108,8 +108,7 @@ func ScanWEItems(workshopDir string) []WEItem {
 		// Locate preview image
 		previewPath := ""
 		if proj.Preview != "" {
-			candidate := filepath.Join(itemDir, proj.Preview)
-			if fileNonEmpty(candidate) {
+			if candidate := safeItemJoin(itemDir, proj.Preview); candidate != "" && fileNonEmpty(candidate) {
 				previewPath = candidate
 			}
 		}
@@ -141,8 +140,7 @@ func ScanWEItems(workshopDir string) []WEItem {
 
 		videoFile := ""
 		if projType == "video" && proj.File != "" {
-			candVideo := filepath.Join(itemDir, proj.File)
-			if fileNonEmpty(candVideo) {
+			if candVideo := safeItemJoin(itemDir, proj.File); candVideo != "" && fileNonEmpty(candVideo) {
 				videoFile = candVideo
 			}
 		}
@@ -167,7 +165,20 @@ func ScanWEItems(workshopDir string) []WEItem {
 	return items
 }
 
+// safeItemJoin ensures rel path does not escape base directory.
+func safeItemJoin(base, rel string) string {
+	if rel == "" || filepath.IsAbs(rel) {
+		return ""
+	}
+	cleaned := filepath.Clean(filepath.Join(base, rel))
+	relPath, err := filepath.Rel(base, cleaned)
+	if err != nil || strings.HasPrefix(relPath, "..") || relPath == "." {
+		return ""
+	}
+	return cleaned
+}
+
 func fileNonEmpty(path string) bool {
 	info, err := os.Stat(path)
-	return err == nil && info.Size() > 0
+	return err == nil && !info.IsDir() && info.Size() > 0
 }

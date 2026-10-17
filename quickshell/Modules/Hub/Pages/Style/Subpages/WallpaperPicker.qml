@@ -941,7 +941,7 @@ HubPageBase {
 
                                         Behavior on scale {
                                             MatusAnim {
-                                                type: MatusAnim.FastEffects
+                                                type: MatusAnim.FastSpatial
                                             }
                                         }
 
@@ -958,6 +958,7 @@ HubPageBase {
                                                 anchors.fill: parent
                                                 fillMode: Image.PreserveAspectCrop
                                                 asynchronous: true
+                                                cache: false
                                                 visible: status === Image.Ready
                                                 source: weDelegate.itemPreview
                                                 sourceSize.width: MatusWallpaperService.thumbDecodeSize
@@ -1061,10 +1062,12 @@ HubPageBase {
                                         Rectangle {
                                             id: weNamePill
 
+                                            readonly property real maxNameWidth: Math.max(0, weDelegate.width - (weDelegate.isCurrent ? Math.round(Theming.iconCircleSize * 0.75) + Theming.spacingSm : 0) - 2 * Theming.spacingSm)
+
                                             anchors.top: parent.top
                                             anchors.left: parent.left
                                             anchors.margins: Theming.spacingSm
-                                            width: Math.min(weNameText.implicitWidth + 2 * Theming.spacing, weDelegate.width - 2 * Theming.spacing)
+                                            width: Math.min(weNameText.implicitWidth + 2 * Theming.spacing, maxNameWidth)
                                             implicitHeight: weNameText.implicitHeight + 2 * Theming.spacingSm
                                             radius: height / 2
                                             color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
@@ -1143,7 +1146,7 @@ HubPageBase {
 
                                                             Behavior on scale {
                                                                 MatusAnim {
-                                                                    type: MatusAnim.FastEffects
+                                                                    type: MatusAnim.FastSpatial
                                                                 }
                                                             }
                                                         }
@@ -1183,7 +1186,7 @@ HubPageBase {
                                     if (root.weSearchQuery.trim() !== "")
                                         return "No Wallpaper Engine items match \"" + root.weSearchQuery + "\"";
                                     if (MatusWallpaperService.weItems.length === 0)
-                                        return "No Wallpaper Engine items found in\n" + (MatusWallpaperService.weWorkshopDir || "/home/marv/.steam/steam/steamapps/workshop/content/431960");
+                                        return "No Wallpaper Engine items found in\n" + (MatusWallpaperService.weWorkshopDir || "~/.steam/steam/steamapps/workshop/content/431960");
                                     return "No Wallpaper Engine items in this category";
                                 }
                                 color: Theming.surfaceVariantOn

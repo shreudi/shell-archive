@@ -24,6 +24,11 @@ func TestWallpaperEngineClassification(t *testing.T) {
 		{"/home/marv/.steam/steam/steamapps/workshop/content/431960/1250971693/project.json", true, "we", "1250971693"},
 		{"/home/marv/Pictures/Wallpapers/pink.mp4", false, "video", ""},
 		{"/home/marv/Pictures/Wallpapers/still.jpg", false, "static", ""},
+		{"/home/marv/Pictures/wallpaper_431960.png", false, "static", ""},
+		{"/home/marv/Videos/431960_clip.mp4", false, "video", ""},
+		{"we:notanumber", false, "static", ""},
+		{"we:../traversal", false, "static", ""},
+		{"", false, "static", ""},
 	}
 
 	for _, tt := range tests {
@@ -70,12 +75,22 @@ func TestScanWEItems(t *testing.T) {
 	_ = os.WriteFile(filepath.Join(item2, "preview.jpg"), []byte("jpeg"), 0644)
 	_ = os.WriteFile(filepath.Join(item2, "rain.mp4"), []byte("mp4data"), 0644)
 
+	// Item 3: traversal attempt in preview and file
+	item3 := filepath.Join(tempDir, "1003")
+	_ = os.MkdirAll(item3, 0755)
+	_ = os.WriteFile(filepath.Join(item3, "project.json"), []byte(`{
+		"title": "Malicious Traversal",
+		"type": "video",
+		"file": "../../danger.mp4",
+		"preview": "../../outside.jpg"
+	}`), 0644)
+
 	items := ScanWEItems(tempDir)
-	if len(items) != 2 {
-		t.Fatalf("ScanWEItems returned %d items; want 2", len(items))
+	if len(items) != 3 {
+		t.Fatalf("ScanWEItems returned %d items; want 3", len(items))
 	}
 
-	// Should be sorted by title: "Anime Rain" first, then "Neon Sunset"
+	// Should be sorted by title: "Anime Rain" first, then "Malicious Traversal", then "Neon Sunset"
 	if items[0].ID != "1002" || items[0].Title != "Anime Rain" || items[0].Type != "video" {
 		t.Errorf("Unexpected item 0: %+v", items[0])
 	}
@@ -83,11 +98,23 @@ func TestScanWEItems(t *testing.T) {
 		t.Errorf("Unexpected VideoFile for item 0: %q", items[0].VideoFile)
 	}
 
-	if items[1].ID != "1001" || items[1].Title != "Neon Sunset" || items[1].Type != "scene" {
+	// Item 1: Malicious Traversal (traversal paths neutralized)
+	if items[1].ID != "1003" || items[1].Title != "Malicious Traversal" {
 		t.Errorf("Unexpected item 1: %+v", items[1])
 	}
-	if items[1].Preview != filepath.Join(item1, "preview.gif") {
-		t.Errorf("Unexpected Preview for item 1: %q", items[1].Preview)
+	if items[1].Preview != "" {
+		t.Errorf("expected empty Preview for traversal path, got %q", items[1].Preview)
+	}
+	if items[1].VideoFile != "" {
+		t.Errorf("expected empty VideoFile for traversal path, got %q", items[1].VideoFile)
+	}
+
+	// Item 2: Neon Sunset
+	if items[2].ID != "1001" || items[2].Title != "Neon Sunset" || items[2].Type != "scene" {
+		t.Errorf("Unexpected item 2: %+v", items[2])
+	}
+	if items[2].Preview != filepath.Join(item1, "preview.gif") {
+		t.Errorf("Unexpected Preview for item 2: %q", items[2].Preview)
 	}
 }
 

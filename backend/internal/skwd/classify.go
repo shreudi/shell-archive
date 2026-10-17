@@ -20,21 +20,22 @@ const (
 
 // IsWallpaperEngine reports whether path represents a Wallpaper Engine item.
 func IsWallpaperEngine(path string) bool {
-	if strings.HasPrefix(path, "we:") {
-		return true
-	}
 	clean := cleanPath(path)
-	if strings.HasPrefix(clean, "we:") {
-		return true
+	if clean == "" {
+		return false
 	}
-	if strings.Contains(clean, "431960") {
+	if strings.HasPrefix(clean, "we:") {
+		return ExtractWeID(clean) != ""
+	}
+	if strings.Contains(filepath.ToSlash(clean), "/431960/") && ExtractWeID(clean) != "" {
 		return true
 	}
 	if strings.HasSuffix(clean, "project.json") {
-		return true
+		clean = filepath.Dir(clean)
+		return ExtractWeID(clean) != ""
 	}
 	if info, err := os.Stat(filepath.Join(clean, "project.json")); err == nil && !info.IsDir() {
-		return true
+		return ExtractWeID(clean) != ""
 	}
 	return false
 }
@@ -42,8 +43,15 @@ func IsWallpaperEngine(path string) bool {
 // ExtractWeID parses the numeric workshop ID from a path or key.
 func ExtractWeID(path string) string {
 	clean := cleanPath(path)
+	if clean == "" {
+		return ""
+	}
 	if strings.HasPrefix(clean, "we:") {
-		return strings.TrimPrefix(clean, "we:")
+		id := strings.TrimPrefix(clean, "we:")
+		if isNumeric(id) {
+			return id
+		}
+		return ""
 	}
 	if strings.HasSuffix(clean, "project.json") {
 		clean = filepath.Dir(clean)

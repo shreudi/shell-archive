@@ -91,6 +91,7 @@ Item {
     // --- Wallpaper Engine ---
 
     property var weItems: []
+    property var weItemMap: ({})
     property bool weAvailable: false
     property bool weLoaded: false
     property string weWorkshopDir: ""
@@ -222,14 +223,13 @@ Item {
         var s = cleanPath(path);
         if (!s || s.length === 0)
             return false;
-        if (s.indexOf("we:") === 0 || s.indexOf("431960") !== -1 || s.endsWith("project.json"))
+        if (s.indexOf("we:") === 0)
             return true;
-        for (var i = 0; i < root.weItems.length; i++) {
-            var item = root.weItems[i];
-            if (item && (item.path === s || item.id === s))
-                return true;
-        }
-        return false;
+        if (s.indexOf("/431960/") !== -1 && extractWeId(s).length > 0)
+            return true;
+        if (s.endsWith("project.json"))
+            return true;
+        return Boolean(root.weItemMap[s]);
     }
 
     function extractWeId(path) {
@@ -247,12 +247,13 @@ Item {
 
     function weItemFor(path) {
         var s = cleanPath(path);
+        if (!s)
+            return null;
+        if (root.weItemMap[s])
+            return root.weItemMap[s];
         var id = extractWeId(s);
-        for (var i = 0; i < root.weItems.length; i++) {
-            var item = root.weItems[i];
-            if (item && (item.path === s || item.id === id || ("we:" + item.id) === s))
-                return item;
-        }
+        if (id && root.weItemMap[id])
+            return root.weItemMap[id];
         return null;
     }
 
@@ -357,6 +358,8 @@ Item {
     function syncWalldUnload() {
         if (delegated(currentPath)) {
             resumeWalld();
+            if (!walldRenderReady && !walldApplyPending)
+                applyToWalld(currentPath, false);
         } else if (walldConnected || !walldUnloaded) {
             shutdownWalld();
         }
@@ -507,6 +510,10 @@ Item {
             root.walldAppliedPath = "";
             root.walldRenderReady = false;
             root.walldApplyPending = false;
+            root.weAvailable = false;
+            root.weLoaded = false;
+            root.weItems = [];
+            root.weItemMap = ({});
         }
 
         function onMessageReceived(type, data) {
@@ -517,6 +524,19 @@ Item {
             } else if (type === "skwd_we_list_reply" && data) {
                 root.weItems = data.items || [];
                 root.weWorkshopDir = data.dir || "";
+                var map = {};
+                for (var i = 0; i < root.weItems.length; i++) {
+                    var itm = root.weItems[i];
+                    if (!itm)
+                        continue;
+                    if (itm.id) {
+                        map[itm.id] = itm;
+                        map["we:" + itm.id] = itm;
+                    }
+                    if (itm.path)
+                        map[itm.path] = itm;
+                }
+                root.weItemMap = map;
                 root.weAvailable = Boolean(data.ok && root.weItems && root.weItems.length > 0);
                 root.weLoaded = true;
                 MatusLogger.log("Wp", "Loaded " + root.weItems.length + " Wallpaper Engine items from " + root.weWorkshopDir);

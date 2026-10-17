@@ -262,16 +262,62 @@ func (s *Service) ensureAnimatedSource(clean string) bool {
 	return s.thumbs.EnsureSync(clean)
 }
 
+// weWorkshopDir resolves the Wallpaper Engine workshop directory, checking custom env and standard paths.
+func weWorkshopDir() string {
+	if custom := os.Getenv("STEAM_WORKSHOP_DIR"); custom != "" {
+		if info, err := os.Stat(custom); err == nil && info.IsDir() {
+			return custom
+		}
+	}
+
+	home, err := os.UserHomeDir()
+	if err != nil {
+		home = os.Getenv("HOME")
+	}
+
+	candidates := []string{
+		filepath.Join(home, ".steam", "steam", "steamapps", "workshop", "content", "431960"),
+		filepath.Join(home, ".local", "share", "Steam", "steamapps", "workshop", "content", "431960"),
+		filepath.Join(home, ".steam", "debian-installation", "steamapps", "workshop", "content", "431960"),
+		filepath.Join(home, ".var", "app", "com.valvesoftware.Steam", ".local", "share", "Steam", "steamapps", "workshop", "content", "431960"),
+	}
+
+	for _, dir := range candidates {
+		if info, err := os.Stat(dir); err == nil && info.IsDir() {
+			return dir
+		}
+	}
+
+	return filepath.Join(home, ".steam", "steam", "steamapps", "workshop", "content", "431960")
+}
+
+// safeItemJoin ensures rel path does not escape base directory.
+func safeItemJoin(base, rel string) string {
+	if rel == "" || filepath.IsAbs(rel) {
+		return ""
+	}
+	cleaned := filepath.Clean(filepath.Join(base, rel))
+	relPath, err := filepath.Rel(base, cleaned)
+	if err != nil || strings.HasPrefix(relPath, "..") || relPath == "." {
+		return ""
+	}
+	return cleaned
+}
+
 // resolveWEPreview finds a valid preview image for a Wallpaper Engine item.
 func resolveWEPreview(clean string) string {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		home = os.Getenv("HOME")
+	}
+
 	if strings.HasPrefix(clean, "we:") {
 		id := strings.TrimPrefix(clean, "we:")
-		home, _ := os.UserHomeDir()
 		thumb := filepath.Join(home, ".cache", "skwd-wall-v2", "we-thumbs", id+".webp")
-		if info, err := os.Stat(thumb); err == nil && info.Size() > 0 {
+		if fileNonEmpty(thumb) {
 			return thumb
 		}
-		clean = filepath.Join(home, ".steam", "steam", "steamapps", "workshop", "content", "431960", id)
+		clean = filepath.Join(weWorkshopDir(), id)
 	}
 
 	if strings.HasSuffix(clean, "project.json") {
@@ -280,9 +326,8 @@ func resolveWEPreview(clean string) string {
 
 	// Try skwd-wall-v2 cached thumb by workshop id first
 	id := filepath.Base(clean)
-	home, _ := os.UserHomeDir()
 	thumb := filepath.Join(home, ".cache", "skwd-wall-v2", "we-thumbs", id+".webp")
-	if info, err := os.Stat(thumb); err == nil && info.Size() > 0 {
+	if fileNonEmpty(thumb) {
 		return thumb
 	}
 
@@ -292,8 +337,7 @@ func resolveWEPreview(clean string) string {
 			Preview string `json:"preview"`
 		}
 		if err := json.Unmarshal(data, &proj); err == nil && proj.Preview != "" {
-			cand := filepath.Join(clean, proj.Preview)
-			if info, err := os.Stat(cand); err == nil && info.Size() > 0 {
+			if cand := safeItemJoin(clean, proj.Preview); cand != "" && fileNonEmpty(cand) {
 				return cand
 			}
 		}
@@ -301,7 +345,7 @@ func resolveWEPreview(clean string) string {
 
 	for _, ext := range []string{"preview.gif", "preview.jpg", "preview.png", "preview.webp"} {
 		cand := filepath.Join(clean, ext)
-		if info, err := os.Stat(cand); err == nil && info.Size() > 0 {
+		if fileNonEmpty(cand) {
 			return cand
 		}
 	}

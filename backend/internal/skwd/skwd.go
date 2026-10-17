@@ -169,13 +169,19 @@ func (s *Service) registerHandlers() {
 }
 
 func (s *Service) handleWEList(client net.Conn, raw []byte) error {
-	workshopDir := DefaultWorkshopDir()
-	items := ScanWEItems(workshopDir)
-	return s.srv.Reply(client, "skwd_we_list_reply", map[string]any{
-		"ok":    true,
-		"items": items,
-		"dir":   workshopDir,
+	s.srv.Go(func() {
+		workshopDir := DefaultWorkshopDir()
+		items := ScanWEItems(workshopDir)
+		if items == nil {
+			items = make([]WEItem, 0)
+		}
+		_ = s.srv.Reply(client, "skwd_we_list_reply", map[string]any{
+			"ok":    true,
+			"items": items,
+			"dir":   workshopDir,
+		})
 	})
+	return nil
 }
 
 func (s *Service) handleApply(client net.Conn, raw []byte) error {
