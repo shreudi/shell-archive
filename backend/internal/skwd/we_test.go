@@ -118,6 +118,57 @@ func TestScanWEItems(t *testing.T) {
 	}
 }
 
+func TestResolveWorkshopDir(t *testing.T) {
+	tmpDir := t.TempDir()
+
+	// 1. External drive with SteamLibrary/steamapps/workshop/content/431960
+	extDrive := filepath.Join(tmpDir, "mnt", "external", "SteamLibrary")
+	weDir := filepath.Join(extDrive, "steamapps", "workshop", "content", "431960")
+	if err := os.MkdirAll(weDir, 0755); err != nil {
+		t.Fatalf("failed to create test dir: %v", err)
+	}
+
+	// Test passing exact directory
+	resolved, ok := ResolveWorkshopDir(weDir)
+	if !ok || resolved != weDir {
+		t.Errorf("ResolveWorkshopDir(%q) = (%q, %v); want (%q, true)", weDir, resolved, ok, weDir)
+	}
+
+	// Test passing with trailing slash
+	resolved, ok = ResolveWorkshopDir(weDir + "/")
+	if !ok || resolved != weDir {
+		t.Errorf("ResolveWorkshopDir(%q) = (%q, %v); want (%q, true)", weDir+"/", resolved, ok, weDir)
+	}
+
+	// Test passing library root (auto-resolve)
+	resolved, ok = ResolveWorkshopDir(extDrive)
+	if !ok || resolved != weDir {
+		t.Errorf("ResolveWorkshopDir(%q) = (%q, %v); want (%q, true)", extDrive, resolved, ok, weDir)
+	}
+
+	// Test passing sub-folder inside 431960
+	subItem := filepath.Join(weDir, "12345")
+	_ = os.MkdirAll(subItem, 0755)
+	resolved, ok = ResolveWorkshopDir(subItem)
+	if !ok || resolved != weDir {
+		t.Errorf("ResolveWorkshopDir(%q) = (%q, %v); want (%q, true)", subItem, resolved, ok, weDir)
+	}
+
+	// Test invalid directory without 431960
+	invalidDir := filepath.Join(tmpDir, "Pictures")
+	_ = os.MkdirAll(invalidDir, 0755)
+	resolved, ok = ResolveWorkshopDir(invalidDir)
+	if ok || resolved != "" {
+		t.Errorf("ResolveWorkshopDir(%q) = (%q, %v); want ('', false)", invalidDir, resolved, ok)
+	}
+
+	// Test non-existent path
+	resolved, ok = ResolveWorkshopDir("/non/existent/path")
+	if ok || resolved != "" {
+		t.Errorf("ResolveWorkshopDir for non-existent path returned (%q, %v); want ('', false)", resolved, ok)
+	}
+}
+
 func TestHandleApplyWEForwardsWeID(t *testing.T) {
 	tmpDir := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", tmpDir)

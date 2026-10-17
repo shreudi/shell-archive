@@ -95,6 +95,7 @@ Item {
     property bool weAvailable: false
     property bool weLoaded: false
     property string weWorkshopDir: ""
+    property string weError: ""
 
     // Walld owns the desktop while this hold, WallpaperContent unmaps its
     // surface and walld's renderer presents beneath.
@@ -519,6 +520,7 @@ Item {
             root.walldApplyPending = false;
             root.weAvailable = false;
             root.weLoaded = false;
+            root.weError = "";
             root.weItems = [];
             root.weItemMap = ({});
         }
@@ -529,6 +531,12 @@ Item {
                 if (cleanPath(data.path) === cleanPath(resolvedPath()))
                     root.refreshStillImageUrl(true);
             } else if (type === "skwd_we_list_reply" && data) {
+                if (!data.ok) {
+                    root.weError = data.error || "Invalid workshop directory: must contain steamapps/workshop/content/431960";
+                    MatusLogger.warn("Wp", "Failed to load Wallpaper Engine items: " + root.weError);
+                    return;
+                }
+                root.weError = "";
                 root.weItems = data.items || [];
                 root.weWorkshopDir = data.dir || "";
                 var map = {};

@@ -174,10 +174,22 @@ func (s *Service) handleWEList(client net.Conn, raw []byte) error {
 			Dir string `json:"dir"`
 		}
 		_ = json.Unmarshal(raw, &req)
-		workshopDir := cleanPath(req.Dir)
-		if workshopDir == "" {
-			workshopDir = DefaultWorkshopDir()
+
+		workshopDir := DefaultWorkshopDir()
+		if req.Dir != "" {
+			resolved, ok := ResolveWorkshopDir(req.Dir)
+			if !ok {
+				_ = s.srv.Reply(client, "skwd_we_list_reply", map[string]any{
+					"ok":    false,
+					"error": "invalid workshop directory: must contain steamapps/workshop/content/431960",
+					"items": []WEItem{},
+					"dir":   req.Dir,
+				})
+				return
+			}
+			workshopDir = resolved
 		}
+
 		items := ScanWEItems(workshopDir)
 		if items == nil {
 			items = make([]WEItem, 0)

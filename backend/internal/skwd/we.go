@@ -34,8 +34,8 @@ type rawProjectJSON struct {
 // Checks STEAM_WORKSHOP_DIR environment variable, followed by standard Steam library paths.
 func DefaultWorkshopDir() string {
 	if custom := os.Getenv("STEAM_WORKSHOP_DIR"); custom != "" {
-		if info, err := os.Stat(custom); err == nil && info.IsDir() {
-			return custom
+		if resolved, ok := ResolveWorkshopDir(custom); ok {
+			return resolved
 		}
 	}
 
@@ -58,6 +58,35 @@ func DefaultWorkshopDir() string {
 	}
 
 	return filepath.Join(home, ".steam", "steam", "steamapps", "workshop", "content", "431960")
+}
+
+// ResolveWorkshopDir validates and resolves a Wallpaper Engine workshop content directory.
+// Every Wallpaper Engine workshop path must contain "steamapps/workshop/content/431960".
+// It accepts either the exact 431960 directory, a path containing it, or a Steam library root containing that path.
+func ResolveWorkshopDir(path string) (string, bool) {
+	clean := filepath.Clean(strings.TrimSpace(path))
+	if clean == "" || clean == "." {
+		return "", false
+	}
+
+	slash := filepath.ToSlash(clean)
+	const weSubpath = "steamapps/workshop/content/431960"
+
+	// 1. Direct match or subpath match: path contains steamapps/workshop/content/431960
+	if idx := strings.Index(slash, weSubpath); idx != -1 {
+		resolved := filepath.Clean(clean[:idx+len(weSubpath)])
+		if info, err := os.Stat(resolved); err == nil && info.IsDir() {
+			return resolved, true
+		}
+	}
+
+	// 2. Library root: path is a parent directory (e.g. an external drive SteamLibrary)
+	cand := filepath.Join(clean, "steamapps", "workshop", "content", "431960")
+	if info, err := os.Stat(cand); err == nil && info.IsDir() {
+		return cand, true
+	}
+
+	return "", false
 }
 
 // ScanWEItems scans the workshop content directory for installed Wallpaper Engine items.
