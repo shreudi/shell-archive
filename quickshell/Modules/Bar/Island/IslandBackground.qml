@@ -81,6 +81,9 @@ Item {
             height: root.height
             color: Theming.connectedSurface
             opacity: MatusConfig.bar.island.transparent ? Theming.connectedSurfaceOpacity : 1.0
+            // needs own layer to avoid shadow bleed overlap
+            layer.enabled: opacity < 1.0
+            layer.smooth: true
             connectTop: !root.isBottom
             connectBottom: root.isBottom
             connectLeft: true
