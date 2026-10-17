@@ -148,9 +148,23 @@ func EnsureSkwdConfig() {
 		paths = make(map[string]any)
 		root["paths"] = paths
 	}
-	wsDir := DefaultWorkshopDir()
-	if paths["steamWorkshop"] != wsDir {
-		paths["steamWorkshop"] = wsDir
+	wsDir := ""
+	if cfg, err := readMatusConfig(); err == nil && cfg.Wallpaper.WeWorkshopDir != "" {
+		if resolved, ok := ResolveWorkshopDir(cfg.Wallpaper.WeWorkshopDir); ok {
+			wsDir = resolved
+		}
+	}
+	currentWS, _ := paths["steamWorkshop"].(string)
+	if wsDir != "" {
+		if currentWS != wsDir {
+			paths["steamWorkshop"] = wsDir
+			modified = true
+		}
+	} else if currentWS == "" {
+		paths["steamWorkshop"] = DefaultWorkshopDir()
+		modified = true
+	} else if _, ok := ResolveWorkshopDir(currentWS); !ok {
+		paths["steamWorkshop"] = DefaultWorkshopDir()
 		modified = true
 	}
 

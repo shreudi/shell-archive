@@ -18,6 +18,7 @@ import (
 
 	"matus/internal/logger"
 	"matus/internal/server"
+	"matus/internal/skwd"
 )
 
 var (
@@ -256,107 +257,16 @@ func (s *Service) updateCurrentLink(cleanPath string) {
 // sources — matugen cannot read video/gif files, so recolors must block on
 // the frame grab. Runs inline: recolors already execute off the QML thread.
 func (s *Service) ensureAnimatedSource(clean string) bool {
-	if s.thumbs == nil || !IsAnimated(clean) || resolveWEPreview(clean) != "" {
+	if s.thumbs == nil || !IsAnimated(clean) || skwd.ResolveWEPreview(clean) != "" {
 		return true
 	}
 	return s.thumbs.EnsureSync(clean)
 }
 
-// weWorkshopDir resolves the Wallpaper Engine workshop directory, checking custom env and standard paths.
-func weWorkshopDir() string {
-	if custom := os.Getenv("STEAM_WORKSHOP_DIR"); custom != "" {
-		if info, err := os.Stat(custom); err == nil && info.IsDir() {
-			return custom
-		}
-	}
-
-	home, err := os.UserHomeDir()
-	if err != nil {
-		home = os.Getenv("HOME")
-	}
-
-	candidates := []string{
-		filepath.Join(home, ".steam", "steam", "steamapps", "workshop", "content", "431960"),
-		filepath.Join(home, ".local", "share", "Steam", "steamapps", "workshop", "content", "431960"),
-		filepath.Join(home, ".steam", "debian-installation", "steamapps", "workshop", "content", "431960"),
-		filepath.Join(home, ".var", "app", "com.valvesoftware.Steam", ".local", "share", "Steam", "steamapps", "workshop", "content", "431960"),
-	}
-
-	for _, dir := range candidates {
-		if info, err := os.Stat(dir); err == nil && info.IsDir() {
-			return dir
-		}
-	}
-
-	return filepath.Join(home, ".steam", "steam", "steamapps", "workshop", "content", "431960")
-}
-
-// safeItemJoin ensures rel path does not escape base directory.
-func safeItemJoin(base, rel string) string {
-	if rel == "" || filepath.IsAbs(rel) {
-		return ""
-	}
-	cleaned := filepath.Clean(filepath.Join(base, rel))
-	relPath, err := filepath.Rel(base, cleaned)
-	if err != nil || strings.HasPrefix(relPath, "..") || relPath == "." {
-		return ""
-	}
-	return cleaned
-}
-
-// resolveWEPreview finds a valid preview image for a Wallpaper Engine item.
-func resolveWEPreview(clean string) string {
-	home, err := os.UserHomeDir()
-	if err != nil {
-		home = os.Getenv("HOME")
-	}
-
-	if strings.HasPrefix(clean, "we:") {
-		id := strings.TrimPrefix(clean, "we:")
-		thumb := filepath.Join(home, ".cache", "skwd-wall-v2", "we-thumbs", id+".webp")
-		if fileNonEmpty(thumb) {
-			return thumb
-		}
-		clean = filepath.Join(weWorkshopDir(), id)
-	}
-
-	if strings.HasSuffix(clean, "project.json") {
-		clean = filepath.Dir(clean)
-	}
-
-	// Try skwd-wall-v2 cached thumb by workshop id first
-	id := filepath.Base(clean)
-	thumb := filepath.Join(home, ".cache", "skwd-wall-v2", "we-thumbs", id+".webp")
-	if fileNonEmpty(thumb) {
-		return thumb
-	}
-
-	projectPath := filepath.Join(clean, "project.json")
-	if data, err := os.ReadFile(projectPath); err == nil {
-		var proj struct {
-			Preview string `json:"preview"`
-		}
-		if err := json.Unmarshal(data, &proj); err == nil && proj.Preview != "" {
-			if cand := safeItemJoin(clean, proj.Preview); cand != "" && fileNonEmpty(cand) {
-				return cand
-			}
-		}
-	}
-
-	for _, ext := range []string{"preview.gif", "preview.jpg", "preview.png", "preview.webp"} {
-		cand := filepath.Join(clean, ext)
-		if fileNonEmpty(cand) {
-			return cand
-		}
-	}
-
-	return ""
-}
-
 // resolveTarget returns the 400px thumbnail path if available on disk, else original image.
 func (s *Service) resolveTarget(wpPath string) string {
 	clean := CleanPath(wpPath)
-	if wePrev := resolveWEPreview(clean); wePrev != "" {
+	if wePrev := skwd.ResolveWEPreview(clean); wePrev != "" {
 		return wePrev
 	}
 	if s.thumbs != nil {

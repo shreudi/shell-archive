@@ -99,5 +99,6 @@ type minimalConfig struct {
 		Path            string `json:"path"`
 		Enabled         *bool  `json:"enabled"`
 		ParallaxEnabled *bool  `json:"parallaxEnabled"`
+		WeWorkshopDir   string `json:"weWorkshopDir"`
 	} `json:"wallpaper"`
 }

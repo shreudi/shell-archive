@@ -533,6 +533,10 @@ Item {
             } else if (type === "skwd_we_list_reply" && data) {
                 if (!data.ok) {
                     root.weError = data.error || "Invalid workshop directory: must contain steamapps/workshop/content/431960";
+                    root.weItems = [];
+                    root.weItemMap = ({});
+                    root.weAvailable = false;
+                    root.weLoaded = true;
                     MatusLogger.warn("Wp", "Failed to load Wallpaper Engine items: " + root.weError);
                     return;
                 }

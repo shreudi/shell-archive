@@ -85,6 +85,14 @@ func TestScanWEItems(t *testing.T) {
 		"preview": "../../outside.jpg"
 	}`), 0644)
 
+	// Item 4: Non-numeric directory (must be ignored)
+	item4 := filepath.Join(tempDir, "backup_non_numeric")
+	_ = os.MkdirAll(item4, 0755)
+	_ = os.WriteFile(filepath.Join(item4, "project.json"), []byte(`{
+		"title": "Backup Non Numeric",
+		"type": "scene"
+	}`), 0644)
+
 	items := ScanWEItems(tempDir)
 	if len(items) != 3 {
 		t.Fatalf("ScanWEItems returned %d items; want 3", len(items))
@@ -220,5 +228,38 @@ func TestHandleApplyWEForwardsWeID(t *testing.T) {
 		}
 	case <-time.After(2 * time.Second):
 		t.Fatalf("timed out waiting for wall.apply on walld mock")
+	}
+}
+
+func TestSafeItemJoinSymlinkEscape(t *testing.T) {
+	tmpDir := t.TempDir()
+
+	baseDir := filepath.Join(tmpDir, "workshop_item")
+	_ = os.MkdirAll(baseDir, 0755)
+
+	outsideDir := filepath.Join(tmpDir, "outside")
+	_ = os.MkdirAll(outsideDir, 0755)
+	outsideFile := filepath.Join(outsideDir, "secret.png")
+	_ = os.WriteFile(outsideFile, []byte("png"), 0644)
+
+	// Create symlink pointing outside
+	symlink := filepath.Join(baseDir, "symlink_dir")
+	if err := os.Symlink(outsideDir, symlink); err != nil {
+		t.Skip("symlinks not supported on this filesystem")
+	}
+
+	// Traversal via symlink must be blocked
+	got := SafeItemJoin(baseDir, "symlink_dir/secret.png")
+	if got != "" {
+		t.Errorf("SafeItemJoin permitted symlink escape: got %q, want empty", got)
+	}
+
+	// Normal valid file inside baseDir must be accepted
+	validFile := filepath.Join(baseDir, "preview.png")
+	_ = os.WriteFile(validFile, []byte("png"), 0644)
+	got = SafeItemJoin(baseDir, "preview.png")
+	evalValid, _ := filepath.EvalSymlinks(validFile)
+	if got != evalValid {
+		t.Errorf("SafeItemJoin valid file failed: got %q, want %q", got, evalValid)
 	}
 }

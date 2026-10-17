@@ -126,6 +126,10 @@ Item {
     }
 
     function seedCurrentIndex() {
+        var rawQ = root.searchQuery.toLowerCase().trim();
+        var isWeQuery = rawQ === "we" || rawQ === "wallpaper engine" || rawQ.indexOf("we ") === 0 || rawQ.indexOf("we:") === 0;
+        if (!isWeQuery && wallModel.status === FolderListModel.Loading)
+            return;
         if (root.indexSeeded || carousel.count === 0)
             return;
         root.resetToCurrent();
@@ -307,8 +311,16 @@ Item {
         showDotAndDotDot: false
         caseSensitive: false
         sortCaseSensitive: false
-        onStatusChanged: root.seedCurrentIndex()
-        onCountChanged: root.seedCurrentIndex()
+        onStatusChanged: {
+            if (status === FolderListModel.Ready) {
+                root.indexSeeded = false;
+                root.seedCurrentIndex();
+            }
+        }
+        onCountChanged: {
+            if (status === FolderListModel.Ready && !root.indexSeeded)
+                root.seedCurrentIndex();
+        }
     }
 
     // Center-snapping thumbnail carousel
@@ -546,8 +558,9 @@ Item {
                 Rectangle {
                     id: namePill
 
+                    readonly property bool isApplied: MatusWallpaperService.isCurrentWallpaper(wpCard.fileUrl)
                     readonly property real leftOffset: (wpCard.isWE ? weBadge.width + Theming.spacingXs : 0) + Theming.spacingSm
-                    readonly property real rightReserved: (wpCard.isCurrent ? Math.round(Theming.iconCircleSize * 0.75) + Theming.spacingSm : 0) + Theming.spacingSm
+                    readonly property real rightReserved: (isApplied ? Math.round(Theming.iconCircleSize * 0.75) + Theming.spacingSm : 0) + Theming.spacingSm
                     readonly property real maxPillWidth: Math.max(0, wpCard.width - leftOffset - rightReserved)
 
                     anchors.top: parent.top
@@ -556,6 +569,7 @@ Item {
                     anchors.topMargin: Theming.spacingSm
                     width: Math.min(nameText.implicitWidth + 2 * Theming.spacing, maxPillWidth)
                     implicitHeight: nameText.implicitHeight + 2 * Theming.spacingSm
+                    height: implicitHeight
                     radius: height / 2
                     color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
                     opacity: wpCard.isCurrent ? 1.0 : 0.0

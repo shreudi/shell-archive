@@ -924,7 +924,7 @@ HubPageBase {
                                     readonly property string itemPath: modelData.path || ""
                                     readonly property string itemTitle: modelData.title || modelData.id || ""
                                     readonly property string itemType: modelData.type || "scene"
-                                    readonly property string itemPreview: modelData.thumb ? ("file://" + modelData.thumb) : (modelData.preview ? ("file://" + modelData.preview) : "")
+                                    readonly property string itemPreview: MatusWallpaperService.previewUrlFor(itemPath)
                                     readonly property bool isCurrent: MatusWallpaperService.isCurrentWallpaper(itemPath)
 
                                     width: GridView.view.cellWidth - Theming.spacingMd
@@ -1069,6 +1069,7 @@ HubPageBase {
                                             anchors.margins: Theming.spacingSm
                                             width: Math.min(weNameText.implicitWidth + 2 * Theming.spacing, maxNameWidth)
                                             implicitHeight: weNameText.implicitHeight + 2 * Theming.spacingSm
+                                            height: implicitHeight
                                             radius: height / 2
                                             color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
                                             opacity: 0.0
@@ -1183,10 +1184,12 @@ HubPageBase {
                                 anchors.centerIn: parent
                                 visible: weGrid.count === 0 && !MatusConfig.wallpaper.parallaxEnabled
                                 text: {
+                                    if (MatusWallpaperService.weError && MatusWallpaperService.weError.length > 0)
+                                        return MatusWallpaperService.weError;
                                     if (root.weSearchQuery.trim() !== "")
                                         return "No Wallpaper Engine items match \"" + root.weSearchQuery + "\"";
                                     if (MatusWallpaperService.weItems.length === 0)
-                                        return "No Wallpaper Engine items found in\n" + (MatusWallpaperService.weWorkshopDir || "~/.steam/steam/steamapps/workshop/content/431960");
+                                        return "No Wallpaper Engine items found in\n" + (MatusWallpaperService.weWorkshopDir || MatusConfig.wallpaper.weWorkshopDir || "~/.steam/steam/steamapps/workshop/content/431960");
                                     return "No Wallpaper Engine items in this category";
                                 }
                                 color: Theming.surfaceVariantOn

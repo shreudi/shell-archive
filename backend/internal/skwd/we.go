@@ -106,11 +106,16 @@ func ScanWEItems(workshopDir string) []WEItem {
 	items := make([]WEItem, 0, len(entries))
 
 	for _, entry := range entries {
-		if !entry.IsDir() {
+		if !isNumeric(entry.Name()) {
 			continue
 		}
 
 		itemDir := filepath.Join(workshopDir, entry.Name())
+		info, err := os.Stat(itemDir)
+		if err != nil || !info.IsDir() {
+			continue
+		}
+
 		projectPath := filepath.Join(itemDir, "project.json")
 
 		data, err := os.ReadFile(projectPath)
@@ -194,20 +199,97 @@ func ScanWEItems(workshopDir string) []WEItem {
 	return items
 }
 
-// safeItemJoin ensures rel path does not escape base directory.
-func safeItemJoin(base, rel string) string {
+// SafeItemJoin ensures rel path does not escape base directory, resolving any symlinks.
+func SafeItemJoin(base, rel string) string {
 	if rel == "" || filepath.IsAbs(rel) {
 		return ""
 	}
-	cleaned := filepath.Clean(filepath.Join(base, rel))
-	relPath, err := filepath.Rel(base, cleaned)
+	realBase, err := filepath.EvalSymlinks(base)
+	if err != nil {
+		realBase = filepath.Clean(base)
+	}
+	joined := filepath.Clean(filepath.Join(realBase, rel))
+	realTarget, err := filepath.EvalSymlinks(joined)
+	if err != nil {
+		return ""
+	}
+	relPath, err := filepath.Rel(realBase, realTarget)
 	if err != nil || strings.HasPrefix(relPath, "..") || relPath == "." {
 		return ""
 	}
-	return cleaned
+	return realTarget
 }
 
-func fileNonEmpty(path string) bool {
+var safeItemJoin = SafeItemJoin
+
+// FileNonEmpty reports whether path exists, is a regular file, and has non-zero size.
+func FileNonEmpty(path string) bool {
 	info, err := os.Stat(path)
 	return err == nil && !info.IsDir() && info.Size() > 0
+}
+
+var fileNonEmpty = FileNonEmpty
+
+// ResolveWEPreview finds a valid preview image for a Wallpaper Engine item.
+func ResolveWEPreview(clean string, customWorkshopDir ...string) string {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		home = os.Getenv("HOME")
+	}
+
+	workshopDir := ""
+	if len(customWorkshopDir) > 0 && customWorkshopDir[0] != "" {
+		if resolved, ok := ResolveWorkshopDir(customWorkshopDir[0]); ok {
+			workshopDir = resolved
+		}
+	}
+	if workshopDir == "" {
+		if cfg, err := readMatusConfig(); err == nil && cfg.Wallpaper.WeWorkshopDir != "" {
+			if resolved, ok := ResolveWorkshopDir(cfg.Wallpaper.WeWorkshopDir); ok {
+				workshopDir = resolved
+			}
+		}
+	}
+	if workshopDir == "" {
+		workshopDir = DefaultWorkshopDir()
+	}
+
+	if strings.HasPrefix(clean, "we:") {
+		id := strings.TrimPrefix(clean, "we:")
+		thumb := filepath.Join(home, ".cache", "skwd-wall-v2", "we-thumbs", id+".webp")
+		if FileNonEmpty(thumb) {
+			return thumb
+		}
+		clean = filepath.Join(workshopDir, id)
+	}
+
+	if strings.HasSuffix(clean, "project.json") {
+		clean = filepath.Dir(clean)
+	}
+
+	// Try skwd-wall-v2 cached thumb by workshop id first
+	id := filepath.Base(clean)
+	thumb := filepath.Join(home, ".cache", "skwd-wall-v2", "we-thumbs", id+".webp")
+	if FileNonEmpty(thumb) {
+		return thumb
+	}
+
+	projectPath := filepath.Join(clean, "project.json")
+	if data, err := os.ReadFile(projectPath); err == nil {
+		var proj rawProjectJSON
+		if err := json.Unmarshal(data, &proj); err == nil && proj.Preview != "" {
+			if cand := SafeItemJoin(clean, proj.Preview); cand != "" && FileNonEmpty(cand) {
+				return cand
+			}
+		}
+	}
+
+	for _, ext := range []string{"preview.gif", "preview.jpg", "preview.png", "preview.webp"} {
+		cand := filepath.Join(clean, ext)
+		if FileNonEmpty(cand) {
+			return cand
+		}
+	}
+
+	return ""
 }

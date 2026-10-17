@@ -28,15 +28,15 @@ HubPageBase {
         if (idx !== -1)
             return p.substring(0, idx + subpath.length);
 
-        if (p.indexOf("steamapps") !== -1 || p.indexOf("Steam") !== -1 || p.indexOf("steam") !== -1) {
-            if (p.endsWith("steamapps/workshop/content"))
-                return p + "/431960";
-            if (p.endsWith("steamapps/workshop"))
-                return p + "/content/431960";
-            if (p.endsWith("steamapps"))
-                return p + "/workshop/content/431960";
-            return p + "/steamapps/workshop/content/431960";
-        }
+        if (p.endsWith("steamapps/workshop/content"))
+            return p + "/431960";
+        if (p.endsWith("steamapps/workshop"))
+            return p + "/content/431960";
+        if (p.endsWith("steamapps"))
+            return p + "/workshop/content/431960";
+
+        // Library root or custom path: append workshop content directory
+        return p + "/steamapps/workshop/content/431960";
 
         return "";
     }
