@@ -274,10 +274,13 @@ Item {
         return clean;
     }
 
-    function refreshWallpaperEngine() {
+    function refreshWallpaperEngine(customDir) {
         if (!MatusDaemonService.isConnected)
             return;
-        MatusDaemonService.send("skwd_we_list", {});
+        var dir = customDir !== undefined ? customDir : (MatusConfig.wallpaper.weWorkshopDir || "");
+        MatusDaemonService.send("skwd_we_list", dir.length > 0 ? {
+            "dir": dir
+        } : {});
     }
 
     function isAnimated(path) {
@@ -493,6 +496,10 @@ Item {
         // When parallax is enabled unload walld
         function onParallaxEnabledChanged() {
             syncWalldUnload();
+        }
+
+        function onWeWorkshopDirChanged() {
+            root.refreshWallpaperEngine();
         }
 
         target: MatusConfig.wallpaper

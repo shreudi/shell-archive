@@ -170,7 +170,14 @@ func (s *Service) registerHandlers() {
 
 func (s *Service) handleWEList(client net.Conn, raw []byte) error {
 	s.srv.Go(func() {
-		workshopDir := DefaultWorkshopDir()
+		var req struct {
+			Dir string `json:"dir"`
+		}
+		_ = json.Unmarshal(raw, &req)
+		workshopDir := cleanPath(req.Dir)
+		if workshopDir == "" {
+			workshopDir = DefaultWorkshopDir()
+		}
 		items := ScanWEItems(workshopDir)
 		if items == nil {
 			items = make([]WEItem, 0)

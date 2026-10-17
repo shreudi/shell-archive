@@ -11,6 +11,28 @@ import qs.Modules.Hub.Components
 HubPageBase {
     id: root
 
+    // --- Helpers ---
+    function pickWorkshopDir() {
+        MatusLogger.log("Set", "Opening Wallpaper Engine workshop directory picker");
+        MatusYadService.pick({
+            "title": "Select Wallpaper Engine Workshop Directory",
+            "directory": true,
+            "startDir": MatusConfig.wallpaper.weWorkshopDir || MatusWallpaperService.weWorkshopDir || ""
+        }, function (path) {
+            if (path && path.length > 0) {
+                MatusConfig.wallpaper.weWorkshopDir = path;
+                MatusLogger.log("Set", "Wallpaper Engine workshop path set: " + path);
+                MatusWallpaperService.refreshWallpaperEngine(path);
+            }
+        });
+    }
+
+    function resetWorkshopDir() {
+        MatusConfig.wallpaper.weWorkshopDir = "";
+        MatusLogger.log("Set", "Wallpaper Engine workshop path reset to default");
+        MatusWallpaperService.refreshWallpaperEngine("");
+    }
+
     title: "Wallpaper Settings"
     isSubPage: true
 
@@ -266,5 +288,40 @@ HubPageBase {
             MatusConfig.wallpaper.parallaxZoom = 1.07;
             MatusLogger.log("Set", "Wallpaper parallax zoom reset to 7%");
         }
+    }
+
+    // Wallpaper Engine Section
+    HubSectionHeader {
+        text: "Wallpaper Engine"
+    }
+
+    MatusConnectedRow {
+        first: true
+        last: true
+        interactive: false
+        iconName: "toys"
+        title: "Workshop path"
+        subtitle: {
+            if (MatusConfig.wallpaper.weWorkshopDir && MatusConfig.wallpaper.weWorkshopDir.length > 0)
+                return MatusConfig.wallpaper.weWorkshopDir;
+            if (MatusWallpaperService.weWorkshopDir && MatusWallpaperService.weWorkshopDir.length > 0)
+                return MatusWallpaperService.weWorkshopDir + " (Auto-detected)";
+            return "No workshop directory detected";
+        }
+
+        rightChildren: [
+            MatusResetButton {
+                isModified: MatusConfig.wallpaper.weWorkshopDir !== ""
+                onClicked: root.resetWorkshopDir()
+            },
+            MatusButton {
+                iconName: "folder_open"
+                text: "Browse"
+                size: MatusButton.Size.S
+                customColor: Theming.primary
+                customTextColor: Theming.primaryOn
+                onClicked: root.pickWorkshopDir()
+            }
+        ]
     }
 }
