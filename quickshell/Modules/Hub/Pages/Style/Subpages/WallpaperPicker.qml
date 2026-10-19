@@ -1292,37 +1292,6 @@ HubPageBase {
                             visible: root.weMode === 1
                             spacing: Theming.spacingSm
 
-                            // Helper missing — the browser needs skwd-steam + a running Steam client
-                            Rectangle {
-                                Layout.fillWidth: true
-                                implicitHeight: steamHintRow.implicitHeight + 2 * Theming.spacingSm
-                                radius: Theming.radiusMd
-                                color: Theming.surfaceContainer
-                                visible: !MatusWallpaperService.steamAvailable
-
-                                RowLayout {
-                                    id: steamHintRow
-
-                                    anchors.fill: parent
-                                    anchors.margins: Theming.spacingSm
-                                    spacing: Theming.spacingSm
-
-                                    MatusIcon {
-                                        text: "cloud_off"
-                                        color: Theming.surfaceVariantOn
-                                        font.pixelSize: Theming.iconSize
-                                    }
-
-                                    MatusText {
-                                        Layout.fillWidth: true
-                                        text: "Steam Workshop browsing requires the skwd-deck-steamworks package (skwd-steam), a running Steam client, and an account that owns Wallpaper Engine."
-                                        color: Theming.surfaceVariantOn
-                                        size: Theming.fontSizeSmall
-                                        wrapMode: Text.WordWrap
-                                    }
-                                }
-                            }
-
                             // Search + sort + pagination row
                             RowLayout {
                                 Layout.fillWidth: true

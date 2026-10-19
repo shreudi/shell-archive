@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -49,6 +50,8 @@ const (
 	steamInventoryTimeout   = 8 * time.Second
 	steamUnsubscribeTimeout = 30 * time.Second
 	steamDownloadTimeout    = 30 * time.Minute
+
+	errMissingSteamworks = "Steam Client support requires the optional skwd-deck-steamworks package"
 )
 
 // steamBin resolves the skwd-steam helper: $SKWD_STEAM_BIN override, then
@@ -76,7 +79,7 @@ func SteamHelperAvailable() bool {
 func steamSearch(query string, queryType int, days, page int, tags, excludedTags []string) ([]SteamSearchItem, error) {
 	bin := steamBin()
 	if bin == "" {
-		return nil, fmt.Errorf("Steam Client support needs the optional skwd-deck-steamworks package (skwd-steam)")
+		return nil, errors.New(errMissingSteamworks)
 	}
 	if days < 1 {
 		days = 1
@@ -150,7 +153,7 @@ func parseSearchOutput(data []byte) ([]SteamSearchItem, error) {
 func steamInventory(ids []string) (*SteamInventory, error) {
 	bin := steamBin()
 	if bin == "" {
-		return nil, fmt.Errorf("Steam Client support needs the optional skwd-deck-steamworks package (skwd-steam)")
+		return nil, errors.New(errMissingSteamworks)
 	}
 	args := append([]string{"inventory"}, ids...)
 	ctx, cancel := context.WithTimeout(context.Background(), steamInventoryTimeout)
@@ -195,7 +198,7 @@ func parseInventoryOutput(data []byte) (*SteamInventory, error) {
 func steamSubscribe(parentCtx context.Context, id string, onProgress func(SteamProgress)) (string, error) {
 	bin := steamBin()
 	if bin == "" {
-		return "", fmt.Errorf("Steam Client support needs the optional skwd-deck-steamworks package (skwd-steam)")
+		return "", errors.New(errMissingSteamworks)
 	}
 
 	if parentCtx == nil {
@@ -272,7 +275,7 @@ func parseProgressLine(line []byte) (*SteamProgress, error) {
 func steamUnsubscribe(id string) error {
 	bin := steamBin()
 	if bin == "" {
-		return fmt.Errorf("Steam Client support needs the optional skwd-deck-steamworks package (skwd-steam)")
+		return errors.New(errMissingSteamworks)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), steamUnsubscribeTimeout)
 	defer cancel()

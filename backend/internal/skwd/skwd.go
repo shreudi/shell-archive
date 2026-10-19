@@ -251,7 +251,7 @@ func (s *Service) handleWESearch(client net.Conn, raw []byte) error {
 				"ok":    false,
 				"page":  req.Page,
 				"items": []SteamSearchItem{},
-				"error": "Steam Client support needs the optional skwd-deck-steamworks package (skwd-steam)",
+				"error": errMissingSteamworks,
 			})
 			return
 		}
@@ -308,7 +308,7 @@ func (s *Service) handleWEInventory(client net.Conn, _ []byte) error {
 			_ = s.srv.Reply(client, "skwd_we_inventory_reply", map[string]any{
 				"ok":         false,
 				"subscribed": []string{},
-				"error":      "Steam Client support needs the optional skwd-deck-steamworks package (skwd-steam)",
+				"error":      errMissingSteamworks,
 			})
 			return
 		}
@@ -350,7 +350,7 @@ func (s *Service) handleWESubscribe(client net.Conn, raw []byte) error {
 		_ = s.srv.Reply(client, "skwd_we_subscribe_reply", map[string]any{
 			"ok":    false,
 			"id":    req.ID,
-			"error": "Steam Client support needs the optional skwd-deck-steamworks package (skwd-steam)",
+			"error": errMissingSteamworks,
 		})
 		return nil
 	}

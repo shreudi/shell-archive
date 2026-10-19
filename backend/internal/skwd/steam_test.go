@@ -184,8 +184,12 @@ func TestSteamUnavailableWithoutHelper(t *testing.T) {
 	}
 	if _, err := steamSearch("test", 3, 7, 1, nil, nil); err == nil {
 		t.Fatal("expected search to fail without helper")
+	} else if err.Error() != errMissingSteamworks {
+		t.Errorf("got %q, want %q", err.Error(), errMissingSteamworks)
 	}
 	if err := steamUnsubscribe("111"); err == nil {
 		t.Fatal("expected unsubscribe to fail without helper")
+	} else if err.Error() != errMissingSteamworks {
+		t.Errorf("got %q, want %q", err.Error(), errMissingSteamworks)
 	}
 }
