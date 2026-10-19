@@ -4,12 +4,14 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Qt.labs.folderlistmodel
+import Quickshell
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Inputs
+import qs.Components.Overlays
 import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub.Components
@@ -32,6 +34,16 @@ HubPageBase {
     property string wsQuery: ""
     property string wsTypedQuery: ""
     property int wsSortIndex: 0
+    property string selectedWeId: ""
+
+    // Currently selected or active installed Wallpaper Engine item
+    readonly property var currentSelectedWeItem: {
+        if (root.selectedWeId.length > 0)
+            return MatusWallpaperService.weItemFor(root.selectedWeId);
+        if (MatusWallpaperService.isWallpaperEngine(MatusWallpaperService.currentPath))
+            return MatusWallpaperService.weItemFor(MatusWallpaperService.currentPath);
+        return root.filteredWeItems.length > 0 ? root.filteredWeItems[0] : null;
+    }
 
     // Ranking indices match the skwd-steam helper's query_type values
     readonly property var wsSortTypes: [3, 0, 1, 9, 21]
@@ -943,6 +955,21 @@ HubPageBase {
                                     MatusWallpaperService.refreshWallpaperEngine();
                                 }
                             }
+
+                            MatusButton {
+                                iconName: "cloud_off"
+                                text: "Unsubscribe"
+                                customColor: Theming.errorContainer
+                                customTextColor: Theming.errorContainerOn
+                                enabled: root.currentSelectedWeItem !== null
+                                onClicked: {
+                                    if (!root.currentSelectedWeItem)
+                                        return;
+                                    var item = root.currentSelectedWeItem;
+                                    var title = item.title || item.id;
+                                    unsubConfirmPopup.show("Unsubscribe Wallpaper", title, "Are you sure you want to unsubscribe from \"" + title + "\"? This will remove it from your Steam Workshop subscriptions and delete it from your local library.", "Unsubscribe");
+                                }
+                            }
                         }
 
                         // Installed grid + empty state (local workshop content)
@@ -994,6 +1021,8 @@ HubPageBase {
                                         color: Theming.surfaceContainerHigh
                                         scale: weThumbHover.hovered ? 1.02 : 1.0
                                         z: weThumbHover.hovered ? 1 : 0
+                                        border.width: (root.currentSelectedWeItem && root.currentSelectedWeItem.id === weDelegate.itemId) ? 2 : 0
+                                        border.color: Theming.primary
 
                                         Behavior on scale {
                                             MatusAnim {
@@ -1089,45 +1118,6 @@ HubPageBase {
                                             }
                                         }
 
-                                        // Unsubscribe button (top-right, hover) — only for Steam-subscribed items
-                                        Rectangle {
-                                            id: weUnsubChip
-
-                                            readonly property bool subscribed: Boolean(MatusWallpaperService.weSubscribed[weDelegate.itemId])
-                                            readonly property bool unsubscribing: {
-                                                var dl = MatusWallpaperService.weDownloads[weDelegate.itemId];
-                                                return Boolean(dl && dl.status === "unsubscribing");
-                                            }
-
-                                            anchors.right: parent.right
-                                            anchors.margins: Theming.spacingSm
-                                            anchors.top: weDelegate.isCurrent ? weCurrentBadge.bottom : parent.top
-                                            anchors.topMargin: weDelegate.isCurrent ? Theming.spacingXs : Theming.spacingSm
-                                            width: Math.round(Theming.iconCircleSize * 0.75)
-                                            height: width
-                                            radius: width / 2
-                                            color: unsubscribing ? Theming.surfaceContainerHighest : Theming.errorContainer
-                                            visible: subscribed && weThumbHover.hovered
-                                            opacity: weThumbHover.hovered ? 1.0 : 0.0
-
-                                            Behavior on opacity {
-                                                MatusAnim {
-                                                    type: MatusAnim.FastEffects
-                                                }
-                                            }
-
-                                            MatusIconButton {
-                                                anchors.centerIn: parent
-                                                enabled: !weUnsubChip.unsubscribing
-                                                iconName: weUnsubChip.unsubscribing ? "hourglass_empty" : "cloud_off"
-                                                iconSize: Theming.iconSizeSm
-                                                buttonSize: weUnsubChip.width * 0.8
-                                                flat: true
-                                                iconColor: Theming.errorContainerOn
-                                                onClicked: MatusWallpaperService.unsubscribeWorkshop(weDelegate.itemId)
-                                            }
-                                        }
-
                                         // Click MouseArea
                                         MouseArea {
                                             id: weThumbMouse
@@ -1135,6 +1125,7 @@ HubPageBase {
                                             anchors.fill: parent
                                             hoverEnabled: true
                                             onClicked: {
+                                                root.selectedWeId = weDelegate.itemId;
                                                 MatusWallpaperService.applyWallpaper(weDelegate.itemPath, true);
                                             }
                                         }
@@ -1610,6 +1601,24 @@ HubPageBase {
         }
 
         target: MatusConfig.wallpaper
+    }
+
+    // Confirmation popup for unsubscribing an installed workshop item
+    MatusConfirmPopup {
+        id: unsubConfirmPopup
+
+        bar: ({
+                "screen": Quickshell.screens[0]
+            })
+        confirmColor: Theming.error
+        confirmTextColor: Theming.errorOn
+        onConfirmed: {
+            if (root.currentSelectedWeItem) {
+                MatusLogger.log("Wp", "Confirmed unsubscribe for workshop item " + root.currentSelectedWeItem.id);
+                MatusWallpaperService.unsubscribeWorkshop(root.currentSelectedWeItem.id);
+                root.selectedWeId = "";
+            }
+        }
     }
 
     // Local WIP placeholder for not-yet-implemented providers (Wallhaven, etc.).
