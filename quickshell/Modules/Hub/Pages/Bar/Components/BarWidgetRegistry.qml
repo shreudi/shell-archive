@@ -179,6 +179,10 @@ Singleton {
                 {
                     text: "Index",
                     value: "index"
+                },
+                {
+                    text: "Ticks",
+                    value: "ticks"
                 }
             ]
         },

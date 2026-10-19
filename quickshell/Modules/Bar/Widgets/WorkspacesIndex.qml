@@ -7,11 +7,8 @@ import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Bar.Components
 
-// ii-p3drovfx style "workspace index": no shapes anywhere — the workspaces are
-// numerals, and the one you are on is simply much bigger than the rest. Weight,
-// size, color and opacity do all the work. State transitions ride ii's
-// elementMoveFast (200ms expressive-effects), which maps 1:1 to MatusAnim.DefaultEffects.
-// The numeral system is a preset map (workspaces.numberMap) copied from ii.
+// "workspace index": no shapes anywhere — the workspaces are
+// numerals, and the one you are on is simply much bigger than the rest.
 Item {
     id: root
 

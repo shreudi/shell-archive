@@ -48,16 +48,33 @@ HubPageBase {
             if (MatusConfig.bar.widgets.workspaces.style === "index")
                 return "Index-style numerals: the active workspace is simply written larger";
 
+            if (MatusConfig.bar.widgets.workspaces.style === "ticks")
+                return "Ticks-style indicators: vertical tick marks that expand for active and occupied workspaces";
+
             return "Gnome-style dots: active workspace expands as an active pill";
         }
 
         rightChildren: [
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Material", "Gnome", "Index"]
-                currentIndex: MatusConfig.bar.widgets.workspaces.style === "material" ? 0 : MatusConfig.bar.widgets.workspaces.style === "index" ? 2 : 1
+                model: ["Material", "Gnome", "Index", "Ticks"]
+                currentIndex: {
+                    switch (MatusConfig.bar.widgets.workspaces.style) {
+                    case "material":
+                        return 0;
+                    case "gnome":
+                        return 1;
+                    case "index":
+                        return 2;
+                    case "ticks":
+                        return 3;
+                    default:
+                        return 0;
+                    }
+                }
                 onSelected: function (index) {
-                    var value = index === 0 ? "material" : index === 2 ? "index" : "gnome";
+                    var styles = ["material", "gnome", "index", "ticks"];
+                    var value = styles[index] || "material";
                     MatusConfig.bar.widgets.workspaces.style = value;
                     MatusLogger.log("Set", "Workspace indicator style: " + value);
                 }
