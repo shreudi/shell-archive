@@ -132,7 +132,7 @@ Rectangle {
     color: root.customColor !== null ? root.customColor : (root.active ? Theming.primary : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency))
     opacity: root.enabled ? 1 : Theming.opacityDisabled
 
-    Component.onCompleted: Qt.callLater(() => ready = true)
+    Component.onCompleted: Qt.callLater(() => root.ready = true)
 
     Rectangle {
         anchors.fill: parent

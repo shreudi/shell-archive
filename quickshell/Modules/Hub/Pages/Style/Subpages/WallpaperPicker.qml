@@ -133,6 +133,7 @@ HubPageBase {
         // Focus-stealer background MouseArea
         MouseArea {
             anchors.fill: parent
+            hoverEnabled: true
             onClicked: root.forceActiveFocus()
         },
 
@@ -1132,6 +1133,7 @@ HubPageBase {
                                             id: weThumbMouse
 
                                             anchors.fill: parent
+                                            hoverEnabled: true
                                             onClicked: {
                                                 MatusWallpaperService.applyWallpaper(weDelegate.itemPath, true);
                                             }
@@ -1765,6 +1767,31 @@ HubPageBase {
                 }
             }
 
+            // Full-card hover sink
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                acceptedButtons: Qt.NoButton
+                z: 0
+            }
+
+            // Click to apply (only for installed wallpapers when not downloading)
+            MouseArea {
+                id: wsCardClickArea
+
+                anchors.fill: parent
+                hoverEnabled: true
+                enabled: wsCard.isInstalled && !wsCard.isBusy
+                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                onClicked: {
+                    var installed = MatusWallpaperService.weItemMap[wsCard.itemId];
+                    if (installed && installed.path) {
+                        MatusLogger.log("Wp", "Applying installed workshop wallpaper: " + installed.path);
+                        MatusWallpaperService.applyWallpaper(installed.path, true);
+                    }
+                }
+            }
+
             // Installed badge (top-right): item exists in the local library
             Rectangle {
                 anchors.top: parent.top
@@ -1775,6 +1802,7 @@ HubPageBase {
                 radius: width / 2
                 color: Theming.primaryContainer
                 visible: wsCard.isInstalled
+                z: 2
 
                 MatusIcon {
                     anchors.centerIn: parent
@@ -1794,6 +1822,7 @@ HubPageBase {
                 radius: width / 2
                 color: Theming.withAlpha(Theming.secondaryContainer, 0.9)
                 visible: wsCard.isSubscribed && !wsCard.isInstalled
+                z: 2
 
                 MatusIcon {
                     anchors.centerIn: parent
@@ -1803,12 +1832,73 @@ HubPageBase {
                 }
             }
 
+            // Downloading / busy overlay with wavy circular progress & percentage
+            Rectangle {
+                id: wsBusyOverlay
+
+                anchors.fill: parent
+                radius: wsThumb.radius
+                color: Theming.withAlpha(Theming.surface, 0.72)
+                visible: wsCard.isBusy
+                z: 3
+
+                ColumnLayout {
+                    anchors.centerIn: parent
+                    spacing: Theming.spacingSm
+
+                    MatusCircularProgress {
+                        Layout.alignment: Qt.AlignHCenter
+                        type: MatusCircularProgress.Type.Wavy
+                        size: Math.round(64 * Theming.paddingMultiplier)
+                        thickness: Math.max(5, Math.round(4 * Theming.paddingMultiplier))
+                        value: wsCard.download ? wsCard.download.progress : 0
+                        indicatorColor: Theming.primary
+                        trackColor: Theming.withAlpha(Theming.primaryContainer, 0.40)
+                        showStopIndicator: false
+                        animated: true
+
+                        contentItem: Component {
+                            MatusText {
+                                text: {
+                                    if (!wsCard.download)
+                                        return "";
+                                    if (wsCard.download.status === "unsubscribing")
+                                        return "...";
+                                    return Math.round((wsCard.download.progress || 0) * 100);
+                                }
+                                color: Theming.surfaceOn
+                                size: Theming.fontSizeSmall
+                                weight: MatusText.Weight.DemiBold
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                        }
+                    }
+
+                    MatusText {
+                        Layout.alignment: Qt.AlignHCenter
+                        text: {
+                            if (!wsCard.download)
+                                return "";
+                            if (wsCard.download.status === "unsubscribing")
+                                return "Unsubscribing...";
+                            return wsCard.download.message || "Downloading...";
+                        }
+                        color: Theming.surfaceOn
+                        size: Theming.fontSizeSmaller
+                        weight: MatusText.Weight.Medium
+                        horizontalAlignment: Text.AlignHCenter
+                    }
+                }
+            }
+
             // Hover action overlay: subscribe / unsubscribe / apply
             Rectangle {
                 anchors.fill: parent
                 color: Theming.surfaceOn
-                opacity: wsThumbHover.hovered ? 0.10 : 0.0
+                opacity: wsThumbHover.hovered && !wsCard.isBusy ? 0.10 : 0.0
                 visible: opacity > 0
+                z: 1
 
                 Behavior on opacity {
                     MatusAnim {
@@ -1822,8 +1912,9 @@ HubPageBase {
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: Math.round(44 * Theming.paddingMultiplier)
                 spacing: Theming.spacingSm
-                opacity: wsThumbHover.hovered ? 1.0 : 0.0
+                opacity: wsThumbHover.hovered && !wsCard.isBusy ? 1.0 : 0.0
                 visible: opacity > 0
+                z: 2
 
                 Behavior on opacity {
                     MatusAnim {
@@ -1843,10 +1934,13 @@ HubPageBase {
                     customColor: wsCard.isSubscribed ? Theming.surfaceContainerHighest : Theming.primary
                     customTextColor: wsCard.isSubscribed ? Theming.surfaceOn : Theming.primaryOn
                     onClicked: {
-                        if (wsCard.isSubscribed)
+                        if (wsCard.isSubscribed) {
+                            MatusLogger.log("Wp", "Unsubscribe clicked for workshop item " + wsCard.itemId);
                             MatusWallpaperService.unsubscribeWorkshop(wsCard.itemId);
-                        else
+                        } else {
+                            MatusLogger.log("Wp", "Subscribe clicked for workshop item " + wsCard.itemId);
                             MatusWallpaperService.subscribeWorkshop(wsCard.itemId);
+                        }
                     }
                 }
 
@@ -1858,46 +1952,22 @@ HubPageBase {
                     customTextColor: Theming.primaryOn
                     onClicked: {
                         var installed = MatusWallpaperService.weItemMap[wsCard.itemId];
-                        if (installed && installed.path)
+                        if (installed && installed.path) {
+                            MatusLogger.log("Wp", "Apply clicked for workshop item " + wsCard.itemId + " (" + installed.path + ")");
                             MatusWallpaperService.applyWallpaper(installed.path, true);
-                    }
-                }
-
-                // Live download progress replaces actions while busy
-                RowLayout {
-                    visible: wsCard.isBusy
-                    spacing: Theming.spacingSm
-
-                    MatusCircularProgress {
-                        size: Math.round(Theming.iconCircleSize * 0.6)
-                        value: wsCard.download ? wsCard.download.progress : 0
-                        thickness: Math.round(3 * Theming.paddingMultiplier)
-                        indicatorColor: Theming.primary
-                        trackColor: Theming.withAlpha(Theming.surfaceOn, 0.2)
-                    }
-
-                    MatusText {
-                        text: {
-                            if (!wsCard.download)
-                                return "";
-                            if (wsCard.download.status === "unsubscribing")
-                                return wsCard.download.message || "Unsubscribing...";
-                            return Math.round((wsCard.download.progress || 0) * 100) + "%";
                         }
-                        color: Theming.surfaceOn
-                        size: Theming.fontSizeSmall
                     }
                 }
 
                 // Error message replaces actions on failure
                 MatusButton {
-                    visible: wsCard.isFailed
+                    visible: wsCard.isFailed && !wsCard.isBusy
                     iconName: "error"
                     text: wsCard.download && wsCard.download.message ? wsCard.download.message : "Failed"
                     customColor: Theming.errorContainer
                     customTextColor: Theming.errorContainerOn
                     onClicked: {
-                        // Retry
+                        MatusLogger.log("Wp", "Retry download clicked: " + wsCard.itemId);
                         MatusWallpaperService.subscribeWorkshop(wsCard.itemId);
                     }
                 }
@@ -1906,19 +1976,7 @@ HubPageBase {
             HoverHandler {
                 id: wsThumbHover
 
-                cursorShape: Qt.PointingHandCursor
-            }
-
-            MouseArea {
-                anchors.fill: parent
-                onClicked: {
-                    // Click a downloaded card to apply it directly
-                    if (wsCard.isInstalled && !wsCard.isBusy) {
-                        var installed = MatusWallpaperService.weItemMap[wsCard.itemId];
-                        if (installed && installed.path)
-                            MatusWallpaperService.applyWallpaper(installed.path, true);
-                    }
-                }
+                cursorShape: wsCard.isInstalled && !wsCard.isBusy ? Qt.PointingHandCursor : Qt.ArrowCursor
             }
         }
     }

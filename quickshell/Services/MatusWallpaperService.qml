@@ -352,8 +352,13 @@ Item {
     // Subscribes to and downloads one workshop item (async; progress lands
     // in weDownloads via skwd_we_download broadcasts).
     function subscribeWorkshop(id) {
-        if (!id || weDownloads[id] && (weDownloads[id].status === "downloading" || weDownloads[id].status === "unsubscribing"))
+        if (!id)
             return;
+        if (weDownloads[id] && (weDownloads[id].status === "downloading" || weDownloads[id].status === "unsubscribing")) {
+            MatusLogger.warn("Wp", "Workshop item " + id + " is already busy (" + weDownloads[id].status + ")");
+            return;
+        }
+        MatusLogger.log("Wp", "Subscribing to workshop item: " + id);
         var downloads = Object.assign({}, weDownloads);
         downloads[id] = {
             "status": "downloading",
@@ -370,6 +375,7 @@ Item {
     function unsubscribeWorkshop(id) {
         if (!id)
             return;
+        MatusLogger.log("Wp", "Unsubscribing from workshop item: " + id);
         var downloads = Object.assign({}, weDownloads);
         downloads[id] = {
             "status": "unsubscribing",
