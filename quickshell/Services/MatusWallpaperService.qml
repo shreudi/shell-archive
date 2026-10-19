@@ -97,6 +97,39 @@ Item {
     property string weWorkshopDir: ""
     property string weError: ""
 
+    // --- Wallpaper Engine Workshop (Steam) ---
+
+    // skwd-steam helper present (skwd-deck-steamworks installed)
+    property bool steamAvailable: false
+    // Workshop id -> subscribed flag (from the helper inventory probe)
+    property var weSubscribed: ({})
+    // Last search reply state
+    property var weSearchResults: []
+    property int weSearchPage: 1
+    property bool weSearching: false
+    property string weSearchError: ""
+    // Workshop id -> { status, progress (0-1), message } for live downloads
+    property var weDownloads: ({})
+
+    // Aggregate strip counters (whole-percent throttled by the download handler)
+    readonly property int weDownloadActiveCount: {
+        var n = 0;
+        for (var k in weDownloads) {
+            var s = weDownloads[k] && weDownloads[k].status;
+            if (s === "downloading" || s === "unsubscribing")
+                n++;
+        }
+        return n;
+    }
+    readonly property int weDownloadErrorCount: {
+        var n = 0;
+        for (var k in weDownloads) {
+            if (weDownloads[k] && weDownloads[k].status === "error")
+                n++;
+        }
+        return n;
+    }
+
     // Walld owns the desktop while this hold, WallpaperContent unmaps its
     // surface and walld's renderer presents beneath.
     readonly property bool walldRendering: walldConnected && !walldDegraded && !walldUnloaded && delegated(currentPath) && previewPath.length === 0 && (walldRenderReady || walldApplyPending)
@@ -275,13 +308,106 @@ Item {
         return clean;
     }
 
+    function refreshStatus() {
+        if (!MatusDaemonService.isConnected)
+            return;
+        MatusDaemonService.send("skwd_status", {});
+    }
+
     function refreshWallpaperEngine(customDir) {
         if (!MatusDaemonService.isConnected)
             return;
+        refreshStatus();
         var dir = customDir !== undefined ? customDir : (MatusConfig.wallpaper.weWorkshopDir || "");
         MatusDaemonService.send("skwd_we_list", dir.length > 0 ? {
             "dir": dir
         } : {});
+    }
+
+    // --- Wallpaper Engine Workshop (Steam) ---
+
+    // Queries the skwd-steam helper for the account's subscribed ids.
+    function refreshWorkshopInventory() {
+        if (!MatusDaemonService.isConnected)
+            return;
+        refreshStatus();
+        MatusDaemonService.send("skwd_we_inventory", {});
+    }
+
+    // Searches the Steam Workshop. queryType follows the helper contract:
+    // 3 trending (default), 0 top rated, 1 newest, 9 most subscribed, 21 updated.
+    function searchWorkshop(query, queryType, page) {
+        if (!MatusDaemonService.isConnected)
+            return;
+        refreshStatus();
+        root.weSearching = true;
+        root.weSearchPage = page > 0 ? page : 1;
+        MatusDaemonService.send("skwd_we_search", {
+            "query": query || "",
+            "query_type": queryType !== undefined ? queryType : 3,
+            "page": root.weSearchPage
+        });
+    }
+
+    // Subscribes to and downloads one workshop item (async; progress lands
+    // in weDownloads via skwd_we_download broadcasts).
+    function subscribeWorkshop(id) {
+        if (!id || weDownloads[id] && (weDownloads[id].status === "downloading" || weDownloads[id].status === "unsubscribing"))
+            return;
+        var downloads = Object.assign({}, weDownloads);
+        downloads[id] = {
+            "status": "downloading",
+            "progress": 0,
+            "message": "Queued..."
+        };
+        weDownloads = downloads;
+        MatusDaemonService.send("skwd_we_subscribe", {
+            "id": String(id)
+        });
+    }
+
+    // Unsubscribes one workshop item.
+    function unsubscribeWorkshop(id) {
+        if (!id)
+            return;
+        var downloads = Object.assign({}, weDownloads);
+        downloads[id] = {
+            "status": "unsubscribing",
+            "progress": 1,
+            "message": "Unsubscribing..."
+        };
+        weDownloads = downloads;
+        MatusDaemonService.send("skwd_we_unsubscribe", {
+            "id": String(id)
+        });
+    }
+
+    // Human-readable byte size for workshop cards.
+    function formatFileSize(bytes) {
+        var n = Number(bytes);
+        if (!isFinite(n) || n <= 0)
+            return "";
+        if (n < 1024)
+            return n + " B";
+        var kb = n / 1024;
+        if (kb < 1024)
+            return Math.round(kb) + " KB";
+        var mb = kb / 1024;
+        if (mb < 1024)
+            return mb.toFixed(1) + " MB";
+        return (mb / 1024).toFixed(1) + " GB";
+    }
+
+    // Compact subscription counts: 812345 -> "812.3k".
+    function formatSubCount(count) {
+        var n = Number(count);
+        if (!isFinite(n) || n <= 0)
+            return "";
+        if (n < 1000)
+            return String(n);
+        if (n < 1000000)
+            return (n / 1000).toFixed(1) + "k";
+        return (n / 1000000).toFixed(1) + "M";
     }
 
     function isAnimated(path) {
@@ -471,6 +597,7 @@ Item {
         if (MatusDaemonService.isConnected) {
             MatusDaemonService.send("skwd_status", {});
             refreshWallpaperEngine();
+            refreshWorkshopInventory();
         }
         syncWalldUnload();
     }
@@ -511,6 +638,7 @@ Item {
             if (MatusDaemonService.isConnected) {
                 MatusDaemonService.send("skwd_status", {});
                 root.refreshWallpaperEngine();
+                root.refreshWorkshopInventory();
                 return;
             }
             root.walldConnected = false;
@@ -523,6 +651,11 @@ Item {
             root.weError = "";
             root.weItems = [];
             root.weItemMap = ({});
+            root.steamAvailable = false;
+            root.weSearchResults = [];
+            root.weSearching = false;
+            root.weSearchError = "";
+            root.weDownloads = ({});
         }
 
         function onMessageReceived(type, data) {
@@ -563,9 +696,103 @@ Item {
                     root.refreshStillImageUrl(true);
                     root.thumbReady(root.currentPath);
                 }
+            } else if (type === "skwd_we_search_reply" && data) {
+                root.weSearching = false;
+                if (!data.ok) {
+                    root.weSearchError = data.error || "Workshop search failed";
+                    root.weSearchResults = [];
+                    MatusLogger.warn("Wp", "Workshop search failed: " + root.weSearchError);
+                    return;
+                }
+                root.weSearchError = "";
+                root.weSearchResults = data.items || [];
+                root.weSearchPage = data.page > 0 ? data.page : root.weSearchPage;
+                var flags = {};
+                for (var s = 0; s < root.weSearchResults.length; s++) {
+                    var res = root.weSearchResults[s];
+                    if (!res || !res.id)
+                        continue;
+                    if (res.subscribed)
+                        flags[res.id] = true;
+                }
+                if (Object.keys(flags).length > 0)
+                    root.weSubscribed = Object.assign({}, root.weSubscribed, flags);
+            } else if (type === "skwd_we_inventory_reply" && data) {
+                if (!data.ok) {
+                    MatusLogger.warn("Wp", "Workshop inventory failed: " + (data.error || "unknown error"));
+                    return;
+                }
+                var subMap = {};
+                var subs = data.subscribed || [];
+                for (var w = 0; w < subs.length; w++) {
+                    if (subs[w])
+                        subMap[String(subs[w])] = true;
+                }
+                root.weSubscribed = subMap;
+            } else if (type === "skwd_we_subscribe_reply" && data) {
+                if (!data.ok) {
+                    var failMap = Object.assign({}, root.weDownloads);
+                    failMap[data.id] = {
+                        "status": "error",
+                        "progress": 0,
+                        "message": data.error || "Subscribe failed"
+                    };
+                    root.weDownloads = failMap;
+                }
+            } else if (type === "skwd_we_unsubscribe_reply" && data) {
+                var doneMap = Object.assign({}, root.weDownloads);
+                if (data.ok) {
+                    delete doneMap[data.id];
+                    var subCopy = Object.assign({}, root.weSubscribed);
+                    delete subCopy[String(data.id)];
+                    root.weSubscribed = subCopy;
+                    root.refreshWallpaperEngine();
+                } else {
+                    doneMap[data.id] = {
+                        "status": "error",
+                        "progress": 0,
+                        "message": data.error || "Unsubscribe failed"
+                    };
+                }
+                root.weDownloads = doneMap;
+            } else if (type === "skwd_we_download" && data && data.id) {
+                // Progress events arrive every ~200ms per item; only reassign
+                // the map on meaningful changes (status/message/whole percent).
+                var prev = root.weDownloads[data.id];
+                var pct = Math.round((data.progress || 0) * 100);
+                var prevPct = prev ? Math.round((prev.progress || 0) * 100) : -1;
+                if (prev && prev.status === data.status && prev.message === (data.message || "") && prevPct === pct)
+                    return;
+                var dlMap = Object.assign({}, root.weDownloads);
+                if (data.status === "done" || data.status === "unsubscribed" || data.status === "error") {
+                    dlMap[data.id] = {
+                        "status": data.status,
+                        "progress": data.progress || 0,
+                        "message": data.message || ""
+                    };
+                    root.weDownloads = dlMap;
+                    if (data.status === "done") {
+                        var subAdd = Object.assign({}, root.weSubscribed);
+                        subAdd[String(data.id)] = true;
+                        root.weSubscribed = subAdd;
+                        root.refreshWallpaperEngine();
+                        MatusLogger.log("Wp", "Workshop item " + data.id + " installed");
+                    } else if (data.status === "error") {
+                        MatusLogger.warn("Wp", "Workshop download " + data.id + " failed: " + (data.message || "unknown error"));
+                    }
+                    return;
+                }
+                dlMap[data.id] = {
+                    "status": data.status,
+                    "progress": data.progress || 0,
+                    "message": data.message || ""
+                };
+                root.weDownloads = dlMap;
             } else if (type === "skwd_status" && data) {
                 root.walldAvailable = Boolean(data.available);
                 root.walldConnected = Boolean(data.connected);
+                if (data.steam_helper !== undefined)
+                    root.steamAvailable = Boolean(data.steam_helper);
                 if (!root.walldConnected) {
                     root.walldRenderReady = false;
                     root.walldApplyPending = false;

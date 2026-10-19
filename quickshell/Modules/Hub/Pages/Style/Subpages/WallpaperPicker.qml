@@ -27,6 +27,15 @@ HubPageBase {
     property string weSearchQuery: ""
     property string weTypedQuery: ""
 
+    // Steam Workshop browser state (weMode: 0 = installed, 1 = workshop)
+    property int weMode: 0
+    property string wsQuery: ""
+    property string wsTypedQuery: ""
+    property int wsSortIndex: 0
+
+    // Ranking indices match the skwd-steam helper's query_type values
+    readonly property var wsSortTypes: [3, 0, 1, 9, 21]
+
     readonly property var filteredWeItems: {
         var list = MatusWallpaperService.weItems;
         if (!list || list.length === 0)
@@ -66,8 +75,11 @@ HubPageBase {
     // Parallax renders stills only in QML — animated sources (GIF + video)
     // delegate to skwd and drop out of the categories.
     readonly property var staticExts: ["jpg", "jpeg", "png", "webp", "avif"]
+
     readonly property var gifExts: ["gif"]
+
     readonly property var videoExts: ["mp4", "m4v", "mkv", "webm", "mov", "avi"]
+
     readonly property var allExts: MatusConfig.wallpaper.parallaxEnabled ? staticExts : staticExts.concat(gifExts, videoExts)
 
     readonly property var categoryExtensions: [root.allExts, root.staticExts, MatusConfig.wallpaper.parallaxEnabled ? [] : root.gifExts, MatusConfig.wallpaper.parallaxEnabled ? [] : root.videoExts]
@@ -101,7 +113,17 @@ HubPageBase {
             "reversed": true
         }
     ]
+
     property int activeSort: 0
+
+    // Runs a workshop query with the current typed text, ranking, and page.
+    function searchWorkshop(page) {
+        var targetPage = page !== undefined ? page : MatusWallpaperService.weSearchPage;
+        if (targetPage < 1)
+            targetPage = 1;
+        root.wsQuery = root.wsTypedQuery.trim();
+        MatusWallpaperService.searchWorkshop(root.wsQuery, root.wsSortTypes[root.wsSortIndex], targetPage);
+    }
 
     title: "Select wallpaper"
     isSubPage: true
@@ -141,8 +163,11 @@ HubPageBase {
                 currentIndex: root.activeProvider
                 onSelected: function (index) {
                     root.activeProvider = index;
-                    if (index === 2 && MatusWallpaperService.weItems.length === 0)
-                        MatusWallpaperService.refreshWallpaperEngine();
+                    if (index === 2) {
+                        MatusWallpaperService.refreshStatus();
+                        if (MatusWallpaperService.weItems.length === 0)
+                            MatusWallpaperService.refreshWallpaperEngine();
+                    }
                 }
             }
 
@@ -786,8 +811,35 @@ HubPageBase {
                         spacing: Theming.spacingMd
                         visible: !MatusConfig.wallpaper.parallaxEnabled
 
+                        // Installed library vs Steam Workshop browser switch
+                        MatusConnectedButton {
+                            Layout.alignment: Qt.AlignHCenter
+                            model: [
+                                {
+                                    "text": "Installed",
+                                    "icon": "download_done"
+                                },
+                                {
+                                    "text": "Workshop",
+                                    "icon": "storefront"
+                                }
+                            ]
+                            currentIndex: root.weMode
+                            onSelected: function (index) {
+                                root.weMode = index;
+                                if (index === 1) {
+                                    MatusWallpaperService.refreshStatus();
+                                    MatusWallpaperService.refreshWorkshopInventory();
+                                    if (MatusWallpaperService.weSearchResults.length === 0 && !MatusWallpaperService.weSearching)
+                                        root.searchWorkshop();
+                                }
+                            }
+                        }
+
+                        // ---- Installed library (local workshop content) ----
                         RowLayout {
                             Layout.fillWidth: true
+                            visible: root.weMode === 0
                             spacing: Theming.spacingSm
 
                             StyledTextInput {
@@ -892,9 +944,11 @@ HubPageBase {
                             }
                         }
 
+                        // Installed grid + empty state (local workshop content)
                         Item {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
+                            visible: root.weMode === 0
 
                             GridView {
                                 id: weGrid
@@ -923,6 +977,7 @@ HubPageBase {
 
                                     readonly property string itemPath: modelData.path || ""
                                     readonly property string itemTitle: modelData.title || modelData.id || ""
+                                    readonly property string itemId: modelData.id ? String(modelData.id) : ""
                                     readonly property string itemType: modelData.type || "scene"
                                     readonly property string itemPreview: MatusWallpaperService.previewUrlFor(itemPath)
                                     readonly property bool isCurrent: MatusWallpaperService.isCurrentWallpaper(itemPath)
@@ -1014,6 +1069,8 @@ HubPageBase {
 
                                         // Current wallpaper badge (top-right)
                                         Rectangle {
+                                            id: weCurrentBadge
+
                                             anchors.top: parent.top
                                             anchors.right: parent.right
                                             anchors.margins: Theming.spacingSm
@@ -1028,6 +1085,45 @@ HubPageBase {
                                                 text: "check"
                                                 color: Theming.primaryContainerOn
                                                 font.pixelSize: Theming.iconSizeSm
+                                            }
+                                        }
+
+                                        // Unsubscribe button (top-right, hover) — only for Steam-subscribed items
+                                        Rectangle {
+                                            id: weUnsubChip
+
+                                            readonly property bool subscribed: Boolean(MatusWallpaperService.weSubscribed[weDelegate.itemId])
+                                            readonly property bool unsubscribing: {
+                                                var dl = MatusWallpaperService.weDownloads[weDelegate.itemId];
+                                                return Boolean(dl && dl.status === "unsubscribing");
+                                            }
+
+                                            anchors.right: parent.right
+                                            anchors.margins: Theming.spacingSm
+                                            anchors.top: weDelegate.isCurrent ? weCurrentBadge.bottom : parent.top
+                                            anchors.topMargin: weDelegate.isCurrent ? Theming.spacingXs : Theming.spacingSm
+                                            width: Math.round(Theming.iconCircleSize * 0.75)
+                                            height: width
+                                            radius: width / 2
+                                            color: unsubscribing ? Theming.surfaceContainerHighest : Theming.errorContainer
+                                            visible: subscribed && weThumbHover.hovered
+                                            opacity: weThumbHover.hovered ? 1.0 : 0.0
+
+                                            Behavior on opacity {
+                                                MatusAnim {
+                                                    type: MatusAnim.FastEffects
+                                                }
+                                            }
+
+                                            MatusIconButton {
+                                                anchors.centerIn: parent
+                                                enabled: !weUnsubChip.unsubscribing
+                                                iconName: weUnsubChip.unsubscribing ? "hourglass_empty" : "cloud_off"
+                                                iconSize: Theming.iconSizeSm
+                                                buttonSize: weUnsubChip.width * 0.8
+                                                flat: true
+                                                iconColor: Theming.errorContainerOn
+                                                onClicked: MatusWallpaperService.unsubscribeWorkshop(weDelegate.itemId)
                                             }
                                         }
 
@@ -1197,6 +1293,280 @@ HubPageBase {
                                 size: Theming.fontSizeSmall
                             }
                         }
+
+                        // ---- Steam Workshop browser (search / subscribe) ----
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            visible: root.weMode === 1
+                            spacing: Theming.spacingSm
+
+                            // Helper missing — the browser needs skwd-steam + a running Steam client
+                            Rectangle {
+                                Layout.fillWidth: true
+                                implicitHeight: steamHintRow.implicitHeight + 2 * Theming.spacingSm
+                                radius: Theming.radiusMd
+                                color: Theming.surfaceContainer
+                                visible: !MatusWallpaperService.steamAvailable
+
+                                RowLayout {
+                                    id: steamHintRow
+
+                                    anchors.fill: parent
+                                    anchors.margins: Theming.spacingSm
+                                    spacing: Theming.spacingSm
+
+                                    MatusIcon {
+                                        text: "cloud_off"
+                                        color: Theming.surfaceVariantOn
+                                        font.pixelSize: Theming.iconSize
+                                    }
+
+                                    MatusText {
+                                        Layout.fillWidth: true
+                                        text: "Steam Workshop browsing requires the skwd-deck-steamworks package (skwd-steam), a running Steam client, and an account that owns Wallpaper Engine."
+                                        color: Theming.surfaceVariantOn
+                                        size: Theming.fontSizeSmall
+                                        wrapMode: Text.WordWrap
+                                    }
+                                }
+                            }
+
+                            // Search + sort + pagination row
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: Theming.spacingSm
+
+                                StyledTextInput {
+                                    id: wsSearchInput
+
+                                    Layout.fillWidth: true
+                                    enabled: MatusWallpaperService.steamAvailable
+                                    radius: wsSearchInput.height / 2
+                                    placeholderText: "Search Steam Workshop..."
+                                    showUnfocusedBorder: true
+                                    text: root.wsTypedQuery
+                                    rightPadding: root.wsTypedQuery !== "" ? Math.round(36 * Theming.paddingMultiplier) : wsSearchInput.horizontalPadding
+                                    onTextEdited: function (newText) {
+                                        root.wsTypedQuery = newText;
+                                        wsSearchDebounce.schedule();
+                                    }
+
+                                    Keys.onEscapePressed: function (event) {
+                                        wsSearchDebounce.stop();
+                                        root.wsTypedQuery = "";
+                                        root.wsQuery = "";
+                                        wsSearchInput.text = "";
+                                        root.forceActiveFocus();
+                                        event.accepted = true;
+                                    }
+
+                                    Keys.onReturnPressed: function (event) {
+                                        wsSearchDebounce.stop();
+                                        root.searchWorkshop();
+                                        event.accepted = true;
+                                    }
+
+                                    MatusIconButton {
+                                        visible: root.wsTypedQuery !== ""
+                                        iconName: "close"
+                                        anchors.right: parent.right
+                                        anchors.rightMargin: Theming.spacingSm
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        buttonSize: Theming.iconSizeXXl
+                                        iconSize: Theming.iconSize
+                                        onClicked: {
+                                            wsSearchDebounce.stop();
+                                            root.wsTypedQuery = "";
+                                            root.wsQuery = "";
+                                            wsSearchInput.text = "";
+                                            root.searchWorkshop();
+                                        }
+                                    }
+                                }
+
+                                // Ranking: indices map to the helper's query_type values
+                                MatusSplitButton {
+                                    id: wsSortSplitBtn
+
+                                    enabled: MatusWallpaperService.steamAvailable
+                                    mode: MatusSplitButton.Mode.TextOnly
+                                    type: MatusSplitButton.Type.Tonal
+                                    menuWidth: Math.round(190 * Theming.paddingMultiplier)
+                                    menuOnTop: false
+                                    model: [
+                                        {
+                                            "text": "Trending",
+                                            "icon": "local_fire_department"
+                                        },
+                                        {
+                                            "text": "Top Rated",
+                                            "icon": "thumb_up"
+                                        },
+                                        {
+                                            "text": "Newest",
+                                            "icon": "fiber_new"
+                                        },
+                                        {
+                                            "text": "Most Subscribed",
+                                            "icon": "groups"
+                                        },
+                                        {
+                                            "text": "Recently Updated",
+                                            "icon": "update"
+                                        }
+                                    ]
+                                    currentIndex: root.wsSortIndex
+                                    onSelected: function (index) {
+                                        root.wsSortIndex = index;
+                                        root.searchWorkshop();
+                                    }
+                                }
+
+                                MatusIconButton {
+                                    iconName: "navigate_before"
+                                    enabled: MatusWallpaperService.steamAvailable && MatusWallpaperService.weSearchPage > 1
+                                    onClicked: {
+                                        root.searchWorkshop(MatusWallpaperService.weSearchPage - 1);
+                                    }
+                                }
+
+                                MatusText {
+                                    text: "Page " + MatusWallpaperService.weSearchPage
+                                    size: Theming.fontSizeSmall
+                                    color: Theming.surfaceVariantOn
+                                    visible: MatusWallpaperService.weSearchResults.length > 0
+                                }
+
+                                MatusIconButton {
+                                    iconName: "navigate_next"
+                                    enabled: MatusWallpaperService.steamAvailable && MatusWallpaperService.weSearchResults.length > 0 && !MatusWallpaperService.weSearching
+                                    onClicked: {
+                                        root.searchWorkshop(MatusWallpaperService.weSearchPage + 1);
+                                    }
+                                }
+
+                                MatusButton {
+                                    iconName: "refresh"
+                                    text: "Refresh"
+                                    customColor: Theming.secondaryContainer
+                                    customTextColor: Theming.secondaryContainerOn
+                                    onClicked: {
+                                        MatusWallpaperService.refreshStatus();
+                                        MatusWallpaperService.refreshWorkshopInventory();
+                                        root.searchWorkshop();
+                                    }
+                                }
+                            }
+
+                            // Download status strip — aggregate subscribe/unsubscribe activity
+                            Rectangle {
+                                Layout.fillWidth: true
+                                implicitHeight: statusStripRow.implicitHeight + 2 * Theming.spacingSm
+                                radius: height / 2
+                                visible: MatusWallpaperService.weDownloadActiveCount > 0 || MatusWallpaperService.weDownloadErrorCount > 0
+                                color: MatusWallpaperService.weDownloadErrorCount > 0 ? Theming.errorContainer : Theming.secondaryContainer
+
+                                RowLayout {
+                                    id: statusStripRow
+
+                                    anchors.centerIn: parent
+                                    spacing: Theming.spacingSm
+
+                                    MatusSpinner {
+                                        running: MatusWallpaperService.weDownloadActiveCount > 0
+                                        visible: running
+                                        font.pixelSize: Theming.iconSize
+                                        color: MatusWallpaperService.weDownloadErrorCount > 0 ? Theming.errorContainerOn : Theming.secondaryContainerOn
+                                    }
+
+                                    MatusText {
+                                        text: {
+                                            var errs = MatusWallpaperService.weDownloadErrorCount;
+                                            var act = MatusWallpaperService.weDownloadActiveCount;
+                                            var parts = [];
+                                            if (act > 0)
+                                                parts.push(act === 1 ? "Downloading 1 wallpaper..." : "Downloading " + act + " wallpapers...");
+                                            if (errs > 0)
+                                                parts.push(errs === 1 ? "1 failed" : errs + " failed");
+                                            return parts.join(" \u00b7 ");
+                                        }
+                                        color: MatusWallpaperService.weDownloadErrorCount > 0 ? Theming.errorContainerOn : Theming.secondaryContainerOn
+                                        size: Theming.fontSizeSmall
+                                    }
+                                }
+                            }
+
+                            // Result grid
+                            Item {
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+
+                                GridView {
+                                    id: wsGrid
+
+                                    anchors.fill: parent
+                                    clip: true
+                                    flickableDirection: Flickable.VerticalFlick
+                                    reuseItems: true
+                                    layer.enabled: true
+                                    layer.effect: MatusFadeEffect {
+                                        view: wsGrid
+                                    }
+                                    leftMargin: Theming.spacingMd
+                                    topMargin: Theming.spacingMd
+                                    bottomMargin: Theming.spacingMd
+                                    cellWidth: Math.floor((width - leftMargin - rightMargin) / 3)
+                                    cellHeight: Math.floor(cellWidth * 0.6)
+
+                                    model: MatusWallpaperService.weSearchResults
+
+                                    delegate: WeWorkshopCard {}
+
+                                    ScrollBar.vertical: MatusScrollBar {
+                                        flickable: wsGrid
+                                    }
+                                }
+
+                                // Searching indicator
+                                ColumnLayout {
+                                    anchors.centerIn: parent
+                                    visible: MatusWallpaperService.weSearching && wsGrid.count === 0
+                                    spacing: Theming.spacingMd
+
+                                    MatusSpinner {
+                                        Layout.alignment: Qt.AlignHCenter
+                                        running: MatusWallpaperService.weSearching
+                                        font.pixelSize: Theming.iconSizeXl
+                                    }
+
+                                    MatusText {
+                                        Layout.alignment: Qt.AlignHCenter
+                                        text: "Searching Steam Workshop..."
+                                        color: Theming.surfaceVariantOn
+                                        size: Theming.fontSizeSmall
+                                    }
+                                }
+
+                                // Empty / error state
+                                MatusText {
+                                    anchors.centerIn: parent
+                                    visible: !MatusWallpaperService.weSearching && wsGrid.count === 0
+                                    text: {
+                                        if (MatusWallpaperService.weSearchError.length > 0)
+                                            return MatusWallpaperService.weSearchError;
+                                        if (!MatusWallpaperService.steamAvailable)
+                                            return "Steam client unavailable";
+                                        if (root.wsQuery.trim() !== "")
+                                            return "No wallpapers match \"" + root.wsQuery + "\"";
+                                        return "No wallpapers found";
+                                    }
+                                    color: Theming.surfaceVariantOn
+                                    horizontalAlignment: Text.AlignHCenter
+                                    size: Theming.fontSizeSmall
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -1218,6 +1588,15 @@ HubPageBase {
         interval: 150
         onTriggered: {
             root.weSearchQuery = root.weTypedQuery;
+        }
+    }
+
+    MatusDebounce {
+        id: wsSearchDebounce
+
+        interval: 400
+        onTriggered: {
+            root.searchWorkshop(1);
         }
     }
 
@@ -1263,6 +1642,283 @@ HubPageBase {
                 color: Theming.surfaceVariantOn
                 size: Theming.fontSizeSmall
                 Layout.alignment: Qt.AlignHCenter
+            }
+        }
+    }
+
+    // Steam Workshop search result card: remote preview thumbnail, subscribe
+    // state machine (Save -> Saving -> Saved) and apply-when-installed.
+    component WeWorkshopCard: Item {
+        id: wsCard
+
+        required property var modelData
+        required property int index
+
+        readonly property string itemId: modelData && modelData.id ? String(modelData.id) : ""
+        readonly property string itemTitle: modelData && modelData.title ? modelData.title : itemId
+        readonly property string itemPreview: modelData && modelData.preview_url ? modelData.preview_url : ""
+        readonly property string metaLine: {
+            if (!modelData)
+                return "";
+            var parts = [];
+            var size = MatusWallpaperService.formatFileSize(modelData.file_size);
+            if (size.length > 0)
+                parts.push(size);
+            var subs = MatusWallpaperService.formatSubCount(modelData.subscriptions);
+            if (subs.length > 0)
+                parts.push(subs + " subscribed");
+            return parts.join(" \u00b7 ");
+        }
+        readonly property bool isSubscribed: Boolean(MatusWallpaperService.weSubscribed[itemId])
+        readonly property bool isInstalled: Boolean(MatusWallpaperService.weItemMap[itemId])
+        readonly property var download: MatusWallpaperService.weDownloads[itemId] || null
+        readonly property bool isBusy: download && (download.status === "downloading" || download.status === "unsubscribing")
+        readonly property bool isFailed: download && download.status === "error"
+
+        width: GridView.view.cellWidth - Theming.spacingMd
+        height: GridView.view.cellHeight - Theming.spacingMd
+
+        Rectangle {
+            id: wsThumb
+
+            anchors.fill: parent
+            radius: Theming.radiusMd
+            color: Theming.surfaceContainerHigh
+            opacity: wsCard.isFailed ? Theming.opacityDisabled : 1.0
+            scale: wsThumbHover.hovered ? 1.02 : 1.0
+            z: wsThumbHover.hovered ? 1 : 0
+
+            Behavior on scale {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
+            }
+
+            ClippingRectangle {
+                anchors.fill: parent
+                radius: wsThumb.radius
+                color: "transparent"
+
+                Image {
+                    id: wsThumbImg
+
+                    anchors.fill: parent
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    cache: false
+                    visible: status === Image.Ready
+                    source: wsCard.itemPreview
+                    sourceSize.width: MatusWallpaperService.thumbDecodeSize
+                    sourceSize.height: MatusWallpaperService.thumbDecodeSize
+                }
+
+                MatusIcon {
+                    anchors.centerIn: parent
+                    text: wsThumbImg.status === Image.Error ? "broken_image" : "image"
+                    color: Theming.surfaceVariantOn
+                    font.pixelSize: Theming.iconSizeLg
+                    visible: wsThumbImg.status === Image.Error || wsCard.itemPreview.length === 0
+                }
+
+                MaterialLoadingIndicator {
+                    anchors.centerIn: parent
+                    implicitSize: Math.min(wsThumb.width, wsThumb.height) - Theming.spacingMd
+                    loading: wsCard.itemPreview.length > 0 && wsThumbImg.status === Image.Loading
+                    visible: loading
+                }
+
+                // Bottom info bar: title + meta always visible
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    implicitHeight: wsInfoCol.implicitHeight + 2 * Theming.spacingSm
+                    color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
+
+                    ColumnLayout {
+                        id: wsInfoCol
+
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.margins: Theming.spacingSm
+                        spacing: 0
+
+                        MatusText {
+                            Layout.fillWidth: true
+                            text: wsCard.itemTitle
+                            elide: Text.ElideRight
+                            size: Theming.fontSizeSmaller
+                            weight: MatusText.Weight.Medium
+                            color: Theming.surfaceOn
+                        }
+
+                        MatusText {
+                            Layout.fillWidth: true
+                            visible: wsCard.metaLine.length > 0
+                            text: wsCard.metaLine
+                            elide: Text.ElideRight
+                            size: Theming.fontSizeSmaller
+                            color: Theming.surfaceVariantOn
+                        }
+                    }
+                }
+            }
+
+            // Installed badge (top-right): item exists in the local library
+            Rectangle {
+                anchors.top: parent.top
+                anchors.right: parent.right
+                anchors.margins: Theming.spacingSm
+                width: Math.round(Theming.iconCircleSize * 0.75)
+                height: width
+                radius: width / 2
+                color: Theming.primaryContainer
+                visible: wsCard.isInstalled
+
+                MatusIcon {
+                    anchors.centerIn: parent
+                    text: "check"
+                    color: Theming.primaryContainerOn
+                    font.pixelSize: Theming.iconSizeSm
+                }
+            }
+
+            // Subscribed badge (top-left, installed badge shares top-right)
+            Rectangle {
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.margins: Theming.spacingSm
+                width: Math.round(Theming.iconCircleSize * 0.6)
+                height: width
+                radius: width / 2
+                color: Theming.withAlpha(Theming.secondaryContainer, 0.9)
+                visible: wsCard.isSubscribed && !wsCard.isInstalled
+
+                MatusIcon {
+                    anchors.centerIn: parent
+                    text: "cloud_done"
+                    color: Theming.secondaryContainerOn
+                    font.pixelSize: Theming.iconSizeSm
+                }
+            }
+
+            // Hover action overlay: subscribe / unsubscribe / apply
+            Rectangle {
+                anchors.fill: parent
+                color: Theming.surfaceOn
+                opacity: wsThumbHover.hovered ? 0.10 : 0.0
+                visible: opacity > 0
+
+                Behavior on opacity {
+                    MatusAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
+            }
+
+            RowLayout {
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: Math.round(44 * Theming.paddingMultiplier)
+                spacing: Theming.spacingSm
+                opacity: wsThumbHover.hovered ? 1.0 : 0.0
+                visible: opacity > 0
+
+                Behavior on opacity {
+                    MatusAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
+
+                // Subscribe / unsubscribe state machine
+                MatusButton {
+                    visible: !wsCard.isBusy && !wsCard.isFailed
+                    iconName: wsCard.isSubscribed ? "cloud_off" : "cloud_download"
+                    text: {
+                        if (wsCard.isSubscribed)
+                            return "Unsubscribe";
+                        return "Subscribe";
+                    }
+                    customColor: wsCard.isSubscribed ? Theming.surfaceContainerHighest : Theming.primary
+                    customTextColor: wsCard.isSubscribed ? Theming.surfaceOn : Theming.primaryOn
+                    onClicked: {
+                        if (wsCard.isSubscribed)
+                            MatusWallpaperService.unsubscribeWorkshop(wsCard.itemId);
+                        else
+                            MatusWallpaperService.subscribeWorkshop(wsCard.itemId);
+                    }
+                }
+
+                MatusButton {
+                    visible: wsCard.isInstalled && !wsCard.isBusy
+                    iconName: "wallpaper"
+                    text: "Apply"
+                    customColor: Theming.primary
+                    customTextColor: Theming.primaryOn
+                    onClicked: {
+                        var installed = MatusWallpaperService.weItemMap[wsCard.itemId];
+                        if (installed && installed.path)
+                            MatusWallpaperService.applyWallpaper(installed.path, true);
+                    }
+                }
+
+                // Live download progress replaces actions while busy
+                RowLayout {
+                    visible: wsCard.isBusy
+                    spacing: Theming.spacingSm
+
+                    MatusCircularProgress {
+                        size: Math.round(Theming.iconCircleSize * 0.6)
+                        value: wsCard.download ? wsCard.download.progress : 0
+                        thickness: Math.round(3 * Theming.paddingMultiplier)
+                        indicatorColor: Theming.primary
+                        trackColor: Theming.withAlpha(Theming.surfaceOn, 0.2)
+                    }
+
+                    MatusText {
+                        text: {
+                            if (!wsCard.download)
+                                return "";
+                            if (wsCard.download.status === "unsubscribing")
+                                return wsCard.download.message || "Unsubscribing...";
+                            return Math.round((wsCard.download.progress || 0) * 100) + "%";
+                        }
+                        color: Theming.surfaceOn
+                        size: Theming.fontSizeSmall
+                    }
+                }
+
+                // Error message replaces actions on failure
+                MatusButton {
+                    visible: wsCard.isFailed
+                    iconName: "error"
+                    text: wsCard.download && wsCard.download.message ? wsCard.download.message : "Failed"
+                    customColor: Theming.errorContainer
+                    customTextColor: Theming.errorContainerOn
+                    onClicked: {
+                        // Retry
+                        MatusWallpaperService.subscribeWorkshop(wsCard.itemId);
+                    }
+                }
+            }
+
+            HoverHandler {
+                id: wsThumbHover
+
+                cursorShape: Qt.PointingHandCursor
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: {
+                    // Click a downloaded card to apply it directly
+                    if (wsCard.isInstalled && !wsCard.isBusy) {
+                        var installed = MatusWallpaperService.weItemMap[wsCard.itemId];
+                        if (installed && installed.path)
+                            MatusWallpaperService.applyWallpaper(installed.path, true);
+                    }
+                }
             }
         }
     }

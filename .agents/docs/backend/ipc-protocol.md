@@ -782,6 +782,83 @@ Scans the local Steam Workshop directory (`steamapps/workshop/content/431960`) a
   }
   ```
 
+#### `skwd_we_search` (alias: `skwd.we_search`)
+Searches the Steam Workshop for Wallpaper Engine items via the optional `skwd-steam` helper (skwd-deck-steamworks). Requires a running, signed-in Steam client owning WE (AppID 431960).
+- **Request:**
+  ```json
+  {
+    "action": "skwd_we_search",
+    "query": "neon",
+    "query_type": 3,
+    "page": 1
+  }
+  ```
+  `query_type` follows the helper ranking contract: `0` Top Rated, `1` Newest, `3` Trending (default), `9` Most Subscribed, `21` Recently Updated.
+- **Response Reply (`"skwd_we_search_reply"`):**
+  ```json
+  {
+    "type": "skwd_we_search_reply",
+    "data": {
+      "ok": true,
+      "page": 1,
+      "items": [
+        {
+          "id": "1250971693",
+          "title": "Neon City",
+          "preview_url": "https://steamuserimages-a.akamaihd.net/...jpg",
+          "file_size": 48211002,
+          "subscriptions": 812345,
+          "tags": "Scene, Anime",
+          "subscribed": false,
+          "installed": false
+        }
+      ]
+    }
+  }
+  ```
+  `subscribed`/`installed` are merged from a best-effort `inventory` probe of the result ids. On failure (`ok: false`), `error` carries the helper message (e.g. Steam not running).
+
+#### `skwd_we_inventory` (alias: `skwd.we_inventory`)
+Returns the Steam account's subscribed workshop ids.
+- **Request:** `{ "action": "skwd_we_inventory" }`
+- **Response Reply (`"skwd_we_inventory_reply"`):**
+  ```json
+  {
+    "type": "skwd_we_inventory_reply",
+    "data": {
+      "ok": true,
+      "account": "76561198000000000",
+      "subscribed": ["1250971693", "2785432691"]
+    }
+  }
+  ```
+
+#### `skwd_we_subscribe` (alias: `skwd.we_subscribe`)
+Subscribes to and downloads one workshop item. The reply is immediate (`started`); progress streams as `skwd_we_download` broadcasts until terminal status.
+- **Request:** `{ "action": "skwd_we_subscribe", "id": "1250971693" }`
+- **Response Reply (`"skwd_we_subscribe_reply"`):** `{ "ok": true, "id": "1250971693", "status": "started" }` — or `ok: false` with `status: "in_flight"` when the same id is already downloading.
+
+#### `skwd_we_unsubscribe` (alias: `skwd.we_unsubscribe`)
+Removes a workshop subscription.
+- **Request:** `{ "action": "skwd_we_unsubscribe", "id": "1250971693" }`
+- **Response Reply (`"skwd_we_unsubscribe_reply"`):** `{ "ok": true, "id": "1250971693" }` plus an `skwd_we_download` broadcast with `status: "unsubscribed"`.
+
+#### Download event broadcast (`"skwd_we_download"`)
+NDJSON progress from the `skwd-steam` helper, relayed to all clients while a subscribe runs:
+```json
+{
+  "type": "skwd_we_download",
+  "data": {
+    "id": "1250971693",
+    "status": "downloading",
+    "progress": 0.42,
+    "message": "42%",
+    "folder": ""
+  }
+}
+```
+`status` is one of `downloading`, `done` (`progress: 1.0`, `folder` = install dir), `unsubscribed`, `error` (`message` = reason). Clients must throttle UI updates (whole-percent) — events arrive roughly every 200ms per item.
+
 #### Events Broadcast
 Events pushed by `skwd-walld` are broadcast to Quickshell clients as `skwd_event`, plus typed messages:
 - `"skwd_event"`: `{ "event": string, "data": any }`

@@ -131,7 +131,20 @@ Wallpaper Engine workshop items (both native scenes and videos) are integrated a
 - In accordance with the core architecture, Wallpaper Engine wallpapers **only render when parallax is disabled** (`!MatusConfig.wallpaper.parallaxEnabled`).
 - Under parallax, `WallpaperPicker.qml` presents an informative banner with a direct "Disable Parallax" toggle, and `WallpaperContent.qml` gracefully degrades to the preview poster frame.
 
-## 8. Verification & debugging
+### 7.5 Steam Workshop Browser (`skwd-steam` helper)
+The Hub wallpaper picker's Wallpaper Engine tab hosts a two-mode surface: **Installed** (local library grid from §7.1) and **Workshop** (search + subscribe against the live Steam Workshop).
+
+- **Dependency:** the optional `skwd-deck-steamworks` package (binary `skwd-steam`, resolved via `$SKWD_STEAM_BIN`, sibling lookup, then `$PATH`). It talks to the native Steam client (`steamworks::Client::init_app(431960)`), which must be running and signed into an account owning Wallpaper Engine. Availability is reported in the `skwd_status` reply as `steam_helper`.
+- **Backend bridge (`backend/internal/skwd/steam.go`):** Go re-spawns the helper per operation with walld-matching timeouts (search 25s, inventory 8s, unsub 30s, download 30m):
+  - `skwd-steam search '<json>'` → `skwd_we_search` / `skwd_we_search_reply` (results annotated with `subscribed`/`installed` via an `inventory` probe).
+  - `skwd-steam inventory [ids...]` → `skwd_we_inventory` / `skwd_we_inventory_reply`.
+  - `skwd-steam <id>` (subscribe+download) → `skwd_we_subscribe`; stdout NDJSON progress lines are relayed verbatim as `skwd_we_download` broadcasts; per-id in-flight dedup in the service.
+  - `skwd-steam unsub <id>` → `skwd_we_unsubscribe` (exit-status contract only).
+- **QML state (`MatusWallpaperService`):** `steamAvailable`, `weSubscribed` (id → true), `weSearchResults`/`weSearchPage`/`weSearchError`, `weDownloads` (id → `{status, progress, message}`) with `weDownloadActiveCount`/`weDownloadErrorCount` strip counters. Download events are throttled to whole-percent changes before reassignment to protect the 8ms budget.
+- **UI (`WallpaperPicker.qml`):** workshop search field (400ms debounce, Enter = immediate), ranking split button (Trending / Top Rated / Newest / Most Subscribed / Recently Updated → `query_type` 3/0/1/9/21), page prev/next, aggregate download status strip, and result cards (`WeWorkshopCard` inline component) with remote `preview_url` thumbnails (`cache: false`, bounded `sourceSize`), installed/subscribed badges, a Subscribe → progress → ✓ state machine with per-card retry-on-error, Apply for items already in the local library, and click-to-apply on downloaded cards. The installed grid gains a hover unsubscribe button for subscribed items.
+- **Steam-down behavior:** the helper returns `"Steam is not running, or the account does not own Wallpaper Engine (...)"`; surfaced verbatim in the picker's empty/error state and the `skwd_we_search_reply.error` field.
+
+## 8. Verification & debugging 
 
 - **Tests**: `cd backend && go test ./internal/skwd/` — the test suite covers reconnect, reconciliation branches (still/GIF/video delegation, parallax unload, recent apply dedupe), GIF content-probe classification, malformed input, handler replies, spawn-vs-unload races (`TestEnsureRunning_SpawnVsUnloadRace`), mid-flight socket drops, and status output unwrapping. Run with `-race` when touching supervision: the single-Wait ownership rule exists because `-race` caught the original double-`Wait` bug.
 - **Manual probing**: `skwd-helm` (upstream CLI) against the same socket — `skwd-helm status`, `skwd-helm watch` (raw event stream), `skwd-helm apply <file>`. `matus skwd status` is the shell-side view.
