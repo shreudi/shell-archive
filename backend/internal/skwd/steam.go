@@ -105,7 +105,7 @@ func steamSearch(query string, queryType int, days, page int, tags, excludedTags
 	defer cancel()
 	out, err := exec.CommandContext(ctx, bin, "search", string(payload)).Output()
 	if err != nil {
-		if out == nil {
+		if len(out) == 0 {
 			return nil, fmt.Errorf("skwd-steam search failed: %w", err)
 		}
 	}
@@ -311,7 +311,9 @@ func (s *Service) enqueueSteamSubscribe(id string) bool {
 		}()
 
 		logger.Infof("SKWD", "Subscribing to workshop item %s", id)
+		var lastStatus string
 		folder, err := steamSubscribe(s.ctx, id, func(prog SteamProgress) {
+			lastStatus = prog.Status
 			s.srv.Broadcast("skwd_we_download", map[string]any{
 				"id":       prog.ID,
 				"status":   prog.Status,
@@ -322,23 +324,27 @@ func (s *Service) enqueueSteamSubscribe(id string) bool {
 		})
 		if err != nil {
 			logger.Warnf("SKWD", "Workshop subscribe %s failed: %v", id, err)
-			s.srv.Broadcast("skwd_we_download", map[string]any{
-				"id":       id,
-				"status":   "error",
-				"progress": 0.0,
-				"message":  err.Error(),
-				"folder":   "",
-			})
+			if lastStatus != "error" {
+				s.srv.Broadcast("skwd_we_download", map[string]any{
+					"id":       id,
+					"status":   "error",
+					"progress": 0.0,
+					"message":  err.Error(),
+					"folder":   "",
+				})
+			}
 			return
 		}
 		logger.Infof("SKWD", "Workshop item %s installed at %s", id, folder)
-		s.srv.Broadcast("skwd_we_download", map[string]any{
-			"id":       id,
-			"status":   "done",
-			"progress": 1.0,
-			"message":  "",
-			"folder":   folder,
-		})
+		if lastStatus != "done" {
+			s.srv.Broadcast("skwd_we_download", map[string]any{
+				"id":       id,
+				"status":   "done",
+				"progress": 1.0,
+				"message":  "",
+				"folder":   folder,
+			})
+		}
 	})
 	return true
 }

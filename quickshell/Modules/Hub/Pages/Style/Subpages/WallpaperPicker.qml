@@ -73,11 +73,9 @@ HubPageBase {
         }
         if (root.weActiveSort === 1) {
             filtered.sort(function (a, b) {
-                return (b.title || "").localeCompare(a.title || "");
-            });
-        } else {
-            filtered.sort(function (a, b) {
-                return (a.title || "").localeCompare(b.title || "");
+                var ta = (a.title || "").toLowerCase();
+                var tb = (b.title || "").toLowerCase();
+                return tb < ta ? -1 : (tb > ta ? 1 : 0);
             });
         }
         return filtered;
@@ -448,7 +446,7 @@ HubPageBase {
 
                                     Behavior on scale {
                                         MatusAnim {
-                                            type: MatusAnim.FastEffects
+                                            type: MatusAnim.FastSpatial
                                         }
                                     }
 
@@ -699,7 +697,7 @@ HubPageBase {
 
                                                         Behavior on scale {
                                                             MatusAnim {
-                                                                type: MatusAnim.FastEffects
+                                                                type: MatusAnim.FastSpatial
                                                             }
                                                         }
                                                     }
@@ -1086,7 +1084,7 @@ HubPageBase {
                                             // Hover highlight overlay
                                             Rectangle {
                                                 anchors.fill: parent
-                                                color: "white"
+                                                color: Theming.surfaceOn
                                                 opacity: weThumbHover.hovered ? 0.10 : 0.0
 
                                                 Behavior on opacity {
@@ -1608,7 +1606,7 @@ HubPageBase {
         id: unsubConfirmPopup
 
         bar: ({
-                "screen": Quickshell.screens[0]
+                "screen": root.Window.window ? root.Window.window.screen : (Quickshell.screens[0] || null)
             })
         confirmColor: Theming.error
         confirmTextColor: Theming.errorOn
@@ -1716,7 +1714,6 @@ HubPageBase {
                     anchors.fill: parent
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
-                    cache: false
                     visible: status === Image.Ready
                     source: wsCard.itemPreview
                     sourceSize.width: MatusWallpaperService.thumbDecodeSize
@@ -1859,7 +1856,7 @@ HubPageBase {
                         Layout.alignment: Qt.AlignHCenter
                         type: MatusCircularProgress.Type.Wavy
                         size: Math.round(64 * Theming.paddingMultiplier)
-                        thickness: Math.max(5, Math.round(4 * Theming.paddingMultiplier))
+                        thickness: Theming.progressThickness
                         value: wsCard.download ? wsCard.download.progress : 0
                         indicatorColor: Theming.primary
                         trackColor: Theming.withAlpha(Theming.primaryContainer, 0.40)

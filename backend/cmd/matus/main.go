@@ -861,7 +861,7 @@ func handleWallpaper(args []string) {
 		}
 	default:
 		target := resolveWallpaperPath(sub)
-		if _, err := os.Stat(target); err == nil || strings.HasPrefix(sub, "/") || strings.HasPrefix(sub, "~") || strings.HasPrefix(sub, ".") {
+		if _, err := os.Stat(target); err == nil || strings.HasPrefix(sub, "/") || strings.HasPrefix(sub, "~") || strings.HasPrefix(sub, ".") || strings.HasPrefix(sub, "we:") {
 			if err := execIpcCall("wallpaper", "apply", target); err != nil {
 				os.Exit(1)
 			}

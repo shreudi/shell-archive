@@ -135,8 +135,8 @@ func ScanWEItems(workshopDir string) []WEItem {
 		}
 
 		projType := strings.ToLower(strings.TrimSpace(proj.Type))
-		if projType != "video" {
-			projType = "scene"
+		if projType != "video" && projType != "scene" {
+			continue
 		}
 
 		// Locate preview image
@@ -150,8 +150,7 @@ func ScanWEItems(workshopDir string) []WEItem {
 		// Fallback preview detection if project.json preview missing
 		if previewPath == "" {
 			for _, ext := range []string{"preview.gif", "preview.jpg", "preview.png", "preview.webp"} {
-				candidate := filepath.Join(itemDir, ext)
-				if fileNonEmpty(candidate) {
+				if candidate := safeItemJoin(itemDir, ext); candidate != "" && fileNonEmpty(candidate) {
 					previewPath = candidate
 					break
 				}
@@ -225,7 +224,7 @@ var safeItemJoin = SafeItemJoin
 // FileNonEmpty reports whether path exists, is a regular file, and has non-zero size.
 func FileNonEmpty(path string) bool {
 	info, err := os.Stat(path)
-	return err == nil && !info.IsDir() && info.Size() > 0
+	return err == nil && info.Mode().IsRegular() && info.Size() > 0
 }
 
 var fileNonEmpty = FileNonEmpty
@@ -285,8 +284,7 @@ func ResolveWEPreview(clean string, customWorkshopDir ...string) string {
 	}
 
 	for _, ext := range []string{"preview.gif", "preview.jpg", "preview.png", "preview.webp"} {
-		cand := filepath.Join(clean, ext)
-		if FileNonEmpty(cand) {
+		if cand := SafeItemJoin(clean, ext); cand != "" && FileNonEmpty(cand) {
 			return cand
 		}
 	}

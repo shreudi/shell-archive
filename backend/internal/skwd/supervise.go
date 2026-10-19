@@ -164,8 +164,11 @@ func EnsureSkwdConfig() {
 		paths["steamWorkshop"] = DefaultWorkshopDir()
 		modified = true
 	} else if _, ok := ResolveWorkshopDir(currentWS); !ok {
-		paths["steamWorkshop"] = DefaultWorkshopDir()
-		modified = true
+		defaultDir := DefaultWorkshopDir()
+		if currentWS != defaultDir {
+			paths["steamWorkshop"] = defaultDir
+			modified = true
+		}
 	}
 
 	if modified {

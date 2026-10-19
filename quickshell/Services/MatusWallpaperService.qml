@@ -257,11 +257,8 @@ Item {
         var s = cleanPath(path);
         if (!s || s.length === 0)
             return false;
-        if (s.indexOf("we:") === 0)
-            return true;
-        if (s.indexOf("/431960/") !== -1 && extractWeId(s).length > 0)
-            return true;
-        if (s.endsWith("project.json"))
+        var id = extractWeId(s);
+        if (id.length > 0)
             return true;
         return Boolean(root.weItemMap[s]);
     }
@@ -736,7 +733,7 @@ Item {
                 }
                 root.weSubscribed = subMap;
             } else if (type === "skwd_we_subscribe_reply" && data) {
-                if (!data.ok) {
+                if (!data.ok && data.status !== "in_flight") {
                     var failMap = Object.assign({}, root.weDownloads);
                     failMap[data.id] = {
                         "status": "error",
@@ -783,6 +780,12 @@ Item {
                         root.weSubscribed = subAdd;
                         root.refreshWallpaperEngine();
                         MatusLogger.log("Wp", "Workshop item " + data.id + " installed");
+                    } else if (data.status === "unsubscribed") {
+                        delete dlMap[data.id];
+                        var subDel = Object.assign({}, root.weSubscribed);
+                        delete subDel[String(data.id)];
+                        root.weSubscribed = subDel;
+                        root.refreshWallpaperEngine();
                     } else if (data.status === "error") {
                         MatusLogger.warn("Wp", "Workshop download " + data.id + " failed: " + (data.message || "unknown error"));
                     }

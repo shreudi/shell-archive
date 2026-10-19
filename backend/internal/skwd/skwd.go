@@ -277,17 +277,19 @@ func (s *Service) handleWESearch(client net.Conn, raw []byte) error {
 		for _, item := range items {
 			ids = append(ids, item.ID)
 		}
-		if inv, invErr := steamInventory(ids); invErr == nil {
-			subscribed := make(map[string]bool, len(inv.Subscribed))
-			for _, id := range inv.Subscribed {
-				subscribed[id] = true
+		if len(ids) > 0 {
+			if inv, invErr := steamInventory(ids); invErr == nil {
+				subscribed := make(map[string]bool, len(inv.Subscribed))
+				for _, id := range inv.Subscribed {
+					subscribed[id] = true
+				}
+				for i := range items {
+					items[i].Subscribed = subscribed[items[i].ID]
+					_, items[i].Installed = inv.Installed[items[i].ID]
+				}
+			} else {
+				logger.Debugf("SKWD", "Workshop inventory probe failed: %v", invErr)
 			}
-			for i := range items {
-				items[i].Subscribed = subscribed[items[i].ID]
-				_, items[i].Installed = inv.Installed[items[i].ID]
-			}
-		} else {
-			logger.Debugf("SKWD", "Workshop inventory probe failed: %v", invErr)
 		}
 
 		_ = s.srv.Reply(client, "skwd_we_search_reply", map[string]any{
@@ -340,6 +342,15 @@ func (s *Service) handleWESubscribe(client net.Conn, raw []byte) error {
 			"ok":    false,
 			"id":    req.ID,
 			"error": "a numeric workshop id is required",
+		})
+		return nil
+	}
+
+	if !SteamHelperAvailable() {
+		_ = s.srv.Reply(client, "skwd_we_subscribe_reply", map[string]any{
+			"ok":    false,
+			"id":    req.ID,
+			"error": "Steam Client support needs the optional skwd-deck-steamworks package (skwd-steam)",
 		})
 		return nil
 	}
@@ -414,6 +425,9 @@ func (s *Service) handleApply(client net.Conn, raw []byte) error {
 	}
 
 	req.Path = cleanPath(req.Path)
+	if req.Path == "" && req.WeID != "" {
+		req.Path = "we:" + req.WeID
+	}
 	if req.Path == "" {
 		_ = s.srv.Reply(client, "skwd_apply_reply", map[string]any{
 			"ok":    false,
@@ -451,6 +465,9 @@ func (s *Service) handleApply(client net.Conn, raw []byte) error {
 
 	// Prepare wall.apply request for walld
 	wType := wallpaperType(req.Path)
+	if wType == wallKindWE {
+		EnsureSkwdConfig()
+	}
 	walldParams := map[string]any{
 		"type":          wType,
 		"path":          req.Path,
