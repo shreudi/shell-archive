@@ -25,7 +25,7 @@ Item {
     // Superseded layer, linger until the newest layer's entrance completes, safety timer for stalls.
     Timer {
         running: !lifecycle.covered && lifecycle.host.currentLayer !== null && lifecycle.host.currentLayer !== lifecycle.target && lifecycle.host.currentLayer.layerReady === true
-        interval: 750
+        interval: (lifecycle.host.currentLayer && lifecycle.host.currentLayer.skipEntrance) ? 100 : 750
         onTriggered: lifecycle.target.destroy()
     }
 
@@ -54,6 +54,15 @@ Item {
             to: 1.0
             duration: 700
             easing.type: Easing.OutExpo
+        }
+
+        NumberAnimation {
+            target: lifecycle.target.layerTranslate
+            property: "x"
+            from: lifecycle.target.startX
+            to: 0
+            duration: 550
+            easing.type: Easing.OutCubic
         }
     }
 

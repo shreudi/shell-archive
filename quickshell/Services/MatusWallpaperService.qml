@@ -16,6 +16,7 @@ Item {
     // Live carousel preview: WallpaperContent shows this instead of the applied
     // wallpaper while set
     property string previewPath: ""
+    property int previewDirection: 0
     readonly property string currentPath: MatusConfig.wallpaper.path
 
     property int selectedDirectoryIndex: 0
@@ -216,10 +217,12 @@ Item {
     }
 
     // Shows a wallpaper on the background for preview
-    function startPreview(path) {
+    function startPreview(path, direction) {
         var clean = cleanPath(path);
         if (!clean || clean.length === 0)
             return;
+        if (direction !== undefined)
+            previewDirection = direction;
         var displayed = previewPath.length > 0 ? cleanPath(previewPath) : cleanPath(currentPath);
         if (clean === displayed)
             return;
@@ -232,6 +235,7 @@ Item {
         if (previewPath.length === 0)
             return;
         previewPath = "";
+        previewDirection = 0;
         MatusLogger.log("Wp", "Stopped wallpaper preview");
         if (delegated(currentPath))
             applyToWalld(currentPath, false);

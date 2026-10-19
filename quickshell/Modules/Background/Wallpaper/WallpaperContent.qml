@@ -114,6 +114,31 @@ Variants {
             return transitionModes[Math.floor(Math.random() * transitionModes.length)];
         }
 
+        function resolvePreviewTransitionMode() {
+            const pref = MatusConfig.wallpaper.previewTransition;
+            if (pref === "none")
+                return "none";
+            if (pref === "fade")
+                return "fade";
+            if (pref === "zoomIn")
+                return "zoomIn";
+            if (pref === "zoomOut")
+                return "zoomOut";
+            if (pref === "zoom")
+                return Math.random() < 0.5 ? "zoomIn" : "zoomOut";
+            if (pref === "slide") {
+                const dir = MatusWallpaperService.previewDirection;
+                return dir < 0 ? "slideLeft" : "slideRight";
+            }
+            if (pref === "slideLeft" || pref === "slideRight")
+                return pref;
+            if (pref === "random") {
+                const choices = ["fade", "zoomIn", "zoomOut", "slideLeft", "slideRight"];
+                return choices[Math.floor(Math.random() * choices.length)];
+            }
+            return "fade";
+        }
+
         // Entrance for a newly applied layer
         function resolveEntranceMode() {
             return MatusWallpaperService.applyUsesTransition ? resolveTransitionMode() : "none";
@@ -123,11 +148,19 @@ Variants {
             return mode === "zoomIn" ? 0.9 : mode === "zoomOut" ? 1.1 : 1.0;
         }
 
+        function startXForMode(mode) {
+            if (mode === "slideLeft")
+                return -Math.round(bgRoot.width > 0 ? bgRoot.width * 0.12 : 200);
+            if (mode === "slideRight")
+                return Math.round(bgRoot.width > 0 ? bgRoot.width * 0.12 : 200);
+            return 0;
+        }
+
         // Layer the current wallpaper on a fresh layer, fading in on top once ready.
         function showCurrent() {
             if (currentPath === "" || currentPath === undefined)
                 return;
-            // Carousel previews always fade
+            // Carousel previews use configured preview transition
             const previewing = bgRoot.previewActive;
             const targetSource = layerSourceFor(currentPath);
 
@@ -189,19 +222,20 @@ Variants {
             createStillLayer(false, resolveEntranceMode());
         }
 
-        // Still layers swap immediately, carousel previews always fade
+        // Still layers swap immediately, carousel previews use previewTransition
         function createStillLayer(previewing, entranceMode) {
             const animated = MatusWallpaperService.isAnimated(currentPath);
             const sourceUrl = animated ? MatusWallpaperService.previewUrlFor(currentPath) : currentPath;
             if (animated)
                 MatusWallpaperService.ensureThumb(currentPath);
-            const mode = previewing ? "fade" : (entranceMode !== undefined ? entranceMode : resolveTransitionMode());
+            const mode = previewing ? resolvePreviewTransitionMode() : (entranceMode !== undefined ? entranceMode : resolveTransitionMode());
             currentLayer = wallpaperLayerComp.createObject(staticWallpaperContainer, {
                 "host": bgRoot,
                 "source": sourceUrl,
                 "fallbackSource": animated ? MatusWallpaperService.thumbUrl(currentPath) : defaultWallpaper,
                 "baseFallback": defaultWallpaper,
                 "startScale": scaleForMode(mode),
+                "startX": startXForMode(mode),
                 "skipEntrance": mode === "none"
             });
             if (!previewing)
@@ -385,8 +419,10 @@ Variants {
         required property url fallbackSource
         required property url baseFallback
         required property real startScale
+        property real startX: 0
         property bool skipEntrance: false
         readonly property bool layerReady: status === Image.Ready
+        readonly property alias layerTranslate: layerTranslate
 
         function fadeOutAndDestroy() {
             lifecycle.fadeOutAndDestroy();
@@ -404,6 +440,11 @@ Variants {
         cache: true
         sourceSize: Qt.size(Math.round(width * Screen.devicePixelRatio), Math.round(height * Screen.devicePixelRatio))
         opacity: skipEntrance ? 1 : 0
+        transform: Translate {
+            id: layerTranslate
+
+            x: wpLayer.startX
+        }
         Component.onDestruction: {
             source = "";
         }
