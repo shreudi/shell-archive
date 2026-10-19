@@ -75,7 +75,6 @@ fn.create_bind(vars.kbFocusUp, hl.dsp.focus({ direction = "u" }))
 fn.create_bind(vars.kbFocusRight, hl.dsp.focus({ direction = "r" }))
 fn.create_bind(vars.kbFocusLastWindow, hl.dsp.focus({ window = "last" }))
 fn.create_bind(vars.kbFocusFirstWindow, hl.dsp.focus({ window = "first" }))
-fn.create_bind(vars.kbToggleLastWorkspace, hl.dsp.focus({ workspace = "previous" }))
 
 --- Resize (percent via dynamic helpers; pixel via native relative delta) ---
 fn.create_bind(vars.kbWindowIncreaseWidth, fn.resize_active_window(10, 0), repeating)
@@ -107,6 +106,9 @@ fn.create_bind(vars.kbNextWs, hl.dsp.focus({ workspace = "+1" }), repeating_unle
 fn.create_bind(vars.kbPrevWs, hl.dsp.focus({ workspace = "-1" }), repeating_unless_mouse)
 fn.create_bind(vars.kbMoveWinToWsNext, hl.dsp.window.move({ workspace = "+1" }))
 fn.create_bind(vars.kbMoveWinToWsPrev, hl.dsp.window.move({ workspace = "-1" }))
+fn.create_bind(vars.kbCycleNextWs, hl.dsp.focus({ workspace = "e+1" }), repeating_unless_mouse)
+fn.create_bind(vars.kbCyclePrevWs, hl.dsp.focus({ workspace = "e-1" }), repeating_unless_mouse)
+fn.create_bind(vars.kbToggleLastWorkspace, hl.dsp.focus({ workspace = "previous" }))
 
 --- Monitor focus/move ---
 fn.create_bind(vars.kbFocusMonitorLeft, hl.dsp.focus({ monitor = "l" }))

@@ -148,7 +148,6 @@ return {
     kbFocusRight = "SUPER + Right",
     kbFocusLastWindow = "SUPER + End",
     kbFocusFirstWindow = "SUPER + Home",
-    kbToggleLastWorkspace = "ALT + Tab",
 
     -- Resize
     kbWindowIncreaseWidth = "SUPER + Equal",
@@ -166,8 +165,11 @@ return {
     -- Workspace navigation
     kbNextWs = { "SUPER + Page_Down", "SUPER + mouse_down" },
     kbPrevWs = { "SUPER + Page_Up", "SUPER + mouse_up" },
-    kbMoveWinToWsNext = { "SUPER + SHIFT + Page_Down", "SUPER + CTRL + down", "SUPER + CTRL + mouse_down" },
-    kbMoveWinToWsPrev = { "SUPER + SHIFT + Page_Up", "SUPER + CTRL + up", "SUPER + CTRL + mouse_up" },
+    kbMoveWinToWsNext = { "SUPER + SHIFT + Page_Down", "SUPER + SHIFT + mouse_down" },
+    kbMoveWinToWsPrev = { "SUPER + SHIFT + Page_Up", "SUPER + SHIFT + mouse_up" },
+    kbCycleNextWs = { "SUPER + ALT + Page_Down", "SUPER + ALT + mouse_down" },
+    kbCyclePrevWs = { "SUPER + ALT + Page_Up", "SUPER + ALT + mouse_up" },
+    kbToggleLastWorkspace = "ALT + Tab",
 
     -- Monitor focus/move
     kbFocusMonitorLeft = { "SUPER + CTRL + H", "SUPER + CTRL + left" },
