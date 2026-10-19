@@ -109,7 +109,8 @@ Wallpaper Engine workshop items (both native scenes and videos) are integrated a
 
 ### 7.1 Workshop Content & Discovery
 - **Location**: Installed workshop content defaults to `~/.steam/steam/steamapps/workshop/content/431960` (AppID 431960, with fallback check for `~/.local/share/Steam/steamapps/workshop/content/431960` or `STEAM_WORKSHOP_DIR`).
-- **Scanning**: The Go daemon scans the workshop content directory (`ScanWEItems` in `backend/internal/skwd/we.go`), reading `project.json` in each workshop ID directory (`title`, `type` ["scene" | "video"], `preview`, `file`, `video_file`).
+- **Scanning**: The Go daemon scans the workshop content directory (`ScanWEItems` in `backend/internal/skwd/we.go`), reading `project.json` in each workshop ID directory (`title`, `type` ["scene" | "video"], `preview`, `file`, `video_file`). Non-numeric directory names are strictly ignored so corrupted or temporary directories cannot break `classify.go` wire classification.
+- **Path Sanitization (`SafeItemJoin`)**: Relative file references in `project.json` (`preview`, `file`) are sanitized via `SafeItemJoin`, which uses `filepath.EvalSymlinks` on both the workshop root and the candidate target to guarantee that symlinks cannot escape the workshop directory into `/etc`, `~/.ssh`, or other filesystem locations.
 - **IPC Action**: `skwd_we_list` / `skwd.we_list` returns the catalog to Quickshell clients (`skwd_we_list_reply`), which populates `MatusWallpaperService.weItems`.
 
 ### 7.2 Wire Contract (`wall.apply`)
@@ -122,9 +123,11 @@ Wallpaper Engine workshop items (both native scenes and videos) are integrated a
   - `IsWallpaperEngine(path)` recognizes `we:<id>`, `project.json` files, and workshop directories.
   - `ExtractWeID(path)` extracts the numeric ID.
   - `handleApply` and `Reconcile` automatically populate `type: "we"` and `we_id` on `wall.apply`.
+- **Config Preservation in `EnsureSkwdConfig`**: `EnsureSkwdConfig` in `supervise.go` checks `cfg.Wallpaper.WeWorkshopDir` before falling back to `DefaultWorkshopDir()`, and never overwrites an existing valid `paths.steamWorkshop` in `skwd-wall-v2/config.json`.
 
 ### 7.3 Palette & Thumbnails (`matugen`)
-- `matugen.go` resolves target paths via `resolveWEPreview`: checks `project.json` preview entry (`preview.gif` / `preview.jpg` / `preview.png`), or cached thumbnails from `~/.cache/skwd-wall-v2/we-thumbs/<we_id>.webp`.
+- `matugen.go` resolves target paths via `skwd.ResolveWEPreview`: checks `project.json` preview entry (`preview.gif` / `preview.jpg` / `preview.png`), or cached thumbnails from `~/.cache/skwd-wall-v2/we-thumbs/<we_id>.webp`.
+- Resolution is deduplicated in `skwd.ResolveWEPreview` so `matugen` shares the same symlink evaluation, directory fallback, and custom workshop path resolution as the rest of the shell.
 - Frame extraction is bypassed for WE items since static/GIF preview assets already exist.
 
 ### 7.4 Gating & Parallax
@@ -134,15 +137,26 @@ Wallpaper Engine workshop items (both native scenes and videos) are integrated a
 ### 7.5 Steam Workshop Browser (`skwd-steam` helper)
 The Hub wallpaper picker's Wallpaper Engine tab hosts a two-mode surface: **Installed** (local library grid from §7.1) and **Workshop** (search + subscribe against the live Steam Workshop).
 
-- **Dependency:** the optional `skwd-deck-steamworks` package (binary `skwd-steam`, resolved via `$SKWD_STEAM_BIN`, sibling lookup, then `$PATH`). It talks to the native Steam client (`steamworks::Client::init_app(431960)`), which must be running and signed into an account owning Wallpaper Engine. Availability is reported in the `skwd_status` reply as `steam_helper`.
-- **Backend bridge (`backend/internal/skwd/steam.go`):** Go re-spawns the helper per operation with walld-matching timeouts (search 25s, inventory 8s, unsub 30s, download 30m):
+- **Dependency:** `skwd-deck-steamworks-bin` (binary `skwd-steam`, resolved via `$SKWD_STEAM_BIN`, sibling lookup, then `$PATH`). Included in `install.sh` under `CORE_AUR_PACKAGES`. It communicates with the native Steam client via `steamworks::Client::init_app(431960)`, requiring Steam to be running and signed into an account owning Wallpaper Engine.
+- **Availability Probing:** Reported by the daemon in `skwd_status` as `steam_helper: true/false`. Both `handleStatus` and `handleWalldStateChange` include `steam_helper` so that walld reconnect events cannot clobber the availability state. `MatusWallpaperService.refreshStatus()` re-queries status on provider and mode tab switches.
+- **Backend bridge (`backend/internal/skwd/steam.go`):** Go executes the helper per operation with walld-matching timeouts (search 25s, inventory 8s, unsub 30s, download 30m):
   - `skwd-steam search '<json>'` → `skwd_we_search` / `skwd_we_search_reply` (results annotated with `subscribed`/`installed` via an `inventory` probe).
   - `skwd-steam inventory [ids...]` → `skwd_we_inventory` / `skwd_we_inventory_reply`.
   - `skwd-steam <id>` (subscribe+download) → `skwd_we_subscribe`; stdout NDJSON progress lines are relayed verbatim as `skwd_we_download` broadcasts; per-id in-flight dedup in the service.
-  - `skwd-steam unsub <id>` → `skwd_we_unsubscribe` (exit-status contract only).
-- **QML state (`MatusWallpaperService`):** `steamAvailable`, `weSubscribed` (id → true), `weSearchResults`/`weSearchPage`/`weSearchError`, `weDownloads` (id → `{status, progress, message}`) with `weDownloadActiveCount`/`weDownloadErrorCount` strip counters. Download events are throttled to whole-percent changes before reassignment to protect the 8ms budget.
-- **UI (`WallpaperPicker.qml`):** workshop search field (400ms debounce, Enter = immediate), ranking split button (Trending / Top Rated / Newest / Most Subscribed / Recently Updated → `query_type` 3/0/1/9/21), page prev/next, aggregate download status strip, and result cards (`WeWorkshopCard` inline component) with remote `preview_url` thumbnails (`cache: false`, bounded `sourceSize`), installed/subscribed badges, a Subscribe → progress → ✓ state machine with per-card retry-on-error, Apply for items already in the local library, and click-to-apply on downloaded cards. The installed grid gains a hover unsubscribe button for subscribed items.
-- **Steam-down behavior:** the helper returns `"Steam is not running, or the account does not own Wallpaper Engine (...)"`; surfaced verbatim in the picker's empty/error state and the `skwd_we_search_reply.error` field.
+  - `skwd-steam unsub <id>` → `skwd_we_unsubscribe` (exit-status contract).
+- **QML state (`MatusWallpaperService`):** `steamAvailable`, `weSubscribed` (id → true), `weSearchResults`/`weSearchPage`/`weSearchError`, `weDownloads` (id → `{status, progress, message}`) with `weDownloadActiveCount`/`weDownloadErrorCount` strip counters. Download events are throttled to whole-percent changes before property reassignment to protect the 8ms frame budget.
+- **Workshop UI (`WallpaperPicker.qml`):**
+  - Workshop search field (400ms debounce, Enter = immediate), ranking split button (Trending / Top Rated / Newest / Most Subscribed / Recently Updated → `query_type` 3/0/1/9/21), pagination prev/next, Refresh button, and aggregate download status strip.
+  - Result cards (`WeWorkshopCard`): remote `preview_url` thumbnails (`cache: false`, bounded `sourceSize`), installed `check` badge, subscribed `cloud_done` badge, hover action overlay (`Subscribe` / `Unsubscribe` / `Apply`).
+  - **Live Wavy Progress Overlay**: When downloading or unsubscribing (`wsCard.isBusy`), a full-card frosted scrim (`Theming.surface` 72% alpha) displays a centered `MatusCircularProgress` (`type: MatusCircularProgress.Type.Wavy`, thickness 4, primary indicator color) with the live integer percentage inside (`contentItem: MatusText`) and the status message below.
+  - **Card Pointer Routing**: The card-click `MouseArea` sits behind the action buttons in z-order (`enabled: wsCard.isInstalled && !wsCard.isBusy`) so action buttons receive clicks cleanly without event starvation.
+- **Installed Library UI (`WallpaperPicker.qml`):**
+  - Clicking any card applies it and marks it selected (`root.currentSelectedWeItem`) with a 2px `Theming.primary` border.
+  - Unsubscription is managed via a dedicated `Unsubscribe` button next to `Refresh` on the toolbar (styled with `Theming.errorContainer`), rather than hover chips on the thumbnail.
+  - Clicking `Unsubscribe` displays `MatusConfirmPopup.qml` with the wallpaper title and destructive confirmation before dispatching `MatusWallpaperService.unsubscribeWorkshop()`.
+- **Pointer Velocity Tracker Protection (Gotcha 14)**:
+  - To prevent Qt's `QQuickMouseArea::itemChange(ItemVisibleHasChanged)` from synthesizing epoch-seconds timestamps when hover buttons materialize under a stationary cursor, full-surface hover sinks (`MouseArea { anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.NoButton; z: 0 }`) are embedded at the base layer of `WeWorkshopCard`, `weThumbMouse`, and the page-level `bodyChildren`.
+- **Steam-down behavior:** The helper surfaces `"Steam is not running, or the account does not own Wallpaper Engine (...)"`, displayed directly in the empty/error state.
 
 ## 8. Verification & debugging 
 

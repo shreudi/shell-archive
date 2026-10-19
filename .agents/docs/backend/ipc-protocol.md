@@ -736,6 +736,7 @@ Queries availability, supervision status, and active output assignments.
       "available": true,
       "running": true,
       "connected": true,
+      "steam_helper": true,
       "outputs": [
         {
           "name": "DP-3",
@@ -748,14 +749,15 @@ Queries availability, supervision status, and active output assignments.
   }
   ```
 
-  `outputs` is always an array — `[]` when walld is absent or the query fails. The connect/disconnect broadcast of the same event name omits `outputs` entirely.
+  `outputs` is always an array — `[]` when walld is absent or the query fails. The connect/disconnect broadcast of the same event name omits `outputs` entirely. `steam_helper` indicates whether the optional `skwd-steam` helper binary is installed.
 
 #### `skwd_we_list` (alias: `skwd.we_list`)
 Scans the local Steam Workshop directory (`steamapps/workshop/content/431960`) and returns installed Wallpaper Engine items.
 - **Request:**
   ```json
   {
-    "action": "skwd_we_list"
+    "action": "skwd_we_list",
+    "dir": "/optional/custom/workshop/path"
   }
   ```
 - **Response Reply (`"skwd_we_list_reply"`):**
