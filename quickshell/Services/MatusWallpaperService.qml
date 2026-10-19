@@ -422,6 +422,16 @@ Item {
         return (n / 1000000).toFixed(1) + "M";
     }
 
+    // Strips redundant parenthetical error details from skwd-steam helper errors
+    function cleanSteamError(err) {
+        if (!err)
+            return "";
+        var prefix = "Steam is not running, or the account does not own Wallpaper Engine";
+        if (typeof err === "string" && err.indexOf(prefix) === 0)
+            return prefix;
+        return err;
+    }
+
     function isAnimated(path) {
         var s = asString(path);
         if (isWallpaperEngine(s))
@@ -711,7 +721,7 @@ Item {
             } else if (type === "skwd_we_search_reply" && data) {
                 root.weSearching = false;
                 if (!data.ok) {
-                    root.weSearchError = data.error || "Workshop search failed";
+                    root.weSearchError = root.cleanSteamError(data.error || "Workshop search failed");
                     root.weSearchResults = [];
                     MatusLogger.warn("Wp", "Workshop search failed: " + root.weSearchError);
                     return;
@@ -747,7 +757,7 @@ Item {
                     failMap[data.id] = {
                         "status": "error",
                         "progress": 0,
-                        "message": data.error || "Subscribe failed"
+                        "message": root.cleanSteamError(data.error || "Subscribe failed")
                     };
                     root.weDownloads = failMap;
                 }
@@ -780,7 +790,7 @@ Item {
                     dlMap[data.id] = {
                         "status": data.status,
                         "progress": data.progress || 0,
-                        "message": data.message || ""
+                        "message": root.cleanSteamError(data.message || "")
                     };
                     root.weDownloads = dlMap;
                     if (data.status === "done") {

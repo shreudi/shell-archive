@@ -31,8 +31,41 @@ func TestParseSearchOutputError(t *testing.T) {
 	if err == nil {
 		t.Fatalf("expected error for error payload")
 	}
-	if got := err.Error(); got != "Steam is not running, or the account does not own Wallpaper Engine (init failed)" {
+	if got := err.Error(); got != "Steam is not running, or the account does not own Wallpaper Engine" {
 		t.Errorf("unexpected error text: %q", got)
+	}
+}
+
+func TestCleanSteamError(t *testing.T) {
+	tests := []struct {
+		input string
+		want  string
+	}{
+		{
+			input: "Steam is not running, or the account does not own Wallpaper Engine (We cannot connect to Steam, steam probably isn't running)",
+			want:  "Steam is not running, or the account does not own Wallpaper Engine",
+		},
+		{
+			input: "Steam is not running, or the account does not own Wallpaper Engine (init failed)",
+			want:  "Steam is not running, or the account does not own Wallpaper Engine",
+		},
+		{
+			input: "Steam is not running, or the account does not own Wallpaper Engine",
+			want:  "Steam is not running, or the account does not own Wallpaper Engine",
+		},
+		{
+			input: "Some other unhandled error",
+			want:  "Some other unhandled error",
+		},
+		{
+			input: "",
+			want:  "",
+		},
+	}
+	for _, tt := range tests {
+		if got := cleanSteamError(tt.input); got != tt.want {
+			t.Errorf("cleanSteamError(%q) = %q, want %q", tt.input, got, tt.want)
+		}
 	}
 }
 

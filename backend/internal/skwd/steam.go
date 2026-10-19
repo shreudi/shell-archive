@@ -112,6 +112,17 @@ func steamSearch(query string, queryType int, days, page int, tags, excludedTags
 	return parseSearchOutput(out)
 }
 
+// cleanSteamError normalizes verbose or redundant errors from the skwd-steam
+// helper (e.g. stripping redundant parenthetical error details).
+func cleanSteamError(raw string) string {
+	msg := strings.TrimSpace(raw)
+	const prefix = "Steam is not running, or the account does not own Wallpaper Engine"
+	if strings.HasPrefix(msg, prefix) {
+		return prefix
+	}
+	return msg
+}
+
 // parseSearchOutput decodes the helper's search result object: either
 // {"results":[...]} on success or {"error":"..."} on failure.
 func parseSearchOutput(data []byte) ([]SteamSearchItem, error) {
@@ -123,7 +134,7 @@ func parseSearchOutput(data []byte) ([]SteamSearchItem, error) {
 		Error string `json:"error"`
 	}
 	if err := json.Unmarshal(line, &errObj); err == nil && errObj.Error != "" {
-		return nil, fmt.Errorf("%s", errObj.Error)
+		return nil, fmt.Errorf("%s", cleanSteamError(errObj.Error))
 	}
 	var wrapper struct {
 		Results []SteamSearchItem `json:"results"`
@@ -211,7 +222,7 @@ func steamSubscribe(parentCtx context.Context, id string, onProgress func(SteamP
 			continue
 		}
 		if prog.Status == "error" && prog.Message != "" {
-			lastErr = prog.Message
+			lastErr = cleanSteamError(prog.Message)
 		}
 		if prog.Status == "done" && prog.Folder != "" {
 			folder = prog.Folder
@@ -233,7 +244,7 @@ func steamSubscribe(parentCtx context.Context, id string, onProgress func(SteamP
 		return "", fmt.Errorf("error reading steam output: %w", scanErr)
 	}
 	if lastErr != "" {
-		return "", fmt.Errorf("%s", lastErr)
+		return "", fmt.Errorf("%s", cleanSteamError(lastErr))
 	}
 	if waitErr != nil {
 		return "", fmt.Errorf("skwd-steam exited: %v", waitErr)
@@ -269,7 +280,7 @@ func steamUnsubscribe(id string) error {
 	if err != nil {
 		msg := strings.TrimSpace(string(out))
 		if msg != "" {
-			return fmt.Errorf("unsubscribe failed: %s", msg)
+			return fmt.Errorf("unsubscribe failed: %s", cleanSteamError(msg))
 		}
 		return fmt.Errorf("unsubscribe failed (is Steam running?)")
 	}
@@ -318,7 +329,7 @@ func (s *Service) enqueueSteamSubscribe(id string) bool {
 				"id":       prog.ID,
 				"status":   prog.Status,
 				"progress": prog.Progress,
-				"message":  prog.Message,
+				"message":  cleanSteamError(prog.Message),
 				"folder":   prog.Folder,
 			})
 		})
@@ -329,7 +340,7 @@ func (s *Service) enqueueSteamSubscribe(id string) bool {
 					"id":       id,
 					"status":   "error",
 					"progress": 0.0,
-					"message":  err.Error(),
+					"message":  cleanSteamError(err.Error()),
 					"folder":   "",
 				})
 			}
