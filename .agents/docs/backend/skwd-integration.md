@@ -103,16 +103,62 @@ Wire-kind notes from upstream source (wall-proto / paper-control): accepted kind
 | `WallpaperSettings.qml` | Style subpage settings: contextual transition selector showing either QML transitions (`transition`) or skwd transition shaders (`skwdTransition` — Fade, Iris, Crossfade, Zoom blur pull, Pixelate, Glitch, Morph, Wipe, Ink, Smoke, Sand galaxy) based on delegation; parallax toggles and zoom depth |
 | `WallpaperPicker.qml` & `WallpaperView.qml` | Hub wallpaper picker and Drawer launcher carousel: dynamically exclude/block animated wallpapers when parallax is active; Hub picker applies with `useTransition: true` while carousel scrolling uses instant swaps |
 
-## 7. Wallpaper Engine (the future)
+## 7. Wallpaper Engine Integration
 
-Not implemented in matushell. What already exists upstream, so the landing is prepared:
+Wallpaper Engine workshop items (both native scenes and videos) are integrated and rendered out-of-process via `skwd-walld` and `skwd-wall-vk`.
 
-- `wall.apply` accepts `type: "we"` and paper-scene parses WE scene packages (`paper-vk` renders "video **and scene**" — one renderer for both).
-- `skwd-wall-scan` / `paper` tooling can produce scene thumbnails offscreen.
+### 7.1 Workshop Content & Discovery
+- **Location**: Installed workshop content defaults to `~/.steam/steam/steamapps/workshop/content/431960` (AppID 431960, with fallback check for `~/.local/share/Steam/steamapps/workshop/content/431960` or `STEAM_WORKSHOP_DIR`).
+- **Scanning**: The Go daemon scans the workshop content directory (`ScanWEItems` in `backend/internal/skwd/we.go`), reading `project.json` in each workshop ID directory (`title`, `type` ["scene" | "video"], `preview`, `file`, `video_file`). Non-numeric directory names are strictly ignored so corrupted or temporary directories cannot break `classify.go` wire classification.
+- **Path Sanitization (`SafeItemJoin`)**: Relative file references in `project.json` (`preview`, `file`) are sanitized via `SafeItemJoin`, which uses `filepath.EvalSymlinks` on both the workshop root and the candidate target to guarantee that symlinks cannot escape the workshop directory into `/etc`, `~/.ssh`, or other filesystem locations.
+- **IPC Action**: `skwd_we_list` / `skwd.we_list` returns the catalog to Quickshell clients (`skwd_we_list_reply`), which populates `MatusWallpaperService.weItems`.
 
-What our side will need when it happens: scene detection in the wallpaper scanner (directories with `project.json`/`scene.json`), picker/settings presentation (a scene is a directory, not a file — `cleanPath`/extension checks need a directory-aware variant), matugen thumbnail delegation (likely walld's offscreen capture instead of ffmpeg frame-grab), and **zero** gating changes (the ownership matrix is type-agnostic). WE is out-of-scope for the initial revamp — keep it that way until there's a dedicated plan.
+### 7.2 Wire Contract (`wall.apply`)
+- When applying a Wallpaper Engine item:
+  - Wire type is `type: "we"`.
+  - Required identifier is `we_id: "<workshop_id>"` (e.g. `"1250971693"`).
+  - Optional `path` carries the item directory.
+  - Upstream `skwd-walld` examines `project.json`: scenes dispatch to `skwd-wall-vk` with `--scene <dir>`, while video items dispatch to `skwd-wall-vk` with the resolved video file path.
+- In `backend/internal/skwd/`:
+  - `IsWallpaperEngine(path)` recognizes `we:<id>`, `project.json` files, and workshop directories.
+  - `ExtractWeID(path)` extracts the numeric ID.
+  - `handleApply` and `Reconcile` automatically populate `type: "we"` and `we_id` on `wall.apply`.
+- **Config Preservation in `EnsureSkwdConfig`**: `EnsureSkwdConfig` in `supervise.go` checks `cfg.Wallpaper.WeWorkshopDir` before falling back to `DefaultWorkshopDir()`, and never overwrites an existing valid `paths.steamWorkshop` in `skwd-wall-v2/config.json`.
 
-## 8. Verification & debugging
+### 7.3 Palette & Thumbnails (`matugen`)
+- `matugen.go` resolves target paths via `skwd.ResolveWEPreview`: checks `project.json` preview entry (`preview.gif` / `preview.jpg` / `preview.png`), or cached thumbnails from `~/.cache/skwd-wall-v2/we-thumbs/<we_id>.webp`.
+- Resolution is deduplicated in `skwd.ResolveWEPreview` so `matugen` shares the same symlink evaluation, directory fallback, and custom workshop path resolution as the rest of the shell.
+- Frame extraction is bypassed for WE items since static/GIF preview assets already exist.
+
+### 7.4 Gating & Parallax
+- In accordance with the core architecture, Wallpaper Engine wallpapers **only render when parallax is disabled** (`!MatusConfig.wallpaper.parallaxEnabled`).
+- Under parallax, `WallpaperPicker.qml` presents an informative banner with a direct "Disable Parallax" toggle, and `WallpaperContent.qml` gracefully degrades to the preview poster frame.
+
+### 7.5 Steam Workshop Browser (`skwd-steam` helper)
+The Hub wallpaper picker's Wallpaper Engine tab hosts a two-mode surface: **Installed** (local library grid from §7.1) and **Workshop** (search + subscribe against the live Steam Workshop).
+
+- **Dependency:** `skwd-deck-steamworks-bin` (binary `skwd-steam`, resolved via `$SKWD_STEAM_BIN`, sibling lookup, then `$PATH`). Included in `install.sh` under `CORE_AUR_PACKAGES`. It communicates with the native Steam client via `steamworks::Client::init_app(431960)`, requiring Steam to be running and signed into an account owning Wallpaper Engine.
+- **Availability Probing:** Reported by the daemon in `skwd_status` as `steam_helper: true/false`. Both `handleStatus` and `handleWalldStateChange` include `steam_helper` so that walld reconnect events cannot clobber the availability state. `MatusWallpaperService.refreshStatus()` re-queries status on provider and mode tab switches.
+- **Backend bridge (`backend/internal/skwd/steam.go`):** Go executes the helper per operation with walld-matching timeouts (search 25s, inventory 8s, unsub 30s, download 30m):
+  - `skwd-steam search '<json>'` → `skwd_we_search` / `skwd_we_search_reply` (results annotated with `subscribed`/`installed` via an `inventory` probe).
+  - `skwd-steam inventory [ids...]` → `skwd_we_inventory` / `skwd_we_inventory_reply`.
+  - `skwd-steam <id>` (subscribe+download) → `skwd_we_subscribe`; stdout NDJSON progress lines are relayed verbatim as `skwd_we_download` broadcasts; per-id in-flight dedup in the service.
+  - `skwd-steam unsub <id>` → `skwd_we_unsubscribe` (exit-status contract).
+- **QML state (`MatusWallpaperService`):** `steamAvailable`, `weSubscribed` (id → true), `weSearchResults`/`weSearchPage`/`weSearchError`, `weDownloads` (id → `{status, progress, message}`) with `weDownloadActiveCount`/`weDownloadErrorCount` strip counters. Download events are throttled to whole-percent changes before property reassignment to protect the 8ms frame budget.
+- **Workshop UI (`WallpaperPicker.qml`):**
+  - Workshop search field (400ms debounce, Enter = immediate), ranking split button (Trending / Top Rated / Newest / Most Subscribed / Recently Updated → `query_type` 3/0/1/9/21), pagination prev/next, Refresh button, and aggregate download status strip.
+  - Result cards (`WeWorkshopCard`): remote `preview_url` thumbnails (`cache: false`, bounded `sourceSize`), installed `check` badge, subscribed `cloud_done` badge, hover action overlay (`Subscribe` / `Unsubscribe` / `Apply`).
+  - **Live Wavy Progress Overlay**: When downloading or unsubscribing (`wsCard.isBusy`), a full-card frosted scrim (`Theming.surface` 72% alpha) displays a centered `MatusCircularProgress` (`type: MatusCircularProgress.Type.Wavy`, thickness 4, primary indicator color) with the live integer percentage inside (`contentItem: MatusText`) and the status message below.
+  - **Card Pointer Routing**: The card-click `MouseArea` sits behind the action buttons in z-order (`enabled: wsCard.isInstalled && !wsCard.isBusy`) so action buttons receive clicks cleanly without event starvation.
+- **Installed Library UI (`WallpaperPicker.qml`):**
+  - Clicking any card applies it and marks it selected (`root.currentSelectedWeItem`) with a 2px `Theming.primary` border.
+  - Unsubscription is managed via a dedicated `Unsubscribe` button next to `Refresh` on the toolbar (styled with `Theming.errorContainer`), rather than hover chips on the thumbnail.
+  - Clicking `Unsubscribe` displays `MatusConfirmPopup.qml` with the wallpaper title and destructive confirmation before dispatching `MatusWallpaperService.unsubscribeWorkshop()`.
+- **Pointer Velocity Tracker Protection (Gotcha 14)**:
+  - To prevent Qt's `QQuickMouseArea::itemChange(ItemVisibleHasChanged)` from synthesizing epoch-seconds timestamps when hover buttons materialize under a stationary cursor, full-surface hover sinks (`MouseArea { anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.NoButton; z: 0 }`) are embedded at the base layer of `WeWorkshopCard`, `weThumbMouse`, and the page-level `bodyChildren`.
+- **Steam-down behavior:** The helper surfaces `"Steam is not running, or the account does not own Wallpaper Engine (...)"`, displayed directly in the empty/error state.
+
+## 8. Verification & debugging 
 
 - **Tests**: `cd backend && go test ./internal/skwd/` — the test suite covers reconnect, reconciliation branches (still/GIF/video delegation, parallax unload, recent apply dedupe), GIF content-probe classification, malformed input, handler replies, spawn-vs-unload races (`TestEnsureRunning_SpawnVsUnloadRace`), mid-flight socket drops, and status output unwrapping. Run with `-race` when touching supervision: the single-Wait ownership rule exists because `-race` caught the original double-`Wait` bug.
 - **Manual probing**: `skwd-helm` (upstream CLI) against the same socket — `skwd-helm status`, `skwd-helm watch` (raw event stream), `skwd-helm apply <file>`. `matus skwd status` is the shell-side view.

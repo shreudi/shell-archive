@@ -112,6 +112,9 @@ func isDaemonRunning() (int, bool) {
 
 func resolveWallpaperPath(path string) string {
 	trimmed := strings.TrimSpace(path)
+	if strings.HasPrefix(trimmed, "we:") {
+		return trimmed
+	}
 	if strings.HasPrefix(trimmed, "~/") || trimmed == "~" {
 		home, err := os.UserHomeDir()
 		if err == nil {
@@ -858,7 +861,7 @@ func handleWallpaper(args []string) {
 		}
 	default:
 		target := resolveWallpaperPath(sub)
-		if _, err := os.Stat(target); err == nil || strings.HasPrefix(sub, "/") || strings.HasPrefix(sub, "~") || strings.HasPrefix(sub, ".") {
+		if _, err := os.Stat(target); err == nil || strings.HasPrefix(sub, "/") || strings.HasPrefix(sub, "~") || strings.HasPrefix(sub, ".") || strings.HasPrefix(sub, "we:") {
 			if err := execIpcCall("wallpaper", "apply", target); err != nil {
 				os.Exit(1)
 			}

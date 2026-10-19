@@ -11,6 +11,65 @@ import qs.Modules.Hub.Components
 HubPageBase {
     id: root
 
+    // --- Local State ---
+    property string validationError: ""
+
+    // --- Helpers ---
+    function validateAndResolveWorkshopPath(rawPath) {
+        if (!rawPath || rawPath.trim().length === 0)
+            return "";
+        var p = rawPath.trim();
+        if (p.indexOf("file://") === 0)
+            p = p.substring(7);
+        p = p.replace(/\/+$/, "");
+
+        var subpath = "steamapps/workshop/content/431960";
+        var idx = p.indexOf(subpath);
+        if (idx !== -1)
+            return p.substring(0, idx + subpath.length);
+
+        if (p.endsWith("steamapps/workshop/content"))
+            return p + "/431960";
+        if (p.endsWith("steamapps/workshop"))
+            return p + "/content/431960";
+        if (p.endsWith("steamapps"))
+            return p + "/workshop/content/431960";
+
+        return "";
+    }
+
+    function pickWorkshopDir() {
+        MatusLogger.log("Set", "Opening Wallpaper Engine workshop directory picker");
+        MatusYadService.pick({
+            "title": "Select Wallpaper Engine Workshop Directory",
+            "directory": true,
+            "startDir": MatusConfig.wallpaper.weWorkshopDir || MatusWallpaperService.weWorkshopDir || ""
+        }, function (path) {
+            if (!path || path.length === 0)
+                return;
+
+            var resolved = validateAndResolveWorkshopPath(path);
+            if (!resolved) {
+                root.validationError = "Invalid path: must contain steamapps/workshop/content/431960";
+                MatusLogger.warn("Set", "Rejected invalid Wallpaper Engine path: " + path);
+                MatusNotificationService.sendNotification("warning", "Invalid Workshop Directory", "Directory must contain steamapps/workshop/content/431960", false, "Wallpaper Engine", 4000);
+                return;
+            }
+
+            root.validationError = "";
+            MatusConfig.wallpaper.weWorkshopDir = resolved;
+            MatusLogger.log("Set", "Wallpaper Engine workshop path set: " + resolved);
+            MatusWallpaperService.refreshWallpaperEngine(resolved);
+        });
+    }
+
+    function resetWorkshopDir() {
+        root.validationError = "";
+        MatusConfig.wallpaper.weWorkshopDir = "";
+        MatusLogger.log("Set", "Wallpaper Engine workshop path reset to default");
+        MatusWallpaperService.refreshWallpaperEngine("");
+    }
+
     title: "Wallpaper Settings"
     isSubPage: true
 
@@ -266,5 +325,44 @@ HubPageBase {
             MatusConfig.wallpaper.parallaxZoom = 1.07;
             MatusLogger.log("Set", "Wallpaper parallax zoom reset to 7%");
         }
+    }
+
+    // Wallpaper Engine Section
+    HubSectionHeader {
+        text: "Wallpaper Engine"
+    }
+
+    MatusConnectedRow {
+        first: true
+        last: true
+        interactive: false
+        iconName: "handyman"
+        title: "Workshop path"
+        subtitle: {
+            if (root.validationError.length > 0)
+                return root.validationError;
+            if (MatusWallpaperService.weError && MatusWallpaperService.weError.length > 0)
+                return MatusWallpaperService.weError;
+            if (MatusConfig.wallpaper.weWorkshopDir && MatusConfig.wallpaper.weWorkshopDir.length > 0)
+                return MatusConfig.wallpaper.weWorkshopDir;
+            if (MatusWallpaperService.weWorkshopDir && MatusWallpaperService.weWorkshopDir.length > 0)
+                return MatusWallpaperService.weWorkshopDir + " (Auto-detected)";
+            return "No workshop directory detected (requires steamapps/workshop/content/431960)";
+        }
+
+        rightChildren: [
+            MatusResetButton {
+                isModified: MatusConfig.wallpaper.weWorkshopDir !== ""
+                onClicked: root.resetWorkshopDir()
+            },
+            MatusButton {
+                iconName: "folder_open"
+                text: "Browse"
+                size: MatusButton.Size.S
+                customColor: Theming.primary
+                customTextColor: Theming.primaryOn
+                onClicked: root.pickWorkshopDir()
+            }
+        ]
     }
 }

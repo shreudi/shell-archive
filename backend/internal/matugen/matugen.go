@@ -18,6 +18,7 @@ import (
 
 	"matus/internal/logger"
 	"matus/internal/server"
+	"matus/internal/skwd"
 )
 
 var (
@@ -256,7 +257,7 @@ func (s *Service) updateCurrentLink(cleanPath string) {
 // sources — matugen cannot read video/gif files, so recolors must block on
 // the frame grab. Runs inline: recolors already execute off the QML thread.
 func (s *Service) ensureAnimatedSource(clean string) bool {
-	if s.thumbs == nil || !IsAnimated(clean) {
+	if s.thumbs == nil || !IsAnimated(clean) || skwd.ResolveWEPreview(clean) != "" {
 		return true
 	}
 	return s.thumbs.EnsureSync(clean)
@@ -265,6 +266,9 @@ func (s *Service) ensureAnimatedSource(clean string) bool {
 // resolveTarget returns the 400px thumbnail path if available on disk, else original image.
 func (s *Service) resolveTarget(wpPath string) string {
 	clean := CleanPath(wpPath)
+	if wePrev := skwd.ResolveWEPreview(clean); wePrev != "" {
+		return wePrev
+	}
 	if s.thumbs != nil {
 		thumb := s.thumbs.ThumbPath(clean)
 		if info, err := os.Stat(thumb); err == nil && info.Size() > 0 {

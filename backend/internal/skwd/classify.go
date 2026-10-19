@@ -10,14 +10,76 @@ import (
 )
 
 // Wire kinds of the walld wall.apply contract (wall-proto renderer::kind).
-// There is no GIF kind: an animated GIF applies as "video"
+// There is no GIF kind: an animated GIF applies as "video".
+// Wallpaper Engine items apply as "we".
 const (
 	wallKindStatic = "static"
 	wallKindVideo  = "video"
+	wallKindWE     = "we"
 )
+
+// IsWallpaperEngine reports whether path represents a Wallpaper Engine item.
+func IsWallpaperEngine(path string) bool {
+	clean := cleanPath(path)
+	if clean == "" {
+		return false
+	}
+	if strings.HasPrefix(clean, "we:") {
+		return ExtractWeID(clean) != ""
+	}
+	if strings.Contains(filepath.ToSlash(clean), "/431960/") && ExtractWeID(clean) != "" {
+		return true
+	}
+	if strings.HasSuffix(clean, "project.json") {
+		clean = filepath.Dir(clean)
+		return ExtractWeID(clean) != ""
+	}
+	if info, err := os.Stat(filepath.Join(clean, "project.json")); err == nil && !info.IsDir() {
+		return ExtractWeID(clean) != ""
+	}
+	return false
+}
+
+// ExtractWeID parses the numeric workshop ID from a path or key.
+func ExtractWeID(path string) string {
+	clean := cleanPath(path)
+	if clean == "" {
+		return ""
+	}
+	if strings.HasPrefix(clean, "we:") {
+		id := strings.TrimPrefix(clean, "we:")
+		if isNumeric(id) {
+			return id
+		}
+		return ""
+	}
+	if strings.HasSuffix(clean, "project.json") {
+		clean = filepath.Dir(clean)
+	}
+	base := filepath.Base(clean)
+	if isNumeric(base) {
+		return base
+	}
+	return ""
+}
+
+func isNumeric(s string) bool {
+	if s == "" {
+		return false
+	}
+	for _, r := range s {
+		if r < '0' || r > '9' {
+			return false
+		}
+	}
+	return true
+}
 
 // wallpaperType maps a wallpaper path to the wall.apply wire kind.
 func wallpaperType(path string) string {
+	if IsWallpaperEngine(path) {
+		return wallKindWE
+	}
 	ext := strings.ToLower(filepath.Ext(path))
 	switch {
 	case videoExtensions[ext]:

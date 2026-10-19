@@ -640,17 +640,19 @@ Queries or sets the system power profile over D-Bus `net.hadess.PowerProfiles`.
 Proxies wallpaper application (stills, GIFs, and videos — delegation is type-agnostic and gated only on parallax), playback state, and event broadcasts to the `skwd-walld` daemon over `$XDG_RUNTIME_DIR/skwd-wall-v2/wall.sock` (JSON-RPC; override with `SKWD_WALL_V2_SOCK`). The `skwd-wall-v2` directory name is upstream's runtime namespace for the whole daemon stack — walld's socket, config (`~/.config/skwd-wall-v2/`), and cache all live under it, and despite colliding with the suite's GUI client name it is walld's own path resolution (mirrored in `internal/skwd/client.go`), so it cannot be renamed from the matushell side.
 
 #### `skwd_apply` (alias: `skwd.apply`)
-Requests `skwd-walld` to render a wallpaper (still, GIF, or video) on one or all outputs. The wire kind is derived from the path by the daemon (`classify.go`): videos → `"video"`, stills → `"static"`, GIFs → content-probed (animated → `"video"` via wall-vk's ffmpeg pipeline, single-frame → `"static"` frozen frame) — upstream does NO extension auto-detection on the apply path, so the kind is always explicit. An apply is render intent: it clears any unload suppression (parallax / Game Mode), spawns walld on demand when the socket is down, waits out the boot before the RPC, and reconciliation re-asserts the same state on every reconnect.
+Requests `skwd-walld` to render a wallpaper (still, GIF, video, or Wallpaper Engine item) on one or all outputs. The wire kind is derived from the path by the daemon (`classify.go`): videos → `"video"`, stills → `"static"`, Wallpaper Engine items (`we:<id>` or workshop path) → `"we"`, GIFs → content-probed (animated → `"video"` via wall-vk's ffmpeg pipeline, single-frame → `"static"` frozen frame) — upstream does NO extension auto-detection on the apply path, so the kind is always explicit. An apply is render intent: it clears any unload suppression (parallax / Game Mode), spawns walld on demand when the socket is down, waits out the boot before the RPC, and reconciliation re-asserts the same state on every reconnect.
 - **Request:**
   ```json
   {
     "action": "skwd_apply",
     "path": "/home/user/Pictures/Wallpapers/video.mp4",
+    "we_id": "1250971693",
     "output": "*",
     "mute": true,
     "no_transition": true
   }
   ```
+  `we_id` is required when `path` is a Wallpaper Engine item or when applying an item directly by ID (if `path` is omitted, it defaults to `"we:<we_id>"`).
   Applies default to instant (`no_transition: true`). A transitioning caller (Hub picker applies) instead sends `"no_transition": false` and may pin `"transition_shader"` (walld's config default shader would otherwise win) and `"transition"`; both are forwarded to `wall.apply` verbatim and omitted when unset.
 - **Reply (`"skwd_apply_reply"`):**
   ```json
@@ -736,6 +738,7 @@ Queries availability, supervision status, and active output assignments.
       "available": true,
       "running": true,
       "connected": true,
+      "steam_helper": true,
       "outputs": [
         {
           "name": "DP-3",
@@ -748,12 +751,122 @@ Queries availability, supervision status, and active output assignments.
   }
   ```
 
-  `outputs` is always an array — `[]` when walld is absent or the query fails. The connect/disconnect broadcast of the same event name omits `outputs` entirely.
+  `outputs` is always an array — `[]` when walld is absent or the query fails. The connect/disconnect broadcast of the same event name omits `outputs` entirely. `steam_helper` indicates whether the optional `skwd-steam` helper binary is installed.
+
+#### `skwd_we_list` (alias: `skwd.we_list`)
+Scans the local Steam Workshop directory (`steamapps/workshop/content/431960`) and returns installed Wallpaper Engine items.
+- **Request:**
+  ```json
+  {
+    "action": "skwd_we_list",
+    "dir": "/optional/custom/workshop/path"
+  }
+  ```
+- **Response Reply (`"skwd_we_list_reply"`):**
+  ```json
+  {
+    "type": "skwd_we_list_reply",
+    "data": {
+      "ok": true,
+      "dir": "/home/user/.steam/steam/steamapps/workshop/content/431960",
+      "items": [
+        {
+          "id": "1250971693",
+          "title": "Chill & Study",
+          "type": "scene",
+          "path": "/home/user/.steam/.../1250971693",
+          "file": "scene.json",
+          "preview": "/home/user/.steam/.../preview.gif",
+          "thumb": "/home/user/.cache/skwd-wall-v2/we-thumbs/1250971693.webp",
+          "video_file": "",
+          "description": "..."
+        }
+      ]
+    }
+  }
+  ```
+
+#### `skwd_we_search` (alias: `skwd.we_search`)
+Searches the Steam Workshop for Wallpaper Engine items via the optional `skwd-steam` helper (skwd-deck-steamworks). Requires a running, signed-in Steam client owning WE (AppID 431960).
+- **Request:**
+  ```json
+  {
+    "action": "skwd_we_search",
+    "query": "neon",
+    "query_type": 3,
+    "page": 1
+  }
+  ```
+  `query_type` follows the helper ranking contract: `0` Top Rated, `1` Newest, `3` Trending (default), `9` Most Subscribed, `21` Recently Updated.
+- **Response Reply (`"skwd_we_search_reply"`):**
+  ```json
+  {
+    "type": "skwd_we_search_reply",
+    "data": {
+      "ok": true,
+      "page": 1,
+      "items": [
+        {
+          "id": "1250971693",
+          "title": "Neon City",
+          "preview_url": "https://steamuserimages-a.akamaihd.net/...jpg",
+          "file_size": 48211002,
+          "subscriptions": 812345,
+          "tags": "Scene, Anime",
+          "subscribed": false,
+          "installed": false
+        }
+      ]
+    }
+  }
+  ```
+  `subscribed`/`installed` are merged from a best-effort `inventory` probe of the result ids. On failure (`ok: false`), `error` carries the helper message (e.g. Steam not running).
+
+#### `skwd_we_inventory` (alias: `skwd.we_inventory`)
+Returns the Steam account's subscribed workshop ids.
+- **Request:** `{ "action": "skwd_we_inventory" }`
+- **Response Reply (`"skwd_we_inventory_reply"`):**
+  ```json
+  {
+    "type": "skwd_we_inventory_reply",
+    "data": {
+      "ok": true,
+      "account": "76561198000000000",
+      "subscribed": ["1250971693", "2785432691"]
+    }
+  }
+  ```
+
+#### `skwd_we_subscribe` (alias: `skwd.we_subscribe`)
+Subscribes to and downloads one workshop item. The reply is immediate (`started`); progress streams as `skwd_we_download` broadcasts until terminal status.
+- **Request:** `{ "action": "skwd_we_subscribe", "id": "1250971693" }`
+- **Response Reply (`"skwd_we_subscribe_reply"`):** `{ "ok": true, "id": "1250971693", "status": "started" }` — or `ok: false` with `status: "in_flight"` when the same id is already downloading.
+
+#### `skwd_we_unsubscribe` (alias: `skwd.we_unsubscribe`)
+Removes a workshop subscription.
+- **Request:** `{ "action": "skwd_we_unsubscribe", "id": "1250971693" }`
+- **Response Reply (`"skwd_we_unsubscribe_reply"`):** `{ "ok": true, "id": "1250971693" }` plus an `skwd_we_download` broadcast with `status: "unsubscribed"`.
+
+#### Download event broadcast (`"skwd_we_download"`)
+NDJSON progress from the `skwd-steam` helper, relayed to all clients while a subscribe runs:
+```json
+{
+  "type": "skwd_we_download",
+  "data": {
+    "id": "1250971693",
+    "status": "downloading",
+    "progress": 0.42,
+    "message": "42%",
+    "folder": ""
+  }
+}
+```
+`status` is one of `downloading`, `done` (`progress: 1.0`, `folder` = install dir), `unsubscribed`, `error` (`message` = reason). Clients must throttle UI updates (whole-percent) — events arrive roughly every 200ms per item.
 
 #### Events Broadcast
 Events pushed by `skwd-walld` are broadcast to Quickshell clients as `skwd_event`, plus typed messages:
 - `"skwd_event"`: `{ "event": string, "data": any }`
-- `"skwd_wall_applied"`: `{ "key": string, "type": "static"|"video", "path": string, "output": string, "random": boolean }` — published once per committed output; `type` mirrors the applied wire kind
+- `"skwd_wall_applied"`: `{ "key": string, "type": "static"|"video"|"we", "path": string, "we_id": string, "output": string, "random": boolean }` — published once per committed output; `type` mirrors the applied wire kind (`"we"` for Wallpaper Engine items, where `we_id` identifies the workshop item)
 - `"skwd_wall_apply_result"`: `{ "request_id": number, "ok": boolean, "output": string }` — failures carry `error_kind` + `detail` (not `error`)
 - `"skwd_outputs_changed"`: `{ "outputs": [ ... ] }`
 - `"skwd_playback_changed"`: `{ ... }`

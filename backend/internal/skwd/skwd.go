@@ -23,14 +23,24 @@ type Service struct {
 	lastApplyMu   sync.Mutex
 	lastApplyPath string
 	lastApplyAt   time.Time
+
+	// Workshop subscribe in-flight dedup
+	steamMu       sync.Mutex
+	steamInflight map[string]bool
+
+	ctx    context.Context
+	cancel context.CancelFunc
 }
 
 // New creates and registers the skwd daemon service.
 func New(srv *server.Server) *Service {
+	ctx, cancel := context.WithCancel(context.Background())
 	s := &Service{
 		srv:        srv,
 		supervisor: NewSupervisor(),
 		quit:       make(chan struct{}),
+		ctx:        ctx,
+		cancel:     cancel,
 	}
 
 	s.client = NewClient(
@@ -69,6 +79,9 @@ func New(srv *server.Server) *Service {
 func (s *Service) Close() {
 	s.closeOnce.Do(func() {
 		close(s.quit)
+		if s.cancel != nil {
+			s.cancel()
+		}
 		if s.client != nil {
 			_ = s.client.Close()
 		}
@@ -133,9 +146,10 @@ func (s *Service) handleWalldEvent(ev Event) {
 
 func (s *Service) handleWalldStateChange(connected bool) {
 	status := map[string]any{
-		"available": s.supervisor.IsAvailable(),
-		"running":   s.supervisor.IsRunning() || connected,
-		"connected": connected,
+		"available":    s.supervisor.IsAvailable(),
+		"running":      s.supervisor.IsRunning() || connected,
+		"connected":    connected,
+		"steam_helper": SteamHelperAvailable(),
 	}
 	s.srv.Broadcast("skwd_status", status)
 
@@ -163,6 +177,241 @@ func (s *Service) registerHandlers() {
 
 	s.srv.RegisterHandler("skwd_status", s.handleStatus)
 	s.srv.RegisterHandler("skwd.status", s.handleStatus)
+
+	s.srv.RegisterHandler("skwd_we_list", s.handleWEList)
+	s.srv.RegisterHandler("skwd.we_list", s.handleWEList)
+
+	s.srv.RegisterHandler("skwd_we_search", s.handleWESearch)
+	s.srv.RegisterHandler("skwd.we_search", s.handleWESearch)
+
+	s.srv.RegisterHandler("skwd_we_inventory", s.handleWEInventory)
+	s.srv.RegisterHandler("skwd.we_inventory", s.handleWEInventory)
+
+	s.srv.RegisterHandler("skwd_we_subscribe", s.handleWESubscribe)
+	s.srv.RegisterHandler("skwd.we_subscribe", s.handleWESubscribe)
+
+	s.srv.RegisterHandler("skwd_we_unsubscribe", s.handleWEUnsubscribe)
+	s.srv.RegisterHandler("skwd.we_unsubscribe", s.handleWEUnsubscribe)
+}
+
+func (s *Service) handleWEList(client net.Conn, raw []byte) error {
+	s.srv.Go(func() {
+		var req struct {
+			Dir string `json:"dir"`
+		}
+		_ = json.Unmarshal(raw, &req)
+
+		workshopDir := DefaultWorkshopDir()
+		if req.Dir != "" {
+			resolved, ok := ResolveWorkshopDir(req.Dir)
+			if !ok {
+				_ = s.srv.Reply(client, "skwd_we_list_reply", map[string]any{
+					"ok":    false,
+					"error": "invalid workshop directory: must contain steamapps/workshop/content/431960",
+					"items": []WEItem{},
+					"dir":   req.Dir,
+				})
+				return
+			}
+			workshopDir = resolved
+		}
+
+		items := ScanWEItems(workshopDir)
+		if items == nil {
+			items = make([]WEItem, 0)
+		}
+		_ = s.srv.Reply(client, "skwd_we_list_reply", map[string]any{
+			"ok":    true,
+			"items": items,
+			"dir":   workshopDir,
+		})
+	})
+	return nil
+}
+
+// handleWESearch proxies a workshop search through the skwd-steam helper and
+// annotates results with local subscription/install state.
+func (s *Service) handleWESearch(client net.Conn, raw []byte) error {
+	s.srv.Go(func() {
+		var req struct {
+			Query        string   `json:"query"`
+			QueryType    int      `json:"query_type"`
+			Days         int      `json:"days"`
+			Page         int      `json:"page"`
+			Tags         []string `json:"tags"`
+			ExcludedTags []string `json:"excluded_tags"`
+		}
+		_ = json.Unmarshal(raw, &req)
+		if req.Page < 1 {
+			req.Page = 1
+		}
+
+		if !SteamHelperAvailable() {
+			_ = s.srv.Reply(client, "skwd_we_search_reply", map[string]any{
+				"ok":    false,
+				"page":  req.Page,
+				"items": []SteamSearchItem{},
+				"error": errMissingSteamworks,
+			})
+			return
+		}
+
+		items, err := steamSearch(req.Query, req.QueryType, req.Days, req.Page, req.Tags, req.ExcludedTags)
+		if err != nil {
+			logger.Warnf("SKWD", "Workshop search failed: %v", err)
+			_ = s.srv.Reply(client, "skwd_we_search_reply", map[string]any{
+				"ok":    false,
+				"page":  req.Page,
+				"items": []SteamSearchItem{},
+				"error": err.Error(),
+			})
+			return
+		}
+		if items == nil {
+			items = []SteamSearchItem{}
+		}
+
+		// Best-effort inventory probe: annotate subscribed/installed flags so
+		// the UI can badge results without a second round-trip.
+		ids := make([]string, 0, len(items))
+		for _, item := range items {
+			ids = append(ids, item.ID)
+		}
+		if len(ids) > 0 {
+			if inv, invErr := steamInventory(ids); invErr == nil {
+				subscribed := make(map[string]bool, len(inv.Subscribed))
+				for _, id := range inv.Subscribed {
+					subscribed[id] = true
+				}
+				for i := range items {
+					items[i].Subscribed = subscribed[items[i].ID]
+					_, items[i].Installed = inv.Installed[items[i].ID]
+				}
+			} else {
+				logger.Debugf("SKWD", "Workshop inventory probe failed: %v", invErr)
+			}
+		}
+
+		_ = s.srv.Reply(client, "skwd_we_search_reply", map[string]any{
+			"ok":    true,
+			"page":  req.Page,
+			"items": items,
+		})
+	})
+	return nil
+}
+
+// handleWEInventory returns the account's subscribed workshop ids.
+func (s *Service) handleWEInventory(client net.Conn, _ []byte) error {
+	s.srv.Go(func() {
+		if !SteamHelperAvailable() {
+			_ = s.srv.Reply(client, "skwd_we_inventory_reply", map[string]any{
+				"ok":         false,
+				"subscribed": []string{},
+				"error":      errMissingSteamworks,
+			})
+			return
+		}
+		inv, err := steamInventory(nil)
+		if err != nil {
+			logger.Warnf("SKWD", "Workshop inventory failed: %v", err)
+			_ = s.srv.Reply(client, "skwd_we_inventory_reply", map[string]any{
+				"ok":         false,
+				"subscribed": []string{},
+				"error":      err.Error(),
+			})
+			return
+		}
+		_ = s.srv.Reply(client, "skwd_we_inventory_reply", map[string]any{
+			"ok":         true,
+			"account":    inv.Account,
+			"subscribed": inv.Subscribed,
+		})
+	})
+	return nil
+}
+
+// handleWESubscribe subscribes to and downloads one workshop item. Progress
+// streams as skwd_we_download broadcasts; the final reply reports completion.
+func (s *Service) handleWESubscribe(client net.Conn, raw []byte) error {
+	var req struct {
+		ID string `json:"id"`
+	}
+	if err := json.Unmarshal(raw, &req); err != nil || !isNumeric(req.ID) {
+		_ = s.srv.Reply(client, "skwd_we_subscribe_reply", map[string]any{
+			"ok":    false,
+			"id":    req.ID,
+			"error": "a numeric workshop id is required",
+		})
+		return nil
+	}
+
+	if !SteamHelperAvailable() {
+		_ = s.srv.Reply(client, "skwd_we_subscribe_reply", map[string]any{
+			"ok":    false,
+			"id":    req.ID,
+			"error": errMissingSteamworks,
+		})
+		return nil
+	}
+
+	if !s.enqueueSteamSubscribe(req.ID) {
+		_ = s.srv.Reply(client, "skwd_we_subscribe_reply", map[string]any{
+			"ok":     false,
+			"id":     req.ID,
+			"status": "in_flight",
+			"error":  "a download for this item is already running",
+		})
+		return nil
+	}
+
+	_ = s.srv.Reply(client, "skwd_we_subscribe_reply", map[string]any{
+		"ok":     true,
+		"id":     req.ID,
+		"status": "started",
+	})
+	return nil
+}
+
+// handleWEUnsubscribe removes a workshop subscription.
+func (s *Service) handleWEUnsubscribe(client net.Conn, raw []byte) error {
+	var req struct {
+		ID string `json:"id"`
+	}
+	_ = json.Unmarshal(raw, &req)
+
+	s.srv.Go(func() {
+		if !isNumeric(req.ID) {
+			_ = s.srv.Reply(client, "skwd_we_unsubscribe_reply", map[string]any{
+				"ok":    false,
+				"id":    req.ID,
+				"error": "a numeric workshop id is required",
+			})
+			return
+		}
+		if err := steamUnsubscribe(req.ID); err != nil {
+			logger.Warnf("SKWD", "Workshop unsubscribe %s failed: %v", req.ID, err)
+			_ = s.srv.Reply(client, "skwd_we_unsubscribe_reply", map[string]any{
+				"ok":    false,
+				"id":    req.ID,
+				"error": err.Error(),
+			})
+			return
+		}
+		logger.Infof("SKWD", "Workshop item %s unsubscribed", req.ID)
+		s.srv.Broadcast("skwd_we_download", map[string]any{
+			"id":       req.ID,
+			"status":   "unsubscribed",
+			"progress": 1.0,
+			"message":  "",
+			"folder":   "",
+		})
+		_ = s.srv.Reply(client, "skwd_we_unsubscribe_reply", map[string]any{
+			"ok": true,
+			"id": req.ID,
+		})
+	})
+	return nil
 }
 
 func (s *Service) handleApply(client net.Conn, raw []byte) error {
@@ -176,6 +425,9 @@ func (s *Service) handleApply(client net.Conn, raw []byte) error {
 	}
 
 	req.Path = cleanPath(req.Path)
+	if req.Path == "" && req.WeID != "" {
+		req.Path = "we:" + req.WeID
+	}
 	if req.Path == "" {
 		_ = s.srv.Reply(client, "skwd_apply_reply", map[string]any{
 			"ok":    false,
@@ -212,13 +464,24 @@ func (s *Service) handleApply(client net.Conn, raw []byte) error {
 	}
 
 	// Prepare wall.apply request for walld
+	wType := wallpaperType(req.Path)
+	if wType == wallKindWE {
+		EnsureSkwdConfig()
+	}
 	walldParams := map[string]any{
-		"type":          wallpaperType(req.Path),
+		"type":          wType,
 		"path":          req.Path,
 		"output":        output,
 		"mute":          mute,
 		"no_transition": noTransition,
 		"notify":        false,
+	}
+	if wType == wallKindWE {
+		weID := req.WeID
+		if weID == "" {
+			weID = ExtractWeID(req.Path)
+		}
+		walldParams["we_id"] = weID
 	}
 	if req.Transition != nil {
 		walldParams["transition"] = *req.Transition
@@ -357,10 +620,11 @@ func (s *Service) handleStatus(client net.Conn, _ []byte) error {
 	}
 
 	status := map[string]any{
-		"available": s.supervisor.IsAvailable(),
-		"running":   s.supervisor.IsRunning() || s.client.IsConnected(),
-		"connected": s.client.IsConnected(),
-		"outputs":   outputs,
+		"available":    s.supervisor.IsAvailable(),
+		"running":      s.supervisor.IsRunning() || s.client.IsConnected(),
+		"connected":    s.client.IsConnected(),
+		"outputs":      outputs,
+		"steam_helper": SteamHelperAvailable(),
 	}
 
 	return s.srv.Reply(client, "skwd_status", status)

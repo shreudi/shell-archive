@@ -597,6 +597,7 @@ CORE_AUR_PACKAGES=(
   bibata-cursor-theme-bin
   qt6-m3shapes-git
   skwd-deck-bin
+  skwd-deck-steamworks-bin
   skwd-paper-bin
   ttf-google-sans
   ttf-material-symbols-variable

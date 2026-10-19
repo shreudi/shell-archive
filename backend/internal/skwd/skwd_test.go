@@ -609,6 +609,30 @@ func TestServiceHandlers(t *testing.T) {
 	if stopMsg.Type != "skwd_stop_reply" {
 		t.Errorf("expected reply type skwd_stop_reply, got %q", stopMsg.Type)
 	}
+
+	// Send skwd_we_list action
+	weListPayload := []byte(`{"action":"skwd_we_list"}` + "\n")
+	if _, err := clientConn.Write(weListPayload); err != nil {
+		t.Fatalf("failed to send skwd_we_list: %v", err)
+	}
+
+	var weMsg server.OutgoingMessage
+	for {
+		weReplyLine, err := reader.ReadBytes('\n')
+		if err != nil {
+			t.Fatalf("failed to read we list reply: %v", err)
+		}
+		if err := json.Unmarshal(weReplyLine, &weMsg); err != nil {
+			continue
+		}
+		if weMsg.Type == "skwd_we_list_reply" {
+			break
+		}
+	}
+
+	if weMsg.Type != "skwd_we_list_reply" {
+		t.Errorf("expected reply type skwd_we_list_reply, got %q", weMsg.Type)
+	}
 }
 
 func TestHandleApplySpawnsUnloadedWalld(t *testing.T) {
