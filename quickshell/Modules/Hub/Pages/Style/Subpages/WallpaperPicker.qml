@@ -1771,6 +1771,20 @@ HubPageBase {
                         }
                     }
                 }
+
+                // Hover highlight overlay
+                Rectangle {
+                    anchors.fill: parent
+                    color: Theming.surfaceOn
+                    opacity: wsThumbHover.hovered && !wsCard.isBusy ? 0.10 : 0.0
+                    visible: opacity > 0
+
+                    Behavior on opacity {
+                        MatusAnim {
+                            type: MatusAnim.FastEffects
+                        }
+                    }
+                }
             }
 
             // Full-card hover sink
@@ -1894,21 +1908,6 @@ HubPageBase {
                         size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.Medium
                         horizontalAlignment: Text.AlignHCenter
-                    }
-                }
-            }
-
-            // Hover action overlay: subscribe / unsubscribe / apply
-            Rectangle {
-                anchors.fill: parent
-                color: Theming.surfaceOn
-                opacity: wsThumbHover.hovered && !wsCard.isBusy ? 0.10 : 0.0
-                visible: opacity > 0
-                z: 1
-
-                Behavior on opacity {
-                    MatusAnim {
-                        type: MatusAnim.FastEffects
                     }
                 }
             }
