@@ -546,7 +546,7 @@ HubPageBase {
 
                                         Rectangle {
                                             anchors.fill: parent
-                                            color: "white"
+                                            color: Theming.surfaceOn
                                             opacity: thumbHover.hovered ? 0.10 : 0.0
 
                                             Behavior on opacity {
@@ -1855,7 +1855,7 @@ HubPageBase {
                     MatusCircularProgress {
                         Layout.alignment: Qt.AlignHCenter
                         type: MatusCircularProgress.Type.Wavy
-                        size: Math.round(64 * Theming.paddingMultiplier)
+                        size: Theming.progressSize
                         thickness: Theming.progressThickness
                         value: wsCard.download ? wsCard.download.progress : 0
                         indicatorColor: Theming.primary
@@ -1916,7 +1916,7 @@ HubPageBase {
             RowLayout {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
-                anchors.bottomMargin: Math.round(44 * Theming.paddingMultiplier)
+                anchors.bottomMargin: Theming.rowHeightSlim + Theming.spacingSm
                 spacing: Theming.spacingSm
                 opacity: wsThumbHover.hovered && !wsCard.isBusy ? 1.0 : 0.0
                 visible: opacity > 0

@@ -640,17 +640,19 @@ Queries or sets the system power profile over D-Bus `net.hadess.PowerProfiles`.
 Proxies wallpaper application (stills, GIFs, and videos — delegation is type-agnostic and gated only on parallax), playback state, and event broadcasts to the `skwd-walld` daemon over `$XDG_RUNTIME_DIR/skwd-wall-v2/wall.sock` (JSON-RPC; override with `SKWD_WALL_V2_SOCK`). The `skwd-wall-v2` directory name is upstream's runtime namespace for the whole daemon stack — walld's socket, config (`~/.config/skwd-wall-v2/`), and cache all live under it, and despite colliding with the suite's GUI client name it is walld's own path resolution (mirrored in `internal/skwd/client.go`), so it cannot be renamed from the matushell side.
 
 #### `skwd_apply` (alias: `skwd.apply`)
-Requests `skwd-walld` to render a wallpaper (still, GIF, or video) on one or all outputs. The wire kind is derived from the path by the daemon (`classify.go`): videos → `"video"`, stills → `"static"`, GIFs → content-probed (animated → `"video"` via wall-vk's ffmpeg pipeline, single-frame → `"static"` frozen frame) — upstream does NO extension auto-detection on the apply path, so the kind is always explicit. An apply is render intent: it clears any unload suppression (parallax / Game Mode), spawns walld on demand when the socket is down, waits out the boot before the RPC, and reconciliation re-asserts the same state on every reconnect.
+Requests `skwd-walld` to render a wallpaper (still, GIF, video, or Wallpaper Engine item) on one or all outputs. The wire kind is derived from the path by the daemon (`classify.go`): videos → `"video"`, stills → `"static"`, Wallpaper Engine items (`we:<id>` or workshop path) → `"we"`, GIFs → content-probed (animated → `"video"` via wall-vk's ffmpeg pipeline, single-frame → `"static"` frozen frame) — upstream does NO extension auto-detection on the apply path, so the kind is always explicit. An apply is render intent: it clears any unload suppression (parallax / Game Mode), spawns walld on demand when the socket is down, waits out the boot before the RPC, and reconciliation re-asserts the same state on every reconnect.
 - **Request:**
   ```json
   {
     "action": "skwd_apply",
     "path": "/home/user/Pictures/Wallpapers/video.mp4",
+    "we_id": "1250971693",
     "output": "*",
     "mute": true,
     "no_transition": true
   }
   ```
+  `we_id` is required when `path` is a Wallpaper Engine item or when applying an item directly by ID (if `path` is omitted, it defaults to `"we:<we_id>"`).
   Applies default to instant (`no_transition: true`). A transitioning caller (Hub picker applies) instead sends `"no_transition": false` and may pin `"transition_shader"` (walld's config default shader would otherwise win) and `"transition"`; both are forwarded to `wall.apply` verbatim and omitted when unset.
 - **Reply (`"skwd_apply_reply"`):**
   ```json
@@ -864,7 +866,7 @@ NDJSON progress from the `skwd-steam` helper, relayed to all clients while a sub
 #### Events Broadcast
 Events pushed by `skwd-walld` are broadcast to Quickshell clients as `skwd_event`, plus typed messages:
 - `"skwd_event"`: `{ "event": string, "data": any }`
-- `"skwd_wall_applied"`: `{ "key": string, "type": "static"|"video", "path": string, "output": string, "random": boolean }` — published once per committed output; `type` mirrors the applied wire kind
+- `"skwd_wall_applied"`: `{ "key": string, "type": "static"|"video"|"we", "path": string, "we_id": string, "output": string, "random": boolean }` — published once per committed output; `type` mirrors the applied wire kind (`"we"` for Wallpaper Engine items, where `we_id` identifies the workshop item)
 - `"skwd_wall_apply_result"`: `{ "request_id": number, "ok": boolean, "output": string }` — failures carry `error_kind` + `detail` (not `error`)
 - `"skwd_outputs_changed"`: `{ "outputs": [ ... ] }`
 - `"skwd_playback_changed"`: `{ ... }`
