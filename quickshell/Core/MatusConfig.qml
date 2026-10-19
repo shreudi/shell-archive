@@ -277,6 +277,8 @@ Item {
                     property bool dotSpacer: true
                     property bool showClock: true
                     property bool showWeather: true
+                    property bool showNetwork: true
+                    property bool showBattery: true
                     property bool media: true
                     property bool osd: true
                     property bool power: true
@@ -292,6 +294,15 @@ Item {
 
                     property JsonObject weather: JsonObject {
                         property string iconSide: "left"
+                    }
+
+                    property JsonObject network: JsonObject {
+                        property int bars: 5
+                    }
+
+                    property JsonObject battery: JsonObject {
+                        property string style: "material"
+                        property bool showPercentage: false
                     }
 
                     onRoundCornerRadiusChanged: {

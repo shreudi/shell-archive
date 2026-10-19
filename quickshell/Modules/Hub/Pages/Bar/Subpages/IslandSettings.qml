@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
+import qs.Services
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
@@ -21,6 +22,9 @@ HubPageBase {
     readonly property bool weatherDisplayed: showWeatherVisible && MatusConfig.bar.island.showWeather
     readonly property bool weatherIconSideVisible: weatherDisplayed
     readonly property bool dotSpacerVisible: isSimple && MatusConfig.bar.island.showClock && MatusConfig.bar.island.showWeather
+    readonly property bool networkOptionsVisible: MatusConfig.bar.island.showNetwork
+    readonly property bool batteryOptionsVisible: MatusConfig.bar.island.showBattery
+    readonly property bool hasOtherGlance: root.weatherDisplayed || MatusConfig.bar.island.showNetwork || (MatusConfig.bar.island.showBattery && MatusBatteryService.isPresent)
 
     title: "Dynamic Island"
     isSubPage: true
@@ -166,12 +170,12 @@ HubPageBase {
         iconName: "schedule"
         title: "Show clock"
         active: MatusConfig.bar.island.showClock
-        subtitle: !root.weatherDisplayed && MatusConfig.bar.island.showClock ? "Clock stays on — the only idle glance" : MatusConfig.bar.island.showClock ? "Display clock in idle state" : "Hide clock in idle state"
+        subtitle: !root.hasOtherGlance && MatusConfig.bar.island.showClock ? "Clock stays on — the only active idle glance" : MatusConfig.bar.island.showClock ? "Display clock in idle state" : "Hide clock in idle state"
         checked: MatusConfig.bar.island.showClock
         onToggled: {
             // Idle never renders empty — the clock is the forced fallback glance
-            if (MatusConfig.bar.island.showClock && !root.weatherDisplayed) {
-                MatusLogger.warn("Set", "Island idle needs one glance — clock stays on");
+            if (MatusConfig.bar.island.showClock && !root.hasOtherGlance) {
+                MatusLogger.warn("Set", "Island idle needs at least one glance — clock stays on");
                 return;
             }
             MatusConfig.bar.island.showClock = !MatusConfig.bar.island.showClock;
@@ -290,6 +294,109 @@ HubPageBase {
                 }
             }
         ]
+    }
+
+    // Network
+    HubSectionHeader {
+        first: false
+        text: "Idle Network"
+    }
+
+    MatusToggleRow {
+        first: true
+        last: !root.networkOptionsVisible
+        iconName: "signal_cellular_alt"
+        title: "Show network"
+        active: MatusConfig.bar.island.showNetwork
+        subtitle: MatusConfig.bar.island.showNetwork ? "Display Android cell signal bars on the right" : "Hide network indicator"
+        checked: MatusConfig.bar.island.showNetwork
+        onToggled: {
+            MatusConfig.bar.island.showNetwork = !MatusConfig.bar.island.showNetwork;
+            MatusLogger.log("Set", "Island show network: " + MatusConfig.bar.island.showNetwork);
+        }
+    }
+
+    MatusConnectedRow {
+        visible: root.networkOptionsVisible
+        first: false
+        last: true
+        interactive: false
+        iconName: "stacked_bar_chart"
+        title: "Bar scale"
+        active: true
+        subtitle: MatusConfig.bar.island.network.bars === 4 ? "4-bar Android cell glyph" : "5-bar Android cell glyph"
+
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["5 Bars", "4 Bars"]
+                currentIndex: MatusConfig.bar.island.network.bars === 4 ? 1 : 0
+                onSelected: function (index) {
+                    const bars = index === 1 ? 4 : 5;
+                    MatusConfig.bar.island.network.bars = bars;
+                    MatusLogger.log("Set", "Island network bars: " + bars);
+                }
+            }
+        ]
+    }
+
+    // Battery
+    HubSectionHeader {
+        first: false
+        text: "Idle Battery"
+    }
+
+    MatusToggleRow {
+        first: true
+        last: !root.batteryOptionsVisible
+        iconName: "battery_charging_full"
+        title: "Show battery"
+        active: MatusConfig.bar.island.showBattery
+        subtitle: !MatusBatteryService.isPresent ? "No battery detected (hidden when absent)" : (MatusConfig.bar.island.showBattery ? "Display battery indicator on the right" : "Hide battery indicator")
+        checked: MatusConfig.bar.island.showBattery
+        onToggled: {
+            MatusConfig.bar.island.showBattery = !MatusConfig.bar.island.showBattery;
+            MatusLogger.log("Set", "Island show battery: " + MatusConfig.bar.island.showBattery);
+        }
+    }
+
+    MatusConnectedRow {
+        visible: root.batteryOptionsVisible
+        first: false
+        last: false
+        interactive: false
+        iconName: "palette"
+        title: "Battery style"
+        active: true
+        subtitle: MatusConfig.bar.island.battery.style === "simple" ? "Android status glyphs" : "Material custom capsule gauge with fill"
+
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["Material", "Simple"]
+                currentIndex: MatusConfig.bar.island.battery.style === "simple" ? 1 : 0
+                onSelected: function (index) {
+                    const style = index === 1 ? "simple" : "material";
+                    MatusConfig.bar.island.battery.style = style;
+                    MatusLogger.log("Set", "Island battery style: " + style);
+                }
+            }
+        ]
+    }
+
+    MatusToggleRow {
+        visible: root.batteryOptionsVisible
+        first: false
+        last: true
+        iconName: "percent"
+        title: "Show percentage"
+        active: MatusConfig.bar.island.battery.showPercentage
+        subtitle: MatusConfig.bar.island.battery.showPercentage ? "Display battery charge level text" : "Battery gauge only"
+        checked: MatusConfig.bar.island.battery.showPercentage
+        onToggled: {
+            MatusConfig.bar.island.battery.showPercentage = !MatusConfig.bar.island.battery.showPercentage;
+            MatusLogger.log("Set", "Island battery show percentage: " + MatusConfig.bar.island.battery.showPercentage);
+        }
     }
 
     // Glances & activities
