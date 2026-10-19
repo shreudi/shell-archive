@@ -40,6 +40,7 @@ Variants {
         readonly property bool previewActive: MatusWallpaperService.previewPath.length > 0
         readonly property bool walldRendering: MatusWallpaperService.walldRendering
         property bool delegatedSurfaceHidden: false
+        readonly property int transitionDuration: resolvePreviewTransitionMode() === "none" ? 100 : 800
 
         // --- Parallax State ---
 
@@ -166,21 +167,6 @@ Variants {
                 if (appliedLayer === null && currentLayer !== null)
                     appliedLayer = currentLayer;
 
-                // If previewing the already applied wallpaper, revert to appliedLayer
-                if (appliedLayer !== null && MatusWallpaperService.cleanPath(appliedLayer.source) === MatusWallpaperService.cleanPath(targetSource)) {
-                    if (currentLayer !== appliedLayer) {
-                        const prev = currentLayer;
-                        currentLayer = appliedLayer;
-                        if (prev !== null) {
-                            if (prev.fadeOutAndDestroy)
-                                prev.fadeOutAndDestroy();
-                            else
-                                prev.destroy();
-                        }
-                    }
-                    return;
-                }
-
                 if (currentLayer && MatusWallpaperService.cleanPath(currentLayer.source) === MatusWallpaperService.cleanPath(targetSource))
                     return;
 
@@ -192,13 +178,14 @@ Variants {
             // unchanged appliedLayer
             if (appliedLayer !== null && currentLayer !== appliedLayer && MatusWallpaperService.cleanPath(appliedLayer.source) === MatusWallpaperService.cleanPath(targetSource)) {
                 const prev = currentLayer;
-                currentLayer = appliedLayer;
-                if (prev !== null) {
-                    if (prev.fadeOutAndDestroy)
-                        prev.fadeOutAndDestroy();
-                    else
-                        prev.destroy();
+                if (appliedLayer !== null && appliedLayer !== currentLayer) {
+                    appliedLayer.destroy();
+                    appliedLayer = null;
                 }
+                const cancelMode = resolvePreviewTransitionMode();
+                createStillLayer(false, cancelMode);
+                if (cancelMode === "none" && prev !== null)
+                    prev.destroy();
                 return;
             }
 
@@ -322,7 +309,7 @@ Variants {
         Timer {
             id: hideSurfaceTimer
 
-            interval: 350
+            interval: bgRoot.transitionDuration
             onTriggered: {
                 if (bgRoot.walldRendering)
                     bgRoot.delegatedSurfaceHidden = true;
