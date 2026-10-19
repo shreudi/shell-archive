@@ -260,6 +260,10 @@ Item {
         var id = extractWeId(s);
         if (id.length > 0)
             return true;
+        if (s.indexOf("/431960/") !== -1)
+            return true;
+        if (s.endsWith("project.json"))
+            return true;
         return Boolean(root.weItemMap[s]);
     }
 
@@ -267,8 +271,13 @@ Item {
         var s = cleanPath(path);
         if (!s || s.length === 0)
             return "";
-        if (s.indexOf("we:") === 0)
-            return s.substring(3);
+        if (s.indexOf("we:") === 0) {
+            var candId = s.substring(3);
+            return /^\d+$/.test(candId) ? candId : "";
+        }
+        var m = s.match(/\/431960\/(\d+)/);
+        if (m)
+            return m[1];
         if (s.endsWith("/project.json"))
             s = s.substring(0, s.length - 13);
         var lastSlash = s.lastIndexOf("/");

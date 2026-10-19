@@ -1606,7 +1606,7 @@ HubPageBase {
         id: unsubConfirmPopup
 
         bar: ({
-                "screen": root.Window.window ? root.Window.window.screen : (Quickshell.screens[0] || null)
+                "screen": (root.hubWindow && root.hubWindow.screen) ? root.hubWindow.screen : Quickshell.screens[0]
             })
         confirmColor: Theming.error
         confirmTextColor: Theming.errorOn
