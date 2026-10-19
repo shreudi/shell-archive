@@ -181,6 +181,9 @@ Variants {
                     return;
                 }
 
+                if (currentLayer && MatusWallpaperService.cleanPath(currentLayer.source) === MatusWallpaperService.cleanPath(targetSource))
+                    return;
+
                 createStillLayer(true);
                 return;
             }
@@ -234,7 +237,7 @@ Variants {
                 "startX": startXForMode(mode),
                 "skipEntrance": mode === "none"
             });
-            if (!previewing)
+            if (!previewing || appliedLayer === null)
                 appliedLayer = currentLayer;
         }
 

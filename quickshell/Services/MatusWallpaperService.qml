@@ -223,8 +223,7 @@ Item {
             return;
         if (direction !== undefined)
             previewDirection = direction;
-        var displayed = previewPath.length > 0 ? cleanPath(previewPath) : cleanPath(currentPath);
-        if (clean === displayed)
+        if (clean === cleanPath(previewPath))
             return;
         previewPath = clean;
         MatusLogger.log("Wp", "Previewing wallpaper: " + clean);
