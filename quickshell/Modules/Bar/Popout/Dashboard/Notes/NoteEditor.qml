@@ -152,6 +152,13 @@ Item {
                     }
                     Keys.onTabPressed: event => titleInput.forceActiveFocus()
                     Keys.onBacktabPressed: event => titleInput.forceActiveFocus()
+                    Keys.onPressed: event => {
+                        if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_Return) {
+                            event.accepted = true;
+                            root.dirty = false;
+                            root.saved(titleInput.text, bodyArea.text, root.selectedColor);
+                        }
+                    }
                     onTextChanged: root.markDirty()
 
                     Text {
@@ -187,7 +194,19 @@ Item {
                 Layout.fillWidth: true
             }
 
-            // Card tint palette — first swatch resets to the theme default
+            MatusIcon {
+                text: "keyboard_return"
+                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                font.pixelSize: Theming.iconSizeSm
+            }
+
+            MatusText {
+                text: "Ctrl+Enter to save"
+                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                size: Theming.fontSizeSmallie
+            }
+
+            // Card tint palette
             Row {
                 spacing: Theming.spacingSm
 

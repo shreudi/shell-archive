@@ -4,7 +4,6 @@ import QtQuick
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
-import qs.Modules.Bar.Components
 
 // Expressive sticky-note card, M3 style: a fully tonal container tinted by
 // the note colour (pinned cards sit one tier up), a hover/press state layer
@@ -195,7 +194,7 @@ Rectangle {
                 }
 
                 CardGlyph {
-                    glyph: "close"
+                    glyph: "delete"
                     glyphColor: Theming.error
                     onClicked: root.removeRequested(root.note.id)
                 }
