@@ -34,7 +34,7 @@ Variants {
             return defaultWallpaper;
         }
         readonly property url defaultWallpaper: Qt.resolvedUrl("../../../assets/wallpaper/matushell.png")
-        readonly property var transitionModes: ["fade", "zoomIn", "zoomOut"]
+        readonly property var transitionModes: ["none", "fade", "zoomIn", "zoomOut", "slide", "random"]
         property var currentLayer: null
         property var appliedLayer: null
         readonly property bool previewActive: MatusWallpaperService.previewPath.length > 0
@@ -103,19 +103,7 @@ Variants {
             return MatusWallpaperService.isAnimated(clean) ? MatusWallpaperService.previewUrlFor(clean) : path;
         }
 
-        function resolveTransitionMode() {
-            const pref = MatusConfig.wallpaper.transition;
-            if (pref === "fade")
-                return "fade";
-            if (pref === "zoom")
-                return Math.random() < 0.5 ? "zoomIn" : "zoomOut";
-            if (transitionModes.includes(pref))
-                return pref;
-            return transitionModes[Math.floor(Math.random() * transitionModes.length)];
-        }
-
-        function resolvePreviewTransitionMode() {
-            const pref = MatusConfig.wallpaper.previewTransition;
+        function resolveMode(pref) {
             if (pref === "none")
                 return "none";
             if (pref === "fade")
@@ -137,6 +125,14 @@ Variants {
                 return choices[Math.floor(Math.random() * choices.length)];
             }
             return "fade";
+        }
+
+        function resolveTransitionMode() {
+            return resolveMode(MatusConfig.wallpaper.transition);
+        }
+
+        function resolvePreviewTransitionMode() {
+            return resolveMode(MatusConfig.wallpaper.previewTransition);
         }
 
         // Entrance for a newly applied layer
