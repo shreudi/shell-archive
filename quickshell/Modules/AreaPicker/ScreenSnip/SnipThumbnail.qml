@@ -309,10 +309,10 @@ PanelWindow {
                     restShape: MaterialShape.Shape.Circle
                     morphShape: MaterialShape.Shape.Square
                     engage: MatusIconButton.Engage.Morph
-                    customBgColor: hovered ? Theming.primary : Theming.primaryContainer
-                    customHover: hovered ? Theming.mix(Theming.primaryOn, Theming.primary, Theming.opacityHover) : Theming.mix(Theming.primaryContainerOn, Theming.primaryContainer, Theming.opacityHover)
+                    bgColor: hovered ? Theming.primary : Theming.primaryContainer
+                    hoverColor: hovered ? Theming.mix(Theming.primaryOn, Theming.primary, Theming.opacityHover) : Theming.mix(Theming.primaryContainerOn, Theming.primaryContainer, Theming.opacityHover)
                     iconColor: hovered ? Theming.primaryOn : Theming.primaryContainerOn
-                    customRipple: hovered ? Theming.primaryOn : Theming.primary
+                    rippleColor: hovered ? Theming.primaryOn : Theming.primary
                 }
             }
         }

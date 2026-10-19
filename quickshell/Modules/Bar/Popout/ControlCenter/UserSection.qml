@@ -144,10 +144,10 @@ Rectangle {
                 buttonSize: Theming.iconCircleSize
                 iconSize: Theming.iconSizeSm
                 restShape: MaterialShape.Shape.Cookie9Sided
-                customBgColor: Theming.primaryContainer
-                customHover: Theming.primary
-                customIcon: Theming.primaryOn
-                customRipple: Theming.primaryOn
+                bgColor: Theming.primaryContainer
+                hoverColor: Theming.primary
+                hoverIconColor: Theming.primaryOn
+                rippleColor: Theming.primaryOn
                 iconColor: Theming.primaryContainerOn
                 onClicked: root.lockRequested()
             }
@@ -159,10 +159,10 @@ Rectangle {
                 buttonSize: Theming.iconCircleSize
                 iconSize: Theming.iconSizeSm
                 restShape: MaterialShape.Shape.Cookie9Sided
-                customBgColor: Theming.primaryContainer
-                customHover: Theming.primary
-                customIcon: Theming.primaryOn
-                customRipple: Theming.primaryOn
+                bgColor: Theming.primaryContainer
+                hoverColor: Theming.primary
+                hoverIconColor: Theming.primaryOn
+                rippleColor: Theming.primaryOn
                 iconColor: Theming.primaryContainerOn
                 onClicked: root.powerRequested()
             }

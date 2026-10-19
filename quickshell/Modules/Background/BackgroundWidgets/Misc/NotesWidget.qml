@@ -542,10 +542,9 @@ Item {
                     iconSize: Theming.iconSizeSm
                     iconName: "add"
                     morphShape: MaterialShape.Shape.Cookie9Sided
-                    customBgColor: Theming.primary
+                    bgColor: Theming.primary
                     iconColor: Theming.primaryOn
-                    customIcon: Theming.primaryOn
-                    customRipple: Theming.primaryOn
+                    rippleColor: Theming.primaryOn
                     onClicked: root.openNewNote()
                 }
             }
@@ -704,10 +703,9 @@ Item {
                             iconSize: Theming.iconSize
                             iconName: "add"
                             morphShape: MaterialShape.Shape.Cookie9Sided
-                            customBgColor: Theming.primary
+                            bgColor: Theming.primary
                             iconColor: Theming.primaryOn
-                            customIcon: Theming.primaryOn
-                            customRipple: Theming.primaryOn
+                            rippleColor: Theming.primaryOn
                             onClicked: root.openNewNote()
                         }
                     }
@@ -818,9 +816,8 @@ Item {
                             buttonSize: Math.round(32 * Theming.paddingMultiplier)
                             iconSize: Theming.iconSizeSm
                             iconName: "arrow_back"
-                            customBgColor: root.isBlur ? Theming.withAlpha("#ffffff", 0.16) : Theming.surfaceContainerHighest
+                            bgColor: root.isBlur ? Theming.withAlpha("#ffffff", 0.16) : Theming.surfaceContainerHighest
                             iconColor: Theming.surfaceOn
-                            customIcon: Theming.surfaceOn
                             onClicked: root.saveAndBack()
                         }
 
@@ -839,9 +836,8 @@ Item {
                             iconName: "push_pin"
                             active: root.isPinned
                             iconFill: root.isPinned ? 1 : 0
-                            customBgColor: root.isPinned ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.08)
+                            bgColor: root.isPinned ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.08)
                             iconColor: root.isPinned ? Theming.primaryOn : Theming.surfaceOn
-                            customIcon: root.isPinned ? Theming.primaryOn : Theming.surfaceOn
                             onClicked: root.isPinned = !root.isPinned
                         }
 
@@ -850,9 +846,8 @@ Item {
                             buttonSize: Math.round(32 * Theming.paddingMultiplier)
                             iconSize: Theming.iconSizeSm
                             iconName: "delete"
-                            customBgColor: Theming.errorContainer
+                            bgColor: Theming.errorContainer
                             iconColor: Theming.errorContainerOn
-                            customIcon: Theming.errorContainerOn
                             onClicked: {
                                 if (root.editingId !== "")
                                     MatusNotesService.removeNote(root.editingId);
@@ -865,10 +860,9 @@ Item {
                             iconSize: Theming.iconSizeSm
                             iconName: "check"
                             morphShape: MaterialShape.Shape.Cookie9Sided
-                            customBgColor: Theming.primary
+                            bgColor: Theming.primary
                             iconColor: Theming.primaryOn
-                            customIcon: Theming.primaryOn
-                            customRipple: Theming.primaryOn
+                            rippleColor: Theming.primaryOn
                             onClicked: root.saveAndBack()
                         }
                     }
@@ -1248,10 +1242,9 @@ Item {
                     iconSize: Theming.iconSizeSm
                     iconName: "add"
                     morphShape: MaterialShape.Shape.Cookie9Sided
-                    customBgColor: Theming.primary
+                    bgColor: Theming.primary
                     iconColor: Theming.primaryOn
-                    customIcon: Theming.primaryOn
-                    customRipple: Theming.primaryOn
+                    rippleColor: Theming.primaryOn
                     onClicked: root.openNewNote()
                 }
             }
@@ -1517,10 +1510,9 @@ Item {
                     iconSize: Theming.iconSizeSm
                     iconName: "add"
                     morphShape: MaterialShape.Shape.Cookie9Sided
-                    customBgColor: Theming.primary
+                    bgColor: Theming.primary
                     iconColor: Theming.primaryOn
-                    customIcon: Theming.primaryOn
-                    customRipple: Theming.primaryOn
+                    rippleColor: Theming.primaryOn
                     onClicked: root.openNewNote()
                 }
             }

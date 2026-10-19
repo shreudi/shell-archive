@@ -6,9 +6,9 @@ import qs.Components.Buttons
 
 // Notes-dashboard icon button: Icon button with override colours
 MatusIconButton {
-    customBgColor: active ? Theming.primary : Theming.primaryContainer
-    customHover: Theming.primary
-    customIcon: Theming.primaryOn
-    iconColor: Theming.primaryContainerOn
+    bgColor: active ? Theming.primary : Theming.primaryContainer
+    hoverColor: Theming.primary
+    hoverIconColor: Theming.primaryOn
+    iconColor: active ? Theming.primaryOn : Theming.primaryContainerOn
     leapOnActiveHover: true
 }

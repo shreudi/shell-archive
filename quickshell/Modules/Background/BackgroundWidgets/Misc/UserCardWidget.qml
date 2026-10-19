@@ -1255,11 +1255,11 @@ Item {
                         iconSize: Math.round(15 * Theming.paddingMultiplier)
                         engage: MatusIconButton.Engage.Leap
                         morphShape: MaterialShape.Shape.Cookie9Sided
-                        customBgColor: Theming.withAlpha(Theming.surface, 0.65)
-                        customHover: Theming.primary
+                        bgColor: Theming.withAlpha(Theming.surface, 0.65)
+                        hoverColor: Theming.primary
                         iconColor: Theming.surfaceOn
-                        customIcon: Theming.primaryOn
-                        customRipple: Theming.primary
+                        hoverIconColor: Theming.primaryOn
+                        rippleColor: Theming.primary
                         onClicked: MatusOverlays.toggleHub()
                     }
                 }
@@ -1394,11 +1394,11 @@ Item {
                     iconSize: Math.round(17 * Theming.paddingMultiplier)
                     engage: MatusIconButton.Engage.Leap
                     morphShape: MaterialShape.Shape.Cookie9Sided
-                    customBgColor: Theming.withAlpha(Theming.primaryContainerOn, 0.10)
-                    customHover: Theming.primary
+                    bgColor: Theming.withAlpha(Theming.primaryContainerOn, 0.10)
+                    hoverColor: Theming.primary
                     iconColor: Theming.primaryContainerOn
-                    customIcon: Theming.primaryOn
-                    customRipple: Theming.primary
+                    hoverIconColor: Theming.primaryOn
+                    rippleColor: Theming.primary
                     onClicked: MatusOverlays.toggleHub()
                 }
 
@@ -1408,11 +1408,11 @@ Item {
                     iconSize: Math.round(17 * Theming.paddingMultiplier)
                     engage: MatusIconButton.Engage.Leap
                     morphShape: MaterialShape.Shape.Cookie9Sided
-                    customBgColor: Theming.withAlpha(Theming.primaryContainerOn, 0.10)
-                    customHover: Theming.error
+                    bgColor: Theming.withAlpha(Theming.primaryContainerOn, 0.10)
+                    hoverColor: Theming.error
                     iconColor: Theming.primaryContainerOn
-                    customIcon: Theming.errorOn
-                    customRipple: Theming.error
+                    hoverIconColor: Theming.errorOn
+                    rippleColor: Theming.error
                     onClicked: MatusOverlays.togglePowerMenu()
                 }
             }
@@ -1461,11 +1461,11 @@ Item {
                         iconSize: Math.round(16 * Theming.paddingMultiplier)
                         engage: MatusIconButton.Engage.Leap
                         morphShape: MaterialShape.Shape.Cookie9Sided
-                        customBgColor: Theming.withAlpha(Theming.surface, 0.65)
-                        customHover: Theming.primary
+                        bgColor: Theming.withAlpha(Theming.surface, 0.65)
+                        hoverColor: Theming.primary
                         iconColor: Theming.surfaceOn
-                        customIcon: Theming.primaryOn
-                        customRipple: Theming.primary
+                        hoverIconColor: Theming.primaryOn
+                        rippleColor: Theming.primary
                         onClicked: MatusOverlays.toggleHub()
                     }
                 }
@@ -1653,11 +1653,11 @@ Item {
                         iconSize: Math.round(19 * Theming.paddingMultiplier)
                         engage: MatusIconButton.Engage.Leap
                         morphShape: MaterialShape.Shape.Cookie9Sided
-                        customBgColor: Theming.withAlpha(Theming.primaryContainerOn, 0.10)
-                        customHover: Theming.error
+                        bgColor: Theming.withAlpha(Theming.primaryContainerOn, 0.10)
+                        hoverColor: Theming.error
                         iconColor: Theming.primaryContainerOn
-                        customIcon: Theming.errorOn
-                        customRipple: Theming.error
+                        hoverIconColor: Theming.errorOn
+                        rippleColor: Theming.error
                         onClicked: MatusOverlays.togglePowerMenu()
                     }
                 }

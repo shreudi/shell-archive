@@ -128,8 +128,8 @@ Item {
                     return Theming.primaryOn;
                 return pinButton.hovered ? Theming.primaryOn : Theming.primaryContainerOn;
             }
-            customBgColor: Theming.dockMaterial ? (MatusConfig.dock.pinned ? Theming.primary : Theming.primaryContainer) : null
-            customHover: Theming.dockMaterial ? Theming.primary : null
+            bgColor: Theming.dockMaterial ? (MatusConfig.dock.pinned ? Theming.primary : Theming.primaryContainer) : null
+            hoverColor: Theming.dockMaterial ? Theming.primary : null
             iconSize: Theming.dockMaterial ? Theming.iconSizeLg : Theming.iconSizeMd
             restShape: Theming.dockMaterial ? MaterialShape.Shape.Cookie6Sided : MaterialShape.Shape.Circle
             morphShape: Theming.dockMaterial ? MaterialShape.Shape.VerySunny : MaterialShape.Shape.Pill
@@ -204,8 +204,8 @@ Item {
             iconName: "apps"
             // Material style: primaryContainer chip, primary on hover
             iconColor: Theming.dockMaterial ? (launcherButton.hovered ? Theming.primaryOn : Theming.primaryContainerOn) : Theming.surfaceOn
-            customBgColor: Theming.dockMaterial ? Theming.primaryContainer : null
-            customHover: Theming.dockMaterial ? Theming.primary : null
+            bgColor: Theming.dockMaterial ? Theming.primaryContainer : null
+            hoverColor: Theming.dockMaterial ? Theming.primary : null
             iconSize: Theming.dockMaterial ? Theming.iconSizeLg : Theming.iconSizeMd
             restShape: Theming.dockMaterial ? MaterialShape.Shape.Cookie6Sided : MaterialShape.Shape.Square
             morphShape: Theming.dockMaterial ? MaterialShape.Shape.Cookie4Sided : MaterialShape.Shape.Slanted

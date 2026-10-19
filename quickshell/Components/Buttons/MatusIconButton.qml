@@ -25,20 +25,20 @@ Rectangle {
     property int engage: MatusIconButton.Engage.Leap
     property int buttonSize: Theming.iconCircleSize
     property int iconSize: Theming.iconSizeSm
+    property var bgColor: null
+    property var hoverColor: null
+    property bool flat: false
+    property color iconColor: root.active && !root.flat ? Theming.primaryOn : Theming.primary
+    property var hoverIconColor: null
+    property var rippleColor: null
+    property alias iconRotation: iconText.rotation
     property bool spinning: false
     property bool clickable: true
     property bool leapOnActiveHover: false
     property alias hovered: ma.containsMouse
+
+    // --- Local State ---
     readonly property bool showCookie: (root.clickable && ma.containsMouse) || root.active
-    // Flat mode: no own background — the wrapping group pill paints the slot
-    // (segmented bar mode); active state reads through the icon color instead.
-    property bool flat: false
-    property color iconColor: root.active && !root.flat ? Theming.primaryOn : Theming.primary
-    property var customBgColor: null
-    property var customHover: null
-    property var customIcon: null
-    property var customRipple: null
-    property alias iconRotation: iconText.rotation
 
     signal clicked
 
@@ -97,7 +97,13 @@ Rectangle {
         height: width
         visible: !root.flat
         shape: root.showCookie ? root.morphShape : root.restShape
-        color: root.active ? (root.customBgColor !== null ? root.customBgColor : Theming.primary) : (root.showCookie ? (root.customHover !== null ? root.customHover : (root.customBgColor !== null ? root.customBgColor : Theming.primaryContainer)) : (root.customBgColor !== null ? root.customBgColor : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)))
+        color: {
+            if (root.active)
+                return root.bgColor !== null ? root.bgColor : Theming.primary;
+            if (root.showCookie)
+                return root.hoverColor !== null ? root.hoverColor : (root.bgColor !== null ? root.bgColor : Theming.primaryContainer);
+            return root.bgColor !== null ? root.bgColor : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency);
+        }
         transformOrigin: Item.Center
         rotation: leapRotation
 
@@ -138,7 +144,7 @@ Rectangle {
         topRightRadius: root.topRightRadius > 0 ? root.topRightRadius : root.radius
         bottomLeftRadius: root.bottomLeftRadius > 0 ? root.bottomLeftRadius : root.radius
         bottomRightRadius: root.bottomRightRadius > 0 ? root.bottomRightRadius : root.radius
-        rippleColor: root.customRipple !== null ? root.customRipple : (root.active ? Theming.primaryOn : Theming.primary)
+        rippleColor: root.rippleColor !== null ? root.rippleColor : (root.active ? Theming.primaryOn : Theming.primary)
         z: 1
     }
 
@@ -149,7 +155,20 @@ Rectangle {
         height: parent.height
         text: root.iconName
         fill: root.iconFill
-        color: root.flat ? (root.active ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)) : root.active ? (root.customIcon !== null ? root.customIcon : Theming.primaryOn) : (root.showCookie ? (root.customIcon !== null ? root.customIcon : (root.customBgColor === null && root.customHover === null ? Theming.primaryContainerOn : root.iconColor)) : root.iconColor)
+        color: {
+            if (root.flat)
+                return root.active ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary);
+            if (root.active)
+                return root.bgColor !== null ? root.iconColor : Theming.primaryOn;
+            if (root.showCookie) {
+                if (root.hoverIconColor !== null)
+                    return root.hoverIconColor;
+                if (root.bgColor === null && root.hoverColor === null)
+                    return Theming.primaryContainerOn;
+                return root.iconColor;
+            }
+            return root.iconColor;
+        }
         font.pixelSize: root.iconSize
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter

@@ -199,10 +199,10 @@ Item {
                 morphShape: MaterialShape.Shape.Cookie9Sided
                 engage: MatusIconButton.Engage.Morph
                 iconName: MatusPomodoroService.active ? "stop" : "restart_alt"
-                customBgColor: MatusPomodoroService.mode === 0 ? Theming.tertiaryContainer : Theming.primaryContainer
-                customHover: MatusPomodoroService.mode === 0 ? Theming.tertiary : Theming.primary
+                bgColor: MatusPomodoroService.mode === 0 ? Theming.tertiaryContainer : Theming.primaryContainer
+                hoverColor: MatusPomodoroService.mode === 0 ? Theming.tertiary : Theming.primary
                 iconColor: MatusPomodoroService.mode === 0 ? Theming.tertiaryContainerOn : Theming.primaryContainerOn
-                customIcon: MatusPomodoroService.mode === 0 ? Theming.tertiaryOn : Theming.primaryOn
+                hoverIconColor: MatusPomodoroService.mode === 0 ? Theming.tertiaryOn : Theming.primaryOn
                 z: 2
                 onClicked: {
                     if (MatusPomodoroService.active)
@@ -234,9 +234,9 @@ Item {
                 engage: MatusIconButton.Engage.Morph
                 iconName: MatusPomodoroService.active ? "pause" : "play_arrow"
                 active: MatusPomodoroService.active
-                customBgColor: MatusPomodoroService.active ? (MatusPomodoroService.mode === 0 ? Theming.primary : Theming.tertiary) : Theming.secondaryContainer
-                customHover: MatusPomodoroService.mode === 0 ? Theming.primary : Theming.tertiary
-                customIcon: MatusPomodoroService.mode === 0 ? Theming.primaryOn : Theming.tertiaryOn
+                bgColor: MatusPomodoroService.active ? (MatusPomodoroService.mode === 0 ? Theming.primary : Theming.tertiary) : Theming.secondaryContainer
+                hoverColor: MatusPomodoroService.mode === 0 ? Theming.primary : Theming.tertiary
+                hoverIconColor: MatusPomodoroService.mode === 0 ? Theming.primaryOn : Theming.tertiaryOn
                 iconColor: MatusPomodoroService.active ? (MatusPomodoroService.mode === 0 ? Theming.primaryOn : Theming.tertiaryOn) : Theming.secondaryContainerOn
                 z: 2
                 onClicked: {

@@ -298,9 +298,8 @@ MatusConnectedRect {
                         MatusIconButton {
                             iconName: "delete"
                             iconColor: Theming.error
-                            customHover: Theming.withAlpha(Theming.error, 0.12)
-                            customIcon: Theming.error
-                            customRipple: Theming.withAlpha(Theming.error, 0.25)
+                            hoverColor: Theming.withAlpha(Theming.error, 0.12)
+                            rippleColor: Theming.withAlpha(Theming.error, 0.25)
                             buttonSize: Math.round(28 * Theming.paddingMultiplier)
                             iconSize: Theming.iconSize
                             Layout.alignment: Qt.AlignVCenter

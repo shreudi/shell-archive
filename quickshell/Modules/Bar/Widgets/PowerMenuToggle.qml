@@ -105,9 +105,9 @@ Item {
             morphShape: MaterialShape.Shape.Clover4Leaf
             engage: MatusIconButton.Engage.Leap
             flat: materialView.grouped
-            customBgColor: Theming.primaryOn
-            customHover: Theming.primaryOn
-            customRipple: Theming.primary
+            bgColor: Theming.primaryOn
+            hoverColor: Theming.primaryOn
+            rippleColor: Theming.primary
             topLeftRadius: root.slotStartRadius
             bottomLeftRadius: root.slotStartRadius
             topRightRadius: root.slotEndRadius

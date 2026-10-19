@@ -226,9 +226,9 @@ MatusBarPillWidget {
                     iconSize: Theming.iconSizeSm
                     restShape: MaterialShape.Shape.Circle
                     morphShape: MaterialShape.Shape.Cookie9Sided
-                    customBgColor: Theming.secondaryContainer
-                    customHover: Theming.withAlpha(Theming.secondaryContainerOn, Theming.opacityHover)
-                    customRipple: Theming.withAlpha(Theming.secondaryContainerOn, Theming.opacityPress)
+                    bgColor: Theming.secondaryContainer
+                    hoverColor: Theming.withAlpha(Theming.secondaryContainerOn, Theming.opacityHover)
+                    rippleColor: Theming.withAlpha(Theming.secondaryContainerOn, Theming.opacityPress)
                     iconColor: Theming.secondaryContainerOn
                     clickable: root.hasPlayer
                     anchors.verticalCenter: parent.verticalCenter
@@ -243,9 +243,9 @@ MatusBarPillWidget {
                     iconSize: Theming.iconSizeSm
                     restShape: MaterialShape.Shape.Circle
                     morphShape: MaterialShape.Shape.Cookie9Sided
-                    customBgColor: Theming.secondaryContainer
-                    customHover: Theming.withAlpha(Theming.secondaryContainerOn, Theming.opacityHover)
-                    customRipple: Theming.withAlpha(Theming.secondaryContainerOn, Theming.opacityPress)
+                    bgColor: Theming.secondaryContainer
+                    hoverColor: Theming.withAlpha(Theming.secondaryContainerOn, Theming.opacityHover)
+                    rippleColor: Theming.withAlpha(Theming.secondaryContainerOn, Theming.opacityPress)
                     iconColor: Theming.secondaryContainerOn
                     clickable: root.hasPlayer
                     anchors.verticalCenter: parent.verticalCenter
@@ -262,9 +262,9 @@ MatusBarPillWidget {
                 iconSize: Theming.iconSizeMd
                 restShape: MaterialShape.Shape.Cookie9Sided
                 morphShape: MaterialShape.Shape.Clover4Leaf
-                customBgColor: Theming.primary
+                bgColor: Theming.primary
                 iconColor: Theming.primaryOn
-                customRipple: Theming.withAlpha(Theming.primaryOn, Theming.opacityHint)
+                rippleColor: Theming.withAlpha(Theming.primaryOn, Theming.opacityHint)
                 clickable: root.hasPlayer
                 onClicked: root.player.togglePlaying()
             }

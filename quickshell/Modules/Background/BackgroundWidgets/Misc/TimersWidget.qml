@@ -369,11 +369,11 @@ Item {
             morphShape: MaterialShape.Shape.Cookie9Sided
             active: MatusPomodoroService.active
             leapOnActiveHover: true
-            customBgColor: pomoCard.accentBgColor
-            customHover: pomoCard.accentColor
+            bgColor: pomoCard.accentBgColor
+            hoverColor: pomoCard.accentColor
             iconColor: MatusPomodoroService.active ? pomoCard.accentOnColor : pomoCard.accentColor
-            customIcon: pomoCard.accentOnColor
-            customRipple: pomoCard.accentColor
+            hoverIconColor: pomoCard.accentOnColor
+            rippleColor: pomoCard.accentColor
             onClicked: {
                 if (MatusPomodoroService.active)
                     MatusPomodoroService.pause();
@@ -514,11 +514,11 @@ Item {
             morphShape: MaterialShape.Shape.Cookie9Sided
             active: MatusStopwatchService.active
             leapOnActiveHover: true
-            customBgColor: stopwCard.accentBgColor
-            customHover: stopwCard.accentColor
+            bgColor: stopwCard.accentBgColor
+            hoverColor: stopwCard.accentColor
             iconColor: MatusStopwatchService.active ? stopwCard.accentOnColor : stopwCard.accentColor
-            customIcon: stopwCard.accentOnColor
-            customRipple: stopwCard.accentColor
+            hoverIconColor: stopwCard.accentOnColor
+            rippleColor: stopwCard.accentColor
             onClicked: {
                 if (MatusStopwatchService.active)
                     MatusStopwatchService.pause();
@@ -625,11 +625,11 @@ Item {
             morphShape: MaterialShape.Shape.Cookie9Sided
             active: MatusTimerService.active || timerCard.isOverflow
             leapOnActiveHover: true
-            customBgColor: timerCard.accentBgColor
-            customHover: timerCard.isOverflow ? Theming.withAlpha(Theming.error, 0.85) : timerCard.accentColor
+            bgColor: timerCard.accentBgColor
+            hoverColor: timerCard.isOverflow ? Theming.withAlpha(Theming.error, 0.85) : timerCard.accentColor
             iconColor: timerCard.isOverflow ? Theming.errorOn : (MatusTimerService.active ? timerCard.accentOnColor : timerCard.accentColor)
-            customIcon: timerCard.isOverflow ? Theming.errorOn : timerCard.accentOnColor
-            customRipple: timerCard.isOverflow ? Theming.errorOn : timerCard.accentColor
+            hoverIconColor: timerCard.isOverflow ? Theming.errorOn : timerCard.accentOnColor
+            rippleColor: timerCard.isOverflow ? Theming.errorOn : timerCard.accentColor
             onClicked: {
                 if (timerCard.isOverflow) {
                     MatusTimerService.reset();

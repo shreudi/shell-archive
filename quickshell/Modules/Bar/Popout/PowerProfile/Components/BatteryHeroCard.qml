@@ -116,8 +116,7 @@ Rectangle {
             active: root.morphed
             restShape: MaterialShape.Shape.Circle
             morphShape: root.warning ? MaterialShape.Shape.Boom : MatusBatteryService.isCharging ? MaterialShape.Shape.SoftBurst : MaterialShape.Shape.Cookie7Sided
-            customBgColor: root.containerOn
-            customIcon: root.container
+            bgColor: root.containerOn
             iconColor: root.container
             opacity: 0.0
 

@@ -660,10 +660,9 @@ Item {
                     iconSize: Theming.iconSizeSm
                     iconName: "add"
                     morphShape: MaterialShape.Shape.Cookie9Sided
-                    customBgColor: Theming.primary
+                    bgColor: Theming.primary
                     iconColor: Theming.primaryOn
-                    customIcon: Theming.primaryOn
-                    customRipple: Theming.primaryOn
+                    rippleColor: Theming.primaryOn
                     onClicked: quickAddBar2x2.focusInput()
                 }
             }
@@ -947,10 +946,9 @@ Item {
                         iconSize: Theming.iconSizeSm
                         iconName: "add"
                         morphShape: MaterialShape.Shape.Cookie9Sided
-                        customBgColor: Theming.primary
+                        bgColor: Theming.primary
                         iconColor: Theming.primaryOn
-                        customIcon: Theming.primaryOn
-                        customRipple: Theming.primaryOn
+                        rippleColor: Theming.primaryOn
                         onClicked: quickAddBar2x3.focusInput()
                     }
                 }
@@ -1345,10 +1343,9 @@ Item {
                     iconSize: Theming.iconSizeSm
                     iconName: "add"
                     morphShape: MaterialShape.Shape.Cookie9Sided
-                    customBgColor: Theming.primary
+                    bgColor: Theming.primary
                     iconColor: Theming.primaryOn
-                    customIcon: Theming.primaryOn
-                    customRipple: Theming.primaryOn
+                    rippleColor: Theming.primaryOn
                     onClicked: matQuickAddBar2x2.focusInput()
                 }
             }
@@ -1630,10 +1627,9 @@ Item {
                         iconSize: Theming.iconSizeSm
                         iconName: "add"
                         morphShape: MaterialShape.Shape.Cookie9Sided
-                        customBgColor: Theming.primary
+                        bgColor: Theming.primary
                         iconColor: Theming.primaryOn
-                        customIcon: Theming.primaryOn
-                        customRipple: Theming.primaryOn
+                        rippleColor: Theming.primaryOn
                         onClicked: matQuickAddBar2x3.focusInput()
                     }
                 }
@@ -2028,10 +2024,9 @@ Item {
                     iconSize: Theming.iconSizeSm
                     iconName: "add"
                     morphShape: MaterialShape.Shape.Cookie9Sided
-                    customBgColor: Theming.primary
+                    bgColor: Theming.primary
                     iconColor: Theming.primaryOn
-                    customIcon: Theming.primaryOn
-                    customRipple: Theming.primaryOn
+                    rippleColor: Theming.primaryOn
                     onClicked: blurQuickAddBar2x2.focusInput()
                 }
             }
@@ -2311,10 +2306,9 @@ Item {
                         iconSize: Theming.iconSizeSm
                         iconName: "add"
                         morphShape: MaterialShape.Shape.Cookie9Sided
-                        customBgColor: Theming.primary
+                        bgColor: Theming.primary
                         iconColor: Theming.primaryOn
-                        customIcon: Theming.primaryOn
-                        customRipple: Theming.primaryOn
+                        rippleColor: Theming.primaryOn
                         onClicked: blurQuickAddBar2x3.focusInput()
                     }
                 }

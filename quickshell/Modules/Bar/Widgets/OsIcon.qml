@@ -181,9 +181,9 @@ Item {
             engage: MatusIconButton.Engage.Leap
             leapOnActiveHover: false
             flat: materialView.grouped
-            customBgColor: materialView.cookieColor
-            customHover: materialView.cookieColor
-            customRipple: materialView.chipColor
+            bgColor: materialView.cookieColor
+            hoverColor: materialView.cookieColor
+            rippleColor: materialView.chipColor
             topLeftRadius: root.slotStartRadius
             bottomLeftRadius: root.slotStartRadius
             topRightRadius: root.slotEndRadius
