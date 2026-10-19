@@ -27,8 +27,7 @@ Column {
         subtitle: "Popups stack in the " + MatusConfig.appearance.notifPosition.replace("-", " ") + " screen corner"
 
         rightChildren: [
-            MatusConnectedButton {
-                mode: MatusConnectedButton.Mode.TextOnly
+            MatusSplitButton {
                 model: ["Top Right", "Top Left", "Bottom Right", "Bottom Left"]
                 currentIndex: MatusConfig.appearance.notifPosition === "top-right" ? 0 : MatusConfig.appearance.notifPosition === "top-left" ? 1 : MatusConfig.appearance.notifPosition === "bottom-left" ? 3 : 2
                 onSelected: function (index) {
