@@ -270,10 +270,9 @@ Item {
                 width: parent.width
                 implicitHeight: Math.round(28 * Theming.paddingMultiplier)
                 visible: root.notificationCount > 2
-                // Top corners stay connected to the last visible card, morphing
-                // free as it slides away while the footer is always the bottom end
                 topFree: root.visibleCount > 0 ? 1 - root.itemPresence(root.visibleCount - 1) : 1
                 bottomFree: 1.0
+                customColor: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
                 isCritical: root.isCritical
 
                 // Hover/press state layer, corners track the connected segment
@@ -283,7 +282,7 @@ Item {
                     topRightRadius: footerSegment.topRightRadius
                     bottomLeftRadius: footerSegment.bottomLeftRadius
                     bottomRightRadius: footerSegment.bottomRightRadius
-                    color: Theming.withAlpha(root.contentColor, footerArea.containsPress ? Theming.opacityPress : footerArea.containsMouse ? Theming.opacityHover : 0)
+                    color: Theming.withAlpha(Theming.surfaceTint, footerArea.containsPress ? Theming.opacityPress : footerArea.containsMouse ? Theming.opacityHover : 0)
 
                     Behavior on color {
                         MatusColorAnim {
