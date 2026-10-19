@@ -13,6 +13,65 @@ HubPageBase {
 
     // --- Local State ---
     property string validationError: ""
+    readonly property var qmlApplyTransitionModes: [
+        {
+            text: "None",
+            value: "none",
+            desc: "Instant switch without animation"
+        },
+        {
+            text: "Fade",
+            value: "fade",
+            desc: "Smooth cross-fade"
+        },
+        {
+            text: "Zoom in",
+            value: "zoomIn",
+            desc: "Scale up into view"
+        },
+        {
+            text: "Zoom out",
+            value: "zoomOut",
+            desc: "Scale down into view"
+        },
+        {
+            text: "Random",
+            value: "random",
+            desc: "Random mix of all transition effects"
+        }
+    ]
+    readonly property var qmlPreviewTransitionModes: [
+        {
+            text: "None",
+            value: "none",
+            desc: "Instant switch without animation"
+        },
+        {
+            text: "Fade",
+            value: "fade",
+            desc: "Smooth cross-fade"
+        },
+        {
+            text: "Zoom in",
+            value: "zoomIn",
+            desc: "Scale up into view"
+        },
+        {
+            text: "Zoom out",
+            value: "zoomOut",
+            desc: "Scale down into view"
+        },
+        {
+            text: "Slide",
+            value: "slide",
+            desc: "Slide matching carousel scroll direction"
+        },
+        {
+            text: "Random",
+            value: "random",
+            desc: "Random mix of all transition effects"
+        }
+    ]
 
     // --- Helpers ---
     function validateAndResolveWorkshopPath(rawPath) {
@@ -98,28 +157,7 @@ HubPageBase {
         id: transitionRow
 
         // transitions for wallpaper handled in qml
-        readonly property var qmlModes: [
-            {
-                text: "Random",
-                value: "random",
-                desc: "Random mix of all effects"
-            },
-            {
-                text: "Fade",
-                value: "fade",
-                desc: "Cross-fade"
-            },
-            {
-                text: "Zoom in",
-                value: "zoomIn",
-                desc: "Zoom in"
-            },
-            {
-                text: "Zoom out",
-                value: "zoomOut",
-                desc: "Zoom out"
-            }
-        ]
+        readonly property var qmlModes: root.qmlApplyTransitionModes
         // transitions from skwd
         readonly property var skwdModes: [
             {
@@ -197,8 +235,8 @@ HubPageBase {
         last: false
         interactive: false
         iconName: "animation"
-        title: "Transition (Only works for wallpaper hub picker)"
-        subtitle: activeModes[activeIndex].desc
+        title: "Apply transition"
+        subtitle: activeModes[activeIndex].desc + " (Hub picker apply)"
 
         rightChildren: [
             MatusSplitButton {
@@ -213,6 +251,38 @@ HubPageBase {
                         MatusConfig.wallpaper.transition = model[index].value;
                         MatusLogger.log("Set", "Wallpaper transition: " + model[index].value);
                     }
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        id: previewTransitionRow
+
+        readonly property var modes: root.qmlPreviewTransitionModes
+        readonly property int activeIndex: {
+            const value = MatusConfig.wallpaper.previewTransition;
+            const idx = modes.findIndex(mode => mode.value === value);
+            return idx >= 0 ? idx : 1;
+        }
+
+        enabled: MatusConfig.wallpaper.enabled
+        active: MatusConfig.wallpaper.enabled
+        first: false
+        last: false
+        interactive: false
+        iconName: "motion_blur"
+        title: "Preview transition"
+        subtitle: modes[activeIndex].desc
+
+        rightChildren: [
+            MatusSplitButton {
+                mode: MatusSplitButton.Mode.TextOnly
+                model: previewTransitionRow.modes
+                currentIndex: previewTransitionRow.activeIndex
+                onSelected: function (index) {
+                    MatusConfig.wallpaper.previewTransition = model[index].value;
+                    MatusLogger.log("Set", "Wallpaper preview transition: " + model[index].value);
                 }
             }
         ]

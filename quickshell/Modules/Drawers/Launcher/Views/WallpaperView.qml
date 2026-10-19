@@ -25,6 +25,7 @@ Item {
     property bool suspended: false
     property bool carouselGliding: false
     property real lastCarouselMove: 0
+    property int lastPreviewIndex: -1
 
     // --- Carousel Geometry ---
     readonly property int cardHeight: Math.round(200 * Theming.paddingMultiplier)
@@ -111,6 +112,7 @@ Item {
     function resetToCurrent() {
         if (root.unifiedModel.length === 0) {
             root.indexSeeded = false;
+            root.lastPreviewIndex = -1;
             return;
         }
         root.indexSeeded = true;
@@ -124,6 +126,7 @@ Item {
         carousel.currentIndex = targetIdx;
         root.selectedWallpaperUrl = root.unifiedModel[targetIdx].fileUrl;
         carousel.positionViewAtIndex(targetIdx, ListView.Center);
+        root.lastPreviewIndex = targetIdx;
         root.updatePreview();
     }
 
@@ -156,6 +159,7 @@ Item {
         glideResetTimer.stop();
         carouselGliding = false;
         lastCarouselMove = 0;
+        lastPreviewIndex = -1;
         MatusMatugenService.previewSourceIndex = -1;
         MatusWallpaperService.stopPreview();
         root.selectedWallpaperUrl = "";
@@ -191,7 +195,9 @@ Item {
             return;
         // If carousel moved drop any live source-colour dry run
         MatusMatugenService.previewSourceIndex = -1;
-        MatusWallpaperService.startPreview(targetUrl);
+        const dir = root.lastPreviewIndex >= 0 ? (carousel.currentIndex > root.lastPreviewIndex ? 1 : carousel.currentIndex < root.lastPreviewIndex ? -1 : 0) : 0;
+        root.lastPreviewIndex = carousel.currentIndex;
+        MatusWallpaperService.startPreview(targetUrl, dir);
     }
 
     function activateCurrent() {
@@ -387,6 +393,7 @@ Item {
             if (targetIdx >= 0) {
                 carousel.currentIndex = targetIdx;
                 carousel.positionViewAtIndex(targetIdx, ListView.Center);
+                root.lastPreviewIndex = targetIdx;
             }
         }
         model: root.unifiedModel

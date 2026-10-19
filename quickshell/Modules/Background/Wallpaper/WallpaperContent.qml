@@ -34,12 +34,13 @@ Variants {
             return defaultWallpaper;
         }
         readonly property url defaultWallpaper: Qt.resolvedUrl("../../../assets/wallpaper/matushell.png")
-        readonly property var transitionModes: ["fade", "zoomIn", "zoomOut"]
+        readonly property var transitionModes: ["none", "fade", "zoomIn", "zoomOut", "slide", "random"]
         property var currentLayer: null
         property var appliedLayer: null
         readonly property bool previewActive: MatusWallpaperService.previewPath.length > 0
         readonly property bool walldRendering: MatusWallpaperService.walldRendering
         property bool delegatedSurfaceHidden: false
+        readonly property int transitionDuration: resolvePreviewTransitionMode() === "none" ? 100 : 800
 
         // --- Parallax State ---
 
@@ -103,15 +104,36 @@ Variants {
             return MatusWallpaperService.isAnimated(clean) ? MatusWallpaperService.previewUrlFor(clean) : path;
         }
 
-        function resolveTransitionMode() {
-            const pref = MatusConfig.wallpaper.transition;
+        function resolveMode(pref) {
+            if (pref === "none")
+                return "none";
             if (pref === "fade")
                 return "fade";
+            if (pref === "zoomIn")
+                return "zoomIn";
+            if (pref === "zoomOut")
+                return "zoomOut";
             if (pref === "zoom")
                 return Math.random() < 0.5 ? "zoomIn" : "zoomOut";
-            if (transitionModes.includes(pref))
+            if (pref === "slide") {
+                const dir = MatusWallpaperService.previewDirection;
+                return dir < 0 ? "slideLeft" : dir > 0 ? "slideRight" : "fade";
+            }
+            if (pref === "slideLeft" || pref === "slideRight")
                 return pref;
-            return transitionModes[Math.floor(Math.random() * transitionModes.length)];
+            if (pref === "random") {
+                const choices = ["fade", "zoomIn", "zoomOut", "slideLeft", "slideRight"];
+                return choices[Math.floor(Math.random() * choices.length)];
+            }
+            return "fade";
+        }
+
+        function resolveTransitionMode() {
+            return resolveMode(MatusConfig.wallpaper.transition);
+        }
+
+        function resolvePreviewTransitionMode() {
+            return resolveMode(MatusConfig.wallpaper.previewTransition);
         }
 
         // Entrance for a newly applied layer
@@ -123,11 +145,19 @@ Variants {
             return mode === "zoomIn" ? 0.9 : mode === "zoomOut" ? 1.1 : 1.0;
         }
 
+        function startXForMode(mode) {
+            if (mode === "slideLeft")
+                return -Math.round(bgRoot.width > 0 ? bgRoot.width * 0.12 : 200);
+            if (mode === "slideRight")
+                return Math.round(bgRoot.width > 0 ? bgRoot.width * 0.12 : 200);
+            return 0;
+        }
+
         // Layer the current wallpaper on a fresh layer, fading in on top once ready.
         function showCurrent() {
             if (currentPath === "" || currentPath === undefined)
                 return;
-            // Carousel previews always fade
+            // Carousel previews use configured preview transition
             const previewing = bgRoot.previewActive;
             const targetSource = layerSourceFor(currentPath);
 
@@ -137,20 +167,8 @@ Variants {
                 if (appliedLayer === null && currentLayer !== null)
                     appliedLayer = currentLayer;
 
-                // If previewing the already applied wallpaper, revert to appliedLayer
-                if (appliedLayer !== null && MatusWallpaperService.cleanPath(appliedLayer.source) === MatusWallpaperService.cleanPath(targetSource)) {
-                    if (currentLayer !== appliedLayer) {
-                        const prev = currentLayer;
-                        currentLayer = appliedLayer;
-                        if (prev !== null) {
-                            if (prev.fadeOutAndDestroy)
-                                prev.fadeOutAndDestroy();
-                            else
-                                prev.destroy();
-                        }
-                    }
+                if (currentLayer && MatusWallpaperService.cleanPath(currentLayer.source) === MatusWallpaperService.cleanPath(targetSource))
                     return;
-                }
 
                 createStillLayer(true);
                 return;
@@ -160,13 +178,14 @@ Variants {
             // unchanged appliedLayer
             if (appliedLayer !== null && currentLayer !== appliedLayer && MatusWallpaperService.cleanPath(appliedLayer.source) === MatusWallpaperService.cleanPath(targetSource)) {
                 const prev = currentLayer;
-                currentLayer = appliedLayer;
-                if (prev !== null) {
-                    if (prev.fadeOutAndDestroy)
-                        prev.fadeOutAndDestroy();
-                    else
-                        prev.destroy();
+                if (appliedLayer !== null && appliedLayer !== currentLayer) {
+                    appliedLayer.destroy();
+                    appliedLayer = null;
                 }
+                const cancelMode = resolvePreviewTransitionMode();
+                createStillLayer(false, cancelMode);
+                if (cancelMode === "none" && prev !== null)
+                    prev.destroy();
                 return;
             }
 
@@ -189,22 +208,23 @@ Variants {
             createStillLayer(false, resolveEntranceMode());
         }
 
-        // Still layers swap immediately, carousel previews always fade
+        // Still layers swap immediately, carousel previews use previewTransition
         function createStillLayer(previewing, entranceMode) {
             const animated = MatusWallpaperService.isAnimated(currentPath);
             const sourceUrl = animated ? MatusWallpaperService.previewUrlFor(currentPath) : currentPath;
             if (animated)
                 MatusWallpaperService.ensureThumb(currentPath);
-            const mode = previewing ? "fade" : (entranceMode !== undefined ? entranceMode : resolveTransitionMode());
+            const mode = previewing ? resolvePreviewTransitionMode() : (entranceMode !== undefined ? entranceMode : resolveTransitionMode());
             currentLayer = wallpaperLayerComp.createObject(staticWallpaperContainer, {
                 "host": bgRoot,
                 "source": sourceUrl,
                 "fallbackSource": animated ? MatusWallpaperService.thumbUrl(currentPath) : defaultWallpaper,
                 "baseFallback": defaultWallpaper,
                 "startScale": scaleForMode(mode),
+                "startX": startXForMode(mode),
                 "skipEntrance": mode === "none"
             });
-            if (!previewing)
+            if (!previewing || appliedLayer === null)
                 appliedLayer = currentLayer;
         }
 
@@ -289,7 +309,7 @@ Variants {
         Timer {
             id: hideSurfaceTimer
 
-            interval: 350
+            interval: Math.max(350, bgRoot.transitionDuration)
             onTriggered: {
                 if (bgRoot.walldRendering)
                     bgRoot.delegatedSurfaceHidden = true;
@@ -385,8 +405,10 @@ Variants {
         required property url fallbackSource
         required property url baseFallback
         required property real startScale
+        property real startX: 0
         property bool skipEntrance: false
         readonly property bool layerReady: status === Image.Ready
+        readonly property alias layerTranslate: layerTranslate
 
         function fadeOutAndDestroy() {
             lifecycle.fadeOutAndDestroy();
@@ -404,6 +426,11 @@ Variants {
         cache: true
         sourceSize: Qt.size(Math.round(width * Screen.devicePixelRatio), Math.round(height * Screen.devicePixelRatio))
         opacity: skipEntrance ? 1 : 0
+        transform: Translate {
+            id: layerTranslate
+
+            x: wpLayer.startX
+        }
         Component.onDestruction: {
             source = "";
         }
