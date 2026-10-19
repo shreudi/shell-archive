@@ -181,13 +181,16 @@ func parseInventoryOutput(data []byte) (*SteamInventory, error) {
 // steamSubscribe subscribes to and downloads one workshop item, forwarding
 // each NDJSON progress line to onProgress. Returns the install folder on
 // success.
-func steamSubscribe(id string, onProgress func(SteamProgress)) (string, error) {
+func steamSubscribe(parentCtx context.Context, id string, onProgress func(SteamProgress)) (string, error) {
 	bin := steamBin()
 	if bin == "" {
 		return "", fmt.Errorf("Steam Client support needs the optional skwd-deck-steamworks package (skwd-steam)")
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), steamDownloadTimeout)
+	if parentCtx == nil {
+		parentCtx = context.Background()
+	}
+	ctx, cancel := context.WithTimeout(parentCtx, steamDownloadTimeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, bin, id)
 	stdout, err := cmd.StdoutPipe()
@@ -217,9 +220,17 @@ func steamSubscribe(id string, onProgress func(SteamProgress)) (string, error) {
 			onProgress(*prog)
 		}
 	}
+	scanErr := scanner.Err()
+	if scanErr != nil {
+		_ = stdout.Close()
+		cancel()
+	}
 	waitErr := cmd.Wait()
 	if folder != "" {
 		return folder, nil
+	}
+	if scanErr != nil {
+		return "", fmt.Errorf("error reading steam output: %w", scanErr)
 	}
 	if lastErr != "" {
 		return "", fmt.Errorf("%s", lastErr)
@@ -300,7 +311,7 @@ func (s *Service) enqueueSteamSubscribe(id string) bool {
 		}()
 
 		logger.Infof("SKWD", "Subscribing to workshop item %s", id)
-		folder, err := steamSubscribe(id, func(prog SteamProgress) {
+		folder, err := steamSubscribe(s.ctx, id, func(prog SteamProgress) {
 			s.srv.Broadcast("skwd_we_download", map[string]any{
 				"id":       prog.ID,
 				"status":   prog.Status,

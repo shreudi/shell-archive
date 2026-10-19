@@ -27,14 +27,20 @@ type Service struct {
 	// Workshop subscribe in-flight dedup
 	steamMu       sync.Mutex
 	steamInflight map[string]bool
+
+	ctx    context.Context
+	cancel context.CancelFunc
 }
 
 // New creates and registers the skwd daemon service.
 func New(srv *server.Server) *Service {
+	ctx, cancel := context.WithCancel(context.Background())
 	s := &Service{
 		srv:        srv,
 		supervisor: NewSupervisor(),
 		quit:       make(chan struct{}),
+		ctx:        ctx,
+		cancel:     cancel,
 	}
 
 	s.client = NewClient(
@@ -73,6 +79,9 @@ func New(srv *server.Server) *Service {
 func (s *Service) Close() {
 	s.closeOnce.Do(func() {
 		close(s.quit)
+		if s.cancel != nil {
+			s.cancel()
+		}
 		if s.client != nil {
 			_ = s.client.Close()
 		}

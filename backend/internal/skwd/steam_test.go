@@ -1,6 +1,7 @@
 package skwd
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"testing"
@@ -129,7 +130,7 @@ func TestSteamSubscribeWithFakeHelper(t *testing.T) {
 	t.Setenv("SKWD_STEAM_BIN", fake)
 
 	var statuses []string
-	folder, err := steamSubscribe("111", func(p SteamProgress) {
+	folder, err := steamSubscribe(context.Background(), "111", func(p SteamProgress) {
 		statuses = append(statuses, p.Status)
 	})
 	if err != nil {

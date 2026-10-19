@@ -35,9 +35,6 @@ HubPageBase {
         if (p.endsWith("steamapps"))
             return p + "/workshop/content/431960";
 
-        // Library root or custom path: append workshop content directory
-        return p + "/steamapps/workshop/content/431960";
-
         return "";
     }
 

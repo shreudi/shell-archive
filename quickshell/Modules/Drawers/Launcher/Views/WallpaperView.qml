@@ -20,6 +20,7 @@ Item {
 
     // --- Local State ---
     property string searchQuery: ""
+    property string selectedWallpaperUrl: ""
     property bool indexSeeded: false
     property bool suspended: false
     property bool carouselGliding: false
@@ -121,6 +122,7 @@ Item {
             }
         }
         carousel.currentIndex = targetIdx;
+        root.selectedWallpaperUrl = root.unifiedModel[targetIdx].fileUrl;
         carousel.positionViewAtIndex(targetIdx, ListView.Center);
         root.updatePreview();
     }
@@ -156,6 +158,7 @@ Item {
         lastCarouselMove = 0;
         MatusMatugenService.previewSourceIndex = -1;
         MatusWallpaperService.stopPreview();
+        root.selectedWallpaperUrl = "";
         root.indexSeeded = false;
     }
 
@@ -353,7 +356,38 @@ Item {
                 root.carouselGliding = false;
                 glideResetTimer.stop();
             }
-            previewDebounce.schedule();
+            if (!root.suspended && root.indexSeeded) {
+                var newUrl = root.currentItemUrl();
+                if (newUrl.length > 0)
+                    root.selectedWallpaperUrl = newUrl;
+                previewDebounce.schedule();
+            }
+        }
+        onModelChanged: {
+            if (root.suspended || root.unifiedModel.length === 0)
+                return;
+            var targetUrl = root.selectedWallpaperUrl;
+            var targetIdx = -1;
+            if (targetUrl.length > 0) {
+                for (var i = 0; i < root.unifiedModel.length; i++) {
+                    if (root.unifiedModel[i].fileUrl === targetUrl) {
+                        targetIdx = i;
+                        break;
+                    }
+                }
+            }
+            if (targetIdx < 0) {
+                for (var j = 0; j < root.unifiedModel.length; j++) {
+                    if (MatusWallpaperService.isCurrentWallpaper(root.unifiedModel[j].fileUrl)) {
+                        targetIdx = j;
+                        break;
+                    }
+                }
+            }
+            if (targetIdx >= 0) {
+                carousel.currentIndex = targetIdx;
+                carousel.positionViewAtIndex(targetIdx, ListView.Center);
+            }
         }
         model: root.unifiedModel
 
