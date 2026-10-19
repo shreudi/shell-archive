@@ -599,7 +599,6 @@ CORE_AUR_PACKAGES=(
   skwd-deck-bin
   skwd-deck-steamworks-bin
   skwd-paper-bin
-  ttf-google-sans
   ttf-material-symbols-variable
   yamis-icon-theme-git
 )
