@@ -13,7 +13,34 @@ HubPageBase {
 
     // --- Local State ---
     property string validationError: ""
-    readonly property var qmlTransitionModes: [
+    readonly property var qmlApplyTransitionModes: [
+        {
+            text: "None",
+            value: "none",
+            desc: "Instant switch without animation"
+        },
+        {
+            text: "Fade",
+            value: "fade",
+            desc: "Smooth cross-fade"
+        },
+        {
+            text: "Zoom in",
+            value: "zoomIn",
+            desc: "Scale up into view"
+        },
+        {
+            text: "Zoom out",
+            value: "zoomOut",
+            desc: "Scale down into view"
+        },
+        {
+            text: "Random",
+            value: "random",
+            desc: "Random mix of all transition effects"
+        }
+    ]
+    readonly property var qmlPreviewTransitionModes: [
         {
             text: "None",
             value: "none",
@@ -130,7 +157,7 @@ HubPageBase {
         id: transitionRow
 
         // transitions for wallpaper handled in qml
-        readonly property var qmlModes: root.qmlTransitionModes
+        readonly property var qmlModes: root.qmlApplyTransitionModes
         // transitions from skwd
         readonly property var skwdModes: [
             {
@@ -232,7 +259,7 @@ HubPageBase {
     MatusConnectedRow {
         id: previewTransitionRow
 
-        readonly property var modes: root.qmlTransitionModes
+        readonly property var modes: root.qmlPreviewTransitionModes
         readonly property int activeIndex: {
             const value = MatusConfig.wallpaper.previewTransition;
             const idx = modes.findIndex(mode => mode.value === value);

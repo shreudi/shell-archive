@@ -112,6 +112,7 @@ Item {
     function resetToCurrent() {
         if (root.unifiedModel.length === 0) {
             root.indexSeeded = false;
+            root.lastPreviewIndex = -1;
             return;
         }
         root.indexSeeded = true;
@@ -392,6 +393,7 @@ Item {
             if (targetIdx >= 0) {
                 carousel.currentIndex = targetIdx;
                 carousel.positionViewAtIndex(targetIdx, ListView.Center);
+                root.lastPreviewIndex = targetIdx;
             }
         }
         model: root.unifiedModel

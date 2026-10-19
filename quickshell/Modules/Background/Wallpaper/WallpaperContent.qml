@@ -117,7 +117,7 @@ Variants {
                 return Math.random() < 0.5 ? "zoomIn" : "zoomOut";
             if (pref === "slide") {
                 const dir = MatusWallpaperService.previewDirection;
-                return dir < 0 ? "slideLeft" : "slideRight";
+                return dir < 0 ? "slideLeft" : dir > 0 ? "slideRight" : "fade";
             }
             if (pref === "slideLeft" || pref === "slideRight")
                 return pref;
@@ -309,7 +309,7 @@ Variants {
         Timer {
             id: hideSurfaceTimer
 
-            interval: bgRoot.transitionDuration
+            interval: Math.max(350, bgRoot.transitionDuration)
             onTriggered: {
                 if (bgRoot.walldRendering)
                     bgRoot.delegatedSurfaceHidden = true;

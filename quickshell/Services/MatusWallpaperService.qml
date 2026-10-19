@@ -209,6 +209,7 @@ Item {
         MatusMatugenService.recolor();
 
         // Delegated, hold the preview until walld confirms the apply
+        previewDirection = 0;
         if (delegated(clean)) {
             applyToWalld(clean, useTransition === true);
         } else {
@@ -221,8 +222,7 @@ Item {
         var clean = cleanPath(path);
         if (!clean || clean.length === 0)
             return;
-        if (direction !== undefined)
-            previewDirection = direction;
+        previewDirection = direction !== undefined ? direction : 0;
         if (clean === cleanPath(previewPath))
             return;
         previewPath = clean;
