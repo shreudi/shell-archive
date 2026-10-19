@@ -103,10 +103,10 @@ for i = 1, 9 do
 end
 
 --- Workspace navigation ---
-fn.create_bind(vars.kbNextWs, hl.dsp.focus({ workspace = "e+1" }), repeating_unless_mouse)
-fn.create_bind(vars.kbPrevWs, hl.dsp.focus({ workspace = "e-1" }), repeating_unless_mouse)
-fn.create_bind(vars.kbMoveWinToWsNext, hl.dsp.window.move({ workspace = "e+1" }))
-fn.create_bind(vars.kbMoveWinToWsPrev, hl.dsp.window.move({ workspace = "e-1" }))
+fn.create_bind(vars.kbNextWs, hl.dsp.focus({ workspace = "+1" }), repeating_unless_mouse)
+fn.create_bind(vars.kbPrevWs, hl.dsp.focus({ workspace = "-1" }), repeating_unless_mouse)
+fn.create_bind(vars.kbMoveWinToWsNext, hl.dsp.window.move({ workspace = "+1" }))
+fn.create_bind(vars.kbMoveWinToWsPrev, hl.dsp.window.move({ workspace = "-1" }))
 
 --- Monitor focus/move ---
 fn.create_bind(vars.kbFocusMonitorLeft, hl.dsp.focus({ monitor = "l" }))
