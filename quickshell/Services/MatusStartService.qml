@@ -19,6 +19,7 @@ QtObject {
     readonly property var system: MatusSystemService
     readonly property var gpu: MatusGpuService
     readonly property var wallpaper: MatusWallpaperService
+    readonly property var weather: MatusWeatherService
     readonly property var pomodoro: MatusPomodoroService
     readonly property var stopwatch: MatusStopwatchService
     readonly property var timer: MatusTimerService

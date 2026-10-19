@@ -74,23 +74,25 @@ type DailyItem struct {
 
 // WeatherData represents downstream weather payload delivered over socket.
 type WeatherData struct {
-	Loading        bool         `json:"loading"`
-	Temperature    string       `json:"temperature"`
-	Location       string       `json:"location"`
-	Condition      string       `json:"condition"`
-	Description    string       `json:"description"`
-	IconName       string       `json:"iconName"`
-	Humidity       string       `json:"humidity"`
-	WindSpeed      string       `json:"windSpeed"`
-	FeelsLike      string       `json:"feelsLike"`
-	Precipitation  string       `json:"precipitation"`
-	CloudCover     string       `json:"cloudCover"`
-	Pressure       string       `json:"pressure"`
-	Sunrise        string       `json:"sunrise"`
-	Sunset         string       `json:"sunset"`
-	IsDay          bool         `json:"isDay"`
-	HourlyForecast []HourlyItem `json:"hourlyForecast"`
-	DailyForecast  []DailyItem  `json:"dailyForecast"`
+	Loading           bool         `json:"loading"`
+	Temperature       string       `json:"temperature"`
+	Location          string       `json:"location"`
+	Condition         string       `json:"condition"`
+	Description       string       `json:"description"`
+	IconName          string       `json:"iconName"`
+	Humidity          string       `json:"humidity"`
+	WindSpeed         string       `json:"windSpeed"`
+	FeelsLike         string       `json:"feelsLike"`
+	Precipitation     string       `json:"precipitation"`
+	CloudCover        string       `json:"cloudCover"`
+	Pressure          string       `json:"pressure"`
+	Sunrise           string       `json:"sunrise"`
+	Sunset            string       `json:"sunset"`
+	IsDay             bool         `json:"isDay"`
+	HourlyForecast    []HourlyItem `json:"hourlyForecast"`
+	DailyForecast     []DailyItem  `json:"dailyForecast"`
+	FetchedAt         int64        `json:"fetchedAt,omitempty"`
+	RequestedLocation string       `json:"requestedLocation,omitempty"`
 }
 
 // FetchRequest represents incoming request from socket client.

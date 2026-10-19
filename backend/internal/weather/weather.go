@@ -98,7 +98,10 @@ type Service struct {
 	client       *http.Client
 	cachePath    string
 	lastLocation string
+	lastFetch    time.Time
 	lastData     WeatherData
+	isFetching   bool
+	fetchMu      sync.Mutex
 	mu           sync.RWMutex
 	ticker       *time.Ticker
 	quit         chan struct{}
@@ -145,26 +148,43 @@ func (s *Service) registerHandlers() {
 	}
 
 	s.srv.RegisterHandler("get_weather", func(client net.Conn, raw []byte) error {
+		var req FetchRequest
+		hasLocationParam := false
+		if len(raw) > 0 {
+			_ = json.Unmarshal(raw, &req)
+			var rawMap map[string]interface{}
+			if err := json.Unmarshal(raw, &rawMap); err == nil {
+				_, hasLocationParam = rawMap["location"]
+			}
+		}
+
 		s.mu.RLock()
 		data := s.lastData
 		hasData := data.Temperature != "" && data.Temperature != "--"
 		loc := s.lastLocation
+		lastFetch := s.lastFetch
 		s.mu.RUnlock()
+
+		if data.FetchedAt == 0 && !lastFetch.IsZero() {
+			data.FetchedAt = lastFetch.Unix()
+		}
 
 		_ = s.srv.Reply(client, "weather", data)
 
-		if !hasData {
-			var req FetchRequest
-			if len(raw) > 0 {
-				_ = json.Unmarshal(raw, &req)
-			}
-			fetchLoc := req.Location
-			if fetchLoc == "" {
-				fetchLoc = loc
-			}
+		fetchLoc := req.Location
+		if !hasLocationParam && loc != "" {
+			fetchLoc = loc
+		}
+
+		// Auto-fetch if:
+		// 1. We don't have data (!hasData)
+		// 2. We've never fetched or cache is older than refreshInterval (30m)
+		// 3. Requested location changed
+		isStale := !hasData || lastFetch.IsZero() || time.Since(lastFetch) >= refreshInterval || (hasLocationParam && req.Location != loc)
+		if isStale {
 			s.srv.Go(func() {
 				if _, err := s.Fetch(fetchLoc, false); err != nil {
-					logger.Errorf("Weather", "Initial auto-fetch error: %v", err)
+					logger.Errorf("Weather", "Auto-fetch error: %v", err)
 				}
 			})
 		}
@@ -194,7 +214,7 @@ func (s *Service) registerHandlers() {
 }
 
 func (s *Service) startPoller() {
-	s.ticker = time.NewTicker(refreshInterval)
+	s.ticker = time.NewTicker(1 * time.Minute)
 	s.wg.Add(1)
 	go func() {
 		defer s.wg.Done()
@@ -203,9 +223,13 @@ func (s *Service) startPoller() {
 			case <-s.ticker.C:
 				s.mu.RLock()
 				loc := s.lastLocation
+				lastFetch := s.lastFetch
 				s.mu.RUnlock()
-				if _, err := s.Fetch(loc, true); err != nil {
-					logger.Warnf("Weather", "Periodic update error: %v", err)
+
+				if time.Since(lastFetch) >= refreshInterval {
+					if _, err := s.Fetch(loc, true); err != nil {
+						logger.Warnf("Weather", "Periodic update error: %v", err)
+					}
 				}
 			case <-s.quit:
 				return
@@ -312,6 +336,33 @@ func (s *Service) ResolveLocation(ctx context.Context, loc string) (lat, lon flo
 
 // Fetch requests the latest forecast, caches it to disk, and broadcasts the result.
 func (s *Service) Fetch(location string, force bool) (*WeatherData, error) {
+	s.mu.RLock()
+	cachedData := s.lastData
+	hasData := cachedData.Temperature != "" && cachedData.Temperature != "--"
+	lastFetch := s.lastFetch
+	sameLoc := s.lastLocation == location
+	s.mu.RUnlock()
+
+	// If force is false and we already have fresh data for this location, return it.
+	if !force && hasData && sameLoc && !lastFetch.IsZero() && time.Since(lastFetch) < refreshInterval {
+		return &cachedData, nil
+	}
+
+	// Concurrency guard: avoid duplicate simultaneous HTTP fetches.
+	s.fetchMu.Lock()
+	if s.isFetching {
+		s.fetchMu.Unlock()
+		return &cachedData, nil
+	}
+	s.isFetching = true
+	s.fetchMu.Unlock()
+
+	defer func() {
+		s.fetchMu.Lock()
+		s.isFetching = false
+		s.fetchMu.Unlock()
+	}()
+
 	ctx, cancel := context.WithTimeout(context.Background(), defaultTimeout)
 	defer cancel()
 
@@ -443,28 +494,32 @@ func (s *Service) Fetch(location string, force bool) (*WeatherData, error) {
 		}
 	}
 
+	now := time.Now()
 	data := WeatherData{
-		Loading:        false,
-		Temperature:    fmt.Sprintf("%d°C", int(math.Round(om.Current.Temperature2m))),
-		Location:       cityName,
-		Condition:      cond,
-		Description:    cond,
-		IconName:       icon,
-		Humidity:       fmt.Sprintf("%d%%", om.Current.RelativeHumidity2m),
-		WindSpeed:      fmt.Sprintf("%d km/h", int(math.Round(om.Current.WindSpeed10m))),
-		FeelsLike:      fmt.Sprintf("%d°C", int(math.Round(om.Current.ApparentTemperature))),
-		Precipitation:  fmt.Sprintf("%.1f mm", om.Current.Precipitation),
-		CloudCover:     fmt.Sprintf("%d%%", int(math.Round(om.Current.CloudCover))),
-		Pressure:       fmt.Sprintf("%d hPa", int(math.Round(om.Current.SurfacePressure))),
-		Sunrise:        sunrise,
-		Sunset:         sunset,
-		IsDay:          isDay,
-		HourlyForecast: hourly,
-		DailyForecast:  daily,
+		Loading:           false,
+		Temperature:       fmt.Sprintf("%d°C", int(math.Round(om.Current.Temperature2m))),
+		Location:          cityName,
+		Condition:         cond,
+		Description:       cond,
+		IconName:          icon,
+		Humidity:          fmt.Sprintf("%d%%", om.Current.RelativeHumidity2m),
+		WindSpeed:         fmt.Sprintf("%d km/h", int(math.Round(om.Current.WindSpeed10m))),
+		FeelsLike:         fmt.Sprintf("%d°C", int(math.Round(om.Current.ApparentTemperature))),
+		Precipitation:     fmt.Sprintf("%.1f mm", om.Current.Precipitation),
+		CloudCover:        fmt.Sprintf("%d%%", int(math.Round(om.Current.CloudCover))),
+		Pressure:          fmt.Sprintf("%d hPa", int(math.Round(om.Current.SurfacePressure))),
+		Sunrise:           sunrise,
+		Sunset:            sunset,
+		IsDay:             isDay,
+		HourlyForecast:    hourly,
+		DailyForecast:     daily,
+		FetchedAt:         now.Unix(),
+		RequestedLocation: location,
 	}
 
 	s.mu.Lock()
 	s.lastLocation = location
+	s.lastFetch = now
 	s.lastData = data
 	s.mu.Unlock()
 
@@ -487,6 +542,12 @@ func (s *Service) loadCache() {
 	if err := json.Unmarshal(data, &cached); err == nil && cached.Temperature != "" {
 		s.mu.Lock()
 		s.lastData = cached
+		s.lastLocation = cached.RequestedLocation
+		if cached.FetchedAt > 0 {
+			s.lastFetch = time.Unix(cached.FetchedAt, 0)
+		} else if fi, statErr := os.Stat(s.cachePath); statErr == nil {
+			s.lastFetch = fi.ModTime()
+		}
 		s.mu.Unlock()
 	}
 }

@@ -1,7 +1,11 @@
 package weather
 
 import (
+	"encoding/json"
+	"os"
+	"path/filepath"
 	"testing"
+	"time"
 )
 
 func TestGetIcon(t *testing.T) {
@@ -47,5 +51,105 @@ func TestIsoTime(t *testing.T) {
 	}
 	if got := isoTime("short"); got != "--" {
 		t.Errorf("isoTime(\"short\") = %q; want %q", got, "--")
+	}
+}
+
+func TestCacheSaveAndLoad(t *testing.T) {
+	tmpDir := t.TempDir()
+	cachePath := filepath.Join(tmpDir, "weather.json")
+
+	s := &Service{
+		cachePath: cachePath,
+	}
+
+	testTime := time.Now().Add(-2 * time.Hour).Truncate(time.Second)
+	data := WeatherData{
+		Temperature:       "18°C",
+		Location:          "London",
+		Condition:         "Partly cloudy",
+		FetchedAt:         testTime.Unix(),
+		RequestedLocation: "London",
+	}
+
+	s.saveCache(data)
+
+	// Verify file exists and content matches
+	s2 := &Service{
+		cachePath: cachePath,
+	}
+	s2.loadCache()
+
+	s2.mu.RLock()
+	loadedData := s2.lastData
+	loadedLoc := s2.lastLocation
+	loadedFetch := s2.lastFetch
+	s2.mu.RUnlock()
+
+	if loadedData.Temperature != "18°C" {
+		t.Errorf("loaded Temperature = %q; want \"18°C\"", loadedData.Temperature)
+	}
+	if loadedLoc != "London" {
+		t.Errorf("loaded Location = %q; want \"London\"", loadedLoc)
+	}
+	if loadedFetch.Unix() != testTime.Unix() {
+		t.Errorf("loaded lastFetch = %v; want %v", loadedFetch.Unix(), testTime.Unix())
+	}
+	if time.Since(loadedFetch) < refreshInterval {
+		t.Errorf("expected 2-hour old cache to be stale (>= %v), but got %v", refreshInterval, time.Since(loadedFetch))
+	}
+}
+
+func TestFreshCacheReturnsEarlyWhenNotForced(t *testing.T) {
+	tmpDir := t.TempDir()
+	cachePath := filepath.Join(tmpDir, "weather.json")
+
+	s := &Service{
+		cachePath: cachePath,
+	}
+
+	freshTime := time.Now().Add(-5 * time.Minute)
+	s.lastData = WeatherData{
+		Temperature:       "22°C",
+		Location:          "Tokyo",
+		FetchedAt:         freshTime.Unix(),
+		RequestedLocation: "Tokyo",
+	}
+	s.lastLocation = "Tokyo"
+	s.lastFetch = freshTime
+
+	// Fetch with force = false on fresh cache should return the cached data without making HTTP calls
+	res, err := s.Fetch("Tokyo", false)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if res.Temperature != "22°C" {
+		t.Errorf("res.Temperature = %q; want \"22°C\"", res.Temperature)
+	}
+}
+
+func TestLegacyCacheModTimeFallback(t *testing.T) {
+	tmpDir := t.TempDir()
+	cachePath := filepath.Join(tmpDir, "weather.json")
+
+	// Save legacy cache without fetchedAt
+	legacy := WeatherData{
+		Temperature: "15°C",
+		Location:    "Berlin",
+	}
+	bytes, _ := json.Marshal(legacy)
+	_ = os.WriteFile(cachePath, bytes, 0644)
+
+	s := &Service{
+		cachePath: cachePath,
+	}
+	s.loadCache()
+
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.lastData.Temperature != "15°C" {
+		t.Errorf("Temperature = %q; want \"15°C\"", s.lastData.Temperature)
+	}
+	if s.lastFetch.IsZero() {
+		t.Error("expected lastFetch to be set from file ModTime when FetchedAt is 0")
 	}
 }
