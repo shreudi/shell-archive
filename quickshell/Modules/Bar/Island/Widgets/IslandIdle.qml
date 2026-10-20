@@ -9,6 +9,7 @@ import qs.Modules.Bar.Widgets as BarWidgets
 
 // Dynamic Island Idle glances:
 // Reuses Bar Widgets (Clock, Weather) and Island status glances (Network, Battery).
+// Network and Battery can be positioned on the left or right of Clock + Weather.
 RowLayout {
     id: root
 
@@ -20,6 +21,13 @@ RowLayout {
     readonly property string groupStyle: isMaterial ? MatusConfig.bar.island.groupStyle : "none"
 
     // --- Local State ---
+    readonly property string networkSide: MatusConfig.bar.island.network.side ?? "right"
+    readonly property string batterySide: MatusConfig.bar.island.battery.side ?? "right"
+    readonly property bool isNetworkLeft: networkSide === "left"
+    readonly property bool isBatteryLeft: batterySide === "left"
+    readonly property bool isNetworkRight: !isNetworkLeft
+    readonly property bool isBatteryRight: !isBatteryLeft
+
     readonly property bool showWeather: !isPixel && MatusConfig.bar.island.showWeather
     readonly property bool showNetwork: MatusConfig.bar.island.showNetwork
     readonly property bool showBattery: MatusConfig.bar.island.showBattery && MatusBatteryService.isPresent
@@ -30,14 +38,18 @@ RowLayout {
     // Visible items tracking for position index and count in segmented mode
     readonly property var visibleWidgets: {
         const list = [];
+        if (showBattery && isBatteryLeft)
+            list.push("battery_left");
+        if (showNetwork && isNetworkLeft)
+            list.push("network_left");
         if (showWeather)
             list.push("weather");
         if (showClock)
             list.push("clock");
-        if (showNetwork)
-            list.push("network");
-        if (showBattery)
-            list.push("battery");
+        if (showNetwork && isNetworkRight)
+            list.push("network_right");
+        if (showBattery && isBatteryRight)
+            list.push("battery_right");
         return list;
     }
     readonly property int totalVisible: visibleWidgets.length
@@ -48,6 +60,39 @@ RowLayout {
         if (groupStyle === "pills")
             return Math.round(MatusConfig.bar.groupPillSpacing * Theming.spacingMultiplier);
         return Theming.spacing;
+    }
+
+    // Battery Slot (left)
+    MatusBarGroup {
+        id: batteryLeftSlot
+
+        visible: root.showBattery && root.isBatteryLeft
+        groupStyle: root.groupStyle
+        positionIndex: root.visibleWidgets.indexOf("battery_left")
+        positionCount: root.totalVisible
+        Layout.alignment: Qt.AlignVCenter
+
+        IslandBattery {
+            id: batteryLeftWidget
+
+            batteryStyle: MatusConfig.bar.island.battery.style
+            showPercentage: MatusConfig.bar.island.battery.showPercentage
+        }
+    }
+
+    // Network Slot (left)
+    MatusBarGroup {
+        id: networkLeftSlot
+
+        visible: root.showNetwork && root.isNetworkLeft
+        groupStyle: root.groupStyle
+        positionIndex: root.visibleWidgets.indexOf("network_left")
+        positionCount: root.totalVisible
+        Layout.alignment: Qt.AlignVCenter
+
+        IslandNetwork {
+            id: networkLeftWidget
+        }
     }
 
     // Weather Slot
@@ -99,31 +144,31 @@ RowLayout {
 
     // Network Slot (right)
     MatusBarGroup {
-        id: networkSlot
+        id: networkRightSlot
 
-        visible: root.showNetwork
+        visible: root.showNetwork && root.isNetworkRight
         groupStyle: root.groupStyle
-        positionIndex: root.visibleWidgets.indexOf("network")
+        positionIndex: root.visibleWidgets.indexOf("network_right")
         positionCount: root.totalVisible
         Layout.alignment: Qt.AlignVCenter
 
         IslandNetwork {
-            id: networkWidget
+            id: networkRightWidget
         }
     }
 
     // Battery Slot (right)
     MatusBarGroup {
-        id: batterySlot
+        id: batteryRightSlot
 
-        visible: root.showBattery
+        visible: root.showBattery && root.isBatteryRight
         groupStyle: root.groupStyle
-        positionIndex: root.visibleWidgets.indexOf("battery")
+        positionIndex: root.visibleWidgets.indexOf("battery_right")
         positionCount: root.totalVisible
         Layout.alignment: Qt.AlignVCenter
 
         IslandBattery {
-            id: batteryWidget
+            id: batteryRightWidget
 
             batteryStyle: MatusConfig.bar.island.battery.style
             showPercentage: MatusConfig.bar.island.battery.showPercentage

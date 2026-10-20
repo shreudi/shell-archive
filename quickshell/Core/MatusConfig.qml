@@ -298,11 +298,13 @@ Item {
 
                     property JsonObject network: JsonObject {
                         property int bars: 5
+                        property string side: "right"
                     }
 
                     property JsonObject battery: JsonObject {
                         property string style: "material"
                         property bool showPercentage: false
+                        property string side: "right"
                     }
 
                     onRoundCornerRadiusChanged: {

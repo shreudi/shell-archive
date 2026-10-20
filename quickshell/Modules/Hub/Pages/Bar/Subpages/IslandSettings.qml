@@ -308,12 +308,36 @@ HubPageBase {
         iconName: "signal_cellular_alt"
         title: "Show network"
         active: MatusConfig.bar.island.showNetwork
-        subtitle: MatusConfig.bar.island.showNetwork ? "Display Android cell signal bars on the right" : "Hide network indicator"
+        subtitle: MatusConfig.bar.island.showNetwork ? "Display Android cell signal bars" : "Hide network indicator"
         checked: MatusConfig.bar.island.showNetwork
         onToggled: {
             MatusConfig.bar.island.showNetwork = !MatusConfig.bar.island.showNetwork;
             MatusLogger.log("Set", "Island show network: " + MatusConfig.bar.island.showNetwork);
         }
+    }
+
+    MatusConnectedRow {
+        visible: root.networkOptionsVisible
+        first: false
+        last: false
+        interactive: false
+        iconName: "swap_horiz"
+        title: "Network side"
+        active: true
+        subtitle: MatusConfig.bar.island.network.side === "left" ? "Placed on the left of clock & weather" : "Placed on the right of clock & weather"
+
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["Left", "Right"]
+                currentIndex: MatusConfig.bar.island.network.side === "left" ? 0 : 1
+                onSelected: function (index) {
+                    const side = index === 0 ? "left" : "right";
+                    MatusConfig.bar.island.network.side = side;
+                    MatusLogger.log("Set", "Island network side: " + side);
+                }
+            }
+        ]
     }
 
     MatusConnectedRow {
@@ -352,12 +376,36 @@ HubPageBase {
         iconName: "battery_charging_full"
         title: "Show battery"
         active: MatusConfig.bar.island.showBattery
-        subtitle: !MatusBatteryService.isPresent ? "No battery detected (hidden when absent)" : (MatusConfig.bar.island.showBattery ? "Display battery indicator on the right" : "Hide battery indicator")
+        subtitle: !MatusBatteryService.isPresent ? "No battery detected (hidden when absent)" : (MatusConfig.bar.island.showBattery ? "Display battery indicator" : "Hide battery indicator")
         checked: MatusConfig.bar.island.showBattery
         onToggled: {
             MatusConfig.bar.island.showBattery = !MatusConfig.bar.island.showBattery;
             MatusLogger.log("Set", "Island show battery: " + MatusConfig.bar.island.showBattery);
         }
+    }
+
+    MatusConnectedRow {
+        visible: root.batteryOptionsVisible
+        first: false
+        last: false
+        interactive: false
+        iconName: "swap_horiz"
+        title: "Battery side"
+        active: true
+        subtitle: MatusConfig.bar.island.battery.side === "left" ? "Placed on the left of clock & weather" : "Placed on the right of clock & weather"
+
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["Left", "Right"]
+                currentIndex: MatusConfig.bar.island.battery.side === "left" ? 0 : 1
+                onSelected: function (index) {
+                    const side = index === 0 ? "left" : "right";
+                    MatusConfig.bar.island.battery.side = side;
+                    MatusLogger.log("Set", "Island battery side: " + side);
+                }
+            }
+        ]
     }
 
     MatusConnectedRow {
