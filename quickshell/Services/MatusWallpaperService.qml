@@ -13,8 +13,7 @@ Item {
 
     property bool enabled: true
 
-    // Live carousel preview: WallpaperContent shows this instead of the applied
-    // wallpaper while set
+    // Live carousel preview
     property string previewPath: ""
     property int previewDirection: 0
     readonly property string currentPath: MatusConfig.wallpaper.path
@@ -102,6 +101,10 @@ Item {
 
     // skwd-steam helper present (skwd-deck-steamworks installed)
     property bool steamAvailable: false
+    // when Steam is closed or the account does not own Wallpaper Engine
+    property bool steamConnected: false
+    // helper message for the Steam-unreachable state
+    readonly property string steamOfflineMessage: "Steam is not running, or the account does not own Wallpaper Engine"
     // Workshop id -> subscribed flag (from the helper inventory probe)
     property var weSubscribed: ({})
     // Last search reply state
@@ -429,9 +432,8 @@ Item {
     function cleanSteamError(err) {
         if (!err)
             return "";
-        var prefix = "Steam is not running, or the account does not own Wallpaper Engine";
-        if (typeof err === "string" && err.indexOf(prefix) === 0)
-            return prefix;
+        if (typeof err === "string" && err.indexOf(steamOfflineMessage) === 0)
+            return steamOfflineMessage;
         return err;
     }
 
@@ -677,6 +679,7 @@ Item {
             root.weItems = [];
             root.weItemMap = ({});
             root.steamAvailable = false;
+            root.steamConnected = false;
             root.weSearchResults = [];
             root.weSearching = false;
             root.weSearchError = "";
@@ -724,11 +727,17 @@ Item {
             } else if (type === "skwd_we_search_reply" && data) {
                 root.weSearching = false;
                 if (!data.ok) {
-                    root.weSearchError = root.cleanSteamError(data.error || "Workshop search failed");
+                    var searchError = root.cleanSteamError(data.error || "Workshop search failed");
+                    // Only a Steam-connection failure flips the connectivity state —
+                    // transient helper errors leave the last known state untouched
+                    if (searchError === root.steamOfflineMessage)
+                        root.steamConnected = false;
+                    root.weSearchError = searchError;
                     root.weSearchResults = [];
-                    MatusLogger.warn("Wp", "Workshop search failed: " + root.weSearchError);
+                    MatusLogger.warn("Wp", "Workshop search failed: " + searchError);
                     return;
                 }
+                root.steamConnected = true;
                 root.weSearchError = "";
                 root.weSearchResults = data.items || [];
                 root.weSearchPage = data.page > 0 ? data.page : root.weSearchPage;
@@ -744,9 +753,11 @@ Item {
                     root.weSubscribed = Object.assign({}, root.weSubscribed, flags);
             } else if (type === "skwd_we_inventory_reply" && data) {
                 if (!data.ok) {
+                    root.steamConnected = false;
                     MatusLogger.warn("Wp", "Workshop inventory failed: " + (data.error || "unknown error"));
                     return;
                 }
+                root.steamConnected = true;
                 var subMap = {};
                 var subs = data.subscribed || [];
                 for (var w = 0; w < subs.length; w++) {

@@ -176,6 +176,7 @@ HubPageBase {
                     root.activeProvider = index;
                     if (index === 2) {
                         MatusWallpaperService.refreshStatus();
+                        MatusWallpaperService.refreshWorkshopInventory();
                         if (MatusWallpaperService.weItems.length === 0)
                             MatusWallpaperService.refreshWallpaperEngine();
                     }
@@ -951,6 +952,7 @@ HubPageBase {
                                 onClicked: {
                                     MatusLogger.log("Wp", "Refreshing Wallpaper Engine items");
                                     MatusWallpaperService.refreshWallpaperEngine();
+                                    MatusWallpaperService.refreshWorkshopInventory();
                                 }
                             }
 
@@ -959,6 +961,7 @@ HubPageBase {
                                 text: "Unsubscribe"
                                 customColor: Theming.errorContainer
                                 customTextColor: Theming.errorContainerOn
+                                visible: MatusWallpaperService.steamConnected
                                 enabled: root.currentSelectedWeItem !== null
                                 onClicked: {
                                     if (!root.currentSelectedWeItem)
@@ -1513,10 +1516,12 @@ HubPageBase {
                                     anchors.centerIn: parent
                                     visible: !MatusWallpaperService.weSearching && wsGrid.count === 0
                                     text: {
-                                        if (MatusWallpaperService.weSearchError.length > 0)
-                                            return MatusWallpaperService.weSearchError;
                                         if (!MatusWallpaperService.steamAvailable)
                                             return "Steam client unavailable";
+                                        if (!MatusWallpaperService.steamConnected)
+                                            return MatusWallpaperService.steamOfflineMessage;
+                                        if (MatusWallpaperService.weSearchError.length > 0)
+                                            return MatusWallpaperService.weSearchError;
                                         if (root.wsQuery.trim() !== "")
                                             return "No wallpapers match \"" + root.wsQuery + "\"";
                                         return "No wallpapers found";
@@ -1898,7 +1903,7 @@ HubPageBase {
 
                 // Subscribe / unsubscribe state machine
                 MatusButton {
-                    visible: !wsCard.isBusy && !wsCard.isFailed
+                    visible: !wsCard.isBusy && !wsCard.isFailed && MatusWallpaperService.steamConnected
                     iconName: wsCard.isSubscribed ? "cloud_off" : "cloud_download"
                     text: {
                         if (wsCard.isSubscribed)
