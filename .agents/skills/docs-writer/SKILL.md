@@ -15,7 +15,7 @@ When authoring or updating documentation, select the file matching the domain be
 
 | Directory | Target File | Scope & Key Topics |
 | :--- | :--- | :--- |
-| **`.agents/docs/backend/`** | `architecture.md` | Go daemon lifecycle, supervisor, subsystems, DankMaterialShell/dankgo Wayland client. |
+| **`.agents/docs/backend/`** | `architecture.md` | Go daemon lifecycle, supervisor, subsystems, dux-shell/dux-go Wayland client. |
 | | `ipc-protocol.md` | Unix domain socket (`matus.sock`), newline-delimited JSON schema catalog, actions/events. |
 | | `cli-reference.md` | `matus` CLI commands, flags, environment variables, Quickshell IPC forwarding. |
 | **`.agents/docs/architecture/`** | `unified-shell.md` | Single-surface Wayland architecture (`matushell:shell`), z-stack, input mask, popout render contract. |

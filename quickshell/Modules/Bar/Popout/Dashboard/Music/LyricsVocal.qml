@@ -6,7 +6,7 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
 
-// One vocal part (line) of a lyric group, ported from DMS's LyricsVocal.
+// One vocal part (line) of a lyric group, ported from Dux Shell's LyricsVocal.
 // Word-by-word karaoke: a base styled-text layer colors sung words instantly,
 // while an identical overlay layer crossfades the active word from unsung to
 // accent color via a NumberAnimation over the word's remaining duration.

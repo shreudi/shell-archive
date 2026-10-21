@@ -467,7 +467,7 @@ Queries sysfs input LED states for Caps Lock and Num Lock.
 ### 3.8 Synchronized Lyrics (`lyrics`)
 
 #### `fetch_lyrics`
-Looks up lyrics for the specified track metadata via `github.com/AvengeMedia/dankgo/lyrics`: sidecar files (`.lrc`/`.ttml`/`.lyricsfile.yaml` next to the track), then six providers raced in parallel (lrclib, Better Lyrics, Unison, LyricsPlus, KuGou, YouTube Music) with word-synced results outranking provider priority. Results are disk-cached under `~/.cache/matushell/lyrics/` (SHA-256 track key, 14d negative TTL, 14d word-sync upgrade retry, 90d prune).
+Looks up lyrics for the specified track metadata via `github.com/duxlabs-dev/dux-go/lyrics`: sidecar files (`.lrc`/`.ttml`/`.lyricsfile.yaml` next to the track), then six providers raced in parallel (lrclib, Better Lyrics, Unison, LyricsPlus, KuGou, YouTube Music) with word-synced results outranking provider priority. Results are disk-cached under `~/.cache/matushell/lyrics/` (SHA-256 track key, 14d negative TTL, 14d word-sync upgrade retry, 90d prune).
 - **Request:**
   ```json
   {
@@ -481,7 +481,7 @@ Looks up lyrics for the specified track metadata via `github.com/AvengeMedia/dan
   }
   ```
   `artist`/`title`/`album` accept a string or an array of strings. `duration` is seconds (0 = unknown). `fileUrl` enables sidecar lookup; omit for streams. `serial` is a caller-chosen correlation id echoed verbatim in the reply so stale in-flight replies can be discarded.
-- **Response Reply (`"lyrics"`):** dankgo `Result` — word-synced lines carry per-word timings:
+- **Response Reply (`"lyrics"`):** dux-go `Result` — word-synced lines carry per-word timings:
   ```json
   {
     "type": "lyrics",
@@ -507,7 +507,7 @@ Looks up lyrics for the specified track metadata via `github.com/AvengeMedia/dan
     }
   }
   ```
-  Not-found replies have `"found": false`. Line/word times (`t`) and ends (`e`) are float seconds; `voices` maps `voice` ids to singer metadata for duet/group rendering. `w`, `voice`, `voices` and zero `e`/`background: false`/`group: 0` values are omitted from the wire (dankgo `omitempty`/`omitzero`), so clients must default them. Per-track user offset preferences (`save_lyrics_pref`) are no longer supported; LRC `[offset:]` tags are honored by the parser itself.
+  Not-found replies have `"found": false`. Line/word times (`t`) and ends (`e`) are float seconds; `voices` maps `voice` ids to singer metadata for duet/group rendering. `w`, `voice`, `voices` and zero `e`/`background: false`/`group: 0` values are omitted from the wire (dux-go `omitempty`/`omitzero`), so clients must default them. Per-track user offset preferences (`save_lyrics_pref`) are no longer supported; LRC `[offset:]` tags are honored by the parser itself.
 
 ---
 

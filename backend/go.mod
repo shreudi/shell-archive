@@ -1,9 +1,9 @@
 module matus
 
-go 1.26.0
+go 1.27
 
 require (
-	github.com/AvengeMedia/dankgo v1.6.3-0.20260926012208-454c05c31c29
+	github.com/duxlabs-dev/dux-go v1.6.3-0.20261020173132-fff0a1eace0f
 	github.com/godbus/dbus/v5 v5.2.2
 	golang.org/x/sys v0.48.0
 )

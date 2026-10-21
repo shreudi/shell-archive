@@ -107,10 +107,10 @@ func TestParseInventoryOutputDefaults(t *testing.T) {
 
 func TestParseProgressLine(t *testing.T) {
 	tests := []struct {
-		line      string
-		wantErr   bool
-		wantStat  string
-		wantProg  float64
+		line       string
+		wantErr    bool
+		wantStat   string
+		wantProg   float64
 		wantFolder string
 	}{
 		{`{"id":"111","status":"downloading","progress":0.42,"message":"Downloading","folder":""}`, false, "downloading", 0.42, ""},

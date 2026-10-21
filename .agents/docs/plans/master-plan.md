@@ -4,7 +4,7 @@
 Agent Navigation Card:
 - Domain: Master Optimization Roadmap & Architectural Milestones
 - Status: Living Roadmap (Completed Milestones + Open Work Packages)
-- Primary References: AvengeMedia/DankMaterialShell, pctrade/end4-pC, caelestia-dots/shell, liixini/skwd-deck, liixini/skwd-paper
+- Primary References: duxlabs-dev/dux-shell, pctrade/end4-pC, caelestia-dots/shell, liixini/skwd-deck, liixini/skwd-paper
 - Related Docs: .agents/docs/constraints/performance.md, .agents/docs/backend/architecture.md, .agents/docs/architecture/unified-shell.md
 - Relevant Skills: prime, code-structure
 -->
@@ -29,10 +29,10 @@ This document is Matushell's consolidated strategic engineering roadmap. It aggr
 - [x] **System Metrics Collector:** Zero-allocation in-place parsing of `/proc/stat`, `/proc/meminfo`, `/proc/net/dev`, `statfs`, sysfs DRM, and `nvidia-smi` sleep gating.
 - [x] **CAVA Visualizer Engine:** Reference-counted child process management (`cava_retain`/`cava_release`), pre-allocated scratch buffers, and silence hysteresis.
 - [x] **Material You / Matugen Engine:** In-process wallpaper thumbnail generation via Go `image/png`, 16-color scheme preview worker pools, and atomic `colors.json` exporter.
-- [x] **Native Wayland Screencopy & Color Picker:** Native `zwlr_screencopy_manager_v1` Wayland client (`dankgo`), anonymous POSIX shared memory pools (`memfd_create`), row-strided memory blitting, in-memory PNG encoding, and pixel loupe sampling (`< 15ms` total latency, 0 CLI forks).
+- [x] **Native Wayland Screencopy & Color Picker:** Native `zwlr_screencopy_manager_v1` Wayland client (`dux-go`), anonymous POSIX shared memory pools (`memfd_create`), row-strided memory blitting, in-memory PNG encoding, and pixel loupe sampling (`< 15ms` total latency, 0 CLI forks).
 - [x] **Clipboard History Subsystem:** Delegated `cliphist` enumeration, in-memory image thumbnail decoding, delete/wipe actions, and deduplicated notification toast hooks.
 - [x] **Hardware Brightness & D-Bus Power:** DDC/CI monitor scanning (`ddcutil`), unprivileged logind D-Bus brightness writes, and system D-Bus `net.hadess.PowerProfiles` integration.
-- [x] **Weather & Lyrics Engines:** 30-minute cached Open-Meteo client with IP-API geolocation; LRCLIB/NetEase synced lyrics parser with local `.lrc` caching.
+- [x] **Weather & Lyrics Engines:** 30-minute cached Open-Meteo client with IP-API geolocation; six-provider raced synced lyrics engine (`dux-go/lyrics`) with local `.lrc` caching.
 
 ### 2.2 Bar Widget Containering & Chrome Architecture (`quickshell/Modules/Bar/`)
 - [x] **End4 Grouping Chrome Model:** Centralized all slot background, hover tints, and corner seams into `MatusBarGroup.qml` and `MatusBarChrome.qml`.
@@ -46,7 +46,7 @@ This document is Matushell's consolidated strategic engineering roadmap. It aggr
 - [x] **Gated Layer Textures:** `layer.enabled` bound strictly to active animation states (e.g. `layer.enabled: ripple.running`) across buttons and indicators.
 - [x] **Timestamp Delta Timers:** `MatusStopwatchService` and `MatusTimerService` switched to wall-clock timestamp delta calculations, eliminating high-frequency polling when popouts are closed.
 - [x] **On-Demand Dashboard Tabs:** Converted Dashboard sub-views (Weather, Clock, Notes) from bulk 200ms pre-warming to lazy, on-demand tab loading.
-- [x] **DMS Lifecycle & Native Loader Migration:** Replaced `MatusDestroyableLoader` with native `Loader` / `LazyLoader` across all 6 host files; centralized overlay lifecycle policy into `MatusOverlays` with 5-minute shared idle eviction timer; introduced `MatusServiceRef` with refcounted retain/release for idle service throttling (`MatusNightLightService`); enabled `reuseItems: true` on virtualized `ListView`s (`LauncherList`, `NetworkDetail`, `LyricsView`, `WallpaperView`, `WallpaperPicker`).
+- [x] **Dux Shell Lifecycle & Native Loader Migration:** Replaced `MatusDestroyableLoader` with native `Loader` / `LazyLoader` across all 6 host files; centralized overlay lifecycle policy into `MatusOverlays` with 5-minute shared idle eviction timer; introduced `MatusServiceRef` with refcounted retain/release for idle service throttling (`MatusNightLightService`); enabled `reuseItems: true` on virtualized `ListView`s (`LauncherList`, `NetworkDetail`, `LyricsView`, `WallpaperView`, `WallpaperPicker`).
 
 ---
 

@@ -7,9 +7,9 @@ import qs.Core
 import qs.Services
 
 // Synchronized lyrics service for the active MPRIS player, ported from
-// DankMaterialShell's LyricsController. Fetching (6 providers raced with
+// Dux Shell's LyricsController. Fetching (6 providers raced with
 // word-sync priority + sidecar files) and disk caching live in the Go daemon
-// (dankgo/lyrics). QML owns the playback clock: an anchor+rate extrapolation
+// (dux-go/lyrics). QML owns the playback clock: an anchor+rate extrapolation
 // with 0.05s seek tolerance and a single event-driven timer armed at each next
 // lyric cue — no per-frame polling. Word-by-word karaoke timing falls out of
 // wordTiming(); views recompute highlights when wordRevision increments.
@@ -111,7 +111,7 @@ Item {
             "title": rawTitle ? String(rawTitle) : "Unknown",
             "album": rawAlbum ? String(rawAlbum) : "",
             "duration": length ? Math.round(parseFloat(length) / 1000000.0) : 0,
-            // file:// URL enables dankgo sidecar lookup (.lrc/.ttml next to the track)
+            // file:// URL enables dux-go sidecar lookup (.lrc/.ttml next to the track)
             "fileUrl": rawUrl && String(rawUrl).startsWith("file://") ? String(rawUrl) : ""
         };
     }
@@ -281,7 +281,7 @@ Item {
     }
 
     // Words are only trusted when every stamp is sane and the word texts
-    // concatenate to exactly the line text (dankgo already enforces this,
+    // concatenate to exactly the line text (dux-go already enforces this,
     // this guards against sidecar junk).
     function wordsFor(line) {
         if (!Array.isArray(line.w) || !line.w.every(word => Number.isFinite(word.t) && word.t >= line.t && typeof word.x === "string"))
