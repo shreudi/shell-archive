@@ -16,12 +16,13 @@ Rectangle {
     property int activeIndex: 0
 
     // --- Hover & Trailing State ---
+    readonly property bool isNavActive: root.activeIndex >= 0 && root.activeIndex < root.navItems.length
     property int hoveredIndex: -1
-    readonly property real hoverTargetIndex: root.hoveredIndex >= 0 ? root.hoveredIndex : root.activeIndex
+    readonly property real hoverTargetIndex: root.hoveredIndex >= 0 ? root.hoveredIndex : (root.isNavActive ? root.activeIndex : 0)
 
     // Dual-speed animated trailing indices (lead: 100ms, follow: 300ms)
-    property real activeLead: root.activeIndex
-    property real activeFollow: root.activeIndex
+    property real activeLead: root.isNavActive ? root.activeIndex : 0
+    property real activeFollow: root.isNavActive ? root.activeIndex : 0
     property real hoverLead: root.hoverTargetIndex
     property real hoverFollow: root.hoverTargetIndex
 
@@ -79,8 +80,10 @@ Rectangle {
     color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
 
     onActiveIndexChanged: {
-        activeLead = root.activeIndex;
-        activeFollow = root.activeIndex;
+        if (root.isNavActive) {
+            activeLead = root.activeIndex;
+            activeFollow = root.activeIndex;
+        }
     }
 
     onHoverTargetIndexChanged: {
@@ -155,6 +158,13 @@ Rectangle {
         height: Math.round(root.pillHeight(root.activeLead, root.activeFollow))
         radius: height / 2
         color: Theming.primaryContainer
+        opacity: root.isNavActive ? 1 : 0
+
+        Behavior on opacity {
+            MatusAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
     }
 
     // Nav item column
@@ -199,7 +209,7 @@ Rectangle {
         }
         onWheel: wheel => {
             rootMa.wheelAccum += wheel.angleDelta.y;
-            let targetIdx = root.activeIndex;
+            let targetIdx = root.isNavActive ? root.activeIndex : 0;
             while (rootMa.wheelAccum <= -120 && targetIdx < root.navItems.length - 1) {
                 targetIdx++;
                 rootMa.wheelAccum += 120;

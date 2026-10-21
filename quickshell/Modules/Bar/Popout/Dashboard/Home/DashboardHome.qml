@@ -5,9 +5,10 @@ import QtQuick.Layouts
 import qs.Core
 
 // Dashboard home view: asymmetric card grid (clock + profile on top,
-// visualiser + weather below) and a full-height calendar column on the
-// right. Publishes its own footprint — DashboardContent sizes the popout
-// around the active view.
+// visualiser + weather below) on the left, full-height calendar column in the
+// middle, and vertical Control Center + MaterialShape quick actions on the right.
+// Publishes its own footprint — DashboardContent sizes the popout around the
+// active view.
 RowLayout {
     id: root
 
@@ -17,6 +18,7 @@ RowLayout {
     // --- Layout & Geometry ---
     readonly property int narrowCardWidth: Math.round(160 * Theming.paddingMultiplier)
     readonly property int wideCardMinWidth: Math.round(300 * Theming.paddingMultiplier)
+    readonly property int quickActionsWidth: Math.round(58 * Theming.paddingMultiplier)
     readonly property int topRowHeight: Math.round(160 * Theming.paddingMultiplier)
     readonly property int bottomRowHeight: Math.round(160 * Theming.paddingMultiplier)
 
@@ -25,13 +27,17 @@ RowLayout {
     signal weatherClicked
     signal musicClicked
     signal calendarClicked
+    signal controlCenterClicked
+    signal batteryClicked
+    signal notificationsClicked
+    signal notesClicked
 
-    implicitWidth: Theming.spacingMd * 2 + wideCardMinWidth + narrowCardWidth + calendar.implicitWidth + Theming.panelPadding * 2
+    implicitWidth: Theming.spacingMd * 3 + wideCardMinWidth + narrowCardWidth + calendar.implicitWidth + Theming.panelPadding * 2 + quickActionsWidth
     implicitHeight: topRowHeight + Theming.spacingMd + bottomRowHeight
 
     spacing: Theming.spacingMd
 
-    // Two-row card grid (clock/profile + visualiser/weather)
+    // ── Column 1: Two-row card grid (clock/profile + visualiser/weather) ──
     ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
@@ -136,7 +142,34 @@ RowLayout {
         }
     }
 
-    // Calendar column spanning both rows — width hugs the grid exactly
+    // ── Column 2: Vertical Control Center & MaterialShape quick actions ──
+    ColumnLayout {
+        Layout.preferredWidth: root.quickActionsWidth
+        Layout.fillHeight: true
+        spacing: Theming.spacingSm
+
+        HomeControlCenter {
+            isOpen: root.isOpen
+
+            Layout.fillWidth: true
+            Layout.preferredHeight: Math.round(146 * Theming.paddingMultiplier)
+
+            onClicked: root.controlCenterClicked()
+        }
+
+        HomeQuickActions {
+            isOpen: root.isOpen
+
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+
+            onBatteryClicked: root.batteryClicked()
+            onNotificationsClicked: root.notificationsClicked()
+            onNotesClicked: root.notesClicked()
+        }
+    }
+
+    // ── Column 3: Calendar column ──
     Rectangle {
         Layout.preferredWidth: calendar.implicitWidth + Theming.panelPadding * 2
         Layout.fillHeight: true
