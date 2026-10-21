@@ -473,104 +473,77 @@ Item {
             visible: !tab.empty
 
             // Scrollable notification card list
-            ListView {
-                id: notifListView
+            Flickable {
+                id: notifFlickable
 
                 anchors.fill: parent
-                spacing: Theming.spacing
                 clip: true
+                contentWidth: width
+                contentHeight: notifColumn.implicitHeight
                 layer.enabled: true
                 layer.effect: MatusFadeEffect {
-                    view: notifListView
-                }
-                model: ScriptModel {
-                    objectProp: "groupKey"
-                    values: tab.groupedModel
+                    view: notifFlickable
                 }
 
-                delegate: NotificationPanelCard {
-                    width: ListView.view.width
-                    panelOpen: tab.panelOpen
-                    timeTick: tab.timeTick
-                    onDismissGroupClicked: function (notifs) {
-                        if (tab.isHistory) {
-                            var ids = [];
-                            for (var i = 0; i < notifs.length; i++)
-                                ids.push(notifs[i].notifId);
-                            MatusNotificationService.removeFromHistoryBatch(ids);
-                        } else {
-                            for (var j = 0; j < notifs.length; j++)
-                                MatusNotificationService.dismissNotification(notifs[j]);
+                Column {
+                    id: notifColumn
+
+                    width: notifFlickable.width
+                    spacing: Theming.spacing
+
+                    // Slide cards smoothly when a group is dismissed or reordered
+                    move: Transition {
+                        NumberAnimation {
+                            property: "y"
+                            duration: MatusMotion.durationMedium2
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: MatusMotion.curveStandard
                         }
                     }
-                    onDismissNotificationClicked: function (notif) {
-                        if (tab.isHistory)
-                            MatusNotificationService.removeFromHistory(notif.notifId);
-                        else
-                            MatusNotificationService.dismissNotification(notif);
-                    }
-                    onActionInvoked: {
-                        MatusNotificationService.closeListRequested();
-                    }
-                    onLinkClicked: {
-                        MatusNotificationService.closeListRequested();
+
+                    Repeater {
+                        model: ScriptModel {
+                            objectProp: "groupKey"
+                            values: tab.groupedModel
+                        }
+
+                        delegate: NotificationPanelCard {
+                            width: notifColumn.width
+                            panelOpen: tab.panelOpen
+                            timeTick: tab.timeTick
+
+                            onDismissGroupClicked: function (notifs) {
+                                if (tab.isHistory) {
+                                    var ids = [];
+                                    for (var i = 0; i < notifs.length; i++)
+                                        ids.push(notifs[i].notifId);
+                                    MatusNotificationService.removeFromHistoryBatch(ids);
+                                } else {
+                                    for (var j = 0; j < notifs.length; j++)
+                                        MatusNotificationService.dismissNotification(notifs[j]);
+                                }
+                            }
+
+                            onDismissNotificationClicked: function (notif) {
+                                if (tab.isHistory)
+                                    MatusNotificationService.removeFromHistory(notif.notifId);
+                                else
+                                    MatusNotificationService.dismissNotification(notif);
+                            }
+
+                            onActionInvoked: {
+                                MatusNotificationService.closeListRequested();
+                            }
+
+                            onLinkClicked: {
+                                MatusNotificationService.closeListRequested();
+                            }
+                        }
                     }
                 }
 
-                add: Transition {
-                    NumberAnimation {
-                        property: "opacity"
-                        from: 0
-                        to: 1
-                        duration: MatusMotion.durationFastEffects
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveFastEffects
-                    }
-
-                    NumberAnimation {
-                        property: "height"
-                        from: 0
-                        duration: MatusMotion.durationFastSpatial
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveFastSpatial
-                    }
-                }
-
-                remove: Transition {
-                    NumberAnimation {
-                        property: "opacity"
-                        to: 0
-                        duration: MatusMotion.durationMedium1
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveStandardAccel
-                    }
-
-                    NumberAnimation {
-                        property: "height"
-                        to: 0
-                        duration: MatusMotion.durationShort4
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveStandardAccel
-                    }
-                }
-
-                displaced: Transition {
-                    NumberAnimation {
-                        property: "y"
-                        duration: MatusMotion.durationFastSpatial
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveFastSpatial
-                    }
-
-                    // make sure opacity is restored after displacement so that rapid
-                    // notification add/remove doesn't leave the card invisible
-                    NumberAnimation {
-                        property: "opacity"
-                        to: 1
-                        duration: MatusMotion.durationFastEffects
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveFastEffects
-                    }
+                ScrollBar.vertical: MatusScrollBar {
+                    flickable: notifFlickable
                 }
             }
         }

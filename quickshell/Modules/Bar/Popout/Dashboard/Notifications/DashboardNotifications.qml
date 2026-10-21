@@ -12,9 +12,10 @@ import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Bar.Popout.Notifications
 
-// Dashboard notifications view: full-width notification center card using
+// Dashboard notifications view: full-card notification center using
 // StackView transitions between Active Notifications and History, controlled
-// by a unified bottom bar (clear current tab, live counters, and history toggle).
+// by a unified bottom bar (clear current tab, live counters, and history toggle)
+// matching the exact structure and behavior of NotificationPanel.
 Rectangle {
     id: root
 
@@ -224,7 +225,7 @@ Rectangle {
             }
         }
 
-        // Unified bottom control bar (identical to NotificationPanel.qml)
+        // Unified bottom control bar (matching NotificationPanel.qml)
         RowLayout {
             Layout.fillWidth: true
             spacing: Theming.spacingSm
@@ -416,111 +417,77 @@ Rectangle {
             anchors.fill: parent
             visible: !tab.empty
 
-            ListView {
-                id: notifListView
+            Flickable {
+                id: notifFlickable
 
                 anchors.fill: parent
-                spacing: Theming.spacing
                 clip: true
+                contentWidth: width
+                contentHeight: notifColumn.implicitHeight
                 layer.enabled: true
                 layer.effect: MatusFadeEffect {
-                    view: notifListView
+                    view: notifFlickable
                 }
 
-                model: ScriptModel {
-                    objectProp: "groupKey"
-                    values: tab.groupedModel
-                }
+                Column {
+                    id: notifColumn
 
-                delegate: NotificationPanelCard {
-                    width: ListView.view.width
-                    panelOpen: tab.panelOpen
-                    timeTick: tab.timeTick
+                    width: notifFlickable.width
+                    spacing: Theming.spacing
 
-                    onDismissGroupClicked: function (notifs) {
-                        if (tab.isHistory) {
-                            var ids = [];
-                            for (var i = 0; i < notifs.length; i++)
-                                ids.push(notifs[i].notifId);
-                            MatusNotificationService.removeFromHistoryBatch(ids);
-                        } else {
-                            for (var j = 0; j < notifs.length; j++)
-                                MatusNotificationService.dismissNotification(notifs[j]);
+                    // Slide cards smoothly when a group is dismissed or reordered
+                    move: Transition {
+                        NumberAnimation {
+                            property: "y"
+                            duration: MatusMotion.durationMedium2
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: MatusMotion.curveStandard
                         }
                     }
 
-                    onDismissNotificationClicked: function (notif) {
-                        if (tab.isHistory)
-                            MatusNotificationService.removeFromHistory(notif.notifId);
-                        else
-                            MatusNotificationService.dismissNotification(notif);
-                    }
+                    Repeater {
+                        model: ScriptModel {
+                            objectProp: "groupKey"
+                            values: tab.groupedModel
+                        }
 
-                    onActionInvoked: {
-                        MatusNotificationService.closeListRequested();
-                    }
+                        delegate: NotificationPanelCard {
+                            width: notifColumn.width
+                            panelOpen: tab.panelOpen
+                            timeTick: tab.timeTick
 
-                    onLinkClicked: {
-                        MatusNotificationService.closeListRequested();
-                    }
-                }
+                            onDismissGroupClicked: function (notifs) {
+                                if (tab.isHistory) {
+                                    var ids = [];
+                                    for (var i = 0; i < notifs.length; i++)
+                                        ids.push(notifs[i].notifId);
+                                    MatusNotificationService.removeFromHistoryBatch(ids);
+                                } else {
+                                    for (var j = 0; j < notifs.length; j++)
+                                        MatusNotificationService.dismissNotification(notifs[j]);
+                                }
+                            }
 
-                add: Transition {
-                    NumberAnimation {
-                        property: "opacity"
-                        from: 0
-                        to: 1
-                        duration: MatusMotion.durationFastEffects
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveFastEffects
-                    }
+                            onDismissNotificationClicked: function (notif) {
+                                if (tab.isHistory)
+                                    MatusNotificationService.removeFromHistory(notif.notifId);
+                                else
+                                    MatusNotificationService.dismissNotification(notif);
+                            }
 
-                    NumberAnimation {
-                        property: "height"
-                        from: 0
-                        duration: MatusMotion.durationFastSpatial
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveFastSpatial
-                    }
-                }
+                            onActionInvoked: {
+                                MatusNotificationService.closeListRequested();
+                            }
 
-                remove: Transition {
-                    NumberAnimation {
-                        property: "opacity"
-                        to: 0
-                        duration: MatusMotion.durationMedium1
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveStandardAccel
-                    }
-
-                    NumberAnimation {
-                        property: "height"
-                        to: 0
-                        duration: MatusMotion.durationShort4
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveStandardAccel
-                    }
-                }
-
-                displaced: Transition {
-                    NumberAnimation {
-                        property: "y"
-                        duration: MatusMotion.durationFastSpatial
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveFastSpatial
-                    }
-
-                    NumberAnimation {
-                        property: "opacity"
-                        to: 1
-                        duration: MatusMotion.durationFastEffects
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveFastEffects
+                            onLinkClicked: {
+                                MatusNotificationService.closeListRequested();
+                            }
+                        }
                     }
                 }
 
                 ScrollBar.vertical: MatusScrollBar {
-                    flickable: notifListView
+                    flickable: notifFlickable
                 }
             }
         }

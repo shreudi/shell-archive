@@ -27,6 +27,7 @@ Item {
     property real timeTick: 0
     property bool panelOpen: true
     property bool expanded: false
+    property bool animateHeight: false
 
     // --- Group Swipe State ---
     property real groupSwipeX: 0
@@ -69,7 +70,8 @@ Item {
     }
 
     width: parent ? parent.width : 0
-    height: contentCard.height
+    implicitHeight: contentCard.height
+    height: implicitHeight
     clip: true
 
     onPanelOpenChanged: {
@@ -77,9 +79,21 @@ Item {
             expanded = false;
     }
 
+    onExpandedChanged: {
+        animateHeight = true;
+        expandTimer.restart();
+    }
+
     onGroupDataChanged: {
         groupSwipeX = 0;
         contentCard.opacity = 1.0;
+    }
+
+    Timer {
+        id: expandTimer
+
+        interval: 350
+        onTriggered: root.animateHeight = false
     }
 
     // Group background card slides on group swipe, fades on exit
@@ -88,11 +102,14 @@ Item {
 
         x: root.groupSwipeX
         width: root.width
-        height: groupColumn.implicitHeight + Theming.panelPaddingSm * 2
+        implicitHeight: groupColumn.implicitHeight + Theming.panelPaddingSm * 2
+        height: implicitHeight
         radius: Theming.radiusLg
         color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
 
         Behavior on height {
+            enabled: root.animateHeight
+
             MatusAnim {
                 type: MatusAnim.FastEffects
             }
@@ -128,6 +145,7 @@ Item {
 
                 width: parent.width
                 implicitHeight: headerLayout.implicitHeight
+                height: implicitHeight
 
                 DragHandler {
                     id: groupSwipeHandler
@@ -269,6 +287,7 @@ Item {
 
                 width: parent.width
                 implicitHeight: Math.round(28 * Theming.paddingMultiplier)
+                height: implicitHeight
                 visible: root.notificationCount > 2
                 topFree: root.visibleCount > 0 ? 1 - root.itemPresence(root.visibleCount - 1) : 1
                 bottomFree: 1.0
@@ -421,12 +440,15 @@ Item {
         }
 
         width: parent ? parent.width : 0
-        height: isHidden ? 0 : innerCard.implicitHeight
+        implicitHeight: isHidden ? 0 : innerCard.implicitHeight
+        height: implicitHeight
         visible: height > 0
         clip: true
         opacity: isHidden ? 0 : 1.0
 
         Behavior on height {
+            enabled: root.animateHeight
+
             MatusAnim {
                 type: MatusAnim.FastEffects
             }
@@ -497,6 +519,7 @@ Item {
             x: itemRoot.itemSwipeX
             width: itemRoot.width
             implicitHeight: itemColumn.implicitHeight + Theming.panelPaddingSm * 2
+            height: implicitHeight
             customColor: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
             topFree: itemRoot.topFree
             bottomFree: itemRoot.bottomFree
