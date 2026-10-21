@@ -56,9 +56,6 @@ Item {
             color: Theming.surfaceOn
             size: Theming.fontSizeSmall
             weight: MatusText.Weight.Medium
-            features: ({
-                    "tnum": 1
-                })
         }
     }
 }

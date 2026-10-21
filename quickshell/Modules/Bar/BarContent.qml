@@ -50,8 +50,8 @@ Item {
     readonly property color barColor: Theming.surface
 
     // Island Mode Geometry
-    readonly property bool islandExpanded: dynamicIsland ? dynamicIsland.isExpanded : false
-    readonly property bool needsKeyboardFocus: isIsland && islandExpanded
+    readonly property bool islandExpanded: dynamicIsland ? (dynamicIsland.isExpanded && !dynamicIsland.notifPopupActive) : false
+    readonly property bool needsKeyboardFocus: isIsland && dynamicIsland && dynamicIsland.keyboardEngaged
 
     // Isolated Layout Geometry
     readonly property real islandSideMargin: isConnectedIsolated ? 0 : MatusConfig.bar.floatSideMargin

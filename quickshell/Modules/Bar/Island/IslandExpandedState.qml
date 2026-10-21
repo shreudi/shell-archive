@@ -61,6 +61,7 @@ Item {
     }
 
     // --- Layout & Geometry ---
+    clip: true
     implicitWidth: {
         if (mode === IslandExpandedState.Mode.Polkit)
             return authContent.implicitWidth;

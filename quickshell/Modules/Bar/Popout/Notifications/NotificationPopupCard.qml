@@ -302,7 +302,7 @@ Item {
                     id: headerRow
 
                     width: parent.width
-                    spacing: Theming.spacing
+                    spacing: Theming.spacingSm
 
                     NotificationIcon {
                         Layout.alignment: Qt.AlignTop
@@ -314,11 +314,11 @@ Item {
                     // Text column: App metadata and summary
                     ColumnLayout {
                         Layout.fillWidth: true
-                        spacing: 2
+                        spacing: Theming.spacingXs
 
                         RowLayout {
                             Layout.fillWidth: true
-                            spacing: Theming.spacing
+                            spacing: Theming.spacingSm
 
                             MatusText {
                                 text: root.notifData ? root.notifData.displayAppName : ""
@@ -331,7 +331,8 @@ Item {
                             MatusText {
                                 text: "\u00B7"
                                 color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
-                                size: Theming.fontSizeSmallie
+                                size: Theming.fontSizeSmall
+                                weight: MatusText.Weight.Bold
                             }
 
                             MatusText {
