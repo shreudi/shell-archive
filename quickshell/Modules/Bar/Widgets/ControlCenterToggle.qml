@@ -19,29 +19,6 @@ Item {
     property real slotStartRadius: width / 2
     property real slotEndRadius: width / 2
 
-    // --- Icon State ---
-    readonly property string wifiIcon: {
-        if (MatusNetworkService.wifiConnected) {
-            const pct = MatusNetworkService.wifiSignalStrength;
-            if (pct > 75)
-                return "network_wifi";
-
-            if (pct > 50)
-                return "network_wifi_3_bar";
-
-            if (pct > 25)
-                return "network_wifi_2_bar";
-
-            return "network_wifi_1_bar";
-        }
-
-        if (MatusNetworkService.ethernetConnected)
-            return "lan";
-
-        return "signal_wifi_off";
-    }
-    readonly property string bluetoothIcon: MatusBluetoothService.connected ? "bluetooth_connected" : MatusBluetoothService.btEnabled ? "bluetooth" : "bluetooth_disabled"
-
     // --- Local State ---
     // The CC popout publishes itself as activeOverlay while open (BarPopout.open);
     // toggleWidgetId identifies it among all popouts.
@@ -102,7 +79,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 font.pixelSize: Theming.iconSizeMd
-                text: root.wifiIcon
+                text: MatusNetworkService.signalIcon
                 color: Theming.surfaceOn
             }
 
@@ -112,7 +89,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 font.pixelSize: Theming.iconSizeMd
-                text: root.bluetoothIcon
+                text: MatusBluetoothService.statusIcon
                 color: Theming.surfaceOn
             }
 
@@ -304,11 +281,11 @@ Item {
             spacing: 0
 
             ExpressiveGlyph {
-                glyph: root.wifiIcon
+                glyph: MatusNetworkService.signalIcon
             }
 
             ExpressiveGlyph {
-                glyph: root.bluetoothIcon
+                glyph: MatusBluetoothService.statusIcon
             }
 
             ExpressiveGlyph {

@@ -67,6 +67,23 @@ Item {
     readonly property string currentWifiSSID: connectedNet?.name ?? ""
     readonly property int wifiSignalStrength: Math.round((connectedNet?.signalStrength ?? 0) * 100)
 
+    // Connectivity glyph shared by the bar pill, CC section, and dashboard:
+    // signal bars on wifi, lan on ethernet, off glyph otherwise.
+    readonly property string signalIcon: {
+        if (wifiConnected) {
+            if (wifiSignalStrength > 75)
+                return "network_wifi";
+            if (wifiSignalStrength > 50)
+                return "network_wifi_3_bar";
+            if (wifiSignalStrength > 25)
+                return "network_wifi_2_bar";
+            return "network_wifi_1_bar";
+        }
+        if (ethernetConnected)
+            return "lan";
+        return "signal_wifi_off";
+    }
+
     // ── WiFi networks list ────────────────────────────────────────────────────
 
     readonly property alias wifiNetworks: wifiListModel

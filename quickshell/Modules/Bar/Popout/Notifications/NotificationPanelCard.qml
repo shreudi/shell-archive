@@ -40,21 +40,6 @@ Item {
     signal linkClicked
 
     // --- Functions ---
-    function formatTimeAgo(ts) {
-        if (!ts)
-            return "now";
-        var diff = Date.now() - ts;
-        var mins = Math.floor(diff / 60000);
-        if (mins < 1)
-            return "now";
-        if (mins < 60)
-            return mins + "m ago";
-        var hrs = Math.floor(mins / 60);
-        if (hrs < 24)
-            return hrs + "h ago";
-        return Math.floor(hrs / 24) + "d ago";
-    }
-
     function startGroupExit(left) {
         if (left === undefined)
             left = groupSwipeX < 0;
@@ -206,7 +191,7 @@ Item {
                             MatusText {
                                 text: {
                                     root.timeTick;
-                                    return root.formatTimeAgo(root.latestTime);
+                                    return MatusNotificationService.relativeTime(root.latestTime);
                                 }
                                 color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
                                 size: Theming.fontSizeSmall
@@ -554,7 +539,7 @@ Item {
                         visible: !itemRoot.isSingle && itemRoot.notifTime > 0
                         text: {
                             itemRoot.timeTick;
-                            return root.formatTimeAgo(itemRoot.notifTime);
+                            return MatusNotificationService.relativeTime(itemRoot.notifTime);
                         }
                         color: Theming.withAlpha(itemRoot.contentColor, Theming.opacityHint)
                         size: Theming.fontSizeSmaller

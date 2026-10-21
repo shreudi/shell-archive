@@ -54,18 +54,6 @@ MatusBarPillWidget {
     }
 
     // Simple-style battery glyph — Android battery family, bolt while charging
-    readonly property string simpleBatteryIcon: {
-        if (!MatusBatteryService.isPresent)
-            return "cable";
-
-        if (MatusBatteryService.isCharging)
-            return "bolt";
-
-        if (MatusBatteryService.isFull || MatusBatteryService.percentage >= 98)
-            return "battery_android_full";
-
-        return "battery_android_" + Math.max(0, Math.min(6, Math.floor(MatusBatteryService.percentage * 7 / 100)));
-    }
     readonly property color simpleBatteryColor: MatusBatteryService.isCharging ? Theming.primary : root.batteryIconColor
 
     // --- Layout & Geometry (Android-style fatter capsule) ---
@@ -112,8 +100,8 @@ MatusBarPillWidget {
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 // battery_android (horizontal 25 is perfect size with text)
-                font.pixelSize: root.simpleBatteryIcon.startsWith("battery_android") ? Math.round(25 * Theming.fontMultiplier) : Theming.iconSize
-                text: root.simpleBatteryIcon
+                font.pixelSize: MatusBatteryService.levelGlyph.startsWith("battery_android") ? Math.round(25 * Theming.fontMultiplier) : Theming.iconSize
+                text: MatusBatteryService.levelGlyph
                 color: root.simpleBatteryColor
 
                 Behavior on color {
@@ -125,7 +113,7 @@ MatusBarPillWidget {
                 visible: MatusConfig.bar.widgets.powerProfile.showPercentage && MatusBatteryService.isPresent
                 Layout.alignment: Qt.AlignVCenter
                 // optical centering
-                Layout.bottomMargin: root.simpleBatteryIcon.startsWith("battery_android") ? -Math.round(2 * Theming.paddingMultiplier) : -Math.round(1 * Theming.paddingMultiplier)
+                Layout.bottomMargin: MatusBatteryService.levelGlyph.startsWith("battery_android") ? -Math.round(2 * Theming.paddingMultiplier) : -Math.round(1 * Theming.paddingMultiplier)
                 verticalAlignment: Text.AlignVCenter
 
                 text: MatusBatteryService.percentage + "%"

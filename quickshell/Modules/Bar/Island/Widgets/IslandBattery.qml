@@ -30,7 +30,6 @@ Item {
     // --- Local State ---
     readonly property int percentage: MatusBatteryService.percentage
     readonly property bool isCharging: MatusBatteryService.isCharging
-    readonly property bool isFull: MatusBatteryService.isFull
 
     readonly property color batteryIconColor: {
         if (!MatusBatteryService.isPresent)
@@ -42,18 +41,6 @@ Item {
         return Theming.primary;
     }
 
-    readonly property string simpleBatteryIcon: {
-        if (!MatusBatteryService.isPresent)
-            return "cable";
-
-        if (root.isCharging)
-            return "bolt";
-
-        if (root.isFull || root.percentage >= 98)
-            return "battery_android_full";
-
-        return "battery_android_" + Math.max(0, Math.min(6, Math.floor(root.percentage * 7 / 100)));
-    }
     readonly property color simpleBatteryColor: root.isCharging ? Theming.primary : root.batteryIconColor
 
     // --- Layout & Geometry ---
@@ -103,8 +90,8 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 // battery_android (horizontal) glyphs need to be larger
-                font.pixelSize: root.simpleBatteryIcon.startsWith("battery_android") ? Theming.iconSizeXl : Theming.iconSize
-                text: root.simpleBatteryIcon
+                font.pixelSize: MatusBatteryService.levelGlyph.startsWith("battery_android") ? Theming.iconSizeXl : Theming.iconSize
+                text: MatusBatteryService.levelGlyph
                 color: root.simpleBatteryColor
 
                 Behavior on color {

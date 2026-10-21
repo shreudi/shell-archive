@@ -70,7 +70,7 @@ Item {
     readonly property real collapsedSlotHeight: root.front ? root.targetCardHeight : root.peek
     readonly property real fannedSlotHeight: root.targetCardHeight + (root.front ? 0 : root.fanGap)
     readonly property real baseSlotHeight: root.collapsedSlotHeight + (root.fannedSlotHeight - root.collapsedSlotHeight) * root.fanProgress
-    property string relativeTime: computeRelativeTime(root.notifData ? root.notifData.createdAt : 0)
+    property string relativeTime: MatusNotificationService.relativeTime(root.notifData ? root.notifData.createdAt : 0)
 
     // --- Swipe Geometry ---
     readonly property int overshootBuffer: MatusConfig.animation.overshootEnabled ? MatusMotion.panelOvershootBuffer : 0
@@ -83,21 +83,6 @@ Item {
     property bool snapping: false
 
     signal dismissRequested
-
-    function computeRelativeTime(ts) {
-        if (!ts)
-            return "now";
-        var diff = Date.now() - ts;
-        var mins = Math.floor(diff / 60000);
-        if (mins < 1)
-            return "now";
-        if (mins < 60)
-            return mins + "m ago";
-        var hrs = Math.floor(mins / 60);
-        if (hrs < 24)
-            return hrs + "h ago";
-        return Math.floor(hrs / 24) + "d ago";
-    }
 
     function startExit() {
         if (root.removing)
@@ -151,7 +136,7 @@ Item {
         interval: 30000
         repeat: true
         running: true
-        onTriggered: root.relativeTime = root.computeRelativeTime(root.notifData ? root.notifData.createdAt : 0)
+        onTriggered: root.relativeTime = MatusNotificationService.relativeTime(root.notifData ? root.notifData.createdAt : 0)
     }
 
     // New notification arrival slides in from the anchored horizontal screen edge

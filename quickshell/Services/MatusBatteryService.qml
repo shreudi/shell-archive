@@ -178,6 +178,19 @@ Item {
         return "Poor";
     }
 
+    // Android battery-family glyph for the current charge, shared by the island,
+    // bar toggle, and dashboard cards: cable without a battery, bolt while
+    // charging, full at 98%+, 7-step level ladder below that.
+    readonly property string levelGlyph: {
+        if (!isPresent)
+            return "cable";
+        if (isCharging)
+            return "bolt";
+        if (isFull || percentage >= 98)
+            return "battery_android_full";
+        return "battery_android_" + Math.max(0, Math.min(6, Math.floor(percentage * 7 / 100)));
+    }
+
     // Startup warning so a test mode left on is obvious
     Component.onCompleted: {
         if (testActive)

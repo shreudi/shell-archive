@@ -52,17 +52,6 @@ Rectangle {
     // morph into the status shape so the change is actually readable
     property bool morphed: false
 
-    // --- Functions ---
-    function chargeGlyph(pct) {
-        if (!MatusBatteryService.isPresent)
-            return "cable";
-        if (MatusBatteryService.isCharging)
-            return "bolt";
-        if (MatusBatteryService.isFull)
-            return "battery_android_full";
-        return "battery_android_" + Math.max(0, Math.min(6, Math.floor(pct * 7 / 100)));
-    }
-
     onActiveChanged: {
         if (!root.active)
             root.morphed = false;
@@ -114,7 +103,7 @@ Rectangle {
             id: chargeBadge
 
             buttonSize: Math.round(44 * Theming.paddingMultiplier)
-            iconName: root.chargeGlyph(MatusBatteryService.percentage)
+            iconName: MatusBatteryService.levelGlyph
             iconSize: Theming.iconSizeLg
             clickable: false
             active: root.morphed

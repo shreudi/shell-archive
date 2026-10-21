@@ -19,22 +19,6 @@ Rectangle {
 
     // --- Local State ---
     readonly property bool isHovered: ma.containsMouse
-    readonly property string wifiIcon: {
-        if (MatusNetworkService.wifiConnected) {
-            const pct = MatusNetworkService.wifiSignalStrength;
-            if (pct > 75)
-                return "network_wifi";
-            if (pct > 50)
-                return "network_wifi_3_bar";
-            if (pct > 25)
-                return "network_wifi_2_bar";
-            return "network_wifi_1_bar";
-        }
-        if (MatusNetworkService.ethernetConnected)
-            return "lan";
-        return "signal_wifi_off";
-    }
-    readonly property string bluetoothIcon: MatusBluetoothService.connected ? "bluetooth_connected" : (MatusBluetoothService.btEnabled ? "bluetooth" : "bluetooth_disabled")
     readonly property string volumeIcon: MatusAudioService.outputMuted || MatusAudioService.outputVolume === 0 ? "volume_off" : "volume_up"
 
     // --- Signals ---
@@ -186,123 +170,24 @@ Rectangle {
         }
 
         // Wifi glyph
-        Item {
-            Layout.alignment: Qt.AlignHCenter
-            implicitWidth: Math.round(26 * Theming.paddingMultiplier)
-            implicitHeight: Math.round(26 * Theming.paddingMultiplier)
-
-            MaterialShape {
-                anchors.centerIn: parent
-                implicitSize: parent.width
-                shape: root.isHovered ? MaterialShape.Shape.Sunny : MaterialShape.Shape.Cookie6Sided
-                scale: root.isHovered ? 1.06 : 1.0
-                color: MatusNetworkService.wifiConnected || MatusNetworkService.ethernetConnected ? Theming.primary : Theming.withAlpha(Theming.primary, 0.16)
-
-                Behavior on scale {
-                    MatusAnim {
-                        type: MatusAnim.FastSpatial
-                    }
-                }
-
-                Behavior on color {
-                    MatusColorAnim {
-                        type: MatusAnim.FastEffects
-                    }
-                }
-            }
-
-            MatusIcon {
-                anchors.centerIn: parent
-                text: root.wifiIcon
-                color: MatusNetworkService.wifiConnected || MatusNetworkService.ethernetConnected ? Theming.primaryOn : Theming.primary
-                font.pixelSize: Math.round(15 * Theming.fontMultiplier)
-
-                Behavior on color {
-                    MatusColorAnim {
-                        type: MatusAnim.FastEffects
-                    }
-                }
-            }
+        GlyphTile {
+            icon: MatusNetworkService.signalIcon
+            plateColor: MatusNetworkService.wifiConnected || MatusNetworkService.ethernetConnected ? Theming.primary : Theming.withAlpha(Theming.primary, 0.16)
+            iconColor: MatusNetworkService.wifiConnected || MatusNetworkService.ethernetConnected ? Theming.primaryOn : Theming.primary
         }
 
         // Bluetooth glyph
-        Item {
-            Layout.alignment: Qt.AlignHCenter
-            implicitWidth: Math.round(26 * Theming.paddingMultiplier)
-            implicitHeight: Math.round(26 * Theming.paddingMultiplier)
-
-            MaterialShape {
-                anchors.centerIn: parent
-                implicitSize: parent.width
-                shape: root.isHovered ? MaterialShape.Shape.Sunny : MaterialShape.Shape.Cookie6Sided
-                scale: root.isHovered ? 1.06 : 1.0
-                color: MatusBluetoothService.connected ? Theming.primary : Theming.withAlpha(Theming.primary, 0.16)
-
-                Behavior on scale {
-                    MatusAnim {
-                        type: MatusAnim.FastSpatial
-                    }
-                }
-
-                Behavior on color {
-                    MatusColorAnim {
-                        type: MatusAnim.FastEffects
-                    }
-                }
-            }
-
-            MatusIcon {
-                anchors.centerIn: parent
-                text: root.bluetoothIcon
-                color: MatusBluetoothService.connected ? Theming.primaryOn : Theming.primary
-                font.pixelSize: Math.round(15 * Theming.fontMultiplier)
-
-                Behavior on color {
-                    MatusColorAnim {
-                        type: MatusAnim.FastEffects
-                    }
-                }
-            }
+        GlyphTile {
+            icon: MatusBluetoothService.statusIcon
+            plateColor: MatusBluetoothService.connected ? Theming.primary : Theming.withAlpha(Theming.primary, 0.16)
+            iconColor: MatusBluetoothService.connected ? Theming.primaryOn : Theming.primary
         }
 
         // Volume glyph
-        Item {
-            Layout.alignment: Qt.AlignHCenter
-            implicitWidth: Math.round(26 * Theming.paddingMultiplier)
-            implicitHeight: Math.round(26 * Theming.paddingMultiplier)
-
-            MaterialShape {
-                anchors.centerIn: parent
-                implicitSize: parent.width
-                shape: root.isHovered ? MaterialShape.Shape.Sunny : MaterialShape.Shape.Cookie6Sided
-                scale: root.isHovered ? 1.06 : 1.0
-                color: MatusAudioService.outputMuted ? Theming.error : Theming.primary
-
-                Behavior on scale {
-                    MatusAnim {
-                        type: MatusAnim.FastSpatial
-                    }
-                }
-
-                Behavior on color {
-                    MatusColorAnim {
-                        type: MatusAnim.FastEffects
-                    }
-                }
-            }
-
-            MatusIcon {
-                anchors.centerIn: parent
-                text: root.volumeIcon
-                color: MatusAudioService.outputMuted ? Theming.errorOn : Theming.primaryOn
-                font.pixelSize: Math.round(15 * Theming.fontMultiplier)
-
-                Behavior on color {
-                    MatusColorAnim {
-                        type: MatusAnim.FastEffects
-                    }
-                }
-            }
+        GlyphTile {
+            icon: root.volumeIcon
+            plateColor: MatusAudioService.outputMuted ? Theming.error : Theming.primary
+            iconColor: MatusAudioService.outputMuted ? Theming.errorOn : Theming.primaryOn
         }
     }
 
@@ -326,5 +211,53 @@ Rectangle {
 
         target: root
         delayBase: 220
+    }
+
+    // --- Subcomponents ---
+    // Material-shaped status glyph tile: plate morphs on hover, icon on top
+    component GlyphTile: Item {
+        id: tile
+
+        // --- Public API ---
+        property string icon: ""
+        property color plateColor: Theming.primary
+        property color iconColor: Theming.primaryOn
+
+        Layout.alignment: Qt.AlignHCenter
+        implicitWidth: Math.round(26 * Theming.paddingMultiplier)
+        implicitHeight: Math.round(26 * Theming.paddingMultiplier)
+
+        MaterialShape {
+            anchors.centerIn: parent
+            implicitSize: parent.width
+            shape: root.isHovered ? MaterialShape.Shape.Sunny : MaterialShape.Shape.Cookie6Sided
+            scale: root.isHovered ? 1.06 : 1.0
+            color: tile.plateColor
+
+            Behavior on scale {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
+            }
+
+            Behavior on color {
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+        }
+
+        MatusIcon {
+            anchors.centerIn: parent
+            text: tile.icon
+            color: tile.iconColor
+            font.pixelSize: Math.round(15 * Theming.fontMultiplier)
+
+            Behavior on color {
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+        }
     }
 }

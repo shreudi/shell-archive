@@ -29,24 +29,9 @@ Item {
     readonly property real cardWidth: Math.round(380 * Theming.paddingMultiplier)
     readonly property real swipeThreshold: cardWidth * 0.35
 
-    property string relativeTime: computeRelativeTime(root.notifData ? root.notifData.createdAt : 0)
+    property string relativeTime: MatusNotificationService.relativeTime(root.notifData ? root.notifData.createdAt : 0)
 
     // --- Functions ---
-    function computeRelativeTime(ts) {
-        if (!ts)
-            return "now";
-        const diff = Date.now() - ts;
-        const mins = Math.floor(diff / 60000);
-        if (mins < 1)
-            return "now";
-        if (mins < 60)
-            return mins + "m ago";
-        const hrs = Math.floor(mins / 60);
-        if (hrs < 24)
-            return hrs + "h ago";
-        return Math.floor(hrs / 24) + "d ago";
-    }
-
     function dismiss() {
         if (!root.notifData)
             return;
@@ -63,7 +48,7 @@ Item {
         interval: 30000
         repeat: true
         running: root.active && root.notifData !== null
-        onTriggered: root.relativeTime = root.computeRelativeTime(root.notifData ? root.notifData.createdAt : 0)
+        onTriggered: root.relativeTime = MatusNotificationService.relativeTime(root.notifData ? root.notifData.createdAt : 0)
     }
 
     // Hover handler: pauses auto-dismiss countdown while cursor is over the card
@@ -110,7 +95,7 @@ Item {
             target: contentArea
             property: "x"
             to: 0
-            type: MatusAnim.DefaultEffects
+            type: MatusAnim.DefaultSpatial
         }
 
         MatusAnim {
@@ -312,7 +297,7 @@ Item {
 
                         Behavior on opacity {
                             MatusAnim {
-                                type: MatusAnim.FastSpatial
+                                type: MatusAnim.FastEffects
                             }
                         }
 

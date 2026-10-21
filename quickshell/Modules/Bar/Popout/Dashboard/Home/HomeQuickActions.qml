@@ -18,18 +18,6 @@ ColumnLayout {
     property bool isOpen: false
 
     // --- Local State ---
-    readonly property string batteryIcon: {
-        if (!MatusBatteryService.isPresent)
-            return "cable";
-
-        if (MatusBatteryService.isCharging)
-            return "bolt";
-
-        if (MatusBatteryService.isFull || MatusBatteryService.percentage >= 98)
-            return "battery_android_full";
-
-        return "battery_android_" + Math.max(0, Math.min(6, Math.floor(MatusBatteryService.percentage * 7 / 100)));
-    }
     readonly property string notifIcon: MatusNotificationService.dndEnabled ? "notifications_off" : (MatusNotificationService.unreadCount > 0 ? "notifications_active" : "notifications")
 
     // --- Signals ---
@@ -83,7 +71,7 @@ ColumnLayout {
 
         MatusIcon {
             anchors.centerIn: parent
-            text: root.batteryIcon
+            text: MatusBatteryService.levelGlyph
             color: batShape.shapeOnTint
             font.pixelSize: Theming.iconSizeXl
         }

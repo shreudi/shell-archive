@@ -50,21 +50,6 @@ Item {
     readonly property int remainingCount: root.fanProgress > 0.5 ? (root.totalCount - root.displayItems.length) : (root.totalCount - root.visibleStackedCount)
 
     // --- Functions ---
-    function formatTimeAgo(ts) {
-        if (!ts)
-            return "now";
-        var diff = Date.now() - ts;
-        var mins = Math.floor(diff / 60000);
-        if (mins < 1)
-            return "now";
-        if (mins < 60)
-            return mins + "m ago";
-        var hrs = Math.floor(mins / 60);
-        if (hrs < 24)
-            return hrs + "h ago";
-        return Math.floor(hrs / 24) + "d ago";
-    }
-
     function noteCardHeight(index, h) {
         if (index < 0 || index >= root.cardHeights.length || root.cardHeights[index] === h)
             return;
@@ -260,7 +245,7 @@ Item {
                                 }
 
                                 MatusText {
-                                    text: root.formatTimeAgo(cardItem.modelData.createdAt || cardItem.modelData.timestamp)
+                                    text: MatusNotificationService.relativeTime(cardItem.modelData.createdAt || cardItem.modelData.timestamp)
                                     color: Theming.withAlpha(cardItem.contentColor, Theming.opacityHint)
                                     size: Theming.fontSizeSmallest
                                     Layout.alignment: Qt.AlignRight
