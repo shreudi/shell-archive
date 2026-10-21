@@ -22,10 +22,10 @@ MatusBarPillWidget {
     readonly property bool batteryOnly: MatusConfig.bar.widgets.powerProfile.batteryOnly
     readonly property bool hasBattery: MatusBatteryService.isPresent
     readonly property bool hasProfile: root.profileIcon !== ""
-    readonly property bool showBattery: root.hasBattery
-    readonly property bool showProfile: root.hasProfile && (!root.batteryOnly || !root.hasBattery)
+    readonly property bool showBattery: true
+    readonly property bool showProfile: root.hasProfile && !root.batteryOnly
     readonly property bool profileOnly: !root.showBattery && root.showProfile
-    readonly property bool batteryIconOnly: !root.isMaterial && !root.showProfile && !MatusConfig.bar.widgets.powerProfile.showPercentage
+    readonly property bool batteryIconOnly: !root.isMaterial && !root.showProfile && (!MatusConfig.bar.widgets.powerProfile.showPercentage || !root.hasBattery)
     readonly property bool soloIcon: root.profileOnly || root.batteryIconOnly
 
     readonly property string profileIcon: {
@@ -45,7 +45,7 @@ MatusBarPillWidget {
     readonly property color profileChipBg: MatusPowerProfileService.available ? Theming.withAlpha(Theming.primary, 0.14) : "transparent"
     readonly property color batteryIconColor: {
         if (!MatusBatteryService.isPresent)
-            return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint);
+            return Theming.primary;
 
         if (MatusBatteryService.percentage < 20 && !MatusBatteryService.isCharging)
             return Theming.error;
@@ -55,6 +55,9 @@ MatusBarPillWidget {
 
     // Simple-style battery glyph — Android battery family, bolt while charging
     readonly property string simpleBatteryIcon: {
+        if (!MatusBatteryService.isPresent)
+            return "cable";
+
         if (MatusBatteryService.isCharging)
             return "bolt";
 
@@ -85,7 +88,7 @@ MatusBarPillWidget {
         visible: active
         Layout.alignment: Qt.AlignVCenter
 
-        sourceComponent: root.isMaterial ? materialBattery : simpleBattery
+        sourceComponent: (root.isMaterial && MatusBatteryService.isPresent) ? materialBattery : simpleBattery
     }
 
     // Profile indicator — style-switchable morphing chip or bare glyph
@@ -119,7 +122,7 @@ MatusBarPillWidget {
             }
 
             MatusText {
-                visible: MatusConfig.bar.widgets.powerProfile.showPercentage
+                visible: MatusConfig.bar.widgets.powerProfile.showPercentage && MatusBatteryService.isPresent
                 Layout.alignment: Qt.AlignVCenter
                 verticalAlignment: Text.AlignVCenter
 

@@ -189,7 +189,7 @@ Item {
     function isWidgetVisible(widgetId) {
         switch (widgetId) {
         case "powerProfileToggle":
-            return MatusBatteryService.isPresent || MatusPowerProfileService.available;
+            return true;
         case "themeToggle":
             return !MatusConfig.wallpaper.useCustomGenerator;
         case "audioVisualiser":

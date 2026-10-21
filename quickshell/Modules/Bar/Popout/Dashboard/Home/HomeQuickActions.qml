@@ -18,7 +18,18 @@ ColumnLayout {
     property bool isOpen: false
 
     // --- Local State ---
-    readonly property string batteryIcon: MatusBatteryService.isCharging ? "battery_charging_full" : (MatusBatteryService.percentage <= 20 ? "battery_alert" : "battery_android_full")
+    readonly property string batteryIcon: {
+        if (!MatusBatteryService.isPresent)
+            return "cable";
+
+        if (MatusBatteryService.isCharging)
+            return "bolt";
+
+        if (MatusBatteryService.isFull || MatusBatteryService.percentage >= 98)
+            return "battery_android_full";
+
+        return "battery_android_" + Math.max(0, Math.min(6, Math.floor(MatusBatteryService.percentage * 7 / 100)));
+    }
     readonly property string notifIcon: MatusNotificationService.dndEnabled ? "notifications_off" : (MatusNotificationService.unreadCount > 0 ? "notifications_active" : "notifications")
 
     // --- Signals ---
@@ -65,8 +76,8 @@ ColumnLayout {
 
         restShape: MaterialShape.Shape.Pill
         morphShape: MaterialShape.Shape.Cookie6Sided
-        shapeTint: isCharging ? Theming.tertiaryContainer : (isLow ? Theming.errorContainer : Theming.primaryContainer)
-        shapeOnTint: isCharging ? Theming.tertiaryContainerOn : (isLow ? Theming.errorContainerOn : Theming.primaryContainerOn)
+        shapeTint: !MatusBatteryService.isPresent ? Theming.primaryContainer : (isCharging ? Theming.tertiaryContainer : (isLow ? Theming.errorContainer : Theming.primaryContainer))
+        shapeOnTint: !MatusBatteryService.isPresent ? Theming.primaryContainerOn : (isCharging ? Theming.tertiaryContainerOn : (isLow ? Theming.errorContainerOn : Theming.primaryContainerOn))
 
         onCardClicked: root.batteryClicked()
 

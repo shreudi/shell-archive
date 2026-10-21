@@ -15,12 +15,11 @@ RowLayout {
     readonly property string groupStyle: MatusConfig.bar.island.groupStyle
 
     // --- Local State ---
-    // Layout filtered to known, currently-available glances (battery hides
-    // itself when no cell is present); falls back to the clock so the idle
+    // Layout filtered to known glances; falls back to the clock so the idle
     // row never empties.
     readonly property var glances: {
-        const known = ["clock", "weather", "network", "notifications", "dotSpacer"];
-        const list = (MatusConfig.bar.island.layout || []).filter(id => known.indexOf(id) >= 0 || (id === "battery" && MatusBatteryService.isPresent));
+        const known = ["clock", "weather", "network", "notifications", "battery", "dotSpacer"];
+        const list = (MatusConfig.bar.island.layout || []).filter(id => known.indexOf(id) >= 0);
         return list.length > 0 ? list : ["clock"];
     }
 

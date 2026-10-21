@@ -34,7 +34,7 @@ Item {
 
     readonly property color batteryIconColor: {
         if (!MatusBatteryService.isPresent)
-            return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint);
+            return Theming.primary;
 
         if (root.percentage < 20 && !root.isCharging)
             return Theming.error;
@@ -43,6 +43,9 @@ Item {
     }
 
     readonly property string simpleBatteryIcon: {
+        if (!MatusBatteryService.isPresent)
+            return "cable";
+
         if (root.isCharging)
             return "bolt";
 
@@ -85,7 +88,7 @@ Item {
         id: loader
 
         anchors.centerIn: parent
-        sourceComponent: root.isMaterial ? materialBattery : simpleBattery
+        sourceComponent: (root.isMaterial && MatusBatteryService.isPresent) ? materialBattery : simpleBattery
     }
 
     // Simple style: bare Android status glyph
@@ -109,7 +112,7 @@ Item {
             }
 
             MatusText {
-                visible: root.showPercentage
+                visible: root.showPercentage && MatusBatteryService.isPresent
                 Layout.alignment: Qt.AlignVCenter
                 verticalAlignment: Text.AlignVCenter
                 text: root.percentage + "%"
