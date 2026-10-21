@@ -30,11 +30,31 @@ Item {
 
     readonly property color networkColor: root.isConnected ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
 
+    // Grouping contract (MatusBarIconWidget style)
+    property string groupStyle: MatusConfig.bar.island.groupStyle
+    readonly property bool grouped: root.groupStyle === "segmented"
+    readonly property bool ungrouped: root.groupStyle === "none"
+    readonly property bool selfChrome: true
+
     // --- Layout & Geometry ---
-    implicitWidth: icon.implicitWidth
-    implicitHeight: icon.implicitHeight
+    readonly property int chipSize: Math.round(MatusConfig.bar.iconButtonSize * Theming.paddingMultiplier)
+    readonly property int padH: Math.round(8 * Theming.paddingMultiplier)
+    readonly property bool chipVisible: !root.grouped && !root.ungrouped
+
+    implicitWidth: root.ungrouped ? icon.implicitWidth : root.chipVisible ? Math.max(icon.implicitWidth, root.chipSize) : icon.implicitWidth + root.padH * 2
+    implicitHeight: root.grouped ? Theming.barPillHeight : root.chipVisible ? root.chipSize : icon.implicitHeight
     width: implicitWidth
     height: implicitHeight
+
+    // Tonal circle chip
+    Rectangle {
+        visible: root.chipVisible
+        anchors.centerIn: parent
+        width: root.chipSize
+        height: width
+        radius: width / 2
+        color: Theming.withAlpha(Theming.primary, 0.15)
+    }
 
     MatusIcon {
         id: icon

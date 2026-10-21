@@ -21,6 +21,12 @@ Item {
     property bool showPercentage: MatusConfig.bar.island.battery.showPercentage
     readonly property bool isMaterial: batteryStyle === "material"
 
+    // Grouping contract (MatusBarIconWidget style)
+    property string groupStyle: MatusConfig.bar.island.groupStyle
+    readonly property bool grouped: root.groupStyle === "segmented"
+    readonly property bool ungrouped: root.groupStyle === "none"
+    readonly property bool selfChrome: true
+
     // --- Local State ---
     readonly property int percentage: MatusBatteryService.percentage
     readonly property bool isCharging: MatusBatteryService.isCharging
@@ -51,11 +57,29 @@ Item {
     readonly property real batteryBodyWidth: Math.round(28 * Theming.paddingMultiplier)
     readonly property real batteryBodyHeight: Math.round(14 * Theming.paddingMultiplier)
     readonly property color boltColor: root.percentage > 90 ? Theming.inversePrimary : root.batteryIconColor
+    readonly property int chipSize: Math.round(MatusConfig.bar.iconButtonSize * Theming.paddingMultiplier)
+    // Seam clearance while riding the fused pill in segmented mode
+    readonly property int padH: Math.round(8 * Theming.paddingMultiplier)
+    readonly property bool chipVisible: !root.isMaterial && !root.grouped && !root.ungrouped
 
-    implicitWidth: loader.item ? loader.item.implicitWidth : Math.round(30 * Theming.paddingMultiplier)
-    implicitHeight: loader.item ? loader.item.implicitHeight : Math.round(14 * Theming.paddingMultiplier)
+    implicitWidth: {
+        const content = loader.item ? loader.item.implicitWidth : Math.round(30 * Theming.paddingMultiplier);
+        if (root.chipVisible)
+            return Math.max(content, root.chipSize);
+        return root.grouped ? content + root.padH * 2 : content;
+    }
+    implicitHeight: root.grouped ? Theming.barPillHeight : root.chipVisible ? root.chipSize : loader.item ? loader.item.implicitHeight : Theming.barPillHeight
     width: implicitWidth
     height: implicitHeight
+
+    Rectangle {
+        visible: root.chipVisible
+        anchors.centerIn: parent
+        width: root.chipSize
+        height: width
+        radius: width / 2
+        color: Theming.withAlpha(Theming.primary, 0.15)
+    }
 
     Loader {
         id: loader

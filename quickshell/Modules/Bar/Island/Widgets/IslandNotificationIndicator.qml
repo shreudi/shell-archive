@@ -17,11 +17,29 @@ Item {
     readonly property bool dnd: MatusNotificationService.dndEnabled
     readonly property string notifIcon: dnd ? "notifications_paused" : "notifications"
 
+    // Grouping contract (MatusBarIconWidget style)
+    property string groupStyle: MatusConfig.bar.island.groupStyle
+    readonly property bool grouped: root.groupStyle === "segmented"
+    readonly property bool ungrouped: root.groupStyle === "none"
+    readonly property bool selfChrome: true
+
     // --- Layout & Geometry ---
-    implicitWidth: contentRow.implicitWidth
-    implicitHeight: contentRow.implicitHeight
+    readonly property int chipHeight: Math.round(MatusConfig.bar.iconButtonSize * Theming.paddingMultiplier)
+    readonly property int padH: Math.round(8 * Theming.paddingMultiplier)
+    readonly property bool chipVisible: !root.grouped && !root.ungrouped
+
+    implicitWidth: root.ungrouped ? contentRow.implicitWidth : contentRow.implicitWidth + root.padH * 2
+    implicitHeight: root.grouped ? Theming.barPillHeight : root.chipVisible ? root.chipHeight : contentRow.implicitHeight
     width: implicitWidth
     height: implicitHeight
+
+    // Tonal capsule chip
+    Rectangle {
+        visible: root.chipVisible
+        anchors.fill: parent
+        radius: height / 2
+        color: Theming.withAlpha(Theming.primary, 0.15)
+    }
 
     MouseArea {
         anchors.fill: parent

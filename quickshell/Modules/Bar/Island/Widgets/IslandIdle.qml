@@ -84,6 +84,28 @@ RowLayout {
 
             Loader {
                 sourceComponent: root.glanceComponent(slot.modelData)
+                onLoaded: {
+                    // Duck-typed chrome contract, same as MatusBarSection.GroupSlot
+                    if (item && ("selfChrome" in item))
+                        slot.selfChrome = Qt.binding(() => item.selfChrome);
+                    else
+                        slot.selfChrome = false;
+                    if (item && ("noChrome" in item))
+                        slot.noChrome = Qt.binding(() => item.noChrome);
+                    else
+                        slot.noChrome = false;
+                    if (item && ("groupColor" in item))
+                        item.groupColor = Qt.binding(() => slot.groupColor);
+                    if (item && ("groupStyle" in item))
+                        item.groupStyle = Qt.binding(() => slot.groupStyle);
+                    if (item && ("slotStartRadius" in item)) {
+                        item.slotStartRadius = Qt.binding(() => slot.startRadius);
+                        item.slotEndRadius = Qt.binding(() => slot.endRadius);
+                    } else if (("slotStartRadius" in item) !== ("slotEndRadius" in item)) {
+                        // Half-declared seam contract would silently clip one side wrong
+                        MatusLogger.warn("Island", slot.modelData + " declares only one of slotStartRadius/slotEndRadius");
+                    }
+                }
             }
         }
     }
