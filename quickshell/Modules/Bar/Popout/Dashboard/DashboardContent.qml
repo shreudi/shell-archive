@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Animations
+import qs.Modules.Bar.Popout.Dashboard.Battery
 import qs.Modules.Bar.Popout.Dashboard.Clock
 import qs.Modules.Bar.Popout.Dashboard.Components
 import qs.Modules.Bar.Popout.Dashboard.Home
@@ -212,9 +213,9 @@ RowLayout {
             opacity: root.activeIndex === 6 ? 1 : 0
             visible: opacity > 0.01
 
-            sourceComponent: DashboardPlaceholder {
-                icon: "battery_charging_full"
-                title: "Battery"
+            sourceComponent: DashboardBattery {
+                isOpen: root.isOpen && root.activeIndex === 6
+                bar: root.bar
             }
 
             Behavior on opacity {

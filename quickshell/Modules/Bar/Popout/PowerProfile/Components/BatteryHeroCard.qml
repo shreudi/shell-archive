@@ -33,6 +33,8 @@ Rectangle {
     readonly property color containerOn: root.warning ? Theming.errorContainerOn : MatusBatteryService.isFull ? Theming.tertiaryContainerOn : Theming.primaryContainerOn
     readonly property bool showTime: MatusBatteryService.timeRemaining === "Charged" || (MatusBatteryService.timeRemaining !== "--" && MatusBatteryService.timeRemaining !== "")
     readonly property string caption: {
+        if (!MatusBatteryService.isPresent)
+            return "Running on AC Power";
         if (MatusBatteryService.isFull)
             return "Fully charged";
         if (!root.showTime)
@@ -52,6 +54,8 @@ Rectangle {
 
     // --- Functions ---
     function chargeGlyph(pct) {
+        if (!MatusBatteryService.isPresent)
+            return "cable";
         if (MatusBatteryService.isCharging)
             return "bolt";
         if (MatusBatteryService.isFull)
@@ -140,7 +144,7 @@ Rectangle {
         MatusText {
             id: percentText
 
-            text: MatusBatteryService.percentage + "%"
+            text: MatusBatteryService.isPresent ? (MatusBatteryService.percentage + "%") : "AC"
             color: root.containerOn
             size: Math.round(36 * Theming.fontMultiplier)
             axes: ({

@@ -17,6 +17,7 @@ Item {
     // --- Public API ---
 
     property string username: Quickshell.env("USER") || "user"
+    property string hostname: Quickshell.env("HOSTNAME") || Quickshell.env("HOST") || "Linux Device"
 
     // Bare formatted duration, no "up " prefix. Callers add their own prefix.
     property string uptimeString: "0 minutes"
@@ -104,6 +105,17 @@ Item {
         blockLoading: true
 
         onLoaded: root.parseOsRelease(text())
+    }
+
+    FileView {
+        path: "/etc/hostname"
+        blockLoading: true
+
+        onLoaded: {
+            const h = text().trim();
+            if (h !== "")
+                root.hostname = h;
+        }
     }
 
     // --- Per-minute uptime refresh ---
