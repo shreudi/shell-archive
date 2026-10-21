@@ -59,9 +59,8 @@ MatusConnectedRect {
         root.onUpdate(list);
     }
 
-    function removeWidget(id) {
-        const idx = root.layout.indexOf(id);
-        if (idx === -1)
+    function removeWidget(idx) {
+        if (idx < 0 || idx >= root.widgetCount)
             return;
         let list = root.layout.slice();
         list.splice(idx, 1);
@@ -166,16 +165,21 @@ MatusConnectedRect {
                 id: widgetRepeater
 
                 model: ScriptModel {
-                    values: root.layout
+                    objectProp: "key"
+                    values: root.layout ? root.layout.map((id, i) => ({
+                                id: id,
+                                key: i
+                            })) : []
                 }
 
                 delegate: MatusConnectedRect {
                     id: rowCard
 
-                    required property string modelData
+                    required property var modelData
                     required property int index
 
-                    readonly property var widgetInfo: root.registry.getWidget(rowCard.modelData)
+                    readonly property string glanceId: rowCard.modelData.id
+                    readonly property var widgetInfo: root.registry.getWidget(rowCard.glanceId)
                     readonly property string icon: rowCard.widgetInfo.icon
                     readonly property string name: rowCard.widgetInfo.name
                     readonly property bool hasStyleOptions: rowCard.widgetInfo.styleOptions && rowCard.widgetInfo.styleOptions.length > 0
@@ -273,12 +277,12 @@ MatusConnectedRect {
                             sourceComponent: MatusSplitButton {
                                 mode: MatusSplitButton.Mode.TextOnly
                                 type: MatusSplitButton.Type.Tonal
-                                model: root.registry.getStyleOptions(rowCard.modelData)
-                                currentIndex: root.registry.getStyleIndex(rowCard.modelData)
+                                model: root.registry.getStyleOptions(rowCard.glanceId)
+                                currentIndex: root.registry.getStyleIndex(rowCard.glanceId)
                                 buttonHeight: Math.round(28 * Theming.paddingMultiplier)
                                 fontSize: Theming.fontSizeSmall
                                 onSelected: function (idx) {
-                                    root.registry.setStyleByIndex(rowCard.modelData, idx);
+                                    root.registry.setStyleByIndex(rowCard.glanceId, idx);
                                 }
                             }
                         }
@@ -313,12 +317,12 @@ MatusConnectedRect {
                     ParallelAnimation {
                         id: exitAnim
 
-                        onStopped: root.removeWidget(rowCard.modelData)
+                        onStopped: root.removeWidget(rowCard.index)
 
                         NumberAnimation {
                             target: rowCard
                             property: "x"
-                            to: -rowCard.width * 0.5
+                            to: -(rowCard.width ?? 0) * 0.5
                             duration: MatusMotion.durationMedium1
                             easing.type: Easing.BezierSpline
                             easing.bezierCurve: MatusMotion.curveStandardAccel
