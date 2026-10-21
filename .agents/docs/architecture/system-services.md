@@ -96,7 +96,7 @@ Matushell separates system interactions across an explicit 5-tier integration la
 - **Palette Watcher:** `Theming.qml` passively watches `~/.cache/matushell/colors.json` via inotify `FileView`.
 
 ### 2.14 Synchronized Lyrics (`MatusLyricsService.qml`)
-- **Backend:** Go daemon (`internal/lyrics`) querying LRCLIB & NetEase; parses millisecond LRC timestamps with local disk caching.
+- **Backend:** Go daemon (`internal/lyrics`) racing six lyric providers via `dux-go/lyrics`; parses millisecond LRC timestamps with local disk caching.
 
 ### 2.15 Weather Forecasts (`MatusWeatherService.qml`)
 - **Backend:** Go daemon (`internal/weather`) querying Open-Meteo with IP-API geolocation and 30-minute disk cache.

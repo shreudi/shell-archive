@@ -1,6 +1,6 @@
 ---
 name: backend-dev
-description: Development guide for the Matushell Go backend daemon (matus). Covers Unix domain socket IPC, newline-delimited JSON framing, DankMaterialShell and dankgo Wayland proto patterns, skwd-walld wallpaper delegation (NDJSON client, supervision, reconciliation), subsystem modularity, POSIX shm screencopy, and process supervision.
+description: Development guide for the Matushell Go backend daemon (matus). Covers Unix domain socket IPC, newline-delimited JSON framing, dux-shell and dux-go Wayland proto patterns, skwd-walld wallpaper delegation (NDJSON client, supervision, reconciliation), subsystem modularity, POSIX shm screencopy, and process supervision.
 ---
 
 # Go Backend Development Skill (`matus`)
@@ -11,15 +11,15 @@ This skill governs development, subsystem additions, protocol updates, and CLI e
 
 ## 1. Reference Architecture & Ecosystem
 
-Matushell's Go backend daemon is modeled after **`AvengeMedia/DankMaterialShell`** and leverages the **`github.com/AvengeMedia/dankgo`** pure Go Wayland client library:
+Matushell's Go backend daemon is modeled after **`duxlabs-dev/dux-shell`** and leverages the **`github.com/duxlabs-dev/dux-go`** pure Go Wayland client library:
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │ Architecture References                                                     │
 │                                                                             │
-│ • DankMaterialShell (AvengeMedia/DankMaterialShell):                        │
+│ • dux-shell (duxlabs-dev/dux-shell):                                        │
 │   Daemon lifecycle, supervisor pattern, modular internal/ packages          │
-│ • dankgo (github.com/AvengeMedia/dankgo):                                   │
+│ • dux-go (github.com/duxlabs-dev/dux-go):                                   │
 │   Pure Go Wayland client, wl_shm buffer pools, go-wayland-scanner bindings  │
 │ • skwd-deck (github.com/liixini/skwd-deck):                                 │
 │   Wallpaper delegation runtime — `skwd-walld` daemon, `wall-proto` NDJSON   │
@@ -31,7 +31,7 @@ Matushell's Go backend daemon is modeled after **`AvengeMedia/DankMaterialShell`
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-When unsure about daemon IPC patterns, Wayland protocol wire bindings, or subsystem structuring, research `DankMaterialShell` and `dankgo`. When unsure about the wallpaper delegation contract — walld verbs, event names, pause semantics, or config keys — research `skwd-deck`/`skwd-paper` source, then verify against the shipped contract in `.agents/docs/backend/ipc-protocol.md` (skwd section) and the plan's Implementation Notes.
+When unsure about daemon IPC patterns, Wayland protocol wire bindings, or subsystem structuring, research `dux-shell` and `dux-go`. When unsure about the wallpaper delegation contract — walld verbs, event names, pause semantics, or config keys — research `skwd-deck`/`skwd-paper` source, then verify against the shipped contract in `.agents/docs/backend/ipc-protocol.md` (skwd section) and the plan's Implementation Notes.
 
 ---
 
@@ -111,7 +111,7 @@ func (s *Service) registerHandlers() {
 
 ---
 
-## 4. Native Wayland Protocol Integration (`dankgo` & `wlr-screencopy`)
+## 4. Native Wayland Protocol Integration (`dux-go` & `wlr-screencopy`)
 
 Matushell implements pure Go Wayland client bindings for fast screencopy, region cropping, and loupe color sampling:
 

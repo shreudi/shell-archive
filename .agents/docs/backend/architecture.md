@@ -4,7 +4,7 @@
 Agent Navigation Card:
 - Domain: Go Backend Daemon & Supervisor Architecture
 - Primary Code Locations: `backend/cmd/matus/`, `backend/internal/`, `quickshell/Services/MatusDaemonService.qml`
-- Reference Implementations: `AvengeMedia/DankMaterialShell`, `AvengeMedia/dankgo`, `liixini/skwd-deck`, `liixini/skwd-paper`
+- Reference Implementations: `duxlabs-dev/dux-shell`, `duxlabs-dev/dux-go`, `liixini/skwd-deck`, `liixini/skwd-paper`
 - Key Symbols: `matus`, `matus.sock`, `Server`, `Service`, `ZwlrScreencopyManagerV1`, `skwd-walld`, `wall.sock`
 - Related Docs: .agents/docs/backend/ipc-protocol.md, .agents/docs/backend/cli-reference.md, .agents/docs/architecture/system-services.md, .agents/docs/backend/skwd-integration.md
 - Relevant Skills: backend-dev, code-structure
@@ -33,7 +33,7 @@ Agent Navigation Card:
 │  │                 │  │ • clipboard (History / decode / notify hook)     │  │
 │  │                 │  │ • display (DDC/CI hardware brightness)           │  │
 │  │                 │  │ • keyboard (sysfs LEDs for Caps/Num lock)        │  │
-│  │                 │  │ • lyrics (LRCLIB & NetEase LRC parser)           │  │
+│  │                 │  │ • lyrics (6-provider raced LRC parser)           │  │
 │  │                 │  │ • nightlight (Hyprland / gammastep temp)         │  │
 │  │                 │  │ • power (D-Bus PowerProfiles & sysfs)            │  │
 │  │                 │  │ • recorder (gpu-screen-recorder wrapper)         │  │
@@ -64,7 +64,7 @@ Agent Navigation Card:
 ### Why a Go Backend?
 
 1. **Offloading the Single-Threaded QML Engine:** Heavy compute tasks (parsing huge JSON weather trees, decoding clipboard image thumbnails, querying sysfs or `ddcutil`, polling hardware sensors, and streaming 60FPS CAVA audio byte arrays) run in Go goroutines without blocking Qt Quick's 8ms frame budget.
-2. **Native Wayland Protocol Access:** Uses pure Go Wayland client bindings (`dankgo`) for sub-millisecond screencopy and loupe color picking, avoiding subprocess overhead (`grim`/`slurp`/`hyprpicker`).
+2. **Native Wayland Protocol Access:** Uses pure Go Wayland client bindings (`dux-go`) for sub-millisecond screencopy and loupe color picking, avoiding subprocess overhead (`grim`/`slurp`/`hyprpicker`).
 3. **Survives UI Restarts:** When reloading Quickshell during development or layout tweaks, background state (metrics history, clipboard history, weather caches, CAVA state) remains hot and immediate.
 
 ---
@@ -82,12 +82,12 @@ backend/
 │   ├── display/              # DDC/CI monitor brightness controller (ddcutil)
 │   ├── keyboard/             # Linux sysfs / evdev CapsLock & NumLock state monitor
 │   ├── logger/               # Thread-safe leveled logger (Debug, Info, Warn, Error)
-│   ├── lyrics/               # NetEase and LRCLIB lyrics client & LRC millisecond timestamp parser
+│   ├── lyrics/               # Six-provider raced lyrics client & LRC/TTML/KRC millisecond timestamp parser
 │   ├── matugen/              # Material You palette generator, thumbnail pools, scheme previews
 │   ├── metrics/              # Zero-overhead background system metric collector (CPU, RAM, Disk, GPU, Net)
 │   ├── nightlight/           # Hyprland / Gammastep / wlsunset color temperature coordinator
 │   ├── power/                # D-Bus net.hadess.PowerProfiles client & sysfs governor fallback
-│   ├── proto/                # Pure Go Wayland wire protocol bindings (go-wayland-scanner / dankgo)
+│   ├── proto/                # Pure Go Wayland wire protocol bindings (go-wayland-scanner / dux-go)
 │   │   ├── generate.go       # go:generate directives
 │   │   ├── xml/              # Protocol XML specs (wlr-screencopy-unstable-v1.xml)
 │   │   └── wlr_screencopy/   # Generated ZwlrScreencopyManagerV1 bindings
@@ -98,7 +98,7 @@ backend/
 │   ├── supervisor/           # Quickshell child process supervisor with mimalloc detection
 │   └── weather/              # Open-Meteo weather client with geolocation & disk caching
 ├── Makefile                  # Build targets (build, run, test, fmt, vet, lint, generate)
-└── go.mod / go.sum           # Dependencies (dankgo, etc.)
+└── go.mod / go.sum           # Dependencies (dux-go, etc.)
 ```
 
 ---
@@ -131,10 +131,10 @@ func New(srv *server.Server) *Service {
 | `skwd` | Delegates animated wallpapers to the external `skwd-walld` daemon: NDJSON client with auto-reconnect, spawn/supervision with respawn cooldown, boot reconciliation, and `skwd_apply`/`skwd_set_paused`/`skwd_stop`/`skwd_shutdown`/`skwd_resume`/`skwd_status` IPC actions | `skwd-walld` binary, `wall.sock` NDJSON, `os/exec` |
 | `cava` | Reference-counted CAVA lifecycle (`cava_retain` / `cava_release`), parses stdout byte streams into bar height slices | `cava` binary, stdout pipe |
 | `clipboard` | Intercepts `wl-paste --watch`, manages deduplicated history entries, decodes base64/image blobs to disk, manages wipe/delete | `wl-paste`, `cliphist` |
-| `screenshot` | Direct Wayland frame capturing (`zwlr_screencopy_manager_v1`), POSIX shm allocations (`memfd_create`), in-memory sub-rectangle crop, RGB loupe color picker | `github.com/AvengeMedia/dankgo`, `memfd` |
+| `screenshot` | Direct Wayland frame capturing (`zwlr_screencopy_manager_v1`), POSIX shm allocations (`memfd_create`), in-memory sub-rectangle crop, RGB loupe color picker | `github.com/duxlabs-dev/dux-go`, `memfd` |
 | `display` | Queries and adjusts external monitor brightness via DDC/CI buses | `ddcutil` |
 | `keyboard` | Monitors `/sys/class/leds/input*::capslock/brightness` and `numlock` for instant LED toggle broadcasts | Linux `sysfs` |
-| `lyrics` | Queries LRCLIB and NetEase API with cache fallback, parses `.lrc` files into millisecond timestamp structs | HTTP REST APIs, LRCLIB |
+| `lyrics` | Races six lyric providers with word-sync priority, sidecar lookup, and disk cache; parses `.lrc`/`.ttml`/`.krc` into millisecond timestamp structs | HTTP REST APIs, `dux-go/lyrics` |
 | `nightlight` | Queries/sets display color temperature in Kelvin via Hyprland/Gammastep | Hyprland / gammastep |
 | `power` | Connects to `net.hadess.PowerProfiles` over system D-Bus (`performance`, `balanced`, `power-saver`), fallback to sysfs CPU governor | D-Bus, `sysfs` |
 | `recorder` | Wraps `gpu-screen-recorder` for window/region/fullscreen capture, tracks recording duration and emits state changes; scans `/proc` (1Hz) to adopt externally started sessions so the shell indicator stays truthful | `gpu-screen-recorder` |
@@ -143,16 +143,16 @@ func New(srv *server.Server) *Service {
 
 ---
 
-## 4. Native Wayland Integration (`dankgo` & `wlr-screencopy`)
+## 4. Native Wayland Integration (`dux-go` & `wlr-screencopy`)
 
-Matushell's screenshot and color picker subsystems implement zero-copy Wayland protocol access derived from the `dankgo` ecosystem (`github.com/AvengeMedia/dankgo`).
+Matushell's screenshot and color picker subsystems implement zero-copy Wayland protocol access derived from the `dux-go` ecosystem (`github.com/duxlabs-dev/dux-go`).
 
 ### Protocol Pipeline
 
 1. **Protocol Generation:**
    `backend/internal/proto/` uses `go-wayland-scanner` driven by `make generate` to parse `wlr-screencopy-unstable-v1.xml` and generate Go proxy structs.
 2. **Wayland Display Registry:**
-   Connects to `$WAYLAND_DISPLAY` via `dankgo/wayland/client.Connect("")`.
+   Connects to `$WAYLAND_DISPLAY` via `dux-go/wayland/client.Connect("")`.
    Binds `wl_shm`, `wl_output`, and `zwlr_screencopy_manager_v1`.
 3. **Anonymous POSIX Shared Memory (`shm.go`):**
    Allocates shared memory using `memfd_create` (or `shm_open` fallback) with `MFD_CLOEXEC`.

@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/AvengeMedia/dankgo/wayland/client"
+	"github.com/duxlabs-dev/dux-go/wayland/client"
 
 	"matus/internal/logger"
 	"matus/internal/proto/wlr_screencopy"

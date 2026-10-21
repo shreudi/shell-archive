@@ -35,7 +35,7 @@ func (s *StringOrSlice) UnmarshalJSON(data []byte) error {
 
 // FetchRequest describes an incoming lyrics fetch request from Quickshell.
 // All fetching, parsing (LRC/TTML/KRC/word-sync), provider racing, and disk
-// caching are owned by github.com/AvengeMedia/dankgo/lyrics.
+// caching are owned by github.com/duxlabs-dev/dux-go/lyrics.
 type FetchRequest struct {
 	Artist   StringOrSlice `json:"artist"`
 	Title    StringOrSlice `json:"title"`
@@ -45,7 +45,7 @@ type FetchRequest struct {
 	// next to it beats every online provider.
 	FileURL string `json:"fileUrl"`
 	// Serial is the caller's correlation id, echoed verbatim in the reply so
-	// QML can discard replies from superseded requests (dankgo's Result carries
+	// QML can discard replies from superseded requests (dux-go's Result carries
 	// no track identity).
 	Serial uint64 `json:"serial"`
 }

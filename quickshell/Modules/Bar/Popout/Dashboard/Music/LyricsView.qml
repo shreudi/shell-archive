@@ -8,7 +8,7 @@ import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Lyrics transcript, ported from DMS's LyricsOverlay: header/footer third-height
+// Lyrics transcript, ported from Dux Shell's LyricsOverlay: header/footer third-height
 // spacers so any group can center, distance-based emphasis falloff, per-word
 // karaoke via LyricsVocal, follow-pause on user scroll, and provider attribution.
 ListView {

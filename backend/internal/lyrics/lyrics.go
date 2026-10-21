@@ -1,9 +1,9 @@
 // Package lyrics exposes synchronized lyrics over the daemon socket.
 // The heavy lifting (6 providers raced with word-sync priority, sidecar
 // files, LRC/TTML/KRC parsing, SHA-256-keyed disk cache with negative TTL
-// and word-sync upgrade retry) lives in github.com/AvengeMedia/dankgo/lyrics.
+// and word-sync upgrade retry) lives in github.com/duxlabs-dev/dux-go/lyrics.
 // This package is a thin matushell IPC adapter around it, mirroring the
-// DankMaterialShell core/internal/server/lyrics handler.
+// Dux Shell core/internal/server/lyrics handler.
 package lyrics
 
 import (
@@ -14,18 +14,18 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/AvengeMedia/dankgo/lyrics"
+	"github.com/duxlabs-dev/dux-go/lyrics"
 	"matus/internal/logger"
 	"matus/internal/server"
 )
 
-// Service wraps a dankgo lyrics client and registers the socket handlers.
+// Service wraps a dux-go lyrics client and registers the socket handlers.
 type Service struct {
 	srv    *server.Server
 	client *lyrics.Client
 }
 
-// lyricsReply wraps a dankgo Result with the caller's correlation serial so
+// lyricsReply wraps a dux-go Result with the caller's correlation serial so
 // stale in-flight replies can be discarded QML-side.
 type lyricsReply struct {
 	*lyrics.Result
@@ -66,7 +66,7 @@ func (s *Service) registerHandlers() {
 			return err
 		}
 		s.srv.Go(func() {
-			// No caller deadline needed: dankgo bounds every provider fetch
+			// No caller deadline needed: dux-go bounds every provider fetch
 			// internally (12s lookup, 3s dial), so this goroutine always ends.
 			result, err := s.client.Lookup(context.Background(), lyrics.Request{
 				Title:    string(req.Title),
@@ -82,7 +82,7 @@ func (s *Service) registerHandlers() {
 				return
 			}
 			_ = s.srv.Reply(client, "lyrics", &lyricsReply{Result: result, Serial: req.Serial})
-			// Prune stale cache entries in the background, like DMS does
+			// Prune stale cache entries in the background, like Dux Shell does
 			s.srv.Go(s.client.Prune)
 		})
 		return nil

@@ -264,7 +264,7 @@ Item {
         connectionStatus = "connecting";
         operationTimeout.restart();
         MatusLogger.log("BT", "Connecting to " + connectingDevice);
-        // Native pre-trust (DMS pattern): trusted bonds auto-reconnect and skip service authorization prompts
+        // Native pre-trust (Dux Shell pattern): trusted bonds auto-reconnect and skip service authorization prompts
         device.trusted = true;
         device.connect();
     }

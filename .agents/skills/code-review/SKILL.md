@@ -20,7 +20,7 @@ This skill guides reviewing code changes, pull requests, or newly written module
 │ 3. Component Catalog Reuse    → quickshell/Components/ primitives, no reinvention      │
 │ 4. Performance Constraints    → 8ms budget, layer.enabled gating, FBO bounds│
 │ 5. Wayland & Quickshell Rules → Gotchas check, seat grabs, input masks      │
-│ 6. Go Backend & IPC Standards → Mutex write locks, error framing, dankgo    │
+│ 6. Go Backend & IPC Standards → Mutex write locks, error framing, dux-go    │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -72,6 +72,6 @@ This skill guides reviewing code changes, pull requests, or newly written module
 
 - [ ] **Per-Connection Write Locks:** Ensure all socket responses and broadcasts in Go acquire `client.mu.Lock()` with write deadlines to prevent interleaved JSON lines.
 - [ ] **Subsystem Isolation:** Verify subsystems in `backend/internal/` do not import sibling subsystems directly.
-- [ ] **Native Wayland Client (`dankgo`):** Verify screencopy and color picking use in-memory POSIX shm buffers (`memfd_create`) rather than spawning CLI tools (`grim`/`slurp`/`hyprpicker`).
+- [ ] **Native Wayland Client (`dux-go`):** Verify screencopy and color picking use in-memory POSIX shm buffers (`memfd_create`) rather than spawning CLI tools (`grim`/`slurp`/`hyprpicker`).
 - [ ] **Leveled Logging:** Ensure Go code uses `matus/internal/logger` (`logger.Debugf`, `logger.Infof`, `logger.Errorf`), never raw `fmt.Println`.
 - [ ] **Testing:** Verify table-driven tests exist for new Go packages (`make test`).

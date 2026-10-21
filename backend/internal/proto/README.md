@@ -32,7 +32,7 @@ make generate
 go generate ./...
 ```
 
-The generation pipeline uses `go-wayland-scanner` from `github.com/AvengeMedia/dankgo` to parse the XML files and produce typed Go proxy structs (`client.BaseProxy`) compatible with `dankgo/wayland/client`.
+The generation pipeline uses `go-wayland-scanner` from `github.com/duxlabs-dev/dux-go` to parse the XML files and produce typed Go proxy structs (`client.BaseProxy`) compatible with `dux-go/wayland/client`.
 
 ---
 
@@ -42,7 +42,7 @@ The generation pipeline uses `go-wayland-scanner` from `github.com/AvengeMedia/d
 2. Create the target package directory, e.g. `backend/internal/proto/<package_name>/`.
 3. Add a `//go:generate` directive in `backend/internal/proto/generate.go`:
    ```go
-   //go:generate go run github.com/AvengeMedia/dankgo/cmd/go-wayland-scanner -i xml/<protocol-name>.xml -o <package_name>/<filename>.go -pkg <package_name>
+   //go:generate go run github.com/duxlabs-dev/dux-go/cmd/go-wayland-scanner -i xml/<protocol-name>.xml -o <package_name>/<filename>.go -pkg <package_name>
    ```
 4. Run `make generate` to produce the Go source file.
 5. Commit the XML and generated `.go` files to git.
