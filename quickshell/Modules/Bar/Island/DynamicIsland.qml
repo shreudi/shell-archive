@@ -86,6 +86,7 @@ Item {
         registerPopup();
         openTimer.stop();
         closeTimer.stop();
+        expandedState.warmDashboard();
         expanded = true;
     }
 

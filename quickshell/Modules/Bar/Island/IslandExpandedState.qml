@@ -62,17 +62,20 @@ Item {
             dashboardLoader.item.forceActiveFocus();
     }
 
+    // Sync-loads the dashboard before the island morph measures implicit sizes
+    function warmDashboard() {
+        MatusOverlays.touchOverlay("islandDashboard");
+        if (!dashboardLoader.active)
+            dashboardLoader.active = true;
+    }
+
     // Warm registration
     Component.onCompleted: MatusOverlays.registerOverlay("islandDashboard", dashboardLoader, true)
     Component.onDestruction: MatusOverlays.unregisterOverlay("islandDashboard")
 
     onModeChanged: {
-        if (mode !== IslandExpandedState.Mode.Dashboard)
-            return;
-        // Sync load before the island morph measures implicit sizes
-        MatusOverlays.touchOverlay("islandDashboard");
-        if (!dashboardLoader.active)
-            dashboardLoader.active = true;
+        if (mode === IslandExpandedState.Mode.Dashboard)
+            warmDashboard();
     }
 
     // --- Layout & Geometry ---
