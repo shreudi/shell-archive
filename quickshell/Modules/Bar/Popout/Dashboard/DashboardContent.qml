@@ -26,6 +26,7 @@ RowLayout {
     property bool isOpen: false
     property var bar: null
     property bool showNav: true
+    property bool island: false
 
     // --- Local State ---
     property int activeIndex: 0
@@ -90,6 +91,7 @@ RowLayout {
             id: homeView
 
             isOpen: root.isOpen && root.activeIndex === 0
+            island: root.island
             width: implicitWidth
             height: implicitHeight
             opacity: root.activeIndex === 0 ? 1 : 0

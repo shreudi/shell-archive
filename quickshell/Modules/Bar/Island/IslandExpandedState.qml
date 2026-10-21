@@ -119,6 +119,7 @@ Item {
             anchors.fill: parent
             anchors.margins: Theming.panelPadding
             isOpen: root.mode === IslandExpandedState.Mode.Dashboard
+            island: true
             bar: root.bar
             showNav: false
 
