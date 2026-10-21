@@ -21,7 +21,7 @@ Rectangle {
     readonly property string capacityText: MatusBatteryService.isPresent ? MatusBatteryService.capacity : "--"
     readonly property string voltageText: MatusBatteryService.isPresent ? MatusBatteryService.voltage : "--"
     readonly property string healthText: MatusBatteryService.isPresent ? MatusBatteryService.healthCondition : "--"
-    readonly property color healthColor: root.healthText === "Good" ? Theming.primary : root.healthText === "Fair" ? Theming.warning : root.healthText === "Poor" ? Theming.error : Theming.surfaceOn
+    readonly property color healthColor: root.healthText === "Good" ? Theming.primary : root.healthText === "Fair" ? Theming.tertiary : root.healthText === "Poor" ? Theming.error : Theming.surfaceOn
     readonly property string deviceName: (MatusSystemService.hostname !== "" && MatusSystemService.hostname !== "Linux Device") ? MatusSystemService.hostname : MatusBatteryService.modelName
 
     radius: Theming.radiusLg

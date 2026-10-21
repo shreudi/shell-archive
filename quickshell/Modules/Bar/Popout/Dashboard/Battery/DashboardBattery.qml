@@ -4,8 +4,8 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
-import qs.Modules.Bar.Popout.PowerProfile.Components as PPC
 import qs.Modules.Bar.Popout.Dashboard.Battery
+import qs.Modules.Bar.Popout.PowerProfile.Components as PPC
 
 // Full Battery & Power dashboard view:
 // Top row: dynamic liquid cell hero card on the left paired with the detailed

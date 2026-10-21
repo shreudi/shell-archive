@@ -220,11 +220,19 @@ Item {
             }
             if (powerActive)
                 powerActive = false;
+            // The notification face is display-only, it must not hold the
+            // fullscreen popup mask (click-through)
+            if (MatusOverlays.activeOverlay === root)
+                MatusOverlays.activeOverlay = null;
+            unregisterPopup();
             openTimer.stop();
             closeTimer.stop();
             root.morphDuration = MatusMotion.durationFastSpatial;
             root.morphCurve = MatusMotion.curveStandard;
         } else if (!authActive && !powerActive && !expanded) {
+            if (MatusOverlays.activeOverlay === root)
+                MatusOverlays.activeOverlay = null;
+            unregisterPopup();
             root.morphDuration = MatusMotion.durationDefaultSpatial;
             root.morphCurve = MatusMotion.curveDefaultSpatial;
         }

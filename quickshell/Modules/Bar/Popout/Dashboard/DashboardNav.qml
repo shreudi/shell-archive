@@ -52,7 +52,7 @@ Rectangle {
         {
             icon: "edit_note",
             shape: MaterialShape.Shape.Gem
-        },
+        }
     ]
 
     // --- Signals ---

@@ -144,7 +144,10 @@ Item {
                     root.dismiss();
                 } else if (mouse.button === Qt.LeftButton) {
                     if (root.notifData) {
-                        root.notifData.invokeAction("default");
+                        const actions = root.notifData.actions ?? [];
+                        const def = actions.find(a => a.identifier === "default");
+                        if (def)
+                            def.invoke();
                         root.dismiss();
                     }
                 }
