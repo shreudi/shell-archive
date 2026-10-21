@@ -8,8 +8,8 @@ import qs.Modules.Bar.Components
 import qs.Modules.Bar.Widgets as BarWidgets
 
 // Dynamic Island Idle glances:
-// Reuses Bar Widgets (Clock, Weather) and Island status glances (Network, Battery).
-// Network and Battery can be positioned on the left or right of Clock + Weather.
+// Reuses Bar Widgets (Clock, Weather) and Island status glances (Network, Battery, Notification).
+// Network, Battery, and Notification can be positioned on the left or right of Clock + Weather.
 RowLayout {
     id: root
 
@@ -23,21 +23,28 @@ RowLayout {
     // --- Local State ---
     readonly property string networkSide: MatusConfig.bar.island.network.side ?? "right"
     readonly property string batterySide: MatusConfig.bar.island.battery.side ?? "right"
+    readonly property string notifSide: MatusConfig.bar.island.notifications.side ?? "right"
     readonly property bool isNetworkLeft: networkSide === "left"
     readonly property bool isBatteryLeft: batterySide === "left"
+    readonly property bool isNotifLeft: notifSide === "left"
     readonly property bool isNetworkRight: !isNetworkLeft
     readonly property bool isBatteryRight: !isBatteryLeft
+    readonly property bool isNotifRight: !isNotifLeft
 
     readonly property bool showWeather: !isPixel && MatusConfig.bar.island.showWeather
     readonly property bool showNetwork: MatusConfig.bar.island.showNetwork
     readonly property bool showBattery: MatusConfig.bar.island.showBattery && MatusBatteryService.isPresent
+    readonly property bool showNotifications: MatusConfig.bar.island.showNotifications
+
     // Idle never renders empty — the clock is the forced fallback glance
-    readonly property bool showClock: MatusConfig.bar.island.showClock || (!showWeather && !showNetwork && !showBattery)
+    readonly property bool showClock: MatusConfig.bar.island.showClock || (!showWeather && !showNetwork && !showBattery && !showNotifications)
     readonly property bool showDotSpacer: isSimple && MatusConfig.bar.island.dotSpacer && showClock && showWeather
 
     // Visible items tracking for position index and count in segmented mode
     readonly property var visibleWidgets: {
         const list = [];
+        if (showNotifications && isNotifLeft)
+            list.push("notif_left");
         if (showBattery && isBatteryLeft)
             list.push("battery_left");
         if (showNetwork && isNetworkLeft)
@@ -50,6 +57,8 @@ RowLayout {
             list.push("network_right");
         if (showBattery && isBatteryRight)
             list.push("battery_right");
+        if (showNotifications && isNotifRight)
+            list.push("notif_right");
         return list;
     }
     readonly property int totalVisible: visibleWidgets.length
@@ -60,6 +69,21 @@ RowLayout {
         if (groupStyle === "pills")
             return Math.round(MatusConfig.bar.groupPillSpacing * Theming.spacingMultiplier);
         return Theming.spacing;
+    }
+
+    // Notification Slot (left)
+    MatusBarGroup {
+        id: notifLeftSlot
+
+        visible: root.showNotifications && root.isNotifLeft
+        groupStyle: root.groupStyle
+        positionIndex: root.visibleWidgets.indexOf("notif_left")
+        positionCount: root.totalVisible
+        Layout.alignment: Qt.AlignVCenter
+
+        IslandNotificationIndicator {
+            id: notifLeftWidget
+        }
     }
 
     // Battery Slot (left)
@@ -172,6 +196,21 @@ RowLayout {
 
             batteryStyle: MatusConfig.bar.island.battery.style
             showPercentage: MatusConfig.bar.island.battery.showPercentage
+        }
+    }
+
+    // Notification Slot (right)
+    MatusBarGroup {
+        id: notifRightSlot
+
+        visible: root.showNotifications && root.isNotifRight
+        groupStyle: root.groupStyle
+        positionIndex: root.visibleWidgets.indexOf("notif_right")
+        positionCount: root.totalVisible
+        Layout.alignment: Qt.AlignVCenter
+
+        IslandNotificationIndicator {
+            id: notifRightWidget
         }
     }
 }

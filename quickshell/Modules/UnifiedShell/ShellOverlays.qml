@@ -23,6 +23,9 @@ Item {
 
     required property var bar
 
+    // --- Local State ---
+    readonly property bool isIslandNotifs: root.bar && root.bar.isIsland && MatusConfig.bar.island.notificationsPopup
+
     // Lifecycle registry
     Component.onCompleted: {
         MatusOverlays.registerOverlay("controlCenter", controlCenterLoader, true);
@@ -54,8 +57,10 @@ Item {
     }
 
     // Persistent notification toast surface; visibility and input masking are managed reactively (gotchas.md §4)
+    // Suppressed in island mode when the island renders its own notification popups
     Notifications {
         bar: root.bar
+        suppressed: root.isIslandNotifs
     }
 
     Loader {

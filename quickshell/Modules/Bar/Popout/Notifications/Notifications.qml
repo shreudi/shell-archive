@@ -14,6 +14,8 @@ PanelWindow {
 
     // --- Public API ---
     required property var bar
+    // When true the toast deck never shows (e.g. island mode renders its own popups); window stays mapped, just hidden
+    property bool suppressed: false
     readonly property int popupWidth: 380
     readonly property int maxVisible: MatusNotificationService.maxPopupCount
     readonly property int peek: Math.round(6 * Theming.paddingMultiplier)
@@ -120,7 +122,7 @@ PanelWindow {
     WlrLayershell.exclusiveZone: -1
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     color: "transparent"
-    visible: root.hasPopups
+    visible: root.hasPopups && !root.suppressed
     screen: bar ? bar.screen : null
     implicitWidth: popupWidth + leftSwipeBuffer + rightSwipeBuffer
     implicitHeight: screen ? Math.round(screen.height - root.baseVerticalMargin) : 800

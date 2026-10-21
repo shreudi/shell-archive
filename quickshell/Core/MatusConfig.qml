@@ -279,10 +279,12 @@ Item {
                     property bool showWeather: true
                     property bool showNetwork: true
                     property bool showBattery: true
+                    property bool showNotifications: true
                     property bool media: true
                     property bool osd: true
                     property bool power: true
                     property bool polkit: true
+                    property bool notificationsPopup: true
                     property bool workspaces: true
                     property int roundCornerRadius: 22
 
@@ -304,6 +306,10 @@ Item {
                     property JsonObject battery: JsonObject {
                         property string style: "material"
                         property bool showPercentage: false
+                        property string side: "right"
+                    }
+
+                    property JsonObject notifications: JsonObject {
                         property string side: "right"
                     }
 

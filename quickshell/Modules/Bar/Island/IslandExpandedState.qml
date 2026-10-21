@@ -21,14 +21,15 @@ Item {
         None,
         Dashboard,
         PowerMenu,
-        Polkit
+        Polkit,
+        NotificationPopup
     }
 
     // --- Public API ---
     property var bar: null
     property int mode: IslandExpandedState.Mode.None
     readonly property bool isHomeView: dashboardContent ? dashboardContent.activeIndex === 0 : true
-    readonly property real activeViewProgress: Math.max(dashboardContent.opacity, powerContent.opacity, authContent.opacity)
+    readonly property real activeViewProgress: Math.max(dashboardContent.opacity, powerContent.opacity, authContent.opacity, notifPopupContent.opacity)
 
     signal focusRequested
     signal closeRequested
@@ -65,6 +66,8 @@ Item {
             return authContent.implicitWidth;
         if (mode === IslandExpandedState.Mode.PowerMenu)
             return powerContent.implicitWidth;
+        if (mode === IslandExpandedState.Mode.NotificationPopup)
+            return notifPopupContent.implicitWidth;
         return dashboardContent.implicitWidth;
     }
     implicitHeight: {
@@ -72,6 +75,8 @@ Item {
             return authContent.implicitHeight;
         if (mode === IslandExpandedState.Mode.PowerMenu)
             return powerContent.implicitHeight;
+        if (mode === IslandExpandedState.Mode.NotificationPopup)
+            return notifPopupContent.implicitHeight;
         return dashboardContent.implicitHeight;
     }
 
@@ -131,6 +136,23 @@ Item {
         anchors.margins: Theming.panelPadding
         isOpen: root.mode === IslandExpandedState.Mode.Polkit
         opacity: isOpen ? 1 : 0
+        visible: opacity > 0.01
+
+        Behavior on opacity {
+            MatusAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
+    }
+
+    // Notification popup expanded state: inline toast card
+    IslandNotificationPopup {
+        id: notifPopupContent
+
+        anchors.fill: parent
+        anchors.margins: Theming.panelPadding
+        active: root.mode === IslandExpandedState.Mode.NotificationPopup
+        opacity: active ? 1 : 0
         visible: opacity > 0.01
 
         Behavior on opacity {

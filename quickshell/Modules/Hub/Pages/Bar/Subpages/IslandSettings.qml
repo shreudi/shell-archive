@@ -24,7 +24,8 @@ HubPageBase {
     readonly property bool dotSpacerVisible: isSimple && MatusConfig.bar.island.showClock && MatusConfig.bar.island.showWeather
     readonly property bool networkOptionsVisible: MatusConfig.bar.island.showNetwork
     readonly property bool batteryOptionsVisible: MatusConfig.bar.island.showBattery
-    readonly property bool hasOtherGlance: root.weatherDisplayed || MatusConfig.bar.island.showNetwork || (MatusConfig.bar.island.showBattery && MatusBatteryService.isPresent)
+    readonly property bool notifOptionsVisible: MatusConfig.bar.island.showNotifications
+    readonly property bool hasOtherGlance: root.weatherDisplayed || MatusConfig.bar.island.showNetwork || (MatusConfig.bar.island.showBattery && MatusBatteryService.isPresent) || MatusConfig.bar.island.showNotifications
 
     title: "Dynamic Island"
     isSubPage: true
@@ -447,6 +448,50 @@ HubPageBase {
         }
     }
 
+    // Notifications
+    HubSectionHeader {
+        first: false
+        text: "Idle Notifications"
+    }
+
+    MatusToggleRow {
+        first: true
+        last: !root.notifOptionsVisible
+        iconName: "notifications"
+        title: "Show notifications"
+        active: MatusConfig.bar.island.showNotifications
+        subtitle: MatusConfig.bar.island.showNotifications ? "Display notification icon in idle state (with count when unread)" : "Hide notification glance"
+        checked: MatusConfig.bar.island.showNotifications
+        onToggled: {
+            MatusConfig.bar.island.showNotifications = !MatusConfig.bar.island.showNotifications;
+            MatusLogger.log("Set", "Island show notifications: " + MatusConfig.bar.island.showNotifications);
+        }
+    }
+
+    MatusConnectedRow {
+        visible: root.notifOptionsVisible
+        first: false
+        last: true
+        interactive: false
+        iconName: "swap_horiz"
+        title: "Notification side"
+        active: true
+        subtitle: MatusConfig.bar.island.notifications.side === "left" ? "Placed on the left of clock & weather" : "Placed on the right of clock & weather"
+
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["Left", "Right"]
+                currentIndex: MatusConfig.bar.island.notifications.side === "left" ? 0 : 1
+                onSelected: function (index) {
+                    const side = index === 0 ? "left" : "right";
+                    MatusConfig.bar.island.notifications.side = side;
+                    MatusLogger.log("Set", "Island notification side: " + side);
+                }
+            }
+        ]
+    }
+
     // Glances & activities
     HubSectionHeader {
         text: "Rest Activities"
@@ -515,7 +560,7 @@ HubPageBase {
 
     MatusToggleRow {
         first: false
-        last: true
+        last: false
         iconName: "lock"
         title: "Polkit auth face"
         active: MatusConfig.bar.island.polkit
@@ -524,6 +569,20 @@ HubPageBase {
         onToggled: {
             MatusConfig.bar.island.polkit = !MatusConfig.bar.island.polkit;
             MatusLogger.log("Set", "Island polkit face: " + MatusConfig.bar.island.polkit);
+        }
+    }
+
+    MatusToggleRow {
+        first: false
+        last: true
+        iconName: "chat_bubble"
+        title: "Notification popups face"
+        active: MatusConfig.bar.island.notificationsPopup
+        subtitle: MatusConfig.bar.island.notificationsPopup ? "Notification toasts expand inside the island" : "Floating notification toasts window"
+        checked: MatusConfig.bar.island.notificationsPopup
+        onToggled: {
+            MatusConfig.bar.island.notificationsPopup = !MatusConfig.bar.island.notificationsPopup;
+            MatusLogger.log("Set", "Island notification popups face: " + MatusConfig.bar.island.notificationsPopup);
         }
     }
 }
