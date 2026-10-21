@@ -10,6 +10,7 @@ import qs.Components.Overlays
 import qs.Components.Rows
 import qs.Components.Visual
 import qs.Modules.Hub
+import qs.Modules.Hub.Pages.Bar.Components
 
 MatusConnectedRect {
     id: root
@@ -19,6 +20,7 @@ MatusConnectedRect {
     property string sectionIcon: "view_stream"
     property var layout: []
     property var availableWidgets: []
+    property var registry: BarWidgetRegistry
     property var onUpdate: function (list) {}
     property string expandedSection: ""
     property HubState hubState: null
@@ -173,7 +175,7 @@ MatusConnectedRect {
                     required property string modelData
                     required property int index
 
-                    readonly property var widgetInfo: BarWidgetRegistry.getWidget(rowCard.modelData)
+                    readonly property var widgetInfo: root.registry.getWidget(rowCard.modelData)
                     readonly property string icon: rowCard.widgetInfo.icon
                     readonly property string name: rowCard.widgetInfo.name
                     readonly property bool hasStyleOptions: rowCard.widgetInfo.styleOptions && rowCard.widgetInfo.styleOptions.length > 0
@@ -271,12 +273,12 @@ MatusConnectedRect {
                             sourceComponent: MatusSplitButton {
                                 mode: MatusSplitButton.Mode.TextOnly
                                 type: MatusSplitButton.Type.Tonal
-                                model: BarWidgetRegistry.getStyleOptions(rowCard.modelData)
-                                currentIndex: BarWidgetRegistry.getStyleIndex(rowCard.modelData)
+                                model: root.registry.getStyleOptions(rowCard.modelData)
+                                currentIndex: root.registry.getStyleIndex(rowCard.modelData)
                                 buttonHeight: Math.round(28 * Theming.paddingMultiplier)
                                 fontSize: Theming.fontSizeSmall
                                 onSelected: function (idx) {
-                                    BarWidgetRegistry.setStyleByIndex(rowCard.modelData, idx);
+                                    root.registry.setStyleByIndex(rowCard.modelData, idx);
                                 }
                             }
                         }

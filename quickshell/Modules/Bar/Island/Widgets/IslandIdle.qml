@@ -7,165 +7,93 @@ import qs.Services
 import qs.Modules.Bar.Components
 import qs.Modules.Bar.Widgets as BarWidgets
 
-// Dynamic Island Idle glances:
-// Reuses Bar Widgets (Clock, Weather) and Island status glances (Network, Battery, Notification).
-// Network, Battery, and Notification can be positioned on the left or right of Clock + Weather.
+// Dynamic Island idle glances
 RowLayout {
     id: root
 
     // --- Public API ---
-    readonly property string islandStyle: MatusConfig.bar.island.style
-    readonly property bool isSimple: islandStyle === "simple"
-    readonly property bool isPixel: islandStyle === "pixel"
-    readonly property bool isMaterial: islandStyle === "material"
-    readonly property string groupStyle: isMaterial ? MatusConfig.bar.island.groupStyle : "none"
+    readonly property string groupStyle: MatusConfig.bar.island.groupStyle
 
     // --- Local State ---
-    readonly property string networkSide: MatusConfig.bar.island.network.side ?? "right"
-    readonly property string batterySide: MatusConfig.bar.island.battery.side ?? "right"
-    readonly property string notifSide: MatusConfig.bar.island.notifications.side ?? "right"
-    readonly property bool isNetworkLeft: networkSide === "left"
-    readonly property bool isBatteryLeft: batterySide === "left"
-    readonly property bool isNotifLeft: notifSide === "left"
-    readonly property bool isNetworkRight: !isNetworkLeft
-    readonly property bool isBatteryRight: !isBatteryLeft
-    readonly property bool isNotifRight: !isNotifLeft
-
-    readonly property bool showWeather: !isPixel && MatusConfig.bar.island.showWeather
-    readonly property bool showNetwork: MatusConfig.bar.island.showNetwork
-    readonly property bool showBattery: MatusConfig.bar.island.showBattery && MatusBatteryService.isPresent
-    readonly property bool showNotifications: MatusConfig.bar.island.showNotifications
-
-    // Idle never renders empty — the clock is the forced fallback glance
-    readonly property bool showClock: MatusConfig.bar.island.showClock || (!showWeather && !showNetwork && !showBattery && !showNotifications)
-    readonly property bool showDotSpacer: isSimple && MatusConfig.bar.island.dotSpacer && showClock && showWeather
-
-    // Text-form Weather/Clock carry 8px side padding apiece so remove it
-    readonly property int padCompensation: isSimple ? -Math.round(8 * Theming.paddingMultiplier) : 0
-
-    // Visible items tracking for position index and count in segmented mode
-    readonly property var visibleWidgets: {
-        const list = [];
-        if (showNotifications && isNotifLeft)
-            list.push("notif_left");
-        if (showBattery && isBatteryLeft)
-            list.push("battery_left");
-        if (showNetwork && isNetworkLeft)
-            list.push("network_left");
-        if (showWeather)
-            list.push("weather");
-        if (showClock)
-            list.push("clock");
-        if (showNetwork && isNetworkRight)
-            list.push("network_right");
-        if (showBattery && isBatteryRight)
-            list.push("battery_right");
-        if (showNotifications && isNotifRight)
-            list.push("notif_right");
-        return list;
+    // Layout filtered to known, currently-available glances (battery hides
+    // itself when no cell is present); falls back to the clock so the idle
+    // row never empties.
+    readonly property var glances: {
+        const known = ["clock", "weather", "network", "notifications", "dotSpacer"];
+        const list = (MatusConfig.bar.island.layout || []).filter(id => known.indexOf(id) >= 0 || (id === "battery" && MatusBatteryService.isPresent));
+        return list.length > 0 ? list : ["clock"];
     }
-    readonly property int totalVisible: visibleWidgets.length
+
+    // Text-form clock/weather carry 8px side padding apiece (breathing room
+    // for the grouped top bar). With no island chrome that padding stacks
+    // onto the row gaps — clock→weather reads ~24px vs 8px between the icon
+    // glances — so cancel it and let `spacing` alone own every gap.
+    function slotPadCompensation(id) {
+        if (root.groupStyle !== "none")
+            return 0;
+        if (id === "clock")
+            return MatusConfig.bar.island.clock.style === "simple" ? -Math.round(8 * Theming.paddingMultiplier) : 0;
+        if (id === "weather")
+            return MatusConfig.bar.island.weather.style === "simple" ? -Math.round(8 * Theming.paddingMultiplier) : 0;
+        return 0;
+    }
+
+    function glanceComponent(id) {
+        switch (id) {
+        case "clock":
+            return clockGlance;
+        case "weather":
+            return weatherGlance;
+        case "network":
+            return networkGlance;
+        case "battery":
+            return batteryGlance;
+        case "notifications":
+            return notificationGlance;
+        default:
+            return dotGlance;
+        }
+    }
 
     spacing: {
-        if (groupStyle === "segmented")
+        if (root.groupStyle === "segmented")
             return Math.round(2 * Theming.spacingMultiplier);
-        if (groupStyle === "pills")
+        if (root.groupStyle === "pills")
             return Math.round(MatusConfig.bar.groupPillSpacing * Theming.spacingMultiplier);
         return Theming.spacing;
     }
 
-    // Notification Slot (left)
-    MatusBarGroup {
-        id: notifLeftSlot
+    // One group-wrapped glance slot per layout entry
+    Repeater {
+        model: root.glances
 
-        visible: root.showNotifications && root.isNotifLeft
-        groupStyle: root.groupStyle
-        positionIndex: root.visibleWidgets.indexOf("notif_left")
-        positionCount: root.totalVisible
-        Layout.alignment: Qt.AlignVCenter
+        delegate: MatusBarGroup {
+            id: slot
 
-        IslandNotificationIndicator {
-            id: notifLeftWidget
+            required property string modelData
+            required property int index
+
+            readonly property int padCompensation: root.slotPadCompensation(slot.modelData)
+
+            groupStyle: root.groupStyle
+            positionIndex: slot.index
+            positionCount: root.glances.length
+            Layout.alignment: Qt.AlignVCenter
+            Layout.leftMargin: slot.padCompensation
+            Layout.rightMargin: slot.padCompensation
+
+            Loader {
+                sourceComponent: root.glanceComponent(slot.modelData)
+            }
         }
     }
 
-    // Battery Slot (left)
-    MatusBarGroup {
-        id: batteryLeftSlot
-
-        visible: root.showBattery && root.isBatteryLeft
-        groupStyle: root.groupStyle
-        positionIndex: root.visibleWidgets.indexOf("battery_left")
-        positionCount: root.totalVisible
-        Layout.alignment: Qt.AlignVCenter
-
-        IslandBattery {
-            id: batteryLeftWidget
-
-            batteryStyle: MatusConfig.bar.island.battery.style
-            showPercentage: MatusConfig.bar.island.battery.showPercentage
-        }
-    }
-
-    // Network Slot (left)
-    MatusBarGroup {
-        id: networkLeftSlot
-
-        visible: root.showNetwork && root.isNetworkLeft
-        groupStyle: root.groupStyle
-        positionIndex: root.visibleWidgets.indexOf("network_left")
-        positionCount: root.totalVisible
-        Layout.alignment: Qt.AlignVCenter
-
-        IslandNetwork {
-            id: networkLeftWidget
-        }
-    }
-
-    // Weather Slot
-    MatusBarGroup {
-        id: weatherSlot
-
-        visible: root.showWeather
-        groupStyle: root.groupStyle
-        positionIndex: root.visibleWidgets.indexOf("weather")
-        positionCount: root.totalVisible
-        Layout.alignment: Qt.AlignVCenter
-        Layout.leftMargin: root.padCompensation
-        Layout.rightMargin: root.padCompensation
-
-        BarWidgets.Weather {
-            id: weatherWidget
-
-            weatherStyle: root.isMaterial ? "material" : "simple"
-            iconSide: MatusConfig.bar.island.weather.iconSide
-            interactive: false
-        }
-    }
-
-    // Dot separator between clock and weather in simple mode
-    BarWidgets.DotSpacer {
-        visible: root.showDotSpacer
-        groupStyle: root.groupStyle
-        Layout.alignment: Qt.AlignVCenter
-    }
-
-    // Clock Slot
-    MatusBarGroup {
-        id: clockSlot
-
-        visible: root.showClock
-        groupStyle: root.groupStyle
-        positionIndex: root.visibleWidgets.indexOf("clock")
-        positionCount: root.totalVisible
-        Layout.alignment: Qt.AlignVCenter
-        Layout.leftMargin: root.padCompensation
-        Layout.rightMargin: root.padCompensation
+    // --- Idle Glance Components ---
+    Component {
+        id: clockGlance
 
         BarWidgets.Clock {
-            id: clockWidget
-
-            clockStyle: root.islandStyle
+            clockStyle: MatusConfig.bar.island.clock.style
             clockFormat: MatusConfig.bar.island.clock.format
             showDate: MatusConfig.bar.island.clock.showDate
             pillSide: MatusConfig.bar.island.clock.pillSide
@@ -173,51 +101,40 @@ RowLayout {
         }
     }
 
-    // Network Slot (right)
-    MatusBarGroup {
-        id: networkRightSlot
+    Component {
+        id: weatherGlance
 
-        visible: root.showNetwork && root.isNetworkRight
-        groupStyle: root.groupStyle
-        positionIndex: root.visibleWidgets.indexOf("network_right")
-        positionCount: root.totalVisible
-        Layout.alignment: Qt.AlignVCenter
-
-        IslandNetwork {
-            id: networkRightWidget
+        BarWidgets.Weather {
+            weatherStyle: MatusConfig.bar.island.weather.style
+            iconSide: MatusConfig.bar.island.weather.iconSide
+            interactive: false
         }
     }
 
-    // Battery Slot (right)
-    MatusBarGroup {
-        id: batteryRightSlot
+    Component {
+        id: networkGlance
 
-        visible: root.showBattery && root.isBatteryRight
-        groupStyle: root.groupStyle
-        positionIndex: root.visibleWidgets.indexOf("battery_right")
-        positionCount: root.totalVisible
-        Layout.alignment: Qt.AlignVCenter
-
-        IslandBattery {
-            id: batteryRightWidget
-
-            batteryStyle: MatusConfig.bar.island.battery.style
-            showPercentage: MatusConfig.bar.island.battery.showPercentage
-        }
+        IslandNetwork {}
     }
 
-    // Notification Slot (right)
-    MatusBarGroup {
-        id: notifRightSlot
+    Component {
+        id: batteryGlance
 
-        visible: root.showNotifications && root.isNotifRight
-        groupStyle: root.groupStyle
-        positionIndex: root.visibleWidgets.indexOf("notif_right")
-        positionCount: root.totalVisible
-        Layout.alignment: Qt.AlignVCenter
+        IslandBattery {}
+    }
 
-        IslandNotificationIndicator {
-            id: notifRightWidget
+    Component {
+        id: notificationGlance
+
+        IslandNotificationIndicator {}
+    }
+
+    // Pure separator — never draws background group chrome in any bar mode
+    Component {
+        id: dotGlance
+
+        BarWidgets.DotSpacer {
+            groupStyle: root.groupStyle
         }
     }
 }
