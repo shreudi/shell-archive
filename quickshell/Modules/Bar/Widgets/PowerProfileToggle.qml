@@ -124,7 +124,8 @@ MatusBarPillWidget {
             MatusText {
                 visible: MatusConfig.bar.widgets.powerProfile.showPercentage && MatusBatteryService.isPresent
                 Layout.alignment: Qt.AlignVCenter
-                Layout.bottomMargin: -Math.round(2 * Theming.paddingMultiplier) // optical centering
+                // optical centering
+                Layout.bottomMargin: root.simpleBatteryIcon.startsWith("battery_android") ? -Math.round(2 * Theming.paddingMultiplier) : -Math.round(1 * Theming.paddingMultiplier)
                 verticalAlignment: Text.AlignVCenter
 
                 text: MatusBatteryService.percentage + "%"
