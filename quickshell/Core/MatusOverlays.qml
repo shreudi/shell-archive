@@ -22,7 +22,7 @@ Singleton {
     property var activeOverlay: null
 
     // Composite readiness gate.
-    readonly property bool shellReady: MatusConfig.configLoaded && barContent !== null && drawersContent !== null
+    readonly property bool shellReady: MatusConfig.configLoaded === true && barContent !== null && drawersContent !== null
 
     // --- Overlay Lifecycle Registry ---
     property int evictionInterval: 300000
