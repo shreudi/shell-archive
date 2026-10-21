@@ -40,6 +40,9 @@ RowLayout {
     readonly property bool showClock: MatusConfig.bar.island.showClock || (!showWeather && !showNetwork && !showBattery && !showNotifications)
     readonly property bool showDotSpacer: isSimple && MatusConfig.bar.island.dotSpacer && showClock && showWeather
 
+    // Text-form Weather/Clock carry 8px side padding apiece so remove it
+    readonly property int padCompensation: isSimple ? -Math.round(8 * Theming.paddingMultiplier) : 0
+
     // Visible items tracking for position index and count in segmented mode
     readonly property var visibleWidgets: {
         const list = [];
@@ -128,6 +131,8 @@ RowLayout {
         positionIndex: root.visibleWidgets.indexOf("weather")
         positionCount: root.totalVisible
         Layout.alignment: Qt.AlignVCenter
+        Layout.leftMargin: root.padCompensation
+        Layout.rightMargin: root.padCompensation
 
         BarWidgets.Weather {
             id: weatherWidget
@@ -154,6 +159,8 @@ RowLayout {
         positionIndex: root.visibleWidgets.indexOf("clock")
         positionCount: root.totalVisible
         Layout.alignment: Qt.AlignVCenter
+        Layout.leftMargin: root.padCompensation
+        Layout.rightMargin: root.padCompensation
 
         BarWidgets.Clock {
             id: clockWidget
