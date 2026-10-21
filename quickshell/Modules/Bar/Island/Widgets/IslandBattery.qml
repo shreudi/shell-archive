@@ -102,7 +102,8 @@ Item {
                 Layout.alignment: Qt.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
-                font.pixelSize: root.isCharging ? Theming.iconSize : Theming.iconSizeLg
+                // battery_android (horizontal) glyphs need to be larger
+                font.pixelSize: root.simpleBatteryIcon.startsWith("battery_android") ? Theming.iconSizeXl : Theming.iconSize
                 text: root.simpleBatteryIcon
                 color: root.simpleBatteryColor
 
@@ -118,9 +119,7 @@ Item {
                 text: root.percentage + "%"
                 color: Theming.surfaceOn
                 size: Theming.fontSizeSmall
-                font.features: ({
-                        "tnum": 1
-                    })
+                weight: MatusText.Weight.Medium
             }
         }
     }

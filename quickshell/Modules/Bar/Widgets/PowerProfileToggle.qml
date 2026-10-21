@@ -111,8 +111,8 @@ MatusBarPillWidget {
                 Layout.alignment: Qt.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
-                // need to be larger because using battery_android (horizontal)
-                font.pixelSize: MatusBatteryService.isCharging ? Theming.iconSize : Theming.iconSizeLg
+                // battery_android (horizontal 25 is perfect size with text)
+                font.pixelSize: root.simpleBatteryIcon.startsWith("battery_android") ? Math.round(25 * Theming.fontMultiplier) : Theming.iconSize
                 text: root.simpleBatteryIcon
                 color: root.simpleBatteryColor
 
@@ -124,14 +124,12 @@ MatusBarPillWidget {
             MatusText {
                 visible: MatusConfig.bar.widgets.powerProfile.showPercentage && MatusBatteryService.isPresent
                 Layout.alignment: Qt.AlignVCenter
+                Layout.bottomMargin: -Math.round(2 * Theming.paddingMultiplier) // optical centering
                 verticalAlignment: Text.AlignVCenter
 
                 text: MatusBatteryService.percentage + "%"
                 color: Theming.surfaceOn
                 size: Theming.fontSizeSmall
-                font.features: ({
-                        "tnum": 1
-                    })
             }
         }
     }
