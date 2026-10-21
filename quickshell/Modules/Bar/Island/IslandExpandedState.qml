@@ -28,27 +28,29 @@ Item {
     // --- Public API ---
     property var bar: null
     property int mode: IslandExpandedState.Mode.None
-    readonly property bool isHomeView: dashboardContent ? dashboardContent.activeIndex === 0 : true
-    readonly property real activeViewProgress: Math.max(dashboardContent.opacity, powerContent.opacity, authContent.opacity, notifPopupContent.opacity)
+    readonly property bool isHomeView: dashboardLoader.item ? dashboardLoader.item.activeIndex === 0 : true
+    readonly property real activeViewProgress: Math.max(dashboardLoader.opacity, powerContent.opacity, authContent.opacity, notifPopupContent.opacity)
 
     signal focusRequested
     signal closeRequested
 
     // --- JavaScript Functions ---
     function selectDashboardView(viewIndexOrName) {
-        dashboardContent.selectView(dashboardContent.viewIndex(viewIndexOrName || "home"));
+        if (dashboardLoader.item)
+            dashboardLoader.item.selectView(dashboardLoader.item.viewIndex(viewIndexOrName || "home"));
     }
 
     function getDashboardViewIndex(viewIndexOrName) {
-        return dashboardContent.viewIndex(viewIndexOrName || "home");
+        return dashboardLoader.item ? dashboardLoader.item.viewIndex(viewIndexOrName || "home") : 0;
     }
 
     function getDashboardActiveIndex() {
-        return dashboardContent.activeIndex;
+        return dashboardLoader.item ? dashboardLoader.item.activeIndex : 0;
     }
 
     function closeSession() {
-        dashboardContent.closeSession();
+        if (dashboardLoader.item)
+            dashboardLoader.item.closeSession();
     }
 
     function forceFocus() {
@@ -56,8 +58,21 @@ Item {
             authContent.forceFocusInput();
         else if (mode === IslandExpandedState.Mode.PowerMenu)
             powerContent.forceActiveFocus();
-        else if (mode === IslandExpandedState.Mode.Dashboard)
-            dashboardContent.forceActiveFocus();
+        else if (mode === IslandExpandedState.Mode.Dashboard && dashboardLoader.item)
+            dashboardLoader.item.forceActiveFocus();
+    }
+
+    // Warm registration
+    Component.onCompleted: MatusOverlays.registerOverlay("islandDashboard", dashboardLoader, true)
+    Component.onDestruction: MatusOverlays.unregisterOverlay("islandDashboard")
+
+    onModeChanged: {
+        if (mode !== IslandExpandedState.Mode.Dashboard)
+            return;
+        // Sync load before the island morph measures implicit sizes
+        MatusOverlays.touchOverlay("islandDashboard");
+        if (!dashboardLoader.active)
+            dashboardLoader.active = true;
     }
 
     // --- Layout & Geometry ---
@@ -69,7 +84,7 @@ Item {
             return powerContent.implicitWidth;
         if (mode === IslandExpandedState.Mode.NotificationPopup)
             return notifPopupContent.implicitWidth;
-        return dashboardContent.implicitWidth;
+        return dashboardLoader.item ? dashboardLoader.item.implicitWidth : 0;
     }
     implicitHeight: {
         if (mode === IslandExpandedState.Mode.Polkit)
@@ -78,7 +93,7 @@ Item {
             return powerContent.implicitHeight;
         if (mode === IslandExpandedState.Mode.NotificationPopup)
             return notifPopupContent.implicitHeight;
-        return dashboardContent.implicitHeight;
+        return dashboardLoader.item ? dashboardLoader.item.implicitHeight : 0;
     }
 
     // Full-surface hover sink
@@ -89,19 +104,26 @@ Item {
         z: -1
     }
 
-    // Dashboard expanded state: quick tools, glances, and sub-views
-    DashboardContent {
-        id: dashboardContent
+    // Dashboard expanded state: quick tools, glances, and sub-views.
+    // Lazy + warm with flush
+    Loader {
+        id: dashboardLoader
 
         anchors.fill: parent
-        anchors.margins: Theming.panelPadding
-        isOpen: root.mode === IslandExpandedState.Mode.Dashboard
-        bar: root.bar
-        showNav: false
-        opacity: isOpen ? 1 : 0
-        visible: opacity > 0.01
+        active: false
 
-        onFocusRequested: root.focusRequested()
+        sourceComponent: DashboardContent {
+            anchors.fill: parent
+            anchors.margins: Theming.panelPadding
+            isOpen: root.mode === IslandExpandedState.Mode.Dashboard
+            bar: root.bar
+            showNav: false
+
+            onFocusRequested: root.focusRequested()
+        }
+
+        opacity: root.mode === IslandExpandedState.Mode.Dashboard ? 1 : 0
+        visible: opacity > 0.01
 
         Behavior on opacity {
             MatusAnim {
