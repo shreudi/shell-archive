@@ -1,5 +1,53 @@
 -- Shared Lua helpers
 
+local vars = require("variables")
+
+-- Special workspace name → window tag assigned in rules.lua. Windows carrying
+-- the tag belong to that workspace, wherever they currently live.
+local special_ws_tags = {
+    sysmon        = "system_monitor",
+    music         = "music_player",
+    communication = "communication_app",
+    todo          = "todo_app",
+}
+
+-- Toggle a named special workspace. Launch vars.<name>Toggle (or opts.cmd)
+-- into it when no tagged window exists yet (empty/nil command = plain toggle)
+local function toggle_special_workspace(name, opts)
+    opts = opts or {}
+    return function()
+        local active = hl.get_active_special_workspace()
+        local target = "special:" .. name
+
+        -- Already shown on this monitor: just hide it
+        if active and active.name == target then
+            hl.dispatch(hl.dsp.workspace.toggle_special(name))
+            return
+        end
+
+        local tag  = opts.tag or special_ws_tags[name]
+        local cmd  = opts.cmd or vars[name .. "Toggle"]
+        -- Rule-assigned tags are stored with a dynamic "*" suffix and tag
+        -- queries match strictly, so the suffix must be part of the query.
+        local wins = tag and hl.get_windows({ tag = tag .. "*" }) or hl.get_windows({ workspace = target })
+
+        if #wins == 0 then
+            if cmd and cmd:match("%S") then
+                hl.dispatch(hl.dsp.exec_cmd(cmd, { workspace = target }))
+            end
+        else
+            for _, win in ipairs(wins) do
+                local ws = win.workspace and win.workspace.name
+                if ws ~= target then
+                    hl.dispatch(hl.dsp.window.move({ window = win, workspace = target, follow = false }))
+                end
+            end
+        end
+
+        hl.dispatch(hl.dsp.focus({ workspace = target }))
+    end
+end
+
 local function normalise_keybind(key)
     return key:gsub("%s+", ""):lower()
 end
@@ -22,8 +70,7 @@ local function flatten_keybinds(keybinds, keys)
     return keys
 end
 
--- Bind an action to one keyspec string or an array of keyspecs. flags may be a
--- table or a function receiving each keyspec (for per-key flag overrides).
+-- Bind an action to one keyspec string or an array of keyspecs.
 local function create_bind(keybinds, action, flags)
     local get_flags = type(flags) == "function" and flags or function()
         return flags
@@ -87,10 +134,11 @@ local function resize_active_window(x, y)
 end
 
 return {
-    create_bind          = create_bind,
-    extend_keybind       = extend_keybind,
-    flatten_keybinds     = flatten_keybinds,
-    normalise_keybind    = normalise_keybind,
-    resize_by_screen     = resize_by_screen,
-    resize_active_window = resize_active_window,
+    create_bind              = create_bind,
+    toggle_special_workspace = toggle_special_workspace,
+    extend_keybind           = extend_keybind,
+    flatten_keybinds         = flatten_keybinds,
+    normalise_keybind        = normalise_keybind,
+    resize_by_screen         = resize_by_screen,
+    resize_active_window     = resize_active_window,
 }

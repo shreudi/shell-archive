@@ -13,7 +13,13 @@ return {
     fileExplorer = "thunar",
     audioSettings = "pavucontrol",
 
-    -- Modifiers, handy for composing keyspecs (e.g. in user/hyprland.lua)
+    -- Special workspace apps
+    sysmonToggle = "foot -a btop -T btop sh -ic 'exec btop'",
+    musicToggle = "spicetify watch -s",
+    communicationToggle = "vesktop",
+    todoToggle = "obsidian",
+
+    -- Modifiers, handy for composing keyspecs
     mainMod = "SUPER",
     superMod = "SUPER",
 

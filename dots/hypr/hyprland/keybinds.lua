@@ -124,11 +124,11 @@ fn.create_bind(vars.kbMoveMonitorRight, hl.dsp.window.move({ monitor = "r" }))
 fn.create_bind(vars.kbPreselectLeft, hl.dsp.layout("preselect l"))
 fn.create_bind(vars.kbPreselectRight, hl.dsp.layout("preselect r"))
 
---- Special workspaces ---
-fn.create_bind(vars.kbSystemMonitorWs, hl.dsp.workspace.toggle_special("sysmon"))
-fn.create_bind(vars.kbMusicWs, hl.dsp.workspace.toggle_special("music"))
-fn.create_bind(vars.kbCommunicationWs, hl.dsp.workspace.toggle_special("communication"))
-fn.create_bind(vars.kbTodoWs, hl.dsp.workspace.toggle_special("todo"))
+--- Special workspaces (toggle + launch their app) ---
+fn.create_bind(vars.kbSystemMonitorWs, fn.toggle_special_workspace("sysmon"))
+fn.create_bind(vars.kbMusicWs, fn.toggle_special_workspace("music"))
+fn.create_bind(vars.kbCommunicationWs, fn.toggle_special_workspace("communication"))
+fn.create_bind(vars.kbTodoWs, fn.toggle_special_workspace("todo"))
 fn.create_bind(vars.kbSpecialWs, hl.dsp.workspace.toggle_special("special"))
 fn.create_bind(vars.kbMoveWinToWsSpecial, hl.dsp.window.move({ workspace = "special:special" }))
 fn.create_bind(vars.kbMoveWinFromWsSpecial, hl.dsp.window.move({ workspace = "e+0" }))
