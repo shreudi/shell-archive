@@ -19,6 +19,10 @@ Item {
     property int activeWsIndex: -1
     property bool animationsEnabled: true
 
+    // Sticky pager base
+    // workspaces past the 9th wrap into the next page
+    readonly property int groupOffset: root.activeWsIndex >= 0 && root.count > 0 ? Math.floor(root.activeWsIndex / root.count) * root.count : 0
+
     // --- Layout & Scaling ---
     readonly property real s: Theming.paddingMultiplier
     readonly property bool vertical: false
@@ -80,7 +84,7 @@ Item {
         onPressed: {
             const idx = hoverIndex;
             if (idx >= 0 && idx < root.count)
-                root.focusRequested(String(idx + 1));
+                root.focusRequested(String(root.groupOffset + idx + 1));
         }
 
         onWheel: wheel => root.wheelScrolled(wheel)
@@ -103,14 +107,14 @@ Item {
 
                 required property int index
 
-                readonly property string wsName: String(cell.index + 1)
+                readonly property string wsName: String(root.groupOffset + cell.index + 1)
                 readonly property var ws: root.wsMap[cell.wsName] || null
-                readonly property bool active: cell.index === root.activeWsIndex
+                readonly property bool active: root.groupOffset + cell.index === root.activeWsIndex
                 readonly property bool isOccupied: !cell.active && Boolean(cell.ws && cell.ws.toplevels && cell.ws.toplevels.values && cell.ws.toplevels.values.length > 0)
                 readonly property bool hovered: mouseArea.containsMouse && mouseArea.hoverIndex === cell.index
                 readonly property color tone: cell.active ? root.activeColor : (cell.isOccupied ? root.occupiedColor : root.emptyColor)
 
-                property real cellStart: cell.index * root.slot + (root.activeWsIndex >= 0 && cell.index > root.activeWsIndex ? root.gnomeExtra : 0)
+                property real cellStart: cell.index * root.slot + (root.groupOffset + cell.index > root.activeWsIndex ? root.gnomeExtra : 0)
                 property real cellLength: root.slot + (cell.active ? root.gnomeExtra : 0)
 
                 x: root.vertical ? 0 : cell.cellStart

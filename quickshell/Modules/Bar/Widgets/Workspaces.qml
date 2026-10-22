@@ -21,8 +21,10 @@ Item {
     property var wsMap: ({})
     property int maxWorkspaceNumber: 0
 
-    // Material and index modes show a fixed number of slots (at most 6)
+    // Material/index modes cap at 6
+    // gnome/ticks modes cap at 9
     readonly property int wsShownCount: Math.min(6, Math.max(MatusConfig.bar.widgets.workspaces.minCount, root.maxWorkspaceNumber))
+    readonly property int altWsShownCount: Math.min(9, Math.max(MatusConfig.bar.widgets.workspaces.minCount, root.maxWorkspaceNumber))
 
     // Active workspace tracking
     readonly property string activeWsName: Hyprland.focusedWorkspace?.name ?? ""
@@ -132,7 +134,7 @@ Item {
         visible: MatusConfig.bar.widgets.workspaces.style === "gnome" || MatusConfig.bar.widgets.workspaces.style === "ticks"
         style: MatusConfig.bar.widgets.workspaces.style === "ticks" ? "ticks" : "gnome"
         wsMap: root.wsMap
-        count: Math.max(MatusConfig.bar.widgets.workspaces.minCount, root.maxWorkspaceNumber)
+        count: root.altWsShownCount
         activeWsIndex: root.activeWsIndex
         animationsEnabled: (MatusOverlays.barContent?.revealProgress ?? 1) > 0.99
 
