@@ -79,5 +79,11 @@ require("hyprland.keybinds")
 require("shell.matus")
 
 -- User free config: monitors, extra binds/rules, anything you want
-maybe_create(hypr .. "/user/hyprland.lua", "-- Free-form Hyprland config. Loaded after every core module.\n")
+maybe_create(
+    hypr .. "/user/hyprland.lua",
+    '-- Free-form Hyprland config. Loaded after every core module.\n'
+        .. 'local vars   = require("variables")\n'
+        .. 'local scheme = require("scheme.current")\n'
+        .. 'local fn     = require("hyprland.functions")\n'
+)
 require("user.hyprland")
