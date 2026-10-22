@@ -70,7 +70,7 @@ RowLayout {
 
     // Vertical navigation rail
     DashboardNav {
-        visible: root.showNav
+        visible: root.showNav || (root.island && root.activeIndex !== 0)
         activeIndex: root.activeIndex
         onNavigate: index => root.selectView(index)
         Layout.alignment: Qt.AlignVCenter

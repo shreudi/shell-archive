@@ -100,7 +100,7 @@ RowLayout {
                     if (item && ("slotStartRadius" in item)) {
                         item.slotStartRadius = Qt.binding(() => slot.startRadius);
                         item.slotEndRadius = Qt.binding(() => slot.endRadius);
-                    } else if (("slotStartRadius" in item) !== ("slotEndRadius" in item)) {
+                    } else if (item && ("slotStartRadius" in item) !== ("slotEndRadius" in item)) {
                         // Half-declared seam contract would silently clip one side wrong
                         MatusLogger.warn("Island", slot.modelData + " declares only one of slotStartRadius/slotEndRadius");
                     }

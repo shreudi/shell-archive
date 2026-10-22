@@ -30,18 +30,39 @@ Item {
     property int mode: IslandExpandedState.Mode.None
     readonly property bool isHomeView: dashboardLoader.item ? dashboardLoader.item.activeIndex === 0 : true
     readonly property real activeViewProgress: Math.max(dashboardLoader.opacity, powerContent.opacity, authContent.opacity, notifPopupContent.opacity)
+    property var pendingDashboardView: null
 
     signal focusRequested
     signal closeRequested
 
     // --- JavaScript Functions ---
-    function selectDashboardView(viewIndexOrName) {
+    function resolveDashboardViewIndex(viewIndexOrName) {
         if (dashboardLoader.item)
+            return dashboardLoader.item.viewIndex(viewIndexOrName || "home");
+        const viewMap = {
+            "home": 0,
+            "weather": 1,
+            "music": 2,
+            "clock": 3,
+            "notes": 4,
+            "notifications": 5,
+            "battery": 6,
+            "controlcenter": 7
+        };
+        return typeof viewIndexOrName === "number" ? viewIndexOrName : (viewMap[viewIndexOrName] ?? 0);
+    }
+
+    function selectDashboardView(viewIndexOrName) {
+        if (dashboardLoader.item) {
             dashboardLoader.item.selectView(dashboardLoader.item.viewIndex(viewIndexOrName || "home"));
+        } else {
+            pendingDashboardView = viewIndexOrName;
+            warmDashboard();
+        }
     }
 
     function getDashboardViewIndex(viewIndexOrName) {
-        return dashboardLoader.item ? dashboardLoader.item.viewIndex(viewIndexOrName || "home") : 0;
+        return resolveDashboardViewIndex(viewIndexOrName);
     }
 
     function getDashboardActiveIndex() {
@@ -114,6 +135,13 @@ Item {
 
         anchors.fill: parent
         active: false
+
+        onLoaded: {
+            if (root.pendingDashboardView !== null) {
+                root.selectDashboardView(root.pendingDashboardView);
+                root.pendingDashboardView = null;
+            }
+        }
 
         sourceComponent: DashboardContent {
             anchors.fill: parent

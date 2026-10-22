@@ -185,12 +185,12 @@ MatusConnectedRect {
                     readonly property bool hasStyleOptions: rowCard.widgetInfo.styleOptions && rowCard.widgetInfo.styleOptions.length > 0
                     readonly property bool hasSubPage: rowCard.widgetInfo.subPageIdx !== undefined && rowCard.widgetInfo.subPageIdx >= 0
 
-                    property string exitingId: ""
+                    property int exitingIndex: -1
 
                     function remove() {
                         if (exitAnim.running)
                             return;
-                        exitingId = rowCard.glanceId;
+                        exitingIndex = rowCard.index;
                         exitAnim.start();
                     }
 
@@ -320,7 +320,7 @@ MatusConnectedRect {
                     ParallelAnimation {
                         id: exitAnim
 
-                        onStopped: root.removeWidget(root.layout.indexOf(rowCard.exitingId))
+                        onStopped: root.removeWidget(rowCard.exitingIndex)
 
                         NumberAnimation {
                             target: rowCard

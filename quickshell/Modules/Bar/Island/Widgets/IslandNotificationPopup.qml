@@ -1,6 +1,5 @@
 pragma ComponentBehavior: Bound
 
-import "../../Popout/Notifications/MarkdownDetect.js" as MarkdownDetect
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
@@ -9,6 +8,7 @@ import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Bar.Components
 import qs.Modules.Bar.Popout.Notifications.Components as NotifComponents
+import "../../Popout/Notifications/MarkdownDetect.js" as MarkdownDetect
 
 // Dynamic Island Notification Popup
 Item {
@@ -18,7 +18,7 @@ Item {
     property bool active: false
 
     // --- Local State ---
-    readonly property var notifData: (MatusNotificationService.popups && MatusNotificationService.popups.length > 0) ? MatusNotificationService.popups[MatusNotificationService.popups.length - 1] : null
+    readonly property var notifData: (MatusNotificationService.popups && MatusNotificationService.popups.length > 0) ? MatusNotificationService.popups[0] : null
     readonly property int popupCount: MatusNotificationService.popups ? MatusNotificationService.popups.length : 0
     readonly property bool isCritical: !!(root.notifData && root.notifData.isCritical)
     readonly property color contentColor: root.isCritical ? Theming.errorContainerOn : Theming.surfaceOn
@@ -78,6 +78,7 @@ Item {
                 if (Math.abs(contentArea.x) > root.swipeThreshold) {
                     root.dismiss();
                     contentArea.x = 0;
+                    contentArea.opacity = 1;
                 } else {
                     snapBackAnim.start();
                 }
@@ -278,7 +279,7 @@ Item {
                         wrapMode: Text.WordWrap
                         maximumLineCount: 2
                         elide: Text.ElideRight
-                        textFormat: (root.notifData && MarkdownDetect.isMarkdown(root.notifData.body)) ? Text.MarkdownText : Text.RichText
+                        textFormat: (root.hasBody && MarkdownDetect.isMarkdown(root.notifData.body)) ? Text.MarkdownText : Text.RichText
                         onLinkActivated: function (link) {
                             if (link.startsWith("http://") || link.startsWith("https://"))
                                 Qt.openUrlExternally(link);

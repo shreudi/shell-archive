@@ -115,7 +115,7 @@ Item {
             return "Charged";
 
         var seconds = isCharging ? _device.timeToFull : _device.timeToEmpty;
-        if (seconds <= 0)
+        if (!seconds || isNaN(seconds) || seconds <= 0)
             return "--";
 
         var totalMinutes = Math.round(seconds / 60);
