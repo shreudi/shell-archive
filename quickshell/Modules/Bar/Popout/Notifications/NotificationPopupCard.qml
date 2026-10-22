@@ -1,14 +1,15 @@
 pragma ComponentBehavior: Bound
 
-import "MarkdownDetect.js" as MarkdownDetect
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Bar.Popout.Notifications.Components
+import "MarkdownDetect.js" as MarkdownDetect
 
 // Notification popup toast card supporting deck-stack peeking, smooth body & action expansion,
 // rich markdown preview, inline actions, and swipe-to-dismiss.
