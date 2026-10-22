@@ -50,7 +50,7 @@ hl.window_rule({ match = { float = true, xwayland = false }, center = true })
 
 -- Picture in picture
 hl.window_rule({
-    match = { title = "Picture(-| )in(-| )[Pp]icture" },
+    match = { title = "^Picture[- ]in[- ][Pp]icture$" },
     move = "100%-w-2% 100%-w-3%",
     keep_aspect_ratio = true,
     float = true,
