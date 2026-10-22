@@ -14,3 +14,7 @@
 --
 -- hl.window_rule({ match = { class = "some-app" }, float = true })
 -- hl.bind("SUPER + F12", hl.dsp.exec_cmd("notify-send 'hi'"))
+
+local vars = require("variables")
+local scheme = require("scheme.current")
+local fn = require("hyprland.functions")

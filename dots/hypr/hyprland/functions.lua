@@ -48,6 +48,29 @@ local function toggle_special_workspace(name, opts)
     end
 end
 
+-- Tags an array of window matches. If `field` is given, matches should be an
+-- array of strings. Otherwise, it should be an array of tables.
+local function tagged_rule(tag, matches, field)
+    for _, match in ipairs(matches) do
+        if field then
+            local t = {}
+            t[field] = match
+            match = t
+        end
+        hl.window_rule({ match = match, tag = "+" .. tag })
+    end
+end
+
+-- Turns a tag into a real window rule. Must run after every tagged_rule call
+-- using the same tag — Hyprland matches tags in rule-registration order.
+local function create_tag(tag, rules)
+    local rule = { match = { tag = tag } }
+    for k, v in pairs(rules) do
+        rule[k] = v
+    end
+    hl.window_rule(rule)
+end
+
 local function normalise_keybind(key)
     return key:gsub("%s+", ""):lower()
 end
@@ -136,6 +159,8 @@ end
 return {
     create_bind              = create_bind,
     toggle_special_workspace = toggle_special_workspace,
+    tagged_rule              = tagged_rule,
+    create_tag               = create_tag,
     extend_keybind           = extend_keybind,
     flatten_keybinds         = flatten_keybinds,
     normalise_keybind        = normalise_keybind,
