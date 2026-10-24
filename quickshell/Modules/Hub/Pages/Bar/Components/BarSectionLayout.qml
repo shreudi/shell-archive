@@ -26,6 +26,7 @@ MatusConnectedRect {
     property HubState hubState: null
 
     // --- Local State ---
+    property bool isRemoving: false
     readonly property bool dropdownOpen: root.expandedSection === root.sectionTitle
     readonly property int widgetCount: root.layout ? root.layout.length : 0
     readonly property int padX: Math.round(14 * Theming.paddingMultiplier)
@@ -60,11 +61,14 @@ MatusConnectedRect {
     }
 
     function removeWidget(idx) {
-        if (idx < 0 || idx >= root.widgetCount)
+        if (idx < 0 || idx >= root.widgetCount) {
+            root.isRemoving = false;
             return;
+        }
         let list = root.layout.slice();
         list.splice(idx, 1);
         root.onUpdate(list);
+        root.isRemoving = false;
     }
 
     // --- Geometry & Sizing ---
@@ -188,10 +192,16 @@ MatusConnectedRect {
                     property int exitingIndex: -1
 
                     function remove() {
-                        if (exitAnim.running)
+                        if (root.isRemoving || exitAnim.running)
                             return;
+                        root.isRemoving = true;
                         exitingIndex = rowCard.index;
                         exitAnim.start();
+                    }
+
+                    onModelDataChanged: {
+                        rowCard.x = 0;
+                        rowCard.opacity = 1;
                     }
 
                     width: parent ? parent.width : 0
@@ -222,7 +232,7 @@ MatusConnectedRect {
 
                         // Move up button
                         MatusIconButton {
-                            enabled: rowCard.index > 0
+                            enabled: !root.isRemoving && rowCard.index > 0
                             opacity: enabled ? 1 : 0.2
                             iconName: "keyboard_arrow_up"
                             buttonSize: Math.round(28 * Theming.paddingMultiplier)
@@ -233,7 +243,7 @@ MatusConnectedRect {
 
                         // Move down button
                         MatusIconButton {
-                            enabled: rowCard.index < root.widgetCount - 1
+                            enabled: !root.isRemoving && rowCard.index < root.widgetCount - 1
                             opacity: enabled ? 1 : 0.2
                             iconName: "keyboard_arrow_down"
                             buttonSize: Math.round(28 * Theming.paddingMultiplier)
@@ -305,6 +315,7 @@ MatusConnectedRect {
 
                         // Remove widget button
                         MatusIconButton {
+                            enabled: !root.isRemoving
                             iconName: "delete"
                             iconColor: Theming.error
                             hoverColor: Theming.withAlpha(Theming.error, 0.12)
@@ -320,7 +331,12 @@ MatusConnectedRect {
                     ParallelAnimation {
                         id: exitAnim
 
-                        onStopped: root.removeWidget(rowCard.exitingIndex)
+                        onStopped: {
+                            const idx = rowCard.exitingIndex;
+                            rowCard.x = 0;
+                            rowCard.opacity = 1;
+                            root.removeWidget(idx);
+                        }
 
                         NumberAnimation {
                             target: rowCard
