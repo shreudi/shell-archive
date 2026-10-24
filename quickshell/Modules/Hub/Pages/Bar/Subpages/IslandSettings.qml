@@ -23,6 +23,19 @@ HubPageBase {
     readonly property bool clockPillSideVisible: root.hasClock && MatusConfig.bar.island.clock.style === "material"
     readonly property bool hasGlanceOptions: root.hasClock || root.hasWeather || root.hasNetwork || root.hasBattery
 
+    // Border rounding helpers for dynamic glance option rows
+    readonly property bool clockFirst: root.hasClock
+    readonly property bool weatherFirst: !root.hasClock && root.hasWeather
+    readonly property bool networkFirst: !root.hasClock && !root.hasWeather && root.hasNetwork
+    readonly property bool batteryFirst: !root.hasClock && !root.hasWeather && !root.hasNetwork && root.hasBattery
+
+    readonly property bool batteryLast: root.hasBattery
+    readonly property bool networkLast: !root.hasBattery && root.hasNetwork
+    readonly property bool weatherLast: !root.hasBattery && !root.hasNetwork && root.hasWeather
+    readonly property bool clockPillSideLast: !root.hasBattery && !root.hasNetwork && !root.hasWeather && root.clockPillSideVisible
+    readonly property bool clockShowDateLast: !root.hasBattery && !root.hasNetwork && !root.hasWeather && !root.clockPillSideVisible && root.clockShowDateVisible
+    readonly property bool clockFormatLast: !root.hasBattery && !root.hasNetwork && !root.hasWeather && !root.clockPillSideVisible && !root.clockShowDateVisible && root.hasClock
+
     // --- Functions ---
     function resetDropdowns() {
         root.expandedSection = "";
@@ -154,8 +167,8 @@ HubPageBase {
     // Clock options
     MatusConnectedRow {
         visible: root.hasClock
-        first: true
-        last: false
+        first: root.clockFirst
+        last: root.clockFormatLast
         interactive: false
         iconName: "schedule"
         title: "Clock format"
@@ -179,7 +192,7 @@ HubPageBase {
     MatusToggleRow {
         visible: root.clockShowDateVisible
         first: false
-        last: false
+        last: root.clockShowDateLast
         iconName: "date_range"
         title: "Show date in clock"
         active: MatusConfig.bar.island.clock.showDate
@@ -194,7 +207,7 @@ HubPageBase {
     MatusConnectedRow {
         visible: root.clockPillSideVisible
         first: false
-        last: false
+        last: root.clockPillSideLast
         interactive: false
         iconName: "swap_horiz"
         title: "Time pill side"
@@ -218,8 +231,8 @@ HubPageBase {
     // Weather options
     MatusConnectedRow {
         visible: root.hasWeather
-        first: false
-        last: false
+        first: root.weatherFirst
+        last: root.weatherLast
         interactive: false
         iconName: "swap_horiz"
         title: "Weather icon side"
@@ -243,8 +256,8 @@ HubPageBase {
     // Network options
     MatusConnectedRow {
         visible: root.hasNetwork
-        first: false
-        last: false
+        first: root.networkFirst
+        last: root.networkLast
         interactive: false
         iconName: "stacked_bar_chart"
         title: "Network bar scale"
@@ -268,8 +281,8 @@ HubPageBase {
     // Battery options
     MatusToggleRow {
         visible: root.hasBattery
-        first: false
-        last: true
+        first: root.batteryFirst
+        last: root.batteryLast
         iconName: "percent"
         title: "Show percentage"
         active: MatusConfig.bar.island.battery.showPercentage
