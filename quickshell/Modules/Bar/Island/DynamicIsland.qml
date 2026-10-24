@@ -24,13 +24,10 @@ Item {
 
     // --- Local State ---
     property bool popupRegistered: false
-    // Inline polkit authentication: auto-opens on request (highest priority).
-    // Opt-out falls back to the floating PolkitDialog window.
     readonly property bool authActive: MatusPolkitService.isActive && MatusConfig.bar.island.polkit
-    // Inline session power grid: opens via shortcuts or control center
     property bool powerActive: false
-    // Inline notification popup card: auto-expands on incoming popups when island handles them
-    readonly property bool notifPopupActive: MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0 && !authActive
+    readonly property bool suppressNotifPopup: expanded || powerActive || authActive
+    readonly property bool notifPopupActive: MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0 && !suppressNotifPopup
     readonly property bool isExpanded: expanded || authActive || powerActive || notifPopupActive
     // Keyboard focus intent: engages only when clicked, opened via shortcut, or during Polkit auth
     property bool keyboardEngaged: false
@@ -41,10 +38,10 @@ Item {
             return IslandExpandedState.Mode.Polkit;
         if (powerActive)
             return IslandExpandedState.Mode.PowerMenu;
-        if (notifPopupActive)
-            return IslandExpandedState.Mode.NotificationPopup;
         if (expanded)
             return IslandExpandedState.Mode.Dashboard;
+        if (notifPopupActive)
+            return IslandExpandedState.Mode.NotificationPopup;
         return IslandExpandedState.Mode.None;
     }
 
@@ -76,7 +73,7 @@ Item {
     }
 
     function open() {
-        if (authActive || notifPopupActive)
+        if (authActive)
             return;
         if (powerActive)
             closePower();
@@ -91,8 +88,13 @@ Item {
     }
 
     function close() {
-        if (authActive || notifPopupActive)
+        if (authActive)
             return;
+        if (notifPopupActive) {
+            if (MatusNotificationService.popups.length > 0)
+                MatusNotificationService.dismissPopup(MatusNotificationService.popups[0]);
+            return;
+        }
         if (MatusOverlays.activeOverlay === root)
             MatusOverlays.activeOverlay = null;
         unregisterPopup();
@@ -215,12 +217,6 @@ Item {
 
     onNotifPopupActiveChanged: {
         if (notifPopupActive) {
-            if (expanded) {
-                expanded = false;
-                expandedState.closeSession();
-            }
-            if (powerActive)
-                powerActive = false;
             keyboardEngaged = false;
             // The notification face is display-only, it must not hold the
             // fullscreen popup mask (click-through)
