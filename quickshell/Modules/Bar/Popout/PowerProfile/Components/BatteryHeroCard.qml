@@ -17,6 +17,7 @@ Rectangle {
     property bool active: false
 
     // --- Battery State ---
+    readonly property bool onAc: !MatusBatteryService.isPresent
     readonly property bool warning: MatusBatteryService.status === "Discharging" && MatusBatteryService.percentage < 20
     readonly property color container: root.warning ? Theming.errorContainer : MatusBatteryService.isFull ? Theming.tertiaryContainer : Theming.primaryContainer
     readonly property color containerOn: root.warning ? Theming.errorContainerOn : MatusBatteryService.isFull ? Theming.tertiaryContainerOn : Theming.primaryContainerOn
@@ -60,7 +61,7 @@ Rectangle {
     // zero on open
     LiquidBand {
         anchors.fill: parent
-        fillLevel: (MatusBatteryService.percentage / 100) * root.liquidReveal
+        fillLevel: (MatusBatteryService.isPresent ? MatusBatteryService.percentage : 98) / 100 * root.liquidReveal
         waveColor: root.container
         cornerRadius: root.radius
         active: root.active

@@ -62,11 +62,11 @@ Item {
             Layout.preferredHeight: root.bottomCardHeight
             spacing: Theming.spacingMd
 
-            // Battery health fill progress pill
+            // Battery health fill progress pill — on AC power it reports the
+            // power source instead of health, but the layout stays full
             PPC.HealthFillCard {
                 id: healthCard
 
-                visible: MatusBatteryService.healthSupported
                 active: root.isOpen
                 Layout.fillWidth: true
                 Layout.preferredWidth: root.cardWidth
