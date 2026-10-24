@@ -155,7 +155,7 @@ HubPageBase {
     MatusConnectedRow {
         visible: root.hasClock
         first: true
-        last: !root.clockShowDateVisible && !root.clockPillSideVisible
+        last: false
         interactive: false
         iconName: "schedule"
         title: "Clock format"
@@ -179,7 +179,7 @@ HubPageBase {
     MatusToggleRow {
         visible: root.clockShowDateVisible
         first: false
-        last: !root.clockPillSideVisible
+        last: false
         iconName: "date_range"
         title: "Show date in clock"
         active: MatusConfig.bar.island.clock.showDate
