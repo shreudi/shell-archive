@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 
+import "MarkdownDetect.js" as MarkdownDetect
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -8,7 +9,6 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Bar.Popout.Notifications.Components
-import "MarkdownDetect.js" as MarkdownDetect
 
 // Grouped notification card: hosts one or more notifications for a single app
 Item {

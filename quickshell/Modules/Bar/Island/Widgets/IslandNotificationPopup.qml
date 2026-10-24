@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 
+import "../../Popout/Notifications/MarkdownDetect.js" as MarkdownDetect
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
@@ -8,7 +9,6 @@ import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Bar.Components
 import qs.Modules.Bar.Popout.Notifications.Components as NotifComponents
-import "../../Popout/Notifications/MarkdownDetect.js" as MarkdownDetect
 
 // Dynamic Island Notification Popup
 Item {
