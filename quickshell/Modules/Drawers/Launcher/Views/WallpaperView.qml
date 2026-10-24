@@ -131,10 +131,17 @@ Item {
         root.updatePreview();
     }
 
+    // Signal handlers read a not-yet-flushed unifiedModel so always seed one tick
+    // late stacked calls converge on the gates below
     function seedCurrentIndex() {
+        Qt.callLater(root.seedCurrentIndexNow);
+    }
+
+    function seedCurrentIndexNow() {
         var rawQ = root.searchQuery.toLowerCase().trim();
         var isWeQuery = rawQ === "we" || rawQ === "wallpaper engine" || rawQ.indexOf("we ") === 0 || rawQ.indexOf("we:") === 0;
-        if (!isWeQuery && wallModel.status === FolderListModel.Loading)
+        // Seed only on a settled local listing
+        if (!isWeQuery && wallModel.status !== FolderListModel.Ready)
             return;
         if (root.indexSeeded || root.unifiedModel.length === 0)
             return;
@@ -145,7 +152,7 @@ Item {
         suspended = false;
         searchDebounce.stop();
         searchQuery = filterText.trim();
-        resetToCurrent();
+        seedCurrentIndex();
     }
 
     // Launcher closed mid-flick: stop/revert the live preview now and block
@@ -287,6 +294,16 @@ Item {
 
     Connections {
         function onWeItemsChanged() {
+            root.indexSeeded = false;
+            root.seedCurrentIndex();
+        }
+
+        target: MatusWallpaperService
+    }
+
+    // Re-center once seed is known
+    Connections {
+        function onCurrentPathChanged() {
             root.indexSeeded = false;
             root.seedCurrentIndex();
         }
