@@ -221,6 +221,7 @@ Item {
             }
             if (powerActive)
                 powerActive = false;
+            keyboardEngaged = false;
             // The notification face is display-only, it must not hold the
             // fullscreen popup mask (click-through)
             if (MatusOverlays.activeOverlay === root)
@@ -231,6 +232,7 @@ Item {
             root.morphDuration = MatusMotion.durationFastSpatial;
             root.morphCurve = MatusMotion.curveStandard;
         } else if (!authActive && !powerActive && !expanded) {
+            keyboardEngaged = false;
             if (MatusOverlays.activeOverlay === root)
                 MatusOverlays.activeOverlay = null;
             unregisterPopup();

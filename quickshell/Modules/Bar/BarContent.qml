@@ -51,7 +51,7 @@ Item {
 
     // Island Mode Geometry
     readonly property bool islandExpanded: dynamicIsland ? (dynamicIsland.isExpanded && !dynamicIsland.notifPopupActive) : false
-    readonly property bool needsKeyboardFocus: isIsland && dynamicIsland && dynamicIsland.keyboardEngaged
+    readonly property bool needsKeyboardFocus: isIsland && dynamicIsland && dynamicIsland.isExpanded && dynamicIsland.keyboardEngaged
 
     // Isolated Layout Geometry
     readonly property real islandSideMargin: isConnectedIsolated ? 0 : MatusConfig.bar.floatSideMargin
@@ -99,7 +99,7 @@ Item {
     // --- Reveal & Motion State ---
     readonly property bool hoverZoneActive: effectiveAutoHide && !fullscreen
     property real revealProgress: 0
-    readonly property bool reveal: !MatusLockService.locked && !MatusLockService.lockPending && (!effectiveAutoHide || (hoverZoneActive && (topHoverZone.hovered || contentHoverZone.hovered || bottomHoverZone.hovered)) || MatusOverlays.activePopups > 0 || (isIsland && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)))
+    readonly property bool reveal: !MatusLockService.locked && !MatusLockService.lockPending && (!effectiveAutoHide || (hoverZoneActive && (topHoverZone.hovered || contentHoverZone.hovered || bottomHoverZone.hovered)) || MatusOverlays.activePopups > 0 || (isIsland && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (isIsland && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0))
     readonly property real revealTranslateY: (1 - Math.min(1, revealProgress)) * (isBottom ? 1 : -1) * (root.contentHeight + (isBottom ? root.bottomPad : root.topPad) + Math.round(10 * Theming.paddingMultiplier))
     property real orientationOffsetX: 0
 
