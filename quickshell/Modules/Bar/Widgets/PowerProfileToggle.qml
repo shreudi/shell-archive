@@ -130,7 +130,8 @@ MatusBarPillWidget {
         Item {
             id: batteryGauge
 
-            readonly property real gaugeWidth: MatusBatteryService.isCharging ? root.batteryBodyWidth + Math.round(6 * Theming.paddingMultiplier) : root.batteryBodyWidth + Math.round(2 * Theming.paddingMultiplier)
+            // Bolt ends at bodyWidth + 4*pm (leftMargin -6 + width 10), nipple at +3*pm
+            readonly property real gaugeWidth: MatusBatteryService.isCharging ? root.batteryBodyWidth + Math.round(4 * Theming.paddingMultiplier) : root.batteryBodyWidth + Math.round(3 * Theming.paddingMultiplier)
 
             Layout.alignment: Qt.AlignVCenter
             implicitWidth: gaugeWidth

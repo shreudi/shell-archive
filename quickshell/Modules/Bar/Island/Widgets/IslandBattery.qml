@@ -118,7 +118,8 @@ Item {
         Item {
             id: batteryGauge
 
-            readonly property real gaugeWidth: root.isCharging ? root.batteryBodyWidth + Math.round(6 * Theming.paddingMultiplier) : root.batteryBodyWidth + Math.round(3 * Theming.paddingMultiplier)
+            // Constant width
+            readonly property real gaugeWidth: root.batteryBodyWidth + Math.round(3 * Theming.paddingMultiplier)
 
             implicitWidth: gaugeWidth
             implicitHeight: root.batteryBodyHeight
