@@ -40,6 +40,7 @@ Rectangle {
             color: Theming.surfaceOn
             size: Theming.fontSizeLarger
             weight: MatusText.Weight.DemiBold
+            Layout.topMargin: Math.round(4 * Theming.spacingMultiplier)
             Layout.bottomMargin: Math.round(14 * Theming.spacingMultiplier)
             opacity: 0.0
 

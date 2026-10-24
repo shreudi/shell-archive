@@ -8,15 +8,10 @@ import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Visual
 import qs.Modules.Bar.Popout
-import qs.Modules.Bar.Popout.PowerProfile.Components as PPC
+import qs.Modules.Bar.Popout.PowerProfile.Components
 
 // Power profile popout: duotone battery hero + health fill pill + profile
-// picker behind a BarPopout, in the SystemMonitor card language. The battery
-// percentage renders as a container band inside the hero card; health reads as
-// a primary pill fill (HealthFillCard) that grows in like a slider track.
-// Card surfaces stay static on open — only inner texts, the disc, the pill
-// fill and the picker reveal (warm loader, so RevealAnim's isOpen trigger
-// replays every open). Loaded warm inside ShellOverlays.
+// picker behind a BarPopout, in the SystemMonitor card language.
 Item {
     id: root
 
@@ -32,8 +27,8 @@ Item {
     readonly property real sessionMaxHeight: Math.min(maxHeight, estimateContentHeight() + verticalBuffer)
 
     // --- Layout Constants ---
-    readonly property int cardHeight: Math.round(170 * Theming.paddingMultiplier)
-    readonly property int healthCardHeight: Math.round(68 * Theming.paddingMultiplier)
+    readonly property int cardHeight: Math.round(176 * Theming.paddingMultiplier)
+    readonly property int healthCardHeight: Math.round(66 * Theming.paddingMultiplier)
 
     signal closeFinished
 
@@ -94,8 +89,8 @@ Item {
             spacing: Theming.spacing
             focus: true
 
-            // Battery hero card — duotone device card, percentage IS the band fill
-            PPC.BatteryHeroCard {
+            // Battery hero card
+            BatteryHeroCard {
                 id: heroCard
 
                 visible: MatusBatteryService.isPresent
@@ -103,9 +98,9 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: root.cardHeight
             }
-            // Health pill — primary fill grows with the health percentage,
-            // starting halfway through the popout open (CC SliderRow gate)
-            PPC.HealthFillCard {
+
+            // Health pill
+            HealthFillCard {
                 id: healthCard
 
                 visible: MatusBatteryService.healthSupported

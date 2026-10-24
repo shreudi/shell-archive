@@ -7,11 +7,7 @@ import qs.Services
 import qs.Modules.Bar.Popout.Dashboard.Battery
 import qs.Modules.Bar.Popout.PowerProfile.Components as PPC
 
-// Full Battery & Power dashboard view:
-// Top row: dynamic liquid cell hero card on the left paired with the detailed
-// battery specifications card on the right (level, capacity, voltage, health,
-// device). Bottom row: health fill progress pill on the left and power profile
-// mode selector on the right.
+// Full Battery & Power dashboard view
 Item {
     id: root
 
@@ -22,7 +18,7 @@ Item {
     // --- Layout & Geometry ---
     readonly property int cardWidth: Math.round(320 * Theming.paddingMultiplier)
     readonly property int topCardHeight: Math.round(210 * Theming.paddingMultiplier)
-    readonly property int bottomCardHeight: Math.round(88 * Theming.paddingMultiplier)
+    readonly property int bottomCardHeight: Math.round(80 * Theming.paddingMultiplier)
     readonly property int totalWidth: cardWidth * 2 + Theming.spacingMd
     readonly property int totalHeight: topCardHeight + Theming.spacingMd + bottomCardHeight
 
