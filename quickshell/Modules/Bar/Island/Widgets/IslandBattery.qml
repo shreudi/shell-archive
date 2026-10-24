@@ -172,10 +172,10 @@ Item {
 
                 visible: root.isCharging
                 anchors.left: roundedBattery.right
-                anchors.leftMargin: Math.round(-6 * Theming.paddingMultiplier)
+                anchors.leftMargin: Math.round(-7 * Theming.paddingMultiplier)
                 anchors.verticalCenter: parent.verticalCenter
-                width: Math.round(10 * Theming.paddingMultiplier)
-                height: Math.round(10 * Theming.paddingMultiplier)
+                width: Math.round(9 * Theming.paddingMultiplier)
+                height: Math.round(9 * Theming.paddingMultiplier)
                 antialiasing: true
                 preferredRendererType: Shape.CurveRenderer
 
