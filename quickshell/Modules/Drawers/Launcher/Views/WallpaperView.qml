@@ -102,7 +102,8 @@ Item {
 
     // --- Helpers ---
     function currentItemUrl() {
-        if (carousel.count === 0 || carousel.currentIndex < 0 || carousel.currentIndex >= root.unifiedModel.length)
+        // unifiedModel is the source of truth
+        if (carousel.currentIndex < 0 || carousel.currentIndex >= root.unifiedModel.length)
             return "";
         var item = root.unifiedModel[carousel.currentIndex];
         return item ? item.fileUrl : "";
@@ -135,7 +136,7 @@ Item {
         var isWeQuery = rawQ === "we" || rawQ === "wallpaper engine" || rawQ.indexOf("we ") === 0 || rawQ.indexOf("we:") === 0;
         if (!isWeQuery && wallModel.status === FolderListModel.Loading)
             return;
-        if (root.indexSeeded || carousel.count === 0)
+        if (root.indexSeeded || root.unifiedModel.length === 0)
             return;
         root.resetToCurrent();
     }
@@ -186,7 +187,7 @@ Item {
 
     // Live-previews the centered wallpaper on the background (no matugen run so its fast)
     function updatePreview() {
-        if (root.suspended || !root.indexSeeded || carousel.count === 0)
+        if (root.suspended || !root.indexSeeded || root.unifiedModel.length === 0)
             return;
         const targetUrl = root.currentItemUrl();
         if (!targetUrl || targetUrl.length === 0)
@@ -201,7 +202,7 @@ Item {
     }
 
     function activateCurrent() {
-        if (carousel.count === 0)
+        if (root.unifiedModel.length === 0)
             return;
         const targetUrl = root.currentItemUrl();
         if (!targetUrl || targetUrl.length === 0)
