@@ -18,6 +18,11 @@ Rectangle {
     // --- Signals ---
     signal focusRequested
 
+    onIsOpenChanged: {
+        if (!isOpen)
+            notifView.resetTab();
+    }
+
     implicitWidth: Math.round(500 * Theming.paddingMultiplier)
     implicitHeight: Math.round(440 * Theming.paddingMultiplier)
     radius: Theming.radiusLg

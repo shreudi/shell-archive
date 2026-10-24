@@ -124,6 +124,7 @@ FocusScope {
         }
 
         target: MatusNotificationService
+        enabled: root.isOpen
     }
 
     ColumnLayout {
