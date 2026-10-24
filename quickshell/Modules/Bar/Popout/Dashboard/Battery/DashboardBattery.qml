@@ -5,7 +5,7 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Services
 import qs.Modules.Bar.Popout.Dashboard.Battery
-import qs.Modules.Bar.Popout.PowerProfile.Components as PPC
+import qs.Modules.Bar.Popout.PowerProfile.Components
 
 // Full Battery & Power dashboard view
 Item {
@@ -36,7 +36,7 @@ Item {
             spacing: Theming.spacingMd
 
             // Live liquid battery cell
-            PPC.BatteryHeroCard {
+            BatteryHeroCard {
                 id: heroCard
 
                 active: root.isOpen
@@ -64,7 +64,7 @@ Item {
 
             // Battery health fill progress pill — on AC power it reports the
             // power source instead of health, but the layout stays full
-            PPC.HealthFillCard {
+            HealthFillCard {
                 id: healthCard
 
                 active: root.isOpen
