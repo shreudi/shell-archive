@@ -27,6 +27,7 @@ Item {
     readonly property bool hasActions: !!(root.notifData && root.notifData.actions && root.notifData.actions.length > 0)
 
     readonly property real cardWidth: Math.round(380 * Theming.paddingMultiplier)
+    readonly property real maxCardHeight: Math.round(200 * Theming.paddingMultiplier)
     readonly property real swipeThreshold: cardWidth * 0.35
     property int timeTick: 0
     readonly property string relativeTime: {
@@ -48,7 +49,7 @@ Item {
 
     // --- Layout & Geometry ---
     implicitWidth: cardWidth
-    implicitHeight: layout.implicitHeight
+    implicitHeight: Math.min(maxCardHeight, layout.implicitHeight)
     width: implicitWidth
     height: implicitHeight
 
@@ -126,6 +127,7 @@ Item {
         id: contentArea
 
         anchors.fill: parent
+        clip: true
 
         // Card click handler for default action or dismiss
         MouseArea {
@@ -276,22 +278,33 @@ Item {
                         maximumLineCount: 1
                     }
 
-                    // Message Body (elided if long, never overlaps progress indicator)
-                    MatusText {
-                        id: bodyText
+                    // Message Body (capped to 2 lines, elided if long)
+                    Item {
+                        id: bodyContainer
 
                         Layout.fillWidth: true
+                        Layout.preferredHeight: Math.min(bodyText.implicitHeight, Math.round(38 * Theming.fontMultiplier))
+                        implicitHeight: Layout.preferredHeight
                         visible: root.hasBody
-                        text: root.notifData ? root.notifData.body : ""
-                        color: Theming.withAlpha(root.contentColor, Theming.opacitySecondary)
-                        size: Theming.fontSizeSmall
-                        wrapMode: Text.WordWrap
-                        maximumLineCount: 2
-                        elide: Text.ElideRight
-                        textFormat: (root.hasBody && MarkdownDetect.isMarkdown(root.notifData.body)) ? Text.MarkdownText : Text.RichText
-                        onLinkActivated: function (link) {
-                            if (link.startsWith("http://") || link.startsWith("https://"))
-                                Qt.openUrlExternally(link);
+                        clip: true
+
+                        MatusText {
+                            id: bodyText
+
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.top: parent.top
+                            text: root.notifData ? root.notifData.body : ""
+                            color: Theming.withAlpha(root.contentColor, Theming.opacitySecondary)
+                            size: Theming.fontSizeSmall
+                            wrapMode: Text.WordWrap
+                            maximumLineCount: 2
+                            elide: Text.ElideRight
+                            textFormat: (root.hasBody && MarkdownDetect.isMarkdown(root.notifData.body)) ? Text.MarkdownText : Text.RichText
+                            onLinkActivated: function (link) {
+                                if (link.startsWith("http://") || link.startsWith("https://"))
+                                    Qt.openUrlExternally(link);
+                            }
                         }
                     }
 
