@@ -1,6 +1,5 @@
 pragma ComponentBehavior: Bound
 
-import "../../Popout/Notifications/MarkdownDetect.js" as MarkdownDetect
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
@@ -9,6 +8,7 @@ import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Bar.Components
 import qs.Modules.Bar.Popout.Notifications.Components as NotifComponents
+import "../../Popout/Notifications/MarkdownDetect.js" as MarkdownDetect
 
 // Dynamic Island Notification Popup
 Item {
@@ -28,14 +28,22 @@ Item {
 
     readonly property real cardWidth: Math.round(380 * Theming.paddingMultiplier)
     readonly property real swipeThreshold: cardWidth * 0.35
-
-    property string relativeTime: MatusNotificationService.relativeTime(root.notifData ? root.notifData.createdAt : 0)
+    property int timeTick: 0
+    readonly property string relativeTime: {
+        const _tick = root.timeTick;
+        return MatusNotificationService.relativeTime(root.notifData ? root.notifData.createdAt : 0);
+    }
 
     // --- Functions ---
     function dismiss() {
         if (!root.notifData)
             return;
         MatusNotificationService.dismissPopup(root.notifData);
+    }
+
+    onNotifDataChanged: {
+        if (hoverTracker.hovered && root.notifData)
+            root.notifData.pauseTimer();
     }
 
     // --- Layout & Geometry ---
@@ -48,7 +56,7 @@ Item {
         interval: 30000
         repeat: true
         running: root.active && root.notifData !== null
-        onTriggered: root.relativeTime = MatusNotificationService.relativeTime(root.notifData ? root.notifData.createdAt : 0)
+        onTriggered: root.timeTick++
     }
 
     // Hover handler: pauses auto-dismiss countdown while cursor is over the card
@@ -181,6 +189,7 @@ Item {
                             size: Theming.fontSizeSmall
                             weight: MatusText.Weight.DemiBold
                             elide: Text.ElideRight
+                            Layout.maximumWidth: Math.round(160 * Theming.paddingMultiplier)
                         }
 
                         MatusText {
