@@ -55,6 +55,8 @@ Item {
 
         MatusIcon {
             Layout.alignment: Qt.AlignVCenter
+            // optical centering 
+            Layout.leftMargin: root.count > 0 ? -Math.round(Theming.iconSize * 0.16) : 0
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             font.pixelSize: Theming.iconSize
