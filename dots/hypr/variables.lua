@@ -48,6 +48,16 @@ return {
     motionBlurEnabled = false,
     motionBlurSamples = 7,
 
+    -- Wobble
+    wobbleEnabled = true,
+    wobbleMesh = 12,
+    wobbleStiffness = 280,
+    wobbleDamping = 20,
+    wobbleMass = 1,
+    wobbleIntensity = 0.15,
+    wobbleValueEp = 0.2,
+    wobbleVelocityEp = 0.2,
+
     -- Shadow
     shadowEnabled = true,
     shadowRange = 25,
