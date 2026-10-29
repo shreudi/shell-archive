@@ -54,7 +54,7 @@ fn.create_bind(vars.kbMouseResize, hl.dsp.window.resize(), { desc = "Resize wind
 fn.create_bind(vars.kbWindowCycleNext, hl.dsp.window.cycle_next(), repeating)
 fn.create_bind(vars.kbWindowCyclePrev, hl.dsp.window.cycle_next({ next = false }), repeating)
 fn.create_bind(vars.kbUngroup, hl.dsp.window.move({ out_of_group = true }))
-fn.create_bind(vars.kbGroupLockActive, hl.dsp.group.lock_active())
+fn.create_bind(vars.kbGroupLockActive, hl.dsp.group.lock())
 fn.create_bind(vars.kbGroupNext, hl.dsp.group.next(), repeating)
 fn.create_bind(vars.kbGroupPrev, hl.dsp.group.prev(), repeating)
 
