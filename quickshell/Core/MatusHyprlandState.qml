@@ -9,6 +9,36 @@ import Quickshell.Hyprland
 Singleton {
     id: root
 
+    // --- Public API ---
+
+    // True when the focused monitor (or any monitor) has windows on its visible workspace
+    readonly property bool hasVisibleWindows: {
+        const mon = Hyprland.focusedMonitor || (Hyprland.monitors.values.length > 0 ? Hyprland.monitors.values[0] : null);
+        return monitorHasWindows(mon);
+    }
+
+    // --- Functions ---
+
+    // True when any toplevel exists on this monitor's visible workspace
+    function monitorHasWindows(monitor) {
+        if (!monitor)
+            return false;
+
+        const sp = monitor.lastIpcObject ? monitor.lastIpcObject.specialWorkspace : null;
+        const visibleSpecialName = (sp && sp.name) ? sp.name : "";
+
+        return Hyprland.workspaces.values.some(function (workspace) {
+            if (!workspace.monitor || workspace.monitor.name !== monitor.name)
+                return false;
+
+            const isVisible = workspace.active || (visibleSpecialName !== "" && workspace.name === visibleSpecialName);
+            if (!isVisible)
+                return false;
+
+            return workspace.toplevels.values.length > 0;
+        });
+    }
+
     // True when any toplevel on this monitor's visible workspace is true
     function isMonitorFullscreen(monitor) {
         if (!monitor)
