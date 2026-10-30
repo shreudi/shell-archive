@@ -64,3 +64,102 @@ func TestChildEnvWithLoggingRule(t *testing.T) {
 		})
 	}
 }
+
+func TestChildEnvWithPreload(t *testing.T) {
+	tests := []struct {
+		name string
+		env  []string
+		lib  string
+		want string
+	}{
+		{
+			name: "empty lib does nothing",
+			env:  []string{"PATH=/usr/bin"},
+			lib:  "",
+			want: "",
+		},
+		{
+			name: "appends when LD_PRELOAD absent",
+			env:  []string{"PATH=/usr/bin"},
+			lib:  "/usr/lib/libmimalloc.so",
+			want: "LD_PRELOAD=/usr/lib/libmimalloc.so",
+		},
+		{
+			name: "merges when LD_PRELOAD present",
+			env:  []string{"LD_PRELOAD=/other/lib.so"},
+			lib:  "/usr/lib/libmimalloc.so",
+			want: "LD_PRELOAD=/other/lib.so:/usr/lib/libmimalloc.so",
+		},
+		{
+			name: "idempotent when already present",
+			env:  []string{"LD_PRELOAD=/usr/lib/libmimalloc.so"},
+			lib:  "/usr/lib/libmimalloc.so",
+			want: "LD_PRELOAD=/usr/lib/libmimalloc.so",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			res := childEnvWithPreload(append([]string(nil), tt.env...), tt.lib)
+			if tt.want == "" {
+				for _, e := range res {
+					if strings.HasPrefix(e, "LD_PRELOAD=") {
+						t.Fatalf("unexpected LD_PRELOAD in %v", res)
+					}
+				}
+				return
+			}
+			found := false
+			for _, e := range res {
+				if e == tt.want {
+					found = true
+					break
+				}
+			}
+			if !found {
+				t.Fatalf("got %v, wanted entry %q", res, tt.want)
+			}
+		})
+	}
+}
+
+func TestChildEnvWithDefault(t *testing.T) {
+	tests := []struct {
+		name  string
+		env   []string
+		key   string
+		value string
+		want  string
+	}{
+		{
+			name:  "appends default when key missing",
+			env:   []string{"PATH=/usr/bin"},
+			key:   "MALLOC_TRIM_THRESHOLD_",
+			value: "131072",
+			want:  "MALLOC_TRIM_THRESHOLD_=131072",
+		},
+		{
+			name:  "keeps existing value when key present",
+			env:   []string{"MALLOC_TRIM_THRESHOLD_=65536"},
+			key:   "MALLOC_TRIM_THRESHOLD_",
+			value: "131072",
+			want:  "MALLOC_TRIM_THRESHOLD_=65536",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			res := childEnvWithDefault(append([]string(nil), tt.env...), tt.key, tt.value)
+			found := false
+			for _, e := range res {
+				if e == tt.want {
+					found = true
+					break
+				}
+			}
+			if !found {
+				t.Fatalf("got %v, wanted entry %q", res, tt.want)
+			}
+		})
+	}
+}
