@@ -311,17 +311,18 @@ Item {
     }
 
     function _enforceActiveCap() {
-        if (notifications.length <= maxActiveCount)
-            return;
-        // Oldest first, never a live popup; dismiss() closes server-side and
-        // closeRequested splices the entry out synchronously
-        for (var i = notifications.length - 1; i >= 0; i--) {
-            var candidate = notifications[i];
-            if (candidate && !candidate.popup && !candidate.closed) {
-                MatusLogger.log("Notif", "Active cap hit, dismissing oldest from: " + candidate.displayAppName);
-                candidate.dismiss();
-                return;
+        while (notifications.length > maxActiveCount) {
+            var removed = false;
+            for (var i = notifications.length - 1; i >= 0; i--) {
+                var candidate = notifications[i];
+                if (candidate && !candidate.popup) {
+                    _removeFromList(candidate);
+                    removed = true;
+                    break;
+                }
             }
+            if (!removed)
+                break;
         }
     }
 
@@ -422,6 +423,15 @@ Item {
     // dummy-image approach: load into a pixel-invisible Image inside
     // this always-mapped window, grabToImage, saveToFile, then hand the file path back
     function cacheProviderImage(sourceUrl, targetPath, onSaved) {
+        if (!sourceUrl || !targetPath)
+            return;
+        for (var i = 0; i < imageCacheQueue.length; i++) {
+            if (imageCacheQueue[i].source === sourceUrl || imageCacheQueue[i].target === targetPath)
+                return;
+        }
+        if (imageCacheBusy && (grabTargetPath === targetPath || (grabImage.source && grabImage.source.toString() === sourceUrl)))
+            return;
+
         imageCacheQueue.push({
             "source": sourceUrl,
             "target": targetPath,
@@ -695,7 +705,7 @@ Item {
             width: 128
             height: 128
             cache: false
-            asynchronous: true
+            asynchronous: false
             fillMode: Image.PreserveAspectCrop
 
             onStatusChanged: {
