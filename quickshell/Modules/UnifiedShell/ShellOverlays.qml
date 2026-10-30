@@ -55,16 +55,9 @@ Item {
         }
     }
 
-    // Notification toasts only instantiated on demand
-    LazyLoader {
-        id: notificationsLoader
-
-        activeAsync: false
-
-        Notifications {
-            bar: root.bar
-            onCloseFinished: notificationsLoader.active = false
-        }
+    // Persistent notification toast surface; visibility and input masking are managed reactively (gotchas.md §4)
+    Notifications {
+        bar: root.bar
     }
 
     Loader {
@@ -265,13 +258,5 @@ Item {
         }
 
         target: MatusOverlays
-    }
-
-    Connections {
-        function onPopupAdded() {
-            notificationsLoader.activeAsync = true;
-        }
-
-        target: MatusNotificationService
     }
 }
