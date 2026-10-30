@@ -70,7 +70,7 @@ Item {
 
     Connections {
         function onCavaDataChanged() {
-            if (root.isOpen && !MatusCavaService.isSilent)
+            if (root.isOpen)
                 dataCanvas.requestPaint();
         }
 
