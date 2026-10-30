@@ -35,8 +35,6 @@ Item {
         MatusOverlays.registerOverlay("systemTray", systemTrayLoader, false);
         MatusOverlays.registerOverlay("powerMenu", powerMenuLoader, false);
         MatusOverlays.registerOverlay("hub", hubLoader, false);
-        if (MatusNotificationService.popups.length > 0)
-            notificationsLoader.activeAsync = true;
     }
 
     // Fill the parent so descendants using anchors.fill propagate the screen-sized geometry.
