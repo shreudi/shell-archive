@@ -233,7 +233,7 @@ The Go side lives entirely under `backend/` — entry point `cmd/matus/main.go`,
 | Package      | Responsibility                                                              |
 | ------------ | --------------------------------------------------------------------------- |
 | `server`     | Socket server: client lifecycle, broadcast fan-out, action dispatch         |
-| `supervisor` | Runs and supervises the Quickshell child process (incl. mimalloc detection) |
+| `supervisor` | Runs and supervises the Quickshell child process (clean env & signal forwarding) |
 | `metrics`    | System metrics collectors (CPU, disk, GPU, memory, network)                 |
 | `matugen`    | Material You theme generation, wallpaper thumbnails, scheme hashing         |
 | `skwd`       | skwd-walld integration (animated wallpaper delegation, supervision, reconciliation) |
