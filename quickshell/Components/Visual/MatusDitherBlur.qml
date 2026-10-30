@@ -41,7 +41,9 @@ Item {
         sourceSize: Qt.size(Math.max(1, Math.round(root.screenWidth / 2)), Math.max(1, Math.round(root.screenHeight / 2)))
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
-        cache: false
+        // cache stays on: all bgwidget instances share this same wallpaper URL + sourceSize,
+        // so cache:true collapses them into one decode instead of one per instance
+        cache: true
         visible: false
     }
 
