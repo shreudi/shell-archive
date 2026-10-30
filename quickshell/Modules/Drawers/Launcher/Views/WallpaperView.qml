@@ -487,6 +487,7 @@ Item {
                         height: parent.height
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
+                        cache: false
                         // Hide until decoded so a recycled card never flashes the previous
                         // wallpaper's pixmap (loading indicator covers the load).
                         visible: status === Image.Ready

@@ -41,7 +41,7 @@ Item {
         sourceSize: Qt.size(Math.max(1, Math.round(root.screenWidth / 2)), Math.max(1, Math.round(root.screenHeight / 2)))
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
-        cache: true
+        cache: false
         visible: false
     }
 

@@ -28,6 +28,7 @@ RowLayout {
     MatusMaskedImage {
         source: root.activePlayer ? root.activePlayer.trackArtUrl : ""
         sourceSize: Qt.size(width, height)
+        cache: false
         Layout.preferredWidth: Math.round(30 * Theming.paddingMultiplier)
         Layout.preferredHeight: Math.round(20 * Theming.paddingMultiplier)
         radius: Theming.radiusSm
