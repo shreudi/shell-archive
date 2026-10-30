@@ -132,12 +132,13 @@ Item {
                     }
                     return g;
                 }
+                property bool paintedZero: false
 
                 width: Math.max(1, MatusCavaService.cavaData.length > 0 ? MatusCavaService.cavaData.length : MatusCavaService.effectiveBars)
                 height: 1
                 visible: false
 
-                renderTarget: Canvas.FramebufferObject
+                renderTarget: Canvas.Image
                 renderStrategy: Canvas.Cooperative
 
                 onPaint: {
@@ -146,10 +147,12 @@ Item {
                     const n = bars.length;
                     const g = dataCanvas.greys;
                     const gain = MatusConfig.visualiser.gain;
-                    if (n === 0) {
+                    if (n === 0 || MatusCavaService.isSilent) {
                         ctx.fillStyle = g[0];
                         ctx.fillRect(0, 0, width, 1);
+                        dataCanvas.paintedZero = true;
                     } else {
+                        dataCanvas.paintedZero = false;
                         for (let i = 0; i < n; i++) {
                             const b = bars[i] * gain;
                             const v = b <= 0 ? 0 : b >= 1 ? 255 : (b * 255) | 0;
@@ -164,6 +167,8 @@ Item {
 
                 Connections {
                     function onCavaDataChanged() {
+                        if (MatusCavaService.isSilent && dataCanvas.paintedZero)
+                            return;
                         dataCanvas.requestPaint();
                     }
 

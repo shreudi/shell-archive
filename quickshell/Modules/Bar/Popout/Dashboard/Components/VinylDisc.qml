@@ -70,7 +70,7 @@ Item {
 
     Connections {
         function onCavaDataChanged() {
-            if (root.isOpen)
+            if (root.isOpen && !MatusCavaService.isSilent)
                 dataCanvas.requestPaint();
         }
 
@@ -106,7 +106,7 @@ Item {
             width: root.binCount
             height: 1
             visible: false
-            renderTarget: Canvas.FramebufferObject
+            renderTarget: Canvas.Image
             renderStrategy: Canvas.Cooperative
 
             onPaint: {
