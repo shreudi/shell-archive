@@ -92,8 +92,9 @@ IpcHandler {
         if (err !== "")
             return err;
         MatusWallpaperService.setPaused(false);
-        MatusLogger.log("Ipc", "Wallpaper playback resumed via IPC");
-        return "playing";
+        var state = MatusWallpaperService.walldPlaybackPaused ? "paused" : "playing";
+        MatusLogger.log("Ipc", "Wallpaper playback resumed via IPC (effective state: " + state + ")");
+        return state;
     }
 
     function togglePause(): string {
@@ -101,8 +102,9 @@ IpcHandler {
         if (err !== "")
             return err;
         MatusWallpaperService.togglePause();
-        MatusLogger.log("Ipc", "Wallpaper playback pause toggled to " + MatusWallpaperService.paused + " via IPC");
-        return MatusWallpaperService.paused ? "paused" : "playing";
+        var state = MatusWallpaperService.walldPlaybackPaused ? "paused" : "playing";
+        MatusLogger.log("Ipc", "Wallpaper playback pause toggled to " + state + " via IPC");
+        return state;
     }
 
     function status(): string {

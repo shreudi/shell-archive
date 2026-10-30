@@ -84,7 +84,7 @@ matus ipc <target> <method> [args...]    # Alias for matus shell
 
 | Target | Available Methods | Description |
 | :--- | :--- | :--- |
-| `wallpaper` | `set <path>`, `current`, `preview <path>`, `stopPreview`, `toggle`, `enable`, `disable`, `status` | Control wallpaper rendering and live theme previews |
+| `wallpaper` | `set <path>`, `current`, `preview <path>`, `stopPreview`, `pause`, `resume`, `togglePause`, `toggle`, `enable`, `disable`, `status` | Control wallpaper rendering and live theme previews |
 | `theme` | `mode [dark\|light\|smart]`, `scheme [name]`, `schemes`, `toggle`, `recolor`, `status` | Control Material You dark/light mode and schemes |
 | `dnd` | `enable`, `disable`, `toggle`, `status` | Toggle Do Not Disturb mode |
 | `gamemode` | `enable`, `disable`, `toggle`, `status` | Toggle Game Mode state |
@@ -108,6 +108,9 @@ matus wallpaper set /path/to/wall.jpg  # Set wallpaper and update scheme (alias:
 matus wallpaper current                # Print active wallpaper path (alias: get)
 matus wallpaper preview /path/to/wall  # Live in-memory preview (no disk write)
 matus wallpaper stop-preview           # Cancel preview (alias: stoppreview)
+matus wallpaper pause                  # Pause live wallpaper playback
+matus wallpaper resume                 # Resume live wallpaper playback
+matus wallpaper toggle-pause           # Toggle live wallpaper pause state
 matus wallpaper toggle                 # Toggle wallpaper visibility
 matus wallpaper status                 # Print wallpaper status
 ```

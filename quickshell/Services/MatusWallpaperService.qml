@@ -79,9 +79,6 @@ Item {
     // True when live wallpaper should pause because windows appear on the workspace
     readonly property bool windowPauseActive: MatusConfig.wallpaper.pauseOnWindow && MatusHyprlandState.hasVisibleWindows
 
-    // True when manual wallpaper pause is active
-    readonly property bool manualPauseActive: root.paused
-
     // --- Skwd-Walld Integration ---
 
     property bool walldAvailable: false
@@ -94,7 +91,7 @@ Item {
 
     // True while walld playback should be paused (lock, screen-off, eco,
     // window appearance, manual pause, previewing)
-    readonly property bool walldPlaybackPaused: !enabled || !MatusConfig.wallpaper.enabled || manualPauseActive || MatusLockService.locked || MatusIdleService.screenIsOff || ecoPauseActive || windowPauseActive || previewPath.length > 0
+    readonly property bool walldPlaybackPaused: !enabled || !MatusConfig.wallpaper.enabled || root.paused || MatusLockService.locked || MatusIdleService.screenIsOff || ecoPauseActive || windowPauseActive || previewPath.length > 0
 
     // True while walld was fully unloaded at our request (parallax / disabled)
     property bool walldUnloaded: false
