@@ -123,9 +123,17 @@ Item {
 
     Timer {
         interval: 1500
-        running: root.activePlayer ? root.activePlayer.playbackState === MprisPlaybackState.Playing : false
+        running: root.activePlayer ? (root.activePlayer.playbackState === MprisPlaybackState.Playing && root.activePlayer.positionSupported) : false
         repeat: true
         triggeredOnStart: true
-        onTriggered: root.activePlayer ? root.activePlayer.positionChanged() : undefined
+        onTriggered: {
+            if (root.activePlayer) {
+                if (root.availablePlayers.indexOf(root.activePlayer) === -1) {
+                    root._resolveActivePlayer();
+                    return;
+                }
+                root.activePlayer.positionChanged();
+            }
+        }
     }
 }

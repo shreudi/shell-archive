@@ -37,13 +37,17 @@ Item {
     signal focusRequested
 
     function syncCavaRetain() {
-        if (isOpen && !root.cavaRetained) {
-            root.cavaRetained = true;
-            MatusCavaService.retain();
-        } else if (!isOpen && root.cavaRetained) {
-            root.cavaRetained = false;
-            MatusCavaService.release();
+        if (isOpen) {
+            cavaReleaseTimer.stop();
+            if (!root.cavaRetained) {
+                root.cavaRetained = true;
+                MatusCavaService.retain();
+            }
+            return;
         }
+
+        if (root.cavaRetained && !cavaReleaseTimer.running)
+            cavaReleaseTimer.restart();
     }
 
     implicitWidth: leftColWidth + Theming.spacingMd + rightColWidth
@@ -54,8 +58,21 @@ Item {
     Component.onCompleted: root.syncCavaRetain()
 
     Component.onDestruction: {
+        cavaReleaseTimer.stop();
         if (root.cavaRetained)
             MatusCavaService.release();
+    }
+
+    Timer {
+        id: cavaReleaseTimer
+
+        interval: 7000
+        onTriggered: {
+            if (root.cavaRetained && !root.isOpen) {
+                root.cavaRetained = false;
+                MatusCavaService.release();
+            }
+        }
     }
 
     // Blurred album backdrop: masked to the controls deck + tab card shapes,

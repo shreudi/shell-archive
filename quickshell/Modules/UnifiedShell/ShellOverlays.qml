@@ -35,8 +35,6 @@ Item {
         MatusOverlays.registerOverlay("systemTray", systemTrayLoader, false);
         MatusOverlays.registerOverlay("powerMenu", powerMenuLoader, false);
         MatusOverlays.registerOverlay("hub", hubLoader, false);
-        if (MatusNotificationService.popups.length > 0)
-            notificationsLoader.activeAsync = true;
     }
 
     // Fill the parent so descendants using anchors.fill propagate the screen-sized geometry.
@@ -55,16 +53,9 @@ Item {
         }
     }
 
-    // Notification toasts only instantiated on demand
-    LazyLoader {
-        id: notificationsLoader
-
-        activeAsync: false
-
-        Notifications {
-            bar: root.bar
-            onCloseFinished: notificationsLoader.active = false
-        }
+    // Persistent notification toast surface; visibility and input masking are managed reactively (gotchas.md §4)
+    Notifications {
+        bar: root.bar
     }
 
     Loader {
@@ -265,13 +256,5 @@ Item {
         }
 
         target: MatusOverlays
-    }
-
-    Connections {
-        function onPopupAdded() {
-            notificationsLoader.activeAsync = true;
-        }
-
-        target: MatusNotificationService
     }
 }

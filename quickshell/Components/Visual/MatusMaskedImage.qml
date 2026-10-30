@@ -35,6 +35,7 @@ ClippingRectangle {
         anchors.margins: root.margins
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
+        cache: false
         smooth: true
         mipmap: true
         visible: status === Image.Ready

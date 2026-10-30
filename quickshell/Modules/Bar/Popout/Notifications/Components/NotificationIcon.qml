@@ -109,6 +109,7 @@ Rectangle {
         sourceSize: Qt.size(Math.round(26 * Theming.paddingMultiplier), Math.round(26 * Theming.paddingMultiplier))
         fillMode: Image.PreserveAspectFit
         asynchronous: true
+        cache: false
     }
 
     // Fallback: Material symbols icon for squircle cards, initial-letter for circular panel items
@@ -152,6 +153,7 @@ Rectangle {
             sourceSize: Qt.size(Math.round(root.width), Math.round(root.height))
             fillMode: Image.PreserveAspectFit
             asynchronous: true
+            cache: false
         }
     }
 }

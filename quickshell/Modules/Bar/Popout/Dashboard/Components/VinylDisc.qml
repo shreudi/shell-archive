@@ -106,7 +106,7 @@ Item {
             width: root.binCount
             height: 1
             visible: false
-            renderTarget: Canvas.FramebufferObject
+            renderTarget: Canvas.Image
             renderStrategy: Canvas.Cooperative
 
             onPaint: {
