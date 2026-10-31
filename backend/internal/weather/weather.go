@@ -300,16 +300,22 @@ func (s *Service) ResolveLocation(ctx context.Context, loc string) (lat, lon flo
 		}
 		defer func() { _ = resp.Body.Close() }()
 
-		if resp.StatusCode == http.StatusOK {
-			var geo GeocodingResponse
-			if err := json.NewDecoder(resp.Body).Decode(&geo); err == nil && len(geo.Results) > 0 {
-				res := geo.Results[0]
-				return res.Latitude, res.Longitude, res.Name, nil
-			}
+		if resp.StatusCode != http.StatusOK {
+			return 0, 0, "", fmt.Errorf("geocoding API error (HTTP %d)", resp.StatusCode)
 		}
+
+		var geo GeocodingResponse
+		if err := json.NewDecoder(resp.Body).Decode(&geo); err != nil {
+			return 0, 0, "", fmt.Errorf("geocoding decode error: %w", err)
+		}
+		if len(geo.Results) == 0 {
+			return 0, 0, "", fmt.Errorf("location not found: %s", trimmed)
+		}
+		res := geo.Results[0]
+		return res.Latitude, res.Longitude, res.Name, nil
 	}
 
-	// 3. Fallback to IP-API detection
+	// 3. Fallback to IP-API detection (auto-detection when location is empty)
 	req, err := http.NewRequestWithContext(ctx, "GET", ipDetectAPI, nil)
 	if err != nil {
 		return 0, 0, "", err

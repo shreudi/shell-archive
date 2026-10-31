@@ -305,20 +305,18 @@ func (g *GPUCollector) sampleFdinfo(info GPUInfo) (int, int, string) {
 			}
 
 			sawClientsForSlot = true
-			clientID, engines := parseFdinfo(filepath.Join("/proc", pid.Name(), "fdinfo", fd.Name()))
+			_, engines := parseFdinfo(filepath.Join("/proc", pid.Name(), "fdinfo", fd.Name()))
 			if len(engines) == 0 {
 				continue
 			}
 			sawEngines = true
 
-			if clientID == 0 {
-				// Kernel without drm-client-id: fall back to pid/fd identity.
-				if clientID = fallbackClientID(pid.Name(), fd.Name()); clientID == 0 {
-					continue
-				}
+			fdKey := fallbackClientID(pid.Name(), fd.Name())
+			if fdKey == 0 {
+				continue
 			}
 
-			if prev := g.fdClients[clientID]; prev != nil && prev.slot == info.Slot {
+			if prev := g.fdClients[fdKey]; prev != nil && prev.slot == info.Slot {
 				for name, cur := range engines {
 					p, ok := prev.engines[name]
 					if !ok {
@@ -329,7 +327,7 @@ func (g *GPUCollector) sampleFdinfo(info GPUInfo) (int, int, string) {
 					}
 				}
 			}
-			g.fdClients[clientID] = &fdClient{slot: info.Slot, engines: engines, lastSeen: g.fdTicks}
+			g.fdClients[fdKey] = &fdClient{slot: info.Slot, engines: engines, lastSeen: g.fdTicks}
 		}
 	}
 

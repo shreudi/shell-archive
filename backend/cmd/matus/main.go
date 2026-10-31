@@ -90,6 +90,26 @@ func getPidPath() string {
 	return filepath.Join(getCacheDir(), "matus.pid")
 }
 
+func isMatusProcess(pid int) bool {
+	if pid <= 0 {
+		return false
+	}
+	comm, err := os.ReadFile(fmt.Sprintf("/proc/%d/comm", pid))
+	if err == nil {
+		name := strings.TrimSpace(string(comm))
+		if name == "matus" || name == "main" {
+			return true
+		}
+	}
+	if cmdline, err := os.ReadFile(fmt.Sprintf("/proc/%d/cmdline", pid)); err == nil {
+		first := strings.Split(string(cmdline), "\x00")[0]
+		if filepath.Base(first) == "matus" || strings.Contains(first, "matus") {
+			return true
+		}
+	}
+	return false
+}
+
 func isDaemonRunning() (int, bool) {
 	pidPath := getPidPath()
 	data, err := os.ReadFile(pidPath)
@@ -105,7 +125,9 @@ func isDaemonRunning() (int, bool) {
 		return 0, false
 	}
 	if err := proc.Signal(syscall.Signal(0)); err == nil {
-		return pid, true
+		if isMatusProcess(pid) {
+			return pid, true
+		}
 	}
 	return 0, false
 }
@@ -680,7 +702,7 @@ func handleKill(args []string) {
 	killedDaemon := false
 	if pid > 0 {
 		proc, err := os.FindProcess(pid)
-		if err == nil {
+		if err == nil && isMatusProcess(pid) {
 			if err := proc.Signal(syscall.Signal(0)); err == nil {
 				sig := syscall.SIGTERM
 				if force {
@@ -1027,7 +1049,23 @@ func sendDaemonActionTimeout(action string, params map[string]any, timeout time.
 		return nil, err
 	}
 	reader := bufio.NewReader(conn)
-	return reader.ReadBytes('\n')
+	for {
+		line, err := reader.ReadBytes('\n')
+		if err != nil {
+			return nil, err
+		}
+		var msg struct {
+			Type string `json:"type"`
+		}
+		if err := json.Unmarshal(line, &msg); err == nil && msg.Type != "" {
+			if msg.Type == action || msg.Type == action+"_reply" || strings.HasPrefix(msg.Type, action) {
+				return line, nil
+			}
+			// Skip unsolicited broadcast frames (e.g. cava, metrics, etc.)
+			continue
+		}
+		return line, nil
+	}
 }
 
 func handleSkwd(args []string) {

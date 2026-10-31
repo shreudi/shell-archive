@@ -101,6 +101,18 @@ Item {
     Connections {
         function onDefaultAudioSinkChanged() {
             root.hasOutput = !!Pipewire.defaultAudioSink;
+            if (Pipewire.defaultAudioSink && Pipewire.defaultAudioSink.audio) {
+                root.outputVolume = Math.round(Pipewire.defaultAudioSink.audio.volume * 100);
+                root.outputMuted = Pipewire.defaultAudioSink.audio.muted;
+            }
+        }
+
+        function onDefaultAudioSourceChanged() {
+            root.hasInput = !!Pipewire.defaultAudioSource;
+            if (Pipewire.defaultAudioSource && Pipewire.defaultAudioSource.audio) {
+                root.inputVolume = Math.round(Pipewire.defaultAudioSource.audio.volume * 100);
+                root.inputMuted = Pipewire.defaultAudioSource.audio.muted;
+            }
         }
 
         target: Pipewire
