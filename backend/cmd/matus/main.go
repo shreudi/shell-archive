@@ -224,6 +224,9 @@ Commands:
   current           Print active wallpaper path (alias: get)
   preview <path>    Live in-memory preview, no apply
   stop-preview      Cancel active preview
+  pause             Pause live wallpaper playback
+  resume            Resume live wallpaper playback
+  toggle-pause      Toggle live wallpaper pause state
   toggle            Toggle wallpaper rendering
   enable / disable  Enable or disable wallpaper background
   status            Print enabled state
@@ -853,6 +856,18 @@ func handleWallpaper(args []string) {
 		}
 	case "stop-preview", "stoppreview":
 		if err := execIpcCall("wallpaper", "stopPreview"); err != nil {
+			os.Exit(1)
+		}
+	case "pause":
+		if err := execIpcCall("wallpaper", "pause"); err != nil {
+			os.Exit(1)
+		}
+	case "resume":
+		if err := execIpcCall("wallpaper", "resume"); err != nil {
+			os.Exit(1)
+		}
+	case "toggle-pause", "togglepause":
+		if err := execIpcCall("wallpaper", "togglePause"); err != nil {
 			os.Exit(1)
 		}
 	case "status":

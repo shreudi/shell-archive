@@ -64,12 +64,20 @@ Item {
     readonly property var animatedExtensions: ["mp4", "m4v", "mkv", "webm", "mov", "avi", "gif"]
 
     // True when eco gating should pause walld playback: power-saver profile or
-    // a discharging laptop battery
+    // a discharging laptop battery (when pauseOnBattery is enabled)
     readonly property bool ecoPauseActive: {
         if (MatusPowerProfileService.available && MatusPowerProfileService.activeProfile === "power-saver")
             return true;
-        return MatusBatteryService.isPresent && MatusBatteryService.status === "Discharging";
+        if (MatusConfig.wallpaper.pauseOnBattery)
+            return MatusBatteryService.isPresent && MatusBatteryService.status === "Discharging";
+        return false;
     }
+
+    // Manual pause state (internal / CLI driven, not persisted to config)
+    property bool paused: false
+
+    // True when live wallpaper should pause because windows appear on the workspace
+    readonly property bool windowPauseActive: MatusConfig.wallpaper.pauseOnWindow && MatusHyprlandState.hasVisibleWindows
 
     // --- Skwd-Walld Integration ---
 
@@ -82,8 +90,8 @@ Item {
     property bool walldDegraded: false
 
     // True while walld playback should be paused (lock, screen-off, eco,
-    // previewing)
-    readonly property bool walldPlaybackPaused: !enabled || MatusLockService.locked || MatusIdleService.screenIsOff || ecoPauseActive || previewPath.length > 0
+    // window appearance, manual pause, previewing)
+    readonly property bool walldPlaybackPaused: !enabled || !MatusConfig.wallpaper.enabled || root.paused || MatusLockService.locked || MatusIdleService.screenIsOff || ecoPauseActive || windowPauseActive || previewPath.length > 0
 
     // True while walld was fully unloaded at our request (parallax / disabled)
     property bool walldUnloaded: false
@@ -453,7 +461,7 @@ Item {
     }
 
     // Pauses/resumes walld playback via the shell's gating (lock, screen-off,
-    // eco, previewing)
+    // eco, window appearance, manual pause, previewing)
     function syncWalldPause() {
         if (!walldConnected)
             return;
@@ -461,6 +469,14 @@ Item {
             "paused": walldPlaybackPaused,
             "output": "*"
         });
+    }
+
+    function togglePause() {
+        root.paused = !root.paused;
+    }
+
+    function setPaused(pausedState) {
+        root.paused = Boolean(pausedState);
     }
 
     function applyToWalld(path, useTransition) {

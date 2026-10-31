@@ -68,7 +68,7 @@ Full details: Go side in `backend/architecture.md` §5, wire contract in `ipc-pr
 | Concern | Owner | Enforced by |
 | :--- | :--- | :--- |
 | Fullscreen, other-app audio pause | walld (built-in watchers, armed off-by-default) | `EnsureSkwdConfig` writes `playback.fullscreen = true`, `fullscreenScope = "display"` |
-| Session lock, screen-off, eco pause | matushell | QML `walldPlaybackPaused` → `skwd_set_paused`; re-asserted on every apply confirmation |
+| Session lock, screen-off, eco/battery pause, window appearance pause, manual pause | matushell | QML `walldPlaybackPaused` → `skwd_set_paused`; re-asserted on every apply confirmation |
 | Which wallpaper, which output | matushell | `Reconcile()` re-applies config on every walld (re)connect |
 | Whether walld is resident at all | matushell | Non-delegated applied wallpaper (parallax/disabled) → unload: QML `syncWalldUnload`, Go `Reconcile`/`walldWanted`; `skwd_apply` respawns on demand. Previews and lock/screen-off/eco stay pause-only so resume is instant |
 | Decode, render, VRAM | skwd-paper renderers | walld spawns/supervises; we group-kill walld |
@@ -100,7 +100,7 @@ Wire-kind notes from upstream source (wall-proto / paper-control): accepted kind
 | `MatusWallpaperService.qml` | Decision + gating: `delegated()` (enabled ∧ no parallax — type-agnostic), `walldRendering` (surface-visibility contract: connected ∧ render-ready-or-pending ∧ no preview), `syncWalldPause`, `syncWalldUnload` (unload unless the applied wallpaper delegates), apply/pause/stop/resume wrappers over `MatusDaemonService.send`. Holds the preview through an apply until walld confirms it, so the swap happens beneath the hidden surface |
 | `WallpaperContent.qml` | Fallback + parallax renderer: parallax stills (real file, pan applies), carousel previews (poster frames with configurable preview transitions), and the failure fallback — whenever `walldRendering` drops (walld dead/degraded/preview/parallax) the surface re-maps over the poster; animated sources never decode in-shell; 350ms settle timer unmaps surface after render readiness |
 | `WallpaperLayerLifecycle.qml` | Entrance and exit crossfade/scale/translate animations for layered wallpaper images; superseded layer retirement timers |
-| `WallpaperSettings.qml` | Style subpage settings: contextual apply transition selector showing either QML transitions (`transition`) or skwd transition shaders (`skwdTransition`) based on delegation; preview transition selector (`previewTransition` — None, Fade, Zoom in, Zoom out, Slide, Random) for launcher carousel browsing; parallax toggles and zoom depth |
+| `WallpaperSettings.qml` | Style subpage settings: contextual apply transition selector showing either QML transitions (`transition`) or skwd transition shaders (`skwdTransition`) based on delegation; preview transition selector (`previewTransition` — None, Fade, Zoom in, Zoom out, Slide, Random) for launcher carousel browsing; live wallpaper pause controls (`pauseOnWindow`, `pauseOnBattery`); parallax toggles and zoom depth |
 | `WallpaperPicker.qml` & `WallpaperView.qml` | Hub wallpaper picker and Drawer launcher carousel: dynamically exclude/block animated wallpapers when parallax is active; Hub picker applies with `useTransition: true`; carousel scrolling drives direction-aware preview transitions via `MatusWallpaperService.startPreview` |
 
 ## 7. Wallpaper Engine Integration

@@ -78,6 +78,35 @@ IpcHandler {
         return "preview_stopped";
     }
 
+    function pause(): string {
+        var err = MatusGamemodeService.checkIpcLock("wallpaper", "Wallpaper");
+        if (err !== "")
+            return err;
+        MatusWallpaperService.setPaused(true);
+        MatusLogger.log("Ipc", "Wallpaper playback paused via IPC");
+        return "paused";
+    }
+
+    function resume(): string {
+        var err = MatusGamemodeService.checkIpcLock("wallpaper", "Wallpaper");
+        if (err !== "")
+            return err;
+        MatusWallpaperService.setPaused(false);
+        var state = MatusWallpaperService.walldPlaybackPaused ? "paused" : "playing";
+        MatusLogger.log("Ipc", "Wallpaper playback resumed via IPC (effective state: " + state + ")");
+        return state;
+    }
+
+    function togglePause(): string {
+        var err = MatusGamemodeService.checkIpcLock("wallpaper", "Wallpaper");
+        if (err !== "")
+            return err;
+        MatusWallpaperService.togglePause();
+        var state = MatusWallpaperService.walldPlaybackPaused ? "paused" : "playing";
+        MatusLogger.log("Ipc", "Wallpaper playback pause toggled to " + state + " via IPC");
+        return state;
+    }
+
     function status(): string {
         return MatusWallpaperService.enabled ? "enabled" : "disabled";
     }

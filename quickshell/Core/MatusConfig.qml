@@ -482,6 +482,8 @@ Item {
                 property bool useCustomGenerator: false
                 property string colorScheme: "smart"
                 property string matugenType: "scheme-smart"
+                property bool pauseOnWindow: false
+                property bool pauseOnBattery: true
             }
 
             property JsonObject visualiser: JsonObject {

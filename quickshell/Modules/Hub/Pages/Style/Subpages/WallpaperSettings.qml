@@ -397,6 +397,41 @@ HubPageBase {
         }
     }
 
+    // Live Wallpaper Section
+    HubSectionHeader {
+        text: "Live Wallpaper"
+    }
+
+    MatusToggleRow {
+        first: true
+        last: false
+        iconName: "desktop_windows"
+        title: "Pause on window appear"
+        subtitle: "Pause playback when windows are visible on the workspace"
+        enabled: MatusConfig.wallpaper.enabled && !MatusGamemodeService.isLocked("wallpaper")
+        active: MatusConfig.wallpaper.pauseOnWindow
+        checked: MatusConfig.wallpaper.pauseOnWindow
+        onToggled: {
+            MatusConfig.wallpaper.pauseOnWindow = !MatusConfig.wallpaper.pauseOnWindow;
+            MatusLogger.log("Set", "Live wallpaper pause on window: " + MatusConfig.wallpaper.pauseOnWindow);
+        }
+    }
+
+    MatusToggleRow {
+        first: false
+        last: true
+        iconName: "battery_saver"
+        title: "Pause on battery"
+        subtitle: "Pause playback while running on battery power"
+        enabled: MatusConfig.wallpaper.enabled && !MatusGamemodeService.isLocked("wallpaper")
+        active: MatusConfig.wallpaper.pauseOnBattery
+        checked: MatusConfig.wallpaper.pauseOnBattery
+        onToggled: {
+            MatusConfig.wallpaper.pauseOnBattery = !MatusConfig.wallpaper.pauseOnBattery;
+            MatusLogger.log("Set", "Live wallpaper pause on battery: " + MatusConfig.wallpaper.pauseOnBattery);
+        }
+    }
+
     // Wallpaper Engine Section
     HubSectionHeader {
         text: "Wallpaper Engine"
