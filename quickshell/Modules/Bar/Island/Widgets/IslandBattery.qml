@@ -55,7 +55,7 @@ Item {
     implicitWidth: {
         const content = loader.item ? loader.item.implicitWidth : Math.round(30 * Theming.paddingMultiplier);
         if (root.chipVisible)
-            return Math.max(content, root.chipSize);
+            return root.showPercentage ? content + root.padH * 2 : Math.max(content, root.chipSize);
         return root.grouped ? content + root.padH * 2 : content;
     }
     implicitHeight: root.grouped ? Theming.barPillHeight : root.chipVisible ? root.chipSize : loader.item ? loader.item.implicitHeight : Theming.barPillHeight
@@ -64,10 +64,8 @@ Item {
 
     Rectangle {
         visible: root.chipVisible
-        anchors.centerIn: parent
-        width: root.chipSize
-        height: width
-        radius: width / 2
+        anchors.fill: parent
+        radius: height / 2
         color: Theming.withAlpha(Theming.primary, 0.15)
     }
 
