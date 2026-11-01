@@ -28,7 +28,6 @@ Item {
 
     readonly property real cardWidth: Math.round(380 * Theming.paddingMultiplier)
     readonly property real maxCardHeight: Math.round(200 * Theming.paddingMultiplier)
-    readonly property real swipeThreshold: cardWidth * 0.35
     property int timeTick: 0
     readonly property string relativeTime: {
         const _tick = root.timeTick;
@@ -72,55 +71,6 @@ Item {
                     root.notifData.resumeTimer();
             }
         }
-    }
-
-    // Swipe-to-dismiss gesture
-    DragHandler {
-        id: swipeHandler
-
-        target: null
-        xAxis.enabled: true
-        yAxis.enabled: false
-
-        onActiveChanged: {
-            if (!active) {
-                if (Math.abs(contentArea.x) > root.swipeThreshold) {
-                    root.dismiss();
-                    contentArea.x = 0;
-                    contentArea.opacity = 1;
-                } else {
-                    snapBackAnim.start();
-                }
-            }
-        }
-        onTranslationChanged: {
-            contentArea.x = translation.x;
-        }
-    }
-
-    ParallelAnimation {
-        id: snapBackAnim
-
-        MatusAnim {
-            target: contentArea
-            property: "x"
-            to: 0
-            type: MatusAnim.DefaultSpatial
-        }
-
-        MatusAnim {
-            target: contentArea
-            property: "opacity"
-            to: 1
-            type: MatusAnim.DefaultEffects
-        }
-    }
-
-    Binding {
-        target: contentArea
-        property: "opacity"
-        value: 1 - Math.min(1, Math.abs(contentArea.x) / root.cardWidth)
-        when: swipeHandler.active
     }
 
     Item {
