@@ -41,17 +41,6 @@ Item {
         color: Theming.withAlpha(Theming.primary, 0.15)
     }
 
-    MouseArea {
-        anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
-        onClicked: {
-            if (MatusConfig.bar.island.mode)
-                MatusOverlays.toggleDashboard("notifications", null);
-            else
-                MatusOverlays.toggleNotifPanel();
-        }
-    }
-
     RowLayout {
         id: contentRow
 
