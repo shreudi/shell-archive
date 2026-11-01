@@ -220,11 +220,11 @@ Item {
     function firstUnusedCity(list) {
         const used = {};
         for (let i = 0; i < list.length; i++) {
-            if (list[i] && list[i].timeZone)
+            if (list[i]?.timeZone)
                 used[list[i].timeZone] = true;
         }
         for (let i = 0; i < root.catalog.length; i++) {
-            if (!used[root.catalog[i].timeZone])
+            if (root.catalog[i]?.timeZone && !used[root.catalog[i].timeZone])
                 return root.catalog[i];
         }
         return root.catalog[0] ?? root.defaultCities[0];
