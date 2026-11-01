@@ -11,6 +11,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Buttons
+import qs.Components.Inputs
 import qs.Components.Shapes
 import qs.Components.Visual
 
@@ -55,6 +56,7 @@ Item {
     // --- Task State & Filters ---
     property string filter: "all" // "all" | "pending" | "done"
     property string quickInputText: ""
+    property bool quickAddOpen: false
 
     // Active drag-to-reorder state (shared across delegates in the active list)
     property string draggingTaskId: ""
@@ -145,6 +147,21 @@ Item {
             MatusTodoService.addTask(trimmed);
             root.quickInputText = "";
         }
+    }
+
+    // Quick-add input only exists while open — the header add button spawns it,
+    // closing (add button again / Esc) destroys it
+    function toggleQuickAdd() {
+        if (root.quickAddOpen)
+            closeQuickAdd();
+        else
+            root.quickAddOpen = true;
+    }
+
+    function closeQuickAdd() {
+        // Flag cleared before destroy — the focused input's sync handler dies with it
+        MatusState.desktopWidgetEditing = false;
+        root.quickAddOpen = false;
     }
 
     function moveTaskInView(taskId, offset) {
@@ -669,12 +686,12 @@ Item {
                 MatusIconButton {
                     buttonSize: Math.round(32 * Theming.paddingMultiplier)
                     iconSize: Theming.iconSizeSm
-                    iconName: "add"
+                    iconName: root.quickAddOpen ? "close" : "add"
                     morphShape: MaterialShape.Shape.Cookie9Sided
                     bgColor: Theming.primary
                     iconColor: Theming.primaryOn
                     rippleColor: Theming.primaryOn
-                    onClicked: quickAddBar2x2.focusInput()
+                    onClicked: root.toggleQuickAdd()
                 }
             }
 
@@ -738,6 +755,10 @@ Item {
 
                     anchors.fill: parent
                     clip: true
+                    layer.enabled: true
+                    layer.effect: MatusFadeEffect {
+                        view: list2x2
+                    }
                     spacing: 4
                     model: ScriptModel {
                         objectProp: "id"
@@ -774,12 +795,27 @@ Item {
                 }
             }
 
-            // Sleek Inline Quick Add Bar
-            GlassQuickAddBar {
+            // Inline Quick Add Bar — spawned by the header add button, destroyed on exit
+            Loader {
                 id: quickAddBar2x2
 
                 Layout.fillWidth: true
-                onInputAccepted: text => root.submitQuickTask(text)
+                // Loader keeps its implicit size after unload — drive the slot height explicitly
+                Layout.preferredHeight: item ? item.implicitHeight : 0
+                active: root.quickAddOpen
+                onLoaded: quickAddBar2x2.item.focusInput()
+
+                sourceComponent: GlassQuickAddBar {
+                    width: parent.width
+
+                    onInputAccepted: text => root.submitQuickTask(text)
+                }
+
+                Behavior on Layout.preferredHeight {
+                    MatusAnim {
+                        type: item ? MatusAnim.FastSpatial : MatusAnim.StandardSmall
+                    }
+                }
             }
         }
     }
@@ -955,12 +991,12 @@ Item {
                     MatusIconButton {
                         buttonSize: Math.round(28 * Theming.paddingMultiplier)
                         iconSize: Theming.iconSizeSm
-                        iconName: "add"
+                        iconName: root.quickAddOpen ? "close" : "add"
                         morphShape: MaterialShape.Shape.Cookie9Sided
                         bgColor: Theming.primary
                         iconColor: Theming.primaryOn
                         rippleColor: Theming.primaryOn
-                        onClicked: quickAddBar2x3.focusInput()
+                        onClicked: root.toggleQuickAdd()
                     }
                 }
 
@@ -996,6 +1032,10 @@ Item {
 
                         anchors.fill: parent
                         clip: true
+                        layer.enabled: true
+                        layer.effect: MatusFadeEffect {
+                            view: list2x3
+                        }
                         spacing: 4
                         model: ScriptModel {
                             objectProp: "id"
@@ -1032,12 +1072,27 @@ Item {
                     }
                 }
 
-                // Sleek Inline Quick Add Bar
-                GlassQuickAddBar {
+                // Inline Quick Add Bar — spawned by the header add button, destroyed on exit
+                Loader {
                     id: quickAddBar2x3
 
                     Layout.fillWidth: true
-                    onInputAccepted: text => root.submitQuickTask(text)
+                    // Loader keeps its implicit size after unload — drive the slot height explicitly
+                    Layout.preferredHeight: item ? item.implicitHeight : 0
+                    active: root.quickAddOpen
+                    onLoaded: quickAddBar2x3.item.focusInput()
+
+                    sourceComponent: GlassQuickAddBar {
+                        width: parent.width
+
+                        onInputAccepted: text => root.submitQuickTask(text)
+                    }
+
+                    Behavior on Layout.preferredHeight {
+                        MatusAnim {
+                            type: item ? MatusAnim.FastSpatial : MatusAnim.StandardSmall
+                        }
+                    }
                 }
             }
         }
@@ -1352,12 +1407,12 @@ Item {
                 MatusIconButton {
                     buttonSize: Math.round(32 * Theming.paddingMultiplier)
                     iconSize: Theming.iconSizeSm
-                    iconName: "add"
+                    iconName: root.quickAddOpen ? "close" : "add"
                     morphShape: MaterialShape.Shape.Cookie9Sided
                     bgColor: Theming.primary
                     iconColor: Theming.primaryOn
                     rippleColor: Theming.primaryOn
-                    onClicked: matQuickAddBar2x2.focusInput()
+                    onClicked: root.toggleQuickAdd()
                 }
             }
 
@@ -1421,6 +1476,10 @@ Item {
 
                     anchors.fill: parent
                     clip: true
+                    layer.enabled: true
+                    layer.effect: MatusFadeEffect {
+                        view: matList2x2
+                    }
                     spacing: 4
                     model: ScriptModel {
                         objectProp: "id"
@@ -1457,12 +1516,27 @@ Item {
                 }
             }
 
-            // Sleek Inline Quick Add Bar
-            MaterialQuickAddBar {
-                id: matQuickAddBar2x2
+            // Inline Quick Add Bar — spawned by the header add button, destroyed on exit
+            Loader {
+                id: matQuickAddLoader2x2
 
                 Layout.fillWidth: true
-                onInputAccepted: text => root.submitQuickTask(text)
+                // Loader keeps its implicit size after unload — drive the slot height explicitly
+                Layout.preferredHeight: item ? item.implicitHeight : 0
+                active: root.quickAddOpen
+                onLoaded: matQuickAddLoader2x2.item.focusInput()
+
+                sourceComponent: MaterialQuickAddBar {
+                    width: parent.width
+
+                    onInputAccepted: text => root.submitQuickTask(text)
+                }
+
+                Behavior on Layout.preferredHeight {
+                    MatusAnim {
+                        type: item ? MatusAnim.FastSpatial : MatusAnim.StandardSmall
+                    }
+                }
             }
         }
     }
@@ -1636,12 +1710,12 @@ Item {
                     MatusIconButton {
                         buttonSize: Math.round(28 * Theming.paddingMultiplier)
                         iconSize: Theming.iconSizeSm
-                        iconName: "add"
+                        iconName: root.quickAddOpen ? "close" : "add"
                         morphShape: MaterialShape.Shape.Cookie9Sided
                         bgColor: Theming.primary
                         iconColor: Theming.primaryOn
                         rippleColor: Theming.primaryOn
-                        onClicked: matQuickAddBar2x3.focusInput()
+                        onClicked: root.toggleQuickAdd()
                     }
                 }
 
@@ -1677,6 +1751,10 @@ Item {
 
                         anchors.fill: parent
                         clip: true
+                        layer.enabled: true
+                        layer.effect: MatusFadeEffect {
+                            view: matList2x3
+                        }
                         spacing: 4
                         model: ScriptModel {
                             objectProp: "id"
@@ -1713,12 +1791,27 @@ Item {
                     }
                 }
 
-                // Sleek Inline Quick Add Bar
-                MaterialQuickAddBar {
-                    id: matQuickAddBar2x3
+                // Inline Quick Add Bar — spawned by the header add button, destroyed on exit
+                Loader {
+                    id: matQuickAddLoader2x3
 
                     Layout.fillWidth: true
-                    onInputAccepted: text => root.submitQuickTask(text)
+                    // Loader keeps its implicit size after unload — drive the slot height explicitly
+                    Layout.preferredHeight: item ? item.implicitHeight : 0
+                    active: root.quickAddOpen
+                    onLoaded: matQuickAddLoader2x3.item.focusInput()
+
+                    sourceComponent: MaterialQuickAddBar {
+                        width: parent.width
+
+                        onInputAccepted: text => root.submitQuickTask(text)
+                    }
+
+                    Behavior on Layout.preferredHeight {
+                        MatusAnim {
+                            type: item ? MatusAnim.FastSpatial : MatusAnim.StandardSmall
+                        }
+                    }
                 }
             }
         }
@@ -2033,12 +2126,12 @@ Item {
                 MatusIconButton {
                     buttonSize: Math.round(32 * Theming.paddingMultiplier)
                     iconSize: Theming.iconSizeSm
-                    iconName: "add"
+                    iconName: root.quickAddOpen ? "close" : "add"
                     morphShape: MaterialShape.Shape.Cookie9Sided
                     bgColor: Theming.primary
                     iconColor: Theming.primaryOn
                     rippleColor: Theming.primaryOn
-                    onClicked: blurQuickAddBar2x2.focusInput()
+                    onClicked: root.toggleQuickAdd()
                 }
             }
 
@@ -2102,6 +2195,10 @@ Item {
 
                     anchors.fill: parent
                     clip: true
+                    layer.enabled: true
+                    layer.effect: MatusFadeEffect {
+                        view: blurList2x2
+                    }
                     spacing: 4
                     model: ScriptModel {
                         objectProp: "id"
@@ -2138,12 +2235,27 @@ Item {
                 }
             }
 
-            // Sleek Inline Quick Add Bar
-            BlurQuickAddBar {
-                id: blurQuickAddBar2x2
+            // Inline Quick Add Bar — spawned by the header add button, destroyed on exit
+            Loader {
+                id: blurQuickAddLoader2x2
 
                 Layout.fillWidth: true
-                onInputAccepted: text => root.submitQuickTask(text)
+                // Loader keeps its implicit size after unload — drive the slot height explicitly
+                Layout.preferredHeight: item ? item.implicitHeight : 0
+                active: root.quickAddOpen
+                onLoaded: blurQuickAddLoader2x2.item.focusInput()
+
+                sourceComponent: BlurQuickAddBar {
+                    width: parent.width
+
+                    onInputAccepted: text => root.submitQuickTask(text)
+                }
+
+                Behavior on Layout.preferredHeight {
+                    MatusAnim {
+                        type: item ? MatusAnim.FastSpatial : MatusAnim.StandardSmall
+                    }
+                }
             }
         }
     }
@@ -2315,12 +2427,12 @@ Item {
                     MatusIconButton {
                         buttonSize: Math.round(28 * Theming.paddingMultiplier)
                         iconSize: Theming.iconSizeSm
-                        iconName: "add"
+                        iconName: root.quickAddOpen ? "close" : "add"
                         morphShape: MaterialShape.Shape.Cookie9Sided
                         bgColor: Theming.primary
                         iconColor: Theming.primaryOn
                         rippleColor: Theming.primaryOn
-                        onClicked: blurQuickAddBar2x3.focusInput()
+                        onClicked: root.toggleQuickAdd()
                     }
                 }
 
@@ -2356,6 +2468,10 @@ Item {
 
                         anchors.fill: parent
                         clip: true
+                        layer.enabled: true
+                        layer.effect: MatusFadeEffect {
+                            view: blurList2x3
+                        }
                         spacing: 4
                         model: ScriptModel {
                             objectProp: "id"
@@ -2392,12 +2508,27 @@ Item {
                     }
                 }
 
-                // Sleek Inline Quick Add Bar
-                BlurQuickAddBar {
-                    id: blurQuickAddBar2x3
+                // Inline Quick Add Bar — spawned by the header add button, destroyed on exit
+                Loader {
+                    id: blurQuickAddLoader2x3
 
                     Layout.fillWidth: true
-                    onInputAccepted: text => root.submitQuickTask(text)
+                    // Loader keeps its implicit size after unload — drive the slot height explicitly
+                    Layout.preferredHeight: item ? item.implicitHeight : 0
+                    active: root.quickAddOpen
+                    onLoaded: blurQuickAddLoader2x3.item.focusInput()
+
+                    sourceComponent: BlurQuickAddBar {
+                        width: parent.width
+
+                        onInputAccepted: text => root.submitQuickTask(text)
+                    }
+
+                    Behavior on Layout.preferredHeight {
+                        MatusAnim {
+                            type: item ? MatusAnim.FastSpatial : MatusAnim.StandardSmall
+                        }
+                    }
                 }
             }
         }
@@ -2646,8 +2777,6 @@ Item {
         implicitHeight: Math.round(36 * Theming.paddingMultiplier)
         radius: Math.round(10 * Theming.paddingMultiplier)
         color: glassTaskCard.isDragging ? Theming.withAlpha(Theming.primaryContainer, 0.90) : (glassTaskCard.isDone ? Theming.withAlpha(Theming.surfaceContainer, 0.35) : (cardMouse.containsMouse || delegateHover.hovered ? Theming.withAlpha(Theming.surfaceContainerHigh, 0.85) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.60)))
-        border.width: glassTaskCard.isDragging ? 1.5 : 1
-        border.color: glassTaskCard.isDragging ? Theming.primary : (cardMouse.containsMouse || delegateHover.hovered ? Theming.withAlpha(Theming.primary, 0.35) : Theming.withAlpha(Theming.surfaceOn, 0.08))
         z: glassTaskCard.isDragging ? 100 : 1
 
         transform: Translate {
@@ -2661,12 +2790,6 @@ Item {
         }
 
         Behavior on color {
-            MatusColorAnim {
-                type: MatusAnim.FastEffects
-            }
-        }
-
-        Behavior on border.color {
             MatusColorAnim {
                 type: MatusAnim.FastEffects
             }
@@ -2762,50 +2885,128 @@ Item {
                 }
             }
 
-            // Task Text Container with Smooth Animated Strikethrough Line
+            // Task Text Container: elide-on-hover marquee scroll + animated strikethrough line
             Item {
+                id: glassTextContainer
+
+                readonly property bool isOverflowing: glassTextContainer.width > 0 && glassTaskText.implicitWidth > glassTextContainer.width
+                readonly property bool isMarqueeActive: delegateHover.hovered && isOverflowing && !glassTaskCard.isDragging
+                property real textFade: 1.0
+
                 Layout.fillWidth: true
-                implicitHeight: taskText.implicitHeight
+                implicitHeight: glassTaskText.implicitHeight
+                clip: true
 
-                MatusText {
-                    id: taskText
+                Item {
+                    id: glassTextFadeWrapper
 
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    size: Theming.fontSizeSmall
-                    weight: glassTaskCard.isDone ? MatusText.Weight.Regular : MatusText.Weight.Medium
-                    color: glassTaskCard.isDone ? Theming.withAlpha(Theming.surfaceOn, 0.40) : Theming.surfaceOn
-                    text: glassTaskCard.taskTitle
-                    elide: Text.ElideRight
-                    maximumLineCount: 1
+                    anchors.fill: parent
+                    opacity: glassTextContainer.textFade
 
-                    Behavior on color {
-                        MatusColorAnim {
-                            type: MatusAnim.FastEffects
+                    MatusText {
+                        id: glassTaskText
+
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: 0
+                        width: glassTextContainer.isMarqueeActive ? implicitWidth : parent.width
+                        size: Theming.fontSizeSmall
+                        weight: glassTaskCard.isDone ? MatusText.Weight.Regular : MatusText.Weight.Medium
+                        color: glassTaskCard.isDone ? Theming.withAlpha(Theming.surfaceOn, 0.40) : Theming.surfaceOn
+                        text: glassTaskCard.taskTitle
+                        elide: glassTextContainer.isMarqueeActive ? Text.ElideNone : Text.ElideRight
+                        maximumLineCount: 1
+
+                        onTextChanged: {
+                            glassMarqueeAnim.stop();
+                            glassTextContainer.textFade = 1.0;
+                            x = 0;
+                        }
+
+                        Behavior on color {
+                            MatusColorAnim {
+                                type: MatusAnim.FastEffects
+                            }
+                        }
+                    }
+
+                    // Smooth animated strikethrough drawing line
+                    Rectangle {
+                        anchors.left: glassTaskText.left
+                        anchors.verticalCenter: glassTaskText.verticalCenter
+                        height: 1.5
+                        radius: 1
+                        color: Theming.withAlpha(Theming.primary, 0.85)
+                        width: glassTaskCard.isDone ? Math.min(glassTaskText.implicitWidth, glassTaskText.width) : 0
+                        visible: width > 0 || glassTaskCard.isDone
+
+                        Behavior on width {
+                            MatusAnim {
+                                type: MatusAnim.FastSpatial
+                            }
                         }
                     }
                 }
 
-                // Smooth animated strikethrough drawing line
-                Rectangle {
-                    anchors.left: taskText.left
-                    anchors.verticalCenter: taskText.verticalCenter
-                    height: 1.5
-                    radius: 1
-                    color: Theming.withAlpha(Theming.primary, 0.85)
-                    width: glassTaskCard.isDone ? Math.min(taskText.implicitWidth, taskText.width) : 0
-                    visible: width > 0 || glassTaskCard.isDone
+                SequentialAnimation {
+                    id: glassMarqueeAnim
 
-                    Behavior on width {
-                        MatusAnim {
-                            type: MatusAnim.FastSpatial
+                    running: glassTextContainer.isMarqueeActive
+                    loops: Animation.Infinite
+
+                    PauseAnimation {
+                        duration: 500
+                    }
+
+                    NumberAnimation {
+                        target: glassTaskText
+                        property: "x"
+                        from: 0
+                        to: -(glassTaskText.implicitWidth - glassTextContainer.width + 12)
+                        duration: Math.max(1200, (glassTaskText.implicitWidth - glassTextContainer.width + 12) * 25)
+                        easing.type: Easing.Linear
+                    }
+
+                    PauseAnimation {
+                        duration: 600
+                    }
+
+                    NumberAnimation {
+                        target: glassTextContainer
+                        property: "textFade"
+                        from: 1.0
+                        to: 0.0
+                        duration: 160
+                        easing.type: Easing.InOutQuad
+                    }
+
+                    ScriptAction {
+                        script: glassTaskText.x = 0
+                    }
+
+                    NumberAnimation {
+                        target: glassTextContainer
+                        property: "textFade"
+                        from: 0.0
+                        to: 1.0
+                        duration: 160
+                        easing.type: Easing.InOutQuad
+                    }
+                }
+
+                Connections {
+                    function onHoveredChanged() {
+                        if (!delegateHover.hovered) {
+                            glassMarqueeAnim.stop();
+                            glassTextContainer.textFade = 1.0;
+                            glassTaskText.x = 0;
                         }
                     }
+
+                    target: delegateHover
                 }
             }
 
-            // Action Cluster (Move Up, Move Down, Drag Grip, Quick Delete)
+            // Action Cluster (Drag Grip, Quick Delete)
             RowLayout {
                 spacing: 2
                 opacity: delegateHover.hovered || cardMouse.containsMouse || glassTaskCard.isDragging ? 1.0 : 0.0
@@ -2813,72 +3014,6 @@ Item {
                 Behavior on opacity {
                     MatusAnim {
                         type: MatusAnim.FastEffects
-                    }
-                }
-
-                // Move Up Button
-                Item {
-                    Layout.preferredWidth: Math.round(18 * Theming.paddingMultiplier)
-                    Layout.preferredHeight: Math.round(18 * Theming.paddingMultiplier)
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: 999
-                        color: upMouse.containsMouse ? Theming.withAlpha(Theming.surfaceOn, 0.12) : "transparent"
-
-                        MatusIcon {
-                            anchors.centerIn: parent
-                            font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
-                            text: "keyboard_arrow_up"
-                            color: upMouse.containsMouse ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.60)
-                        }
-                    }
-
-                    MouseArea {
-                        id: upMouse
-
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        preventStealing: true
-                        cursorShape: Qt.PointingHandCursor
-                        z: 2
-                        onClicked: mouse => {
-                            mouse.accepted = true;
-                            root.moveTaskInView(glassTaskCard.taskId, -1);
-                        }
-                    }
-                }
-
-                // Move Down Button
-                Item {
-                    Layout.preferredWidth: Math.round(18 * Theming.paddingMultiplier)
-                    Layout.preferredHeight: Math.round(18 * Theming.paddingMultiplier)
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: 999
-                        color: downMouse.containsMouse ? Theming.withAlpha(Theming.surfaceOn, 0.12) : "transparent"
-
-                        MatusIcon {
-                            anchors.centerIn: parent
-                            font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
-                            text: "keyboard_arrow_down"
-                            color: downMouse.containsMouse ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.60)
-                        }
-                    }
-
-                    MouseArea {
-                        id: downMouse
-
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        preventStealing: true
-                        cursorShape: Qt.PointingHandCursor
-                        z: 2
-                        onClicked: mouse => {
-                            mouse.accepted = true;
-                            root.moveTaskInView(glassTaskCard.taskId, 1);
-                        }
                     }
                 }
 
@@ -2991,118 +3126,51 @@ Item {
         }
     }
 
-    component GlassQuickAddBar: Rectangle {
+    // Quick-add field: StyledTextInput on the bgwidgets layer — the layer's
+    // OnDemand keyboard interactivity follows MatusState.desktopWidgetEditing,
+    // so the flag must track real focus state in both directions
+    component GlassQuickAddBar: StyledTextInput {
         id: addBar
 
         signal inputAccepted(string text)
 
         function focusInput() {
             MatusState.desktopWidgetEditing = true;
-            Qt.callLater(() => quickInput.forceActiveFocus());
+            Qt.callLater(() => addBar.textInput.forceActiveFocus());
         }
 
-        Layout.preferredHeight: Math.round(32 * Theming.paddingMultiplier)
-        radius: Math.round(10 * Theming.paddingMultiplier)
-        color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.70)
-        border.width: quickInput.activeFocus ? 1.5 : 1
-        border.color: quickInput.activeFocus ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.10)
+        placeholderText: "Add a task…"
+        iconName: "add_task"
 
-        Behavior on border.color {
-            MatusColorAnim {
-                type: MatusAnim.FastEffects
+        onAccepted: {
+            const trimmed = text.trim();
+            if (trimmed.length > 0) {
+                inputAccepted(trimmed);
+                text = "";
             }
+            MatusState.desktopWidgetEditing = true;
+            Qt.callLater(() => addBar.textInput.forceActiveFocus());
         }
 
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.IBeamCursor
-            onPressed: mouse => {
-                MatusState.desktopWidgetEditing = true;
-                quickInput.forceActiveFocus();
-                mouse.accepted = false;
-            }
+        Keys.onEscapePressed: root.closeQuickAdd()
+
+        Component.onCompleted: {
+            entranceFade.reset();
+            entranceFade.start();
         }
 
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 10
-            anchors.rightMargin: 6
-            spacing: 6
+        FadeAnim {
+            id: entranceFade
 
-            MatusIcon {
-                text: "add_task"
-                font.pixelSize: Math.round(15 * Theming.fontMultiplier)
-                color: quickInput.activeFocus ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.50)
+            target: addBar
+        }
+
+        Connections {
+            function onActiveFocusChanged() {
+                MatusState.desktopWidgetEditing = addBar.textInput.activeFocus;
             }
 
-            TextInput {
-                id: quickInput
-
-                Layout.fillWidth: true
-                color: Theming.surfaceOn
-                font.pixelSize: Theming.fontSizeSmall
-                font.family: Theming.fontFamily
-                selectByMouse: true
-                clip: true
-
-                onActiveFocusChanged: {
-                    MatusState.desktopWidgetEditing = activeFocus;
-                }
-
-                onAccepted: {
-                    const trimmed = text.trim();
-                    if (trimmed.length > 0) {
-                        addBar.inputAccepted(trimmed);
-                        text = "";
-                    }
-                    MatusState.desktopWidgetEditing = true;
-                    quickInput.forceActiveFocus();
-                }
-
-                Keys.onEscapePressed: {
-                    focus = false;
-                    MatusState.desktopWidgetEditing = false;
-                }
-
-                MatusText {
-                    anchors.left: parent.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: !quickInput.text && !quickInput.activeFocus
-                    size: Theming.fontSizeSmall
-                    weight: MatusText.Weight.Regular
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                    text: "Add a task... [Enter]"
-                }
-            }
-
-            Rectangle {
-                visible: quickInput.text.trim().length > 0
-                Layout.preferredWidth: Math.round(22 * Theming.paddingMultiplier)
-                Layout.preferredHeight: Math.round(22 * Theming.paddingMultiplier)
-                radius: 999
-                color: Theming.primary
-
-                MatusIcon {
-                    anchors.centerIn: parent
-                    font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
-                    text: "arrow_upward"
-                    color: Theming.primaryOn
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        const trimmed = quickInput.text.trim();
-                        if (trimmed.length > 0) {
-                            addBar.inputAccepted(trimmed);
-                            quickInput.text = "";
-                        }
-                        MatusState.desktopWidgetEditing = true;
-                        quickInput.forceActiveFocus();
-                    }
-                }
-            }
+            target: addBar.textInput
         }
     }
 
@@ -3420,50 +3488,128 @@ Item {
                 }
             }
 
-            // Task Text Container with Smooth Animated Strikethrough Line
+            // Task Text Container: elide-on-hover marquee scroll + animated strikethrough line
             Item {
+                id: matTextContainer
+
+                readonly property bool isOverflowing: matTextContainer.width > 0 && matTaskText.implicitWidth > matTextContainer.width
+                readonly property bool isMarqueeActive: matDelegateHover.hovered && isOverflowing && !matTaskCard.isDragging
+                property real textFade: 1.0
+
                 Layout.fillWidth: true
                 implicitHeight: matTaskText.implicitHeight
+                clip: true
 
-                MatusText {
-                    id: matTaskText
+                Item {
+                    id: matTextFadeWrapper
 
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    size: Theming.fontSizeSmall
-                    weight: matTaskCard.isDone ? MatusText.Weight.Regular : MatusText.Weight.Medium
-                    color: matTaskCard.isDone ? Theming.withAlpha(Theming.primaryContainerOn, 0.50) : Theming.primaryContainerOn
-                    text: matTaskCard.taskTitle
-                    elide: Text.ElideRight
-                    maximumLineCount: 1
+                    anchors.fill: parent
+                    opacity: matTextContainer.textFade
 
-                    Behavior on color {
-                        MatusColorAnim {
-                            type: MatusAnim.FastEffects
+                    MatusText {
+                        id: matTaskText
+
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: 0
+                        width: matTextContainer.isMarqueeActive ? implicitWidth : parent.width
+                        size: Theming.fontSizeSmall
+                        weight: matTaskCard.isDone ? MatusText.Weight.Regular : MatusText.Weight.Medium
+                        color: matTaskCard.isDone ? Theming.withAlpha(Theming.primaryContainerOn, 0.50) : Theming.primaryContainerOn
+                        text: matTaskCard.taskTitle
+                        elide: matTextContainer.isMarqueeActive ? Text.ElideNone : Text.ElideRight
+                        maximumLineCount: 1
+
+                        onTextChanged: {
+                            matMarqueeAnim.stop();
+                            matTextContainer.textFade = 1.0;
+                            x = 0;
+                        }
+
+                        Behavior on color {
+                            MatusColorAnim {
+                                type: MatusAnim.FastEffects
+                            }
+                        }
+                    }
+
+                    // Smooth animated strikethrough drawing line
+                    Rectangle {
+                        anchors.left: matTaskText.left
+                        anchors.verticalCenter: matTaskText.verticalCenter
+                        height: 1.5
+                        radius: 1
+                        color: Theming.primary
+                        width: matTaskCard.isDone ? Math.min(matTaskText.implicitWidth, matTaskText.width) : 0
+                        visible: width > 0 || matTaskCard.isDone
+
+                        Behavior on width {
+                            MatusAnim {
+                                type: MatusAnim.FastSpatial
+                            }
                         }
                     }
                 }
 
-                // Smooth animated strikethrough drawing line
-                Rectangle {
-                    anchors.left: matTaskText.left
-                    anchors.verticalCenter: matTaskText.verticalCenter
-                    height: 1.5
-                    radius: 1
-                    color: Theming.primary
-                    width: matTaskCard.isDone ? Math.min(matTaskText.implicitWidth, matTaskText.width) : 0
-                    visible: width > 0 || matTaskCard.isDone
+                SequentialAnimation {
+                    id: matMarqueeAnim
 
-                    Behavior on width {
-                        MatusAnim {
-                            type: MatusAnim.FastSpatial
+                    running: matTextContainer.isMarqueeActive
+                    loops: Animation.Infinite
+
+                    PauseAnimation {
+                        duration: 500
+                    }
+
+                    NumberAnimation {
+                        target: matTaskText
+                        property: "x"
+                        from: 0
+                        to: -(matTaskText.implicitWidth - matTextContainer.width + 12)
+                        duration: Math.max(1200, (matTaskText.implicitWidth - matTextContainer.width + 12) * 25)
+                        easing.type: Easing.Linear
+                    }
+
+                    PauseAnimation {
+                        duration: 600
+                    }
+
+                    NumberAnimation {
+                        target: matTextContainer
+                        property: "textFade"
+                        from: 1.0
+                        to: 0.0
+                        duration: 160
+                        easing.type: Easing.InOutQuad
+                    }
+
+                    ScriptAction {
+                        script: matTaskText.x = 0
+                    }
+
+                    NumberAnimation {
+                        target: matTextContainer
+                        property: "textFade"
+                        from: 0.0
+                        to: 1.0
+                        duration: 160
+                        easing.type: Easing.InOutQuad
+                    }
+                }
+
+                Connections {
+                    function onHoveredChanged() {
+                        if (!matDelegateHover.hovered) {
+                            matMarqueeAnim.stop();
+                            matTextContainer.textFade = 1.0;
+                            matTaskText.x = 0;
                         }
                     }
+
+                    target: matDelegateHover
                 }
             }
 
-            // Action Cluster (Move Up, Move Down, Drag Grip, Quick Delete)
+            // Action Cluster (Drag Grip, Quick Delete)
             RowLayout {
                 spacing: 2
                 opacity: matDelegateHover.hovered || matCardMouse.containsMouse || matTaskCard.isDragging ? 1.0 : 0.0
@@ -3471,72 +3617,6 @@ Item {
                 Behavior on opacity {
                     MatusAnim {
                         type: MatusAnim.FastEffects
-                    }
-                }
-
-                // Move Up Button
-                Item {
-                    Layout.preferredWidth: Math.round(18 * Theming.paddingMultiplier)
-                    Layout.preferredHeight: Math.round(18 * Theming.paddingMultiplier)
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: 999
-                        color: matUpMouse.containsMouse ? Theming.withAlpha(Theming.primaryContainerOn, 0.15) : "transparent"
-
-                        MatusIcon {
-                            anchors.centerIn: parent
-                            font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
-                            text: "keyboard_arrow_up"
-                            color: matUpMouse.containsMouse ? Theming.primary : Theming.withAlpha(Theming.primaryContainerOn, 0.60)
-                        }
-                    }
-
-                    MouseArea {
-                        id: matUpMouse
-
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        preventStealing: true
-                        cursorShape: Qt.PointingHandCursor
-                        z: 2
-                        onClicked: mouse => {
-                            mouse.accepted = true;
-                            root.moveTaskInView(matTaskCard.taskId, -1);
-                        }
-                    }
-                }
-
-                // Move Down Button
-                Item {
-                    Layout.preferredWidth: Math.round(18 * Theming.paddingMultiplier)
-                    Layout.preferredHeight: Math.round(18 * Theming.paddingMultiplier)
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: 999
-                        color: matDownMouse.containsMouse ? Theming.withAlpha(Theming.primaryContainerOn, 0.15) : "transparent"
-
-                        MatusIcon {
-                            anchors.centerIn: parent
-                            font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
-                            text: "keyboard_arrow_down"
-                            color: matDownMouse.containsMouse ? Theming.primary : Theming.withAlpha(Theming.primaryContainerOn, 0.60)
-                        }
-                    }
-
-                    MouseArea {
-                        id: matDownMouse
-
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        preventStealing: true
-                        cursorShape: Qt.PointingHandCursor
-                        z: 2
-                        onClicked: mouse => {
-                            mouse.accepted = true;
-                            root.moveTaskInView(matTaskCard.taskId, 1);
-                        }
                     }
                 }
 
@@ -3649,138 +3729,49 @@ Item {
         }
     }
 
-    component MaterialQuickAddBar: Rectangle {
+    component MaterialQuickAddBar: StyledTextInput {
         id: matAddBar
 
         signal inputAccepted(string text)
 
         function focusInput() {
             MatusState.desktopWidgetEditing = true;
-            Qt.callLater(() => matQuickInput.forceActiveFocus());
+            Qt.callLater(() => matAddBar.textInput.forceActiveFocus());
         }
 
-        Layout.preferredHeight: Math.round(32 * Theming.paddingMultiplier)
-        radius: Math.round(10 * Theming.paddingMultiplier)
-        color: matQuickInput.activeFocus ? Theming.withAlpha(Theming.primaryContainerOn, 0.12) : Theming.withAlpha(Theming.primaryContainerOn, 0.08)
-        border.width: matQuickInput.activeFocus ? 1.5 : 1
-        border.color: matQuickInput.activeFocus ? Theming.primary : Theming.withAlpha(Theming.primaryContainerOn, 0.15)
+        placeholderText: "Add a task…"
+        iconName: "add_task"
+        textColor: Theming.primaryContainerOn
 
-        Behavior on border.width {
-            NumberAnimation {
-                duration: MatusMotion.durationFastEffects
+        onAccepted: {
+            const trimmed = text.trim();
+            if (trimmed.length > 0) {
+                inputAccepted(trimmed);
+                text = "";
             }
+            MatusState.desktopWidgetEditing = true;
+            Qt.callLater(() => matAddBar.textInput.forceActiveFocus());
         }
 
-        Behavior on border.color {
-            MatusColorAnim {
-                type: MatusAnim.FastEffects
-            }
+        Keys.onEscapePressed: root.closeQuickAdd()
+
+        Component.onCompleted: {
+            entranceFade.reset();
+            entranceFade.start();
         }
 
-        Behavior on color {
-            MatusColorAnim {
-                type: MatusAnim.FastEffects
-            }
+        FadeAnim {
+            id: entranceFade
+
+            target: matAddBar
         }
 
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.IBeamCursor
-            onPressed: mouse => {
-                MatusState.desktopWidgetEditing = true;
-                matQuickInput.forceActiveFocus();
-                mouse.accepted = false;
-            }
-        }
-
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 10
-            anchors.rightMargin: 6
-            spacing: 6
-
-            MatusIcon {
-                text: "add_task"
-                font.pixelSize: Math.round(15 * Theming.fontMultiplier)
-                color: matQuickInput.activeFocus ? Theming.primary : Theming.withAlpha(Theming.primaryContainerOn, 0.60)
-
-                Behavior on color {
-                    MatusColorAnim {
-                        type: MatusAnim.FastEffects
-                    }
-                }
+        Connections {
+            function onActiveFocusChanged() {
+                MatusState.desktopWidgetEditing = matAddBar.textInput.activeFocus;
             }
 
-            TextInput {
-                id: matQuickInput
-
-                Layout.fillWidth: true
-                color: Theming.primaryContainerOn
-                selectionColor: Theming.primary
-                selectedTextColor: Theming.primaryOn
-                font.pixelSize: Theming.fontSizeSmall
-                font.family: Theming.fontFamily
-                selectByMouse: true
-                clip: true
-
-                onActiveFocusChanged: {
-                    MatusState.desktopWidgetEditing = activeFocus;
-                }
-
-                onAccepted: {
-                    const trimmed = text.trim();
-                    if (trimmed.length > 0) {
-                        matAddBar.inputAccepted(trimmed);
-                        text = "";
-                    }
-                    MatusState.desktopWidgetEditing = true;
-                    matQuickInput.forceActiveFocus();
-                }
-
-                Keys.onEscapePressed: {
-                    focus = false;
-                    MatusState.desktopWidgetEditing = false;
-                }
-
-                MatusText {
-                    anchors.left: parent.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: !matQuickInput.text && !matQuickInput.activeFocus
-                    size: Theming.fontSizeSmall
-                    weight: MatusText.Weight.Regular
-                    color: Theming.withAlpha(Theming.primaryContainerOn, 0.50)
-                    text: "Add a task... [Enter]"
-                }
-            }
-
-            Rectangle {
-                visible: matQuickInput.text.trim().length > 0
-                Layout.preferredWidth: Math.round(22 * Theming.paddingMultiplier)
-                Layout.preferredHeight: Math.round(22 * Theming.paddingMultiplier)
-                radius: 999
-                color: Theming.primary
-
-                MatusIcon {
-                    anchors.centerIn: parent
-                    font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
-                    text: "arrow_upward"
-                    color: Theming.primaryOn
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        const trimmed = matQuickInput.text.trim();
-                        if (trimmed.length > 0) {
-                            matAddBar.inputAccepted(trimmed);
-                            matQuickInput.text = "";
-                        }
-                        MatusState.desktopWidgetEditing = true;
-                        matQuickInput.forceActiveFocus();
-                    }
-                }
-            }
+            target: matAddBar.textInput
         }
     }
 
@@ -3981,8 +3972,6 @@ Item {
         implicitHeight: Math.round(36 * Theming.paddingMultiplier)
         radius: Math.round(10 * Theming.paddingMultiplier)
         color: blurTaskCard.isDragging ? Theming.withAlpha("#ffffff", 0.28) : (blurTaskCard.isDone ? Theming.withAlpha("#ffffff", 0.05) : (blurCardMouse.containsMouse || blurDelegateHover.hovered ? Theming.withAlpha("#ffffff", 0.20) : Theming.withAlpha("#ffffff", 0.12)))
-        border.width: 1
-        border.color: blurTaskCard.isDragging ? Theming.primary : (blurCardMouse.containsMouse || blurDelegateHover.hovered ? Theming.withAlpha(Theming.primary, 0.40) : "transparent")
         z: blurTaskCard.isDragging ? 100 : 1
 
         transform: Translate {
@@ -3996,12 +3985,6 @@ Item {
         }
 
         Behavior on color {
-            MatusColorAnim {
-                type: MatusAnim.FastEffects
-            }
-        }
-
-        Behavior on border.color {
             MatusColorAnim {
                 type: MatusAnim.FastEffects
             }
@@ -4097,50 +4080,128 @@ Item {
                 }
             }
 
-            // Task Text Container with Smooth Animated Strikethrough Line
+            // Task Text Container: elide-on-hover marquee scroll + animated strikethrough line
             Item {
+                id: blurTextContainer
+
+                readonly property bool isOverflowing: blurTextContainer.width > 0 && blurTaskText.implicitWidth > blurTextContainer.width
+                readonly property bool isMarqueeActive: blurDelegateHover.hovered && isOverflowing && !blurTaskCard.isDragging
+                property real textFade: 1.0
+
                 Layout.fillWidth: true
                 implicitHeight: blurTaskText.implicitHeight
+                clip: true
 
-                MatusText {
-                    id: blurTaskText
+                Item {
+                    id: blurTextFadeWrapper
 
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    size: Theming.fontSizeSmall
-                    weight: blurTaskCard.isDone ? MatusText.Weight.Regular : MatusText.Weight.Medium
-                    color: blurTaskCard.isDone ? Theming.withAlpha(Theming.surfaceOn, 0.40) : Theming.surfaceOn
-                    text: blurTaskCard.taskTitle
-                    elide: Text.ElideRight
-                    maximumLineCount: 1
+                    anchors.fill: parent
+                    opacity: blurTextContainer.textFade
 
-                    Behavior on color {
-                        MatusColorAnim {
-                            type: MatusAnim.FastEffects
+                    MatusText {
+                        id: blurTaskText
+
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: 0
+                        width: blurTextContainer.isMarqueeActive ? implicitWidth : parent.width
+                        size: Theming.fontSizeSmall
+                        weight: blurTaskCard.isDone ? MatusText.Weight.Regular : MatusText.Weight.Medium
+                        color: blurTaskCard.isDone ? Theming.withAlpha(Theming.surfaceOn, 0.40) : Theming.surfaceOn
+                        text: blurTaskCard.taskTitle
+                        elide: blurTextContainer.isMarqueeActive ? Text.ElideNone : Text.ElideRight
+                        maximumLineCount: 1
+
+                        onTextChanged: {
+                            blurMarqueeAnim.stop();
+                            blurTextContainer.textFade = 1.0;
+                            x = 0;
+                        }
+
+                        Behavior on color {
+                            MatusColorAnim {
+                                type: MatusAnim.FastEffects
+                            }
+                        }
+                    }
+
+                    // Smooth animated strikethrough drawing line
+                    Rectangle {
+                        anchors.left: blurTaskText.left
+                        anchors.verticalCenter: blurTaskText.verticalCenter
+                        height: 1.5
+                        radius: 1
+                        color: Theming.primary
+                        width: blurTaskCard.isDone ? Math.min(blurTaskText.implicitWidth, blurTaskText.width) : 0
+                        visible: width > 0 || blurTaskCard.isDone
+
+                        Behavior on width {
+                            MatusAnim {
+                                type: MatusAnim.FastSpatial
+                            }
                         }
                     }
                 }
 
-                // Smooth animated strikethrough drawing line
-                Rectangle {
-                    anchors.left: blurTaskText.left
-                    anchors.verticalCenter: blurTaskText.verticalCenter
-                    height: 1.5
-                    radius: 1
-                    color: Theming.primary
-                    width: blurTaskCard.isDone ? Math.min(blurTaskText.implicitWidth, blurTaskText.width) : 0
-                    visible: width > 0 || blurTaskCard.isDone
+                SequentialAnimation {
+                    id: blurMarqueeAnim
 
-                    Behavior on width {
-                        MatusAnim {
-                            type: MatusAnim.FastSpatial
+                    running: blurTextContainer.isMarqueeActive
+                    loops: Animation.Infinite
+
+                    PauseAnimation {
+                        duration: 500
+                    }
+
+                    NumberAnimation {
+                        target: blurTaskText
+                        property: "x"
+                        from: 0
+                        to: -(blurTaskText.implicitWidth - blurTextContainer.width + 12)
+                        duration: Math.max(1200, (blurTaskText.implicitWidth - blurTextContainer.width + 12) * 25)
+                        easing.type: Easing.Linear
+                    }
+
+                    PauseAnimation {
+                        duration: 600
+                    }
+
+                    NumberAnimation {
+                        target: blurTextContainer
+                        property: "textFade"
+                        from: 1.0
+                        to: 0.0
+                        duration: 160
+                        easing.type: Easing.InOutQuad
+                    }
+
+                    ScriptAction {
+                        script: blurTaskText.x = 0
+                    }
+
+                    NumberAnimation {
+                        target: blurTextContainer
+                        property: "textFade"
+                        from: 0.0
+                        to: 1.0
+                        duration: 160
+                        easing.type: Easing.InOutQuad
+                    }
+                }
+
+                Connections {
+                    function onHoveredChanged() {
+                        if (!blurDelegateHover.hovered) {
+                            blurMarqueeAnim.stop();
+                            blurTextContainer.textFade = 1.0;
+                            blurTaskText.x = 0;
                         }
                     }
+
+                    target: blurDelegateHover
                 }
             }
 
-            // Action Cluster (Move Up, Move Down, Drag Grip, Quick Delete)
+            // Action Cluster (Drag Grip, Quick Delete)
             RowLayout {
                 spacing: 2
                 opacity: blurDelegateHover.hovered || blurCardMouse.containsMouse || blurTaskCard.isDragging ? 1.0 : 0.0
@@ -4148,72 +4209,6 @@ Item {
                 Behavior on opacity {
                     MatusAnim {
                         type: MatusAnim.FastEffects
-                    }
-                }
-
-                // Move Up Button
-                Item {
-                    Layout.preferredWidth: Math.round(18 * Theming.paddingMultiplier)
-                    Layout.preferredHeight: Math.round(18 * Theming.paddingMultiplier)
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: 999
-                        color: blurUpMouse.containsMouse ? Theming.withAlpha("#ffffff", 0.16) : "transparent"
-
-                        MatusIcon {
-                            anchors.centerIn: parent
-                            font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
-                            text: "keyboard_arrow_up"
-                            color: blurUpMouse.containsMouse ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.60)
-                        }
-                    }
-
-                    MouseArea {
-                        id: blurUpMouse
-
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        preventStealing: true
-                        cursorShape: Qt.PointingHandCursor
-                        z: 2
-                        onClicked: mouse => {
-                            mouse.accepted = true;
-                            root.moveTaskInView(blurTaskCard.taskId, -1);
-                        }
-                    }
-                }
-
-                // Move Down Button
-                Item {
-                    Layout.preferredWidth: Math.round(18 * Theming.paddingMultiplier)
-                    Layout.preferredHeight: Math.round(18 * Theming.paddingMultiplier)
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: 999
-                        color: blurDownMouse.containsMouse ? Theming.withAlpha("#ffffff", 0.16) : "transparent"
-
-                        MatusIcon {
-                            anchors.centerIn: parent
-                            font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
-                            text: "keyboard_arrow_down"
-                            color: blurDownMouse.containsMouse ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.60)
-                        }
-                    }
-
-                    MouseArea {
-                        id: blurDownMouse
-
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        preventStealing: true
-                        cursorShape: Qt.PointingHandCursor
-                        z: 2
-                        onClicked: mouse => {
-                            mouse.accepted = true;
-                            root.moveTaskInView(blurTaskCard.taskId, 1);
-                        }
                     }
                 }
 
@@ -4326,118 +4321,48 @@ Item {
         }
     }
 
-    component BlurQuickAddBar: Rectangle {
+    component BlurQuickAddBar: StyledTextInput {
         id: blurAddBar
 
         signal inputAccepted(string text)
 
         function focusInput() {
             MatusState.desktopWidgetEditing = true;
-            Qt.callLater(() => blurQuickInput.forceActiveFocus());
+            Qt.callLater(() => blurAddBar.textInput.forceActiveFocus());
         }
 
-        Layout.preferredHeight: Math.round(32 * Theming.paddingMultiplier)
-        radius: Math.round(10 * Theming.paddingMultiplier)
-        color: Theming.withAlpha("#ffffff", 0.12)
-        border.width: blurQuickInput.activeFocus ? 1.5 : 1
-        border.color: blurQuickInput.activeFocus ? Theming.primary : Theming.withAlpha("#ffffff", 0.12)
+        placeholderText: "Add a task…"
+        iconName: "add_task"
 
-        Behavior on border.color {
-            MatusColorAnim {
-                type: MatusAnim.FastEffects
+        onAccepted: {
+            const trimmed = text.trim();
+            if (trimmed.length > 0) {
+                inputAccepted(trimmed);
+                text = "";
             }
+            MatusState.desktopWidgetEditing = true;
+            Qt.callLater(() => blurAddBar.textInput.forceActiveFocus());
         }
 
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.IBeamCursor
-            onPressed: mouse => {
-                MatusState.desktopWidgetEditing = true;
-                blurQuickInput.forceActiveFocus();
-                mouse.accepted = false;
-            }
+        Keys.onEscapePressed: root.closeQuickAdd()
+
+        Component.onCompleted: {
+            entranceFade.reset();
+            entranceFade.start();
         }
 
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 10
-            anchors.rightMargin: 6
-            spacing: 6
+        FadeAnim {
+            id: entranceFade
 
-            MatusIcon {
-                text: "add_task"
-                font.pixelSize: Math.round(15 * Theming.fontMultiplier)
-                color: blurQuickInput.activeFocus ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.45)
+            target: blurAddBar
+        }
+
+        Connections {
+            function onActiveFocusChanged() {
+                MatusState.desktopWidgetEditing = blurAddBar.textInput.activeFocus;
             }
 
-            TextInput {
-                id: blurQuickInput
-
-                Layout.fillWidth: true
-                color: Theming.surfaceOn
-                font.pixelSize: Theming.fontSizeSmall
-                font.family: Theming.fontFamily
-                selectByMouse: true
-                clip: true
-
-                onActiveFocusChanged: {
-                    MatusState.desktopWidgetEditing = activeFocus;
-                }
-
-                onAccepted: {
-                    const trimmed = text.trim();
-                    if (trimmed.length > 0) {
-                        blurAddBar.inputAccepted(trimmed);
-                        text = "";
-                    }
-                    MatusState.desktopWidgetEditing = true;
-                    blurQuickInput.forceActiveFocus();
-                }
-
-                Keys.onEscapePressed: {
-                    focus = false;
-                    MatusState.desktopWidgetEditing = false;
-                }
-
-                MatusText {
-                    anchors.left: parent.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: !blurQuickInput.text && !blurQuickInput.activeFocus
-                    size: Theming.fontSizeSmall
-                    weight: MatusText.Weight.Regular
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                    text: "Add a task... [Enter]"
-                }
-            }
-
-            Rectangle {
-                visible: blurQuickInput.text.trim().length > 0
-                Layout.preferredWidth: Math.round(22 * Theming.paddingMultiplier)
-                Layout.preferredHeight: Math.round(22 * Theming.paddingMultiplier)
-                radius: 999
-                color: Theming.primary
-
-                MatusIcon {
-                    anchors.centerIn: parent
-                    font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
-                    text: "arrow_upward"
-                    color: Theming.primaryOn
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        const trimmed = blurQuickInput.text.trim();
-                        if (trimmed.length > 0) {
-                            blurAddBar.inputAccepted(trimmed);
-                            blurQuickInput.text = "";
-                        }
-                        MatusState.desktopWidgetEditing = true;
-                        blurQuickInput.forceActiveFocus();
-                    }
-                }
-            }
+            target: blurAddBar.textInput
         }
     }
 }

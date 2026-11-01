@@ -11,6 +11,7 @@ Item {
     // --- Public API ---
     property string text: ""
     property string placeholderText: ""
+    property color textColor: Theming.surfaceOn
     property string iconName: ""
     property bool passwordToggle: false
     property bool passwordVisible: false
@@ -207,7 +208,7 @@ Item {
             x: root.leadingInset
             width: inputScroll.width - x - root.rightPadding
             y: root.alignTop ? root.horizontalPadding : Math.round((root.height - inputField.height) / 2)
-            color: Theming.surfaceOn
+            color: root.textColor
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSizeNormal
             font.variableAxes: root.fontAxes
