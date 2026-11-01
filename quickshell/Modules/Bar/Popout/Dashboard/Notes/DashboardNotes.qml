@@ -8,7 +8,6 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Buttons
-import qs.Components.Overlays
 import qs.Components.Visual
 import qs.Modules.Bar.Popout.Dashboard.Notes
 
@@ -177,24 +176,16 @@ Item {
                         NoteEditor {
                             anchors.fill: parent
                             note: root.currentNote
-                            onSaved: (title, body, color) => {
-                                MatusNotesService.updateNote(root.editingId, title, body, color);
+                            onCloseRequested: hasUnsaved => {
+                                if (root.noteIsNew && root.currentNote?.title === "" && root.currentNote?.body === "")
+                                    MatusNotesService.removeNote(root.editingId);
                                 root.noteIsNew = false;
                                 root.editingId = "";
-                            }
-                            onCloseRequested: hasUnsaved => {
-                                if (hasUnsaved) {
-                                    discardPopup.show("Discard changes?", "", "Your changes haven't been saved yet.", "Discard");
-                                } else if (root.noteIsNew && root.currentNote?.title === "" && root.currentNote?.body === "") {
-                                    MatusNotesService.removeNote(root.editingId);
-                                    root.editingId = "";
-                                } else {
-                                    root.editingId = "";
-                                }
                             }
                             onPinRequested: id => MatusNotesService.togglePin(id)
                             onRemoveRequested: {
                                 MatusNotesService.removeNote(root.editingId);
+                                root.noteIsNew = false;
                                 root.editingId = "";
                             }
                         }
@@ -271,9 +262,11 @@ Item {
                                                 width: root.viewMode === "grid" ? Math.floor((noteFlickable.width - Theming.spacing) / 2) : noteFlickable.width
                                                 viewMode: root.viewMode
                                                 note: modelData
-                                                onOpenRequested: id => root.editingId = id
+                                                onOpenRequested: id => {
+                                                    root.noteIsNew = false;
+                                                    root.editingId = id;
+                                                }
                                                 onPinRequested: id => MatusNotesService.togglePin(id)
-                                                onCopyRequested: id => {}
                                                 onRemoveRequested: id => MatusNotesService.removeNote(id)
                                                 onMoveRequested: (id, offset) => MatusNotesService.moveNote(id, offset)
 
@@ -329,9 +322,11 @@ Item {
                                                 width: root.viewMode === "grid" ? Math.floor((noteFlickable.width - Theming.spacing) / 2) : noteFlickable.width
                                                 viewMode: root.viewMode
                                                 note: modelData
-                                                onOpenRequested: id => root.editingId = id
+                                                onOpenRequested: id => {
+                                                    root.noteIsNew = false;
+                                                    root.editingId = id;
+                                                }
                                                 onPinRequested: id => MatusNotesService.togglePin(id)
-                                                onCopyRequested: id => {}
                                                 onRemoveRequested: id => MatusNotesService.removeNote(id)
                                                 onMoveRequested: (id, offset) => MatusNotesService.moveNote(id, offset)
 
@@ -385,21 +380,6 @@ Item {
             Layout.preferredWidth: root.todoWidth
             Layout.fillHeight: true
             isOpen: root.isOpen
-        }
-    }
-
-    // Unsaved-edit discard prompt
-    MatusConfirmPopup {
-        id: discardPopup
-
-        bar: root.bar
-        confirmColor: Theming.error
-        confirmTextColor: Theming.errorOn
-        cancelLabel: "Keep editing"
-        onConfirmed: {
-            if (root.noteIsNew)
-                MatusNotesService.removeNote(root.editingId);
-            root.editingId = "";
         }
     }
 

@@ -27,6 +27,7 @@ Item {
     // --- Local State ---
     property bool seeding: false
     property bool dirty: false
+    property string currentNoteId: ""
     property string localTitle: ""
     property string localBody: ""
     property string selectedColor: ""
@@ -57,6 +58,7 @@ Item {
         if (note === null)
             return;
         seeding = true;
+        currentNoteId = note.id || "";
         localTitle = note.title || "";
         localBody = note.body || "";
         selectedColor = note.color || "";
@@ -125,10 +127,12 @@ Item {
     }
 
     onNoteChanged: {
-        if (note === null)
+        if (note === null) {
+            root.currentNoteId = "";
             root.dirty = false;
-        else if (!root.dirty)
+        } else if (note.id !== root.currentNoteId) {
             root.seed();
+        }
     }
     onVisibleChanged: {
         if (visible)
@@ -198,6 +202,9 @@ Item {
                     if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_I) {
                         event.accepted = true;
                         root.toggleEdit();
+                    } else if (event.key === Qt.Key_Escape) {
+                        event.accepted = true;
+                        root.handleBack();
                     }
                 }
             }
@@ -225,7 +232,6 @@ Item {
                     root.localPinned = !root.localPinned;
                     if (root.note)
                         root.pinRequested(root.note.id);
-                    root.syncNow();
                 }
             }
 
@@ -281,6 +287,9 @@ Item {
                 if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_I) {
                     event.accepted = true;
                     root.toggleEdit();
+                } else if (event.key === Qt.Key_Escape) {
+                    event.accepted = true;
+                    root.handleBack();
                 }
             }
 
@@ -290,25 +299,25 @@ Item {
                 }
             }
 
-            // View mode: Rendered Markdown
-            MarkdownNoteView {
+            // View mode: Rendered Markdown (loaded only in view mode)
+            Loader {
                 anchors.fill: parent
                 anchors.margins: Theming.spacingMd
-                visible: !root.isEditing
+                active: !root.isEditing
+                visible: active
                 opacity: visible ? 1.0 : 0.0
-                rawText: root.localBody
-                accentColor: root.accentColor
-                hasCustomColor: root.tinted
-                onEditRequested: charIndex => {
-                    root.isEditing = true;
-                    Qt.callLater(() => {
-                        bodyArea.forceActiveFocus();
-                        bodyArea.cursorPosition = Math.min(charIndex, bodyArea.length);
-                    });
-                }
-                onDoubleClicked: {
-                    root.isEditing = true;
-                    Qt.callLater(() => bodyArea.forceActiveFocus());
+
+                sourceComponent: MarkdownNoteView {
+                    rawText: root.localBody
+                    accentColor: root.accentColor
+                    hasCustomColor: root.tinted
+                    onEditRequested: charIndex => {
+                        root.isEditing = true;
+                        Qt.callLater(() => {
+                            bodyArea.forceActiveFocus();
+                            bodyArea.cursorPosition = Math.min(charIndex, bodyArea.length);
+                        });
+                    }
                 }
 
                 Behavior on opacity {
@@ -335,10 +344,6 @@ Item {
                 visible: root.isEditing
                 opacity: visible ? 1.0 : 0.0
                 clip: true
-                layer.enabled: true
-                layer.effect: MatusFadeEffect {
-                    view: bodyScroll
-                }
                 contentWidth: width
                 contentHeight: bodyArea.height
 

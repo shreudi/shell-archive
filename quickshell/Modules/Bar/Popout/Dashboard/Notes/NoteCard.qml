@@ -356,6 +356,22 @@ Rectangle {
             TintedIconButton {
                 buttonSize: Math.round(22 * Theming.paddingMultiplier)
                 iconSize: Theming.iconSizeSm
+                iconName: "keyboard_arrow_up"
+                flat: true
+                onClicked: root.moveRequested(root.note ? root.note.id : "", -1)
+            }
+
+            TintedIconButton {
+                buttonSize: Math.round(22 * Theming.paddingMultiplier)
+                iconSize: Theming.iconSizeSm
+                iconName: "keyboard_arrow_down"
+                flat: true
+                onClicked: root.moveRequested(root.note ? root.note.id : "", 1)
+            }
+
+            TintedIconButton {
+                buttonSize: Math.round(22 * Theming.paddingMultiplier)
+                iconSize: Theming.iconSizeSm
                 iconName: "delete"
                 flat: true
                 hoverColor: Theming.error

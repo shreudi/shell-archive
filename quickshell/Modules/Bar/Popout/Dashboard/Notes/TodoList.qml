@@ -220,7 +220,8 @@ Rectangle {
                     Layout.fillWidth: true
                     placeholderText: "Add a task…"
                     onAccepted: root.addFromInput()
-                    Keys.onEscapePressed: {
+                    Keys.onEscapePressed: event => {
+                        event.accepted = true;
                         root.isAdding = false;
                         text = "";
                     }
@@ -245,10 +246,6 @@ Rectangle {
 
                     anchors.fill: parent
                     clip: true
-                    layer.enabled: true
-                    layer.effect: MatusFadeEffect {
-                        view: activeFlickable
-                    }
                     contentWidth: width
                     contentHeight: activeTaskColumn.implicitHeight
 
@@ -341,10 +338,6 @@ Rectangle {
 
                     anchors.fill: parent
                     clip: true
-                    layer.enabled: true
-                    layer.effect: MatusFadeEffect {
-                        view: trashFlickable
-                    }
                     contentWidth: width
                     contentHeight: trashColumn.implicitHeight
 
@@ -483,6 +476,7 @@ Rectangle {
         property bool isDeleting: false
         property real scratchProgress: 0.0
         property real rowOpacity: 1.0
+        property real collapseFactor: 1.0
 
         signal toggled(string id)
         signal removeRequested(string id)
@@ -505,13 +499,16 @@ Rectangle {
         }
 
         Component.onDestruction: {
-            if (isScratching && !actionCommitted)
-                commitCompletion();
-            else if (isDeleting && !actionCommitted)
-                commitDeletion();
+            if (isScratching && !actionCommitted && task && task.id) {
+                actionCommitted = true;
+                rowRoot.toggled(task.id);
+            } else if (isDeleting && !actionCommitted && task && task.id) {
+                actionCommitted = true;
+                rowRoot.removeRequested(task.id);
+            }
         }
 
-        implicitHeight: Math.max(Math.round(40 * Theming.paddingMultiplier), rowLayout.implicitHeight + Theming.spacingSm * 2)
+        implicitHeight: Math.max(Math.round(40 * Theming.paddingMultiplier), rowLayout.implicitHeight + Theming.spacingSm * 2) * collapseFactor
         radius: Theming.radiusSm
         clip: true
         opacity: rowOpacity
@@ -567,7 +564,7 @@ Rectangle {
 
                 NumberAnimation {
                     target: rowRoot
-                    property: "implicitHeight"
+                    property: "collapseFactor"
                     to: 0
                     duration: 450
                     easing.type: Easing.InOutQuad
@@ -617,7 +614,7 @@ Rectangle {
 
                 NumberAnimation {
                     target: rowRoot
-                    property: "implicitHeight"
+                    property: "collapseFactor"
                     to: 0
                     duration: 450
                     easing.type: Easing.InOutQuad

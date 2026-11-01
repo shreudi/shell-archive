@@ -25,21 +25,10 @@ Item {
     property color accentColor: Theming.primary
     property bool hasCustomColor: false
 
-    // --- Shape Pool & Mappings ---
-    readonly property list<int> shapePool: [M3.MaterialShape.Shape.Circle, M3.MaterialShape.Shape.Cookie4Sided, M3.MaterialShape.Shape.Cookie6Sided, M3.MaterialShape.Shape.Cookie7Sided, M3.MaterialShape.Shape.Cookie9Sided, M3.MaterialShape.Shape.Cookie12Sided, M3.MaterialShape.Shape.SoftBurst, M3.MaterialShape.Shape.Sunny, M3.MaterialShape.Shape.VerySunny, M3.MaterialShape.Shape.Pentagon, M3.MaterialShape.Shape.Gem, M3.MaterialShape.Shape.Arch, M3.MaterialShape.Shape.Fan, M3.MaterialShape.Shape.Oval, M3.MaterialShape.Shape.Ghostish, M3.MaterialShape.Shape.Slanted, M3.MaterialShape.Shape.Triangle, M3.MaterialShape.Shape.Diamond, M3.MaterialShape.Shape.ClamShell]
+    // --- Local State ---
     readonly property var blocks: parseMarkdown(root.rawText)
 
     signal editRequested(int charIndex)
-    signal doubleClicked
-
-    function getShapeForText(key) {
-        let hash = 0;
-        for (let i = 0; i < key.length; i++) {
-            hash = ((hash << 5) - hash) + key.charCodeAt(i);
-            hash |= 0;
-        }
-        return shapePool[Math.abs(hash) % shapePool.length];
-    }
 
     // --- Markdown Parser ---
     function parseMarkdown(text) {
@@ -148,7 +137,6 @@ Item {
                     type: "unordered_item",
                     content: itemText,
                     key: "u_" + i,
-                    shape: root.getShapeForText(itemText),
                     charOffset: currentOffset,
                     lineIndex: i
                 });
@@ -187,7 +175,6 @@ Item {
 
     function requestEdit(charIndex) {
         root.editRequested(charIndex !== undefined ? charIndex : 0);
-        root.doubleClicked();
     }
 
     Flickable {
@@ -195,10 +182,6 @@ Item {
 
         anchors.fill: parent
         clip: true
-        layer.enabled: true
-        layer.effect: MatusFadeEffect {
-            view: markdownFlickable
-        }
         contentWidth: width
         contentHeight: blockColumn.implicitHeight
 
@@ -462,8 +445,8 @@ Item {
 
                             MaterialShape {
                                 Layout.alignment: Qt.AlignVCenter
-                                implicitSize: 8
-                                shape: blockDelegate.modelData.shape || M3.MaterialShape.Shape.Circle
+                                implicitSize: Math.round(8 * Theming.paddingMultiplier)
+                                shape: M3.MaterialShape.Shape.Circle
                                 color: root.accentColor
                             }
 
