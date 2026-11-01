@@ -104,21 +104,16 @@ Item {
     readonly property color cardFillDragging: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.20) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.28) : Theming.withAlpha(Theming.primaryContainer, 0.90))
     readonly property bool dimDoneCard: root.isMaterial // material dims done tasks via opacity instead of a fill swap
 
-    // Transparent-control washes (idle / hover / press)
-    readonly property color washIdle: root.isBlur ? Theming.withAlpha("#ffffff", 0.10) : "transparent"
+    // Control washes
     readonly property color washHover: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.08) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.18) : Theming.withAlpha(root.onSurface, 0.12))
-    readonly property color washPress: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.16) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.28) : Theming.withAlpha(root.onSurface, 0.20))
     readonly property color chipIdle: root.isBlur ? Theming.withAlpha("#ffffff", 0.10) : Theming.withAlpha(root.onSurface, 0.08)
     readonly property color chipHover: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.16) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.20) : Theming.withAlpha(root.onSurface, 0.14))
     readonly property color catHover: root.isBlur ? Theming.withAlpha("#ffffff", 0.16) : Theming.withAlpha(root.onSurface, 0.12)
 
-    // Lines, tracks & mini card fills
-    readonly property color dividerColor: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.15) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.12) : Theming.withAlpha(root.onSurface, 0.08))
+    // Tracks & hero fills
     readonly property color trackColor: root.isBlur ? Theming.withAlpha("#ffffff", 0.15) : Theming.withAlpha(root.onSurface, 0.12)
-    readonly property color miniCardFill: root.isGlass ? Theming.withAlpha(Theming.surfaceContainerHigh, 0.60) : Theming.withAlpha(root.onSurface, 0.08)
-    readonly property color doneCardFill: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.14) : Theming.withAlpha(Theming.primary, root.isBlur ? 0.22 : 0.16)
     readonly property color heroPanelFill: root.isGlass ? Theming.withAlpha(Theming.surfaceContainerHigh, 0.45) : Theming.withAlpha(root.onSurface, root.isBlur ? 0.08 : 0.06)
-    readonly property color heroStatsFill: root.isGlass ? Theming.withAlpha(Theming.surfaceContainerHigh, 0.60) : Theming.withAlpha(root.onSurface, root.isBlur ? 0.10 : 0.08)
+    readonly property color innerCardFill: root.isGlass ? Theming.withAlpha(Theming.surfaceContainerHigh, 0.60) : Theming.withAlpha(root.onSurface, root.isBlur ? 0.10 : 0.08)
 
     // Small pills & interaction accents
     readonly property color pillIdle: root.isBlur ? Theming.withAlpha("#ffffff", 0.14) : Theming.withAlpha(root.onSurface, 0.12)
@@ -395,7 +390,7 @@ Item {
 
                 MatusText {
                     Layout.fillWidth: true
-                    size: Theming.fontSizeMedium
+                    size: Theming.fontSizeNormal
                     weight: MatusText.Weight.Medium
                     color: root.onSurface
                     text: "To-Do"
@@ -419,7 +414,7 @@ Item {
                     MatusSwapText {
                         Layout.alignment: Qt.AlignHCenter
                         text: Math.round(root.progressRatio * 100) + "%"
-                        size: Math.round(36 * Theming.fontMultiplier)
+                        size: Theming.fontSizeDisplay
                         weight: MatusText.Weight.DemiBold
                         color: Theming.primary
                         horizontalAlignment: Text.AlignHCenter
@@ -445,169 +440,70 @@ Item {
         }
     }
 
-    // --- 1x2 Horizontal Strip: left progress glance | divider | right status breakdown ---
+    // --- 1x2 Horizontal Glance: single hero card — % + caption, actions, bottom progress anchor ---
     Component {
         id: oneByTwoContent
 
-        RowLayout {
+        Item {
             anchors.fill: parent
-            anchors.margins: Math.round(10 * Theming.paddingMultiplier)
-            spacing: Math.round(8 * Theming.spacingMultiplier)
+            anchors.margins: Math.round(8 * Theming.paddingMultiplier)
 
-            // Left Hero Progress Glance (50% split)
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.preferredWidth: 0
-                Layout.fillHeight: true
-                spacing: 0
+            // Glance Card
+            Rectangle {
+                anchors.fill: parent
+                radius: Math.round(14 * Theming.radiusMultiplier)
+                color: root.innerCardFill
+                border.width: root.cardBorderWidth
+                border.color: root.cardBorderColor
 
-                // Header Row
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: Math.round(5 * Theming.spacingMultiplier)
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: Math.round(12 * Theming.paddingMultiplier)
+                    anchors.rightMargin: Math.round(10 * Theming.paddingMultiplier)
+                    anchors.topMargin: Math.round(10 * Theming.paddingMultiplier)
+                    anchors.bottomMargin: Math.round(10 * Theming.paddingMultiplier)
 
-                    TodoHeaderBadge {}
-
-                    MatusText {
+                    // Top Row: hero percentage, count, clear-done
+                    RowLayout {
                         Layout.fillWidth: true
-                        size: Theming.fontSizeSmall
-                        weight: MatusText.Weight.Medium
-                        color: root.onSurface
-                        text: "To-Do"
-                        elide: Text.ElideRight
-                    }
+                        spacing: Math.round(6 * Theming.spacingMultiplier)
 
-                    TodoCountBadge {
-                        count: root.totalCount
-                    }
-                }
+                        TodoHeaderBadge {}
 
-                // Progress Summary
-                Item {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-
-                    ColumnLayout {
-                        anchors.centerIn: parent
-                        spacing: Math.round(2 * Theming.spacingMultiplier)
-
-                        MatusSwapText {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: Math.round(root.progressRatio * 100) + "%"
-                            size: Math.round(18 * Theming.fontMultiplier)
-                            weight: MatusText.Weight.DemiBold
-                            color: Theming.primary
-                            horizontalAlignment: Text.AlignHCenter
+                        MatusText {
+                            Layout.fillWidth: true
+                            size: Theming.fontSizeLarger
+                            weight: MatusText.Weight.Medium
+                            color: root.onSurface
+                            text: "To-Do"
+                            elide: Text.ElideRight
                         }
 
                         MatusText {
-                            Layout.alignment: Qt.AlignHCenter
+                            Layout.topMargin: Math.round(2 * Theming.spacingMultiplier)
                             text: root.totalCount === 0 ? "All caught up!" : (root.doneCount + " of " + root.totalCount + " done")
-                            size: Theming.fontSizeSmaller
+                            size: Theming.fontSizeSmallie
                             weight: MatusText.Weight.Regular
                             color: Theming.withAlpha(root.onSurface, root.dimOpacity)
                         }
-
-                        TodoProgressBar {
-                            Layout.alignment: Qt.AlignHCenter
-                            Layout.preferredWidth: Math.round(72 * Theming.paddingMultiplier)
-                            Layout.preferredHeight: Math.round(4 * Theming.paddingMultiplier)
-                            Layout.topMargin: Math.round(3 * Theming.spacingMultiplier)
-                            progress: root.progressRatio
-                        }
                     }
-                }
-            }
 
-            // Vertical Divider
-            Rectangle {
-                Layout.fillHeight: true
-                Layout.topMargin: Math.round(4 * Theming.paddingMultiplier)
-                Layout.bottomMargin: Math.round(4 * Theming.paddingMultiplier)
-                width: 1
-                color: root.dividerColor
-            }
+                    MatusSwapText {
+                        text: Math.round(root.progressRatio * 100) + "%"
+                        size: Theming.fontSizeDisplay
+                        weight: MatusText.Weight.DemiBold
+                        color: Theming.primary
+                    }
 
-            // Right Task Status Breakdown (50% split)
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.preferredWidth: 0
-                Layout.fillHeight: true
-                spacing: Math.round(5 * Theming.spacingMultiplier)
+                    Item {
+                        Layout.fillHeight: true
+                    }
 
-                // Status Header Row
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: 4
-
-                    MatusText {
+                    // Bottom Progress Anchor
+                    TodoProgressBar {
                         Layout.fillWidth: true
-                        text: "Tasks"
-                        size: Theming.fontSizeSmaller
-                        weight: MatusText.Weight.Medium
-                        color: Theming.withAlpha(root.onSurface, root.dimOpacity)
-                    }
-
-                    TodoActionIconButton {
-                        visible: root.doneCount > 0
-                        iconName: "delete_sweep"
-                        onClicked: MatusTodoService.clearDone()
-                    }
-                }
-
-                // Pending Card
-                Rectangle {
-                    Layout.fillWidth: true
-                    implicitHeight: Math.round(28 * Theming.paddingMultiplier)
-                    radius: Math.round(8 * Theming.paddingMultiplier)
-                    color: root.miniCardFill
-                    border.width: root.cardBorderWidth
-                    border.color: root.cardBorderColor
-
-                    RowLayout {
-                        anchors.centerIn: parent
-                        spacing: Math.round(6 * Theming.spacingMultiplier)
-
-                        MatusIcon {
-                            text: "hourglass_top"
-                            font.pixelSize: Math.round(13 * Theming.fontMultiplier)
-                            color: Theming.withAlpha(root.onSurface, root.dimOpacity)
-                        }
-
-                        MatusText {
-                            text: root.pendingCount + " Pending"
-                            size: Theming.fontSizeSmaller
-                            weight: MatusText.Weight.Medium
-                            color: root.onSurface
-                        }
-                    }
-                }
-
-                // Done Card
-                Rectangle {
-                    Layout.fillWidth: true
-                    implicitHeight: Math.round(28 * Theming.paddingMultiplier)
-                    radius: Math.round(8 * Theming.paddingMultiplier)
-                    color: root.doneCount > 0 ? root.doneCardFill : root.miniCardFill
-                    border.width: root.cardBorderWidth
-                    border.color: root.cardBorderColor
-
-                    RowLayout {
-                        anchors.centerIn: parent
-                        spacing: Math.round(6 * Theming.spacingMultiplier)
-
-                        MatusIcon {
-                            text: "task_alt"
-                            font.pixelSize: Math.round(13 * Theming.fontMultiplier)
-                            color: root.doneCount > 0 ? Theming.primary : Theming.withAlpha(root.onSurface, root.dimOpacity)
-                        }
-
-                        MatusText {
-                            text: root.doneCount + " Done"
-                            size: Theming.fontSizeSmaller
-                            weight: MatusText.Weight.Medium
-                            color: root.doneCount > 0 ? root.onSurface : Theming.withAlpha(root.onSurface, 0.60)
-                        }
+                        Layout.preferredHeight: Math.round(5 * Theming.paddingMultiplier)
+                        progress: root.progressRatio
                     }
                 }
             }
@@ -645,7 +541,7 @@ Item {
                     Layout.fillWidth: true
                 }
 
-                TodoActionIconButton {
+                TodoActionButton {
                     visible: root.doneCount > 0
                     iconName: "delete_sweep"
                     onClicked: MatusTodoService.clearDone()
@@ -731,12 +627,6 @@ Item {
                             text: "To-Do"
                             elide: Text.ElideRight
                         }
-
-                        TodoActionIconButton {
-                            visible: root.doneCount > 0
-                            iconName: "delete_sweep"
-                            onClicked: MatusTodoService.clearDone()
-                        }
                     }
 
                     // Progress Stats Hero Card
@@ -744,7 +634,7 @@ Item {
                         Layout.fillWidth: true
                         implicitHeight: heroStatsCol.implicitHeight + Math.round(16 * Theming.paddingMultiplier)
                         radius: Math.round(12 * Theming.paddingMultiplier)
-                        color: root.heroStatsFill
+                        color: root.innerCardFill
                         border.width: root.cardBorderWidth
                         border.color: root.cardBorderColor
                         clip: true
@@ -845,9 +735,13 @@ Item {
                         Layout.fillWidth: true
                     }
 
-                    TodoAddButton {
-                        buttonDiameter: Math.round(28 * Theming.paddingMultiplier)
+                    TodoActionButton {
+                        visible: root.doneCount > 0
+                        iconName: "delete_sweep"
+                        onClicked: MatusTodoService.clearDone()
                     }
+
+                    TodoAddButton {}
                 }
 
                 // Task List / Empty View
@@ -932,41 +826,14 @@ Item {
         }
     }
 
-    // Transparent circular icon button with hover/press washes
-    component TodoActionIconButton: Rectangle {
-        id: actionBtn
-
-        // --- Public API ---
-        property string iconName: ""
-
-        signal clicked
-
-        implicitWidth: Math.round(28 * Theming.paddingMultiplier)
-        implicitHeight: Math.round(28 * Theming.paddingMultiplier)
-        radius: height / 2
-        color: actionMouse.containsPress ? root.washPress : (actionMouse.containsMouse ? root.washHover : root.washIdle)
-
-        Behavior on color {
-            MatusColorAnim {
-                type: MatusAnim.FastEffects
-            }
-        }
-
-        MatusIcon {
-            anchors.centerIn: parent
-            text: actionBtn.iconName
-            font.pixelSize: Math.round(15 * Theming.fontMultiplier)
-            color: root.onSurface
-        }
-
-        MouseArea {
-            id: actionMouse
-
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: actionBtn.clicked()
-        }
+    // Clear-done morphing action button (same shape/size as TodoAddButton, tertiary)
+    component TodoActionButton: MatusIconButton {
+        buttonSize: Math.round(32 * Theming.paddingMultiplier)
+        iconSize: Theming.iconSizeSm
+        morphShape: MaterialShape.Shape.Cookie9Sided
+        bgColor: Theming.tertiary
+        iconColor: Theming.tertiaryOn
+        rippleColor: Theming.tertiaryOn
     }
 
     // Header add/close morphing button (2x2 32px, 2x3 28px)
@@ -1595,7 +1462,7 @@ Item {
 
         Behavior on Layout.preferredHeight {
             MatusAnim {
-                type: item ? MatusAnim.FastSpatial : MatusAnim.StandardSmall
+                type: active ? MatusAnim.FastSpatial : MatusAnim.StandardSmall
             }
         }
     }

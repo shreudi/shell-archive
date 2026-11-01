@@ -185,6 +185,10 @@ Rectangle {
             // Clear Completed button (active view, only when there are done tasks)
             TintedIconButton {
                 visible: !root.showTrash && root.doneCount > 0
+                bgColor: Theming.tertiaryContainer
+                iconColor: Theming.tertiaryContainerOn
+                hoverColor: Theming.tertiary
+                hoverIconColor: Theming.tertiaryOn
                 iconName: "delete_sweep"
                 onClicked: MatusTodoService.clearDone()
             }
@@ -802,7 +806,7 @@ Rectangle {
                 }
             }
 
-            // Action cluster: Drag Grip (same handler as bg TodoWidget) + Delete
+            // Action cluster: Drag Grip + Delete
             RowLayout {
                 spacing: 2
                 opacity: rowHover.hovered ? 1.0 : 0.0
@@ -889,9 +893,10 @@ Rectangle {
                     buttonSize: Math.round(22 * Theming.paddingMultiplier)
                     iconSize: Theming.iconSizeSm
                     iconName: "close"
-                    flat: true
-                    hoverColor: Theming.error
-                    hoverIconColor: Theming.errorOn
+                    bgColor: "transparent"
+                    iconColor: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    hoverColor: Theming.tertiaryContainer
+                    hoverIconColor: Theming.tertiaryContainerOn
                     onClicked: {
                         if (!rowRoot.isDeleting && !rowRoot.actionCommitted)
                             scratchDeleteAnimation.start();
