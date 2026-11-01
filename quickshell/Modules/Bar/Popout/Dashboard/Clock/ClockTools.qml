@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Services
 import qs.Components.Shapes
 import qs.Modules.Bar.Popout.Dashboard.Components
 
@@ -18,6 +19,17 @@ Item {
 
     // --- Local State ---
     property int currentTab: 0
+
+    onIsOpenChanged: {
+        if (!isOpen)
+            return;
+        if (MatusAlarmService.ringing)
+            root.currentTab = 3;
+        else if (MatusTimerService.overflowing)
+            root.currentTab = 2;
+        else if (MatusPomodoroService.finished)
+            root.currentTab = 0;
+    }
 
     // --- Layout & Geometry ---
     implicitWidth: Math.round(480 * Theming.paddingMultiplier)

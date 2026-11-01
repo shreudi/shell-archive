@@ -19,15 +19,29 @@ Item {
     property bool isOpen: false
 
     // Presets for quick switching
-    readonly property var focusPresets: [5 * 60, 15 * 60, 25 * 60, 45 * 60, 60 * 60]
-    readonly property var breakPresets: [5 * 60, 10 * 60, 15 * 60]
+    readonly property var focusPresets: [5 * 60, 15 * 60, 20 * 60, 25 * 60, 30 * 60, 45 * 60, 50 * 60, 60 * 60, 90 * 60]
+    readonly property var breakPresets: [3 * 60, 5 * 60, 10 * 60, 15 * 60, 20 * 60, 30 * 60]
 
     // --- Functions ---
-    function cycleFocus() {
-        if (MatusPomodoroService.mode !== 0) {
+    function onFocusClicked() {
+        if (MatusPomodoroService.finished || MatusPomodoroService.mode !== 0) {
             MatusPomodoroService.setMode(0);
             return;
         }
+        if (!MatusPomodoroService.active)
+            cycleFocusDuration();
+    }
+
+    function onBreakClicked() {
+        if (MatusPomodoroService.finished || MatusPomodoroService.mode !== 1) {
+            MatusPomodoroService.setMode(1);
+            return;
+        }
+        if (!MatusPomodoroService.active)
+            cycleBreakDuration();
+    }
+
+    function cycleFocusDuration() {
         const cur = MatusPomodoroService.focusTime;
         let nextIdx = (focusPresets.indexOf(cur) + 1) % focusPresets.length;
         if (nextIdx < 0)
@@ -35,11 +49,7 @@ Item {
         MatusPomodoroService.setFocusDuration(focusPresets[nextIdx]);
     }
 
-    function cycleBreak() {
-        if (MatusPomodoroService.mode !== 1) {
-            MatusPomodoroService.setMode(1);
-            return;
-        }
+    function cycleBreakDuration() {
         const cur = MatusPomodoroService.breakTime;
         let nextIdx = (breakPresets.indexOf(cur) + 1) % breakPresets.length;
         if (nextIdx < 0)
@@ -119,11 +129,11 @@ Item {
                     anchors.fill: parent
                     type: MatusCircularProgress.Type.Normal
                     animationType: MatusAnim.DefaultSpatial
-                    countdown: true
-                    value: (MatusPomodoroService.active || MatusPomodoroService.remainingTime < MatusPomodoroService.duration) ? (MatusPomodoroService.duration > 0 ? (MatusPomodoroService.remainingTime / MatusPomodoroService.duration) : 0) : 0
+                    countdown: !MatusPomodoroService.finished
+                    value: MatusPomodoroService.finished ? 1.0 : ((MatusPomodoroService.active || MatusPomodoroService.remainingTime < MatusPomodoroService.duration) ? (MatusPomodoroService.duration > 0 ? (MatusPomodoroService.remainingTime / MatusPomodoroService.duration) : 0) : 0)
                     size: heroPlate.width
                     thickness: Math.round(6 * Theming.paddingMultiplier)
-                    indicatorColor: MatusPomodoroService.mode === 0 ? Theming.primary : Theming.tertiary
+                    indicatorColor: MatusPomodoroService.finished ? Theming.primary : (MatusPomodoroService.mode === 0 ? Theming.primary : Theming.tertiary)
                     trackColor: Theming.withAlpha(Theming.surfaceContainerHighest, 0.4)
                     showStopIndicator: false
                     revealActive: root.isOpen
@@ -138,11 +148,15 @@ Item {
                     MatusText {
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignLeft
-                        text: MatusPomodoroService.mode === 0 ? "POMODORO" : "SHORT BREAK"
+                        text: {
+                            if (MatusPomodoroService.finished)
+                                return MatusPomodoroService.mode === 0 ? "FOCUS DONE!" : "BREAK OVER!";
+                            return MatusPomodoroService.mode === 0 ? "POMODORO" : "SHORT BREAK";
+                        }
                         size: Theming.fontSizeSmall
                         weight: MatusText.Weight.Medium
                         font.letterSpacing: 1.5
-                        color: MatusPomodoroService.mode === 0 ? Theming.primaryContainerOn : Theming.tertiaryContainerOn
+                        color: MatusPomodoroService.finished ? Theming.primary : (MatusPomodoroService.mode === 0 ? Theming.primaryContainerOn : Theming.tertiaryContainerOn)
 
                         Behavior on color {
                             MatusColorAnim {
@@ -154,7 +168,7 @@ Item {
                     MatusText {
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignHCenter
-                        text: MatusPomodoroService.timeString
+                        text: MatusPomodoroService.finished ? "00:00" : MatusPomodoroService.timeString
                         size: Math.round(48 * Theming.fontMultiplier)
                         axes: ({
                                 "wght": 800,
@@ -163,17 +177,34 @@ Item {
                         font.features: {
                             "tnum": 1
                         }
-                        color: MatusPomodoroService.mode === 0 ? Theming.primaryContainerOn : Theming.tertiaryContainerOn
+                        color: MatusPomodoroService.finished ? Theming.primary : (MatusPomodoroService.mode === 0 ? Theming.primaryContainerOn : Theming.tertiaryContainerOn)
                     }
 
-                    MatusText {
+                    Item {
                         Layout.fillWidth: true
-                        horizontalAlignment: Text.AlignRight
-                        text: "SESSION : " + (MatusPomodoroService.rotations + 1)
-                        size: Theming.fontSizeSmallie
-                        weight: MatusText.Weight.Medium
-                        font.letterSpacing: 1.0
-                        color: MatusPomodoroService.mode === 0 ? Theming.withAlpha(Theming.primaryContainerOn, Theming.opacitySecondary) : Theming.withAlpha(Theming.tertiaryContainerOn, Theming.opacitySecondary)
+                        implicitHeight: sessionLabel.implicitHeight
+
+                        MatusText {
+                            id: sessionLabel
+
+                            anchors.right: parent.right
+                            text: {
+                                if (MatusPomodoroService.finished)
+                                    return MatusPomodoroService.mode === 0 ? "TAKE A BREAK" : "READY TO FOCUS";
+                                return "SESSION : " + (MatusPomodoroService.rotations + 1);
+                            }
+                            size: Theming.fontSizeSmallie
+                            weight: MatusText.Weight.Medium
+                            font.letterSpacing: 1.0
+                            color: MatusPomodoroService.finished ? Theming.primary : (MatusPomodoroService.mode === 0 ? Theming.withAlpha(Theming.primaryContainerOn, Theming.opacitySecondary) : Theming.withAlpha(Theming.tertiaryContainerOn, Theming.opacitySecondary))
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            enabled: !MatusPomodoroService.finished && !MatusPomodoroService.active && MatusPomodoroService.rotations > 0
+                            onClicked: MatusPomodoroService.resetRotations()
+                        }
                     }
                 }
 
@@ -185,7 +216,7 @@ Item {
                 }
             }
 
-            // Top-Right morphing squircle button: Reset / Stop / Sync action
+            // Top-Right morphing squircle button: Reset / Stop / Dismiss action
             MatusIconButton {
                 id: topActionBtn
 
@@ -198,14 +229,20 @@ Item {
                 restShape: MaterialShape.Shape.Square
                 morphShape: MaterialShape.Shape.Cookie9Sided
                 engage: MatusIconButton.Engage.Morph
-                iconName: MatusPomodoroService.active ? "stop" : "restart_alt"
-                bgColor: MatusPomodoroService.mode === 0 ? Theming.tertiaryContainer : Theming.primaryContainer
-                hoverColor: MatusPomodoroService.mode === 0 ? Theming.tertiary : Theming.primary
-                iconColor: MatusPomodoroService.mode === 0 ? Theming.tertiaryContainerOn : Theming.primaryContainerOn
-                hoverIconColor: MatusPomodoroService.mode === 0 ? Theming.tertiaryOn : Theming.primaryOn
+                iconName: {
+                    if (MatusPomodoroService.finished)
+                        return "close";
+                    return MatusPomodoroService.active ? "stop" : "restart_alt";
+                }
+                bgColor: MatusPomodoroService.finished ? Theming.surfaceContainerHigh : (MatusPomodoroService.mode === 0 ? Theming.tertiaryContainer : Theming.primaryContainer)
+                hoverColor: MatusPomodoroService.finished ? Theming.surfaceContainerHighest : (MatusPomodoroService.mode === 0 ? Theming.tertiary : Theming.primary)
+                iconColor: MatusPomodoroService.finished ? Theming.surfaceOn : (MatusPomodoroService.mode === 0 ? Theming.tertiaryContainerOn : Theming.primaryContainerOn)
+                hoverIconColor: MatusPomodoroService.finished ? Theming.surfaceOn : (MatusPomodoroService.mode === 0 ? Theming.tertiaryOn : Theming.primaryOn)
                 z: 2
                 onClicked: {
-                    if (MatusPomodoroService.active)
+                    if (MatusPomodoroService.finished)
+                        MatusPomodoroService.dismissFinished();
+                    else if (MatusPomodoroService.active)
                         MatusPomodoroService.stop();
                     else
                         MatusPomodoroService.reset();
@@ -219,7 +256,7 @@ Item {
                 }
             }
 
-            // Bottom-Left morphing squircle button: Start / Pause hero action
+            // Bottom-Left morphing squircle button: Start / Pause / Next hero action
             MatusIconButton {
                 id: bottomPlayBtn
 
@@ -232,15 +269,33 @@ Item {
                 restShape: MaterialShape.Shape.Square
                 morphShape: MaterialShape.Shape.Circle
                 engage: MatusIconButton.Engage.Morph
-                iconName: MatusPomodoroService.active ? "pause" : "play_arrow"
-                active: MatusPomodoroService.active
-                bgColor: MatusPomodoroService.active ? (MatusPomodoroService.mode === 0 ? Theming.primary : Theming.tertiary) : Theming.secondaryContainer
-                hoverColor: MatusPomodoroService.mode === 0 ? Theming.primary : Theming.tertiary
-                hoverIconColor: MatusPomodoroService.mode === 0 ? Theming.primaryOn : Theming.tertiaryOn
-                iconColor: MatusPomodoroService.active ? (MatusPomodoroService.mode === 0 ? Theming.primaryOn : Theming.tertiaryOn) : Theming.secondaryContainerOn
+                iconName: {
+                    if (MatusPomodoroService.finished)
+                        return "arrow_forward";
+                    return MatusPomodoroService.active ? "pause" : "play_arrow";
+                }
+                active: MatusPomodoroService.active || MatusPomodoroService.finished
+                bgColor: {
+                    if (MatusPomodoroService.finished)
+                        return Theming.primary;
+                    if (MatusPomodoroService.active)
+                        return MatusPomodoroService.mode === 0 ? Theming.primary : Theming.tertiary;
+                    return Theming.secondaryContainer;
+                }
+                hoverColor: MatusPomodoroService.finished ? Theming.primary : (MatusPomodoroService.mode === 0 ? Theming.primary : Theming.tertiary)
+                hoverIconColor: MatusPomodoroService.finished ? Theming.primaryOn : (MatusPomodoroService.mode === 0 ? Theming.primaryOn : Theming.tertiaryOn)
+                iconColor: {
+                    if (MatusPomodoroService.finished)
+                        return Theming.primaryOn;
+                    if (MatusPomodoroService.active)
+                        return MatusPomodoroService.mode === 0 ? Theming.primaryOn : Theming.tertiaryOn;
+                    return Theming.secondaryContainerOn;
+                }
                 z: 2
                 onClicked: {
-                    if (MatusPomodoroService.active)
+                    if (MatusPomodoroService.finished)
+                        MatusPomodoroService.advanceAndStart();
+                    else if (MatusPomodoroService.active)
                         MatusPomodoroService.pause();
                     else
                         MatusPomodoroService.start();
@@ -267,7 +322,7 @@ Item {
                 iconName: "alarm"
                 text: Math.round(MatusPomodoroService.focusTime / 60) + "m"
                 active: MatusPomodoroService.mode === 0
-                onClicked: root.cycleFocus()
+                onClicked: root.onFocusClicked()
             }
 
             MatusButton {
@@ -275,13 +330,13 @@ Item {
                 iconName: "coffee"
                 text: Math.round(MatusPomodoroService.breakTime / 60) + "m"
                 active: MatusPomodoroService.mode === 1
-                onClicked: root.cycleBreak()
+                onClicked: root.onBreakClicked()
             }
 
             MatusButton {
                 size: MatusButton.Size.M
-                text: "Auto"
-                textAlignment: Text.AlignHCenter
+                iconName: "autorenew"
+                text: MatusPomodoroService.autoContinue ? "Auto: On" : "Auto: Off"
                 active: MatusPomodoroService.autoContinue
                 onClicked: MatusPomodoroService.autoContinue = !MatusPomodoroService.autoContinue
             }

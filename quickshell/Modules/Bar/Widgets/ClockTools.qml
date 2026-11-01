@@ -14,27 +14,30 @@ MatusBarPillWidget {
     readonly property bool isAlarmRinging: MatusAlarmService.ringing
     readonly property bool isTimerOverrun: MatusTimerService.isNegative || MatusTimerService.overflowing
     readonly property bool isTimerActive: MatusTimerService.active
+    readonly property bool isPomodoroFinished: MatusPomodoroService.finished
     readonly property bool isPomodoroActive: MatusPomodoroService.active
     readonly property bool isStopwatchActive: MatusStopwatchService.active
     readonly property var nextAlarm: MatusAlarmService.alarms.find(a => a.enabled) ?? null
     readonly property bool hasScheduledAlarm: nextAlarm !== null
 
-    readonly property bool isRunning: isAlarmRinging || isTimerOverrun || isTimerActive || isPomodoroActive || isStopwatchActive
+    readonly property bool isRunning: isAlarmRinging || isTimerOverrun || isPomodoroFinished || isTimerActive || isPomodoroActive || isStopwatchActive
     property bool ready: false
 
-    // Priority: Ringing Alarm (0) > Overrun Timer (1) > Active Timer (2) > Active Pomodoro (3) > Active Stopwatch (4) > Idle (5)
+    // Priority: Ringing Alarm (0) > Overrun Timer (1) > Finished Pomodoro (2) > Active Timer (3) > Active Pomodoro (4) > Active Stopwatch (5) > Idle (6)
     readonly property int activeTool: {
         if (isAlarmRinging)
             return 0;
         if (isTimerOverrun)
             return 1;
-        if (isTimerActive)
+        if (isPomodoroFinished)
             return 2;
-        if (isPomodoroActive)
+        if (isTimerActive)
             return 3;
-        if (isStopwatchActive)
+        if (isPomodoroActive)
             return 4;
-        return 5;
+        if (isStopwatchActive)
+            return 5;
+        return 6;
     }
 
     readonly property string toolIcon: {
@@ -44,10 +47,12 @@ MatusBarPillWidget {
         case 1:
             return "timer_off";
         case 2:
-            return "hourglass_top";
+            return "task_alt";
         case 3:
-            return MatusPomodoroService.mode === 0 ? "psychology" : "local_cafe";
+            return "hourglass_top";
         case 4:
+            return MatusPomodoroService.mode === 0 ? "psychology" : "local_cafe";
+        case 5:
             return "pace";
         default:
             return nextAlarm !== null ? "alarm" : "more_time";
@@ -60,10 +65,12 @@ MatusBarPillWidget {
         case 1:
             return Theming.error;
         case 2:
-            return Theming.secondary;
+            return Theming.primary;
         case 3:
-            return MatusPomodoroService.mode === 0 ? Theming.primary : Theming.tertiary;
+            return Theming.secondary;
         case 4:
+            return MatusPomodoroService.mode === 0 ? Theming.primary : Theming.tertiary;
+        case 5:
             return Theming.primary;
         default:
             return nextAlarm !== null ? Theming.primary : Theming.surfaceOn;
@@ -75,11 +82,14 @@ MatusBarPillWidget {
         case 0:
             return "Alarm ringing";
         case 1:
-        case 2:
             return MatusTimerService.timeString;
+        case 2:
+            return MatusPomodoroService.mode === 0 ? "Focus done!" : "Break done!";
         case 3:
-            return MatusPomodoroService.timeString;
+            return MatusTimerService.timeString;
         case 4:
+            return MatusPomodoroService.timeString;
+        case 5:
             return MatusTime.formatClock(Math.floor(MatusStopwatchService.elapsedMs / 1000));
         default:
             return "";
@@ -91,10 +101,12 @@ MatusBarPillWidget {
         case 1:
             return "Overrun";
         case 2:
-            return "Timer";
+            return MatusPomodoroService.mode === 0 ? "Break time" : "Ready focus";
         case 3:
-            return MatusPomodoroService.modeName;
+            return "Timer";
         case 4:
+            return MatusPomodoroService.modeName;
+        case 5:
             return "Stopwatch";
         default:
             return "";

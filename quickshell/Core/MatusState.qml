@@ -18,6 +18,17 @@ Item {
     property alias lastPlayerIdentity: adapter.lastPlayerIdentity
     property alias disableShellOnFullscreen: adapter.disableShellOnFullscreen
     property bool desktopWidgetEditing: false
+    readonly property bool stateLoaded: stateFile._fileLoaded
+
+    property alias pomodoroFocusTime: adapter.pomodoroFocusTime
+    property alias pomodoroBreakTime: adapter.pomodoroBreakTime
+    property alias pomodoroAutoContinue: adapter.pomodoroAutoContinue
+    property alias pomodoroMode: adapter.pomodoroMode
+    property alias pomodoroRotations: adapter.pomodoroRotations
+    property alias pomodoroRemainingTime: adapter.pomodoroRemainingTime
+    property alias pomodoroActive: adapter.pomodoroActive
+    property alias pomodoroTargetTimestamp: adapter.pomodoroTargetTimestamp
+    property alias pomodoroFinished: adapter.pomodoroFinished
 
     // --- Local State & Synchronization ---
 
@@ -36,6 +47,15 @@ Item {
         onTriggered: stateFile.reload()
     }
 
+    // Coalesce burst property writes from saveState
+    Timer {
+        id: writeDebounceTimer
+
+        interval: 100
+        repeat: false
+        onTriggered: stateFile.writeAdapter()
+    }
+
     FileView {
         id: stateFile
 
@@ -44,6 +64,12 @@ Item {
         path: root.statePath
         watchChanges: true
         blockLoading: true
+
+        Component.onDestruction: {
+            if (writeDebounceTimer.running)
+                stateFile.writeAdapter();
+        }
+
         onFileChanged: {
             if (!blockReloadTimer.running)
                 manualReloadTimer.restart();
@@ -54,7 +80,7 @@ Item {
         onAdapterUpdated: {
             if (_fileLoaded) {
                 blockReloadTimer.restart();
-                writeAdapter();
+                writeDebounceTimer.restart();
             }
         }
         onLoadFailed: function (error) {
@@ -72,6 +98,15 @@ Item {
             property bool idleInhibited: false
             property string lastPlayerIdentity: ""
             property bool disableShellOnFullscreen: false
+            property int pomodoroFocusTime: 1500
+            property int pomodoroBreakTime: 300
+            property bool pomodoroAutoContinue: false
+            property int pomodoroMode: 0
+            property int pomodoroRotations: 0
+            property int pomodoroRemainingTime: 1500
+            property bool pomodoroActive: false
+            property double pomodoroTargetTimestamp: 0
+            property bool pomodoroFinished: false
         }
     }
 }

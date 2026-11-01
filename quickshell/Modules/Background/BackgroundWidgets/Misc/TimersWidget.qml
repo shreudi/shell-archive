@@ -348,9 +348,9 @@ Item {
         id: pomoCard
 
         readonly property bool isBreak: MatusPomodoroService.mode === 1
-        readonly property color accentColor: pomoCard.isBreak ? Theming.secondary : Theming.tertiary
-        readonly property color accentOnColor: pomoCard.isBreak ? Theming.secondaryOn : Theming.tertiaryOn
-        readonly property color accentBgColor: MatusPomodoroService.active ? pomoCard.accentColor : Theming.withAlpha(pomoCard.accentColor, 0.22)
+        readonly property color accentColor: MatusPomodoroService.finished ? Theming.primary : (pomoCard.isBreak ? Theming.secondary : Theming.tertiary)
+        readonly property color accentOnColor: MatusPomodoroService.finished ? Theming.primaryOn : (pomoCard.isBreak ? Theming.secondaryOn : Theming.tertiaryOn)
+        readonly property color accentBgColor: (MatusPomodoroService.active || MatusPomodoroService.finished) ? pomoCard.accentColor : Theming.withAlpha(pomoCard.accentColor, 0.22)
 
         implicitWidth: root.cardWidth
         implicitHeight: root.cardHeight
@@ -364,18 +364,20 @@ Item {
             anchors.rightMargin: Math.round(12 * Theming.paddingMultiplier)
             buttonSize: Math.round(44 * Theming.paddingMultiplier)
             iconSize: Math.round(22 * Theming.fontMultiplier)
-            iconName: pomoCard.isBreak ? "coffee" : "visibility"
+            iconName: MatusPomodoroService.finished ? "arrow_forward" : (pomoCard.isBreak ? "coffee" : "visibility")
             restShape: MaterialShape.Shape.Flower
             morphShape: MaterialShape.Shape.Cookie9Sided
-            active: MatusPomodoroService.active
+            active: MatusPomodoroService.active || MatusPomodoroService.finished
             leapOnActiveHover: true
             bgColor: pomoCard.accentBgColor
             hoverColor: pomoCard.accentColor
-            iconColor: MatusPomodoroService.active ? pomoCard.accentOnColor : pomoCard.accentColor
+            iconColor: (MatusPomodoroService.active || MatusPomodoroService.finished) ? pomoCard.accentOnColor : pomoCard.accentColor
             hoverIconColor: pomoCard.accentOnColor
             rippleColor: pomoCard.accentColor
             onClicked: {
-                if (MatusPomodoroService.active)
+                if (MatusPomodoroService.finished)
+                    MatusPomodoroService.advanceAndStart();
+                else if (MatusPomodoroService.active)
                     MatusPomodoroService.pause();
                 else
                     MatusPomodoroService.start();
@@ -393,10 +395,10 @@ Item {
             spacing: 2
 
             MatusText {
-                text: MatusPomodoroService.timeString
+                text: MatusPomodoroService.finished ? "00:00" : MatusPomodoroService.timeString
                 size: Math.round(22 * Theming.fontMultiplier)
                 weight: MatusText.Weight.DemiBold
-                color: root.isMaterial ? Theming.tertiaryContainerOn : Theming.surfaceOn
+                color: MatusPomodoroService.finished ? Theming.primary : (root.isMaterial ? Theming.tertiaryContainerOn : Theming.surfaceOn)
                 features: ({
                         "tnum": 1
                     })
@@ -414,10 +416,10 @@ Item {
                     spacing: 4
 
                     MatusSwapText {
-                        text: MatusPomodoroService.modeName
+                        text: MatusPomodoroService.finished ? (MatusPomodoroService.mode === 0 ? "Focus done!" : "Break done!") : MatusPomodoroService.modeName
                         size: Theming.fontSizeSmall
                         weight: MatusText.Weight.Medium
-                        color: root.isMaterial ? Theming.tertiaryContainerOn : pomoCard.accentColor
+                        color: MatusPomodoroService.finished ? Theming.primary : (root.isMaterial ? Theming.tertiaryContainerOn : pomoCard.accentColor)
                         opacity: root.isMaterial ? 0.6 : 1.0
                     }
                 }
@@ -425,7 +427,12 @@ Item {
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: MatusPomodoroService.skip()
+                    onClicked: {
+                        if (MatusPomodoroService.finished)
+                            MatusPomodoroService.advanceAndStart();
+                        else
+                            MatusPomodoroService.skip();
+                    }
                 }
             }
         }
@@ -435,8 +442,8 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            height: Math.max(0, Math.min(parent.height, Math.round(parent.height * (1.0 - MatusPomodoroService.progress))))
-            visible: MatusPomodoroService.active
+            height: MatusPomodoroService.finished ? parent.height : Math.max(0, Math.min(parent.height, Math.round(parent.height * (1.0 - MatusPomodoroService.progress))))
+            visible: MatusPomodoroService.active || MatusPomodoroService.finished
             z: 0
 
             Behavior on height {
