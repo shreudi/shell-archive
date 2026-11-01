@@ -9,6 +9,7 @@ import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Inputs
 import qs.Components.Overlays
+import qs.Components.Visual
 
 // World clock editor
 Item {
@@ -107,7 +108,9 @@ Item {
 
                 RowLayout {
                     id: bottomRow
+
                     Layout.fillWidth: true
+                    spacing: Theming.spacingSm
 
                     transform: Translate {
                         id: bottomSlide
@@ -118,13 +121,20 @@ Item {
                         trigger: root.isOpen
                         slide: bottomSlide
                         offset: -Math.round(20 * Theming.paddingMultiplier)
-                        delayBase: 65
+                        delayBase: 60 + MatusWorldClockService.cities.length * 45
+                    }
+
+                    MatusText {
+                        Layout.fillWidth: true
+                        text: "Visible clocks"
+                        size: Theming.fontSizeNormal
+                        weight: MatusText.Weight.Medium
+                        color: Theming.surfaceOn
                     }
 
                     MatusStepper {
                         id: countStepper
 
-                        Layout.fillWidth: true
                         from: MatusWorldClockService.minCities
                         to: MatusWorldClockService.maxCities
                         onValueModified: newValue => MatusWorldClockService.setCount(newValue)
