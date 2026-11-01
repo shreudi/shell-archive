@@ -5,28 +5,36 @@ import QtQuick.Layouts
 import Quickshell
 import qs.Core
 import qs.Components.Animations
+import qs.Components.Buttons
 import qs.Components.Visual
 import qs.Modules.Bar.Popout.Dashboard.Notes
 
-// Expressive sticky-note card supporting both Grid (2-column card) and List (compact row) modes:
+// Expressive sticky-note card supporting both Grid (fixed tile) and List (compact row) modes:
 // - Clean Markdown-stripped snippet preview
-// - Pinned floating status with filled accent pin
-// - Quick Copy, Pin toggle, and Delete actions with feedback
-// - Tonal container tinted by note color with state layer & ripple
-// - TintedIconButton used for all action buttons
+// - Pinned floating status with filled accent pin, press-settle scale & hover state layer
+// - Quick Copy and Delete actions (hover revealed) plus a drag grip handle for drag-to-reorder
+// - Dragged state lifts the card (primaryContainer tint + slight scale-up)
+// - Uniform heights per mode (set by the host section) keep the drag slot math exact
+// - MatusIconButton used for all action buttons (subtle circle hover on copy, M3 cookie leap on pin & trash)
 Rectangle {
-    id: root
+    id: card
 
     // --- Public API ---
     property var note: null
     property string viewMode: "grid"
+    property bool dragging: false
 
     // --- Local State ---
     readonly property bool isList: viewMode === "list"
+
     readonly property bool hasBody: note !== null && note.body !== ""
+
     readonly property bool tinted: note !== null && note.color !== ""
+
     readonly property color tintColor: tinted ? Qt.color(note.color) : Theming.primary
-    readonly property real stateOpacity: cardMa.containsPress ? Theming.opacityPress : hover.hovered ? Theming.opacityHover : 0
+
+    readonly property real stateOpacity: dragging ? 0 : cardMa.containsPress ? Theming.opacityPress : hover.hovered ? Theming.opacityHover : 0
+
     property bool copied: false
 
     readonly property string cleanSnippet: {
@@ -39,33 +47,37 @@ Rectangle {
     signal pinRequested(string id)
     signal copyRequested(string id)
     signal removeRequested(string id)
-    signal moveRequested(string id, int offset)
+    // Drag grip events: scene position of the cursor, plus the grab offset inside the card (press only)
+    signal gripPressed(real sceneX, real sceneY, real grabX, real grabY)
+    signal gripMoved(real sceneX, real sceneY)
+    signal gripReleased
+    signal gripCanceled
 
     function copyNoteContent() {
-        if (!root.note)
+        if (!card.note)
             return;
-        const title = (root.note.title && root.note.title !== "Untitled") ? root.note.title.trim() : "";
-        const body = (root.note.body || "").trim();
+        const title = (card.note.title && card.note.title !== "Untitled") ? card.note.title.trim() : "";
+        const body = (card.note.body || "").trim();
         const full = title.length > 0 ? (body.length > 0 ? title + "\n\n" + body : title) : body;
         if (full.length > 0) {
             Quickshell.clipboardText = full;
             Quickshell.execDetached(["wl-copy", full]);
-            root.copied = true;
+            card.copied = true;
             copyFeedbackTimer.restart();
         }
-        root.copyRequested(root.note.id);
+        card.copyRequested(card.note.id);
     }
 
-    implicitHeight: root.isList ? Math.round(64 * Theming.paddingMultiplier) : (cardColumn.implicitHeight + Theming.panelPadding * 2)
-    radius: Theming.radiusMd
+    radius: Theming.radiusLg
     clip: true
-    color: root.tinted ? Theming.withAlpha(root.tintColor, (root.note && root.note.pinned) ? 0.28 : 0.18) : Theming.withAlpha((root.note && root.note.pinned) ? Theming.surfaceContainerHighest : Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+    scale: dragging ? 1.04 : (cardMa.containsPress ? 0.97 : 1.0)
+    color: dragging ? Theming.withAlpha(Theming.primaryContainer, 0.9) : (tinted ? Theming.withAlpha(tintColor, (note && note.pinned) ? 0.28 : 0.18) : Theming.withAlpha((note && note.pinned) ? Theming.surfaceContainerHighest : Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency))
 
     Timer {
         id: copyFeedbackTimer
 
         interval: 1500
-        onTriggered: root.copied = false
+        onTriggered: card.copied = false
     }
 
     Behavior on color {
@@ -74,11 +86,17 @@ Rectangle {
         }
     }
 
+    Behavior on scale {
+        MatusAnim {
+            type: MatusAnim.FastSpatial
+        }
+    }
+
     // Hover/press state layer
     Rectangle {
         anchors.fill: parent
         radius: parent.radius
-        color: Theming.withAlpha(Theming.surfaceOn, root.stateOpacity)
+        color: Theming.withAlpha(Theming.surfaceOn, card.stateOpacity)
 
         Behavior on color {
             MatusColorAnim {
@@ -91,7 +109,7 @@ Rectangle {
         id: cardRipple
 
         anchors.fill: parent
-        cornerRadius: root.radius
+        cornerRadius: card.radius
     }
 
     HoverHandler {
@@ -104,59 +122,63 @@ Rectangle {
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
         onPressed: mouse => cardRipple.triggerRipple(mouse.x, mouse.y)
-        onClicked: root.openRequested(root.note ? root.note.id : "")
+        onClicked: card.openRequested(card.note ? card.note.id : "")
     }
 
     // ==========================================
-    // GRID MODE LAYOUT
+    // GRID MODE LAYOUT (fixed-height tile)
     // ==========================================
-    Column {
-        id: cardColumn
-
-        visible: !root.isList
+    ColumnLayout {
+        visible: !card.isList
         anchors.fill: parent
         anchors.margins: Theming.panelPadding
         spacing: Theming.spacingSm
 
         // Header: title + pin toggle
         Item {
-            width: parent.width
-            height: Math.max(gridTitleText.implicitHeight, pinBtn.height)
+            Layout.fillWidth: true
+            Layout.preferredHeight: Math.max(gridTitleText.implicitHeight, gridPinBtn.height)
 
             MatusText {
                 id: gridTitleText
 
                 anchors.left: parent.left
-                anchors.right: pinBtn.left
+                anchors.right: gridPinBtn.left
                 anchors.rightMargin: Theming.spacingSm
                 anchors.verticalCenter: parent.verticalCenter
-                text: (root.note && root.note.title && root.note.title.trim() !== "") ? root.note.title : "Untitled"
+                text: (card.note && card.note.title && card.note.title.trim() !== "") ? card.note.title : "Untitled"
                 size: Theming.fontSizeNormal
                 weight: MatusText.Weight.DemiBold
                 renderType: Text.QtRendering
                 elide: Text.ElideRight
             }
 
-            TintedIconButton {
-                id: pinBtn
+            MatusIconButton {
+                id: gridPinBtn
+
+                readonly property bool isPinned: card.note && card.note.pinned
 
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 buttonSize: Math.round(22 * Theming.paddingMultiplier)
                 iconSize: Theming.iconSizeSm
                 iconName: "push_pin"
-                active: (root.note && root.note.pinned)
-                iconFill: (root.note && root.note.pinned) ? 1 : 0
-                flat: true
-                onClicked: root.pinRequested(root.note ? root.note.id : "")
+                active: isPinned
+                iconFill: isPinned ? 1 : 0
+                leapOnActiveHover: true
+                bgColor: isPinned ? (hovered ? Theming.primaryContainer : "transparent") : "transparent"
+                iconColor: isPinned ? (hovered ? Theming.primaryContainerOn : Theming.primary) : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                hoverColor: Theming.primaryContainer
+                hoverIconColor: Theming.primaryContainerOn
+                onClicked: card.pinRequested(card.note ? card.note.id : "")
             }
         }
 
-        // Body snippet preview
+        // Body snippet preview (fills the tile so the footer hugs the bottom)
         MatusText {
-            width: parent.width
-            visible: root.hasBody
-            text: root.cleanSnippet
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            text: card.cleanSnippet
             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
             size: Theming.fontSizeSmallie
             renderType: Text.QtRendering
@@ -164,24 +186,25 @@ Rectangle {
             wrapMode: Text.Wrap
             maximumLineCount: 3
             lineHeight: 1.2
+            verticalAlignment: Text.AlignTop
         }
 
-        // Footer: date pill left, actions right
+        // Footer: date pill left, hover-revealed actions right
         Item {
-            width: parent.width
-            height: Math.round(22 * Theming.paddingMultiplier)
+            Layout.fillWidth: true
+            Layout.preferredHeight: Math.round(22 * Theming.paddingMultiplier)
 
             // Date pill
             Rectangle {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                implicitWidth: dateRow.implicitWidth + Theming.spacingSm * 2
+                implicitWidth: gridDateRow.implicitWidth + Theming.spacingSm * 2
                 implicitHeight: Math.round(20 * Theming.paddingMultiplier)
                 radius: Theming.radiusPill
                 color: Theming.withAlpha(Theming.surfaceOn, 0.07)
 
                 Row {
-                    id: dateRow
+                    id: gridDateRow
 
                     anchors.centerIn: parent
                     spacing: Theming.spacingXs
@@ -195,7 +218,7 @@ Rectangle {
 
                     MatusText {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: root.note ? Qt.formatDateTime(new Date(root.note.updatedAt), "d MMM, hh:mm") : ""
+                        text: card.note ? Qt.formatDateTime(new Date(card.note.updatedAt), "d MMM, hh:mm") : ""
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                         size: Theming.fontSizeSmallest
                         weight: MatusText.Weight.Medium
@@ -204,11 +227,12 @@ Rectangle {
                 }
             }
 
+            // Actions: Copy + Drag grip + Delete (hover revealed)
             Row {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 2
-                opacity: hover.hovered ? 1.0 : Theming.opacityHint
+                opacity: hover.hovered || card.dragging ? 1.0 : Theming.opacityHint
 
                 Behavior on opacity {
                     MatusAnim {
@@ -216,72 +240,74 @@ Rectangle {
                     }
                 }
 
-                TintedIconButton {
+                MatusIconButton {
+                    readonly property bool isCopied: card.copied
+
                     buttonSize: Math.round(22 * Theming.paddingMultiplier)
                     iconSize: Theming.iconSizeSm
-                    iconName: root.copied ? "check" : "content_copy"
-                    active: root.copied
-                    flat: true
-                    onClicked: root.copyNoteContent()
+                    iconName: isCopied ? "check" : "content_copy"
+                    active: isCopied
+                    morphShape: restShape
+                    engage: MatusIconButton.Engage.Morph
+                    bgColor: isCopied ? (hovered ? Theming.withAlpha(Theming.primary, 0.18) : "transparent") : "transparent"
+                    iconColor: isCopied ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    hoverColor: isCopied ? Theming.withAlpha(Theming.primary, 0.18) : Theming.withAlpha(Theming.surfaceOn, 0.12)
+                    hoverIconColor: isCopied ? Theming.primary : Theming.surfaceOn
+                    onClicked: card.copyNoteContent()
                 }
 
-                TintedIconButton {
-                    buttonSize: Math.round(22 * Theming.paddingMultiplier)
-                    iconSize: Theming.iconSizeSm
-                    iconName: "chevron_left"
-                    flat: true
-                    onClicked: root.moveRequested(root.note ? root.note.id : "", -1)
-                }
+                GripHandle {}
 
-                TintedIconButton {
-                    buttonSize: Math.round(22 * Theming.paddingMultiplier)
-                    iconSize: Theming.iconSizeSm
-                    iconName: "chevron_right"
-                    flat: true
-                    onClicked: root.moveRequested(root.note ? root.note.id : "", 1)
-                }
-
-                TintedIconButton {
+                MatusIconButton {
                     buttonSize: Math.round(22 * Theming.paddingMultiplier)
                     iconSize: Theming.iconSizeSm
                     iconName: "delete"
-                    flat: true
+                    bgColor: "transparent"
+                    iconColor: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                     hoverColor: Theming.error
                     hoverIconColor: Theming.errorOn
-                    onClicked: root.removeRequested(root.note ? root.note.id : "")
+                    rippleColor: Theming.error
+                    onClicked: card.removeRequested(card.note ? card.note.id : "")
                 }
             }
         }
     }
 
     // ==========================================
-    // LIST MODE LAYOUT
+    // LIST MODE LAYOUT (compact row)
     // ==========================================
     RowLayout {
-        visible: root.isList
+        visible: card.isList
         anchors.fill: parent
-        anchors.margins: Theming.panelPadding
+        anchors.margins: Theming.spacingMd
         spacing: Theming.spacingSm
 
-        TintedIconButton {
+        MatusIconButton {
+            readonly property bool isPinned: card.note && card.note.pinned
+
             Layout.alignment: Qt.AlignVCenter
             buttonSize: Math.round(22 * Theming.paddingMultiplier)
             iconSize: Theming.iconSizeSm
             iconName: "push_pin"
-            active: (root.note && root.note.pinned)
-            iconFill: (root.note && root.note.pinned) ? 1 : 0
-            flat: true
-            onClicked: root.pinRequested(root.note ? root.note.id : "")
+            active: isPinned
+            iconFill: isPinned ? 1 : 0
+            leapOnActiveHover: true
+            bgColor: isPinned ? (hovered ? Theming.primaryContainer : "transparent") : "transparent"
+            iconColor: isPinned ? (hovered ? Theming.primaryContainerOn : Theming.primary) : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+            hoverColor: Theming.primaryContainer
+            hoverIconColor: Theming.primaryContainerOn
+            onClicked: card.pinRequested(card.note ? card.note.id : "")
         }
 
+        // Title + snippet column (vertically centered)
         ColumnLayout {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
-            spacing: 2
+            spacing: Theming.spacingXs
 
             MatusText {
                 Layout.fillWidth: true
-                text: (root.note && root.note.title && root.note.title.trim() !== "") ? root.note.title : "Untitled"
+                text: (card.note && card.note.title && card.note.title.trim() !== "") ? card.note.title : "Untitled"
                 size: Theming.fontSizeNormal
                 weight: MatusText.Weight.DemiBold
                 renderType: Text.QtRendering
@@ -291,8 +317,8 @@ Rectangle {
 
             MatusText {
                 Layout.fillWidth: true
-                visible: root.hasBody
-                text: root.cleanSnippet
+                visible: card.hasBody
+                text: card.cleanSnippet
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                 size: Theming.fontSizeSmallie
                 renderType: Text.QtRendering
@@ -324,7 +350,7 @@ Rectangle {
 
                 MatusText {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: root.note ? Qt.formatDateTime(new Date(root.note.updatedAt), "d MMM") : ""
+                    text: card.note ? Qt.formatDateTime(new Date(card.note.updatedAt), "d MMM") : ""
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                     size: Theming.fontSizeSmallest
                     weight: MatusText.Weight.Medium
@@ -333,10 +359,11 @@ Rectangle {
             }
         }
 
+        // Actions: Copy + Drag grip + Delete (hover revealed)
         Row {
             Layout.alignment: Qt.AlignVCenter
             spacing: 2
-            opacity: hover.hovered ? 1.0 : Theming.opacityHint
+            opacity: hover.hovered || card.dragging ? 1.0 : Theming.opacityHint
 
             Behavior on opacity {
                 MatusAnim {
@@ -344,40 +371,92 @@ Rectangle {
                 }
             }
 
-            TintedIconButton {
+            MatusIconButton {
+                readonly property bool isCopied: card.copied
+
                 buttonSize: Math.round(22 * Theming.paddingMultiplier)
                 iconSize: Theming.iconSizeSm
-                iconName: root.copied ? "check" : "content_copy"
-                active: root.copied
-                flat: true
-                onClicked: root.copyNoteContent()
+                iconName: isCopied ? "check" : "content_copy"
+                active: isCopied
+                morphShape: restShape
+                engage: MatusIconButton.Engage.Morph
+                bgColor: isCopied ? (hovered ? Theming.withAlpha(Theming.primary, 0.18) : "transparent") : "transparent"
+                iconColor: isCopied ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                hoverColor: isCopied ? Theming.withAlpha(Theming.primary, 0.18) : Theming.withAlpha(Theming.surfaceOn, 0.12)
+                hoverIconColor: isCopied ? Theming.primary : Theming.surfaceOn
+                onClicked: card.copyNoteContent()
             }
 
-            TintedIconButton {
-                buttonSize: Math.round(22 * Theming.paddingMultiplier)
-                iconSize: Theming.iconSizeSm
-                iconName: "keyboard_arrow_up"
-                flat: true
-                onClicked: root.moveRequested(root.note ? root.note.id : "", -1)
-            }
+            GripHandle {}
 
-            TintedIconButton {
-                buttonSize: Math.round(22 * Theming.paddingMultiplier)
-                iconSize: Theming.iconSizeSm
-                iconName: "keyboard_arrow_down"
-                flat: true
-                onClicked: root.moveRequested(root.note ? root.note.id : "", 1)
-            }
-
-            TintedIconButton {
+            MatusIconButton {
                 buttonSize: Math.round(22 * Theming.paddingMultiplier)
                 iconSize: Theming.iconSizeSm
                 iconName: "delete"
-                flat: true
+                bgColor: "transparent"
+                iconColor: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                 hoverColor: Theming.error
                 hoverIconColor: Theming.errorOn
-                onClicked: root.removeRequested(root.note ? root.note.id : "")
+                rippleColor: Theming.error
+                onClicked: card.removeRequested(card.note ? card.note.id : "")
             }
+        }
+    }
+
+    // ==========================================
+    // DRAG GRIP HANDLE
+    // ==========================================
+    component GripHandle: Item {
+        implicitWidth: Math.round(22 * Theming.paddingMultiplier)
+        implicitHeight: Math.round(22 * Theming.paddingMultiplier)
+
+        Rectangle {
+            anchors.fill: parent
+            radius: Theming.radiusPill
+            color: gripMouse.pressed || card.dragging ? Theming.withAlpha(Theming.primary, 0.2) : (gripMouse.containsMouse ? Theming.withAlpha(Theming.surfaceOn, 0.12) : "transparent")
+
+            Behavior on color {
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+        }
+
+        MatusIcon {
+            anchors.centerIn: parent
+            text: "drag_indicator"
+            color: gripMouse.pressed || card.dragging ? Theming.primary : (gripMouse.containsMouse ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary))
+            font.pixelSize: Theming.iconSizeSm
+
+            Behavior on color {
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+        }
+
+        MouseArea {
+            id: gripMouse
+
+            anchors.fill: parent
+            hoverEnabled: true
+            preventStealing: true
+            cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+            z: 2
+
+            onPressed: mouse => {
+                const scene = gripMouse.mapToItem(null, mouse.x, mouse.y);
+                const grab = gripMouse.mapToItem(card, mouse.x, mouse.y);
+                card.gripPressed(scene.x, scene.y, grab.x, grab.y);
+            }
+
+            onPositionChanged: mouse => {
+                const scene = gripMouse.mapToItem(null, mouse.x, mouse.y);
+                card.gripMoved(scene.x, scene.y);
+            }
+
+            onReleased: card.gripReleased()
+            onCanceled: card.gripCanceled()
         }
     }
 }

@@ -246,15 +246,21 @@ Item {
         sourceComponent: root.isMaterial ? materialBackdrop : (root.isBlur ? blurBackdrop : glassBackdrop)
     }
 
-    // Shared size-mode content, tinted by the style state machine above
-    Loader {
+    // Shared size-mode content, clipped to the widget's corner radius
+    ClippingRectangle {
         anchors.fill: parent
-        sourceComponent: {
-            if (root.sizeMode === "1x1")
-                return oneByOneContent;
-            if (root.sizeMode === "1x2")
-                return oneByTwoContent;
-            return twoByTwoContent;
+        radius: root.cornerRadius
+        color: "transparent"
+
+        Loader {
+            anchors.fill: parent
+            sourceComponent: {
+                if (root.sizeMode === "1x1")
+                    return oneByOneContent;
+                if (root.sizeMode === "1x2")
+                    return oneByTwoContent;
+                return twoByTwoContent;
+            }
         }
     }
 
@@ -618,37 +624,83 @@ Item {
         id: twoByTwoContent
 
         Item {
+            id: stageViewport
+
+            // Deck stage machine: "list" <-> "edit", driven by root.mode.
+            // Viewport handles margins and clips slide handoffs; stages slide ± shift within it
+            readonly property real stageShift: Math.round(20 * Theming.paddingMultiplier)
+
             anchors.fill: parent
+            anchors.margins: Math.round(12 * Theming.paddingMultiplier)
+            clip: true
+            state: root.mode
+
+            states: [
+                State {
+                    name: "list"
+
+                    PropertyChanges {
+                        target: listStage
+
+                        x: 0
+                        opacity: 1.0
+                        scale: 1.0
+                        enabled: true
+                    }
+
+                    PropertyChanges {
+                        target: editStage
+
+                        x: stageViewport.stageShift
+                        opacity: 0.0
+                        scale: 0.95
+                        enabled: false
+                    }
+                },
+                State {
+                    name: "edit"
+
+                    PropertyChanges {
+                        target: listStage
+
+                        x: -stageViewport.stageShift
+                        opacity: 0.0
+                        scale: 0.95
+                        enabled: false
+                    }
+
+                    PropertyChanges {
+                        target: editStage
+
+                        x: 0
+                        opacity: 1.0
+                        scale: 1.0
+                        enabled: true
+                    }
+                }
+            ]
+
+            // Stage handoff: outgoing stage slides toward the incoming one (spatial), cross-fades (effects)
+            transitions: Transition {
+                MatusAnim {
+                    properties: "x,scale"
+                    type: MatusAnim.DefaultSpatial
+                }
+
+                MatusAnim {
+                    properties: "opacity"
+                    type: MatusAnim.DefaultEffects
+                }
+            }
 
             // List Stage
             Item {
                 id: listStage
 
-                anchors.fill: parent
-                anchors.margins: Math.round(12 * Theming.paddingMultiplier)
-                x: root.mode === "list" ? 0 : -Math.round(24 * Theming.paddingMultiplier)
-                opacity: root.mode === "list" ? 1.0 : 0.0
-                scale: root.mode === "list" ? 1.0 : 0.95
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                width: parent.width
                 visible: opacity > 0.01
-                enabled: root.mode === "list"
-
-                Behavior on x {
-                    MatusAnim {
-                        type: MatusAnim.DefaultSpatial
-                    }
-                }
-
-                Behavior on scale {
-                    MatusAnim {
-                        type: MatusAnim.DefaultSpatial
-                    }
-                }
-
-                Behavior on opacity {
-                    MatusAnim {
-                        type: MatusAnim.DefaultEffects
-                    }
-                }
 
                 ColumnLayout {
                     anchors.fill: parent
@@ -677,8 +729,8 @@ Item {
                         }
 
                         MatusIconButton {
-                            buttonSize: Math.round(34 * Theming.paddingMultiplier)
-                            iconSize: Theming.iconSize
+                            buttonSize: Math.round(32 * Theming.paddingMultiplier)
+                            iconSize: Theming.iconSizeSm
                             iconName: "add"
                             morphShape: MaterialShape.Shape.Cookie9Sided
                             bgColor: Theming.primary
@@ -696,6 +748,10 @@ Item {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         clip: true
+                        layer.enabled: true
+                        layer.effect: MatusFadeEffect {
+                            view: notesListView
+                        }
                         spacing: Math.round(6 * Theming.spacingMultiplier)
                         model: ScriptModel {
                             objectProp: "id"
@@ -755,31 +811,10 @@ Item {
             Item {
                 id: editStage
 
-                anchors.fill: parent
-                anchors.margins: Math.round(12 * Theming.paddingMultiplier)
-                x: root.mode === "edit" ? 0 : Math.round(24 * Theming.paddingMultiplier)
-                opacity: root.mode === "edit" ? 1.0 : 0.0
-                scale: root.mode === "edit" ? 1.0 : 0.95
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                width: parent.width
                 visible: opacity > 0.01
-                enabled: root.mode === "edit"
-
-                Behavior on x {
-                    MatusAnim {
-                        type: MatusAnim.DefaultSpatial
-                    }
-                }
-
-                Behavior on scale {
-                    MatusAnim {
-                        type: MatusAnim.DefaultSpatial
-                    }
-                }
-
-                Behavior on opacity {
-                    MatusAnim {
-                        type: MatusAnim.DefaultEffects
-                    }
-                }
 
                 ColumnLayout {
                     anchors.fill: parent
@@ -791,11 +826,9 @@ Item {
                         spacing: Math.round(6 * Theming.spacingMultiplier)
 
                         MatusIconButton {
-                            buttonSize: Math.round(32 * Theming.paddingMultiplier)
+                            buttonSize: Math.round(28 * Theming.paddingMultiplier)
                             iconSize: Theming.iconSizeSm
                             iconName: "arrow_back"
-                            restShape: MaterialShape.Shape.Cookie9Sided
-                            morphShape: MaterialShape.Shape.Cookie9Sided
                             bgColor: root.softButtonFill
                             iconColor: root.onSurface
                             onClicked: root.saveAndBack()
@@ -811,27 +844,27 @@ Item {
                         }
 
                         MatusIconButton {
-                            buttonSize: Math.round(32 * Theming.paddingMultiplier)
+                            buttonSize: Math.round(28 * Theming.paddingMultiplier)
                             iconSize: Theming.iconSizeSm
                             iconName: "push_pin"
                             active: root.isPinned
                             iconFill: root.isPinned ? 1 : 0
-                            restShape: MaterialShape.Shape.Cookie9Sided
-                            morphShape: MaterialShape.Shape.Cookie9Sided
-                            bgColor: root.isPinned ? Theming.primary : root.idleChipFill
-                            iconColor: root.isPinned ? Theming.primaryOn : root.onSurface
+                            bgColor: root.isPinned ? Theming.primary : "transparent"
+                            hoverColor: root.isPinned ? Theming.primary : root.washHover
+                            iconColor: root.isPinned ? Theming.primaryOn : root.dimColor
+                            hoverIconColor: root.isPinned ? Theming.primaryOn : root.onSurface
                             onClicked: root.isPinned = !root.isPinned
                         }
 
                         MatusIconButton {
                             visible: !root.isNewNote
-                            buttonSize: Math.round(32 * Theming.paddingMultiplier)
+                            buttonSize: Math.round(28 * Theming.paddingMultiplier)
                             iconSize: Theming.iconSizeSm
                             iconName: "delete"
-                            restShape: MaterialShape.Shape.Cookie9Sided
-                            morphShape: MaterialShape.Shape.Cookie9Sided
-                            bgColor: Theming.errorContainer
-                            iconColor: Theming.errorContainerOn
+                            bgColor: "transparent"
+                            hoverColor: Theming.errorContainer
+                            iconColor: root.dimColor
+                            hoverIconColor: Theming.errorContainerOn
                             onClicked: {
                                 if (root.editingId !== "")
                                     MatusNotesService.removeNote(root.editingId);
@@ -843,7 +876,6 @@ Item {
                             buttonSize: Math.round(32 * Theming.paddingMultiplier)
                             iconSize: Theming.iconSizeSm
                             iconName: "check"
-                            restShape: MaterialShape.Shape.Cookie9Sided
                             morphShape: MaterialShape.Shape.Cookie9Sided
                             bgColor: Theming.primary
                             iconColor: Theming.primaryOn
@@ -985,14 +1017,8 @@ Item {
                     // Footer Palette Toolbar
                     RowLayout {
                         Layout.fillWidth: true
+                        Layout.bottomMargin: Math.round(2 * Theming.spacingMultiplier)
                         spacing: Math.round(4 * Theming.spacingMultiplier)
-
-                        MatusText {
-                            text: "Color:"
-                            size: Theming.fontSizeSmallest
-                            weight: MatusText.Weight.Medium
-                            color: root.dimColor
-                        }
 
                         Row {
                             spacing: Math.round(4 * Theming.spacingMultiplier)
@@ -1008,8 +1034,8 @@ Item {
 
                                     readonly property bool isSelected: root.editingColor === swatchItem.modelData
 
-                                    width: Math.round(22 * Theming.paddingMultiplier)
-                                    height: Math.round(22 * Theming.paddingMultiplier)
+                                    width: Math.round(20 * Theming.paddingMultiplier)
+                                    height: Math.round(20 * Theming.paddingMultiplier)
 
                                     Rectangle {
                                         anchors.fill: parent
@@ -1022,7 +1048,7 @@ Item {
                                             anchors.centerIn: parent
                                             text: swatchItem.isSelected ? "check" : (swatchItem.modelData === "" ? "block" : "")
                                             color: swatchItem.modelData === "" ? Theming.surfaceOn : Qt.rgba(0, 0, 0, 0.65)
-                                            font.pixelSize: Math.round(11 * Theming.fontMultiplier)
+                                            font.pixelSize: Math.round(10 * Theming.fontMultiplier)
                                         }
                                     }
 
