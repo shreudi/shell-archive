@@ -6,6 +6,7 @@ import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
+import M3Shapes as M3
 import qs.Core
 import qs.Services
 import qs.Components.Animations
@@ -58,6 +59,9 @@ Item {
     // Active drag-to-reorder state (shared across delegates in the active list)
     property string draggingTaskId: ""
     property int draggingFromIndex: -1
+
+    // Shape pool for checked morphing checkboxes (matching Dashboard TodoList)
+    readonly property list<int> morphShapeList: [M3.MaterialShape.Shape.Cookie4Sided, M3.MaterialShape.Shape.Cookie6Sided, M3.MaterialShape.Shape.Cookie9Sided, M3.MaterialShape.Shape.Cookie12Sided, M3.MaterialShape.Shape.Clover4Leaf, M3.MaterialShape.Shape.Sunny, M3.MaterialShape.Shape.VerySunny, M3.MaterialShape.Shape.SoftBurst, M3.MaterialShape.Shape.Ghostish, M3.MaterialShape.Shape.Gem, M3.MaterialShape.Shape.Pentagon, M3.MaterialShape.Shape.Diamond, M3.MaterialShape.Shape.Oval, M3.MaterialShape.Shape.Pill, M3.MaterialShape.Shape.Slanted]
     property int draggingTargetIndex: -1
     property bool isReorderingByDrag: false
 
@@ -126,6 +130,13 @@ Item {
     signal taskAdded
 
     // --- Functions ---
+
+    function getTaskShape(task) {
+        if (!task)
+            return morphShapeList[0];
+        const idx = task.shapeIndex !== undefined ? Math.abs(task.shapeIndex) : 0;
+        return morphShapeList[idx % morphShapeList.length];
+    }
 
     function submitQuickTask(text) {
         const trimmed = (text || "").trim();
@@ -399,7 +410,7 @@ Item {
 
                     MatusText {
                         Layout.alignment: Qt.AlignHCenter
-                        text: root.totalCount === 0 ? "All caught up! ✨" : (root.doneCount + " of " + root.totalCount + " done")
+                        text: root.totalCount === 0 ? "All caught up!" : (root.doneCount + " of " + root.totalCount + " done")
                         size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.Regular
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
@@ -489,7 +500,7 @@ Item {
 
                         MatusText {
                             Layout.alignment: Qt.AlignHCenter
-                            text: root.totalCount === 0 ? "All caught up! ✨" : (root.doneCount + " of " + root.totalCount + " done")
+                            text: root.totalCount === 0 ? "All caught up!" : (root.doneCount + " of " + root.totalCount + " done")
                             size: Theming.fontSizeSmaller
                             weight: MatusText.Weight.Regular
                             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
@@ -718,7 +729,7 @@ Item {
                         size: Theming.fontSizeNormal
                         weight: MatusText.Weight.Medium
                         color: Theming.withAlpha(Theming.surfaceOn, 0.50)
-                        text: root.totalCount === 0 ? "All caught up! ✨" : "No tasks in this view"
+                        text: root.totalCount === 0 ? "All caught up!" : "No tasks in this view"
                     }
                 }
 
@@ -848,7 +859,7 @@ Item {
 
                             MatusText {
                                 Layout.fillWidth: true
-                                text: root.totalCount === 0 ? "All caught up! ✨" : (root.doneCount + " of " + root.totalCount + " done")
+                                text: root.totalCount === 0 ? "All caught up!" : (root.doneCount + " of " + root.totalCount + " done")
                                 size: Theming.fontSizeSmaller
                                 weight: MatusText.Weight.Regular
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
@@ -976,7 +987,7 @@ Item {
                             size: Theming.fontSizeNormal
                             weight: MatusText.Weight.Medium
                             color: Theming.withAlpha(Theming.surfaceOn, 0.50)
-                            text: root.totalCount === 0 ? "All caught up! ✨" : "No tasks in this view"
+                            text: root.totalCount === 0 ? "All caught up!" : "No tasks in this view"
                         }
                     }
 
@@ -1086,7 +1097,7 @@ Item {
 
                     MatusText {
                         Layout.alignment: Qt.AlignHCenter
-                        text: root.totalCount === 0 ? "All caught up! ✨" : (root.doneCount + " of " + root.totalCount + " done")
+                        text: root.totalCount === 0 ? "All caught up!" : (root.doneCount + " of " + root.totalCount + " done")
                         size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.Regular
                         color: Theming.withAlpha(Theming.primaryContainerOn, 0.65)
@@ -1176,7 +1187,7 @@ Item {
 
                         MatusText {
                             Layout.alignment: Qt.AlignHCenter
-                            text: root.totalCount === 0 ? "All caught up! ✨" : (root.doneCount + " of " + root.totalCount + " done")
+                            text: root.totalCount === 0 ? "All caught up!" : (root.doneCount + " of " + root.totalCount + " done")
                             size: Theming.fontSizeSmaller
                             weight: MatusText.Weight.Regular
                             color: Theming.withAlpha(Theming.primaryContainerOn, 0.65)
@@ -1214,7 +1225,7 @@ Item {
                 Layout.topMargin: Math.round(4 * Theming.paddingMultiplier)
                 Layout.bottomMargin: Math.round(4 * Theming.paddingMultiplier)
                 width: 1
-                color: Theming.surfaceContainerHighest
+                color: Theming.withAlpha(Theming.primaryContainerOn, 0.15)
             }
 
             // Right Task Status Breakdown (50% split)
@@ -1393,15 +1404,15 @@ Item {
                         Layout.alignment: Qt.AlignHCenter
                         text: root.totalCount === 0 ? "task_alt" : "search_off"
                         font.pixelSize: Math.round(36 * Theming.paddingMultiplier)
-                        color: Theming.withAlpha(Theming.surfaceOn, 0.28)
+                        color: Theming.withAlpha(Theming.primaryContainerOn, 0.28)
                     }
 
                     MatusText {
                         Layout.alignment: Qt.AlignHCenter
                         size: Theming.fontSizeNormal
                         weight: MatusText.Weight.Medium
-                        color: Theming.withAlpha(Theming.surfaceOn, 0.50)
-                        text: root.totalCount === 0 ? "All caught up! ✨" : "No tasks in this view"
+                        color: Theming.withAlpha(Theming.primaryContainerOn, 0.50)
+                        text: root.totalCount === 0 ? "All caught up!" : "No tasks in this view"
                     }
                 }
 
@@ -1470,7 +1481,7 @@ Item {
                 Layout.preferredWidth: Math.round(140 * Theming.paddingMultiplier)
                 Layout.fillHeight: true
                 radius: Math.round(18 * Theming.paddingMultiplier)
-                color: Theming.surfaceContainerLow
+                color: Theming.withAlpha(Theming.primaryContainerOn, 0.06)
                 border.width: 0
 
                 ColumnLayout {
@@ -1506,7 +1517,7 @@ Item {
                         Layout.fillWidth: true
                         implicitHeight: matHeroStatsCol.implicitHeight + Math.round(16 * Theming.paddingMultiplier)
                         radius: Math.round(12 * Theming.paddingMultiplier)
-                        color: Theming.surfaceContainer
+                        color: Theming.withAlpha(Theming.primaryContainerOn, 0.08)
                         border.width: 0
                         clip: true
 
@@ -1529,7 +1540,7 @@ Item {
 
                             MatusText {
                                 Layout.fillWidth: true
-                                text: root.totalCount === 0 ? "All caught up! ✨" : (root.doneCount + " of " + root.totalCount + " done")
+                                text: root.totalCount === 0 ? "All caught up!" : (root.doneCount + " of " + root.totalCount + " done")
                                 size: Theming.fontSizeSmaller
                                 weight: MatusText.Weight.Regular
                                 color: Theming.withAlpha(Theming.primaryContainerOn, 0.65)
@@ -1542,7 +1553,7 @@ Item {
                                 Layout.preferredHeight: Math.round(4 * Theming.paddingMultiplier)
                                 Layout.topMargin: Math.round(3 * Theming.spacingMultiplier)
                                 radius: height / 2
-                                color: Theming.surfaceContainerHighest
+                                color: Theming.withAlpha(Theming.primaryContainerOn, 0.15)
                                 clip: true
 
                                 Rectangle {
@@ -1649,15 +1660,15 @@ Item {
                             Layout.alignment: Qt.AlignHCenter
                             text: root.totalCount === 0 ? "task_alt" : "search_off"
                             font.pixelSize: Math.round(36 * Theming.paddingMultiplier)
-                            color: Theming.withAlpha(Theming.surfaceOn, 0.28)
+                            color: Theming.withAlpha(Theming.primaryContainerOn, 0.28)
                         }
 
                         MatusText {
                             Layout.alignment: Qt.AlignHCenter
                             size: Theming.fontSizeNormal
                             weight: MatusText.Weight.Medium
-                            color: Theming.withAlpha(Theming.surfaceOn, 0.50)
-                            text: root.totalCount === 0 ? "All caught up! ✨" : "No tasks in this view"
+                            color: Theming.withAlpha(Theming.primaryContainerOn, 0.50)
+                            text: root.totalCount === 0 ? "All caught up!" : "No tasks in this view"
                         }
                     }
 
@@ -1767,7 +1778,7 @@ Item {
 
                     MatusText {
                         Layout.alignment: Qt.AlignHCenter
-                        text: root.totalCount === 0 ? "All caught up! ✨" : (root.doneCount + " of " + root.totalCount + " done")
+                        text: root.totalCount === 0 ? "All caught up!" : (root.doneCount + " of " + root.totalCount + " done")
                         size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.Regular
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
@@ -1857,7 +1868,7 @@ Item {
 
                         MatusText {
                             Layout.alignment: Qt.AlignHCenter
-                            text: root.totalCount === 0 ? "All caught up! ✨" : (root.doneCount + " of " + root.totalCount + " done")
+                            text: root.totalCount === 0 ? "All caught up!" : (root.doneCount + " of " + root.totalCount + " done")
                             size: Theming.fontSizeSmaller
                             weight: MatusText.Weight.Regular
                             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
@@ -2082,7 +2093,7 @@ Item {
                         size: Theming.fontSizeNormal
                         weight: MatusText.Weight.Medium
                         color: Theming.withAlpha(Theming.surfaceOn, 0.50)
-                        text: root.totalCount === 0 ? "All caught up! ✨" : "No tasks in this view"
+                        text: root.totalCount === 0 ? "All caught up!" : "No tasks in this view"
                     }
                 }
 
@@ -2208,7 +2219,7 @@ Item {
 
                             MatusText {
                                 Layout.fillWidth: true
-                                text: root.totalCount === 0 ? "All caught up! ✨" : (root.doneCount + " of " + root.totalCount + " done")
+                                text: root.totalCount === 0 ? "All caught up!" : (root.doneCount + " of " + root.totalCount + " done")
                                 size: Theming.fontSizeSmaller
                                 weight: MatusText.Weight.Regular
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
@@ -2336,7 +2347,7 @@ Item {
                             size: Theming.fontSizeNormal
                             weight: MatusText.Weight.Medium
                             color: Theming.withAlpha(Theming.surfaceOn, 0.50)
-                            text: root.totalCount === 0 ? "All caught up! ✨" : "No tasks in this view"
+                            text: root.totalCount === 0 ? "All caught up!" : "No tasks in this view"
                         }
                     }
 
@@ -2690,7 +2701,7 @@ Item {
             anchors.rightMargin: Math.round(6 * Theming.paddingMultiplier)
             spacing: Math.round(6 * Theming.spacingMultiplier)
 
-            // Bouncy Interactive Checkbox
+            // Morphing Interactive Checkbox
             Item {
                 Layout.preferredWidth: Math.round(20 * Theming.paddingMultiplier)
                 Layout.preferredHeight: Math.round(20 * Theming.paddingMultiplier)
@@ -2699,15 +2710,16 @@ Item {
                     id: checkHover
                 }
 
-                Rectangle {
-                    id: checkRing
+                MaterialShape {
+                    id: checkShape
 
-                    anchors.fill: parent
-                    radius: Math.round(6 * Theming.paddingMultiplier)
+                    anchors.centerIn: parent
+                    implicitSize: Math.round(18 * Theming.paddingMultiplier)
+                    shape: glassTaskCard.isDone ? root.getTaskShape(glassTaskCard.modelData) : M3.MaterialShape.Shape.Square
                     color: glassTaskCard.isDone ? Theming.primary : (checkHover.hovered ? Theming.withAlpha(Theming.primary, 0.15) : "transparent")
-                    border.width: glassTaskCard.isDone ? 0 : 1.8
-                    border.color: glassTaskCard.isDone ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.45)
-                    scale: glassTaskCard.isDone ? 1.0 : (checkHover.hovered ? 1.08 : 1.0)
+                    strokeWidth: glassTaskCard.isDone ? 0 : 1.5
+                    strokeColor: glassTaskCard.isDone ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.45)
+                    scale: checkHover.hovered ? 1.08 : 1.0
 
                     Behavior on scale {
                         MatusAnim {
@@ -2721,7 +2733,7 @@ Item {
                         }
                     }
 
-                    Behavior on border.color {
+                    Behavior on strokeColor {
                         MatusColorAnim {
                             type: MatusAnim.FastEffects
                         }
@@ -2729,10 +2741,10 @@ Item {
 
                     MatusIcon {
                         anchors.centerIn: parent
-                        font.pixelSize: Math.round(14 * Theming.paddingMultiplier)
+                        font.pixelSize: Math.round(12 * Theming.paddingMultiplier)
                         text: "check"
                         color: Theming.primaryOn
-                        scale: glassTaskCard.isDone ? 1.0 : 0.0
+                        scale: glassTaskCard.isDone ? 1.0 : 0.4
                         opacity: glassTaskCard.isDone ? 1.0 : 0.0
 
                         Behavior on scale {
@@ -3106,7 +3118,7 @@ Item {
         implicitWidth: Math.round(28 * Theming.paddingMultiplier)
         implicitHeight: Math.round(28 * Theming.paddingMultiplier)
         radius: height / 2
-        color: matActionMouse.containsPress ? Theming.surfaceContainerHighest : (matActionMouse.containsMouse ? Theming.surfaceContainerHigh : "transparent")
+        color: matActionMouse.containsPress ? Theming.withAlpha(Theming.primaryContainerOn, 0.16) : (matActionMouse.containsMouse ? Theming.withAlpha(Theming.primaryContainerOn, 0.08) : "transparent")
 
         Behavior on color {
             MatusColorAnim {
@@ -3118,7 +3130,7 @@ Item {
             anchors.centerIn: parent
             text: matActionBtn.iconName
             font.pixelSize: Math.round(15 * Theming.fontMultiplier)
-            color: Theming.surfaceOn
+            color: Theming.primaryContainerOn
         }
 
         MouseArea {
@@ -3142,7 +3154,7 @@ Item {
         implicitHeight: Math.round(24 * Theming.paddingMultiplier)
         implicitWidth: matChipText.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
         radius: height / 2
-        color: matChip.active ? Theming.primary : (matChipMouse.containsMouse ? Theming.surfaceContainerHighest : Theming.surfaceContainerHigh)
+        color: matChip.active ? Theming.primary : (matChipMouse.containsMouse ? Theming.withAlpha(Theming.primaryContainerOn, 0.16) : Theming.withAlpha(Theming.primaryContainerOn, 0.08))
 
         Behavior on color {
             MatusColorAnim {
@@ -3157,7 +3169,7 @@ Item {
             text: matChip.label
             size: Theming.fontSizeSmaller
             weight: matChip.active ? MatusText.Weight.Medium : MatusText.Weight.Regular
-            color: matChip.active ? Theming.primaryOn : (matChipMouse.containsMouse ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, 0.70))
+            color: matChip.active ? Theming.primaryOn : (matChipMouse.containsMouse ? Theming.primaryContainerOn : Theming.withAlpha(Theming.primaryContainerOn, 0.70))
         }
 
         MouseArea {
@@ -3182,7 +3194,7 @@ Item {
 
         implicitHeight: Math.round(28 * Theming.paddingMultiplier)
         radius: Math.round(8 * Theming.paddingMultiplier)
-        color: matCatRoot.active ? Theming.primary : (matCatMouse.containsMouse ? Theming.surfaceContainerHigh : "transparent")
+        color: matCatRoot.active ? Theming.primary : (matCatMouse.containsMouse ? Theming.withAlpha(Theming.primaryContainerOn, 0.12) : "transparent")
 
         Behavior on color {
             MatusColorAnim {
@@ -3199,14 +3211,14 @@ Item {
             MatusIcon {
                 text: matCatRoot.iconName
                 font.pixelSize: Math.round(13 * Theming.fontMultiplier)
-                color: matCatRoot.active ? Theming.primaryOn : (matCatMouse.containsMouse ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, 0.60))
+                color: matCatRoot.active ? Theming.primaryOn : (matCatMouse.containsMouse ? Theming.primaryContainerOn : Theming.withAlpha(Theming.primaryContainerOn, 0.60))
             }
 
             MatusText {
                 Layout.fillWidth: true
                 size: Theming.fontSizeSmall
                 weight: matCatRoot.active ? MatusText.Weight.Medium : MatusText.Weight.Regular
-                color: matCatRoot.active ? Theming.primaryOn : (matCatMouse.containsMouse ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, 0.85))
+                color: matCatRoot.active ? Theming.primaryOn : (matCatMouse.containsMouse ? Theming.primaryContainerOn : Theming.withAlpha(Theming.primaryContainerOn, 0.85))
                 text: matCatRoot.label
                 elide: Text.ElideRight
             }
@@ -3215,7 +3227,7 @@ Item {
                 implicitWidth: Math.max(18, matCatCountText.implicitWidth + 8)
                 implicitHeight: 16
                 radius: 999
-                color: matCatRoot.active ? Theming.primary : Theming.surfaceContainerHighest
+                color: matCatRoot.active ? Theming.primaryOn : Theming.withAlpha(Theming.primaryContainerOn, 0.12)
 
                 MatusText {
                     id: matCatCountText
@@ -3223,7 +3235,7 @@ Item {
                     anchors.centerIn: parent
                     size: 10
                     weight: MatusText.Weight.Medium
-                    color: matCatRoot.active ? Theming.primaryOn : Theming.surfaceOn
+                    color: matCatRoot.active ? Theming.primary : Theming.primaryContainerOn
                     text: matCatRoot.count.toString()
                 }
             }
@@ -3248,23 +3260,6 @@ Item {
         readonly property bool isDone: matTaskCard.modelData.done === true
         readonly property string taskId: matTaskCard.modelData.id
         readonly property string taskTitle: matTaskCard.modelData.text
-
-        readonly property color matCycleBg: {
-            const cycle = matTaskCard.index % 3;
-            if (cycle === 0)
-                return Theming.tertiaryContainer;
-            if (cycle === 1)
-                return Theming.secondaryContainer;
-            return Theming.surfaceContainerHighest;
-        }
-        readonly property color matCycleFg: {
-            const cycle = matTaskCard.index % 3;
-            if (cycle === 0)
-                return Theming.tertiaryContainerOn;
-            if (cycle === 1)
-                return Theming.secondaryContainerOn;
-            return Theming.surfaceOn;
-        }
 
         // Drag-to-reorder state
         readonly property bool isDragging: root.draggingTaskId === matTaskCard.taskId
@@ -3307,7 +3302,7 @@ Item {
 
         implicitHeight: Math.round(36 * Theming.paddingMultiplier)
         radius: Math.round(10 * Theming.paddingMultiplier)
-        color: matTaskCard.isDragging ? Theming.surfaceContainerHighest : matCycleBg
+        color: matTaskCard.isDragging ? Theming.withAlpha(Theming.primaryContainerOn, 0.20) : (matDelegateHover.hovered || matCardMouse.containsMouse ? Theming.withAlpha(Theming.primaryContainerOn, 0.12) : Theming.withAlpha(Theming.primaryContainerOn, 0.08))
         opacity: matTaskCard.isDone ? 0.55 : 1.0
         border.width: matTaskCard.isDragging ? 1.5 : 0
         border.color: matTaskCard.isDragging ? Theming.primary : "transparent"
@@ -3364,7 +3359,7 @@ Item {
             anchors.rightMargin: Math.round(6 * Theming.paddingMultiplier)
             spacing: Math.round(6 * Theming.spacingMultiplier)
 
-            // Bouncy Interactive Checkbox
+            // Morphing Interactive Checkbox
             Item {
                 Layout.preferredWidth: Math.round(20 * Theming.paddingMultiplier)
                 Layout.preferredHeight: Math.round(20 * Theming.paddingMultiplier)
@@ -3373,13 +3368,16 @@ Item {
                     id: matCheckHover
                 }
 
-                Rectangle {
-                    anchors.fill: parent
-                    radius: Math.round(6 * Theming.paddingMultiplier)
-                    color: matTaskCard.isDone ? Theming.primary : (matCheckHover.hovered ? Theming.withAlpha(matTaskCard.matCycleFg, 0.10) : "transparent")
-                    border.width: matTaskCard.isDone ? 0 : 1.8
-                    border.color: matTaskCard.isDone ? Theming.primary : matTaskCard.matCycleFg
-                    scale: matTaskCard.isDone ? 1.0 : (matCheckHover.hovered ? 1.08 : 1.0)
+                MaterialShape {
+                    id: matCheckShape
+
+                    anchors.centerIn: parent
+                    implicitSize: Math.round(18 * Theming.paddingMultiplier)
+                    shape: matTaskCard.isDone ? root.getTaskShape(matTaskCard.modelData) : M3.MaterialShape.Shape.Square
+                    color: matTaskCard.isDone ? Theming.primary : (matCheckHover.hovered ? Theming.withAlpha(Theming.primary, 0.15) : "transparent")
+                    strokeWidth: matTaskCard.isDone ? 0 : 1.5
+                    strokeColor: matTaskCard.isDone ? Theming.primary : Theming.withAlpha(Theming.primaryContainerOn, matCheckHover.hovered ? 0.85 : 0.50)
+                    scale: matCheckHover.hovered ? 1.08 : 1.0
 
                     Behavior on scale {
                         MatusAnim {
@@ -3393,7 +3391,7 @@ Item {
                         }
                     }
 
-                    Behavior on border.color {
+                    Behavior on strokeColor {
                         MatusColorAnim {
                             type: MatusAnim.FastEffects
                         }
@@ -3401,10 +3399,10 @@ Item {
 
                     MatusIcon {
                         anchors.centerIn: parent
-                        font.pixelSize: Math.round(14 * Theming.paddingMultiplier)
+                        font.pixelSize: Math.round(12 * Theming.paddingMultiplier)
                         text: "check"
                         color: Theming.primaryOn
-                        scale: matTaskCard.isDone ? 1.0 : 0.0
+                        scale: matTaskCard.isDone ? 1.0 : 0.4
                         opacity: matTaskCard.isDone ? 1.0 : 0.0
 
                         Behavior on scale {
@@ -3435,7 +3433,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     size: Theming.fontSizeSmall
                     weight: matTaskCard.isDone ? MatusText.Weight.Regular : MatusText.Weight.Medium
-                    color: matTaskCard.matCycleFg
+                    color: matTaskCard.isDone ? Theming.withAlpha(Theming.primaryContainerOn, 0.50) : Theming.primaryContainerOn
                     text: matTaskCard.taskTitle
                     elide: Text.ElideRight
                     maximumLineCount: 1
@@ -3484,13 +3482,13 @@ Item {
                     Rectangle {
                         anchors.fill: parent
                         radius: 999
-                        color: matUpMouse.containsMouse ? Theming.surfaceContainerHighest : "transparent"
+                        color: matUpMouse.containsMouse ? Theming.withAlpha(Theming.primaryContainerOn, 0.15) : "transparent"
 
                         MatusIcon {
                             anchors.centerIn: parent
                             font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
                             text: "keyboard_arrow_up"
-                            color: matUpMouse.containsMouse ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.60)
+                            color: matUpMouse.containsMouse ? Theming.primary : Theming.withAlpha(Theming.primaryContainerOn, 0.60)
                         }
                     }
 
@@ -3517,13 +3515,13 @@ Item {
                     Rectangle {
                         anchors.fill: parent
                         radius: 999
-                        color: matDownMouse.containsMouse ? Theming.surfaceContainerHighest : "transparent"
+                        color: matDownMouse.containsMouse ? Theming.withAlpha(Theming.primaryContainerOn, 0.15) : "transparent"
 
                         MatusIcon {
                             anchors.centerIn: parent
                             font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
                             text: "keyboard_arrow_down"
-                            color: matDownMouse.containsMouse ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.60)
+                            color: matDownMouse.containsMouse ? Theming.primary : Theming.withAlpha(Theming.primaryContainerOn, 0.60)
                         }
                     }
 
@@ -3550,13 +3548,13 @@ Item {
                     Rectangle {
                         anchors.fill: parent
                         radius: 999
-                        color: matDragGripMouse.pressed || matTaskCard.isDragging ? Theming.primaryContainer : (matDragGripMouse.containsMouse ? Theming.surfaceContainerHighest : "transparent")
+                        color: matDragGripMouse.pressed || matTaskCard.isDragging ? Theming.withAlpha(Theming.primaryContainerOn, 0.20) : (matDragGripMouse.containsMouse ? Theming.withAlpha(Theming.primaryContainerOn, 0.12) : "transparent")
 
                         MatusIcon {
                             anchors.centerIn: parent
                             font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
                             text: "drag_indicator"
-                            color: matDragGripMouse.pressed || matTaskCard.isDragging ? Theming.primary : (matDragGripMouse.containsMouse ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, 0.60))
+                            color: matDragGripMouse.pressed || matTaskCard.isDragging ? Theming.primary : (matDragGripMouse.containsMouse ? Theming.primaryContainerOn : Theming.withAlpha(Theming.primaryContainerOn, 0.50))
                         }
                     }
 
@@ -3629,7 +3627,7 @@ Item {
                             anchors.centerIn: parent
                             font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
                             text: "close"
-                            color: matDeleteMouse.containsMouse ? Theming.errorContainerOn : Theming.surfaceVariantOn
+                            color: matDeleteMouse.containsMouse ? Theming.errorContainerOn : Theming.withAlpha(Theming.primaryContainerOn, 0.60)
                         }
                     }
 
@@ -4038,7 +4036,7 @@ Item {
             anchors.rightMargin: Math.round(6 * Theming.paddingMultiplier)
             spacing: Math.round(6 * Theming.spacingMultiplier)
 
-            // Bouncy Interactive Checkbox
+            // Morphing Interactive Checkbox
             Item {
                 Layout.preferredWidth: Math.round(20 * Theming.paddingMultiplier)
                 Layout.preferredHeight: Math.round(20 * Theming.paddingMultiplier)
@@ -4047,13 +4045,16 @@ Item {
                     id: blurCheckHover
                 }
 
-                Rectangle {
-                    anchors.fill: parent
-                    radius: Math.round(6 * Theming.paddingMultiplier)
+                MaterialShape {
+                    id: blurCheckShape
+
+                    anchors.centerIn: parent
+                    implicitSize: Math.round(18 * Theming.paddingMultiplier)
+                    shape: blurTaskCard.isDone ? root.getTaskShape(blurTaskCard.modelData) : M3.MaterialShape.Shape.Square
                     color: blurTaskCard.isDone ? Theming.primary : (blurCheckHover.hovered ? Theming.withAlpha(Theming.primary, 0.18) : "transparent")
-                    border.width: blurTaskCard.isDone ? 0 : 1.8
-                    border.color: blurTaskCard.isDone ? Theming.primary : Theming.withAlpha("#ffffff", 0.50)
-                    scale: blurTaskCard.isDone ? 1.0 : (blurCheckHover.hovered ? 1.08 : 1.0)
+                    strokeWidth: blurTaskCard.isDone ? 0 : 1.5
+                    strokeColor: blurTaskCard.isDone ? Theming.primary : Theming.withAlpha("#ffffff", 0.50)
+                    scale: blurCheckHover.hovered ? 1.08 : 1.0
 
                     Behavior on scale {
                         MatusAnim {
@@ -4067,7 +4068,7 @@ Item {
                         }
                     }
 
-                    Behavior on border.color {
+                    Behavior on strokeColor {
                         MatusColorAnim {
                             type: MatusAnim.FastEffects
                         }
@@ -4075,10 +4076,10 @@ Item {
 
                     MatusIcon {
                         anchors.centerIn: parent
-                        font.pixelSize: Math.round(14 * Theming.paddingMultiplier)
+                        font.pixelSize: Math.round(12 * Theming.paddingMultiplier)
                         text: "check"
                         color: Theming.primaryOn
-                        scale: blurTaskCard.isDone ? 1.0 : 0.0
+                        scale: blurTaskCard.isDone ? 1.0 : 0.4
                         opacity: blurTaskCard.isDone ? 1.0 : 0.0
 
                         Behavior on scale {

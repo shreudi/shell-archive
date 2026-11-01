@@ -176,13 +176,20 @@ Item {
         root.mode = "list";
     }
 
+    function cleanSnippet(text) {
+        if (!text)
+            return "";
+        const raw = text.slice(0, 200);
+        return raw.replace(/^#+\s+/gm, "").replace(/^[\*\-\+]\s*/gm, "• ").replace(/^\d+[\.\)]\s*/gm, "").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/\*([^*]+)\*/g, "$1").replace(/~~([^~]+)~~/g, "$1").replace(/`([^`]+)`/g, "$1").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").trim();
+    }
+
     function displayText(note) {
         if (!note)
             return "Empty note";
         if (note.title && note.title !== "")
             return note.title;
         if (note.body && note.body !== "")
-            return note.body.split("\n")[0];
+            return cleanSnippet(note.body.split("\n")[0]);
         return "Untitled note";
     }
 
@@ -457,7 +464,7 @@ Item {
                             visible: root.heroNote !== null
                             Layout.fillWidth: true
                             Layout.fillHeight: true
-                            text: root.heroNote && root.heroNote.body !== "" ? root.heroNote.body : "Tap to edit note..."
+                            text: root.heroNote && root.heroNote.body !== "" ? root.cleanSnippet(root.heroNote.body) : "Tap to edit note..."
                             size: Theming.fontSizeSmaller
                             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                             elide: Text.ElideRight
@@ -588,7 +595,7 @@ Item {
                     MatusText {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        text: root.heroNote ? (root.heroNote.body || "No additional text") : "Click + on the left to write a new note."
+                        text: root.heroNote ? (root.cleanSnippet(root.heroNote.body) || "No additional text") : "Click + on the left to write a new note."
                         size: Theming.fontSizeSmaller
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                         elide: Text.ElideRight
@@ -752,7 +759,7 @@ Item {
                             Layout.alignment: Qt.AlignHCenter
                             text: "edit_note"
                             font.pixelSize: Math.round(38 * Theming.fontMultiplier)
-                            color: Theming.withAlpha(Theming.surfaceOn, 0.28)
+                            color: root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.28) : Theming.withAlpha(Theming.surfaceOn, 0.28)
                         }
 
                         MatusText {
@@ -760,14 +767,14 @@ Item {
                             text: "No notes yet"
                             size: Theming.fontSizeNormal
                             weight: MatusText.Weight.Medium
-                            color: Theming.withAlpha(Theming.surfaceOn, 0.5)
+                            color: root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.50) : Theming.withAlpha(Theming.surfaceOn, 0.5)
                         }
 
                         MatusText {
                             Layout.alignment: Qt.AlignHCenter
                             text: "Tap + to create a note"
                             size: Theming.fontSizeSmallie
-                            color: Theming.withAlpha(Theming.surfaceOn, 0.35)
+                            color: root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.35) : Theming.withAlpha(Theming.surfaceOn, 0.35)
                         }
                     }
                 }
@@ -816,8 +823,10 @@ Item {
                             buttonSize: Math.round(32 * Theming.paddingMultiplier)
                             iconSize: Theming.iconSizeSm
                             iconName: "arrow_back"
-                            bgColor: root.isBlur ? Theming.withAlpha("#ffffff", 0.16) : Theming.surfaceContainerHighest
-                            iconColor: Theming.surfaceOn
+                            restShape: MaterialShape.Shape.Cookie9Sided
+                            morphShape: MaterialShape.Shape.Cookie9Sided
+                            bgColor: root.isBlur ? Theming.withAlpha("#ffffff", 0.16) : (root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.10) : Theming.surfaceContainerHighest)
+                            iconColor: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
                             onClicked: root.saveAndBack()
                         }
 
@@ -827,7 +836,7 @@ Item {
                             text: root.isNewNote ? "New Note" : "Edit Note"
                             size: Theming.fontSizeNormal
                             weight: MatusText.Weight.Medium
-                            color: Theming.surfaceOn
+                            color: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
                         }
 
                         MatusIconButton {
@@ -836,8 +845,10 @@ Item {
                             iconName: "push_pin"
                             active: root.isPinned
                             iconFill: root.isPinned ? 1 : 0
-                            bgColor: root.isPinned ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.08)
-                            iconColor: root.isPinned ? Theming.primaryOn : Theming.surfaceOn
+                            restShape: MaterialShape.Shape.Cookie9Sided
+                            morphShape: MaterialShape.Shape.Cookie9Sided
+                            bgColor: root.isPinned ? Theming.primary : (root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.10) : Theming.withAlpha(Theming.surfaceOn, 0.08))
+                            iconColor: root.isPinned ? Theming.primaryOn : (root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn)
                             onClicked: root.isPinned = !root.isPinned
                         }
 
@@ -846,6 +857,8 @@ Item {
                             buttonSize: Math.round(32 * Theming.paddingMultiplier)
                             iconSize: Theming.iconSizeSm
                             iconName: "delete"
+                            restShape: MaterialShape.Shape.Cookie9Sided
+                            morphShape: MaterialShape.Shape.Cookie9Sided
                             bgColor: Theming.errorContainer
                             iconColor: Theming.errorContainerOn
                             onClicked: {
@@ -859,6 +872,7 @@ Item {
                             buttonSize: Math.round(32 * Theming.paddingMultiplier)
                             iconSize: Theming.iconSizeSm
                             iconName: "check"
+                            restShape: MaterialShape.Shape.Cookie9Sided
                             morphShape: MaterialShape.Shape.Cookie9Sided
                             bgColor: Theming.primary
                             iconColor: Theming.primaryOn
@@ -872,8 +886,8 @@ Item {
                         Layout.fillWidth: true
                         Layout.preferredHeight: Math.round(36 * Theming.paddingMultiplier)
                         radius: Math.round(10 * Theming.radiusMultiplier)
-                        color: root.isBlur ? Theming.withAlpha("#ffffff", 0.08) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.65)
-                        border.color: titleInput.activeFocus ? Theming.primary : (root.isBlur ? Theming.withAlpha("#ffffff", 0.12) : Theming.withAlpha(Theming.surfaceOn, 0.10))
+                        color: root.isBlur ? Theming.withAlpha("#ffffff", 0.08) : (root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.08) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.65))
+                        border.color: titleInput.activeFocus ? Theming.primary : (root.isBlur ? Theming.withAlpha("#ffffff", 0.12) : (root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.15) : Theming.withAlpha(Theming.surfaceOn, 0.10)))
                         border.width: titleInput.activeFocus ? 2 : 1
 
                         Behavior on border.color {
@@ -895,9 +909,9 @@ Item {
                             anchors.rightMargin: Math.round(10 * Theming.paddingMultiplier)
                             verticalAlignment: TextInput.AlignVCenter
                             text: root.editingTitle
-                            color: Theming.surfaceOn
+                            color: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
                             selectionColor: Theming.withAlpha(Theming.primary, 0.4)
-                            selectedTextColor: Theming.surfaceOn
+                            selectedTextColor: Theming.primaryOn
                             font.family: Theming.fontFamily
                             font.pixelSize: Theming.fontSizeSmall
                             font.variableAxes: Theming.fontAxesMedium
@@ -914,7 +928,7 @@ Item {
                                 text: "Title..."
                                 size: Theming.fontSizeSmall
                                 weight: MatusText.Weight.Medium
-                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                                color: root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, Theming.opacityHint) : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                             }
                         }
                     }
@@ -924,8 +938,8 @@ Item {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: Math.round(12 * Theming.radiusMultiplier)
-                        color: root.isBlur ? Theming.withAlpha("#ffffff", 0.08) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.65)
-                        border.color: bodyTextEdit.activeFocus ? Theming.primary : (root.isBlur ? Theming.withAlpha("#ffffff", 0.12) : Theming.withAlpha(Theming.surfaceOn, 0.10))
+                        color: root.isBlur ? Theming.withAlpha("#ffffff", 0.08) : (root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.08) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.65))
+                        border.color: bodyTextEdit.activeFocus ? Theming.primary : (root.isBlur ? Theming.withAlpha("#ffffff", 0.12) : (root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.15) : Theming.withAlpha(Theming.surfaceOn, 0.10)))
                         border.width: bodyTextEdit.activeFocus ? 2 : 1
 
                         Behavior on border.color {
@@ -962,9 +976,9 @@ Item {
                                 width: bodyScroll.width
                                 height: Math.max(bodyScroll.height, implicitHeight)
                                 text: root.editingBody
-                                color: Theming.surfaceOn
+                                color: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
                                 selectionColor: Theming.withAlpha(Theming.primary, 0.4)
-                                selectedTextColor: Theming.surfaceOn
+                                selectedTextColor: Theming.primaryOn
                                 font.family: Theming.fontFamily
                                 font.pixelSize: Theming.fontSizeSmall
                                 font.variableAxes: Theming.fontAxesRegular
@@ -985,7 +999,7 @@ Item {
                                     anchors.left: parent.left
                                     visible: bodyTextEdit.text === "" && !bodyTextEdit.activeFocus
                                     text: "Start typing note..."
-                                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                                    color: root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, Theming.opacityHint) : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                                     size: Theming.fontSizeSmall
                                 }
                             }
@@ -1160,7 +1174,7 @@ Item {
                             visible: root.heroNote !== null
                             Layout.fillWidth: true
                             Layout.fillHeight: true
-                            text: root.heroNote && root.heroNote.body !== "" ? root.heroNote.body : "Tap to edit note..."
+                            text: root.heroNote && root.heroNote.body !== "" ? root.cleanSnippet(root.heroNote.body) : "Tap to edit note..."
                             size: Theming.fontSizeSmaller
                             color: Theming.withAlpha(Theming.primaryContainerOn, 0.70)
                             elide: Text.ElideRight
@@ -1285,7 +1299,7 @@ Item {
                     MatusText {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        text: root.heroNote ? (root.heroNote.body || "No additional text") : "Click + on the left to write a new note."
+                        text: root.heroNote ? (root.cleanSnippet(root.heroNote.body) || "No additional text") : "Click + on the left to write a new note."
                         size: Theming.fontSizeSmaller
                         color: Theming.withAlpha(Theming.primaryContainerOn, 0.70)
                         elide: Text.ElideRight
@@ -1405,6 +1419,7 @@ Item {
                     }
                 }
 
+                // Blur Note Body Preview
                 Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
@@ -1428,7 +1443,7 @@ Item {
                             visible: root.heroNote !== null
                             Layout.fillWidth: true
                             Layout.fillHeight: true
-                            text: root.heroNote && root.heroNote.body !== "" ? root.heroNote.body : "Tap to edit note..."
+                            text: root.heroNote && root.heroNote.body !== "" ? root.cleanSnippet(root.heroNote.body) : "Tap to edit note..."
                             size: Theming.fontSizeSmaller
                             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                             elide: Text.ElideRight
@@ -1517,6 +1532,7 @@ Item {
                 }
             }
 
+            // Blur Right Featured Note Card
             Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -1553,7 +1569,7 @@ Item {
                     MatusText {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        text: root.heroNote ? (root.heroNote.body || "No additional text") : "Click + on the left to write a new note."
+                        text: root.heroNote ? (root.cleanSnippet(root.heroNote.body) || "No additional text") : "Click + on the left to write a new note."
                         size: Theming.fontSizeSmaller
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                         elide: Text.ElideRight
@@ -1666,36 +1682,20 @@ Item {
         property var noteData: null
         readonly property bool isTinted: noteData && noteData.color !== undefined && noteData.color !== ""
         readonly property color cardTint: isTinted ? Qt.color(noteData.color) : Theming.primary
-        readonly property color matCycleBg: {
-            const cycle = cardDelegate.index % 3;
-            if (cycle === 0)
-                return Theming.tertiaryContainer;
-            if (cycle === 1)
-                return Theming.secondaryContainer;
-            return Theming.surfaceContainerHighest;
-        }
-        readonly property color matCycleFg: {
-            const cycle = cardDelegate.index % 3;
-            if (cycle === 0)
-                return Theming.tertiaryContainerOn;
-            if (cycle === 1)
-                return Theming.secondaryContainerOn;
-            return Theming.surfaceOn;
-        }
         readonly property color cardBg: {
             if (isTinted)
-                return Theming.withAlpha(cardTint, root.isBlur ? 0.26 : (root.isGlass ? 0.28 : 0.22));
+                return Theming.withAlpha(cardTint, root.isBlur ? 0.26 : (root.isGlass ? 0.28 : 0.24));
             if (root.isBlur)
                 return Theming.withAlpha("#ffffff", noteData && noteData.pinned ? 0.18 : 0.10);
             if (root.isMaterial)
-                return matCycleBg;
+                return Theming.withAlpha(Theming.primaryContainerOn, noteData && noteData.pinned ? 0.14 : 0.08);
             return Theming.withAlpha(noteData && noteData.pinned ? Theming.surfaceContainerHighest : Theming.surfaceContainerHigh, 0.75);
         }
         readonly property color cardContentColor: {
             if (isTinted)
-                return Theming.surfaceOn;
+                return root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn;
             if (root.isMaterial)
-                return matCycleFg;
+                return Theming.primaryContainerOn;
             return Theming.surfaceOn;
         }
 
@@ -1719,7 +1719,7 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius: parent.radius
-            color: Theming.withAlpha(Theming.surfaceOn, hoverHandler.hovered ? Theming.opacityHover : 0)
+            color: Theming.withAlpha(root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn, hoverHandler.hovered ? Theming.opacityHover : 0)
 
             Behavior on color {
                 MatusColorAnim {
@@ -1804,7 +1804,7 @@ Item {
             MatusText {
                 visible: cardDelegate.noteData && cardDelegate.noteData.body !== "" && cardDelegate.noteData.body !== cardDelegate.noteData.title
                 Layout.fillWidth: true
-                text: cardDelegate.noteData ? cardDelegate.noteData.body : ""
+                text: cardDelegate.noteData ? root.cleanSnippet(cardDelegate.noteData.body) : ""
                 size: Theming.fontSizeSmallie
                 color: root.isMaterial ? Theming.withAlpha(cardDelegate.cardContentColor, 0.75) : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                 elide: Text.ElideRight
@@ -1849,6 +1849,48 @@ Item {
                     Layout.fillWidth: true
                 }
 
+                // Quick copy icon with interactive MouseArea (z: 2)
+                Item {
+                    property bool copied: false
+
+                    z: 2
+                    implicitWidth: Math.round(22 * Theming.paddingMultiplier)
+                    implicitHeight: Math.round(22 * Theming.paddingMultiplier)
+
+                    Timer {
+                        id: copyFeedbackTimer
+
+                        interval: 1500
+                        onTriggered: parent.copied = false
+                    }
+
+                    MatusIcon {
+                        anchors.centerIn: parent
+                        text: parent.copied ? "check" : "content_copy"
+                        font.pixelSize: Math.round(14 * Theming.fontMultiplier)
+                        color: parent.copied ? Theming.primary : (root.isMaterial ? Theming.withAlpha(cardDelegate.cardContentColor, 0.6) : Theming.withAlpha(Theming.surfaceOn, 0.6))
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: mouse => {
+                            mouse.accepted = true;
+                            if (cardDelegate.noteData) {
+                                const t = cardDelegate.noteData.title && cardDelegate.noteData.title !== "Untitled" ? cardDelegate.noteData.title.trim() : "";
+                                const b = (cardDelegate.noteData.body || "").trim();
+                                const full = t.length > 0 ? (b.length > 0 ? t + "\n\n" + b : t) : b;
+                                if (full.length > 0) {
+                                    Quickshell.clipboardText = full;
+                                    Quickshell.execDetached(["wl-copy", full]);
+                                    parent.copied = true;
+                                    copyFeedbackTimer.restart();
+                                }
+                            }
+                        }
+                    }
+                }
+
                 // Quick delete icon with interactive MouseArea (z: 2)
                 Item {
                     z: 2
@@ -1879,8 +1921,8 @@ Item {
     component StudioNotesDeck: RowLayout {
         id: studioDeck
 
-        readonly property color sidebarBg: root.isBlur ? Theming.withAlpha("#ffffff", 0.08) : (root.isMaterial ? Theming.surfaceContainer : Theming.withAlpha(Theming.surfaceContainer, 0.70))
-        readonly property color editorBg: root.isBlur ? Theming.withAlpha("#ffffff", 0.10) : (root.isMaterial ? Theming.surfaceContainer : Theming.withAlpha(Theming.surfaceContainer, 0.80))
+        readonly property color sidebarBg: root.isBlur ? Theming.withAlpha("#ffffff", 0.08) : (root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.06) : Theming.withAlpha(Theming.surfaceContainer, 0.70))
+        readonly property color editorBg: root.isBlur ? Theming.withAlpha("#ffffff", 0.10) : (root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.08) : Theming.withAlpha(Theming.surfaceContainer, 0.80))
         readonly property bool showBorders: root.isGlass
 
         // --- Local Buffer & Synchronization ---
@@ -1999,7 +2041,7 @@ Item {
                             if (root.isBlur)
                                 return Theming.withAlpha("#ffffff", modelData.pinned ? 0.16 : 0.08);
                             if (root.isMaterial)
-                                return modelData.pinned ? Theming.surfaceContainerHighest : Theming.surfaceContainerHigh;
+                                return Theming.withAlpha(Theming.primaryContainerOn, modelData.pinned ? 0.14 : 0.08);
                             return Theming.withAlpha(modelData.pinned ? Theming.surfaceContainerHighest : Theming.surfaceContainerHigh, 0.70);
                         }
 
@@ -2008,7 +2050,7 @@ Item {
                         radius: Math.round(10 * Theming.radiusMultiplier)
                         color: cardBg
                         border.width: isSelected ? 1.5 : (studioDeck.showBorders ? 1 : 0)
-                        border.color: isSelected ? (isTinted ? cardTint : Theming.primary) : Theming.withAlpha(Theming.surfaceOn, 0.08)
+                        border.color: isSelected ? (isTinted ? cardTint : Theming.primary) : (root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.08) : Theming.withAlpha(Theming.surfaceOn, 0.08))
 
                         Behavior on color {
                             MatusColorAnim {
@@ -2026,7 +2068,7 @@ Item {
                         Rectangle {
                             anchors.fill: parent
                             radius: parent.radius
-                            color: Theming.withAlpha(Theming.surfaceOn, studioHover.hovered ? Theming.opacityHover : 0)
+                            color: Theming.withAlpha(root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn, studioHover.hovered ? Theming.opacityHover : 0)
 
                             Behavior on color {
                                 MatusColorAnim {
@@ -2072,7 +2114,7 @@ Item {
                                     text: studioItemDelegate.modelData.title !== "" ? studioItemDelegate.modelData.title : (studioItemDelegate.modelData.body !== "" ? studioItemDelegate.modelData.body.split("\n")[0] : "Untitled")
                                     size: Theming.fontSizeSmallest
                                     weight: studioItemDelegate.isSelected ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
-                                    color: Theming.surfaceOn
+                                    color: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
                                     elide: Text.ElideRight
                                     maximumLineCount: 1
                                 }
@@ -2080,9 +2122,9 @@ Item {
 
                             MatusText {
                                 Layout.fillWidth: true
-                                text: studioItemDelegate.modelData.body !== "" ? studioItemDelegate.modelData.body.replace(/\n/g, " ") : "Empty note"
+                                text: studioItemDelegate.modelData.body !== "" ? root.cleanSnippet(studioItemDelegate.modelData.body) : "Empty note"
                                 size: Theming.fontSizeSmallest
-                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                                color: root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, Theming.opacitySecondary) : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                                 elide: Text.ElideRight
                                 maximumLineCount: 1
                             }
@@ -2106,14 +2148,14 @@ Item {
                         Layout.alignment: Qt.AlignHCenter
                         text: "edit_note"
                         font.pixelSize: Math.round(28 * Theming.fontMultiplier)
-                        color: Theming.withAlpha(Theming.surfaceOn, 0.28)
+                        color: root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.28) : Theming.withAlpha(Theming.surfaceOn, 0.28)
                     }
 
                     MatusText {
                         Layout.alignment: Qt.AlignHCenter
                         text: "No notes"
                         size: Theming.fontSizeSmaller
-                        color: Theming.withAlpha(Theming.surfaceOn, 0.50)
+                        color: root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.50) : Theming.withAlpha(Theming.surfaceOn, 0.50)
                     }
                 }
 
@@ -2169,7 +2211,7 @@ Item {
                         Layout.fillWidth: true
                         text: root.activeStudioNote ? Qt.formatDateTime(new Date(root.activeStudioNote.updatedAt || Date.now()), "d MMM yyyy, hh:mm") : ""
                         size: Theming.fontSizeSmallest
-                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                        color: root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, Theming.opacityHint) : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                         elide: Text.ElideRight
                     }
 
@@ -2177,8 +2219,14 @@ Item {
                         buttonSize: Math.round(24 * Theming.paddingMultiplier)
                         iconSize: Math.round(13 * Theming.fontMultiplier)
                         iconName: "push_pin"
-                        iconFill: root.activeStudioNote && root.activeStudioNote.pinned ? 1 : 0
-                        iconColor: root.activeStudioNote && root.activeStudioNote.pinned ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.6)
+                        active: root.activeStudioNote && root.activeStudioNote.pinned === true
+                        iconFill: active ? 1 : 0
+                        restShape: MaterialShape.Shape.Cookie9Sided
+                        morphShape: MaterialShape.Shape.Cookie9Sided
+                        bgColor: active ? Theming.primary : (root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.08) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.12) : Theming.withAlpha(Theming.surfaceOn, 0.08)))
+                        hoverColor: active ? Theming.primary : (root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.16) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.20) : Theming.withAlpha(Theming.surfaceOn, 0.12)))
+                        iconColor: active ? Theming.primaryOn : (root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn)
+                        hoverIconColor: active ? Theming.primaryOn : (root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn)
                         onClicked: {
                             if (root.activeStudioNote)
                                 MatusNotesService.togglePin(root.activeStudioNote.id);
@@ -2189,7 +2237,12 @@ Item {
                         buttonSize: Math.round(24 * Theming.paddingMultiplier)
                         iconSize: Math.round(13 * Theming.fontMultiplier)
                         iconName: "delete"
+                        restShape: MaterialShape.Shape.Cookie9Sided
+                        morphShape: MaterialShape.Shape.Cookie9Sided
+                        bgColor: root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.08) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.12) : Theming.withAlpha(Theming.surfaceOn, 0.08))
+                        hoverColor: Theming.errorContainer
                         iconColor: Theming.error
+                        hoverIconColor: Theming.errorContainerOn
                         onClicked: {
                             if (root.activeStudioNote) {
                                 autoSaveTimer.stop();
@@ -2207,8 +2260,8 @@ Item {
                     Layout.fillWidth: true
                     Layout.preferredHeight: Math.round(30 * Theming.paddingMultiplier)
                     radius: Math.round(8 * Theming.radiusMultiplier)
-                    color: root.isBlur ? Theming.withAlpha("#ffffff", 0.08) : (root.isMaterial ? Theming.surfaceContainerHigh : Theming.withAlpha(Theming.surfaceContainerHigh, 0.65))
-                    border.color: studioTitleInput.activeFocus ? Theming.primary : (root.isBlur ? Theming.withAlpha("#ffffff", 0.12) : Theming.withAlpha(Theming.surfaceOn, 0.10))
+                    color: root.isBlur ? Theming.withAlpha("#ffffff", 0.08) : (root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.06) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.65))
+                    border.color: studioTitleInput.activeFocus ? Theming.primary : (root.isBlur ? Theming.withAlpha("#ffffff", 0.12) : (root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.12) : Theming.withAlpha(Theming.surfaceOn, 0.10)))
                     border.width: studioTitleInput.activeFocus ? 1.5 : (studioDeck.showBorders ? 1 : 0)
 
                     TextInput {
@@ -2218,9 +2271,9 @@ Item {
                         anchors.leftMargin: Math.round(8 * Theming.paddingMultiplier)
                         anchors.rightMargin: Math.round(8 * Theming.paddingMultiplier)
                         verticalAlignment: TextInput.AlignVCenter
-                        color: Theming.surfaceOn
+                        color: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
                         selectionColor: Theming.withAlpha(Theming.primary, 0.4)
-                        selectedTextColor: Theming.surfaceOn
+                        selectedTextColor: Theming.primaryOn
                         font.family: Theming.fontFamily
                         font.pixelSize: Theming.fontSizeSmall
                         font.variableAxes: Theming.fontAxesMedium
@@ -2257,7 +2310,7 @@ Item {
                             text: "Title..."
                             size: Theming.fontSizeSmall
                             weight: MatusText.Weight.Medium
-                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                            color: root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, Theming.opacityHint) : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                         }
                     }
                 }
@@ -2267,8 +2320,8 @@ Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     radius: Math.round(8 * Theming.radiusMultiplier)
-                    color: root.isBlur ? Theming.withAlpha("#ffffff", 0.08) : (root.isMaterial ? Theming.surfaceContainerHigh : Theming.withAlpha(Theming.surfaceContainerHigh, 0.65))
-                    border.color: studioBodyEdit.activeFocus ? Theming.primary : (root.isBlur ? Theming.withAlpha("#ffffff", 0.12) : Theming.withAlpha(Theming.surfaceOn, 0.10))
+                    color: root.isBlur ? Theming.withAlpha("#ffffff", 0.08) : (root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.06) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.65))
+                    border.color: studioBodyEdit.activeFocus ? Theming.primary : (root.isBlur ? Theming.withAlpha("#ffffff", 0.12) : (root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.12) : Theming.withAlpha(Theming.surfaceOn, 0.10)))
                     border.width: studioBodyEdit.activeFocus ? 1.5 : (studioDeck.showBorders ? 1 : 0)
 
                     Flickable {
@@ -2285,9 +2338,9 @@ Item {
 
                             width: studioBodyScroll.width
                             height: Math.max(studioBodyScroll.height, implicitHeight)
-                            color: Theming.surfaceOn
+                            color: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
                             selectionColor: Theming.withAlpha(Theming.primary, 0.4)
-                            selectedTextColor: Theming.surfaceOn
+                            selectedTextColor: Theming.primaryOn
                             font.family: Theming.fontFamily
                             font.pixelSize: Theming.fontSizeSmall
                             font.variableAxes: Theming.fontAxesRegular
@@ -2320,7 +2373,7 @@ Item {
                             text: "Write something..."
                             size: Theming.fontSizeSmall
                             weight: MatusText.Weight.Regular
-                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                            color: root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, Theming.opacityHint) : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                         }
                     }
                 }
@@ -2374,7 +2427,7 @@ Item {
                     Layout.alignment: Qt.AlignHCenter
                     text: "note_add"
                     font.pixelSize: Math.round(36 * Theming.fontMultiplier)
-                    color: Theming.withAlpha(Theming.surfaceOn, 0.28)
+                    color: root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.28) : Theming.withAlpha(Theming.surfaceOn, 0.28)
                 }
 
                 MatusText {
@@ -2382,7 +2435,7 @@ Item {
                     text: "Studio is ready"
                     size: Theming.fontSizeNormal
                     weight: MatusText.Weight.Medium
-                    color: Theming.surfaceOn
+                    color: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
                 }
 
                 MatusButton {
