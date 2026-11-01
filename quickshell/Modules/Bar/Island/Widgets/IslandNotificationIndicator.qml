@@ -44,7 +44,12 @@ Item {
     MouseArea {
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
-        onClicked: MatusOverlays.toggleNotifPanel()
+        onClicked: {
+            if (MatusConfig.bar.island.mode)
+                MatusOverlays.toggleDashboard("notifications", null);
+            else
+                MatusOverlays.toggleNotifPanel();
+        }
     }
 
     RowLayout {
