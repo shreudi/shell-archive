@@ -16,6 +16,7 @@ Item {
 
     // --- Public API ---
     property var notes: []
+    property string viewMode: "grid"
     // Keep-style pastel tints (first entry = theme default). Fixed hexes so
     // colored cards read the same across wallpaper recolors — card text
     // stays theme-colored by design
@@ -28,6 +29,17 @@ Item {
     property bool canSave: false
 
     // --- Functions ---
+    function setViewMode(mode) {
+        if (mode === "grid" || mode === "list") {
+            root.viewMode = mode;
+            save();
+        }
+    }
+
+    function toggleViewMode() {
+        root.setViewMode(root.viewMode === "grid" ? "list" : "grid");
+    }
+
     // Creates an empty note at the top of the unpinned group, persists it and
     // returns its id so the caller can jump straight into the editor.
     function addNote() {
@@ -48,16 +60,16 @@ Item {
         return note.id;
     }
 
-    function updateNote(id, title, body, color) {
+    function updateNote(id, title, body, color, pinned) {
         root.notes = root.notes.map(n => {
             if (n.id !== id)
                 return n;
             return {
                 id: n.id,
-                title: title,
-                body: body,
+                title: title !== undefined ? title : n.title,
+                body: body !== undefined ? body : n.body,
                 color: color !== undefined ? color : n.color,
-                pinned: n.pinned === true,
+                pinned: pinned !== undefined ? (pinned === true) : (n.pinned === true),
                 updatedAt: new Date().toISOString()
             };
         });
@@ -122,6 +134,7 @@ Item {
                 return;
             }
             notesAdapter.notes = root.notes;
+            notesAdapter.viewMode = root.viewMode;
             notesFileView.writeAdapter();
         }
     }
@@ -134,6 +147,8 @@ Item {
         // field existed load as undefined and would poison tint bindings
         onLoaded: {
             root.canSave = true;
+            if (notesAdapter.viewMode)
+                root.viewMode = notesAdapter.viewMode;
             root.notes = (notesAdapter.notes || []).map(n => Object.assign({
                     title: "",
                     body: "",
@@ -156,6 +171,7 @@ Item {
             id: notesAdapter
 
             property var notes: []
+            property string viewMode: "grid"
         }
     }
 }

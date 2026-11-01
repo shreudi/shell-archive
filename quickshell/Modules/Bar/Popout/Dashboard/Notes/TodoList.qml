@@ -4,35 +4,68 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
+import M3Shapes as M3
 import qs.Core
 import qs.Services
 import qs.Components.Animations
-import qs.Components.Buttons
 import qs.Components.Inputs
+import qs.Components.Shapes
 import qs.Components.Visual
-import qs.Modules.Bar.Components
+import qs.Modules.Bar.Popout.Dashboard.Notes
 
-// To-do checklist card: inline add input on top, scrollable list of
-// check-off rows below. Tapping a row's box flips done; done rows dim with
-// a strikethrough and a footer action clears them.
+// Redesigned To-do checklist card:
+// - Simple StyledTextInput for adding tasks
+// - Header with To-do / Trash toggle, count pill, and 2-step empty trash confirmation
+// - Morphing M3 shape checkboxes with check animations
+// - Scratch-off completion animation (strikethrough line draws across text -> fades out -> collapses row)
+// - Scratch-off deletion animation in red
+// - Categorized Trash view: Completed tasks vs Deleted tasks with instant Restore and Permanent Delete
+// - Edge-fading Flickable with MatusScrollBar
+// - TintedIconButton used for all action buttons
 Rectangle {
     id: root
 
     // --- Public API ---
     property bool isOpen: false
 
-    // --- Layout & Geometry ---
-    readonly property int checkBoxSize: Math.round(20 * Theming.paddingMultiplier)
+    // --- Local State ---
+    property bool showTrash: false
+    property bool isAdding: false
+    property bool confirmEmptyTrash: false
 
-    // --- Functions ---
+    // Shape pool for checked morphing checkboxes
+    readonly property list<int> morphShapeList: [M3.MaterialShape.Shape.Cookie4Sided, M3.MaterialShape.Shape.Cookie6Sided, M3.MaterialShape.Shape.Cookie9Sided, M3.MaterialShape.Shape.Cookie12Sided, M3.MaterialShape.Shape.Clover4Leaf, M3.MaterialShape.Shape.Sunny, M3.MaterialShape.Shape.VerySunny, M3.MaterialShape.Shape.SoftBurst, M3.MaterialShape.Shape.Ghostish, M3.MaterialShape.Shape.Gem, M3.MaterialShape.Shape.Pentagon, M3.MaterialShape.Shape.Diamond, M3.MaterialShape.Shape.Oval, M3.MaterialShape.Shape.Pill, M3.MaterialShape.Shape.Slanted]
+    readonly property var activeTasks: MatusTodoService.tasks.filter(t => !t.done)
+    readonly property var completedTasks: MatusTodoService.tasks.filter(t => t.done)
+    readonly property var deletedTasks: MatusTodoService.trash || []
+
+    function getTaskShape(task) {
+        if (!task)
+            return morphShapeList[0];
+        const idx = task.shapeIndex !== undefined ? Math.abs(task.shapeIndex) : 0;
+        return morphShapeList[idx % morphShapeList.length];
+    }
+
     function addFromInput() {
-        MatusTodoService.addTask(taskInput.text);
+        if (!taskInput)
+            return;
+        const text = taskInput.text.trim();
+        if (text === "")
+            return;
+        MatusTodoService.addTask(text);
         taskInput.text = "";
         taskInput.forceActiveFocus();
     }
 
     radius: Theming.radiusLg
     color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+
+    Timer {
+        id: confirmEmptyTrashTimer
+
+        interval: 3000
+        onTriggered: root.confirmEmptyTrash = false
+    }
 
     ColumnLayout {
         id: todoContent
@@ -53,7 +86,7 @@ Rectangle {
             delayBase: 140
         }
 
-        // Checklist header
+        // Checklist header: icon + title + count pill + actions
         RowLayout {
             Layout.fillWidth: true
             spacing: Theming.spacing
@@ -62,101 +95,174 @@ Rectangle {
                 Layout.preferredWidth: Theming.iconCircleSize
                 Layout.preferredHeight: Theming.iconCircleSize
                 radius: Theming.iconCircleSize / 2
-                color: Theming.primaryContainer
+                color: root.showTrash ? Theming.surfaceContainerHigh : Theming.primaryContainer
 
                 MatusIcon {
                     anchors.centerIn: parent
-                    text: "checklist"
-                    color: Theming.primaryContainerOn
+                    text: root.showTrash ? "delete_outline" : "checklist"
+                    color: root.showTrash ? Theming.surfaceOn : Theming.primaryContainerOn
                     font.pixelSize: Theming.iconSizeMd
                 }
             }
 
             MatusText {
-                text: "To-do"
+                text: root.showTrash ? "Trash" : "To-do"
                 size: Theming.fontSizeLarge
                 weight: MatusText.Weight.Medium
+            }
+
+            // Count badge pill
+            Rectangle {
+                implicitWidth: countText.implicitWidth + Theming.spacingMd
+                implicitHeight: Math.round(20 * Theming.paddingMultiplier)
+                radius: Theming.radiusPill
+                color: Theming.withAlpha(Theming.surfaceOn, 0.08)
+
+                MatusText {
+                    id: countText
+
+                    anchors.centerIn: parent
+                    text: root.showTrash ? MatusTodoService.trashCount : (root.activeTasks.length === 0 ? "All done" : root.activeTasks.length + " left")
+                    color: (!root.showTrash && root.activeTasks.length === 0) ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    size: Theming.fontSizeSmallest
+                    weight: MatusText.Weight.Medium
+                }
             }
 
             Item {
                 Layout.fillWidth: true
             }
 
-            // Done count pill (same treatment as NoteCard's date pill)
-            Rectangle {
-                visible: MatusTodoService.tasks.length > 0
-                implicitWidth: countText.implicitWidth + Theming.spacingMd
-                implicitHeight: Theming.iconCircleSize
-                radius: Theming.radiusPill
-                color: Theming.withAlpha(Theming.surfaceOn, 0.07)
+            // Empty Trash button (in trash view only)
+            TintedIconButton {
+                visible: root.showTrash && MatusTodoService.trashCount > 0
+                iconName: root.confirmEmptyTrash ? "check" : "delete_sweep"
+                active: root.confirmEmptyTrash
+                bgColor: root.confirmEmptyTrash ? Theming.error : Theming.surfaceContainerHigh
+                iconColor: root.confirmEmptyTrash ? Theming.errorOn : Theming.surfaceOn
+                hoverColor: Theming.error
+                hoverIconColor: Theming.errorOn
+                onClicked: {
+                    if (!root.confirmEmptyTrash) {
+                        root.confirmEmptyTrash = true;
+                        confirmEmptyTrashTimer.restart();
+                    } else {
+                        confirmEmptyTrashTimer.stop();
+                        root.confirmEmptyTrash = false;
+                        MatusTodoService.emptyAllTrash();
+                    }
+                }
+            }
 
-                MatusText {
-                    id: countText
+            // Add Task button (in active to-do view, next to trash button)
+            TintedIconButton {
+                visible: !root.showTrash
+                iconName: root.isAdding ? "close" : "add"
+                active: root.isAdding
+                onClicked: {
+                    root.isAdding = !root.isAdding;
+                    if (root.isAdding) {
+                        Qt.callLater(() => {
+                            taskInput.text = "";
+                            taskInput.forceActiveFocus();
+                        });
+                    }
+                }
+            }
 
-                    anchors.centerIn: parent
-                    text: MatusTodoService.doneCount + "/" + MatusTodoService.tasks.length
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                    size: Theming.fontSizeSmallie
-                    weight: MatusText.Weight.Medium
+            // Trashcan Toggle button
+            TintedIconButton {
+                iconName: root.showTrash ? "checklist" : "delete_outline"
+                active: root.showTrash
+                onClicked: {
+                    root.confirmEmptyTrash = false;
+                    confirmEmptyTrashTimer.stop();
+                    root.showTrash = !root.showTrash;
+                    if (root.showTrash)
+                        root.isAdding = false;
                 }
             }
         }
 
-        // Add-task row
-        RowLayout {
+        // Add-task row: smooth expandable reveal animation
+        Item {
+            id: addInputContainer
+
             Layout.fillWidth: true
-            spacing: Theming.spacing
+            implicitHeight: (root.isAdding && !root.showTrash) ? addTaskRow.implicitHeight : 0
+            opacity: (root.isAdding && !root.showTrash) ? 1.0 : 0.0
+            visible: opacity > 0.01
+            clip: true
 
-            StyledTextInput {
-                id: taskInput
-
-                Layout.fillWidth: true
-                placeholderText: "Add a task…"
-                onAccepted: root.addFromInput()
+            Behavior on implicitHeight {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
             }
 
-            TintedIconButton {
-                iconName: "add"
-                onClicked: root.addFromInput()
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+
+            RowLayout {
+                id: addTaskRow
+
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                spacing: Theming.spacing
+
+                StyledTextInput {
+                    id: taskInput
+
+                    Layout.fillWidth: true
+                    placeholderText: "Add a task…"
+                    onAccepted: root.addFromInput()
+                    Keys.onEscapePressed: {
+                        root.isAdding = false;
+                        text = "";
+                    }
+                }
             }
         }
 
-        // List body — exactly one of rows / empty state is active; stages
-        // crossfade in place so the footprint never jumps
+        // List body: Active checklist or Categorized Trash
         Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
 
-            // Checklist rows
+            // ==========================================
+            // ACTIVE TO-DO VIEW
+            // ==========================================
             ViewStage {
                 anchors.fill: parent
-                active: MatusTodoService.tasks.length > 0
+                active: !root.showTrash && root.activeTasks.length > 0
 
                 Flickable {
-                    id: taskFlickable
+                    id: activeFlickable
 
                     anchors.fill: parent
                     clip: true
                     layer.enabled: true
                     layer.effect: MatusFadeEffect {
-                        view: taskFlickable
+                        view: activeFlickable
                     }
                     contentWidth: width
-                    contentHeight: taskColumn.implicitHeight
+                    contentHeight: activeTaskColumn.implicitHeight
 
-                    // Focus catcher — clicks on empty list space drop input focus
                     MouseArea {
                         anchors.fill: parent
-                        onClicked: taskFlickable.forceActiveFocus()
+                        onClicked: activeFlickable.forceActiveFocus()
                     }
 
                     Column {
-                        id: taskColumn
+                        id: activeTaskColumn
 
-                        width: taskFlickable.width
+                        width: activeFlickable.width
                         spacing: Theming.spacingSm
 
-                        // Glide remaining rows into place when a sibling leaves or reorders
                         move: Transition {
                             NumberAnimation {
                                 property: "y"
@@ -169,15 +275,15 @@ Rectangle {
                         Repeater {
                             model: ScriptModel {
                                 objectProp: "id"
-                                values: MatusTodoService.tasks
+                                values: root.activeTasks
                             }
 
                             delegate: TaskRow {
+                                required property int index
                                 required property var modelData
 
-                                width: parent.width
+                                width: activeTaskColumn.width
                                 task: modelData
-                                checkBoxSize: root.checkBoxSize
                                 onToggled: id => MatusTodoService.toggleTask(id)
                                 onRemoveRequested: id => MatusTodoService.removeTask(id)
                                 onMoveRequested: (id, offset) => MatusTodoService.moveTask(id, offset)
@@ -186,15 +292,15 @@ Rectangle {
                     }
 
                     ScrollBar.vertical: MatusScrollBar {
-                        flickable: taskFlickable
+                        flickable: activeFlickable
                     }
                 }
             }
 
-            // Empty state
+            // Active to-do empty state
             ViewStage {
                 anchors.fill: parent
-                active: MatusTodoService.tasks.length === 0
+                active: !root.showTrash && root.activeTasks.length === 0
 
                 Column {
                     anchors.centerIn: parent
@@ -202,74 +308,214 @@ Rectangle {
 
                     MatusIcon {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: "task_alt"
+                        text: "check_circle"
+                        color: Theming.primary
+                        font.pixelSize: Theming.iconSizeXXl
+                    }
+
+                    MatusText {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "All clear for today"
+                        size: Theming.fontSizeNormal
+                        weight: MatusText.Weight.Medium
+                    }
+
+                    MatusText {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "Add a task above to get started"
+                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                        size: Theming.fontSizeSmall
+                    }
+                }
+            }
+
+            // ==========================================
+            // CATEGORIZED TRASH VIEW
+            // ==========================================
+            ViewStage {
+                anchors.fill: parent
+                active: root.showTrash && (root.completedTasks.length > 0 || root.deletedTasks.length > 0)
+
+                Flickable {
+                    id: trashFlickable
+
+                    anchors.fill: parent
+                    clip: true
+                    layer.enabled: true
+                    layer.effect: MatusFadeEffect {
+                        view: trashFlickable
+                    }
+                    contentWidth: width
+                    contentHeight: trashColumn.implicitHeight
+
+                    Column {
+                        id: trashColumn
+
+                        width: trashFlickable.width
+                        spacing: Theming.spacingMd
+
+                        // Completed tasks section
+                        Column {
+                            width: parent.width
+                            spacing: Theming.spacingSm
+                            visible: root.completedTasks.length > 0
+
+                            Repeater {
+                                model: ScriptModel {
+                                    objectProp: "id"
+                                    values: root.completedTasks
+                                }
+
+                                delegate: TrashTaskRow {
+                                    required property var modelData
+
+                                    width: trashColumn.width
+                                    task: modelData
+                                    isCompletedCategory: true
+                                    onRestoreRequested: id => MatusTodoService.restoreTask(id)
+                                    onDeleteRequested: id => MatusTodoService.permanentlyDeleteTask(id)
+                                }
+                            }
+                        }
+
+                        // Subtle section divider
+                        Rectangle {
+                            width: parent.width
+                            height: 1
+                            color: Theming.withAlpha(Theming.surfaceOn, 0.1)
+                            visible: root.completedTasks.length > 0 && root.deletedTasks.length > 0
+                        }
+
+                        // Deleted tasks section
+                        Column {
+                            width: parent.width
+                            spacing: Theming.spacingSm
+                            visible: root.deletedTasks.length > 0
+
+                            RowLayout {
+                                spacing: 4
+
+                                MatusIcon {
+                                    text: "delete_outline"
+                                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                                    font.pixelSize: Theming.iconSizeSm
+                                }
+
+                                MatusText {
+                                    text: "Deleted (" + root.deletedTasks.length + ")"
+                                    size: Theming.fontSizeSmallest
+                                    weight: MatusText.Weight.DemiBold
+                                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                                }
+                            }
+
+                            Repeater {
+                                model: ScriptModel {
+                                    objectProp: "id"
+                                    values: root.deletedTasks
+                                }
+
+                                delegate: TrashTaskRow {
+                                    required property var modelData
+
+                                    width: trashColumn.width
+                                    task: modelData
+                                    isCompletedCategory: false
+                                    onRestoreRequested: id => MatusTodoService.restoreTask(id)
+                                    onDeleteRequested: id => MatusTodoService.permanentlyDeleteTask(id)
+                                }
+                            }
+                        }
+                    }
+
+                    ScrollBar.vertical: MatusScrollBar {
+                        flickable: trashFlickable
+                    }
+                }
+            }
+
+            // Trash empty state
+            ViewStage {
+                anchors.fill: parent
+                active: root.showTrash && root.completedTasks.length === 0 && root.deletedTasks.length === 0
+
+                Column {
+                    anchors.centerIn: parent
+                    spacing: Theming.spacingMd
+
+                    MatusIcon {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "auto_delete"
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                         font.pixelSize: Theming.iconSizeXXl
                     }
 
                     MatusText {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: "Nothing to do"
-                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                        text: "Trash is empty"
                         size: Theming.fontSizeNormal
+                        weight: MatusText.Weight.Medium
                     }
-                }
-            }
-        }
 
-        // Clear-done action — settles in only when there is something to clear
-        MatusButton {
-            Layout.fillWidth: true
-            opacity: MatusTodoService.doneCount > 0 ? 1 : 0
-            scale: MatusTodoService.doneCount > 0 ? 1 : 0.9
-            visible: opacity > 0.01
-            text: "Clear done (" + MatusTodoService.doneCount + ")"
-            textAlignment: Text.AlignHCenter
-            size: MatusButton.Size.S
-            onClicked: MatusTodoService.clearDone()
-            customColor: Theming.primaryContainer
-            customTextColor: Theming.primaryContainerOn
-
-            Behavior on opacity {
-                MatusAnim {
-                    type: MatusAnim.FastEffects
-                }
-            }
-
-            Behavior on scale {
-                MatusAnim {
-                    type: MatusAnim.FastSpatial
+                    MatusText {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "Completed and removed tasks will appear here"
+                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                        size: Theming.fontSizeSmall
+                    }
                 }
             }
         }
     }
 
+    // ==========================================
+    // TASK ROW (ACTIVE VIEW)
+    // ==========================================
     component TaskRow: Rectangle {
         id: rowRoot
 
-        // --- Public API ---
         property var task: null
-        property int checkBoxSize: 0
-
-        // --- Local State ---
         readonly property bool done: task !== null && task.done
+        readonly property int taskShape: root.getTaskShape(task)
+
+        property bool actionCommitted: false
+        property bool isScratching: false
+        property bool isDeleting: false
+        property real scratchProgress: 0.0
+        property real rowOpacity: 1.0
 
         signal toggled(string id)
         signal removeRequested(string id)
         signal moveRequested(string id, int offset)
 
-        // Slide the row out before dropping it from the model — the Column's
-        // move Transition then glides the remaining rows into place
-        function remove() {
-            if (exitAnim.running)
-                return;
-            exitAnim.start();
+        function commitCompletion() {
+            if (!actionCommitted && task && task.id) {
+                actionCommitted = true;
+                scratchDoneAnimation.stop();
+                rowRoot.toggled(task.id);
+            }
         }
 
-        // Height grows with wrapped text; floor keeps short rows comfortable
+        function commitDeletion() {
+            if (!actionCommitted && task && task.id) {
+                actionCommitted = true;
+                scratchDeleteAnimation.stop();
+                rowRoot.removeRequested(task.id);
+            }
+        }
+
+        Component.onDestruction: {
+            if (isScratching && !actionCommitted)
+                commitCompletion();
+            else if (isDeleting && !actionCommitted)
+                commitDeletion();
+        }
+
         implicitHeight: Math.max(Math.round(40 * Theming.paddingMultiplier), rowLayout.implicitHeight + Theming.spacingSm * 2)
         radius: Theming.radiusSm
-        color: Theming.withAlpha(Theming.surfaceContainerHigh, rowHover.hovered ? MatusConfig.appearance.layerTransparency : (rowRoot.done ? 0.3 : 0.6))
+        clip: true
+        opacity: rowOpacity
+        color: Theming.withAlpha(Theming.surfaceContainerHigh, rowHover.hovered ? MatusConfig.appearance.layerTransparency : 0.4)
 
         Behavior on color {
             MatusColorAnim {
@@ -281,11 +527,106 @@ Rectangle {
             id: rowHover
         }
 
-        // Whole row toggles done — declared first so the delete glyph above still wins the press
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: rowRoot.toggled(rowRoot.task.id)
+        // 1-Second Scratching & Fade-out Animation for Completion
+        SequentialAnimation {
+            id: scratchDoneAnimation
+
+            ScriptAction {
+                script: rowRoot.isScratching = true
+            }
+
+            // Phase 1: Strike line animates across the text
+            ParallelAnimation {
+                NumberAnimation {
+                    target: rowRoot
+                    property: "scratchProgress"
+                    from: 0.0
+                    to: 1.0
+                    duration: 380
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: MatusMotion.curveStandard
+                }
+
+                NumberAnimation {
+                    target: taskLabel
+                    property: "opacity"
+                    to: 0.5
+                    duration: 380
+                }
+            }
+
+            // Phase 2: Fade out & collapse row height
+            ParallelAnimation {
+                NumberAnimation {
+                    target: rowRoot
+                    property: "rowOpacity"
+                    to: 0.0
+                    duration: 300
+                    easing.type: Easing.InQuad
+                }
+
+                NumberAnimation {
+                    target: rowRoot
+                    property: "implicitHeight"
+                    to: 0
+                    duration: 450
+                    easing.type: Easing.InOutQuad
+                }
+            }
+
+            ScriptAction {
+                script: rowRoot.commitCompletion()
+            }
+        }
+
+        // 1-Second Scratching & Fade-out Animation for Deletion
+        SequentialAnimation {
+            id: scratchDeleteAnimation
+
+            ScriptAction {
+                script: rowRoot.isDeleting = true
+            }
+
+            ParallelAnimation {
+                NumberAnimation {
+                    target: rowRoot
+                    property: "scratchProgress"
+                    from: 0.0
+                    to: 1.0
+                    duration: 380
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: MatusMotion.curveStandard
+                }
+
+                NumberAnimation {
+                    target: taskLabel
+                    property: "opacity"
+                    to: 0.4
+                    duration: 380
+                }
+            }
+
+            ParallelAnimation {
+                NumberAnimation {
+                    target: rowRoot
+                    property: "rowOpacity"
+                    to: 0.0
+                    duration: 300
+                    easing.type: Easing.InQuad
+                }
+
+                NumberAnimation {
+                    target: rowRoot
+                    property: "implicitHeight"
+                    to: 0
+                    duration: 450
+                    easing.type: Easing.InOutQuad
+                }
+            }
+
+            ScriptAction {
+                script: rowRoot.commitDeletion()
+            }
         }
 
         RowLayout {
@@ -298,16 +639,32 @@ Rectangle {
             anchors.rightMargin: Theming.spacing
             spacing: Theming.spacingSm
 
-            // Check box with springy animated checkmark
-            Item {
-                Layout.preferredWidth: rowRoot.checkBoxSize
-                Layout.preferredHeight: rowRoot.checkBoxSize
-                Layout.alignment: Qt.AlignVCenter
+            // Custom Checkbox with M3Shapes Morphing Animation
+            MouseArea {
+                id: checkMouseArea
 
-                Rectangle {
-                    anchors.fill: parent
-                    radius: Math.round(7 * Theming.radiusMultiplier)
-                    color: rowRoot.done ? Theming.primary : Theming.surfaceContainerHighest
+                Layout.alignment: Qt.AlignVCenter
+                implicitWidth: Math.round(22 * Theming.paddingMultiplier)
+                implicitHeight: implicitWidth
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    if (!rowRoot.isScratching && !rowRoot.isDeleting && !rowRoot.actionCommitted)
+                        scratchDoneAnimation.start();
+                }
+
+                MaterialShape {
+                    id: checkShape
+
+                    readonly property bool isChecked: rowRoot.done || rowRoot.isScratching
+
+                    anchors.centerIn: parent
+                    implicitSize: 18
+
+                    shape: isChecked ? rowRoot.taskShape : M3.MaterialShape.Shape.Square
+                    color: isChecked ? Theming.primary : "transparent"
+                    strokeColor: isChecked ? Theming.primary : (checkMouseArea.containsMouse || rowHover.hovered ? Theming.primary : Theming.outline)
+                    strokeWidth: isChecked ? 0 : 1.5
+                    scale: checkMouseArea.pressed ? 0.88 : (checkMouseArea.containsMouse ? 1.08 : 1.0)
 
                     Behavior on color {
                         MatusColorAnim {
@@ -315,151 +672,359 @@ Rectangle {
                         }
                     }
 
+                    Behavior on strokeColor {
+                        MatusColorAnim {
+                            type: MatusAnim.FastEffects
+                        }
+                    }
+
+                    Behavior on scale {
+                        MatusAnim {
+                            type: MatusAnim.FastSpatial
+                        }
+                    }
+
                     MatusIcon {
                         anchors.centerIn: parent
                         text: "check"
                         color: Theming.primaryOn
-                        font.pixelSize: Math.round(rowRoot.checkBoxSize * 0.7)
-                        scale: rowRoot.done ? 1.0 : 0.0
-                        opacity: rowRoot.done ? 1.0 : 0.0
+                        font.pixelSize: 12
                         visible: opacity > 0
-
-                        Behavior on scale {
-                            MatusAnim {
-                                type: MatusAnim.FastSpatial
-                            }
-                        }
+                        opacity: checkShape.isChecked ? 1.0 : 0.0
+                        scale: checkShape.isChecked ? 1.0 : 0.4
 
                         Behavior on opacity {
                             MatusAnim {
                                 type: MatusAnim.FastEffects
                             }
                         }
+
+                        Behavior on scale {
+                            MatusAnim {
+                                type: MatusAnim.DefaultSpatial
+                            }
+                        }
                     }
                 }
             }
 
-            // Task text with strikethrough transition
-            MatusText {
+            // Task text with marquee on hover and animated strikethrough drawing line
+            Item {
+                id: textContainer
+
+                readonly property bool isOverflowing: textContainer.width > 0 && taskLabel.implicitWidth > textContainer.width
+                readonly property bool isMarqueeActive: rowHover.hovered && isOverflowing && !rowRoot.isScratching && !rowRoot.isDeleting
+                property real textFade: 1.0
+
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
-                text: rowRoot.task.text
-                color: Theming.withAlpha(Theming.surfaceOn, rowRoot.done ? Theming.opacityHint : 1)
-                size: Theming.fontSizeSmall
-                font.strikeout: rowRoot.done
-                wrapMode: Text.Wrap
+                implicitHeight: Math.max(22, taskLabel.implicitHeight)
+                clip: true
 
-                Behavior on color {
-                    MatusColorAnim {
-                        type: MatusAnim.FastEffects
+                Item {
+                    id: textFadeWrapper
+
+                    anchors.fill: parent
+                    opacity: textContainer.textFade
+
+                    MatusText {
+                        id: taskLabel
+
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: 0
+                        width: textContainer.isMarqueeActive ? implicitWidth : parent.width
+                        text: rowRoot.task ? rowRoot.task.text : ""
+                        size: Theming.fontSizeSmall
+                        color: (rowRoot.done || rowRoot.isScratching) ? Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary) : Theming.surfaceOn
+                        elide: textContainer.isMarqueeActive ? Text.ElideNone : Text.ElideRight
+                        maximumLineCount: 1
+
+                        onTextChanged: {
+                            marqueeAnim.stop();
+                            textContainer.textFade = 1.0;
+                            x = 0;
+                        }
                     }
+
+                    Rectangle {
+                        id: strikeLine
+
+                        readonly property bool isAction: rowRoot.isScratching || rowRoot.isDeleting
+
+                        visible: isAction || rowRoot.done
+                        anchors.left: taskLabel.left
+                        anchors.verticalCenter: taskLabel.verticalCenter
+                        height: 1.5
+                        radius: 1
+                        color: rowRoot.isDeleting ? Theming.error : Theming.primary
+                        width: isAction ? (Math.min(taskLabel.implicitWidth, taskLabel.width) * rowRoot.scratchProgress) : (rowRoot.done ? Math.min(taskLabel.implicitWidth, taskLabel.width) : 0)
+                    }
+                }
+
+                SequentialAnimation {
+                    id: marqueeAnim
+
+                    running: textContainer.isMarqueeActive
+                    loops: Animation.Infinite
+
+                    PauseAnimation {
+                        duration: 500
+                    }
+
+                    NumberAnimation {
+                        target: taskLabel
+                        property: "x"
+                        from: 0
+                        to: -(taskLabel.implicitWidth - textContainer.width + 12)
+                        duration: Math.max(1200, (taskLabel.implicitWidth - textContainer.width + 12) * 25)
+                        easing.type: Easing.Linear
+                    }
+
+                    PauseAnimation {
+                        duration: 600
+                    }
+
+                    NumberAnimation {
+                        target: textContainer
+                        property: "textFade"
+                        from: 1.0
+                        to: 0.0
+                        duration: 160
+                        easing.type: Easing.InOutQuad
+                    }
+
+                    ScriptAction {
+                        script: taskLabel.x = 0
+                    }
+
+                    NumberAnimation {
+                        target: textContainer
+                        property: "textFade"
+                        from: 0.0
+                        to: 1.0
+                        duration: 160
+                        easing.type: Easing.InOutQuad
+                    }
+                }
+
+                Connections {
+                    function onHoveredChanged() {
+                        if (!rowHover.hovered) {
+                            marqueeAnim.stop();
+                            textContainer.textFade = 1.0;
+                            taskLabel.x = 0;
+                        }
+                    }
+
+                    target: rowHover
                 }
             }
 
-            // Action icons cluster: Up, Down, Delete (fades in on row hover;
-            // space is always reserved so hovering never reflows the text)
+            // Action icons cluster: Move Up, Move Down, Delete (TintedIconButton)
             RowLayout {
                 spacing: 2
                 opacity: rowHover.hovered ? 1.0 : 0.0
                 enabled: rowHover.hovered
 
                 Behavior on opacity {
-                    NumberAnimation {
-                        duration: MatusMotion.durationFastEffects
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveFastEffects
+                    MatusAnim {
+                        type: MatusAnim.FastEffects
                     }
                 }
 
-                RowGlyph {
-                    glyph: "keyboard_arrow_up"
-                    onClicked: rowRoot.moveRequested(rowRoot.task.id, -1)
+                TintedIconButton {
+                    buttonSize: Math.round(22 * Theming.paddingMultiplier)
+                    iconSize: Theming.iconSizeSm
+                    iconName: "keyboard_arrow_up"
+                    flat: true
+                    onClicked: rowRoot.moveRequested(rowRoot.task ? rowRoot.task.id : "", -1)
                 }
 
-                RowGlyph {
-                    glyph: "keyboard_arrow_down"
-                    onClicked: rowRoot.moveRequested(rowRoot.task.id, 1)
+                TintedIconButton {
+                    buttonSize: Math.round(22 * Theming.paddingMultiplier)
+                    iconSize: Theming.iconSizeSm
+                    iconName: "keyboard_arrow_down"
+                    flat: true
+                    onClicked: rowRoot.moveRequested(rowRoot.task ? rowRoot.task.id : "", 1)
                 }
 
-                RowGlyph {
-                    glyph: "close"
+                TintedIconButton {
+                    buttonSize: Math.round(22 * Theming.paddingMultiplier)
+                    iconSize: Theming.iconSizeSm
+                    iconName: "close"
+                    flat: true
                     hoverColor: Theming.error
-                    onClicked: rowRoot.remove()
-                }
-            }
-        }
-
-        // Delayed removal — fires after the slide-out so the model drop is seamless
-        ParallelAnimation {
-            id: exitAnim
-
-            onStopped: rowRoot.removeRequested(rowRoot.task.id)
-
-            NumberAnimation {
-                target: rowRoot
-                property: "x"
-                to: -rowRoot.width * 0.5
-                duration: MatusMotion.durationMedium1
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveStandardAccel
-            }
-
-            NumberAnimation {
-                target: rowRoot
-                property: "opacity"
-                to: 0
-                duration: MatusMotion.durationMedium1
-            }
-        }
-    }
-
-    component RowGlyph: Item {
-        // --- Public API ---
-        property string glyph
-        property color hoverColor: Theming.surfaceOn
-
-        signal clicked
-
-        implicitWidth: Math.round(22 * Theming.paddingMultiplier)
-        implicitHeight: implicitWidth
-
-        Rectangle {
-            anchors.fill: parent
-            radius: Theming.radiusPill
-            color: glyphHover.containsMouse ? Theming.withAlpha(Theming.surfaceOn, 0.12) : "transparent"
-
-            Behavior on color {
-                MatusColorAnim {
-                    type: MatusAnim.FastEffects
-                }
-            }
-        }
-
-        MouseArea {
-            id: glyphHover
-
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: parent.clicked()
-        }
-
-        MatusIcon {
-            anchors.centerIn: parent
-            text: parent.glyph
-            color: glyphHover.containsMouse ? hoverColor : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-            font.pixelSize: Math.round(15 * Theming.fontMultiplier)
-
-            Behavior on color {
-                MatusColorAnim {
-                    type: MatusAnim.FastEffects
+                    hoverIconColor: Theming.errorOn
+                    onClicked: {
+                        if (!rowRoot.isScratching && !rowRoot.isDeleting && !rowRoot.actionCommitted)
+                            scratchDeleteAnimation.start();
+                    }
                 }
             }
         }
     }
 
-    // Crossfade stage for the mutually exclusive list bodies: fades and
-    // settles in when active, releases rendering once faded out
+    // ==========================================
+    // TRASH TASK ROW (CATEGORIZED VIEW)
+    // ==========================================
+    component TrashTaskRow: Rectangle {
+        id: trashRowRoot
+
+        property var task: null
+        property bool isCompletedCategory: false
+
+        signal restoreRequested(string id)
+        signal deleteRequested(string id)
+
+        implicitHeight: Math.max(Math.round(38 * Theming.paddingMultiplier), trashLayout.implicitHeight + Theming.spacingSm * 2)
+        radius: Theming.radiusSm
+        clip: true
+        color: Theming.withAlpha(Theming.surfaceContainerHigh, trashHover.hovered ? MatusConfig.appearance.layerTransparency : 0.3)
+
+        HoverHandler {
+            id: trashHover
+        }
+
+        RowLayout {
+            id: trashLayout
+
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.leftMargin: Theming.spacing
+            anchors.rightMargin: Theming.spacing
+            spacing: Theming.spacingSm
+
+            MatusIcon {
+                text: trashRowRoot.isCompletedCategory ? "check_circle" : "delete_outline"
+                color: trashRowRoot.isCompletedCategory ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                font.pixelSize: Theming.iconSizeSm
+            }
+
+            Item {
+                id: trashTextContainer
+
+                readonly property bool isOverflowing: trashTextContainer.width > 0 && trashTaskLabel.implicitWidth > trashTextContainer.width
+                readonly property bool isMarqueeActive: trashHover.hovered && isOverflowing
+                property real textFade: 1.0
+
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
+                implicitHeight: Math.max(22, trashTaskLabel.implicitHeight)
+                clip: true
+
+                MatusText {
+                    id: trashTaskLabel
+
+                    anchors.verticalCenter: parent.verticalCenter
+                    x: 0
+                    width: trashTextContainer.isMarqueeActive ? implicitWidth : parent.width
+                    opacity: trashTextContainer.textFade
+                    text: trashRowRoot.task ? trashRowRoot.task.text : ""
+                    size: Theming.fontSizeSmall
+                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    font.strikeout: trashRowRoot.isCompletedCategory
+                    elide: trashTextContainer.isMarqueeActive ? Text.ElideNone : Text.ElideRight
+                    maximumLineCount: 1
+
+                    onTextChanged: {
+                        trashMarqueeAnim.stop();
+                        trashTextContainer.textFade = 1.0;
+                        x = 0;
+                    }
+                }
+
+                SequentialAnimation {
+                    id: trashMarqueeAnim
+
+                    running: trashTextContainer.isMarqueeActive
+                    loops: Animation.Infinite
+
+                    PauseAnimation {
+                        duration: 500
+                    }
+
+                    NumberAnimation {
+                        target: trashTaskLabel
+                        property: "x"
+                        from: 0
+                        to: -(trashTaskLabel.implicitWidth - trashTextContainer.width + 12)
+                        duration: Math.max(1200, (trashTaskLabel.implicitWidth - trashTextContainer.width + 12) * 25)
+                        easing.type: Easing.Linear
+                    }
+
+                    PauseAnimation {
+                        duration: 600
+                    }
+
+                    NumberAnimation {
+                        target: trashTextContainer
+                        property: "textFade"
+                        from: 1.0
+                        to: 0.0
+                        duration: 160
+                        easing.type: Easing.InOutQuad
+                    }
+
+                    ScriptAction {
+                        script: trashTaskLabel.x = 0
+                    }
+
+                    NumberAnimation {
+                        target: trashTextContainer
+                        property: "textFade"
+                        from: 0.0
+                        to: 1.0
+                        duration: 160
+                        easing.type: Easing.InOutQuad
+                    }
+                }
+
+                Connections {
+                    function onHoveredChanged() {
+                        if (!trashHover.hovered) {
+                            trashMarqueeAnim.stop();
+                            trashTextContainer.textFade = 1.0;
+                            trashTaskLabel.x = 0;
+                        }
+                    }
+
+                    target: trashHover
+                }
+            }
+
+            // Actions: Restore & Permanent Delete (TintedIconButton)
+            RowLayout {
+                spacing: 2
+                opacity: trashHover.hovered ? 1.0 : 0.4
+
+                Behavior on opacity {
+                    MatusAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
+
+                TintedIconButton {
+                    buttonSize: Math.round(22 * Theming.paddingMultiplier)
+                    iconSize: Theming.iconSizeSm
+                    iconName: "restore"
+                    flat: true
+                    onClicked: trashRowRoot.restoreRequested(trashRowRoot.task ? trashRowRoot.task.id : "")
+                }
+
+                TintedIconButton {
+                    buttonSize: Math.round(22 * Theming.paddingMultiplier)
+                    iconSize: Theming.iconSizeSm
+                    iconName: "close"
+                    flat: true
+                    hoverColor: Theming.error
+                    hoverIconColor: Theming.errorOn
+                    onClicked: trashRowRoot.deleteRequested(trashRowRoot.task ? trashRowRoot.task.id : "")
+                }
+            }
+        }
+    }
+
     component ViewStage: Item {
         property bool active: false
 

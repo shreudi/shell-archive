@@ -12,11 +12,10 @@ import qs.Components.Overlays
 import qs.Components.Visual
 import qs.Modules.Bar.Popout.Dashboard.Notes
 
-// Combined notes + checklist dashboard view: sticky-note card flow on the
-// left, to-do checklist card on the right. Publishes a fixed footprint (the
-// popout resizes around view footprints); both columns scroll internally.
-// A non-empty editingId swaps the note flow for the inline note editor,
-// which claims the full view width (the checklist hides while editing).
+// Combined notes + checklist dashboard view:
+// - Left: Notes card with Grid (2-column) and List (1-column) modes, categorized Pinned and Other sections
+// - Right: Redesigned checklist card with M3 morphing checkboxes, animated strikethrough drawing, and Categorized Trash
+// - Inline NoteEditor with formatted Markdown preview and raw multiline editing (swaps to full width when editing)
 Item {
     id: root
 
@@ -29,14 +28,16 @@ Item {
     readonly property bool editing: root.editingId !== ""
     property bool noteIsNew: false
 
+    readonly property string viewMode: MatusNotesService.viewMode || "grid"
+    readonly property var pinnedNotes: MatusNotesService.notes.filter(n => n.pinned === true)
+    readonly property var otherNotes: MatusNotesService.notes.filter(n => n.pinned !== true)
+
     // --- Layout & Geometry ---
     readonly property int viewHeight: Math.round(460 * Theming.paddingMultiplier)
     readonly property int notesWidth: Math.round(520 * Theming.paddingMultiplier)
     readonly property int todoWidth: Math.round(360 * Theming.paddingMultiplier)
-    readonly property int noteCardWidth: Math.round((notesWidth - Theming.spacingMd * 2 - Theming.spacing) / 2)
 
-    // Currently open note — same object reference while typing (mutations are
-    // in-place), so the editor's text fields are never reset mid-edit
+    // Currently open note
     readonly property var currentNote: root.editingId === "" ? null : (MatusNotesService.notes.find(n => n.id === root.editingId) ?? null)
 
     implicitWidth: notesWidth + Theming.spacingMd + todoWidth
@@ -46,8 +47,7 @@ Item {
         anchors.fill: parent
         spacing: Theming.spacingMd
 
-        // Notes card: header + new-note action, flow of note cards or inline
-        // editor. While editing it stretches full width
+        // Notes card: header + view toggle + new-note action, note cards or inline editor
         Rectangle {
             id: notesCard
 
@@ -108,8 +108,33 @@ Item {
                         weight: MatusText.Weight.Medium
                     }
 
+                    // Count badge pill
+                    Rectangle {
+                        implicitWidth: countText.implicitWidth + 12
+                        implicitHeight: Math.round(20 * Theming.paddingMultiplier)
+                        radius: Theming.radiusPill
+                        color: Theming.withAlpha(Theming.surfaceOn, 0.08)
+
+                        MatusText {
+                            id: countText
+
+                            anchors.centerIn: parent
+                            text: MatusNotesService.notes.length
+                            size: Theming.fontSizeSmallest
+                            weight: MatusText.Weight.Medium
+                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                        }
+                    }
+
                     Item {
                         Layout.fillWidth: true
+                    }
+
+                    // Grid / List View Toggle Button
+                    TintedIconButton {
+                        iconName: root.viewMode === "grid" ? "grid_view" : "view_list"
+                        active: root.viewMode === "grid"
+                        onClicked: MatusNotesService.toggleViewMode()
                     }
 
                     MatusButton {
@@ -125,8 +150,7 @@ Item {
                     }
                 }
 
-                // View body — exactly one of editor / card flow / empty is
-                // active; stages crossfade in place so the footprint never jumps
+                // View body
                 Item {
                     id: viewBody
 
@@ -176,9 +200,7 @@ Item {
                         }
                     }
 
-                    // Note card flow — stays hidden while the card width animates
-                    // (exit edit) so the 1↔2 column reflow happens invisibly; it
-                    // crossfades back once the geometry has settled
+                    // Note cards view (Grid or List with Pinned and Other sections)
                     ViewStage {
                         anchors.fill: parent
                         active: root.currentNote === null && MatusNotesService.notes.length > 0 && !cardWidthAnim.running
@@ -193,58 +215,131 @@ Item {
                                 view: noteFlickable
                             }
                             contentWidth: width
-                            contentHeight: noteFlow.implicitHeight
+                            contentHeight: notesListCol.implicitHeight
 
-                            // Focus catcher
                             MouseArea {
                                 anchors.fill: parent
                                 onClicked: noteFlickable.forceActiveFocus()
                             }
 
-                            Flow {
-                                id: noteFlow
+                            Column {
+                                id: notesListCol
 
                                 width: noteFlickable.width
-                                spacing: Theming.spacing
+                                spacing: Theming.spacingMd
 
-                                // Glide cards into place when a sibling is added/removed
-                                move: Transition {
-                                    NumberAnimation {
-                                        properties: "x,y"
-                                        duration: MatusMotion.durationMedium2
-                                        easing.type: Easing.BezierSpline
-                                        easing.bezierCurve: MatusMotion.curveStandard
+                                // PINNED SECTION
+                                Column {
+                                    width: parent.width
+                                    spacing: Theming.spacingSm
+                                    visible: root.pinnedNotes.length > 0
+
+                                    RowLayout {
+                                        spacing: 4
+                                        visible: root.otherNotes.length > 0
+
+                                        MatusIcon {
+                                            text: "push_pin"
+                                            color: Theming.primary
+                                            font.pixelSize: Theming.iconSizeSm
+                                        }
+
+                                        MatusText {
+                                            text: "PINNED"
+                                            size: Theming.fontSizeSmallest
+                                            weight: MatusText.Weight.DemiBold
+                                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                                        }
+                                    }
+
+                                    Flow {
+                                        width: parent.width
+                                        spacing: Theming.spacing
+
+                                        Repeater {
+                                            model: ScriptModel {
+                                                objectProp: "id"
+                                                values: root.pinnedNotes
+                                            }
+
+                                            delegate: NoteCard {
+                                                id: pinnedDelegate
+
+                                                required property int index
+                                                required property var modelData
+
+                                                width: root.viewMode === "grid" ? Math.floor((noteFlickable.width - Theming.spacing) / 2) : noteFlickable.width
+                                                viewMode: root.viewMode
+                                                note: modelData
+                                                onOpenRequested: id => root.editingId = id
+                                                onPinRequested: id => MatusNotesService.togglePin(id)
+                                                onCopyRequested: id => {}
+                                                onRemoveRequested: id => MatusNotesService.removeNote(id)
+                                                onMoveRequested: (id, offset) => MatusNotesService.moveNote(id, offset)
+
+                                                RevealAnim {
+                                                    target: pinnedDelegate
+                                                    trigger: root.isOpen
+                                                }
+                                            }
+                                        }
                                     }
                                 }
 
-                                Repeater {
-                                    // ScriptModel diffs the array reassignment so
-                                    // moves keep delegates alive — togglePin's
-                                    // flip-then-reorder split depends on it
-                                    model: ScriptModel {
-                                        objectProp: "id"
-                                        values: MatusNotesService.notes
+                                // OTHERS SECTION
+                                Column {
+                                    width: parent.width
+                                    spacing: Theming.spacingSm
+                                    visible: root.otherNotes.length > 0
+
+                                    RowLayout {
+                                        spacing: 4
+                                        visible: root.pinnedNotes.length > 0
+
+                                        MatusIcon {
+                                            text: "sticky_note_2"
+                                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                                            font.pixelSize: Theming.iconSizeSm
+                                        }
+
+                                        MatusText {
+                                            text: "OTHERS"
+                                            size: Theming.fontSizeSmallest
+                                            weight: MatusText.Weight.DemiBold
+                                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                                        }
                                     }
 
-                                    delegate: NoteCard {
-                                        id: noteDelegate
+                                    Flow {
+                                        width: parent.width
+                                        spacing: Theming.spacing
 
-                                        required property int index
-                                        required property var modelData
+                                        Repeater {
+                                            model: ScriptModel {
+                                                objectProp: "id"
+                                                values: root.otherNotes
+                                            }
 
-                                        width: root.noteCardWidth
-                                        note: modelData
-                                        onOpenRequested: id => root.editingId = id
-                                        onPinRequested: id => MatusNotesService.togglePin(id)
-                                        onRemoveRequested: id => MatusNotesService.removeNote(id)
-                                        onMoveRequested: (id, offset) => MatusNotesService.moveNote(id, offset)
+                                            delegate: NoteCard {
+                                                id: otherDelegate
 
-                                        // Staggered entrance on popout open only —
-                                        // editor exits crossfade the whole stage
-                                        // instead of replaying every card
-                                        RevealAnim {
-                                            target: noteDelegate
-                                            trigger: root.isOpen
+                                                required property int index
+                                                required property var modelData
+
+                                                width: root.viewMode === "grid" ? Math.floor((noteFlickable.width - Theming.spacing) / 2) : noteFlickable.width
+                                                viewMode: root.viewMode
+                                                note: modelData
+                                                onOpenRequested: id => root.editingId = id
+                                                onPinRequested: id => MatusNotesService.togglePin(id)
+                                                onCopyRequested: id => {}
+                                                onRemoveRequested: id => MatusNotesService.removeNote(id)
+                                                onMoveRequested: (id, offset) => MatusNotesService.moveNote(id, offset)
+
+                                                RevealAnim {
+                                                    target: otherDelegate
+                                                    trigger: root.isOpen
+                                                }
+                                            }
                                         }
                                     }
                                 }
@@ -284,7 +379,7 @@ Item {
             }
         }
 
-        // Checklist card — hidden while the editor owns the full width
+        // Checklist card
         TodoList {
             visible: !root.editing
             Layout.preferredWidth: root.todoWidth
@@ -293,7 +388,7 @@ Item {
         }
     }
 
-    // Unsaved-edit discard prompt (its own centered modal window)
+    // Unsaved-edit discard prompt
     MatusConfirmPopup {
         id: discardPopup
 
@@ -308,8 +403,6 @@ Item {
         }
     }
 
-    // Crossfade stage for the mutually exclusive view bodies: fades and
-    // settles in when active, releases rendering once faded out
     component ViewStage: Item {
         property bool active: false
 

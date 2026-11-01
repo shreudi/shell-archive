@@ -1,34 +1,72 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Layouts
+import Quickshell
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
+import qs.Modules.Bar.Popout.Dashboard.Notes
 
-// Expressive sticky-note card, M3 style: a fully tonal container tinted by
-// the note colour (pinned cards sit one tier up), a hover/press state layer
-// + ripple instead of recolouring, and a stable layout where every glyph
-// keeps its slot — idle controls just dim, card hover brightens them.
+// Expressive sticky-note card supporting both Grid (2-column card) and List (compact row) modes:
+// - Clean Markdown-stripped snippet preview
+// - Pinned floating status with filled accent pin
+// - Quick Copy, Pin toggle, and Delete actions with feedback
+// - Tonal container tinted by note color with state layer & ripple
+// - TintedIconButton used for all action buttons
 Rectangle {
     id: root
 
     // --- Public API ---
     property var note: null
+    property string viewMode: "grid"
 
     // --- Local State ---
+    readonly property bool isList: viewMode === "list"
     readonly property bool hasBody: note !== null && note.body !== ""
     readonly property bool tinted: note !== null && note.color !== ""
     readonly property color tintColor: tinted ? Qt.color(note.color) : Theming.primary
     readonly property real stateOpacity: cardMa.containsPress ? Theming.opacityPress : hover.hovered ? Theming.opacityHover : 0
+    property bool copied: false
+
+    readonly property string cleanSnippet: {
+        if (!note || !note.body)
+            return "";
+        return note.body.replace(/^#+\s+/gm, "").replace(/^[\*\-\+]\s*/gm, "• ").replace(/^\d+[\.\)]\s*/gm, "").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/\*([^*]+)\*/g, "$1").replace(/~~([^~]+)~~/g, "$1").replace(/`([^`]+)`/g, "$1").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").trim();
+    }
 
     signal openRequested(string id)
     signal pinRequested(string id)
+    signal copyRequested(string id)
     signal removeRequested(string id)
     signal moveRequested(string id, int offset)
 
-    implicitHeight: cardColumn.implicitHeight + Theming.panelPadding * 2
+    function copyNoteContent() {
+        if (!root.note)
+            return;
+        const title = (root.note.title && root.note.title !== "Untitled") ? root.note.title.trim() : "";
+        const body = (root.note.body || "").trim();
+        const full = title.length > 0 ? (body.length > 0 ? title + "\n\n" + body : title) : body;
+        if (full.length > 0) {
+            Quickshell.clipboardText = full;
+            Quickshell.execDetached(["wl-copy", full]);
+            root.copied = true;
+            copyFeedbackTimer.restart();
+        }
+        root.copyRequested(root.note.id);
+    }
+
+    implicitHeight: root.isList ? Math.round(64 * Theming.paddingMultiplier) : (cardColumn.implicitHeight + Theming.panelPadding * 2)
     radius: Theming.radiusMd
-    color: root.tinted ? Theming.withAlpha(root.tintColor, root.note.pinned ? 0.28 : 0.18) : Theming.withAlpha(root.note.pinned ? Theming.surfaceContainerHighest : Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+    clip: true
+    color: root.tinted ? Theming.withAlpha(root.tintColor, (root.note && root.note.pinned) ? 0.28 : 0.18) : Theming.withAlpha((root.note && root.note.pinned) ? Theming.surfaceContainerHighest : Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+
+    Timer {
+        id: copyFeedbackTimer
+
+        interval: 1500
+        onTriggered: root.copied = false
+    }
 
     Behavior on color {
         MatusColorAnim {
@@ -36,7 +74,7 @@ Rectangle {
         }
     }
 
-    // Hover/press state layer — container tone never changes on hover
+    // Hover/press state layer
     Rectangle {
         anchors.fill: parent
         radius: parent.radius
@@ -66,72 +104,69 @@ Rectangle {
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
         onPressed: mouse => cardRipple.triggerRipple(mouse.x, mouse.y)
-        onClicked: root.openRequested(root.note.id)
+        onClicked: root.openRequested(root.note ? root.note.id : "")
     }
 
+    // ==========================================
+    // GRID MODE LAYOUT
+    // ==========================================
     Column {
         id: cardColumn
 
+        visible: !root.isList
         anchors.fill: parent
         anchors.margins: Theming.panelPadding
         spacing: Theming.spacingSm
 
-        // Header: title + pin toggle (filled + tinted when pinned, always
-        // in the same slot so nothing shifts between states)
+        // Header: title + pin toggle
         Item {
             width: parent.width
-            height: Math.max(titleText.implicitHeight, pinBtn.height)
+            height: Math.max(gridTitleText.implicitHeight, pinBtn.height)
 
             MatusText {
-                id: titleText
+                id: gridTitleText
 
                 anchors.left: parent.left
                 anchors.right: pinBtn.left
                 anchors.rightMargin: Theming.spacingSm
                 anchors.verticalCenter: parent.verticalCenter
-                text: root.note.title !== "" ? root.note.title : "Untitled"
+                text: (root.note && root.note.title && root.note.title.trim() !== "") ? root.note.title : "Untitled"
                 size: Theming.fontSizeNormal
                 weight: MatusText.Weight.DemiBold
                 renderType: Text.QtRendering
                 elide: Text.ElideRight
             }
 
-            CardGlyph {
+            TintedIconButton {
                 id: pinBtn
 
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                glyph: "push_pin"
-                glyphFill: root.note.pinned ? 1 : 0
-                glyphColor: root.note.pinned ? (root.tinted ? root.tintColor : Theming.primary) : Theming.surfaceOn
-                // Pinned stays prominent; unpinned rests dimmed as affordance
-                opacity: root.note.pinned ? 1.0 : Theming.opacityHint
-                onClicked: root.pinRequested(root.note.id)
-
-                Behavior on opacity {
-                    MatusAnim {
-                        type: MatusAnim.FastEffects
-                    }
-                }
+                buttonSize: Math.round(22 * Theming.paddingMultiplier)
+                iconSize: Theming.iconSizeSm
+                iconName: "push_pin"
+                active: (root.note && root.note.pinned)
+                iconFill: (root.note && root.note.pinned) ? 1 : 0
+                flat: true
+                onClicked: root.pinRequested(root.note ? root.note.id : "")
             }
         }
 
-        // Body preview
+        // Body snippet preview
         MatusText {
             width: parent.width
             visible: root.hasBody
-            text: root.note.body
+            text: root.cleanSnippet
             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
             size: Theming.fontSizeSmallie
             renderType: Text.QtRendering
             elide: Text.ElideRight
             wrapMode: Text.Wrap
-            maximumLineCount: 4
+            maximumLineCount: 3
             lineHeight: 1.2
         }
 
-        // Footer: date pill left, reorder/delete cluster right — cluster
-        // always occupies its space, dimming to rest and brightening on hover
+        // Footer: date pill left, actions right
         Item {
             width: parent.width
             height: Math.round(22 * Theming.paddingMultiplier)
@@ -160,7 +195,7 @@ Rectangle {
 
                     MatusText {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: Qt.formatDateTime(new Date(root.note.updatedAt), "d MMM, hh:mm")
+                        text: root.note ? Qt.formatDateTime(new Date(root.note.updatedAt), "d MMM, hh:mm") : ""
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                         size: Theming.fontSizeSmallest
                         weight: MatusText.Weight.Medium
@@ -181,64 +216,152 @@ Rectangle {
                     }
                 }
 
-                CardGlyph {
-                    glyph: "chevron_left"
-                    glyphColor: Theming.surfaceOn
-                    onClicked: root.moveRequested(root.note.id, -1)
+                TintedIconButton {
+                    buttonSize: Math.round(22 * Theming.paddingMultiplier)
+                    iconSize: Theming.iconSizeSm
+                    iconName: root.copied ? "check" : "content_copy"
+                    active: root.copied
+                    flat: true
+                    onClicked: root.copyNoteContent()
                 }
 
-                CardGlyph {
-                    glyph: "chevron_right"
-                    glyphColor: Theming.surfaceOn
-                    onClicked: root.moveRequested(root.note.id, 1)
+                TintedIconButton {
+                    buttonSize: Math.round(22 * Theming.paddingMultiplier)
+                    iconSize: Theming.iconSizeSm
+                    iconName: "chevron_left"
+                    flat: true
+                    onClicked: root.moveRequested(root.note ? root.note.id : "", -1)
                 }
 
-                CardGlyph {
-                    glyph: "delete"
-                    glyphColor: Theming.error
-                    onClicked: root.removeRequested(root.note.id)
+                TintedIconButton {
+                    buttonSize: Math.round(22 * Theming.paddingMultiplier)
+                    iconSize: Theming.iconSizeSm
+                    iconName: "chevron_right"
+                    flat: true
+                    onClicked: root.moveRequested(root.note ? root.note.id : "", 1)
+                }
+
+                TintedIconButton {
+                    buttonSize: Math.round(22 * Theming.paddingMultiplier)
+                    iconSize: Theming.iconSizeSm
+                    iconName: "delete"
+                    flat: true
+                    hoverColor: Theming.error
+                    hoverIconColor: Theming.errorOn
+                    onClicked: root.removeRequested(root.note ? root.note.id : "")
                 }
             }
         }
     }
 
-    component CardGlyph: Item {
-        property string glyph
-        property color glyphColor
-        property real glyphFill: 0
+    // ==========================================
+    // LIST MODE LAYOUT
+    // ==========================================
+    RowLayout {
+        visible: root.isList
+        anchors.fill: parent
+        anchors.margins: Theming.panelPadding
+        spacing: Theming.spacingSm
 
-        signal clicked
+        TintedIconButton {
+            Layout.alignment: Qt.AlignVCenter
+            buttonSize: Math.round(22 * Theming.paddingMultiplier)
+            iconSize: Theming.iconSizeSm
+            iconName: "push_pin"
+            active: (root.note && root.note.pinned)
+            iconFill: (root.note && root.note.pinned) ? 1 : 0
+            flat: true
+            onClicked: root.pinRequested(root.note ? root.note.id : "")
+        }
 
-        width: Math.round(20 * Theming.paddingMultiplier)
-        height: width
+        ColumnLayout {
+            Layout.fillWidth: true
+            Layout.alignment: Qt.AlignVCenter
+            spacing: 2
 
+            MatusText {
+                Layout.fillWidth: true
+                text: (root.note && root.note.title && root.note.title.trim() !== "") ? root.note.title : "Untitled"
+                size: Theming.fontSizeNormal
+                weight: MatusText.Weight.DemiBold
+                renderType: Text.QtRendering
+                elide: Text.ElideRight
+                maximumLineCount: 1
+            }
+
+            MatusText {
+                Layout.fillWidth: true
+                visible: root.hasBody
+                text: root.cleanSnippet
+                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                size: Theming.fontSizeSmallie
+                renderType: Text.QtRendering
+                elide: Text.ElideRight
+                maximumLineCount: 1
+            }
+        }
+
+        // Date pill
         Rectangle {
-            anchors.fill: parent
+            Layout.alignment: Qt.AlignVCenter
+            implicitWidth: listDateRow.implicitWidth + Theming.spacingSm * 2
+            implicitHeight: Math.round(20 * Theming.paddingMultiplier)
             radius: Theming.radiusPill
-            color: glyphHover.containsMouse ? Theming.withAlpha(Theming.surfaceOn, 0.12) : "transparent"
+            color: Theming.withAlpha(Theming.surfaceOn, 0.07)
 
-            Behavior on color {
-                MatusColorAnim {
-                    type: MatusAnim.FastEffects
+            Row {
+                id: listDateRow
+
+                anchors.centerIn: parent
+                spacing: Theming.spacingXs
+
+                MatusIcon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "schedule"
+                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    font.pixelSize: Math.round(12 * Theming.fontMultiplier)
+                }
+
+                MatusText {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: root.note ? Qt.formatDateTime(new Date(root.note.updatedAt), "d MMM") : ""
+                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    size: Theming.fontSizeSmallest
+                    weight: MatusText.Weight.Medium
+                    renderType: Text.QtRendering
                 }
             }
         }
 
-        MouseArea {
-            id: glyphHover
+        Row {
+            Layout.alignment: Qt.AlignVCenter
+            spacing: 2
+            opacity: hover.hovered ? 1.0 : Theming.opacityHint
 
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: parent.clicked()
-        }
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
 
-        MatusIcon {
-            anchors.centerIn: parent
-            text: parent.glyph
-            color: parent.glyphColor
-            fill: parent.glyphFill
-            font.pixelSize: Math.round(14 * Theming.fontMultiplier)
+            TintedIconButton {
+                buttonSize: Math.round(22 * Theming.paddingMultiplier)
+                iconSize: Theming.iconSizeSm
+                iconName: root.copied ? "check" : "content_copy"
+                active: root.copied
+                flat: true
+                onClicked: root.copyNoteContent()
+            }
+
+            TintedIconButton {
+                buttonSize: Math.round(22 * Theming.paddingMultiplier)
+                iconSize: Theming.iconSizeSm
+                iconName: "delete"
+                flat: true
+                hoverColor: Theming.error
+                hoverIconColor: Theming.errorOn
+                onClicked: root.removeRequested(root.note ? root.note.id : "")
+            }
         }
     }
 }
