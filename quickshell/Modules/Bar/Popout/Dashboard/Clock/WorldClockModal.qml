@@ -109,9 +109,6 @@ Item {
                 RowLayout {
                     id: bottomRow
 
-                    Layout.fillWidth: true
-                    spacing: Theming.spacingSm
-
                     transform: Translate {
                         id: bottomSlide
                     }
@@ -124,17 +121,10 @@ Item {
                         delayBase: 60 + MatusWorldClockService.cities.length * 45
                     }
 
-                    MatusText {
-                        Layout.fillWidth: true
-                        text: "Visible clocks"
-                        size: Theming.fontSizeNormal
-                        weight: MatusText.Weight.Medium
-                        color: Theming.surfaceOn
-                    }
-
                     MatusStepper {
                         id: countStepper
 
+                        Layout.fillWidth: true
                         from: MatusWorldClockService.minCities
                         to: MatusWorldClockService.maxCities
                         onValueModified: newValue => MatusWorldClockService.setCount(newValue)
