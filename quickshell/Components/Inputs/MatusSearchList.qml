@@ -52,6 +52,12 @@ Item {
 
     onSearchTextChanged: filterDebounce.restart()
     onEntriesChanged: applyFilter()
+    onFilteredEntriesChanged: {
+        if (root.filteredEntries.length > 0)
+            optionList.currentIndex = 0;
+        else
+            optionList.currentIndex = -1;
+    }
     Component.onCompleted: applyFilter()
 
     // Fixed footprint: search pill + list. The empty state overlays the list area.
@@ -86,6 +92,25 @@ Item {
                 radius: height / 2
                 placeholderText: root.placeholderText
                 onTextEdited: text => root.searchText = text
+                onAccepted: {
+                    if (optionList.currentIndex >= 0 && optionList.currentIndex < root.filteredEntries.length)
+                        root.entrySelected(root.filteredEntries[optionList.currentIndex]);
+                }
+
+                Keys.onDownPressed: function (event) {
+                    if (root.filteredEntries.length === 0)
+                        return;
+                    optionList.currentIndex = Math.min(root.filteredEntries.length - 1, optionList.currentIndex + 1);
+                    optionList.positionViewAtIndex(optionList.currentIndex, ListView.Contain);
+                    event.accepted = true;
+                }
+                Keys.onUpPressed: function (event) {
+                    if (root.filteredEntries.length === 0)
+                        return;
+                    optionList.currentIndex = Math.max(0, optionList.currentIndex - 1);
+                    optionList.positionViewAtIndex(optionList.currentIndex, ListView.Contain);
+                    event.accepted = true;
+                }
             }
         }
 
@@ -110,6 +135,7 @@ Item {
 
                 readonly property var entryValue: optionRow.modelData.value !== undefined ? optionRow.modelData.value : optionRow.modelData.label
                 readonly property bool selected: optionRow.entryValue === root.selectedValue
+                readonly property bool highlighted: optionList.currentIndex === optionRow.index
                 property bool hovered: optionArea.containsMouse
 
                 width: optionList.width
@@ -121,7 +147,7 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     radius: parent.radius
-                    color: optionRow.selected ? Theming.withAlpha(Theming.primary, Theming.opacityHover) : Theming.withAlpha(Theming.surfaceOn, optionRow.hovered ? Theming.opacityHover : 0)
+                    color: optionRow.selected ? Theming.withAlpha(Theming.primary, Theming.opacityHover) : optionRow.highlighted ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress) : Theming.withAlpha(Theming.surfaceOn, optionRow.hovered ? Theming.opacityHover : 0)
 
                     Behavior on color {
                         MatusColorAnim {
@@ -159,6 +185,7 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
+                    onEntered: optionList.currentIndex = optionRow.index
                     onClicked: root.entrySelected(optionRow.modelData)
                 }
             }
