@@ -24,12 +24,11 @@ Item {
 
     // --- Local State ---
     property bool popupRegistered: false
-    // Inline polkit authentication: auto-opens on request (highest priority).
-    // Opt-out falls back to the floating PolkitDialog window.
     readonly property bool authActive: MatusPolkitService.isActive && MatusConfig.bar.island.polkit
-    // Inline session power grid: opens via shortcuts or control center
     property bool powerActive: false
-    readonly property bool isExpanded: expanded || authActive || powerActive
+    readonly property bool suppressNotifPopup: expanded || powerActive || authActive
+    readonly property bool notifPopupActive: MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0 && !suppressNotifPopup
+    readonly property bool isExpanded: expanded || authActive || powerActive || notifPopupActive
     // Keyboard focus intent: engages only when clicked, opened via shortcut, or during Polkit auth
     property bool keyboardEngaged: false
     readonly property bool isHomeView: expandedState ? expandedState.isHomeView : true
@@ -41,6 +40,8 @@ Item {
             return IslandExpandedState.Mode.PowerMenu;
         if (expanded)
             return IslandExpandedState.Mode.Dashboard;
+        if (notifPopupActive)
+            return IslandExpandedState.Mode.NotificationPopup;
         return IslandExpandedState.Mode.None;
     }
 
@@ -82,12 +83,18 @@ Item {
         registerPopup();
         openTimer.stop();
         closeTimer.stop();
+        expandedState.warmDashboard();
         expanded = true;
     }
 
     function close() {
         if (authActive)
             return;
+        if (notifPopupActive) {
+            if (MatusNotificationService.popups.length > 0)
+                MatusNotificationService.dismissPopup(MatusNotificationService.popups[0]);
+            return;
+        }
         if (MatusOverlays.activeOverlay === root)
             MatusOverlays.activeOverlay = null;
         unregisterPopup();
@@ -102,7 +109,7 @@ Item {
     }
 
     function openPower() {
-        if (authActive)
+        if (authActive || notifPopupActive)
             return;
         if (expanded)
             close();
@@ -165,7 +172,7 @@ Item {
     }
 
     onIsHoveredChanged: {
-        if (authActive || powerActive)
+        if (authActive || powerActive || notifPopupActive)
             return;
 
         if (isHovered) {
@@ -208,6 +215,28 @@ Item {
         }
     }
 
+    onNotifPopupActiveChanged: {
+        if (notifPopupActive) {
+            keyboardEngaged = false;
+            // The notification face is display-only, it must not hold the
+            // fullscreen popup mask (click-through)
+            if (MatusOverlays.activeOverlay === root)
+                MatusOverlays.activeOverlay = null;
+            unregisterPopup();
+            openTimer.stop();
+            closeTimer.stop();
+            root.morphDuration = MatusMotion.durationFastSpatial;
+            root.morphCurve = MatusMotion.curveStandard;
+        } else if (!authActive && !powerActive && !expanded) {
+            keyboardEngaged = false;
+            if (MatusOverlays.activeOverlay === root)
+                MatusOverlays.activeOverlay = null;
+            unregisterPopup();
+            root.morphDuration = MatusMotion.durationDefaultSpatial;
+            root.morphCurve = MatusMotion.curveDefaultSpatial;
+        }
+    }
+
     Component.onDestruction: {
         if (MatusOverlays.activeOverlay === root)
             MatusOverlays.activeOverlay = null;
@@ -243,7 +272,7 @@ Item {
 
         interval: 250
         onTriggered: {
-            if (!root.isHovered && root.isHomeView && !root.authActive && !root.powerActive)
+            if (!root.isHovered && root.isHomeView && !root.authActive && !root.powerActive && !root.notifPopupActive)
                 root.close();
         }
     }

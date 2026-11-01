@@ -8,15 +8,10 @@ import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Visual
 import qs.Modules.Bar.Popout
-import qs.Modules.Bar.Popout.PowerProfile.Components as PPC
+import qs.Modules.Bar.Popout.PowerProfile.Components
 
 // Power profile popout: duotone battery hero + health fill pill + profile
-// picker behind a BarPopout, in the SystemMonitor card language. The battery
-// percentage renders as a container band inside the hero card; health reads as
-// a primary pill fill (HealthFillCard) that grows in like a slider track.
-// Card surfaces stay static on open — only inner texts, the disc, the pill
-// fill and the picker reveal (warm loader, so RevealAnim's isOpen trigger
-// replays every open). Loaded warm inside ShellOverlays.
+// picker behind a BarPopout, in the SystemMonitor card language.
 Item {
     id: root
 
@@ -25,15 +20,15 @@ Item {
     property alias isOpen: overlay.isOpen
 
     // --- Popup Geometry ---
-    readonly property int popupWidth: Math.round((MatusBatteryService.isPresent ? 310 : 180) * Theming.paddingMultiplier)
+    readonly property int popupWidth: Math.round(310 * Theming.paddingMultiplier)
     readonly property int popupMaxMargin: 80
     readonly property int verticalBuffer: Theming.panelPadding * 2 + overlay.overshootBuffer
     readonly property real maxHeight: !bar || !bar.screen ? 600 : Math.max(300, bar.screen.height - popupMaxMargin)
     readonly property real sessionMaxHeight: Math.min(maxHeight, estimateContentHeight() + verticalBuffer)
 
     // --- Layout Constants ---
-    readonly property int cardHeight: Math.round(170 * Theming.paddingMultiplier)
-    readonly property int healthCardHeight: Math.round(68 * Theming.paddingMultiplier)
+    readonly property int cardHeight: Math.round(176 * Theming.paddingMultiplier)
+    readonly property int healthCardHeight: Math.round(66 * Theming.paddingMultiplier)
 
     signal closeFinished
 
@@ -58,12 +53,10 @@ Item {
 
     function estimateContentHeight() {
         var h = Theming.panelPadding * 2;
-        if (MatusBatteryService.isPresent)
-            h += root.cardHeight + Theming.spacingMd;
-        if (MatusBatteryService.healthSupported)
-            h += root.healthCardHeight + Theming.spacingMd;
+        h += root.cardHeight + Theming.spacingMd;
+        h += root.healthCardHeight + Theming.spacingMd;
         if (MatusPowerProfileService.available)
-            h += Theming.rowHeightSlim + (MatusBatteryService.isPresent ? 0 : Theming.fontSizeLarger + Theming.spacingMd);
+            h += Theming.rowHeightSlim;
         return h;
     }
 
@@ -94,70 +87,44 @@ Item {
             spacing: Theming.spacing
             focus: true
 
-            // Battery hero card — duotone device card, percentage IS the band fill
-            PPC.BatteryHeroCard {
+            // Battery hero card — always shown; on AC power it reads "AC" with a
+            // near-full liquid fill
+            BatteryHeroCard {
                 id: heroCard
 
-                visible: MatusBatteryService.isPresent
                 active: root.isOpen
                 Layout.fillWidth: true
                 Layout.preferredHeight: root.cardHeight
             }
-            // Health pill — primary fill grows with the health percentage,
-            // starting halfway through the popout open (CC SliderRow gate)
-            PPC.HealthFillCard {
+
+            // Health pill — reports AC power instead of health on AC machines
+            HealthFillCard {
                 id: healthCard
 
-                visible: MatusBatteryService.healthSupported
                 active: overlay.contentSpatialProgress >= 0.5
                 Layout.fillWidth: true
                 Layout.preferredHeight: root.healthCardHeight
             }
 
-            // Active profile headline
-            MatusText {
-                id: profileTitle
-
-                visible: MatusPowerProfileService.available && !MatusBatteryService.isPresent
-                Layout.alignment: Qt.AlignHCenter
-                text: MatusPowerProfileService.activeProfile === "power-saver" ? "Power Saver" : MatusPowerProfileService.activeProfile === "performance" ? "Performance" : "Balanced"
-                size: Theming.fontSizeLarger
-                // wght 800 — same maximum-bold axes as the dashboard clock digits
-                axes: ({
-                        "wght": 800,
-                        "wdth": 100
-                    })
-                opacity: 0.0
-                scale: 0.9
-
-                RevealAnim {
-                    target: profileTitle
-                    trigger: root.isOpen
-                    fromScale: 0.9
-                    delayBase: 160
-                }
-            }
-
-            // Profile picker, fades in
-            // last so the headline lands before the controls
+            // Profile picker, fades in last — same labeled look on AC and battery
             MatusConnectedButton {
                 id: profilePicker
 
                 visible: MatusPowerProfileService.available
                 Layout.alignment: Qt.AlignHCenter
                 opacity: 0.0
-                mode: MatusBatteryService.isPresent ? MatusConnectedButton.Mode.TextAndIcon : MatusConnectedButton.Mode.IconOnly
+                mode: MatusConnectedButton.Mode.TextAndIcon
                 model: [
                     {
-                        "text": MatusBatteryService.isPresent ? "Saver" : "",
+                        "text": "Saver",
                         "icon": "energy_savings_leaf"
                     },
                     {
-                        "text": MatusBatteryService.isPresent ? "Balanced" : "",
+                        "text": "Balanced",
                         "icon": "airwave"
                     },
                     {
-                        "text": MatusBatteryService.isPresent ? "Perf" : "",
+                        "text": "Perf",
                         "icon": "rocket_launch"
                     }
                 ]

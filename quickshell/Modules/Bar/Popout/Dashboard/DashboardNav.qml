@@ -13,15 +13,26 @@ Rectangle {
     id: root
 
     // --- Public API ---
+    // View index within DashboardContent (not a nav position) — derived state
+    // below maps it to a nav slot
     property int activeIndex: 0
 
     // --- Hover & Trailing State ---
+    readonly property int activePos: {
+        for (let i = 0; i < root.navItems.length; i++)
+            if (root.navItems[i].view === root.activeIndex)
+                return i;
+        return -1;
+    }
+    // -1 (home / non-nav view) intentionally shows no active pill: home is the
+    // landing view, not a nav destination
+    readonly property bool isNavActive: root.activePos >= 0
     property int hoveredIndex: -1
-    readonly property real hoverTargetIndex: root.hoveredIndex >= 0 ? root.hoveredIndex : root.activeIndex
+    readonly property real hoverTargetIndex: root.hoveredIndex >= 0 ? root.hoveredIndex : (root.isNavActive ? root.activePos : 0)
 
     // Dual-speed animated trailing indices (lead: 100ms, follow: 300ms)
-    property real activeLead: root.activeIndex
-    property real activeFollow: root.activeIndex
+    property real activeLead: root.isNavActive ? root.activePos : 0
+    property real activeFollow: root.isNavActive ? root.activePos : 0
     property real hoverLead: root.hoverTargetIndex
     property real hoverFollow: root.hoverTargetIndex
 
@@ -30,28 +41,34 @@ Rectangle {
     readonly property int itemSpacing: Math.round(6 * Theming.spacingMultiplier)
     readonly property int pillPadding: Math.round(5 * Theming.paddingMultiplier)
 
-    // Destination metadata: icon and corresponding fun Material shape
+    // Destination metadata: icon, fun Material shape, and the DashboardContent
+    // view index it opens (nav order is independent of view order)
     readonly property var navItems: [
         {
             icon: "home",
-            shape: MaterialShape.Shape.Cookie4Sided
-        },
-        {
-            icon: "cloud",
-            shape: MaterialShape.Shape.VerySunny
-        },
-        {
-            icon: "music_note",
-            shape: MaterialShape.Shape.Bun
+            shape: MaterialShape.Shape.Cookie4Sided,
+            view: 0
         },
         {
             icon: "timer",
-            shape: MaterialShape.Shape.Arch
+            shape: MaterialShape.Shape.Arch,
+            view: 3
+        },
+        {
+            icon: "cloud",
+            shape: MaterialShape.Shape.VerySunny,
+            view: 1
+        },
+        {
+            icon: "music_note",
+            shape: MaterialShape.Shape.Bun,
+            view: 2
         },
         {
             icon: "edit_note",
-            shape: MaterialShape.Shape.Gem
-        },
+            shape: MaterialShape.Shape.Gem,
+            view: 4
+        }
     ]
 
     // --- Signals ---
@@ -78,9 +95,11 @@ Rectangle {
     radius: Theming.radiusPill
     color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
 
-    onActiveIndexChanged: {
-        activeLead = root.activeIndex;
-        activeFollow = root.activeIndex;
+    onActivePosChanged: {
+        if (root.isNavActive) {
+            activeLead = root.activePos;
+            activeFollow = root.activePos;
+        }
     }
 
     onHoverTargetIndexChanged: {
@@ -155,6 +174,13 @@ Rectangle {
         height: Math.round(root.pillHeight(root.activeLead, root.activeFollow))
         radius: height / 2
         color: Theming.primaryContainer
+        opacity: root.isNavActive ? 1 : 0
+
+        Behavior on opacity {
+            MatusAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
     }
 
     // Nav item column
@@ -173,7 +199,7 @@ Rectangle {
                 itemIndex: index
                 iconName: modelData.icon
                 shapePreset: modelData.shape
-                active: root.activeIndex === index
+                active: root.activePos === index
             }
         }
     }
@@ -195,11 +221,11 @@ Rectangle {
         }
         onClicked: mouse => {
             const idx = root.itemIndexAt(mouse.y);
-            root.navigate(idx);
+            root.navigate(root.navItems[idx].view);
         }
         onWheel: wheel => {
             rootMa.wheelAccum += wheel.angleDelta.y;
-            let targetIdx = root.activeIndex;
+            let targetIdx = root.isNavActive ? root.activePos : 0;
             while (rootMa.wheelAccum <= -120 && targetIdx < root.navItems.length - 1) {
                 targetIdx++;
                 rootMa.wheelAccum += 120;
@@ -208,8 +234,8 @@ Rectangle {
                 targetIdx--;
                 rootMa.wheelAccum -= 120;
             }
-            if (targetIdx !== root.activeIndex)
-                root.navigate(targetIdx);
+            if (targetIdx !== root.activePos)
+                root.navigate(root.navItems[targetIdx].view);
             rootMa.wheelAccum = Math.max(-120, Math.min(120, rootMa.wheelAccum));
         }
     }

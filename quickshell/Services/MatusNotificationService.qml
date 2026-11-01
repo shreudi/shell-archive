@@ -137,6 +137,23 @@ Item {
         _dismissAllPopups();
     }
 
+    // "now" / "5m ago" / "3h ago" / "2d ago" for a creation timestamp.
+    // Not reactive on its own: cards pair it with a 30s tick to re-render.
+    function relativeTime(ts) {
+        if (!ts)
+            return "now";
+        const diff = Date.now() - ts;
+        const mins = Math.floor(diff / 60000);
+        if (mins < 1)
+            return "now";
+        if (mins < 60)
+            return mins + "m ago";
+        const hrs = Math.floor(mins / 60);
+        if (hrs < 24)
+            return hrs + "h ago";
+        return Math.floor(hrs / 24) + "d ago";
+    }
+
     function removeFromHistory(notifId) {
         var idx = -1;
         for (var i = 0; i < historyList.length; i++) {

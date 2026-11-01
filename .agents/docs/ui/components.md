@@ -165,6 +165,12 @@ Shared swatch-palette picker: optional header row (`MatusConnectedRow`) + `Matus
 *   **Properties:** `model` (`var`), `currentKey` (`string` — drives tile `active`), `columns` (`int`, Default: `0` — all tiles on one row; otherwise the grid wraps every N tiles, each extra row adding a fixed tile-row height), `first`/`last` (`bool`, forwarded to the connected-group edges; the header consumes `first` when present), `iconName`/`title`/`subtitle` (`string` — header row; omitted/empty `title` renders swatches only), `enabled` inherits down so whole grids dim as one unit.
 *   **Signals:** `picked(string value)`.
 
+### 2.12 `MatusSearchDropdown` (`quickshell/Components/Buttons/`)
+Searchable dropdown picker: pill trigger (`surfaceContainerHighest`, `radius = height/2`, M3 hover/press state-layer scrims, `keyboard_arrow_down` chevron rotating 180° when open) with a floating flyout card (`secondaryContainer`, `radiusLg`, soft `MultiEffect` shadow gated on `shadowsEnabled`) hosting `MatusSearchList`. The card reparents to the window content item and follows the button via `TransformWatcher`, flips above on bottom overflow, and closes on selection or outside click. Fresh content each open (Loader-gated), so the search resets itself.
+*   **Properties:** `entries` (`var` — `[{label, value}]`), `selectedValue` (`var` — drives the button label + list highlight), `promptText` (`string`, Default: `"Select"` — button label when nothing matches), `expanded` (`bool`), `enabled`, `customWidth` (`real` — fill mode; label centers, flyout still clamps to window), `buttonHeight` (`real`, Default: `rowHeightSlim`), `menuWidth` (`real`, Default: `max(implicitWidth, 280 * paddingMultiplier)`), `listHeight`/`maxResults`/`placeholderText` (forwarded to `MatusSearchList`).
+*   **Signals:** `entrySelected(var entry)` — the full entry object; selection does NOT update `selectedValue` itself — the consumer owns state (bound `selectedValue` + assign pattern).
+*   **Consumer pattern:** `entries` + bound `selectedValue` + `onEntrySelected` writes the model — see `WorldClockModal.qml` (per-city-slot dropdown fed by `MatusWorldClockService.catalog`).
+
 ---
 
 ## 3. Sliders (`quickshell/Components/Sliders/`)
@@ -250,7 +256,16 @@ Toggle + expandable detail row used by the Control Center for the network/blueto
 *   **Signals:** `toggleClicked()`, `iconClicked()`, `expandClicked()`, `mainClicked()` (fired on header click when not `expandable`).
 
 ### 4.4 `StyledTextInput` (`quickshell/Components/Inputs/`)
-Standalone styled text input with M3 outlined floating-label styling and cursor navigation — the single-line input primitive used by `MatusTextInputRow` and `MatusConfirmPopup`. Vertically centers its text by default; `alignTop: true` top-aligns single-line text within taller cells. Multi-line text editors (e.g. note body) require QtQuick `TextEdit`.
+Standalone styled text input with M3 outlined floating-label styling and cursor navigation — the single-line input primitive used by `MatusTextInputRow`, `MatusConfirmPopup`, and `MatusSearchList`. Vertically centers its text by default; `alignTop: true` top-aligns single-line text within taller cells. Multi-line text editors (e.g. note body) require QtQuick `TextEdit`.
+*   **Leading icon (M3 search-bar mode):** set `iconName` (e.g. `"search"`) for a search field — while resting, the icon sits in the left padding and text/placeholder start after it; once the label floats up onto the border gap (focus/typing), **the icon hides** and the text returns to the normal padding so the gap lines up. The icon tints `primary` while focused.
+
+### 4.4a `MatusSearchList` (`quickshell/Components/Inputs/`)
+Searchable option list combining an M3 search-bar pill (via `StyledTextInput` leading-icon mode), a fixed-height filtered list with selected-row check highlight, scrollbar, and an empty state. Pure data-in/data-out — consumers host the elevated panel (own background/shadow) and position it; the component keeps a **constant height while filtering** so the host's shadow layer never reallocates (performance §25).
+*   **Properties:** `entries` (`var` — `[{label, value}]`, `value` defaults to `label` when omitted), `selectedValue` (`var` — compared against entry values for the highlight), `maxResults` (`int`, Default: `60`), `listHeight` (`int`, Default: `240 * paddingMultiplier`), `placeholderText` (`string`, Default: `"Search..."`), `searchText` (`string`, internal state, readable).
+*   **Signals:** `entrySelected(var entry)` — the full entry object.
+*   **Functions:** `clearSearch()`.
+*   **Filtering:** debounced (60ms) early-bailout loop capped at `maxResults` (performance §6.2).
+*   **Consumer pattern:** usually hosted by `MatusSearchDropdown` (§2.12), which owns the split-button trigger + flyout chrome. Direct hosting = wrapper `Item` with `visible`/`RevealAnim`, a `surfaceContainerHighest` `Rectangle` (shadow via `MultiEffect`, layer gated on `shadowsEnabled`), and `MatusSearchList { anchors.fill: parent; anchors.margins: Theming.spacingMd }`.
 
 ### 4.5 `MatusStepper` (`quickshell/Components/Inputs/`)
 Value stepper input control: `[−] value [+]` pill.

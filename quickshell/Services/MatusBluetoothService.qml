@@ -24,6 +24,9 @@ Item {
     readonly property bool discovering: (adapter && adapter.discovering) ?? false
     readonly property bool connected: devices?.values.some(dev => dev && dev.connected) ?? false
 
+    // State glyph shared by the bar pill, CC section, and dashboard
+    readonly property string statusIcon: connected ? "bluetooth_connected" : (btEnabled ? "bluetooth" : "bluetooth_disabled")
+
     // Latch between issuing discovering = true and BlueZ confirming it via
     // PropertiesChanged — quickshell has no in-flight de-dup, so a second
     // write in that window sends a duplicate StartDiscovery and gets

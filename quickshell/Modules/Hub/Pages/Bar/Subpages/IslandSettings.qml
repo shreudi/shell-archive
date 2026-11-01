@@ -5,22 +5,41 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
+import qs.Modules.Hub.Pages.Bar.Components
 
 HubPageBase {
     id: root
 
-    // --- Visibility Helpers for Idle Section Border Rounding ---
-    readonly property bool isSimple: MatusConfig.bar.island.style === "simple"
-    readonly property bool isPixel: MatusConfig.bar.island.style === "pixel"
-    readonly property bool isMaterial: MatusConfig.bar.island.style === "material"
+    // --- Public API ---
+    property string expandedSection: ""
 
-    readonly property bool clockFormatVisible: MatusConfig.bar.island.showClock
-    readonly property bool clockShowDateVisible: clockFormatVisible && !isPixel
-    readonly property bool clockPillSideVisible: clockFormatVisible && isMaterial
-    readonly property bool showWeatherVisible: !isPixel
-    readonly property bool weatherDisplayed: showWeatherVisible && MatusConfig.bar.island.showWeather
-    readonly property bool weatherIconSideVisible: weatherDisplayed
-    readonly property bool dotSpacerVisible: isSimple && MatusConfig.bar.island.showClock && MatusConfig.bar.island.showWeather
+    // --- Local State ---
+    // Glance options only make sense while the glance sits in the idle layout
+    readonly property bool hasClock: MatusConfig.bar.island.layout.indexOf("clock") >= 0
+    readonly property bool hasWeather: MatusConfig.bar.island.layout.indexOf("weather") >= 0
+    readonly property bool hasNetwork: MatusConfig.bar.island.layout.indexOf("network") >= 0
+    readonly property bool hasBattery: MatusConfig.bar.island.layout.indexOf("battery") >= 0
+    readonly property bool clockShowDateVisible: root.hasClock && MatusConfig.bar.island.clock.style !== "pixel"
+    readonly property bool clockPillSideVisible: root.hasClock && MatusConfig.bar.island.clock.style === "material"
+    readonly property bool hasGlanceOptions: root.hasClock || root.hasWeather || root.hasNetwork || root.hasBattery
+
+    // Border rounding helpers for dynamic glance option rows
+    readonly property bool clockFirst: root.hasClock
+    readonly property bool weatherFirst: !root.hasClock && root.hasWeather
+    readonly property bool networkFirst: !root.hasClock && !root.hasWeather && root.hasNetwork
+    readonly property bool batteryFirst: !root.hasClock && !root.hasWeather && !root.hasNetwork && root.hasBattery
+
+    readonly property bool batteryLast: root.hasBattery
+    readonly property bool networkLast: !root.hasBattery && root.hasNetwork
+    readonly property bool weatherLast: !root.hasBattery && !root.hasNetwork && root.hasWeather
+    readonly property bool clockPillSideLast: !root.hasBattery && !root.hasNetwork && !root.hasWeather && root.clockPillSideVisible
+    readonly property bool clockShowDateLast: !root.hasBattery && !root.hasNetwork && !root.hasWeather && !root.clockPillSideVisible && root.clockShowDateVisible
+    readonly property bool clockFormatLast: !root.hasBattery && !root.hasNetwork && !root.hasWeather && !root.clockPillSideVisible && !root.clockShowDateVisible && root.hasClock
+
+    // --- Functions ---
+    function resetDropdowns() {
+        root.expandedSection = "";
+    }
 
     title: "Dynamic Island"
     isSubPage: true
@@ -72,38 +91,15 @@ HubPageBase {
         }
     }
 
-    // Rest State: Idle glances
+    // Style
     HubSectionHeader {
         first: false
-        text: "Idle"
-    }
-
-    MatusConnectedRow {
-        first: true
-        last: false
-        interactive: false
-        iconName: "interests"
-        title: "Preset mode"
-        active: true
-        subtitle: MatusConfig.bar.island.style === "material" ? "Material 3 expressive pills" : MatusConfig.bar.island.style === "pixel" ? "Google Pixel display digits" : "Clean simple glyphs and text"
-
-        rightChildren: [
-            MatusConnectedButton {
-                mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Simple", "Material", "Pixel"]
-                currentIndex: MatusConfig.bar.island.style === "material" ? 1 : MatusConfig.bar.island.style === "pixel" ? 2 : 0
-                onSelected: function (index) {
-                    const style = index === 1 ? "material" : index === 2 ? "pixel" : "simple";
-                    MatusConfig.bar.island.style = style;
-                    MatusLogger.log("Set", "Island preset mode: " + style);
-                }
-            }
-        ]
+        text: "Style"
     }
 
     MatusToggleRow {
-        first: false
-        last: root.isMaterial || root.dotSpacerVisible ? false : true
+        first: true
+        last: false
         iconName: "lens_blur"
         title: "Allow transparency"
         checked: MatusConfig.bar.island.transparent
@@ -116,14 +112,13 @@ HubPageBase {
     }
 
     MatusConnectedRow {
-        visible: root.isMaterial
         first: false
         last: true
         interactive: false
         iconName: "view_week"
         title: "Group style"
         active: true
-        subtitle: MatusConfig.bar.island.groupStyle === "segmented" ? "Neighbouring widgets fuse, ChromeOS style" : MatusConfig.bar.island.groupStyle === "none" ? "No widget backgrounds" : "Each widget gets its own floating pill"
+        subtitle: MatusConfig.bar.island.groupStyle === "segmented" ? "Neighbouring glances fuse, ChromeOS style" : MatusConfig.bar.island.groupStyle === "none" ? "No glance backgrounds" : "Each glance gets its own floating pill"
 
         rightChildren: [
             MatusConnectedButton {
@@ -139,50 +134,41 @@ HubPageBase {
         ]
     }
 
-    MatusToggleRow {
-        visible: root.dotSpacerVisible
-        first: false
-        last: true
-        iconName: "more_horiz"
-        title: "Dot spacer"
-        active: MatusConfig.bar.island.dotSpacer
-        subtitle: MatusConfig.bar.island.dotSpacer ? "Show dot separator between clock and weather" : "Hide dot separator"
-        checked: MatusConfig.bar.island.dotSpacer
-        onToggled: {
-            MatusConfig.bar.island.dotSpacer = !MatusConfig.bar.island.dotSpacer;
-            MatusLogger.log("Set", "Island dot spacer: " + MatusConfig.bar.island.dotSpacer);
-        }
-    }
-
-    // Clock
+    // Idle layout — glance picker + ordering, BarHome-style
     HubSectionHeader {
         first: false
-        text: "Idle Clock"
+        text: "Idle Layout"
     }
 
-    MatusToggleRow {
-        first: true
-        last: !root.clockFormatVisible
-        iconName: "schedule"
-        title: "Show clock"
-        active: MatusConfig.bar.island.showClock
-        subtitle: !root.weatherDisplayed && MatusConfig.bar.island.showClock ? "Clock stays on — the only idle glance" : MatusConfig.bar.island.showClock ? "Display clock in idle state" : "Hide clock in idle state"
-        checked: MatusConfig.bar.island.showClock
-        onToggled: {
-            // Idle never renders empty — the clock is the forced fallback glance
-            if (MatusConfig.bar.island.showClock && !root.weatherDisplayed) {
-                MatusLogger.warn("Set", "Island idle needs one glance — clock stays on");
-                return;
-            }
-            MatusConfig.bar.island.showClock = !MatusConfig.bar.island.showClock;
-            MatusLogger.log("Set", "Island show clock: " + MatusConfig.bar.island.showClock);
+    BarSectionLayout {
+        first: false
+        last: false
+        sectionTitle: "Idle Row"
+        sectionIcon: "dynamic_feed"
+        layout: MatusConfig.bar.island.layout
+        availableWidgets: IslandGlanceRegistry.getAvailableWidgets(MatusConfig.bar.island.layout)
+        registry: IslandGlanceRegistry
+        expandedSection: root.expandedSection
+        hubState: root.hubState
+        onToggleRequest: root.expandedSection = root.expandedSection === "Idle Row" ? "" : "Idle Row"
+        onUpdate: function (list) {
+            MatusConfig.bar.island.layout = list;
+            MatusLogger.log("Set", "Island idle layout: " + list.join(", "));
         }
     }
 
-    MatusConnectedRow {
-        visible: root.clockFormatVisible
+    // Per-glance options
+    HubSectionHeader {
+        visible: root.hasGlanceOptions
         first: false
-        last: !root.clockShowDateVisible && !root.clockPillSideVisible
+        text: "Idle Glance Options"
+    }
+
+    // Clock options
+    MatusConnectedRow {
+        visible: root.hasClock
+        first: root.clockFirst
+        last: root.clockFormatLast
         interactive: false
         iconName: "schedule"
         title: "Clock format"
@@ -206,7 +192,7 @@ HubPageBase {
     MatusToggleRow {
         visible: root.clockShowDateVisible
         first: false
-        last: root.isSimple
+        last: root.clockShowDateLast
         iconName: "date_range"
         title: "Show date in clock"
         active: MatusConfig.bar.island.clock.showDate
@@ -221,10 +207,10 @@ HubPageBase {
     MatusConnectedRow {
         visible: root.clockPillSideVisible
         first: false
-        last: true
+        last: root.clockPillSideLast
         interactive: false
         iconName: "swap_horiz"
-        title: "Pill side"
+        title: "Time pill side"
         active: true
         subtitle: MatusConfig.bar.island.clock.pillSide === "left" ? "Time pill on the left of the date" : "Time pill on the right of the date"
 
@@ -242,36 +228,11 @@ HubPageBase {
         ]
     }
 
-    // Weather
-    HubSectionHeader {
-        visible: root.showWeatherVisible
-        first: false
-        text: "Idle Weather"
-    }
-
-    MatusToggleRow {
-        visible: root.showWeatherVisible
-        first: true
-        last: !root.weatherIconSideVisible
-        iconName: "partly_cloudy_day"
-        title: "Show weather"
-        active: MatusConfig.bar.island.showWeather
-        subtitle: MatusConfig.bar.island.showWeather ? "Display temperature and weather glyph" : "Hide weather glance"
-        checked: MatusConfig.bar.island.showWeather
-        onToggled: {
-            if (MatusConfig.bar.island.showWeather && !MatusConfig.bar.island.showClock) {
-                MatusConfig.bar.island.showClock = true;
-                MatusLogger.log("Set", "Island show clock: true (fallback glance)");
-            }
-            MatusConfig.bar.island.showWeather = !MatusConfig.bar.island.showWeather;
-            MatusLogger.log("Set", "Island show weather: " + MatusConfig.bar.island.showWeather);
-        }
-    }
-
+    // Weather options
     MatusConnectedRow {
-        visible: root.weatherIconSideVisible
-        first: false
-        last: true
+        visible: root.hasWeather
+        first: root.weatherFirst
+        last: root.weatherLast
         interactive: false
         iconName: "swap_horiz"
         title: "Weather icon side"
@@ -290,6 +251,47 @@ HubPageBase {
                 }
             }
         ]
+    }
+
+    // Network options
+    MatusConnectedRow {
+        visible: root.hasNetwork
+        first: root.networkFirst
+        last: root.networkLast
+        interactive: false
+        iconName: "stacked_bar_chart"
+        title: "Network bar scale"
+        active: true
+        subtitle: MatusConfig.bar.island.network.bars === 4 ? "4-bar Android cell glyph" : "5-bar Android cell glyph"
+
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["5 Bars", "4 Bars"]
+                currentIndex: MatusConfig.bar.island.network.bars === 4 ? 1 : 0
+                onSelected: function (index) {
+                    const bars = index === 1 ? 4 : 5;
+                    MatusConfig.bar.island.network.bars = bars;
+                    MatusLogger.log("Set", "Island network bars: " + bars);
+                }
+            }
+        ]
+    }
+
+    // Battery options
+    MatusToggleRow {
+        visible: root.hasBattery
+        first: root.batteryFirst
+        last: root.batteryLast
+        iconName: "percent"
+        title: "Show percentage"
+        active: MatusConfig.bar.island.battery.showPercentage
+        subtitle: MatusConfig.bar.island.battery.showPercentage ? "Display battery charge level text" : "Battery gauge only"
+        checked: MatusConfig.bar.island.battery.showPercentage
+        onToggled: {
+            MatusConfig.bar.island.battery.showPercentage = !MatusConfig.bar.island.battery.showPercentage;
+            MatusLogger.log("Set", "Island battery show percentage: " + MatusConfig.bar.island.battery.showPercentage);
+        }
     }
 
     // Glances & activities
@@ -360,7 +362,7 @@ HubPageBase {
 
     MatusToggleRow {
         first: false
-        last: true
+        last: false
         iconName: "lock"
         title: "Polkit auth face"
         active: MatusConfig.bar.island.polkit
@@ -369,6 +371,20 @@ HubPageBase {
         onToggled: {
             MatusConfig.bar.island.polkit = !MatusConfig.bar.island.polkit;
             MatusLogger.log("Set", "Island polkit face: " + MatusConfig.bar.island.polkit);
+        }
+    }
+
+    MatusToggleRow {
+        first: false
+        last: true
+        iconName: "chat_bubble"
+        title: "Notification popups face"
+        active: MatusConfig.bar.island.notificationsPopup
+        subtitle: MatusConfig.bar.island.notificationsPopup ? "Notification toasts expand inside the island" : "Floating notification toasts window"
+        checked: MatusConfig.bar.island.notificationsPopup
+        onToggled: {
+            MatusConfig.bar.island.notificationsPopup = !MatusConfig.bar.island.notificationsPopup;
+            MatusLogger.log("Set", "Island notification popups face: " + MatusConfig.bar.island.notificationsPopup);
         }
     }
 }

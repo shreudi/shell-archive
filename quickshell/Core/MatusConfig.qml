@@ -271,27 +271,36 @@ Item {
                 }
 
                 property JsonObject island: JsonObject {
-                    property string style: "simple"
+                    property var layout: ["weather", "clock", "network", "battery", "notifications"]
                     property bool transparent: false
                     property string groupStyle: "none"
-                    property bool dotSpacer: true
-                    property bool showClock: true
-                    property bool showWeather: true
                     property bool media: true
                     property bool osd: true
                     property bool power: true
                     property bool polkit: true
+                    property bool notificationsPopup: true
                     property bool workspaces: true
                     property int roundCornerRadius: 22
 
                     property JsonObject clock: JsonObject {
                         property string format: "hh:mm"
                         property bool showDate: true
+                        property string style: "simple"
                         property string pillSide: "left"
                     }
 
                     property JsonObject weather: JsonObject {
                         property string iconSide: "left"
+                        property string style: "simple"
+                    }
+
+                    property JsonObject network: JsonObject {
+                        property int bars: 5
+                    }
+
+                    property JsonObject battery: JsonObject {
+                        property string style: "material"
+                        property bool showPercentage: false
                     }
 
                     onRoundCornerRadiusChanged: {

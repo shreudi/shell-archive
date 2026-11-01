@@ -4,10 +4,13 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Animations
+import qs.Modules.Bar.Popout.Dashboard.Battery
 import qs.Modules.Bar.Popout.Dashboard.Clock
+import qs.Modules.Bar.Popout.Dashboard.Components
 import qs.Modules.Bar.Popout.Dashboard.Home
 import qs.Modules.Bar.Popout.Dashboard.Music
 import qs.Modules.Bar.Popout.Dashboard.Notes
+import qs.Modules.Bar.Popout.Dashboard.Notifications
 import qs.Modules.Bar.Popout.Dashboard.Weather
 
 // Dashboard content shell: navigation rail on the left, active view to its
@@ -23,14 +26,15 @@ RowLayout {
     property bool isOpen: false
     property var bar: null
     property bool showNav: true
+    property bool island: false
 
     // --- Local State ---
     property int activeIndex: 0
-    readonly property var views: [homeView, weatherLoader, musicLoader, clockLoader, notesLoader]
+    readonly property var views: [homeView, weatherLoader, musicLoader, clockLoader, notesLoader, notificationsLoader, batteryLoader, controlCenterLoader]
     readonly property Item activeView: views[activeIndex].item ?? views[activeIndex]
 
     // --- Signals ---
-    // Bubble-up from the Music view's "Listening from" link so the popout host can close
+    // Bubble-up from views so the popout host can close
     signal focusRequested
 
     // --- Functions ---
@@ -41,7 +45,10 @@ RowLayout {
             "weather": 1,
             "music": 2,
             "clock": 3,
-            "notes": 4
+            "notes": 4,
+            "notifications": 5,
+            "battery": 6,
+            "controlcenter": 7
         };
         return typeof view === "number" ? view : (viewMap[view] ?? 0);
     }
@@ -74,7 +81,7 @@ RowLayout {
     FrostMorph {
         id: viewArea
 
-        progress: Math.max(homeView.opacity, weatherLoader.opacity, musicLoader.opacity, clockLoader.opacity, notesLoader.opacity)
+        progress: Math.max(homeView.opacity, weatherLoader.opacity, musicLoader.opacity, clockLoader.opacity, notesLoader.opacity, notificationsLoader.opacity, batteryLoader.opacity, controlCenterLoader.opacity)
         blurMax: 6
 
         implicitWidth: root.activeView ? root.activeView.implicitWidth : 0
@@ -84,6 +91,7 @@ RowLayout {
             id: homeView
 
             isOpen: root.isOpen && root.activeIndex === 0
+            island: root.island
             width: implicitWidth
             height: implicitHeight
             opacity: root.activeIndex === 0 ? 1 : 0
@@ -93,6 +101,10 @@ RowLayout {
             onWeatherClicked: root.selectView(root.viewIndex("weather"))
             onMusicClicked: root.selectView(root.viewIndex("music"))
             onCalendarClicked: root.selectView(root.viewIndex("clock"))
+            onControlCenterClicked: root.selectView(root.viewIndex("controlcenter"))
+            onBatteryClicked: root.selectView(root.viewIndex("battery"))
+            onNotificationsClicked: root.selectView(root.viewIndex("notifications"))
+            onNotesClicked: root.selectView(root.viewIndex("notes"))
 
             Behavior on opacity {
                 ViewFade {}
@@ -167,6 +179,64 @@ RowLayout {
             sourceComponent: DashboardNotes {
                 isOpen: root.isOpen && root.activeIndex === 4
                 bar: root.bar
+            }
+
+            Behavior on opacity {
+                ViewFade {}
+            }
+        }
+
+        Loader {
+            id: notificationsLoader
+
+            active: false
+            width: item ? item.implicitWidth : 0
+            height: item ? item.implicitHeight : 0
+            opacity: root.activeIndex === 5 ? 1 : 0
+            visible: opacity > 0.01
+
+            sourceComponent: DashboardNotifications {
+                isOpen: root.isOpen && root.activeIndex === 5
+                bar: root.bar
+                onFocusRequested: root.focusRequested()
+            }
+
+            Behavior on opacity {
+                ViewFade {}
+            }
+        }
+
+        Loader {
+            id: batteryLoader
+
+            active: false
+            width: item ? item.implicitWidth : 0
+            height: item ? item.implicitHeight : 0
+            opacity: root.activeIndex === 6 ? 1 : 0
+            visible: opacity > 0.01
+
+            sourceComponent: DashboardBattery {
+                isOpen: root.isOpen && root.activeIndex === 6
+                bar: root.bar
+            }
+
+            Behavior on opacity {
+                ViewFade {}
+            }
+        }
+
+        Loader {
+            id: controlCenterLoader
+
+            active: false
+            width: item ? item.implicitWidth : 0
+            height: item ? item.implicitHeight : 0
+            opacity: root.activeIndex === 7 ? 1 : 0
+            visible: opacity > 0.01
+
+            sourceComponent: DashboardPlaceholder {
+                icon: "tune"
+                title: "Control Center"
             }
 
             Behavior on opacity {

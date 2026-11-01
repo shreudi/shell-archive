@@ -3,90 +3,159 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Services
 import qs.Modules.Bar.Components
 import qs.Modules.Bar.Widgets as BarWidgets
 
-// Dynamic Island Idle glances:
-// Reuses Bar Widgets (Clock, Weather) configured via MatusConfig.bar.island.
+// Dynamic Island idle glances
 RowLayout {
     id: root
 
     // --- Public API ---
-    readonly property string islandStyle: MatusConfig.bar.island.style
-    readonly property bool isSimple: islandStyle === "simple"
-    readonly property bool isPixel: islandStyle === "pixel"
-    readonly property bool isMaterial: islandStyle === "material"
-    readonly property string groupStyle: isMaterial ? MatusConfig.bar.island.groupStyle : "none"
+    readonly property string groupStyle: MatusConfig.bar.island.groupStyle
 
     // --- Local State ---
-    // Idle never renders empty — the clock is the forced fallback glance
-    readonly property bool showClock: MatusConfig.bar.island.showClock || !showWeather
-    readonly property bool showWeather: !isPixel && MatusConfig.bar.island.showWeather
-    readonly property bool showDotSpacer: isSimple && MatusConfig.bar.island.dotSpacer && showClock && showWeather
-
-    // Visible items tracking for position index and count in segmented mode
-    readonly property var visibleWidgets: {
-        const list = [];
-        if (showWeather)
-            list.push("weather");
-        if (showClock)
-            list.push("clock");
-        return list;
+    // Layout filtered to known glances; falls back to the clock so the idle
+    // row never empties.
+    readonly property var glances: {
+        const known = ["clock", "weather", "network", "notifications", "battery", "dotSpacer"];
+        const list = (MatusConfig.bar.island.layout || []).filter(id => known.indexOf(id) >= 0);
+        return list.length > 0 ? list : ["clock"];
     }
-    readonly property int totalVisible: visibleWidgets.length
+
+    // Text-form clock/weather carry 8px side padding apiece (breathing room
+    // for the grouped top bar). With no island chrome that padding stacks
+    // onto the row gaps — clock→weather reads ~24px vs 8px between the icon
+    // glances — so cancel it and let `spacing` alone own every gap.
+    function slotPadCompensation(id) {
+        if (root.groupStyle !== "none")
+            return 0;
+        if (id === "clock")
+            return MatusConfig.bar.island.clock.style === "simple" ? -Math.round(8 * Theming.paddingMultiplier) : 0;
+        if (id === "weather")
+            return MatusConfig.bar.island.weather.style === "simple" ? -Math.round(8 * Theming.paddingMultiplier) : 0;
+        return 0;
+    }
+
+    function glanceComponent(id) {
+        switch (id) {
+        case "clock":
+            return clockGlance;
+        case "weather":
+            return weatherGlance;
+        case "network":
+            return networkGlance;
+        case "battery":
+            return batteryGlance;
+        case "notifications":
+            return notificationGlance;
+        default:
+            return dotGlance;
+        }
+    }
 
     spacing: {
-        if (groupStyle === "segmented")
+        if (root.groupStyle === "segmented")
             return Math.round(2 * Theming.spacingMultiplier);
-        if (groupStyle === "pills")
+        if (root.groupStyle === "pills")
             return Math.round(MatusConfig.bar.groupPillSpacing * Theming.spacingMultiplier);
-        return Theming.spacingSm;
+        return Theming.spacing;
     }
 
-    // Weather Slot
-    MatusBarGroup {
-        id: weatherSlot
+    // One group-wrapped glance slot per layout entry
+    Repeater {
+        model: root.glances
 
-        visible: root.showWeather
-        groupStyle: root.groupStyle
-        positionIndex: root.visibleWidgets.indexOf("weather")
-        positionCount: root.totalVisible
-        Layout.alignment: Qt.AlignVCenter
+        delegate: MatusBarGroup {
+            id: slot
+
+            required property string modelData
+            required property int index
+
+            readonly property int padCompensation: root.slotPadCompensation(slot.modelData)
+
+            groupStyle: root.groupStyle
+            positionIndex: slot.index
+            positionCount: root.glances.length
+            Layout.alignment: Qt.AlignVCenter
+            Layout.leftMargin: slot.padCompensation
+            Layout.rightMargin: slot.padCompensation
+
+            Loader {
+                sourceComponent: root.glanceComponent(slot.modelData)
+                onLoaded: {
+                    // Duck-typed chrome contract, same as MatusBarSection.GroupSlot
+                    if (item && ("selfChrome" in item))
+                        slot.selfChrome = Qt.binding(() => item.selfChrome);
+                    else
+                        slot.selfChrome = false;
+                    if (item && ("noChrome" in item))
+                        slot.noChrome = Qt.binding(() => item.noChrome);
+                    else
+                        slot.noChrome = false;
+                    if (item && ("groupColor" in item))
+                        item.groupColor = Qt.binding(() => slot.groupColor);
+                    if (item && ("groupStyle" in item))
+                        item.groupStyle = Qt.binding(() => slot.groupStyle);
+                    if (item && ("slotStartRadius" in item)) {
+                        item.slotStartRadius = Qt.binding(() => slot.startRadius);
+                        item.slotEndRadius = Qt.binding(() => slot.endRadius);
+                    } else if (item && ("slotStartRadius" in item) !== ("slotEndRadius" in item)) {
+                        // Half-declared seam contract would silently clip one side wrong
+                        MatusLogger.warn("Island", slot.modelData + " declares only one of slotStartRadius/slotEndRadius");
+                    }
+                }
+            }
+        }
+    }
+
+    // --- Idle Glance Components ---
+    Component {
+        id: clockGlance
+
+        BarWidgets.Clock {
+            clockStyle: MatusConfig.bar.island.clock.style
+            clockFormat: MatusConfig.bar.island.clock.format
+            showDate: MatusConfig.bar.island.clock.showDate
+            pillSide: MatusConfig.bar.island.clock.pillSide
+            interactive: false
+        }
+    }
+
+    Component {
+        id: weatherGlance
 
         BarWidgets.Weather {
-            id: weatherWidget
-
-            weatherStyle: root.isMaterial ? "material" : "simple"
+            weatherStyle: MatusConfig.bar.island.weather.style
             iconSide: MatusConfig.bar.island.weather.iconSide
             interactive: false
         }
     }
 
-    // Dot separator between clock and weather in simple mode
-    BarWidgets.DotSpacer {
-        visible: root.showDotSpacer
-        groupStyle: root.groupStyle
-        Layout.alignment: Qt.AlignVCenter
+    Component {
+        id: networkGlance
+
+        IslandNetwork {}
     }
 
-    // Clock Slot
-    MatusBarGroup {
-        id: clockSlot
+    Component {
+        id: batteryGlance
 
-        visible: root.showClock
-        groupStyle: root.groupStyle
-        positionIndex: root.visibleWidgets.indexOf("clock")
-        positionCount: root.totalVisible
-        Layout.alignment: Qt.AlignVCenter
+        IslandBattery {}
+    }
 
-        BarWidgets.Clock {
-            id: clockWidget
+    Component {
+        id: notificationGlance
 
-            clockStyle: root.islandStyle
-            clockFormat: MatusConfig.bar.island.clock.format
-            showDate: MatusConfig.bar.island.clock.showDate
-            pillSide: MatusConfig.bar.island.clock.pillSide
-            interactive: false
+        IslandNotificationIndicator {}
+    }
+
+    // Pure separator — never draws background group chrome in any bar mode
+    Component {
+        id: dotGlance
+
+        BarWidgets.DotSpacer {
+            groupStyle: root.groupStyle
         }
     }
 }

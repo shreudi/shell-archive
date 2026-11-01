@@ -3,21 +3,24 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import M3Shapes as M3
 import qs.Core
+import qs.Services
 import qs.Components.Animations
+import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
 
 // Time-progress column for the Clock dashboard:
 // - Top: Expressive day & time hero widget (capsule with vertical hour/minute +
 //   rounded card with date, big weekday, day progress percent & 24h segment strip)
-// - Bottom: Clean World Clock card with major city timezones and local times.
+// - Bottom: World Clock card listing user-configured cities (MatusWorldClockService)
+//   with an edit button opening the WorldClockModal editor.
 ColumnLayout {
     id: root
 
     // --- Public API ---
     property bool isOpen: false
+    property var bar: null
 
     // --- Layout & Geometry ---
     readonly property int columnWidth: Math.round(300 * Theming.paddingMultiplier)
@@ -34,43 +37,12 @@ ColumnLayout {
     readonly property string minStr: String(now.getMinutes()).padStart(2, "0")
 
     // --- World Cities ---
-    readonly property var worldCities: [
-        {
-            "name": "New York",
-            "timeZone": "America/New_York"
-        },
-        {
-            "name": "London",
-            "timeZone": "Europe/London"
-        },
-        {
-            "name": "Tokyo",
-            "timeZone": "Asia/Tokyo"
-        },
-        {
-            "name": "Sydney",
-            "timeZone": "Australia/Sydney"
-        }
-    ]
+    readonly property var worldCities: MatusWorldClockService.cities
 
     // --- Local State ---
     property real stripReveal: 0
 
     // --- Functions ---
-    function getCityTime(tz) {
-        try {
-            const d = root.now ?? new Date();
-            return d.toLocaleTimeString("en-GB", {
-                timeZone: tz,
-                hour: "2-digit",
-                minute: "2-digit",
-                hour12: false
-            });
-        } catch (e) {
-            return "--:--";
-        }
-    }
-
     function resetEntrance() {
         stripRevealAnim.stop();
         stripReveal = 0;
@@ -81,7 +53,6 @@ ColumnLayout {
     }
 
     implicitWidth: columnWidth
-    implicitHeight: Math.round(400 * Theming.paddingMultiplier)
     spacing: Theming.spacingMd
 
     onIsOpenChanged: {
@@ -100,6 +71,11 @@ ColumnLayout {
         id: systemClock
 
         precision: SystemClock.Minutes
+    }
+
+    MatusServiceRef {
+        service: MatusWorldClockService
+        active: root.isOpen
     }
 
     NumberAnimation {
@@ -299,18 +275,22 @@ ColumnLayout {
     Rectangle {
         id: worldClockCard
 
+        // Content-driven height — grows/shrinks with the editable city count
+        // (gotcha §21: layouts derive implicit size from children preferred sizes)
         Layout.preferredWidth: root.columnWidth
-        Layout.preferredHeight: Math.round(203 * Theming.paddingMultiplier)
+        Layout.preferredHeight: cardContent.implicitHeight + Theming.panelPadding * 2
         Layout.fillHeight: true
         radius: Theming.radiusLg
         color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
 
         ColumnLayout {
+            id: cardContent
+
             anchors.fill: parent
             anchors.margins: Theming.panelPadding
             spacing: Theming.spacingSm
 
-            // Header: Title + M3 decorative cookie badge
+            // Header: Title + cookie edit button (opens WorldClockModal)
             RowLayout {
                 id: clockHeader
 
@@ -339,22 +319,14 @@ ColumnLayout {
                     Layout.fillWidth: true
                 }
 
-                Item {
-                    implicitWidth: Math.round(28 * Theming.paddingMultiplier)
-                    implicitHeight: Math.round(28 * Theming.paddingMultiplier)
-
-                    MaterialShape {
-                        anchors.fill: parent
-                        shape: MaterialShape.Shape.Cookie9Sided
-                        color: Theming.primaryContainer
-                    }
-
-                    MatusIcon {
-                        anchors.centerIn: parent
-                        text: "add"
-                        color: Theming.primaryContainerOn
-                        font.pixelSize: Theming.iconSizeSm
-                    }
+                MatusIconButton {
+                    iconName: "edit"
+                    restShape: MaterialShape.Shape.Cookie9Sided
+                    buttonSize: Math.round(28 * Theming.paddingMultiplier)
+                    iconSize: Theming.iconSizeSm
+                    bgColor: Theming.primaryContainer
+                    iconColor: Theming.primaryContainerOn
+                    onClicked: worldClockEditor.open()
                 }
             }
 
@@ -401,7 +373,7 @@ ColumnLayout {
                         }
 
                         MatusText {
-                            text: root.getCityTime(cityCol.modelData.timeZone)
+                            text: MatusWorldClockService.cityTimeString(cityCol.modelData.timeZone)
                             size: Theming.fontSizeSmall
                             weight: MatusText.Weight.DemiBold
                         }
@@ -420,5 +392,12 @@ ColumnLayout {
                 Layout.fillHeight: true
             }
         }
+    }
+
+    // World clock editor modal — destroy-on-close via its internal loader
+    WorldClockModal {
+        id: worldClockEditor
+
+        bar: root.bar
     }
 }

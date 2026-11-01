@@ -19,7 +19,12 @@ Rectangle {
     property bool active: false
 
     // --- Local State ---
-    readonly property string condition: MatusBatteryService.healthPercentage >= 80 ? "Good" : MatusBatteryService.healthPercentage >= 60 ? "Fair" : "Poor"
+    // No battery device (AC-powered desktop) — the fill reports the power
+    // source instead of health, padded to 98% so the pill still reads as a fill
+    readonly property bool onAc: !MatusBatteryService.isPresent
+    readonly property bool healthSupported: MatusBatteryService.isPresent && MatusBatteryService.healthSupported
+    readonly property string condition: !root.healthSupported ? "Good" : (MatusBatteryService.healthPercentage >= 80 ? "Good" : MatusBatteryService.healthPercentage >= 60 ? "Fair" : "Poor")
+    readonly property real fillRatio: root.onAc ? 0.98 : (!root.healthSupported ? 0.98 : MatusBatteryService.healthPercentage / 100)
     // Slider-style reveal — active is gated halfway through the popout open
     // by the host (CC SliderRow pattern)
     property real revealProgress: root.active ? 1.0 : 0.0
@@ -55,7 +60,7 @@ Rectangle {
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             anchors.left: parent.left
-            width: parent.width * root.revealProgress * (MatusBatteryService.healthPercentage / 100)
+            width: parent.width * root.revealProgress * root.fillRatio
             radius: height / 2
             color: Theming.primary
 
@@ -66,7 +71,7 @@ Rectangle {
                 anchors.leftMargin: Theming.spacingMd
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.max(0, parent.width - Theming.spacingMd * 2)
-                text: "Health " + MatusBatteryService.healthPercentage + "% · " + root.condition
+                text: root.onAc ? "Running on AC Power" : (!root.healthSupported ? "Battery Health · Normal" : "Health " + MatusBatteryService.healthPercentage + "% · " + root.condition)
                 color: Theming.primaryOn
                 size: Theming.fontSizeNormal
                 weight: MatusText.Weight.DemiBold

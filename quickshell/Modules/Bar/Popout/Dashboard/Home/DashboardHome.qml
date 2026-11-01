@@ -5,18 +5,21 @@ import QtQuick.Layouts
 import qs.Core
 
 // Dashboard home view: asymmetric card grid (clock + profile on top,
-// visualiser + weather below) and a full-height calendar column on the
-// right. Publishes its own footprint — DashboardContent sizes the popout
-// around the active view.
+// visualiser + weather below) on the left and a full-height calendar column.
+// Island hosts additionally get the vertical Control Center + quick actions
+// column between them; the non-island popout hides it. Publishes its own
+// footprint — DashboardContent sizes the popout around the active view.
 RowLayout {
     id: root
 
-    // --- Local State ---
+    // --- Public API ---
     property bool isOpen: false
+    property bool island: false
 
     // --- Layout & Geometry ---
     readonly property int narrowCardWidth: Math.round(160 * Theming.paddingMultiplier)
     readonly property int wideCardMinWidth: Math.round(300 * Theming.paddingMultiplier)
+    readonly property int quickActionsWidth: Math.round(58 * Theming.paddingMultiplier)
     readonly property int topRowHeight: Math.round(160 * Theming.paddingMultiplier)
     readonly property int bottomRowHeight: Math.round(160 * Theming.paddingMultiplier)
 
@@ -25,13 +28,17 @@ RowLayout {
     signal weatherClicked
     signal musicClicked
     signal calendarClicked
+    signal controlCenterClicked
+    signal batteryClicked
+    signal notificationsClicked
+    signal notesClicked
 
-    implicitWidth: Theming.spacingMd * 2 + wideCardMinWidth + narrowCardWidth + calendar.implicitWidth + Theming.panelPadding * 2
+    implicitWidth: (root.island ? 3 : 2) * Theming.spacingMd + wideCardMinWidth + narrowCardWidth + calendar.implicitWidth + Theming.panelPadding * 2 + (root.island ? quickActionsWidth : 0)
     implicitHeight: topRowHeight + Theming.spacingMd + bottomRowHeight
 
     spacing: Theming.spacingMd
 
-    // Two-row card grid (clock/profile + visualiser/weather)
+    // ── Column 1: Two-row card grid (clock/profile + visualiser/weather) ──
     ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
@@ -136,7 +143,35 @@ RowLayout {
         }
     }
 
-    // Calendar column spanning both rows — width hugs the grid exactly
+    // ── Column 2: Vertical Control Center & MaterialShape quick actions (island only) ──
+    ColumnLayout {
+        visible: root.island
+        Layout.preferredWidth: root.quickActionsWidth
+        Layout.fillHeight: true
+        spacing: Theming.spacingSm
+
+        HomeControlCenter {
+            isOpen: root.isOpen
+
+            Layout.fillWidth: true
+            Layout.preferredHeight: Math.round(146 * Theming.paddingMultiplier)
+
+            onClicked: root.controlCenterClicked()
+        }
+
+        HomeQuickActions {
+            isOpen: root.isOpen
+
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+
+            onBatteryClicked: root.batteryClicked()
+            onNotificationsClicked: root.notificationsClicked()
+            onNotesClicked: root.notesClicked()
+        }
+    }
+
+    // ── Column 3: Calendar column ──
     Rectangle {
         Layout.preferredWidth: calendar.implicitWidth + Theming.panelPadding * 2
         Layout.fillHeight: true

@@ -107,6 +107,7 @@ MouseArea {
 
                 x: parent.hPad
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: Math.round(1 * Theming.fontMultiplier) // optical centering
                 spacing: Theming.spacingSm
 
                 MatusText {

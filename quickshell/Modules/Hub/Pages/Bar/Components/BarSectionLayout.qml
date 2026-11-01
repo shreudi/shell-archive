@@ -10,6 +10,7 @@ import qs.Components.Overlays
 import qs.Components.Rows
 import qs.Components.Visual
 import qs.Modules.Hub
+import qs.Modules.Hub.Pages.Bar.Components
 
 MatusConnectedRect {
     id: root
@@ -19,11 +20,13 @@ MatusConnectedRect {
     property string sectionIcon: "view_stream"
     property var layout: []
     property var availableWidgets: []
+    property var registry: BarWidgetRegistry
     property var onUpdate: function (list) {}
     property string expandedSection: ""
     property HubState hubState: null
 
     // --- Local State ---
+    property bool isRemoving: false
     readonly property bool dropdownOpen: root.expandedSection === root.sectionTitle
     readonly property int widgetCount: root.layout ? root.layout.length : 0
     readonly property int padX: Math.round(14 * Theming.paddingMultiplier)
@@ -57,13 +60,15 @@ MatusConnectedRect {
         root.onUpdate(list);
     }
 
-    function removeWidget(id) {
-        const idx = root.layout.indexOf(id);
-        if (idx === -1)
+    function removeWidget(idx) {
+        if (idx < 0 || idx >= root.widgetCount) {
+            root.isRemoving = false;
             return;
+        }
         let list = root.layout.slice();
         list.splice(idx, 1);
         root.onUpdate(list);
+        root.isRemoving = false;
     }
 
     // --- Geometry & Sizing ---
@@ -164,25 +169,39 @@ MatusConnectedRect {
                 id: widgetRepeater
 
                 model: ScriptModel {
-                    values: root.layout
+                    objectProp: "key"
+                    values: root.layout ? root.layout.map((id, i) => ({
+                                id: id,
+                                key: i
+                            })) : []
                 }
 
                 delegate: MatusConnectedRect {
                     id: rowCard
 
-                    required property string modelData
+                    required property var modelData
                     required property int index
 
-                    readonly property var widgetInfo: BarWidgetRegistry.getWidget(rowCard.modelData)
+                    readonly property string glanceId: rowCard.modelData.id
+                    readonly property var widgetInfo: root.registry.getWidget(rowCard.glanceId)
                     readonly property string icon: rowCard.widgetInfo.icon
                     readonly property string name: rowCard.widgetInfo.name
                     readonly property bool hasStyleOptions: rowCard.widgetInfo.styleOptions && rowCard.widgetInfo.styleOptions.length > 0
                     readonly property bool hasSubPage: rowCard.widgetInfo.subPageIdx !== undefined && rowCard.widgetInfo.subPageIdx >= 0
 
+                    property int exitingIndex: -1
+
                     function remove() {
-                        if (exitAnim.running)
+                        if (root.isRemoving || exitAnim.running)
                             return;
+                        root.isRemoving = true;
+                        exitingIndex = rowCard.index;
                         exitAnim.start();
+                    }
+
+                    onModelDataChanged: {
+                        rowCard.x = 0;
+                        rowCard.opacity = 1;
                     }
 
                     width: parent ? parent.width : 0
@@ -213,7 +232,7 @@ MatusConnectedRect {
 
                         // Move up button
                         MatusIconButton {
-                            enabled: rowCard.index > 0
+                            enabled: !root.isRemoving && rowCard.index > 0
                             opacity: enabled ? 1 : 0.2
                             iconName: "keyboard_arrow_up"
                             buttonSize: Math.round(28 * Theming.paddingMultiplier)
@@ -224,7 +243,7 @@ MatusConnectedRect {
 
                         // Move down button
                         MatusIconButton {
-                            enabled: rowCard.index < root.widgetCount - 1
+                            enabled: !root.isRemoving && rowCard.index < root.widgetCount - 1
                             opacity: enabled ? 1 : 0.2
                             iconName: "keyboard_arrow_down"
                             buttonSize: Math.round(28 * Theming.paddingMultiplier)
@@ -271,12 +290,12 @@ MatusConnectedRect {
                             sourceComponent: MatusSplitButton {
                                 mode: MatusSplitButton.Mode.TextOnly
                                 type: MatusSplitButton.Type.Tonal
-                                model: BarWidgetRegistry.getStyleOptions(rowCard.modelData)
-                                currentIndex: BarWidgetRegistry.getStyleIndex(rowCard.modelData)
+                                model: root.registry.getStyleOptions(rowCard.glanceId)
+                                currentIndex: root.registry.getStyleIndex(rowCard.glanceId)
                                 buttonHeight: Math.round(28 * Theming.paddingMultiplier)
                                 fontSize: Theming.fontSizeSmall
                                 onSelected: function (idx) {
-                                    BarWidgetRegistry.setStyleByIndex(rowCard.modelData, idx);
+                                    root.registry.setStyleByIndex(rowCard.glanceId, idx);
                                 }
                             }
                         }
@@ -296,6 +315,7 @@ MatusConnectedRect {
 
                         // Remove widget button
                         MatusIconButton {
+                            enabled: !root.isRemoving
                             iconName: "delete"
                             iconColor: Theming.error
                             hoverColor: Theming.withAlpha(Theming.error, 0.12)
@@ -311,12 +331,17 @@ MatusConnectedRect {
                     ParallelAnimation {
                         id: exitAnim
 
-                        onStopped: root.removeWidget(rowCard.modelData)
+                        onStopped: {
+                            const idx = rowCard.exitingIndex;
+                            rowCard.x = 0;
+                            rowCard.opacity = 1;
+                            root.removeWidget(idx);
+                        }
 
                         NumberAnimation {
                             target: rowCard
                             property: "x"
-                            to: -rowCard.width * 0.5
+                            to: -(rowCard.width ?? 0) * 0.5
                             duration: MatusMotion.durationMedium1
                             easing.type: Easing.BezierSpline
                             easing.bezierCurve: MatusMotion.curveStandardAccel

@@ -2,6 +2,7 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell.Io
 import Quickshell.Services.UPower
 import qs.Core
 
@@ -26,6 +27,8 @@ Item {
     readonly property int testHealth: testMode === MatusBatteryService.TestMode.Low ? 82 : 92
     readonly property string testStatus: testCharging ? "Charging" : "Discharging"
     readonly property string testTime: testMode === MatusBatteryService.TestMode.Low ? "18m" : testCharging ? "32m" : "3h 46m"
+    readonly property string testCapacity: "4700 mAh"
+    readonly property string testVoltage: "3.862 V"
 
     property var _device: UPower.displayDevice
 
@@ -112,7 +115,7 @@ Item {
             return "Charged";
 
         var seconds = isCharging ? _device.timeToFull : _device.timeToEmpty;
-        if (seconds <= 0)
+        if (!seconds || isNaN(seconds) || seconds <= 0)
             return "--";
 
         var totalMinutes = Math.round(seconds / 60);
@@ -128,9 +131,83 @@ Item {
         return h + "h " + m + "m";
     }
 
+    readonly property string sysfsPath: {
+        if (!_batteryDevice || !_batteryDevice.nativePath)
+            return "";
+        if (_batteryDevice.nativePath.startsWith("/"))
+            return _batteryDevice.nativePath;
+        return "/sys/class/power_supply/" + _batteryDevice.nativePath;
+    }
+
+    property string rawVoltageText: ""
+    property string rawCapacityText: ""
+
+    property string capacity: {
+        if (testActive)
+            return testCapacity;
+        if (rawCapacityText !== "") {
+            var val = parseInt(rawCapacityText, 10);
+            if (!isNaN(val) && val > 0)
+                return Math.round(val / 1000) + " mAh";
+        }
+        if (_batteryDevice && _batteryDevice.energyCapacity > 0)
+            return (Math.round(_batteryDevice.energyCapacity * 10) / 10) + " Wh";
+        return "--";
+    }
+
+    property string voltage: {
+        if (testActive)
+            return testVoltage;
+        if (rawVoltageText !== "") {
+            var uv = parseInt(rawVoltageText, 10);
+            if (!isNaN(uv) && uv > 0)
+                return (uv / 1000000).toFixed(3) + " V";
+        }
+        return "--";
+    }
+
+    readonly property string healthCondition: {
+        if (testActive)
+            return "Good";
+        if (!healthSupported)
+            return "Good";
+        if (healthPercentage >= 80)
+            return "Good";
+        if (healthPercentage >= 60)
+            return "Fair";
+        return "Poor";
+    }
+
+    // Android battery-family glyph for the current charge, shared by the island,
+    // bar toggle, and dashboard cards: cable without a battery, bolt while
+    // charging, full at 98%+, 7-step level ladder below that.
+    readonly property string levelGlyph: {
+        if (!isPresent)
+            return "cable";
+        if (isCharging)
+            return "bolt";
+        if (isFull || percentage >= 98)
+            return "battery_android_full";
+        return "battery_android_" + Math.max(0, Math.min(6, Math.floor(percentage * 7 / 100)));
+    }
+
     // Startup warning so a test mode left on is obvious
     Component.onCompleted: {
         if (testActive)
             MatusLogger.warn("Bat", "Test mode active — battery data is fake");
+    }
+
+    FileView {
+        path: root.sysfsPath !== "" ? root.sysfsPath + "/voltage_now" : ""
+        watchChanges: true
+        onLoaded: root.rawVoltageText = text().trim()
+        onLoadFailed: root.rawVoltageText = ""
+    }
+
+    FileView {
+        path: root.sysfsPath !== "" ? root.sysfsPath + "/charge_full" : ""
+        watchChanges: true
+        onLoaded: root.rawCapacityText = text().trim()
+        onLoadFailed: root.rawCapacityText = ""
     }
 }
