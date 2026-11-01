@@ -41,5 +41,6 @@ RowLayout {
         Layout.preferredHeight: root.totalHeight
         Layout.fillHeight: true
         isOpen: root.isOpen
+        bar: root.bar
     }
 }

@@ -11,6 +11,7 @@ Item {
     // --- Public API ---
     property string text: ""
     property string placeholderText: ""
+    property string iconName: ""
     property bool passwordToggle: false
     property bool passwordVisible: false
     property bool inputEnabled: true
@@ -29,8 +30,13 @@ Item {
     property alias textInput: inputField
 
     // --- Local State ---
+    readonly property bool hasIcon: iconName.length > 0
     readonly property bool fieldFocused: inputField.activeFocus
     readonly property bool labelFloated: fieldFocused || inputField.text.length > 0 || inputField.inputMethodComposing
+    // Leading inset for the icon (M3 search-bar mode) — text starts after the
+    // icon while resting; once the label floats the icon hides and the text
+    // returns to the normal padding so the border gap lines up.
+    readonly property real leadingInset: hasIcon && !labelFloated ? Theming.spacingMd + Theming.iconSize + Theming.spacingSm : horizontalPadding
     readonly property real labelScale: Theming.fontSizeSmaller / Theming.fontSizeNormal
 
     // Clamped radius ensuring valid arcs within item bounds
@@ -201,7 +207,7 @@ Item {
 
             enabled: root.inputEnabled
             opacity: root.inputEnabled ? 1 : Theming.opacityDisabled
-            x: root.horizontalPadding
+            x: root.leadingInset
             width: inputScroll.width - x - root.rightPadding
             y: root.alignTop ? root.horizontalPadding : Math.round((root.height - inputField.height) / 2)
             color: Theming.surfaceOn
@@ -233,12 +239,19 @@ Item {
             }
             Keys.onTabPressed: event => root.tabPressed(event)
             Keys.onBacktabPressed: event => root.backtabPressed(event)
+
+            Behavior on x {
+                MatusAnim {
+                    type: MatusAnim.DefaultEffects
+                }
+            }
         }
     }
 
     // Floating label: rests as the placeholder, shrinks onto the top border gap when floated.
     // Resting alignment follows the input alignment so centered inputs read centered;
-    // floated always docks left into the border gap.
+    // floated always docks left into the border gap. Disabled in icon mode — the
+    // placeholder rests inline after the icon instead (M3 search-bar styling).
     MatusText {
         id: label
 
@@ -247,7 +260,7 @@ Item {
         anchors.top: root.alignTop ? parent.top : undefined
         anchors.topMargin: root.alignTop ? root.horizontalPadding : 0
         anchors.verticalCenter: root.alignTop ? undefined : parent.verticalCenter
-        anchors.leftMargin: root.labelFloated ? (root.horizontalPadding - Theming.spacingXs) : root.horizontalPadding
+        anchors.leftMargin: root.labelFloated ? (root.horizontalPadding - Theming.spacingXs) : root.leadingInset
         transformOrigin: Item.Left
 
         z: 1
@@ -299,6 +312,23 @@ Item {
         Behavior on color {
             MatusColorAnim {
                 type: MatusAnim.DefaultEffects
+            }
+        }
+    }
+
+    // Leading icon (search-bar mode) — visible while resting, hides once the
+    // label floats up onto the border gap
+    MatusIcon {
+        visible: root.hasIcon && !root.labelFloated
+        x: Theming.spacingMd
+        anchors.verticalCenter: parent.verticalCenter
+        text: root.iconName
+        color: root.fieldFocused ? Theming.primary : Theming.surfaceVariantOn
+        font.pixelSize: Theming.iconSize
+
+        Behavior on opacity {
+            MatusAnim {
+                type: MatusAnim.FastEffects
             }
         }
     }
