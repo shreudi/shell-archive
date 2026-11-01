@@ -20,12 +20,6 @@ Item {
     // --- Local State ---
     property bool isOpen: false
 
-    // Picker dropdown options from the timezone catalog
-    readonly property var catalogEntries: MatusWorldClockService.catalog.map(c => ({
-                "label": c.name + " (" + c.region + ")",
-                "value": c.timeZone
-            }))
-
     // --- Functions ---
     function open() {
         if (!overlay.active)
@@ -62,9 +56,19 @@ Item {
             ColumnLayout {
                 id: modalContent
 
+                // Picker dropdown options from the timezone catalog
+                readonly property var catalogEntries: MatusWorldClockService.catalog.map(c => ({
+                            "label": c.name + " (" + c.region + ")",
+                            "value": c.timeZone
+                        }))
+
                 anchors.fill: parent
                 anchors.margins: Theming.spacingXl
                 spacing: Theming.spacingMd
+
+                MatusServiceRef {
+                    service: MatusWorldClockService
+                }
 
                 Repeater {
                     model: MatusWorldClockService.cities
@@ -77,7 +81,7 @@ Item {
 
                         Layout.fillWidth: true
                         customWidth: modal.modalWidth - Theming.spacingXl * 2
-                        entries: root.catalogEntries
+                        entries: modalContent.catalogEntries
                         selectedValue: citySlot.modelData.timeZone
                         promptText: "Choose city"
 

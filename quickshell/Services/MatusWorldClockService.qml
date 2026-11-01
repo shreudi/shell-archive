@@ -23,6 +23,7 @@ Item {
     property var cities: root.defaultCities
     property var catalog: root.fallbackCatalog
     property var offsets: ({})
+    property int retainedCount: 0
 
     readonly property int minCities: 1
     readonly property int maxCities: 6
@@ -168,6 +169,17 @@ Item {
     ]
 
     // --- Functions ---
+    function retain() {
+        root.retainedCount++;
+        if (root.retainedCount === 1)
+            root.refreshOffsets();
+    }
+
+    function release() {
+        if (root.retainedCount > 0)
+            root.retainedCount--;
+    }
+
     function save() {
         if (!root.canSave) {
             MatusLogger.warn("WClock", "Skipping save — cities file failed to load");
@@ -207,8 +219,10 @@ Item {
 
     function firstUnusedCity(list) {
         const used = {};
-        for (let i = 0; i < list.length; i++)
-            used[list[i].timeZone] = true;
+        for (let i = 0; i < list.length; i++) {
+            if (list[i] && list[i].timeZone)
+                used[list[i].timeZone] = true;
+        }
         for (let i = 0; i < root.catalog.length; i++) {
             if (!used[root.catalog[i].timeZone])
                 return root.catalog[i];
@@ -251,13 +265,13 @@ Item {
         precision: SystemClock.Minutes
     }
 
-    // DST safety: offsets drift with daylight saving, so re-sweep periodically.
+    // DST safety: offsets drift with daylight saving, so re-sweep periodically while retained.
     Timer {
         id: offsetRefreshTimer
 
         interval: 600000
         repeat: true
-        running: true
+        running: root.retainedCount > 0
         onTriggered: root.refreshOffsets()
     }
 

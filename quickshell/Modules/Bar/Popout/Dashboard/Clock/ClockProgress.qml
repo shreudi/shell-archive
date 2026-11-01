@@ -73,6 +73,11 @@ ColumnLayout {
         precision: SystemClock.Minutes
     }
 
+    MatusServiceRef {
+        service: MatusWorldClockService
+        active: root.isOpen
+    }
+
     NumberAnimation {
         id: stripRevealAnim
 
