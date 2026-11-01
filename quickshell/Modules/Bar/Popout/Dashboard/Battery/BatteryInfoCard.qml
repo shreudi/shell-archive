@@ -20,8 +20,8 @@ Rectangle {
     readonly property string levelText: MatusBatteryService.isPresent ? (MatusBatteryService.percentage + "%" + (MatusBatteryService.isCharging ? " (Charging)" : "")) : "AC Connected"
     readonly property string capacityText: MatusBatteryService.isPresent ? MatusBatteryService.capacity : "--"
     readonly property string voltageText: MatusBatteryService.isPresent ? MatusBatteryService.voltage : "--"
-    readonly property string healthText: MatusBatteryService.isPresent ? MatusBatteryService.healthCondition : "--"
-    readonly property color healthColor: root.healthText === "Good" ? Theming.primary : root.healthText === "Fair" ? Theming.tertiary : root.healthText === "Poor" ? Theming.error : Theming.surfaceOn
+    readonly property string healthText: MatusBatteryService.isPresent ? (MatusBatteryService.healthSupported ? MatusBatteryService.healthCondition : "Unsupported") : "--"
+    readonly property color healthColor: root.healthText === "Good" ? Theming.primary : root.healthText === "Fair" ? Theming.tertiary : root.healthText === "Poor" ? Theming.error : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
     readonly property string deviceName: (MatusSystemService.hostname !== "" && MatusSystemService.hostname !== "Linux Device") ? MatusSystemService.hostname : MatusBatteryService.modelName
 
     radius: Theming.radiusLg
