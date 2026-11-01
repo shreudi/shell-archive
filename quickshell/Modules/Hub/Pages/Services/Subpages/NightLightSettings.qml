@@ -28,7 +28,6 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        visible: MatusNightLightService.nightLightEnabled && MatusNightLightService.currentMode === "day"
         first: false
         last: false
         iconName: "bedtime"
