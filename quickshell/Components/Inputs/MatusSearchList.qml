@@ -26,6 +26,10 @@ Item {
     signal entrySelected(var entry)
 
     // --- Functions ---
+    function forceActiveFocus() {
+        searchField.forceActiveFocus();
+    }
+
     function clearSearch() {
         searchField.text = "";
         root.searchText = "";

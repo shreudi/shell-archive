@@ -27,8 +27,8 @@ Item {
     property string placeholderText: "Search..."
 
     // --- Local State ---
-    readonly property var _currentEntry: entries.find(e => (e.value ?? e.label) === selectedValue) ?? null
-    readonly property string _currentText: _currentEntry ? _currentEntry.label : promptText
+    readonly property var currentEntry: entries.find(e => (e.value ?? e.label) === selectedValue) ?? null
+    readonly property string currentText: currentEntry ? currentEntry.label : promptText
 
     signal entrySelected(var entry)
 
@@ -74,7 +74,7 @@ Item {
 
             MatusText {
                 Layout.fillWidth: true
-                text: root._currentText
+                text: root.currentText
                 color: Theming.primaryContainerOn
                 size: Theming.fontSizeNormal
                 weight: MatusText.Weight.Medium
@@ -144,15 +144,21 @@ Item {
                     id: menuCard
 
                     // Defaults to the trigger's width so menu and button align
-                    readonly property real _effectiveWidth: root.menuWidth > 0 ? root.menuWidth : Math.max(root.width, Math.round(280 * Theming.paddingMultiplier))
+                    readonly property real effectiveWidth: root.menuWidth > 0 ? root.menuWidth : Math.max(root.width, Math.round(280 * Theming.paddingMultiplier))
 
                     // Auto-flips above when the card would overflow the window bottom
-                    readonly property bool _opensUp: {
+                    readonly property bool opensUp: {
                         const _transform = watcher.transform; // force binding re-eval on transform change
                         var ci = button.QsWindow.contentItem;
                         if (!ci)
                             return false;
                         return button.mapToItem(ci, 0, button.height).y + Theming.spacingSm + height > ci.height;
+                    }
+
+                    focus: true
+                    Keys.onEscapePressed: function (event) {
+                        root.expanded = false;
+                        event.accepted = true;
                     }
 
                     x: {
@@ -170,17 +176,17 @@ Item {
                         if (!ci)
                             return 0;
 
-                        if (menuCard._opensUp)
+                        if (menuCard.opensUp)
                             return button.mapToItem(ci, 0, 0).y - height - Theming.spacingSm;
                         return button.mapToItem(ci, 0, button.height).y + Theming.spacingSm;
                     }
-                    width: menuCard._effectiveWidth
+                    width: menuCard.effectiveWidth
                     height: searchList.implicitHeight + Theming.spacingMd * 2
                     opacity: 0
                     transform: Scale {
                         id: menuScale
 
-                        origin.y: menuCard._opensUp ? menuCard.height : 0
+                        origin.y: menuCard.opensUp ? menuCard.height : 0
                         yScale: 0.1
 
                         Behavior on yScale {
@@ -192,6 +198,12 @@ Item {
                     Component.onCompleted: {
                         menuCard.opacity = 1;
                         menuScale.yScale = 1;
+                        searchList.forceActiveFocus();
+                    }
+
+                    // Intercept clicks on card padding so they do not dismiss the menu
+                    MouseArea {
+                        anchors.fill: parent
                     }
 
                     Rectangle {
