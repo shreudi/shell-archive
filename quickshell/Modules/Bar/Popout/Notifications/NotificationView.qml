@@ -233,7 +233,7 @@ FocusScope {
                 id: historyTab
 
                 visible: false
-                listModel: MatusNotificationService.historyList
+                listModel: (root.isOpen && root.activeTab === 1) ? MatusNotificationService.historyList : []
                 isHistory: true
                 panelOpen: root.isOpen
                 timeTick: root.timeTick
@@ -439,7 +439,7 @@ FocusScope {
                 clip: true
                 contentWidth: width
                 contentHeight: notifColumn.implicitHeight
-                layer.enabled: true
+                layer.enabled: tab.panelOpen && tab.visible
                 layer.effect: MatusFadeEffect {
                     view: notifFlickable
                 }
