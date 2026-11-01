@@ -22,7 +22,10 @@ Item {
         if (!root.isConnected)
             return root.maxBars === 4 ? "android_cell_4_bar_off" : "android_cell_5_bar_off";
 
-        if (root.isWifi && root.wifiSignalStrength < 50)
+        if (root.isEthernet)
+            return "lan";
+
+        if (root.isWifi && root.wifiSignalStrength < 50 && root.maxBars === 5)
             return "android_cell_4_bar";
 
         return root.maxBars === 4 ? "android_cell_4_bar" : "android_cell_5_bar";
