@@ -27,6 +27,7 @@ When authoring or updating documentation, select the file matching the domain be
 | | `system-services.md` | System services integration (Native C++ vs Go socket daemon), 5-tier priority ladder, `quickshell/Core/` helpers. |
 | | `ipc-and-cli.md` | Quickshell frontend IPC handlers (`quickshell/Modules/Ipc/`) and `matus shell <target> <method>` dispatch. |
 | | `background-widgets.md` | Desktop wallpaper canvas (`matushell:bgwidgets`), imperative drag/snap protocol, clocks, weather. |
+| | `background-widget-styles.md` | Glass/Material/Blur style state machine for styleable widgets: shared content tree, per-style token block, glass-only hairlines. |
 | | `startup-and-boot.md` | Startup readiness gate (`shellReady`), opacity/visible gating, baked defaults, service boot anchoring. |
 | | `imports-and-vfs.md` | Quickshell VFS scanner, `qs.*` module imports, scanner anchor imports (`as` alias), no `qmldir` rule. |
 | **`.agents/docs/ui/`** | `design-tokens.md` | Scale multipliers, typography, spacing, radii, color roles, shadow recipes, motion tokens. |

@@ -6,7 +6,7 @@ Agent Navigation Card:
 - Primary Surface: `matushell:bgwidgets` (WlrLayer.Background, Fullscreen, No Input Mask)
 - Primary Code Locations: `quickshell/Modules/Background/BackgroundWidgets/`, `quickshell/Modules/Background/BackgroundWidgets/Clock/`, `quickshell/Modules/Background/BackgroundWidgets/Visualiser/`, `quickshell/Modules/Background/BackgroundWidgets/AtAGlance/`
 - Key Symbols: `BackgroundWidgets`, `BackgroundWidgetWrapper`, `WidgetGridLines`, `CookieClock`, `PixelClock`, `StackedClock`, `Weather`, `WeatherPill`, `AtAGlance`
-- Related Docs: .agents/docs/architecture/settings-hub.md, .agents/docs/ui/components.md, .agents/docs/constraints/gotchas.md
+- Related Docs: .agents/docs/architecture/background-widget-styles.md, .agents/docs/architecture/settings-hub.md, .agents/docs/ui/components.md, .agents/docs/constraints/gotchas.md
 - Relevant Skills: code-structure, frontend-design
 -->
 
@@ -84,3 +84,9 @@ Widgets use `BackgroundWidgetWrapper.qml` to handle positioning, drag handles, a
 - The `matushell:bgwidgets` window is fullscreen on `WlrLayer.Background` with **no input mask** (`mask: null`).
 - Because it lives on the background layer, standard desktop windows, the status bar, and dock receive pointer events before they can reach the widget layer.
 - Empty desktop clicks interact directly with the widget canvas (allowing drag and right-click lock toggling).
+
+---
+
+## 6. Multi-Style Widgets (Glass / Material / Blur)
+
+Styleable widgets (`TodoWidget`, `CalendarWidget`, `TimersWidget`, `NotesWidget`, `MediaWidget`, `UserCardWidget`, `ImageConverterWidget` read `MatusConfig.backgroundWidgets.<widget>.style`) must follow the shared-content + style-token state machine pattern — one content tree per size mode, per-style differences resolved in a single token block, glass-only hairline borders. See [background-widget-styles.md](background-widget-styles.md) before creating or refactoring any of them.
