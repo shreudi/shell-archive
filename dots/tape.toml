@@ -5,7 +5,7 @@ desc = "Tape for matushell"
 [hooks]
 insert = [
     "killall matus || true && sleep 1",
-    "killall qs || true",
+    "killall qs || true && sleep 1",
     "matus run -d",
     "hyprctl reload",
 ]
