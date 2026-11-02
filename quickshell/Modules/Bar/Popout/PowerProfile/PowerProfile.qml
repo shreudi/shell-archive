@@ -6,7 +6,6 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Buttons
-import qs.Components.Visual
 import qs.Modules.Bar.Popout
 import qs.Modules.Bar.Popout.PowerProfile.Components
 

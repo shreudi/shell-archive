@@ -19,8 +19,8 @@ Rectangle {
     // --- Battery State ---
     readonly property bool onAc: !MatusBatteryService.isPresent
     readonly property bool warning: MatusBatteryService.status === "Discharging" && MatusBatteryService.percentage < 20
-    readonly property color container: root.warning ? Theming.errorContainer : MatusBatteryService.isFull ? Theming.tertiaryContainer : Theming.primaryContainer
-    readonly property color containerOn: root.warning ? Theming.errorContainerOn : MatusBatteryService.isFull ? Theming.tertiaryContainerOn : Theming.primaryContainerOn
+    readonly property color container: root.warning ? Theming.errorContainer : Theming.primaryContainer
+    readonly property color containerOn: root.warning ? Theming.errorContainerOn : Theming.primaryContainerOn
     readonly property bool showTime: MatusBatteryService.timeRemaining === "Charged" || (MatusBatteryService.timeRemaining !== "--" && MatusBatteryService.timeRemaining !== "")
     readonly property string caption: {
         if (!MatusBatteryService.isPresent)
