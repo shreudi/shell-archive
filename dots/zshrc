@@ -7,7 +7,7 @@ else
     export ZSH="$HOME/.oh-my-zsh"
 fi
 export ZSH_CUSTOM="$ZSH/custom"
-export TERMINAL="${TERMINAL:-kitty}"
+export TERMINAL="${TERMINAL:-foot}"
 
 plugins=(
     git
