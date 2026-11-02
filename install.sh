@@ -156,18 +156,6 @@ install_user_font() {
 
 # --- Dot selection ---
 
-# Ask whether a dotfile group should be installed. Records into WANT_<KEY>.
-ask_dot_group() {
-  local key="$1"
-  local name="$2"
-
-  if prompt_yesno "  Install $name?" true; then
-    DOT_WANT["$key"]=true
-  else
-    DOT_WANT["$key"]=false
-  fi
-}
-
 ask_dot_choices() {
   echo ""
   if [ "$DEPS_ONLY" = true ]; then
@@ -176,31 +164,39 @@ ask_dot_choices() {
     echo -e "${BOLD}--- Dotfiles selection ---${NC}"
   fi
   echo ""
-  info "Optional dependencies are installed only when their dotfiles are selected."
+
+  echo "    1) Full dots (shell + full dotfiles and configs)"
+  echo "    2) Shell only (shell + required deps, no app dotfiles)"
+  local install_type
+  install_type=$(prompt_choice "  Select install mode (1 or 2):" "1" "1" "2")
   echo ""
-  ask_dot_group HYPR "hypr config (binds and rules)"
-  ask_dot_group MATUGEN "matugen extra (full app theming)"
-  ask_dot_group FONTCONFIG "fontconfig"
-  ask_dot_group KITTY "kitty (theming and config)"
-  ask_dot_group FOOT "foot (theming and config)"
-  ask_dot_group YAZI "yazi (theming)"
-  ask_dot_group THUNAR "thunar+xfce4"
-  if prompt_yesno "  Install terminal shell (fish/zsh)?" true; then
-    DOT_WANT[TERM_SHELL]=true
-    echo "    1) fish"
-    echo "    2) zsh"
-    local shell_choice
-    shell_choice=$(prompt_choice "  Select terminal shell (1 or 2):" "1" "1" "2")
-    if [ "$shell_choice" = "1" ]; then
-      SELECTED_TERM_SHELL="fish"
-    else
-      SELECTED_TERM_SHELL="zsh"
-    fi
-  else
-    DOT_WANT[TERM_SHELL]=false
-    SELECTED_TERM_SHELL=""
+
+  if [ "$install_type" = "2" ]; then
+    info "Shell-only mode selected — all optional dotfiles will be skipped."
+    echo ""
+    return 0
   fi
-  ask_dot_group FASTFETCH "fastfetch"
+
+  # Full dots mode: enable all dotfile groups
+  DOT_WANT[HYPR]=true
+  DOT_WANT[MATUGEN]=true
+  DOT_WANT[FONTCONFIG]=true
+  DOT_WANT[KITTY]=true
+  DOT_WANT[FOOT]=true
+  DOT_WANT[YAZI]=true
+  DOT_WANT[THUNAR]=true
+  DOT_WANT[TERM_SHELL]=true
+  DOT_WANT[FASTFETCH]=true
+
+  echo "    1) fish"
+  echo "    2) zsh"
+  local shell_choice
+  shell_choice=$(prompt_choice "  Select terminal shell (1 or 2):" "1" "1" "2")
+  if [ "$shell_choice" = "1" ]; then
+    SELECTED_TERM_SHELL="fish"
+  else
+    SELECTED_TERM_SHELL="zsh"
+  fi
   echo ""
 }
 
