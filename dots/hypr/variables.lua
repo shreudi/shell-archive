@@ -14,7 +14,7 @@ return {
     audioSettings = "pavucontrol",
 
     -- Special workspace apps
-    sysmonToggle = "foot -a btop -T btop sh -ic 'exec btop'",
+    sysmonToggle = "foot -a btop -T btop fish -C btop",
     musicToggle = "spicetify watch -s",
     communicationToggle = "vesktop",
     todoToggle = "obsidian",
