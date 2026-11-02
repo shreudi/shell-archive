@@ -52,7 +52,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 # --- Dot selection state ---
-# Optional per-dot dependencies (zsh, kitty, fontconfig, yazi, fastfetch) are
+# Optional per-dot dependencies (term_shell [fish/zsh], kitty, fontconfig, yazi, fastfetch) are
 # only installed when their dotfiles are selected, so the choice must be
 # recorded before the deps phase runs. foot / hypr / matugen / thunar packages
 # stay core regardless of the choice: default binds launch foot, matugen is
@@ -71,9 +71,10 @@ declare -A DOT_WANT=(
   [FOOT]=false
   [YAZI]=false
   [THUNAR]=false
-  [ZSH]=false
+  [TERM_SHELL]=false
   [FASTFETCH]=false
 )
+SELECTED_TERM_SHELL=""
 
 # --- Dependency helpers ---
 
@@ -184,7 +185,21 @@ ask_dot_choices() {
   ask_dot_group FOOT "foot (theming and config)"
   ask_dot_group YAZI "yazi (theming)"
   ask_dot_group THUNAR "thunar+xfce4"
-  ask_dot_group ZSH "zshrc"
+  if prompt_yesno "  Install terminal shell (fish/zsh)?" true; then
+    DOT_WANT[TERM_SHELL]=true
+    echo "    1) fish"
+    echo "    2) zsh"
+    local shell_choice
+    shell_choice=$(prompt_choice "  Select terminal shell (1 or 2):" "1" "1" "2")
+    if [ "$shell_choice" = "1" ]; then
+      SELECTED_TERM_SHELL="fish"
+    else
+      SELECTED_TERM_SHELL="zsh"
+    fi
+  else
+    DOT_WANT[TERM_SHELL]=false
+    SELECTED_TERM_SHELL=""
+  fi
   ask_dot_group FASTFETCH "fastfetch"
   echo ""
 }
@@ -336,6 +351,33 @@ setup_input_permissions() {
   if ! id -nG "$USER" 2>/dev/null | grep -qw "input"; then
     info "Adding $USER to 'input' group for real-time hardware keyboard lock events..."
     sudo usermod -a -G input "$USER" 2>/dev/null && ok "Added $USER to input group (re-login required to apply)" || warn "Could not add $USER to input group"
+  fi
+}
+
+setup_default_shell() {
+  local target_shell="$1"
+  local shell_bin
+  shell_bin=$(command -v "$target_shell" 2>/dev/null || echo "")
+
+  if [ -z "$shell_bin" ]; then
+    warn "$target_shell binary not found in PATH, skipping default shell change"
+    return 0
+  fi
+
+  local current_user="${SUDO_USER:-$USER}"
+  local user_shell
+  user_shell=$(getent passwd "$current_user" 2>/dev/null | cut -d: -f7)
+
+  if [ "$user_shell" = "$shell_bin" ]; then
+    ok "$target_shell is already the default shell for $current_user"
+    return 0
+  fi
+
+  info "Setting $target_shell as default shell for $current_user..."
+  if sudo chsh -s "$shell_bin" "$current_user" 2>/dev/null || chsh -s "$shell_bin" 2>/dev/null; then
+    ok "Default shell set to $shell_bin ($target_shell)"
+  else
+    warn "Could not change default shell automatically; run 'chsh -s $shell_bin' manually"
   fi
 }
 
@@ -616,9 +658,23 @@ if [ "${DOT_WANT[MATUGEN]}" = true ]; then
   AUR_PACKAGES+=(darkly-bin papirus-folders python-materialyoucolor qtengine)
 fi
 
-if [ "${DOT_WANT[ZSH]}" = true ]; then
-  PACMAN_PACKAGES+=(eza figlet fzf lazygit zoxide zsh zsh-autosuggestions zsh-syntax-highlighting)
-  AUR_PACKAGES+=(oh-my-zsh-git)
+# Shared terminal/shell dependencies used by both zsh and fish
+TERM_SHELL_PACKAGES=(
+  eza
+  figlet
+  fzf
+  lazygit
+  zoxide
+)
+
+if [ "${DOT_WANT[TERM_SHELL]}" = true ]; then
+  PACMAN_PACKAGES+=("${TERM_SHELL_PACKAGES[@]}")
+  if [ "$SELECTED_TERM_SHELL" = "zsh" ]; then
+    PACMAN_PACKAGES+=(zsh zsh-autosuggestions zsh-syntax-highlighting)
+    AUR_PACKAGES+=(oh-my-zsh-git)
+  elif [ "$SELECTED_TERM_SHELL" = "fish" ]; then
+    PACMAN_PACKAGES+=(fish)
+  fi
 fi
 
 if [ "${DOT_WANT[KITTY]}" = true ]; then
@@ -676,8 +732,8 @@ fi
 # Declined optional groups are expected to be absent — surface them so the
 # check doesn't look incomplete.
 SKIPPED_GROUPS=()
-if [ "${DOT_WANT[ZSH]}" = false ]; then
-  SKIPPED_GROUPS+=("zsh")
+if [ "${DOT_WANT[TERM_SHELL]}" = false ]; then
+  SKIPPED_GROUPS+=("terminal shell (fish/zsh)")
 fi
 if [ "${DOT_WANT[KITTY]}" = false ]; then
   SKIPPED_GROUPS+=("kitty")
@@ -749,23 +805,31 @@ else
   echo ""
 fi
 
-# ZSH config is copy only
-if [ "${DOT_WANT[ZSH]}" = true ]; then
+# Terminal shell config (fish or zsh)
+if [ "${DOT_WANT[TERM_SHELL]}" = true ]; then
   echo ""
-  zshrc_src="$PROJECT_ROOT/dots/zshrc"
-  zshrc_dest="$HOME/.zshrc"
-  if [ -e "$zshrc_dest" ] && [ ! -L "$zshrc_dest" ]; then
-    ensure_backup_dir
-    mv "$zshrc_dest" "$BACKUP_DIR/.zshrc"
-    warn "Moved existing .zshrc to $BACKUP_DIR/.zshrc"
-  elif [ -L "$zshrc_dest" ]; then
-    rm "$zshrc_dest"
+  if [ "$SELECTED_TERM_SHELL" = "fish" ]; then
+    install_config "$PROJECT_ROOT/dots/fish" "$HOME/.config/fish" "copy"
+    if [ -f "$BACKUP_DIR/fish/fish_variables" ] && [ ! -f "$HOME/.config/fish/fish_variables" ]; then
+      cp "$BACKUP_DIR/fish/fish_variables" "$HOME/.config/fish/fish_variables" 2>/dev/null || true
+    fi
+    setup_default_shell "fish"
+  elif [ "$SELECTED_TERM_SHELL" = "zsh" ]; then
+    zshrc_src="$PROJECT_ROOT/dots/zshrc"
+    zshrc_dest="$HOME/.zshrc"
+    if [ -e "$zshrc_dest" ] && [ ! -L "$zshrc_dest" ]; then
+      ensure_backup_dir
+      mv "$zshrc_dest" "$BACKUP_DIR/.zshrc"
+      warn "Moved existing .zshrc to $BACKUP_DIR/.zshrc"
+    elif [ -L "$zshrc_dest" ]; then
+      rm "$zshrc_dest"
+    fi
+    cp "$zshrc_src" "$zshrc_dest"
+    ok ".zshrc copied -> $zshrc_dest"
   fi
-  cp "$zshrc_src" "$zshrc_dest"
-  ok ".zshrc copied -> $zshrc_dest"
   echo ""
 else
-  info "Skipping zshrc (not selected)"
+  info "Skipping terminal shell (fish/zsh) (not selected)"
   echo ""
 fi
 
