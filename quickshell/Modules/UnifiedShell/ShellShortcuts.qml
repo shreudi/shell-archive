@@ -20,6 +20,8 @@ Item {
         return MatusHyprlandState.isMonitorFullscreen(mon);
     }
 
+    property bool launcherInterrupted: false
+
     // Drawer shortcuts route through the drawers host once it has registered.
     function toggleDrawers(fn) {
         if (popoutsDisabled)
@@ -157,7 +159,19 @@ Item {
         appid: "matushell"
         name: "launcher"
         description: "Toggle app launcher"
-        onPressed: toggleDrawers(drawers => drawers.toggleLauncher())
+        onPressed: root.launcherInterrupted = false
+        onReleased: {
+            if (!root.launcherInterrupted && !root.popoutsDisabled)
+                toggleDrawers(drawers => drawers.toggleLauncher());
+            root.launcherInterrupted = false;
+        }
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
+        name: "launcherInterrupt"
+        description: "Interrupt launcher keybind"
+        onPressed: root.launcherInterrupted = true
     }
 
     GlobalShortcut {

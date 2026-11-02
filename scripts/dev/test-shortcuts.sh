@@ -50,6 +50,11 @@ dispatch "launcher"
 sleep 0.5
 
 echo ""
+echo "--- Launcher interrupt ---"
+dispatch "launcherInterrupt"
+sleep 0.5
+
+echo ""
 echo "--- Emoji picker toggle ---"
 dispatch "emoji"
 sleep 1.5

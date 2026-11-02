@@ -25,13 +25,7 @@ fn.create_bind(vars.kbLock, hl.dsp.global("matushell:lock"))
 fn.create_bind(vars.kbPowerMenu, hl.dsp.global("matushell:powerMenu"))
 
 -- Launcher fires on Super let-go
-fn.create_bind(
-    vars.kbLauncher,
-    hl.dsp.exec_cmd("hyprctl dispatch \"hl.dsp.global('matushell:launcher')\""),
-    function(key)
-        return fn.normalise_keybind(key) == fn.normalise_keybind("SUPER + Super_L") and release or nil
-    end
-)
+fn.create_bind(vars.kbLauncher, hl.dsp.global("matushell:launcher"), release)
 
 ---- Popouts & toggles ----
 fn.create_bind(vars.kbMediaPlayer, hl.dsp.global("matushell:mediaPlayer"))
