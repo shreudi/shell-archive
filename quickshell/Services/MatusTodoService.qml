@@ -18,7 +18,7 @@ Item {
     property var trash: []
     readonly property int doneCount: tasks.filter(t => t.done).length
     readonly property int activeCount: tasks.filter(t => !t.done).length
-    readonly property int trashCount: doneCount + trash.length
+    readonly property int trashCount: trash.length
 
     // --- Local State ---
     property int idCounter: 0
@@ -150,7 +150,6 @@ Item {
 
     function emptyAllTrash() {
         root.trash = [];
-        root.tasks = root.tasks.filter(t => !t.done);
         save();
     }
 

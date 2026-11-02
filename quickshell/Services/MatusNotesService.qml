@@ -73,6 +73,8 @@ Item {
                 updatedAt: new Date().toISOString()
             };
         });
+        if (pinned !== undefined)
+            root.notes = root.notes.slice().sort((a, b) => (b.pinned === true) - (a.pinned === true));
         save();
     }
 

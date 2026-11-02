@@ -937,8 +937,8 @@ Item {
             }
 
             Rectangle {
-                implicitWidth: Math.max(18, catCountText.implicitWidth + 8)
-                implicitHeight: 16
+                implicitWidth: Math.max(Math.round(18 * Theming.paddingMultiplier), catCountText.implicitWidth + Math.round(8 * Theming.paddingMultiplier))
+                implicitHeight: Math.round(16 * Theming.paddingMultiplier)
                 radius: 999
                 color: catRow.active ? root.pillActive : root.pillIdle
 
@@ -946,7 +946,7 @@ Item {
                     id: catCountText
 
                     anchors.centerIn: parent
-                    size: 10
+                    size: Theming.fontSizeSmallest
                     weight: MatusText.Weight.Medium
                     color: catRow.active ? root.pillActiveText : root.onSurface
                     text: catRow.count.toString()
@@ -995,7 +995,7 @@ Item {
 
             anchors.fill: parent
             clip: true
-            layer.enabled: true
+            layer.enabled: listView.visibleArea.heightRatio < 0.999
             layer.effect: MatusFadeEffect {
                 view: listView
             }

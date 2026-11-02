@@ -10,7 +10,6 @@ import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
-import qs.Modules.Bar.Popout.Dashboard.Notes
 
 // Formatted Markdown viewer for dashboard notes:
 // Renders headings (H1/H2/H3), blockquotes, code blocks with quick-copy,
@@ -242,242 +241,47 @@ Item {
                     required property int index
 
                     Layout.fillWidth: true
-                    implicitHeight: blockContent.implicitHeight
+                    implicitHeight: blockLoader.implicitHeight
 
                     MouseArea {
                         anchors.fill: parent
                         onDoubleClicked: root.requestEdit(blockDelegate.modelData.charOffset || 0)
                     }
 
-                    ColumnLayout {
-                        id: blockContent
+                    Loader {
+                        id: blockLoader
 
                         width: parent.width
-                        spacing: 2
-
-                        // H1
-                        MatusText {
-                            visible: blockDelegate.modelData.type === "h1"
-                            Layout.fillWidth: true
-                            text: blockDelegate.modelData.content || ""
-                            size: Theming.fontSizeLarge
-                            weight: MatusText.Weight.Bold
-                            wrapMode: Text.Wrap
-                            textFormat: Text.MarkdownText
-                            linkColor: root.accentColor
-                            onLinkActivated: url => Qt.openUrlExternally(url)
-                        }
-
-                        // H2
-                        MatusText {
-                            visible: blockDelegate.modelData.type === "h2"
-                            Layout.fillWidth: true
-                            text: blockDelegate.modelData.content || ""
-                            size: Theming.fontSizeNormal
-                            weight: MatusText.Weight.DemiBold
-                            wrapMode: Text.Wrap
-                            textFormat: Text.MarkdownText
-                            linkColor: root.accentColor
-                            onLinkActivated: url => Qt.openUrlExternally(url)
-                        }
-
-                        // H3
-                        MatusText {
-                            visible: blockDelegate.modelData.type === "h3"
-                            Layout.fillWidth: true
-                            text: blockDelegate.modelData.content || ""
-                            size: Theming.fontSizeSmall
-                            weight: MatusText.Weight.Medium
-                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                            wrapMode: Text.Wrap
-                            textFormat: Text.MarkdownText
-                            linkColor: root.accentColor
-                            onLinkActivated: url => Qt.openUrlExternally(url)
-                        }
-
-                        // Horizontal Divider
-                        Item {
-                            visible: blockDelegate.modelData.type === "hr"
-                            Layout.fillWidth: true
-                            implicitHeight: Math.round(14 * Theming.paddingMultiplier)
-
-                            Rectangle {
-                                anchors.centerIn: parent
-                                width: parent.width
-                                height: 1
-                                color: Theming.withAlpha(Theming.surfaceOn, 0.12)
+                        sourceComponent: {
+                            switch (blockDelegate.modelData.type) {
+                            case "h1":
+                                return compH1;
+                            case "h2":
+                                return compH2;
+                            case "h3":
+                                return compH3;
+                            case "hr":
+                                return compHr;
+                            case "quote":
+                                return compQuote;
+                            case "code":
+                                return compCode;
+                            case "ordered_item":
+                                return compOrdered;
+                            case "unordered_item":
+                                return compUnordered;
+                            case "spacer":
+                                return compSpacer;
+                            case "p":
+                            default:
+                                return compP;
                             }
                         }
 
-                        // Blockquote
-                        Rectangle {
-                            visible: blockDelegate.modelData.type === "quote"
-                            Layout.fillWidth: true
-                            implicitHeight: quoteText.implicitHeight + Theming.spacingSm * 2
-                            radius: Theming.radiusSm
-                            color: Theming.withAlpha(root.accentColor, 0.08)
-
-                            Rectangle {
-                                anchors.left: parent.left
-                                anchors.top: parent.top
-                                anchors.bottom: parent.bottom
-                                width: 3
-                                radius: 1.5
-                                color: root.accentColor
-                            }
-
-                            MatusText {
-                                id: quoteText
-
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-                                anchors.verticalCenter: parent.verticalCenter
-                                anchors.leftMargin: Theming.spacingMd
-                                anchors.rightMargin: Theming.spacingSm
-                                text: blockDelegate.modelData.content || ""
-                                size: Theming.fontSizeSmall
-                                color: Theming.withAlpha(Theming.surfaceOn, 0.85)
-                                font.italic: true
-                                wrapMode: Text.Wrap
-                                textFormat: Text.MarkdownText
-                                linkColor: root.accentColor
-                                onLinkActivated: url => Qt.openUrlExternally(url)
-                            }
-                        }
-
-                        // Code Block
-                        Rectangle {
-                            id: codeBox
-
-                            property bool codeCopied: false
-
-                            visible: blockDelegate.modelData.type === "code"
-                            Layout.fillWidth: true
-                            implicitHeight: codeCol.implicitHeight + Theming.spacingSm * 2
-                            radius: Theming.radiusSm
-                            color: Theming.surfaceContainerHighest
-
-                            Timer {
-                                id: codeCopyTimer
-
-                                interval: 1500
-                                onTriggered: codeBox.codeCopied = false
-                            }
-
-                            ColumnLayout {
-                                id: codeCol
-
-                                anchors.fill: parent
-                                anchors.margins: Theming.spacingSm
-                                spacing: Theming.spacingSm
-
-                                RowLayout {
-                                    Layout.fillWidth: true
-                                    spacing: Theming.spacingSm
-
-                                    MatusText {
-                                        text: "code"
-                                        size: Theming.fontSizeSmallie
-                                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                                        font.family: Theming.fontFamilyMono
-                                    }
-
-                                    Item {
-                                        Layout.fillWidth: true
-                                    }
-
-                                    TintedIconButton {
-                                        buttonSize: Math.round(24 * Theming.paddingMultiplier)
-                                        iconSize: Theming.iconSizeSm
-                                        iconName: codeBox.codeCopied ? "check" : "content_copy"
-                                        active: codeBox.codeCopied
-                                        flat: true
-                                        onClicked: {
-                                            const content = blockDelegate.modelData.content || "";
-                                            Quickshell.clipboardText = content;
-                                            Quickshell.execDetached(["wl-copy", content]);
-                                            codeBox.codeCopied = true;
-                                            codeCopyTimer.restart();
-                                        }
-                                    }
-                                }
-
-                                MatusText {
-                                    Layout.fillWidth: true
-                                    text: blockDelegate.modelData.content || ""
-                                    size: Theming.fontSizeSmallie
-                                    font.family: Theming.fontFamilyMono
-                                    wrapMode: Text.Wrap
-                                    color: Theming.surfaceOn
-                                }
-                            }
-                        }
-
-                        // Numbered List Item
-                        RowLayout {
-                            visible: blockDelegate.modelData.type === "ordered_item"
-                            Layout.fillWidth: true
-                            spacing: Theming.spacingSm
-
-                            MatusText {
-                                text: (blockDelegate.modelData.number || "1") + "."
-                                size: Theming.fontSizeSmall
-                                weight: MatusText.Weight.Medium
-                                color: root.accentColor
-                            }
-
-                            MatusText {
-                                Layout.fillWidth: true
-                                text: blockDelegate.modelData.content || ""
-                                size: Theming.fontSizeSmall
-                                wrapMode: Text.Wrap
-                                textFormat: Text.MarkdownText
-                                linkColor: root.accentColor
-                                onLinkActivated: url => Qt.openUrlExternally(url)
-                            }
-                        }
-
-                        // Bullet List Item with M3 Shape
-                        RowLayout {
-                            visible: blockDelegate.modelData.type === "unordered_item"
-                            Layout.fillWidth: true
-                            spacing: Theming.spacingSm
-
-                            MaterialShape {
-                                Layout.alignment: Qt.AlignVCenter
-                                implicitSize: Math.round(8 * Theming.paddingMultiplier)
-                                shape: M3.MaterialShape.Shape.Circle
-                                color: root.accentColor
-                            }
-
-                            MatusText {
-                                Layout.fillWidth: true
-                                text: blockDelegate.modelData.content || ""
-                                size: Theming.fontSizeSmall
-                                wrapMode: Text.Wrap
-                                textFormat: Text.MarkdownText
-                                linkColor: root.accentColor
-                                onLinkActivated: url => Qt.openUrlExternally(url)
-                            }
-                        }
-
-                        // Regular Paragraph
-                        MatusText {
-                            visible: blockDelegate.modelData.type === "p"
-                            Layout.fillWidth: true
-                            text: blockDelegate.modelData.content || ""
-                            size: Theming.fontSizeSmall
-                            wrapMode: Text.Wrap
-                            textFormat: Text.MarkdownText
-                            linkColor: root.accentColor
-                            onLinkActivated: url => Qt.openUrlExternally(url)
-                        }
-
-                        // Spacer
-                        Item {
-                            visible: blockDelegate.modelData.type === "spacer"
-                            Layout.fillWidth: true
-                            implicitHeight: Math.round(6 * Theming.paddingMultiplier)
+                        Binding {
+                            target: blockLoader.item
+                            property: "blockData"
+                            value: blockDelegate.modelData
                         }
                     }
                 }
@@ -486,6 +290,273 @@ Item {
 
         ScrollBar.vertical: MatusScrollBar {
             flickable: markdownFlickable
+        }
+    }
+
+    // --- Block Component Templates ---
+    Component {
+        id: compH1
+
+        MatusText {
+            property var blockData: null
+
+            width: parent ? parent.width : 0
+            text: blockData ? (blockData.content || "") : ""
+            size: Theming.fontSizeLarge
+            weight: MatusText.Weight.Bold
+            wrapMode: Text.Wrap
+            textFormat: Text.MarkdownText
+            linkColor: root.accentColor
+            onLinkActivated: url => Qt.openUrlExternally(url)
+        }
+    }
+
+    Component {
+        id: compH2
+
+        MatusText {
+            property var blockData: null
+
+            width: parent ? parent.width : 0
+            text: blockData ? (blockData.content || "") : ""
+            size: Theming.fontSizeNormal
+            weight: MatusText.Weight.DemiBold
+            wrapMode: Text.Wrap
+            textFormat: Text.MarkdownText
+            linkColor: root.accentColor
+            onLinkActivated: url => Qt.openUrlExternally(url)
+        }
+    }
+
+    Component {
+        id: compH3
+
+        MatusText {
+            property var blockData: null
+
+            width: parent ? parent.width : 0
+            text: blockData ? (blockData.content || "") : ""
+            size: Theming.fontSizeSmall
+            weight: MatusText.Weight.Medium
+            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+            wrapMode: Text.Wrap
+            textFormat: Text.MarkdownText
+            linkColor: root.accentColor
+            onLinkActivated: url => Qt.openUrlExternally(url)
+        }
+    }
+
+    Component {
+        id: compHr
+
+        Item {
+            property var blockData: null
+
+            width: parent ? parent.width : 0
+            implicitHeight: Math.round(14 * Theming.paddingMultiplier)
+
+            Rectangle {
+                anchors.centerIn: parent
+                width: parent.width
+                height: 1
+                color: Theming.withAlpha(Theming.surfaceOn, 0.12)
+            }
+        }
+    }
+
+    Component {
+        id: compQuote
+
+        Rectangle {
+            id: quoteBox
+
+            property var blockData: null
+
+            width: parent ? parent.width : 0
+            implicitHeight: quoteText.implicitHeight + Theming.spacingSm * 2
+            radius: Theming.radiusSm
+            color: Theming.withAlpha(root.accentColor, 0.08)
+
+            Rectangle {
+                anchors.left: parent.left
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                width: 3
+                radius: 1.5
+                color: root.accentColor
+            }
+
+            MatusText {
+                id: quoteText
+
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.leftMargin: Theming.spacingMd
+                anchors.rightMargin: Theming.spacingSm
+                text: quoteBox.blockData ? (quoteBox.blockData.content || "") : ""
+                size: Theming.fontSizeSmall
+                color: Theming.withAlpha(Theming.surfaceOn, 0.85)
+                font.italic: true
+                wrapMode: Text.Wrap
+                textFormat: Text.MarkdownText
+                linkColor: root.accentColor
+                onLinkActivated: url => Qt.openUrlExternally(url)
+            }
+        }
+    }
+
+    Component {
+        id: compCode
+
+        Rectangle {
+            id: codeBox
+
+            property var blockData: null
+            property bool codeCopied: false
+
+            width: parent ? parent.width : 0
+            implicitHeight: codeCol.implicitHeight + Theming.spacingSm * 2
+            radius: Theming.radiusSm
+            color: Theming.surfaceContainerHighest
+
+            Timer {
+                id: codeCopyTimer
+
+                interval: 1500
+                onTriggered: codeBox.codeCopied = false
+            }
+
+            ColumnLayout {
+                id: codeCol
+
+                anchors.fill: parent
+                anchors.margins: Theming.spacingSm
+                spacing: Theming.spacingSm
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Theming.spacingSm
+
+                    MatusText {
+                        text: "code"
+                        size: Theming.fontSizeSmallie
+                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                        font.family: Theming.fontFamilyMono
+                    }
+
+                    Item {
+                        Layout.fillWidth: true
+                    }
+
+                    TintedIconButton {
+                        buttonSize: Math.round(24 * Theming.paddingMultiplier)
+                        iconSize: Theming.iconSizeSm
+                        iconName: codeBox.codeCopied ? "check" : "content_copy"
+                        active: codeBox.codeCopied
+                        flat: true
+                        onClicked: {
+                            const content = codeBox.blockData ? (codeBox.blockData.content || "") : "";
+                            Quickshell.clipboardText = content;
+                            Quickshell.execDetached(["wl-copy", content]);
+                            codeBox.codeCopied = true;
+                            codeCopyTimer.restart();
+                        }
+                    }
+                }
+
+                MatusText {
+                    Layout.fillWidth: true
+                    text: codeBox.blockData ? (codeBox.blockData.content || "") : ""
+                    size: Theming.fontSizeSmallie
+                    font.family: Theming.fontFamilyMono
+                    wrapMode: Text.Wrap
+                    color: Theming.surfaceOn
+                }
+            }
+        }
+    }
+
+    Component {
+        id: compOrdered
+
+        RowLayout {
+            property var blockData: null
+
+            width: parent ? parent.width : 0
+            spacing: Theming.spacingSm
+
+            MatusText {
+                text: (blockData ? (blockData.number || "1") : "1") + "."
+                size: Theming.fontSizeSmall
+                weight: MatusText.Weight.Medium
+                color: root.accentColor
+            }
+
+            MatusText {
+                Layout.fillWidth: true
+                text: blockData ? (blockData.content || "") : ""
+                size: Theming.fontSizeSmall
+                wrapMode: Text.Wrap
+                textFormat: Text.MarkdownText
+                linkColor: root.accentColor
+                onLinkActivated: url => Qt.openUrlExternally(url)
+            }
+        }
+    }
+
+    Component {
+        id: compUnordered
+
+        RowLayout {
+            property var blockData: null
+
+            width: parent ? parent.width : 0
+            spacing: Theming.spacingSm
+
+            MaterialShape {
+                Layout.alignment: Qt.AlignVCenter
+                implicitSize: Math.round(8 * Theming.paddingMultiplier)
+                shape: M3.MaterialShape.Shape.Circle
+                color: root.accentColor
+            }
+
+            MatusText {
+                Layout.fillWidth: true
+                text: blockData ? (blockData.content || "") : ""
+                size: Theming.fontSizeSmall
+                wrapMode: Text.Wrap
+                textFormat: Text.MarkdownText
+                linkColor: root.accentColor
+                onLinkActivated: url => Qt.openUrlExternally(url)
+            }
+        }
+    }
+
+    Component {
+        id: compP
+
+        MatusText {
+            property var blockData: null
+
+            width: parent ? parent.width : 0
+            text: blockData ? (blockData.content || "") : ""
+            size: Theming.fontSizeSmall
+            wrapMode: Text.Wrap
+            textFormat: Text.MarkdownText
+            linkColor: root.accentColor
+            onLinkActivated: url => Qt.openUrlExternally(url)
+        }
+    }
+
+    Component {
+        id: compSpacer
+
+        Item {
+            property var blockData: null
+
+            width: parent ? parent.width : 0
+            implicitHeight: Math.round(6 * Theming.paddingMultiplier)
         }
     }
 }

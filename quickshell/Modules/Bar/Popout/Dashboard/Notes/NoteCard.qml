@@ -7,7 +7,6 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Visual
-import qs.Modules.Bar.Popout.Dashboard.Notes
 
 // Expressive sticky-note card supporting both Grid (fixed tile) and List (compact row) modes:
 // - Clean Markdown-stripped snippet preview
@@ -40,7 +39,7 @@ Rectangle {
     readonly property string cleanSnippet: {
         if (!note || !note.body)
             return "";
-        return note.body.replace(/^#+\s+/gm, "").replace(/^[\*\-\+]\s*/gm, "• ").replace(/^\d+[\.\)]\s*/gm, "").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/\*([^*]+)\*/g, "$1").replace(/~~([^~]+)~~/g, "$1").replace(/`([^`]+)`/g, "$1").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").trim();
+        return note.body.slice(0, 200).replace(/^#+\s+/gm, "").replace(/^[\*\-\+]\s*/gm, "• ").replace(/^\d+[\.\)]\s*/gm, "").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/\*([^*]+)\*/g, "$1").replace(/~~([^~]+)~~/g, "$1").replace(/`([^`]+)`/g, "$1").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").trim();
     }
 
     signal openRequested(string id)

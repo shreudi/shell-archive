@@ -9,7 +9,6 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Inputs
 import qs.Components.Visual
-import qs.Modules.Bar.Popout.Dashboard.Notes
 
 // Inline note editor and markdown viewer:
 // - Header with Back, Title, View/Edit toggle, Quick Copy, Pin, and 2-step Delete confirmation
@@ -81,7 +80,7 @@ Item {
         if (root.note) {
             root.localTitle = titleInput.text;
             root.localBody = bodyArea.text;
-            MatusNotesService.updateNote(root.note.id, root.localTitle, root.localBody, root.selectedColor, root.localPinned);
+            MatusNotesService.updateNote(root.note.id, root.localTitle, root.localBody, root.selectedColor);
             root.dirty = false;
         }
     }

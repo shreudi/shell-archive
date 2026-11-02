@@ -9,7 +9,6 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Visual
-import qs.Modules.Bar.Popout.Dashboard.Notes
 
 // Combined notes + checklist dashboard view:
 // - Left: Notes card with Grid (2-column) and List (1-column) modes, categorized Pinned and Other sections
@@ -26,7 +25,7 @@ Item {
 
     // --- Local State ---
     property string editingId: ""
-    readonly property bool editing: root.editingId !== ""
+    readonly property bool editing: root.editingId !== "" && root.currentNote !== null
     property bool noteIsNew: false
 
     // Active drag-to-reorder state (shared across delegates, mirrors TodoList)

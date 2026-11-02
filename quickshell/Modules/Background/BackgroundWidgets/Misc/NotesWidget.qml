@@ -748,7 +748,7 @@ Item {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         clip: true
-                        layer.enabled: true
+                        layer.enabled: notesListView.visibleArea.heightRatio < 0.999
                         layer.effect: MatusFadeEffect {
                             view: notesListView
                         }
@@ -1179,6 +1179,8 @@ Item {
         }
 
         MatusRipple {
+            id: cardRipple
+
             anchors.fill: parent
             cornerRadius: parent.radius
         }
@@ -1187,6 +1189,7 @@ Item {
         MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
+            onPressed: mouse => cardRipple.triggerRipple(mouse.x, mouse.y)
             onClicked: cardDelegate.cardClicked()
         }
 

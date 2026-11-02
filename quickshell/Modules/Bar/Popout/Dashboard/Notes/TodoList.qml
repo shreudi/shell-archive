@@ -11,7 +11,6 @@ import qs.Components.Animations
 import qs.Components.Inputs
 import qs.Components.Shapes
 import qs.Components.Visual
-import qs.Modules.Bar.Popout.Dashboard.Notes
 
 // Redesigned To-do checklist card:
 // - Simple StyledTextInput for adding tasks
@@ -306,43 +305,32 @@ Rectangle {
                 anchors.fill: parent
                 active: root.showTrash && root.deletedTasks.length > 0
 
-                Flickable {
-                    id: trashFlickable
+                ListView {
+                    id: trashList
 
                     anchors.fill: parent
                     clip: true
-                    layer.enabled: root.isOpen && visible
+                    layer.enabled: root.isOpen && visible && trashList.visibleArea.heightRatio < 0.999
                     layer.effect: MatusFadeEffect {
-                        view: trashFlickable
+                        view: trashList
                     }
-                    contentWidth: width
-                    contentHeight: trashColumn.implicitHeight
+                    spacing: Theming.spacingSm
+                    model: ScriptModel {
+                        objectProp: "id"
+                        values: root.deletedTasks
+                    }
 
-                    Column {
-                        id: trashColumn
+                    delegate: TrashTaskRow {
+                        required property var modelData
 
-                        width: trashFlickable.width
-                        spacing: Theming.spacingSm
-
-                        Repeater {
-                            model: ScriptModel {
-                                objectProp: "id"
-                                values: root.deletedTasks
-                            }
-
-                            delegate: TrashTaskRow {
-                                required property var modelData
-
-                                width: trashColumn.width
-                                task: modelData
-                                onRestoreRequested: id => MatusTodoService.restoreTask(id)
-                                onDeleteRequested: id => MatusTodoService.permanentlyDeleteTask(id)
-                            }
-                        }
+                        width: trashList.width
+                        task: modelData
+                        onRestoreRequested: id => MatusTodoService.restoreTask(id)
+                        onDeleteRequested: id => MatusTodoService.permanentlyDeleteTask(id)
                     }
 
                     ScrollBar.vertical: MatusScrollBar {
-                        flickable: trashFlickable
+                        flickable: trashList
                     }
                 }
             }
@@ -565,7 +553,7 @@ Rectangle {
                     property: "scratchProgress"
                     from: 0.0
                     to: 1.0
-                    duration: 380
+                    duration: MatusMotion.durationMedium2
                     easing.type: Easing.BezierSpline
                     easing.bezierCurve: MatusMotion.curveStandard
                 }
@@ -574,7 +562,7 @@ Rectangle {
                     target: taskLabel
                     property: "opacity"
                     to: 0.4
-                    duration: 380
+                    duration: MatusMotion.durationMedium2
                 }
             }
 
@@ -583,16 +571,18 @@ Rectangle {
                     target: rowRoot
                     property: "rowOpacity"
                     to: 0.0
-                    duration: 300
-                    easing.type: Easing.InQuad
+                    duration: MatusMotion.durationMedium1
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: MatusMotion.curveStandardAccel
                 }
 
                 NumberAnimation {
                     target: rowRoot
                     property: "collapseFactor"
                     to: 0
-                    duration: 450
-                    easing.type: Easing.InOutQuad
+                    duration: MatusMotion.durationLong1
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: MatusMotion.curveStandard
                 }
             }
 
@@ -660,7 +650,7 @@ Rectangle {
                         anchors.centerIn: parent
                         text: "check"
                         color: Theming.primaryOn
-                        font.pixelSize: 12
+                        font.pixelSize: Math.round(12 * Theming.fontMultiplier)
                         visible: opacity > 0
                         opacity: checkShape.isChecked ? 1.0 : 0.0
                         scale: checkShape.isChecked ? 1.0 : 0.4
@@ -775,8 +765,9 @@ Rectangle {
                         property: "textFade"
                         from: 1.0
                         to: 0.0
-                        duration: 160
-                        easing.type: Easing.InOutQuad
+                        duration: MatusMotion.durationFastEffects
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: MatusMotion.curveStandard
                     }
 
                     ScriptAction {
@@ -788,8 +779,9 @@ Rectangle {
                         property: "textFade"
                         from: 0.0
                         to: 1.0
-                        duration: 160
-                        easing.type: Easing.InOutQuad
+                        duration: MatusMotion.durationFastEffects
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: MatusMotion.curveStandard
                     }
                 }
 
@@ -1002,8 +994,9 @@ Rectangle {
                         property: "textFade"
                         from: 1.0
                         to: 0.0
-                        duration: 160
-                        easing.type: Easing.InOutQuad
+                        duration: MatusMotion.durationFastEffects
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: MatusMotion.curveStandard
                     }
 
                     ScriptAction {
@@ -1015,8 +1008,9 @@ Rectangle {
                         property: "textFade"
                         from: 0.0
                         to: 1.0
-                        duration: 160
-                        easing.type: Easing.InOutQuad
+                        duration: MatusMotion.durationFastEffects
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: MatusMotion.curveStandard
                     }
                 }
 
