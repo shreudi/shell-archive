@@ -1,32 +1,43 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
+import Quickshell
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Inputs
 import qs.Components.Visual
 
-// Inline note editor: back + title on top, multi-line body beneath,
-// save/delete in the footer. Edits stay local until Save is pressed — back
-// never writes; a dirty back hands the decision to the host, which prompts
-// for confirmation before discarding. Tab cycles title ↔ body; the palette
-// row picks the card tint, committed on Save like everything else.
+// Inline note editor and markdown viewer:
+// - Header with Back, Title, View/Edit toggle, Quick Copy, Pin, and 2-step Delete confirmation
+// - Transparent body container with border on focus/editing
+// - Ctrl+I shortcut to toggle between Edit and View modes (plus double-click to edit)
+// - Bottom footer showing last-edited date on the left, and Mode indicator next to shortcut hint on the right
+// - TintedIconButton used for all action buttons
 Item {
     id: root
 
     // --- Public API ---
     property var note: null
+    property bool isEditing: false
 
     // --- Local State ---
-    // Guards the seed pass: writing title/body below would otherwise flag
-    // the editor dirty with unchanged content
     property bool seeding: false
     property bool dirty: false
+    property string currentNoteId: ""
+    property string localTitle: ""
+    property string localBody: ""
     property string selectedColor: ""
+    property bool localPinned: false
+    property bool confirmDelete: false
+    property bool copied: false
 
-    // --- Layout & Geometry ---
-    // Swatches match the footer icon buttons for an even row
+    readonly property bool tinted: selectedColor !== ""
+    readonly property color accentColor: tinted ? Qt.color(selectedColor) : Theming.primary
+
+    // --- Swatch Sizing ---
     readonly property int swatchSize: Theming.iconCircleSize
 
     signal saved(string title, string body, string color)
@@ -36,52 +47,140 @@ Item {
 
     // --- Functions ---
     function markDirty() {
-        if (!seeding)
+        if (!seeding) {
             root.dirty = true;
+            syncTimer.restart();
+        }
     }
 
-    // Reseeds the fields from the current note — runs on every open so a
-    // discarded edit is never shown again on re-open
     function seed() {
         if (note === null)
             return;
         seeding = true;
-        titleInput.text = note.title;
-        bodyArea.text = note.body;
-        selectedColor = note.color;
+        currentNoteId = note.id || "";
+        localTitle = note.title || "";
+        localBody = note.body || "";
+        selectedColor = note.color || "";
+        localPinned = note.pinned === true;
+        titleInput.text = localTitle;
+        bodyArea.text = localBody;
+        confirmDelete = false;
+        confirmDeleteTimer.stop();
         seeding = false;
         root.dirty = false;
+        isEditing = (localTitle === "" && localBody === "");
+        if (isEditing)
+            Qt.callLater(() => bodyArea.forceActiveFocus());
+        else
+            Qt.callLater(() => bodyContainer.forceActiveFocus());
     }
 
-    // Only reseeds clean editors — a service-side note swap while dirty (pin
-    // toggle reorders the array, replacing the note object) must never wipe
-    // the user's unsaved typing. Closing (note → null) drops a stale dirty
-    // flag so the next note always seeds fresh — the fade-out keeps visible
-    // true long enough for a fast card click to land before onVisibleChanged
-    // can fire.
-    onNoteChanged: {
-        if (note === null)
+    function syncNow() {
+        syncTimer.stop();
+        if (root.note) {
+            root.localTitle = titleInput.text;
+            root.localBody = bodyArea.text;
+            MatusNotesService.updateNote(root.note.id, root.localTitle, root.localBody, root.selectedColor);
             root.dirty = false;
-        else if (!root.dirty)
+        }
+    }
+
+    function handleBack() {
+        syncNow();
+        root.closeRequested(false);
+    }
+
+    function copyNoteContent() {
+        syncNow();
+        const title = (root.localTitle && root.localTitle.trim() !== "Untitled") ? root.localTitle.trim() : "";
+        const body = (root.localBody || "").trim();
+        const full = title.length > 0 ? (body.length > 0 ? title + "\n\n" + body : title) : body;
+        if (full.length > 0) {
+            Quickshell.clipboardText = full;
+            Quickshell.execDetached(["wl-copy", full]);
+            root.copied = true;
+            copyFeedbackTimer.restart();
+        }
+    }
+
+    function toggleEdit() {
+        if (root.isEditing) {
+            syncNow();
+            root.isEditing = false;
+            Qt.callLater(() => bodyContainer.forceActiveFocus());
+        } else {
+            root.isEditing = true;
+            Qt.callLater(() => bodyArea.forceActiveFocus());
+        }
+    }
+
+    function handleDelete() {
+        if (!root.confirmDelete) {
+            root.confirmDelete = true;
+            confirmDeleteTimer.restart();
+        } else {
+            confirmDeleteTimer.stop();
+            root.confirmDelete = false;
+            root.removeRequested();
+        }
+    }
+
+    onNoteChanged: {
+        if (note === null) {
+            root.currentNoteId = "";
+            root.dirty = false;
+        } else if (note.id !== root.currentNoteId) {
             root.seed();
+        }
     }
     onVisibleChanged: {
         if (visible)
             root.seed();
+        else
+            root.syncNow();
+    }
+
+    // Ctrl+I shortcut to toggle modes
+    Keys.onPressed: event => {
+        if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_I) {
+            event.accepted = true;
+            root.toggleEdit();
+        }
+    }
+
+    Timer {
+        id: syncTimer
+
+        interval: 600
+        onTriggered: root.syncNow()
+    }
+
+    Timer {
+        id: confirmDeleteTimer
+
+        interval: 3000
+        onTriggered: root.confirmDelete = false
+    }
+
+    Timer {
+        id: copyFeedbackTimer
+
+        interval: 1500
+        onTriggered: root.copied = false
     }
 
     ColumnLayout {
         anchors.fill: parent
         spacing: Theming.spacingMd
 
-        // Editor header: back + title
+        // Editor header: back + title left, actions & swatches right
         RowLayout {
             Layout.fillWidth: true
             spacing: Theming.spacing
 
             TintedIconButton {
                 iconName: "arrow_back"
-                onClicked: root.closeRequested(root.dirty)
+                onClicked: root.handleBack()
             }
 
             StyledTextInput {
@@ -90,29 +189,144 @@ Item {
                 Layout.fillWidth: true
                 placeholderText: "Note title…"
                 fontAxes: Theming.fontAxesMedium
-                onTextEdited: root.markDirty()
-                onAccepted: bodyArea.forceActiveFocus()
-                onTabPressed: event => bodyArea.forceActiveFocus()
-                onBacktabPressed: event => event.accepted = true
+                onTextEdited: {
+                    root.localTitle = text;
+                    root.markDirty();
+                }
+                onAccepted: {
+                    root.isEditing = true;
+                    bodyArea.forceActiveFocus();
+                }
+                Keys.onPressed: event => {
+                    if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_I) {
+                        event.accepted = true;
+                        root.toggleEdit();
+                    } else if (event.key === Qt.Key_Escape) {
+                        event.accepted = true;
+                        root.handleBack();
+                    }
+                }
+            }
+
+            // View / Edit toggle
+            TintedIconButton {
+                iconName: root.isEditing ? "edit" : "visibility"
+                active: root.isEditing
+                onClicked: root.toggleEdit()
+            }
+
+            // Quick Copy
+            TintedIconButton {
+                iconName: root.copied ? "check" : "content_copy"
+                active: root.copied
+                onClicked: root.copyNoteContent()
+            }
+
+            // Pin toggle
+            TintedIconButton {
+                iconName: "push_pin"
+                active: root.localPinned
+                iconFill: root.localPinned ? 1 : 0
+                onClicked: {
+                    root.localPinned = !root.localPinned;
+                    if (root.note)
+                        root.pinRequested(root.note.id);
+                }
+            }
+
+            // Delete with 2-step confirmation
+            TintedIconButton {
+                iconName: root.confirmDelete ? "check" : "delete"
+                active: root.confirmDelete
+                bgColor: root.confirmDelete ? Theming.error : Theming.primaryContainer
+                iconColor: root.confirmDelete ? Theming.errorOn : Theming.primaryContainerOn
+                hoverColor: Theming.error
+                hoverIconColor: Theming.errorOn
+                onClicked: root.handleDelete()
+            }
+
+            // Color palette swatches
+            Row {
+                spacing: Theming.spacingSm
+
+                Repeater {
+                    model: MatusNotesService.notePalette
+
+                    delegate: ColorSwatch {
+                        required property int index
+                        required property string modelData
+
+                        swatchSize: root.swatchSize
+                        swatchColor: modelData
+                        selected: root.selectedColor === modelData
+                        onPicked: {
+                            root.selectedColor = modelData;
+                            root.markDirty();
+                            root.syncNow();
+                        }
+                    }
+                }
             }
         }
 
-        // Body input — border-on-focus styling with multiline TextEdit
+        // Body container: Transparent background with border on focus/editing
         Rectangle {
             id: bodyContainer
 
             Layout.fillWidth: true
             Layout.fillHeight: true
             radius: Theming.radiusSm
+            clip: true
             color: "transparent"
-            border.color: bodyArea.activeFocus ? Theming.primary : Theming.outlineVariant
-            border.width: bodyArea.activeFocus ? Math.max(1, Math.round(2 * Theming.paddingMultiplier)) : Math.max(1, Math.round(1 * Theming.paddingMultiplier))
+            border.color: (root.isEditing || bodyArea.activeFocus) ? (root.tinted ? root.accentColor : Theming.primary) : Theming.withAlpha(Theming.outlineVariant, 0.4)
+            border.width: (root.isEditing || bodyArea.activeFocus) ? Math.max(1, Math.round(2 * Theming.paddingMultiplier)) : Math.max(1, Math.round(1 * Theming.paddingMultiplier))
+            focus: !root.isEditing
 
-            TapHandler {
-                cursorShape: Qt.IBeamCursor
-                onTapped: bodyArea.forceActiveFocus()
+            Keys.onPressed: event => {
+                if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_I) {
+                    event.accepted = true;
+                    root.toggleEdit();
+                } else if (event.key === Qt.Key_Escape) {
+                    event.accepted = true;
+                    root.handleBack();
+                }
             }
 
+            Behavior on border.color {
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+
+            // View mode: Rendered Markdown (loaded only in view mode)
+            Loader {
+                anchors.fill: parent
+                anchors.margins: Theming.spacingMd
+                active: !root.isEditing
+                visible: active
+                opacity: visible ? 1.0 : 0.0
+
+                sourceComponent: MarkdownNoteView {
+                    rawText: root.localBody
+                    accentColor: root.accentColor
+                    hasCustomColor: root.tinted
+                    onEditRequested: charIndex => {
+                        root.isEditing = true;
+                        Qt.callLater(() => {
+                            bodyArea.forceActiveFocus();
+                            bodyArea.cursorPosition = Math.min(charIndex, bodyArea.length);
+                        });
+                    }
+                }
+
+                Behavior on opacity {
+                    MatusAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
+            }
+
+            // Edit mode: Raw multiline text editor
             Flickable {
                 id: bodyScroll
 
@@ -126,9 +340,22 @@ Item {
 
                 anchors.fill: parent
                 anchors.margins: Theming.spacingMd
+                visible: root.isEditing
+                opacity: visible ? 1.0 : 0.0
+                clip: true
                 contentWidth: width
                 contentHeight: bodyArea.height
-                clip: true
+
+                Behavior on opacity {
+                    MatusAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
+
+                TapHandler {
+                    cursorShape: Qt.IBeamCursor
+                    onTapped: bodyArea.forceActiveFocus()
+                }
 
                 TextEdit {
                     id: bodyArea
@@ -146,106 +373,115 @@ Item {
                     onCursorRectangleChanged: bodyScroll.ensureCursorVisible()
                     cursorDelegate: Rectangle {
                         visible: bodyArea.cursorVisible
-                        color: Theming.primary
+                        color: root.accentColor
                         radius: Theming.radiusTrack
                         width: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
                     }
-                    Keys.onTabPressed: event => titleInput.forceActiveFocus()
-                    Keys.onBacktabPressed: event => titleInput.forceActiveFocus()
                     Keys.onPressed: event => {
-                        if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_Return) {
+                        if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_I) {
                             event.accepted = true;
-                            root.dirty = false;
-                            root.saved(titleInput.text, bodyArea.text, root.selectedColor);
+                            root.toggleEdit();
+                        } else if ((event.modifiers & Qt.ControlModifier) && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
+                            event.accepted = true;
+                            root.syncNow();
+                            root.isEditing = false;
+                            Qt.callLater(() => bodyContainer.forceActiveFocus());
+                        } else if (event.key === Qt.Key_Escape) {
+                            event.accepted = true;
+                            root.syncNow();
+                            root.isEditing = false;
+                            Qt.callLater(() => bodyContainer.forceActiveFocus());
                         }
                     }
-                    onTextChanged: root.markDirty()
+                    onTextChanged: {
+                        root.localBody = text;
+                        root.markDirty();
+                    }
 
-                    Text {
+                    MatusText {
                         anchors.top: parent.top
                         anchors.left: parent.left
                         visible: bodyArea.text === "" && !bodyArea.activeFocus
-                        text: "Note body…"
+                        text: "Take a note… (Markdown supported)"
                         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                        font: bodyArea.font
+                        size: Theming.fontSizeSmall
                     }
+                }
+
+                ScrollBar.vertical: MatusScrollBar {
+                    flickable: bodyScroll
                 }
             }
         }
 
-        // Editor footer: last-edited date + color palette + save/delete
+        // Editor footer: last edited date left, mode status + shortcut hint right
         RowLayout {
             Layout.fillWidth: true
             spacing: Theming.spacing
 
-            MatusIcon {
-                text: "schedule"
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                font.pixelSize: Theming.iconSizeSm
-            }
+            // Left: Last edited timestamp
+            RowLayout {
+                spacing: Theming.spacingXs
 
-            MatusText {
-                text: root.note !== null ? Qt.formatDateTime(new Date(root.note.updatedAt), "d MMM, hh:mm") : ""
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                size: Theming.fontSizeSmallie
+                MatusIcon {
+                    text: "schedule"
+                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                    font.pixelSize: Theming.iconSizeSm
+                }
+
+                MatusText {
+                    text: root.note !== null ? Qt.formatDateTime(new Date(root.note.updatedAt), "d MMM, hh:mm") : ""
+                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                    size: Theming.fontSizeSmallie
+                }
             }
 
             Item {
                 Layout.fillWidth: true
             }
 
-            MatusIcon {
-                text: "keyboard_return"
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                font.pixelSize: Theming.iconSizeSm
-            }
-
-            MatusText {
-                text: "Ctrl+Enter to save"
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                size: Theming.fontSizeSmallie
-            }
-
-            // Card tint palette
-            Row {
+            // Right: Mode indicator next to shortcut hints
+            RowLayout {
                 spacing: Theming.spacingSm
 
-                Repeater {
-                    model: MatusNotesService.notePalette
+                RowLayout {
+                    spacing: Theming.spacingXs
 
-                    delegate: ColorSwatch {
-                        required property int index
-                        required property string modelData
+                    MatusIcon {
+                        text: root.isEditing ? "edit" : "visibility"
+                        color: root.isEditing ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                        font.pixelSize: Theming.iconSizeSm
+                    }
 
-                        swatchSize: root.swatchSize
-                        swatchColor: modelData
-                        selected: root.selectedColor === modelData
-                        onPicked: {
-                            root.selectedColor = modelData;
-                            root.markDirty();
-                        }
+                    MatusText {
+                        text: root.isEditing ? "Editing" : "Viewing"
+                        color: root.isEditing ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                        size: Theming.fontSizeSmallie
+                        weight: MatusText.Weight.Medium
                     }
                 }
-            }
 
-            TintedIconButton {
-                iconName: "push_pin"
-                active: root.note !== null && root.note.pinned === true
-                iconFill: active ? 1 : 0
-                onClicked: root.pinRequested(root.note.id)
-            }
-
-            TintedIconButton {
-                iconName: "check"
-                onClicked: {
-                    root.dirty = false;
-                    root.saved(titleInput.text, bodyArea.text, root.selectedColor);
+                MatusText {
+                    text: "•"
+                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                    size: Theming.fontSizeSmallie
                 }
-            }
 
-            TintedIconButton {
-                iconName: "delete"
-                onClicked: root.removeRequested()
+                RowLayout {
+                    spacing: Theming.spacingXs
+
+                    MatusIcon {
+                        text: "keyboard"
+                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                        font.pixelSize: Theming.iconSizeSm
+                    }
+
+                    MatusText {
+                        text: "Ctrl+I to " + (root.isEditing ? "view" : "edit")
+                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                        size: Theming.fontSizeSmallie
+                    }
+                }
             }
         }
     }
@@ -253,11 +489,8 @@ Item {
     component ColorSwatch: Item {
         id: swatchRoot
 
-        // --- Public API ---
         property int swatchSize: 0
-        // String, not color — "" must stay distinguishable (theme-default
-        // tile) and coerces fine at the color assignment below
-        property string swatchColor
+        property string swatchColor: ""
         property bool selected: false
 
         signal picked
@@ -267,16 +500,18 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            radius: Theming.radiusPill
-            color: swatchRoot.swatchColor === "" ? Theming.surfaceContainerHigh : swatchRoot.swatchColor
+            radius: swatchRoot.swatchSize / 2
+            color: swatchRoot.swatchColor === "" ? Theming.surfaceContainerHighest : swatchRoot.swatchColor
+            border.width: swatchRoot.selected ? 2 : 1
+            border.color: swatchRoot.selected ? Theming.primary : Theming.withAlpha(Theming.outlineVariant, 0.4)
 
-            // "no color" glyph on the default swatch, check on the selected
-            // one — surfaceOn on the default tile, dark on pastels
             MatusIcon {
-                anchors.centerIn: parent
-                text: swatchRoot.selected ? "check" : (swatchRoot.swatchColor === "" ? "block" : "")
+                anchors.fill: parent
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                text: swatchRoot.selected ? "check" : (swatchRoot.swatchColor === "" ? "close" : "")
                 color: swatchRoot.swatchColor === "" ? Theming.surfaceOn : Qt.rgba(0, 0, 0, 0.6)
-                font.pixelSize: swatchRoot.swatchSize * 0.5
+                font.pixelSize: Math.round(swatchRoot.swatchSize * 0.58)
             }
         }
 

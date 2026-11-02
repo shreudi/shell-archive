@@ -11,6 +11,7 @@ Item {
     // --- Public API ---
     property string text: ""
     property string placeholderText: ""
+    property color textColor: Theming.surfaceOn
     property string iconName: ""
     property bool passwordToggle: false
     property bool passwordVisible: false
@@ -33,9 +34,6 @@ Item {
     readonly property bool hasIcon: iconName.length > 0
     readonly property bool fieldFocused: inputField.activeFocus
     readonly property bool labelFloated: fieldFocused || inputField.text.length > 0 || inputField.inputMethodComposing
-    // Leading inset for the icon (M3 search-bar mode) — text starts after the
-    // icon while resting; once the label floats the icon hides and the text
-    // returns to the normal padding so the border gap lines up.
     readonly property real leadingInset: hasIcon && !labelFloated ? Theming.spacingMd + Theming.iconSize + Theming.spacingSm : horizontalPadding
     readonly property real labelScale: Theming.fontSizeSmaller / Theming.fontSizeNormal
 
@@ -84,7 +82,7 @@ Item {
             property real gapScale: root.labelFloated ? 1 : 0
 
             strokeWidth: root.fieldFocused ? Math.max(1, Math.round(2 * Theming.paddingMultiplier)) : (root.showUnfocusedBorder ? Math.max(1, Math.round(1 * Theming.paddingMultiplier)) : 0)
-            strokeColor: root.fieldFocused ? Theming.primary : (root.showUnfocusedBorder ? (hoverHandler.hovered ? Theming.outline : Theming.outlineVariant) : "transparent")
+            strokeColor: root.fieldFocused ? Theming.primary : (root.showUnfocusedBorder ? (hoverHandler.hovered ? Theming.outline : Theming.withAlpha(Theming.outlineVariant, 0.4)) : "transparent")
             startX: root.gapX + root.gapWidth * gapScale
             startY: inset
             fillColor: "transparent"
@@ -210,7 +208,7 @@ Item {
             x: root.leadingInset
             width: inputScroll.width - x - root.rightPadding
             y: root.alignTop ? root.horizontalPadding : Math.round((root.height - inputField.height) / 2)
-            color: Theming.surfaceOn
+            color: root.textColor
             font.family: Theming.fontFamily
             font.pixelSize: Theming.fontSizeNormal
             font.variableAxes: root.fontAxes

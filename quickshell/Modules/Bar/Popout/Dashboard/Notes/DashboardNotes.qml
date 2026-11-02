@@ -8,15 +8,14 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Buttons
-import qs.Components.Overlays
 import qs.Components.Visual
-import qs.Modules.Bar.Popout.Dashboard.Notes
 
-// Combined notes + checklist dashboard view: sticky-note card flow on the
-// left, to-do checklist card on the right. Publishes a fixed footprint (the
-// popout resizes around view footprints); both columns scroll internally.
-// A non-empty editingId swaps the note flow for the inline note editor,
-// which claims the full view width (the checklist hides while editing).
+// Combined notes + checklist dashboard view:
+// - Left: Notes card with Grid (2-column) and List (1-column) modes, categorized Pinned and Other sections
+// - Drag-to-reorder via grip handle (same interaction as TodoList): the dragged card follows the cursor
+//   while slot neighbours glide out of the way (MatusAnim-shifted Translates), committed once on release
+// - Right: Redesigned checklist card with M3 morphing checkboxes, animated strikethrough drawing, and Categorized Trash
+// - Inline NoteEditor with formatted Markdown preview and raw multiline editing (swaps to full width when editing)
 Item {
     id: root
 
@@ -26,28 +25,163 @@ Item {
 
     // --- Local State ---
     property string editingId: ""
-    readonly property bool editing: root.editingId !== ""
+    readonly property bool editing: root.editingId !== "" && root.currentNote !== null
     property bool noteIsNew: false
+    property string pinExitingId: ""
+    property string pinEnteringId: ""
+    property string pinExitDirection: "up"
+    property string deletingNoteId: ""
+
+    // Active drag-to-reorder state (shared across delegates, mirrors TodoList)
+    property string draggingNoteId: ""
+    property int draggingFromIndex: -1
+    property int draggingTargetIndex: -1
+    property var draggingSection: null
+    property var draggingDelegate: null
+    property real lastDragSceneX: 0
+    property real lastDragSceneY: 0
+
+    readonly property string viewMode: MatusNotesService.viewMode || "grid"
+    readonly property var pinnedNotes: MatusNotesService.notes.filter(n => n.pinned === true)
+    readonly property var otherNotes: MatusNotesService.notes.filter(n => n.pinned !== true)
 
     // --- Layout & Geometry ---
     readonly property int viewHeight: Math.round(460 * Theming.paddingMultiplier)
     readonly property int notesWidth: Math.round(520 * Theming.paddingMultiplier)
     readonly property int todoWidth: Math.round(360 * Theming.paddingMultiplier)
-    readonly property int noteCardWidth: Math.round((notesWidth - Theming.spacingMd * 2 - Theming.spacing) / 2)
 
-    // Currently open note — same object reference while typing (mutations are
-    // in-place), so the editor's text fields are never reset mid-edit
+    // Currently open note
     readonly property var currentNote: root.editingId === "" ? null : (MatusNotesService.notes.find(n => n.id === root.editingId) ?? null)
+
+    function beginNoteDrag(section, index, id, sceneX, sceneY, grabX, grabY, delegateItem) {
+        root.draggingSection = section;
+        root.draggingNoteId = id;
+        root.draggingFromIndex = index;
+        root.draggingTargetIndex = index;
+        root.draggingDelegate = delegateItem;
+        delegateItem.grabX = grabX;
+        delegateItem.grabY = grabY;
+        root.updateNoteDrag(sceneX, sceneY);
+    }
+
+    // Glues the dragged card to the cursor and re-solves the drop slot
+    function updateNoteDrag(sceneX, sceneY) {
+        const del = root.draggingDelegate;
+        const sec = root.draggingSection;
+        if (!del || !sec)
+            return;
+        root.lastDragSceneX = sceneX;
+        root.lastDragSceneY = sceneY;
+        const p = sec.mapToFlow(sceneX, sceneY);
+        del.dragX = p.x - del.grabX - del.x;
+        del.dragY = p.y - del.grabY - del.y;
+        root.draggingTargetIndex = sec.targetIndexAt(p.x - del.grabX, p.y - del.grabY);
+    }
+
+    function clearNoteDrag() {
+        root.draggingNoteId = "";
+        root.draggingFromIndex = -1;
+        root.draggingTargetIndex = -1;
+        root.draggingSection = null;
+        root.draggingDelegate = null;
+    }
+
+    function endNoteDrag() {
+        const del = root.draggingDelegate;
+        const id = root.draggingNoteId;
+        const offset = root.draggingTargetIndex - root.draggingFromIndex;
+        root.clearNoteDrag();
+        if (del) {
+            del.dragX = 0;
+            del.dragY = 0;
+        }
+        if (id !== "" && offset !== 0) {
+            MatusNotesService.moveNote(id, offset);
+            MatusLogger.log("Notes", "Reordered note by " + offset + " slot(s)");
+        }
+    }
+
+    function cancelNoteDrag() {
+        const del = root.draggingDelegate;
+        root.clearNoteDrag();
+        if (del) {
+            del.dragX = 0;
+            del.dragY = 0;
+        }
+    }
+
+    function commitPendingPin() {
+        if (root.pinExitingId === "")
+            return;
+        pinCommitTimer.stop();
+        const id = root.pinExitingId;
+        root.pinExitingId = "";
+        root.pinEnteringId = id;
+        MatusNotesService.togglePin(id);
+    }
+
+    function requestTogglePin(id, isCurrentlyPinned) {
+        if (root.pinExitingId !== "")
+            root.commitPendingPin();
+        root.pinExitDirection = isCurrentlyPinned ? "down" : "up";
+        root.pinExitingId = id;
+        pinCommitTimer.restart();
+    }
+
+    function clearPinState() {
+        pinCommitTimer.stop();
+        root.pinExitingId = "";
+        root.pinEnteringId = "";
+    }
+
+    function commitPendingDelete() {
+        if (root.deletingNoteId === "")
+            return;
+        deleteCommitTimer.stop();
+        const id = root.deletingNoteId;
+        root.deletingNoteId = "";
+        MatusNotesService.removeNote(id);
+    }
+
+    function requestDeleteNote(id) {
+        if (root.deletingNoteId !== "")
+            root.commitPendingDelete();
+        if (root.pinExitingId === id)
+            root.clearPinState();
+        root.deletingNoteId = id;
+        deleteCommitTimer.restart();
+    }
 
     implicitWidth: notesWidth + Theming.spacingMd + todoWidth
     implicitHeight: viewHeight
+
+    onIsOpenChanged: {
+        if (!root.isOpen) {
+            root.commitPendingPin();
+            root.commitPendingDelete();
+            root.cancelNoteDrag();
+        }
+    }
+
+    Timer {
+        id: pinCommitTimer
+
+        interval: MatusMotion.durationFastSpatial
+        onTriggered: root.commitPendingPin()
+    }
+
+    Timer {
+        id: deleteCommitTimer
+
+        interval: MatusMotion.durationFastSpatial
+        onTriggered: root.commitPendingDelete()
+    }
 
     RowLayout {
         anchors.fill: parent
         spacing: Theming.spacingMd
 
-        // Notes card: header + new-note action, flow of note cards or inline
-        // editor. While editing it stretches full width
+        // Notes card: header + view toggle + new-note action, note cards or inline editor
         Rectangle {
             id: notesCard
 
@@ -108,8 +242,33 @@ Item {
                         weight: MatusText.Weight.Medium
                     }
 
+                    // Count badge pill
+                    Rectangle {
+                        implicitWidth: countText.implicitWidth + 12
+                        implicitHeight: Math.round(20 * Theming.paddingMultiplier)
+                        radius: Theming.radiusPill
+                        color: Theming.withAlpha(Theming.surfaceOn, 0.08)
+
+                        MatusText {
+                            id: countText
+
+                            anchors.centerIn: parent
+                            text: MatusNotesService.notes.length
+                            size: Theming.fontSizeSmallest
+                            weight: MatusText.Weight.Medium
+                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                        }
+                    }
+
                     Item {
                         Layout.fillWidth: true
+                    }
+
+                    // Grid / List View Toggle Button
+                    TintedIconButton {
+                        iconName: root.viewMode === "grid" ? "grid_view" : "view_list"
+                        active: root.viewMode === "grid"
+                        onClicked: MatusNotesService.toggleViewMode()
                     }
 
                     MatusButton {
@@ -125,8 +284,7 @@ Item {
                     }
                 }
 
-                // View body — exactly one of editor / card flow / empty is
-                // active; stages crossfade in place so the footprint never jumps
+                // View body
                 Item {
                     id: viewBody
 
@@ -153,32 +311,22 @@ Item {
                         NoteEditor {
                             anchors.fill: parent
                             note: root.currentNote
-                            onSaved: (title, body, color) => {
-                                MatusNotesService.updateNote(root.editingId, title, body, color);
+                            onCloseRequested: hasUnsaved => {
+                                if (root.noteIsNew && root.currentNote?.title === "" && root.currentNote?.body === "")
+                                    MatusNotesService.removeNote(root.editingId);
                                 root.noteIsNew = false;
                                 root.editingId = "";
-                            }
-                            onCloseRequested: hasUnsaved => {
-                                if (hasUnsaved) {
-                                    discardPopup.show("Discard changes?", "", "Your changes haven't been saved yet.", "Discard");
-                                } else if (root.noteIsNew && root.currentNote?.title === "" && root.currentNote?.body === "") {
-                                    MatusNotesService.removeNote(root.editingId);
-                                    root.editingId = "";
-                                } else {
-                                    root.editingId = "";
-                                }
                             }
                             onPinRequested: id => MatusNotesService.togglePin(id)
                             onRemoveRequested: {
                                 MatusNotesService.removeNote(root.editingId);
+                                root.noteIsNew = false;
                                 root.editingId = "";
                             }
                         }
                     }
 
-                    // Note card flow — stays hidden while the card width animates
-                    // (exit edit) so the 1↔2 column reflow happens invisibly; it
-                    // crossfades back once the geometry has settled
+                    // Note cards view (Grid or List with Pinned and Other sections)
                     ViewStage {
                         anchors.fill: parent
                         active: root.currentNote === null && MatusNotesService.notes.length > 0 && !cardWidthAnim.running
@@ -193,60 +341,40 @@ Item {
                                 view: noteFlickable
                             }
                             contentWidth: width
-                            contentHeight: noteFlow.implicitHeight
+                            contentHeight: notesListCol.implicitHeight
 
-                            // Focus catcher
                             MouseArea {
                                 anchors.fill: parent
                                 onClicked: noteFlickable.forceActiveFocus()
                             }
 
-                            Flow {
-                                id: noteFlow
+                            Column {
+                                id: notesListCol
 
                                 width: noteFlickable.width
-                                spacing: Theming.spacing
+                                spacing: Theming.spacingMd
 
-                                // Glide cards into place when a sibling is added/removed
                                 move: Transition {
                                     NumberAnimation {
-                                        properties: "x,y"
-                                        duration: MatusMotion.durationMedium2
+                                        property: "y"
+                                        duration: MatusMotion.durationDefaultSpatial
                                         easing.type: Easing.BezierSpline
-                                        easing.bezierCurve: MatusMotion.curveStandard
+                                        easing.bezierCurve: MatusMotion.curveDefaultSpatial
                                     }
                                 }
 
-                                Repeater {
-                                    // ScriptModel diffs the array reassignment so
-                                    // moves keep delegates alive — togglePin's
-                                    // flip-then-reorder split depends on it
-                                    model: ScriptModel {
-                                        objectProp: "id"
-                                        values: MatusNotesService.notes
-                                    }
+                                NotesSection {
+                                    sectionKey: "pinned"
+                                    title: "PINNED"
+                                    titleIcon: "push_pin"
+                                    sectionNotes: root.pinnedNotes
+                                }
 
-                                    delegate: NoteCard {
-                                        id: noteDelegate
-
-                                        required property int index
-                                        required property var modelData
-
-                                        width: root.noteCardWidth
-                                        note: modelData
-                                        onOpenRequested: id => root.editingId = id
-                                        onPinRequested: id => MatusNotesService.togglePin(id)
-                                        onRemoveRequested: id => MatusNotesService.removeNote(id)
-                                        onMoveRequested: (id, offset) => MatusNotesService.moveNote(id, offset)
-
-                                        // Staggered entrance on popout open only —
-                                        // editor exits crossfade the whole stage
-                                        // instead of replaying every card
-                                        RevealAnim {
-                                            target: noteDelegate
-                                            trigger: root.isOpen
-                                        }
-                                    }
+                                NotesSection {
+                                    sectionKey: "others"
+                                    title: "OTHERS"
+                                    titleIcon: "sticky_note_2"
+                                    sectionNotes: root.otherNotes
                                 }
                             }
 
@@ -284,7 +412,7 @@ Item {
             }
         }
 
-        // Checklist card — hidden while the editor owns the full width
+        // Checklist card
         TodoList {
             visible: !root.editing
             Layout.preferredWidth: root.todoWidth
@@ -293,23 +421,6 @@ Item {
         }
     }
 
-    // Unsaved-edit discard prompt (its own centered modal window)
-    MatusConfirmPopup {
-        id: discardPopup
-
-        bar: root.bar
-        confirmColor: Theming.error
-        confirmTextColor: Theming.errorOn
-        cancelLabel: "Keep editing"
-        onConfirmed: {
-            if (root.noteIsNew)
-                MatusNotesService.removeNote(root.editingId);
-            root.editingId = "";
-        }
-    }
-
-    // Crossfade stage for the mutually exclusive view bodies: fades and
-    // settles in when active, releases rendering once faded out
     component ViewStage: Item {
         property bool active: false
 
@@ -327,6 +438,369 @@ Item {
         Behavior on scale {
             MatusAnim {
                 type: MatusAnim.FastSpatial
+            }
+        }
+    }
+
+    // Categorized note section: label header + card Flow with drag-to-reorder.
+    // Cards keep uniform heights per view mode so slot positions are computable;
+    // neighbours glide out of the way via animated slot-shift Translates while a
+    // drag is active, and the reorder itself is committed once on release.
+    component NotesSection: Column {
+        id: section
+
+        // --- Public API ---
+        required property string sectionKey
+        required property string title
+        required property string titleIcon
+        required property var sectionNotes
+
+        // --- Layout & Geometry ---
+        property bool isList: root.viewMode === "list"
+        property real cardWidth: isList ? cardFlow.width : Math.floor((cardFlow.width - Theming.spacing) / 2)
+        property real cardHeight: Math.round((isList ? 72 : 132) * Theming.paddingMultiplier)
+        readonly property real colStep: cardWidth + Theming.spacing
+        readonly property real rowStep: cardHeight + Theming.spacing
+
+        // Grid/list slot position of card at index i (row-major, 2 columns in grid)
+        function slotPos(i) {
+            if (section.isList)
+                return Qt.point(0, i * section.rowStep);
+            return Qt.point((i % 2) * section.colStep, Math.floor(i / 2) * section.rowStep);
+        }
+
+        // Map a scene point into flow coordinates (drag glue + slot solving)
+        function mapToFlow(sceneX, sceneY) {
+            return cardFlow.mapFromItem(null, sceneX, sceneY);
+        }
+
+        // Drop slot for a card whose desired top-left sits at (x, y) in flow coordinates
+        function targetIndexAt(x, y) {
+            const count = section.sectionNotes.length;
+            let idx;
+            if (section.isList) {
+                idx = Math.round(y / section.rowStep);
+            } else {
+                const col = Math.max(0, Math.min(1, Math.round(x / section.colStep)));
+                const row = Math.max(0, Math.round(y / section.rowStep));
+                idx = row * 2 + col;
+            }
+            return Math.max(0, Math.min(count - 1, idx));
+        }
+
+        width: parent.width
+        spacing: Theming.spacingSm
+        visible: sectionNotes.length > 0
+        opacity: sectionNotes.length > 0 ? 1.0 : 0.0
+
+        state: root.viewMode
+
+        states: [
+            State {
+                name: "grid"
+
+                PropertyChanges {
+                    target: section
+                    cardWidth: Math.floor((cardFlow.width - Theming.spacing) / 2)
+                    cardHeight: Math.round(132 * Theming.paddingMultiplier)
+                    isList: false
+                }
+            },
+            State {
+                name: "list"
+
+                PropertyChanges {
+                    target: section
+                    cardWidth: cardFlow.width
+                    cardHeight: Math.round(72 * Theming.paddingMultiplier)
+                    isList: true
+                }
+            }
+        ]
+
+        transitions: [
+            Transition {
+                from: "grid"
+                to: "list"
+
+                MatusAnim {
+                    properties: "cardWidth,cardHeight"
+                    type: MatusAnim.DefaultSpatial
+                }
+            },
+            Transition {
+                from: "list"
+                to: "grid"
+
+                MatusAnim {
+                    properties: "cardWidth,cardHeight"
+                    type: MatusAnim.DefaultSpatial
+                }
+            }
+        ]
+
+        Behavior on opacity {
+            MatusAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
+
+        RowLayout {
+            spacing: Theming.spacingXs
+
+            MatusIcon {
+                text: section.titleIcon
+                color: section.sectionKey === "pinned" ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                font.pixelSize: Theming.iconSizeSm
+            }
+
+            MatusText {
+                text: section.title
+                size: Theming.fontSizeSmallest
+                weight: MatusText.Weight.DemiBold
+                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+            }
+        }
+
+        Flow {
+            id: cardFlow
+
+            width: parent.width
+            spacing: Theming.spacing
+
+            Repeater {
+                model: ScriptModel {
+                    objectProp: "id"
+                    values: section.sectionNotes
+                }
+
+                delegate: Item {
+                    id: noteDelegate
+
+                    required property int index
+                    required property var modelData
+
+                    readonly property string noteId: modelData ? modelData.id : ""
+                    readonly property bool isDragging: root.draggingNoteId !== "" && root.draggingSection === section && root.draggingNoteId === noteDelegate.noteId
+                    property bool flowReady: false
+                    property real pinShiftY: 0
+
+                    // Slot-shift while another card drags across this one (animated; mirrors TodoList visualOffset)
+                    property real shiftX: {
+                        if (root.draggingSection !== section || noteDelegate.index === root.draggingFromIndex || root.draggingTargetIndex === -1)
+                            return 0;
+                        const from = root.draggingFromIndex;
+                        const target = root.draggingTargetIndex;
+                        let source = -1;
+                        if (from < target && noteDelegate.index > from && noteDelegate.index <= target)
+                            source = noteDelegate.index - 1;
+                        else if (from > target && noteDelegate.index >= target && noteDelegate.index < from)
+                            source = noteDelegate.index + 1;
+                        if (source === -1)
+                            return 0;
+                        const dest = section.slotPos(noteDelegate.index);
+                        const src = section.slotPos(source);
+                        return src.x - dest.x;
+                    }
+                    property real shiftY: {
+                        if (root.draggingSection !== section || noteDelegate.index === root.draggingFromIndex || root.draggingTargetIndex === -1)
+                            return 0;
+                        const from = root.draggingFromIndex;
+                        const target = root.draggingTargetIndex;
+                        let source = -1;
+                        if (from < target && noteDelegate.index > from && noteDelegate.index <= target)
+                            source = noteDelegate.index - 1;
+                        else if (from > target && noteDelegate.index >= target && noteDelegate.index < from)
+                            source = noteDelegate.index + 1;
+                        if (source === -1)
+                            return 0;
+                        const dest = section.slotPos(noteDelegate.index);
+                        const src = section.slotPos(source);
+                        return src.y - dest.y;
+                    }
+
+                    // Cursor-follow offsets while this card is dragged (unanimated, TodoList parity)
+                    property real dragX: 0
+                    property real dragY: 0
+                    property real grabX: 0
+                    property real grabY: 0
+
+                    width: section.cardWidth
+                    height: section.cardHeight
+                    z: isDragging ? 100 : 1
+
+                    Component.onCompleted: {
+                        Qt.callLater(() => {
+                            noteDelegate.flowReady = true;
+                            if (root.pinEnteringId === noteDelegate.noteId)
+                                root.pinEnteringId = "";
+                        });
+                    }
+
+                    transform: Translate {
+                        x: noteDelegate.isDragging ? noteDelegate.dragX : noteDelegate.shiftX
+                        y: (noteDelegate.isDragging ? noteDelegate.dragY : noteDelegate.shiftY) + noteDelegate.pinShiftY
+                    }
+
+                    state: {
+                        if (root.deletingNoteId === noteDelegate.noteId)
+                            return "deleting";
+                        if (root.pinExitingId === noteDelegate.noteId)
+                            return "pinExiting";
+                        if (root.pinEnteringId === noteDelegate.noteId)
+                            return "pinEntering";
+                        return "normal";
+                    }
+
+                    states: [
+                        State {
+                            name: "normal"
+
+                            PropertyChanges {
+                                target: noteDelegate
+                                opacity: 1.0
+                                scale: 1.0
+                                pinShiftY: 0
+                            }
+                        },
+                        State {
+                            name: "deleting"
+
+                            PropertyChanges {
+                                target: noteDelegate
+                                opacity: 0.0
+                                scale: 0.82
+                            }
+                        },
+                        State {
+                            name: "pinExiting"
+
+                            PropertyChanges {
+                                target: noteDelegate
+                                opacity: 0.0
+                                scale: root.pinExitDirection === "up" ? 1.04 : 0.94
+                                pinShiftY: root.pinExitDirection === "up" ? -Math.round(28 * Theming.paddingMultiplier) : Math.round(28 * Theming.paddingMultiplier)
+                            }
+                        },
+                        State {
+                            name: "pinEntering"
+
+                            PropertyChanges {
+                                target: noteDelegate
+                                opacity: 0.0
+                                scale: 0.88
+                                pinShiftY: root.pinExitDirection === "up" ? Math.round(28 * Theming.paddingMultiplier) : -Math.round(28 * Theming.paddingMultiplier)
+                            }
+                        }
+                    ]
+
+                    transitions: [
+                        Transition {
+                            from: "normal"
+                            to: "deleting"
+
+                            ParallelAnimation {
+                                MatusAnim {
+                                    properties: "scale"
+                                    type: MatusAnim.FastSpatial
+                                }
+
+                                MatusAnim {
+                                    properties: "opacity"
+                                    type: MatusAnim.FastEffects
+                                }
+                            }
+                        },
+                        Transition {
+                            from: "normal"
+                            to: "pinExiting"
+
+                            ParallelAnimation {
+                                MatusAnim {
+                                    properties: "pinShiftY,scale"
+                                    type: MatusAnim.FastSpatial
+                                }
+
+                                MatusAnim {
+                                    properties: "opacity"
+                                    type: MatusAnim.FastEffects
+                                }
+                            }
+                        },
+                        Transition {
+                            from: "pinEntering"
+                            to: "normal"
+
+                            ParallelAnimation {
+                                MatusAnim {
+                                    properties: "pinShiftY,scale"
+                                    type: MatusAnim.DefaultSpatial
+                                }
+
+                                MatusAnim {
+                                    properties: "opacity"
+                                    type: MatusAnim.FastEffects
+                                }
+                            }
+                        }
+                    ]
+
+                    Behavior on x {
+                        enabled: noteDelegate.flowReady && !noteDelegate.isDragging
+
+                        MatusAnim {
+                            type: MatusAnim.DefaultSpatial
+                        }
+                    }
+
+                    Behavior on y {
+                        enabled: noteDelegate.flowReady && !noteDelegate.isDragging
+
+                        MatusAnim {
+                            type: MatusAnim.DefaultSpatial
+                        }
+                    }
+
+                    Behavior on shiftX {
+                        MatusAnim {
+                            type: MatusAnim.FastSpatial
+                        }
+                    }
+
+                    Behavior on shiftY {
+                        MatusAnim {
+                            type: MatusAnim.FastSpatial
+                        }
+                    }
+
+                    // Keep the dragged card glued to the cursor while the view scrolls
+                    Connections {
+                        function onContentYChanged() {
+                            if (noteDelegate.isDragging)
+                                root.updateNoteDrag(root.lastDragSceneX, root.lastDragSceneY);
+                        }
+
+                        target: noteDelegate.isDragging ? noteFlickable : null
+                    }
+
+                    NoteCard {
+                        anchors.fill: parent
+                        viewMode: root.viewMode
+                        dragging: noteDelegate.isDragging
+                        deleting: noteDelegate.state === "deleting"
+                        note: noteDelegate.modelData
+                        onOpenRequested: id => {
+                            root.noteIsNew = false;
+                            root.editingId = id;
+                        }
+                        onPinRequested: id => root.requestTogglePin(id, noteDelegate.modelData ? (noteDelegate.modelData.pinned === true) : false)
+                        onRemoveRequested: id => root.requestDeleteNote(id)
+                        onGripPressed: (sceneX, sceneY, grabX, grabY) => root.beginNoteDrag(section, noteDelegate.index, noteDelegate.modelData.id, sceneX, sceneY, grabX, grabY, noteDelegate)
+                        onGripMoved: (sceneX, sceneY) => root.updateNoteDrag(sceneX, sceneY)
+                        onGripReleased: root.endNoteDrag()
+                        onGripCanceled: root.cancelNoteDrag()
+                    }
+                }
             }
         }
     }

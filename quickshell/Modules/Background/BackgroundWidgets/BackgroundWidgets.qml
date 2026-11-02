@@ -377,8 +377,7 @@ Variants {
                     onWidthResized: newWidth => {
                         var mid1 = (132 + 276) * Theming.paddingMultiplier / 2;
                         var mid2 = (276 + 420) * Theming.paddingMultiplier / 2;
-                        var midMid = (mid1 + mid2) / 2;
-                        var mode = newWidth < mid1 ? "1x1" : (newWidth < midMid ? "1x2" : (newWidth < mid2 ? "2x2" : "2x3"));
+                        var mode = newWidth < mid1 ? "1x1" : (newWidth < mid2 ? "1x2" : "2x2");
                         MatusConfig.backgroundWidgets.notes.sizeMode = mode;
                     }
 

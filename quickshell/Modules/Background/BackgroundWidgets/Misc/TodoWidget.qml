@@ -10,16 +10,16 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Buttons
+import qs.Components.Inputs
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Material 3 Expressive To-Do & Task Studio Desktop Widget:
-// - Ambient blurred wallpaper backdrop (Glass), solid Material surface (Material),
-//   or real-time bokeh dither blur (Blur)
-// - 1x1: Mini Progress Glance / Next Task Quick-Check tile
-// - 1x2: Compact Horizontal Task Strip & Quick Capture
-// - 2x2: Full Interactive Task Deck with smooth strikethrough drawing, filter chips, and inline add
-// - 2x3: Split Studio Deck with Left Hero Stats/Progress and Right Interactive Task List
+// To-Do & Task Studio Desktop Widget.
+// One shared content tree driven by a style state machine
+// - Glass: ambient blurred wallpaper backdrop, hairline-bordered cards
+// - Material: flat M3 primaryContainer surface
+// - Blur: real-time bokeh dither blur backdrop
+// Sizes: 1x1 glance / 1x2 strip / 2x2 task deck / 2x3 split studio deck
 Item {
     id: root
 
@@ -29,7 +29,7 @@ Item {
 
     readonly property bool isMaterial: root.style === "material"
     readonly property bool isBlur: root.style === "blur"
-    readonly property bool isGlass: !root.isMaterial && !root.isBlur
+    readonly property bool isGlass: root.style === "glass"
 
     // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
@@ -54,12 +54,16 @@ Item {
     // --- Task State & Filters ---
     property string filter: "all" // "all" | "pending" | "done"
     property string quickInputText: ""
+    property bool quickAddOpen: false
 
     // Active drag-to-reorder state (shared across delegates in the active list)
     property string draggingTaskId: ""
     property int draggingFromIndex: -1
     property int draggingTargetIndex: -1
     property bool isReorderingByDrag: false
+
+    // Shape pool for checked morphing checkboxes (matching Dashboard TodoList)
+    readonly property list<int> morphShapeList: [MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.Cookie9Sided, MaterialShape.Shape.Cookie12Sided, MaterialShape.Shape.Clover4Leaf, MaterialShape.Shape.Sunny, MaterialShape.Shape.VerySunny, MaterialShape.Shape.SoftBurst, MaterialShape.Shape.Ghostish, MaterialShape.Shape.Gem, MaterialShape.Shape.Pentagon, MaterialShape.Shape.Diamond, MaterialShape.Shape.Oval, MaterialShape.Shape.Pill, MaterialShape.Shape.Slanted]
 
     readonly property var allTasks: MatusTodoService.tasks || []
     readonly property int totalCount: allTasks.length
@@ -82,6 +86,42 @@ Item {
         }
         return allTasks.length > 0 ? allTasks[0] : null;
     }
+
+    // --- Style State Machine ---
+    // Single resolution point for every per-style visual difference.
+    // Content views and parts below read only these tokens — never branch on style themselves.
+    readonly property color onSurface: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
+    readonly property real dimOpacity: 0.65 // unified secondary text/icon strength (material value)
+
+    // Hairline card chrome — glass only
+    readonly property real cardBorderWidth: root.isGlass ? 1 : 0
+    readonly property color cardBorderColor: Theming.withAlpha(root.onSurface, 0.12)
+
+    // Task card fills per interaction state
+    readonly property color cardFillIdle: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.08) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.12) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.60))
+    readonly property color cardFillHover: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.12) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.20) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.85))
+    readonly property color cardFillDone: root.isMaterial ? root.cardFillIdle : (root.isBlur ? Theming.withAlpha("#ffffff", 0.05) : Theming.withAlpha(Theming.surfaceContainer, 0.35))
+    readonly property color cardFillDragging: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.20) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.28) : Theming.withAlpha(Theming.primaryContainer, 0.90))
+    readonly property bool dimDoneCard: root.isMaterial // material dims done tasks via opacity instead of a fill swap
+
+    // Control washes
+    readonly property color washHover: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.08) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.18) : Theming.withAlpha(root.onSurface, 0.12))
+    readonly property color chipIdle: root.isBlur ? Theming.withAlpha("#ffffff", 0.10) : Theming.withAlpha(root.onSurface, 0.08)
+    readonly property color chipHover: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.16) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.20) : Theming.withAlpha(root.onSurface, 0.14))
+    readonly property color catHover: root.isBlur ? Theming.withAlpha("#ffffff", 0.16) : Theming.withAlpha(root.onSurface, 0.12)
+
+    // Tracks & hero fills
+    readonly property color trackColor: root.isBlur ? Theming.withAlpha("#ffffff", 0.15) : Theming.withAlpha(root.onSurface, 0.12)
+    readonly property color heroPanelFill: root.isGlass ? Theming.withAlpha(Theming.surfaceContainerHigh, 0.45) : Theming.withAlpha(root.onSurface, root.isBlur ? 0.08 : 0.06)
+    readonly property color innerCardFill: root.isGlass ? Theming.withAlpha(Theming.surfaceContainerHigh, 0.60) : Theming.withAlpha(root.onSurface, root.isBlur ? 0.10 : 0.08)
+
+    // Small pills & interaction accents
+    readonly property color pillIdle: root.isBlur ? Theming.withAlpha("#ffffff", 0.14) : Theming.withAlpha(root.onSurface, 0.12)
+    readonly property color pillActive: root.isMaterial ? Theming.primaryOn : Theming.withAlpha("#000000", root.isBlur ? 0.30 : 0.25)
+    readonly property color pillActiveText: root.isMaterial ? Theming.primary : Theming.primaryOn
+    readonly property color gripPressFill: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.20) : Theming.withAlpha(Theming.primary, root.isBlur ? 0.30 : 0.20)
+    readonly property color deleteHoverFill: root.isMaterial ? Theming.errorContainer : Theming.withAlpha(Theming.error, root.isBlur ? 0.30 : 0.20)
+    readonly property color deleteHoverIcon: root.isMaterial ? Theming.errorContainerOn : Theming.error
 
     // --- Layout & Dimension Tokens ---
     readonly property real cardSpacing: Math.round(12 * Theming.spacingMultiplier)
@@ -127,6 +167,13 @@ Item {
 
     // --- Functions ---
 
+    function getTaskShape(task) {
+        if (!task)
+            return morphShapeList[0];
+        const idx = task.shapeIndex !== undefined ? Math.abs(task.shapeIndex) : 0;
+        return morphShapeList[idx % morphShapeList.length];
+    }
+
     function submitQuickTask(text) {
         const trimmed = (text || "").trim();
         if (trimmed.length > 0) {
@@ -134,6 +181,21 @@ Item {
             MatusTodoService.addTask(trimmed);
             root.quickInputText = "";
         }
+    }
+
+    // Quick-add input only exists while open — the header add button spawns it,
+    // closing (add button again / Esc) destroys it
+    function toggleQuickAdd() {
+        if (root.quickAddOpen)
+            closeQuickAdd();
+        else
+            root.quickAddOpen = true;
+    }
+
+    function closeQuickAdd() {
+        // Flag cleared before destroy — the focused input's sync handler dies with it
+        MatusState.desktopWidgetEditing = false;
+        root.quickAddOpen = false;
     }
 
     function moveTaskInView(taskId, offset) {
@@ -188,23 +250,33 @@ Item {
         }
     }
 
-    // Top-Level Preset Dynamic Loader
+    // Style backdrop: ambient wallpaper (glass), flat M3 surface (material) or live dither blur (blur)
+    Loader {
+        anchors.fill: parent
+        sourceComponent: root.isMaterial ? materialBackdrop : (root.isBlur ? blurBackdrop : glassBackdrop)
+    }
+
+    // Shared size-mode content, tinted by the style state machine above
     Loader {
         anchors.fill: parent
         sourceComponent: {
-            if (root.isMaterial)
-                return materialContainer;
-            if (root.isBlur)
-                return blurContainer;
-            return glassContainer;
+            if (root.sizeMode === "1x1")
+                return oneByOneContent;
+            if (root.sizeMode === "1x2")
+                return oneByTwoContent;
+            if (root.sizeMode === "2x3")
+                return twoByThreeContent;
+            return twoByTwoContent;
         }
     }
 
     // =========================================================================
-    // Preset 1: Ambient Glass Backdrop Container
+    // STYLE BACKDROPS
     // =========================================================================
+
+    // Glass: ambient blurred wallpaper + tint + glare specular
     Component {
-        id: glassContainer
+        id: glassBackdrop
 
         ClippingRectangle {
             anchors.fill: parent
@@ -268,88 +340,39 @@ Item {
                     }
                 }
             }
-
-            // Dynamic content loader adapting to current sizeMode
-            Loader {
-                anchors.fill: parent
-                sourceComponent: {
-                    if (root.sizeMode === "1x1")
-                        return oneByOneContent;
-                    if (root.sizeMode === "1x2")
-                        return oneByTwoContent;
-                    if (root.sizeMode === "2x3")
-                        return twoByThreeContent;
-                    return twoByTwoContent;
-                }
-            }
         }
     }
 
-    // =========================================================================
-    // Preset 2: Material 3 Solid Container (Pure flat M3 surface, zero borders/glare)
-    // =========================================================================
+    // Material: pure flat M3 surface, zero borders/glare
     Component {
-        id: materialContainer
+        id: materialBackdrop
 
         ClippingRectangle {
             anchors.fill: parent
             radius: root.cornerRadius
             color: Theming.primaryContainer
-
-            Loader {
-                anchors.fill: parent
-                sourceComponent: {
-                    if (root.sizeMode === "1x1")
-                        return matOneByOneContent;
-                    if (root.sizeMode === "1x2")
-                        return matOneByTwoContent;
-                    if (root.sizeMode === "2x3")
-                        return matTwoByThreeContent;
-                    return matTwoByTwoContent;
-                }
-            }
         }
     }
 
-    // =========================================================================
-    // Preset 3: Liquid Frosted Blur Backdrop Container
-    // =========================================================================
+    // Blur: real-time bokeh dither blur aligned to the wallpaper under the widget
     Component {
-        id: blurContainer
+        id: blurBackdrop
 
-        Item {
+        MatusDitherBlur {
             anchors.fill: parent
-
-            // Reusable GPU Liquid Frosted Bokeh Blur Backdrop
-            MatusDitherBlur {
-                anchors.fill: parent
-                cornerRadius: root.cornerRadius
-                canvasX: root.canvasX
-                canvasY: root.canvasY
-                screenWidth: root.screenWidth
-                screenHeight: root.screenHeight
-            }
-
-            Loader {
-                anchors.fill: parent
-                sourceComponent: {
-                    if (root.sizeMode === "1x1")
-                        return blurOneByOneContent;
-                    if (root.sizeMode === "1x2")
-                        return blurOneByTwoContent;
-                    if (root.sizeMode === "2x3")
-                        return blurTwoByThreeContent;
-                    return blurTwoByTwoContent;
-                }
-            }
+            cornerRadius: root.cornerRadius
+            canvasX: root.canvasX
+            canvasY: root.canvasY
+            screenWidth: root.screenWidth
+            screenHeight: root.screenHeight
         }
     }
 
     // =========================================================================
-    // GLASS MODE CONTENT VIEWS (1x1, 1x2, 2x2, 2x3)
+    // SHARED SIZE-MODE CONTENT VIEWS
     // =========================================================================
 
-    // --- Glass 1x1 Desk Tile Mode ---
+    // --- 1x1 Desk Tile: header glance + central progress summary ---
     Component {
         id: oneByOneContent
 
@@ -358,7 +381,7 @@ Item {
             anchors.margins: Math.round(12 * Theming.paddingMultiplier)
             spacing: 0
 
-            // Top Header Row
+            // Header Row
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Math.round(6 * Theming.spacingMultiplier)
@@ -367,9 +390,9 @@ Item {
 
                 MatusText {
                     Layout.fillWidth: true
-                    size: Theming.fontSizeMedium
-                    weight: MatusText.Weight.DemiBold
-                    color: Theming.surfaceOn
+                    size: Theming.fontSizeNormal
+                    weight: MatusText.Weight.Medium
+                    color: root.onSurface
                     text: "To-Do"
                     elide: Text.ElideRight
                 }
@@ -391,232 +414,103 @@ Item {
                     MatusSwapText {
                         Layout.alignment: Qt.AlignHCenter
                         text: Math.round(root.progressRatio * 100) + "%"
-                        size: Math.round(36 * Theming.fontMultiplier)
-                        weight: MatusText.Weight.Bold
+                        size: Theming.fontSizeDisplay
+                        weight: MatusText.Weight.DemiBold
                         color: Theming.primary
                         horizontalAlignment: Text.AlignHCenter
                     }
 
                     MatusText {
                         Layout.alignment: Qt.AlignHCenter
-                        text: root.totalCount === 0 ? "All caught up! ✨" : (root.doneCount + " of " + root.totalCount + " done")
+                        text: root.totalCount === 0 ? "All caught up!" : (root.doneCount + " of " + root.totalCount + " done")
                         size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.Regular
-                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                        color: Theming.withAlpha(root.onSurface, root.dimOpacity)
                     }
 
-                    // Sleek progress bar positioned nicely below the text
-                    Rectangle {
+                    TodoProgressBar {
                         Layout.alignment: Qt.AlignHCenter
                         Layout.preferredWidth: Math.round(92 * Theming.paddingMultiplier)
                         Layout.preferredHeight: Math.round(6 * Theming.paddingMultiplier)
                         Layout.topMargin: Math.round(8 * Theming.spacingMultiplier)
-                        radius: height / 2
-                        color: Theming.withAlpha(Theming.surfaceOn, 0.12)
-
-                        Rectangle {
-                            height: parent.height
-                            radius: parent.radius
-                            color: Theming.primary
-                            width: Math.round(parent.width * root.progressRatio)
-
-                            Behavior on width {
-                                MatusAnim {
-                                    type: MatusAnim.FastSpatial
-                                }
-                            }
-                        }
+                        progress: root.progressRatio
                     }
                 }
             }
         }
     }
 
-    // --- Glass 1x2 Horizontal Strip Mode ---
+    // --- 1x2 Horizontal Glance: single hero card — % + caption, actions, bottom progress anchor ---
     Component {
         id: oneByTwoContent
 
-        RowLayout {
+        Item {
             anchors.fill: parent
-            anchors.margins: Math.round(10 * Theming.paddingMultiplier)
-            spacing: Math.round(8 * Theming.spacingMultiplier)
+            anchors.margins: Math.round(8 * Theming.paddingMultiplier)
 
-            // Left Hero Progress Glance (50% split)
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.preferredWidth: 0
-                Layout.fillHeight: true
-                spacing: 0
-
-                // Top Header Row
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: Math.round(5 * Theming.spacingMultiplier)
-
-                    TodoHeaderBadge {}
-
-                    MatusText {
-                        Layout.fillWidth: true
-                        size: Theming.fontSizeSmall
-                        weight: MatusText.Weight.DemiBold
-                        color: Theming.surfaceOn
-                        text: "To-Do"
-                        elide: Text.ElideRight
-                    }
-
-                    TodoCountBadge {
-                        count: root.totalCount
-                    }
-                }
-
-                // Progress Summary
-                Item {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-
-                    ColumnLayout {
-                        anchors.centerIn: parent
-                        spacing: Math.round(2 * Theming.spacingMultiplier)
-
-                        MatusSwapText {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: Math.round(root.progressRatio * 100) + "%"
-                            size: Math.round(18 * Theming.fontMultiplier)
-                            weight: MatusText.Weight.Bold
-                            color: Theming.primary
-                            horizontalAlignment: Text.AlignHCenter
-                        }
-
-                        MatusText {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: root.totalCount === 0 ? "All caught up! ✨" : (root.doneCount + " of " + root.totalCount + " done")
-                            size: Theming.fontSizeSmaller
-                            weight: MatusText.Weight.Regular
-                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                        }
-
-                        // Sleek Progress Bar
-                        Rectangle {
-                            Layout.alignment: Qt.AlignHCenter
-                            Layout.preferredWidth: Math.round(72 * Theming.paddingMultiplier)
-                            Layout.preferredHeight: Math.round(4 * Theming.paddingMultiplier)
-                            Layout.topMargin: Math.round(3 * Theming.spacingMultiplier)
-                            radius: height / 2
-                            color: Theming.withAlpha(Theming.surfaceOn, 0.12)
-
-                            Rectangle {
-                                height: parent.height
-                                radius: parent.radius
-                                color: Theming.primary
-                                width: Math.round(parent.width * root.progressRatio)
-
-                                Behavior on width {
-                                    MatusAnim {
-                                        type: MatusAnim.FastSpatial
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Middle Subtle Vertical Divider
+            // Glance Card
             Rectangle {
-                Layout.fillHeight: true
-                Layout.topMargin: Math.round(4 * Theming.paddingMultiplier)
-                Layout.bottomMargin: Math.round(4 * Theming.paddingMultiplier)
-                width: 1
-                color: Theming.withAlpha(Theming.surfaceOn, 0.08)
-            }
+                anchors.fill: parent
+                radius: Math.round(14 * Theming.radiusMultiplier)
+                color: root.innerCardFill
+                border.width: root.cardBorderWidth
+                border.color: root.cardBorderColor
 
-            // Right Task Status Breakdown (50% split)
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.preferredWidth: 0
-                Layout.fillHeight: true
-                spacing: Math.round(5 * Theming.spacingMultiplier)
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: Math.round(12 * Theming.paddingMultiplier)
+                    anchors.rightMargin: Math.round(10 * Theming.paddingMultiplier)
+                    anchors.topMargin: Math.round(10 * Theming.paddingMultiplier)
+                    anchors.bottomMargin: Math.round(10 * Theming.paddingMultiplier)
 
-                // Status Header Row
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: 4
-
-                    MatusText {
+                    // Top Row: hero percentage, count, clear-done
+                    RowLayout {
                         Layout.fillWidth: true
-                        text: "Tasks"
-                        size: Theming.fontSizeSmaller
+                        spacing: Math.round(6 * Theming.spacingMultiplier)
+
+                        TodoHeaderBadge {}
+
+                        MatusText {
+                            Layout.fillWidth: true
+                            size: Theming.fontSizeLarger
+                            weight: MatusText.Weight.Medium
+                            color: root.onSurface
+                            text: "To-Do"
+                            elide: Text.ElideRight
+                        }
+
+                        MatusText {
+                            Layout.topMargin: Math.round(2 * Theming.spacingMultiplier)
+                            text: root.totalCount === 0 ? "All caught up!" : (root.doneCount + " of " + root.totalCount + " done")
+                            size: Theming.fontSizeSmallie
+                            weight: MatusText.Weight.Regular
+                            color: Theming.withAlpha(root.onSurface, root.dimOpacity)
+                        }
+                    }
+
+                    MatusSwapText {
+                        text: Math.round(root.progressRatio * 100) + "%"
+                        size: Theming.fontSizeDisplay
                         weight: MatusText.Weight.DemiBold
-                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                        color: Theming.primary
                     }
 
-                    GlassActionIconButton {
-                        visible: root.doneCount > 0
-                        iconName: "delete_sweep"
-                        onClicked: MatusTodoService.clearDone()
+                    Item {
+                        Layout.fillHeight: true
                     }
-                }
 
-                // Pending Card
-                Rectangle {
-                    Layout.fillWidth: true
-                    implicitHeight: Math.round(28 * Theming.paddingMultiplier)
-                    radius: Math.round(8 * Theming.paddingMultiplier)
-                    color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.60)
-                    border.width: 1
-                    border.color: Theming.withAlpha(Theming.surfaceOn, 0.08)
-
-                    RowLayout {
-                        anchors.centerIn: parent
-                        spacing: Math.round(6 * Theming.spacingMultiplier)
-
-                        MatusIcon {
-                            text: "hourglass_top"
-                            font.pixelSize: Math.round(13 * Theming.fontMultiplier)
-                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                        }
-
-                        MatusText {
-                            text: root.pendingCount + " Pending"
-                            size: Theming.fontSizeSmaller
-                            weight: MatusText.Weight.Medium
-                            color: Theming.surfaceOn
-                        }
-                    }
-                }
-
-                // Done Card
-                Rectangle {
-                    Layout.fillWidth: true
-                    implicitHeight: Math.round(28 * Theming.paddingMultiplier)
-                    radius: Math.round(8 * Theming.paddingMultiplier)
-                    color: root.doneCount > 0 ? Theming.withAlpha(Theming.primary, 0.16) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.40)
-                    border.width: 1
-                    border.color: root.doneCount > 0 ? Theming.withAlpha(Theming.primary, 0.28) : Theming.withAlpha(Theming.surfaceOn, 0.08)
-
-                    RowLayout {
-                        anchors.centerIn: parent
-                        spacing: Math.round(6 * Theming.spacingMultiplier)
-
-                        MatusIcon {
-                            text: "task_alt"
-                            font.pixelSize: Math.round(13 * Theming.fontMultiplier)
-                            color: root.doneCount > 0 ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                        }
-
-                        MatusText {
-                            text: root.doneCount + " Done"
-                            size: Theming.fontSizeSmaller
-                            weight: MatusText.Weight.Medium
-                            color: root.doneCount > 0 ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, 0.60)
-                        }
+                    // Bottom Progress Anchor
+                    TodoProgressBar {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: Math.round(5 * Theming.paddingMultiplier)
+                        progress: root.progressRatio
                     }
                 }
             }
         }
     }
 
-    // --- Glass 2x2 Full Interactive Task Deck ---
+    // --- 2x2 Full Interactive Task Deck: header, filter chips, task list, quick add ---
     Component {
         id: twoByTwoContent
 
@@ -625,7 +519,7 @@ Item {
             anchors.margins: Math.round(12 * Theming.paddingMultiplier)
             spacing: Math.round(6 * Theming.spacingMultiplier)
 
-            // Top Header: Title, Badge, Action Buttons
+            // Header Row: Title, Badge, Action Buttons
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Math.round(6 * Theming.spacingMultiplier)
@@ -634,8 +528,8 @@ Item {
 
                 MatusText {
                     size: Theming.fontSizeLarge
-                    weight: MatusText.Weight.DemiBold
-                    color: Theming.surfaceOn
+                    weight: MatusText.Weight.Medium
+                    color: root.onSurface
                     text: "To-Do"
                 }
 
@@ -647,44 +541,33 @@ Item {
                     Layout.fillWidth: true
                 }
 
-                // Clear Done
-                GlassActionIconButton {
+                TodoActionButton {
                     visible: root.doneCount > 0
                     iconName: "delete_sweep"
                     onClicked: MatusTodoService.clearDone()
                 }
 
-                // Add Task Button
-                MatusIconButton {
-                    buttonSize: Math.round(32 * Theming.paddingMultiplier)
-                    iconSize: Theming.iconSizeSm
-                    iconName: "add"
-                    morphShape: MaterialShape.Shape.Cookie9Sided
-                    bgColor: Theming.primary
-                    iconColor: Theming.primaryOn
-                    rippleColor: Theming.primaryOn
-                    onClicked: quickAddBar2x2.focusInput()
-                }
+                TodoAddButton {}
             }
 
-            // Filter Selector Row (Sleek Glass Chips)
+            // Filter Chip Row
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Math.round(6 * Theming.spacingMultiplier)
 
-                GlassFilterChip {
+                TodoFilterChip {
                     label: "All (" + root.totalCount + ")"
                     active: root.filter === "all"
                     onClicked: root.filter = "all"
                 }
 
-                GlassFilterChip {
+                TodoFilterChip {
                     label: "Pending (" + root.pendingCount + ")"
                     active: root.filter === "pending"
                     onClicked: root.filter = "pending"
                 }
 
-                GlassFilterChip {
+                TodoFilterChip {
                     label: "Done (" + root.doneCount + ")"
                     active: root.filter === "done"
                     onClicked: root.filter = "done"
@@ -696,84 +579,17 @@ Item {
             }
 
             // Main Interactive Task List
-            Item {
+            TodoTaskList {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-
-                // Empty State Watermark
-                ColumnLayout {
-                    anchors.centerIn: parent
-                    spacing: 4
-                    visible: root.filteredTasks.length === 0
-
-                    MatusIcon {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: root.totalCount === 0 ? "task_alt" : "search_off"
-                        font.pixelSize: Math.round(36 * Theming.paddingMultiplier)
-                        color: Theming.withAlpha(Theming.surfaceOn, 0.28)
-                    }
-
-                    MatusText {
-                        Layout.alignment: Qt.AlignHCenter
-                        size: Theming.fontSizeNormal
-                        weight: MatusText.Weight.Medium
-                        color: Theming.withAlpha(Theming.surfaceOn, 0.50)
-                        text: root.totalCount === 0 ? "All caught up! ✨" : "No tasks in this view"
-                    }
-                }
-
-                ListView {
-                    id: list2x2
-
-                    anchors.fill: parent
-                    clip: true
-                    spacing: 4
-                    model: ScriptModel {
-                        objectProp: "id"
-                        values: root.filteredTasks
-                    }
-                    visible: root.filteredTasks.length > 0
-                    delegate: GlassTaskDelegate {
-                        width: list2x2.width
-                    }
-                    displaced: Transition {
-                        NumberAnimation {
-                            property: "y"
-                            duration: root.isReorderingByDrag ? 0 : MatusMotion.durationFastSpatial
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: MatusMotion.curveFastSpatial
-                        }
-                    }
-
-                    ScrollBar.vertical: MatusScrollBar {
-                        flickable: list2x2
-                    }
-
-                    Connections {
-                        function onFilterChanged() {
-                            list2x2.contentY = 0;
-                        }
-
-                        function onTaskAdded() {
-                            list2x2.contentY = 0;
-                        }
-
-                        target: root
-                    }
-                }
             }
 
-            // Sleek Inline Quick Add Bar
-            GlassQuickAddBar {
-                id: quickAddBar2x2
-
-                Layout.fillWidth: true
-                onInputAccepted: text => root.submitQuickTask(text)
-            }
+            // Inline Quick Add Bar — spawned by the header add button, destroyed on exit
+            TodoQuickAddSlot {}
         }
     }
 
-    // --- Glass 2x3 Split Studio Deck ---
+    // --- 2x3 Split Studio Deck: left hero stats/categories | right task list + quick add ---
     Component {
         id: twoByThreeContent
 
@@ -782,14 +598,14 @@ Item {
             anchors.margins: Math.round(12 * Theming.paddingMultiplier)
             spacing: root.cardSpacing
 
-            // Left Hero Stats Panel (140px)
+            // Left Hero Stats Panel
             Rectangle {
                 Layout.preferredWidth: Math.round(140 * Theming.paddingMultiplier)
                 Layout.fillHeight: true
                 radius: Math.round(18 * Theming.paddingMultiplier)
-                color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.45)
-                border.width: 1
-                border.color: Theming.withAlpha(Theming.surfaceOn, 0.08)
+                color: root.heroPanelFill
+                border.width: root.cardBorderWidth
+                border.color: root.cardBorderColor
 
                 ColumnLayout {
                     anchors.fill: parent
@@ -806,16 +622,10 @@ Item {
                         MatusText {
                             Layout.fillWidth: true
                             size: Theming.fontSizeNormal
-                            weight: MatusText.Weight.DemiBold
-                            color: Theming.surfaceOn
+                            weight: MatusText.Weight.Medium
+                            color: root.onSurface
                             text: "To-Do"
                             elide: Text.ElideRight
-                        }
-
-                        GlassActionIconButton {
-                            visible: root.doneCount > 0
-                            iconName: "delete_sweep"
-                            onClicked: MatusTodoService.clearDone()
                         }
                     }
 
@@ -824,694 +634,13 @@ Item {
                         Layout.fillWidth: true
                         implicitHeight: heroStatsCol.implicitHeight + Math.round(16 * Theming.paddingMultiplier)
                         radius: Math.round(12 * Theming.paddingMultiplier)
-                        color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.60)
-                        border.width: 1
-                        border.color: Theming.withAlpha(Theming.surfaceOn, 0.06)
+                        color: root.innerCardFill
+                        border.width: root.cardBorderWidth
+                        border.color: root.cardBorderColor
                         clip: true
 
                         ColumnLayout {
                             id: heroStatsCol
-
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            anchors.top: parent.top
-                            anchors.margins: Math.round(8 * Theming.paddingMultiplier)
-                            spacing: Math.round(2 * Theming.spacingMultiplier)
-
-                            MatusSwapText {
-                                Layout.fillWidth: true
-                                text: Math.round(root.progressRatio * 100) + "%"
-                                size: Math.round(24 * Theming.fontMultiplier)
-                                weight: MatusText.Weight.Bold
-                                color: Theming.primary
-                            }
-
-                            MatusText {
-                                Layout.fillWidth: true
-                                text: root.totalCount === 0 ? "All caught up! ✨" : (root.doneCount + " of " + root.totalCount + " done")
-                                size: Theming.fontSizeSmaller
-                                weight: MatusText.Weight.Regular
-                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                                elide: Text.ElideRight
-                            }
-
-                            // Linear Progress Fill
-                            Rectangle {
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: Math.round(4 * Theming.paddingMultiplier)
-                                Layout.topMargin: Math.round(3 * Theming.spacingMultiplier)
-                                radius: height / 2
-                                color: Theming.withAlpha(Theming.surfaceOn, 0.12)
-                                clip: true
-
-                                Rectangle {
-                                    height: parent.height
-                                    radius: parent.radius
-                                    color: Theming.primary
-                                    width: Math.round(parent.width * root.progressRatio)
-
-                                    Behavior on width {
-                                        MatusAnim {
-                                            type: MatusAnim.FastSpatial
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // Connected Category Filter Items
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 2
-
-                        GlassCategoryItem {
-                            Layout.fillWidth: true
-                            label: "All"
-                            count: root.totalCount
-                            active: root.filter === "all"
-                            iconName: "list"
-                            onClicked: root.filter = "all"
-                        }
-
-                        GlassCategoryItem {
-                            Layout.fillWidth: true
-                            label: "Pending"
-                            count: root.pendingCount
-                            active: root.filter === "pending"
-                            iconName: "radio_button_unchecked"
-                            onClicked: root.filter = "pending"
-                        }
-
-                        GlassCategoryItem {
-                            Layout.fillWidth: true
-                            label: "Done"
-                            count: root.doneCount
-                            active: root.filter === "done"
-                            iconName: "check_circle"
-                            onClicked: root.filter = "done"
-                        }
-                    }
-
-                    Item {
-                        Layout.fillHeight: true
-                    }
-                }
-            }
-
-            // Right Task List & Capture Column
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                spacing: Math.round(6 * Theming.spacingMultiplier)
-
-                // Task List Header
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: 6
-
-                    MatusText {
-                        size: Theming.fontSizeNormal
-                        weight: MatusText.Weight.DemiBold
-                        color: Theming.surfaceOn
-                        text: root.filter === "all" ? "All Tasks" : (root.filter === "pending" ? "Pending Tasks" : "Completed Tasks")
-                    }
-
-                    Item {
-                        Layout.fillWidth: true
-                    }
-
-                    MatusIconButton {
-                        buttonSize: Math.round(28 * Theming.paddingMultiplier)
-                        iconSize: Theming.iconSizeSm
-                        iconName: "add"
-                        morphShape: MaterialShape.Shape.Cookie9Sided
-                        bgColor: Theming.primary
-                        iconColor: Theming.primaryOn
-                        rippleColor: Theming.primaryOn
-                        onClicked: quickAddBar2x3.focusInput()
-                    }
-                }
-
-                // Task List / Empty View
-                Item {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-
-                    // Empty State Watermark
-                    ColumnLayout {
-                        anchors.centerIn: parent
-                        spacing: 4
-                        visible: root.filteredTasks.length === 0
-
-                        MatusIcon {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: root.totalCount === 0 ? "task_alt" : "search_off"
-                            font.pixelSize: Math.round(36 * Theming.paddingMultiplier)
-                            color: Theming.withAlpha(Theming.surfaceOn, 0.28)
-                        }
-
-                        MatusText {
-                            Layout.alignment: Qt.AlignHCenter
-                            size: Theming.fontSizeNormal
-                            weight: MatusText.Weight.Medium
-                            color: Theming.withAlpha(Theming.surfaceOn, 0.50)
-                            text: root.totalCount === 0 ? "All caught up! ✨" : "No tasks in this view"
-                        }
-                    }
-
-                    ListView {
-                        id: list2x3
-
-                        anchors.fill: parent
-                        clip: true
-                        spacing: 4
-                        model: ScriptModel {
-                            objectProp: "id"
-                            values: root.filteredTasks
-                        }
-                        visible: root.filteredTasks.length > 0
-                        delegate: GlassTaskDelegate {
-                            width: list2x3.width
-                        }
-                        displaced: Transition {
-                            NumberAnimation {
-                                property: "y"
-                                duration: root.isReorderingByDrag ? 0 : MatusMotion.durationFastSpatial
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: MatusMotion.curveFastSpatial
-                            }
-                        }
-
-                        ScrollBar.vertical: MatusScrollBar {
-                            flickable: list2x3
-                        }
-
-                        Connections {
-                            function onFilterChanged() {
-                                list2x3.contentY = 0;
-                            }
-
-                            function onTaskAdded() {
-                                list2x3.contentY = 0;
-                            }
-
-                            target: root
-                        }
-                    }
-                }
-
-                // Sleek Inline Quick Add Bar
-                GlassQuickAddBar {
-                    id: quickAddBar2x3
-
-                    Layout.fillWidth: true
-                    onInputAccepted: text => root.submitQuickTask(text)
-                }
-            }
-        }
-    }
-
-    // =========================================================================
-    // MATERIAL 3 MODE CONTENT VIEWS (1x1, 1x2, 2x2, 2x3)
-    // =========================================================================
-
-    // --- Material 1x1 Desk Tile Mode ---
-    Component {
-        id: matOneByOneContent
-
-        ColumnLayout {
-            anchors.fill: parent
-            anchors.margins: Math.round(12 * Theming.paddingMultiplier)
-            spacing: 0
-
-            // Top Header
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: Math.round(6 * Theming.spacingMultiplier)
-
-                TodoHeaderBadge {}
-
-                MatusText {
-                    Layout.fillWidth: true
-                    size: Theming.fontSizeMedium
-                    weight: MatusText.Weight.Medium
-                    color: Theming.primaryContainerOn
-                    text: "To-Do"
-                    elide: Text.ElideRight
-                }
-
-                TodoCountBadge {
-                    count: root.totalCount
-                }
-            }
-
-            // Central Progress Summary Display
-            Item {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-
-                ColumnLayout {
-                    anchors.centerIn: parent
-                    spacing: Math.round(2 * Theming.spacingMultiplier)
-
-                    MatusSwapText {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: Math.round(root.progressRatio * 100) + "%"
-                        size: Math.round(36 * Theming.fontMultiplier)
-                        weight: MatusText.Weight.DemiBold
-                        color: Theming.primary
-                        horizontalAlignment: Text.AlignHCenter
-                    }
-
-                    MatusText {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: root.totalCount === 0 ? "All caught up! ✨" : (root.doneCount + " of " + root.totalCount + " done")
-                        size: Theming.fontSizeSmaller
-                        weight: MatusText.Weight.Regular
-                        color: Theming.withAlpha(Theming.primaryContainerOn, 0.65)
-                    }
-
-                    // Sleek progress bar positioned nicely below the text
-                    Rectangle {
-                        Layout.alignment: Qt.AlignHCenter
-                        Layout.preferredWidth: Math.round(92 * Theming.paddingMultiplier)
-                        Layout.preferredHeight: Math.round(6 * Theming.paddingMultiplier)
-                        Layout.topMargin: Math.round(8 * Theming.spacingMultiplier)
-                        radius: height / 2
-                        color: Theming.withAlpha(Theming.primaryContainerOn, 0.12)
-
-                        Rectangle {
-                            height: parent.height
-                            radius: parent.radius
-                            color: Theming.primary
-                            width: Math.round(parent.width * root.progressRatio)
-
-                            Behavior on width {
-                                MatusAnim {
-                                    type: MatusAnim.FastSpatial
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    // --- Material 1x2 Horizontal Strip Mode ---
-    Component {
-        id: matOneByTwoContent
-
-        RowLayout {
-            anchors.fill: parent
-            anchors.margins: Math.round(10 * Theming.paddingMultiplier)
-            spacing: Math.round(8 * Theming.spacingMultiplier)
-
-            // Left Hero Progress Glance (50% split)
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.preferredWidth: 0
-                Layout.fillHeight: true
-                spacing: 0
-
-                // Top Header Row
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: Math.round(5 * Theming.spacingMultiplier)
-
-                    TodoHeaderBadge {}
-
-                    MatusText {
-                        Layout.fillWidth: true
-                        size: Theming.fontSizeSmall
-                        weight: MatusText.Weight.Medium
-                        color: Theming.primaryContainerOn
-                        text: "To-Do"
-                        elide: Text.ElideRight
-                    }
-
-                    TodoCountBadge {
-                        count: root.totalCount
-                    }
-                }
-
-                // Progress Summary
-                Item {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-
-                    ColumnLayout {
-                        anchors.centerIn: parent
-                        spacing: Math.round(2 * Theming.spacingMultiplier)
-
-                        MatusSwapText {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: Math.round(root.progressRatio * 100) + "%"
-                            size: Math.round(18 * Theming.fontMultiplier)
-                            weight: MatusText.Weight.DemiBold
-                            color: Theming.primary
-                            horizontalAlignment: Text.AlignHCenter
-                        }
-
-                        MatusText {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: root.totalCount === 0 ? "All caught up! ✨" : (root.doneCount + " of " + root.totalCount + " done")
-                            size: Theming.fontSizeSmaller
-                            weight: MatusText.Weight.Regular
-                            color: Theming.withAlpha(Theming.primaryContainerOn, 0.65)
-                        }
-
-                        // Sleek Progress Bar
-                        Rectangle {
-                            Layout.alignment: Qt.AlignHCenter
-                            Layout.preferredWidth: Math.round(72 * Theming.paddingMultiplier)
-                            Layout.preferredHeight: Math.round(4 * Theming.paddingMultiplier)
-                            Layout.topMargin: Math.round(3 * Theming.spacingMultiplier)
-                            radius: height / 2
-                            color: Theming.withAlpha(Theming.primaryContainerOn, 0.12)
-
-                            Rectangle {
-                                height: parent.height
-                                radius: parent.radius
-                                color: Theming.primary
-                                width: Math.round(parent.width * root.progressRatio)
-
-                                Behavior on width {
-                                    MatusAnim {
-                                        type: MatusAnim.FastSpatial
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Middle Subtle Vertical Divider
-            Rectangle {
-                Layout.fillHeight: true
-                Layout.topMargin: Math.round(4 * Theming.paddingMultiplier)
-                Layout.bottomMargin: Math.round(4 * Theming.paddingMultiplier)
-                width: 1
-                color: Theming.surfaceContainerHighest
-            }
-
-            // Right Task Status Breakdown (50% split)
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.preferredWidth: 0
-                Layout.fillHeight: true
-                spacing: Math.round(5 * Theming.spacingMultiplier)
-
-                // Status Header Row
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: 4
-
-                    MatusText {
-                        Layout.fillWidth: true
-                        text: "Tasks"
-                        size: Theming.fontSizeSmaller
-                        weight: MatusText.Weight.Medium
-                        color: Theming.withAlpha(Theming.primaryContainerOn, 0.65)
-                    }
-
-                    MaterialActionIconButton {
-                        visible: root.doneCount > 0
-                        iconName: "delete_sweep"
-                        onClicked: MatusTodoService.clearDone()
-                    }
-                }
-
-                // Pending Card
-                Rectangle {
-                    Layout.fillWidth: true
-                    implicitHeight: Math.round(28 * Theming.paddingMultiplier)
-                    radius: Math.round(8 * Theming.paddingMultiplier)
-                    color: Theming.withAlpha(Theming.primaryContainerOn, 0.08)
-
-                    RowLayout {
-                        anchors.centerIn: parent
-                        spacing: Math.round(6 * Theming.spacingMultiplier)
-
-                        MatusIcon {
-                            text: "hourglass_top"
-                            font.pixelSize: Math.round(13 * Theming.fontMultiplier)
-                            color: Theming.withAlpha(Theming.primaryContainerOn, 0.65)
-                        }
-
-                        MatusText {
-                            text: root.pendingCount + " Pending"
-                            size: Theming.fontSizeSmaller
-                            weight: MatusText.Weight.Medium
-                            color: Theming.primaryContainerOn
-                        }
-                    }
-                }
-
-                // Done Card
-                Rectangle {
-                    Layout.fillWidth: true
-                    implicitHeight: Math.round(28 * Theming.paddingMultiplier)
-                    radius: Math.round(8 * Theming.paddingMultiplier)
-                    color: root.doneCount > 0 ? Theming.withAlpha(Theming.primaryContainerOn, 0.14) : Theming.withAlpha(Theming.primaryContainerOn, 0.08)
-
-                    RowLayout {
-                        anchors.centerIn: parent
-                        spacing: Math.round(6 * Theming.spacingMultiplier)
-
-                        MatusIcon {
-                            text: "task_alt"
-                            font.pixelSize: Math.round(13 * Theming.fontMultiplier)
-                            color: root.doneCount > 0 ? Theming.primary : Theming.withAlpha(Theming.primaryContainerOn, 0.65)
-                        }
-
-                        MatusText {
-                            text: root.doneCount + " Done"
-                            size: Theming.fontSizeSmaller
-                            weight: MatusText.Weight.Medium
-                            color: Theming.primaryContainerOn
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    // --- Material 2x2 Full Interactive Task Deck ---
-    Component {
-        id: matTwoByTwoContent
-
-        ColumnLayout {
-            anchors.fill: parent
-            anchors.margins: Math.round(12 * Theming.paddingMultiplier)
-            spacing: Math.round(6 * Theming.spacingMultiplier)
-
-            // Top Header: Title, Badge, Action Buttons
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: Math.round(6 * Theming.spacingMultiplier)
-
-                TodoHeaderBadge {}
-
-                MatusText {
-                    size: Theming.fontSizeLarge
-                    weight: MatusText.Weight.Medium
-                    color: Theming.primaryContainerOn
-                    text: "To-Do"
-                }
-
-                TodoCountBadge {
-                    count: root.totalCount
-                }
-
-                Item {
-                    Layout.fillWidth: true
-                }
-
-                // Clear Done
-                MaterialActionIconButton {
-                    visible: root.doneCount > 0
-                    iconName: "delete_sweep"
-                    onClicked: MatusTodoService.clearDone()
-                }
-
-                // Add Task Button
-                MatusIconButton {
-                    buttonSize: Math.round(32 * Theming.paddingMultiplier)
-                    iconSize: Theming.iconSizeSm
-                    iconName: "add"
-                    morphShape: MaterialShape.Shape.Cookie9Sided
-                    bgColor: Theming.primary
-                    iconColor: Theming.primaryOn
-                    rippleColor: Theming.primaryOn
-                    onClicked: matQuickAddBar2x2.focusInput()
-                }
-            }
-
-            // Filter Selector Row (Sleek Material Chips)
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: Math.round(6 * Theming.spacingMultiplier)
-
-                MaterialFilterChip {
-                    label: "All (" + root.totalCount + ")"
-                    active: root.filter === "all"
-                    onClicked: root.filter = "all"
-                }
-
-                MaterialFilterChip {
-                    label: "Pending (" + root.pendingCount + ")"
-                    active: root.filter === "pending"
-                    onClicked: root.filter = "pending"
-                }
-
-                MaterialFilterChip {
-                    label: "Done (" + root.doneCount + ")"
-                    active: root.filter === "done"
-                    onClicked: root.filter = "done"
-                }
-
-                Item {
-                    Layout.fillWidth: true
-                }
-            }
-
-            // Main Interactive Task List
-            Item {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-
-                // Empty State Watermark
-                ColumnLayout {
-                    anchors.centerIn: parent
-                    spacing: 4
-                    visible: root.filteredTasks.length === 0
-
-                    MatusIcon {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: root.totalCount === 0 ? "task_alt" : "search_off"
-                        font.pixelSize: Math.round(36 * Theming.paddingMultiplier)
-                        color: Theming.withAlpha(Theming.surfaceOn, 0.28)
-                    }
-
-                    MatusText {
-                        Layout.alignment: Qt.AlignHCenter
-                        size: Theming.fontSizeNormal
-                        weight: MatusText.Weight.Medium
-                        color: Theming.withAlpha(Theming.surfaceOn, 0.50)
-                        text: root.totalCount === 0 ? "All caught up! ✨" : "No tasks in this view"
-                    }
-                }
-
-                ListView {
-                    id: matList2x2
-
-                    anchors.fill: parent
-                    clip: true
-                    spacing: 4
-                    model: ScriptModel {
-                        objectProp: "id"
-                        values: root.filteredTasks
-                    }
-                    visible: root.filteredTasks.length > 0
-                    delegate: MaterialTaskDelegate {
-                        width: matList2x2.width
-                    }
-                    displaced: Transition {
-                        NumberAnimation {
-                            property: "y"
-                            duration: root.isReorderingByDrag ? 0 : MatusMotion.durationFastSpatial
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: MatusMotion.curveFastSpatial
-                        }
-                    }
-
-                    ScrollBar.vertical: MatusScrollBar {
-                        flickable: matList2x2
-                    }
-
-                    Connections {
-                        function onFilterChanged() {
-                            matList2x2.contentY = 0;
-                        }
-
-                        function onTaskAdded() {
-                            matList2x2.contentY = 0;
-                        }
-
-                        target: root
-                    }
-                }
-            }
-
-            // Sleek Inline Quick Add Bar
-            MaterialQuickAddBar {
-                id: matQuickAddBar2x2
-
-                Layout.fillWidth: true
-                onInputAccepted: text => root.submitQuickTask(text)
-            }
-        }
-    }
-
-    // --- Material 2x3 Split Studio Deck ---
-    Component {
-        id: matTwoByThreeContent
-
-        RowLayout {
-            anchors.fill: parent
-            anchors.margins: Math.round(12 * Theming.paddingMultiplier)
-            spacing: root.cardSpacing
-
-            // Left Hero Stats Panel (140px)
-            Rectangle {
-                Layout.preferredWidth: Math.round(140 * Theming.paddingMultiplier)
-                Layout.fillHeight: true
-                radius: Math.round(18 * Theming.paddingMultiplier)
-                color: Theming.surfaceContainerLow
-                border.width: 0
-
-                ColumnLayout {
-                    anchors.fill: parent
-                    anchors.margins: Math.round(10 * Theming.paddingMultiplier)
-                    spacing: Math.round(8 * Theming.spacingMultiplier)
-
-                    // Hero Header
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: Math.round(6 * Theming.spacingMultiplier)
-
-                        TodoHeaderBadge {}
-
-                        MatusText {
-                            Layout.fillWidth: true
-                            size: Theming.fontSizeNormal
-                            weight: MatusText.Weight.Medium
-                            color: Theming.primaryContainerOn
-                            text: "To-Do"
-                            elide: Text.ElideRight
-                        }
-
-                        MaterialActionIconButton {
-                            visible: root.doneCount > 0
-                            iconName: "delete_sweep"
-                            onClicked: MatusTodoService.clearDone()
-                        }
-                    }
-
-                    // Progress Stats Hero Card
-                    Rectangle {
-                        Layout.fillWidth: true
-                        implicitHeight: matHeroStatsCol.implicitHeight + Math.round(16 * Theming.paddingMultiplier)
-                        radius: Math.round(12 * Theming.paddingMultiplier)
-                        color: Theming.surfaceContainer
-                        border.width: 0
-                        clip: true
-
-                        ColumnLayout {
-                            id: matHeroStatsCol
 
                             anchors.left: parent.left
                             anchors.right: parent.right
@@ -1529,44 +658,28 @@ Item {
 
                             MatusText {
                                 Layout.fillWidth: true
-                                text: root.totalCount === 0 ? "All caught up! ✨" : (root.doneCount + " of " + root.totalCount + " done")
+                                text: root.totalCount === 0 ? "All caught up!" : (root.doneCount + " of " + root.totalCount + " done")
                                 size: Theming.fontSizeSmaller
                                 weight: MatusText.Weight.Regular
-                                color: Theming.withAlpha(Theming.primaryContainerOn, 0.65)
+                                color: Theming.withAlpha(root.onSurface, root.dimOpacity)
                                 elide: Text.ElideRight
                             }
 
-                            // Linear Progress Fill
-                            Rectangle {
+                            TodoProgressBar {
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: Math.round(4 * Theming.paddingMultiplier)
                                 Layout.topMargin: Math.round(3 * Theming.spacingMultiplier)
-                                radius: height / 2
-                                color: Theming.surfaceContainerHighest
-                                clip: true
-
-                                Rectangle {
-                                    height: parent.height
-                                    radius: parent.radius
-                                    color: Theming.primary
-                                    width: Math.round(parent.width * root.progressRatio)
-
-                                    Behavior on width {
-                                        MatusAnim {
-                                            type: MatusAnim.FastSpatial
-                                        }
-                                    }
-                                }
+                                progress: root.progressRatio
                             }
                         }
                     }
 
-                    // Connected Category Filter Items
+                    // Category Filter Items
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 2
 
-                        MaterialCategoryItem {
+                        TodoCategoryItem {
                             Layout.fillWidth: true
                             label: "All"
                             count: root.totalCount
@@ -1575,7 +688,7 @@ Item {
                             onClicked: root.filter = "all"
                         }
 
-                        MaterialCategoryItem {
+                        TodoCategoryItem {
                             Layout.fillWidth: true
                             label: "Pending"
                             count: root.pendingCount
@@ -1584,7 +697,7 @@ Item {
                             onClicked: root.filter = "pending"
                         }
 
-                        MaterialCategoryItem {
+                        TodoCategoryItem {
                             Layout.fillWidth: true
                             label: "Done"
                             count: root.doneCount
@@ -1614,7 +727,7 @@ Item {
                     MatusText {
                         size: Theming.fontSizeNormal
                         weight: MatusText.Weight.Medium
-                        color: Theming.primaryContainerOn
+                        color: root.onSurface
                         text: root.filter === "all" ? "All Tasks" : (root.filter === "pending" ? "Pending Tasks" : "Completed Tasks")
                     }
 
@@ -1622,778 +735,29 @@ Item {
                         Layout.fillWidth: true
                     }
 
-                    MatusIconButton {
-                        buttonSize: Math.round(28 * Theming.paddingMultiplier)
-                        iconSize: Theming.iconSizeSm
-                        iconName: "add"
-                        morphShape: MaterialShape.Shape.Cookie9Sided
-                        bgColor: Theming.primary
-                        iconColor: Theming.primaryOn
-                        rippleColor: Theming.primaryOn
-                        onClicked: matQuickAddBar2x3.focusInput()
-                    }
-                }
-
-                // Task List / Empty View
-                Item {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-
-                    // Empty State Watermark
-                    ColumnLayout {
-                        anchors.centerIn: parent
-                        spacing: 4
-                        visible: root.filteredTasks.length === 0
-
-                        MatusIcon {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: root.totalCount === 0 ? "task_alt" : "search_off"
-                            font.pixelSize: Math.round(36 * Theming.paddingMultiplier)
-                            color: Theming.withAlpha(Theming.surfaceOn, 0.28)
-                        }
-
-                        MatusText {
-                            Layout.alignment: Qt.AlignHCenter
-                            size: Theming.fontSizeNormal
-                            weight: MatusText.Weight.Medium
-                            color: Theming.withAlpha(Theming.surfaceOn, 0.50)
-                            text: root.totalCount === 0 ? "All caught up! ✨" : "No tasks in this view"
-                        }
-                    }
-
-                    ListView {
-                        id: matList2x3
-
-                        anchors.fill: parent
-                        clip: true
-                        spacing: 4
-                        model: ScriptModel {
-                            objectProp: "id"
-                            values: root.filteredTasks
-                        }
-                        visible: root.filteredTasks.length > 0
-                        delegate: MaterialTaskDelegate {
-                            width: matList2x3.width
-                        }
-                        displaced: Transition {
-                            NumberAnimation {
-                                property: "y"
-                                duration: root.isReorderingByDrag ? 0 : MatusMotion.durationFastSpatial
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: MatusMotion.curveFastSpatial
-                            }
-                        }
-
-                        ScrollBar.vertical: MatusScrollBar {
-                            flickable: matList2x3
-                        }
-
-                        Connections {
-                            function onFilterChanged() {
-                                matList2x3.contentY = 0;
-                            }
-
-                            function onTaskAdded() {
-                                matList2x3.contentY = 0;
-                            }
-
-                            target: root
-                        }
-                    }
-                }
-
-                // Sleek Inline Quick Add Bar
-                MaterialQuickAddBar {
-                    id: matQuickAddBar2x3
-
-                    Layout.fillWidth: true
-                    onInputAccepted: text => root.submitQuickTask(text)
-                }
-            }
-        }
-    }
-
-    // =========================================================================
-    // BLUR MODE CONTENT VIEWS (1x1, 1x2, 2x2, 2x3)
-    // =========================================================================
-
-    // --- Blur 1x1 Desk Tile Mode ---
-    Component {
-        id: blurOneByOneContent
-
-        ColumnLayout {
-            anchors.fill: parent
-            anchors.margins: Math.round(12 * Theming.paddingMultiplier)
-            spacing: 0
-
-            // Top Header
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: Math.round(6 * Theming.spacingMultiplier)
-
-                TodoHeaderBadge {}
-
-                MatusText {
-                    Layout.fillWidth: true
-                    size: Theming.fontSizeMedium
-                    weight: MatusText.Weight.DemiBold
-                    color: Theming.surfaceOn
-                    text: "To-Do"
-                    elide: Text.ElideRight
-                }
-
-                TodoCountBadge {
-                    count: root.totalCount
-                }
-            }
-
-            // Central Progress Summary Display
-            Item {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-
-                ColumnLayout {
-                    anchors.centerIn: parent
-                    spacing: Math.round(2 * Theming.spacingMultiplier)
-
-                    MatusSwapText {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: Math.round(root.progressRatio * 100) + "%"
-                        size: Math.round(36 * Theming.fontMultiplier)
-                        weight: MatusText.Weight.Bold
-                        color: Theming.primary
-                        horizontalAlignment: Text.AlignHCenter
-                    }
-
-                    MatusText {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: root.totalCount === 0 ? "All caught up! ✨" : (root.doneCount + " of " + root.totalCount + " done")
-                        size: Theming.fontSizeSmaller
-                        weight: MatusText.Weight.Regular
-                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                    }
-
-                    // Sleek progress bar positioned nicely below the text
-                    Rectangle {
-                        Layout.alignment: Qt.AlignHCenter
-                        Layout.preferredWidth: Math.round(92 * Theming.paddingMultiplier)
-                        Layout.preferredHeight: Math.round(6 * Theming.paddingMultiplier)
-                        Layout.topMargin: Math.round(8 * Theming.spacingMultiplier)
-                        radius: height / 2
-                        color: Theming.withAlpha("#ffffff", 0.15)
-
-                        Rectangle {
-                            height: parent.height
-                            radius: parent.radius
-                            color: Theming.primary
-                            width: Math.round(parent.width * root.progressRatio)
-
-                            Behavior on width {
-                                MatusAnim {
-                                    type: MatusAnim.FastSpatial
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    // --- Blur 1x2 Horizontal Strip Mode ---
-    Component {
-        id: blurOneByTwoContent
-
-        RowLayout {
-            anchors.fill: parent
-            anchors.margins: Math.round(10 * Theming.paddingMultiplier)
-            spacing: Math.round(8 * Theming.spacingMultiplier)
-
-            // Left Hero Progress Glance (50% split)
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.preferredWidth: 0
-                Layout.fillHeight: true
-                spacing: 0
-
-                // Top Header Row
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: Math.round(5 * Theming.spacingMultiplier)
-
-                    TodoHeaderBadge {}
-
-                    MatusText {
-                        Layout.fillWidth: true
-                        size: Theming.fontSizeSmall
-                        weight: MatusText.Weight.DemiBold
-                        color: Theming.surfaceOn
-                        text: "To-Do"
-                        elide: Text.ElideRight
-                    }
-
-                    TodoCountBadge {
-                        count: root.totalCount
-                    }
-                }
-
-                // Progress Summary
-                Item {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-
-                    ColumnLayout {
-                        anchors.centerIn: parent
-                        spacing: Math.round(2 * Theming.spacingMultiplier)
-
-                        MatusSwapText {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: Math.round(root.progressRatio * 100) + "%"
-                            size: Math.round(18 * Theming.fontMultiplier)
-                            weight: MatusText.Weight.Bold
-                            color: Theming.primary
-                            horizontalAlignment: Text.AlignHCenter
-                        }
-
-                        MatusText {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: root.totalCount === 0 ? "All caught up! ✨" : (root.doneCount + " of " + root.totalCount + " done")
-                            size: Theming.fontSizeSmaller
-                            weight: MatusText.Weight.Regular
-                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                        }
-
-                        // Sleek Progress Bar
-                        Rectangle {
-                            Layout.alignment: Qt.AlignHCenter
-                            Layout.preferredWidth: Math.round(72 * Theming.paddingMultiplier)
-                            Layout.preferredHeight: Math.round(4 * Theming.paddingMultiplier)
-                            Layout.topMargin: Math.round(3 * Theming.spacingMultiplier)
-                            radius: height / 2
-                            color: Theming.withAlpha("#ffffff", 0.15)
-
-                            Rectangle {
-                                height: parent.height
-                                radius: parent.radius
-                                color: Theming.primary
-                                width: Math.round(parent.width * root.progressRatio)
-
-                                Behavior on width {
-                                    MatusAnim {
-                                        type: MatusAnim.FastSpatial
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Middle Subtle Vertical Divider
-            Rectangle {
-                Layout.fillHeight: true
-                Layout.topMargin: Math.round(4 * Theming.paddingMultiplier)
-                Layout.bottomMargin: Math.round(4 * Theming.paddingMultiplier)
-                width: 1
-                color: Theming.withAlpha("#ffffff", 0.12)
-            }
-
-            // Right Task Status Breakdown (50% split)
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.preferredWidth: 0
-                Layout.fillHeight: true
-                spacing: Math.round(5 * Theming.spacingMultiplier)
-
-                // Status Header Row
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: 4
-
-                    MatusText {
-                        Layout.fillWidth: true
-                        text: "Tasks"
-                        size: Theming.fontSizeSmaller
-                        weight: MatusText.Weight.DemiBold
-                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                    }
-
-                    BlurActionIconButton {
+                    TodoActionButton {
                         visible: root.doneCount > 0
                         iconName: "delete_sweep"
                         onClicked: MatusTodoService.clearDone()
                     }
-                }
 
-                // Pending Card
-                Rectangle {
-                    Layout.fillWidth: true
-                    implicitHeight: Math.round(28 * Theming.paddingMultiplier)
-                    radius: Math.round(8 * Theming.paddingMultiplier)
-                    color: Theming.withAlpha("#ffffff", 0.08)
-
-                    RowLayout {
-                        anchors.centerIn: parent
-                        spacing: Math.round(6 * Theming.spacingMultiplier)
-
-                        MatusIcon {
-                            text: "hourglass_top"
-                            font.pixelSize: Math.round(13 * Theming.fontMultiplier)
-                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                        }
-
-                        MatusText {
-                            text: root.pendingCount + " Pending"
-                            size: Theming.fontSizeSmaller
-                            weight: MatusText.Weight.Medium
-                            color: Theming.surfaceOn
-                        }
-                    }
-                }
-
-                // Done Card
-                Rectangle {
-                    Layout.fillWidth: true
-                    implicitHeight: Math.round(28 * Theming.paddingMultiplier)
-                    radius: Math.round(8 * Theming.paddingMultiplier)
-                    color: root.doneCount > 0 ? Theming.withAlpha(Theming.primary, 0.22) : Theming.withAlpha("#ffffff", 0.06)
-
-                    RowLayout {
-                        anchors.centerIn: parent
-                        spacing: Math.round(6 * Theming.spacingMultiplier)
-
-                        MatusIcon {
-                            text: "task_alt"
-                            font.pixelSize: Math.round(13 * Theming.fontMultiplier)
-                            color: root.doneCount > 0 ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                        }
-
-                        MatusText {
-                            text: root.doneCount + " Done"
-                            size: Theming.fontSizeSmaller
-                            weight: MatusText.Weight.Medium
-                            color: root.doneCount > 0 ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.60)
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    // --- Blur 2x2 Full Interactive Task Deck ---
-    Component {
-        id: blurTwoByTwoContent
-
-        ColumnLayout {
-            anchors.fill: parent
-            anchors.margins: Math.round(12 * Theming.paddingMultiplier)
-            spacing: Math.round(6 * Theming.spacingMultiplier)
-
-            // Top Header: Title, Badge, Action Buttons
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: Math.round(6 * Theming.spacingMultiplier)
-
-                TodoHeaderBadge {}
-
-                MatusText {
-                    size: Theming.fontSizeLarge
-                    weight: MatusText.Weight.DemiBold
-                    color: Theming.surfaceOn
-                    text: "To-Do"
-                }
-
-                TodoCountBadge {
-                    count: root.totalCount
-                }
-
-                Item {
-                    Layout.fillWidth: true
-                }
-
-                // Clear Done
-                BlurActionIconButton {
-                    visible: root.doneCount > 0
-                    iconName: "delete_sweep"
-                    onClicked: MatusTodoService.clearDone()
-                }
-
-                // Add Task Button
-                MatusIconButton {
-                    buttonSize: Math.round(32 * Theming.paddingMultiplier)
-                    iconSize: Theming.iconSizeSm
-                    iconName: "add"
-                    morphShape: MaterialShape.Shape.Cookie9Sided
-                    bgColor: Theming.primary
-                    iconColor: Theming.primaryOn
-                    rippleColor: Theming.primaryOn
-                    onClicked: blurQuickAddBar2x2.focusInput()
-                }
-            }
-
-            // Filter Selector Row (Sleek Blur Chips)
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: Math.round(6 * Theming.spacingMultiplier)
-
-                BlurFilterChip {
-                    label: "All (" + root.totalCount + ")"
-                    active: root.filter === "all"
-                    onClicked: root.filter = "all"
-                }
-
-                BlurFilterChip {
-                    label: "Pending (" + root.pendingCount + ")"
-                    active: root.filter === "pending"
-                    onClicked: root.filter = "pending"
-                }
-
-                BlurFilterChip {
-                    label: "Done (" + root.doneCount + ")"
-                    active: root.filter === "done"
-                    onClicked: root.filter = "done"
-                }
-
-                Item {
-                    Layout.fillWidth: true
-                }
-            }
-
-            // Main Interactive Task List
-            Item {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-
-                // Empty State Watermark
-                ColumnLayout {
-                    anchors.centerIn: parent
-                    spacing: 4
-                    visible: root.filteredTasks.length === 0
-
-                    MatusIcon {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: root.totalCount === 0 ? "task_alt" : "search_off"
-                        font.pixelSize: Math.round(36 * Theming.paddingMultiplier)
-                        color: Theming.withAlpha(Theming.surfaceOn, 0.28)
-                    }
-
-                    MatusText {
-                        Layout.alignment: Qt.AlignHCenter
-                        size: Theming.fontSizeNormal
-                        weight: MatusText.Weight.Medium
-                        color: Theming.withAlpha(Theming.surfaceOn, 0.50)
-                        text: root.totalCount === 0 ? "All caught up! ✨" : "No tasks in this view"
-                    }
-                }
-
-                ListView {
-                    id: blurList2x2
-
-                    anchors.fill: parent
-                    clip: true
-                    spacing: 4
-                    model: ScriptModel {
-                        objectProp: "id"
-                        values: root.filteredTasks
-                    }
-                    visible: root.filteredTasks.length > 0
-                    delegate: BlurTaskDelegate {
-                        width: blurList2x2.width
-                    }
-                    displaced: Transition {
-                        NumberAnimation {
-                            property: "y"
-                            duration: root.isReorderingByDrag ? 0 : MatusMotion.durationFastSpatial
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: MatusMotion.curveFastSpatial
-                        }
-                    }
-
-                    ScrollBar.vertical: MatusScrollBar {
-                        flickable: blurList2x2
-                    }
-
-                    Connections {
-                        function onFilterChanged() {
-                            blurList2x2.contentY = 0;
-                        }
-
-                        function onTaskAdded() {
-                            blurList2x2.contentY = 0;
-                        }
-
-                        target: root
-                    }
-                }
-            }
-
-            // Sleek Inline Quick Add Bar
-            BlurQuickAddBar {
-                id: blurQuickAddBar2x2
-
-                Layout.fillWidth: true
-                onInputAccepted: text => root.submitQuickTask(text)
-            }
-        }
-    }
-
-    // --- Blur 2x3 Split Studio Deck ---
-    Component {
-        id: blurTwoByThreeContent
-
-        RowLayout {
-            anchors.fill: parent
-            anchors.margins: Math.round(12 * Theming.paddingMultiplier)
-            spacing: root.cardSpacing
-
-            // Left Hero Stats Panel (140px)
-            Rectangle {
-                Layout.preferredWidth: Math.round(140 * Theming.paddingMultiplier)
-                Layout.fillHeight: true
-                radius: Math.round(18 * Theming.paddingMultiplier)
-                color: Theming.withAlpha("#ffffff", 0.08)
-
-                ColumnLayout {
-                    anchors.fill: parent
-                    anchors.margins: Math.round(10 * Theming.paddingMultiplier)
-                    spacing: Math.round(8 * Theming.spacingMultiplier)
-
-                    // Hero Header
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: Math.round(6 * Theming.spacingMultiplier)
-
-                        TodoHeaderBadge {}
-
-                        MatusText {
-                            Layout.fillWidth: true
-                            size: Theming.fontSizeNormal
-                            weight: MatusText.Weight.DemiBold
-                            color: Theming.surfaceOn
-                            text: "To-Do"
-                            elide: Text.ElideRight
-                        }
-
-                        BlurActionIconButton {
-                            visible: root.doneCount > 0
-                            iconName: "delete_sweep"
-                            onClicked: MatusTodoService.clearDone()
-                        }
-                    }
-
-                    // Progress Stats Hero Card
-                    Rectangle {
-                        Layout.fillWidth: true
-                        implicitHeight: blurHeroStatsCol.implicitHeight + Math.round(16 * Theming.paddingMultiplier)
-                        radius: Math.round(12 * Theming.paddingMultiplier)
-                        color: Theming.withAlpha("#ffffff", 0.10)
-                        clip: true
-
-                        ColumnLayout {
-                            id: blurHeroStatsCol
-
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            anchors.top: parent.top
-                            anchors.margins: Math.round(8 * Theming.paddingMultiplier)
-                            spacing: Math.round(2 * Theming.spacingMultiplier)
-
-                            MatusSwapText {
-                                Layout.fillWidth: true
-                                text: Math.round(root.progressRatio * 100) + "%"
-                                size: Math.round(24 * Theming.fontMultiplier)
-                                weight: MatusText.Weight.Bold
-                                color: Theming.primary
-                            }
-
-                            MatusText {
-                                Layout.fillWidth: true
-                                text: root.totalCount === 0 ? "All caught up! ✨" : (root.doneCount + " of " + root.totalCount + " done")
-                                size: Theming.fontSizeSmaller
-                                weight: MatusText.Weight.Regular
-                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                                elide: Text.ElideRight
-                            }
-
-                            // Linear Progress Fill
-                            Rectangle {
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: Math.round(4 * Theming.paddingMultiplier)
-                                Layout.topMargin: Math.round(3 * Theming.spacingMultiplier)
-                                radius: height / 2
-                                color: Theming.withAlpha("#ffffff", 0.15)
-                                clip: true
-
-                                Rectangle {
-                                    height: parent.height
-                                    radius: parent.radius
-                                    color: Theming.primary
-                                    width: Math.round(parent.width * root.progressRatio)
-
-                                    Behavior on width {
-                                        MatusAnim {
-                                            type: MatusAnim.FastSpatial
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // Connected Category Filter Items
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 2
-
-                        BlurCategoryItem {
-                            Layout.fillWidth: true
-                            label: "All"
-                            count: root.totalCount
-                            active: root.filter === "all"
-                            iconName: "list"
-                            onClicked: root.filter = "all"
-                        }
-
-                        BlurCategoryItem {
-                            Layout.fillWidth: true
-                            label: "Pending"
-                            count: root.pendingCount
-                            active: root.filter === "pending"
-                            iconName: "radio_button_unchecked"
-                            onClicked: root.filter = "pending"
-                        }
-
-                        BlurCategoryItem {
-                            Layout.fillWidth: true
-                            label: "Done"
-                            count: root.doneCount
-                            active: root.filter === "done"
-                            iconName: "check_circle"
-                            onClicked: root.filter = "done"
-                        }
-                    }
-
-                    Item {
-                        Layout.fillHeight: true
-                    }
-                }
-            }
-
-            // Right Task List & Capture Column
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                spacing: Math.round(6 * Theming.spacingMultiplier)
-
-                // Task List Header
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: 6
-
-                    MatusText {
-                        size: Theming.fontSizeNormal
-                        weight: MatusText.Weight.DemiBold
-                        color: Theming.surfaceOn
-                        text: root.filter === "all" ? "All Tasks" : (root.filter === "pending" ? "Pending Tasks" : "Completed Tasks")
-                    }
-
-                    Item {
-                        Layout.fillWidth: true
-                    }
-
-                    MatusIconButton {
-                        buttonSize: Math.round(28 * Theming.paddingMultiplier)
-                        iconSize: Theming.iconSizeSm
-                        iconName: "add"
-                        morphShape: MaterialShape.Shape.Cookie9Sided
-                        bgColor: Theming.primary
-                        iconColor: Theming.primaryOn
-                        rippleColor: Theming.primaryOn
-                        onClicked: blurQuickAddBar2x3.focusInput()
-                    }
+                    TodoAddButton {}
                 }
 
                 // Task List / Empty View
-                Item {
+                TodoTaskList {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-
-                    // Empty State Watermark
-                    ColumnLayout {
-                        anchors.centerIn: parent
-                        spacing: 4
-                        visible: root.filteredTasks.length === 0
-
-                        MatusIcon {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: root.totalCount === 0 ? "task_alt" : "search_off"
-                            font.pixelSize: Math.round(36 * Theming.paddingMultiplier)
-                            color: Theming.withAlpha(Theming.surfaceOn, 0.28)
-                        }
-
-                        MatusText {
-                            Layout.alignment: Qt.AlignHCenter
-                            size: Theming.fontSizeNormal
-                            weight: MatusText.Weight.Medium
-                            color: Theming.withAlpha(Theming.surfaceOn, 0.50)
-                            text: root.totalCount === 0 ? "All caught up! ✨" : "No tasks in this view"
-                        }
-                    }
-
-                    ListView {
-                        id: blurList2x3
-
-                        anchors.fill: parent
-                        clip: true
-                        spacing: 4
-                        model: ScriptModel {
-                            objectProp: "id"
-                            values: root.filteredTasks
-                        }
-                        visible: root.filteredTasks.length > 0
-                        delegate: BlurTaskDelegate {
-                            width: blurList2x3.width
-                        }
-                        displaced: Transition {
-                            NumberAnimation {
-                                property: "y"
-                                duration: root.isReorderingByDrag ? 0 : MatusMotion.durationFastSpatial
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: MatusMotion.curveFastSpatial
-                            }
-                        }
-
-                        ScrollBar.vertical: MatusScrollBar {
-                            flickable: blurList2x3
-                        }
-
-                        Connections {
-                            function onFilterChanged() {
-                                blurList2x3.contentY = 0;
-                            }
-
-                            function onTaskAdded() {
-                                blurList2x3.contentY = 0;
-                            }
-
-                            target: root
-                        }
-                    }
                 }
 
-                // Sleek Inline Quick Add Bar
-                BlurQuickAddBar {
-                    id: blurQuickAddBar2x3
-
-                    Layout.fillWidth: true
-                    onInputAccepted: text => root.submitQuickTask(text)
-                }
+                // Inline Quick Add Bar — spawned by the header add button, destroyed on exit
+                TodoQuickAddSlot {}
             }
         }
     }
 
     // =========================================================================
-    // REUSABLE SUBCOMPONENTS (Header, Badges, Chips, Delegates, QuickAddBars)
+    // SHARED PARTS
     // =========================================================================
 
     // Shape icon badge in header (identical to NotesWidget)
@@ -2423,7 +787,9 @@ Item {
         implicitHeight: Math.round(18 * Theming.paddingMultiplier)
         implicitWidth: countText.implicitWidth + Math.round(10 * Theming.paddingMultiplier)
         radius: height / 2
-        color: root.isBlur ? Theming.withAlpha("#ffffff", 0.16) : (root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.15) : (root.isGlass ? Theming.withAlpha(Theming.surfaceContainerHighest, 0.85) : Theming.surfaceContainerHighest))
+        color: root.isBlur ? Theming.withAlpha("#ffffff", 0.16) : (root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.15) : Theming.withAlpha(Theming.surfaceContainerHighest, 0.85))
+        border.width: root.cardBorderWidth
+        border.color: root.cardBorderColor
 
         MatusText {
             id: countText
@@ -2432,50 +798,63 @@ Item {
             text: String(parent.count)
             size: Theming.fontSizeSmallest
             weight: MatusText.Weight.Medium
-            color: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
+            color: root.onSurface
         }
     }
 
-    // --- 1. GLASS SUBCOMPONENTS ---
+    // Thin track + primary fill progress bar (1x1, 1x2 and 2x3 hero)
+    component TodoProgressBar: Rectangle {
+        property real progress: 0
 
-    component GlassActionIconButton: Rectangle {
-        id: glassActionBtn
-
-        property string iconName: ""
-
-        signal clicked
-
-        implicitWidth: Math.round(28 * Theming.paddingMultiplier)
-        implicitHeight: Math.round(28 * Theming.paddingMultiplier)
         radius: height / 2
-        color: glassActionMouse.containsPress ? Theming.withAlpha(Theming.surfaceOn, 0.20) : (glassActionMouse.containsMouse ? Theming.withAlpha(Theming.surfaceOn, 0.12) : "transparent")
+        color: root.trackColor
+        clip: true
 
-        Behavior on color {
-            MatusColorAnim {
-                type: MatusAnim.FastEffects
+        Rectangle {
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            height: parent.height
+            radius: parent.radius
+            color: Theming.primary
+            width: Math.round(parent.width * parent.progress)
+
+            Behavior on width {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
             }
         }
-
-        MatusIcon {
-            anchors.centerIn: parent
-            text: glassActionBtn.iconName
-            font.pixelSize: Math.round(15 * Theming.fontMultiplier)
-            color: Theming.surfaceOn
-        }
-
-        MouseArea {
-            id: glassActionMouse
-
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: glassActionBtn.clicked()
-        }
     }
 
-    component GlassFilterChip: Rectangle {
-        id: glassChip
+    // Clear-done morphing action button (same shape/size as TodoAddButton, tertiary)
+    component TodoActionButton: MatusIconButton {
+        buttonSize: Math.round(32 * Theming.paddingMultiplier)
+        iconSize: Theming.iconSizeSm
+        morphShape: MaterialShape.Shape.Cookie9Sided
+        bgColor: Theming.tertiary
+        iconColor: Theming.tertiaryOn
+        rippleColor: Theming.tertiaryOn
+    }
 
+    // Header add/close morphing button (2x2 32px, 2x3 28px)
+    component TodoAddButton: MatusIconButton {
+        property real buttonDiameter: Math.round(32 * Theming.paddingMultiplier)
+
+        buttonSize: buttonDiameter
+        iconSize: Theming.iconSizeSm
+        iconName: root.quickAddOpen ? "close" : "add"
+        morphShape: MaterialShape.Shape.Cookie9Sided
+        bgColor: Theming.primary
+        iconColor: Theming.primaryOn
+        rippleColor: Theming.primaryOn
+        onClicked: root.toggleQuickAdd()
+    }
+
+    // Pill filter chip; hairline border only while inactive in glass mode
+    component TodoFilterChip: Rectangle {
+        id: chip
+
+        // --- Public API ---
         property string label: ""
         property bool active: false
 
@@ -2484,9 +863,9 @@ Item {
         implicitHeight: Math.round(24 * Theming.paddingMultiplier)
         implicitWidth: chipText.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
         radius: height / 2
-        color: glassChip.active ? Theming.primary : (chipMouse.containsMouse ? Theming.withAlpha(Theming.surfaceOn, 0.14) : Theming.withAlpha(Theming.surfaceOn, 0.08))
-        border.width: glassChip.active ? 0 : 1
-        border.color: Theming.withAlpha(Theming.surfaceOn, 0.08)
+        color: chip.active ? Theming.primary : (chipMouse.containsMouse ? root.chipHover : root.chipIdle)
+        border.width: chip.active ? 0 : root.cardBorderWidth
+        border.color: root.cardBorderColor
 
         Behavior on color {
             MatusColorAnim {
@@ -2498,10 +877,10 @@ Item {
             id: chipText
 
             anchors.centerIn: parent
-            text: glassChip.label
+            text: chip.label
             size: Theming.fontSizeSmaller
-            weight: glassChip.active ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
-            color: glassChip.active ? Theming.primaryOn : Theming.surfaceOn
+            weight: chip.active ? MatusText.Weight.Medium : MatusText.Weight.Regular
+            color: chip.active ? Theming.primaryOn : (chipMouse.containsMouse ? root.onSurface : Theming.withAlpha(root.onSurface, 0.70))
         }
 
         MouseArea {
@@ -2510,13 +889,15 @@ Item {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: glassChip.clicked()
+            onClicked: chip.clicked()
         }
     }
 
-    component GlassCategoryItem: Rectangle {
-        id: glassCatRoot
+    // Category row with icon, label and count pill (2x3 hero panel)
+    component TodoCategoryItem: Rectangle {
+        id: catRow
 
+        // --- Public API ---
         property string label: ""
         property int count: 0
         property bool active: false
@@ -2526,7 +907,7 @@ Item {
 
         implicitHeight: Math.round(28 * Theming.paddingMultiplier)
         radius: Math.round(8 * Theming.paddingMultiplier)
-        color: glassCatRoot.active ? Theming.primary : (glassCatMouse.containsMouse ? Theming.withAlpha(Theming.surfaceOn, 0.12) : "transparent")
+        color: catRow.active ? Theming.primary : (catMouse.containsMouse ? root.catHover : "transparent")
 
         Behavior on color {
             MatusColorAnim {
@@ -2541,73 +922,145 @@ Item {
             spacing: 6
 
             MatusIcon {
-                text: glassCatRoot.iconName
+                text: catRow.iconName
                 font.pixelSize: Math.round(13 * Theming.fontMultiplier)
-                color: glassCatRoot.active ? Theming.primaryOn : (glassCatMouse.containsMouse ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, 0.65))
+                color: catRow.active ? Theming.primaryOn : (catMouse.containsMouse ? root.onSurface : Theming.withAlpha(root.onSurface, 0.60))
             }
 
             MatusText {
                 Layout.fillWidth: true
                 size: Theming.fontSizeSmall
-                weight: glassCatRoot.active ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
-                color: glassCatRoot.active ? Theming.primaryOn : (glassCatMouse.containsMouse ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, 0.85))
-                text: glassCatRoot.label
+                weight: catRow.active ? MatusText.Weight.Medium : MatusText.Weight.Regular
+                color: catRow.active ? Theming.primaryOn : (catMouse.containsMouse ? root.onSurface : Theming.withAlpha(root.onSurface, 0.85))
+                text: catRow.label
                 elide: Text.ElideRight
             }
 
             Rectangle {
-                implicitWidth: Math.max(18, glassCatCountText.implicitWidth + 8)
-                implicitHeight: 16
+                implicitWidth: Math.max(Math.round(18 * Theming.paddingMultiplier), catCountText.implicitWidth + Math.round(8 * Theming.paddingMultiplier))
+                implicitHeight: Math.round(16 * Theming.paddingMultiplier)
                 radius: 999
-                color: glassCatRoot.active ? Theming.withAlpha("#000000", 0.25) : Theming.withAlpha(Theming.surfaceOn, 0.12)
+                color: catRow.active ? root.pillActive : root.pillIdle
 
                 MatusText {
-                    id: glassCatCountText
+                    id: catCountText
 
                     anchors.centerIn: parent
-                    size: 10
+                    size: Theming.fontSizeSmallest
                     weight: MatusText.Weight.Medium
-                    color: glassCatRoot.active ? Theming.primaryOn : Theming.surfaceOn
-                    text: glassCatRoot.count.toString()
+                    color: catRow.active ? root.pillActiveText : root.onSurface
+                    text: catRow.count.toString()
                 }
             }
         }
 
         MouseArea {
-            id: glassCatMouse
+            id: catMouse
 
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: glassCatRoot.clicked()
+            onClicked: catRow.clicked()
         }
     }
 
-    component GlassTaskDelegate: Rectangle {
-        id: glassTaskCard
+    // Empty-state watermark + virtualized task list (shared by 2x2 and 2x3)
+    component TodoTaskList: Item {
+        id: taskArea
+
+        // Empty State Watermark
+        ColumnLayout {
+            anchors.centerIn: parent
+            spacing: 4
+            visible: root.filteredTasks.length === 0
+
+            MatusIcon {
+                Layout.alignment: Qt.AlignHCenter
+                text: root.totalCount === 0 ? "task_alt" : "search_off"
+                font.pixelSize: Math.round(36 * Theming.paddingMultiplier)
+                color: Theming.withAlpha(root.onSurface, 0.28)
+            }
+
+            MatusText {
+                Layout.alignment: Qt.AlignHCenter
+                size: Theming.fontSizeNormal
+                weight: MatusText.Weight.Medium
+                color: Theming.withAlpha(root.onSurface, 0.50)
+                text: root.totalCount === 0 ? "All caught up!" : "No tasks in this view"
+            }
+        }
+
+        ListView {
+            id: listView
+
+            anchors.fill: parent
+            clip: true
+            layer.enabled: listView.visibleArea.heightRatio < 0.999
+            layer.effect: MatusFadeEffect {
+                view: listView
+            }
+            spacing: 4
+            model: ScriptModel {
+                objectProp: "id"
+                values: root.filteredTasks
+            }
+            visible: root.filteredTasks.length > 0
+            delegate: TodoTaskDelegate {
+                width: listView.width
+            }
+            displaced: Transition {
+                NumberAnimation {
+                    property: "y"
+                    duration: root.isReorderingByDrag ? 0 : MatusMotion.durationFastSpatial
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: MatusMotion.curveFastSpatial
+                }
+            }
+
+            ScrollBar.vertical: MatusScrollBar {
+                flickable: listView
+            }
+
+            Connections {
+                function onFilterChanged() {
+                    listView.contentY = 0;
+                }
+
+                function onTaskAdded() {
+                    listView.contentY = 0;
+                }
+
+                target: root
+            }
+        }
+    }
+
+    // Single task row: morphing checkbox, marquee text with strikethrough, drag grip, delete
+    component TodoTaskDelegate: Rectangle {
+        id: taskCard
 
         required property var modelData
         required property int index
 
-        readonly property bool isDone: glassTaskCard.modelData.done === true
-        readonly property string taskId: glassTaskCard.modelData.id
-        readonly property string taskTitle: glassTaskCard.modelData.text
+        readonly property bool isDone: taskCard.modelData.done === true
+        readonly property string taskId: taskCard.modelData.id
+        readonly property string taskTitle: taskCard.modelData.text
 
         // Drag-to-reorder state
-        readonly property bool isDragging: root.draggingTaskId === glassTaskCard.taskId
+        readonly property bool isDragging: root.draggingTaskId === taskCard.taskId
         property real visualOffset: {
-            if (root.draggingTaskId === "" || glassTaskCard.isDragging)
+            if (root.draggingTaskId === "" || taskCard.isDragging)
                 return 0;
             const from = root.draggingFromIndex;
             const target = root.draggingTargetIndex;
             if (from === -1 || target === -1 || from === target)
                 return 0;
-            const step = glassTaskCard.height + 4;
+            const step = taskCard.height + 4;
             if (from < target) {
-                if (glassTaskCard.index > from && glassTaskCard.index <= target)
+                if (taskCard.index > from && taskCard.index <= target)
                     return -step;
             } else if (from > target) {
-                if (glassTaskCard.index >= target && glassTaskCard.index < from)
+                if (taskCard.index >= target && taskCard.index < from)
                     return step;
             }
             return 0;
@@ -2618,15 +1071,15 @@ Item {
         property real lastCursorSceneY: 0
 
         function updateDragFromSceneY(sceneY) {
-            glassTaskCard.lastCursorSceneY = sceneY;
-            const list = glassTaskCard.ListView.view;
+            taskCard.lastCursorSceneY = sceneY;
+            const list = taskCard.ListView.view;
             if (!list || !list.contentItem)
                 return;
             const cursorYInContent = list.contentItem.mapFromItem(null, 0, sceneY).y;
-            const desiredTop = cursorYInContent - glassTaskCard.grabOffsetY;
-            glassTaskCard.dragY = desiredTop - glassTaskCard.y;
+            const desiredTop = cursorYInContent - taskCard.grabOffsetY;
+            taskCard.dragY = desiredTop - taskCard.y;
 
-            const step = glassTaskCard.height + 4;
+            const step = taskCard.height + 4;
             const totalItems = root.filteredTasks.length;
             const rawTarget = Math.floor((desiredTop + step * 0.5) / step);
             root.draggingTargetIndex = Math.max(0, Math.min(totalItems - 1, rawTarget));
@@ -2634,13 +1087,15 @@ Item {
 
         implicitHeight: Math.round(36 * Theming.paddingMultiplier)
         radius: Math.round(10 * Theming.paddingMultiplier)
-        color: glassTaskCard.isDragging ? Theming.withAlpha(Theming.primaryContainer, 0.90) : (glassTaskCard.isDone ? Theming.withAlpha(Theming.surfaceContainer, 0.35) : (cardMouse.containsMouse || delegateHover.hovered ? Theming.withAlpha(Theming.surfaceContainerHigh, 0.85) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.60)))
-        border.width: glassTaskCard.isDragging ? 1.5 : 1
-        border.color: glassTaskCard.isDragging ? Theming.primary : (cardMouse.containsMouse || delegateHover.hovered ? Theming.withAlpha(Theming.primary, 0.35) : Theming.withAlpha(Theming.surfaceOn, 0.08))
-        z: glassTaskCard.isDragging ? 100 : 1
+        color: taskCard.isDragging ? root.cardFillDragging : (taskCard.isDone ? root.cardFillDone : (delegateHover.hovered || cardMouse.containsMouse ? root.cardFillHover : root.cardFillIdle))
+        opacity: root.dimDoneCard && taskCard.isDone ? 0.55 : 1.0
+        // Style chrome hairline (glass) plus a primary drag-affordance ring while reordering
+        border.width: taskCard.isDragging ? 1.5 : root.cardBorderWidth
+        border.color: taskCard.isDragging ? Theming.primary : root.cardBorderColor
+        z: taskCard.isDragging ? 100 : 1
 
         transform: Translate {
-            y: glassTaskCard.isDragging ? glassTaskCard.dragY : glassTaskCard.visualOffset
+            y: taskCard.isDragging ? taskCard.dragY : taskCard.visualOffset
         }
 
         Behavior on visualOffset {
@@ -2663,12 +1118,12 @@ Item {
 
         Connections {
             function onContentYChanged() {
-                if (glassTaskCard.isDragging) {
-                    glassTaskCard.updateDragFromSceneY(glassTaskCard.lastCursorSceneY);
+                if (taskCard.isDragging) {
+                    taskCard.updateDragFromSceneY(taskCard.lastCursorSceneY);
                 }
             }
 
-            target: glassTaskCard.isDragging ? glassTaskCard.ListView.view : null
+            target: taskCard.isDragging ? taskCard.ListView.view : null
         }
 
         HoverHandler {
@@ -2681,7 +1136,7 @@ Item {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: MatusTodoService.toggleTask(glassTaskCard.taskId)
+            onClicked: MatusTodoService.toggleTask(taskCard.taskId)
         }
 
         RowLayout {
@@ -2690,7 +1145,7 @@ Item {
             anchors.rightMargin: Math.round(6 * Theming.paddingMultiplier)
             spacing: Math.round(6 * Theming.spacingMultiplier)
 
-            // Bouncy Interactive Checkbox
+            // Morphing Interactive Checkbox
             Item {
                 Layout.preferredWidth: Math.round(20 * Theming.paddingMultiplier)
                 Layout.preferredHeight: Math.round(20 * Theming.paddingMultiplier)
@@ -2699,15 +1154,16 @@ Item {
                     id: checkHover
                 }
 
-                Rectangle {
-                    id: checkRing
+                MaterialShape {
+                    id: checkShape
 
-                    anchors.fill: parent
-                    radius: Math.round(6 * Theming.paddingMultiplier)
-                    color: glassTaskCard.isDone ? Theming.primary : (checkHover.hovered ? Theming.withAlpha(Theming.primary, 0.15) : "transparent")
-                    border.width: glassTaskCard.isDone ? 0 : 1.8
-                    border.color: glassTaskCard.isDone ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.45)
-                    scale: glassTaskCard.isDone ? 1.0 : (checkHover.hovered ? 1.08 : 1.0)
+                    anchors.centerIn: parent
+                    implicitSize: Math.round(18 * Theming.paddingMultiplier)
+                    shape: taskCard.isDone ? root.getTaskShape(taskCard.modelData) : MaterialShape.Shape.Square
+                    color: taskCard.isDone ? Theming.primary : (checkHover.hovered ? Theming.withAlpha(Theming.primary, 0.15) : "transparent")
+                    strokeWidth: taskCard.isDone ? 0 : 1.5
+                    strokeColor: taskCard.isDone ? Theming.primary : Theming.withAlpha(root.onSurface, 0.50)
+                    scale: checkHover.hovered ? 1.08 : 1.0
 
                     Behavior on scale {
                         MatusAnim {
@@ -2721,7 +1177,7 @@ Item {
                         }
                     }
 
-                    Behavior on border.color {
+                    Behavior on strokeColor {
                         MatusColorAnim {
                             type: MatusAnim.FastEffects
                         }
@@ -2729,11 +1185,11 @@ Item {
 
                     MatusIcon {
                         anchors.centerIn: parent
-                        font.pixelSize: Math.round(14 * Theming.paddingMultiplier)
+                        font.pixelSize: Math.round(12 * Theming.paddingMultiplier)
                         text: "check"
                         color: Theming.primaryOn
-                        scale: glassTaskCard.isDone ? 1.0 : 0.0
-                        opacity: glassTaskCard.isDone ? 1.0 : 0.0
+                        scale: taskCard.isDone ? 1.0 : 0.4
+                        opacity: taskCard.isDone ? 1.0 : 0.0
 
                         Behavior on scale {
                             MatusAnim {
@@ -2750,123 +1206,135 @@ Item {
                 }
             }
 
-            // Task Text Container with Smooth Animated Strikethrough Line
+            // Task Text Container: elide-on-hover marquee scroll + animated strikethrough line
             Item {
+                id: textContainer
+
+                readonly property bool isOverflowing: textContainer.width > 0 && taskText.implicitWidth > textContainer.width
+                readonly property bool isMarqueeActive: delegateHover.hovered && isOverflowing && !taskCard.isDragging
+                property real textFade: 1.0
+
                 Layout.fillWidth: true
                 implicitHeight: taskText.implicitHeight
+                clip: true
 
-                MatusText {
-                    id: taskText
+                Item {
+                    id: textFadeWrapper
 
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    size: Theming.fontSizeSmall
-                    weight: glassTaskCard.isDone ? MatusText.Weight.Regular : MatusText.Weight.Medium
-                    color: glassTaskCard.isDone ? Theming.withAlpha(Theming.surfaceOn, 0.40) : Theming.surfaceOn
-                    text: glassTaskCard.taskTitle
-                    elide: Text.ElideRight
-                    maximumLineCount: 1
+                    anchors.fill: parent
+                    opacity: textContainer.textFade
 
-                    Behavior on color {
-                        MatusColorAnim {
-                            type: MatusAnim.FastEffects
+                    MatusText {
+                        id: taskText
+
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: 0
+                        width: textContainer.isMarqueeActive ? implicitWidth : parent.width
+                        size: Theming.fontSizeSmall
+                        weight: taskCard.isDone ? MatusText.Weight.Regular : MatusText.Weight.Medium
+                        color: taskCard.isDone ? Theming.withAlpha(root.onSurface, 0.50) : root.onSurface
+                        text: taskCard.taskTitle
+                        elide: textContainer.isMarqueeActive ? Text.ElideNone : Text.ElideRight
+                        maximumLineCount: 1
+
+                        onTextChanged: {
+                            marqueeAnim.stop();
+                            textContainer.textFade = 1.0;
+                            x = 0;
+                        }
+
+                        Behavior on color {
+                            MatusColorAnim {
+                                type: MatusAnim.FastEffects
+                            }
+                        }
+                    }
+
+                    // Smooth animated strikethrough drawing line
+                    Rectangle {
+                        anchors.left: taskText.left
+                        anchors.verticalCenter: taskText.verticalCenter
+                        height: 1.5
+                        radius: 1
+                        color: Theming.primary
+                        width: taskCard.isDone ? Math.min(taskText.implicitWidth, taskText.width) : 0
+                        visible: width > 0 || taskCard.isDone
+
+                        Behavior on width {
+                            MatusAnim {
+                                type: MatusAnim.FastSpatial
+                            }
                         }
                     }
                 }
 
-                // Smooth animated strikethrough drawing line
-                Rectangle {
-                    anchors.left: taskText.left
-                    anchors.verticalCenter: taskText.verticalCenter
-                    height: 1.5
-                    radius: 1
-                    color: Theming.withAlpha(Theming.primary, 0.85)
-                    width: glassTaskCard.isDone ? Math.min(taskText.implicitWidth, taskText.width) : 0
-                    visible: width > 0 || glassTaskCard.isDone
+                SequentialAnimation {
+                    id: marqueeAnim
 
-                    Behavior on width {
-                        MatusAnim {
-                            type: MatusAnim.FastSpatial
+                    running: textContainer.isMarqueeActive
+                    loops: Animation.Infinite
+
+                    PauseAnimation {
+                        duration: 500
+                    }
+
+                    NumberAnimation {
+                        target: taskText
+                        property: "x"
+                        from: 0
+                        to: -(taskText.implicitWidth - textContainer.width + 12)
+                        duration: Math.max(1200, (taskText.implicitWidth - textContainer.width + 12) * 25)
+                        easing.type: Easing.Linear
+                    }
+
+                    PauseAnimation {
+                        duration: 600
+                    }
+
+                    NumberAnimation {
+                        target: textContainer
+                        property: "textFade"
+                        from: 1.0
+                        to: 0.0
+                        duration: 160
+                        easing.type: Easing.InOutQuad
+                    }
+
+                    ScriptAction {
+                        script: taskText.x = 0
+                    }
+
+                    NumberAnimation {
+                        target: textContainer
+                        property: "textFade"
+                        from: 0.0
+                        to: 1.0
+                        duration: 160
+                        easing.type: Easing.InOutQuad
+                    }
+                }
+
+                Connections {
+                    function onHoveredChanged() {
+                        if (!delegateHover.hovered) {
+                            marqueeAnim.stop();
+                            textContainer.textFade = 1.0;
+                            taskText.x = 0;
                         }
                     }
+
+                    target: delegateHover
                 }
             }
 
-            // Action Cluster (Move Up, Move Down, Drag Grip, Quick Delete)
+            // Action Cluster (Drag Grip, Quick Delete)
             RowLayout {
                 spacing: 2
-                opacity: delegateHover.hovered || cardMouse.containsMouse || glassTaskCard.isDragging ? 1.0 : 0.0
+                opacity: delegateHover.hovered || cardMouse.containsMouse || taskCard.isDragging ? 1.0 : 0.0
 
                 Behavior on opacity {
                     MatusAnim {
                         type: MatusAnim.FastEffects
-                    }
-                }
-
-                // Move Up Button
-                Item {
-                    Layout.preferredWidth: Math.round(18 * Theming.paddingMultiplier)
-                    Layout.preferredHeight: Math.round(18 * Theming.paddingMultiplier)
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: 999
-                        color: upMouse.containsMouse ? Theming.withAlpha(Theming.surfaceOn, 0.12) : "transparent"
-
-                        MatusIcon {
-                            anchors.centerIn: parent
-                            font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
-                            text: "keyboard_arrow_up"
-                            color: upMouse.containsMouse ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.60)
-                        }
-                    }
-
-                    MouseArea {
-                        id: upMouse
-
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        preventStealing: true
-                        cursorShape: Qt.PointingHandCursor
-                        z: 2
-                        onClicked: mouse => {
-                            mouse.accepted = true;
-                            root.moveTaskInView(glassTaskCard.taskId, -1);
-                        }
-                    }
-                }
-
-                // Move Down Button
-                Item {
-                    Layout.preferredWidth: Math.round(18 * Theming.paddingMultiplier)
-                    Layout.preferredHeight: Math.round(18 * Theming.paddingMultiplier)
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: 999
-                        color: downMouse.containsMouse ? Theming.withAlpha(Theming.surfaceOn, 0.12) : "transparent"
-
-                        MatusIcon {
-                            anchors.centerIn: parent
-                            font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
-                            text: "keyboard_arrow_down"
-                            color: downMouse.containsMouse ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.60)
-                        }
-                    }
-
-                    MouseArea {
-                        id: downMouse
-
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        preventStealing: true
-                        cursorShape: Qt.PointingHandCursor
-                        z: 2
-                        onClicked: mouse => {
-                            mouse.accepted = true;
-                            root.moveTaskInView(glassTaskCard.taskId, 1);
-                        }
                     }
                 }
 
@@ -2878,13 +1346,13 @@ Item {
                     Rectangle {
                         anchors.fill: parent
                         radius: 999
-                        color: dragGripMouse.pressed || glassTaskCard.isDragging ? Theming.withAlpha(Theming.primary, 0.20) : (dragGripMouse.containsMouse ? Theming.withAlpha(Theming.surfaceOn, 0.12) : "transparent")
+                        color: dragGripMouse.pressed || taskCard.isDragging ? root.gripPressFill : (dragGripMouse.containsMouse ? root.washHover : "transparent")
 
                         MatusIcon {
                             anchors.centerIn: parent
                             font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
                             text: "drag_indicator"
-                            color: dragGripMouse.pressed || glassTaskCard.isDragging ? Theming.primary : (dragGripMouse.containsMouse ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, 0.60))
+                            color: dragGripMouse.pressed || taskCard.isDragging ? Theming.primary : (dragGripMouse.containsMouse ? root.onSurface : Theming.withAlpha(root.onSurface, 0.60))
                         }
                     }
 
@@ -2900,30 +1368,30 @@ Item {
                         onPressed: mouse => {
                             mouse.accepted = true;
                             root.isReorderingByDrag = true;
-                            root.draggingTaskId = glassTaskCard.taskId;
-                            root.draggingFromIndex = glassTaskCard.index;
-                            root.draggingTargetIndex = glassTaskCard.index;
-                            glassTaskCard.grabOffsetY = dragGripMouse.mapToItem(glassTaskCard, 0, mouse.y).y;
-                            glassTaskCard.dragY = 0;
+                            root.draggingTaskId = taskCard.taskId;
+                            root.draggingFromIndex = taskCard.index;
+                            root.draggingTargetIndex = taskCard.index;
+                            taskCard.grabOffsetY = dragGripMouse.mapToItem(taskCard, 0, mouse.y).y;
+                            taskCard.dragY = 0;
                             const sceneY = dragGripMouse.mapToItem(null, 0, mouse.y).y;
-                            glassTaskCard.updateDragFromSceneY(sceneY);
+                            taskCard.updateDragFromSceneY(sceneY);
                         }
 
                         onPositionChanged: mouse => {
-                            if (!glassTaskCard.isDragging)
+                            if (!taskCard.isDragging)
                                 return;
                             const sceneY = dragGripMouse.mapToItem(null, 0, mouse.y).y;
-                            glassTaskCard.updateDragFromSceneY(sceneY);
+                            taskCard.updateDragFromSceneY(sceneY);
                         }
 
                         onReleased: {
-                            if (glassTaskCard.isDragging) {
+                            if (taskCard.isDragging) {
                                 const offset = root.draggingTargetIndex - root.draggingFromIndex;
                                 const id = root.draggingTaskId;
                                 root.draggingTaskId = "";
                                 root.draggingFromIndex = -1;
                                 root.draggingTargetIndex = -1;
-                                glassTaskCard.dragY = 0;
+                                taskCard.dragY = 0;
                                 if (offset !== 0) {
                                     root.moveTaskInView(id, offset);
                                 }
@@ -2938,7 +1406,7 @@ Item {
                             root.draggingFromIndex = -1;
                             root.draggingTargetIndex = -1;
                             root.isReorderingByDrag = false;
-                            glassTaskCard.dragY = 0;
+                            taskCard.dragY = 0;
                         }
                     }
                 }
@@ -2951,13 +1419,13 @@ Item {
                     Rectangle {
                         anchors.fill: parent
                         radius: 999
-                        color: deleteMouse.containsMouse ? Theming.withAlpha(Theming.error, 0.20) : "transparent"
+                        color: deleteMouse.containsMouse ? root.deleteHoverFill : "transparent"
 
                         MatusIcon {
                             anchors.centerIn: parent
                             font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
                             text: "close"
-                            color: deleteMouse.containsMouse ? Theming.error : Theming.withAlpha(Theming.surfaceOn, 0.50)
+                            color: deleteMouse.containsMouse ? root.deleteHoverIcon : Theming.withAlpha(root.onSurface, 0.60)
                         }
                     }
 
@@ -2971,7 +1439,7 @@ Item {
                         z: 2
                         onClicked: mouse => {
                             mouse.accepted = true;
-                            MatusTodoService.removeTask(glassTaskCard.taskId);
+                            MatusTodoService.removeTask(taskCard.taskId);
                         }
                     }
                 }
@@ -2979,1464 +1447,70 @@ Item {
         }
     }
 
-    component GlassQuickAddBar: Rectangle {
+    // Quick-add slot: height-animated loader hosting the input while open
+    component TodoQuickAddSlot: Loader {
+        Layout.fillWidth: true
+        Layout.preferredHeight: item ? item.implicitHeight : 0
+        active: root.quickAddOpen
+        onLoaded: item.focusInput()
+
+        sourceComponent: TodoQuickAddBar {
+            width: parent.width
+
+            onInputAccepted: text => root.submitQuickTask(text)
+        }
+
+        Behavior on Layout.preferredHeight {
+            MatusAnim {
+                type: active ? MatusAnim.FastSpatial : MatusAnim.StandardSmall
+            }
+        }
+    }
+
+    // Quick-add field: StyledTextInput on the bgwidgets layer
+    component TodoQuickAddBar: StyledTextInput {
         id: addBar
 
         signal inputAccepted(string text)
 
         function focusInput() {
             MatusState.desktopWidgetEditing = true;
-            Qt.callLater(() => quickInput.forceActiveFocus());
+            Qt.callLater(() => addBar.textInput.forceActiveFocus());
         }
 
-        Layout.preferredHeight: Math.round(32 * Theming.paddingMultiplier)
-        radius: Math.round(10 * Theming.paddingMultiplier)
-        color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.70)
-        border.width: quickInput.activeFocus ? 1.5 : 1
-        border.color: quickInput.activeFocus ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.10)
+        placeholderText: "Add a task…"
+        iconName: "add_task"
+        textColor: root.onSurface
 
-        Behavior on border.color {
-            MatusColorAnim {
-                type: MatusAnim.FastEffects
+        onAccepted: {
+            const trimmed = text.trim();
+            if (trimmed.length > 0) {
+                inputAccepted(trimmed);
+                text = "";
             }
+            MatusState.desktopWidgetEditing = true;
+            Qt.callLater(() => addBar.textInput.forceActiveFocus());
         }
 
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.IBeamCursor
-            onPressed: mouse => {
-                MatusState.desktopWidgetEditing = true;
-                quickInput.forceActiveFocus();
-                mouse.accepted = false;
-            }
+        Keys.onEscapePressed: root.closeQuickAdd()
+
+        Component.onCompleted: {
+            entranceFade.reset();
+            entranceFade.start();
         }
 
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 10
-            anchors.rightMargin: 6
-            spacing: 6
+        FadeAnim {
+            id: entranceFade
 
-            MatusIcon {
-                text: "add_task"
-                font.pixelSize: Math.round(15 * Theming.fontMultiplier)
-                color: quickInput.activeFocus ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.50)
-            }
-
-            TextInput {
-                id: quickInput
-
-                Layout.fillWidth: true
-                color: Theming.surfaceOn
-                font.pixelSize: Theming.fontSizeSmall
-                font.family: Theming.fontFamily
-                selectByMouse: true
-                clip: true
-
-                onActiveFocusChanged: {
-                    MatusState.desktopWidgetEditing = activeFocus;
-                }
-
-                onAccepted: {
-                    const trimmed = text.trim();
-                    if (trimmed.length > 0) {
-                        addBar.inputAccepted(trimmed);
-                        text = "";
-                    }
-                    MatusState.desktopWidgetEditing = true;
-                    quickInput.forceActiveFocus();
-                }
-
-                Keys.onEscapePressed: {
-                    focus = false;
-                    MatusState.desktopWidgetEditing = false;
-                }
-
-                MatusText {
-                    anchors.left: parent.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: !quickInput.text && !quickInput.activeFocus
-                    size: Theming.fontSizeSmall
-                    weight: MatusText.Weight.Regular
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                    text: "Add a task... [Enter]"
-                }
-            }
-
-            Rectangle {
-                visible: quickInput.text.trim().length > 0
-                Layout.preferredWidth: Math.round(22 * Theming.paddingMultiplier)
-                Layout.preferredHeight: Math.round(22 * Theming.paddingMultiplier)
-                radius: 999
-                color: Theming.primary
-
-                MatusIcon {
-                    anchors.centerIn: parent
-                    font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
-                    text: "arrow_upward"
-                    color: Theming.primaryOn
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        const trimmed = quickInput.text.trim();
-                        if (trimmed.length > 0) {
-                            addBar.inputAccepted(trimmed);
-                            quickInput.text = "";
-                        }
-                        MatusState.desktopWidgetEditing = true;
-                        quickInput.forceActiveFocus();
-                    }
-                }
-            }
-        }
-    }
-
-    // --- 2. MATERIAL SUBCOMPONENTS ---
-
-    component MaterialActionIconButton: Rectangle {
-        id: matActionBtn
-
-        property string iconName: ""
-
-        signal clicked
-
-        implicitWidth: Math.round(28 * Theming.paddingMultiplier)
-        implicitHeight: Math.round(28 * Theming.paddingMultiplier)
-        radius: height / 2
-        color: matActionMouse.containsPress ? Theming.surfaceContainerHighest : (matActionMouse.containsMouse ? Theming.surfaceContainerHigh : "transparent")
-
-        Behavior on color {
-            MatusColorAnim {
-                type: MatusAnim.FastEffects
-            }
-        }
-
-        MatusIcon {
-            anchors.centerIn: parent
-            text: matActionBtn.iconName
-            font.pixelSize: Math.round(15 * Theming.fontMultiplier)
-            color: Theming.surfaceOn
-        }
-
-        MouseArea {
-            id: matActionMouse
-
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: matActionBtn.clicked()
-        }
-    }
-
-    component MaterialFilterChip: Rectangle {
-        id: matChip
-
-        property string label: ""
-        property bool active: false
-
-        signal clicked
-
-        implicitHeight: Math.round(24 * Theming.paddingMultiplier)
-        implicitWidth: matChipText.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
-        radius: height / 2
-        color: matChip.active ? Theming.primary : (matChipMouse.containsMouse ? Theming.surfaceContainerHighest : Theming.surfaceContainerHigh)
-
-        Behavior on color {
-            MatusColorAnim {
-                type: MatusAnim.FastEffects
-            }
-        }
-
-        MatusText {
-            id: matChipText
-
-            anchors.centerIn: parent
-            text: matChip.label
-            size: Theming.fontSizeSmaller
-            weight: matChip.active ? MatusText.Weight.Medium : MatusText.Weight.Regular
-            color: matChip.active ? Theming.primaryOn : (matChipMouse.containsMouse ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, 0.70))
-        }
-
-        MouseArea {
-            id: matChipMouse
-
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: matChip.clicked()
-        }
-    }
-
-    component MaterialCategoryItem: Rectangle {
-        id: matCatRoot
-
-        property string label: ""
-        property int count: 0
-        property bool active: false
-        property string iconName: ""
-
-        signal clicked
-
-        implicitHeight: Math.round(28 * Theming.paddingMultiplier)
-        radius: Math.round(8 * Theming.paddingMultiplier)
-        color: matCatRoot.active ? Theming.primary : (matCatMouse.containsMouse ? Theming.surfaceContainerHigh : "transparent")
-
-        Behavior on color {
-            MatusColorAnim {
-                type: MatusAnim.FastEffects
-            }
-        }
-
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 8
-            anchors.rightMargin: 8
-            spacing: 6
-
-            MatusIcon {
-                text: matCatRoot.iconName
-                font.pixelSize: Math.round(13 * Theming.fontMultiplier)
-                color: matCatRoot.active ? Theming.primaryOn : (matCatMouse.containsMouse ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, 0.60))
-            }
-
-            MatusText {
-                Layout.fillWidth: true
-                size: Theming.fontSizeSmall
-                weight: matCatRoot.active ? MatusText.Weight.Medium : MatusText.Weight.Regular
-                color: matCatRoot.active ? Theming.primaryOn : (matCatMouse.containsMouse ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, 0.85))
-                text: matCatRoot.label
-                elide: Text.ElideRight
-            }
-
-            Rectangle {
-                implicitWidth: Math.max(18, matCatCountText.implicitWidth + 8)
-                implicitHeight: 16
-                radius: 999
-                color: matCatRoot.active ? Theming.primary : Theming.surfaceContainerHighest
-
-                MatusText {
-                    id: matCatCountText
-
-                    anchors.centerIn: parent
-                    size: 10
-                    weight: MatusText.Weight.Medium
-                    color: matCatRoot.active ? Theming.primaryOn : Theming.surfaceOn
-                    text: matCatRoot.count.toString()
-                }
-            }
-        }
-
-        MouseArea {
-            id: matCatMouse
-
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: matCatRoot.clicked()
-        }
-    }
-
-    component MaterialTaskDelegate: Rectangle {
-        id: matTaskCard
-
-        required property var modelData
-        required property int index
-
-        readonly property bool isDone: matTaskCard.modelData.done === true
-        readonly property string taskId: matTaskCard.modelData.id
-        readonly property string taskTitle: matTaskCard.modelData.text
-
-        readonly property color matCycleBg: {
-            const cycle = matTaskCard.index % 3;
-            if (cycle === 0)
-                return Theming.tertiaryContainer;
-            if (cycle === 1)
-                return Theming.secondaryContainer;
-            return Theming.surfaceContainerHighest;
-        }
-        readonly property color matCycleFg: {
-            const cycle = matTaskCard.index % 3;
-            if (cycle === 0)
-                return Theming.tertiaryContainerOn;
-            if (cycle === 1)
-                return Theming.secondaryContainerOn;
-            return Theming.surfaceOn;
-        }
-
-        // Drag-to-reorder state
-        readonly property bool isDragging: root.draggingTaskId === matTaskCard.taskId
-        property real visualOffset: {
-            if (root.draggingTaskId === "" || matTaskCard.isDragging)
-                return 0;
-            const from = root.draggingFromIndex;
-            const target = root.draggingTargetIndex;
-            if (from === -1 || target === -1 || from === target)
-                return 0;
-            const step = matTaskCard.height + 4;
-            if (from < target) {
-                if (matTaskCard.index > from && matTaskCard.index <= target)
-                    return -step;
-            } else if (from > target) {
-                if (matTaskCard.index >= target && matTaskCard.index < from)
-                    return step;
-            }
-            return 0;
-        }
-
-        property real dragY: 0
-        property real grabOffsetY: 0
-        property real lastCursorSceneY: 0
-
-        function updateDragFromSceneY(sceneY) {
-            matTaskCard.lastCursorSceneY = sceneY;
-            const list = matTaskCard.ListView.view;
-            if (!list || !list.contentItem)
-                return;
-            const cursorYInContent = list.contentItem.mapFromItem(null, 0, sceneY).y;
-            const desiredTop = cursorYInContent - matTaskCard.grabOffsetY;
-            matTaskCard.dragY = desiredTop - matTaskCard.y;
-
-            const step = matTaskCard.height + 4;
-            const totalItems = root.filteredTasks.length;
-            const rawTarget = Math.floor((desiredTop + step * 0.5) / step);
-            root.draggingTargetIndex = Math.max(0, Math.min(totalItems - 1, rawTarget));
-        }
-
-        implicitHeight: Math.round(36 * Theming.paddingMultiplier)
-        radius: Math.round(10 * Theming.paddingMultiplier)
-        color: matTaskCard.isDragging ? Theming.surfaceContainerHighest : matCycleBg
-        opacity: matTaskCard.isDone ? 0.55 : 1.0
-        border.width: matTaskCard.isDragging ? 1.5 : 0
-        border.color: matTaskCard.isDragging ? Theming.primary : "transparent"
-        z: matTaskCard.isDragging ? 100 : 1
-
-        transform: Translate {
-            y: matTaskCard.isDragging ? matTaskCard.dragY : matTaskCard.visualOffset
-        }
-
-        Behavior on visualOffset {
-            MatusAnim {
-                type: MatusAnim.FastSpatial
-            }
-        }
-
-        Behavior on color {
-            MatusColorAnim {
-                type: MatusAnim.FastEffects
-            }
-        }
-
-        Behavior on border.color {
-            MatusColorAnim {
-                type: MatusAnim.FastEffects
-            }
+            target: addBar
         }
 
         Connections {
-            function onContentYChanged() {
-                if (matTaskCard.isDragging) {
-                    matTaskCard.updateDragFromSceneY(matTaskCard.lastCursorSceneY);
-                }
+            function onActiveFocusChanged() {
+                MatusState.desktopWidgetEditing = addBar.textInput.activeFocus;
             }
 
-            target: matTaskCard.isDragging ? matTaskCard.ListView.view : null
-        }
-
-        HoverHandler {
-            id: matDelegateHover
-        }
-
-        MouseArea {
-            id: matCardMouse
-
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: MatusTodoService.toggleTask(matTaskCard.taskId)
-        }
-
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: Math.round(10 * Theming.paddingMultiplier)
-            anchors.rightMargin: Math.round(6 * Theming.paddingMultiplier)
-            spacing: Math.round(6 * Theming.spacingMultiplier)
-
-            // Bouncy Interactive Checkbox
-            Item {
-                Layout.preferredWidth: Math.round(20 * Theming.paddingMultiplier)
-                Layout.preferredHeight: Math.round(20 * Theming.paddingMultiplier)
-
-                HoverHandler {
-                    id: matCheckHover
-                }
-
-                Rectangle {
-                    anchors.fill: parent
-                    radius: Math.round(6 * Theming.paddingMultiplier)
-                    color: matTaskCard.isDone ? Theming.primary : (matCheckHover.hovered ? Theming.withAlpha(matTaskCard.matCycleFg, 0.10) : "transparent")
-                    border.width: matTaskCard.isDone ? 0 : 1.8
-                    border.color: matTaskCard.isDone ? Theming.primary : matTaskCard.matCycleFg
-                    scale: matTaskCard.isDone ? 1.0 : (matCheckHover.hovered ? 1.08 : 1.0)
-
-                    Behavior on scale {
-                        MatusAnim {
-                            type: MatusAnim.FastSpatial
-                        }
-                    }
-
-                    Behavior on color {
-                        MatusColorAnim {
-                            type: MatusAnim.FastEffects
-                        }
-                    }
-
-                    Behavior on border.color {
-                        MatusColorAnim {
-                            type: MatusAnim.FastEffects
-                        }
-                    }
-
-                    MatusIcon {
-                        anchors.centerIn: parent
-                        font.pixelSize: Math.round(14 * Theming.paddingMultiplier)
-                        text: "check"
-                        color: Theming.primaryOn
-                        scale: matTaskCard.isDone ? 1.0 : 0.0
-                        opacity: matTaskCard.isDone ? 1.0 : 0.0
-
-                        Behavior on scale {
-                            MatusAnim {
-                                type: MatusAnim.FastSpatial
-                            }
-                        }
-
-                        Behavior on opacity {
-                            MatusAnim {
-                                type: MatusAnim.FastEffects
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Task Text Container with Smooth Animated Strikethrough Line
-            Item {
-                Layout.fillWidth: true
-                implicitHeight: matTaskText.implicitHeight
-
-                MatusText {
-                    id: matTaskText
-
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    size: Theming.fontSizeSmall
-                    weight: matTaskCard.isDone ? MatusText.Weight.Regular : MatusText.Weight.Medium
-                    color: matTaskCard.matCycleFg
-                    text: matTaskCard.taskTitle
-                    elide: Text.ElideRight
-                    maximumLineCount: 1
-
-                    Behavior on color {
-                        MatusColorAnim {
-                            type: MatusAnim.FastEffects
-                        }
-                    }
-                }
-
-                // Smooth animated strikethrough drawing line
-                Rectangle {
-                    anchors.left: matTaskText.left
-                    anchors.verticalCenter: matTaskText.verticalCenter
-                    height: 1.5
-                    radius: 1
-                    color: Theming.primary
-                    width: matTaskCard.isDone ? Math.min(matTaskText.implicitWidth, matTaskText.width) : 0
-                    visible: width > 0 || matTaskCard.isDone
-
-                    Behavior on width {
-                        MatusAnim {
-                            type: MatusAnim.FastSpatial
-                        }
-                    }
-                }
-            }
-
-            // Action Cluster (Move Up, Move Down, Drag Grip, Quick Delete)
-            RowLayout {
-                spacing: 2
-                opacity: matDelegateHover.hovered || matCardMouse.containsMouse || matTaskCard.isDragging ? 1.0 : 0.0
-
-                Behavior on opacity {
-                    MatusAnim {
-                        type: MatusAnim.FastEffects
-                    }
-                }
-
-                // Move Up Button
-                Item {
-                    Layout.preferredWidth: Math.round(18 * Theming.paddingMultiplier)
-                    Layout.preferredHeight: Math.round(18 * Theming.paddingMultiplier)
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: 999
-                        color: matUpMouse.containsMouse ? Theming.surfaceContainerHighest : "transparent"
-
-                        MatusIcon {
-                            anchors.centerIn: parent
-                            font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
-                            text: "keyboard_arrow_up"
-                            color: matUpMouse.containsMouse ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.60)
-                        }
-                    }
-
-                    MouseArea {
-                        id: matUpMouse
-
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        preventStealing: true
-                        cursorShape: Qt.PointingHandCursor
-                        z: 2
-                        onClicked: mouse => {
-                            mouse.accepted = true;
-                            root.moveTaskInView(matTaskCard.taskId, -1);
-                        }
-                    }
-                }
-
-                // Move Down Button
-                Item {
-                    Layout.preferredWidth: Math.round(18 * Theming.paddingMultiplier)
-                    Layout.preferredHeight: Math.round(18 * Theming.paddingMultiplier)
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: 999
-                        color: matDownMouse.containsMouse ? Theming.surfaceContainerHighest : "transparent"
-
-                        MatusIcon {
-                            anchors.centerIn: parent
-                            font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
-                            text: "keyboard_arrow_down"
-                            color: matDownMouse.containsMouse ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.60)
-                        }
-                    }
-
-                    MouseArea {
-                        id: matDownMouse
-
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        preventStealing: true
-                        cursorShape: Qt.PointingHandCursor
-                        z: 2
-                        onClicked: mouse => {
-                            mouse.accepted = true;
-                            root.moveTaskInView(matTaskCard.taskId, 1);
-                        }
-                    }
-                }
-
-                // Interactive Drag Grip Handle (smooth drag up/down reorder)
-                Item {
-                    Layout.preferredWidth: Math.round(18 * Theming.paddingMultiplier)
-                    Layout.preferredHeight: Math.round(18 * Theming.paddingMultiplier)
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: 999
-                        color: matDragGripMouse.pressed || matTaskCard.isDragging ? Theming.primaryContainer : (matDragGripMouse.containsMouse ? Theming.surfaceContainerHighest : "transparent")
-
-                        MatusIcon {
-                            anchors.centerIn: parent
-                            font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
-                            text: "drag_indicator"
-                            color: matDragGripMouse.pressed || matTaskCard.isDragging ? Theming.primary : (matDragGripMouse.containsMouse ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, 0.60))
-                        }
-                    }
-
-                    MouseArea {
-                        id: matDragGripMouse
-
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        preventStealing: true
-                        cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
-                        z: 2
-
-                        onPressed: mouse => {
-                            mouse.accepted = true;
-                            root.isReorderingByDrag = true;
-                            root.draggingTaskId = matTaskCard.taskId;
-                            root.draggingFromIndex = matTaskCard.index;
-                            root.draggingTargetIndex = matTaskCard.index;
-                            matTaskCard.grabOffsetY = matDragGripMouse.mapToItem(matTaskCard, 0, mouse.y).y;
-                            matTaskCard.dragY = 0;
-                            const sceneY = matDragGripMouse.mapToItem(null, 0, mouse.y).y;
-                            matTaskCard.updateDragFromSceneY(sceneY);
-                        }
-
-                        onPositionChanged: mouse => {
-                            if (!matTaskCard.isDragging)
-                                return;
-                            const sceneY = matDragGripMouse.mapToItem(null, 0, mouse.y).y;
-                            matTaskCard.updateDragFromSceneY(sceneY);
-                        }
-
-                        onReleased: {
-                            if (matTaskCard.isDragging) {
-                                const offset = root.draggingTargetIndex - root.draggingFromIndex;
-                                const id = root.draggingTaskId;
-                                root.draggingTaskId = "";
-                                root.draggingFromIndex = -1;
-                                root.draggingTargetIndex = -1;
-                                matTaskCard.dragY = 0;
-                                if (offset !== 0) {
-                                    root.moveTaskInView(id, offset);
-                                }
-                                Qt.callLater(() => {
-                                    root.isReorderingByDrag = false;
-                                });
-                            }
-                        }
-
-                        onCanceled: {
-                            root.draggingTaskId = "";
-                            root.draggingFromIndex = -1;
-                            root.draggingTargetIndex = -1;
-                            root.isReorderingByDrag = false;
-                            matTaskCard.dragY = 0;
-                        }
-                    }
-                }
-
-                // Quick Delete Button
-                Item {
-                    Layout.preferredWidth: Math.round(18 * Theming.paddingMultiplier)
-                    Layout.preferredHeight: Math.round(18 * Theming.paddingMultiplier)
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: 999
-                        color: matDeleteMouse.containsMouse ? Theming.errorContainer : "transparent"
-
-                        MatusIcon {
-                            anchors.centerIn: parent
-                            font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
-                            text: "close"
-                            color: matDeleteMouse.containsMouse ? Theming.errorContainerOn : Theming.surfaceVariantOn
-                        }
-                    }
-
-                    MouseArea {
-                        id: matDeleteMouse
-
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        preventStealing: true
-                        cursorShape: Qt.PointingHandCursor
-                        z: 2
-                        onClicked: mouse => {
-                            mouse.accepted = true;
-                            MatusTodoService.removeTask(matTaskCard.taskId);
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    component MaterialQuickAddBar: Rectangle {
-        id: matAddBar
-
-        signal inputAccepted(string text)
-
-        function focusInput() {
-            MatusState.desktopWidgetEditing = true;
-            Qt.callLater(() => matQuickInput.forceActiveFocus());
-        }
-
-        Layout.preferredHeight: Math.round(32 * Theming.paddingMultiplier)
-        radius: Math.round(10 * Theming.paddingMultiplier)
-        color: matQuickInput.activeFocus ? Theming.withAlpha(Theming.primaryContainerOn, 0.12) : Theming.withAlpha(Theming.primaryContainerOn, 0.08)
-        border.width: matQuickInput.activeFocus ? 1.5 : 1
-        border.color: matQuickInput.activeFocus ? Theming.primary : Theming.withAlpha(Theming.primaryContainerOn, 0.15)
-
-        Behavior on border.width {
-            NumberAnimation {
-                duration: MatusMotion.durationFastEffects
-            }
-        }
-
-        Behavior on border.color {
-            MatusColorAnim {
-                type: MatusAnim.FastEffects
-            }
-        }
-
-        Behavior on color {
-            MatusColorAnim {
-                type: MatusAnim.FastEffects
-            }
-        }
-
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.IBeamCursor
-            onPressed: mouse => {
-                MatusState.desktopWidgetEditing = true;
-                matQuickInput.forceActiveFocus();
-                mouse.accepted = false;
-            }
-        }
-
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 10
-            anchors.rightMargin: 6
-            spacing: 6
-
-            MatusIcon {
-                text: "add_task"
-                font.pixelSize: Math.round(15 * Theming.fontMultiplier)
-                color: matQuickInput.activeFocus ? Theming.primary : Theming.withAlpha(Theming.primaryContainerOn, 0.60)
-
-                Behavior on color {
-                    MatusColorAnim {
-                        type: MatusAnim.FastEffects
-                    }
-                }
-            }
-
-            TextInput {
-                id: matQuickInput
-
-                Layout.fillWidth: true
-                color: Theming.primaryContainerOn
-                selectionColor: Theming.primary
-                selectedTextColor: Theming.primaryOn
-                font.pixelSize: Theming.fontSizeSmall
-                font.family: Theming.fontFamily
-                selectByMouse: true
-                clip: true
-
-                onActiveFocusChanged: {
-                    MatusState.desktopWidgetEditing = activeFocus;
-                }
-
-                onAccepted: {
-                    const trimmed = text.trim();
-                    if (trimmed.length > 0) {
-                        matAddBar.inputAccepted(trimmed);
-                        text = "";
-                    }
-                    MatusState.desktopWidgetEditing = true;
-                    matQuickInput.forceActiveFocus();
-                }
-
-                Keys.onEscapePressed: {
-                    focus = false;
-                    MatusState.desktopWidgetEditing = false;
-                }
-
-                MatusText {
-                    anchors.left: parent.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: !matQuickInput.text && !matQuickInput.activeFocus
-                    size: Theming.fontSizeSmall
-                    weight: MatusText.Weight.Regular
-                    color: Theming.withAlpha(Theming.primaryContainerOn, 0.50)
-                    text: "Add a task... [Enter]"
-                }
-            }
-
-            Rectangle {
-                visible: matQuickInput.text.trim().length > 0
-                Layout.preferredWidth: Math.round(22 * Theming.paddingMultiplier)
-                Layout.preferredHeight: Math.round(22 * Theming.paddingMultiplier)
-                radius: 999
-                color: Theming.primary
-
-                MatusIcon {
-                    anchors.centerIn: parent
-                    font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
-                    text: "arrow_upward"
-                    color: Theming.primaryOn
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        const trimmed = matQuickInput.text.trim();
-                        if (trimmed.length > 0) {
-                            matAddBar.inputAccepted(trimmed);
-                            matQuickInput.text = "";
-                        }
-                        MatusState.desktopWidgetEditing = true;
-                        matQuickInput.forceActiveFocus();
-                    }
-                }
-            }
-        }
-    }
-
-    // --- 3. BLUR SUBCOMPONENTS ---
-
-    component BlurActionIconButton: Rectangle {
-        id: blurActionBtn
-
-        property string iconName: ""
-
-        signal clicked
-
-        implicitWidth: Math.round(28 * Theming.paddingMultiplier)
-        implicitHeight: Math.round(28 * Theming.paddingMultiplier)
-        radius: height / 2
-        color: blurActionMouse.containsPress ? Theming.withAlpha("#ffffff", 0.28) : (blurActionMouse.containsMouse ? Theming.withAlpha("#ffffff", 0.18) : Theming.withAlpha("#ffffff", 0.10))
-
-        Behavior on color {
-            MatusColorAnim {
-                type: MatusAnim.FastEffects
-            }
-        }
-
-        MatusIcon {
-            anchors.centerIn: parent
-            text: blurActionBtn.iconName
-            font.pixelSize: Math.round(15 * Theming.fontMultiplier)
-            color: Theming.surfaceOn
-        }
-
-        MouseArea {
-            id: blurActionMouse
-
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: blurActionBtn.clicked()
-        }
-    }
-
-    component BlurFilterChip: Rectangle {
-        id: blurChip
-
-        property string label: ""
-        property bool active: false
-
-        signal clicked
-
-        implicitHeight: Math.round(24 * Theming.paddingMultiplier)
-        implicitWidth: blurChipText.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
-        radius: height / 2
-        color: blurChip.active ? Theming.primary : (blurChipMouse.containsMouse ? Theming.withAlpha("#ffffff", 0.20) : Theming.withAlpha("#ffffff", 0.10))
-
-        Behavior on color {
-            MatusColorAnim {
-                type: MatusAnim.FastEffects
-            }
-        }
-
-        MatusText {
-            id: blurChipText
-
-            anchors.centerIn: parent
-            text: blurChip.label
-            size: Theming.fontSizeSmaller
-            weight: blurChip.active ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
-            color: blurChip.active ? Theming.primaryOn : Theming.surfaceOn
-        }
-
-        MouseArea {
-            id: blurChipMouse
-
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: blurChip.clicked()
-        }
-    }
-
-    component BlurCategoryItem: Rectangle {
-        id: blurCatRoot
-
-        property string label: ""
-        property int count: 0
-        property bool active: false
-        property string iconName: ""
-
-        signal clicked
-
-        implicitHeight: Math.round(28 * Theming.paddingMultiplier)
-        radius: Math.round(8 * Theming.paddingMultiplier)
-        color: blurCatRoot.active ? Theming.primary : (blurCatMouse.containsMouse ? Theming.withAlpha("#ffffff", 0.16) : "transparent")
-
-        Behavior on color {
-            MatusColorAnim {
-                type: MatusAnim.FastEffects
-            }
-        }
-
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 8
-            anchors.rightMargin: 8
-            spacing: 6
-
-            MatusIcon {
-                text: blurCatRoot.iconName
-                font.pixelSize: Math.round(13 * Theming.fontMultiplier)
-                color: blurCatRoot.active ? Theming.primaryOn : (blurCatMouse.containsMouse ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, 0.60))
-            }
-
-            MatusText {
-                Layout.fillWidth: true
-                size: Theming.fontSizeSmall
-                weight: blurCatRoot.active ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
-                color: blurCatRoot.active ? Theming.primaryOn : (blurCatMouse.containsMouse ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, 0.85))
-                text: blurCatRoot.label
-                elide: Text.ElideRight
-            }
-
-            Rectangle {
-                implicitWidth: Math.max(18, blurCatCountText.implicitWidth + 8)
-                implicitHeight: 16
-                radius: 999
-                color: blurCatRoot.active ? Theming.withAlpha("#000000", 0.30) : Theming.withAlpha("#ffffff", 0.14)
-
-                MatusText {
-                    id: blurCatCountText
-
-                    anchors.centerIn: parent
-                    size: 10
-                    weight: MatusText.Weight.Medium
-                    color: blurCatRoot.active ? Theming.primaryOn : Theming.surfaceOn
-                    text: blurCatRoot.count.toString()
-                }
-            }
-        }
-
-        MouseArea {
-            id: blurCatMouse
-
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: blurCatRoot.clicked()
-        }
-    }
-
-    component BlurTaskDelegate: Rectangle {
-        id: blurTaskCard
-
-        required property var modelData
-        required property int index
-
-        readonly property bool isDone: blurTaskCard.modelData.done === true
-        readonly property string taskId: blurTaskCard.modelData.id
-        readonly property string taskTitle: blurTaskCard.modelData.text
-
-        // Drag-to-reorder state
-        readonly property bool isDragging: root.draggingTaskId === blurTaskCard.taskId
-        property real visualOffset: {
-            if (root.draggingTaskId === "" || blurTaskCard.isDragging)
-                return 0;
-            const from = root.draggingFromIndex;
-            const target = root.draggingTargetIndex;
-            if (from === -1 || target === -1 || from === target)
-                return 0;
-            const step = blurTaskCard.height + 4;
-            if (from < target) {
-                if (blurTaskCard.index > from && blurTaskCard.index <= target)
-                    return -step;
-            } else if (from > target) {
-                if (blurTaskCard.index >= target && blurTaskCard.index < from)
-                    return step;
-            }
-            return 0;
-        }
-
-        property real dragY: 0
-        property real grabOffsetY: 0
-        property real lastCursorSceneY: 0
-
-        function updateDragFromSceneY(sceneY) {
-            blurTaskCard.lastCursorSceneY = sceneY;
-            const list = blurTaskCard.ListView.view;
-            if (!list || !list.contentItem)
-                return;
-            const cursorYInContent = list.contentItem.mapFromItem(null, 0, sceneY).y;
-            const desiredTop = cursorYInContent - blurTaskCard.grabOffsetY;
-            blurTaskCard.dragY = desiredTop - blurTaskCard.y;
-
-            const step = blurTaskCard.height + 4;
-            const totalItems = root.filteredTasks.length;
-            const rawTarget = Math.floor((desiredTop + step * 0.5) / step);
-            root.draggingTargetIndex = Math.max(0, Math.min(totalItems - 1, rawTarget));
-        }
-
-        implicitHeight: Math.round(36 * Theming.paddingMultiplier)
-        radius: Math.round(10 * Theming.paddingMultiplier)
-        color: blurTaskCard.isDragging ? Theming.withAlpha("#ffffff", 0.28) : (blurTaskCard.isDone ? Theming.withAlpha("#ffffff", 0.05) : (blurCardMouse.containsMouse || blurDelegateHover.hovered ? Theming.withAlpha("#ffffff", 0.20) : Theming.withAlpha("#ffffff", 0.12)))
-        border.width: 1
-        border.color: blurTaskCard.isDragging ? Theming.primary : (blurCardMouse.containsMouse || blurDelegateHover.hovered ? Theming.withAlpha(Theming.primary, 0.40) : "transparent")
-        z: blurTaskCard.isDragging ? 100 : 1
-
-        transform: Translate {
-            y: blurTaskCard.isDragging ? blurTaskCard.dragY : blurTaskCard.visualOffset
-        }
-
-        Behavior on visualOffset {
-            MatusAnim {
-                type: MatusAnim.FastSpatial
-            }
-        }
-
-        Behavior on color {
-            MatusColorAnim {
-                type: MatusAnim.FastEffects
-            }
-        }
-
-        Behavior on border.color {
-            MatusColorAnim {
-                type: MatusAnim.FastEffects
-            }
-        }
-
-        Connections {
-            function onContentYChanged() {
-                if (blurTaskCard.isDragging) {
-                    blurTaskCard.updateDragFromSceneY(blurTaskCard.lastCursorSceneY);
-                }
-            }
-
-            target: blurTaskCard.isDragging ? blurTaskCard.ListView.view : null
-        }
-
-        HoverHandler {
-            id: blurDelegateHover
-        }
-
-        MouseArea {
-            id: blurCardMouse
-
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: MatusTodoService.toggleTask(blurTaskCard.taskId)
-        }
-
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: Math.round(10 * Theming.paddingMultiplier)
-            anchors.rightMargin: Math.round(6 * Theming.paddingMultiplier)
-            spacing: Math.round(6 * Theming.spacingMultiplier)
-
-            // Bouncy Interactive Checkbox
-            Item {
-                Layout.preferredWidth: Math.round(20 * Theming.paddingMultiplier)
-                Layout.preferredHeight: Math.round(20 * Theming.paddingMultiplier)
-
-                HoverHandler {
-                    id: blurCheckHover
-                }
-
-                Rectangle {
-                    anchors.fill: parent
-                    radius: Math.round(6 * Theming.paddingMultiplier)
-                    color: blurTaskCard.isDone ? Theming.primary : (blurCheckHover.hovered ? Theming.withAlpha(Theming.primary, 0.18) : "transparent")
-                    border.width: blurTaskCard.isDone ? 0 : 1.8
-                    border.color: blurTaskCard.isDone ? Theming.primary : Theming.withAlpha("#ffffff", 0.50)
-                    scale: blurTaskCard.isDone ? 1.0 : (blurCheckHover.hovered ? 1.08 : 1.0)
-
-                    Behavior on scale {
-                        MatusAnim {
-                            type: MatusAnim.FastSpatial
-                        }
-                    }
-
-                    Behavior on color {
-                        MatusColorAnim {
-                            type: MatusAnim.FastEffects
-                        }
-                    }
-
-                    Behavior on border.color {
-                        MatusColorAnim {
-                            type: MatusAnim.FastEffects
-                        }
-                    }
-
-                    MatusIcon {
-                        anchors.centerIn: parent
-                        font.pixelSize: Math.round(14 * Theming.paddingMultiplier)
-                        text: "check"
-                        color: Theming.primaryOn
-                        scale: blurTaskCard.isDone ? 1.0 : 0.0
-                        opacity: blurTaskCard.isDone ? 1.0 : 0.0
-
-                        Behavior on scale {
-                            MatusAnim {
-                                type: MatusAnim.FastSpatial
-                            }
-                        }
-
-                        Behavior on opacity {
-                            MatusAnim {
-                                type: MatusAnim.FastEffects
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Task Text Container with Smooth Animated Strikethrough Line
-            Item {
-                Layout.fillWidth: true
-                implicitHeight: blurTaskText.implicitHeight
-
-                MatusText {
-                    id: blurTaskText
-
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    size: Theming.fontSizeSmall
-                    weight: blurTaskCard.isDone ? MatusText.Weight.Regular : MatusText.Weight.Medium
-                    color: blurTaskCard.isDone ? Theming.withAlpha(Theming.surfaceOn, 0.40) : Theming.surfaceOn
-                    text: blurTaskCard.taskTitle
-                    elide: Text.ElideRight
-                    maximumLineCount: 1
-
-                    Behavior on color {
-                        MatusColorAnim {
-                            type: MatusAnim.FastEffects
-                        }
-                    }
-                }
-
-                // Smooth animated strikethrough drawing line
-                Rectangle {
-                    anchors.left: blurTaskText.left
-                    anchors.verticalCenter: blurTaskText.verticalCenter
-                    height: 1.5
-                    radius: 1
-                    color: Theming.primary
-                    width: blurTaskCard.isDone ? Math.min(blurTaskText.implicitWidth, blurTaskText.width) : 0
-                    visible: width > 0 || blurTaskCard.isDone
-
-                    Behavior on width {
-                        MatusAnim {
-                            type: MatusAnim.FastSpatial
-                        }
-                    }
-                }
-            }
-
-            // Action Cluster (Move Up, Move Down, Drag Grip, Quick Delete)
-            RowLayout {
-                spacing: 2
-                opacity: blurDelegateHover.hovered || blurCardMouse.containsMouse || blurTaskCard.isDragging ? 1.0 : 0.0
-
-                Behavior on opacity {
-                    MatusAnim {
-                        type: MatusAnim.FastEffects
-                    }
-                }
-
-                // Move Up Button
-                Item {
-                    Layout.preferredWidth: Math.round(18 * Theming.paddingMultiplier)
-                    Layout.preferredHeight: Math.round(18 * Theming.paddingMultiplier)
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: 999
-                        color: blurUpMouse.containsMouse ? Theming.withAlpha("#ffffff", 0.16) : "transparent"
-
-                        MatusIcon {
-                            anchors.centerIn: parent
-                            font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
-                            text: "keyboard_arrow_up"
-                            color: blurUpMouse.containsMouse ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.60)
-                        }
-                    }
-
-                    MouseArea {
-                        id: blurUpMouse
-
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        preventStealing: true
-                        cursorShape: Qt.PointingHandCursor
-                        z: 2
-                        onClicked: mouse => {
-                            mouse.accepted = true;
-                            root.moveTaskInView(blurTaskCard.taskId, -1);
-                        }
-                    }
-                }
-
-                // Move Down Button
-                Item {
-                    Layout.preferredWidth: Math.round(18 * Theming.paddingMultiplier)
-                    Layout.preferredHeight: Math.round(18 * Theming.paddingMultiplier)
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: 999
-                        color: blurDownMouse.containsMouse ? Theming.withAlpha("#ffffff", 0.16) : "transparent"
-
-                        MatusIcon {
-                            anchors.centerIn: parent
-                            font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
-                            text: "keyboard_arrow_down"
-                            color: blurDownMouse.containsMouse ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.60)
-                        }
-                    }
-
-                    MouseArea {
-                        id: blurDownMouse
-
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        preventStealing: true
-                        cursorShape: Qt.PointingHandCursor
-                        z: 2
-                        onClicked: mouse => {
-                            mouse.accepted = true;
-                            root.moveTaskInView(blurTaskCard.taskId, 1);
-                        }
-                    }
-                }
-
-                // Interactive Drag Grip Handle (smooth drag up/down reorder)
-                Item {
-                    Layout.preferredWidth: Math.round(18 * Theming.paddingMultiplier)
-                    Layout.preferredHeight: Math.round(18 * Theming.paddingMultiplier)
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: 999
-                        color: blurDragGripMouse.pressed || blurTaskCard.isDragging ? Theming.withAlpha(Theming.primary, 0.30) : (blurDragGripMouse.containsMouse ? Theming.withAlpha("#ffffff", 0.16) : "transparent")
-
-                        MatusIcon {
-                            anchors.centerIn: parent
-                            font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
-                            text: "drag_indicator"
-                            color: blurDragGripMouse.pressed || blurTaskCard.isDragging ? Theming.primary : (blurDragGripMouse.containsMouse ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, 0.60))
-                        }
-                    }
-
-                    MouseArea {
-                        id: blurDragGripMouse
-
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        preventStealing: true
-                        cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
-                        z: 2
-
-                        onPressed: mouse => {
-                            mouse.accepted = true;
-                            root.isReorderingByDrag = true;
-                            root.draggingTaskId = blurTaskCard.taskId;
-                            root.draggingFromIndex = blurTaskCard.index;
-                            root.draggingTargetIndex = blurTaskCard.index;
-                            blurTaskCard.grabOffsetY = blurDragGripMouse.mapToItem(blurTaskCard, 0, mouse.y).y;
-                            blurTaskCard.dragY = 0;
-                            const sceneY = blurDragGripMouse.mapToItem(null, 0, mouse.y).y;
-                            blurTaskCard.updateDragFromSceneY(sceneY);
-                        }
-
-                        onPositionChanged: mouse => {
-                            if (!blurTaskCard.isDragging)
-                                return;
-                            const sceneY = blurDragGripMouse.mapToItem(null, 0, mouse.y).y;
-                            blurTaskCard.updateDragFromSceneY(sceneY);
-                        }
-
-                        onReleased: {
-                            if (blurTaskCard.isDragging) {
-                                const offset = root.draggingTargetIndex - root.draggingFromIndex;
-                                const id = root.draggingTaskId;
-                                root.draggingTaskId = "";
-                                root.draggingFromIndex = -1;
-                                root.draggingTargetIndex = -1;
-                                blurTaskCard.dragY = 0;
-                                if (offset !== 0) {
-                                    root.moveTaskInView(id, offset);
-                                }
-                                Qt.callLater(() => {
-                                    root.isReorderingByDrag = false;
-                                });
-                            }
-                        }
-
-                        onCanceled: {
-                            root.draggingTaskId = "";
-                            root.draggingFromIndex = -1;
-                            root.draggingTargetIndex = -1;
-                            root.isReorderingByDrag = false;
-                            blurTaskCard.dragY = 0;
-                        }
-                    }
-                }
-
-                // Quick Delete Button
-                Item {
-                    Layout.preferredWidth: Math.round(18 * Theming.paddingMultiplier)
-                    Layout.preferredHeight: Math.round(18 * Theming.paddingMultiplier)
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: 999
-                        color: blurDeleteMouse.containsMouse ? Theming.withAlpha(Theming.error, 0.30) : "transparent"
-
-                        MatusIcon {
-                            anchors.centerIn: parent
-                            font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
-                            text: "close"
-                            color: blurDeleteMouse.containsMouse ? Theming.error : Theming.withAlpha(Theming.surfaceOn, 0.60)
-                        }
-                    }
-
-                    MouseArea {
-                        id: blurDeleteMouse
-
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        preventStealing: true
-                        cursorShape: Qt.PointingHandCursor
-                        z: 2
-                        onClicked: mouse => {
-                            mouse.accepted = true;
-                            MatusTodoService.removeTask(blurTaskCard.taskId);
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    component BlurQuickAddBar: Rectangle {
-        id: blurAddBar
-
-        signal inputAccepted(string text)
-
-        function focusInput() {
-            MatusState.desktopWidgetEditing = true;
-            Qt.callLater(() => blurQuickInput.forceActiveFocus());
-        }
-
-        Layout.preferredHeight: Math.round(32 * Theming.paddingMultiplier)
-        radius: Math.round(10 * Theming.paddingMultiplier)
-        color: Theming.withAlpha("#ffffff", 0.12)
-        border.width: blurQuickInput.activeFocus ? 1.5 : 1
-        border.color: blurQuickInput.activeFocus ? Theming.primary : Theming.withAlpha("#ffffff", 0.12)
-
-        Behavior on border.color {
-            MatusColorAnim {
-                type: MatusAnim.FastEffects
-            }
-        }
-
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.IBeamCursor
-            onPressed: mouse => {
-                MatusState.desktopWidgetEditing = true;
-                blurQuickInput.forceActiveFocus();
-                mouse.accepted = false;
-            }
-        }
-
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 10
-            anchors.rightMargin: 6
-            spacing: 6
-
-            MatusIcon {
-                text: "add_task"
-                font.pixelSize: Math.round(15 * Theming.fontMultiplier)
-                color: blurQuickInput.activeFocus ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.45)
-            }
-
-            TextInput {
-                id: blurQuickInput
-
-                Layout.fillWidth: true
-                color: Theming.surfaceOn
-                font.pixelSize: Theming.fontSizeSmall
-                font.family: Theming.fontFamily
-                selectByMouse: true
-                clip: true
-
-                onActiveFocusChanged: {
-                    MatusState.desktopWidgetEditing = activeFocus;
-                }
-
-                onAccepted: {
-                    const trimmed = text.trim();
-                    if (trimmed.length > 0) {
-                        blurAddBar.inputAccepted(trimmed);
-                        text = "";
-                    }
-                    MatusState.desktopWidgetEditing = true;
-                    blurQuickInput.forceActiveFocus();
-                }
-
-                Keys.onEscapePressed: {
-                    focus = false;
-                    MatusState.desktopWidgetEditing = false;
-                }
-
-                MatusText {
-                    anchors.left: parent.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: !blurQuickInput.text && !blurQuickInput.activeFocus
-                    size: Theming.fontSizeSmall
-                    weight: MatusText.Weight.Regular
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                    text: "Add a task... [Enter]"
-                }
-            }
-
-            Rectangle {
-                visible: blurQuickInput.text.trim().length > 0
-                Layout.preferredWidth: Math.round(22 * Theming.paddingMultiplier)
-                Layout.preferredHeight: Math.round(22 * Theming.paddingMultiplier)
-                radius: 999
-                color: Theming.primary
-
-                MatusIcon {
-                    anchors.centerIn: parent
-                    font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
-                    text: "arrow_upward"
-                    color: Theming.primaryOn
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        const trimmed = blurQuickInput.text.trim();
-                        if (trimmed.length > 0) {
-                            blurAddBar.inputAccepted(trimmed);
-                            blurQuickInput.text = "";
-                        }
-                        MatusState.desktopWidgetEditing = true;
-                        blurQuickInput.forceActiveFocus();
-                    }
-                }
-            }
+            target: addBar.textInput
         }
     }
 }

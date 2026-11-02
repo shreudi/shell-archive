@@ -25,10 +25,6 @@ HubPageBase {
         {
             "text": "2×2",
             "value": "2x2"
-        },
-        {
-            "text": "2×3",
-            "value": "2x3"
         }
     ]
 
@@ -121,7 +117,7 @@ HubPageBase {
         interactive: false
         iconName: "dashboard"
         title: "Card size"
-        subtitle: "Tile, strip, deck, or studio layout"
+        subtitle: "Tile, strip, or deck layout"
         active: true
 
         rightChildren: [
