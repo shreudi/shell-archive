@@ -75,6 +75,7 @@ declare -A DOT_WANT=(
   [FASTFETCH]=false
 )
 SELECTED_TERM_SHELL=""
+TAPES_MODE=false
 
 # --- Dependency helpers ---
 
@@ -179,12 +180,40 @@ ask_dot_choices() {
 
   echo "    1) Full dots (shell + dotfiles)"
   echo "    2) Shell only (shell + required deps, no app dotfiles)"
+  echo "    3) Full dots with tapes (experimental)"
   local install_type
-  install_type=$(prompt_choice "  Select install mode (1 or 2):" "1" "1" "2")
+  install_type=$(prompt_choice "  Select install mode (1, 2 or 3):" "1" "1" "2" "3")
   echo ""
 
   if [ "$install_type" = "2" ]; then
     info "Shell-only mode selected — all optional dotfiles will be skipped."
+    echo ""
+    return 0
+  fi
+
+  if [ "$install_type" = "3" ]; then
+    TAPES_MODE=true
+    info "Tapes mode selected — full dotfiles will be installed via tapes-v2."
+    echo ""
+    DOT_WANT[HYPR]=true
+    DOT_WANT[MATUGEN]=true
+    DOT_WANT[FONTCONFIG]=true
+    DOT_WANT[KITTY]=true
+    DOT_WANT[FOOT]=true
+    DOT_WANT[YAZI]=true
+    DOT_WANT[THUNAR]=true
+    DOT_WANT[TERM_SHELL]=true
+    DOT_WANT[FASTFETCH]=true
+
+    echo "    1) fish"
+    echo "    2) zsh"
+    local shell_choice
+    shell_choice=$(prompt_choice "  Select terminal shell (1 or 2):" "1" "1" "2")
+    if [ "$shell_choice" = "1" ]; then
+      SELECTED_TERM_SHELL="fish"
+    else
+      SELECTED_TERM_SHELL="zsh"
+    fi
     echo ""
     return 0
   fi
@@ -455,6 +484,44 @@ deploy_dot_group() {
 
   install_config "$src" "$dest" "copy"
   echo ""
+}
+
+deploy_tapes_dotfiles() {
+  info "Installing tapes-v2..."
+  curl -fsSL https://raw.githubusercontent.com/futurekismo-oss/tapes-v2/main/install.sh | bash || {
+    err "Failed to install tapes-v2"
+    exit 1
+  }
+
+  export PATH="$HOME/.local/bin:$PATH"
+  if ! command -v tapes-v2 &>/dev/null; then
+    err "tapes-v2 binary not found in PATH"
+    exit 1
+  fi
+
+  local tapes_dest="$HOME/.tapes/matushell"
+  if [ -e "$tapes_dest" ]; then
+    ensure_backup_dir
+    mv "$tapes_dest" "$BACKUP_DIR/tapes-matushell"
+    warn "Moved existing ~/.tapes/matushell to $BACKUP_DIR/tapes-matushell"
+    rm -rf "$tapes_dest"
+  fi
+
+  info "Installing dotfiles via tapes-v2..."
+  tapes-v2 install "$PROJECT_ROOT/dots" -n matushell || {
+    err "Failed to install dots with tapes-v2"
+    exit 1
+  }
+  ok "Tapes package 'matushell' installed successfully"
+  echo ""
+
+  echo -e "${BOLD}--- papirus-folders sudoers (matugen post-hook) ---${NC}"
+  setup_papirus_sudoers
+  echo ""
+
+  if [ "$SELECTED_TERM_SHELL" = "fish" ]; then
+    setup_default_shell "fish"
+  fi
 }
 
 # --- Hypr user overrides ---
@@ -784,69 +851,76 @@ fi
 
 # --- FULL INSTALL PHASE ---
 
-echo ""
-echo -e "${BOLD}--- Dotfiles ---${NC}"
-echo ""
-
-deploy_hypr_config || true
-
-if deploy_dot_group "matugen" "$PROJECT_ROOT/dots/matugen" "$HOME/.config/matugen" "MATUGEN"; then
-  echo -e "${BOLD}--- papirus-folders sudoers (matugen post-hook) ---${NC}"
-  setup_papirus_sudoers
+if [ "$TAPES_MODE" = true ]; then
   echo ""
-fi
-
-deploy_dot_group "fontconfig" "$PROJECT_ROOT/dots/fontconfig" "$HOME/.config/fontconfig" "FONTCONFIG" || true
-deploy_dot_group "kitty" "$PROJECT_ROOT/dots/kitty" "$HOME/.config/kitty" "KITTY" || true
-deploy_dot_group "foot" "$PROJECT_ROOT/dots/foot" "$HOME/.config/foot" "FOOT" || true
-deploy_dot_group "yazi" "$PROJECT_ROOT/dots/yazi" "$HOME/.config/yazi" "YAZI" || true
-
-# Thunar + XFCE4 deployed together (Thunar prefs span both dirs)
-if [ "${DOT_WANT[THUNAR]}" = true ]; then
-  install_config "$PROJECT_ROOT/dots/Thunar" "$HOME/.config/Thunar" "copy"
+  echo -e "${BOLD}--- Tapes Dotfiles ---${NC}"
   echo ""
-  install_config "$PROJECT_ROOT/dots/xfce4" "$HOME/.config/xfce4" "copy"
-  echo ""
-  if command -v xdg-mime >/dev/null 2>&1; then
-    xdg-mime default thunar.desktop inode/directory 2>/dev/null &&
-      ok "Thunar set as default directory handler" ||
-      warn "Could not set Thunar as default directory handler"
-  fi
-  echo ""
+  deploy_tapes_dotfiles
 else
-  info "Skipping thunar+xfce4 (not selected)"
   echo ""
-fi
+  echo -e "${BOLD}--- Dotfiles ---${NC}"
+  echo ""
 
-# Terminal shell config (fish or zsh)
-if [ "${DOT_WANT[TERM_SHELL]}" = true ]; then
-  echo ""
-  if [ "$SELECTED_TERM_SHELL" = "fish" ]; then
-    install_config "$PROJECT_ROOT/dots/fish" "$HOME/.config/fish" "copy"
-    if [ -f "$BACKUP_DIR/fish/fish_variables" ] && [ ! -f "$HOME/.config/fish/fish_variables" ]; then
-      cp "$BACKUP_DIR/fish/fish_variables" "$HOME/.config/fish/fish_variables" 2>/dev/null || true
-    fi
-    setup_default_shell "fish"
-  elif [ "$SELECTED_TERM_SHELL" = "zsh" ]; then
-    zshrc_src="$PROJECT_ROOT/dots/zshrc"
-    zshrc_dest="$HOME/.zshrc"
-    if [ -e "$zshrc_dest" ] && [ ! -L "$zshrc_dest" ]; then
-      ensure_backup_dir
-      mv "$zshrc_dest" "$BACKUP_DIR/.zshrc"
-      warn "Moved existing .zshrc to $BACKUP_DIR/.zshrc"
-    elif [ -L "$zshrc_dest" ]; then
-      rm "$zshrc_dest"
-    fi
-    cp "$zshrc_src" "$zshrc_dest"
-    ok ".zshrc copied -> $zshrc_dest"
+  deploy_hypr_config || true
+
+  if deploy_dot_group "matugen" "$PROJECT_ROOT/dots/matugen" "$HOME/.config/matugen" "MATUGEN"; then
+    echo -e "${BOLD}--- papirus-folders sudoers (matugen post-hook) ---${NC}"
+    setup_papirus_sudoers
+    echo ""
   fi
-  echo ""
-else
-  info "Skipping terminal shell (fish/zsh) (not selected)"
-  echo ""
-fi
 
-deploy_dot_group "fastfetch" "$PROJECT_ROOT/dots/fastfetch" "$HOME/.config/fastfetch" "FASTFETCH" || true
+  deploy_dot_group "fontconfig" "$PROJECT_ROOT/dots/fontconfig" "$HOME/.config/fontconfig" "FONTCONFIG" || true
+  deploy_dot_group "kitty" "$PROJECT_ROOT/dots/kitty" "$HOME/.config/kitty" "KITTY" || true
+  deploy_dot_group "foot" "$PROJECT_ROOT/dots/foot" "$HOME/.config/foot" "FOOT" || true
+  deploy_dot_group "yazi" "$PROJECT_ROOT/dots/yazi" "$HOME/.config/yazi" "YAZI" || true
+
+  # Thunar + XFCE4 deployed together (Thunar prefs span both dirs)
+  if [ "${DOT_WANT[THUNAR]}" = true ]; then
+    install_config "$PROJECT_ROOT/dots/Thunar" "$HOME/.config/Thunar" "copy"
+    echo ""
+    install_config "$PROJECT_ROOT/dots/xfce4" "$HOME/.config/xfce4" "copy"
+    echo ""
+    if command -v xdg-mime >/dev/null 2>&1; then
+      xdg-mime default thunar.desktop inode/directory 2>/dev/null &&
+        ok "Thunar set as default directory handler" ||
+        warn "Could not set Thunar as default directory handler"
+    fi
+    echo ""
+  else
+    info "Skipping thunar+xfce4 (not selected)"
+    echo ""
+  fi
+
+  # Terminal shell config (fish or zsh)
+  if [ "${DOT_WANT[TERM_SHELL]}" = true ]; then
+    echo ""
+    if [ "$SELECTED_TERM_SHELL" = "fish" ]; then
+      install_config "$PROJECT_ROOT/dots/fish" "$HOME/.config/fish" "copy"
+      if [ -f "$BACKUP_DIR/fish/fish_variables" ] && [ ! -f "$HOME/.config/fish/fish_variables" ]; then
+        cp "$BACKUP_DIR/fish/fish_variables" "$HOME/.config/fish/fish_variables" 2>/dev/null || true
+      fi
+      setup_default_shell "fish"
+    elif [ "$SELECTED_TERM_SHELL" = "zsh" ]; then
+      zshrc_src="$PROJECT_ROOT/dots/zshrc"
+      zshrc_dest="$HOME/.zshrc"
+      if [ -e "$zshrc_dest" ] && [ ! -L "$zshrc_dest" ]; then
+        ensure_backup_dir
+        mv "$zshrc_dest" "$BACKUP_DIR/.zshrc"
+        warn "Moved existing .zshrc to $BACKUP_DIR/.zshrc"
+      elif [ -L "$zshrc_dest" ]; then
+        rm "$zshrc_dest"
+      fi
+      cp "$zshrc_src" "$zshrc_dest"
+      ok ".zshrc copied -> $zshrc_dest"
+    fi
+    echo ""
+  else
+    info "Skipping terminal shell (fish/zsh) (not selected)"
+    echo ""
+  fi
+
+  deploy_dot_group "fastfetch" "$PROJECT_ROOT/dots/fastfetch" "$HOME/.config/fastfetch" "FASTFETCH" || true
+fi
 
 if command -v fc-cache &>/dev/null; then
   fc-cache -f
@@ -893,3 +967,11 @@ if [ -n "$BACKUP_DIR" ]; then
   warn "Existing configs backed up to: $BACKUP_DIR"
 fi
 echo ""
+
+if [ "$TAPES_MODE" = true ]; then
+  tapes_cmd="tapes-v2"
+  command -v tapes &>/dev/null && tapes_cmd="tapes"
+  echo -e "${CYAN}${BOLD}To activate your dotfiles with tapes, run:${NC}"
+  echo -e "  ${BOLD}$tapes_cmd insert matushell${NC}"
+  echo ""
+fi

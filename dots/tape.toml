@@ -1,0 +1,12 @@
+[tape]
+name = "matushell"
+desc = "Tape for matushell"
+
+[hooks]
+insert = [
+    "killall matus || true && sleep 1",
+    "killall qs || true",
+    "matus run -d",
+    "hyprctl reload",
+]
+eject = ["killall matus && sleep 1", "hyprctl reload"]
