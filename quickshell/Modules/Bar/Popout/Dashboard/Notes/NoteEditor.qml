@@ -503,7 +503,7 @@ Item {
             radius: swatchRoot.swatchSize / 2
             color: swatchRoot.swatchColor === "" ? Theming.surfaceContainerHighest : swatchRoot.swatchColor
             border.width: swatchRoot.selected ? 2 : 1
-            border.color: swatchRoot.selected ? Theming.surfaceOn : Theming.withAlpha(Theming.outlineVariant, 0.4)
+            border.color: swatchRoot.selected ? Theming.primary : Theming.withAlpha(Theming.outlineVariant, 0.4)
 
             MatusIcon {
                 anchors.fill: parent

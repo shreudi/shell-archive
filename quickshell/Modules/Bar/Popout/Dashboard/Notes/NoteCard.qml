@@ -22,6 +22,7 @@ Rectangle {
     property var note: null
     property string viewMode: "grid"
     property bool dragging: false
+    property bool deleting: false
 
     // --- Local State ---
     readonly property bool isList: viewMode === "list"
@@ -70,7 +71,7 @@ Rectangle {
     radius: Theming.radiusLg
     clip: true
     scale: dragging ? 1.04 : (cardMa.containsPress ? 0.97 : 1.0)
-    color: dragging ? Theming.withAlpha(Theming.primaryContainer, 0.9) : (tinted ? Theming.withAlpha(tintColor, (note && note.pinned) ? 0.28 : 0.18) : Theming.withAlpha((note && note.pinned) ? Theming.surfaceContainerHighest : Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency))
+    color: deleting ? Theming.withAlpha(Theming.errorContainer, 0.85) : (dragging ? Theming.withAlpha(Theming.primaryContainer, 0.9) : (tinted ? Theming.withAlpha(tintColor, (note && note.pinned) ? 0.28 : 0.18) : Theming.withAlpha((note && note.pinned) ? Theming.surfaceContainerHighest : Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)))
 
     Timer {
         id: copyFeedbackTimer
