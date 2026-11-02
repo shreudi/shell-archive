@@ -137,8 +137,8 @@ return {
     kbWindowMoveUp = "SUPER + SHIFT + Up",
     kbWindowMoveRight = "SUPER + SHIFT + Right",
 
-    kbMouseMove = "SUPER + SHIFT + mouse:272",
-    kbMouseResize = "SUPER + SHIFT + mouse:273",
+    kbMouseMove = "SUPER + mouse:272",
+    kbMouseResize = "SUPER + mouse:273",
 
     -- Window groups
     kbWindowCycleNext = "SUPER + Tab",
