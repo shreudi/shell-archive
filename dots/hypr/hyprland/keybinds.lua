@@ -1,17 +1,12 @@
 -- Core keybinds. matushell-specific globals
 -- live in shell/matus.lua.
-local vars                   = require("variables")
-local fn                     = require("hyprland.functions")
+local vars             = require("variables")
+local fn               = require("hyprland.functions")
 
 -- Flags
-local locked                 = { locked = true }
-local repeating              = { repeating = true }
-local locked_repeating       = { locked = true, repeating = true }
--- Scroll axis events have no release, so a repeating mouse bind would repeat
--- forever, only real keys get the repeating flag.
-local repeating_unless_mouse = function(key)
-    return not key:find("mouse", 1, true) and repeating or nil
-end
+local locked           = { locked = true }
+local repeating        = { repeating = true }
+local locked_repeating = { locked = true, repeating = true }
 
 --- App launches ---
 fn.create_bind(vars.kbTerminal, hl.dsp.exec_cmd(vars.terminal))
@@ -102,12 +97,12 @@ for i = 1, 9 do
 end
 
 --- Workspace navigation ---
-fn.create_bind(vars.kbNextWs, hl.dsp.focus({ workspace = "+1" }), repeating_unless_mouse)
-fn.create_bind(vars.kbPrevWs, hl.dsp.focus({ workspace = "-1" }), repeating_unless_mouse)
+fn.create_bind(vars.kbNextWs, hl.dsp.focus({ workspace = "+1" }))
+fn.create_bind(vars.kbPrevWs, hl.dsp.focus({ workspace = "-1" }))
 fn.create_bind(vars.kbMoveWinToWsNext, hl.dsp.window.move({ workspace = "+1" }))
 fn.create_bind(vars.kbMoveWinToWsPrev, hl.dsp.window.move({ workspace = "-1" }))
-fn.create_bind(vars.kbCycleNextWs, hl.dsp.focus({ workspace = "e+1" }), repeating_unless_mouse)
-fn.create_bind(vars.kbCyclePrevWs, hl.dsp.focus({ workspace = "e-1" }), repeating_unless_mouse)
+fn.create_bind(vars.kbCycleNextWs, hl.dsp.focus({ workspace = "e+1" }))
+fn.create_bind(vars.kbCyclePrevWs, hl.dsp.focus({ workspace = "e-1" }))
 fn.create_bind(vars.kbToggleLastWorkspace, hl.dsp.focus({ workspace = "previous" }))
 
 --- Monitor focus/move ---
