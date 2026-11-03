@@ -31,9 +31,11 @@ Item {
     Connections {
         function onAuthenticationRequestStarted() {
             // Island bar mode hosts auth inline in the Dynamic Island;
-            // the floating window is the fallback for float/connected modes,
+            // the floating window is the fallback when island is inactive,
             // or island with the polkit add-on opted out.
-            if (MatusConfig.bar.mode !== "island" || !MatusConfig.bar.island.polkit)
+            const bar = MatusOverlays.barContent
+            const isIslandActive = bar ? bar.isIslandActive : false
+            if (!isIslandActive || !MatusConfig.bar.island.polkit)
                 polkitLoader.active = true
         }
 
