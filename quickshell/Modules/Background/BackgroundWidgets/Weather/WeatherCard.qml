@@ -458,7 +458,7 @@ Item {
 
                     MatusText {
                         Layout.fillWidth: true
-                        text: root.wx.description
+                        text: root.wx.description || root.wx.location || "Weather"
                         opacity: root.dimOpacity
                         elide: Text.ElideRight
                         color: root.onSurface

@@ -53,17 +53,17 @@ Item {
 
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
     readonly property var today: clock.date
+    readonly property int todayDay: clock.date.getDate()
+    readonly property int todayMonth: clock.date.getMonth()
+    readonly property int todayYear: clock.date.getFullYear()
     readonly property bool isCurrentMonthViewing: root.monthShift === 0
     readonly property real switchSlideDistance: Math.round(28 * Theming.paddingMultiplier)
 
-    property var viewingDate: {
-        var d = new Date(root.today.getFullYear(), root.today.getMonth() + root.monthShift, 1);
-        return d;
-    }
-    property var weeks: root.getMonthMatrix(root.viewingDate)
+    property var viewingDate: new Date(root.todayYear, root.todayMonth + root.monthShift, 1)
+    property var weeks: root.getMonthMatrix(root.viewingDate, root.todayDay, root.todayMonth, root.todayYear)
 
     readonly property int currentWeekNumber: {
-        var d = new Date(Date.UTC(root.today.getFullYear(), root.today.getMonth(), root.today.getDate()));
+        var d = new Date(Date.UTC(root.todayYear, root.todayMonth, root.todayDay));
         var dayNum = d.getUTCDay() || 7;
         d.setUTCDate(d.getUTCDate() + 4 - dayNum);
         var yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
@@ -103,6 +103,7 @@ Item {
     readonly property color primaryChipOn: root.isMaterial ? Theming.primaryOn : root.onSurface
     readonly property color primaryChipIcon: root.isMaterial ? Theming.primaryOn : Theming.primary
     readonly property color pillTagFill: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.08) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.14) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.70))
+    readonly property color pillTagOn: root.isMaterial ? root.onSurface : Theming.primary
     readonly property color dividerColor: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.15) : Theming.withAlpha(root.onSurface, 0.12)
 
     // --- Geometry & Dimensions ---
@@ -155,7 +156,10 @@ Item {
         return "1x2";
     }
 
-    function getMonthMatrix(date) {
+    function getMonthMatrix(date, targetDay, targetMonth, targetYear) {
+        const tDay = targetDay !== undefined ? targetDay : root.todayDay;
+        const tMonth = targetMonth !== undefined ? targetMonth : root.todayMonth;
+        const tYear = targetYear !== undefined ? targetYear : root.todayYear;
         const year = date.getFullYear();
         const month = date.getMonth();
         const firstOfMonth = new Date(year, month, 1);
@@ -173,7 +177,7 @@ Item {
         }
 
         for (let d = 1; d <= daysInMonth; d++) {
-            const isToday = root.monthShift === 0 && d === root.today.getDate() && month === root.today.getMonth() && year === root.today.getFullYear();
+            const isToday = d === tDay && month === tMonth && year === tYear;
             cells.push({
                 day: d,
                 currentMonth: true,
@@ -549,7 +553,7 @@ Item {
                         text: "Week " + root.currentWeekNumber
                         size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.DemiBold
-                        color: root.isMaterial ? root.onSurface : Theming.primary
+                        color: root.pillTagOn
                     }
                 }
             }
@@ -1135,8 +1139,6 @@ Item {
         implicitHeight: Math.round(26 * Theming.paddingMultiplier)
         radius: height / 2
         color: navMouseArea.containsPress ? root.controlWashPress : (navMouseArea.containsMouse ? root.controlWashHover : root.controlWashIdle)
-        border.width: root.cardBorderWidth
-        border.color: root.cardBorderColor
 
         Behavior on color {
             MatusColorAnim {
@@ -1172,8 +1174,6 @@ Item {
         implicitWidth: todayText.implicitWidth + Math.round(16 * Theming.paddingMultiplier)
         radius: height / 2
         color: todayMouseArea.containsPress ? Theming.mix(Theming.primary, Theming.primaryOn, 0.75) : (todayMouseArea.containsMouse ? Theming.withAlpha(Theming.primary, 0.90) : Theming.primary)
-        border.width: root.cardBorderWidth
-        border.color: root.cardBorderColor
 
         Behavior on color {
             MatusColorAnim {
@@ -1269,8 +1269,9 @@ Item {
 
             anchors.fill: parent
             hoverEnabled: true
+            acceptedButtons: Qt.NoButton
             enabled: dayCell.currentMonth
-            cursorShape: dayCell.currentMonth ? Qt.PointingHandCursor : Qt.ArrowCursor
+            cursorShape: Qt.ArrowCursor
             onPressed: mouse => dayRipple.triggerRipple(mouse.x, mouse.y)
             onClicked: dayCell.clicked()
         }

@@ -283,7 +283,7 @@ Item {
                 sourceSize: Qt.size(480, 480)
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
-                cache: true
+                cache: root.backgroundMode === "wallpaper"
                 visible: false
             }
 
@@ -412,6 +412,15 @@ Item {
                 }
             }
 
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    if (root.player)
+                        root.player.togglePlaying();
+                }
+            }
+
             // Overlay transport controls
             RowLayout {
                 anchors.bottom: parent.bottom
@@ -469,15 +478,6 @@ Item {
                     text: "No Media"
                     size: Theming.fontSizeSmaller
                     color: Theming.withAlpha(root.onSurface, 0.50)
-                }
-            }
-
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    if (root.player)
-                        root.player.togglePlaying();
                 }
             }
         }
@@ -1058,7 +1058,7 @@ Item {
                             width: parent.width
                             height: parent.height
                             discSize: Math.round(116 * Theming.paddingMultiplier)
-                            isOpen: root.visible
+                            isOpen: root.visible && (!MatusLyricsService.lines || MatusLyricsService.lines.length === 0)
                             player: root.player
                         }
                     }
@@ -1207,6 +1207,7 @@ Item {
 
             anchors.fill: parent
             hoverEnabled: true
+            preventStealing: true
             enabled: seekTrack.canSeek && seekTrack.duration > 0
             cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
 

@@ -140,6 +140,12 @@ Item {
     readonly property color iconBtnOn: root.onSurface
     readonly property color dividerColor: root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.15) : Theming.withAlpha(root.onSurface, 0.12)
 
+    // Lock pill button tokens
+    readonly property color lockBtnFillIdle: root.isMaterial ? Theming.primaryContainerOn : Theming.primary
+    readonly property color lockBtnFillHover: root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.90) : Theming.withAlpha(Theming.primary, 0.90)
+    readonly property color lockBtnFillPress: root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.80) : Theming.mix(Theming.primary, Theming.primaryOn, 0.75)
+    readonly property color lockBtnOn: root.isMaterial ? Theming.primaryContainer : Theming.primaryOn
+
     // --- Geometry & Dimensions ---
     readonly property real targetWidth: {
         switch (root.sizeMode) {
@@ -996,7 +1002,7 @@ Item {
 
         implicitHeight: buttonHeight
         radius: height / 2
-        color: root.isMaterial ? Theming.primaryContainerOn : Theming.primary
+        color: root.lockBtnFillIdle
         state: lockMouseArea.containsPress ? "pressed" : (lockMouseArea.containsMouse ? "hovered" : "idle")
 
         states: [
@@ -1005,7 +1011,7 @@ Item {
 
                 PropertyChanges {
                     target: lockBtn
-                    color: root.isMaterial ? Theming.primaryContainerOn : Theming.primary
+                    color: root.lockBtnFillIdle
                 }
             },
             State {
@@ -1013,7 +1019,7 @@ Item {
 
                 PropertyChanges {
                     target: lockBtn
-                    color: root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.90) : Theming.withAlpha(Theming.primary, 0.90)
+                    color: root.lockBtnFillHover
                 }
             },
             State {
@@ -1021,7 +1027,7 @@ Item {
 
                 PropertyChanges {
                     target: lockBtn
-                    color: root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.80) : Theming.mix(Theming.primary, Theming.primaryOn, 0.75)
+                    color: root.lockBtnFillPress
                 }
             }
         ]
@@ -1040,14 +1046,14 @@ Item {
                 font.pixelSize: Math.round(16 * Theming.fontMultiplier)
                 text: "lock"
                 fill: 1
-                color: root.isMaterial ? Theming.primaryContainer : Theming.primaryOn
+                color: root.lockBtnOn
             }
 
             MatusText {
                 text: "Lock"
                 size: Theming.fontSizeSmall
                 weight: MatusText.Weight.DemiBold
-                color: root.isMaterial ? Theming.primaryContainer : Theming.primaryOn
+                color: root.lockBtnOn
             }
         }
 

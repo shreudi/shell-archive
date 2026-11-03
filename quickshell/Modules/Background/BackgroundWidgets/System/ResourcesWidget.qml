@@ -51,6 +51,7 @@ Item {
     // --- Style State Machine ---
     // Hairline card chrome — glass only (material and blur have zero borders)
     readonly property real cardBorderWidth: root.isGlass ? 1 : 0
+    readonly property color warningCardBg: root.isMaterial ? Theming.errorContainer : (root.isBlur ? Theming.withAlpha(Theming.errorContainer, 0.35) : Theming.withAlpha(Theming.errorContainer, 0.45))
 
     // --- Warning Thresholds ---
     readonly property bool cpuWarning: MatusResourceService.cpuUsage >= MatusConfig.bar.widgets.monitors.cpuWarningThreshold || (MatusResourceService.cpuTemp >= MatusConfig.bar.widgets.monitors.tempWarningThreshold && MatusResourceService.cpuTemp > 0)
@@ -106,6 +107,22 @@ Item {
         if (!MatusGpuService.gpuAvailable)
             return "Not Available";
         return cleanGpuName(MatusGpuService.gpuName);
+    }
+
+    function cardBgFor(containerColor) {
+        return root.isMaterial ? containerColor : (root.isBlur ? Theming.withAlpha("#ffffff", 0.12) : Theming.withAlpha(Theming.surfaceContainer, 0.85));
+    }
+
+    function dryInkFor(containerOn) {
+        return root.isMaterial ? containerOn : Theming.surfaceOn;
+    }
+
+    function dryBadgeFillFor(waveColor) {
+        return root.isMaterial ? waveColor : Theming.withAlpha(waveColor, 0.20);
+    }
+
+    function dryBadgeIconFor(onColor, waveColor) {
+        return root.isMaterial ? onColor : waveColor;
     }
 
     // --- Geometry & Bindings ---
@@ -359,7 +376,7 @@ Item {
         // Style state properties (driven by State machine)
         property color activeWaveColor: card.accentColor
         property color activeOnColor: card.accentOn
-        property color activeCardBg: root.isMaterial ? card.containerColor : (root.isBlur ? Theming.withAlpha("#ffffff", 0.12) : Theming.withAlpha(Theming.surfaceContainer, 0.85))
+        property color activeCardBg: root.cardBgFor(card.containerColor)
         property color cardBorderColor: Theming.withAlpha(card.accentColor, 0.18)
 
         readonly property color containerOnColor: {
@@ -373,9 +390,9 @@ Item {
         }
 
         // Material-aligned typography ink & badge tokens
-        readonly property color dryOnColor: root.isMaterial ? card.containerOnColor : Theming.surfaceOn
-        readonly property color dryBadgeFill: root.isMaterial ? card.activeWaveColor : Theming.withAlpha(card.activeWaveColor, 0.20)
-        readonly property color dryBadgeIcon: root.isMaterial ? card.activeOnColor : card.activeWaveColor
+        readonly property color dryOnColor: root.dryInkFor(card.containerOnColor)
+        readonly property color dryBadgeFill: root.dryBadgeFillFor(card.activeWaveColor)
+        readonly property color dryBadgeIcon: root.dryBadgeIconFor(card.activeOnColor, card.activeWaveColor)
 
         // Shape morphing pool index & rotation
         readonly property int targetPoolIndex: {
@@ -421,7 +438,7 @@ Item {
                     target: card
                     activeWaveColor: card.accentColor
                     activeOnColor: card.accentOn
-                    activeCardBg: root.isMaterial ? card.containerColor : (root.isBlur ? Theming.withAlpha("#ffffff", 0.12) : Theming.withAlpha(Theming.surfaceContainer, 0.85))
+                    activeCardBg: root.cardBgFor(card.containerColor)
                     cardBorderColor: Theming.withAlpha(card.accentColor, 0.18)
                 }
             },
@@ -432,7 +449,7 @@ Item {
                     target: card
                     activeWaveColor: Theming.error
                     activeOnColor: Theming.errorOn
-                    activeCardBg: root.isMaterial ? Theming.errorContainer : (root.isBlur ? Theming.withAlpha(Theming.errorContainer, 0.35) : Theming.withAlpha(Theming.errorContainer, 0.45))
+                    activeCardBg: root.warningCardBg
                     cardBorderColor: Theming.withAlpha(Theming.error, 0.18)
                 }
             }
@@ -498,14 +515,20 @@ Item {
         }
 
         // Blur mode: real-time bokeh dither blur
-        MatusDitherBlur {
-            visible: root.isBlur
+        Loader {
+            active: root.isBlur
             anchors.fill: parent
-            cornerRadius: card.cornerRadius
-            canvasX: root.canvasX + card.x
-            canvasY: root.canvasY + card.y
-            screenWidth: root.screenWidth
-            screenHeight: root.screenHeight
+
+            sourceComponent: Component {
+                MatusDitherBlur {
+                    anchors.fill: parent
+                    cornerRadius: card.cornerRadius
+                    canvasX: root.canvasX + card.x
+                    canvasY: root.canvasY + card.y
+                    screenWidth: root.screenWidth
+                    screenHeight: root.screenHeight
+                }
+            }
         }
 
         // Base container surface (hairline border for glass only; zero borders for material and blur)
