@@ -213,6 +213,7 @@ Item {
     readonly property int toggleHeight: Math.round(29 * paddingMultiplier)
     readonly property int toggleOutlineWidth: 2
     readonly property int barHeight: Math.round(MatusConfig.bar.height * paddingMultiplier)
+    readonly property int islandHeight: Math.round(MatusConfig.bar.island.height * paddingMultiplier)
     readonly property int barPillHeight: Math.round(MatusConfig.bar.pillHeight * paddingMultiplier)
     readonly property int barPadding: Math.round(8 * paddingMultiplier)
     readonly property int panelPaddingSm: Math.round(10 * paddingMultiplier)

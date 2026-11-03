@@ -76,7 +76,7 @@ HubPageBase {
 
     MatusConnectedRow {
         first: true
-        last: MatusConfig.bar.islandStyle !== "notch"
+        last: false
         interactive: false
         iconName: "dock_to_bottom"
         title: "Island style"
@@ -100,7 +100,7 @@ HubPageBase {
     MatusStepperRow {
         visible: MatusConfig.bar.islandStyle === "notch"
         first: false
-        last: true
+        last: false
         title: "Round corner size"
         subtitle: "Rounding size of the concaved fillets joining the screen bezel"
         iconName: "rounded_corner"
@@ -112,6 +112,23 @@ HubPageBase {
         onValueModified: function (newValue) {
             MatusConfig.bar.island.roundCornerRadius = newValue
             MatusLogger.log("Set", "Island notch round corner size: " + newValue + "px")
+        }
+    }
+
+    MatusStepperRow {
+        first: false
+        last: true
+        title: "Island height"
+        subtitle: "Height of the compact dynamic island capsule"
+        iconName: "height"
+        value: MatusConfig.bar.island.height
+        from: 20
+        to: 60
+        stepSize: 2
+        suffix: " px"
+        onValueModified: function (newValue) {
+            MatusConfig.bar.island.height = newValue
+            MatusLogger.log("Set", "Island height: " + newValue + "px")
         }
     }
 

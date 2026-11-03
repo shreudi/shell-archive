@@ -272,6 +272,7 @@ Item {
 
                 property JsonObject island: JsonObject {
                     property bool enabled: false
+                    property int height: 40
                     property var layout: ["weather", "clock", "network", "battery", "notifications"]
                     property bool transparent: false
                     property string groupStyle: "none"
@@ -309,6 +310,14 @@ Item {
                         if (clamped !== roundCornerRadius) {
                             MatusLogger.error("Cfg", "bar.island.roundCornerRadius " + roundCornerRadius + " out of range (0-40), clamped to " + clamped)
                             roundCornerRadius = clamped
+                        }
+                    }
+
+                    onHeightChanged: {
+                        const clamped = Math.max(20, Math.min(60, height))
+                        if (clamped !== height) {
+                            MatusLogger.error("Cfg", "bar.island.height " + height + " out of range (20-60), clamped to " + clamped)
+                            height = clamped
                         }
                     }
                 }

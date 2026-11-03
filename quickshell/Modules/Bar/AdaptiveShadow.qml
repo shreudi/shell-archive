@@ -31,7 +31,7 @@ PanelWindow {
     anchors.bottom: root.isBottom
     anchors.left: true
     anchors.right: true
-    implicitHeight: Math.round(Theming.barHeight + root.pad + 48 * Theming.paddingMultiplier)
+    implicitHeight: Math.round(Math.max(Theming.barHeight, Theming.islandHeight) + root.pad + 48 * Theming.paddingMultiplier)
 
     // Purely visual: empty input region, everything passes through.
     mask: Region {

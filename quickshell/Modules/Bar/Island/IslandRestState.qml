@@ -72,7 +72,7 @@ Item {
             return Math.max(Math.round(180 * Theming.paddingMultiplier), mediaItem.implicitWidth + Math.round(32 * Theming.paddingMultiplier))
         return Math.max(Math.round(180 * Theming.paddingMultiplier), idleItem.implicitWidth + Math.round(32 * Theming.paddingMultiplier))
     }
-    implicitHeight: Theming.barHeight
+    implicitHeight: Theming.islandHeight
 
     // Interaction mouse area: delegates clicks to expand when not in workspace mode
     MouseArea {

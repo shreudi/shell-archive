@@ -46,7 +46,7 @@ Item {
     }
 
     // --- Layout & Geometry ---
-    readonly property real compactHeight: root.bar ? (root.bar.isIslandNotch ? root.bar.contentHeight : Theming.barHeight) : Theming.barHeight
+    readonly property real compactHeight: root.bar && root.bar.isIslandNotch ? (Theming.islandHeight + Math.round(4 * Theming.paddingMultiplier)) : Theming.islandHeight
     readonly property real compactWidth: restState.implicitWidth
     readonly property real expandedWidth: expandedState.implicitWidth + Theming.panelPadding * 2
     readonly property real expandedHeight: Math.min(expandedState.implicitHeight + Theming.panelPadding * 2, root.bar && root.bar.screen ? Math.max(300, root.bar.screen.height - 80) : 480)
