@@ -19,9 +19,9 @@ Item {
         property real widthPx: root.width
         property real heightPx: root.height
         property real gridSize: root.gridSize
-        property vector4d lineCol: Qt.vector4d(Theming.outlineVariant.r, Theming.outlineVariant.g, Theming.outlineVariant.b, 0.20)
-        property vector4d majorCol: Qt.vector4d(Theming.primary.r, Theming.primary.g, Theming.primary.b, 0.38)
-        property vector4d dotCol: Qt.vector4d(Theming.primary.r, Theming.primary.g, Theming.primary.b, 0.65)
+        property vector4d lineCol: Qt.vector4d(Theming.outlineVariant.r, Theming.outlineVariant.g, Theming.outlineVariant.b, 0.25)
+        property vector4d majorCol: Qt.vector4d(Theming.primary.r, Theming.primary.g, Theming.primary.b, 0.45)
+        property vector4d dotCol: Qt.vector4d(Theming.primary.r, Theming.primary.g, Theming.primary.b, 0.70)
 
         anchors.fill: parent
         fragmentShader: Qt.resolvedUrl("../../../../Shaders/qsb/grid.frag.qsb")
@@ -40,13 +40,13 @@ Item {
 
         Behavior on color {
             ColorAnimation {
-                duration: MatusMotion.durationFastSpatial
+                duration: MatusMotion.durationFastEffects
             }
         }
 
         Behavior on opacity {
             NumberAnimation {
-                duration: MatusMotion.durationFastSpatial
+                duration: MatusMotion.durationFastEffects
             }
         }
     }
@@ -63,13 +63,13 @@ Item {
 
         Behavior on color {
             ColorAnimation {
-                duration: MatusMotion.durationFastSpatial
+                duration: MatusMotion.durationFastEffects
             }
         }
 
         Behavior on opacity {
             NumberAnimation {
-                duration: MatusMotion.durationFastSpatial
+                duration: MatusMotion.durationFastEffects
             }
         }
     }
@@ -87,7 +87,7 @@ Item {
 
         Behavior on color {
             ColorAnimation {
-                duration: MatusMotion.durationFastSpatial
+                duration: MatusMotion.durationFastEffects
             }
         }
     }

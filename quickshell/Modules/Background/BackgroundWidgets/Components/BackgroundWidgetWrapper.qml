@@ -25,10 +25,6 @@ Item {
     property bool pulsing: false
     property bool lockPulseArmed: false
 
-    // Grid size lives on the host canvas so wrapper snapping and the grid
-    // overlay can never disagree
-    readonly property int gridSize: root.canvas ? root.canvas.gridSize : 24
-
     signal positionCommitted(real newX, real newY)
     // Live width updates while the resize handle is dragged
     signal widthResized(real newWidth)
@@ -113,6 +109,7 @@ Item {
         if (root.canvas)
             root.canvas.setDragging(root.dragging)
         if (root.dragging) {
+            root.updateCenterHighlight()
             return
         }
         // Commit free-form position on release: clamp to bounds without grid snap, clear guides, then persist.
@@ -184,8 +181,8 @@ Item {
         Rectangle {
             anchors.centerIn: parent
             width: 8
-            height: 8
-            radius: 4
+            height: width
+            radius: width / 2
             color: Theming.primary
         }
     }

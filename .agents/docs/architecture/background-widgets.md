@@ -2,7 +2,7 @@
 
 <!--
 Agent Navigation Card:
-- Domain: Desktop Background Widgets, Canvas Drag Protocol, and Grid Snapping
+- Domain: Desktop Background Widgets, Canvas Drag Protocol, and Free-Form Placement & Alignment Grid
 - Primary Surface: `matushell:bgwidgets` (WlrLayer.Background, Fullscreen, No Input Mask)
 - Primary Code Locations: `quickshell/Modules/Background/BackgroundWidgets/`, `quickshell/Modules/Background/BackgroundWidgets/Clock/`, `quickshell/Modules/Background/BackgroundWidgets/Visualiser/`, `quickshell/Modules/Background/BackgroundWidgets/AtAGlance/`
 - Key Symbols: `BackgroundWidgets`, `BackgroundWidgetWrapper`, `WidgetGridLines`, `CookieClock`, `PixelClock`, `StackedClock`, `Weather`, `WeatherPill`, `AtAGlance`
@@ -28,7 +28,7 @@ The Desktop Widgets system renders interactive, draggable desktop elements direc
 │ └────────────────────────────────────────────────────────────────────────┘ │
 │                                                                             │
 │ ┌────────────────────────────────────────────────────────────────────────┐ │
-│ │ WidgetGridLines (GPU Fragment Shader Snapping Guide: quickshell/Shaders/grid.frag)│ │
+│ │ WidgetGridLines (GPU Guide: quickshell/Shaders/frag/grid.frag)         │ │
 │ └────────────────────────────────────────────────────────────────────────┘ │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
