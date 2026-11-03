@@ -10,6 +10,7 @@ HubPageBase {
     id: root
 
     // --- Local State ---
+    readonly property bool islandSupported: MatusConfig.bar.mode === "transparent" || (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") || (MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "isolated")
     readonly property bool barHeightStepperLast: !barWidthStepper.visible && !barEdgeMarginStepper.visible && !barSideMarginStepper.visible && !barFloatRadiusStepper.visible && !barAdaptiveShadowToggle.visible && !barShadowStrengthStepper.visible
     readonly property bool barWidthStepperLast: !barEdgeMarginStepper.visible && !barSideMarginStepper.visible && !barFloatRadiusStepper.visible && !barAdaptiveShadowToggle.visible && !barShadowStrengthStepper.visible
 
@@ -82,41 +83,17 @@ HubPageBase {
         iconName: "crop_square"
         title: "Bar shape"
         active: true
-        subtitle: MatusConfig.bar.mode === "connected" ? "Connected to screen frame" : MatusConfig.bar.mode === "island" ? "Dynamic morphing island pill" : "Floating pill"
+        subtitle: MatusConfig.bar.mode === "connected" ? "Connected to screen frame" : MatusConfig.bar.mode === "transparent" ? "Transparent bar with standalone floating widgets" : "Floating pill"
 
         rightChildren: [
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Float", "Connected", "Dynamic Island"]
-                currentIndex: MatusConfig.bar.mode === "connected" ? 1 : MatusConfig.bar.mode === "island" ? 2 : 0
+                model: ["Float", "Connected", "Transparent"]
+                currentIndex: MatusConfig.bar.mode === "connected" ? 1 : MatusConfig.bar.mode === "transparent" ? 2 : 0
                 onSelected: function (index) {
-                    const mode = index === 0 ? "float" : index === 1 ? "connected" : "island"
+                    const mode = index === 0 ? "float" : index === 1 ? "connected" : "transparent"
                     MatusConfig.bar.mode = mode
                     MatusLogger.log("Set", "Bar mode: " + mode)
-                }
-            }
-        ]
-    }
-
-    MatusConnectedRow {
-        visible: MatusConfig.bar.mode === "island"
-        first: false
-        last: false
-        interactive: false
-        iconName: "category"
-        title: "Island style"
-        active: true
-        subtitle: MatusConfig.bar.islandStyle === "notch" ? "Flush with top screen bezel notch" : "Floating dynamic island pill"
-
-        rightChildren: [
-            MatusConnectedButton {
-                mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Pill", "Notch"]
-                currentIndex: MatusConfig.bar.islandStyle === "notch" ? 1 : 0
-                onSelected: function (index) {
-                    const style = index === 0 ? "pill" : "notch"
-                    MatusConfig.bar.islandStyle = style
-                    MatusLogger.log("Set", "Bar island style: " + style)
                 }
             }
         ]
@@ -232,7 +209,7 @@ HubPageBase {
     MatusStepperRow {
         id: barEdgeMarginStepper
 
-        visible: MatusConfig.bar.mode === "float" || (MatusConfig.bar.mode === "island" && MatusConfig.bar.islandStyle !== "notch")
+        visible: MatusConfig.bar.mode === "float" || MatusConfig.bar.mode === "transparent"
         first: false
         last: false
         title: "Edge margin"
@@ -252,7 +229,7 @@ HubPageBase {
     MatusStepperRow {
         id: barSideMarginStepper
 
-        visible: (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") || MatusConfig.bar.mode === "island"
+        visible: (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") || MatusConfig.bar.mode === "transparent"
         first: false
         last: false
         title: "Side margin"
@@ -292,12 +269,12 @@ HubPageBase {
     MatusToggleRow {
         id: barAdaptiveShadowToggle
 
-        visible: MatusConfig.bar.mode === "island"
+        visible: MatusConfig.bar.mode === "transparent"
         first: false
         last: !barShadowStrengthStepper.visible
         iconName: "shadow"
         title: "Bar adaptive shadow"
-        subtitle: MatusConfig.bar.adaptiveShadow ? "Soft gradient shadow behind the bar in island mode" : "Disabled"
+        subtitle: MatusConfig.bar.adaptiveShadow ? "Soft gradient shadow behind the bar" : "Disabled"
         active: MatusConfig.bar.adaptiveShadow
         checked: MatusConfig.bar.adaptiveShadow
         onToggled: {
@@ -309,7 +286,7 @@ HubPageBase {
     MatusStepperRow {
         id: barShadowStrengthStepper
 
-        visible: MatusConfig.bar.mode === "island" && MatusConfig.bar.adaptiveShadow
+        visible: MatusConfig.bar.mode === "transparent" && MatusConfig.bar.adaptiveShadow
         first: false
         last: true
         title: "Shadow strength"
@@ -332,12 +309,31 @@ HubPageBase {
         text: "Dynamic Island"
     }
 
+    MatusToggleRow {
+        id: islandEnableToggle
+
+        first: true
+        last: false
+        iconName: "pill"
+        title: "Enable Dynamic Island"
+        subtitle: !root.islandSupported ? "Only supported on Isolated and Transparent bar styles" : MatusConfig.bar.island.enabled ? "Replaces middle section with Dynamic Island" : "Disabled (middle section is shown)"
+        active: root.islandSupported && MatusConfig.bar.island.enabled
+        checked: MatusConfig.bar.island.enabled
+        interactive: root.islandSupported
+        onToggled: {
+            if (root.islandSupported) {
+                MatusConfig.bar.island.enabled = !MatusConfig.bar.island.enabled
+                MatusLogger.log("Set", "Bar island enabled: " + MatusConfig.bar.island.enabled)
+            }
+        }
+    }
+
     HubNavRow {
         id: dynamicIslandNavRow
 
-        first: true
+        first: false
         last: true
-        iconName: "pill"
+        iconName: "settings"
         title: "Dynamic Island Settings"
         subtitle: "Configure dynamic island widget addons, media, workspaces, power, and lockscreen integration"
         onClicked: root.hubState.openSubPage(13)

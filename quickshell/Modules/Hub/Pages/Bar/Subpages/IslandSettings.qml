@@ -14,6 +14,7 @@ HubPageBase {
     property string expandedSection: ""
 
     // --- Local State ---
+    readonly property bool islandSupported: MatusConfig.bar.mode === "transparent" || (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") || (MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "isolated")
     // Glance options only make sense while the glance sits in the idle layout
     readonly property bool hasClock: MatusConfig.bar.island.layout.indexOf("clock") >= 0
     readonly property bool hasWeather: MatusConfig.bar.island.layout.indexOf("weather") >= 0
@@ -44,9 +45,32 @@ HubPageBase {
     title: "Dynamic Island"
     isSubPage: true
 
-    // Shape
+    // General
     HubSectionHeader {
         first: true
+        text: "General"
+    }
+
+    MatusToggleRow {
+        first: true
+        last: true
+        iconName: "pill"
+        title: "Enable Dynamic Island"
+        subtitle: !root.islandSupported ? "Only supported on Isolated and Transparent bar styles" : MatusConfig.bar.island.enabled ? "Replaces the bar middle section with Dynamic Island" : "Disabled (middle section is shown)"
+        active: root.islandSupported && MatusConfig.bar.island.enabled
+        checked: MatusConfig.bar.island.enabled
+        interactive: root.islandSupported
+        onToggled: {
+            if (root.islandSupported) {
+                MatusConfig.bar.island.enabled = !MatusConfig.bar.island.enabled
+                MatusLogger.log("Set", "Bar island enabled: " + MatusConfig.bar.island.enabled)
+            }
+        }
+    }
+
+    // Shape
+    HubSectionHeader {
+        first: false
         text: "Shape"
     }
 
