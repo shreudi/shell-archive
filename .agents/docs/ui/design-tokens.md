@@ -111,7 +111,7 @@ User configuration adjusts four dynamic layout multipliers stored in `MatusConfi
 *   `dockContainerSize` (`dockIconSize + round(8 * paddingMultiplier)`): Shape-container plate size behind each icon in material mode; inactive plates sit 4px smaller.
 *   `dockBaseHeight` (`max(58, iconSize + 26)`, unscaled base): Input to `dockHeight` — grows with icon size so larger icons never clip.
 *   `dockHeight` (`dockBaseHeight` float / `dockBaseHeight - connectedFrameThickness + dockDotStripBase` connected, × `paddingMultiplier`): Full dock bar height (reserved by exclusive zone). At the defaults this is 66px float / 60px connected.
-*   `dockConnected` (`(bar.mode === "connected" || (bar.isIsland && islandStyle === "notch")) && dock.mode === "connected"`, unscaled): Gate for the ring-strip/dot-overhang math — false in float dock mode, zeroing `dockDotStripBase` and `dockConnectedYOffset`.
+*   `dockConnected` (`bar.mode === "connected" && dock.mode === "connected"`, unscaled): Gate for the ring-strip/dot-overhang math — false in float dock mode, zeroing `dockDotStripBase` and `dockConnectedYOffset`.
 *   `dockPanelWidth` (520px): Launcher panel width when open.
 *   `dockMinWidth` (160px): Minimum dock pill width when collapsed.
 *   `dockDotStripBase` (unscaled, `dockConnected` only): Visible ring strip below the dock where the running dots sit; `round(connectedFrameThickness / 4 + 1)`, so 4px at the default 10px ring. Drives both height and offset math.
@@ -152,7 +152,7 @@ All raw JSON color keys from the internal palette file are exposed as `Theming.*
 *   `error`, `errorOn`, `errorContainer`, `errorContainerOn`
 *   `scrim`, `shadow`, `background`, `backgroundOn`
 *   `connectedSurface` (config-derived, not matugen): Silhouette color of connected chrome (frame ring, waterdrop/hugging bar, connected drawer/popouts/dock previews). Bezel mode renders it as opaque `#000000` matching the screen bezel; otherwise the themed `surface`.
-*   `bezelActive` (config-derived): `appearance.bezelMode` AND (bar mode connected OR island mode with the notch style OR dock mode connected). Bezel styling only applies to chrome whose parent is actually connected, so mixed setups (e.g. bezel on, float bar, connected-styled popout) keep parent-following opacity and color instead of a surprise opaque black card.
+*   `bezelActive` (config-derived): `appearance.bezelMode` AND (bar mode connected OR island enabled with the notch style OR dock mode connected). Bezel styling only applies to chrome whose parent is actually connected, so mixed setups (e.g. bezel on, float bar, connected-styled popout) keep parent-following opacity and color instead of a surprise opaque black card.
 *   `connectedSurfaceOpacity` (config-derived): Matching Item opacity for connected chrome — equals `baseTransparency`, forced to `1` when `bezelActive` so silhouettes stay opaque. Kept as Item opacity (not color alpha) so Hyprland blur/ignore_alpha rules keep working. Applied ONCE at the shared `shellBackground` layer in `ShellBackgrounds` so the connect bleeds between chrome pieces don't double-blend into dark junction seams.
 *   `floatSurfaceOpacity` (config-derived): Matching Item opacity for float/detached chrome (float/isolated bar, float drawer, float-styled popouts/dock previews) — `baseTransparency` when `bezelActive` (only the connected silhouette goes opaque), `1` otherwise because the shared `shellBackground` layer already applies the fade.
 
