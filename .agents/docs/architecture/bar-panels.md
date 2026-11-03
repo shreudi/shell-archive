@@ -84,8 +84,8 @@ The Status Bar renders its interactive widgets, hover hitboxes, and layout secti
 
 When active (`isIslandActive`):
 - `BarContent` hides the middle section (`visible: !root.isIslandActive`), and `hasMiddleSection` evaluates to `false`.
-- `middleIslandBg` (in float isolated) and `middleIslandClip` (in connected isolated) are suppressed, and the middle cutout in `frameMask` collapses.
-- `Loader { active: isIslandActive }` mounts `DynamicIsland.qml`.
+- In connected mode (M3-Hug), the island background is rendered inside `ShellBackgrounds.qml` via `IslandConnectedBackground` at z: 1, cleanly fusing into the frame ring with zero double-blend seams and shared shell blur, while `IslandBackground` inside `DynamicIsland` is hidden. In float/transparent modes, `IslandBackground` renders at z: 2 as a detached floating card with its own drop shadow.
+- In float isolated mode, `middleIslandBg` is suppressed, and `Loader { active: isIslandActive }` mounts `DynamicIsland.qml`.
 
 The island face is `quickshell/Modules/Bar/Island/DynamicIsland.qml` (+ `IslandBackground`, `IslandRestState`, `IslandExpandedState`, `IslandWorkspaces`, `IslandPowerMenu`), hosted by `BarContent` behind `Loader { active: isIslandActive }` — the dashboard grid, service Connections, and shadow layer must not construct when the island is disabled. It renders on the primary screen only (`ShellWindow` gates non-primary bar loaders).
 

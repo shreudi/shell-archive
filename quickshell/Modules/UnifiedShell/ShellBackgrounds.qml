@@ -7,6 +7,7 @@ import qs.Core
 import qs.Components.Animations
 import qs.Modules.Bar
 import qs.Modules.Drawers
+import qs.Modules.Bar.Island
 import qs.Modules.Bar.Popout
 import qs.Modules.Drawers.Dock
 
@@ -176,6 +177,7 @@ Item {
                 }
             }
 
+            // Connected-isolated middle section cutout (when island is NOT active)
             Rectangle {
                 readonly property bool active: root.hasBar && root.isConnectedIsolated && !root.bar.isIslandActive && root.frameRingVisible
 
@@ -183,6 +185,22 @@ Item {
                 y: root.isBottom ? parent.height - height : 0
                 width: active ? (root.bar ? root.bar.middleIslandWidth : 0) : 0
                 height: active ? root.barContentHeight * root.barRevealProgress : 0
+                color: "white"
+
+                transform: Translate {
+                    x: root.bar ? root.bar.orientationOffsetX : 0
+                }
+            }
+
+            // Dynamic Island connected notch frame cutout (when island IS active)
+            Rectangle {
+                readonly property bool active: root.hasBar && root.isConnectedIsolated && root.bar.isIslandActive && root.frameRingVisible
+                readonly property real islandW: (active && root.bar.dynamicIsland) ? root.bar.dynamicIsland.currentWidth : 0
+
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: root.isBottom ? parent.height - height : 0
+                width: active ? islandW : 0
+                height: active ? (root.topThickness + 2) * root.barRevealProgress : 0
                 color: "white"
 
                 transform: Translate {
@@ -228,6 +246,12 @@ Item {
         // === 5. Dock Preview Background ===
         DockPreviewBackground {
             drawers: root.drawers
+        }
+
+        // === 6. Dynamic Island Connected Background ===
+        IslandConnectedBackground {
+            bar: root.bar
+            frameThickness: root.isBottom ? root.bottomThickness : root.topThickness
         }
     }
 }

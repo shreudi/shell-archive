@@ -52,6 +52,7 @@ Item {
     readonly property real expandedHeight: Math.min(expandedState.implicitHeight + Theming.panelPadding * 2, root.bar && root.bar.screen ? Math.max(300, root.bar.screen.height - 80) : 480)
     readonly property real currentWidth: root.isExpanded ? root.expandedWidth : root.compactWidth
     readonly property real currentHeight: root.isExpanded ? root.expandedHeight : root.compactHeight
+    readonly property real effectiveRadius: root.isExpanded ? Theming.radiusLg : (currentHeight / 2)
 
     // --- Animation State ---
     property int morphDuration: MatusMotion.durationFastSpatial
@@ -258,6 +259,14 @@ Item {
         }
     }
 
+    Behavior on effectiveRadius {
+        NumberAnimation {
+            duration: MatusMotion.durationFastSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: root.morphCurve
+        }
+    }
+
     // Hover delay timers
     Timer {
         id: openTimer
@@ -317,13 +326,14 @@ Item {
         }
     }
 
-    // Island background shape (pill / notch) — rendered behind content
+    // Island background shape (pill / notch) — rendered behind content when not in connected mode
     IslandBackground {
         bar: root.bar
         expanded: root.isExpanded
         maxWidth: Math.max(Math.round(640 * Theming.paddingMultiplier), root.compactWidth)
         maxHeight: Math.max(root.bar && root.bar.screen ? Math.max(300, root.bar.screen.height - 80) : 480, root.compactHeight)
         morphCurve: root.morphCurve
+        visible: !root.bar || !root.bar.isConnectedIsolated
         z: 0
     }
 
