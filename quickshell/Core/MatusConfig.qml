@@ -271,6 +271,7 @@ Item {
                 }
 
                 property JsonObject island: JsonObject {
+                    property bool enabled: false
                     property var layout: ["weather", "clock", "network", "battery", "notifications"]
                     property bool transparent: false
                     property string groupStyle: "none"
@@ -318,6 +319,14 @@ Item {
                     if (clamped !== connectedFrameThickness) {
                         MatusLogger.error("Cfg", "bar.connectedFrameThickness " + connectedFrameThickness + " out of range (2-10), clamped to " + clamped)
                         connectedFrameThickness = clamped
+                    }
+                }
+
+                onModeChanged: {
+                    if (mode === "island") {
+                        MatusLogger.log("Cfg", "Migrating legacy bar mode 'island' to 'transparent' with island enabled")
+                        mode = "transparent"
+                        island.enabled = true
                     }
                 }
             }
