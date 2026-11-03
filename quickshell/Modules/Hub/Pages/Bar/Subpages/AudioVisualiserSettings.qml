@@ -20,8 +20,8 @@ HubPageBase {
         stepSize: 4
         suffix: "px"
         onValueModified: function (newValue) {
-            MatusConfig.bar.widgets.audioVisualiser.pillWidth = newValue;
-            MatusLogger.log("Set", "Visualiser pill width: " + newValue + "px");
+            MatusConfig.bar.widgets.audioVisualiser.pillWidth = newValue
+            MatusLogger.log("Set", "Visualiser pill width: " + newValue + "px")
         }
     }
 
@@ -36,8 +36,8 @@ HubPageBase {
         to: 3.0
         stepSize: 0.10
         onValueModified: function (newValue) {
-            MatusConfig.bar.widgets.audioVisualiser.pillGain = Math.max(0.2, Math.min(3.0, newValue));
-            MatusLogger.log("Set", "Visualiser pill gain: " + newValue);
+            MatusConfig.bar.widgets.audioVisualiser.pillGain = Math.max(0.2, Math.min(3.0, newValue))
+            MatusLogger.log("Set", "Visualiser pill gain: " + newValue)
         }
     }
 
@@ -55,9 +55,9 @@ HubPageBase {
                 model: ["None", "Media Player", "Dashboard"]
                 currentIndex: MatusConfig.visualiser.clickAction === "mediaPlayer" ? 1 : MatusConfig.visualiser.clickAction === "dashboard" ? 2 : 0
                 onSelected: function (index) {
-                    const action = index === 1 ? "mediaPlayer" : index === 2 ? "dashboard" : "none";
-                    MatusConfig.visualiser.clickAction = action;
-                    MatusLogger.log("Set", "Visualiser click action: " + action);
+                    const action = index === 1 ? "mediaPlayer" : index === 2 ? "dashboard" : "none"
+                    MatusConfig.visualiser.clickAction = action
+                    MatusLogger.log("Set", "Visualiser click action: " + action)
                 }
             }
         ]

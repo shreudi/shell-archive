@@ -67,27 +67,27 @@ Item {
 
         Component.onDestruction: {
             if (writeDebounceTimer.running)
-                stateFile.writeAdapter();
+                stateFile.writeAdapter()
         }
 
         onFileChanged: {
             if (!blockReloadTimer.running)
-                manualReloadTimer.restart();
+                manualReloadTimer.restart()
         }
         onLoaded: {
-            _fileLoaded = true;
+            _fileLoaded = true
         }
         onAdapterUpdated: {
             if (_fileLoaded) {
-                blockReloadTimer.restart();
-                writeDebounceTimer.restart();
+                blockReloadTimer.restart()
+                writeDebounceTimer.restart()
             }
         }
         onLoadFailed: function (error) {
             if (error === FileViewError.FileNotFound) {
                 if (!_fileLoaded) {
-                    _fileLoaded = true;
-                    writeAdapter();
+                    _fileLoaded = true
+                    writeAdapter()
                 }
             }
         }

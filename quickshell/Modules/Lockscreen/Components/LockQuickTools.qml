@@ -23,8 +23,8 @@ Item {
 
     // --- Functions ---
     function toggle() {
-        root.expanded = !root.expanded;
-        root.focusRequested();
+        root.expanded = !root.expanded
+        root.focusRequested()
     }
 
     // --- Layout & Geometry ---
@@ -165,8 +165,8 @@ Item {
                     iconText: MatusNotificationService.dndEnabled ? "notifications_off" : "notifications"
                     active: MatusNotificationService.dndEnabled
                     onClicked: {
-                        MatusNotificationService.toggleDnd();
-                        root.focusRequested();
+                        MatusNotificationService.toggleDnd()
+                        root.focusRequested()
                     }
                 }
 
@@ -175,8 +175,8 @@ Item {
                     iconText: "nightlight"
                     active: MatusNightLightService.nightLightEnabled
                     onClicked: {
-                        MatusNightLightService.toggle();
-                        root.focusRequested();
+                        MatusNightLightService.toggle()
+                        root.focusRequested()
                     }
                 }
 
@@ -185,8 +185,8 @@ Item {
                     iconText: MatusAudioService.outputMuted ? "volume_off" : "volume_up"
                     active: MatusAudioService.outputMuted
                     onClicked: {
-                        MatusAudioService.toggleOutputMute();
-                        root.focusRequested();
+                        MatusAudioService.toggleOutputMute()
+                        root.focusRequested()
                     }
                 }
             }

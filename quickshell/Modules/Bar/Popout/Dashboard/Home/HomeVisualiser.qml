@@ -16,11 +16,11 @@ Item {
 
     function syncCavaRetain() {
         if (isOpen && !root.cavaRetained) {
-            root.cavaRetained = true;
-            MatusCavaService.retain();
+            root.cavaRetained = true
+            MatusCavaService.retain()
         } else if (!isOpen && root.cavaRetained) {
-            root.cavaRetained = false;
-            MatusCavaService.release();
+            root.cavaRetained = false
+            MatusCavaService.release()
         }
     }
 
@@ -30,7 +30,7 @@ Item {
 
     Component.onDestruction: {
         if (root.cavaRetained)
-            MatusCavaService.release();
+            MatusCavaService.release()
     }
 
     VinylDisc {

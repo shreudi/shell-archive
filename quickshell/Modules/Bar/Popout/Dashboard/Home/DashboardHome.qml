@@ -188,7 +188,7 @@ RowLayout {
             anchors.margins: Theming.panelPadding
 
             onDayClicked: function (day) {
-                root.calendarClicked();
+                root.calendarClicked()
             }
         }
 

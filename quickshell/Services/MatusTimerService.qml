@@ -27,84 +27,84 @@ Item {
 
     // --- Functions ---
     function retain() {
-        root.retainedCount++;
-        root.updateRemaining();
+        root.retainedCount++
+        root.updateRemaining()
     }
 
     function release() {
         if (root.retainedCount > 0)
-            root.retainedCount--;
+            root.retainedCount--
     }
 
     function updateRemaining() {
         if (root.active) {
-            const now = Date.now();
-            root.remainingMs = root.targetTimestamp - now;
+            const now = Date.now()
+            root.remainingMs = root.targetTimestamp - now
 
             if (root.remainingMs <= 0 && !root.overflowing) {
-                root.overflowing = true;
-                MatusSoundService.play("complete");
+                root.overflowing = true
+                MatusSoundService.play("complete")
                 MatusNotificationService.sendNotificationActions("", "Timer Finished", "Your " + root.formatTime(root.setSeconds * 1000) + " timer has elapsed!", false, "Timer", [["view", "View"], ["dismiss", "Dismiss"]], key => {
                     if (key === "view")
-                        MatusOverlays.toggleDashboard("clock", null);
+                        MatusOverlays.toggleDashboard("clock", null)
                     else if (key === "dismiss")
-                        root.stop();
-                });
+                        root.stop()
+                })
             }
         }
     }
 
     // Overrun shows as a negative countdown — the sign is ours, digits shared
     function formatTime(ms) {
-        const s = Math.ceil(ms / 1000);
-        return (s < 0 ? "-" : "") + MatusTime.formatClock(Math.abs(s));
+        const s = Math.ceil(ms / 1000)
+        return (s < 0 ? "-" : "") + MatusTime.formatClock(Math.abs(s))
     }
 
     function start() {
         if (setSeconds <= 0)
-            return;
+            return
 
         if (remainingMs <= 0 && !overflowing)
-            remainingMs = setSeconds * 1000;
+            remainingMs = setSeconds * 1000
 
-        const now = Date.now();
-        targetTimestamp = now + remainingMs;
-        active = true;
-        MatusLogger.log("Timer", "Timer started for " + formatTime(remainingMs));
+        const now = Date.now()
+        targetTimestamp = now + remainingMs
+        active = true
+        MatusLogger.log("Timer", "Timer started for " + formatTime(remainingMs))
     }
 
     function pause() {
         if (!active)
-            return;
-        updateRemaining();
-        active = false;
-        MatusLogger.log("Timer", "Timer paused at " + timeString);
+            return
+        updateRemaining()
+        active = false
+        MatusLogger.log("Timer", "Timer paused at " + timeString)
     }
 
     function stop() {
-        active = false;
-        reset();
-        MatusLogger.log("Timer", "Timer stopped and reset");
+        active = false
+        reset()
+        MatusLogger.log("Timer", "Timer stopped and reset")
     }
 
     function reset() {
-        active = false;
-        overflowing = false;
-        remainingMs = setSeconds * 1000;
+        active = false
+        overflowing = false
+        remainingMs = setSeconds * 1000
     }
 
     function setDuration(seconds) {
-        setSeconds = Math.max(1, seconds);
-        reset();
+        setSeconds = Math.max(1, seconds)
+        reset()
     }
 
     function addMinute() {
-        remainingMs += 60000;
+        remainingMs += 60000
         if (active)
-            targetTimestamp += 60000;
+            targetTimestamp += 60000
         if (remainingMs > 0 && overflowing)
-            overflowing = false;
-        MatusLogger.log("Timer", "Added 1 minute to timer");
+            overflowing = false
+        MatusLogger.log("Timer", "Added 1 minute to timer")
     }
 
     Timer {

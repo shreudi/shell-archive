@@ -22,20 +22,20 @@ Rectangle {
 
     function incrementCurrentIndex() {
         if (listViewRef.count > 0) {
-            listViewRef.incrementCurrentIndex();
-            listViewRef.positionViewAtIndex(listViewRef.currentIndex, ListView.Contain);
+            listViewRef.incrementCurrentIndex()
+            listViewRef.positionViewAtIndex(listViewRef.currentIndex, ListView.Contain)
         }
     }
 
     function decrementCurrentIndex() {
         if (listViewRef.count > 0) {
-            listViewRef.decrementCurrentIndex();
-            listViewRef.positionViewAtIndex(listViewRef.currentIndex, ListView.Contain);
+            listViewRef.decrementCurrentIndex()
+            listViewRef.positionViewAtIndex(listViewRef.currentIndex, ListView.Contain)
         }
     }
 
     function positionViewAtIndex(index, mode) {
-        listViewRef.positionViewAtIndex(index, mode);
+        listViewRef.positionViewAtIndex(index, mode)
     }
 
     height: (model && model.length > 0) ? Math.min(maxVisibleItems * rowHeight, listViewRef.contentHeight) : 0

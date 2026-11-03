@@ -118,11 +118,11 @@ MatusConnectedRect {
                     active: root.active
                     onMoved: {
                         if (!root.updateOnRelease)
-                            root.sliderValueChanged(Math.round(slider.value));
+                            root.sliderValueChanged(Math.round(slider.value))
                     }
                     onPressedChanged: {
                         if (!slider.pressed && root.updateOnRelease)
-                            root.sliderValueChanged(Math.round(slider.value));
+                            root.sliderValueChanged(Math.round(slider.value))
                     }
 
                     Binding {

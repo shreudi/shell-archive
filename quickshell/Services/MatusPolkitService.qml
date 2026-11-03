@@ -14,7 +14,7 @@ Item {
     readonly property bool isRegistered: polkitAgent.isRegistered
 
     Component.onCompleted: {
-        MatusLogger.log("PK", "Agent initialized on D-Bus path: " + polkitAgent.path);
+        MatusLogger.log("PK", "Agent initialized on D-Bus path: " + polkitAgent.path)
     }
 
     PolkitAgent {

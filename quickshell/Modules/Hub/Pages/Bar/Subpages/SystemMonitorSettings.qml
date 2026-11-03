@@ -29,9 +29,9 @@ HubPageBase {
                 model: ["Filled", "Outline"]
                 currentIndex: MatusConfig.bar.widgets.monitors.style === "outline" ? 1 : 0
                 onSelected: function (index) {
-                    const style = index === 0 ? "filled" : "outline";
-                    MatusConfig.bar.widgets.monitors.style = style;
-                    MatusLogger.log("Set", "Monitor style: " + style);
+                    const style = index === 0 ? "filled" : "outline"
+                    MatusConfig.bar.widgets.monitors.style = style
+                    MatusLogger.log("Set", "Monitor style: " + style)
                 }
             }
         ]
@@ -46,8 +46,8 @@ HubPageBase {
         subtitle: MatusConfig.bar.widgets.monitors.showValue ? "Display usage % next to each ring" : "Show rings only"
         checked: MatusConfig.bar.widgets.monitors.showValue
         onToggled: {
-            MatusConfig.bar.widgets.monitors.showValue = !MatusConfig.bar.widgets.monitors.showValue;
-            MatusLogger.log("Set", "Monitor show percentage: " + MatusConfig.bar.widgets.monitors.showValue);
+            MatusConfig.bar.widgets.monitors.showValue = !MatusConfig.bar.widgets.monitors.showValue
+            MatusLogger.log("Set", "Monitor show percentage: " + MatusConfig.bar.widgets.monitors.showValue)
         }
     }
 
@@ -60,8 +60,8 @@ HubPageBase {
         subtitle: MatusConfig.bar.widgets.monitors.animateValue ? "Percentage slides in on each update" : "Percentage updates instantly"
         checked: MatusConfig.bar.widgets.monitors.animateValue
         onToggled: {
-            MatusConfig.bar.widgets.monitors.animateValue = !MatusConfig.bar.widgets.monitors.animateValue;
-            MatusLogger.log("Set", "Monitor animate percentage: " + MatusConfig.bar.widgets.monitors.animateValue);
+            MatusConfig.bar.widgets.monitors.animateValue = !MatusConfig.bar.widgets.monitors.animateValue
+            MatusLogger.log("Set", "Monitor animate percentage: " + MatusConfig.bar.widgets.monitors.animateValue)
         }
     }
 
@@ -79,8 +79,8 @@ HubPageBase {
         subtitle: MatusConfig.bar.widgets.monitors.showCpu ? "Show the CPU usage ring on the bar" : "Hide the CPU usage ring"
         checked: MatusConfig.bar.widgets.monitors.showCpu
         onToggled: {
-            MatusConfig.bar.widgets.monitors.showCpu = !MatusConfig.bar.widgets.monitors.showCpu;
-            MatusLogger.log("Set", "Monitor show CPU: " + MatusConfig.bar.widgets.monitors.showCpu);
+            MatusConfig.bar.widgets.monitors.showCpu = !MatusConfig.bar.widgets.monitors.showCpu
+            MatusLogger.log("Set", "Monitor show CPU: " + MatusConfig.bar.widgets.monitors.showCpu)
         }
     }
 
@@ -93,8 +93,8 @@ HubPageBase {
         subtitle: MatusConfig.bar.widgets.monitors.showTemp ? "Show the CPU temperature ring on the bar" : "Hide the CPU temperature ring"
         checked: MatusConfig.bar.widgets.monitors.showTemp
         onToggled: {
-            MatusConfig.bar.widgets.monitors.showTemp = !MatusConfig.bar.widgets.monitors.showTemp;
-            MatusLogger.log("Set", "Monitor show temperature: " + MatusConfig.bar.widgets.monitors.showTemp);
+            MatusConfig.bar.widgets.monitors.showTemp = !MatusConfig.bar.widgets.monitors.showTemp
+            MatusLogger.log("Set", "Monitor show temperature: " + MatusConfig.bar.widgets.monitors.showTemp)
         }
     }
 
@@ -107,8 +107,8 @@ HubPageBase {
         subtitle: MatusConfig.bar.widgets.monitors.showMemory ? "Show the memory usage ring on the bar" : "Hide the memory usage ring"
         checked: MatusConfig.bar.widgets.monitors.showMemory
         onToggled: {
-            MatusConfig.bar.widgets.monitors.showMemory = !MatusConfig.bar.widgets.monitors.showMemory;
-            MatusLogger.log("Set", "Monitor show memory: " + MatusConfig.bar.widgets.monitors.showMemory);
+            MatusConfig.bar.widgets.monitors.showMemory = !MatusConfig.bar.widgets.monitors.showMemory
+            MatusLogger.log("Set", "Monitor show memory: " + MatusConfig.bar.widgets.monitors.showMemory)
         }
     }
 
@@ -128,18 +128,18 @@ HubPageBase {
                 mode: MatusSplitButton.Mode.TextOnly
                 customWidth: Math.round(200 * Theming.paddingMultiplier)
                 model: {
-                    var items = [];
-                    var list = MatusGpuService.gpuList;
+                    var items = []
+                    var list = MatusGpuService.gpuList
                     for (var i = 0; i < list.length; i++)
                         items.push({
                             text: list[i].name
-                        });
-                    return items;
+                        })
+                    return items
                 }
                 currentIndex: MatusGpuService.selectedIndex
                 onSelected: function (index) {
-                    MatusConfig.bar.widgets.monitors.gpuSelection = index;
-                    MatusLogger.log("Set", "Monitored GPU: " + MatusGpuService.gpuList[index].name);
+                    MatusConfig.bar.widgets.monitors.gpuSelection = index
+                    MatusLogger.log("Set", "Monitored GPU: " + MatusGpuService.gpuList[index].name)
                 }
             }
         ]
@@ -154,8 +154,8 @@ HubPageBase {
         subtitle: MatusConfig.bar.widgets.monitors.showGpu ? "Show the GPU usage ring on the bar" : "Hide the GPU usage ring"
         checked: MatusConfig.bar.widgets.monitors.showGpu
         onToggled: {
-            MatusConfig.bar.widgets.monitors.showGpu = !MatusConfig.bar.widgets.monitors.showGpu;
-            MatusLogger.log("Set", "Monitor show GPU: " + MatusConfig.bar.widgets.monitors.showGpu);
+            MatusConfig.bar.widgets.monitors.showGpu = !MatusConfig.bar.widgets.monitors.showGpu
+            MatusLogger.log("Set", "Monitor show GPU: " + MatusConfig.bar.widgets.monitors.showGpu)
         }
     }
 
@@ -168,8 +168,8 @@ HubPageBase {
         subtitle: MatusConfig.bar.widgets.monitors.showGpuTemp ? "Show the GPU temperature ring on the bar" : "Hide the GPU temperature ring"
         checked: MatusConfig.bar.widgets.monitors.showGpuTemp
         onToggled: {
-            MatusConfig.bar.widgets.monitors.showGpuTemp = !MatusConfig.bar.widgets.monitors.showGpuTemp;
-            MatusLogger.log("Set", "Monitor show GPU temperature: " + MatusConfig.bar.widgets.monitors.showGpuTemp);
+            MatusConfig.bar.widgets.monitors.showGpuTemp = !MatusConfig.bar.widgets.monitors.showGpuTemp
+            MatusLogger.log("Set", "Monitor show GPU temperature: " + MatusConfig.bar.widgets.monitors.showGpuTemp)
         }
     }
 
@@ -190,8 +190,8 @@ HubPageBase {
         stepSize: 5
         suffix: "%"
         onValueModified: function (newValue) {
-            MatusConfig.bar.widgets.monitors.cpuWarningThreshold = newValue;
-            MatusLogger.log("Set", "CPU warning threshold: " + newValue + "%");
+            MatusConfig.bar.widgets.monitors.cpuWarningThreshold = newValue
+            MatusLogger.log("Set", "CPU warning threshold: " + newValue + "%")
         }
     }
 
@@ -207,8 +207,8 @@ HubPageBase {
         stepSize: 5
         suffix: "%"
         onValueModified: function (newValue) {
-            MatusConfig.bar.widgets.monitors.memoryWarningThreshold = newValue;
-            MatusLogger.log("Set", "Memory warning threshold: " + newValue + "%");
+            MatusConfig.bar.widgets.monitors.memoryWarningThreshold = newValue
+            MatusLogger.log("Set", "Memory warning threshold: " + newValue + "%")
         }
     }
 
@@ -224,8 +224,8 @@ HubPageBase {
         stepSize: 5
         suffix: "°"
         onValueModified: function (newValue) {
-            MatusConfig.bar.widgets.monitors.tempWarningThreshold = newValue;
-            MatusLogger.log("Set", "Temperature warning threshold: " + newValue + "°");
+            MatusConfig.bar.widgets.monitors.tempWarningThreshold = newValue
+            MatusLogger.log("Set", "Temperature warning threshold: " + newValue + "°")
         }
     }
 
@@ -241,8 +241,8 @@ HubPageBase {
         stepSize: 5
         suffix: "%"
         onValueModified: function (newValue) {
-            MatusConfig.bar.widgets.monitors.gpuWarningThreshold = newValue;
-            MatusLogger.log("Set", "GPU warning threshold: " + newValue + "%");
+            MatusConfig.bar.widgets.monitors.gpuWarningThreshold = newValue
+            MatusLogger.log("Set", "GPU warning threshold: " + newValue + "%")
         }
     }
 
@@ -258,8 +258,8 @@ HubPageBase {
         stepSize: 5
         suffix: "°"
         onValueModified: function (newValue) {
-            MatusConfig.bar.widgets.monitors.gpuTempWarningThreshold = newValue;
-            MatusLogger.log("Set", "GPU temperature warning threshold: " + newValue + "°");
+            MatusConfig.bar.widgets.monitors.gpuTempWarningThreshold = newValue
+            MatusLogger.log("Set", "GPU temperature warning threshold: " + newValue + "°")
         }
     }
 }

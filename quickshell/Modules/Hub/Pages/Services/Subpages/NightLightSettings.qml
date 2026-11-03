@@ -51,8 +51,8 @@ HubPageBase {
         enabled: MatusNightLightService.available && MatusNightLightService.nightLightEnabled
         active: MatusNightLightService.available && MatusNightLightService.nightLightEnabled
         onValueModified: function (v) {
-            MatusConfig.services.nightLight.nightTemp = v;
-            MatusNightLightService.applySettings();
+            MatusConfig.services.nightLight.nightTemp = v
+            MatusNightLightService.applySettings()
         }
     }
 
@@ -69,8 +69,8 @@ HubPageBase {
         enabled: MatusNightLightService.available && MatusNightLightService.nightLightEnabled
         active: MatusNightLightService.available && MatusNightLightService.nightLightEnabled
         onValueModified: function (v) {
-            MatusConfig.services.nightLight.dayTemp = v;
-            MatusNightLightService.applySettings();
+            MatusConfig.services.nightLight.dayTemp = v
+            MatusNightLightService.applySettings()
         }
     }
 
@@ -83,8 +83,8 @@ HubPageBase {
         active: MatusConfig.services.nightLight.autoSchedule
         checked: MatusConfig.services.nightLight.autoSchedule
         onToggled: {
-            MatusConfig.services.nightLight.autoSchedule = !MatusConfig.services.nightLight.autoSchedule;
-            MatusNightLightService.applySettings();
+            MatusConfig.services.nightLight.autoSchedule = !MatusConfig.services.nightLight.autoSchedule
+            MatusNightLightService.applySettings()
         }
     }
 
@@ -124,13 +124,13 @@ HubPageBase {
         inputEnabled: MatusNightLightService.nightLightEnabled
         isModified: MatusConfig.services.nightLight.nightTime !== "18:00"
         onTextSubmitted: function (text) {
-            MatusConfig.services.nightLight.nightTime = text;
-            MatusNightLightService.applySettings();
+            MatusConfig.services.nightLight.nightTime = text
+            MatusNightLightService.applySettings()
         }
         onResetClicked: {
-            MatusConfig.services.nightLight.nightTime = "18:00";
-            MatusNightLightService.applySettings();
-            MatusLogger.log("Set", "Reset night time to 18:00");
+            MatusConfig.services.nightLight.nightTime = "18:00"
+            MatusNightLightService.applySettings()
+            MatusLogger.log("Set", "Reset night time to 18:00")
         }
 
         inputValidator: RegularExpressionValidator {
@@ -151,13 +151,13 @@ HubPageBase {
         inputEnabled: MatusNightLightService.nightLightEnabled
         isModified: MatusConfig.services.nightLight.dayTime !== "06:00"
         onTextSubmitted: function (text) {
-            MatusConfig.services.nightLight.dayTime = text;
-            MatusNightLightService.applySettings();
+            MatusConfig.services.nightLight.dayTime = text
+            MatusNightLightService.applySettings()
         }
         onResetClicked: {
-            MatusConfig.services.nightLight.dayTime = "06:00";
-            MatusNightLightService.applySettings();
-            MatusLogger.log("Set", "Reset day time to 06:00");
+            MatusConfig.services.nightLight.dayTime = "06:00"
+            MatusNightLightService.applySettings()
+            MatusLogger.log("Set", "Reset day time to 06:00")
         }
 
         inputValidator: RegularExpressionValidator {

@@ -14,12 +14,12 @@ Item {
     readonly property bool covered: Boolean(host && host.appliedLayer === target && host.previewActive)
 
     function enter() {
-        enterAnim.restart();
+        enterAnim.restart()
     }
 
     function fadeOutAndDestroy() {
-        enterAnim.stop();
-        exitAnim.restart();
+        enterAnim.stop()
+        exitAnim.restart()
     }
 
     // Superseded layer, linger until the newest layer's entrance completes, safety timer for stalls.

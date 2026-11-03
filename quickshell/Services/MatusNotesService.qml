@@ -31,13 +31,13 @@ Item {
     // --- Functions ---
     function setViewMode(mode) {
         if (mode === "grid" || mode === "list") {
-            root.viewMode = mode;
-            save();
+            root.viewMode = mode
+            save()
         }
     }
 
     function toggleViewMode() {
-        root.setViewMode(root.viewMode === "grid" ? "list" : "grid");
+        root.setViewMode(root.viewMode === "grid" ? "list" : "grid")
     }
 
     // Creates an empty note at the top of the unpinned group, persists it and
@@ -50,20 +50,20 @@ Item {
             color: "",
             pinned: false,
             updatedAt: new Date().toISOString()
-        };
-        const firstFree = root.notes.findIndex(n => n.pinned !== true);
-        const at = firstFree === -1 ? root.notes.length : firstFree;
-        const arr = root.notes.slice();
-        arr.splice(at, 0, note);
-        root.notes = arr;
-        save();
-        return note.id;
+        }
+        const firstFree = root.notes.findIndex(n => n.pinned !== true)
+        const at = firstFree === -1 ? root.notes.length : firstFree
+        const arr = root.notes.slice()
+        arr.splice(at, 0, note)
+        root.notes = arr
+        save()
+        return note.id
     }
 
     function updateNote(id, title, body, color, pinned) {
         root.notes = root.notes.map(n => {
             if (n.id !== id)
-                return n;
+                return n
             return {
                 id: n.id,
                 title: title !== undefined ? title : n.title,
@@ -71,35 +71,35 @@ Item {
                 color: color !== undefined ? color : n.color,
                 pinned: pinned !== undefined ? (pinned === true) : (n.pinned === true),
                 updatedAt: new Date().toISOString()
-            };
-        });
+            }
+        })
         if (pinned !== undefined)
-            root.notes = root.notes.slice().sort((a, b) => (b.pinned === true) - (a.pinned === true));
-        save();
+            root.notes = root.notes.slice().sort((a, b) => (b.pinned === true) - (a.pinned === true))
+        save()
     }
 
     function moveNote(id, offset) {
-        const idx = root.notes.findIndex(n => n.id === id);
-        const to = idx + offset;
+        const idx = root.notes.findIndex(n => n.id === id)
+        const to = idx + offset
         if (idx === -1 || to < 0 || to >= root.notes.length)
-            return;
+            return
         // Pin groups are hard boundaries — a move may reorder within its own
         // group but never cross it (togglePin owns the pinned-float layout)
-        const pinnedCount = root.notes.filter(n => n.pinned === true).length;
-        const lo = root.notes[idx].pinned === true ? 0 : pinnedCount;
-        const hi = root.notes[idx].pinned === true ? pinnedCount - 1 : root.notes.length - 1;
-        const at = Math.min(Math.max(to, lo), hi);
+        const pinnedCount = root.notes.filter(n => n.pinned === true).length
+        const lo = root.notes[idx].pinned === true ? 0 : pinnedCount
+        const hi = root.notes[idx].pinned === true ? pinnedCount - 1 : root.notes.length - 1
+        const at = Math.min(Math.max(to, lo), hi)
         if (at === idx)
-            return;
-        const arr = root.notes.slice();
-        arr.splice(at, 0, arr.splice(idx, 1)[0]);
-        root.notes = arr;
-        save();
+            return
+        const arr = root.notes.slice()
+        arr.splice(at, 0, arr.splice(idx, 1)[0])
+        root.notes = arr
+        save()
     }
 
     function removeNote(id) {
-        root.notes = root.notes.filter(n => n.id !== id);
-        save();
+        root.notes = root.notes.filter(n => n.id !== id)
+        save()
     }
 
     // Flips the pin and floats pinned notes above unpinned ones (stable sort —
@@ -111,18 +111,18 @@ Item {
     function togglePin(id) {
         root.notes = root.notes.map(n => n.id === id ? Object.assign({}, n, {
                 pinned: !n.pinned
-            }) : n);
-        root.notes = root.notes.slice().sort((a, b) => (b.pinned === true) - (a.pinned === true));
-        save();
+            }) : n)
+        root.notes = root.notes.slice().sort((a, b) => (b.pinned === true) - (a.pinned === true))
+        save()
     }
 
     function makeId() {
-        root.idCounter++;
-        return Date.now().toString(36) + "_" + root.idCounter.toString(36);
+        root.idCounter++
+        return Date.now().toString(36) + "_" + root.idCounter.toString(36)
     }
 
     function save() {
-        saveTimer.restart();
+        saveTimer.restart()
     }
 
     // Coalesces bursts of edits — a typing session = one disk write
@@ -132,12 +132,12 @@ Item {
         interval: 300
         onTriggered: {
             if (!root.canSave) {
-                MatusLogger.warn("Notes", "Skipping save — notes file failed to load");
-                return;
+                MatusLogger.warn("Notes", "Skipping save — notes file failed to load")
+                return
             }
-            notesAdapter.notes = root.notes;
-            notesAdapter.viewMode = root.viewMode;
-            notesFileView.writeAdapter();
+            notesAdapter.notes = root.notes
+            notesAdapter.viewMode = root.viewMode
+            notesFileView.writeAdapter()
         }
     }
 
@@ -148,24 +148,24 @@ Item {
         // Merge defaults under every entry — notes written before the color
         // field existed load as undefined and would poison tint bindings
         onLoaded: {
-            root.canSave = true;
+            root.canSave = true
             if (notesAdapter.viewMode)
-                root.viewMode = notesAdapter.viewMode;
+                root.viewMode = notesAdapter.viewMode
             root.notes = (notesAdapter.notes || []).map(n => Object.assign({
                     title: "",
                     body: "",
                     color: "",
                     pinned: false
-                }, n));
+                }, n))
         }
         onLoadFailed: function (error) {
             if (error === FileViewError.FileNotFound) {
-                notesFileView.writeAdapter();
-                root.canSave = true;
+                notesFileView.writeAdapter()
+                root.canSave = true
             } else {
                 // Corrupt file — keep it on disk for manual recovery instead
                 // of letting the next save wipe it
-                MatusLogger.error("Notes", "Failed to load notes file: " + error);
+                MatusLogger.error("Notes", "Failed to load notes file: " + error)
             }
         }
 

@@ -242,10 +242,10 @@ StackView {
                                         font.pixelSize: Theming.iconSizeSm
                                         text: {
                                             if (itemBg.modelData.buttonType === QsMenuButtonType.CheckBox)
-                                                return itemBg.modelData.checkState === Qt.Checked ? "check_box" : "check_box_outline_blank";
+                                                return itemBg.modelData.checkState === Qt.Checked ? "check_box" : "check_box_outline_blank"
                                             else if (itemBg.modelData.buttonType === QsMenuButtonType.RadioButton)
-                                                return itemBg.modelData.checkState === Qt.Checked ? "radio_button_checked" : "radio_button_unchecked";
-                                            return "";
+                                                return itemBg.modelData.checkState === Qt.Checked ? "radio_button_checked" : "radio_button_unchecked"
+                                            return ""
                                         }
                                         color: itemBg.modelData.checkState === Qt.Checked ? Theming.primary : Theming.surfaceVariantOn
                                     }
@@ -281,19 +281,19 @@ StackView {
                                 hoverEnabled: !itemBg.modelData.isSeparator && itemBg.modelData.enabled
                                 cursorShape: itemBg.modelData.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                                 onPressed: function (mouse) {
-                                    itemRipple.triggerRipple(mouse.x, mouse.y);
+                                    itemRipple.triggerRipple(mouse.x, mouse.y)
                                 }
                                 onClicked: {
                                     if (itemBg.modelData.isSeparator || !itemBg.modelData.enabled)
-                                        return;
+                                        return
 
                                     if (itemBg.modelData.hasChildren) {
                                         root.push(subMenuComponentNested, {
                                             "handle": itemBg.modelData
-                                        });
+                                        })
                                     } else {
-                                        itemBg.modelData.triggered();
-                                        root.triggered();
+                                        itemBg.modelData.triggered()
+                                        root.triggered()
                                     }
                                 }
                             }

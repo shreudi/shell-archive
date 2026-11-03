@@ -19,6 +19,7 @@ import concurrent.futures
 import hashlib
 import json
 import os
+import re
 import selectors
 import shutil
 import subprocess
@@ -29,9 +30,10 @@ VSCODE_QMLLS = os.path.expanduser(
 )
 QMLLS = shutil.which("qmlls6") or os.environ.get("QMLLS") or VSCODE_QMLLS
 RESPONSE_TIMEOUT = 30  # seconds; normal responses take ~100ms
-CACHE_FILE = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)), os.pardir, os.pardir, ".qmlformat.cache"
+REPO_ROOT = os.path.abspath(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, os.pardir)
 )
+CACHE_FILE = os.path.join(REPO_ROOT, ".qmlformat.cache")
 FULL_RUN_CHUNKS = 8  # parallel qmlls clients for large batches
 CHUNK_MIN = 32  # below this many files, one client is cheaper than spinning up several
 
@@ -138,7 +140,12 @@ class QmlsClient:
 def start_client():
     client = QmlsClient(QMLLS)
     client.request(
-        "initialize", {"processId": os.getpid(), "rootUri": None, "capabilities": {}}
+        "initialize",
+        {
+            "processId": os.getpid(),
+            "rootUri": f"file://{REPO_ROOT}",
+            "capabilities": {},
+        },
     )
     client.send("initialized", {}, notification=True)
     return client
@@ -149,6 +156,25 @@ def try_start_client():
         return start_client()
     except RuntimeError:
         return None
+
+
+def clean_spacing(text):
+    """Reduce excessive vertical whitespace:
+
+    - Strips trailing whitespace on each line.
+    - Collapses multiple consecutive blank lines into at most one blank line.
+    - Removes redundant blank lines directly following an opening brace '{'
+      (enforces Qt convention 'blank-after-open-brace').
+    - Removes redundant blank lines directly preceding a closing brace '}'.
+    """
+    lines = [line.rstrip() for line in text.splitlines()]
+    text = "\n".join(lines)
+    if text and not text.endswith("\n"):
+        text += "\n"
+    text = re.sub(r"(\{\s*)\n\s*\n+", r"\1\n", text)
+    text = re.sub(r"\n\s*\n+(\s*\})", r"\n\1", text)
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    return text
 
 
 def format_file(client, path, text):
@@ -164,7 +190,13 @@ def format_file(client, path, text):
             "textDocument/formatting",
             {
                 "textDocument": {"uri": uri},
-                "options": {"tabSize": 4, "insertSpaces": True},
+                "options": {
+                    "tabSize": 4,
+                    "insertSpaces": True,
+                    "trimTrailingWhitespace": True,
+                    "insertFinalNewline": True,
+                    "trimFinalNewlines": True,
+                },
             },
         )
     except RuntimeError:
@@ -172,9 +204,10 @@ def format_file(client, path, text):
     client.send(
         "textDocument/didClose", {"textDocument": {"uri": uri}}, notification=True
     )
-    if resp.get("error") or not resp.get("result"):
+    if resp.get("error"):
         return text
-    return apply_edits(text, resp["result"])
+    formatted = apply_edits(text, resp.get("result") or [])
+    return clean_spacing(formatted)
 
 
 def process_chunk(paths, texts):

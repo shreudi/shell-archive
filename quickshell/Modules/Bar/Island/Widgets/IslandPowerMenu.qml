@@ -32,65 +32,65 @@ Item {
 
     // --- Functions ---
     function executeAction(action) {
-        cancelHold();
-        keyboardActiveAction = "";
-        root.closeRequested();
-        MatusSessionService.run(action);
+        cancelHold()
+        keyboardActiveAction = ""
+        root.closeRequested()
+        MatusSessionService.run(action)
     }
 
     function startHold(action) {
         if (!MatusSessionService.needsConfirm(action)) {
-            executeAction(action);
-            return;
+            executeAction(action)
+            return
         }
-        holdAction = action;
-        holdProgress = 0;
-        holdStartMs = Date.now();
-        holdTimer.start();
+        holdAction = action
+        holdProgress = 0
+        holdStartMs = Date.now()
+        holdTimer.start()
     }
 
     function cancelHold() {
-        holdTimer.stop();
-        holdAction = "";
-        holdProgress = 0;
+        holdTimer.stop()
+        holdAction = ""
+        holdProgress = 0
     }
 
     function completeHold() {
         if (holdProgress < 1) {
-            cancelHold();
-            return;
+            cancelHold()
+            return
         }
-        const action = holdAction;
-        cancelHold();
-        executeAction(action);
+        const action = holdAction
+        cancelHold()
+        executeAction(action)
     }
 
     function handleKeyAction(key) {
         switch (key) {
         case Qt.Key_P:
-            keyboardActiveAction = "poweroff";
-            startHold("poweroff");
-            break;
+            keyboardActiveAction = "poweroff"
+            startHold("poweroff")
+            break
         case Qt.Key_R:
-            keyboardActiveAction = "reboot";
-            startHold("reboot");
-            break;
+            keyboardActiveAction = "reboot"
+            startHold("reboot")
+            break
         case Qt.Key_S:
-            keyboardActiveAction = "suspend";
-            startHold("suspend");
-            break;
+            keyboardActiveAction = "suspend"
+            startHold("suspend")
+            break
         case Qt.Key_H:
-            keyboardActiveAction = "hibernate";
-            startHold("hibernate");
-            break;
+            keyboardActiveAction = "hibernate"
+            startHold("hibernate")
+            break
         case Qt.Key_L:
-            keyboardActiveAction = "lock";
-            startHold("lock");
-            break;
+            keyboardActiveAction = "lock"
+            startHold("lock")
+            break
         case Qt.Key_X:
-            keyboardActiveAction = "logout";
-            startHold("logout");
-            break;
+            keyboardActiveAction = "logout"
+            startHold("logout")
+            break
         }
     }
 
@@ -101,41 +101,41 @@ Item {
     onActiveChanged: {
         if (active) {
             Qt.callLater(function () {
-                root.forceActiveFocus();
-            });
+                root.forceActiveFocus()
+            })
         } else {
-            cancelHold();
-            keyboardActiveAction = "";
+            cancelHold()
+            keyboardActiveAction = ""
         }
     }
 
     Keys.onPressed: function (event) {
         if (event.isAutoRepeat) {
-            event.accepted = true;
-            return;
+            event.accepted = true
+            return
         }
         if (event.key === Qt.Key_Escape) {
-            root.closeRequested();
-            event.accepted = true;
-            return;
+            root.closeRequested()
+            event.accepted = true
+            return
         }
         if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-            event.accepted = true;
-            return;
+            event.accepted = true
+            return
         }
-        root.handleKeyAction(event.key);
-        event.accepted = true;
+        root.handleKeyAction(event.key)
+        event.accepted = true
     }
 
     Keys.onReleased: function (event) {
         if (event.isAutoRepeat) {
-            event.accepted = true;
-            return;
+            event.accepted = true
+            return
         }
         if (event.key === Qt.Key_P || event.key === Qt.Key_R || event.key === Qt.Key_S || event.key === Qt.Key_H || event.key === Qt.Key_L || event.key === Qt.Key_X) {
-            root.keyboardActiveAction = "";
-            root.cancelHold();
-            event.accepted = true;
+            root.keyboardActiveAction = ""
+            root.cancelHold()
+            event.accepted = true
         }
     }
 
@@ -145,10 +145,10 @@ Item {
         interval: 16
         repeat: true
         onTriggered: {
-            root.holdProgress = Math.min(1, (Date.now() - root.holdStartMs) / root.holdDurationMs);
+            root.holdProgress = Math.min(1, (Date.now() - root.holdStartMs) / root.holdDurationMs)
             if (root.holdProgress >= 1) {
-                stop();
-                root.completeHold();
+                stop()
+                root.completeHold()
             }
         }
     }
@@ -194,12 +194,12 @@ Item {
                     readonly property bool isActive: (root.active && cellMouse.containsMouse) || root.keyboardActiveAction === modelData
                     readonly property color textColor: {
                         if (showWarning && (isActive || isHolding))
-                            return Theming.error;
+                            return Theming.error
 
                         if (isActive || isHolding)
-                            return Theming.primary;
+                            return Theming.primary
 
-                        return Theming.surfaceOn;
+                        return Theming.surfaceOn
                     }
 
                     width: root.cellSize
@@ -207,12 +207,12 @@ Item {
                     radius: Theming.radius
                     color: {
                         if (cellMouse.containsPress || root.keyboardActiveAction === modelData)
-                            return cell.showWarning ? Theming.withAlpha(Theming.error, Theming.opacityPress) : Theming.withAlpha(Theming.primary, Theming.opacityPress);
+                            return cell.showWarning ? Theming.withAlpha(Theming.error, Theming.opacityPress) : Theming.withAlpha(Theming.primary, Theming.opacityPress)
 
                         if (cell.isActive)
-                            return cell.showWarning ? Theming.withAlpha(Theming.error, Theming.opacityHover) : Theming.withAlpha(Theming.primary, Theming.opacityHover);
+                            return cell.showWarning ? Theming.withAlpha(Theming.error, Theming.opacityHover) : Theming.withAlpha(Theming.primary, Theming.opacityHover)
 
-                        return Theming.withAlpha(Theming.surfaceVariant, 0.08);
+                        return Theming.withAlpha(Theming.surfaceVariant, 0.08)
                     }
 
                     ClippingRectangle {
@@ -233,9 +233,9 @@ Item {
                             width: parent.width * root.holdProgress
                             color: {
                                 if (cell.showWarning)
-                                    return Theming.withAlpha(Theming.error, 0.25);
+                                    return Theming.withAlpha(Theming.error, 0.25)
 
-                                return Theming.withAlpha(Theming.primary, 0.25);
+                                return Theming.withAlpha(Theming.primary, 0.25)
                             }
                         }
                     }
@@ -321,9 +321,9 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: {
                     if (root.holdProgress > 0)
-                        return "Hold to confirm...";
+                        return "Hold to confirm..."
 
-                    return "Hold destructive actions to confirm";
+                    return "Hold destructive actions to confirm"
                 }
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                 size: Theming.fontSizeSmallie

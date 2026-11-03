@@ -22,23 +22,23 @@ Item {
 
     // Effective bar count sent to CAVA (clamped >= 2 and guaranteed even for stereo mode).
     readonly property int effectiveBars: {
-        const raw = Math.max(2, Math.round(MatusConfig.visualiser.bars));
-        return raw % 2 === 0 ? raw : raw + 1;
+        const raw = Math.max(2, Math.round(MatusConfig.visualiser.bars))
+        return raw % 2 === 0 ? raw : raw + 1
     }
 
     // --- Public Functions ---
     function retain() {
-        root.retainedCount++;
+        root.retainedCount++
         if (root.enabled)
-            MatusDaemonService.send("cava_retain");
+            MatusDaemonService.send("cava_retain")
     }
 
     function release() {
         if (root.retainedCount <= 0)
-            return;
-        root.retainedCount--;
+            return
+        root.retainedCount--
         if (root.enabled)
-            MatusDaemonService.send("cava_release");
+            MatusDaemonService.send("cava_release")
     }
 
     function configure() {
@@ -46,27 +46,27 @@ Item {
             "bars": root.effectiveBars,
             "fps": MatusConfig.visualiser.fps,
             "source": MatusConfig.visualiser.source
-        });
+        })
     }
 
     onEnabledChanged: {
         if (!enabled) {
-            root.cavaData = [];
-            root.isSilent = true;
-            root.active = false;
+            root.cavaData = []
+            root.isSilent = true
+            root.active = false
             for (let i = 0; i < root.retainedCount; i++)
-                MatusDaemonService.send("cava_release");
+                MatusDaemonService.send("cava_release")
         } else {
-            root.configure();
+            root.configure()
             for (let i = 0; i < root.retainedCount; i++)
-                MatusDaemonService.send("cava_retain");
+                MatusDaemonService.send("cava_retain")
         }
     }
 
     Component.onCompleted: {
         if (MatusDaemonService.isConnected) {
-            root.configure();
-            MatusDaemonService.send("get_cava");
+            root.configure()
+            MatusDaemonService.send("get_cava")
         }
     }
 
@@ -80,13 +80,13 @@ Item {
 
     Connections {
         function onBarsChanged() {
-            configDebounce.restart();
+            configDebounce.restart()
         }
         function onSourceChanged() {
-            configDebounce.restart();
+            configDebounce.restart()
         }
         function onFpsChanged() {
-            configDebounce.restart();
+            configDebounce.restart()
         }
 
         target: MatusConfig.visualiser
@@ -95,16 +95,16 @@ Item {
     Connections {
         function onCavaReceived(data) {
             if (data)
-                root.cavaData = data;
+                root.cavaData = data
         }
 
         function onCavaStateReceived(data) {
             if (!data)
-                return;
-            root.isSilent = data.isSilent ?? true;
-            root.active = data.active ?? false;
+                return
+            root.isSilent = data.isSilent ?? true
+            root.active = data.active ?? false
             if (data.bars && data.bars.length > 0)
-                root.cavaData = data.bars;
+                root.cavaData = data.bars
         }
 
         target: MatusDaemonService
@@ -113,10 +113,10 @@ Item {
     Connections {
         function onIsConnectedChanged() {
             if (MatusDaemonService.isConnected) {
-                root.configure();
+                root.configure()
                 for (let i = 0; i < root.retainedCount; i++)
-                    MatusDaemonService.send("cava_retain");
-                MatusDaemonService.send("get_cava");
+                    MatusDaemonService.send("cava_retain")
+                MatusDaemonService.send("get_cava")
             }
         }
 

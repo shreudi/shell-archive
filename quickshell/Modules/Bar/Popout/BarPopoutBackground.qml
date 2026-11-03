@@ -74,11 +74,11 @@ Item {
             bottomLeftRadius: !connectedBg.isBottom ? ((connectedBg.popout && connectedBg.popout.isLeft && connectedBg.popout.isHugging) ? 0 : Theming.radiusLg) : 0
             bottomRightRadius: !connectedBg.isBottom ? ((connectedBg.popout && connectedBg.popout.isRight && connectedBg.popout.isHugging) ? 0 : Theming.radiusLg) : 0
             fillets: {
-                const p = connectedBg.popout;
+                const p = connectedBg.popout
                 if (!p)
-                    return [];
-                const r = connectedBg.filletSize;
-                const fs = [];
+                    return []
+                const r = connectedBg.filletSize
+                const fs = []
                 if (!connectedBg.isBottom) {
                     // Top concave corners connecting to top bar (static positions)
                     if (connectedBg.flareLeft)
@@ -87,14 +87,14 @@ Item {
                             "y": 0,
                             "size": r,
                             "corner": MatusConcavedRect.CornerEnum.TopRight
-                        });
+                        })
                     if (connectedBg.flareRight)
                         fs.push({
                             "x": parent.width - r,
                             "y": 0,
                             "size": r,
                             "corner": MatusConcavedRect.CornerEnum.TopLeft
-                        });
+                        })
                 } else {
                     // Bottom concave corners connecting to bottom bar
                     if (connectedBg.flareLeft)
@@ -103,16 +103,16 @@ Item {
                             "y": parent.height - r,
                             "size": r,
                             "corner": MatusConcavedRect.CornerEnum.BottomRight
-                        });
+                        })
                     if (connectedBg.flareRight)
                         fs.push({
                             "x": parent.width - r,
                             "y": parent.height - r,
                             "size": r,
                             "corner": MatusConcavedRect.CornerEnum.BottomLeft
-                        });
+                        })
                 }
-                return fs;
+                return fs
             }
         }
 

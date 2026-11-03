@@ -25,72 +25,72 @@ Item {
     readonly property string defaultSourceDescription: Pipewire.defaultAudioSource ? (Pipewire.defaultAudioSource.description || Pipewire.defaultAudioSource.name || "") : ""
 
     function suppressOsd() {
-        root.osdSuppressed = true;
-        osdSuppressTimer.restart();
+        root.osdSuppressed = true
+        osdSuppressTimer.restart()
     }
 
     function setOutputVolume(percent) {
-        const clamped = Math.max(0, Math.min(100, percent));
-        const sink = Pipewire.defaultAudioSink;
+        const clamped = Math.max(0, Math.min(100, percent))
+        const sink = Pipewire.defaultAudioSink
         if (sink && sink.audio) {
-            sink.audio.volume = clamped / 100;
+            sink.audio.volume = clamped / 100
             if (sink.audio.muted)
-                sink.audio.muted = false;
+                sink.audio.muted = false
         }
-        MatusLogger.log("Aud", "Setting output volume to " + clamped + "%");
+        MatusLogger.log("Aud", "Setting output volume to " + clamped + "%")
     }
 
     function toggleOutputMute() {
-        const sink = Pipewire.defaultAudioSink;
+        const sink = Pipewire.defaultAudioSink
         if (sink && sink.audio)
-            sink.audio.muted = !sink.audio.muted;
-        MatusLogger.log("Aud", "Toggling output mute");
+            sink.audio.muted = !sink.audio.muted
+        MatusLogger.log("Aud", "Toggling output mute")
     }
 
     function setInputVolume(percent) {
-        const clamped = Math.max(0, Math.min(100, percent));
-        const source = Pipewire.defaultAudioSource;
+        const clamped = Math.max(0, Math.min(100, percent))
+        const source = Pipewire.defaultAudioSource
         if (source && source.audio) {
-            source.audio.volume = clamped / 100;
+            source.audio.volume = clamped / 100
             if (source.audio.muted)
-                source.audio.muted = false;
+                source.audio.muted = false
         }
-        MatusLogger.log("Aud", "Setting input volume to " + clamped + "%");
+        MatusLogger.log("Aud", "Setting input volume to " + clamped + "%")
     }
 
     function toggleInputMute() {
-        const source = Pipewire.defaultAudioSource;
+        const source = Pipewire.defaultAudioSource
         if (source && source.audio)
-            source.audio.muted = !source.audio.muted;
-        MatusLogger.log("Aud", "Toggling input mute");
+            source.audio.muted = !source.audio.muted
+        MatusLogger.log("Aud", "Toggling input mute")
     }
 
     function setDefaultSink(node) {
         if (!node)
-            return;
+            return
 
-        MatusLogger.log("Aud", "Setting default sink to: " + (node.description || node.name));
-        Pipewire.preferredDefaultAudioSink = node;
+        MatusLogger.log("Aud", "Setting default sink to: " + (node.description || node.name))
+        Pipewire.preferredDefaultAudioSink = node
     }
 
     function setDefaultSource(node) {
         if (!node)
-            return;
+            return
 
-        MatusLogger.log("Aud", "Setting default source to: " + (node.description || node.name));
-        Pipewire.preferredDefaultAudioSource = node;
+        MatusLogger.log("Aud", "Setting default source to: " + (node.description || node.name))
+        Pipewire.preferredDefaultAudioSource = node
     }
 
     Component.onCompleted: {
-        root.hasOutput = !!Pipewire.defaultAudioSink;
-        root.hasInput = !!Pipewire.defaultAudioSource;
+        root.hasOutput = !!Pipewire.defaultAudioSink
+        root.hasInput = !!Pipewire.defaultAudioSource
         if (Pipewire.defaultAudioSink && Pipewire.defaultAudioSink.audio) {
-            root.outputVolume = Math.round(Pipewire.defaultAudioSink.audio.volume * 100);
-            root.outputMuted = Pipewire.defaultAudioSink.audio.muted;
+            root.outputVolume = Math.round(Pipewire.defaultAudioSink.audio.volume * 100)
+            root.outputMuted = Pipewire.defaultAudioSink.audio.muted
         }
         if (Pipewire.defaultAudioSource && Pipewire.defaultAudioSource.audio) {
-            root.inputVolume = Math.round(Pipewire.defaultAudioSource.audio.volume * 100);
-            root.inputMuted = Pipewire.defaultAudioSource.audio.muted;
+            root.inputVolume = Math.round(Pipewire.defaultAudioSource.audio.volume * 100)
+            root.inputMuted = Pipewire.defaultAudioSource.audio.muted
         }
     }
 
@@ -100,18 +100,18 @@ Item {
 
     Connections {
         function onDefaultAudioSinkChanged() {
-            root.hasOutput = !!Pipewire.defaultAudioSink;
+            root.hasOutput = !!Pipewire.defaultAudioSink
             if (Pipewire.defaultAudioSink && Pipewire.defaultAudioSink.audio) {
-                root.outputVolume = Math.round(Pipewire.defaultAudioSink.audio.volume * 100);
-                root.outputMuted = Pipewire.defaultAudioSink.audio.muted;
+                root.outputVolume = Math.round(Pipewire.defaultAudioSink.audio.volume * 100)
+                root.outputMuted = Pipewire.defaultAudioSink.audio.muted
             }
         }
 
         function onDefaultAudioSourceChanged() {
-            root.hasInput = !!Pipewire.defaultAudioSource;
+            root.hasInput = !!Pipewire.defaultAudioSource
             if (Pipewire.defaultAudioSource && Pipewire.defaultAudioSource.audio) {
-                root.inputVolume = Math.round(Pipewire.defaultAudioSource.audio.volume * 100);
-                root.inputMuted = Pipewire.defaultAudioSource.audio.muted;
+                root.inputVolume = Math.round(Pipewire.defaultAudioSource.audio.volume * 100)
+                root.inputMuted = Pipewire.defaultAudioSource.audio.muted
             }
         }
 
@@ -120,12 +120,12 @@ Item {
 
     Connections {
         function onVolumeChanged() {
-            root.outputVolume = Math.round(Pipewire.defaultAudioSink.audio.volume * 100);
-            root.hasOutput = true;
+            root.outputVolume = Math.round(Pipewire.defaultAudioSink.audio.volume * 100)
+            root.hasOutput = true
         }
 
         function onMutedChanged() {
-            root.outputMuted = Pipewire.defaultAudioSink.audio.muted;
+            root.outputMuted = Pipewire.defaultAudioSink.audio.muted
         }
 
         target: Pipewire.defaultAudioSink ? Pipewire.defaultAudioSink.audio : null
@@ -134,12 +134,12 @@ Item {
 
     Connections {
         function onVolumeChanged() {
-            root.inputVolume = Math.round(Pipewire.defaultAudioSource.audio.volume * 100);
-            root.hasInput = true;
+            root.inputVolume = Math.round(Pipewire.defaultAudioSource.audio.volume * 100)
+            root.hasInput = true
         }
 
         function onMutedChanged() {
-            root.inputMuted = Pipewire.defaultAudioSource.audio.muted;
+            root.inputMuted = Pipewire.defaultAudioSource.audio.muted
         }
 
         target: Pipewire.defaultAudioSource ? Pipewire.defaultAudioSource.audio : null

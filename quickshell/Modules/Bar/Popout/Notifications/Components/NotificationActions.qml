@@ -71,8 +71,8 @@ RowLayout {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {
                     if (actionChip.modelData) {
-                        actionChip.modelData.invoke();
-                        root.invoked();
+                        actionChip.modelData.invoke()
+                        root.invoked()
                     }
                 }
             }

@@ -14,7 +14,7 @@ MatusConnectedRow {
     // Never write it here — an imperative write breaks the caller's binding and
     // the row stops following programmatic config changes.
     function toggle() {
-        root.toggled();
+        root.toggled()
     }
 
     onClicked: root.toggle()

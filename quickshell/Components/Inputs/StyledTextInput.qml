@@ -52,7 +52,7 @@ Item {
 
     // --- JavaScript Functions ---
     function forceActiveFocus() {
-        inputField.forceActiveFocus();
+        inputField.forceActiveFocus()
     }
 
     // --- Object Properties ---
@@ -61,7 +61,7 @@ Item {
 
     onTextChanged: {
         if (inputField.text !== text) {
-            inputField.text = text;
+            inputField.text = text
         }
     }
 
@@ -180,17 +180,17 @@ Item {
         // Qt TextEditor example pattern — nudges content so the caret stays
         // inside the viewport as it moves
         function ensureCursorVisible() {
-            const cursor = inputField.cursorRectangle;
-            const rectX = inputField.x + cursor.x;
-            const rectY = inputField.y + cursor.y;
+            const cursor = inputField.cursorRectangle
+            const rectX = inputField.x + cursor.x
+            const rectY = inputField.y + cursor.y
             if (contentX >= rectX)
-                contentX = rectX;
+                contentX = rectX
             else if (contentX + width <= rectX + cursor.width)
-                contentX = rectX + cursor.width - width;
+                contentX = rectX + cursor.width - width
             if (contentY >= rectY)
-                contentY = rectY;
+                contentY = rectY
             else if (contentY + height <= rectY + cursor.height)
-                contentY = rectY + cursor.height - height;
+                contentY = rectY + cursor.height - height
         }
 
         anchors.fill: parent
@@ -226,13 +226,13 @@ Item {
                 width: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
             }
             onTextEdited: {
-                root.text = text;
-                root.textEdited(text);
+                root.text = text
+                root.textEdited(text)
             }
             onAccepted: root.accepted()
             onActiveFocusChanged: {
                 if (!activeFocus) {
-                    root.focusLost();
+                    root.focusLost()
                 }
             }
             Keys.onTabPressed: event => root.tabPressed(event)

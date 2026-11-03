@@ -23,9 +23,9 @@ HubPageBase {
                 model: ["24h", "am/pm", "AM/PM"]
                 currentIndex: MatusConfig.bar.widgets.clock.format === "hh:mm" ? 0 : MatusConfig.bar.widgets.clock.format === "h:mm ap" ? 1 : 2
                 onSelected: function (index) {
-                    const format = index === 0 ? "hh:mm" : index === 1 ? "h:mm ap" : "h:mm AP";
-                    MatusConfig.bar.widgets.clock.format = format;
-                    MatusLogger.log("Set", "Clock format: " + format);
+                    const format = index === 0 ? "hh:mm" : index === 1 ? "h:mm ap" : "h:mm AP"
+                    MatusConfig.bar.widgets.clock.format = format
+                    MatusLogger.log("Set", "Clock format: " + format)
                 }
             }
         ]
@@ -46,9 +46,9 @@ HubPageBase {
                 model: ["Simple", "Material", "Pixel"]
                 currentIndex: MatusConfig.bar.widgets.clock.style === "material" ? 1 : MatusConfig.bar.widgets.clock.style === "pixel" ? 2 : 0
                 onSelected: function (index) {
-                    const style = index === 1 ? "material" : index === 2 ? "pixel" : "simple";
-                    MatusConfig.bar.widgets.clock.style = style;
-                    MatusLogger.log("Set", "Clock style: " + style);
+                    const style = index === 1 ? "material" : index === 2 ? "pixel" : "simple"
+                    MatusConfig.bar.widgets.clock.style = style
+                    MatusLogger.log("Set", "Clock style: " + style)
                 }
             }
         ]
@@ -64,8 +64,8 @@ HubPageBase {
         subtitle: MatusConfig.bar.widgets.clock.showDate ? "Date shown before the time" : "Time only"
         checked: MatusConfig.bar.widgets.clock.showDate
         onToggled: {
-            MatusConfig.bar.widgets.clock.showDate = !MatusConfig.bar.widgets.clock.showDate;
-            MatusLogger.log("Set", "Clock show date: " + MatusConfig.bar.widgets.clock.showDate);
+            MatusConfig.bar.widgets.clock.showDate = !MatusConfig.bar.widgets.clock.showDate
+            MatusLogger.log("Set", "Clock show date: " + MatusConfig.bar.widgets.clock.showDate)
         }
     }
 
@@ -87,9 +87,9 @@ HubPageBase {
                 model: ["Left", "Right"]
                 currentIndex: MatusConfig.bar.widgets.clock.pillSide === "left" ? 0 : 1
                 onSelected: function (index) {
-                    const side = index === 0 ? "left" : "right";
-                    MatusConfig.bar.widgets.clock.pillSide = side;
-                    MatusLogger.log("Set", "Clock pill side: " + side);
+                    const side = index === 0 ? "left" : "right"
+                    MatusConfig.bar.widgets.clock.pillSide = side
+                    MatusLogger.log("Set", "Clock pill side: " + side)
                 }
             }
         ]

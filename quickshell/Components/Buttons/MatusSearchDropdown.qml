@@ -148,37 +148,40 @@ Item {
 
                     // Auto-flips above when the card would overflow the window bottom
                     readonly property bool opensUp: {
-                        const _transform = watcher.transform; // force binding re-eval on transform change
-                        var ci = button.QsWindow.contentItem;
+                        const _transform = watcher.transform
+                        // force binding re-eval on transform change
+                        var ci = button.QsWindow.contentItem
                         if (!ci)
-                            return false;
-                        return button.mapToItem(ci, 0, button.height).y + Theming.spacingSm + height > ci.height;
+                            return false
+                        return button.mapToItem(ci, 0, button.height).y + Theming.spacingSm + height > ci.height
                     }
 
                     focus: true
                     Keys.onEscapePressed: function (event) {
-                        root.expanded = false;
-                        event.accepted = true;
+                        root.expanded = false
+                        event.accepted = true
                     }
 
                     x: {
-                        const _transform = watcher.transform; // force binding re-eval on transform change
-                        var ci = button.QsWindow.contentItem;
+                        const _transform = watcher.transform
+                        // force binding re-eval on transform change
+                        var ci = button.QsWindow.contentItem
                         if (!ci)
-                            return 0;
+                            return 0
 
-                        var pos = button.mapToItem(ci, 0, 0);
-                        return Math.max(Theming.spacingSm, Math.min(pos.x, ci.width - width - Theming.spacingSm));
+                        var pos = button.mapToItem(ci, 0, 0)
+                        return Math.max(Theming.spacingSm, Math.min(pos.x, ci.width - width - Theming.spacingSm))
                     }
                     y: {
-                        const _transform = watcher.transform; // force binding re-eval on transform change
-                        var ci = button.QsWindow.contentItem;
+                        const _transform = watcher.transform
+                        // force binding re-eval on transform change
+                        var ci = button.QsWindow.contentItem
                         if (!ci)
-                            return 0;
+                            return 0
 
                         if (menuCard.opensUp)
-                            return button.mapToItem(ci, 0, 0).y - height - Theming.spacingSm;
-                        return button.mapToItem(ci, 0, button.height).y + Theming.spacingSm;
+                            return button.mapToItem(ci, 0, 0).y - height - Theming.spacingSm
+                        return button.mapToItem(ci, 0, button.height).y + Theming.spacingSm
                     }
                     width: menuCard.effectiveWidth
                     height: searchList.implicitHeight + Theming.spacingMd * 2
@@ -196,9 +199,9 @@ Item {
                         }
                     }
                     Component.onCompleted: {
-                        menuCard.opacity = 1;
-                        menuScale.yScale = 1;
-                        searchList.forceActiveFocus();
+                        menuCard.opacity = 1
+                        menuScale.yScale = 1
+                        searchList.forceActiveFocus()
                     }
 
                     // Intercept clicks on card padding so they do not dismiss the menu
@@ -235,8 +238,8 @@ Item {
                         placeholderText: root.placeholderText
 
                         onEntrySelected: entry => {
-                            root.entrySelected(entry);
-                            root.expanded = false;
+                            root.entrySelected(entry)
+                            root.expanded = false
                         }
                     }
                 }

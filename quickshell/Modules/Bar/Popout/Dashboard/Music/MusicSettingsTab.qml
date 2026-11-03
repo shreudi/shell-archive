@@ -27,43 +27,43 @@ Item {
     readonly property color cardColor: Theming.withAlpha(root.hasArt ? Theming.surfaceContainer : Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
     readonly property var sinkNodes: {
         if (!Pipewire.ready)
-            return [];
-        return Pipewire.nodes.values.filter(n => n.audio !== null && n.isSink && !n.isStream);
+            return []
+        return Pipewire.nodes.values.filter(n => n.audio !== null && n.isSink && !n.isStream)
     }
     readonly property var appStreamNode: {
         if (!Pipewire.ready || !root.player || !root.player.identity)
-            return null;
-        const targetId = root.player.identity.toLowerCase();
-        return Pipewire.nodes.values.find(n => n.audio !== null && n.isStream && n.isSink && (n.properties?.["application.name"]?.toLowerCase() === targetId || n.name?.toLowerCase().includes(targetId))) ?? null;
+            return null
+        const targetId = root.player.identity.toLowerCase()
+        return Pipewire.nodes.values.find(n => n.audio !== null && n.isStream && n.isSink && (n.properties?.["application.name"]?.toLowerCase() === targetId || n.name?.toLowerCase().includes(targetId))) ?? null
     }
 
     // App volume: reads from MPRIS player if supported, otherwise from the app's PipeWire stream
     readonly property real appVolume: {
         if (root.player && root.player.volumeSupported)
-            return Math.max(0, Math.min(1, root.player.volume));
+            return Math.max(0, Math.min(1, root.player.volume))
         if (root.appStreamNode && root.appStreamNode.audio)
-            return Math.max(0, Math.min(1, root.appStreamNode.audio.volume));
-        return 1.0;
+            return Math.max(0, Math.min(1, root.appStreamNode.audio.volume))
+        return 1.0
     }
 
     // --- Functions ---
     function setAppVolume(val) {
-        const clamped = Math.max(0, Math.min(1, val));
+        const clamped = Math.max(0, Math.min(1, val))
         if (root.player && root.player.volumeSupported)
-            root.player.volume = clamped;
+            root.player.volume = clamped
         if (root.appStreamNode && root.appStreamNode.audio)
-            root.appStreamNode.audio.volume = clamped;
+            root.appStreamNode.audio.volume = clamped
     }
 
     function sinkIconName(sink) {
         if (!sink)
-            return "volume_up";
-        const desc = (sink.description || sink.name || "").toLowerCase();
+            return "volume_up"
+        const desc = (sink.description || sink.name || "").toLowerCase()
         if (desc.includes("headphone") || desc.includes("headset") || desc.includes("wh-") || desc.includes("airpod") || desc.includes("buds"))
-            return "headphones";
+            return "headphones"
         if (desc.includes("speaker") || desc.includes("hdmi") || desc.includes("displayport"))
-            return "speaker";
-        return "volume_up";
+            return "speaker"
+        return "volume_up"
     }
 
     // Tracker tracks sink and stream audio nodes rather than all OS nodes to

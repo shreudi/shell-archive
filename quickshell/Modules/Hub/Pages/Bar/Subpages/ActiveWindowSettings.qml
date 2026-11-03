@@ -23,9 +23,9 @@ HubPageBase {
                 model: ["App name", "Window title", "Both"]
                 currentIndex: MatusConfig.bar.widgets.activeWindow.showMode === "app" ? 0 : MatusConfig.bar.widgets.activeWindow.showMode === "title" ? 1 : 2
                 onSelected: function (index) {
-                    const mode = ["app", "title", "both"][index];
-                    MatusConfig.bar.widgets.activeWindow.showMode = mode;
-                    MatusLogger.log("Set", "Active window show mode: " + mode);
+                    const mode = ["app", "title", "both"][index]
+                    MatusConfig.bar.widgets.activeWindow.showMode = mode
+                    MatusLogger.log("Set", "Active window show mode: " + mode)
                 }
             }
         ]
@@ -46,9 +46,9 @@ HubPageBase {
                 model: ["Left", "Center", "Right"]
                 currentIndex: MatusConfig.bar.widgets.activeWindow.alignment === "center" ? 1 : MatusConfig.bar.widgets.activeWindow.alignment === "right" ? 2 : 0
                 onSelected: function (index) {
-                    const alignment = ["left", "center", "right"][index];
-                    MatusConfig.bar.widgets.activeWindow.alignment = alignment;
-                    MatusLogger.log("Set", "Active window text alignment: " + alignment);
+                    const alignment = ["left", "center", "right"][index]
+                    MatusConfig.bar.widgets.activeWindow.alignment = alignment
+                    MatusLogger.log("Set", "Active window text alignment: " + alignment)
                 }
             }
         ]

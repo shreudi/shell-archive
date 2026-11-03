@@ -51,12 +51,12 @@ Item {
     property bool revealed: revealDelay === 0 && revealActive
     readonly property real _targetSweep: {
         if (indeterminate)
-            return 120;
+            return 120
 
         if (!revealed)
-            return 0;
+            return 0
 
-        return Math.max(0, Math.min(360, value * 360));
+        return Math.max(0, Math.min(360, value * 360))
     }
     property real _sweepAngle: _targetSweep
     property alias contentItem: centerLoader.sourceComponent
@@ -67,27 +67,27 @@ Item {
     // --- Functions ---
     function startReveal() {
         if (revealDelay > 0)
-            revealTimer.restart();
+            revealTimer.restart()
         else
-            revealed = true;
+            revealed = true
     }
 
     implicitWidth: size
     implicitHeight: size
     on_TargetSweepChanged: {
         if (!indeterminate)
-            _sweepAngle = _targetSweep;
+            _sweepAngle = _targetSweep
     }
     onIndeterminateChanged: {
         if (indeterminate)
-            _sweepAngle = 120;
+            _sweepAngle = 120
     }
     onRevealActiveChanged: {
         if (revealActive)
-            startReveal();
+            startReveal()
         else {
-            revealTimer.stop();
-            revealed = false;
+            revealTimer.stop()
+            revealed = false
         }
     }
 
@@ -95,7 +95,7 @@ Item {
     // above never fires, so kick the reveal from here instead
     Component.onCompleted: {
         if (revealDelay > 0 && revealActive)
-            startReveal();
+            startReveal()
     }
 
     // Normal mode: QtQuick.Shapes CurveRenderer
@@ -153,12 +153,12 @@ Item {
 
             PathAngleArc {
                 centerX: {
-                    var angle = (root.startAngle - root.gapAngle) * Math.PI / 180;
-                    return root._cx + root._radius * Math.cos(angle);
+                    var angle = (root.startAngle - root.gapAngle) * Math.PI / 180
+                    return root._cx + root._radius * Math.cos(angle)
                 }
                 centerY: {
-                    var angle = (root.startAngle - root.gapAngle) * Math.PI / 180;
-                    return root._cy + root._radius * Math.sin(angle);
+                    var angle = (root.startAngle - root.gapAngle) * Math.PI / 180
+                    return root._cy + root._radius * Math.sin(angle)
                 }
                 radiusX: root.thickness / 2
                 radiusY: root.thickness / 2

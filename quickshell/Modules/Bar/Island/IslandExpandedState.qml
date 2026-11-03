@@ -38,7 +38,7 @@ Item {
     // --- JavaScript Functions ---
     function resolveDashboardViewIndex(viewIndexOrName) {
         if (dashboardLoader.item)
-            return dashboardLoader.item.viewIndex(viewIndexOrName || "home");
+            return dashboardLoader.item.viewIndex(viewIndexOrName || "home")
         const viewMap = {
             "home": 0,
             "weather": 1,
@@ -48,46 +48,46 @@ Item {
             "notifications": 5,
             "battery": 6,
             "controlcenter": 7
-        };
-        return typeof viewIndexOrName === "number" ? viewIndexOrName : (viewMap[viewIndexOrName] ?? 0);
+        }
+        return typeof viewIndexOrName === "number" ? viewIndexOrName : (viewMap[viewIndexOrName] ?? 0)
     }
 
     function selectDashboardView(viewIndexOrName) {
         if (dashboardLoader.item) {
-            dashboardLoader.item.selectView(dashboardLoader.item.viewIndex(viewIndexOrName || "home"));
+            dashboardLoader.item.selectView(dashboardLoader.item.viewIndex(viewIndexOrName || "home"))
         } else {
-            pendingDashboardView = viewIndexOrName;
-            warmDashboard();
+            pendingDashboardView = viewIndexOrName
+            warmDashboard()
         }
     }
 
     function getDashboardViewIndex(viewIndexOrName) {
-        return resolveDashboardViewIndex(viewIndexOrName);
+        return resolveDashboardViewIndex(viewIndexOrName)
     }
 
     function getDashboardActiveIndex() {
-        return dashboardLoader.item ? dashboardLoader.item.activeIndex : 0;
+        return dashboardLoader.item ? dashboardLoader.item.activeIndex : 0
     }
 
     function closeSession() {
         if (dashboardLoader.item)
-            dashboardLoader.item.closeSession();
+            dashboardLoader.item.closeSession()
     }
 
     function forceFocus() {
         if (mode === IslandExpandedState.Mode.Polkit)
-            authContent.forceFocusInput();
+            authContent.forceFocusInput()
         else if (mode === IslandExpandedState.Mode.PowerMenu)
-            powerContent.forceActiveFocus();
+            powerContent.forceActiveFocus()
         else if (mode === IslandExpandedState.Mode.Dashboard && dashboardLoader.item)
-            dashboardLoader.item.forceActiveFocus();
+            dashboardLoader.item.forceActiveFocus()
     }
 
     // Sync-loads the dashboard before the island morph measures implicit sizes
     function warmDashboard() {
-        MatusOverlays.touchOverlay("islandDashboard");
+        MatusOverlays.touchOverlay("islandDashboard")
         if (!dashboardLoader.active)
-            dashboardLoader.active = true;
+            dashboardLoader.active = true
     }
 
     // Warm registration
@@ -96,28 +96,28 @@ Item {
 
     onModeChanged: {
         if (mode === IslandExpandedState.Mode.Dashboard)
-            warmDashboard();
+            warmDashboard()
     }
 
     // --- Layout & Geometry ---
     clip: true
     implicitWidth: {
         if (mode === IslandExpandedState.Mode.Polkit)
-            return authContent.implicitWidth;
+            return authContent.implicitWidth
         if (mode === IslandExpandedState.Mode.PowerMenu)
-            return powerContent.implicitWidth;
+            return powerContent.implicitWidth
         if (mode === IslandExpandedState.Mode.NotificationPopup)
-            return notifPopupContent.implicitWidth;
-        return dashboardLoader.item ? dashboardLoader.item.implicitWidth : 0;
+            return notifPopupContent.implicitWidth
+        return dashboardLoader.item ? dashboardLoader.item.implicitWidth : 0
     }
     implicitHeight: {
         if (mode === IslandExpandedState.Mode.Polkit)
-            return authContent.implicitHeight;
+            return authContent.implicitHeight
         if (mode === IslandExpandedState.Mode.PowerMenu)
-            return powerContent.implicitHeight;
+            return powerContent.implicitHeight
         if (mode === IslandExpandedState.Mode.NotificationPopup)
-            return notifPopupContent.implicitHeight;
-        return dashboardLoader.item ? dashboardLoader.item.implicitHeight : 0;
+            return notifPopupContent.implicitHeight
+        return dashboardLoader.item ? dashboardLoader.item.implicitHeight : 0
     }
 
     // Full-surface hover sink
@@ -138,8 +138,8 @@ Item {
 
         onLoaded: {
             if (root.pendingDashboardView !== null) {
-                root.selectDashboardView(root.pendingDashboardView);
-                root.pendingDashboardView = null;
+                root.selectDashboardView(root.pendingDashboardView)
+                root.pendingDashboardView = null
             }
         }
 

@@ -30,9 +30,9 @@ ColumnLayout {
     readonly property var now: systemClock.date
     readonly property real dayFraction: (now.getHours() * 60 + now.getMinutes()) / 1440
     readonly property string hourStr: {
-        const is12 = /h/i.test(MatusConfig.bar.widgets.clock.format) && !/H/.test(MatusConfig.bar.widgets.clock.format);
-        const h = is12 ? (now.getHours() % 12 || 12) : now.getHours();
-        return String(h).padStart(2, "0");
+        const is12 = /h/i.test(MatusConfig.bar.widgets.clock.format) && !/H/.test(MatusConfig.bar.widgets.clock.format)
+        const h = is12 ? (now.getHours() % 12 || 12) : now.getHours()
+        return String(h).padStart(2, "0")
     }
     readonly property string minStr: String(now.getMinutes()).padStart(2, "0")
 
@@ -44,12 +44,12 @@ ColumnLayout {
 
     // --- Functions ---
     function resetEntrance() {
-        stripRevealAnim.stop();
-        stripReveal = 0;
+        stripRevealAnim.stop()
+        stripReveal = 0
     }
 
     function startEntrance() {
-        stripRevealAnim.restart();
+        stripRevealAnim.restart()
     }
 
     implicitWidth: columnWidth
@@ -57,14 +57,14 @@ ColumnLayout {
 
     onIsOpenChanged: {
         if (!isOpen)
-            return;
-        resetEntrance();
-        Qt.callLater(startEntrance);
+            return
+        resetEntrance()
+        Qt.callLater(startEntrance)
     }
 
     Component.onCompleted: {
         if (isOpen)
-            Qt.callLater(startEntrance);
+            Qt.callLater(startEntrance)
     }
 
     SystemClock {

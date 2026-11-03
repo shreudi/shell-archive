@@ -33,30 +33,30 @@ Item {
     // --- Dynamic Hyprland Layer Rules ---
 
     function updateHyprlandLayerRules() {
-        var isTransparent = appearance.baseTransparency > 0 && appearance.baseTransparency < 1.0;
-        var effectiveBlur = appearance.blurEnabled && isTransparent;
-        var ignoreVal = Math.max(0, appearance.baseTransparency - 0.03).toFixed(2);
-        var luaScript = "hl.layer_rule({ name = 'matushell-blur', match = { namespace = '^matushell:.*' }, blur = " + (effectiveBlur ? "true" : "false") + " }); ";
+        var isTransparent = appearance.baseTransparency > 0 && appearance.baseTransparency < 1.0
+        var effectiveBlur = appearance.blurEnabled && isTransparent
+        var ignoreVal = Math.max(0, appearance.baseTransparency - 0.03).toFixed(2)
+        var luaScript = "hl.layer_rule({ name = 'matushell-blur', match = { namespace = '^matushell:.*' }, blur = " + (effectiveBlur ? "true" : "false") + " }); "
         if (effectiveBlur) {
-            luaScript += "hl.layer_rule({ name = 'matushell-ignore-alpha', match = { namespace = '^matushell:.*' }, ignore_alpha = " + ignoreVal + " }); ";
+            luaScript += "hl.layer_rule({ name = 'matushell-ignore-alpha', match = { namespace = '^matushell:.*' }, ignore_alpha = " + ignoreVal + " }); "
         }
-        luaScript += "hl.layer_rule({ name = 'matushell-nonblur', match = { namespace = '^matushell:(reservation|wallpaper|screencorners|bgwidgets|snip|colorpicker|notifimagecache|adaptiveshadow)$' }, blur = false }); ";
-        luaScript += "hl.layer_rule({ name = 'skwd-paper-noanim', match = { namespace = '^skwd-paper.*' }, no_anim = true }); ";
-        luaScript += "hl.layer_rule({ name = 'skwd-wall-noanim', match = { namespace = '^skwd-wall.*' }, no_anim = true });";
-        Quickshell.execDetached(["hyprctl", "eval", luaScript]);
+        luaScript += "hl.layer_rule({ name = 'matushell-nonblur', match = { namespace = '^matushell:(reservation|wallpaper|screencorners|bgwidgets|snip|colorpicker|notifimagecache|adaptiveshadow)$' }, blur = false }); "
+        luaScript += "hl.layer_rule({ name = 'skwd-paper-noanim', match = { namespace = '^skwd-paper.*' }, no_anim = true }); "
+        luaScript += "hl.layer_rule({ name = 'skwd-wall-noanim', match = { namespace = '^skwd-wall.*' }, no_anim = true });"
+        Quickshell.execDetached(["hyprctl", "eval", luaScript])
     }
 
     // --- Icon Widget Styles ---
 
     function iconWidgetStyle(id) {
-        const map = bar.iconWidgetStyles;
-        return map && map[id] !== undefined ? map[id] : bar.iconStyle;
+        const map = bar.iconWidgetStyles
+        return map && map[id] !== undefined ? map[id] : bar.iconStyle
     }
 
     function setIconWidgetStyle(id, style) {
-        const map = Object.assign({}, bar.iconWidgetStyles);
-        map[id] = style;
-        bar.iconWidgetStyles = map;
+        const map = Object.assign({}, bar.iconWidgetStyles)
+        map[id] = style
+        bar.iconWidgetStyles = map
     }
 
     onConfigLoadedChanged: if (configLoaded)
@@ -65,7 +65,7 @@ Item {
     Connections {
         function onRawEvent(event) {
             if (event.name === "configreloaded" && root.configLoaded) {
-                root.updateHyprlandLayerRules();
+                root.updateHyprlandLayerRules()
             }
         }
 
@@ -75,11 +75,11 @@ Item {
     Connections {
         function onBaseTransparencyChanged() {
             if (root.configLoaded)
-                root.updateHyprlandLayerRules();
+                root.updateHyprlandLayerRules()
         }
         function onBlurEnabledChanged() {
             if (root.configLoaded)
-                root.updateHyprlandLayerRules();
+                root.updateHyprlandLayerRules()
         }
 
         target: adapter.appearance
@@ -100,8 +100,8 @@ Item {
         interval: 100
         repeat: false
         onTriggered: {
-            configFile.reload();
-            root.configReloadedExternally();
+            configFile.reload()
+            root.configReloadedExternally()
         }
     }
 
@@ -125,29 +125,29 @@ Item {
 
         Component.onDestruction: {
             if (writeDebounceTimer.running) {
-                configFile.writeAdapter();
+                configFile.writeAdapter()
             }
         }
 
         onFileChanged: {
             if (!blockReloadTimer.running) {
-                manualReloadTimer.restart();
+                manualReloadTimer.restart()
             }
         }
         onLoaded: {
-            _fileLoaded = true;
+            _fileLoaded = true
         }
         onAdapterUpdated: {
             if (_fileLoaded) {
-                blockReloadTimer.restart();
-                writeDebounceTimer.restart();
+                blockReloadTimer.restart()
+                writeDebounceTimer.restart()
             }
         }
         onLoadFailed: function (error) {
             if (error === FileViewError.FileNotFound) {
                 if (!_fileLoaded) {
-                    _fileLoaded = true;
-                    writeAdapter();
+                    _fileLoaded = true
+                    writeAdapter()
                 }
             }
         }
@@ -304,20 +304,20 @@ Item {
                     }
 
                     onRoundCornerRadiusChanged: {
-                        const clamped = Math.max(0, Math.min(40, roundCornerRadius));
+                        const clamped = Math.max(0, Math.min(40, roundCornerRadius))
                         if (clamped !== roundCornerRadius) {
-                            MatusLogger.error("Cfg", "bar.island.roundCornerRadius " + roundCornerRadius + " out of range (0-40), clamped to " + clamped);
-                            roundCornerRadius = clamped;
+                            MatusLogger.error("Cfg", "bar.island.roundCornerRadius " + roundCornerRadius + " out of range (0-40), clamped to " + clamped)
+                            roundCornerRadius = clamped
                         }
                     }
                 }
 
                 // Gate connected frame thickness to (2-10) range with logging if out of range
                 onConnectedFrameThicknessChanged: {
-                    const clamped = Math.max(2, Math.min(10, connectedFrameThickness));
+                    const clamped = Math.max(2, Math.min(10, connectedFrameThickness))
                     if (clamped !== connectedFrameThickness) {
-                        MatusLogger.error("Cfg", "bar.connectedFrameThickness " + connectedFrameThickness + " out of range (2-10), clamped to " + clamped);
-                        connectedFrameThickness = clamped;
+                        MatusLogger.error("Cfg", "bar.connectedFrameThickness " + connectedFrameThickness + " out of range (2-10), clamped to " + clamped)
+                        connectedFrameThickness = clamped
                     }
                 }
             }
@@ -346,88 +346,88 @@ Item {
                 // Clamp hand-edited values to the Hub stepper ranges with logging if out of range
                 onStyleChanged: {
                     if (style !== "simple" && style !== "material") {
-                        MatusLogger.error("Cfg", "dock.style '" + style + "' invalid, reset to simple");
-                        style = "simple";
+                        MatusLogger.error("Cfg", "dock.style '" + style + "' invalid, reset to simple")
+                        style = "simple"
                     }
                 }
 
                 onIconStyleChanged: {
-                    const clamped = Math.max(0, Math.min(1, iconStyle));
+                    const clamped = Math.max(0, Math.min(1, iconStyle))
                     if (clamped !== iconStyle) {
-                        MatusLogger.error("Cfg", "dock.iconStyle " + iconStyle + " out of range (0-1), clamped to " + clamped);
-                        iconStyle = clamped;
+                        MatusLogger.error("Cfg", "dock.iconStyle " + iconStyle + " out of range (0-1), clamped to " + clamped)
+                        iconStyle = clamped
                     }
                 }
 
                 onIconSizeChanged: {
-                    const clamped = Math.max(20, Math.min(60, iconSize));
+                    const clamped = Math.max(20, Math.min(60, iconSize))
                     if (clamped !== iconSize) {
-                        MatusLogger.error("Cfg", "dock.iconSize " + iconSize + " out of range (20-60), clamped to " + clamped);
-                        iconSize = clamped;
+                        MatusLogger.error("Cfg", "dock.iconSize " + iconSize + " out of range (20-60), clamped to " + clamped)
+                        iconSize = clamped
                     }
                 }
 
                 onIconTintChanged: {
-                    const clamped = Math.max(0, Math.min(100, iconTint));
+                    const clamped = Math.max(0, Math.min(100, iconTint))
                     if (clamped !== iconTint) {
-                        MatusLogger.error("Cfg", "dock.iconTint " + iconTint + " out of range (0-100), clamped to " + clamped);
-                        iconTint = clamped;
+                        MatusLogger.error("Cfg", "dock.iconTint " + iconTint + " out of range (0-100), clamped to " + clamped)
+                        iconTint = clamped
                     }
                 }
 
                 onIconSaturationChanged: {
-                    const clamped = Math.max(-100, Math.min(100, iconSaturation));
+                    const clamped = Math.max(-100, Math.min(100, iconSaturation))
                     if (clamped !== iconSaturation) {
-                        MatusLogger.error("Cfg", "dock.iconSaturation " + iconSaturation + " out of range (-100-100), clamped to " + clamped);
-                        iconSaturation = clamped;
+                        MatusLogger.error("Cfg", "dock.iconSaturation " + iconSaturation + " out of range (-100-100), clamped to " + clamped)
+                        iconSaturation = clamped
                     }
                 }
 
                 onIconContrastChanged: {
-                    const clamped = Math.max(-100, Math.min(100, iconContrast));
+                    const clamped = Math.max(-100, Math.min(100, iconContrast))
                     if (clamped !== iconContrast) {
-                        MatusLogger.error("Cfg", "dock.iconContrast " + iconContrast + " out of range (-100-100), clamped to " + clamped);
-                        iconContrast = clamped;
+                        MatusLogger.error("Cfg", "dock.iconContrast " + iconContrast + " out of range (-100-100), clamped to " + clamped)
+                        iconContrast = clamped
                     }
                 }
 
                 onIconBrightnessChanged: {
-                    const clamped = Math.max(-100, Math.min(100, iconBrightness));
+                    const clamped = Math.max(-100, Math.min(100, iconBrightness))
                     if (clamped !== iconBrightness) {
-                        MatusLogger.error("Cfg", "dock.iconBrightness " + iconBrightness + " out of range (-100-100), clamped to " + clamped);
-                        iconBrightness = clamped;
+                        MatusLogger.error("Cfg", "dock.iconBrightness " + iconBrightness + " out of range (-100-100), clamped to " + clamped)
+                        iconBrightness = clamped
                     }
                 }
 
                 onIconSpacingChanged: {
-                    const clamped = Math.max(0, Math.min(24, iconSpacing));
+                    const clamped = Math.max(0, Math.min(24, iconSpacing))
                     if (clamped !== iconSpacing) {
-                        MatusLogger.error("Cfg", "dock.iconSpacing " + iconSpacing + " out of range (0-24), clamped to " + clamped);
-                        iconSpacing = clamped;
+                        MatusLogger.error("Cfg", "dock.iconSpacing " + iconSpacing + " out of range (0-24), clamped to " + clamped)
+                        iconSpacing = clamped
                     }
                 }
 
                 onFloatEdgeMarginChanged: {
-                    const clamped = Math.max(0, Math.min(30, floatEdgeMargin));
+                    const clamped = Math.max(0, Math.min(30, floatEdgeMargin))
                     if (clamped !== floatEdgeMargin) {
-                        MatusLogger.error("Cfg", "dock.floatEdgeMargin " + floatEdgeMargin + " out of range (0-30), clamped to " + clamped);
-                        floatEdgeMargin = clamped;
+                        MatusLogger.error("Cfg", "dock.floatEdgeMargin " + floatEdgeMargin + " out of range (0-30), clamped to " + clamped)
+                        floatEdgeMargin = clamped
                     }
                 }
 
                 onFloatRadiusChanged: {
-                    const clamped = Math.max(0, Math.min(30, floatRadius));
+                    const clamped = Math.max(0, Math.min(30, floatRadius))
                     if (clamped !== floatRadius) {
-                        MatusLogger.error("Cfg", "dock.floatRadius " + floatRadius + " out of range (0-30), clamped to " + clamped);
-                        floatRadius = clamped;
+                        MatusLogger.error("Cfg", "dock.floatRadius " + floatRadius + " out of range (0-30), clamped to " + clamped)
+                        floatRadius = clamped
                     }
                 }
 
                 onRoundCornerRadiusChanged: {
-                    const clamped = Math.max(0, Math.min(40, roundCornerRadius));
+                    const clamped = Math.max(0, Math.min(40, roundCornerRadius))
                     if (clamped !== roundCornerRadius) {
-                        MatusLogger.error("Cfg", "dock.roundCornerRadius " + roundCornerRadius + " out of range (0-40), clamped to " + clamped);
-                        roundCornerRadius = clamped;
+                        MatusLogger.error("Cfg", "dock.roundCornerRadius " + roundCornerRadius + " out of range (0-40), clamped to " + clamped)
+                        roundCornerRadius = clamped
                     }
                 }
             }

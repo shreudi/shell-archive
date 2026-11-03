@@ -35,18 +35,18 @@ Item {
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
     readonly property real canvasX: {
-        const p1 = root.parent;
-        const p2 = p1 ? p1.parent : null;
-        const p3 = p2 ? p2.parent : null;
-        const p4 = p3 ? p3.parent : null;
-        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x;
+        const p1 = root.parent
+        const p2 = p1 ? p1.parent : null
+        const p3 = p2 ? p2.parent : null
+        const p4 = p3 ? p3.parent : null
+        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x
     }
     readonly property real canvasY: {
-        const p1 = root.parent;
-        const p2 = p1 ? p1.parent : null;
-        const p3 = p2 ? p2.parent : null;
-        const p4 = p3 ? p3.parent : null;
-        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y;
+        const p1 = root.parent
+        const p2 = p1 ? p1.parent : null
+        const p3 = p2 ? p2.parent : null
+        const p4 = p3 ? p3.parent : null
+        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
     }
 
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
@@ -73,18 +73,18 @@ Item {
 
     readonly property var filteredTasks: {
         if (root.filter === "pending")
-            return allTasks.filter(t => !t.done);
+            return allTasks.filter(t => !t.done)
         if (root.filter === "done")
-            return allTasks.filter(t => t.done);
-        return allTasks;
+            return allTasks.filter(t => t.done)
+        return allTasks
     }
 
     readonly property var topPendingTask: {
         for (let i = 0; i < allTasks.length; i++) {
             if (!allTasks[i].done)
-                return allTasks[i];
+                return allTasks[i]
         }
-        return allTasks.length > 0 ? allTasks[0] : null;
+        return allTasks.length > 0 ? allTasks[0] : null
     }
 
     // --- Style State Machine ---
@@ -138,24 +138,24 @@ Item {
     readonly property real targetWidth: {
         switch (root.sizeMode) {
         case "1x1":
-            return root.snapWidth1;
+            return root.snapWidth1
         case "1x2":
         case "2x2":
-            return root.snapWidth2;
+            return root.snapWidth2
         case "2x3":
         default:
-            return root.snapWidth3;
+            return root.snapWidth3
         }
     }
     readonly property real targetHeight: {
         switch (root.sizeMode) {
         case "1x1":
         case "1x2":
-            return root.cardHeight;
+            return root.cardHeight
         case "2x2":
         case "2x3":
         default:
-            return root.doubleCardHeight;
+            return root.doubleCardHeight
         }
     }
 
@@ -169,17 +169,17 @@ Item {
 
     function getTaskShape(task) {
         if (!task)
-            return morphShapeList[0];
-        const idx = task.shapeIndex !== undefined ? Math.abs(task.shapeIndex) : 0;
-        return morphShapeList[idx % morphShapeList.length];
+            return morphShapeList[0]
+        const idx = task.shapeIndex !== undefined ? Math.abs(task.shapeIndex) : 0
+        return morphShapeList[idx % morphShapeList.length]
     }
 
     function submitQuickTask(text) {
-        const trimmed = (text || "").trim();
+        const trimmed = (text || "").trim()
         if (trimmed.length > 0) {
-            root.taskAdded();
-            MatusTodoService.addTask(trimmed);
-            root.quickInputText = "";
+            root.taskAdded()
+            MatusTodoService.addTask(trimmed)
+            root.quickInputText = ""
         }
     }
 
@@ -187,40 +187,40 @@ Item {
     // closing (add button again / Esc) destroys it
     function toggleQuickAdd() {
         if (root.quickAddOpen)
-            closeQuickAdd();
+            closeQuickAdd()
         else
-            root.quickAddOpen = true;
+            root.quickAddOpen = true
     }
 
     function closeQuickAdd() {
         // Flag cleared before destroy — the focused input's sync handler dies with it
-        MatusState.desktopWidgetEditing = false;
-        root.quickAddOpen = false;
+        MatusState.desktopWidgetEditing = false
+        root.quickAddOpen = false
     }
 
     function moveTaskInView(taskId, offset) {
-        const currentList = root.filteredTasks;
-        const viewIdx = currentList.findIndex(t => t.id === taskId);
+        const currentList = root.filteredTasks
+        const viewIdx = currentList.findIndex(t => t.id === taskId)
         if (viewIdx === -1)
-            return false;
-        const targetViewIdx = viewIdx + offset;
+            return false
+        const targetViewIdx = viewIdx + offset
         if (targetViewIdx < 0 || targetViewIdx >= currentList.length)
-            return false;
+            return false
 
-        const targetTaskId = currentList[targetViewIdx].id;
-        const all = MatusTodoService.tasks.slice();
-        const fromIdx = all.findIndex(t => t.id === taskId);
+        const targetTaskId = currentList[targetViewIdx].id
+        const all = MatusTodoService.tasks.slice()
+        const fromIdx = all.findIndex(t => t.id === taskId)
         if (fromIdx === -1)
-            return false;
-        const [removed] = all.splice(fromIdx, 1);
-        const newTargetIdx = all.findIndex(t => t.id === targetTaskId);
+            return false
+        const [removed] = all.splice(fromIdx, 1)
+        const newTargetIdx = all.findIndex(t => t.id === targetTaskId)
         if (newTargetIdx === -1)
-            return false;
-        const insertIdx = offset > 0 ? newTargetIdx + 1 : newTargetIdx;
-        all.splice(insertIdx, 0, removed);
-        MatusTodoService.tasks = all;
-        MatusTodoService.save();
-        return true;
+            return false
+        const insertIdx = offset > 0 ? newTargetIdx + 1 : newTargetIdx
+        all.splice(insertIdx, 0, removed)
+        MatusTodoService.tasks = all
+        MatusTodoService.save()
+        return true
     }
 
     // --- Layout & Dimensions ---
@@ -231,7 +231,7 @@ Item {
     height: implicitHeight
 
     Component.onDestruction: {
-        MatusState.desktopWidgetEditing = false;
+        MatusState.desktopWidgetEditing = false
     }
 
     Behavior on widgetWidth {
@@ -261,12 +261,12 @@ Item {
         anchors.fill: parent
         sourceComponent: {
             if (root.sizeMode === "1x1")
-                return oneByOneContent;
+                return oneByOneContent
             if (root.sizeMode === "1x2")
-                return oneByTwoContent;
+                return oneByTwoContent
             if (root.sizeMode === "2x3")
-                return twoByThreeContent;
-            return twoByTwoContent;
+                return twoByThreeContent
+            return twoByTwoContent
         }
     }
 
@@ -1023,11 +1023,11 @@ Item {
 
             Connections {
                 function onFilterChanged() {
-                    listView.contentY = 0;
+                    listView.contentY = 0
                 }
 
                 function onTaskAdded() {
-                    listView.contentY = 0;
+                    listView.contentY = 0
                 }
 
                 target: root
@@ -1050,20 +1050,20 @@ Item {
         readonly property bool isDragging: root.draggingTaskId === taskCard.taskId
         property real visualOffset: {
             if (root.draggingTaskId === "" || taskCard.isDragging)
-                return 0;
-            const from = root.draggingFromIndex;
-            const target = root.draggingTargetIndex;
+                return 0
+            const from = root.draggingFromIndex
+            const target = root.draggingTargetIndex
             if (from === -1 || target === -1 || from === target)
-                return 0;
-            const step = taskCard.height + 4;
+                return 0
+            const step = taskCard.height + 4
             if (from < target) {
                 if (taskCard.index > from && taskCard.index <= target)
-                    return -step;
+                    return -step
             } else if (from > target) {
                 if (taskCard.index >= target && taskCard.index < from)
-                    return step;
+                    return step
             }
-            return 0;
+            return 0
         }
 
         property real dragY: 0
@@ -1071,18 +1071,18 @@ Item {
         property real lastCursorSceneY: 0
 
         function updateDragFromSceneY(sceneY) {
-            taskCard.lastCursorSceneY = sceneY;
-            const list = taskCard.ListView.view;
+            taskCard.lastCursorSceneY = sceneY
+            const list = taskCard.ListView.view
             if (!list || !list.contentItem)
-                return;
-            const cursorYInContent = list.contentItem.mapFromItem(null, 0, sceneY).y;
-            const desiredTop = cursorYInContent - taskCard.grabOffsetY;
-            taskCard.dragY = desiredTop - taskCard.y;
+                return
+            const cursorYInContent = list.contentItem.mapFromItem(null, 0, sceneY).y
+            const desiredTop = cursorYInContent - taskCard.grabOffsetY
+            taskCard.dragY = desiredTop - taskCard.y
 
-            const step = taskCard.height + 4;
-            const totalItems = root.filteredTasks.length;
-            const rawTarget = Math.floor((desiredTop + step * 0.5) / step);
-            root.draggingTargetIndex = Math.max(0, Math.min(totalItems - 1, rawTarget));
+            const step = taskCard.height + 4
+            const totalItems = root.filteredTasks.length
+            const rawTarget = Math.floor((desiredTop + step * 0.5) / step)
+            root.draggingTargetIndex = Math.max(0, Math.min(totalItems - 1, rawTarget))
         }
 
         implicitHeight: Math.round(36 * Theming.paddingMultiplier)
@@ -1119,7 +1119,7 @@ Item {
         Connections {
             function onContentYChanged() {
                 if (taskCard.isDragging) {
-                    taskCard.updateDragFromSceneY(taskCard.lastCursorSceneY);
+                    taskCard.updateDragFromSceneY(taskCard.lastCursorSceneY)
                 }
             }
 
@@ -1238,9 +1238,9 @@ Item {
                         maximumLineCount: 1
 
                         onTextChanged: {
-                            marqueeAnim.stop();
-                            textContainer.textFade = 1.0;
-                            x = 0;
+                            marqueeAnim.stop()
+                            textContainer.textFade = 1.0
+                            x = 0
                         }
 
                         Behavior on color {
@@ -1317,9 +1317,9 @@ Item {
                 Connections {
                     function onHoveredChanged() {
                         if (!delegateHover.hovered) {
-                            marqueeAnim.stop();
-                            textContainer.textFade = 1.0;
-                            taskText.x = 0;
+                            marqueeAnim.stop()
+                            textContainer.textFade = 1.0
+                            taskText.x = 0
                         }
                     }
 
@@ -1366,47 +1366,47 @@ Item {
                         z: 2
 
                         onPressed: mouse => {
-                            mouse.accepted = true;
-                            root.isReorderingByDrag = true;
-                            root.draggingTaskId = taskCard.taskId;
-                            root.draggingFromIndex = taskCard.index;
-                            root.draggingTargetIndex = taskCard.index;
-                            taskCard.grabOffsetY = dragGripMouse.mapToItem(taskCard, 0, mouse.y).y;
-                            taskCard.dragY = 0;
-                            const sceneY = dragGripMouse.mapToItem(null, 0, mouse.y).y;
-                            taskCard.updateDragFromSceneY(sceneY);
+                            mouse.accepted = true
+                            root.isReorderingByDrag = true
+                            root.draggingTaskId = taskCard.taskId
+                            root.draggingFromIndex = taskCard.index
+                            root.draggingTargetIndex = taskCard.index
+                            taskCard.grabOffsetY = dragGripMouse.mapToItem(taskCard, 0, mouse.y).y
+                            taskCard.dragY = 0
+                            const sceneY = dragGripMouse.mapToItem(null, 0, mouse.y).y
+                            taskCard.updateDragFromSceneY(sceneY)
                         }
 
                         onPositionChanged: mouse => {
                             if (!taskCard.isDragging)
-                                return;
-                            const sceneY = dragGripMouse.mapToItem(null, 0, mouse.y).y;
-                            taskCard.updateDragFromSceneY(sceneY);
+                                return
+                            const sceneY = dragGripMouse.mapToItem(null, 0, mouse.y).y
+                            taskCard.updateDragFromSceneY(sceneY)
                         }
 
                         onReleased: {
                             if (taskCard.isDragging) {
-                                const offset = root.draggingTargetIndex - root.draggingFromIndex;
-                                const id = root.draggingTaskId;
-                                root.draggingTaskId = "";
-                                root.draggingFromIndex = -1;
-                                root.draggingTargetIndex = -1;
-                                taskCard.dragY = 0;
+                                const offset = root.draggingTargetIndex - root.draggingFromIndex
+                                const id = root.draggingTaskId
+                                root.draggingTaskId = ""
+                                root.draggingFromIndex = -1
+                                root.draggingTargetIndex = -1
+                                taskCard.dragY = 0
                                 if (offset !== 0) {
-                                    root.moveTaskInView(id, offset);
+                                    root.moveTaskInView(id, offset)
                                 }
                                 Qt.callLater(() => {
-                                    root.isReorderingByDrag = false;
-                                });
+                                    root.isReorderingByDrag = false
+                                })
                             }
                         }
 
                         onCanceled: {
-                            root.draggingTaskId = "";
-                            root.draggingFromIndex = -1;
-                            root.draggingTargetIndex = -1;
-                            root.isReorderingByDrag = false;
-                            taskCard.dragY = 0;
+                            root.draggingTaskId = ""
+                            root.draggingFromIndex = -1
+                            root.draggingTargetIndex = -1
+                            root.isReorderingByDrag = false
+                            taskCard.dragY = 0
                         }
                     }
                 }
@@ -1438,8 +1438,8 @@ Item {
                         cursorShape: Qt.PointingHandCursor
                         z: 2
                         onClicked: mouse => {
-                            mouse.accepted = true;
-                            MatusTodoService.removeTask(taskCard.taskId);
+                            mouse.accepted = true
+                            MatusTodoService.removeTask(taskCard.taskId)
                         }
                     }
                 }
@@ -1474,8 +1474,8 @@ Item {
         signal inputAccepted(string text)
 
         function focusInput() {
-            MatusState.desktopWidgetEditing = true;
-            Qt.callLater(() => addBar.textInput.forceActiveFocus());
+            MatusState.desktopWidgetEditing = true
+            Qt.callLater(() => addBar.textInput.forceActiveFocus())
         }
 
         placeholderText: "Add a task…"
@@ -1483,20 +1483,20 @@ Item {
         textColor: root.onSurface
 
         onAccepted: {
-            const trimmed = text.trim();
+            const trimmed = text.trim()
             if (trimmed.length > 0) {
-                inputAccepted(trimmed);
-                text = "";
+                inputAccepted(trimmed)
+                text = ""
             }
-            MatusState.desktopWidgetEditing = true;
-            Qt.callLater(() => addBar.textInput.forceActiveFocus());
+            MatusState.desktopWidgetEditing = true
+            Qt.callLater(() => addBar.textInput.forceActiveFocus())
         }
 
         Keys.onEscapePressed: root.closeQuickAdd()
 
         Component.onCompleted: {
-            entranceFade.reset();
-            entranceFade.start();
+            entranceFade.reset()
+            entranceFade.start()
         }
 
         FadeAnim {
@@ -1507,7 +1507,7 @@ Item {
 
         Connections {
             function onActiveFocusChanged() {
-                MatusState.desktopWidgetEditing = addBar.textInput.activeFocus;
+                MatusState.desktopWidgetEditing = addBar.textInput.activeFocus
             }
 
             target: addBar.textInput

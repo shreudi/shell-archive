@@ -24,8 +24,8 @@ HubPageBase {
         active: MatusConfig.services.idle.lockEnabled
         checked: MatusConfig.services.idle.lockEnabled
         onToggled: {
-            MatusConfig.services.idle.lockEnabled = !MatusConfig.services.idle.lockEnabled;
-            MatusLogger.log("Set", "Auto lock " + (MatusConfig.services.idle.lockEnabled ? "enabled" : "disabled"));
+            MatusConfig.services.idle.lockEnabled = !MatusConfig.services.idle.lockEnabled
+            MatusLogger.log("Set", "Auto lock " + (MatusConfig.services.idle.lockEnabled ? "enabled" : "disabled"))
         }
     }
 
@@ -42,8 +42,8 @@ HubPageBase {
         enabled: MatusConfig.services.idle.lockEnabled
         active: MatusConfig.services.idle.lockEnabled
         onValueModified: function (v) {
-            MatusConfig.services.idle.lockTimeout = v;
-            MatusLogger.log("Set", "Lock timeout set to " + v + " seconds");
+            MatusConfig.services.idle.lockTimeout = v
+            MatusLogger.log("Set", "Lock timeout set to " + v + " seconds")
         }
     }
 
@@ -56,8 +56,8 @@ HubPageBase {
         active: MatusConfig.services.idle.lockBeforeSleep
         checked: MatusConfig.services.idle.lockBeforeSleep
         onToggled: {
-            MatusConfig.services.idle.lockBeforeSleep = !MatusConfig.services.idle.lockBeforeSleep;
-            MatusLogger.log("Set", "Lock before sleep " + (MatusConfig.services.idle.lockBeforeSleep ? "enabled" : "disabled"));
+            MatusConfig.services.idle.lockBeforeSleep = !MatusConfig.services.idle.lockBeforeSleep
+            MatusLogger.log("Set", "Lock before sleep " + (MatusConfig.services.idle.lockBeforeSleep ? "enabled" : "disabled"))
         }
     }
 
@@ -76,8 +76,8 @@ HubPageBase {
         active: MatusConfig.services.idle.screenOffEnabled
         checked: MatusConfig.services.idle.screenOffEnabled
         onToggled: {
-            MatusConfig.services.idle.screenOffEnabled = !MatusConfig.services.idle.screenOffEnabled;
-            MatusLogger.log("Set", "Screen off " + (MatusConfig.services.idle.screenOffEnabled ? "enabled" : "disabled"));
+            MatusConfig.services.idle.screenOffEnabled = !MatusConfig.services.idle.screenOffEnabled
+            MatusLogger.log("Set", "Screen off " + (MatusConfig.services.idle.screenOffEnabled ? "enabled" : "disabled"))
         }
     }
 
@@ -94,8 +94,8 @@ HubPageBase {
         enabled: MatusConfig.services.idle.screenOffEnabled
         active: MatusConfig.services.idle.screenOffEnabled
         onValueModified: function (v) {
-            MatusConfig.services.idle.screenOffTimeout = v;
-            MatusLogger.log("Set", "Screen off timeout set to " + v + " seconds");
+            MatusConfig.services.idle.screenOffTimeout = v
+            MatusLogger.log("Set", "Screen off timeout set to " + v + " seconds")
         }
     }
 
@@ -115,8 +115,8 @@ HubPageBase {
         active: MatusConfig.services.idle.suspendEnabled
         checked: MatusConfig.services.idle.suspendEnabled
         onToggled: {
-            MatusConfig.services.idle.suspendEnabled = !MatusConfig.services.idle.suspendEnabled;
-            MatusLogger.log("Set", "Auto suspend " + (MatusConfig.services.idle.suspendEnabled ? "enabled" : "disabled"));
+            MatusConfig.services.idle.suspendEnabled = !MatusConfig.services.idle.suspendEnabled
+            MatusLogger.log("Set", "Auto suspend " + (MatusConfig.services.idle.suspendEnabled ? "enabled" : "disabled"))
         }
     }
 
@@ -133,8 +133,8 @@ HubPageBase {
         enabled: MatusConfig.services.idle.suspendEnabled
         active: MatusConfig.services.idle.suspendEnabled
         onValueModified: function (v) {
-            MatusConfig.services.idle.suspendTimeout = v;
-            MatusLogger.log("Set", "Suspend timeout set to " + v + " seconds");
+            MatusConfig.services.idle.suspendTimeout = v
+            MatusLogger.log("Set", "Suspend timeout set to " + v + " seconds")
         }
     }
 }

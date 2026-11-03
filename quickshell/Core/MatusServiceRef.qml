@@ -15,14 +15,14 @@ QtObject {
 
     function sync(wanted) {
         if (wanted === held)
-            return;
+            return
         if (!service)
-            return;
-        held = wanted;
+            return
+        held = wanted
         if (wanted)
-            modules ? service.retain(modules) : service.retain();
+            modules ? service.retain(modules) : service.retain()
         else
-            modules ? service.release(modules) : service.release();
+            modules ? service.release(modules) : service.release()
     }
 
     onServiceChanged: sync(active)

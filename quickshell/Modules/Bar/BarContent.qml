@@ -78,22 +78,22 @@ Item {
 
     readonly property string visibleSpecialWsName: {
         if (!monitor || !monitor.lastIpcObject)
-            return "";
+            return ""
 
-        const sp = monitor.lastIpcObject.specialWorkspace;
-        return (sp && sp.name) ? sp.name : "";
+        const sp = monitor.lastIpcObject.specialWorkspace
+        return (sp && sp.name) ? sp.name : ""
     }
     readonly property var specialWorkspace: {
         if (visibleSpecialWsName === "")
-            return null;
+            return null
 
-        return Hyprland.workspaces.values.find(ws => ws.name === visibleSpecialWsName) || null;
+        return Hyprland.workspaces.values.find(ws => ws.name === visibleSpecialWsName) || null
     }
     readonly property bool hasWindows: {
         if (specialWorkspace)
-            return specialWorkspace.toplevels.values.length > 0;
+            return specialWorkspace.toplevels.values.length > 0
 
-        return (monitor && monitor.activeWorkspace) ? monitor.activeWorkspace.toplevels.values.length > 0 : false;
+        return (monitor && monitor.activeWorkspace) ? monitor.activeWorkspace.toplevels.values.length > 0 : false
     }
 
     // --- Reveal & Motion State ---
@@ -106,96 +106,96 @@ Item {
     // --- Functions ---
     function getSectionAnchorX(section, panelWidth, overshootBuffer) {
         if (isFloatIsolated || isConnectedIsolated || isIsland) {
-            const sideMargin = frameInset + islandSideMargin;
+            const sideMargin = frameInset + islandSideMargin
             if (section === "right") {
-                const rightIslandRight = root.width - sideMargin;
-                return Math.max(Theming.barPadding, rightIslandRight - panelWidth - overshootBuffer);
+                const rightIslandRight = root.width - sideMargin
+                return Math.max(Theming.barPadding, rightIslandRight - panelWidth - overshootBuffer)
             } else if (section === "middle") {
-                return Math.max(Theming.barPadding, (root.width - panelWidth) / 2 - overshootBuffer);
+                return Math.max(Theming.barPadding, (root.width - panelWidth) / 2 - overshootBuffer)
             } else {
-                return sideMargin;
+                return sideMargin
             }
         }
 
-        const barLeft = !isHugging ? ((root.width - barWidth) / 2) : frameInset;
-        const contentLeft = barLeft + Theming.barPadding;
-        const contentRight = barLeft + barWidth - Theming.barPadding;
-        const contentCenter = barLeft + barWidth / 2;
+        const barLeft = !isHugging ? ((root.width - barWidth) / 2) : frameInset
+        const contentLeft = barLeft + Theming.barPadding
+        const contentRight = barLeft + barWidth - Theming.barPadding
+        const contentCenter = barLeft + barWidth / 2
         if (section === "right")
-            return Math.max(Theming.barPadding, contentRight - panelWidth - overshootBuffer);
+            return Math.max(Theming.barPadding, contentRight - panelWidth - overshootBuffer)
         else if (section === "middle")
-            return Math.max(Theming.barPadding, contentCenter - panelWidth / 2 - overshootBuffer);
+            return Math.max(Theming.barPadding, contentCenter - panelWidth / 2 - overshootBuffer)
         else
-            return contentLeft;
+            return contentLeft
     }
 
     function getSectionForWidget(widgetId) {
         if (MatusConfig.bar.leftLayout.indexOf(widgetId) >= 0)
-            return "left";
+            return "left"
 
         if (MatusConfig.bar.middleLayout.indexOf(widgetId) >= 0)
-            return "middle";
+            return "middle"
 
-        return "right";
+        return "right"
     }
 
     function getWidgetItem(widgetId) {
         if (!widgetId)
-            return null;
+            return null
 
         if (leftSection) {
-            const item = leftSection.getWidgetItem(widgetId);
+            const item = leftSection.getWidgetItem(widgetId)
             if (item)
-                return item;
+                return item
         }
         if (middleSection) {
-            const item = middleSection.getWidgetItem(widgetId);
+            const item = middleSection.getWidgetItem(widgetId)
             if (item)
-                return item;
+                return item
         }
         if (rightSection) {
-            const item = rightSection.getWidgetItem(widgetId);
+            const item = rightSection.getWidgetItem(widgetId)
             if (item)
-                return item;
+                return item
         }
-        return null;
+        return null
     }
 
     // Resolve which bar section a widget Item belongs to by walking its parent
     // chain — layout-config lookup can't distinguish repeatable widgets (e.g.
     // multiple visualisers placed across sections).
     function getSectionForWidgetItem(item) {
-        let node = item;
+        let node = item
         while (node) {
             if (node === leftSection)
-                return "left";
+                return "left"
 
             if (node === middleSection)
-                return "middle";
+                return "middle"
 
             if (node === rightSection)
-                return "right";
+                return "right"
 
-            node = node.parent;
+            node = node.parent
         }
-        return "right";
+        return "right"
     }
 
     function getWidgetUrl(widgetId) {
-        const formatted = widgetId.charAt(0).toUpperCase() + widgetId.slice(1);
-        return Qt.resolvedUrl("Widgets/" + formatted + ".qml");
+        const formatted = widgetId.charAt(0).toUpperCase() + widgetId.slice(1)
+        return Qt.resolvedUrl("Widgets/" + formatted + ".qml")
     }
 
     function isWidgetVisible(widgetId) {
         switch (widgetId) {
         case "powerProfileToggle":
-            return true;
+            return true
         case "themeToggle":
-            return !MatusConfig.wallpaper.useCustomGenerator;
+            return !MatusConfig.wallpaper.useCustomGenerator
         case "audioVisualiser":
-            return MatusAudioService.hasOutput && MatusCavaService.enabled;
+            return MatusAudioService.hasOutput && MatusCavaService.enabled
         default:
-            return true;
+            return true
         }
     }
 
@@ -203,16 +203,16 @@ Item {
     z: 2
 
     onRevealChanged: {
-        revealProgress = reveal ? 1 : 0;
+        revealProgress = reveal ? 1 : 0
     }
 
     onIsBottomChanged: {
         if (MatusOverlays.shellReady)
-            orientationAnim.restart();
+            orientationAnim.restart()
     }
 
     Component.onCompleted: {
-        MatusOverlays.barContent = root;
+        MatusOverlays.barContent = root
     }
 
     // --- Child Objects ---
@@ -275,7 +275,7 @@ Item {
         z: 1
         onClicked: {
             if (dynamicIsland)
-                dynamicIsland.close();
+                dynamicIsland.close()
         }
     }
 

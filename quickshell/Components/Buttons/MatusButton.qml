@@ -37,30 +37,30 @@ Rectangle {
     readonly property real _sizeHeight: {
         switch (root.size) {
         case MatusButton.Size.XXS:
-            return root._heightXxs;
+            return root._heightXxs
         case MatusButton.Size.XS:
-            return root._heightXs;
+            return root._heightXs
         case MatusButton.Size.S:
-            return root._heightS;
+            return root._heightS
         case MatusButton.Size.L:
-            return root._heightL;
+            return root._heightL
         case MatusButton.Size.XL:
-            return root._heightXl;
+            return root._heightXl
         default:
-            return root._heightM;
+            return root._heightM
         }
     }
 
     readonly property real _sizeIconSize: {
         switch (root.size) {
         case MatusButton.Size.XXS:
-            return Math.round(14 * Theming.fontMultiplier);
+            return Math.round(14 * Theming.fontMultiplier)
         case MatusButton.Size.L:
-            return Theming.iconSize;
+            return Theming.iconSize
         case MatusButton.Size.XL:
-            return Theming.iconSizeMd;
+            return Theming.iconSizeMd
         default:
-            return Theming.iconSizeSm;
+            return Theming.iconSizeSm
         }
     }
 
@@ -68,13 +68,13 @@ Rectangle {
         switch (root.size) {
         case MatusButton.Size.XXS:
         case MatusButton.Size.XS:
-            return Theming.fontSizeSmallie;
+            return Theming.fontSizeSmallie
         case MatusButton.Size.L:
-            return Theming.fontSizeNormal;
+            return Theming.fontSizeNormal
         case MatusButton.Size.XL:
-            return Theming.fontSizeLarge;
+            return Theming.fontSizeLarge
         default:
-            return Theming.fontSizeSmall;
+            return Theming.fontSizeSmall
         }
     }
 
@@ -83,12 +83,12 @@ Rectangle {
         case MatusButton.Size.XXS:
         case MatusButton.Size.XS:
         case MatusButton.Size.S:
-            return Math.round(4 * Theming.radiusMultiplier);
+            return Math.round(4 * Theming.radiusMultiplier)
         case MatusButton.Size.L:
         case MatusButton.Size.XL:
-            return Math.round(8 * Theming.radiusMultiplier);
+            return Math.round(8 * Theming.radiusMultiplier)
         default:
-            return Math.round(6 * Theming.radiusMultiplier);
+            return Math.round(6 * Theming.radiusMultiplier)
         }
     }
 
@@ -97,12 +97,12 @@ Rectangle {
         case MatusButton.Size.XXS:
         case MatusButton.Size.XS:
         case MatusButton.Size.S:
-            return Math.round(8 * Theming.radiusMultiplier);
+            return Math.round(8 * Theming.radiusMultiplier)
         case MatusButton.Size.L:
         case MatusButton.Size.XL:
-            return Math.round(12 * Theming.radiusMultiplier);
+            return Math.round(12 * Theming.radiusMultiplier)
         default:
-            return Math.round(10 * Theming.radiusMultiplier);
+            return Math.round(10 * Theming.radiusMultiplier)
         }
     }
 
@@ -113,12 +113,12 @@ Rectangle {
     readonly property real _stateOpacity: ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
     readonly property real _targetRadius: {
         if (ma.containsPress)
-            return root._pressedRadius;
+            return root._pressedRadius
 
         if (root.active)
-            return root._squareRadius;
+            return root._squareRadius
 
-        return root.height / 2;
+        return root.height / 2
     }
 
     signal clicked
@@ -138,8 +138,8 @@ Rectangle {
         anchors.fill: parent
         radius: root.topLeftRadius
         color: {
-            var baseColor = root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryOn : Theming.surfaceOn);
-            return Theming.withAlpha(baseColor, root._stateOpacity);
+            var baseColor = root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryOn : Theming.surfaceOn)
+            return Theming.withAlpha(baseColor, root._stateOpacity)
         }
 
         Behavior on color {
@@ -217,7 +217,7 @@ Rectangle {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onPressed: function (mouse) {
-            ripple.triggerRipple(mouse.x, mouse.y);
+            ripple.triggerRipple(mouse.x, mouse.y)
         }
         onClicked: root.clicked()
     }

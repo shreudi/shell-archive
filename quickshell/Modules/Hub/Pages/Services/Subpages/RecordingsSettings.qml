@@ -31,12 +31,12 @@ HubPageBase {
                 customWidth: Math.round(170 * Theming.paddingMultiplier)
                 model: ["30 fps", "60 fps", "90 fps", "120 fps", "Match Display"]
                 currentIndex: {
-                    const fps = MatusConfig.services.recording.fps;
-                    return fps > 0 ? root.fpsOptions.indexOf(fps) : root.fpsOptions.length;
+                    const fps = MatusConfig.services.recording.fps
+                    return fps > 0 ? root.fpsOptions.indexOf(fps) : root.fpsOptions.length
                 }
                 onSelected: function (index) {
-                    MatusConfig.services.recording.fps = index < root.fpsOptions.length ? root.fpsOptions[index] : 0;
-                    MatusLogger.log("Set", "Recording fps: " + (MatusConfig.services.recording.fps > 0 ? MatusConfig.services.recording.fps : "match display"));
+                    MatusConfig.services.recording.fps = index < root.fpsOptions.length ? root.fpsOptions[index] : 0
+                    MatusLogger.log("Set", "Recording fps: " + (MatusConfig.services.recording.fps > 0 ? MatusConfig.services.recording.fps : "match display"))
                 }
             }
         ]
@@ -57,8 +57,8 @@ HubPageBase {
                 model: ["Medium", "High", "Very High", "Ultra"]
                 currentIndex: root.qualityLevels.indexOf(MatusConfig.services.recording.quality)
                 onSelected: function (index) {
-                    MatusConfig.services.recording.quality = root.qualityLevels[index];
-                    MatusLogger.log("Set", "Recording quality: " + root.qualityLevels[index]);
+                    MatusConfig.services.recording.quality = root.qualityLevels[index]
+                    MatusLogger.log("Set", "Recording quality: " + root.qualityLevels[index])
                 }
             }
         ]
@@ -76,8 +76,8 @@ HubPageBase {
         stepSize: 10
         suffix: " Mbps"
         onValueModified: function (v) {
-            MatusConfig.services.recording.bitrate = v;
-            MatusLogger.log("Set", "Recording bitrate: " + v + " Mbps");
+            MatusConfig.services.recording.bitrate = v
+            MatusLogger.log("Set", "Recording bitrate: " + v + " Mbps")
         }
     }
 
@@ -96,8 +96,8 @@ HubPageBase {
                 model: ["Performance", "Quality"]
                 currentIndex: MatusConfig.services.recording.tune === "performance" ? 0 : 1
                 onSelected: function (index) {
-                    MatusConfig.services.recording.tune = index === 0 ? "performance" : "quality";
-                    MatusLogger.log("Set", "Recording preset: " + MatusConfig.services.recording.tune);
+                    MatusConfig.services.recording.tune = index === 0 ? "performance" : "quality"
+                    MatusLogger.log("Set", "Recording preset: " + MatusConfig.services.recording.tune)
                 }
             }
         ]

@@ -52,18 +52,18 @@ MatusConnectedRow {
             text: root.inputText
             onAccepted: {
                 if (!root.inputValidator || acceptableInput)
-                    root.textSubmitted(text.trim());
+                    root.textSubmitted(text.trim())
 
-                textInput.focus = false;
+                textInput.focus = false
             }
             onFocusLost: {
                 if (root.commitOnFocusLoss) {
                     if (text.trim() !== root.inputText)
-                        root.textSubmitted(text.trim());
+                        root.textSubmitted(text.trim())
                 } else if (root.inputValidator && !acceptableInput) {
                     text = Qt.binding(function () {
-                        return root.inputText;
-                    });
+                        return root.inputText
+                    })
                 }
             }
         },
@@ -72,10 +72,10 @@ MatusConnectedRow {
             isModified: root.isModified && root.showReset
             enabled: root.inputEnabled
             onClicked: {
-                root.resetClicked();
+                root.resetClicked()
                 inputField.text = Qt.binding(function () {
-                    return root.inputText;
-                });
+                    return root.inputText
+                })
             }
         }
     ]

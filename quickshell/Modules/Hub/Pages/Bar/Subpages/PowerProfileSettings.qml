@@ -23,9 +23,9 @@ HubPageBase {
                 model: ["Simple", "Material"]
                 currentIndex: MatusConfig.bar.widgets.powerProfile.style === "material" ? 1 : 0
                 onSelected: function (index) {
-                    const style = index === 1 ? "material" : "simple";
-                    MatusConfig.bar.widgets.powerProfile.style = style;
-                    MatusLogger.log("Set", "Power profile widget style: " + style);
+                    const style = index === 1 ? "material" : "simple"
+                    MatusConfig.bar.widgets.powerProfile.style = style
+                    MatusLogger.log("Set", "Power profile widget style: " + style)
                 }
             }
         ]
@@ -40,8 +40,8 @@ HubPageBase {
         subtitle: "Hide the power profile chip when a battery is present"
         checked: MatusConfig.bar.widgets.powerProfile.batteryOnly
         onToggled: {
-            MatusConfig.bar.widgets.powerProfile.batteryOnly = !MatusConfig.bar.widgets.powerProfile.batteryOnly;
-            MatusLogger.log("Set", "Power profile battery only: " + MatusConfig.bar.widgets.powerProfile.batteryOnly);
+            MatusConfig.bar.widgets.powerProfile.batteryOnly = !MatusConfig.bar.widgets.powerProfile.batteryOnly
+            MatusLogger.log("Set", "Power profile battery only: " + MatusConfig.bar.widgets.powerProfile.batteryOnly)
         }
     }
 
@@ -54,8 +54,8 @@ HubPageBase {
         subtitle: "Percentage digits next to the battery indicator"
         checked: MatusConfig.bar.widgets.powerProfile.showPercentage
         onToggled: {
-            MatusConfig.bar.widgets.powerProfile.showPercentage = !MatusConfig.bar.widgets.powerProfile.showPercentage;
-            MatusLogger.log("Set", "Battery percentage: " + MatusConfig.bar.widgets.powerProfile.showPercentage);
+            MatusConfig.bar.widgets.powerProfile.showPercentage = !MatusConfig.bar.widgets.powerProfile.showPercentage
+            MatusLogger.log("Set", "Battery percentage: " + MatusConfig.bar.widgets.powerProfile.showPercentage)
         }
     }
 }

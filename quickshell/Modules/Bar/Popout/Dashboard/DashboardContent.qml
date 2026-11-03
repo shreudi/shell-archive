@@ -49,21 +49,21 @@ RowLayout {
             "notifications": 5,
             "battery": 6,
             "controlcenter": 7
-        };
-        return typeof view === "number" ? view : (viewMap[view] ?? 0);
+        }
+        return typeof view === "number" ? view : (viewMap[view] ?? 0)
     }
 
     function selectView(index) {
         if (index === activeIndex)
-            return;
-        activeIndex = index;
+            return
+        activeIndex = index
         if (index > 0)
-            views[index].active = true;
+            views[index].active = true
     }
 
     // Reset to home view when the popout closes without destroying warm instances
     function closeSession() {
-        activeIndex = 0;
+        activeIndex = 0
     }
 
     spacing: Theming.spacingMd

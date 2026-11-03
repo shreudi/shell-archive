@@ -49,23 +49,23 @@ Item {
     signal actionClicked
 
     function _mix(c1, c2, ratio) {
-        var a = Qt.color(c1);
-        var b = Qt.color(c2);
-        return Qt.rgba(ratio * a.r + (1 - ratio) * b.r, ratio * a.g + (1 - ratio) * b.g, ratio * a.b + (1 - ratio) * b.b, ratio * a.a + (1 - ratio) * b.a);
+        var a = Qt.color(c1)
+        var b = Qt.color(c2)
+        return Qt.rgba(ratio * a.r + (1 - ratio) * b.r, ratio * a.g + (1 - ratio) * b.g, ratio * a.b + (1 - ratio) * b.b, ratio * a.a + (1 - ratio) * b.a)
     }
 
     function _itemText(item, preferActive) {
         if (!item)
-            return "";
+            return ""
         if (typeof item === "string")
-            return item;
-        return preferActive && item.activeText ? item.activeText : (item.text || "");
+            return item
+        return preferActive && item.activeText ? item.activeText : (item.text || "")
     }
 
     function _itemIcon(item, preferActive) {
         if (!item || typeof item !== "object")
-            return "";
-        return preferActive && item.activeIcon ? item.activeIcon : (item.icon || "");
+            return ""
+        return preferActive && item.activeIcon ? item.activeIcon : (item.icon || "")
     }
 
     implicitHeight: buttonHeight
@@ -94,12 +94,12 @@ Item {
             bottomRightRadius: Theming.radiusTrack
             color: {
                 if (!root.enabled)
-                    return root._disabledBg;
+                    return root._disabledBg
                 if (leftMouse.containsPress)
-                    return root._mix(root._bg, root._fg, 0.7);
+                    return root._mix(root._bg, root._fg, 0.7)
                 if (leftMouse.containsMouse)
-                    return root._mix(root._bg, root._fg, 0.87);
-                return root._bg;
+                    return root._mix(root._bg, root._fg, 0.87)
+                return root._bg
             }
 
             RowLayout {
@@ -154,9 +154,9 @@ Item {
                 cursorShape: Qt.PointingHandCursor
                 enabled: root.enabled
                 onClicked: {
-                    root.actionClicked();
+                    root.actionClicked()
                     if (root.leftOpensMenu)
-                        root.expanded = !root.expanded;
+                        root.expanded = !root.expanded
                 }
             }
 
@@ -181,12 +181,12 @@ Item {
             bottomRightRadius: fullRadius
             color: {
                 if (!root.enabled)
-                    return root._disabledBg;
+                    return root._disabledBg
                 if (rightMouse.containsPress)
-                    return root._mix(root._bg, root._fg, 0.7);
+                    return root._mix(root._bg, root._fg, 0.7)
                 if (rightMouse.containsMouse)
-                    return root._mix(root._bg, root._fg, 0.87);
-                return root._bg;
+                    return root._mix(root._bg, root._fg, 0.87)
+                return root._bg
             }
 
             MatusIcon {
@@ -281,33 +281,36 @@ Item {
                     // menuOnTop forces above; otherwise auto-flips above when the
                     // menu would overflow the window bottom
                     readonly property bool _opensUp: {
-                        const _transform = watcher.transform; // force binding re-eval on transform change
+                        const _transform = watcher.transform
+                        // force binding re-eval on transform change
                         if (root.menuOnTop)
-                            return true;
-                        var ci = rightHalf.QsWindow.contentItem;
+                            return true
+                        var ci = rightHalf.QsWindow.contentItem
                         if (!ci)
-                            return false;
-                        return rightHalf.mapToItem(ci, 0, rightHalf.height).y + Theming.spacingSm + height > ci.height;
+                            return false
+                        return rightHalf.mapToItem(ci, 0, rightHalf.height).y + Theming.spacingSm + height > ci.height
                     }
 
                     x: {
-                        const _transform = watcher.transform; // force binding re-eval on transform change
-                        var ci = rightHalf.QsWindow.contentItem;
+                        const _transform = watcher.transform
+                        // force binding re-eval on transform change
+                        var ci = rightHalf.QsWindow.contentItem
                         if (!ci)
-                            return 0;
+                            return 0
 
-                        var pos = rightHalf.mapToItem(ci, rightHalf.width, 0);
-                        return Math.max(Theming.spacingSm, Math.min(pos.x - width, ci.width - width - Theming.spacingSm));
+                        var pos = rightHalf.mapToItem(ci, rightHalf.width, 0)
+                        return Math.max(Theming.spacingSm, Math.min(pos.x - width, ci.width - width - Theming.spacingSm))
                     }
                     y: {
-                        const _transform = watcher.transform; // force binding re-eval on transform change
-                        var ci = rightHalf.QsWindow.contentItem;
+                        const _transform = watcher.transform
+                        // force binding re-eval on transform change
+                        var ci = rightHalf.QsWindow.contentItem
                         if (!ci)
-                            return 0;
+                            return 0
 
                         if (_opensUp)
-                            return rightHalf.mapToItem(ci, 0, 0).y - height - Theming.spacingSm;
-                        return rightHalf.mapToItem(ci, 0, rightHalf.height).y + Theming.spacingSm;
+                            return rightHalf.mapToItem(ci, 0, 0).y - height - Theming.spacingSm
+                        return rightHalf.mapToItem(ci, 0, rightHalf.height).y + Theming.spacingSm
                     }
                     width: menuCard._effectiveWidth
                     height: menuContent.implicitHeight + Theming.spacingSm * 2
@@ -325,8 +328,8 @@ Item {
                         }
                     }
                     Component.onCompleted: {
-                        menuCard.opacity = 1;
-                        menuScale.yScale = 1;
+                        menuCard.opacity = 1
+                        menuScale.yScale = 1
                     }
 
                     MatusText {
@@ -336,13 +339,13 @@ Item {
                         size: root.fontSize
                         weight: MatusText.Weight.Medium
                         text: {
-                            var widest = "";
+                            var widest = ""
                             for (var i = 0; i < root.model.length; i++) {
-                                var t = typeof root.model[i] === "string" ? root.model[i] : (root.model[i].text || "");
+                                var t = typeof root.model[i] === "string" ? root.model[i] : (root.model[i].text || "")
                                 if (t.length > widest.length)
-                                    widest = t;
+                                    widest = t
                             }
-                            return widest;
+                            return widest
                         }
                     }
 
@@ -420,8 +423,8 @@ Item {
                                     hoverEnabled: true
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: {
-                                        root.selected(menuItem.index);
-                                        root.expanded = false;
+                                        root.selected(menuItem.index)
+                                        root.expanded = false
                                     }
                                 }
 

@@ -15,9 +15,9 @@ Item {
     // Suppress popouts and drawer shortcuts during fullscreen Game Mode to avoid interrupting games
     readonly property bool popoutsDisabled: {
         if (!MatusState.disableShellOnFullscreen)
-            return false;
-        const mon = Hyprland.focusedMonitor;
-        return MatusHyprlandState.isMonitorFullscreen(mon);
+            return false
+        const mon = Hyprland.focusedMonitor
+        return MatusHyprlandState.isMonitorFullscreen(mon)
     }
 
     property bool launcherInterrupted: false
@@ -25,10 +25,10 @@ Item {
     // Drawer shortcuts route through the drawers host once it has registered.
     function toggleDrawers(fn) {
         if (popoutsDisabled)
-            return;
-        var drawers = MatusOverlays.drawersContent;
+            return
+        var drawers = MatusOverlays.drawersContent
         if (drawers)
-            fn(drawers);
+            fn(drawers)
     }
 
     // -- Bar widget shortcuts --
@@ -162,8 +162,8 @@ Item {
         onPressed: root.launcherInterrupted = false
         onReleased: {
             if (!root.launcherInterrupted && !root.popoutsDisabled)
-                toggleDrawers(drawers => drawers.toggleLauncher());
-            root.launcherInterrupted = false;
+                toggleDrawers(drawers => drawers.toggleLauncher())
+            root.launcherInterrupted = false
         }
     }
 

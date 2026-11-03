@@ -54,102 +54,102 @@ Item {
     readonly property var currentNote: root.editingId === "" ? null : (MatusNotesService.notes.find(n => n.id === root.editingId) ?? null)
 
     function beginNoteDrag(section, index, id, sceneX, sceneY, grabX, grabY, delegateItem) {
-        root.draggingSection = section;
-        root.draggingNoteId = id;
-        root.draggingFromIndex = index;
-        root.draggingTargetIndex = index;
-        root.draggingDelegate = delegateItem;
-        delegateItem.grabX = grabX;
-        delegateItem.grabY = grabY;
-        root.updateNoteDrag(sceneX, sceneY);
+        root.draggingSection = section
+        root.draggingNoteId = id
+        root.draggingFromIndex = index
+        root.draggingTargetIndex = index
+        root.draggingDelegate = delegateItem
+        delegateItem.grabX = grabX
+        delegateItem.grabY = grabY
+        root.updateNoteDrag(sceneX, sceneY)
     }
 
     // Glues the dragged card to the cursor and re-solves the drop slot
     function updateNoteDrag(sceneX, sceneY) {
-        const del = root.draggingDelegate;
-        const sec = root.draggingSection;
+        const del = root.draggingDelegate
+        const sec = root.draggingSection
         if (!del || !sec)
-            return;
-        root.lastDragSceneX = sceneX;
-        root.lastDragSceneY = sceneY;
-        const p = sec.mapToFlow(sceneX, sceneY);
-        del.dragX = p.x - del.grabX - del.x;
-        del.dragY = p.y - del.grabY - del.y;
-        root.draggingTargetIndex = sec.targetIndexAt(p.x - del.grabX, p.y - del.grabY);
+            return
+        root.lastDragSceneX = sceneX
+        root.lastDragSceneY = sceneY
+        const p = sec.mapToFlow(sceneX, sceneY)
+        del.dragX = p.x - del.grabX - del.x
+        del.dragY = p.y - del.grabY - del.y
+        root.draggingTargetIndex = sec.targetIndexAt(p.x - del.grabX, p.y - del.grabY)
     }
 
     function clearNoteDrag() {
-        root.draggingNoteId = "";
-        root.draggingFromIndex = -1;
-        root.draggingTargetIndex = -1;
-        root.draggingSection = null;
-        root.draggingDelegate = null;
+        root.draggingNoteId = ""
+        root.draggingFromIndex = -1
+        root.draggingTargetIndex = -1
+        root.draggingSection = null
+        root.draggingDelegate = null
     }
 
     function endNoteDrag() {
-        const del = root.draggingDelegate;
-        const id = root.draggingNoteId;
-        const offset = root.draggingTargetIndex - root.draggingFromIndex;
-        root.clearNoteDrag();
+        const del = root.draggingDelegate
+        const id = root.draggingNoteId
+        const offset = root.draggingTargetIndex - root.draggingFromIndex
+        root.clearNoteDrag()
         if (del) {
-            del.dragX = 0;
-            del.dragY = 0;
+            del.dragX = 0
+            del.dragY = 0
         }
         if (id !== "" && offset !== 0) {
-            MatusNotesService.moveNote(id, offset);
-            MatusLogger.log("Notes", "Reordered note by " + offset + " slot(s)");
+            MatusNotesService.moveNote(id, offset)
+            MatusLogger.log("Notes", "Reordered note by " + offset + " slot(s)")
         }
     }
 
     function cancelNoteDrag() {
-        const del = root.draggingDelegate;
-        root.clearNoteDrag();
+        const del = root.draggingDelegate
+        root.clearNoteDrag()
         if (del) {
-            del.dragX = 0;
-            del.dragY = 0;
+            del.dragX = 0
+            del.dragY = 0
         }
     }
 
     function commitPendingPin() {
         if (root.pinExitingId === "")
-            return;
-        pinCommitTimer.stop();
-        const id = root.pinExitingId;
-        root.pinExitingId = "";
-        root.pinEnteringId = id;
-        MatusNotesService.togglePin(id);
+            return
+        pinCommitTimer.stop()
+        const id = root.pinExitingId
+        root.pinExitingId = ""
+        root.pinEnteringId = id
+        MatusNotesService.togglePin(id)
     }
 
     function requestTogglePin(id, isCurrentlyPinned) {
         if (root.pinExitingId !== "")
-            root.commitPendingPin();
-        root.pinExitDirection = isCurrentlyPinned ? "down" : "up";
-        root.pinExitingId = id;
-        pinCommitTimer.restart();
+            root.commitPendingPin()
+        root.pinExitDirection = isCurrentlyPinned ? "down" : "up"
+        root.pinExitingId = id
+        pinCommitTimer.restart()
     }
 
     function clearPinState() {
-        pinCommitTimer.stop();
-        root.pinExitingId = "";
-        root.pinEnteringId = "";
+        pinCommitTimer.stop()
+        root.pinExitingId = ""
+        root.pinEnteringId = ""
     }
 
     function commitPendingDelete() {
         if (root.deletingNoteId === "")
-            return;
-        deleteCommitTimer.stop();
-        const id = root.deletingNoteId;
-        root.deletingNoteId = "";
-        MatusNotesService.removeNote(id);
+            return
+        deleteCommitTimer.stop()
+        const id = root.deletingNoteId
+        root.deletingNoteId = ""
+        MatusNotesService.removeNote(id)
     }
 
     function requestDeleteNote(id) {
         if (root.deletingNoteId !== "")
-            root.commitPendingDelete();
+            root.commitPendingDelete()
         if (root.pinExitingId === id)
-            root.clearPinState();
-        root.deletingNoteId = id;
-        deleteCommitTimer.restart();
+            root.clearPinState()
+        root.deletingNoteId = id
+        deleteCommitTimer.restart()
     }
 
     implicitWidth: notesWidth + Theming.spacingMd + todoWidth
@@ -157,9 +157,9 @@ Item {
 
     onIsOpenChanged: {
         if (!root.isOpen) {
-            root.commitPendingPin();
-            root.commitPendingDelete();
-            root.cancelNoteDrag();
+            root.commitPendingPin()
+            root.commitPendingDelete()
+            root.cancelNoteDrag()
         }
     }
 
@@ -278,8 +278,8 @@ Item {
                         customColor: Theming.primaryContainer
                         customTextColor: Theming.primaryContainerOn
                         onClicked: {
-                            root.noteIsNew = true;
-                            root.editingId = MatusNotesService.addNote();
+                            root.noteIsNew = true
+                            root.editingId = MatusNotesService.addNote()
                         }
                     }
                 }
@@ -313,15 +313,15 @@ Item {
                             note: root.currentNote
                             onCloseRequested: hasUnsaved => {
                                 if (root.noteIsNew && root.currentNote?.title === "" && root.currentNote?.body === "")
-                                    MatusNotesService.removeNote(root.editingId);
-                                root.noteIsNew = false;
-                                root.editingId = "";
+                                    MatusNotesService.removeNote(root.editingId)
+                                root.noteIsNew = false
+                                root.editingId = ""
                             }
                             onPinRequested: id => MatusNotesService.togglePin(id)
                             onRemoveRequested: {
-                                MatusNotesService.removeNote(root.editingId);
-                                root.noteIsNew = false;
-                                root.editingId = "";
+                                MatusNotesService.removeNote(root.editingId)
+                                root.noteIsNew = false
+                                root.editingId = ""
                             }
                         }
                     }
@@ -465,27 +465,27 @@ Item {
         // Grid/list slot position of card at index i (row-major, 2 columns in grid)
         function slotPos(i) {
             if (section.isList)
-                return Qt.point(0, i * section.rowStep);
-            return Qt.point((i % 2) * section.colStep, Math.floor(i / 2) * section.rowStep);
+                return Qt.point(0, i * section.rowStep)
+            return Qt.point((i % 2) * section.colStep, Math.floor(i / 2) * section.rowStep)
         }
 
         // Map a scene point into flow coordinates (drag glue + slot solving)
         function mapToFlow(sceneX, sceneY) {
-            return cardFlow.mapFromItem(null, sceneX, sceneY);
+            return cardFlow.mapFromItem(null, sceneX, sceneY)
         }
 
         // Drop slot for a card whose desired top-left sits at (x, y) in flow coordinates
         function targetIndexAt(x, y) {
-            const count = section.sectionNotes.length;
-            let idx;
+            const count = section.sectionNotes.length
+            let idx
             if (section.isList) {
-                idx = Math.round(y / section.rowStep);
+                idx = Math.round(y / section.rowStep)
             } else {
-                const col = Math.max(0, Math.min(1, Math.round(x / section.colStep)));
-                const row = Math.max(0, Math.round(y / section.rowStep));
-                idx = row * 2 + col;
+                const col = Math.max(0, Math.min(1, Math.round(x / section.colStep)))
+                const row = Math.max(0, Math.round(y / section.rowStep))
+                idx = row * 2 + col
             }
-            return Math.max(0, Math.min(count - 1, idx));
+            return Math.max(0, Math.min(count - 1, idx))
         }
 
         width: parent.width
@@ -588,35 +588,35 @@ Item {
                     // Slot-shift while another card drags across this one (animated; mirrors TodoList visualOffset)
                     property real shiftX: {
                         if (root.draggingSection !== section || noteDelegate.index === root.draggingFromIndex || root.draggingTargetIndex === -1)
-                            return 0;
-                        const from = root.draggingFromIndex;
-                        const target = root.draggingTargetIndex;
-                        let source = -1;
+                            return 0
+                        const from = root.draggingFromIndex
+                        const target = root.draggingTargetIndex
+                        let source = -1
                         if (from < target && noteDelegate.index > from && noteDelegate.index <= target)
-                            source = noteDelegate.index - 1;
+                            source = noteDelegate.index - 1
                         else if (from > target && noteDelegate.index >= target && noteDelegate.index < from)
-                            source = noteDelegate.index + 1;
+                            source = noteDelegate.index + 1
                         if (source === -1)
-                            return 0;
-                        const dest = section.slotPos(noteDelegate.index);
-                        const src = section.slotPos(source);
-                        return src.x - dest.x;
+                            return 0
+                        const dest = section.slotPos(noteDelegate.index)
+                        const src = section.slotPos(source)
+                        return src.x - dest.x
                     }
                     property real shiftY: {
                         if (root.draggingSection !== section || noteDelegate.index === root.draggingFromIndex || root.draggingTargetIndex === -1)
-                            return 0;
-                        const from = root.draggingFromIndex;
-                        const target = root.draggingTargetIndex;
-                        let source = -1;
+                            return 0
+                        const from = root.draggingFromIndex
+                        const target = root.draggingTargetIndex
+                        let source = -1
                         if (from < target && noteDelegate.index > from && noteDelegate.index <= target)
-                            source = noteDelegate.index - 1;
+                            source = noteDelegate.index - 1
                         else if (from > target && noteDelegate.index >= target && noteDelegate.index < from)
-                            source = noteDelegate.index + 1;
+                            source = noteDelegate.index + 1
                         if (source === -1)
-                            return 0;
-                        const dest = section.slotPos(noteDelegate.index);
-                        const src = section.slotPos(source);
-                        return src.y - dest.y;
+                            return 0
+                        const dest = section.slotPos(noteDelegate.index)
+                        const src = section.slotPos(source)
+                        return src.y - dest.y
                     }
 
                     // Cursor-follow offsets while this card is dragged (unanimated, TodoList parity)
@@ -631,10 +631,10 @@ Item {
 
                     Component.onCompleted: {
                         Qt.callLater(() => {
-                            noteDelegate.flowReady = true;
+                            noteDelegate.flowReady = true
                             if (root.pinEnteringId === noteDelegate.noteId)
-                                root.pinEnteringId = "";
-                        });
+                                root.pinEnteringId = ""
+                        })
                     }
 
                     transform: Translate {
@@ -644,12 +644,12 @@ Item {
 
                     state: {
                         if (root.deletingNoteId === noteDelegate.noteId)
-                            return "deleting";
+                            return "deleting"
                         if (root.pinExitingId === noteDelegate.noteId)
-                            return "pinExiting";
+                            return "pinExiting"
                         if (root.pinEnteringId === noteDelegate.noteId)
-                            return "pinEntering";
-                        return "normal";
+                            return "pinEntering"
+                        return "normal"
                     }
 
                     states: [
@@ -777,7 +777,7 @@ Item {
                     Connections {
                         function onContentYChanged() {
                             if (noteDelegate.isDragging)
-                                root.updateNoteDrag(root.lastDragSceneX, root.lastDragSceneY);
+                                root.updateNoteDrag(root.lastDragSceneX, root.lastDragSceneY)
                         }
 
                         target: noteDelegate.isDragging ? noteFlickable : null
@@ -790,8 +790,8 @@ Item {
                         deleting: noteDelegate.state === "deleting"
                         note: noteDelegate.modelData
                         onOpenRequested: id => {
-                            root.noteIsNew = false;
-                            root.editingId = id;
+                            root.noteIsNew = false
+                            root.editingId = id
                         }
                         onPinRequested: id => root.requestTogglePin(id, noteDelegate.modelData ? (noteDelegate.modelData.pinned === true) : false)
                         onRemoveRequested: id => root.requestDeleteNote(id)

@@ -23,8 +23,8 @@ HubPageBase {
                 model: ["Simple", "Material"]
                 currentIndex: MatusConfig.bar.widgets.controlCenter.style === "material" ? 1 : 0
                 onSelected: function (index) {
-                    MatusConfig.bar.widgets.controlCenter.style = index === 1 ? "material" : "simple";
-                    MatusLogger.log("Set", "Control Center toggle look: " + MatusConfig.bar.widgets.controlCenter.style);
+                    MatusConfig.bar.widgets.controlCenter.style = index === 1 ? "material" : "simple"
+                    MatusLogger.log("Set", "Control Center toggle look: " + MatusConfig.bar.widgets.controlCenter.style)
                 }
             }
         ]

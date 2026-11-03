@@ -28,16 +28,16 @@ Item {
 
     // Lifecycle registry
     Component.onCompleted: {
-        MatusOverlays.registerOverlay("controlCenter", controlCenterLoader, true);
-        MatusOverlays.registerOverlay("mediaPlayer", mediaPlayerLoader, false);
-        MatusOverlays.registerOverlay("dashboard", dashboardLoader, false);
-        MatusOverlays.registerOverlay("powerProfile", powerProfileLoader, false);
-        MatusOverlays.registerOverlay("notificationPanel", notificationPanelLoader, false);
-        MatusOverlays.registerOverlay("systemMonitor", systemMonitorLoader, false);
-        MatusOverlays.registerOverlay("activeWindow", activeWindowLoader, false);
-        MatusOverlays.registerOverlay("systemTray", systemTrayLoader, false);
-        MatusOverlays.registerOverlay("powerMenu", powerMenuLoader, false);
-        MatusOverlays.registerOverlay("hub", hubLoader, false);
+        MatusOverlays.registerOverlay("controlCenter", controlCenterLoader, true)
+        MatusOverlays.registerOverlay("mediaPlayer", mediaPlayerLoader, false)
+        MatusOverlays.registerOverlay("dashboard", dashboardLoader, false)
+        MatusOverlays.registerOverlay("powerProfile", powerProfileLoader, false)
+        MatusOverlays.registerOverlay("notificationPanel", notificationPanelLoader, false)
+        MatusOverlays.registerOverlay("systemMonitor", systemMonitorLoader, false)
+        MatusOverlays.registerOverlay("activeWindow", activeWindowLoader, false)
+        MatusOverlays.registerOverlay("systemTray", systemTrayLoader, false)
+        MatusOverlays.registerOverlay("powerMenu", powerMenuLoader, false)
+        MatusOverlays.registerOverlay("hub", hubLoader, false)
     }
 
     // Fill the parent so descendants using anchors.fill propagate the screen-sized geometry.
@@ -201,63 +201,63 @@ Item {
     // To toggle overlays
     Connections {
         function onToggleControlCenter() {
-            MatusOverlays.requestOverlay("controlCenter");
+            MatusOverlays.requestOverlay("controlCenter")
         }
 
         function onTogglePowerMenu() {
             // island renders a different one not this modal
             if (root.bar && root.bar.isIsland && MatusConfig.bar.island.power)
-                return;
-            MatusOverlays.requestOverlay("powerMenu");
+                return
+            MatusOverlays.requestOverlay("powerMenu")
         }
 
         function onToggleNotifPanel() {
-            MatusOverlays.requestOverlay("notificationPanel");
+            MatusOverlays.requestOverlay("notificationPanel")
         }
 
         function onToggleMediaPlayer(anchorWidget) {
             if (anchorWidget)
-                MatusOverlays.requestOverlay("mediaPlayer", "toggleWithAnchor", [anchorWidget]);
+                MatusOverlays.requestOverlay("mediaPlayer", "toggleWithAnchor", [anchorWidget])
             else
-                MatusOverlays.requestOverlay("mediaPlayer");
+                MatusOverlays.requestOverlay("mediaPlayer")
         }
 
         function onToggleDashboard(view, anchorWidget) {
             if (root.bar && root.bar.isIsland)
-                return;
+                return
 
-            MatusOverlays.requestOverlay("dashboard", "toggleWithView", [view || "home", anchorWidget || null]);
+            MatusOverlays.requestOverlay("dashboard", "toggleWithView", [view || "home", anchorWidget || null])
         }
 
         function onTogglePowerProfile(anchorWidget) {
             if (anchorWidget)
-                MatusOverlays.requestOverlay("powerProfile", "toggleWithAnchor", [anchorWidget]);
+                MatusOverlays.requestOverlay("powerProfile", "toggleWithAnchor", [anchorWidget])
             else
-                MatusOverlays.requestOverlay("powerProfile");
+                MatusOverlays.requestOverlay("powerProfile")
         }
 
         function onToggleSystemMonitor() {
-            MatusOverlays.requestOverlay("systemMonitor");
+            MatusOverlays.requestOverlay("systemMonitor")
         }
 
         function onToggleActiveWindow(anchorWidget) {
-            MatusOverlays.requestOverlay("activeWindow", "toggleWithAnchor", [anchorWidget || null]);
+            MatusOverlays.requestOverlay("activeWindow", "toggleWithAnchor", [anchorWidget || null])
         }
 
         function onToggleHub() {
-            MatusOverlays.requestOverlay("hub");
+            MatusOverlays.requestOverlay("hub")
         }
 
         function onToggleWallpaperPicker() {
-            MatusOverlays.requestOverlay("hub", "toggleWallpaperPicker");
+            MatusOverlays.requestOverlay("hub", "toggleWallpaperPicker")
         }
 
         function onToggleWidgetSettings(subPageIdx) {
-            MatusOverlays.requestOverlay("hub", "toggleWidgetSettings", [subPageIdx]);
+            MatusOverlays.requestOverlay("hub", "toggleWidgetSettings", [subPageIdx])
         }
 
         function onToggleSystemTray(anchorWidget, trayItemData) {
-            MatusOverlays.requestOverlay("systemTray", "toggle", [anchorWidget, trayItemData]);
+            MatusOverlays.requestOverlay("systemTray", "toggle", [anchorWidget, trayItemData])
         }
 
         target: MatusOverlays

@@ -12,19 +12,19 @@ QtObject {
     function heroPreset(): int {
         switch (MatusWeatherService.weatherEffect) {
         case "clear":
-            return MatusWeatherService.isDay ? MaterialShape.Shape.Sunny : MaterialShape.Shape.Cookie9Sided;
+            return MatusWeatherService.isDay ? MaterialShape.Shape.Sunny : MaterialShape.Shape.Cookie9Sided
         case "clouds":
-            return MaterialShape.Shape.Puffy;
+            return MaterialShape.Shape.Puffy
         case "rain":
-            return MaterialShape.Shape.Pentagon;
+            return MaterialShape.Shape.Pentagon
         case "snow":
-            return MaterialShape.Shape.Cookie6Sided;
+            return MaterialShape.Shape.Cookie6Sided
         case "thunderstorm":
-            return MaterialShape.Shape.Boom;
+            return MaterialShape.Shape.Boom
         case "fog":
-            return MaterialShape.Shape.Puffy;
+            return MaterialShape.Shape.Puffy
         default:
-            return MaterialShape.Shape.Cookie9Sided;
+            return MaterialShape.Shape.Cookie9Sided
         }
     }
 }

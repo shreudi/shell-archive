@@ -17,20 +17,20 @@ Item {
     // right→left, middle→split at center). Mirrors MatusBarSection.midIndex math.
     readonly property string expandSide: {
         if (MatusConfig.bar.leftLayout.indexOf("systemTray") >= 0)
-            return "right";
+            return "right"
         if (MatusConfig.bar.rightLayout.indexOf("systemTray") >= 0)
-            return "left";
+            return "left"
 
-        const m = MatusConfig.bar.middleLayout;
-        const i = m.indexOf("systemTray");
+        const m = MatusConfig.bar.middleLayout
+        const i = m.indexOf("systemTray")
         if (i < 0)
-            return "right";
+            return "right"
 
-        const mid = Math.floor(m.length / 2);
+        const mid = Math.floor(m.length / 2)
         if (m.length % 2 === 1)
-            return i <= mid ? "left" : "right";
+            return i <= mid ? "left" : "right"
 
-        return i < m.length / 2 ? "left" : "right";
+        return i < m.length / 2 ? "left" : "right"
     }
 
     // --- Layout & Geometry ---
@@ -43,25 +43,25 @@ Item {
     readonly property real itemsWidth: SystemTray.items.values.length === 0 ? 0 : SystemTray.items.values.length * (Theming.barPillHeight + itemSpacing) - itemSpacing
     readonly property real targetWidth: {
         if (SystemTray.items.values.length === 0)
-            return 0;
+            return 0
 
         if (!MatusConfig.bar.widgets.tray.compact)
-            return itemsWidth + padH * 2;
+            return itemsWidth + padH * 2
 
-        const arrowWidth = Theming.barPillHeight;
-        return expanded ? (arrowWidth + itemSpacing + itemsWidth + compactPad * 2) : Theming.barPillHeight;
+        const arrowWidth = Theming.barPillHeight
+        return expanded ? (arrowWidth + itemSpacing + itemsWidth + compactPad * 2) : Theming.barPillHeight
     }
     property real currentLeftMargin: {
         if (!MatusConfig.bar.widgets.tray.compact)
-            return padH;
+            return padH
 
-        return expanded ? compactPad : 0;
+        return expanded ? compactPad : 0
     }
     property real arrowContainerWidth: {
         if (!MatusConfig.bar.widgets.tray.compact)
-            return Theming.iconSizeSm;
+            return Theming.iconSizeSm
 
-        return Theming.barPillHeight;
+        return Theming.barPillHeight
     }
     // Arrow base rotation per expand side; +180° when expanded flips to point back.
     readonly property real arrowBaseAngle: root.expandSide === "right" ? 90 : 270
@@ -72,11 +72,11 @@ Item {
 
     function isAnyMenuOpen() {
         for (let i = 0; i < itemsRepeater.count; i++) {
-            const widget = itemsRepeater.itemAt(i);
+            const widget = itemsRepeater.itemAt(i)
             if (widget && widget.popupOpen)
-                return true;
+                return true
         }
-        return false;
+        return false
     }
 
     LayoutMirroring.enabled: root.expandSide === "left"
@@ -89,19 +89,19 @@ Item {
     visible: SystemTray.items.values.length > 0
     onContainsMouseChanged: {
         if (containsMouse) {
-            collapseTimer.stop();
+            collapseTimer.stop()
             if (MatusConfig.bar.widgets.tray.compact && !MatusConfig.bar.widgets.tray.clickExpand)
-                root.expanded = true;
+                root.expanded = true
         } else {
             if (!MatusConfig.bar.widgets.tray.clickExpand)
-                collapseTimer.start();
+                collapseTimer.start()
         }
     }
     Component.onCompleted: {
-        MatusLogger.log("Tray", "SystemTray widget loaded. Active items count: " + SystemTray.items.values.length);
+        MatusLogger.log("Tray", "SystemTray widget loaded. Active items count: " + SystemTray.items.values.length)
         for (let i = 0; i < SystemTray.items.values.length; i++) {
-            const item = SystemTray.items.values[i];
-            MatusLogger.log("Tray", "  - [" + i + "] id: " + item.id + " | title: " + item.title + " | icon: " + item.icon);
+            const item = SystemTray.items.values[i]
+            MatusLogger.log("Tray", "  - [" + i + "] id: " + item.id + " | title: " + item.title + " | icon: " + item.icon)
         }
     }
 
@@ -112,16 +112,16 @@ Item {
         repeat: false
         onTriggered: {
             if (!root.containsMouse && !root.isAnyMenuOpen())
-                root.expanded = false;
+                root.expanded = false
         }
     }
 
     Connections {
         function onValuesChanged() {
-            MatusLogger.log("Tray", "SystemTray items changed. Total: " + SystemTray.items.values.length);
+            MatusLogger.log("Tray", "SystemTray items changed. Total: " + SystemTray.items.values.length)
             for (let i = 0; i < SystemTray.items.values.length; i++) {
-                const item = SystemTray.items.values[i];
-                MatusLogger.log("Tray", "  - [" + i + "] id: " + item.id + " | title: " + item.title);
+                const item = SystemTray.items.values[i]
+                MatusLogger.log("Tray", "  - [" + i + "] id: " + item.id + " | title: " + item.title)
             }
         }
 
@@ -198,10 +198,10 @@ Item {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onPressed: function (mouse) {
-                    expandRipple.triggerRipple(mouse.x, mouse.y);
+                    expandRipple.triggerRipple(mouse.x, mouse.y)
                 }
                 onClicked: {
-                    root.expanded = !root.expanded;
+                    root.expanded = !root.expanded
                 }
             }
         }
@@ -215,15 +215,15 @@ Item {
             clip: true
             width: {
                 if (!MatusConfig.bar.widgets.tray.compact)
-                    return root.itemsWidth;
+                    return root.itemsWidth
 
-                return root.expanded ? root.itemsWidth : 0;
+                return root.expanded ? root.itemsWidth : 0
             }
             opacity: {
                 if (!MatusConfig.bar.widgets.tray.compact)
-                    return 1;
+                    return 1
 
-                return root.expanded ? 1 : 0;
+                return root.expanded ? 1 : 0
             }
 
             Repeater {
@@ -237,7 +237,7 @@ Item {
                     trayItemData: modelData
                     onPopupOpenChanged: {
                         if (!popupOpen && !root.containsMouse && !root.isAnyMenuOpen())
-                            collapseTimer.start();
+                            collapseTimer.start()
                     }
                 }
             }

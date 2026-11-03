@@ -26,8 +26,8 @@ QtObject {
 
     // --- Functions ---
     function openSubPage(idx: int): void {
-        subPageIdxStack.push(idx);
-        subPageOpened(idx);
+        subPageIdxStack.push(idx)
+        subPageOpened(idx)
     }
 
     // Queue a sub-page for the replay path only — no subPageOpened broadcast.
@@ -35,19 +35,19 @@ QtObject {
     // the outgoing page (which rejects foreign indices and pops the stack)
     // instead of the incoming page, which replays the stack on creation.
     function queueSubPage(idx: int): void {
-        subPageIdxStack.push(idx);
+        subPageIdxStack.push(idx)
     }
 
     function closeSubPage(): void {
-        subPageClosed();
-        subPageIdxStack.pop();
+        subPageClosed()
+        subPageIdxStack.pop()
     }
 
     // Pop every sub-page back to the home view — for deep links that replace
     // the current navigation instead of pushing on top of it.
     function resetSubPages(): void {
-        subPageIdxStack.length = 0;
-        subPagesReset();
+        subPageIdxStack.length = 0
+        subPagesReset()
     }
 
     // --- Bindings ---

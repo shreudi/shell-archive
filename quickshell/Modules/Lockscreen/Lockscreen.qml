@@ -26,15 +26,15 @@ Scope {
         name: "lock"
         description: "Lock screen"
         onPressed: {
-            MatusOverlays.flushOverlays();
-            MatusLockService.lock();
+            MatusOverlays.flushOverlays()
+            MatusLockService.lock()
         }
     }
 
     Connections {
         function onLockRequested() {
-            MatusOverlays.flushOverlays();
-            MatusLockService.lock();
+            MatusOverlays.flushOverlays()
+            MatusLockService.lock()
         }
 
         target: MatusIdleService

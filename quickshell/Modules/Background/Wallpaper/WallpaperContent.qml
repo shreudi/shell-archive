@@ -27,11 +27,11 @@ Variants {
         // Empty until config loads
         property string currentPath: {
             if (!MatusConfig.configLoaded)
-                return "";
-            var p = MatusWallpaperService.previewPath.length > 0 ? MatusWallpaperService.previewPath : MatusConfig.wallpaper.path;
+                return ""
+            var p = MatusWallpaperService.previewPath.length > 0 ? MatusWallpaperService.previewPath : MatusConfig.wallpaper.path
             if (p && p.length > 0)
-                return "file://" + MatusWallpaperService.cleanPath(p);
-            return defaultWallpaper;
+                return "file://" + MatusWallpaperService.cleanPath(p)
+            return defaultWallpaper
         }
         readonly property url defaultWallpaper: Qt.resolvedUrl("../../../assets/wallpaper/matushell.png")
         readonly property var transitionModes: ["none", "fade", "zoomIn", "zoomOut", "slide", "random"]
@@ -64,15 +64,15 @@ Variants {
 
         readonly property real parallaxNudgeX: {
             if (!parallaxPanelOverlay || parallaxPanelIsMiddle)
-                return 0;
-            return clampSigned1((parallaxPanelOverlay.parallaxPanX / modelData.width - 0.5) * 2) * parallaxOpenNudge;
+                return 0
+            return clampSigned1((parallaxPanelOverlay.parallaxPanX / modelData.width - 0.5) * 2) * parallaxOpenNudge
         }
         readonly property real parallaxNudgeY: {
-            const launcher = parallaxLauncherActive ? -parallaxOpenNudge : 0;
+            const launcher = parallaxLauncherActive ? -parallaxOpenNudge : 0
             if (!parallaxPanelOverlay || !parallaxPanelIsMiddle)
-                return launcher;
-            const barEdge = MatusOverlays.barContent?.isBottom === true ? 1 : 0;
-            return (barEdge === 1 ? -parallaxOpenNudge : parallaxOpenNudge) + launcher;
+                return launcher
+            const barEdge = MatusOverlays.barContent?.isBottom === true ? 1 : 0
+            return (barEdge === 1 ? -parallaxOpenNudge : parallaxOpenNudge) + launcher
         }
 
         // Launcher zoom as Scale transform
@@ -91,130 +91,130 @@ Variants {
         readonly property int parallaxSettleDuration: Math.max(1, Math.round(900 * MatusConfig.animation.speedScale / 100))
 
         function clamp01(value) {
-            return Math.max(0, Math.min(1, value));
+            return Math.max(0, Math.min(1, value))
         }
 
         function clampSigned1(value) {
-            return Math.max(-1, Math.min(1, value));
+            return Math.max(-1, Math.min(1, value))
         }
 
         // The URL for still preview or skwd renderer
         function layerSourceFor(path) {
-            const clean = MatusWallpaperService.cleanPath(path);
-            return MatusWallpaperService.isAnimated(clean) ? MatusWallpaperService.previewUrlFor(clean) : path;
+            const clean = MatusWallpaperService.cleanPath(path)
+            return MatusWallpaperService.isAnimated(clean) ? MatusWallpaperService.previewUrlFor(clean) : path
         }
 
         function resolveMode(pref) {
             if (pref === "none")
-                return "none";
+                return "none"
             if (pref === "fade")
-                return "fade";
+                return "fade"
             if (pref === "zoomIn")
-                return "zoomIn";
+                return "zoomIn"
             if (pref === "zoomOut")
-                return "zoomOut";
+                return "zoomOut"
             if (pref === "zoom")
-                return Math.random() < 0.5 ? "zoomIn" : "zoomOut";
+                return Math.random() < 0.5 ? "zoomIn" : "zoomOut"
             if (pref === "slide") {
-                const dir = MatusWallpaperService.previewDirection;
-                return dir < 0 ? "slideLeft" : dir > 0 ? "slideRight" : "fade";
+                const dir = MatusWallpaperService.previewDirection
+                return dir < 0 ? "slideLeft" : dir > 0 ? "slideRight" : "fade"
             }
             if (pref === "slideLeft" || pref === "slideRight")
-                return pref;
+                return pref
             if (pref === "random") {
-                const choices = ["fade", "zoomIn", "zoomOut", "slideLeft", "slideRight"];
-                return choices[Math.floor(Math.random() * choices.length)];
+                const choices = ["fade", "zoomIn", "zoomOut", "slideLeft", "slideRight"]
+                return choices[Math.floor(Math.random() * choices.length)]
             }
-            return "fade";
+            return "fade"
         }
 
         function resolveTransitionMode() {
-            return resolveMode(MatusConfig.wallpaper.transition);
+            return resolveMode(MatusConfig.wallpaper.transition)
         }
 
         function resolvePreviewTransitionMode() {
-            return resolveMode(MatusConfig.wallpaper.previewTransition);
+            return resolveMode(MatusConfig.wallpaper.previewTransition)
         }
 
         // Entrance for a newly applied layer
         function resolveEntranceMode() {
-            return MatusWallpaperService.applyUsesTransition ? resolveTransitionMode() : "none";
+            return MatusWallpaperService.applyUsesTransition ? resolveTransitionMode() : "none"
         }
 
         function scaleForMode(mode) {
-            return mode === "zoomIn" ? 0.9 : mode === "zoomOut" ? 1.1 : 1.0;
+            return mode === "zoomIn" ? 0.9 : mode === "zoomOut" ? 1.1 : 1.0
         }
 
         function startXForMode(mode) {
             if (mode === "slideLeft")
-                return -Math.round(bgRoot.width > 0 ? bgRoot.width * 0.12 : 200);
+                return -Math.round(bgRoot.width > 0 ? bgRoot.width * 0.12 : 200)
             if (mode === "slideRight")
-                return Math.round(bgRoot.width > 0 ? bgRoot.width * 0.12 : 200);
-            return 0;
+                return Math.round(bgRoot.width > 0 ? bgRoot.width * 0.12 : 200)
+            return 0
         }
 
         // Layer the current wallpaper on a fresh layer, fading in on top once ready.
         function showCurrent() {
             if (currentPath === "" || currentPath === undefined)
-                return;
+                return
             // Carousel previews use configured preview transition
-            const previewing = bgRoot.previewActive;
-            const targetSource = layerSourceFor(currentPath);
+            const previewing = bgRoot.previewActive
+            const targetSource = layerSourceFor(currentPath)
 
             // 1. Previewing from carousel/picker:
             if (previewing) {
                 // Latch the active applied layer underneath before stacking preview
                 if (appliedLayer === null && currentLayer !== null)
-                    appliedLayer = currentLayer;
+                    appliedLayer = currentLayer
 
                 if (currentLayer && MatusWallpaperService.cleanPath(currentLayer.source) === MatusWallpaperService.cleanPath(targetSource))
-                    return;
+                    return
 
-                createStillLayer(true);
-                return;
+                createStillLayer(true)
+                return
             }
 
             // 2. Not previewing, returning from a cancelled preview back to the
             // unchanged appliedLayer
             if (appliedLayer !== null && currentLayer !== appliedLayer && MatusWallpaperService.cleanPath(appliedLayer.source) === MatusWallpaperService.cleanPath(targetSource)) {
-                const prev = currentLayer;
+                const prev = currentLayer
                 if (appliedLayer !== null && appliedLayer !== currentLayer) {
-                    appliedLayer.destroy();
-                    appliedLayer = null;
+                    appliedLayer.destroy()
+                    appliedLayer = null
                 }
-                const cancelMode = resolvePreviewTransitionMode();
-                createStillLayer(false, cancelMode);
+                const cancelMode = resolvePreviewTransitionMode()
+                createStillLayer(false, cancelMode)
                 if (cancelMode === "none" && prev !== null)
-                    prev.destroy();
-                return;
+                    prev.destroy()
+                return
             }
 
             // 3. Already layered with the target (re-runs while walld owns the
             // hidden surface): just consolidate the applied layer reference.
             if (currentLayer && MatusWallpaperService.cleanPath(currentLayer.source) === MatusWallpaperService.cleanPath(targetSource)) {
                 if (appliedLayer !== null && appliedLayer !== currentLayer) {
-                    appliedLayer.destroy();
-                    appliedLayer = currentLayer;
+                    appliedLayer.destroy()
+                    appliedLayer = currentLayer
                 }
-                return;
+                return
             }
 
             // 4. Confirmed change (or boot): retire any held applied layer and
             // stack the new one.
             if (appliedLayer !== null && appliedLayer !== currentLayer) {
-                appliedLayer.destroy();
-                appliedLayer = null;
+                appliedLayer.destroy()
+                appliedLayer = null
             }
-            createStillLayer(false, resolveEntranceMode());
+            createStillLayer(false, resolveEntranceMode())
         }
 
         // Still layers swap immediately, carousel previews use previewTransition
         function createStillLayer(previewing, entranceMode) {
-            const animated = MatusWallpaperService.isAnimated(currentPath);
-            const sourceUrl = animated ? MatusWallpaperService.previewUrlFor(currentPath) : currentPath;
+            const animated = MatusWallpaperService.isAnimated(currentPath)
+            const sourceUrl = animated ? MatusWallpaperService.previewUrlFor(currentPath) : currentPath
             if (animated)
-                MatusWallpaperService.ensureThumb(currentPath);
-            const mode = previewing ? resolvePreviewTransitionMode() : (entranceMode !== undefined ? entranceMode : resolveTransitionMode());
+                MatusWallpaperService.ensureThumb(currentPath)
+            const mode = previewing ? resolvePreviewTransitionMode() : (entranceMode !== undefined ? entranceMode : resolveTransitionMode())
             currentLayer = wallpaperLayerComp.createObject(staticWallpaperContainer, {
                 "host": bgRoot,
                 "source": sourceUrl,
@@ -223,27 +223,27 @@ Variants {
                 "startScale": scaleForMode(mode),
                 "startX": startXForMode(mode),
                 "skipEntrance": mode === "none"
-            });
+            })
             if (!previewing || appliedLayer === null)
-                appliedLayer = currentLayer;
+                appliedLayer = currentLayer
         }
 
         // Recompute-and-latch
         onParallaxNudgeXChanged: {
-            parallaxSettlingX = Math.abs(parallaxNudgeX) < Math.abs(parallaxPrevNudgeX);
-            parallaxPrevNudgeX = parallaxNudgeX;
-            parallaxFractionX = clamp01(parallaxWorkspaceFraction + parallaxNudgeX);
+            parallaxSettlingX = Math.abs(parallaxNudgeX) < Math.abs(parallaxPrevNudgeX)
+            parallaxPrevNudgeX = parallaxNudgeX
+            parallaxFractionX = clamp01(parallaxWorkspaceFraction + parallaxNudgeX)
         }
 
         onParallaxNudgeYChanged: {
-            parallaxSettlingY = Math.abs(parallaxNudgeY) < Math.abs(parallaxPrevNudgeY);
-            parallaxPrevNudgeY = parallaxNudgeY;
-            parallaxFractionY = clamp01(0.5 + parallaxNudgeY);
+            parallaxSettlingY = Math.abs(parallaxNudgeY) < Math.abs(parallaxPrevNudgeY)
+            parallaxPrevNudgeY = parallaxNudgeY
+            parallaxFractionY = clamp01(0.5 + parallaxNudgeY)
         }
 
         onParallaxWorkspaceFractionChanged: {
-            parallaxSettlingX = false;
-            parallaxFractionX = clamp01(parallaxWorkspaceFraction + parallaxNudgeX);
+            parallaxSettlingX = false
+            parallaxFractionX = clamp01(parallaxWorkspaceFraction + parallaxNudgeX)
         }
 
         screen: modelData
@@ -260,27 +260,27 @@ Variants {
             right: true
         }
         Component.onCompleted: {
-            showCurrent();
+            showCurrent()
             if (walldRendering)
-                hideSurfaceTimer.restart();
-            parallaxPrevNudgeX = parallaxNudgeX;
-            parallaxPrevNudgeY = parallaxNudgeY;
+                hideSurfaceTimer.restart()
+            parallaxPrevNudgeX = parallaxNudgeX
+            parallaxPrevNudgeY = parallaxNudgeY
         }
 
         onCurrentPathChanged: showCurrent()
 
         onWalldRenderingChanged: {
             if (walldRendering) {
-                hideSurfaceTimer.restart();
+                hideSurfaceTimer.restart()
             } else {
-                hideSurfaceTimer.stop();
-                delegatedSurfaceHidden = false;
+                hideSurfaceTimer.stop()
+                delegatedSurfaceHidden = false
             }
         }
 
         Connections {
             function onPreviewPathChanged() {
-                showCurrent();
+                showCurrent()
             }
 
             target: MatusWallpaperService
@@ -290,7 +290,7 @@ Variants {
             function onParallaxEnabledChanged() {
                 // Swap the layer stack between the delegated still and the
                 // parallax-rendered one
-                showCurrent();
+                showCurrent()
             }
 
             target: MatusConfig.wallpaper
@@ -299,7 +299,7 @@ Variants {
         Connections {
             function onThumbReady(path) {
                 if (currentLayer && MatusWallpaperService.cleanPath(path) === MatusWallpaperService.cleanPath(currentPath) && currentLayer.source !== MatusWallpaperService.previewUrlFor(currentPath))
-                    currentLayer.retryPoster(MatusWallpaperService.previewUrlFor(currentPath));
+                    currentLayer.retryPoster(MatusWallpaperService.previewUrlFor(currentPath))
             }
 
             target: MatusWallpaperService
@@ -312,7 +312,7 @@ Variants {
             interval: Math.max(350, bgRoot.transitionDuration)
             onTriggered: {
                 if (bgRoot.walldRendering)
-                    bgRoot.delegatedSurfaceHidden = true;
+                    bgRoot.delegatedSurfaceHidden = true
             }
         }
 
@@ -411,13 +411,13 @@ Variants {
         readonly property alias layerTranslate: layerTranslate
 
         function fadeOutAndDestroy() {
-            lifecycle.fadeOutAndDestroy();
+            lifecycle.fadeOutAndDestroy()
         }
 
         // Retry a poster frame after its late extraction lands (thumb_ready).
         function retryPoster(url) {
             if (source !== url)
-                source = url;
+                source = url
         }
 
         anchors.fill: parent
@@ -432,16 +432,16 @@ Variants {
             x: wpLayer.startX
         }
         Component.onDestruction: {
-            source = "";
+            source = ""
         }
         onStatusChanged: {
             if (status === Image.Ready) {
                 if (!skipEntrance)
-                    lifecycle.enter();
+                    lifecycle.enter()
             } else if (status === Image.Error && source !== fallbackSource)
-                source = fallbackSource;
+                source = fallbackSource
             else if (status === Image.Error && source !== baseFallback)
-                source = baseFallback;
+                source = baseFallback
         }
 
         // Entrance/exit crossfade

@@ -21,18 +21,18 @@ Rectangle {
 
     // --- Actions ---
     function increment() {
-        var next = Math.min(root.to, Math.round((root.value + root.stepSize) * 100000) / 100000);
+        var next = Math.min(root.to, Math.round((root.value + root.stepSize) * 100000) / 100000)
         if (next > root.value) {
-            root.value = next;
-            root.valueModified(root.value);
+            root.value = next
+            root.valueModified(root.value)
         }
     }
 
     function decrement() {
-        var next = Math.max(root.from, Math.round((root.value - root.stepSize) * 100000) / 100000);
+        var next = Math.max(root.from, Math.round((root.value - root.stepSize) * 100000) / 100000)
         if (next < root.value) {
-            root.value = next;
-            root.valueModified(root.value);
+            root.value = next
+            root.valueModified(root.value)
         }
     }
 

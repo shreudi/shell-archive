@@ -26,36 +26,36 @@ MatusBarPillWidget {
     // Priority: Ringing Alarm (0) > Overrun Timer (1) > Finished Pomodoro (2) > Active Timer (3) > Active Pomodoro (4) > Active Stopwatch (5) > Idle (6)
     readonly property int activeTool: {
         if (isAlarmRinging)
-            return 0;
+            return 0
         if (isTimerOverrun)
-            return 1;
+            return 1
         if (isPomodoroFinished)
-            return 2;
+            return 2
         if (isTimerActive)
-            return 3;
+            return 3
         if (isPomodoroActive)
-            return 4;
+            return 4
         if (isStopwatchActive)
-            return 5;
-        return 6;
+            return 5
+        return 6
     }
 
     readonly property string toolIcon: {
         switch (activeTool) {
         case 0:
-            return "notifications_active";
+            return "notifications_active"
         case 1:
-            return "timer_off";
+            return "timer_off"
         case 2:
-            return "task_alt";
+            return "task_alt"
         case 3:
-            return "hourglass_top";
+            return "hourglass_top"
         case 4:
-            return MatusPomodoroService.mode === 0 ? "psychology" : "local_cafe";
+            return MatusPomodoroService.mode === 0 ? "psychology" : "local_cafe"
         case 5:
-            return "pace";
+            return "pace"
         default:
-            return nextAlarm !== null ? "alarm" : "more_time";
+            return nextAlarm !== null ? "alarm" : "more_time"
         }
     }
 
@@ -63,53 +63,53 @@ MatusBarPillWidget {
         switch (activeTool) {
         case 0:
         case 1:
-            return Theming.error;
+            return Theming.error
         case 2:
-            return Theming.primary;
+            return Theming.primary
         case 3:
-            return Theming.secondary;
+            return Theming.secondary
         case 4:
-            return MatusPomodoroService.mode === 0 ? Theming.primary : Theming.tertiary;
+            return MatusPomodoroService.mode === 0 ? Theming.primary : Theming.tertiary
         case 5:
-            return Theming.primary;
+            return Theming.primary
         default:
-            return nextAlarm !== null ? Theming.primary : Theming.surfaceOn;
+            return nextAlarm !== null ? Theming.primary : Theming.surfaceOn
         }
     }
 
     readonly property string timeDisplay: {
         switch (activeTool) {
         case 0:
-            return "Alarm ringing";
+            return "Alarm ringing"
         case 1:
-            return MatusTimerService.timeString;
+            return MatusTimerService.timeString
         case 2:
-            return MatusPomodoroService.mode === 0 ? "Focus done!" : "Break done!";
+            return MatusPomodoroService.mode === 0 ? "Focus done!" : "Break done!"
         case 3:
-            return MatusTimerService.timeString;
+            return MatusTimerService.timeString
         case 4:
-            return MatusPomodoroService.timeString;
+            return MatusPomodoroService.timeString
         case 5:
-            return MatusTime.formatClock(Math.floor(MatusStopwatchService.elapsedMs / 1000));
+            return MatusTime.formatClock(Math.floor(MatusStopwatchService.elapsedMs / 1000))
         default:
-            return "";
+            return ""
         }
     }
 
     readonly property string modeLabel: {
         switch (activeTool) {
         case 1:
-            return "Overrun";
+            return "Overrun"
         case 2:
-            return MatusPomodoroService.mode === 0 ? "Break time" : "Ready focus";
+            return MatusPomodoroService.mode === 0 ? "Break time" : "Ready focus"
         case 3:
-            return "Timer";
+            return "Timer"
         case 4:
-            return MatusPomodoroService.modeName;
+            return MatusPomodoroService.modeName
         case 5:
-            return "Stopwatch";
+            return "Stopwatch"
         default:
-            return "";
+            return ""
         }
     }
 

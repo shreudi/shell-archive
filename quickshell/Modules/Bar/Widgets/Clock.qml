@@ -29,8 +29,8 @@ MouseArea {
     readonly property string meridian: {
         for (const part of timeParts)
             if (/^(am|pm)$/i.test(part))
-                return part;
-        return "";
+                return part
+        return ""
     }
     readonly property string pillTime: timeParts.filter(part => !/^(am|pm)$/i.test(part)).join(":")
 
@@ -38,13 +38,13 @@ MouseArea {
     // clockFormat preset (12h converts the hour)
     readonly property bool is12Hour: root.clockFormat.toLowerCase().indexOf("ap") !== -1
     readonly property string hourDigits: {
-        let h = systemClock.date.getHours();
+        let h = systemClock.date.getHours()
         if (is12Hour) {
-            h = h % 12;
+            h = h % 12
             if (h === 0)
-                h = 12;
+                h = 12
         }
-        return ("0" + h).slice(-2);
+        return ("0" + h).slice(-2)
     }
     readonly property string minuteDigits: ("0" + systemClock.date.getMinutes()).slice(-2)
 
@@ -62,11 +62,11 @@ MouseArea {
 
     onPressed: function (mouse) {
         if (root.interactive)
-            ripple.triggerRipple(mouse.x, mouse.y);
+            ripple.triggerRipple(mouse.x, mouse.y)
     }
     onClicked: {
         if (root.interactive)
-            MatusOverlays.toggleDashboard("home", root);
+            MatusOverlays.toggleDashboard("home", root)
     }
 
     MatusSlotRipple {
@@ -451,11 +451,11 @@ MouseArea {
 
         function onContainsMouseChanged() {
             if (!root.containsMouse)
-                return;
+                return
 
             for (let i = 0; i < pops.length; i++) {
-                pops[i].reset();
-                pops[i].start();
+                pops[i].reset()
+                pops[i].start()
             }
         }
 

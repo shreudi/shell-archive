@@ -26,16 +26,16 @@ RowLayout {
     readonly property real textWidth: Math.round(280 * Theming.paddingMultiplier)
     readonly property date now: clock.date
     readonly property string timePeriod: {
-        const h = root.now.getHours();
+        const h = root.now.getHours()
         if (h >= 5 && h < 12)
-            return "morning";
+            return "morning"
         if (h >= 12 && h < 17)
-            return "afternoon";
+            return "afternoon"
         if (h >= 17 && h < 21)
-            return "evening";
+            return "evening"
         if (h >= 21)
-            return "night";
-        return "midnight";
+            return "night"
+        return "midnight"
     }
 
     property var quotesData: null
@@ -44,15 +44,15 @@ RowLayout {
 
     // --- Functions ---
     function updateGlance() {
-        root.pickGreeting();
-        root.pickQuote();
+        root.pickGreeting()
+        root.pickQuote()
     }
 
     function pickGreeting() {
-        const greetings = root.quotesData && root.quotesData.greetings ? root.quotesData.greetings[root.timePeriod] : null;
+        const greetings = root.quotesData && root.quotesData.greetings ? root.quotesData.greetings[root.timePeriod] : null
         if (greetings && greetings.length > 0) {
-            root.greeting = greetings[Math.floor(Math.random() * greetings.length)];
-            return;
+            root.greeting = greetings[Math.floor(Math.random() * greetings.length)]
+            return
         }
         const defaults = {
             "morning": "Good morning",
@@ -60,17 +60,17 @@ RowLayout {
             "evening": "Good evening",
             "night": "Good night",
             "midnight": "Solemn midnight"
-        };
-        root.greeting = defaults[root.timePeriod] || "Hello there";
+        }
+        root.greeting = defaults[root.timePeriod] || "Hello there"
     }
 
     function pickQuote() {
         if (!root.quotesData)
-            return;
-        const list = root.quotesData[root.timePeriod] || root.quotesData.general || [];
+            return
+        const list = root.quotesData[root.timePeriod] || root.quotesData.general || []
         if (list.length === 0)
-            return;
-        root.quote = list[Math.floor(Math.random() * list.length)];
+            return
+        root.quote = list[Math.floor(Math.random() * list.length)]
     }
 
     // --- Layout & Geometry ---
@@ -78,7 +78,7 @@ RowLayout {
     implicitWidth: (root.hasPlayer ? (thumbWrapper.width + spacing) : 0) + root.textWidth
 
     Component.onCompleted: {
-        root.updateGlance();
+        root.updateGlance()
     }
 
     SystemClock {
@@ -95,10 +95,10 @@ RowLayout {
         printErrors: false
         onLoaded: {
             try {
-                root.quotesData = JSON.parse(text());
-                root.updateGlance();
+                root.quotesData = JSON.parse(text())
+                root.updateGlance()
             } catch (e) {
-                MatusLogger.error("Lock", "Failed to parse quotes.json: " + e);
+                MatusLogger.error("Lock", "Failed to parse quotes.json: " + e)
             }
         }
     }

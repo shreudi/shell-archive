@@ -52,45 +52,45 @@ Item {
     // --- Functions ---
     function noteCardHeight(index, h) {
         if (index < 0 || index >= root.cardHeights.length || root.cardHeights[index] === h)
-            return;
-        var next = root.cardHeights.slice();
-        next[index] = h;
-        root.cardHeights = next;
+            return
+        var next = root.cardHeights.slice()
+        next[index] = h
+        root.cardHeights = next
     }
 
     function cardHeightAt(index) {
-        return root.cardHeights[index] || root.minCardHeight;
+        return root.cardHeights[index] || root.minCardHeight
     }
 
     function fannedY(targetIndex) {
-        var y = 0;
+        var y = 0
         for (var i = 0; i < targetIndex && i < root.displayItems.length; i++) {
-            y += root.cardHeightAt(i) + root.fanGap;
+            y += root.cardHeightAt(i) + root.fanGap
         }
-        return y;
+        return y
     }
 
     function computeFannedDeckHeight() {
-        var h = 0;
+        var h = 0
         for (var i = 0; i < root.displayItems.length; i++) {
-            h += root.cardHeightAt(i);
+            h += root.cardHeightAt(i)
             if (i > 0)
-                h += root.fanGap;
+                h += root.fanGap
         }
-        return h;
+        return h
     }
 
     function cardY(index) {
-        var collapsedY = Math.min(index, root.maxStacked - 1) * root.peek;
-        var targetFannedY = root.fannedY(index);
-        return collapsedY + (targetFannedY - collapsedY) * root.fanProgress;
+        var collapsedY = Math.min(index, root.maxStacked - 1) * root.peek
+        var targetFannedY = root.fannedY(index)
+        return collapsedY + (targetFannedY - collapsedY) * root.fanProgress
     }
 
     function resetCardHeights() {
-        var next = [];
+        var next = []
         for (var i = 0; i < root.displayItems.length; i++)
-            next.push(root.minCardHeight);
-        root.cardHeights = next;
+            next.push(root.minCardHeight)
+        root.cardHeights = next
     }
 
     onDisplayItemsChanged: root.resetCardHeights()
@@ -123,9 +123,9 @@ Item {
         acceptedButtons: Qt.NoButton
         onContainsMouseChanged: {
             if (containsMouse)
-                fanHoldTimer.stop();
+                fanHoldTimer.stop()
             else
-                fanHoldTimer.restart();
+                fanHoldTimer.restart()
         }
     }
 

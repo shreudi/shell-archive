@@ -14,7 +14,7 @@ Item {
     readonly property int bottomMargin: root.dockAtTop ? root.contentPad : Theming.spacing
 
     function open() {
-        present("", "");
+        present("", "")
     }
 
     // No content reset here — swapping the loader back to AppView mid-close
@@ -22,40 +22,40 @@ Item {
     // next open (same frame as isOpen = true), so the swap is never visible.
     // notifyClosed() pauses live effects and clears the search instead.
     function close() {
-        isOpen = false;
-        launcherContent.notifyClosed();
-        MatusLogger.log("Launcher", "Closed");
+        isOpen = false
+        launcherContent.notifyClosed()
+        MatusLogger.log("Launcher", "Closed")
     }
 
     function toggle() {
-        isOpen ? close() : open();
+        isOpen ? close() : open()
     }
 
     function toggleCommand(commandName) {
-        const cmd = LauncherCommands.byName(commandName);
+        const cmd = LauncherCommands.byName(commandName)
         if (!cmd) {
-            MatusLogger.warn("Launcher", "Unknown command: " + commandName);
-            return;
+            MatusLogger.warn("Launcher", "Unknown command: " + commandName)
+            return
         }
         if (!cmd.view) {
-            MatusLogger.warn("Launcher", "Command has no view: " + commandName);
-            return;
+            MatusLogger.warn("Launcher", "Command has no view: " + commandName)
+            return
         }
         if (isOpen && launcherContent.mode === commandName)
-            close();
+            close()
         else
-            present(commandName, "");
+            present(commandName, "")
     }
 
     function present(commandName, initialText) {
-        isOpen = true;
-        launcherContent.reset();
+        isOpen = true
+        launcherContent.reset()
         if (commandName !== "")
-            launcherContent.openCommand(commandName, initialText || "", true);
+            launcherContent.openCommand(commandName, initialText || "", true)
         Qt.callLater(function () {
-            launcherContent.forceSearchFocus();
-        });
-        MatusLogger.log("Launcher", commandName !== "" ? "Opened " + commandName : "Opened");
+            launcherContent.forceSearchFocus()
+        })
+        MatusLogger.log("Launcher", commandName !== "" ? "Opened " + commandName : "Opened")
     }
 
     implicitHeight: launcherContent.implicitHeight + topMargin + bottomMargin

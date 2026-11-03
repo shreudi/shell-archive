@@ -31,8 +31,8 @@ Item {
     readonly property string activeWsName: Hyprland.focusedWorkspace?.name ?? ""
     // 0 when the focused workspace is named
     readonly property int activeWsNumber: {
-        const n = parseInt(root.activeWsName, 10);
-        return isNaN(n) ? 0 : n;
+        const n = parseInt(root.activeWsName, 10)
+        return isNaN(n) ? 0 : n
     }
 
     // Sticky pager base — the page of shownCount slots containing the active workspace
@@ -41,37 +41,37 @@ Item {
     // Widest label across the visible page, for slot measurement — numeral
     // systems like Roman/counting rods write 10+ as multiple glyphs
     readonly property string widestLabel: {
-        let widest = "1";
+        let widest = "1"
         for (let i = 0; i < root.shownCount; i++) {
-            const label = root.labelFor(String(root.groupOffset + i + 1));
+            const label = root.labelFor(String(root.groupOffset + i + 1))
             if (label.length > widest.length)
-                widest = label;
+                widest = label
         }
-        return widest;
+        return widest
     }
 
     // --- Functions ---
     // Numeral for a workspace: preset map entry (wsNumberMap[n-1]), falling
     // back to the plain number
     function labelFor(wsName) {
-        const map = MatusConfig.bar.widgets.workspaces.numberMap;
-        const n = parseInt(wsName, 10);
+        const map = MatusConfig.bar.widgets.workspaces.numberMap
+        const n = parseInt(wsName, 10)
         if (!isNaN(n) && n >= 1 && n <= map.length && String(map[n - 1]).length > 0)
-            return String(map[n - 1]);
-        return wsName;
+            return String(map[n - 1])
+        return wsName
     }
 
     // Focus a workspace by name, the name is Lua-quoted inside the dispatch expression.
     function focusWorkspace(wsName) {
-        const quoted = wsName.replace(/\\/g, "\\\\").replace(/"/g, "\\\"");
-        MatusLogger.log("Ws", "Clicked: " + wsName);
-        Hyprland.dispatch("hl.dsp.focus({ workspace = \"" + quoted + "\" })");
+        const quoted = wsName.replace(/\\/g, "\\\\").replace(/"/g, "\\\"")
+        MatusLogger.log("Ws", "Clicked: " + wsName)
+        Hyprland.dispatch("hl.dsp.focus({ workspace = \"" + quoted + "\" })")
     }
 
     function updateGroupOffset() {
         if (root.shownCount <= 0 || root.activeWsNumber < 1)
-            return;
-        root.groupOffset = Math.floor((root.activeWsNumber - 1) / root.shownCount) * root.shownCount;
+            return
+        root.groupOffset = Math.floor((root.activeWsNumber - 1) / root.shownCount) * root.shownCount
     }
 
     implicitWidth: row.implicitWidth + root.pad * 2

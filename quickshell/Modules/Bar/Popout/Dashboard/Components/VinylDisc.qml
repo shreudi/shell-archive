@@ -44,34 +44,34 @@ Item {
 
     // --- Functions ---
     function resetEntrance() {
-        reelAnim.reset();
-        haloAnim.reset();
+        reelAnim.reset()
+        haloAnim.reset()
     }
 
     function startEntrance() {
-        reelAnim.start();
-        haloAnim.start();
+        reelAnim.start()
+        haloAnim.start()
     }
 
     onIsOpenChanged: {
         if (isOpen) {
-            dataCanvas.requestPaint();
-            resetEntrance();
-            Qt.callLater(startEntrance);
+            dataCanvas.requestPaint()
+            resetEntrance()
+            Qt.callLater(startEntrance)
         }
     }
 
     Component.onCompleted: {
         if (isOpen) {
-            dataCanvas.requestPaint();
-            Qt.callLater(startEntrance);
+            dataCanvas.requestPaint()
+            Qt.callLater(startEntrance)
         }
     }
 
     Connections {
         function onCavaDataChanged() {
             if (root.isOpen)
-                dataCanvas.requestPaint();
+                dataCanvas.requestPaint()
         }
 
         target: MatusCavaService
@@ -95,12 +95,12 @@ Item {
 
             // Pre-allocated grey table avoids color allocations in onPaint
             readonly property var greys: {
-                const g = new Array(256);
+                const g = new Array(256)
                 for (let i = 0; i < 256; i++) {
-                    const f = i / 255;
-                    g[i] = Qt.rgba(f, f, f, 1);
+                    const f = i / 255
+                    g[i] = Qt.rgba(f, f, f, 1)
                 }
-                return g;
+                return g
             }
 
             width: root.binCount
@@ -110,27 +110,27 @@ Item {
             renderStrategy: Canvas.Cooperative
 
             onPaint: {
-                const ctx = getContext("2d");
-                const g = dataCanvas.greys;
-                const src = root.isOpen ? MatusCavaService.cavaData : [];
-                const n = src.length;
+                const ctx = getContext("2d")
+                const g = dataCanvas.greys
+                const src = root.isOpen ? MatusCavaService.cavaData : []
+                const n = src.length
                 if (n === 0) {
-                    ctx.fillStyle = g[0];
-                    ctx.fillRect(0, 0, width, 1);
+                    ctx.fillStyle = g[0]
+                    ctx.fillRect(0, 0, width, 1)
                 } else {
                     // Downsample cava bins into the halo's mirror-mapped bins
                     for (let i = 0; i < root.binCount; i++) {
-                        const start = Math.floor(i * n / root.binCount);
-                        const end = Math.min(n, Math.max(start + 1, Math.floor((i + 1) * n / root.binCount)));
-                        let sum = 0;
+                        const start = Math.floor(i * n / root.binCount)
+                        const end = Math.min(n, Math.max(start + 1, Math.floor((i + 1) * n / root.binCount)))
+                        let sum = 0
                         for (let j = start; j < end; j++)
-                            sum += src[j];
-                        const level = Math.max(0, Math.min(1, sum / (end - start)));
-                        ctx.fillStyle = g[(level * 255) | 0];
-                        ctx.fillRect(i, 0, 1, 1);
+                            sum += src[j]
+                        const level = Math.max(0, Math.min(1, sum / (end - start)))
+                        ctx.fillStyle = g[(level * 255) | 0]
+                        ctx.fillRect(i, 0, 1, 1)
                     }
                 }
-                dataTexSource.scheduleUpdate();
+                dataTexSource.scheduleUpdate()
             }
 
             Component.onCompleted: requestPaint()
@@ -163,7 +163,7 @@ Item {
 
             onStatusChanged: {
                 if (status === ShaderEffect.Error)
-                    MatusLogger.error("Dash", "Halo shader error: " + log);
+                    MatusLogger.error("Dash", "Halo shader error: " + log)
             }
         }
     }
@@ -227,7 +227,7 @@ Item {
         Connections {
             function onStatusChanged() {
                 if (artImage.status === Image.Ready)
-                    artTexSource.scheduleUpdate();
+                    artTexSource.scheduleUpdate()
             }
 
             target: artImage
@@ -245,7 +245,7 @@ Item {
 
             onStatusChanged: {
                 if (status === ShaderEffect.Error)
-                    MatusLogger.error("Dash", "Disc art shader error: " + log);
+                    MatusLogger.error("Dash", "Disc art shader error: " + log)
             }
         }
 

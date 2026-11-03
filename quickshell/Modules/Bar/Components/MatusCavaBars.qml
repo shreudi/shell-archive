@@ -32,33 +32,33 @@ Item {
     // Pre-downsample raw Cava frequencies into a barCount height array once per
     // frame so Repeater delegates perform direct index lookups without looping.
     readonly property var barHeights: {
-        const count = root.barCount;
-        const dot = root.dotSize;
+        const count = root.barCount
+        const dot = root.dotSize
 
         if (!root.visible || root.opacity <= 0.01)
-            return new Array(count).fill(dot);
+            return new Array(count).fill(dot)
 
-        const data = MatusCavaService.cavaData;
-        const maxH = root.maxBarHeight;
-        const dataLen = data.length;
+        const data = MatusCavaService.cavaData
+        const maxH = root.maxBarHeight
+        const dataLen = data.length
 
         if (dataLen === 0)
-            return new Array(count).fill(dot);
+            return new Array(count).fill(dot)
 
-        const heights = new Array(count);
-        const binSize = dataLen / count;
+        const heights = new Array(count)
+        const binSize = dataLen / count
 
         for (let i = 0; i < count; i++) {
-            const start = Math.floor(i * binSize);
-            const end = Math.min(dataLen, Math.max(start + 1, Math.floor((i + 1) * binSize)));
-            let sum = 0;
+            const start = Math.floor(i * binSize)
+            const end = Math.min(dataLen, Math.max(start + 1, Math.floor((i + 1) * binSize)))
+            let sum = 0
             for (let j = start; j < end; j++)
-                sum += data[j];
-            const avg = sum / (end - start);
-            const val = Math.min(1.0, avg * root.gain);
-            heights[i] = Math.max(dot, val * maxH);
+                sum += data[j]
+            const avg = sum / (end - start)
+            const val = Math.min(1.0, avg * root.gain)
+            heights[i] = Math.max(dot, val * maxH)
         }
-        return heights;
+        return heights
     }
 
     implicitWidth: barCount * slotWidth + (barCount - 1) * barSpacing

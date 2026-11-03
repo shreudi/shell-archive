@@ -31,9 +31,9 @@ Column {
                 model: ["Top Right", "Top Left", "Bottom Right", "Bottom Left"]
                 currentIndex: MatusConfig.appearance.notifPosition === "top-right" ? 0 : MatusConfig.appearance.notifPosition === "top-left" ? 1 : MatusConfig.appearance.notifPosition === "bottom-left" ? 3 : 2
                 onSelected: function (index) {
-                    const pos = index === 0 ? "top-right" : index === 1 ? "top-left" : index === 3 ? "bottom-left" : "bottom-right";
-                    MatusConfig.appearance.notifPosition = pos;
-                    MatusLogger.log("Set", "Notification popup position: " + pos);
+                    const pos = index === 0 ? "top-right" : index === 1 ? "top-left" : index === 3 ? "bottom-left" : "bottom-right"
+                    MatusConfig.appearance.notifPosition = pos
+                    MatusLogger.log("Set", "Notification popup position: " + pos)
                 }
             }
         ]
@@ -49,8 +49,8 @@ Column {
         checked: MatusConfig.appearance.notifFullscreenPopups
         enabled: !MatusGamemodeService.isLocked("fullscreen")
         onToggled: {
-            MatusConfig.appearance.notifFullscreenPopups = !MatusConfig.appearance.notifFullscreenPopups;
-            MatusLogger.log("Set", "Fullscreen popups " + (MatusConfig.appearance.notifFullscreenPopups ? "enabled" : "disabled"));
+            MatusConfig.appearance.notifFullscreenPopups = !MatusConfig.appearance.notifFullscreenPopups
+            MatusLogger.log("Set", "Fullscreen popups " + (MatusConfig.appearance.notifFullscreenPopups ? "enabled" : "disabled"))
         }
     }
 
@@ -63,8 +63,8 @@ Column {
         active: checked
         checked: MatusConfig.appearance.showCriticalAlways
         onToggled: {
-            MatusConfig.appearance.showCriticalAlways = !MatusConfig.appearance.showCriticalAlways;
-            MatusLogger.log("Set", "Critical always popups " + (MatusConfig.appearance.showCriticalAlways ? "enabled" : "disabled"));
+            MatusConfig.appearance.showCriticalAlways = !MatusConfig.appearance.showCriticalAlways
+            MatusLogger.log("Set", "Critical always popups " + (MatusConfig.appearance.showCriticalAlways ? "enabled" : "disabled"))
         }
     }
 
@@ -81,10 +81,10 @@ Column {
         unit: "%"
         defaultValue: 100
         onSliderValueChanged: function (newVal) {
-            MatusConfig.services.sound.volume = newVal;
+            MatusConfig.services.sound.volume = newVal
         }
         onResetClicked: {
-            MatusConfig.services.sound.volume = 100;
+            MatusConfig.services.sound.volume = 100
         }
     }
 }

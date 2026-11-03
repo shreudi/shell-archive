@@ -51,8 +51,8 @@ Item {
         comparisonMode: ObjectComparison.Identity
         values: {
             if (!root.devices)
-                return [];
-            return root.devices.values.filter(dev => dev && dev.paired).sort(root.sortDevices);
+                return []
+            return root.devices.values.filter(dev => dev && dev.paired).sort(root.sortDevices)
         }
     }
 
@@ -60,8 +60,8 @@ Item {
         comparisonMode: ObjectComparison.Identity
         values: {
             if (!root.devices || !root.discovering)
-                return [];
-            return root.devices.values.filter(dev => dev && !dev.paired).sort(root.sortDevices).slice(0, 20);
+                return []
+            return root.devices.values.filter(dev => dev && !dev.paired).sort(root.sortDevices).slice(0, 20)
         }
     }
 
@@ -82,130 +82,130 @@ Item {
     property int connectRetriesUsed: 0
 
     function sortDevices(a, b) {
-        const aConnected = a.connected;
-        const bConnected = b.connected;
+        const aConnected = a.connected
+        const bConnected = b.connected
         if (aConnected !== bConnected)
-            return aConnected ? -1 : 1;
+            return aConnected ? -1 : 1
 
-        const aName = a.name || a.deviceName || "";
-        const bName = b.name || b.deviceName || "";
-        const aHasRealName = aName.includes(" ") && aName.length > 3;
-        const bHasRealName = bName.includes(" ") && bName.length > 3;
+        const aName = a.name || a.deviceName || ""
+        const bName = b.name || b.deviceName || ""
+        const aHasRealName = aName.includes(" ") && aName.length > 3
+        const bHasRealName = bName.includes(" ") && bName.length > 3
 
         if (aHasRealName && !bHasRealName)
-            return -1;
+            return -1
         if (!aHasRealName && bHasRealName)
-            return 1;
+            return 1
 
         if (aHasRealName && bHasRealName)
-            return aName.localeCompare(bName);
+            return aName.localeCompare(bName)
 
-        return (a.address || "").localeCompare(b.address || "");
+        return (a.address || "").localeCompare(b.address || "")
     }
 
     function getDisplayName(device) {
-        return device.name || device.deviceName || device.address || "Unknown Device";
+        return device.name || device.deviceName || device.address || "Unknown Device"
     }
 
     function getDeviceIcon(device) {
         if (!device)
-            return "bluetooth";
+            return "bluetooth"
 
-        const name = (device.name || device.deviceName || "").toLowerCase();
-        const icon = (device.icon || "").toLowerCase();
+        const name = (device.name || device.deviceName || "").toLowerCase()
+        const icon = (device.icon || "").toLowerCase()
 
-        const audioKeywords = ["headset", "audio", "headphone", "airpod", "arctis", "buds", "earbuds"];
+        const audioKeywords = ["headset", "audio", "headphone", "airpod", "arctis", "buds", "earbuds"]
         if (audioKeywords.some(keyword => icon.includes(keyword) || name.includes(keyword)))
-            return "headset";
+            return "headset"
 
         if (icon.includes("mouse") || name.includes("mouse"))
-            return "mouse";
+            return "mouse"
 
         if (icon.includes("keyboard") || name.includes("keyboard"))
-            return "keyboard";
+            return "keyboard"
 
-        const phoneKeywords = ["phone", "iphone", "android", "samsung", "pixel"];
+        const phoneKeywords = ["phone", "iphone", "android", "samsung", "pixel"]
         if (phoneKeywords.some(keyword => icon.includes(keyword) || name.includes(keyword)))
-            return "smartphone";
+            return "smartphone"
 
         if (icon.includes("watch") || name.includes("watch"))
-            return "watch";
+            return "watch"
 
         if (icon.includes("speaker") || name.includes("speaker"))
-            return "speaker";
+            return "speaker"
 
         if (icon.includes("display") || name.includes("tv") || name.includes("monitor"))
-            return "tv";
+            return "tv"
 
         if (icon.includes("printer") || name.includes("printer"))
-            return "printer";
+            return "printer"
 
         if (icon.includes("camera") || name.includes("camera"))
-            return "video_camera";
+            return "video_camera"
 
         if (icon.includes("joystick") || name.includes("controller") || name.includes("gamepad"))
-            return "gamepad";
+            return "gamepad"
 
-        return "bluetooth";
+        return "bluetooth"
     }
 
     function findDevice(address) {
-        const list = devices?.values ?? [];
+        const list = devices?.values ?? []
         for (const dev of list) {
             if (dev && dev.address === address)
-                return dev;
+                return dev
         }
-        return null;
+        return null
     }
 
     function toggle() {
         if (!adapter) {
-            MatusLogger.warn("BT", "No adapter available");
-            return;
+            MatusLogger.warn("BT", "No adapter available")
+            return
         }
-        MatusLogger.log("BT", "Toggling bluetooth " + (!adapter.enabled ? "on" : "off"));
-        adapter.enabled = !adapter.enabled;
+        MatusLogger.log("BT", "Toggling bluetooth " + (!adapter.enabled ? "on" : "off"))
+        adapter.enabled = !adapter.enabled
     }
 
     function toggleDiscovery() {
         if (!adapter) {
-            MatusLogger.warn("BT", "No adapter available");
-            return;
+            MatusLogger.warn("BT", "No adapter available")
+            return
         }
         // A pending start counts as discovering — a stop issued mid-start races BlueZ
         if (adapter.discovering || discoveryPending) {
-            stopDiscovery();
+            stopDiscovery()
         } else {
-            startDiscovery();
+            startDiscovery()
         }
     }
 
     function startDiscovery() {
         if (!adapter) {
-            MatusLogger.warn("BT", "No adapter available");
-            return;
+            MatusLogger.warn("BT", "No adapter available")
+            return
         }
         if (adapter.discovering || discoveryPending)
-            return;
-        MatusLogger.log("BT", "Starting discovery");
-        discoveryPending = true;
-        discoveryPendingFallback.restart();
-        lendDiscoverability();
-        adapter.discovering = true;
+            return
+        MatusLogger.log("BT", "Starting discovery")
+        discoveryPending = true
+        discoveryPendingFallback.restart()
+        lendDiscoverability()
+        adapter.discovering = true
     }
 
     function stopDiscovery() {
         if (!adapter) {
-            MatusLogger.warn("BT", "No adapter available");
-            return;
+            MatusLogger.warn("BT", "No adapter available")
+            return
         }
         if (!adapter.discovering && !discoveryPending)
-            return;
-        MatusLogger.log("BT", "Stopping discovery");
-        discoveryPending = false;
-        discoveryPendingFallback.stop();
-        retractDiscoverability();
-        adapter.discovering = false;
+            return
+        MatusLogger.log("BT", "Stopping discovery")
+        discoveryPending = false
+        discoveryPendingFallback.stop()
+        retractDiscoverability()
+        adapter.discovering = false
     }
 
     // BlueZ persists adapter capability flags — Pairable:no survives restarts
@@ -213,10 +213,10 @@ Item {
     // required for bonding from either direction; force it on.
     function normalizeAdapterCapabilities() {
         if (!adapter || !adapter.enabled)
-            return;
+            return
         if (!adapter.pairable) {
-            MatusLogger.log("BT", "Enabling pairability");
-            adapter.pairable = true;
+            MatusLogger.log("BT", "Enabling pairability")
+            adapter.pairable = true
         }
     }
 
@@ -224,125 +224,125 @@ Item {
     // for the scan window only and restore afterwards (GNOME-style)
     function lendDiscoverability() {
         if (!adapter || !adapter.enabled || adapter.discoverable)
-            return;
-        discoverabilityLent = true;
-        adapter.discoverable = true;
+            return
+        discoverabilityLent = true
+        adapter.discoverable = true
     }
 
     function retractDiscoverability() {
         if (!discoverabilityLent)
-            return;
-        discoverabilityLent = false;
+            return
+        discoverabilityLent = false
         if (adapter && adapter.discoverable)
-            adapter.discoverable = false;
+            adapter.discoverable = false
     }
 
     function connectDevice(device) {
         if (!device) {
-            MatusLogger.warn("BT", "Cannot connect to null device");
-            return;
+            MatusLogger.warn("BT", "Cannot connect to null device")
+            return
         }
 
-        const addr = device.address || "";
+        const addr = device.address || ""
         if (!addr)
-            return;
+            return
 
         if (device.connected) {
-            MatusLogger.warn("BT", "Device already connected: " + getDisplayName(device));
-            return;
+            MatusLogger.warn("BT", "Device already connected: " + getDisplayName(device))
+            return
         }
         if (device.state === BluetoothDeviceState.Connecting || device.state === BluetoothDeviceState.Disconnecting) {
-            MatusLogger.warn("BT", "Device busy: " + getDisplayName(device));
-            return;
+            MatusLogger.warn("BT", "Device busy: " + getDisplayName(device))
+            return
         }
         if (connectingDevice !== "") {
-            MatusLogger.warn("BT", "Already connecting to " + connectingDevice);
-            return;
+            MatusLogger.warn("BT", "Already connecting to " + connectingDevice)
+            return
         }
 
-        connectingDevice = getDisplayName(device);
-        connectingDeviceAddress = addr;
-        activeDevice = device;
-        isPairing = false;
-        connectionStatus = "connecting";
-        operationTimeout.restart();
-        MatusLogger.log("BT", "Connecting to " + connectingDevice);
+        connectingDevice = getDisplayName(device)
+        connectingDeviceAddress = addr
+        activeDevice = device
+        isPairing = false
+        connectionStatus = "connecting"
+        operationTimeout.restart()
+        MatusLogger.log("BT", "Connecting to " + connectingDevice)
         // Native pre-trust (Dux Shell pattern): trusted bonds auto-reconnect and skip service authorization prompts
-        device.trusted = true;
-        device.connect();
+        device.trusted = true
+        device.connect()
     }
 
     function disconnectDevice(device) {
         if (!device) {
-            MatusLogger.warn("BT", "Cannot disconnect from null device");
-            return;
+            MatusLogger.warn("BT", "Cannot disconnect from null device")
+            return
         }
 
-        const addr = device.address || "";
+        const addr = device.address || ""
         if (!addr)
-            return;
+            return
 
         if (!device.connected) {
-            MatusLogger.warn("BT", "Device not connected: " + getDisplayName(device));
-            return;
+            MatusLogger.warn("BT", "Device not connected: " + getDisplayName(device))
+            return
         }
         if (connectingDevice !== "") {
-            MatusLogger.warn("BT", "Already connecting to " + connectingDevice);
-            return;
+            MatusLogger.warn("BT", "Already connecting to " + connectingDevice)
+            return
         }
 
-        connectingDevice = getDisplayName(device);
-        connectingDeviceAddress = addr;
-        activeDevice = device;
-        isPairing = false;
-        connectionStatus = "disconnecting";
-        operationTimeout.restart();
-        MatusLogger.log("BT", "Disconnecting from " + connectingDevice);
-        device.disconnect();
+        connectingDevice = getDisplayName(device)
+        connectingDeviceAddress = addr
+        activeDevice = device
+        isPairing = false
+        connectionStatus = "disconnecting"
+        operationTimeout.restart()
+        MatusLogger.log("BT", "Disconnecting from " + connectingDevice)
+        device.disconnect()
     }
 
     function pairDevice(device) {
         if (!device) {
-            MatusLogger.warn("BT", "Cannot pair with null device");
-            return;
+            MatusLogger.warn("BT", "Cannot pair with null device")
+            return
         }
 
-        const addr = device.address || "";
+        const addr = device.address || ""
         if (!addr)
-            return;
+            return
 
         if (device.paired) {
-            MatusLogger.log("BT", "Device already paired: " + getDisplayName(device));
-            connectDevice(device);
-            return;
+            MatusLogger.log("BT", "Device already paired: " + getDisplayName(device))
+            connectDevice(device)
+            return
         }
         if (connectingDevice !== "") {
-            MatusLogger.warn("BT", "Already connecting to " + connectingDevice);
-            return;
+            MatusLogger.warn("BT", "Already connecting to " + connectingDevice)
+            return
         }
 
-        connectingDevice = getDisplayName(device);
-        connectingDeviceAddress = addr;
-        activeDevice = device;
-        isPairing = true;
-        connectionStatus = "pairing";
-        operationTimeout.restart();
-        MatusLogger.log("BT", "Pairing with " + connectingDevice);
+        connectingDevice = getDisplayName(device)
+        connectingDeviceAddress = addr
+        activeDevice = device
+        isPairing = true
+        connectionStatus = "pairing"
+        operationTimeout.restart()
+        MatusLogger.log("BT", "Pairing with " + connectingDevice)
 
         // bluetoothctl owns the pairing agent, so interactive PIN flows work
-        btPair.command = ["bluetoothctl", "pair", addr];
-        btPair.running = true;
+        btPair.command = ["bluetoothctl", "pair", addr]
+        btPair.running = true
     }
 
     function unpairDevice(address) {
-        const dev = findDevice(address);
+        const dev = findDevice(address)
         if (!dev) {
-            MatusLogger.warn("BT", "Cannot unpair unknown device: " + address);
-            return;
+            MatusLogger.warn("BT", "Cannot unpair unknown device: " + address)
+            return
         }
 
-        MatusLogger.log("BT", "Unpairing " + getDisplayName(dev));
-        dev.forget();
+        MatusLogger.log("BT", "Unpairing " + getDisplayName(dev))
+        dev.forget()
     }
 
     // Post-bond continuation of the pair chain. Devices routinely self-connect
@@ -356,55 +356,55 @@ Item {
         // link can't be upgraded in place. Hold the status open and confirm
         // the link survives before declaring success.
         if (device.connected || device.state === BluetoothDeviceState.Connected) {
-            MatusLogger.log("BT", "Connected after bonding, verifying link holds: " + getDisplayName(device));
-            bondHoldVerify.restart();
-            return;
+            MatusLogger.log("BT", "Connected after bonding, verifying link holds: " + getDisplayName(device))
+            bondHoldVerify.restart()
+            return
         }
-        beginPostBondConnect(device);
+        beginPostBondConnect(device)
     }
 
     function beginPostBondConnect(device) {
-        MatusLogger.log("BT", "Bonded, trusting and connecting " + connectingDevice);
-        connectionStatus = "connecting";
-        operationTimeout.restart();
-        device.trusted = true;
-        connectRetriesUsed = 0;
+        MatusLogger.log("BT", "Bonded, trusting and connecting " + connectingDevice)
+        connectionStatus = "connecting"
+        operationTimeout.restart()
+        device.trusted = true
+        connectRetriesUsed = 0
         // A device holding its own post-bond self-connect reports Connecting —
         // piling a second Connect() on top trips quickshell's "already
         // connecting" guard, so let the in-flight attempt resolve on its own
         if (device.state === BluetoothDeviceState.Connecting)
-            return;
-        device.connect();
+            return
+        device.connect()
     }
 
     function finishOperation(status) {
-        MatusLogger.log("BT", "Operation finished: " + status);
-        operationTimeout.stop();
+        MatusLogger.log("BT", "Operation finished: " + status)
+        operationTimeout.stop()
         // Status first — Osd reads connectingDevice while handling the change
-        connectionStatus = status;
-        clearOperation();
+        connectionStatus = status
+        clearOperation()
     }
 
     function clearOperation() {
-        connectingDevice = "";
-        connectingDeviceAddress = "";
-        activeDevice = null;
-        isPairing = false;
-        connectRetriesUsed = 0;
+        connectingDevice = ""
+        connectingDeviceAddress = ""
+        activeDevice = null
+        isPairing = false
+        connectRetriesUsed = 0
     }
 
     onConnectionStatusChanged: {
         if (hasTerminalStatus)
-            statusClearTimer.restart();
+            statusClearTimer.restart()
     }
 
     Component.onCompleted: {
-        MatusLogger.log("BT", "Bluetooth service initialized");
+        MatusLogger.log("BT", "Bluetooth service initialized")
         if (!adapter) {
-            MatusLogger.warn("BT", "No bluetooth adapter available");
+            MatusLogger.warn("BT", "No bluetooth adapter available")
         } else {
-            MatusLogger.log("BT", "Adapter available: " + (adapter.name || adapter.adapterId || "Unknown"));
-            normalizeAdapterCapabilities();
+            MatusLogger.log("BT", "Adapter available: " + (adapter.name || adapter.adapterId || "Unknown"))
+            normalizeAdapterCapabilities()
         }
     }
 
@@ -422,9 +422,9 @@ Item {
     Connections {
         function onConnectedChanged() {
             if (root.activeDevice.connected && root.connectionStatus === "connecting") {
-                root.finishOperation("connected");
+                root.finishOperation("connected")
             } else if (!root.activeDevice.connected && root.connectionStatus === "disconnecting") {
-                root.finishOperation("disconnected");
+                root.finishOperation("disconnected")
             }
         }
 
@@ -434,14 +434,14 @@ Item {
                 // early post-bond connects can fail transiently — retry with
                 // backoff before reporting the failure to the user
                 if (root.isPairing && root.connectRetriesUsed < 3) {
-                    pairConnectRetry.interval = [1000, 3000, 5000][root.connectRetriesUsed];
-                    root.connectRetriesUsed++;
-                    pairConnectRetry.restart();
-                    return;
+                    pairConnectRetry.interval = [1000, 3000, 5000][root.connectRetriesUsed]
+                    root.connectRetriesUsed++
+                    pairConnectRetry.restart()
+                    return
                 }
-                root.finishOperation("failed");
+                root.finishOperation("failed")
             } else if (root.connectionStatus === "disconnecting" && root.activeDevice.state === BluetoothDeviceState.Connected) {
-                root.finishOperation("failed");
+                root.finishOperation("failed")
             }
         }
 
@@ -458,17 +458,18 @@ Item {
         onExited: function (exitCode) {
             // Stale if the operation was already finished (timeout)
             if (root.connectingDeviceAddress === "")
-                return;
+                return
 
             // A bond can land even when bluetoothctl reports failure (agent
             // noise) — let the bond gate decide instead of failing instantly
             if (exitCode !== 0)
-                MatusLogger.warn("BT", "Pair command exited " + exitCode + " for " + root.connectingDevice + ", verifying bond anyway");
+                MatusLogger.warn("BT", "Pair command exited " + exitCode + " for " + root.connectingDevice + ", verifying bond anyway")
 
             // Exit 0 does not imply a bond either — verify against BlueZ before trusting
-            MatusLogger.log("BT", "Pair command finished, verifying bond for " + root.connectingDevice);
-            pairVerify.triesLeft = 32; // ~8s at the 250ms interval
-            pairVerify.restart();
+            MatusLogger.log("BT", "Pair command finished, verifying bond for " + root.connectingDevice)
+            pairVerify.triesLeft = 32
+            // ~8s at the 250ms interval
+            pairVerify.restart()
         }
     }
 
@@ -488,19 +489,19 @@ Item {
         onTriggered: {
             // Operation may have been finished elsewhere while polling
             if (root.connectingDeviceAddress === "") {
-                pairVerify.stop();
-                return;
+                pairVerify.stop()
+                return
             }
 
-            triesLeft--;
-            const dev = root.findDevice(root.connectingDeviceAddress);
+            triesLeft--
+            const dev = root.findDevice(root.connectingDeviceAddress)
             if (dev && dev.paired) {
-                pairVerify.stop();
-                root.continuePairAfterBond(dev);
+                pairVerify.stop()
+                root.continuePairAfterBond(dev)
             } else if (triesLeft <= 0) {
-                pairVerify.stop();
-                MatusLogger.warn("BT", "No bond after pair command for " + root.connectingDevice + " — is the device in pairing mode?");
-                root.finishOperation("failed");
+                pairVerify.stop()
+                MatusLogger.warn("BT", "No bond after pair command for " + root.connectingDevice + " — is the device in pairing mode?")
+                root.finishOperation("failed")
             }
         }
     }
@@ -516,14 +517,14 @@ Item {
         onTriggered: {
             // Operation may have been finished elsewhere while waiting
             if (root.connectingDeviceAddress === "" || root.connectionStatus !== "connecting")
-                return;
-            const dev = root.findDevice(root.connectingDeviceAddress);
+                return
+            const dev = root.findDevice(root.connectingDeviceAddress)
             if (!dev || !dev.paired || dev.connected || dev.state === BluetoothDeviceState.Connecting)
-                return;
-            MatusLogger.log("BT", "Retrying post-bond connect: " + root.connectingDevice);
-            root.operationTimeout.restart();
-            dev.trusted = true;
-            dev.connect();
+                return
+            MatusLogger.log("BT", "Retrying post-bond connect: " + root.connectingDevice)
+            root.operationTimeout.restart()
+            dev.trusted = true
+            dev.connect()
         }
     }
 
@@ -536,16 +537,17 @@ Item {
         interval: 5000
         repeat: false
         onTriggered: {
-            const dev = root.findDevice(root.connectingDeviceAddress);
+            const dev = root.findDevice(root.connectingDeviceAddress)
             if (!dev || !dev.paired)
-                return; // operation finished or device vanished while holding
+                return
+            // operation finished or device vanished while holding
             if (dev.connected || dev.state === BluetoothDeviceState.Connected) {
-                MatusLogger.log("BT", "Post-bond link held: " + root.connectingDevice);
-                root.finishOperation("connected");
-                return;
+                MatusLogger.log("BT", "Post-bond link held: " + root.connectingDevice)
+                root.finishOperation("connected")
+                return
             }
-            MatusLogger.log("BT", "Post-bond link dropped, connecting properly: " + root.connectingDevice);
-            root.beginPostBondConnect(dev);
+            MatusLogger.log("BT", "Post-bond link dropped, connecting properly: " + root.connectingDevice)
+            root.beginPostBondConnect(dev)
         }
     }
 
@@ -560,8 +562,8 @@ Item {
         repeat: false
         onTriggered: {
             if (root.connectionStatus === "connecting" || root.connectionStatus === "pairing" || root.connectionStatus === "disconnecting") {
-                MatusLogger.warn("BT", "Operation timed out: " + root.connectionStatus);
-                root.finishOperation("failed");
+                MatusLogger.warn("BT", "Operation timed out: " + root.connectionStatus)
+                root.finishOperation("failed")
             }
         }
     }
@@ -574,7 +576,7 @@ Item {
         repeat: false
         onTriggered: {
             if (root.hasTerminalStatus)
-                root.connectionStatus = "";
+                root.connectionStatus = ""
         }
     }
 
@@ -588,9 +590,10 @@ Item {
         repeat: false
         onTriggered: {
             if (root.adapter && root.adapter.discovering)
-                return; // confirmation raced in late — latch already cleared
-            root.discoveryPending = false;
-            root.retractDiscoverability();
+                return
+            // confirmation raced in late — latch already cleared
+            root.discoveryPending = false
+            root.retractDiscoverability()
         }
     }
 
@@ -598,17 +601,17 @@ Item {
     // the session (state itself is consumed via bindings)
     Connections {
         function onEnabledChanged() {
-            MatusLogger.log("BT", "Adapter enabled: " + root.adapter.enabled);
+            MatusLogger.log("BT", "Adapter enabled: " + root.adapter.enabled)
             if (root.adapter.enabled)
-                normalizeAdapterCapabilities();
+                normalizeAdapterCapabilities()
         }
 
         function onDiscoveringChanged() {
             if (root.discoveryPending && root.adapter.discovering) {
-                root.discoveryPending = false;
-                discoveryPendingFallback.stop();
+                root.discoveryPending = false
+                discoveryPendingFallback.stop()
             }
-            MatusLogger.log("BT", "Adapter discovering: " + root.adapter.discovering);
+            MatusLogger.log("BT", "Adapter discovering: " + root.adapter.discovering)
         }
 
         target: root.adapter

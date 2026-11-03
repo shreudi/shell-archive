@@ -27,16 +27,16 @@ ListView {
         // Let the model settle before positioning
         Qt.callLater(function () {
             if (synced && count > 0)
-                positionViewAtIndex(Math.max(0, MatusLyricsService.activeIndex), ListView.Center);
-        });
+                positionViewAtIndex(Math.max(0, MatusLyricsService.activeIndex), ListView.Center)
+        })
     }
 
     // Per-voice accent: distinct singers cycle matugen accents, choruses tertiary
     function accentFor(part) {
         if (part.chorus)
-            return Theming.tertiary;
-        const accents = [Theming.primary, Theming.secondary, Theming.tertiary];
-        return accents[part.voiceIndex % accents.length];
+            return Theming.tertiary
+        const accents = [Theming.primary, Theming.secondary, Theming.tertiary]
+        return accents[part.voiceIndex % accents.length]
     }
 
     model: MatusLyricsService.lines
@@ -138,7 +138,7 @@ ListView {
 
     Connections {
         function onRepositionRequested() {
-            view.repositionCurrent();
+            view.repositionCurrent()
         }
 
         target: MatusLyricsService

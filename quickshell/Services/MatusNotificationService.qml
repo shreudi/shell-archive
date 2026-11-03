@@ -59,15 +59,15 @@ Item {
     signal closeListRequested
 
     function sendNotification(icon, title, body, critical, appName, timeout) {
-        const args = ["notify-send", "-a", appName || "Matushell"];
+        const args = ["notify-send", "-a", appName || "Matushell"]
         if (critical)
-            args.push("-u", "critical");
+            args.push("-u", "critical")
         if (timeout && timeout > 0)
-            args.push("-t", timeout.toString());
+            args.push("-t", timeout.toString())
         if (icon)
-            args.push("-i", icon);
-        args.push(title || "", body || "");
-        Quickshell.execDetached(args);
+            args.push("-i", icon)
+        args.push(title || "", body || "")
+        Quickshell.execDetached(args)
     }
 
     // Interactive notification: actions are [key, label] pairs rendered as
@@ -79,306 +79,306 @@ Item {
         // the 1h watchdog window, so un-actioned interactive notifications
         // would otherwise pile up processes indefinitely
         if (actionProcessCount >= 3) {
-            MatusLogger.warn("Notif", "Interactive notification cap hit, sending without actions");
-            sendNotification(icon, title, body, critical, appName, 10000);
-            return;
+            MatusLogger.warn("Notif", "Interactive notification cap hit, sending without actions")
+            sendNotification(icon, title, body, critical, appName, 10000)
+            return
         }
-        const args = ["notify-send", "-a", appName || "Matushell"];
+        const args = ["notify-send", "-a", appName || "Matushell"]
         if (critical)
-            args.push("-u", "critical");
+            args.push("-u", "critical")
         if (icon)
-            args.push("-i", icon);
+            args.push("-i", icon)
         for (let i = 0; i < actions.length; i++)
-            args.push("-A", actions[i][0] + "=" + actions[i][1]);
-        args.push(title || "", body || "");
+            args.push("-A", actions[i][0] + "=" + actions[i][1])
+        args.push(title || "", body || "")
 
         const proc = actionProcessComp.createObject(root, {
             "command": args
-        });
-        actionProcessCount++;
+        })
+        actionProcessCount++
         proc.destroyed.connect(function () {
-            root.actionProcessCount--;
-        });
-        proc.actionTriggered.connect(onAction);
+            root.actionProcessCount--
+        })
+        proc.actionTriggered.connect(onAction)
     }
 
     function shouldShowPopup(urgency) {
         if (urgency === NotificationUrgency.Critical && MatusConfig.appearance.showCriticalAlways)
-            return true;
+            return true
         if (_internal.dndEnabled)
-            return false;
+            return false
         if (!MatusConfig.appearance.notifFullscreenPopups && fullscreenActive)
-            return false;
-        return true;
+            return false
+        return true
     }
 
     function toggleDnd() {
-        _internal.dndEnabled = !_internal.dndEnabled;
+        _internal.dndEnabled = !_internal.dndEnabled
     }
 
     function setDnd(enabled) {
-        _internal.dndEnabled = enabled;
+        _internal.dndEnabled = enabled
     }
 
     function dismissNotification(notifData) {
         if (notifData)
-            notifData.dismiss();
-        _removeFromList(notifData);
+            notifData.dismiss()
+        _removeFromList(notifData)
     }
 
     function clearAll() {
-        MatusLogger.log("Notif", "Clearing all notifications");
-        var toRemove = notifications.slice();
+        MatusLogger.log("Notif", "Clearing all notifications")
+        var toRemove = notifications.slice()
         for (var i = 0; i < toRemove.length; i++) {
             if (toRemove[i] && !toRemove[i].closed)
-                toRemove[i].dismiss();
+                toRemove[i].dismiss()
         }
-        notifications = [];
-        _dismissAllPopups();
+        notifications = []
+        _dismissAllPopups()
     }
 
     // "now" / "5m ago" / "3h ago" / "2d ago" for a creation timestamp.
     // Not reactive on its own: cards pair it with a 30s tick to re-render.
     function relativeTime(ts) {
         if (!ts)
-            return "now";
-        const diff = Date.now() - ts;
-        const mins = Math.floor(diff / 60000);
+            return "now"
+        const diff = Date.now() - ts
+        const mins = Math.floor(diff / 60000)
         if (mins < 1)
-            return "now";
+            return "now"
         if (mins < 60)
-            return mins + "m ago";
-        const hrs = Math.floor(mins / 60);
+            return mins + "m ago"
+        const hrs = Math.floor(mins / 60)
         if (hrs < 24)
-            return hrs + "h ago";
-        return Math.floor(hrs / 24) + "d ago";
+            return hrs + "h ago"
+        return Math.floor(hrs / 24) + "d ago"
     }
 
     function removeFromHistory(notifId) {
-        var idx = -1;
+        var idx = -1
         for (var i = 0; i < historyList.length; i++) {
             if (historyList[i].notifId === notifId) {
-                idx = i;
-                break;
+                idx = i
+                break
             }
         }
         if (idx === -1)
-            return;
-        var newList = historyList.slice();
-        newList.splice(idx, 1);
-        historyList = newList;
-        MatusLogger.log("Notif", "History entry removed: " + notifId);
-        _saveHistory();
-        cleanupOrphanImages();
+            return
+        var newList = historyList.slice()
+        newList.splice(idx, 1)
+        historyList = newList
+        MatusLogger.log("Notif", "History entry removed: " + notifId)
+        _saveHistory()
+        cleanupOrphanImages()
     }
 
     function removeFromHistoryBatch(notifIds) {
         if (!notifIds || notifIds.length === 0)
-            return;
-        var idMap = {};
+            return
+        var idMap = {}
         for (var i = 0; i < notifIds.length; i++)
-            idMap[notifIds[i]] = true;
-        var newList = [];
+            idMap[notifIds[i]] = true
+        var newList = []
         for (var j = 0; j < historyList.length; j++) {
             if (!idMap[historyList[j].notifId])
-                newList.push(historyList[j]);
+                newList.push(historyList[j])
         }
         if (newList.length === historyList.length)
-            return;
-        historyList = newList;
-        MatusLogger.log("Notif", "History entries removed in batch: " + notifIds.length);
-        _saveHistory();
-        cleanupOrphanImages();
+            return
+        historyList = newList
+        MatusLogger.log("Notif", "History entries removed in batch: " + notifIds.length)
+        _saveHistory()
+        cleanupOrphanImages()
     }
 
     function clearHistory() {
-        MatusLogger.log("Notif", "Clearing notification history");
-        historyList = [];
-        _saveHistory();
-        cleanupOrphanImages();
+        MatusLogger.log("Notif", "Clearing notification history")
+        historyList = []
+        _saveHistory()
+        cleanupOrphanImages()
     }
 
     function dismissPopup(notifData) {
         if (!notifData)
-            return;
+            return
 
-        notifData.popup = false;
-        _removeFromPopups(notifData);
-        popupRemoved(notifData);
+        notifData.popup = false
+        _removeFromPopups(notifData)
+        popupRemoved(notifData)
     }
 
     function setPopupsPaused(paused) {
-        popupsPaused = paused;
-        lastPopupTick = 0;
-        _updatePopupTimers();
+        popupsPaused = paused
+        lastPopupTick = 0
+        _updatePopupTimers()
     }
 
     function _updatePopupTimers() {
         for (var i = 0; i < popups.length; i++) {
             if (!popups[i])
-                continue;
+                continue
             if (i < maxPopupCount) {
                 if (!popupsPaused)
-                    popups[i].resumeTimer();
+                    popups[i].resumeTimer()
                 else
-                    popups[i].pauseTimer();
+                    popups[i].pauseTimer()
             } else {
-                popups[i].pauseTimer();
+                popups[i].pauseTimer()
             }
         }
     }
 
     function _notifDedupKey(nd) {
         if (!nd)
-            return "";
+            return ""
 
-        var app = (nd.appName || "").toString();
-        var summary = (nd.summary || "").toString();
-        var body = (nd.body || "").toString();
-        var urgency = nd.urgency;
-        var icon = (nd.appIcon || "").toString();
+        var app = (nd.appName || "").toString()
+        var summary = (nd.summary || "").toString()
+        var body = (nd.body || "").toString()
+        var urgency = nd.urgency
+        var icon = (nd.appIcon || "").toString()
         if (!app && !summary && !body)
-            return "";
+            return ""
 
-        return app + "\x00" + summary + "\x00" + body + "\x00" + urgency + "\x00" + icon;
+        return app + "\x00" + summary + "\x00" + body + "\x00" + urgency + "\x00" + icon
     }
 
     function _findDuplicatePopup(notifData) {
-        var key = _notifDedupKey(notifData);
+        var key = _notifDedupKey(notifData)
         if (!key)
-            return null;
+            return null
 
         for (var i = 0; i < popups.length; i++) {
             if (popups[i] && !popups[i].closed && _notifDedupKey(popups[i]) === key)
-                return popups[i];
+                return popups[i]
         }
-        return null;
+        return null
     }
 
     function _addPopup(notifData) {
-        var duplicate = _findDuplicatePopup(notifData);
+        var duplicate = _findDuplicatePopup(notifData)
         if (duplicate) {
-            MatusLogger.log("Notif", "Duplicate popup, restarting timer for " + notifData.displayAppName);
-            duplicate.restartTimer();
-            var dupIdx = popups.indexOf(duplicate);
+            MatusLogger.log("Notif", "Duplicate popup, restarting timer for " + notifData.displayAppName)
+            duplicate.restartTimer()
+            var dupIdx = popups.indexOf(duplicate)
             if (dupIdx > 0) {
-                var newP = popups.slice();
-                newP.splice(dupIdx, 1);
-                popups = [duplicate].concat(newP);
-                _updatePopupTimers();
+                var newP = popups.slice()
+                newP.splice(dupIdx, 1)
+                popups = [duplicate].concat(newP)
+                _updatePopupTimers()
             }
-            notifData.dismiss();
-            return;
+            notifData.dismiss()
+            return
         }
 
         if (_addGateBusy) {
-            _pendingQueue.push(notifData);
-            return;
+            _pendingQueue.push(notifData)
+            return
         }
 
-        notifData.popup = true;
-        lastPopupTick = 0;
+        notifData.popup = true
+        lastPopupTick = 0
         notifData.popupExpired.connect(function () {
-            root.dismissPopup(notifData);
-        });
+            root.dismissPopup(notifData)
+        })
         notifData.closeRequested.connect(function () {
-            root.dismissPopup(notifData);
-        });
-        popups = [notifData].concat(popups);
-        popupAdded(notifData);
-        _updatePopupTimers();
+            root.dismissPopup(notifData)
+        })
+        popups = [notifData].concat(popups)
+        popupAdded(notifData)
+        _updatePopupTimers()
 
-        _addGateBusy = true;
-        addGateTimer.start();
+        _addGateBusy = true
+        addGateTimer.start()
     }
 
     function _processPendingQueue() {
-        _addGateBusy = false;
+        _addGateBusy = false
         while (_pendingQueue.length > 0) {
-            var next = _pendingQueue.shift();
-            _addPopup(next);
+            var next = _pendingQueue.shift()
+            _addPopup(next)
             // _addPopup sets _addGateBusy=true only when it actually adds a popup.
             // If it returned via the duplicate branch, the gate stays false and we
             // keep draining until the queue empties or a real popup is added.
             if (_addGateBusy)
-                return;
+                return
         }
     }
 
     function _removeFromPopups(notifData) {
-        var idx = popups.indexOf(notifData);
+        var idx = popups.indexOf(notifData)
         if (idx !== -1) {
-            var newPopups = popups.slice();
-            newPopups.splice(idx, 1);
-            popups = newPopups;
+            var newPopups = popups.slice()
+            newPopups.splice(idx, 1)
+            popups = newPopups
             // Toast window is destroy-on-close: it can die mid-hover with the
             // pause still set and never resume. Clear on empty or every future
             // popup would spawn with its countdown frozen.
             if (popups.length === 0)
-                setPopupsPaused(false);
+                setPopupsPaused(false)
             else
-                _updatePopupTimers();
+                _updatePopupTimers()
         }
     }
 
     function _dismissAllPopups() {
-        var toDismiss = popups.slice();
+        var toDismiss = popups.slice()
         for (var i = 0; i < toDismiss.length; i++)
-            dismissPopup(toDismiss[i]);
+            dismissPopup(toDismiss[i])
     }
 
     function _enforceActiveCap() {
         while (notifications.length > maxActiveCount) {
-            var removed = false;
+            var removed = false
             for (var i = notifications.length - 1; i >= 0; i--) {
-                var candidate = notifications[i];
+                var candidate = notifications[i]
                 if (candidate && !candidate.popup) {
-                    _removeFromList(candidate);
-                    removed = true;
-                    break;
+                    _removeFromList(candidate)
+                    removed = true
+                    break
                 }
             }
             if (!removed)
-                break;
+                break
         }
     }
 
     function _removeFromList(notifData) {
-        var idx = notifications.indexOf(notifData);
+        var idx = notifications.indexOf(notifData)
         if (idx !== -1) {
-            var newList = notifications.slice();
-            newList.splice(idx, 1);
-            notifications = newList;
-            notificationRemoved(notifData);
+            var newList = notifications.slice()
+            newList.splice(idx, 1)
+            notifications = newList
+            notificationRemoved(notifData)
         }
-        _removeFromPopups(notifData);
+        _removeFromPopups(notifData)
         // Purge from the add-gate queue too, or the drain would pop a closed
         // (soon destroyed) wrapper and read dead bindings off it.
-        var qIdx = _pendingQueue.indexOf(notifData);
+        var qIdx = _pendingQueue.indexOf(notifData)
         if (qIdx !== -1) {
-            var newQueue = _pendingQueue.slice();
-            newQueue.splice(qIdx, 1);
-            _pendingQueue = newQueue;
+            var newQueue = _pendingQueue.slice()
+            newQueue.splice(qIdx, 1)
+            _pendingQueue = newQueue
         }
         // Reclaim the wrapper — QML never GCs parented QObjects. dismiss()
         // first: the dedup path splices unclosed entries, and quickshell never
         // times tracked notifications out itself (the sending app would wait
         // forever for NotificationClosed). Destroy is deferred so
         // exit-animating cards finish reading notifData bindings.
-        notifData.dismiss();
-        notifData.scheduleDestroy();
+        notifData.dismiss()
+        notifData.scheduleDestroy()
     }
 
     function _historySnapshot(notifData) {
         // Field names mirror NotifData so NotificationPanelCard consumes both shapes.
         // Image points to persistent disk cache path (or original file url) so history preserves image previews.
-        var img = "";
+        var img = ""
         if (notifData.cachedImagePath)
-            img = notifData.cachedImagePath.startsWith("file://") ? notifData.cachedImagePath : ("file://" + notifData.cachedImagePath);
+            img = notifData.cachedImagePath.startsWith("file://") ? notifData.cachedImagePath : ("file://" + notifData.cachedImagePath)
         else if (notifData.resolvedImage)
-            img = notifData.resolvedImage;
+            img = notifData.resolvedImage
         else if (notifData.image)
-            img = notifData.image;
+            img = notifData.image
 
         return {
             "notifId": "h" + Date.now() + "_" + (_historySeq++),
@@ -391,35 +391,35 @@ Item {
             "timestamp": notifData.createdAt,
             "displayAppName": notifData.displayAppName,
             "actions": []
-        };
+        }
     }
 
     function _addToHistory(notifData) {
-        var snap = root._historySnapshot(notifData);
+        var snap = root._historySnapshot(notifData)
         // Notifications can arrive during scene (re)build before the async
         // FileView load completes — buffer them or the first save would
         // overwrite the file with an empty base.
         if (!historyLoaded) {
-            _pendingHistory = [snap].concat(_pendingHistory);
-            return;
+            _pendingHistory = [snap].concat(_pendingHistory)
+            return
         }
-        var pruned = historyList.length >= historyMaxEntries;
-        historyList = [snap].concat(historyList).slice(0, historyMaxEntries);
-        _saveHistory();
+        var pruned = historyList.length >= historyMaxEntries
+        historyList = [snap].concat(historyList).slice(0, historyMaxEntries)
+        _saveHistory()
         if (pruned)
-            cleanupOrphanImages();
+            cleanupOrphanImages()
     }
 
     function _flushPendingHistory() {
         if (!historyLoaded || _pendingHistory.length === 0)
-            return;
-        historyList = _pendingHistory.concat(historyList).slice(0, historyMaxEntries);
-        _pendingHistory = [];
-        _saveHistory();
+            return
+        historyList = _pendingHistory.concat(historyList).slice(0, historyMaxEntries)
+        _pendingHistory = []
+        _saveHistory()
     }
 
     function _saveHistory() {
-        historySaveTimer.restart();
+        historySaveTimer.restart()
     }
 
     function _loadHistory() {
@@ -427,13 +427,13 @@ Item {
             if (entry && entry.image && entry.image.startsWith("image://qsimage/"))
                 return Object.assign({}, entry, {
                     "image": ""
-                });
-            return entry;
-        });
-        historyLoaded = true;
-        MatusLogger.log("Notif", "History loaded: " + historyList.length + " entries");
-        _flushPendingHistory();
-        cleanupOrphanImages();
+                })
+            return entry
+        })
+        historyLoaded = true
+        MatusLogger.log("Notif", "History loaded: " + historyList.length + " entries")
+        _flushPendingHistory()
+        cleanupOrphanImages()
     }
 
     // Renders a provider image URL (image://qsimage/...)
@@ -441,138 +441,138 @@ Item {
     // this always-mapped window, grabToImage, saveToFile, then hand the file path back
     function cacheProviderImage(sourceUrl, targetPath, onSaved) {
         if (!sourceUrl || !targetPath)
-            return;
+            return
         for (var i = 0; i < imageCacheQueue.length; i++) {
             if (imageCacheQueue[i].source === sourceUrl || imageCacheQueue[i].target === targetPath)
-                return;
+                return
         }
         if (imageCacheBusy && (grabTargetPath === targetPath || (grabImage.source && grabImage.source.toString() === sourceUrl)))
-            return;
+            return
 
         imageCacheQueue.push({
             "source": sourceUrl,
             "target": targetPath,
             "onSaved": onSaved
-        });
-        processImageCacheQueue();
+        })
+        processImageCacheQueue()
     }
 
     function processImageCacheQueue() {
         if (imageCacheBusy || imageCacheQueue.length === 0)
-            return;
-        var job = imageCacheQueue.shift();
-        imageCacheBusy = true;
-        imageCacheJobId++;
-        grabTargetPath = job.target;
-        grabSavedCallback = job.onSaved;
-        grabWatchdog.restart();
-        grabImage.source = job.source;
+            return
+        var job = imageCacheQueue.shift()
+        imageCacheBusy = true
+        imageCacheJobId++
+        grabTargetPath = job.target
+        grabSavedCallback = job.onSaved
+        grabWatchdog.restart()
+        grabImage.source = job.source
     }
 
     function finishImageCache(ok, jobId) {
         if (!imageCacheBusy || (jobId !== undefined && jobId !== imageCacheJobId))
-            return;
-        grabWatchdog.stop();
-        var saved = ok ? grabTargetPath : "";
-        var callback = grabSavedCallback;
-        imageCacheBusy = false;
-        grabTargetPath = "";
-        grabSavedCallback = null;
-        grabImage.source = "";
+            return
+        grabWatchdog.stop()
+        var saved = ok ? grabTargetPath : ""
+        var callback = grabSavedCallback
+        imageCacheBusy = false
+        grabTargetPath = ""
+        grabSavedCallback = null
+        grabImage.source = ""
         if (callback)
-            callback(saved);
-        processImageCacheQueue();
+            callback(saved)
+        processImageCacheQueue()
     }
 
     // Swap a history entry's dead image://qsimage reference for the freshly cached file.
     // Provider URLs are globally unique per image handle, so URL equality is a precise match.
     function noteImageCached(sourceUrl, cachedFileUrl) {
-        var changed = false;
+        var changed = false
         function patchEntry(entry) {
             if (entry && entry.image === sourceUrl) {
-                changed = true;
+                changed = true
                 return Object.assign({}, entry, {
                     "image": cachedFileUrl
-                });
+                })
             }
-            return entry;
+            return entry
         }
-        var newHistory = historyList.map(patchEntry);
-        var newPending = _pendingHistory.map(patchEntry);
+        var newHistory = historyList.map(patchEntry)
+        var newPending = _pendingHistory.map(patchEntry)
         if (!changed)
-            return;
-        historyList = newHistory;
-        _pendingHistory = newPending;
-        MatusLogger.log("Notif", "History image cached: " + cachedFileUrl);
+            return
+        historyList = newHistory
+        _pendingHistory = newPending
+        MatusLogger.log("Notif", "History image cached: " + cachedFileUrl)
         if (historyLoaded)
-            _saveHistory();
-        cleanupOrphanImages();
+            _saveHistory()
+        cleanupOrphanImages()
     }
 
     // Cache files exist only to back history image previews, anything not
     // mapped in notification_history.json is garbage. Runs after every history
     // write (prune/remove/clear) and once after boot load.
     function cleanupOrphanImages() {
-        var keepMap = {};
-        var sources = [historyList, _pendingHistory, popups, notifications];
+        var keepMap = {}
+        var sources = [historyList, _pendingHistory, popups, notifications]
         for (var s = 0; s < sources.length; s++) {
-            var list = sources[s] || [];
+            var list = sources[s] || []
             for (var i = 0; i < list.length; i++) {
-                var entry = list[i];
+                var entry = list[i]
                 if (!entry)
-                    continue;
-                var img = (entry.cachedImagePath || entry.image || "").toString();
+                    continue
+                var img = (entry.cachedImagePath || entry.image || "").toString()
                 if (img.startsWith("file://"))
-                    img = img.substring(7);
+                    img = img.substring(7)
                 if (img.startsWith(imageCacheDir + "/")) {
-                    var filename = img.substring(imageCacheDir.length + 1);
+                    var filename = img.substring(imageCacheDir.length + 1)
                     if (filename)
-                        keepMap[filename] = true;
+                        keepMap[filename] = true
                 }
             }
         }
-        var keep = Object.keys(keepMap);
+        var keep = Object.keys(keepMap)
         // Never sweep the file currently being written by an in-flight cache job
         if (imageCacheBusy && grabTargetPath)
-            keep.push(grabTargetPath.substring(imageCacheDir.length + 1));
-        var args = ["find", imageCacheDir, "-type", "f"];
+            keep.push(grabTargetPath.substring(imageCacheDir.length + 1))
+        var args = ["find", imageCacheDir, "-type", "f"]
         for (var j = 0; j < keep.length; j++)
-            args.push("!", "-name", keep[j]);
-        args.push("-delete");
-        Quickshell.execDetached(args);
+            args.push("!", "-name", keep[j])
+        args.push("-delete")
+        Quickshell.execDetached(args)
     }
 
     function _dedupInList(notifData) {
-        var key = _notifDedupKey(notifData);
+        var key = _notifDedupKey(notifData)
         if (!key)
-            return;
+            return
 
         for (var i = 0; i < notifications.length; i++) {
             if (notifications[i] && notifications[i] !== notifData && !notifications[i].closed && _notifDedupKey(notifications[i]) === key) {
-                _removeFromList(notifications[i]);
-                return;
+                _removeFromList(notifications[i])
+                return
             }
         }
     }
 
     onDndEnabledChanged: {
-        MatusConfig.appearance.dndEnabled = dndEnabled;
-        MatusLogger.log("Notif", "DND " + (dndEnabled ? "enabled" : "disabled"));
+        MatusConfig.appearance.dndEnabled = dndEnabled
+        MatusLogger.log("Notif", "DND " + (dndEnabled ? "enabled" : "disabled"))
         if (dndEnabled)
-            _dismissAllPopups();
+            _dismissAllPopups()
     }
 
     onFullscreenActiveChanged: {
-        MatusLogger.log("Notif", "Fullscreen active: " + fullscreenActive);
+        MatusLogger.log("Notif", "Fullscreen active: " + fullscreenActive)
         if (fullscreenActive && !MatusConfig.appearance.notifFullscreenPopups) {
-            MatusLogger.log("Notif", "Fullscreen entered, suppressing popups");
-            _dismissAllPopups();
+            MatusLogger.log("Notif", "Fullscreen entered, suppressing popups")
+            _dismissAllPopups()
         }
     }
 
     Component.onCompleted: {
-        Quickshell.execDetached(["mkdir", "-p", imageCacheDir]);
-        MatusLogger.log("Notif", "Notification service started");
+        Quickshell.execDetached(["mkdir", "-p", imageCacheDir])
+        MatusLogger.log("Notif", "Notification service started")
     }
 
     Timer {
@@ -590,21 +590,21 @@ Item {
         repeat: true
         running: root.popups.length > 0 && !root.popupsPaused
         onTriggered: {
-            var now = Date.now();
-            var delta = root.lastPopupTick > 0 ? (now - root.lastPopupTick) : interval;
-            root.lastPopupTick = now;
+            var now = Date.now()
+            var delta = root.lastPopupTick > 0 ? (now - root.lastPopupTick) : interval
+            root.lastPopupTick = now
 
-            var count = Math.min(root.popups.length, root.maxPopupCount);
+            var count = Math.min(root.popups.length, root.maxPopupCount)
             for (var i = 0; i < count; i++) {
-                var p = root.popups[i];
+                var p = root.popups[i]
                 if (!p || p.closed || p.timerPaused || p.effectiveTimeout <= 0)
-                    continue;
+                    continue
 
-                p.remainingTime -= delta;
+                p.remainingTime -= delta
                 if (p.remainingTime <= 0) {
-                    p.remainingTime = 0;
-                    p.popup = false;
-                    p.popupExpired();
+                    p.remainingTime = 0
+                    p.popup = false
+                    p.popupExpired()
                 }
             }
         }
@@ -617,10 +617,10 @@ Item {
         interval: 200
         onTriggered: {
             if (!root.historyLoaded)
-                return;
-            historyAdapter.notifications = root.historyList;
-            historyFileView.writeAdapter();
-            MatusLogger.log("Notif", "History saved: " + root.historyList.length + " entries");
+                return
+            historyAdapter.notifications = root.historyList
+            historyFileView.writeAdapter()
+            MatusLogger.log("Notif", "History saved: " + root.historyList.length + " entries")
         }
     }
 
@@ -633,9 +633,9 @@ Item {
         onLoaded: root._loadHistory()
         onLoadFailed: function (error) {
             if (error === FileViewError.FileNotFound)
-                historyFileView.writeAdapter();
-            root.historyLoaded = true;
-            root._flushPendingHistory();
+                historyFileView.writeAdapter()
+            root.historyLoaded = true
+            root._flushPendingHistory()
         }
 
         JsonAdapter {
@@ -663,28 +663,28 @@ Item {
         persistenceSupported: true
 
         onNotification: function (notif) {
-            notif.tracked = true;
+            notif.tracked = true
 
             var notifData = notifDataComp.createObject(root, {
                 "notification": notif
-            });
+            })
 
             notifData.closeRequested.connect(function () {
-                root._removeFromList(notifData);
-            });
+                root._removeFromList(notifData)
+            })
 
-            notifications = [notifData].concat(notifications);
-            _enforceActiveCap();
-            notificationAdded(notifData);
+            notifications = [notifData].concat(notifications)
+            _enforceActiveCap()
+            notificationAdded(notifData)
 
             // History records regardless of DND/popup gating — only transients skip
             if (!notifData.isTransient)
-                _addToHistory(notifData);
+                _addToHistory(notifData)
 
             if (!notifData.isTransient && root.shouldShowPopup(notifData.urgency)) {
-                root._addPopup(notifData);
+                root._addPopup(notifData)
             } else if (!notifData.isTransient) {
-                root._dedupInList(notifData);
+                root._dedupInList(notifData)
             }
         }
     }
@@ -727,22 +727,22 @@ Item {
 
             onStatusChanged: {
                 if (status === Image.Error) {
-                    MatusLogger.warn("Notif", "Image grab failed for " + root.grabTargetPath);
-                    root.finishImageCache(false, root.imageCacheJobId);
-                    return;
+                    MatusLogger.warn("Notif", "Image grab failed for " + root.grabTargetPath)
+                    root.finishImageCache(false, root.imageCacheJobId)
+                    return
                 }
                 if (status !== Image.Ready)
-                    return;
-                var jobId = root.imageCacheJobId;
-                var target = root.grabTargetPath;
+                    return
+                var jobId = root.imageCacheJobId
+                var target = root.grabTargetPath
                 grabImage.grabToImage(function (result) {
                     if (jobId !== root.imageCacheJobId || !root.imageCacheBusy)
-                        return;
-                    var ok = result !== null && result.saveToFile(target);
+                        return
+                    var ok = result !== null && result.saveToFile(target)
                     if (!ok)
-                        MatusLogger.warn("Notif", "Failed to save cached image " + target);
-                    root.finishImageCache(ok, jobId);
-                });
+                        MatusLogger.warn("Notif", "Failed to save cached image " + target)
+                    root.finishImageCache(ok, jobId)
+                })
             }
         }
     }
@@ -754,14 +754,14 @@ Item {
 
         interval: 5000
         onTriggered: {
-            MatusLogger.warn("Notif", "Image cache timed out for " + root.grabTargetPath);
-            root.finishImageCache(false, root.imageCacheJobId);
+            MatusLogger.warn("Notif", "Image cache timed out for " + root.grabTargetPath)
+            root.finishImageCache(false, root.imageCacheJobId)
         }
     }
 
     Connections {
         function onDndEnabledChanged() {
-            _internal.dndEnabled = MatusConfig.appearance.dndEnabled;
+            _internal.dndEnabled = MatusConfig.appearance.dndEnabled
         }
 
         target: MatusConfig.appearance

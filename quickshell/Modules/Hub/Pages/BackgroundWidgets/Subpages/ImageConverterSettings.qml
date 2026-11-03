@@ -28,12 +28,12 @@ HubPageBase {
 
     // --- Index helpers ---
     function converterPresetIndex() {
-        var s = MatusConfig.backgroundWidgets.imageConverter.style || "material";
+        var s = MatusConfig.backgroundWidgets.imageConverter.style || "material"
         for (let i = 0; i < converterPresetModel.length; i++) {
             if (converterPresetModel[i].value === s)
-                return i;
+                return i
         }
-        return 1;
+        return 1
     }
 
     // --- Bindings ---
@@ -55,8 +55,8 @@ HubPageBase {
         active: MatusConfig.backgroundWidgets.imageConverter.enabled
         checked: MatusConfig.backgroundWidgets.imageConverter.enabled
         onToggled: {
-            MatusConfig.backgroundWidgets.imageConverter.enabled = !MatusConfig.backgroundWidgets.imageConverter.enabled;
-            MatusLogger.log("Set", "Image converter enabled: " + MatusConfig.backgroundWidgets.imageConverter.enabled);
+            MatusConfig.backgroundWidgets.imageConverter.enabled = !MatusConfig.backgroundWidgets.imageConverter.enabled
+            MatusLogger.log("Set", "Image converter enabled: " + MatusConfig.backgroundWidgets.imageConverter.enabled)
         }
     }
 
@@ -75,8 +75,8 @@ HubPageBase {
                 model: root.converterPresetModel
                 currentIndex: root.converterPresetIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.imageConverter.style = root.converterPresetModel[index].value;
-                    MatusLogger.log("Set", "Image converter preset: " + root.converterPresetModel[index].value);
+                    MatusConfig.backgroundWidgets.imageConverter.style = root.converterPresetModel[index].value
+                    MatusLogger.log("Set", "Image converter preset: " + root.converterPresetModel[index].value)
                 }
             }
         ]

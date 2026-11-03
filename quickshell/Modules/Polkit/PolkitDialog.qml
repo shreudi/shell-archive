@@ -22,7 +22,7 @@ Item {
     Connections {
         function onAuthWindowVisibleChanged() {
             if (polkitLoader.item && !polkitLoader.item.authWindowVisible)
-                polkitLoader.active = false;
+                polkitLoader.active = false
         }
 
         target: polkitLoader.item
@@ -34,7 +34,7 @@ Item {
             // the floating window is the fallback for float/connected modes,
             // or island with the polkit add-on opted out.
             if (MatusConfig.bar.mode !== "island" || !MatusConfig.bar.island.polkit)
-                polkitLoader.active = true;
+                polkitLoader.active = true
         }
 
         target: MatusPolkitService.agent

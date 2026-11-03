@@ -34,12 +34,12 @@ Item {
     // --- Activation ---
     function activateCurrent() {
         if (busy || hasError || rawResult.length === 0)
-            return;
+            return
 
-        copyProc.command = ["wl-copy", rawResult];
-        copyProc.running = true;
-        MatusLogger.log("Calc", "Copied result: " + rawResult);
-        closeRequested();
+        copyProc.command = ["wl-copy", rawResult]
+        copyProc.running = true
+        MatusLogger.log("Calc", "Copied result: " + rawResult)
+        closeRequested()
     }
 
     function refresh() {
@@ -47,59 +47,59 @@ Item {
 
     // --- Evaluation ---
     function firstLine(text) {
-        const lines = text.split("\n");
+        const lines = text.split("\n")
         for (let i = 0; i < lines.length; i++) {
-            const line = lines[i].trim();
+            const line = lines[i].trim()
             if (line.length > 0)
-                return line;
+                return line
         }
-        return "";
+        return ""
     }
 
     function queueEvaluation(expr) {
         if (expr.length === 0)
-            return;
+            return
 
         if (evalProc.running) {
-            queued = true;
-            return;
+            queued = true
+            return
         }
-        startEvaluation(expr);
+        startEvaluation(expr)
     }
 
     function startEvaluation(expr) {
-        requestedExpression = expr;
-        stdoutText = "";
-        stderrText = "";
-        busy = true;
-        evalProc.command = ["qalc", "-t", "--", expr];
-        evalProc.running = true;
+        requestedExpression = expr
+        stdoutText = ""
+        stderrText = ""
+        busy = true
+        evalProc.command = ["qalc", "-t", "--", expr]
+        evalProc.running = true
     }
 
     function resetState() {
-        resultText = "";
-        rawResult = "";
-        errorText = "";
-        hasError = false;
-        busy = false;
-        queued = false;
+        resultText = ""
+        rawResult = ""
+        errorText = ""
+        hasError = false
+        busy = false
+        queued = false
     }
 
     onFilterTextChanged: {
-        const expr = filterText.trim();
-        expression = expr;
-        resultText = "";
-        rawResult = "";
-        errorText = "";
-        hasError = false;
+        const expr = filterText.trim()
+        expression = expr
+        resultText = ""
+        rawResult = ""
+        errorText = ""
+        hasError = false
 
         if (expr.length === 0) {
-            debounceTimer.stop();
-            resetState();
-            return;
+            debounceTimer.stop()
+            resetState()
+            return
         }
 
-        debounceTimer.restart();
+        debounceTimer.restart()
     }
 
     implicitHeight: headerRow.height + Theming.spacingMd + resultCard.implicitHeight
@@ -128,41 +128,41 @@ Item {
         }
 
         onExited: function (exitCode) {
-            const stdoutText = root.stdoutText;
-            const stderrText = root.stderrText.trim();
-            const raw = root.firstLine(stdoutText);
+            const stdoutText = root.stdoutText
+            const stderrText = root.stderrText.trim()
+            const raw = root.firstLine(stdoutText)
 
-            root.busy = false;
+            root.busy = false
 
             if (root.requestedExpression !== root.expression) {
                 if (root.queued) {
-                    root.queued = false;
-                    root.queueEvaluation(root.expression);
+                    root.queued = false
+                    root.queueEvaluation(root.expression)
                 }
-                return;
+                return
             }
 
             if (exitCode !== 0 || raw.length === 0) {
-                root.hasError = true;
-                root.errorText = stderrText.length > 0 ? stderrText : "Invalid expression";
-                root.resultText = "";
-                root.rawResult = "";
+                root.hasError = true
+                root.errorText = stderrText.length > 0 ? stderrText : "Invalid expression"
+                root.resultText = ""
+                root.rawResult = ""
                 if (stderrText.length > 0)
-                    MatusLogger.warn("Calc", "qalc error: " + stderrText);
+                    MatusLogger.warn("Calc", "qalc error: " + stderrText)
                 else
-                    MatusLogger.warn("Calc", "qalc exited with code " + exitCode);
+                    MatusLogger.warn("Calc", "qalc exited with code " + exitCode)
             } else {
-                root.rawResult = raw;
-                root.resultText = root.requestedExpression + " = " + raw;
-                root.hasError = false;
-                root.errorText = "";
+                root.rawResult = raw
+                root.resultText = root.requestedExpression + " = " + raw
+                root.hasError = false
+                root.errorText = ""
                 if (stderrText.length > 0)
-                    MatusLogger.warn("Calc", "qalc warning: " + stderrText);
+                    MatusLogger.warn("Calc", "qalc warning: " + stderrText)
             }
 
             if (root.queued) {
-                root.queued = false;
-                root.queueEvaluation(root.expression);
+                root.queued = false
+                root.queueEvaluation(root.expression)
             }
         }
     }
@@ -176,7 +176,7 @@ Item {
         stderr: StdioCollector {
             onStreamFinished: {
                 if (text.trim().length > 0)
-                    MatusLogger.warn("Calc", "Copy failed: " + text.trim());
+                    MatusLogger.warn("Calc", "Copy failed: " + text.trim())
             }
         }
     }
@@ -259,14 +259,14 @@ Item {
                 MatusText {
                     text: {
                         if (root.expression.length === 0)
-                            return "Type a math expression...";
+                            return "Type a math expression..."
                         if (root.busy)
-                            return "Calculating...";
+                            return "Calculating..."
                         if (root.hasError)
-                            return root.errorText;
+                            return root.errorText
                         if (root.resultText.length > 0)
-                            return root.resultText;
-                        return "Calculating...";
+                            return root.resultText
+                        return "Calculating..."
                     }
                     color: root.hasError ? Theming.error : Theming.surfaceOn
                     size: Theming.fontSizeNormal

@@ -18,10 +18,10 @@ SequentialAnimation {
     property bool rotating: true
 
     function reset() {
-        stop();
-        target.scale = fromScale;
+        stop()
+        target.scale = fromScale
         if (rotating)
-            target.rotation = fromRotation;
+            target.rotation = fromRotation
     }
 
     PauseAnimation {

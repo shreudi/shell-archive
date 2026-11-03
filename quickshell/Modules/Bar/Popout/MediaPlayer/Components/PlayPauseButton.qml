@@ -43,16 +43,16 @@ Item {
     // toggle (180°) and window-visible/skip reveals (360°).
     function startRotation(extra) {
         if (rotateAnim.running)
-            rotateAnim.stop();
-        const current = shapeBg.rotation;
-        targetRotation = (Math.floor(current / 180) * 180) + extra;
-        rotateAnim.from = current;
-        rotateAnim.to = targetRotation;
-        rotateAnim.start();
+            rotateAnim.stop()
+        const current = shapeBg.rotation
+        targetRotation = (Math.floor(current / 180) * 180) + extra
+        rotateAnim.from = current
+        rotateAnim.to = targetRotation
+        rotateAnim.start()
     }
 
     function playReveal() {
-        startRotation(360);
+        startRotation(360)
     }
 
     onIsPlayingChanged: startRotation(180)
@@ -60,12 +60,12 @@ Item {
     onRevealActiveChanged: {
         // Open while playing — fire a 360° rotation reveal. No size/shape change.
         if (root.revealActive && root.isPlaying)
-            playReveal();
+            playReveal()
     }
 
     Component.onCompleted: {
         if (root.revealActive && root.isPlaying)
-            playReveal();
+            playReveal()
     }
 
     implicitWidth: buttonSize
@@ -93,8 +93,8 @@ Item {
         onRunningChanged: if (running)
             root.lastSpinTime = 0
         onTriggered: {
-            shapeBg.rotation += (slowSpin.elapsedTime - root.lastSpinTime) * (360.0 / root.slowSpinDurationSec);
-            root.lastSpinTime = slowSpin.elapsedTime;
+            shapeBg.rotation += (slowSpin.elapsedTime - root.lastSpinTime) * (360.0 / root.slowSpinDurationSec)
+            root.lastSpinTime = slowSpin.elapsedTime
         }
     }
 
@@ -110,8 +110,8 @@ Item {
         easing.bezierCurve: MatusMotion.curveDefaultSpatial
 
         onFinished: {
-            shapeBg.rotation = targetRotation % 360;
-            targetRotation %= 360;
+            shapeBg.rotation = targetRotation % 360
+            targetRotation %= 360
         }
     }
 
@@ -132,16 +132,16 @@ Item {
         color: {
             if (root.isPlaying) {
                 if (root.clickable && ma.containsPress)
-                    return Theming.mix(Theming.primary, Theming.primaryOn, 0.7);
+                    return Theming.mix(Theming.primary, Theming.primaryOn, 0.7)
                 if (root.clickable && ma.containsMouse)
-                    return Theming.mix(Theming.primary, Theming.primaryOn, 0.87);
-                return Theming.primary;
+                    return Theming.mix(Theming.primary, Theming.primaryOn, 0.87)
+                return Theming.primary
             } else {
                 if (root.clickable && ma.containsPress)
-                    return Theming.mix(Theming.secondaryContainer, Theming.secondaryContainerOn, 0.54);
+                    return Theming.mix(Theming.secondaryContainer, Theming.secondaryContainerOn, 0.54)
                 if (root.clickable && ma.containsMouse)
-                    return Theming.mix(Theming.secondaryContainer, Theming.secondaryContainerOn, 0.9);
-                return Theming.secondaryContainer;
+                    return Theming.mix(Theming.secondaryContainer, Theming.secondaryContainerOn, 0.9)
+                return Theming.secondaryContainer
             }
         }
 
@@ -195,15 +195,15 @@ Item {
         cursorShape: root.clickable ? Qt.PointingHandCursor : Qt.ArrowCursor
         onPressed: function (mouse) {
             if (root.clickable) {
-                var mapped = ma.mapToItem(ripple, mouse.x, mouse.y);
-                ripple.triggerRipple(mapped.x, mapped.y);
+                var mapped = ma.mapToItem(ripple, mouse.x, mouse.y)
+                ripple.triggerRipple(mapped.x, mapped.y)
             } else {
-                mouse.accepted = false;
+                mouse.accepted = false
             }
         }
         onClicked: {
             if (root.clickable)
-                root.clicked();
+                root.clicked()
         }
     }
 }

@@ -26,46 +26,46 @@ Item {
     // Visual nav order for slide direction: the user page sits above the tab
     // list (sidebar header), so it maps to -1 regardless of registry index.
     function navOrder(idx: int): int {
-        return idx === PageRegistry.userPageIdx ? -1 : idx;
+        return idx === PageRegistry.userPageIdx ? -1 : idx
     }
 
     function loadPage(idx: int): void {
-        root.loadGeneration++;
+        root.loadGeneration++
 
         if (root.currentPage) {
-            root.currentPage.destroy();
-            root.currentPage = null;
+            root.currentPage.destroy()
+            root.currentPage = null
         }
 
-        const comp = PageCompRegistry.pageComps[idx] ?? null;
+        const comp = PageCompRegistry.pageComps[idx] ?? null
         if (!comp) {
-            MatusLogger.warn("Hub", "HubPages: no component for index " + idx);
-            return;
+            MatusLogger.warn("Hub", "HubPages: no component for index " + idx)
+            return
         }
 
-        const incubator = comp.incubateObject(container);
-        const generation = root.loadGeneration;
+        const incubator = comp.incubateObject(container)
+        const generation = root.loadGeneration
         const attach = () => {
             // A newer loadPage call superseded this incubation — discard the
             // page instead of parenting a second child to the container.
             if (generation !== root.loadGeneration) {
-                incubator.object.destroy();
-                return;
+                incubator.object.destroy()
+                return
             }
-            incubator.object.anchors.fill = container;
-            root.currentPage = incubator.object;
-        };
+            incubator.object.anchors.fill = container
+            root.currentPage = incubator.object
+        }
 
         if (incubator.status === Component.Ready) {
-            attach();
+            attach()
         } else {
             incubator.onStatusChanged = status => {
                 if (status === Component.Ready) {
-                    attach();
+                    attach()
                 } else if (status === Component.Error) {
-                    MatusLogger.error("Hub", "HubPages: failed to incubate page " + idx + " — " + incubator.errorString());
+                    MatusLogger.error("Hub", "HubPages: failed to incubate page " + idx + " — " + incubator.errorString())
                 }
-            };
+            }
         }
     }
 
@@ -104,14 +104,14 @@ Item {
 
         ScriptAction {
             script: {
-                const nextIdx = root.hubState.currentPageIdx;
-                slide.y = (root.navOrder(nextIdx) > root.navOrder(root.lastPageIdx) ? 1 : -1) * Theming.spacingXl * 2;
-                root.lastPageIdx = nextIdx;
-                root.loadPage(nextIdx);
+                const nextIdx = root.hubState.currentPageIdx
+                slide.y = (root.navOrder(nextIdx) > root.navOrder(root.lastPageIdx) ? 1 : -1) * Theming.spacingXl * 2
+                root.lastPageIdx = nextIdx
+                root.loadPage(nextIdx)
                 // Release the guard once the outgoing page is destroyed — the
                 // incoming page must handle navigation during its fade-in, or
                 // clicks only mutate the state stack and desync from the view.
-                root.hubState.pageTransitioning = false;
+                root.hubState.pageTransitioning = false
             }
         }
 
@@ -134,8 +134,8 @@ Item {
 
     Connections {
         function onCurrentPageIdxChanged() {
-            root.loadGeneration++;
-            switchAnim.restart();
+            root.loadGeneration++
+            switchAnim.restart()
         }
 
         target: root.hubState

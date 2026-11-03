@@ -18,8 +18,8 @@ MatusBarPillWidget {
 
     // Label alignment mapped from Hub config (applies when one line is wider than the other)
     readonly property int textAlign: {
-        const a = MatusConfig.bar.widgets.activeWindow.alignment;
-        return a === "center" ? Text.AlignHCenter : a === "right" ? Text.AlignRight : Text.AlignLeft;
+        const a = MatusConfig.bar.widgets.activeWindow.alignment
+        return a === "center" ? Text.AlignHCenter : a === "right" ? Text.AlignRight : Text.AlignLeft
     }
 
     onClicked: MatusOverlays.toggleActiveWindow(root)

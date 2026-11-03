@@ -16,7 +16,7 @@ Rectangle {
     property string emptyText: "No devices found"
     property var defaultNode: null
     property var filterNodes: function (nodes) {
-        return [];
+        return []
     }
     property var setDefault: function (node) {}
 
@@ -24,7 +24,7 @@ Rectangle {
     color: "transparent"
 
     Component.onCompleted: {
-        MatusLogger.log(root.logTag, "Audio device list initialized (" + root.title + ")");
+        MatusLogger.log(root.logTag, "Audio device list initialized (" + root.title + ")")
     }
 
     // Main layout container
@@ -64,20 +64,20 @@ Rectangle {
 
                     model: {
                         if (!Pipewire.ready)
-                            return [];
+                            return []
 
-                        const devices = root.filterNodes(Pipewire.nodes.values);
-                        var def = root.defaultNode;
+                        const devices = root.filterNodes(Pipewire.nodes.values)
+                        var def = root.defaultNode
                         if (def) {
                             var idx = devices.findIndex(n => {
-                                return n === def;
-                            });
+                                return n === def
+                            })
                             if (idx > 0) {
-                                devices.splice(idx, 1);
-                                devices.unshift(def);
+                                devices.splice(idx, 1)
+                                devices.unshift(def)
                             }
                         }
-                        return devices;
+                        return devices
                     }
 
                     delegate: DeviceListRow {
@@ -94,8 +94,8 @@ Rectangle {
                         iconText: root.deviceIcon
                         title: deviceDelegate.modelData.description || deviceDelegate.modelData.name || "Unknown Device"
                         onClicked: {
-                            MatusLogger.log(root.logTag, "Selecting device: " + (deviceDelegate.modelData.description || deviceDelegate.modelData.name));
-                            root.setDefault(deviceDelegate.modelData);
+                            MatusLogger.log(root.logTag, "Selecting device: " + (deviceDelegate.modelData.description || deviceDelegate.modelData.name))
+                            root.setDefault(deviceDelegate.modelData)
                         }
                     }
                 }

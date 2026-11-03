@@ -59,7 +59,7 @@ Item {
 
         onStatusChanged: {
             if (status === ShaderEffect.Error)
-                MatusLogger.error("LiqB", "LiquidBand shader error: " + log);
+                MatusLogger.error("LiqB", "LiquidBand shader error: " + log)
         }
     }
 }

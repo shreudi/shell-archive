@@ -28,15 +28,15 @@ MaterialShape {
 
     onIsOpenChanged: {
         if (isOpen && isToday) {
-            todayPop.reset();
-            Qt.callLater(todayPop.start);
+            todayPop.reset()
+            Qt.callLater(todayPop.start)
         }
     }
 
     // Safety net in case construction happens while already open
     Component.onCompleted: {
         if (isOpen && isToday)
-            Qt.callLater(todayPop.start);
+            Qt.callLater(todayPop.start)
     }
 
     implicitWidth: cellSize

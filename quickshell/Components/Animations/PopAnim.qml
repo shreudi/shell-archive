@@ -14,9 +14,9 @@ SequentialAnimation {
     property real fromScale: 0.9
 
     function reset() {
-        stop();
-        target.opacity = 0.0;
-        target.scale = fromScale;
+        stop()
+        target.opacity = 0.0
+        target.scale = fromScale
     }
 
     PauseAnimation {

@@ -50,9 +50,9 @@ MaterialShape {
     readonly property real springDuration: Math.log(visibilityThreshold * Math.sqrt(1 - dampingRatio * dampingRatio)) / (-springZa)
 
     function triggerLeap() {
-        leapRotation = leapStartAngle;
-        springSettled = false;
-        springClock.restart();
+        leapRotation = leapStartAngle
+        springSettled = false
+        springClock.restart()
     }
 
     // Maps the scoped enum to MaterialShape.Shape values (QML auto-increments
@@ -60,18 +60,18 @@ MaterialShape {
     function _resolveShape(preset) {
         switch (preset) {
         case MaterialStateCookie.ShapePreset.Cookie4Sided:
-            return MaterialShape.Shape.Cookie4Sided;
+            return MaterialShape.Shape.Cookie4Sided
         case MaterialStateCookie.ShapePreset.Cookie6Sided:
-            return MaterialShape.Shape.Cookie6Sided;
+            return MaterialShape.Shape.Cookie6Sided
         case MaterialStateCookie.ShapePreset.Cookie7Sided:
-            return MaterialShape.Shape.Cookie7Sided;
+            return MaterialShape.Shape.Cookie7Sided
         case MaterialStateCookie.ShapePreset.Cookie12Sided:
-            return MaterialShape.Shape.Cookie12Sided;
+            return MaterialShape.Shape.Cookie12Sided
         case MaterialStateCookie.ShapePreset.Sunny:
-            return MaterialShape.Shape.Sunny;
+            return MaterialShape.Shape.Sunny
         case MaterialStateCookie.ShapePreset.Cookie9Sided:
         default:
-            return MaterialShape.Shape.Cookie9Sided;
+            return MaterialShape.Shape.Cookie9Sided
         }
     }
 
@@ -91,15 +91,15 @@ MaterialShape {
     FrameAnimation {
         running: !root.springSettled
         onTriggered: {
-            const t = springClock.elapsed();
+            const t = springClock.elapsed()
             if (t >= root.springDuration) {
-                root.leapRotation = 0;
-                root.springSettled = true;
-                return;
+                root.leapRotation = 0
+                root.springSettled = true
+                return
             }
-            const decay = Math.exp(-root.springZa * t);
-            const pos = 1 - decay * (Math.cos(root.springWd * t) + root.springR * Math.sin(root.springWd * t));
-            root.leapRotation = root.leapStartAngle * (1 - pos);
+            const decay = Math.exp(-root.springZa * t)
+            const pos = 1 - decay * (Math.cos(root.springWd * t) + root.springR * Math.sin(root.springWd * t))
+            root.leapRotation = root.leapStartAngle * (1 - pos)
         }
     }
 

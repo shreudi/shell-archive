@@ -36,18 +36,18 @@ Item {
     property string anchorSection: "right"
     readonly property Item effectiveAnchorWidget: {
         if (root.anchorWidget !== null)
-            return root.anchorWidget;
+            return root.anchorWidget
         if (root.positionMode === BarPopout.PositionMode.Anchored && root.toggleWidgetId !== "" && root.bar)
-            return root.bar.getWidgetItem(root.toggleWidgetId);
-        return null;
+            return root.bar.getWidgetItem(root.toggleWidgetId)
+        return null
     }
     readonly property bool isAnchored: root.effectiveAnchorWidget !== null
     readonly property string effectiveAnchorSection: {
         if (root.positionMode === BarPopout.PositionMode.Centered)
-            return "middle";
+            return "middle"
         if (root.isAnchored)
-            return "middle";
-        return root.anchorSection;
+            return "middle"
+        return root.anchorSection
     }
     readonly property bool isHugging: bar ? bar.isHugging : false
     readonly property bool isBottom: bar ? bar.isBottom : (MatusConfig.bar.position === "bottom")
@@ -91,8 +91,8 @@ Item {
     property bool fixedMiddlePan: positionMode === BarPopout.PositionMode.Centered
     readonly property real parallaxPanX: {
         if (fixedMiddlePan && bar)
-            return bar.width / 2;
-        return bgX + bgWidth / 2;
+            return bar.width / 2
+        return bgX + bgWidth / 2
     }
 
     signal closeRequested
@@ -101,15 +101,15 @@ Item {
     // --- Functions ---
     function registerPopup() {
         if (!popupRegistered) {
-            popupRegistered = true;
-            MatusOverlays.activePopups++;
+            popupRegistered = true
+            MatusOverlays.activePopups++
         }
     }
 
     function unregisterPopup() {
         if (popupRegistered) {
-            popupRegistered = false;
-            MatusOverlays.activePopups = Math.max(0, MatusOverlays.activePopups - 1);
+            popupRegistered = false
+            MatusOverlays.activePopups = Math.max(0, MatusOverlays.activePopups - 1)
         }
     }
 
@@ -117,15 +117,15 @@ Item {
         // Never open over an active Polkit prompt: the auth input owns the
         // keyboard grab; a popout appearing mid-auth would steal keystrokes.
         if (MatusPolkitService.isActive || !bar || isOpen || isPendingBarReveal)
-            return;
+            return
 
         if (bar.effectiveAutoHide && bar.revealProgress < 1) {
-            isPendingBarReveal = true;
-            registerPopup();
-            return;
+            isPendingBarReveal = true
+            registerPopup()
+            return
         }
 
-        performOpen();
+        performOpen()
     }
 
     // Horizontal anchor math shared by performOpen and dynamic-width
@@ -134,136 +134,136 @@ Item {
     // mid-resize-animation (used to keep a growing popout anchored and
     // clamped to the screen while its width morphs).
     function computeTargetX() {
-        const screen = bar.screen;
+        const screen = bar.screen
         if (!screen)
-            return popoutHost.x;
+            return popoutHost.x
 
         // Horizontal anchoring differs by bar silhouette:
         // - Hugging: the bar spans edge-to-edge, so popout is directly next to the frame inset
         // - Isolated float: panels align with the section islands
         // - Float free and waterdrop: the bar is centered, and the popout is centered abit to the left/right
         // to give more space as they now have two rounded corners next to the ClippingRectangle
-        const isIsolated = bar.isFloatIsolated || bar.isConnectedIsolated || bar.isIsland;
-        const barLeft = !bar.isHugging ? ((bar.width - bar.barWidth) / 2) : bar.frameInset;
-        const sideMargin = isIsolated ? (bar.frameInset + bar.islandSideMargin + (bar.isConnectedIsolated ? Theming.barPadding : 0)) : (barLeft + Theming.barPadding);
-        const safeFloatMargin = isIsolated ? (bar.frameInset + bar.islandSideMargin + MatusConfig.bar.floatRadius) : (barLeft + (bar.isWaterdrop ? bar.contentHeight / 2 : MatusConfig.bar.floatRadius));
+        const isIsolated = bar.isFloatIsolated || bar.isConnectedIsolated || bar.isIsland
+        const barLeft = !bar.isHugging ? ((bar.width - bar.barWidth) / 2) : bar.frameInset
+        const sideMargin = isIsolated ? (bar.frameInset + bar.islandSideMargin + (bar.isConnectedIsolated ? Theming.barPadding : 0)) : (barLeft + Theming.barPadding)
+        const safeFloatMargin = isIsolated ? (bar.frameInset + bar.islandSideMargin + MatusConfig.bar.floatRadius) : (barLeft + (bar.isWaterdrop ? bar.contentHeight / 2 : MatusConfig.bar.floatRadius))
 
-        const targetMargin = root.isConnected ? (bar.isHugging ? barLeft : safeFloatMargin) : (sideMargin - root.overshootBuffer);
+        const targetMargin = root.isConnected ? (bar.isHugging ? barLeft : safeFloatMargin) : (sideMargin - root.overshootBuffer)
 
         if (root.isAnchored && root.effectiveAnchorWidget && root.effectiveAnchorWidget.QsWindow) {
-            const widget = root.effectiveAnchorWidget;
-            const pos = widget.QsWindow.mapFromItem(widget, 0, 0);
-            const widgetCenterX = pos.x + widget.width / 2;
-            const centerOffset = root.shadowMargin + (root.isConnected ? root.roundedCornerRadius : 0) + root.popupWidth / 2;
+            const widget = root.effectiveAnchorWidget
+            const pos = widget.QsWindow.mapFromItem(widget, 0, 0)
+            const widgetCenterX = pos.x + widget.width / 2
+            const centerOffset = root.shadowMargin + (root.isConnected ? root.roundedCornerRadius : 0) + root.popupWidth / 2
 
-            const calculatedLeft = widgetCenterX - centerOffset;
-            const limitLeft = targetMargin;
+            const calculatedLeft = widgetCenterX - centerOffset
+            const limitLeft = targetMargin
 
             if (root.isHugging && root.isConnected) {
-                const maxRightDocked = screen.width - limitLeft - root.shadowMargin - root.popupWidth - root.roundedCornerRadius;
-                const maxRightUndocked = screen.width - limitLeft - root.shadowMargin - root.popupWidth - 2 * root.roundedCornerRadius;
+                const maxRightDocked = screen.width - limitLeft - root.shadowMargin - root.popupWidth - root.roundedCornerRadius
+                const maxRightUndocked = screen.width - limitLeft - root.shadowMargin - root.popupWidth - 2 * root.roundedCornerRadius
                 if (calculatedLeft >= maxRightUndocked)
-                    return maxRightDocked;
-                return Math.max(limitLeft - root.shadowMargin, calculatedLeft);
+                    return maxRightDocked
+                return Math.max(limitLeft - root.shadowMargin, calculatedLeft)
             }
 
-            const padding = root.isConnected ? root.connectionPadding : 0;
-            return Math.max(limitLeft - root.shadowMargin, Math.min(calculatedLeft, screen.width - limitLeft - root.shadowMargin - root.popupWidth - padding));
+            const padding = root.isConnected ? root.connectionPadding : 0
+            return Math.max(limitLeft - root.shadowMargin, Math.min(calculatedLeft, screen.width - limitLeft - root.shadowMargin - root.popupWidth - padding))
         }
 
         if (root.positionMode === BarPopout.PositionMode.Centered || root.effectiveAnchorSection === "middle") {
-            const middleAnchor = bar.getSectionAnchorX("middle", root.popupWidth, root.isConnected ? root.roundedCornerRadius : root.overshootBuffer);
-            return middleAnchor - root.shadowMargin;
+            const middleAnchor = bar.getSectionAnchorX("middle", root.popupWidth, root.isConnected ? root.roundedCornerRadius : root.overshootBuffer)
+            return middleAnchor - root.shadowMargin
         }
 
         if (root.effectiveAnchorSection === "left")
-            return targetMargin - root.shadowMargin;
+            return targetMargin - root.shadowMargin
         if (root.effectiveAnchorSection === "right")
-            return screen.width - (root.popupWidth + root.connectionPadding + 2 * root.shadowMargin) - (targetMargin - root.shadowMargin);
+            return screen.width - (root.popupWidth + root.connectionPadding + 2 * root.shadowMargin) - (targetMargin - root.shadowMargin)
 
-        const fallbackMiddle = bar.getSectionAnchorX("middle", root.popupWidth, root.isConnected ? root.roundedCornerRadius : root.overshootBuffer);
-        return fallbackMiddle - root.shadowMargin;
+        const fallbackMiddle = bar.getSectionAnchorX("middle", root.popupWidth, root.isConnected ? root.roundedCornerRadius : root.overshootBuffer)
+        return fallbackMiddle - root.shadowMargin
     }
 
     function computeTargetY() {
         if (!bar)
-            return popoutHost.y;
-        return Math.round(root.isBottom ? (root.isConnected ? (bar.barTopY - root.contentHeight) : (bar.barTopY - Theming.barPadding - root.contentHeight - root.shadowMargin)) : (root.isConnected ? bar.barBottomY : (bar.barBottomY + Theming.barPadding - root.shadowMargin)));
+            return popoutHost.y
+        return Math.round(root.isBottom ? (root.isConnected ? (bar.barTopY - root.contentHeight) : (bar.barTopY - Theming.barPadding - root.contentHeight - root.shadowMargin)) : (root.isConnected ? bar.barBottomY : (bar.barBottomY + Theming.barPadding - root.shadowMargin)))
     }
 
     function reanchor() {
         if (isOpen && popoutHost.visible && bar) {
-            popoutHost.x = Math.round(computeTargetX());
-            popoutHost.y = computeTargetY();
+            popoutHost.x = Math.round(computeTargetX())
+            popoutHost.y = computeTargetY()
         }
     }
 
     function performOpen() {
-        const screen = bar.screen;
+        const screen = bar.screen
         if (!screen)
-            return;
+            return
 
         if (root.positionMode === BarPopout.PositionMode.Centered) {
-            anchorSection = "middle";
+            anchorSection = "middle"
         } else if (!root.isAnchored && toggleWidgetId !== "") {
-            anchorSection = bar.getSectionForWidget(toggleWidgetId);
+            anchorSection = bar.getSectionForWidget(toggleWidgetId)
         }
 
-        popoutHost.x = Math.round(computeTargetX());
-        popoutHost.y = computeTargetY();
+        popoutHost.x = Math.round(computeTargetX())
+        popoutHost.y = computeTargetY()
 
-        registerPopup();
+        registerPopup()
 
-        clickScrim.visible = true;
-        popoutHost.visible = true;
-        isOpen = true;
+        clickScrim.visible = true
+        popoutHost.visible = true
+        isOpen = true
 
         Qt.callLater(() => {
             if (contentSlot.children.length > 0)
-                contentSlot.children[0].forceActiveFocus();
+                contentSlot.children[0].forceActiveFocus()
             else
-                contentHost.forceActiveFocus();
-        });
+                contentHost.forceActiveFocus()
+        })
     }
 
     function close() {
         if (isPendingBarReveal) {
-            isPendingBarReveal = false;
-            unregisterPopup();
-            return;
+            isPendingBarReveal = false
+            unregisterPopup()
+            return
         }
-        isOpen = false;
+        isOpen = false
     }
 
     function toggle() {
         if (isPendingBarReveal) {
-            close();
-            return;
+            close()
+            return
         }
-        isOpen ? close() : open();
+        isOpen ? close() : open()
     }
 
     // Called when the open/close slide animation finishes and completes teardown
     // if the popout ended closed.
     function finishSlide() {
         if (isOpen)
-            return;
+            return
 
         if (popoutHost.visible) {
-            popoutHost.visible = false;
-            clickScrim.visible = false;
-            unregisterPopup();
+            popoutHost.visible = false
+            clickScrim.visible = false
+            unregisterPopup()
         }
         if (MatusOverlays.activeOverlay === root) {
-            MatusOverlays.activeOverlay = null;
+            MatusOverlays.activeOverlay = null
         }
-        root.closeFinished();
+        root.closeFinished()
     }
 
     Component.onDestruction: {
-        unregisterPopup();
+        unregisterPopup()
         if (MatusOverlays.activeOverlay === root)
-            MatusOverlays.activeOverlay = null;
+            MatusOverlays.activeOverlay = null
     }
 
     anchors.fill: parent
@@ -275,25 +275,25 @@ Item {
     onIsOpenChanged: {
         if (isOpen) {
             // Anchored panels (tray popup, power profile) use faster duration open
-            root.contentDuration = root.fastOpen ? MatusMotion.durationFastSpatial : MatusMotion.durationDefaultSpatial;
-            root.contentSpatialProgress = 1;
+            root.contentDuration = root.fastOpen ? MatusMotion.durationFastSpatial : MatusMotion.durationDefaultSpatial
+            root.contentSpatialProgress = 1
             // Mutual exclusion: only one overlay open at a time. The outgoing
             // overlay animates closed while this one opens.
             if (MatusOverlays.activeOverlay && MatusOverlays.activeOverlay !== root)
-                MatusOverlays.activeOverlay.close();
-            MatusOverlays.activeOverlay = root;
+                MatusOverlays.activeOverlay.close()
+            MatusOverlays.activeOverlay = root
         } else {
             // Close is faster
-            root.contentDuration = MatusMotion.durationFastSpatial;
-            root.contentSpatialProgress = 0;
+            root.contentDuration = MatusMotion.durationFastSpatial
+            root.contentSpatialProgress = 0
         }
     }
 
     Connections {
         function onRevealProgressChanged() {
             if (root.isPendingBarReveal && root.bar.revealProgress >= 1) {
-                root.isPendingBarReveal = false;
-                root.performOpen();
+                root.isPendingBarReveal = false
+                root.performOpen()
             }
         }
 
@@ -332,8 +332,8 @@ Item {
             focus: true
 
             Keys.onEscapePressed: event => {
-                root.closeRequested();
-                event.accepted = true;
+                root.closeRequested()
+                event.accepted = true
             }
 
             Item {
@@ -359,8 +359,8 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true // DONT REMOVE THIS, SEE COMMENT ABOVE
                     onClicked: function (event) {
-                        contentHost.forceActiveFocus();
-                        event.accepted = true;
+                        contentHost.forceActiveFocus()
+                        event.accepted = true
                     }
                 }
 
@@ -446,7 +446,7 @@ Item {
             easing.bezierCurve: MatusMotion.curveDefaultSpatial
             onRunningChanged: {
                 if (!running) {
-                    root.finishSlide();
+                    root.finishSlide()
                 }
             }
         }

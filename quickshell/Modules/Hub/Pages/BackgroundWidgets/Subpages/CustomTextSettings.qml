@@ -29,9 +29,9 @@ HubPageBase {
     function keyIndex(model, key) {
         for (let i = 0; i < model.length; i++) {
             if (model[i].value === key)
-                return i;
+                return i
         }
-        return 0;
+        return 0
     }
 
     // --- Bindings ---
@@ -54,8 +54,8 @@ HubPageBase {
         active: MatusConfig.backgroundWidgets.customText.enabled
         checked: MatusConfig.backgroundWidgets.customText.enabled
         onToggled: {
-            MatusConfig.backgroundWidgets.customText.enabled = !MatusConfig.backgroundWidgets.customText.enabled;
-            MatusLogger.log("Set", "Custom text enabled: " + MatusConfig.backgroundWidgets.customText.enabled);
+            MatusConfig.backgroundWidgets.customText.enabled = !MatusConfig.backgroundWidgets.customText.enabled
+            MatusLogger.log("Set", "Custom text enabled: " + MatusConfig.backgroundWidgets.customText.enabled)
         }
     }
 
@@ -69,12 +69,12 @@ HubPageBase {
         placeholderText: "Your text"
         isModified: MatusConfig.backgroundWidgets.customText.content !== ""
         onTextSubmitted: function (text) {
-            MatusConfig.backgroundWidgets.customText.content = text;
-            MatusLogger.log("Set", "Custom text content updated");
+            MatusConfig.backgroundWidgets.customText.content = text
+            MatusLogger.log("Set", "Custom text content updated")
         }
         onResetClicked: {
-            MatusConfig.backgroundWidgets.customText.content = "";
-            MatusLogger.log("Set", "Custom text content cleared");
+            MatusConfig.backgroundWidgets.customText.content = ""
+            MatusLogger.log("Set", "Custom text content cleared")
         }
     }
 
@@ -91,9 +91,9 @@ HubPageBase {
         to: 160
         stepSize: 2
         onValueModified: function (newValue) {
-            var val = Math.max(12, Math.min(160, Math.round(newValue)));
-            MatusConfig.backgroundWidgets.customText.fontSize = val;
-            MatusLogger.log("Set", "Custom text size: " + val + "px");
+            var val = Math.max(12, Math.min(160, Math.round(newValue)))
+            MatusConfig.backgroundWidgets.customText.fontSize = val
+            MatusLogger.log("Set", "Custom text size: " + val + "px")
         }
     }
 
@@ -112,8 +112,8 @@ HubPageBase {
                 model: root.alignModel
                 currentIndex: root.keyIndex(root.alignModel, MatusConfig.backgroundWidgets.customText.alignment)
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.customText.alignment = root.alignModel[index].value;
-                    MatusLogger.log("Set", "Custom text alignment: " + root.alignModel[index].value);
+                    MatusConfig.backgroundWidgets.customText.alignment = root.alignModel[index].value
+                    MatusLogger.log("Set", "Custom text alignment: " + root.alignModel[index].value)
                 }
             }
         ]

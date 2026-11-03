@@ -23,9 +23,9 @@ Item {
     signal selected(int index)
 
     function _mix(c1, c2, ratio) {
-        var a = Qt.color(c1);
-        var b = Qt.color(c2);
-        return Qt.rgba(ratio * a.r + (1 - ratio) * b.r, ratio * a.g + (1 - ratio) * b.g, ratio * a.b + (1 - ratio) * b.b, ratio * a.a + (1 - ratio) * b.a);
+        var a = Qt.color(c1)
+        var b = Qt.color(c2)
+        return Qt.rgba(ratio * a.r + (1 - ratio) * b.r, ratio * a.g + (1 - ratio) * b.g, ratio * a.b + (1 - ratio) * b.b, ratio * a.a + (1 - ratio) * b.a)
     }
 
     implicitHeight: root.buttonHeight
@@ -64,20 +64,20 @@ Item {
                 color: {
                     if (isSelected) {
                         if (segmentMouse.containsPress)
-                            return root._mix(Theming.primary, Theming.primaryOn, 0.7);
+                            return root._mix(Theming.primary, Theming.primaryOn, 0.7)
 
                         if (segmentMouse.containsMouse)
-                            return root._mix(Theming.primary, Theming.primaryOn, 0.87);
+                            return root._mix(Theming.primary, Theming.primaryOn, 0.87)
 
-                        return Theming.primary;
+                        return Theming.primary
                     } else {
                         if (segmentMouse.containsPress)
-                            return root._mix(Theming.secondaryContainer, Theming.secondaryContainerOn, 0.54);
+                            return root._mix(Theming.secondaryContainer, Theming.secondaryContainerOn, 0.54)
 
                         if (segmentMouse.containsMouse)
-                            return root._mix(Theming.secondaryContainer, Theming.secondaryContainerOn, 0.9);
+                            return root._mix(Theming.secondaryContainer, Theming.secondaryContainerOn, 0.9)
 
-                        return Theming.secondaryContainer;
+                        return Theming.secondaryContainer
                     }
                 }
 
@@ -135,7 +135,7 @@ Item {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onPressed: function (mouse) {
-                        ripple.triggerRipple(mouse.x, mouse.y);
+                        ripple.triggerRipple(mouse.x, mouse.y)
                     }
                     onClicked: root.selected(index)
                 }

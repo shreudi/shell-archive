@@ -43,14 +43,14 @@ Item {
     readonly property string appName: root.desktopEntry?.name || root.appId
     readonly property string iconSource: {
         if (root.desktopEntry?.icon)
-            return Quickshell.iconPath(root.desktopEntry.icon, true);
+            return Quickshell.iconPath(root.desktopEntry.icon, true)
         if (root.appId)
-            return Quickshell.iconPath(root.appId, true);
-        return "";
+            return Quickshell.iconPath(root.appId, true)
+        return ""
     }
     readonly property string windowAddress: {
-        const addr = root.toplevel?.HyprlandToplevel?.address;
-        return addr ? "0x" + addr : "";
+        const addr = root.toplevel?.HyprlandToplevel?.address
+        return addr ? "0x" + addr : ""
     }
     readonly property string monitorName: Hyprland.focusedMonitor?.name || ""
     readonly property int workspaceId: Hyprland.focusedWorkspace?.id ?? 1
@@ -59,47 +59,47 @@ Item {
 
     // --- Functions ---
     function open() {
-        MatusLogger.log("Win", "Opening active window panel");
-        overlay.open();
+        MatusLogger.log("Win", "Opening active window panel")
+        overlay.open()
     }
 
     function close() {
-        MatusLogger.log("Win", "Closing active window panel");
-        overlay.close();
+        MatusLogger.log("Win", "Closing active window panel")
+        overlay.close()
     }
 
     function toggle() {
-        toggleWithAnchor(null);
+        toggleWithAnchor(null)
     }
 
     // Anchors to the clicked widget; without one, resolves the section from
     // the layout config's "activeWindow" entry.
     function toggleWithAnchor(widget) {
-        overlay.anchorWidget = widget || null;
-        overlay.toggle();
+        overlay.anchorWidget = widget || null
+        overlay.toggle()
     }
 
     function estimateContentHeight() {
         // Padding + hero icon + divider + metadata row + actions row (window focused only)
-        const metadata = Math.round(20 * Theming.fontMultiplier);
-        const actions = root.hasWindow ? Theming.iconCircleSize : 0;
-        const gaps = Theming.spacingMd * (root.hasWindow ? 3 : 2);
-        return Theming.panelPadding * 2 + root.iconBoxSize + 1 + metadata + actions + gaps;
+        const metadata = Math.round(20 * Theming.fontMultiplier)
+        const actions = root.hasWindow ? Theming.iconCircleSize : 0
+        const gaps = Theming.spacingMd * (root.hasWindow ? 3 : 2)
+        return Theming.panelPadding * 2 + root.iconBoxSize + 1 + metadata + actions + gaps
     }
 
     function toggleMaximize() {
         if (root.toplevel)
-            root.toplevel.maximized = !root.toplevel.maximized;
+            root.toplevel.maximized = !root.toplevel.maximized
     }
 
     function toggleFullscreen() {
         if (root.toplevel)
-            root.toplevel.fullscreen = !root.toplevel.fullscreen;
+            root.toplevel.fullscreen = !root.toplevel.fullscreen
     }
 
     function closeWindow() {
         if (root.toplevel)
-            root.toplevel.close();
+            root.toplevel.close()
     }
 
     // --- Entrance ---
@@ -107,32 +107,32 @@ Item {
     // rebuilds content each open, but reset first so a same-session reopen
     // always replays cleanly.
     function resetEntrance() {
-        iconAnim.reset();
-        chipAnim.reset();
-        titleAnim.reset();
-        metaAnim.reset();
-        actionsAnim.reset();
+        iconAnim.reset()
+        chipAnim.reset()
+        titleAnim.reset()
+        metaAnim.reset()
+        actionsAnim.reset()
     }
 
     function startEntrance() {
-        iconAnim.start();
-        chipAnim.start();
-        titleAnim.start();
-        metaAnim.start();
-        actionsAnim.start();
+        iconAnim.start()
+        chipAnim.start()
+        titleAnim.start()
+        metaAnim.start()
+        actionsAnim.start()
     }
 
     onIsOpenChanged: {
         if (!isOpen)
-            return;
-        resetEntrance();
-        Qt.callLater(startEntrance);
+            return
+        resetEntrance()
+        Qt.callLater(startEntrance)
     }
 
     // Safety net in case construction happens while already open
     Component.onCompleted: {
         if (isOpen)
-            Qt.callLater(startEntrance);
+            Qt.callLater(startEntrance)
     }
 
     anchors.fill: parent
@@ -148,8 +148,8 @@ Item {
         fastOpen: true
         onCloseRequested: root.close()
         onCloseFinished: {
-            overlay.anchorWidget = null;
-            root.closeFinished();
+            overlay.anchorWidget = null
+            root.closeFinished()
         }
 
         ColumnLayout {

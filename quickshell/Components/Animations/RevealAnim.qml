@@ -20,25 +20,25 @@ SequentialAnimation {
     property int delayBase: 0
 
     function reset() {
-        stop();
+        stop()
         if (target) {
-            target.opacity = 0.0;
-            target.scale = fromScale;
+            target.opacity = 0.0
+            target.scale = fromScale
         }
         if (slide) {
             if (vertical)
-                slide.y = offset;
+                slide.y = offset
             else
-                slide.x = offset;
+                slide.x = offset
         }
     }
 
     onTriggerChanged: {
-        stop();
+        stop()
         if (trigger)
-            start();
+            start()
         else
-            reset();
+            reset()
     }
 
     // Cold construction while already triggered: the open edge may not arrive
@@ -47,9 +47,9 @@ SequentialAnimation {
     // evaluation fires no change signal, so targets would otherwise sit at
     // full opacity until the deferred start, flashing before the reveal.
     Component.onCompleted: {
-        reset();
+        reset()
         if (trigger)
-            Qt.callLater(start);
+            Qt.callLater(start)
     }
 
     PauseAnimation {

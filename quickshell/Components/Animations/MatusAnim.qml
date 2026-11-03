@@ -26,54 +26,54 @@ NumberAnimation {
     duration: {
         switch (type) {
         case MatusAnim.FastSpatial:
-            return MatusMotion.durationFastSpatial;
+            return MatusMotion.durationFastSpatial
         case MatusAnim.DefaultSpatial:
-            return MatusMotion.durationDefaultSpatial;
+            return MatusMotion.durationDefaultSpatial
         case MatusAnim.SlowSpatial:
-            return MatusMotion.durationSlowSpatial;
+            return MatusMotion.durationSlowSpatial
         case MatusAnim.FastEffects:
-            return MatusMotion.durationFastEffects;
+            return MatusMotion.durationFastEffects
         case MatusAnim.DefaultEffects:
-            return MatusMotion.durationDefaultEffects;
+            return MatusMotion.durationDefaultEffects
         case MatusAnim.SlowEffects:
-            return MatusMotion.durationSlowEffects;
+            return MatusMotion.durationSlowEffects
         case MatusAnim.StandardSmall:
         case MatusAnim.EmphasizedSmall:
-            return MatusMotion.durationSmall;
+            return MatusMotion.durationSmall
         case MatusAnim.Standard:
         case MatusAnim.Emphasized:
-            return MatusMotion.durationNormal;
+            return MatusMotion.durationNormal
         case MatusAnim.StandardLarge:
         case MatusAnim.EmphasizedLarge:
-            return MatusMotion.durationLarge;
+            return MatusMotion.durationLarge
         case MatusAnim.StandardExtraLarge:
         case MatusAnim.EmphasizedExtraLarge:
-            return MatusMotion.durationExtraLarge;
+            return MatusMotion.durationExtraLarge
         default:
-            return MatusMotion.durationDefaultSpatial;
+            return MatusMotion.durationDefaultSpatial
         }
     }
     easing.bezierCurve: {
         switch (type) {
         case MatusAnim.FastSpatial:
-            return MatusMotion.curveFastSpatial;
+            return MatusMotion.curveFastSpatial
         case MatusAnim.DefaultSpatial:
-            return MatusMotion.curveDefaultSpatial;
+            return MatusMotion.curveDefaultSpatial
         case MatusAnim.SlowSpatial:
-            return MatusMotion.curveSlowSpatial;
+            return MatusMotion.curveSlowSpatial
         case MatusAnim.FastEffects:
-            return MatusMotion.curveFastEffects;
+            return MatusMotion.curveFastEffects
         case MatusAnim.DefaultEffects:
-            return MatusMotion.curveDefaultEffects;
+            return MatusMotion.curveDefaultEffects
         case MatusAnim.SlowEffects:
-            return MatusMotion.curveSlowEffects;
+            return MatusMotion.curveSlowEffects
         case MatusAnim.EmphasizedSmall:
         case MatusAnim.Emphasized:
         case MatusAnim.EmphasizedLarge:
         case MatusAnim.EmphasizedExtraLarge:
-            return MatusMotion.curveEmphasized;
+            return MatusMotion.curveEmphasized
         default:
-            return MatusMotion.curveStandard;
+            return MatusMotion.curveStandard
         }
     }
     easing.type: Easing.BezierSpline

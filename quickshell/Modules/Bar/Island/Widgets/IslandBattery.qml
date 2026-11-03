@@ -33,12 +33,12 @@ Item {
 
     readonly property color batteryIconColor: {
         if (!MatusBatteryService.isPresent)
-            return Theming.primary;
+            return Theming.primary
 
         if (root.percentage < 20 && !root.isCharging)
-            return Theming.error;
+            return Theming.error
 
-        return Theming.primary;
+        return Theming.primary
     }
 
     readonly property color simpleBatteryColor: root.isCharging ? Theming.primary : root.batteryIconColor
@@ -53,10 +53,10 @@ Item {
     readonly property bool chipVisible: !root.isMaterial && !root.grouped && !root.ungrouped
 
     implicitWidth: {
-        const content = loader.item ? loader.item.implicitWidth : Math.round(30 * Theming.paddingMultiplier);
+        const content = loader.item ? loader.item.implicitWidth : Math.round(30 * Theming.paddingMultiplier)
         if (root.chipVisible)
-            return root.showPercentage ? content + root.padH * 2 : Math.max(content, root.chipSize);
-        return root.grouped ? content + root.padH * 2 : content;
+            return root.showPercentage ? content + root.padH * 2 : Math.max(content, root.chipSize)
+        return root.grouped ? content + root.padH * 2 : content
     }
     implicitHeight: root.grouped ? Theming.barPillHeight : root.chipVisible ? root.chipSize : loader.item ? loader.item.implicitHeight : Theming.barPillHeight
     width: implicitWidth

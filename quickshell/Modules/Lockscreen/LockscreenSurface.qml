@@ -40,8 +40,8 @@ WlSessionLockSurface {
     readonly property int parallaxChunkSize: 10
     readonly property int currentLockWsId: {
         if (root.monName && MatusLockService.temporaryWorkspaces[root.monName] !== undefined)
-            return Math.max(1, MatusLockService.temporaryWorkspaces[root.monName]);
-        return Math.max(1, Hyprland.monitorFor(root.screen)?.activeWorkspace?.id ?? 1);
+            return Math.max(1, MatusLockService.temporaryWorkspaces[root.monName])
+        return Math.max(1, Hyprland.monitorFor(root.screen)?.activeWorkspace?.id ?? 1)
     }
     readonly property real parallaxFractionX: root.parallaxActive ? Math.max(0, Math.min(1, ((root.currentLockWsId - 1) % root.parallaxChunkSize) / (root.parallaxChunkSize - 1))) : 0.5
     readonly property real parallaxFractionY: 0.5
@@ -49,12 +49,12 @@ WlSessionLockSurface {
     // --- Functions ---
     function restoreFocus() {
         if (!keyHandler.activeFocus)
-            keyHandler.forceActiveFocus();
+            keyHandler.forceActiveFocus()
     }
 
     color: "transparent"
     Component.onCompleted: {
-        root.restoreFocus();
+        root.restoreFocus()
     }
 
     // Intro animation: M3 Expressive Depth Breath (wallpaper recedes 1.035 -> 1.0 with blur + content advances 0.94 -> 1.0)
@@ -215,14 +215,14 @@ WlSessionLockSurface {
             sourceSize: Qt.size(Math.round(parent.width * cacheZoom * Screen.devicePixelRatio), Math.round(parent.height * cacheZoom * Screen.devicePixelRatio))
             onStatusChanged: {
                 if (status === Image.Error)
-                    loadFailed = true;
+                    loadFailed = true
                 else if (status === Image.Ready)
-                    loadFailed = false;
+                    loadFailed = false
             }
 
             Connections {
                 function onStillImageUrlChanged() {
-                    wallpaperSource.loadFailed = false;
+                    wallpaperSource.loadFailed = false
                 }
 
                 target: MatusWallpaperService
@@ -298,43 +298,43 @@ WlSessionLockSurface {
         enabled: true
         focus: true
         Component.onCompleted: {
-            forceActiveFocus();
+            forceActiveFocus()
         }
         Keys.onPressed: function (event) {
-            event.accepted = true;
+            event.accepted = true
             if (event.key === Qt.Key_CapsLock) {
                 // Ask the daemon for the real state — blind local toggles desync (auto-repeat, missed presses).
                 if (MatusDaemonService.isConnected)
-                    MatusDaemonService.send("get_keyboard_locks");
-                return;
+                    MatusDaemonService.send("get_keyboard_locks")
+                return
             }
 
             if (event.key === Qt.Key_Escape) {
-                MatusLockService.clearBuffer();
-                return;
+                MatusLockService.clearBuffer()
+                return
             }
 
             if (MatusLockService.isAuthenticating)
-                return;
+                return
 
             if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)
-                return;
+                return
             if (event.key === Qt.Key_Backspace) {
                 if (MatusLockService.isError)
-                    MatusLockService.isError = false;
-                MatusLockService.buffer = MatusLockService.buffer.slice(0, -1);
-                return;
+                    MatusLockService.isError = false
+                MatusLockService.buffer = MatusLockService.buffer.slice(0, -1)
+                return
             }
             if (event.key === Qt.Key_Enter || event.key === Qt.Key_Return) {
-                MatusLockService.submitPassword();
-                return;
+                MatusLockService.submitPassword()
+                return
             }
             if (event.text && event.text !== "" && event.text.length === 1) {
                 if (event.text.charCodeAt(0) < 32)
-                    return;
+                    return
                 if (MatusLockService.isError)
-                    MatusLockService.isError = false;
-                MatusLockService.buffer += event.text;
+                    MatusLockService.isError = false
+                MatusLockService.buffer += event.text
             }
         }
     }
@@ -429,8 +429,8 @@ WlSessionLockSurface {
                 isAuthenticating: MatusLockService.isAuthenticating
                 isCapsLock: MatusLockService.capsLock
                 onSubmitted: {
-                    MatusLockService.submitPassword();
-                    root.restoreFocus();
+                    MatusLockService.submitPassword()
+                    root.restoreFocus()
                 }
                 onFocusRequested: root.restoreFocus()
             }
@@ -557,33 +557,33 @@ WlSessionLockSurface {
     Connections {
         function onUnlockingChanged() {
             if (MatusLockService.unlocking) {
-                rippleEffect.startRipple(root.width / 2, root.height / 2);
-                unlockAnim.restart();
+                rippleEffect.startRipple(root.width / 2, root.height / 2)
+                unlockAnim.restart()
             }
         }
 
         function onLockedChanged() {
             if (MatusLockService.locked) {
-                root.bgBlur = 1.0;
-                root.bgScale = 1.0;
-                root.surfaceReady = true;
+                root.bgBlur = 1.0
+                root.bgScale = 1.0
+                root.surfaceReady = true
             } else {
-                root.surfaceReady = false;
-                root.bgBlur = 0.0;
-                root.bgScale = 1.035;
+                root.surfaceReady = false
+                root.bgBlur = 0.0
+                root.bgScale = 1.035
             }
         }
 
         function onIsErrorChanged() {
             if (MatusLockService.isError) {
-                toast.show();
-                root.restoreFocus();
+                toast.show()
+                root.restoreFocus()
             }
         }
 
         function onBufferChanged() {
             if (MatusLockService.buffer !== "")
-                toast.dismiss();
+                toast.dismiss()
         }
 
         target: MatusLockService

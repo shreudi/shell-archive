@@ -22,7 +22,7 @@ Item {
 
     // Destructive actions require hold-to-confirm in every UI.
     function needsConfirm(action) {
-        return action === "poweroff" || action === "reboot" || action === "logout";
+        return action === "poweroff" || action === "reboot" || action === "logout"
     }
 
     // Icon + label metadata for an action. `key` is the modal's keyboard hint
@@ -34,43 +34,43 @@ Item {
                 "icon": "power_settings_new",
                 "label": "Power Off",
                 "key": "P"
-            };
+            }
         case "reboot":
             return {
                 "icon": "restart_alt",
                 "label": "Reboot",
                 "key": "R"
-            };
+            }
         case "suspend":
             return {
                 "icon": "bedtime",
                 "label": "Suspend",
                 "key": "S"
-            };
+            }
         case "hibernate":
             return {
                 "icon": "mode_standby",
                 "label": "Hibernate",
                 "key": "H"
-            };
+            }
         case "lock":
             return {
                 "icon": "lock",
                 "label": "Lock",
                 "key": "L"
-            };
+            }
         case "logout":
             return {
                 "icon": "logout",
                 "label": "Log Out",
                 "key": "X"
-            };
+            }
         default:
             return {
                 "icon": "help",
                 "label": action,
                 "key": "?"
-            };
+            }
         }
     }
 
@@ -80,47 +80,47 @@ Item {
     function run(action) {
         switch (action) {
         case "poweroff":
-            MatusLogger.log("Ses", "Executing: poweroff");
-            Quickshell.execDetached(["systemctl", "poweroff"]);
-            break;
+            MatusLogger.log("Ses", "Executing: poweroff")
+            Quickshell.execDetached(["systemctl", "poweroff"])
+            break
         case "reboot":
-            MatusLogger.log("Ses", "Executing: reboot");
-            Quickshell.execDetached(["systemctl", "reboot"]);
-            break;
+            MatusLogger.log("Ses", "Executing: reboot")
+            Quickshell.execDetached(["systemctl", "reboot"])
+            break
         case "suspend":
-            MatusLogger.log("Ses", "Executing: suspend");
-            MatusIdleService.sleepRequested();
+            MatusLogger.log("Ses", "Executing: suspend")
+            MatusIdleService.sleepRequested()
             if (MatusConfig.services.idle.lockBeforeSleep) {
                 // Lock directly (no shortcut round-trip) so the WlSessionLock engage time is deterministic.
-                MatusOverlays.flushOverlays();
-                MatusLockService.lock();
-                root.pendingSleepAction = "suspend";
-                suspendDelayTimer.start();
+                MatusOverlays.flushOverlays()
+                MatusLockService.lock()
+                root.pendingSleepAction = "suspend"
+                suspendDelayTimer.start()
             } else {
-                Quickshell.execDetached(["systemctl", "suspend"]);
+                Quickshell.execDetached(["systemctl", "suspend"])
             }
-            break;
+            break
         case "hibernate":
-            MatusLogger.log("Ses", "Executing: hibernate");
-            MatusIdleService.sleepRequested();
+            MatusLogger.log("Ses", "Executing: hibernate")
+            MatusIdleService.sleepRequested()
             if (MatusConfig.services.idle.lockBeforeSleep) {
                 // Lock directly (no shortcut round-trip) so the WlSessionLock engage time is deterministic.
-                MatusOverlays.flushOverlays();
-                MatusLockService.lock();
-                root.pendingSleepAction = "hibernate";
-                suspendDelayTimer.start();
+                MatusOverlays.flushOverlays()
+                MatusLockService.lock()
+                root.pendingSleepAction = "hibernate"
+                suspendDelayTimer.start()
             } else {
-                Quickshell.execDetached(["systemctl", "hibernate"]);
+                Quickshell.execDetached(["systemctl", "hibernate"])
             }
-            break;
+            break
         case "logout":
-            MatusLogger.log("Ses", "Executing: logout");
-            Hyprland.dispatch("hl.dsp.exit()");
-            break;
+            MatusLogger.log("Ses", "Executing: logout")
+            Hyprland.dispatch("hl.dsp.exit()")
+            break
         case "lock":
-            MatusLogger.log("Ses", "Executing: lock");
-            Hyprland.dispatch("hl.dsp.global('matushell:lock')");
-            break;
+            MatusLogger.log("Ses", "Executing: lock")
+            Hyprland.dispatch("hl.dsp.global('matushell:lock')")
+            break
         }
     }
 
@@ -134,17 +134,17 @@ Item {
         interval: 350
         onTriggered: {
             if (root.pendingSleepAction !== "" && !MatusLockService.locked && lockWaits < 3) {
-                lockWaits++;
-                suspendDelayTimer.start();
-                return;
+                lockWaits++
+                suspendDelayTimer.start()
+                return
             }
-            lockWaits = 0;
-            const action = root.pendingSleepAction;
-            root.pendingSleepAction = "";
+            lockWaits = 0
+            const action = root.pendingSleepAction
+            root.pendingSleepAction = ""
             if (action === "suspend")
-                Quickshell.execDetached(["systemctl", "suspend"]);
+                Quickshell.execDetached(["systemctl", "suspend"])
             else if (action === "hibernate")
-                Quickshell.execDetached(["systemctl", "hibernate"]);
+                Quickshell.execDetached(["systemctl", "hibernate"])
         }
     }
 }

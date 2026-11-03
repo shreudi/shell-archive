@@ -31,26 +31,26 @@ Rectangle {
     // Reset the row texts to their pre-entrance state — the warm loader
     // keeps this popout alive between opens, so each open must restart cleanly
     function resetEntrance() {
-        titleAnim.reset();
-        subtitleAnim.reset();
+        titleAnim.reset()
+        subtitleAnim.reset()
     }
 
     function startEntrance() {
-        titleAnim.start();
-        subtitleAnim.start();
+        titleAnim.start()
+        subtitleAnim.start()
     }
 
     onHolderOpenChanged: {
         if (!holderOpen)
-            return;
-        resetEntrance();
-        Qt.callLater(startEntrance);
+            return
+        resetEntrance()
+        Qt.callLater(startEntrance)
     }
 
     // Safety net in case construction happens while already open
     Component.onCompleted: {
         if (holderOpen)
-            Qt.callLater(startEntrance);
+            Qt.callLater(startEntrance)
     }
 
     height: layoutColumn.implicitHeight
@@ -89,8 +89,8 @@ Rectangle {
                     active: root.active
                     iconColor: root.active ? Theming.primaryOn : Theming.surfaceVariantOn
                     onClicked: {
-                        MatusLogger.log("Row", root.title + " icon clicked");
-                        root.iconClicked();
+                        MatusLogger.log("Row", root.title + " icon clicked")
+                        root.iconClicked()
                     }
                 }
 
@@ -166,8 +166,8 @@ Rectangle {
                     MatusToggleSwitch {
                         checked: root.active
                         onToggled: {
-                            MatusLogger.log("Row", root.title + " toggle clicked");
-                            root.toggleClicked();
+                            MatusLogger.log("Row", root.title + " toggle clicked")
+                            root.toggleClicked()
                         }
                     }
                 }
@@ -181,12 +181,12 @@ Rectangle {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {
                     if (root.expandable) {
-                        MatusLogger.log("Row", root.title + " expand clicked");
-                        root.expandClicked();
-                        return;
+                        MatusLogger.log("Row", root.title + " expand clicked")
+                        root.expandClicked()
+                        return
                     }
-                    MatusLogger.log("Row", root.title + " main clicked");
-                    root.mainClicked();
+                    MatusLogger.log("Row", root.title + " main clicked")
+                    root.mainClicked()
                 }
             }
         }

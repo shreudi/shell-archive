@@ -32,7 +32,7 @@ Rectangle {
         grabPermissions: PointerHandler.CanTakeOverFromItems | PointerHandler.CanTakeOverFromHandlersOfDifferentType
         onActiveChanged: {
             if (active && root.QsWindow.window)
-                root.QsWindow.window.startSystemMove();
+                root.QsWindow.window.startSystemMove()
         }
     }
 

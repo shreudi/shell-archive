@@ -19,16 +19,16 @@ Rectangle {
     readonly property bool usesSymbol: symbol !== ""
     readonly property string rawSource: {
         if (!notifData)
-            return "";
-        var src = notifData.resolvedImage || notifData.cachedImagePath || notifData.rawImage || notifData.image || "";
-        return root.normalizeImageSource(src);
+            return ""
+        var src = notifData.resolvedImage || notifData.cachedImagePath || notifData.rawImage || notifData.image || ""
+        return root.normalizeImageSource(src)
     }
     readonly property string iconSource: {
         if (!rawSource)
-            return "";
+            return ""
         if (rawSource.startsWith("/") && !rawSource.startsWith("file://"))
-            return "file://" + rawSource;
-        return rawSource;
+            return "file://" + rawSource
+        return rawSource
     }
     readonly property bool hasImage: iconSource !== "" && (iconSource.startsWith("file://") || iconSource.startsWith("image://") || iconSource.startsWith("qsimage://") || iconSource.startsWith("http://") || iconSource.startsWith("https://"))
     readonly property string iconCandidate: notifData ? (notifData.resolvedAppIconName ?? notifData.appIcon ?? "") : ""
@@ -37,39 +37,39 @@ Rectangle {
     readonly property bool hasAppIcon: !hasImage && resolvedAppIcon !== ""
 
     function resolveSymbol(appIcon, appName) {
-        const ic = (appIcon || "").toString().toLowerCase();
-        const ap = (appName || "").toString().toLowerCase();
+        const ic = (appIcon || "").toString().toLowerCase()
+        const ap = (appName || "").toString().toLowerCase()
         if (ic.includes("camera-photo") || ap.includes("screenshot") || ap.includes("snip"))
-            return "photo_camera";
+            return "photo_camera"
         if (ic.includes("camera-video") || ap.includes("record"))
-            return "screen_record";
+            return "screen_record"
         if (ap.includes("alarm"))
-            return "alarm";
+            return "alarm"
         if (ap.includes("timer") || ap.includes("pomodoro"))
-            return "timer";
+            return "timer"
         if (ic.includes("dialog-error") || ic.includes("error"))
-            return "error_outline";
+            return "error_outline"
         if (ic.includes("bluetooth"))
-            return "bluetooth";
+            return "bluetooth"
         if (ic.includes("network") || ic.includes("wifi"))
-            return "wifi";
+            return "wifi"
         if (ic.includes("battery"))
-            return "battery_std";
+            return "battery_std"
         if (ic.includes("volume") || ic.includes("audio"))
-            return "volume_up";
-        return "";
+            return "volume_up"
+        return ""
     }
 
     function normalizeImageSource(src) {
         if (!src)
-            return "";
-        var s = src.toString();
+            return ""
+        var s = src.toString()
         if (s.startsWith("image://icon/")) {
-            var sub = s.substring(13);
+            var sub = s.substring(13)
             if (sub.startsWith("/") || sub.includes("/"))
-                return sub.startsWith("/") ? sub : "/" + sub;
+                return sub.startsWith("/") ? sub : "/" + sub
         }
-        return s;
+        return s
     }
 
     implicitWidth: Theming.iconCircleSize

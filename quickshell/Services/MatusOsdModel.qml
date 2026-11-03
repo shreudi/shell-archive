@@ -41,41 +41,41 @@ Item {
     // --- Functions ---
     function showProgressOsd(icon, value, muted) {
         if (root.suppressOsd || root.fullscreenSuppressed)
-            return;
-        root.textActive = false;
-        root.progressIcon = icon;
-        root.progressValue = Math.max(0, Math.min(100, value));
-        root.progressMuted = muted;
-        root.progressActive = true;
-        hideTimer.restart();
+            return
+        root.textActive = false
+        root.progressIcon = icon
+        root.progressValue = Math.max(0, Math.min(100, value))
+        root.progressMuted = muted
+        root.progressActive = true
+        hideTimer.restart()
     }
 
     function showTextOsd(icon, text) {
         if (root.suppressOsd || root.fullscreenSuppressed)
-            return;
-        root.progressActive = false;
-        root.textIcon = icon;
-        root.textText = text;
-        root.textActive = true;
-        hideTimer.restart();
+            return
+        root.progressActive = false
+        root.textIcon = icon
+        root.textText = text
+        root.textActive = true
+        hideTimer.restart()
     }
 
     function volumeIcon() {
-        const vol = MatusAudioService.outputVolume;
-        return MatusAudioService.outputMuted ? "volume_off" : (vol === 0 ? "volume_mute" : vol < 50 ? "volume_down" : "volume_up");
+        const vol = MatusAudioService.outputVolume
+        return MatusAudioService.outputMuted ? "volume_off" : (vol === 0 ? "volume_mute" : vol < 50 ? "volume_down" : "volume_up")
     }
 
     Component.onCompleted: {
         if (MatusDaemonService.isConnected)
-            MatusDaemonService.send("get_keyboard_locks");
+            MatusDaemonService.send("get_keyboard_locks")
     }
 
     // Entering a suppressed fullscreen dismisses an already-visible OSD
     onFullscreenSuppressedChanged: {
         if (root.fullscreenSuppressed) {
-            root.progressActive = false;
-            root.textActive = false;
-            MatusLogger.log("OSD", "Fullscreen suppressed, dismissing OSD");
+            root.progressActive = false
+            root.textActive = false
+            MatusLogger.log("OSD", "Fullscreen suppressed, dismissing OSD")
         }
     }
 
@@ -94,15 +94,15 @@ Item {
 
         interval: 1500
         onTriggered: {
-            root.progressActive = false;
-            root.textActive = false;
+            root.progressActive = false
+            root.textActive = false
         }
     }
 
     // External modules (ColorPicker etc.) request text OSDs through MatusOverlays
     Connections {
         function onShowTextOsd(icon, text) {
-            root.showTextOsd(icon, text);
+            root.showTextOsd(icon, text)
         }
 
         target: MatusOverlays
@@ -117,18 +117,18 @@ Item {
     Connections {
         function onOutputVolumeChanged() {
             if (MatusAudioService.osdSuppressed)
-                return;
+                return
 
-            root.showProgressOsd(root.volumeIcon(), MatusAudioService.outputMuted ? 0 : MatusAudioService.outputVolume, MatusAudioService.outputMuted);
-            MatusLogger.log("OSD", "Volume changed: " + MatusAudioService.outputVolume);
+            root.showProgressOsd(root.volumeIcon(), MatusAudioService.outputMuted ? 0 : MatusAudioService.outputVolume, MatusAudioService.outputMuted)
+            MatusLogger.log("OSD", "Volume changed: " + MatusAudioService.outputVolume)
         }
 
         function onOutputMutedChanged() {
             if (MatusAudioService.osdSuppressed)
-                return;
+                return
 
-            root.showProgressOsd(root.volumeIcon(), MatusAudioService.outputMuted ? 0 : MatusAudioService.outputVolume, MatusAudioService.outputMuted);
-            MatusLogger.log("OSD", "Mute changed: " + MatusAudioService.outputMuted);
+            root.showProgressOsd(root.volumeIcon(), MatusAudioService.outputMuted ? 0 : MatusAudioService.outputVolume, MatusAudioService.outputMuted)
+            MatusLogger.log("OSD", "Mute changed: " + MatusAudioService.outputMuted)
         }
 
         target: MatusAudioService
@@ -141,11 +141,11 @@ Item {
     Connections {
         function onBrightnessChanged() {
             if (MatusDisplayService.osdSuppressed || !MatusDisplayService.available)
-                return;
+                return
 
-            const bri = MatusDisplayService.brightness;
-            root.showProgressOsd(bri > 60 ? "brightness_high" : bri > 25 ? "brightness_medium" : "brightness_low", bri, false);
-            MatusLogger.log("OSD", "Brightness changed: " + bri);
+            const bri = MatusDisplayService.brightness
+            root.showProgressOsd(bri > 60 ? "brightness_high" : bri > 25 ? "brightness_medium" : "brightness_low", bri, false)
+            MatusLogger.log("OSD", "Brightness changed: " + bri)
         }
 
         target: MatusDisplayService
@@ -162,46 +162,47 @@ Item {
 
         function onIsChargingChanged() {
             if (root.suppressOsd || MatusBatteryService.testActive || !MatusBatteryService.isPresent)
-                return;
+                return
 
-            const charging = MatusBatteryService.isCharging;
+            const charging = MatusBatteryService.isCharging
             if (charging) {
-                root.showProgressOsd("battery_charging_full", MatusBatteryService.percentage, false);
-                batteryConn.lastThresholdFired = -1; // reset so thresholds re-fire next discharge
+                root.showProgressOsd("battery_charging_full", MatusBatteryService.percentage, false)
+                batteryConn.lastThresholdFired = -1
+                // reset so thresholds re-fire next discharge
             } else if (batteryConn.prevCharging) {
-                root.showProgressOsd("battery_full", MatusBatteryService.percentage, false);
+                root.showProgressOsd("battery_full", MatusBatteryService.percentage, false)
             }
-            batteryConn.prevCharging = charging;
-            MatusLogger.log("OSD", "Charging state: " + (charging ? "plugged" : "unplugged") + " (" + MatusBatteryService.percentage + "%)");
+            batteryConn.prevCharging = charging
+            MatusLogger.log("OSD", "Charging state: " + (charging ? "plugged" : "unplugged") + " (" + MatusBatteryService.percentage + "%)")
         }
 
         function onPercentageChanged() {
             if (root.suppressOsd || MatusBatteryService.testActive || !MatusBatteryService.isPresent || MatusBatteryService.isCharging)
-                return;
+                return
 
-            const pct = MatusBatteryService.percentage;
+            const pct = MatusBatteryService.percentage
             // ponytail: thresholds hardcoded; add MatusConfig.lowBatteryThreshold if users ask.
-            const thresholds = [20, 15, 10];
-            let fired = -1;
+            const thresholds = [20, 15, 10]
+            let fired = -1
             for (let i = thresholds.length - 1; i >= 0; i--) {
                 if (pct <= thresholds[i]) {
-                    fired = thresholds[i];
-                    break;
+                    fired = thresholds[i]
+                    break
                 }
             }
             // Only fire when crossing into a new (lower) threshold — avoids repeat OSD
             // on every 1% drop within the same band. Resets when charging starts.
             if (fired !== -1 && fired !== batteryConn.lastThresholdFired) {
-                batteryConn.lastThresholdFired = fired;
-                const icon = fired <= 10 ? "battery_alert" : "battery_1_bar";
-                root.showTextOsd(icon, "Low Battery: " + pct + "%");
-                MatusLogger.log("OSD", "Low battery threshold " + fired + " crossed (" + pct + "%)");
+                batteryConn.lastThresholdFired = fired
+                const icon = fired <= 10 ? "battery_alert" : "battery_1_bar"
+                root.showTextOsd(icon, "Low Battery: " + pct + "%")
+                MatusLogger.log("OSD", "Low battery threshold " + fired + " crossed (" + pct + "%)")
 
                 // Persistent notification at the lowest threshold — survives in
                 // the notification history panel. Routes through Matushell's own
                 // NotificationServer via D-Bus (fire-and-forget).
                 if (fired <= 10) {
-                    MatusNotificationService.sendNotification("battery_alert", "Critical Battery", "Battery at " + pct + "% — connect charger", true, "Matushell");
+                    MatusNotificationService.sendNotification("battery_alert", "Critical Battery", "Battery at " + pct + "% — connect charger", true, "Matushell")
                 }
             }
         }
@@ -218,43 +219,43 @@ Item {
         property string prevSSID: MatusNetworkService.currentWifiSSID
 
         function onNetworkStatusChanged() {
-            const current = MatusNetworkService.networkStatus;
+            const current = MatusNetworkService.networkStatus
             if (root.suppressOsd) {
-                networkConn.prevStatus = current;
-                return;
+                networkConn.prevStatus = current
+                return
             }
             if (current === "wifi") {
-                const ssid = MatusNetworkService.currentWifiSSID;
+                const ssid = MatusNetworkService.currentWifiSSID
                 if (ssid !== "")
-                    root.showTextOsd("network_wifi", "Connected: " + ssid);
+                    root.showTextOsd("network_wifi", "Connected: " + ssid)
             } else if (current === "ethernet") {
-                root.showTextOsd("lan", "Connected: Ethernet");
+                root.showTextOsd("lan", "Connected: Ethernet")
             } else if (current === "disconnected") {
                 if (networkConn.prevStatus === "wifi")
-                    root.showTextOsd("signal_wifi_off", "Disconnected: " + networkConn.prevSSID);
+                    root.showTextOsd("signal_wifi_off", "Disconnected: " + networkConn.prevSSID)
                 else if (networkConn.prevStatus === "ethernet")
-                    root.showTextOsd("signal_wifi_off", "Disconnected: Ethernet");
+                    root.showTextOsd("signal_wifi_off", "Disconnected: Ethernet")
             }
-            networkConn.prevStatus = current;
+            networkConn.prevStatus = current
         }
 
         function onCurrentWifiSSIDChanged() {
-            const ssid = MatusNetworkService.currentWifiSSID;
+            const ssid = MatusNetworkService.currentWifiSSID
             if (ssid !== "") {
-                networkConn.prevSSID = ssid;
+                networkConn.prevSSID = ssid
                 if (!root.suppressOsd && MatusNetworkService.networkStatus === "wifi")
-                    root.showTextOsd("network_wifi", "Connected: " + ssid);
+                    root.showTextOsd("network_wifi", "Connected: " + ssid)
             }
         }
 
         function onConnectionResult(status) {
             if (root.suppressOsd)
-                return;
+                return
 
             if (status === "failed" || status === "timeout" || status === "invalid_password") {
-                const ssid = MatusNetworkService.connectingSSID;
-                const msg = status === "invalid_password" ? "Wrong password" : "Failed to connect";
-                root.showTextOsd("signal_wifi_off", msg + (ssid ? ": " + ssid : ""));
+                const ssid = MatusNetworkService.connectingSSID
+                const msg = status === "invalid_password" ? "Wrong password" : "Failed to connect"
+                root.showTextOsd("signal_wifi_off", msg + (ssid ? ": " + ssid : ""))
             }
         }
 
@@ -268,20 +269,20 @@ Item {
         property string prevDevice: ""
 
         function onConnectionStatusChanged() {
-            const status = MatusBluetoothService.connectionStatus;
-            const device = MatusBluetoothService.connectingDevice;
+            const status = MatusBluetoothService.connectionStatus
+            const device = MatusBluetoothService.connectingDevice
             if (device !== "")
-                bluetoothConn.prevDevice = device;
+                bluetoothConn.prevDevice = device
 
             if (root.suppressOsd)
-                return;
+                return
 
             if (status === "connected")
-                root.showTextOsd("bluetooth", "Connected: " + (device || bluetoothConn.prevDevice));
+                root.showTextOsd("bluetooth", "Connected: " + (device || bluetoothConn.prevDevice))
             else if (status === "disconnected")
-                root.showTextOsd("bluetooth_disabled", "Disconnected: " + (device || bluetoothConn.prevDevice));
+                root.showTextOsd("bluetooth_disabled", "Disconnected: " + (device || bluetoothConn.prevDevice))
             else if (status === "failed")
-                root.showTextOsd("bluetooth_disabled", "Connection failed: " + (device || bluetoothConn.prevDevice));
+                root.showTextOsd("bluetooth_disabled", "Connection failed: " + (device || bluetoothConn.prevDevice))
         }
 
         target: MatusBluetoothService
@@ -291,11 +292,11 @@ Item {
     Connections {
         function onRawEvent(event) {
             if (event.name === "activelayout") {
-                const parts = event.data.split(",");
+                const parts = event.data.split(",")
                 if (parts.length >= 2) {
-                    const layout = parts[1].trim();
-                    root.showTextOsd("keyboard", layout);
-                    MatusLogger.log("OSD", "Layout changed: " + layout);
+                    const layout = parts[1].trim()
+                    root.showTextOsd("keyboard", layout)
+                    MatusLogger.log("OSD", "Layout changed: " + layout)
                 }
             }
         }
@@ -310,31 +311,31 @@ Item {
 
         function onKeyboardLocksReceived(data) {
             if (!data)
-                return;
+                return
 
-            const newCaps = data.capsLock ?? false;
-            const newNum = data.numLock ?? false;
+            const newCaps = data.capsLock ?? false
+            const newNum = data.numLock ?? false
 
             if (initialized) {
                 if (root.capslockOn !== newCaps) {
-                    root.showTextOsd(newCaps ? "shift_lock" : "shift_lock_off", "Caps Lock: " + (newCaps ? "On" : "Off"));
-                    MatusLogger.log("OSD", "Caps lock: " + (newCaps ? "on" : "off"));
+                    root.showTextOsd(newCaps ? "shift_lock" : "shift_lock_off", "Caps Lock: " + (newCaps ? "On" : "Off"))
+                    MatusLogger.log("OSD", "Caps lock: " + (newCaps ? "on" : "off"))
                 }
                 if (root.numlockOn !== newNum) {
-                    root.showTextOsd("keyboard_lock", "Num Lock: " + (newNum ? "On" : "Off"));
-                    MatusLogger.log("OSD", "Num lock: " + (newNum ? "on" : "off"));
+                    root.showTextOsd("keyboard_lock", "Num Lock: " + (newNum ? "On" : "Off"))
+                    MatusLogger.log("OSD", "Num lock: " + (newNum ? "on" : "off"))
                 }
             } else {
-                initialized = true;
+                initialized = true
             }
 
-            root.capslockOn = newCaps;
-            root.numlockOn = newNum;
+            root.capslockOn = newCaps
+            root.numlockOn = newNum
         }
 
         function onIsConnectedChanged() {
             if (MatusDaemonService.isConnected)
-                MatusDaemonService.send("get_keyboard_locks");
+                MatusDaemonService.send("get_keyboard_locks")
         }
 
         target: MatusDaemonService
@@ -344,11 +345,11 @@ Item {
     Connections {
         function onThemeModeChanged() {
             if (root.suppressOsd)
-                return;
+                return
 
-            const icon = Theming.currentTheme === "dark" ? "dark_mode" : "light_mode";
-            const label = Theming.currentTheme === "dark" ? "Dark Theme" : "Light Theme";
-            root.showTextOsd(icon, label);
+            const icon = Theming.currentTheme === "dark" ? "dark_mode" : "light_mode"
+            const label = Theming.currentTheme === "dark" ? "Dark Theme" : "Light Theme"
+            root.showTextOsd(icon, label)
         }
 
         target: Theming
@@ -358,7 +359,7 @@ Item {
     Connections {
         function onConfigReloadedExternally() {
             if (!root.suppressOsd)
-                root.showTextOsd("sync", "Config Reloaded");
+                root.showTextOsd("sync", "Config Reloaded")
         }
 
         target: MatusConfig

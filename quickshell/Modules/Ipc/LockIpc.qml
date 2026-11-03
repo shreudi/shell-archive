@@ -10,13 +10,13 @@ IpcHandler {
     id: root
 
     function lock(): string {
-        MatusOverlays.flushOverlays();
-        MatusLockService.lock();
-        return "locked";
+        MatusOverlays.flushOverlays()
+        MatusLockService.lock()
+        return "locked"
     }
 
     function status(): string {
-        return (MatusLockService.locked || MatusLockService.lockPending) ? "locked" : "unlocked";
+        return (MatusLockService.locked || MatusLockService.lockPending) ? "locked" : "unlocked"
     }
 
     target: "lock"

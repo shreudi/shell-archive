@@ -26,18 +26,18 @@ Item {
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
     readonly property real canvasX: {
-        const p1 = root.parent;
-        const p2 = p1 ? p1.parent : null;
-        const p3 = p2 ? p2.parent : null;
-        const p4 = p3 ? p3.parent : null;
-        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x;
+        const p1 = root.parent
+        const p2 = p1 ? p1.parent : null
+        const p3 = p2 ? p2.parent : null
+        const p4 = p3 ? p3.parent : null
+        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x
     }
     readonly property real canvasY: {
-        const p1 = root.parent;
-        const p2 = p1 ? p1.parent : null;
-        const p3 = p2 ? p2.parent : null;
-        const p4 = p3 ? p3.parent : null;
-        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y;
+        const p1 = root.parent
+        const p2 = p1 ? p1.parent : null
+        const p3 = p2 ? p2.parent : null
+        const p4 = p3 ? p3.parent : null
+        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
     }
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
@@ -52,10 +52,10 @@ Item {
     // --- Clock Time & Date ---
     readonly property date now: clock.date
     readonly property string displayHours: {
-        const h = now.getHours();
+        const h = now.getHours()
         if (!root.cfg.hour12)
-            return h.toString().padStart(2, "0");
-        return (h % 12 || 12).toString().padStart(2, "0");
+            return h.toString().padStart(2, "0")
+        return (h % 12 || 12).toString().padStart(2, "0")
     }
     readonly property string displayMinutes: now.getMinutes().toString().padStart(2, "0")
     readonly property string meridian: now.getHours() >= 12 ? "PM" : "AM"
@@ -71,26 +71,26 @@ Item {
     // Flex is a variable font — weights go through the wght axis, not font.weight
     function weightAxes(weight) {
         if (weight === "light")
-            return Theming.fontAxesLight;
+            return Theming.fontAxesLight
         if (weight === "regular")
-            return Theming.fontAxesRegular;
+            return Theming.fontAxesRegular
         if (weight === "bold")
-            return Theming.fontAxesBold;
-        return Theming.fontAxesMedium;
+            return Theming.fontAxesBold
+        return Theming.fontAxesMedium
     }
 
     function layoutAlignment() {
         if (root.cfg.alignment === "center")
-            return Qt.AlignHCenter;
+            return Qt.AlignHCenter
         if (root.cfg.alignment === "right")
-            return Qt.AlignRight;
-        return Qt.AlignLeft;
+            return Qt.AlignRight
+        return Qt.AlignLeft
     }
 
     function ordinal(n) {
-        const s = ["th", "st", "nd", "rd"];
-        const v = n % 100;
-        return n.toString().padStart(2, "0") + (s[(v - 20) % 10] || s[v] || s[0]);
+        const s = ["th", "st", "nd", "rd"]
+        const v = n % 100
+        return n.toString().padStart(2, "0") + (s[(v - 20) % 10] || s[v] || s[0])
     }
 
     implicitWidth: contentWidth
@@ -128,10 +128,10 @@ Item {
         anchors.fill: parent
         sourceComponent: {
             if (root.isMaterial)
-                return materialContainer;
+                return materialContainer
             if (root.isBlur)
-                return blurContainer;
-            return glassContainer;
+                return blurContainer
+            return glassContainer
         }
     }
 

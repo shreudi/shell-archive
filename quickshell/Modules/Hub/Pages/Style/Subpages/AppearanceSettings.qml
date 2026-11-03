@@ -26,8 +26,8 @@ HubPageBase {
         active: MatusConfig.appearance.blurEnabled
         checked: MatusConfig.appearance.blurEnabled
         onToggled: {
-            MatusConfig.appearance.blurEnabled = !MatusConfig.appearance.blurEnabled;
-            MatusLogger.log("Set", "Blur enabled: " + MatusConfig.appearance.blurEnabled);
+            MatusConfig.appearance.blurEnabled = !MatusConfig.appearance.blurEnabled
+            MatusLogger.log("Set", "Blur enabled: " + MatusConfig.appearance.blurEnabled)
         }
     }
 
@@ -40,8 +40,8 @@ HubPageBase {
         active: MatusConfig.appearance.shadowsEnabled
         checked: MatusConfig.appearance.shadowsEnabled
         onToggled: {
-            MatusConfig.appearance.shadowsEnabled = !MatusConfig.appearance.shadowsEnabled;
-            MatusLogger.log("Set", "Shadows enabled: " + MatusConfig.appearance.shadowsEnabled);
+            MatusConfig.appearance.shadowsEnabled = !MatusConfig.appearance.shadowsEnabled
+            MatusLogger.log("Set", "Shadows enabled: " + MatusConfig.appearance.shadowsEnabled)
         }
     }
 
@@ -54,8 +54,8 @@ HubPageBase {
         active: MatusConfig.appearance.bezelMode
         checked: MatusConfig.appearance.bezelMode
         onToggled: {
-            MatusConfig.appearance.bezelMode = !MatusConfig.appearance.bezelMode;
-            MatusLogger.log("Set", "Bezel mode: " + MatusConfig.appearance.bezelMode);
+            MatusConfig.appearance.bezelMode = !MatusConfig.appearance.bezelMode
+            MatusLogger.log("Set", "Bezel mode: " + MatusConfig.appearance.bezelMode)
         }
     }
 
@@ -69,13 +69,13 @@ HubPageBase {
         subtitle: {
             switch (MatusConfig.appearance.screenCornerMode) {
             case 0:
-                return "Off";
+                return "Off"
             case 1:
-                return "Always visible";
+                return "Always visible"
             case 2:
-                return "Hidden when fullscreen";
+                return "Hidden when fullscreen"
             }
-            return "Unknown";
+            return "Unknown"
         }
 
         rightChildren: [
@@ -84,8 +84,8 @@ HubPageBase {
                 model: ["Off", "Always", "Auto"]
                 currentIndex: MatusConfig.appearance.screenCornerMode
                 onSelected: function (index) {
-                    MatusConfig.appearance.screenCornerMode = index;
-                    MatusLogger.log("Set", "Screen corner mode: " + index);
+                    MatusConfig.appearance.screenCornerMode = index
+                    MatusLogger.log("Set", "Screen corner mode: " + index)
                 }
             }
         ]
@@ -111,15 +111,15 @@ HubPageBase {
         unit: " px"
         defaultValue: 23
         onSliderValueChanged: function (newValue) {
-            MatusConfig.appearance.screenCornerRadius = newValue;
-            MatusLogger.log("Set", "Screen corner radius: " + newValue + "px");
+            MatusConfig.appearance.screenCornerRadius = newValue
+            MatusLogger.log("Set", "Screen corner radius: " + newValue + "px")
         }
         onResetClicked: {
-            MatusConfig.appearance.screenCornerRadius = 23;
+            MatusConfig.appearance.screenCornerRadius = 23
             cornerRadiusSlider.value = Qt.binding(function () {
-                return MatusConfig.appearance.screenCornerRadius;
-            });
-            MatusLogger.log("Set", "Screen corner radius reset to 23px");
+                return MatusConfig.appearance.screenCornerRadius
+            })
+            MatusLogger.log("Set", "Screen corner radius reset to 23px")
         }
     }
 
@@ -140,8 +140,8 @@ HubPageBase {
         to: 10
         stepSize: 1
         onValueModified: function (newValue) {
-            MatusConfig.appearance.fontScale = newValue;
-            MatusLogger.log("Set", "Font scale: " + newValue);
+            MatusConfig.appearance.fontScale = newValue
+            MatusLogger.log("Set", "Font scale: " + newValue)
         }
     }
 
@@ -156,8 +156,8 @@ HubPageBase {
         to: 10
         stepSize: 1
         onValueModified: function (newValue) {
-            MatusConfig.appearance.paddingScale = newValue;
-            MatusLogger.log("Set", "Padding scale: " + newValue);
+            MatusConfig.appearance.paddingScale = newValue
+            MatusLogger.log("Set", "Padding scale: " + newValue)
         }
     }
 
@@ -172,8 +172,8 @@ HubPageBase {
         to: 10
         stepSize: 1
         onValueModified: function (newValue) {
-            MatusConfig.appearance.spacingScale = newValue;
-            MatusLogger.log("Set", "Spacing scale: " + newValue);
+            MatusConfig.appearance.spacingScale = newValue
+            MatusLogger.log("Set", "Spacing scale: " + newValue)
         }
     }
 
@@ -188,8 +188,8 @@ HubPageBase {
         to: 10
         stepSize: 1
         onValueModified: function (newValue) {
-            MatusConfig.appearance.radiusScale = newValue;
-            MatusLogger.log("Set", "Radius scale: " + newValue);
+            MatusConfig.appearance.radiusScale = newValue
+            MatusLogger.log("Set", "Radius scale: " + newValue)
         }
     }
 
@@ -221,15 +221,15 @@ HubPageBase {
         defaultValue: 100
         // this one actually calls proper hypr eval for dynamic ignore rules
         onSliderValueChanged: function (newValue) {
-            MatusConfig.appearance.baseTransparency = Math.round(newValue) / 100;
-            MatusLogger.log("Set", "Base transparency: " + MatusConfig.appearance.baseTransparency);
+            MatusConfig.appearance.baseTransparency = Math.round(newValue) / 100
+            MatusLogger.log("Set", "Base transparency: " + MatusConfig.appearance.baseTransparency)
         }
         onResetClicked: {
-            MatusConfig.appearance.baseTransparency = 1.0;
+            MatusConfig.appearance.baseTransparency = 1.0
             baseTransparencySlider.value = Qt.binding(function () {
-                return Math.round(MatusConfig.appearance.baseTransparency * 100);
-            });
-            MatusLogger.log("Set", "Base transparency reset to " + MatusConfig.appearance.baseTransparency);
+                return Math.round(MatusConfig.appearance.baseTransparency * 100)
+            })
+            MatusLogger.log("Set", "Base transparency reset to " + MatusConfig.appearance.baseTransparency)
         }
     }
 
@@ -252,15 +252,15 @@ HubPageBase {
         unit: "%"
         defaultValue: 100
         onSliderValueChanged: function (newValue) {
-            MatusConfig.appearance.layerTransparency = Math.round(newValue) / 100;
-            MatusLogger.log("Set", "Layers transparency: " + MatusConfig.appearance.layerTransparency);
+            MatusConfig.appearance.layerTransparency = Math.round(newValue) / 100
+            MatusLogger.log("Set", "Layers transparency: " + MatusConfig.appearance.layerTransparency)
         }
         onResetClicked: {
-            MatusConfig.appearance.layerTransparency = 1.0;
+            MatusConfig.appearance.layerTransparency = 1.0
             layerTransparencySlider.value = Qt.binding(function () {
-                return Math.round(MatusConfig.appearance.layerTransparency * 100);
-            });
-            MatusLogger.log("Set", "Layers transparency reset to " + MatusConfig.appearance.layerTransparency);
+                return Math.round(MatusConfig.appearance.layerTransparency * 100)
+            })
+            MatusLogger.log("Set", "Layers transparency reset to " + MatusConfig.appearance.layerTransparency)
         }
     }
 
@@ -279,8 +279,8 @@ HubPageBase {
         active: MatusConfig.animation.overshootEnabled
         checked: MatusConfig.animation.overshootEnabled
         onToggled: {
-            MatusConfig.animation.overshootEnabled = !MatusConfig.animation.overshootEnabled;
-            MatusLogger.log("Set", "Expressive motion: " + MatusConfig.animation.overshootEnabled);
+            MatusConfig.animation.overshootEnabled = !MatusConfig.animation.overshootEnabled
+            MatusLogger.log("Set", "Expressive motion: " + MatusConfig.animation.overshootEnabled)
         }
     }
 
@@ -304,15 +304,15 @@ HubPageBase {
         unit: " %"
         defaultValue: 100
         onSliderValueChanged: function (newValue) {
-            MatusConfig.animation.overshootStrength = newValue;
-            MatusLogger.log("Set", "Overshoot strength: " + newValue + "%");
+            MatusConfig.animation.overshootStrength = newValue
+            MatusLogger.log("Set", "Overshoot strength: " + newValue + "%")
         }
         onResetClicked: {
-            MatusConfig.animation.overshootStrength = 100;
+            MatusConfig.animation.overshootStrength = 100
             strengthSlider.value = Qt.binding(function () {
-                return MatusConfig.animation.overshootStrength;
-            });
-            MatusLogger.log("Set", "Overshoot strength reset to 100%");
+                return MatusConfig.animation.overshootStrength
+            })
+            MatusLogger.log("Set", "Overshoot strength reset to 100%")
         }
     }
 
@@ -334,15 +334,15 @@ HubPageBase {
         unit: " %"
         defaultValue: 100
         onSliderValueChanged: function (newValue) {
-            MatusConfig.animation.speedScale = newValue;
-            MatusLogger.log("Set", "Duration scale: " + newValue + "%");
+            MatusConfig.animation.speedScale = newValue
+            MatusLogger.log("Set", "Duration scale: " + newValue + "%")
         }
         onResetClicked: {
-            MatusConfig.animation.speedScale = 100;
+            MatusConfig.animation.speedScale = 100
             durationSlider.value = Qt.binding(function () {
-                return MatusConfig.animation.speedScale;
-            });
-            MatusLogger.log("Set", "Duration scale reset to 100%");
+                return MatusConfig.animation.speedScale
+            })
+            MatusLogger.log("Set", "Duration scale reset to 100%")
         }
     }
 }

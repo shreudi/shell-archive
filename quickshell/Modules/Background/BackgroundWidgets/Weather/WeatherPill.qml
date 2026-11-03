@@ -30,18 +30,18 @@ Item {
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
     readonly property real canvasX: {
-        const p1 = root.parent;
-        const p2 = p1 ? p1.parent : null;
-        const p3 = p2 ? p2.parent : null;
-        const p4 = p3 ? p3.parent : null;
-        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x;
+        const p1 = root.parent
+        const p2 = p1 ? p1.parent : null
+        const p3 = p2 ? p2.parent : null
+        const p4 = p3 ? p3.parent : null
+        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x
     }
     readonly property real canvasY: {
-        const p1 = root.parent;
-        const p2 = p1 ? p1.parent : null;
-        const p3 = p2 ? p2.parent : null;
-        const p4 = p3 ? p3.parent : null;
-        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y;
+        const p1 = root.parent
+        const p2 = p1 ? p1.parent : null
+        const p3 = p2 ? p2.parent : null
+        const p4 = p3 ? p3.parent : null
+        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
     }
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
@@ -56,7 +56,7 @@ Item {
     scale: 0.9
 
     Component.onCompleted: {
-        Qt.callLater(popAnim.start);
+        Qt.callLater(popAnim.start)
     }
 
     PopAnim {

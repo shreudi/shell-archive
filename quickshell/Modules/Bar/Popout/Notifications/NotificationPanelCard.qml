@@ -43,16 +43,16 @@ Item {
     // --- Functions ---
     function startGroupExit(left) {
         if (left === undefined)
-            left = groupSwipeX < 0;
-        groupExitAnim.leftExit = left;
-        groupExitAnim.start();
+            left = groupSwipeX < 0
+        groupExitAnim.leftExit = left
+        groupExitAnim.start()
     }
 
     // Presence of an inner card as an edge neighbor: 1 = firmly sharing an
     // edge, 0 = gone or still growing in after a removal reflow
     function itemPresence(idx) {
-        var n = itemsColumn.children[idx];
-        return n && n.presence !== undefined ? n.presence : 0;
+        var n = itemsColumn.children[idx]
+        return n && n.presence !== undefined ? n.presence : 0
     }
 
     width: parent ? parent.width : 0
@@ -62,17 +62,17 @@ Item {
 
     onPanelOpenChanged: {
         if (!panelOpen)
-            expanded = false;
+            expanded = false
     }
 
     onExpandedChanged: {
-        animateHeight = true;
-        expandTimer.restart();
+        animateHeight = true
+        expandTimer.restart()
     }
 
     onGroupDataChanged: {
-        groupSwipeX = 0;
-        contentCard.opacity = 1.0;
+        groupSwipeX = 0
+        contentCard.opacity = 1.0
     }
 
     Timer {
@@ -142,9 +142,9 @@ Item {
                     onActiveChanged: {
                         if (!active) {
                             if (Math.abs(root.groupSwipeX) > root.groupSwipeThreshold)
-                                root.startGroupExit(root.groupSwipeX < 0);
+                                root.startGroupExit(root.groupSwipeX < 0)
                             else
-                                groupSnapBackAnim.start();
+                                groupSnapBackAnim.start()
                         }
                     }
                     onTranslationChanged: root.groupSwipeX = translation.x
@@ -191,8 +191,8 @@ Item {
 
                             MatusText {
                                 text: {
-                                    root.timeTick;
-                                    return MatusNotificationService.relativeTime(root.latestTime);
+                                    root.timeTick
+                                    return MatusNotificationService.relativeTime(root.latestTime)
                                 }
                                 color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
                                 size: Theming.fontSizeSmall
@@ -259,7 +259,7 @@ Item {
                         contentColor: root.contentColor
                         timeTick: root.timeTick
                         onDismissClicked: function (data) {
-                            root.dismissNotificationClicked(data);
+                            root.dismissNotificationClicked(data)
                         }
                         onActionInvoked: root.actionInvoked()
                         onLinkClicked: root.linkClicked()
@@ -389,11 +389,11 @@ Item {
         readonly property bool hasBody: !!(notifData && notifData.body && notifData.body.length > 0)
         readonly property string imageSrc: {
             if (!notifData)
-                return "";
-            var raw = notifData.resolvedImage || notifData.cachedImagePath || notifData.image || "";
+                return ""
+            var raw = notifData.resolvedImage || notifData.cachedImagePath || notifData.image || ""
             if (raw.startsWith("/") && !raw.startsWith("file://"))
-                return "file://" + raw;
-            return raw;
+                return "file://" + raw
+            return raw
         }
         readonly property bool hasPreviewImage: !!(notifData && notifData.image && notifData.image !== "" && notifData.image !== notifData.appIcon && imageSrc !== "")
 
@@ -415,14 +415,14 @@ Item {
         // --- Functions ---
         function startItemExit(left) {
             if (left === undefined)
-                left = itemSwipeX < 0;
-            itemExitAnim.leftExit = left;
-            itemExitAnim.start();
+                left = itemSwipeX < 0
+            itemExitAnim.leftExit = left
+            itemExitAnim.start()
         }
 
         onNotifDataChanged: {
-            itemSwipeX = 0;
-            innerCard.opacity = 1.0;
+            itemSwipeX = 0
+            innerCard.opacity = 1.0
         }
 
         width: parent ? parent.width : 0
@@ -455,9 +455,9 @@ Item {
             onActiveChanged: {
                 if (!active) {
                     if (Math.abs(itemRoot.itemSwipeX) > itemRoot.itemSwipeThreshold)
-                        itemRoot.startItemExit(itemRoot.itemSwipeX < 0);
+                        itemRoot.startItemExit(itemRoot.itemSwipeX < 0)
                     else
-                        itemSnapBackAnim.start();
+                        itemSnapBackAnim.start()
                 }
             }
             onTranslationChanged: itemRoot.itemSwipeX = translation.x
@@ -539,8 +539,8 @@ Item {
                     MatusText {
                         visible: !itemRoot.isSingle && itemRoot.notifTime > 0
                         text: {
-                            itemRoot.timeTick;
-                            return MatusNotificationService.relativeTime(itemRoot.notifTime);
+                            itemRoot.timeTick
+                            return MatusNotificationService.relativeTime(itemRoot.notifTime)
                         }
                         color: Theming.withAlpha(itemRoot.contentColor, Theming.opacityHint)
                         size: Theming.fontSizeSmaller
@@ -576,8 +576,8 @@ Item {
                         textFormat: (itemRoot.notifData && MarkdownDetect.isMarkdown(itemRoot.notifData.body)) ? Text.MarkdownText : Text.RichText
                         onLinkActivated: function (link) {
                             if (link.startsWith("http://") || link.startsWith("https://"))
-                                Qt.openUrlExternally(link);
-                            itemRoot.linkClicked();
+                                Qt.openUrlExternally(link)
+                            itemRoot.linkClicked()
                         }
                     }
 

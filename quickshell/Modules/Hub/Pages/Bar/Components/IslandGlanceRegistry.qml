@@ -87,72 +87,72 @@ Singleton {
     function getWidget(id) {
         for (let i = 0; i < root.allGlances.length; i++) {
             if (root.allGlances[i].id === id)
-                return root.allGlances[i];
+                return root.allGlances[i]
         }
         return {
             id: id,
             name: id,
             icon: "widgets",
             styleOptions: []
-        };
+        }
     }
 
     function getAvailableWidgets(usedIds) {
-        const used = usedIds || [];
-        return root.allGlances.filter(g => g.repeatable || !used.includes(g.id));
+        const used = usedIds || []
+        return root.allGlances.filter(g => g.repeatable || !used.includes(g.id))
     }
 
     function getStyleOptions(id) {
-        const g = root.getWidget(id);
+        const g = root.getWidget(id)
         // Canonical order: "simple" always first so style pickers list consistently
-        return (g.styleOptions || []).slice().sort((a, b) => (b.value === "simple") - (a.value === "simple"));
+        return (g.styleOptions || []).slice().sort((a, b) => (b.value === "simple") - (a.value === "simple"))
     }
 
     function getStyleValue(id) {
         switch (id) {
         case "clock":
-            return MatusConfig.bar.island.clock.style ?? "simple";
+            return MatusConfig.bar.island.clock.style ?? "simple"
         case "weather":
-            return MatusConfig.bar.island.weather.style ?? "simple";
+            return MatusConfig.bar.island.weather.style ?? "simple"
         case "battery":
-            return MatusConfig.bar.island.battery.style ?? "material";
+            return MatusConfig.bar.island.battery.style ?? "material"
         default:
-            return "";
+            return ""
         }
     }
 
     function setStyleValue(id, value) {
         switch (id) {
         case "clock":
-            MatusConfig.bar.island.clock.style = value;
-            MatusLogger.log("Set", "Island clock style: " + value);
-            break;
+            MatusConfig.bar.island.clock.style = value
+            MatusLogger.log("Set", "Island clock style: " + value)
+            break
         case "weather":
-            MatusConfig.bar.island.weather.style = value;
-            MatusLogger.log("Set", "Island weather style: " + value);
-            break;
+            MatusConfig.bar.island.weather.style = value
+            MatusLogger.log("Set", "Island weather style: " + value)
+            break
         case "battery":
-            MatusConfig.bar.island.battery.style = value;
-            MatusLogger.log("Set", "Island battery style: " + value);
-            break;
+            MatusConfig.bar.island.battery.style = value
+            MatusLogger.log("Set", "Island battery style: " + value)
+            break
         }
     }
 
     function getStyleIndex(id) {
-        const options = root.getStyleOptions(id);
+        const options = root.getStyleOptions(id)
         if (options.length === 0)
-            return 0;
+            return 0
 
-        const current = root.getStyleValue(id);
-        const idx = options.findIndex(opt => opt.value === current);
-        return idx >= 0 ? idx : 0;
+        const current = root.getStyleValue(id)
+        const idx = options.findIndex(opt => opt.value === current)
+        return idx >= 0 ? idx : 0
     }
 
     function setStyleByIndex(id, index) {
-        const options = root.getStyleOptions(id);
+        const options = root.getStyleOptions(id)
         if (index < 0 || index >= options.length)
-            return;
+            return
 
-        root.setStyleValue(id, options[index].value);
+        root.setStyleValue(id, options[index].value)
     }
 }

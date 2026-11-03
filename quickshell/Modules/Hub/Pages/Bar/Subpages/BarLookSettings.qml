@@ -38,9 +38,9 @@ HubPageBase {
                 model: ["Top", "Bottom"]
                 currentIndex: MatusConfig.bar.position === "bottom" ? 1 : 0
                 onSelected: function (index) {
-                    const pos = index === 1 ? "bottom" : "top";
-                    MatusConfig.bar.position = pos;
-                    MatusLogger.log("Set", "Bar position: " + pos);
+                    const pos = index === 1 ? "bottom" : "top"
+                    MatusConfig.bar.position = pos
+                    MatusLogger.log("Set", "Bar position: " + pos)
                 }
             }
         ]
@@ -61,9 +61,9 @@ HubPageBase {
                 model: ["Off", "Always", "Smart"]
                 currentIndex: MatusConfig.bar.autoHide === "smart" ? 2 : MatusConfig.bar.autoHide === "always" ? 1 : 0
                 onSelected: function (index) {
-                    const mode = index === 0 ? "off" : index === 1 ? "always" : "smart";
-                    MatusConfig.bar.autoHide = mode;
-                    MatusLogger.log("Set", "Bar auto-hide: " + mode);
+                    const mode = index === 0 ? "off" : index === 1 ? "always" : "smart"
+                    MatusConfig.bar.autoHide = mode
+                    MatusLogger.log("Set", "Bar auto-hide: " + mode)
                 }
             }
         ]
@@ -90,9 +90,9 @@ HubPageBase {
                 model: ["Float", "Connected", "Dynamic Island"]
                 currentIndex: MatusConfig.bar.mode === "connected" ? 1 : MatusConfig.bar.mode === "island" ? 2 : 0
                 onSelected: function (index) {
-                    const mode = index === 0 ? "float" : index === 1 ? "connected" : "island";
-                    MatusConfig.bar.mode = mode;
-                    MatusLogger.log("Set", "Bar mode: " + mode);
+                    const mode = index === 0 ? "float" : index === 1 ? "connected" : "island"
+                    MatusConfig.bar.mode = mode
+                    MatusLogger.log("Set", "Bar mode: " + mode)
                 }
             }
         ]
@@ -114,9 +114,9 @@ HubPageBase {
                 model: ["Pill", "Notch"]
                 currentIndex: MatusConfig.bar.islandStyle === "notch" ? 1 : 0
                 onSelected: function (index) {
-                    const style = index === 0 ? "pill" : "notch";
-                    MatusConfig.bar.islandStyle = style;
-                    MatusLogger.log("Set", "Bar island style: " + style);
+                    const style = index === 0 ? "pill" : "notch"
+                    MatusConfig.bar.islandStyle = style
+                    MatusLogger.log("Set", "Bar island style: " + style)
                 }
             }
         ]
@@ -138,9 +138,9 @@ HubPageBase {
                 model: ["Free", "Isolated"]
                 currentIndex: MatusConfig.bar.floatStyle === "isolated" ? 1 : 0
                 onSelected: function (index) {
-                    const style = index === 0 ? "free" : "isolated";
-                    MatusConfig.bar.floatStyle = style;
-                    MatusLogger.log("Set", "Bar float style: " + style);
+                    const style = index === 0 ? "free" : "isolated"
+                    MatusConfig.bar.floatStyle = style
+                    MatusLogger.log("Set", "Bar float style: " + style)
                 }
             }
         ]
@@ -162,9 +162,9 @@ HubPageBase {
                 model: ["Hugging", "Waterdrop", "Isolated"]
                 currentIndex: MatusConfig.bar.connectedShape === "waterdrop" ? 1 : MatusConfig.bar.connectedShape === "isolated" ? 2 : 0
                 onSelected: function (index) {
-                    const shape = index === 0 ? "hugging" : index === 1 ? "waterdrop" : "isolated";
-                    MatusConfig.bar.connectedShape = shape;
-                    MatusLogger.log("Set", "Bar connected shape: " + shape);
+                    const shape = index === 0 ? "hugging" : index === 1 ? "waterdrop" : "isolated"
+                    MatusConfig.bar.connectedShape = shape
+                    MatusLogger.log("Set", "Bar connected shape: " + shape)
                 }
             }
         ]
@@ -185,8 +185,8 @@ HubPageBase {
         stepSize: 1
         suffix: " px"
         onValueModified: function (newValue) {
-            MatusConfig.bar.connectedFrameThickness = newValue;
-            MatusLogger.log("Set", "Bar connected frame thickness: " + newValue + "px");
+            MatusConfig.bar.connectedFrameThickness = newValue
+            MatusLogger.log("Set", "Bar connected frame thickness: " + newValue + "px")
         }
     }
 
@@ -204,8 +204,8 @@ HubPageBase {
         stepSize: 2
         suffix: " px"
         onValueModified: function (newValue) {
-            MatusConfig.bar.height = newValue;
-            MatusLogger.log("Set", "Bar height: " + newValue + "px");
+            MatusConfig.bar.height = newValue
+            MatusLogger.log("Set", "Bar height: " + newValue + "px")
         }
     }
 
@@ -224,8 +224,8 @@ HubPageBase {
         stepSize: 2
         suffix: "%"
         onValueModified: function (newValue) {
-            MatusConfig.bar.width = newValue;
-            MatusLogger.log("Set", "Bar width: " + newValue + "%");
+            MatusConfig.bar.width = newValue
+            MatusLogger.log("Set", "Bar width: " + newValue + "%")
         }
     }
 
@@ -244,8 +244,8 @@ HubPageBase {
         stepSize: 2
         suffix: " px"
         onValueModified: function (newValue) {
-            MatusConfig.bar.floatEdgeMargin = newValue;
-            MatusLogger.log("Set", "Bar edge margin: " + newValue + "px");
+            MatusConfig.bar.floatEdgeMargin = newValue
+            MatusLogger.log("Set", "Bar edge margin: " + newValue + "px")
         }
     }
 
@@ -264,8 +264,8 @@ HubPageBase {
         stepSize: 2
         suffix: " px"
         onValueModified: function (newValue) {
-            MatusConfig.bar.floatSideMargin = newValue;
-            MatusLogger.log("Set", "Bar float side margin: " + newValue + "px");
+            MatusConfig.bar.floatSideMargin = newValue
+            MatusLogger.log("Set", "Bar float side margin: " + newValue + "px")
         }
     }
 
@@ -284,8 +284,8 @@ HubPageBase {
         stepSize: 2
         suffix: " px"
         onValueModified: function (newValue) {
-            MatusConfig.bar.floatRadius = newValue;
-            MatusLogger.log("Set", "Bar float corner radius: " + newValue + "px");
+            MatusConfig.bar.floatRadius = newValue
+            MatusLogger.log("Set", "Bar float corner radius: " + newValue + "px")
         }
     }
 
@@ -301,8 +301,8 @@ HubPageBase {
         active: MatusConfig.bar.adaptiveShadow
         checked: MatusConfig.bar.adaptiveShadow
         onToggled: {
-            MatusConfig.bar.adaptiveShadow = !MatusConfig.bar.adaptiveShadow;
-            MatusLogger.log("Set", "Bar adaptive shadow: " + (MatusConfig.bar.adaptiveShadow ? "enabled" : "disabled"));
+            MatusConfig.bar.adaptiveShadow = !MatusConfig.bar.adaptiveShadow
+            MatusLogger.log("Set", "Bar adaptive shadow: " + (MatusConfig.bar.adaptiveShadow ? "enabled" : "disabled"))
         }
     }
 
@@ -321,8 +321,8 @@ HubPageBase {
         stepSize: 5
         suffix: "%"
         onValueModified: function (newValue) {
-            MatusConfig.bar.shadowStrength = newValue;
-            MatusLogger.log("Set", "Bar shadow strength: " + newValue + "%");
+            MatusConfig.bar.shadowStrength = newValue
+            MatusLogger.log("Set", "Bar shadow strength: " + newValue + "%")
         }
     }
 

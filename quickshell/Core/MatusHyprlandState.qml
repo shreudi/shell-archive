@@ -13,8 +13,8 @@ Singleton {
 
     // True when the focused monitor (or any monitor) has windows on its visible workspace
     readonly property bool hasVisibleWindows: {
-        const mon = Hyprland.focusedMonitor || (Hyprland.monitors.values.length > 0 ? Hyprland.monitors.values[0] : null);
-        return monitorHasWindows(mon);
+        const mon = Hyprland.focusedMonitor || (Hyprland.monitors.values.length > 0 ? Hyprland.monitors.values[0] : null)
+        return monitorHasWindows(mon)
     }
 
     // --- Functions ---
@@ -22,61 +22,61 @@ Singleton {
     // True when any toplevel exists on this monitor's visible workspace
     function monitorHasWindows(monitor) {
         if (!monitor)
-            return false;
+            return false
 
-        const sp = monitor.lastIpcObject ? monitor.lastIpcObject.specialWorkspace : null;
-        const visibleSpecialName = (sp && sp.name) ? sp.name : "";
+        const sp = monitor.lastIpcObject ? monitor.lastIpcObject.specialWorkspace : null
+        const visibleSpecialName = (sp && sp.name) ? sp.name : ""
 
         return Hyprland.workspaces.values.some(function (workspace) {
             if (!workspace.monitor || workspace.monitor.name !== monitor.name)
-                return false;
+                return false
 
-            const isVisible = workspace.active || (visibleSpecialName !== "" && workspace.name === visibleSpecialName);
+            const isVisible = workspace.active || (visibleSpecialName !== "" && workspace.name === visibleSpecialName)
             if (!isVisible)
-                return false;
+                return false
 
-            return workspace.toplevels.values.length > 0;
-        });
+            return workspace.toplevels.values.length > 0
+        })
     }
 
     // True when any toplevel on this monitor's visible workspace is true
     function isMonitorFullscreen(monitor) {
         if (!monitor)
-            return false;
+            return false
 
-        const sp = monitor.lastIpcObject ? monitor.lastIpcObject.specialWorkspace : null;
-        const visibleSpecialName = (sp && sp.name) ? sp.name : "";
+        const sp = monitor.lastIpcObject ? monitor.lastIpcObject.specialWorkspace : null
+        const visibleSpecialName = (sp && sp.name) ? sp.name : ""
 
         return Hyprland.workspaces.values.some(function (workspace) {
             if (!workspace.monitor || workspace.monitor.name !== monitor.name)
-                return false;
+                return false
 
-            const isVisible = workspace.active || (visibleSpecialName !== "" && workspace.name === visibleSpecialName);
+            const isVisible = workspace.active || (visibleSpecialName !== "" && workspace.name === visibleSpecialName)
             if (!isVisible)
-                return false;
+                return false
 
             return workspace.toplevels.values.some(function (toplevel) {
                 if (!toplevel)
-                    return false;
+                    return false
 
                 // Hyprland fullscreen enum: 0 none, 1 maximized, 2 fullscreen
                 // Only mode 2 true fullscreen hides.
-                const isWaylandFs = Boolean(toplevel.wayland && toplevel.wayland.fullscreen);
-                const fs = toplevel.lastIpcObject ? toplevel.lastIpcObject.fullscreen : 0;
-                const isIpcFs = fs === true || fs === 2;
+                const isWaylandFs = Boolean(toplevel.wayland && toplevel.wayland.fullscreen)
+                const fs = toplevel.lastIpcObject ? toplevel.lastIpcObject.fullscreen : 0
+                const isIpcFs = fs === true || fs === 2
 
-                return isWaylandFs || isIpcFs;
-            });
-        });
+                return isWaylandFs || isIpcFs
+            })
+        })
     }
 
     // Keeps lastIpcObject.specialWorkspace fresh for isMonitorFullscreen.
     Connections {
         function onRawEvent(event) {
             if (event.name === "activespecial" || event.name === "activespecialv2") {
-                specialWsRefresh.schedule();
+                specialWsRefresh.schedule()
             } else if (["fullscreen", "fullscreenstate", "minimize", "changefloatingmode", "pin", "openwindow", "closewindow", "movewindow"].includes(event.name)) {
-                toplevelsRefresh.schedule();
+                toplevelsRefresh.schedule()
             }
         }
 
@@ -89,8 +89,8 @@ Singleton {
 
         interval: 150
         onTriggered: {
-            Hyprland.refreshMonitors();
-            Hyprland.refreshWorkspaces();
+            Hyprland.refreshMonitors()
+            Hyprland.refreshWorkspaces()
         }
     }
 

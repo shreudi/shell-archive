@@ -32,46 +32,46 @@ Item {
     // --- Markdown Parser ---
     function parseMarkdown(text) {
         if (!text || text.trim().length === 0)
-            return [];
+            return []
 
-        const lines = text.split("\n");
-        const blocks = [];
+        const lines = text.split("\n")
+        const blocks = []
 
-        let inCodeBlock = false;
-        let codeLines = [];
-        let codeStartIdx = 0;
-        let codeCharOffset = 0;
-        let currentOffset = 0;
+        let inCodeBlock = false
+        let codeLines = []
+        let codeStartIdx = 0
+        let codeCharOffset = 0
+        let currentOffset = 0
 
         for (let i = 0; i < lines.length; i++) {
-            const line = lines[i];
-            const trimmed = line.trim();
+            const line = lines[i]
+            const trimmed = line.trim()
 
             if (inCodeBlock) {
                 if (trimmed.startsWith("```")) {
-                    inCodeBlock = false;
+                    inCodeBlock = false
                     blocks.push({
                         type: "code",
                         content: codeLines.join("\n"),
                         key: "code_" + codeStartIdx,
                         charOffset: codeCharOffset,
                         lineIndex: codeStartIdx
-                    });
-                    codeLines = [];
+                    })
+                    codeLines = []
                 } else {
-                    codeLines.push(line);
+                    codeLines.push(line)
                 }
-                currentOffset += line.length + 1;
-                continue;
+                currentOffset += line.length + 1
+                continue
             }
 
             if (trimmed.startsWith("```")) {
-                inCodeBlock = true;
-                codeLines = [];
-                codeStartIdx = i;
-                codeCharOffset = currentOffset;
-                currentOffset += line.length + 1;
-                continue;
+                inCodeBlock = true
+                codeLines = []
+                codeStartIdx = i
+                codeCharOffset = currentOffset
+                currentOffset += line.length + 1
+                continue
             }
 
             if (trimmed.length === 0) {
@@ -81,9 +81,9 @@ Item {
                     key: "sp_" + i,
                     charOffset: currentOffset,
                     lineIndex: i
-                });
-                currentOffset += line.length + 1;
-                continue;
+                })
+                currentOffset += line.length + 1
+                continue
             }
 
             if (trimmed.startsWith("### ")) {
@@ -93,7 +93,7 @@ Item {
                     key: "h3_" + i,
                     charOffset: currentOffset,
                     lineIndex: i
-                });
+                })
             } else if (trimmed.startsWith("## ")) {
                 blocks.push({
                     type: "h2",
@@ -101,7 +101,7 @@ Item {
                     key: "h2_" + i,
                     charOffset: currentOffset,
                     lineIndex: i
-                });
+                })
             } else if (trimmed.startsWith("# ")) {
                 blocks.push({
                     type: "h1",
@@ -109,7 +109,7 @@ Item {
                     key: "h1_" + i,
                     charOffset: currentOffset,
                     lineIndex: i
-                });
+                })
             } else if (trimmed === "---" || trimmed === "***" || trimmed === "___") {
                 blocks.push({
                     type: "hr",
@@ -117,11 +117,11 @@ Item {
                     key: "hr_" + i,
                     charOffset: currentOffset,
                     lineIndex: i
-                });
+                })
             } else if (/^\d+[\.\)]\s+/.test(trimmed)) {
-                const match = trimmed.match(/^(\d+)[\.\)]\s+(.*)/);
-                const num = match ? match[1] : "1";
-                const itemText = match ? match[2] : trimmed;
+                const match = trimmed.match(/^(\d+)[\.\)]\s+(.*)/)
+                const num = match ? match[1] : "1"
+                const itemText = match ? match[2] : trimmed
                 blocks.push({
                     type: "ordered_item",
                     number: num,
@@ -129,16 +129,16 @@ Item {
                     key: "o_" + i,
                     charOffset: currentOffset,
                     lineIndex: i
-                });
+                })
             } else if (/^[\*\-\+]\s+/.test(trimmed)) {
-                const itemText = trimmed.replace(/^[\*\-\+]\s+/, "");
+                const itemText = trimmed.replace(/^[\*\-\+]\s+/, "")
                 blocks.push({
                     type: "unordered_item",
                     content: itemText,
                     key: "u_" + i,
                     charOffset: currentOffset,
                     lineIndex: i
-                });
+                })
             } else if (trimmed.startsWith("> ") || trimmed === ">") {
                 blocks.push({
                     type: "quote",
@@ -146,7 +146,7 @@ Item {
                     key: "q_" + i,
                     charOffset: currentOffset,
                     lineIndex: i
-                });
+                })
             } else {
                 blocks.push({
                     type: "p",
@@ -154,9 +154,9 @@ Item {
                     key: "p_" + i,
                     charOffset: currentOffset,
                     lineIndex: i
-                });
+                })
             }
-            currentOffset += line.length + 1;
+            currentOffset += line.length + 1
         }
 
         if (inCodeBlock && codeLines.length > 0) {
@@ -166,14 +166,14 @@ Item {
                 key: "code_" + codeStartIdx,
                 charOffset: codeCharOffset,
                 lineIndex: codeStartIdx
-            });
+            })
         }
 
-        return blocks;
+        return blocks
     }
 
     function requestEdit(charIndex) {
-        root.editRequested(charIndex !== undefined ? charIndex : 0);
+        root.editRequested(charIndex !== undefined ? charIndex : 0)
     }
 
     Flickable {
@@ -255,26 +255,26 @@ Item {
                         sourceComponent: {
                             switch (blockDelegate.modelData.type) {
                             case "h1":
-                                return compH1;
+                                return compH1
                             case "h2":
-                                return compH2;
+                                return compH2
                             case "h3":
-                                return compH3;
+                                return compH3
                             case "hr":
-                                return compHr;
+                                return compHr
                             case "quote":
-                                return compQuote;
+                                return compQuote
                             case "code":
-                                return compCode;
+                                return compCode
                             case "ordered_item":
-                                return compOrdered;
+                                return compOrdered
                             case "unordered_item":
-                                return compUnordered;
+                                return compUnordered
                             case "spacer":
-                                return compSpacer;
+                                return compSpacer
                             case "p":
                             default:
-                                return compP;
+                                return compP
                             }
                         }
 
@@ -456,11 +456,11 @@ Item {
                         active: codeBox.codeCopied
                         flat: true
                         onClicked: {
-                            const content = codeBox.blockData ? (codeBox.blockData.content || "") : "";
-                            Quickshell.clipboardText = content;
-                            Quickshell.execDetached(["wl-copy", content]);
-                            codeBox.codeCopied = true;
-                            codeCopyTimer.restart();
+                            const content = codeBox.blockData ? (codeBox.blockData.content || "") : ""
+                            Quickshell.clipboardText = content
+                            Quickshell.execDetached(["wl-copy", content])
+                            codeBox.codeCopied = true
+                            codeCopyTimer.restart()
                         }
                     }
                 }

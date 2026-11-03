@@ -34,18 +34,18 @@ Item {
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
     readonly property real canvasX: {
-        const p1 = root.parent;
-        const p2 = p1 ? p1.parent : null;
-        const p3 = p2 ? p2.parent : null;
-        const p4 = p3 ? p3.parent : null;
-        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x;
+        const p1 = root.parent
+        const p2 = p1 ? p1.parent : null
+        const p3 = p2 ? p2.parent : null
+        const p4 = p3 ? p3.parent : null
+        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x
     }
     readonly property real canvasY: {
-        const p1 = root.parent;
-        const p2 = p1 ? p1.parent : null;
-        const p3 = p2 ? p2.parent : null;
-        const p4 = p3 ? p3.parent : null;
-        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y;
+        const p1 = root.parent
+        const p2 = p1 ? p1.parent : null
+        const p3 = p2 ? p2.parent : null
+        const p4 = p3 ? p3.parent : null
+        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
     }
 
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
@@ -63,14 +63,14 @@ Item {
     // Active or top note reference for 1x1 and 1x2 hero views
     readonly property var heroNote: {
         if (MatusNotesService.notes.length === 0)
-            return null;
+            return null
         if (root.selectedNoteId !== "") {
-            const found = MatusNotesService.notes.find(n => n.id === root.selectedNoteId);
+            const found = MatusNotesService.notes.find(n => n.id === root.selectedNoteId)
             if (found)
-                return found;
+                return found
         }
-        const pinned = MatusNotesService.notes.find(n => n.pinned === true);
-        return pinned || MatusNotesService.notes[0];
+        const pinned = MatusNotesService.notes.find(n => n.pinned === true)
+        return pinned || MatusNotesService.notes[0]
     }
 
     // --- Style State Machine ---
@@ -121,18 +121,18 @@ Item {
     readonly property real targetWidth: {
         switch (root.sizeMode) {
         case "1x1":
-            return root.snapWidth1;
+            return root.snapWidth1
         default:
-            return root.snapWidth2;
+            return root.snapWidth2
         }
     }
     readonly property real targetHeight: {
         switch (root.sizeMode) {
         case "1x1":
         case "1x2":
-            return root.cardHeight;
+            return root.cardHeight
         default:
-            return root.doubleCardHeight;
+            return root.doubleCardHeight
         }
     }
 
@@ -143,70 +143,70 @@ Item {
 
     function openNewNote() {
         if (root.sizeMode === "1x1" || root.sizeMode === "1x2")
-            MatusConfig.backgroundWidgets.notes.sizeMode = "2x2";
-        root.editingId = "";
-        root.editingTitle = "";
-        root.editingBody = "";
-        root.editingColor = "";
-        root.isPinned = false;
-        root.isNewNote = true;
-        root.mode = "edit";
+            MatusConfig.backgroundWidgets.notes.sizeMode = "2x2"
+        root.editingId = ""
+        root.editingTitle = ""
+        root.editingBody = ""
+        root.editingColor = ""
+        root.isPinned = false
+        root.isNewNote = true
+        root.mode = "edit"
     }
 
     function openNote(note) {
         if (!note)
-            return;
+            return
         if (root.sizeMode === "1x1" || root.sizeMode === "1x2")
-            MatusConfig.backgroundWidgets.notes.sizeMode = "2x2";
-        root.editingId = note.id;
-        root.editingTitle = note.title;
-        root.editingBody = note.body;
-        root.editingColor = note.color || "";
-        root.isPinned = note.pinned === true;
-        root.isNewNote = false;
-        root.selectedNoteId = note.id;
-        root.mode = "edit";
+            MatusConfig.backgroundWidgets.notes.sizeMode = "2x2"
+        root.editingId = note.id
+        root.editingTitle = note.title
+        root.editingBody = note.body
+        root.editingColor = note.color || ""
+        root.isPinned = note.pinned === true
+        root.isNewNote = false
+        root.selectedNoteId = note.id
+        root.mode = "edit"
     }
 
     function saveAndBack() {
-        const title = root.editingTitle.trim();
-        const body = root.editingBody.trim();
+        const title = root.editingTitle.trim()
+        const body = root.editingBody.trim()
         if (title.length === 0 && body.length === 0) {
             if (!root.isNewNote && root.editingId !== "")
-                MatusNotesService.removeNote(root.editingId);
+                MatusNotesService.removeNote(root.editingId)
         } else {
             if (root.isNewNote) {
-                const newId = MatusNotesService.addNote();
-                MatusNotesService.updateNote(newId, title, body, root.editingColor);
+                const newId = MatusNotesService.addNote()
+                MatusNotesService.updateNote(newId, title, body, root.editingColor)
                 if (root.isPinned)
-                    MatusNotesService.togglePin(newId);
-                root.selectedNoteId = newId;
+                    MatusNotesService.togglePin(newId)
+                root.selectedNoteId = newId
             } else {
-                MatusNotesService.updateNote(root.editingId, title, body, root.editingColor);
-                const current = MatusNotesService.notes.find(n => n.id === root.editingId);
+                MatusNotesService.updateNote(root.editingId, title, body, root.editingColor)
+                const current = MatusNotesService.notes.find(n => n.id === root.editingId)
                 if (current && (current.pinned === true) !== root.isPinned)
-                    MatusNotesService.togglePin(root.editingId);
-                root.selectedNoteId = root.editingId;
+                    MatusNotesService.togglePin(root.editingId)
+                root.selectedNoteId = root.editingId
             }
         }
-        root.mode = "list";
+        root.mode = "list"
     }
 
     function cleanSnippet(text) {
         if (!text)
-            return "";
-        const raw = text.slice(0, 200);
-        return raw.replace(/^#+\s+/gm, "").replace(/^[\*\-\+]\s*/gm, "• ").replace(/^\d+[\.\)]\s*/gm, "").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/\*([^*]+)\*/g, "$1").replace(/~~([^~]+)~~/g, "$1").replace(/`([^`]+)`/g, "$1").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").trim();
+            return ""
+        const raw = text.slice(0, 200)
+        return raw.replace(/^#+\s+/gm, "").replace(/^[\*\-\+]\s*/gm, "• ").replace(/^\d+[\.\)]\s*/gm, "").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/\*([^*]+)\*/g, "$1").replace(/~~([^~]+)~~/g, "$1").replace(/`([^`]+)`/g, "$1").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").trim()
     }
 
     function displayText(note) {
         if (!note)
-            return "Empty note";
+            return "Empty note"
         if (note.title && note.title !== "")
-            return note.title;
+            return note.title
         if (note.body && note.body !== "")
-            return cleanSnippet(note.body.split("\n")[0]);
-        return "Untitled note";
+            return cleanSnippet(note.body.split("\n")[0])
+        return "Untitled note"
     }
 
     // --- Layout & Dimensions ---
@@ -217,11 +217,11 @@ Item {
     height: implicitHeight
 
     onModeChanged: {
-        MatusState.desktopWidgetEditing = root.mode === "edit";
+        MatusState.desktopWidgetEditing = root.mode === "edit"
     }
 
     Component.onDestruction: {
-        MatusState.desktopWidgetEditing = false;
+        MatusState.desktopWidgetEditing = false
     }
 
     Behavior on widgetWidth {
@@ -256,10 +256,10 @@ Item {
             anchors.fill: parent
             sourceComponent: {
                 if (root.sizeMode === "1x1")
-                    return oneByOneContent;
+                    return oneByOneContent
                 if (root.sizeMode === "1x2")
-                    return oneByTwoContent;
-                return twoByTwoContent;
+                    return oneByTwoContent
+                return twoByTwoContent
             }
         }
     }
@@ -469,9 +469,9 @@ Item {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
                             if (root.heroNote)
-                                root.openNote(root.heroNote);
+                                root.openNote(root.heroNote)
                             else
-                                root.openNewNote();
+                                root.openNewNote()
                         }
                     }
                 }
@@ -610,9 +610,9 @@ Item {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
                         if (root.heroNote)
-                            root.openNote(root.heroNote);
+                            root.openNote(root.heroNote)
                         else
-                            root.openNewNote();
+                            root.openNewNote()
                     }
                 }
             }
@@ -867,8 +867,8 @@ Item {
                             hoverIconColor: Theming.errorContainerOn
                             onClicked: {
                                 if (root.editingId !== "")
-                                    MatusNotesService.removeNote(root.editingId);
-                                root.mode = "list";
+                                    MatusNotesService.removeNote(root.editingId)
+                                root.mode = "list"
                             }
                         }
 
@@ -961,11 +961,11 @@ Item {
                             id: bodyScroll
 
                             function ensureCursorVisible() {
-                                const cursor = bodyTextEdit.cursorRectangle;
+                                const cursor = bodyTextEdit.cursorRectangle
                                 if (contentY >= cursor.y)
-                                    contentY = cursor.y;
+                                    contentY = cursor.y
                                 else if (contentY + height <= cursor.y + cursor.height)
-                                    contentY = cursor.y + cursor.height - height;
+                                    contentY = cursor.y + cursor.height - height
                             }
 
                             anchors.fill: parent
@@ -1137,12 +1137,12 @@ Item {
         readonly property color cardTint: isTinted ? Qt.color(noteData.color) : Theming.primary
         readonly property color cardBg: {
             if (isTinted)
-                return Theming.withAlpha(cardTint, root.tintedCardAlpha);
+                return Theming.withAlpha(cardTint, root.tintedCardAlpha)
             if (root.isBlur)
-                return Theming.withAlpha("#ffffff", noteData && noteData.pinned ? 0.18 : 0.10);
+                return Theming.withAlpha("#ffffff", noteData && noteData.pinned ? 0.18 : 0.10)
             if (root.isMaterial)
-                return Theming.withAlpha(root.onSurface, noteData && noteData.pinned ? 0.14 : 0.08);
-            return Theming.withAlpha(noteData && noteData.pinned ? Theming.surfaceContainerHighest : Theming.surfaceContainerHigh, 0.75);
+                return Theming.withAlpha(root.onSurface, noteData && noteData.pinned ? 0.14 : 0.08)
+            return Theming.withAlpha(noteData && noteData.pinned ? Theming.surfaceContainerHighest : Theming.surfaceContainerHigh, 0.75)
         }
 
         signal cardClicked
@@ -1242,8 +1242,8 @@ Item {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
                         onClicked: mouse => {
-                            mouse.accepted = true;
-                            cardDelegate.pinClicked();
+                            mouse.accepted = true
+                            cardDelegate.pinClicked()
                         }
                     }
                 }
@@ -1324,16 +1324,16 @@ Item {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
                         onClicked: mouse => {
-                            mouse.accepted = true;
+                            mouse.accepted = true
                             if (cardDelegate.noteData) {
-                                const t = cardDelegate.noteData.title && cardDelegate.noteData.title !== "Untitled" ? cardDelegate.noteData.title.trim() : "";
-                                const b = (cardDelegate.noteData.body || "").trim();
-                                const full = t.length > 0 ? (b.length > 0 ? t + "\n\n" + b : t) : b;
+                                const t = cardDelegate.noteData.title && cardDelegate.noteData.title !== "Untitled" ? cardDelegate.noteData.title.trim() : ""
+                                const b = (cardDelegate.noteData.body || "").trim()
+                                const full = t.length > 0 ? (b.length > 0 ? t + "\n\n" + b : t) : b
                                 if (full.length > 0) {
-                                    Quickshell.clipboardText = full;
-                                    Quickshell.execDetached(["wl-copy", full]);
-                                    parent.copied = true;
-                                    copyFeedbackTimer.restart();
+                                    Quickshell.clipboardText = full
+                                    Quickshell.execDetached(["wl-copy", full])
+                                    parent.copied = true
+                                    copyFeedbackTimer.restart()
                                 }
                             }
                         }
@@ -1357,8 +1357,8 @@ Item {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
                         onClicked: mouse => {
-                            mouse.accepted = true;
-                            cardDelegate.deleteClicked();
+                            mouse.accepted = true
+                            cardDelegate.deleteClicked()
                         }
                     }
                 }

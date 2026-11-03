@@ -54,7 +54,7 @@ Rectangle {
             Layout.alignment: Qt.AlignVCenter
             onClicked: {
                 if (root.player)
-                    root.player.shuffle = !root.player.shuffle;
+                    root.player.shuffle = !root.player.shuffle
             }
         }
 
@@ -67,8 +67,8 @@ Rectangle {
             iconSize: Theming.iconSizeMd
             Layout.alignment: Qt.AlignVCenter
             onClicked: {
-                MatusMprisService.previousOrRewind();
-                playPauseBtn.playReveal();
+                MatusMprisService.previousOrRewind()
+                playPauseBtn.playReveal()
             }
         }
 
@@ -85,7 +85,7 @@ Rectangle {
             Layout.alignment: Qt.AlignVCenter
             onClicked: {
                 if (root.player)
-                    root.player.togglePlaying();
+                    root.player.togglePlaying()
             }
         }
 
@@ -99,8 +99,8 @@ Rectangle {
             Layout.alignment: Qt.AlignVCenter
             onClicked: {
                 if (root.player)
-                    root.player.next();
-                playPauseBtn.playReveal();
+                    root.player.next()
+                playPauseBtn.playReveal()
             }
         }
 
@@ -119,11 +119,11 @@ Rectangle {
             onClicked: {
                 if (root.player) {
                     if (root.player.loopState === MprisLoopState.None)
-                        root.player.loopState = MprisLoopState.Playlist;
+                        root.player.loopState = MprisLoopState.Playlist
                     else if (root.player.loopState === MprisLoopState.Playlist)
-                        root.player.loopState = MprisLoopState.Track;
+                        root.player.loopState = MprisLoopState.Track
                     else
-                        root.player.loopState = MprisLoopState.None;
+                        root.player.loopState = MprisLoopState.None
                 }
             }
         }

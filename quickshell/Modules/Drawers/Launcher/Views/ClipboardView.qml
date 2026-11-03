@@ -42,133 +42,133 @@ Item {
     // --- Entry Actions ---
     function activateCurrent() {
         if (clipList.currentIndex >= 0 && clipList.currentIndex < clipList.count) {
-            const entry = filteredEntries[clipList.currentIndex];
+            const entry = filteredEntries[clipList.currentIndex]
             if (!entry)
-                return;
+                return
 
             MatusDaemonService.send("copy_clipboard_entry", {
                 "id": entry.id,
                 "isImage": entry.isImage,
                 "imageType": entry.imageType || "image/png"
-            });
-            MatusLogger.log("Clip", "Copied entry " + entry.id);
-            closeRequested();
+            })
+            MatusLogger.log("Clip", "Copied entry " + entry.id)
+            closeRequested()
         }
     }
 
     function deleteCurrent() {
         if (clipList.currentIndex >= 0 && clipList.currentIndex < clipList.count) {
-            const entry = filteredEntries[clipList.currentIndex];
+            const entry = filteredEntries[clipList.currentIndex]
             if (entry)
-                deleteEntry(entry.id);
+                deleteEntry(entry.id)
         }
     }
 
     function clearAll() {
-        MatusDaemonService.send("wipe_clipboard");
-        root.entries = [];
-        root.filteredEntries = [];
+        MatusDaemonService.send("wipe_clipboard")
+        root.entries = []
+        root.filteredEntries = []
         if (launcherContent)
-            launcherContent.decodedImages = {};
+            launcherContent.decodedImages = {}
         else
-            localDecodedImages = {};
-        queuedImages = {};
-        MatusLogger.log("Clip", "Cleared all entries — image cache reset");
+            localDecodedImages = {}
+        queuedImages = {}
+        MatusLogger.log("Clip", "Cleared all entries — image cache reset")
     }
 
     function deleteEntry(id) {
         MatusDaemonService.send("delete_clipboard_entry", {
             "id": id
-        });
+        })
         root.entries = root.entries.filter(function (e) {
-            return e.id !== id;
-        });
-        root.updateFilteredEntries();
-        MatusLogger.log("Clip", "Deleted entry " + id);
+            return e.id !== id
+        })
+        root.updateFilteredEntries()
+        MatusLogger.log("Clip", "Deleted entry " + id)
     }
 
     // --- Selection & Search ---
     function selectUp() {
         if (clipList.count > 0) {
-            clipList.decrementCurrentIndex();
-            clipList.positionViewAtIndex(clipList.currentIndex, ListView.Contain);
+            clipList.decrementCurrentIndex()
+            clipList.positionViewAtIndex(clipList.currentIndex, ListView.Contain)
         }
     }
 
     function selectDown() {
         if (clipList.count > 0) {
-            clipList.incrementCurrentIndex();
-            clipList.positionViewAtIndex(clipList.currentIndex, ListView.Contain);
+            clipList.incrementCurrentIndex()
+            clipList.positionViewAtIndex(clipList.currentIndex, ListView.Contain)
         }
     }
 
     function updateFilteredEntries() {
-        const query = filterText.toLowerCase().trim();
+        const query = filterText.toLowerCase().trim()
         if (query.length === 0) {
-            filteredEntries = entries.slice();
+            filteredEntries = entries.slice()
         } else {
-            const results = [];
+            const results = []
             for (let i = 0; i < entries.length; i++) {
                 if (entries[i].isImage)
-                    continue;
+                    continue
                 if (entries[i].content.toLowerCase().indexOf(query) !== -1) {
-                    results.push(entries[i]);
+                    results.push(entries[i])
                     if (results.length >= 50)
-                        break;
+                        break
                 }
             }
-            filteredEntries = results;
+            filteredEntries = results
         }
-        clipList.currentIndex = filteredEntries.length > 0 ? 0 : -1;
-        clipList.positionViewAtIndex(0, ListView.Beginning);
+        clipList.currentIndex = filteredEntries.length > 0 ? 0 : -1
+        clipList.positionViewAtIndex(0, ListView.Beginning)
     }
 
     // --- Cache Helpers ---
     function markQueued(id) {
-        const q = Object.assign({}, queuedImages);
-        q[id] = true;
-        queuedImages = q;
+        const q = Object.assign({}, queuedImages)
+        q[id] = true
+        queuedImages = q
     }
 
     function markDecoded(id, ext) {
         if (launcherContent) {
-            const d = Object.assign({}, launcherContent.decodedImages);
-            d[id] = ext;
-            launcherContent.decodedImages = d;
+            const d = Object.assign({}, launcherContent.decodedImages)
+            d[id] = ext
+            launcherContent.decodedImages = d
         } else {
-            const d2 = Object.assign({}, localDecodedImages);
-            d2[id] = ext;
-            localDecodedImages = d2;
+            const d2 = Object.assign({}, localDecodedImages)
+            d2[id] = ext
+            localDecodedImages = d2
         }
     }
 
     function queueVisibleImageDecodes() {
         if (filteredEntries.length === 0)
-            return;
+            return
 
-        const firstIdx = Math.max(0, Math.floor(clipList.contentY / Theming.rowHeightTall) - 1);
-        const lastIdx = Math.min(filteredEntries.length - 1, Math.ceil((clipList.contentY + clipList.height) / Theming.rowHeightTall) + 2);
+        const firstIdx = Math.max(0, Math.floor(clipList.contentY / Theming.rowHeightTall) - 1)
+        const lastIdx = Math.min(filteredEntries.length - 1, Math.ceil((clipList.contentY + clipList.height) / Theming.rowHeightTall) + 2)
 
         for (let i = firstIdx; i <= lastIdx; i++) {
-            const item = filteredEntries[i];
+            const item = filteredEntries[i]
             if (!item || !item.isImage)
-                continue;
+                continue
 
-            const id = item.id;
+            const id = item.id
             if (root.decodedImages[id] !== undefined || root.queuedImages[id])
-                continue;
+                continue
 
-            root.markQueued(id);
+            root.markQueued(id)
             MatusDaemonService.send("decode_clipboard_image", {
                 "id": id,
                 "imageType": item.imageType || "image/png"
-            });
+            })
         }
     }
 
     function refresh() {
         if (MatusDaemonService.isConnected)
-            MatusDaemonService.send("get_clipboard_history");
+            MatusDaemonService.send("get_clipboard_history")
     }
 
     onFilterTextChanged: searchDebounceTimer.restart()
@@ -176,8 +176,8 @@ Item {
 
     implicitHeight: {
         if (filteredEntries.length === 0)
-            return headerRow.height + Theming.spacingMd + emptyText.height;
-        return headerRow.height + Theming.spacingMd + clipList.height;
+            return headerRow.height + Theming.spacingMd + emptyText.height
+        return headerRow.height + Theming.spacingMd + clipList.height
     }
 
     // Debounces keystrokes before re-filtering.
@@ -192,29 +192,29 @@ Item {
     Connections {
         function onClipboardReceived(data) {
             if (!data)
-                return;
+                return
 
-            root.entries = data.entries || [];
+            root.entries = data.entries || []
             if (data.decodedImages) {
                 for (const idStr in data.decodedImages) {
-                    const id = parseInt(idStr, 10);
-                    root.markDecoded(id, data.decodedImages[idStr]);
+                    const id = parseInt(idStr, 10)
+                    root.markDecoded(id, data.decodedImages[idStr])
                 }
             }
-            root.updateFilteredEntries();
-            root.queueVisibleImageDecodes();
-            MatusLogger.log("Clip", "Loaded " + root.entries.length + " entries from daemon");
+            root.updateFilteredEntries()
+            root.queueVisibleImageDecodes()
+            MatusLogger.log("Clip", "Loaded " + root.entries.length + " entries from daemon")
         }
 
         function onClipboardImageDecoded(data) {
             if (!data || !data.id)
-                return;
-            root.markDecoded(data.id, data.ext || "png");
+                return
+            root.markDecoded(data.id, data.ext || "png")
         }
 
         function onIsConnectedChanged() {
             if (MatusDaemonService.isConnected)
-                root.refresh();
+                root.refresh()
         }
 
         target: MatusDaemonService
@@ -296,15 +296,15 @@ Item {
                 radius: Theming.radiusSm
                 color: {
                     if (clipMouseArea.pressed)
-                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress);
+                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress)
 
                     if (clipDelegate.index === clipList.currentIndex)
-                        return Theming.withAlpha(Theming.primary, Theming.opacityHover);
+                        return Theming.withAlpha(Theming.primary, Theming.opacityHover)
 
                     if (clipMouseArea.containsMouse)
-                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover);
+                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)
 
-                    return "transparent";
+                    return "transparent"
                 }
 
                 Behavior on color {
@@ -351,11 +351,11 @@ Item {
                     text: {
                         if (clipDelegate.modelData.isImage) {
                             if (clipDelegate.hasImage)
-                                return "";
+                                return ""
 
-                            return "Image" + (clipDelegate.modelData.dimensions ? " (" + clipDelegate.modelData.dimensions + ")" : "");
+                            return "Image" + (clipDelegate.modelData.dimensions ? " (" + clipDelegate.modelData.dimensions + ")" : "")
                         }
-                        return clipDelegate.modelData.content;
+                        return clipDelegate.modelData.content
                     }
                     visible: text.length > 0
                     color: clipDelegate.index === clipList.currentIndex ? Theming.primary : Theming.surfaceOn
@@ -374,16 +374,16 @@ Item {
                 anchors.fill: parent
                 hoverEnabled: true
                 onClicked: {
-                    clipList.currentIndex = clipDelegate.index;
-                    root.activateCurrent();
+                    clipList.currentIndex = clipDelegate.index
+                    root.activateCurrent()
                 }
                 onPositionChanged: function (mouse) {
-                    var globalPos = mapToGlobal(mouse.x, mouse.y);
+                    var globalPos = mapToGlobal(mouse.x, mouse.y)
                     if (globalPos.x === root.lastCursorPos.x && globalPos.y === root.lastCursorPos.y)
-                        return;
-                    root.lastCursorPos = globalPos;
+                        return
+                    root.lastCursorPos = globalPos
                     if (clipList.currentIndex !== clipDelegate.index)
-                        clipList.currentIndex = clipDelegate.index;
+                        clipList.currentIndex = clipDelegate.index
                 }
             }
 

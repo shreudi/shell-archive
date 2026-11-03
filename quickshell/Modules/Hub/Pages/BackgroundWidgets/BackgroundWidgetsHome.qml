@@ -40,64 +40,65 @@ HubPageBase {
 
     function globalStyleIndex() {
         if (root.applyingGlobalStyle)
-            return root.pendingGlobalStyleIndex;
-        var bw = MatusConfig.backgroundWidgets;
-        var styles = [bw.clock.cookie.style, bw.clock.pixel.style, bw.clock.stacked.style, bw.weather.card.style, bw.weather.pill.style, bw.calendar.style, bw.todo.style, bw.notes.style, bw.timers.style, bw.resources.style, bw.usercard.style, bw.media.style, bw.imageConverter.style];
+            return root.pendingGlobalStyleIndex
+        var bw = MatusConfig.backgroundWidgets
+        var styles = [bw.clock.cookie.style, bw.clock.pixel.style, bw.clock.stacked.style, bw.weather.card.style, bw.weather.pill.style, bw.calendar.style, bw.todo.style, bw.notes.style, bw.timers.style, bw.resources.style, bw.usercard.style, bw.media.style, bw.imageConverter.style]
         for (var i = 1; i < styles.length; i++) {
             if (styles[i] !== styles[0])
-                return globalStyleModel.length - 1;
+                return globalStyleModel.length - 1
         }
         for (var j = 0; j < globalStyleModel.length; j++) {
             if (globalStyleModel[j].value === styles[0])
-                return j;
+                return j
         }
-        return globalStyleModel.length - 1;
+        return globalStyleModel.length - 1
     }
 
     function applyGlobalStyle(index) {
         if (index === globalStyleModel.length - 1)
-            return; // Custom is a derived state, not settable
-        root.applyingGlobalStyle = true;
-        root.pendingGlobalStyleIndex = index;
-        var style = globalStyleModel[index].value;
-        MatusConfig.backgroundWidgets.clock.cookie.style = style;
-        MatusConfig.backgroundWidgets.clock.pixel.style = style;
-        MatusConfig.backgroundWidgets.clock.stacked.style = style;
-        MatusConfig.backgroundWidgets.weather.card.style = style;
-        MatusConfig.backgroundWidgets.weather.pill.style = style;
-        MatusConfig.backgroundWidgets.calendar.style = style;
-        MatusConfig.backgroundWidgets.todo.style = style;
-        MatusConfig.backgroundWidgets.notes.style = style;
-        MatusConfig.backgroundWidgets.timers.style = style;
-        MatusConfig.backgroundWidgets.resources.style = style;
-        MatusConfig.backgroundWidgets.usercard.style = style;
-        MatusConfig.backgroundWidgets.media.style = style;
-        MatusConfig.backgroundWidgets.imageConverter.style = style;
-        root.applyingGlobalStyle = false;
-        MatusLogger.log("Set", "Global widget style: " + style);
+            return
+        // Custom is a derived state, not settable
+        root.applyingGlobalStyle = true
+        root.pendingGlobalStyleIndex = index
+        var style = globalStyleModel[index].value
+        MatusConfig.backgroundWidgets.clock.cookie.style = style
+        MatusConfig.backgroundWidgets.clock.pixel.style = style
+        MatusConfig.backgroundWidgets.clock.stacked.style = style
+        MatusConfig.backgroundWidgets.weather.card.style = style
+        MatusConfig.backgroundWidgets.weather.pill.style = style
+        MatusConfig.backgroundWidgets.calendar.style = style
+        MatusConfig.backgroundWidgets.todo.style = style
+        MatusConfig.backgroundWidgets.notes.style = style
+        MatusConfig.backgroundWidgets.timers.style = style
+        MatusConfig.backgroundWidgets.resources.style = style
+        MatusConfig.backgroundWidgets.usercard.style = style
+        MatusConfig.backgroundWidgets.media.style = style
+        MatusConfig.backgroundWidgets.imageConverter.style = style
+        root.applyingGlobalStyle = false
+        MatusLogger.log("Set", "Global widget style: " + style)
     }
 
     // Fully clears the desktop canvas (disables them)
     function removeAllWidgets() {
-        MatusConfig.visualiser.enabled = false;
-        MatusConfig.backgroundWidgets.clock.cookie.enabled = false;
-        MatusConfig.backgroundWidgets.clock.pixel.enabled = false;
-        MatusConfig.backgroundWidgets.clock.stacked.enabled = false;
-        MatusConfig.backgroundWidgets.atAGlance.enabled = false;
-        MatusConfig.backgroundWidgets.weather.card.enabled = false;
-        MatusConfig.backgroundWidgets.weather.pill.enabled = false;
-        MatusConfig.backgroundWidgets.calendar.enabled = false;
-        MatusConfig.backgroundWidgets.todo.enabled = false;
-        MatusConfig.backgroundWidgets.notes.enabled = false;
-        MatusConfig.backgroundWidgets.timers.enabled = false;
-        MatusConfig.backgroundWidgets.resources.enabled = false;
-        MatusConfig.backgroundWidgets.usercard.enabled = false;
-        MatusConfig.backgroundWidgets.media.enabled = false;
-        MatusConfig.backgroundWidgets.customImage.enabled = false;
-        MatusConfig.backgroundWidgets.sticker.enabled = false;
-        MatusConfig.backgroundWidgets.customText.enabled = false;
-        MatusConfig.backgroundWidgets.imageConverter.enabled = false;
-        MatusLogger.log("Set", "Removed all background widgets");
+        MatusConfig.visualiser.enabled = false
+        MatusConfig.backgroundWidgets.clock.cookie.enabled = false
+        MatusConfig.backgroundWidgets.clock.pixel.enabled = false
+        MatusConfig.backgroundWidgets.clock.stacked.enabled = false
+        MatusConfig.backgroundWidgets.atAGlance.enabled = false
+        MatusConfig.backgroundWidgets.weather.card.enabled = false
+        MatusConfig.backgroundWidgets.weather.pill.enabled = false
+        MatusConfig.backgroundWidgets.calendar.enabled = false
+        MatusConfig.backgroundWidgets.todo.enabled = false
+        MatusConfig.backgroundWidgets.notes.enabled = false
+        MatusConfig.backgroundWidgets.timers.enabled = false
+        MatusConfig.backgroundWidgets.resources.enabled = false
+        MatusConfig.backgroundWidgets.usercard.enabled = false
+        MatusConfig.backgroundWidgets.media.enabled = false
+        MatusConfig.backgroundWidgets.customImage.enabled = false
+        MatusConfig.backgroundWidgets.sticker.enabled = false
+        MatusConfig.backgroundWidgets.customText.enabled = false
+        MatusConfig.backgroundWidgets.imageConverter.enabled = false
+        MatusLogger.log("Set", "Removed all background widgets")
     }
 
     // --- Bindings ---
@@ -113,8 +114,8 @@ HubPageBase {
         active: MatusConfig.backgroundWidgets.enabled
         checked: MatusConfig.backgroundWidgets.enabled
         onToggled: {
-            MatusConfig.backgroundWidgets.enabled = !MatusConfig.backgroundWidgets.enabled;
-            MatusLogger.log("Set", "Background widgets enabled: " + MatusConfig.backgroundWidgets.enabled);
+            MatusConfig.backgroundWidgets.enabled = !MatusConfig.backgroundWidgets.enabled
+            MatusLogger.log("Set", "Background widgets enabled: " + MatusConfig.backgroundWidgets.enabled)
         }
     }
 
@@ -132,7 +133,7 @@ HubPageBase {
                 model: root.globalStyleModel
                 currentIndex: root.globalStyleIndex()
                 onSelected: function (index) {
-                    root.applyGlobalStyle(index);
+                    root.applyGlobalStyle(index)
                 }
             }
         ]
@@ -171,8 +172,8 @@ HubPageBase {
                     isAdded: MatusConfig.backgroundWidgets.clock.cookie.enabled
                     subPageIdx: 1
                     onToggleAdded: {
-                        MatusConfig.backgroundWidgets.clock.cookie.enabled = !MatusConfig.backgroundWidgets.clock.cookie.enabled;
-                        MatusLogger.log("Set", "Cookie clock enabled: " + MatusConfig.backgroundWidgets.clock.cookie.enabled);
+                        MatusConfig.backgroundWidgets.clock.cookie.enabled = !MatusConfig.backgroundWidgets.clock.cookie.enabled
+                        MatusLogger.log("Set", "Cookie clock enabled: " + MatusConfig.backgroundWidgets.clock.cookie.enabled)
                     }
                     onOpenSettings: root.hubState.openSubPage(subPageIdx)
                 }
@@ -182,8 +183,8 @@ HubPageBase {
                     isAdded: MatusConfig.backgroundWidgets.clock.pixel.enabled
                     subPageIdx: 2
                     onToggleAdded: {
-                        MatusConfig.backgroundWidgets.clock.pixel.enabled = !MatusConfig.backgroundWidgets.clock.pixel.enabled;
-                        MatusLogger.log("Set", "Pixel clock enabled: " + MatusConfig.backgroundWidgets.clock.pixel.enabled);
+                        MatusConfig.backgroundWidgets.clock.pixel.enabled = !MatusConfig.backgroundWidgets.clock.pixel.enabled
+                        MatusLogger.log("Set", "Pixel clock enabled: " + MatusConfig.backgroundWidgets.clock.pixel.enabled)
                     }
                     onOpenSettings: root.hubState.openSubPage(subPageIdx)
                 }
@@ -193,8 +194,8 @@ HubPageBase {
                     isAdded: MatusConfig.backgroundWidgets.clock.stacked.enabled
                     subPageIdx: 3
                     onToggleAdded: {
-                        MatusConfig.backgroundWidgets.clock.stacked.enabled = !MatusConfig.backgroundWidgets.clock.stacked.enabled;
-                        MatusLogger.log("Set", "Stacked clock enabled: " + MatusConfig.backgroundWidgets.clock.stacked.enabled);
+                        MatusConfig.backgroundWidgets.clock.stacked.enabled = !MatusConfig.backgroundWidgets.clock.stacked.enabled
+                        MatusLogger.log("Set", "Stacked clock enabled: " + MatusConfig.backgroundWidgets.clock.stacked.enabled)
                     }
                     onOpenSettings: root.hubState.openSubPage(subPageIdx)
                 }
@@ -229,8 +230,8 @@ HubPageBase {
                     isAdded: MatusConfig.backgroundWidgets.weather.pill.enabled
                     subPageIdx: 4
                     onToggleAdded: {
-                        MatusConfig.backgroundWidgets.weather.pill.enabled = !MatusConfig.backgroundWidgets.weather.pill.enabled;
-                        MatusLogger.log("Set", "Weather pill enabled: " + MatusConfig.backgroundWidgets.weather.pill.enabled);
+                        MatusConfig.backgroundWidgets.weather.pill.enabled = !MatusConfig.backgroundWidgets.weather.pill.enabled
+                        MatusLogger.log("Set", "Weather pill enabled: " + MatusConfig.backgroundWidgets.weather.pill.enabled)
                     }
                     onOpenSettings: root.hubState.openSubPage(subPageIdx)
                 }
@@ -240,8 +241,8 @@ HubPageBase {
                     isAdded: MatusConfig.backgroundWidgets.weather.card.enabled
                     subPageIdx: 5
                     onToggleAdded: {
-                        MatusConfig.backgroundWidgets.weather.card.enabled = !MatusConfig.backgroundWidgets.weather.card.enabled;
-                        MatusLogger.log("Set", "Weather card enabled: " + MatusConfig.backgroundWidgets.weather.card.enabled);
+                        MatusConfig.backgroundWidgets.weather.card.enabled = !MatusConfig.backgroundWidgets.weather.card.enabled
+                        MatusLogger.log("Set", "Weather card enabled: " + MatusConfig.backgroundWidgets.weather.card.enabled)
                     }
                     onOpenSettings: root.hubState.openSubPage(subPageIdx)
                 }
@@ -280,8 +281,8 @@ HubPageBase {
                     isAdded: MatusConfig.backgroundWidgets.calendar.enabled
                     subPageIdx: 7
                     onToggleAdded: {
-                        MatusConfig.backgroundWidgets.calendar.enabled = !MatusConfig.backgroundWidgets.calendar.enabled;
-                        MatusLogger.log("Set", "Calendar enabled: " + MatusConfig.backgroundWidgets.calendar.enabled);
+                        MatusConfig.backgroundWidgets.calendar.enabled = !MatusConfig.backgroundWidgets.calendar.enabled
+                        MatusLogger.log("Set", "Calendar enabled: " + MatusConfig.backgroundWidgets.calendar.enabled)
                     }
                     onOpenSettings: root.hubState.openSubPage(subPageIdx)
                 }
@@ -291,8 +292,8 @@ HubPageBase {
                     isAdded: MatusConfig.backgroundWidgets.todo.enabled
                     subPageIdx: 8
                     onToggleAdded: {
-                        MatusConfig.backgroundWidgets.todo.enabled = !MatusConfig.backgroundWidgets.todo.enabled;
-                        MatusLogger.log("Set", "Todo enabled: " + MatusConfig.backgroundWidgets.todo.enabled);
+                        MatusConfig.backgroundWidgets.todo.enabled = !MatusConfig.backgroundWidgets.todo.enabled
+                        MatusLogger.log("Set", "Todo enabled: " + MatusConfig.backgroundWidgets.todo.enabled)
                     }
                     onOpenSettings: root.hubState.openSubPage(subPageIdx)
                 }
@@ -302,8 +303,8 @@ HubPageBase {
                     isAdded: MatusConfig.backgroundWidgets.notes.enabled
                     subPageIdx: 9
                     onToggleAdded: {
-                        MatusConfig.backgroundWidgets.notes.enabled = !MatusConfig.backgroundWidgets.notes.enabled;
-                        MatusLogger.log("Set", "Notes enabled: " + MatusConfig.backgroundWidgets.notes.enabled);
+                        MatusConfig.backgroundWidgets.notes.enabled = !MatusConfig.backgroundWidgets.notes.enabled
+                        MatusLogger.log("Set", "Notes enabled: " + MatusConfig.backgroundWidgets.notes.enabled)
                     }
                     onOpenSettings: root.hubState.openSubPage(subPageIdx)
                 }
@@ -313,8 +314,8 @@ HubPageBase {
                     isAdded: MatusConfig.backgroundWidgets.timers.enabled
                     subPageIdx: 10
                     onToggleAdded: {
-                        MatusConfig.backgroundWidgets.timers.enabled = !MatusConfig.backgroundWidgets.timers.enabled;
-                        MatusLogger.log("Set", "Timers enabled: " + MatusConfig.backgroundWidgets.timers.enabled);
+                        MatusConfig.backgroundWidgets.timers.enabled = !MatusConfig.backgroundWidgets.timers.enabled
+                        MatusLogger.log("Set", "Timers enabled: " + MatusConfig.backgroundWidgets.timers.enabled)
                     }
                     onOpenSettings: root.hubState.openSubPage(subPageIdx)
                 }
@@ -357,8 +358,8 @@ HubPageBase {
                     isAdded: MatusConfig.backgroundWidgets.resources.enabled
                     subPageIdx: 11
                     onToggleAdded: {
-                        MatusConfig.backgroundWidgets.resources.enabled = !MatusConfig.backgroundWidgets.resources.enabled;
-                        MatusLogger.log("Set", "Resources enabled: " + MatusConfig.backgroundWidgets.resources.enabled);
+                        MatusConfig.backgroundWidgets.resources.enabled = !MatusConfig.backgroundWidgets.resources.enabled
+                        MatusLogger.log("Set", "Resources enabled: " + MatusConfig.backgroundWidgets.resources.enabled)
                     }
                     onOpenSettings: root.hubState.openSubPage(subPageIdx)
                 }
@@ -368,8 +369,8 @@ HubPageBase {
                     isAdded: MatusConfig.backgroundWidgets.media.enabled
                     subPageIdx: 12
                     onToggleAdded: {
-                        MatusConfig.backgroundWidgets.media.enabled = !MatusConfig.backgroundWidgets.media.enabled;
-                        MatusLogger.log("Set", "Media enabled: " + MatusConfig.backgroundWidgets.media.enabled);
+                        MatusConfig.backgroundWidgets.media.enabled = !MatusConfig.backgroundWidgets.media.enabled
+                        MatusLogger.log("Set", "Media enabled: " + MatusConfig.backgroundWidgets.media.enabled)
                     }
                     onOpenSettings: root.hubState.openSubPage(subPageIdx)
                 }
@@ -379,8 +380,8 @@ HubPageBase {
                     isAdded: MatusConfig.visualiser.enabled
                     subPageIdx: 13
                     onToggleAdded: {
-                        MatusConfig.visualiser.enabled = !MatusConfig.visualiser.enabled;
-                        MatusLogger.log("Set", "Visualiser enabled: " + MatusConfig.visualiser.enabled);
+                        MatusConfig.visualiser.enabled = !MatusConfig.visualiser.enabled
+                        MatusLogger.log("Set", "Visualiser enabled: " + MatusConfig.visualiser.enabled)
                     }
                     onOpenSettings: root.hubState.openSubPage(subPageIdx)
                 }
@@ -390,8 +391,8 @@ HubPageBase {
                     isAdded: MatusConfig.backgroundWidgets.imageConverter.enabled
                     subPageIdx: 18
                     onToggleAdded: {
-                        MatusConfig.backgroundWidgets.imageConverter.enabled = !MatusConfig.backgroundWidgets.imageConverter.enabled;
-                        MatusLogger.log("Set", "Image converter enabled: " + MatusConfig.backgroundWidgets.imageConverter.enabled);
+                        MatusConfig.backgroundWidgets.imageConverter.enabled = !MatusConfig.backgroundWidgets.imageConverter.enabled
+                        MatusLogger.log("Set", "Image converter enabled: " + MatusConfig.backgroundWidgets.imageConverter.enabled)
                     }
                     onOpenSettings: root.hubState.openSubPage(subPageIdx)
                 }
@@ -434,8 +435,8 @@ HubPageBase {
                     isAdded: MatusConfig.backgroundWidgets.atAGlance.enabled
                     subPageIdx: 6
                     onToggleAdded: {
-                        MatusConfig.backgroundWidgets.atAGlance.enabled = !MatusConfig.backgroundWidgets.atAGlance.enabled;
-                        MatusLogger.log("Set", "At a Glance enabled: " + MatusConfig.backgroundWidgets.atAGlance.enabled);
+                        MatusConfig.backgroundWidgets.atAGlance.enabled = !MatusConfig.backgroundWidgets.atAGlance.enabled
+                        MatusLogger.log("Set", "At a Glance enabled: " + MatusConfig.backgroundWidgets.atAGlance.enabled)
                     }
                     onOpenSettings: root.hubState.openSubPage(subPageIdx)
                 }
@@ -445,8 +446,8 @@ HubPageBase {
                     isAdded: MatusConfig.backgroundWidgets.customText.enabled
                     subPageIdx: 15
                     onToggleAdded: {
-                        MatusConfig.backgroundWidgets.customText.enabled = !MatusConfig.backgroundWidgets.customText.enabled;
-                        MatusLogger.log("Set", "Custom text enabled: " + MatusConfig.backgroundWidgets.customText.enabled);
+                        MatusConfig.backgroundWidgets.customText.enabled = !MatusConfig.backgroundWidgets.customText.enabled
+                        MatusLogger.log("Set", "Custom text enabled: " + MatusConfig.backgroundWidgets.customText.enabled)
                     }
                     onOpenSettings: root.hubState.openSubPage(subPageIdx)
                 }
@@ -456,8 +457,8 @@ HubPageBase {
                     isAdded: MatusConfig.backgroundWidgets.usercard.enabled
                     subPageIdx: 16
                     onToggleAdded: {
-                        MatusConfig.backgroundWidgets.usercard.enabled = !MatusConfig.backgroundWidgets.usercard.enabled;
-                        MatusLogger.log("Set", "User card enabled: " + MatusConfig.backgroundWidgets.usercard.enabled);
+                        MatusConfig.backgroundWidgets.usercard.enabled = !MatusConfig.backgroundWidgets.usercard.enabled
+                        MatusLogger.log("Set", "User card enabled: " + MatusConfig.backgroundWidgets.usercard.enabled)
                     }
                     onOpenSettings: root.hubState.openSubPage(subPageIdx)
                 }
@@ -469,7 +470,7 @@ HubPageBase {
                     subPageIdx: 14
                     onToggleAdded: {
                         if ((MatusConfig.backgroundWidgets.customImage.images || []).length === 0) {
-                            var arr = [];
+                            var arr = []
                             arr.push({
                                 id: Date.now().toString(36) + "_1",
                                 path: "",
@@ -478,13 +479,13 @@ HubPageBase {
                                 cornerRadius: 24,
                                 x: -1,
                                 y: -1
-                            });
-                            MatusConfig.backgroundWidgets.customImage.images = arr;
-                            MatusConfig.backgroundWidgets.customImage.enabled = true;
-                            MatusLogger.log("Set", "Custom image added to desktop");
+                            })
+                            MatusConfig.backgroundWidgets.customImage.images = arr
+                            MatusConfig.backgroundWidgets.customImage.enabled = true
+                            MatusLogger.log("Set", "Custom image added to desktop")
                         } else {
-                            MatusConfig.backgroundWidgets.customImage.enabled = !MatusConfig.backgroundWidgets.customImage.enabled;
-                            MatusLogger.log("Set", "Custom image enabled: " + MatusConfig.backgroundWidgets.customImage.enabled);
+                            MatusConfig.backgroundWidgets.customImage.enabled = !MatusConfig.backgroundWidgets.customImage.enabled
+                            MatusLogger.log("Set", "Custom image enabled: " + MatusConfig.backgroundWidgets.customImage.enabled)
                         }
                     }
                     onOpenSettings: root.hubState.openSubPage(subPageIdx)
@@ -497,7 +498,7 @@ HubPageBase {
                     subPageIdx: 17
                     onToggleAdded: {
                         if ((MatusConfig.backgroundWidgets.sticker.stickers || []).length === 0) {
-                            var arr = [];
+                            var arr = []
                             arr.push({
                                 id: Date.now().toString(36) + "_1",
                                 path: "",
@@ -505,13 +506,13 @@ HubPageBase {
                                 outlineWidth: 8,
                                 x: -1,
                                 y: -1
-                            });
-                            MatusConfig.backgroundWidgets.sticker.stickers = arr;
-                            MatusConfig.backgroundWidgets.sticker.enabled = true;
-                            MatusLogger.log("Set", "Sticker added to desktop");
+                            })
+                            MatusConfig.backgroundWidgets.sticker.stickers = arr
+                            MatusConfig.backgroundWidgets.sticker.enabled = true
+                            MatusLogger.log("Set", "Sticker added to desktop")
                         } else {
-                            MatusConfig.backgroundWidgets.sticker.enabled = !MatusConfig.backgroundWidgets.sticker.enabled;
-                            MatusLogger.log("Set", "Stickers enabled: " + MatusConfig.backgroundWidgets.sticker.enabled);
+                            MatusConfig.backgroundWidgets.sticker.enabled = !MatusConfig.backgroundWidgets.sticker.enabled
+                            MatusLogger.log("Set", "Stickers enabled: " + MatusConfig.backgroundWidgets.sticker.enabled)
                         }
                     }
                     onOpenSettings: root.hubState.openSubPage(subPageIdx)
@@ -543,7 +544,7 @@ HubPageBase {
                 ]
                 currentIndex: -1
                 onSelected: function () {
-                    removeAllPopup.show();
+                    removeAllPopup.show()
                 }
             }
         ]

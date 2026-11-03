@@ -19,14 +19,14 @@ Item {
     signal rippleFinished
 
     function startRipple(x, y) {
-        root.centerX = (x !== undefined && x > 0) ? x : width / 2;
-        root.centerY = (y !== undefined && y > 0) ? y : height / 2;
-        const maxDist = Math.max(Math.hypot(root.centerX, root.centerY), Math.hypot(width - root.centerX, root.centerY), Math.hypot(root.centerX, height - root.centerY), Math.hypot(width - root.centerX, height - root.centerY));
-        root.maxRadius = (maxDist > 0 ? maxDist : Math.hypot(width, height)) * 1.15;
+        root.centerX = (x !== undefined && x > 0) ? x : width / 2
+        root.centerY = (y !== undefined && y > 0) ? y : height / 2
+        const maxDist = Math.max(Math.hypot(root.centerX, root.centerY), Math.hypot(width - root.centerX, root.centerY), Math.hypot(root.centerX, height - root.centerY), Math.hypot(width - root.centerX, height - root.centerY))
+        root.maxRadius = (maxDist > 0 ? maxDist : Math.hypot(width, height)) * 1.15
 
-        root.rippleProgress = 0.0;
-        rippleAnim.restart();
-        activeTimer.restart();
+        root.rippleProgress = 0.0
+        rippleAnim.restart()
+        activeTimer.restart()
     }
 
     anchors.fill: parent

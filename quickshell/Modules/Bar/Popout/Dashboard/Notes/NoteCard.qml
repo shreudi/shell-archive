@@ -39,8 +39,8 @@ Rectangle {
 
     readonly property string cleanSnippet: {
         if (!note || !note.body)
-            return "";
-        return note.body.slice(0, 200).replace(/^#+\s+/gm, "").replace(/^[\*\-\+]\s*/gm, "• ").replace(/^\d+[\.\)]\s*/gm, "").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/\*([^*]+)\*/g, "$1").replace(/~~([^~]+)~~/g, "$1").replace(/`([^`]+)`/g, "$1").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").trim();
+            return ""
+        return note.body.slice(0, 200).replace(/^#+\s+/gm, "").replace(/^[\*\-\+]\s*/gm, "• ").replace(/^\d+[\.\)]\s*/gm, "").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/\*([^*]+)\*/g, "$1").replace(/~~([^~]+)~~/g, "$1").replace(/`([^`]+)`/g, "$1").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").trim()
     }
 
     signal openRequested(string id)
@@ -55,17 +55,17 @@ Rectangle {
 
     function copyNoteContent() {
         if (!card.note)
-            return;
-        const title = (card.note.title && card.note.title !== "Untitled") ? card.note.title.trim() : "";
-        const body = (card.note.body || "").trim();
-        const full = title.length > 0 ? (body.length > 0 ? title + "\n\n" + body : title) : body;
+            return
+        const title = (card.note.title && card.note.title !== "Untitled") ? card.note.title.trim() : ""
+        const body = (card.note.body || "").trim()
+        const full = title.length > 0 ? (body.length > 0 ? title + "\n\n" + body : title) : body
         if (full.length > 0) {
-            Quickshell.clipboardText = full;
-            Quickshell.execDetached(["wl-copy", full]);
-            card.copied = true;
-            copyFeedbackTimer.restart();
+            Quickshell.clipboardText = full
+            Quickshell.execDetached(["wl-copy", full])
+            card.copied = true
+            copyFeedbackTimer.restart()
         }
-        card.copyRequested(card.note.id);
+        card.copyRequested(card.note.id)
     }
 
     radius: Theming.radiusLg
@@ -445,14 +445,14 @@ Rectangle {
             z: 2
 
             onPressed: mouse => {
-                const scene = gripMouse.mapToItem(null, mouse.x, mouse.y);
-                const grab = gripMouse.mapToItem(card, mouse.x, mouse.y);
-                card.gripPressed(scene.x, scene.y, grab.x, grab.y);
+                const scene = gripMouse.mapToItem(null, mouse.x, mouse.y)
+                const grab = gripMouse.mapToItem(card, mouse.x, mouse.y)
+                card.gripPressed(scene.x, scene.y, grab.x, grab.y)
             }
 
             onPositionChanged: mouse => {
-                const scene = gripMouse.mapToItem(null, mouse.x, mouse.y);
-                card.gripMoved(scene.x, scene.y);
+                const scene = gripMouse.mapToItem(null, mouse.x, mouse.y)
+                card.gripMoved(scene.x, scene.y)
             }
 
             onReleased: card.gripReleased()

@@ -18,9 +18,9 @@ RowLayout {
     // Layout filtered to known glances; falls back to the clock so the idle
     // row never empties.
     readonly property var glances: {
-        const known = ["clock", "weather", "network", "notifications", "battery", "dotSpacer"];
-        const list = (MatusConfig.bar.island.layout || []).filter(id => known.indexOf(id) >= 0);
-        return list.length > 0 ? list : ["clock"];
+        const known = ["clock", "weather", "network", "notifications", "battery", "dotSpacer"]
+        const list = (MatusConfig.bar.island.layout || []).filter(id => known.indexOf(id) >= 0)
+        return list.length > 0 ? list : ["clock"]
     }
 
     // Text-form clock/weather carry 8px side padding apiece (breathing room
@@ -29,37 +29,37 @@ RowLayout {
     // glances — so cancel it and let `spacing` alone own every gap.
     function slotPadCompensation(id) {
         if (root.groupStyle !== "none")
-            return 0;
+            return 0
         if (id === "clock")
-            return MatusConfig.bar.island.clock.style === "simple" ? -Math.round(8 * Theming.paddingMultiplier) : 0;
+            return MatusConfig.bar.island.clock.style === "simple" ? -Math.round(8 * Theming.paddingMultiplier) : 0
         if (id === "weather")
-            return MatusConfig.bar.island.weather.style === "simple" ? -Math.round(8 * Theming.paddingMultiplier) : 0;
-        return 0;
+            return MatusConfig.bar.island.weather.style === "simple" ? -Math.round(8 * Theming.paddingMultiplier) : 0
+        return 0
     }
 
     function glanceComponent(id) {
         switch (id) {
         case "clock":
-            return clockGlance;
+            return clockGlance
         case "weather":
-            return weatherGlance;
+            return weatherGlance
         case "network":
-            return networkGlance;
+            return networkGlance
         case "battery":
-            return batteryGlance;
+            return batteryGlance
         case "notifications":
-            return notificationGlance;
+            return notificationGlance
         default:
-            return dotGlance;
+            return dotGlance
         }
     }
 
     spacing: {
         if (root.groupStyle === "segmented")
-            return Math.round(2 * Theming.spacingMultiplier);
+            return Math.round(2 * Theming.spacingMultiplier)
         if (root.groupStyle === "pills")
-            return Math.round(MatusConfig.bar.groupPillSpacing * Theming.spacingMultiplier);
-        return Theming.spacing;
+            return Math.round(MatusConfig.bar.groupPillSpacing * Theming.spacingMultiplier)
+        return Theming.spacing
     }
 
     // One group-wrapped glance slot per layout entry
@@ -86,23 +86,23 @@ RowLayout {
                 onLoaded: {
                     // Duck-typed chrome contract, same as MatusBarSection.GroupSlot
                     if (item && ("selfChrome" in item))
-                        slot.selfChrome = Qt.binding(() => item.selfChrome);
+                        slot.selfChrome = Qt.binding(() => item.selfChrome)
                     else
-                        slot.selfChrome = false;
+                        slot.selfChrome = false
                     if (item && ("noChrome" in item))
-                        slot.noChrome = Qt.binding(() => item.noChrome);
+                        slot.noChrome = Qt.binding(() => item.noChrome)
                     else
-                        slot.noChrome = false;
+                        slot.noChrome = false
                     if (item && ("groupColor" in item))
-                        item.groupColor = Qt.binding(() => slot.groupColor);
+                        item.groupColor = Qt.binding(() => slot.groupColor)
                     if (item && ("groupStyle" in item))
-                        item.groupStyle = Qt.binding(() => slot.groupStyle);
+                        item.groupStyle = Qt.binding(() => slot.groupStyle)
                     if (item && ("slotStartRadius" in item)) {
-                        item.slotStartRadius = Qt.binding(() => slot.startRadius);
-                        item.slotEndRadius = Qt.binding(() => slot.endRadius);
+                        item.slotStartRadius = Qt.binding(() => slot.startRadius)
+                        item.slotEndRadius = Qt.binding(() => slot.endRadius)
                     } else if (item && ("slotStartRadius" in item) !== ("slotEndRadius" in item)) {
                         // Half-declared seam contract would silently clip one side wrong
-                        MatusLogger.warn("Island", slot.modelData + " declares only one of slotStartRadius/slotEndRadius");
+                        MatusLogger.warn("Island", slot.modelData + " declares only one of slotStartRadius/slotEndRadius")
                     }
                 }
             }

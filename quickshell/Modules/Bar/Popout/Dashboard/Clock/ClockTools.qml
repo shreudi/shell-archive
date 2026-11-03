@@ -22,13 +22,13 @@ Item {
 
     onIsOpenChanged: {
         if (!isOpen)
-            return;
+            return
         if (MatusAlarmService.ringing)
-            root.currentTab = 3;
+            root.currentTab = 3
         else if (MatusTimerService.overflowing)
-            root.currentTab = 2;
+            root.currentTab = 2
         else if (MatusPomodoroService.finished)
-            root.currentTab = 0;
+            root.currentTab = 0
     }
 
     // --- Layout & Geometry ---

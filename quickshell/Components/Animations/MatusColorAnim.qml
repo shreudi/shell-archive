@@ -13,21 +13,21 @@ ColorAnimation {
     duration: {
         switch (type) {
         case MatusAnim.FastEffects:
-            return MatusMotion.durationFastEffects;
+            return MatusMotion.durationFastEffects
         case MatusAnim.DefaultEffects:
-            return MatusMotion.durationDefaultEffects;
+            return MatusMotion.durationDefaultEffects
         default:
-            return MatusMotion.durationSlowEffects;
+            return MatusMotion.durationSlowEffects
         }
     }
     easing.bezierCurve: {
         switch (type) {
         case MatusAnim.FastEffects:
-            return MatusMotion.curveFastEffects;
+            return MatusMotion.curveFastEffects
         case MatusAnim.DefaultEffects:
-            return MatusMotion.curveDefaultEffects;
+            return MatusMotion.curveDefaultEffects
         default:
-            return MatusMotion.curveSlowEffects;
+            return MatusMotion.curveSlowEffects
         }
     }
     easing.type: Easing.BezierSpline

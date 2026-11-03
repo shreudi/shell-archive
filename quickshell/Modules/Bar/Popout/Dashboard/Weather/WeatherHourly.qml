@@ -17,25 +17,25 @@ ColumnLayout {
 
     // --- Functions ---
     function resetEntrance() {
-        hourlyAnim.reset();
+        hourlyAnim.reset()
     }
 
     function startEntrance() {
-        hourlyAnim.start();
+        hourlyAnim.start()
     }
 
     onIsOpenChanged: {
         if (!isOpen)
-            return;
-        resetEntrance();
-        Qt.callLater(startEntrance);
+            return
+        resetEntrance()
+        Qt.callLater(startEntrance)
     }
 
     // Safety net in case construction happens while already open (initial
     // binding evaluation may not deliver the isOpen edge to the handler above)
     Component.onCompleted: {
         if (isOpen)
-            Qt.callLater(startEntrance);
+            Qt.callLater(startEntrance)
     }
 
     spacing: Theming.spacingSm
@@ -100,8 +100,8 @@ ColumnLayout {
                     Connections {
                         function onIsOpenChanged() {
                             if (root.isOpen) {
-                                cardAnim.reset();
-                                Qt.callLater(cardAnim.start);
+                                cardAnim.reset()
+                                Qt.callLater(cardAnim.start)
                             }
                         }
 

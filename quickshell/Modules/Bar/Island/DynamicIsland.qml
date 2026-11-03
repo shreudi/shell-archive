@@ -35,14 +35,14 @@ Item {
     readonly property bool isHovered: islandHoverHandler.hovered || (isExpanded && contentHoverHandler.hovered)
     readonly property int expandedMode: {
         if (authActive)
-            return IslandExpandedState.Mode.Polkit;
+            return IslandExpandedState.Mode.Polkit
         if (powerActive)
-            return IslandExpandedState.Mode.PowerMenu;
+            return IslandExpandedState.Mode.PowerMenu
         if (expanded)
-            return IslandExpandedState.Mode.Dashboard;
+            return IslandExpandedState.Mode.Dashboard
         if (notifPopupActive)
-            return IslandExpandedState.Mode.NotificationPopup;
-        return IslandExpandedState.Mode.None;
+            return IslandExpandedState.Mode.NotificationPopup
+        return IslandExpandedState.Mode.None
     }
 
     // --- Layout & Geometry ---
@@ -60,101 +60,101 @@ Item {
     // --- Functions ---
     function registerPopup() {
         if (!popupRegistered) {
-            popupRegistered = true;
-            MatusOverlays.activePopups++;
+            popupRegistered = true
+            MatusOverlays.activePopups++
         }
     }
 
     function unregisterPopup() {
         if (popupRegistered) {
-            popupRegistered = false;
-            MatusOverlays.activePopups = Math.max(0, MatusOverlays.activePopups - 1);
+            popupRegistered = false
+            MatusOverlays.activePopups = Math.max(0, MatusOverlays.activePopups - 1)
         }
     }
 
     function open() {
         if (authActive)
-            return;
+            return
         if (powerActive)
-            closePower();
+            closePower()
         if (MatusOverlays.activeOverlay && MatusOverlays.activeOverlay !== root)
-            MatusOverlays.activeOverlay.close();
-        MatusOverlays.activeOverlay = root;
-        registerPopup();
-        openTimer.stop();
-        closeTimer.stop();
-        expandedState.warmDashboard();
-        expanded = true;
+            MatusOverlays.activeOverlay.close()
+        MatusOverlays.activeOverlay = root
+        registerPopup()
+        openTimer.stop()
+        closeTimer.stop()
+        expandedState.warmDashboard()
+        expanded = true
     }
 
     function close() {
         if (authActive)
-            return;
+            return
         if (notifPopupActive) {
             if (MatusNotificationService.popups.length > 0)
-                MatusNotificationService.dismissPopup(MatusNotificationService.popups[0]);
-            return;
+                MatusNotificationService.dismissPopup(MatusNotificationService.popups[0])
+            return
         }
         if (MatusOverlays.activeOverlay === root)
-            MatusOverlays.activeOverlay = null;
-        unregisterPopup();
-        openTimer.stop();
-        closeTimer.stop();
-        expanded = false;
-        keyboardEngaged = false;
-        powerActive = false;
-        root.morphDuration = MatusMotion.durationDefaultSpatial;
-        root.morphCurve = MatusMotion.curveDefaultSpatial;
-        expandedState.closeSession();
+            MatusOverlays.activeOverlay = null
+        unregisterPopup()
+        openTimer.stop()
+        closeTimer.stop()
+        expanded = false
+        keyboardEngaged = false
+        powerActive = false
+        root.morphDuration = MatusMotion.durationDefaultSpatial
+        root.morphCurve = MatusMotion.curveDefaultSpatial
+        expandedState.closeSession()
     }
 
     function openPower() {
         if (authActive || notifPopupActive)
-            return;
+            return
         if (expanded)
-            close();
+            close()
         if (MatusOverlays.activeOverlay && MatusOverlays.activeOverlay !== root)
-            MatusOverlays.activeOverlay.close();
-        MatusOverlays.activeOverlay = root;
-        registerPopup();
-        openTimer.stop();
-        closeTimer.stop();
-        keyboardEngaged = true;
-        root.morphDuration = MatusMotion.durationFastSpatial;
-        root.morphCurve = MatusMotion.curveStandard;
-        powerActive = true;
+            MatusOverlays.activeOverlay.close()
+        MatusOverlays.activeOverlay = root
+        registerPopup()
+        openTimer.stop()
+        closeTimer.stop()
+        keyboardEngaged = true
+        root.morphDuration = MatusMotion.durationFastSpatial
+        root.morphCurve = MatusMotion.curveStandard
+        powerActive = true
         Qt.callLater(() => {
-            expandedState.forceFocus();
-        });
+            expandedState.forceFocus()
+        })
     }
 
     function closePower() {
         if (!powerActive)
-            return;
-        root.close();
+            return
+        root.close()
     }
 
     function toggle() {
         if (expanded)
-            root.close();
+            root.close()
         else
-            root.open();
+            root.open()
     }
 
     function toggleWithView(viewIndexOrName) {
-        const idx = expandedState.getDashboardViewIndex(viewIndexOrName || "home");
+        const idx = expandedState.getDashboardViewIndex(viewIndexOrName || "home")
 
-        keyboardEngaged = true;
+        keyboardEngaged = true
 
         if (expanded) {
             if (expandedState.getDashboardActiveIndex() === idx) {
-                root.close();
+                root.close()
             } else {
-                expandedState.selectDashboardView(idx);
+                expandedState.selectDashboardView(idx)
             }
         } else {
-            root.open();
-            expandedState.selectDashboardView(idx);
+            root.open()
+            expandedState.selectDashboardView(idx)
         }
     }
 
@@ -162,27 +162,27 @@ Item {
     height: currentHeight
 
     onExpandedChanged: {
-        root.morphDuration = expanded ? MatusMotion.durationFastSpatial : MatusMotion.durationDefaultSpatial;
-        root.morphCurve = expanded ? MatusMotion.curveStandard : MatusMotion.curveDefaultSpatial;
+        root.morphDuration = expanded ? MatusMotion.durationFastSpatial : MatusMotion.durationDefaultSpatial
+        root.morphCurve = expanded ? MatusMotion.curveStandard : MatusMotion.curveDefaultSpatial
         if (expanded) {
             Qt.callLater(() => {
-                focusCatcher.forceActiveFocus();
-            });
+                focusCatcher.forceActiveFocus()
+            })
         }
     }
 
     onIsHoveredChanged: {
         if (authActive || powerActive || notifPopupActive)
-            return;
+            return
 
         if (isHovered) {
-            closeTimer.stop();
+            closeTimer.stop()
             if (!expanded)
-                openTimer.restart();
+                openTimer.restart()
         } else {
-            openTimer.stop();
+            openTimer.stop()
             if (expanded && root.isHomeView)
-                closeTimer.restart();
+                closeTimer.restart()
         }
     }
 
@@ -190,57 +190,57 @@ Item {
         if (authActive) {
             // Collapse dashboard/power states directly: close()/closePower()
             // no-op here because their authActive guards fire first.
-            expanded = false;
-            expandedState.closeSession();
-            powerActive = false;
+            expanded = false
+            expandedState.closeSession()
+            powerActive = false
             if (MatusOverlays.activeOverlay && MatusOverlays.activeOverlay !== root)
-                MatusOverlays.activeOverlay.close();
-            MatusOverlays.activeOverlay = root;
-            registerPopup();
-            keyboardEngaged = true;
-            openTimer.stop();
-            closeTimer.stop();
-            root.morphDuration = MatusMotion.durationFastSpatial;
-            root.morphCurve = MatusMotion.curveStandard;
+                MatusOverlays.activeOverlay.close()
+            MatusOverlays.activeOverlay = root
+            registerPopup()
+            keyboardEngaged = true
+            openTimer.stop()
+            closeTimer.stop()
+            root.morphDuration = MatusMotion.durationFastSpatial
+            root.morphCurve = MatusMotion.curveStandard
             Qt.callLater(() => {
-                expandedState.forceFocus();
-            });
+                expandedState.forceFocus()
+            })
         } else {
             if (MatusOverlays.activeOverlay === root)
-                MatusOverlays.activeOverlay = null;
-            unregisterPopup();
-            keyboardEngaged = false;
-            root.morphDuration = MatusMotion.durationDefaultSpatial;
-            root.morphCurve = MatusMotion.curveDefaultSpatial;
+                MatusOverlays.activeOverlay = null
+            unregisterPopup()
+            keyboardEngaged = false
+            root.morphDuration = MatusMotion.durationDefaultSpatial
+            root.morphCurve = MatusMotion.curveDefaultSpatial
         }
     }
 
     onNotifPopupActiveChanged: {
         if (notifPopupActive) {
-            keyboardEngaged = false;
+            keyboardEngaged = false
             // The notification face is display-only, it must not hold the
             // fullscreen popup mask (click-through)
             if (MatusOverlays.activeOverlay === root)
-                MatusOverlays.activeOverlay = null;
-            unregisterPopup();
-            openTimer.stop();
-            closeTimer.stop();
-            root.morphDuration = MatusMotion.durationFastSpatial;
-            root.morphCurve = MatusMotion.curveStandard;
+                MatusOverlays.activeOverlay = null
+            unregisterPopup()
+            openTimer.stop()
+            closeTimer.stop()
+            root.morphDuration = MatusMotion.durationFastSpatial
+            root.morphCurve = MatusMotion.curveStandard
         } else if (!authActive && !powerActive && !expanded) {
-            keyboardEngaged = false;
+            keyboardEngaged = false
             if (MatusOverlays.activeOverlay === root)
-                MatusOverlays.activeOverlay = null;
-            unregisterPopup();
-            root.morphDuration = MatusMotion.durationDefaultSpatial;
-            root.morphCurve = MatusMotion.curveDefaultSpatial;
+                MatusOverlays.activeOverlay = null
+            unregisterPopup()
+            root.morphDuration = MatusMotion.durationDefaultSpatial
+            root.morphCurve = MatusMotion.curveDefaultSpatial
         }
     }
 
     Component.onDestruction: {
         if (MatusOverlays.activeOverlay === root)
-            MatusOverlays.activeOverlay = null;
-        unregisterPopup();
+            MatusOverlays.activeOverlay = null
+        unregisterPopup()
     }
 
     Behavior on width {
@@ -273,7 +273,7 @@ Item {
         interval: 250
         onTriggered: {
             if (!root.isHovered && root.isHomeView && !root.authActive && !root.powerActive && !root.notifPopupActive)
-                root.close();
+                root.close()
         }
     }
 
@@ -281,15 +281,15 @@ Item {
     Connections {
         function onToggleDashboard(view, anchorWidget) {
             if (root.bar && root.bar.isIsland)
-                root.toggleWithView(view || "home");
+                root.toggleWithView(view || "home")
         }
 
         function onTogglePowerMenu() {
             if (root.bar && root.bar.isIsland && MatusConfig.bar.island.power) {
                 if (root.powerActive)
-                    root.closePower();
+                    root.closePower()
                 else
-                    root.openPower();
+                    root.openPower()
             }
         }
 
@@ -300,8 +300,8 @@ Item {
     Connections {
         function onIsWorkspaceActiveChanged() {
             if (!root.isExpanded) {
-                root.morphDuration = restState.isWorkspaceActive ? MatusMotion.durationFastSpatial : MatusMotion.durationDefaultSpatial;
-                root.morphCurve = restState.isWorkspaceActive ? MatusMotion.curveStandard : MatusMotion.curveDefaultSpatial;
+                root.morphDuration = restState.isWorkspaceActive ? MatusMotion.durationFastSpatial : MatusMotion.durationDefaultSpatial
+                root.morphCurve = restState.isWorkspaceActive ? MatusMotion.curveStandard : MatusMotion.curveDefaultSpatial
             }
         }
 
@@ -314,7 +314,7 @@ Item {
         windows: (root.bar && root.bar.shellPanel) ? [root.bar.shellPanel] : []
         onCleared: {
             if ((root.expanded && !root.authActive) || root.powerActive)
-                root.close();
+                root.close()
         }
     }
 
@@ -349,8 +349,8 @@ Item {
             focus: root.isExpanded
 
             Keys.onEscapePressed: event => {
-                root.close();
-                event.accepted = true;
+                root.close()
+                event.accepted = true
             }
         }
 
@@ -368,8 +368,8 @@ Item {
             opacity: root.isExpanded ? 0 : 1
             visible: opacity > 0.01
             onClicked: {
-                root.keyboardEngaged = true;
-                root.toggle();
+                root.keyboardEngaged = true
+                root.toggle()
             }
 
             HoverHandler {

@@ -17,8 +17,8 @@ Item {
     readonly property int iconSize: Theming.iconSizeLg
 
     readonly property string resolvedIconPath: {
-        const p = MatusConfig.bar.widgets.osIcon.path;
-        return p.startsWith("~") ? Quickshell.env("HOME") + p.substring(1) : p;
+        const p = MatusConfig.bar.widgets.osIcon.path
+        return p.startsWith("~") ? Quickshell.env("HOME") + p.substring(1) : p
     }
 
     // Bundled brand icons (gemini/antigravity) — pre-rasterized PNGs because
@@ -26,10 +26,10 @@ Item {
     readonly property bool isPresetIcon: MatusConfig.bar.widgets.osIcon.mode === "gemini" || MatusConfig.bar.widgets.osIcon.mode === "antigravity"
     readonly property url presetIconSource: {
         if (MatusConfig.bar.widgets.osIcon.mode === "gemini")
-            return Qt.resolvedUrl("../../../assets/icons/gemini.png");
+            return Qt.resolvedUrl("../../../assets/icons/gemini.png")
         if (MatusConfig.bar.widgets.osIcon.mode === "antigravity")
-            return Qt.resolvedUrl("../../../assets/icons/antigravity.png");
-        return "";
+            return Qt.resolvedUrl("../../../assets/icons/antigravity.png")
+        return ""
     }
 
     // Single readiness check both looks render from; fallback glyph covers
@@ -72,7 +72,7 @@ Item {
         height: implicitHeight
 
         onPressed: function (mouse) {
-            ripple.triggerRipple(mouse.x, mouse.y);
+            ripple.triggerRipple(mouse.x, mouse.y)
         }
         onClicked: MatusOverlays.toggleLauncher()
 

@@ -20,121 +20,121 @@ Item {
 
     // --- Public Functions ---
     function recordingArgs(monitorName) {
-        const settings = MatusConfig.services.recording;
-        const fps = settings.fps > 0 ? settings.fps : root.matchRefreshRate(monitorName);
+        const settings = MatusConfig.services.recording
+        const fps = settings.fps > 0 ? settings.fps : root.matchRefreshRate(monitorName)
         return {
             "fps": fps,
             "quality": settings.quality,
             "bitrate": settings.bitrate,
             "tune": settings.tune,
             "audio": "default_output"
-        };
+        }
     }
 
     function matchRefreshRate(monitorName) {
-        let mon = Hyprland.focusedMonitor;
+        let mon = Hyprland.focusedMonitor
         if (monitorName && monitorName.length > 0) {
             for (const m of Hyprland.monitors.values) {
                 if (m.name === monitorName) {
-                    mon = m;
-                    break;
+                    mon = m
+                    break
                 }
             }
         }
-        return (mon && mon.lastIpcObject && mon.lastIpcObject.refreshRate) ? Math.round(mon.lastIpcObject.refreshRate) : 60;
+        return (mon && mon.lastIpcObject && mon.lastIpcObject.refreshRate) ? Math.round(mon.lastIpcObject.refreshRate) : 60
     }
 
     function startRegion(monitorName, x, y, width, height) {
         if (root.isRecording)
-            return;
+            return
 
-        const evenW = Math.max(2, Math.floor(width / 2) * 2);
-        const evenH = Math.max(2, Math.floor(height / 2) * 2);
-        const geom = evenW + "x" + evenH + "+" + Math.round(x) + "+" + Math.round(y);
+        const evenW = Math.max(2, Math.floor(width / 2) * 2)
+        const evenH = Math.max(2, Math.floor(height / 2) * 2)
+        const geom = evenW + "x" + evenH + "+" + Math.round(x) + "+" + Math.round(y)
 
-        MatusLogger.log("Rec", "Starting region recording on " + (monitorName || "focused") + ": " + geom);
-        MatusSoundService.play("recording-start");
+        MatusLogger.log("Rec", "Starting region recording on " + (monitorName || "focused") + ": " + geom)
+        MatusSoundService.play("recording-start")
         var params = Object.assign({
             "mode": "region",
             "region": geom,
             "monitor": monitorName || ""
-        }, root.recordingArgs(monitorName));
-        MatusDaemonService.send("record_start", params);
+        }, root.recordingArgs(monitorName))
+        MatusDaemonService.send("record_start", params)
     }
 
     function startWindow(monitorName, x, y, width, height) {
-        root.startRegion(monitorName, x, y, width, height);
+        root.startRegion(monitorName, x, y, width, height)
     }
 
     function startFullscreen(monitorName) {
         if (root.isRecording)
-            return;
+            return
 
-        MatusLogger.log("Rec", "Starting fullscreen recording on " + (monitorName || "screen"));
-        MatusSoundService.play("recording-start");
+        MatusLogger.log("Rec", "Starting fullscreen recording on " + (monitorName || "screen"))
+        MatusSoundService.play("recording-start")
         var params = Object.assign({
             "mode": "fullscreen",
             "monitor": monitorName || ""
-        }, root.recordingArgs(monitorName));
-        MatusDaemonService.send("record_start", params);
+        }, root.recordingArgs(monitorName))
+        MatusDaemonService.send("record_start", params)
     }
 
     function startFullscreenNow() {
         if (root.isRecording) {
-            root.stopRecording();
-            return;
+            root.stopRecording()
+            return
         }
 
-        let monName = "";
-        const focusedMon = Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.monitor : null;
+        let monName = ""
+        const focusedMon = Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.monitor : null
         if (focusedMon) {
-            monName = focusedMon.name;
+            monName = focusedMon.name
         } else if (Quickshell.screens.length > 0) {
-            const m = Hyprland.monitorFor(Quickshell.screens[0]);
+            const m = Hyprland.monitorFor(Quickshell.screens[0])
             if (m)
-                monName = m.name;
+                monName = m.name
         }
 
-        root.startFullscreen(monName);
+        root.startFullscreen(monName)
     }
 
     function stopRecording() {
         if (!root.isRecording)
-            return;
+            return
 
-        MatusLogger.log("Rec", "Stopping recording");
-        MatusSoundService.play("recording-stop");
-        MatusDaemonService.send("record_stop");
+        MatusLogger.log("Rec", "Stopping recording")
+        MatusSoundService.play("recording-stop")
+        MatusDaemonService.send("record_stop")
     }
 
     function togglePause() {
         if (!root.isRecording)
-            return;
+            return
 
-        MatusLogger.log("Rec", "Toggling recording pause");
-        MatusDaemonService.send("record_pause");
+        MatusLogger.log("Rec", "Toggling recording pause")
+        MatusDaemonService.send("record_pause")
     }
 
     Component.onCompleted: {
         if (MatusDaemonService.isConnected)
-            MatusDaemonService.send("get_recorder");
+            MatusDaemonService.send("get_recorder")
     }
 
     // --- Listeners ---
     Connections {
         function onRecorderReceived(data) {
             if (!data)
-                return;
+                return
 
-            root.isRecording = data.recording ?? false;
-            root.isPaused = data.paused ?? false;
-            root.elapsedSeconds = data.elapsedSeconds ?? 0;
-            root.formattedElapsed = data.formattedElapsed || "00:00";
+            root.isRecording = data.recording ?? false
+            root.isPaused = data.paused ?? false
+            root.elapsedSeconds = data.elapsedSeconds ?? 0
+            root.formattedElapsed = data.formattedElapsed || "00:00"
         }
 
         function onIsConnectedChanged() {
             if (MatusDaemonService.isConnected)
-                MatusDaemonService.send("get_recorder");
+                MatusDaemonService.send("get_recorder")
         }
 
         target: MatusDaemonService

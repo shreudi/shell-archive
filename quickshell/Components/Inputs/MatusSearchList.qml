@@ -27,36 +27,36 @@ Item {
 
     // --- Functions ---
     function forceActiveFocus() {
-        searchField.forceActiveFocus();
+        searchField.forceActiveFocus()
     }
 
     function clearSearch() {
-        searchField.text = "";
-        root.searchText = "";
+        searchField.text = ""
+        root.searchText = ""
     }
 
     // Early-bailout filter — never Array.filter over the full source per keystroke.
     function applyFilter() {
-        const query = root.searchText.toLowerCase().trim();
-        const source = root.entries;
-        const results = [];
+        const query = root.searchText.toLowerCase().trim()
+        const source = root.entries
+        const results = []
         for (let i = 0; i < source.length; i++) {
             if (query === "" || source[i].label.toLowerCase().indexOf(query) !== -1) {
-                results.push(source[i]);
+                results.push(source[i])
                 if (results.length >= root.maxResults)
-                    break;
+                    break
             }
         }
-        root.filteredEntries = results;
+        root.filteredEntries = results
     }
 
     onSearchTextChanged: filterDebounce.restart()
     onEntriesChanged: applyFilter()
     onFilteredEntriesChanged: {
         if (root.filteredEntries.length > 0)
-            optionList.currentIndex = 0;
+            optionList.currentIndex = 0
         else
-            optionList.currentIndex = -1;
+            optionList.currentIndex = -1
     }
     Component.onCompleted: applyFilter()
 
@@ -94,22 +94,22 @@ Item {
                 onTextEdited: text => root.searchText = text
                 onAccepted: {
                     if (optionList.currentIndex >= 0 && optionList.currentIndex < root.filteredEntries.length)
-                        root.entrySelected(root.filteredEntries[optionList.currentIndex]);
+                        root.entrySelected(root.filteredEntries[optionList.currentIndex])
                 }
 
                 Keys.onDownPressed: function (event) {
                     if (root.filteredEntries.length === 0)
-                        return;
-                    optionList.currentIndex = Math.min(root.filteredEntries.length - 1, optionList.currentIndex + 1);
-                    optionList.positionViewAtIndex(optionList.currentIndex, ListView.Contain);
-                    event.accepted = true;
+                        return
+                    optionList.currentIndex = Math.min(root.filteredEntries.length - 1, optionList.currentIndex + 1)
+                    optionList.positionViewAtIndex(optionList.currentIndex, ListView.Contain)
+                    event.accepted = true
                 }
                 Keys.onUpPressed: function (event) {
                     if (root.filteredEntries.length === 0)
-                        return;
-                    optionList.currentIndex = Math.max(0, optionList.currentIndex - 1);
-                    optionList.positionViewAtIndex(optionList.currentIndex, ListView.Contain);
-                    event.accepted = true;
+                        return
+                    optionList.currentIndex = Math.max(0, optionList.currentIndex - 1)
+                    optionList.positionViewAtIndex(optionList.currentIndex, ListView.Contain)
+                    event.accepted = true
                 }
             }
         }

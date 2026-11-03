@@ -30,15 +30,15 @@ Item {
 
     function beginSwap() {
         if (root.text === root.shownText)
-            return;
+            return
         if (!root.animated || !root.visible || root.shownText === "") {
-            swapAnim.stop();
-            swapSlide.y = 0;
-            label.opacity = 1;
-            root.shownText = root.text;
-            return;
+            swapAnim.stop()
+            swapSlide.y = 0
+            label.opacity = 1
+            root.shownText = root.text
+            return
         }
-        swapAnim.restart();
+        swapAnim.restart()
     }
 
     onTextChanged: root.beginSwap()
@@ -48,7 +48,7 @@ Item {
     clip: true
 
     Component.onCompleted: {
-        root.shownText = root.text;
+        root.shownText = root.text
     }
 
     MatusText {
@@ -97,7 +97,7 @@ Item {
 
         ScriptAction {
             script: {
-                root.shownText = root.text;
+                root.shownText = root.text
             }
         }
 

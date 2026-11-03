@@ -10,15 +10,15 @@ QtObject {
 
     function log(tag, msg) {
         if (root.debug)
-            console.log("[" + tag + "] " + msg);
+            console.log("[" + tag + "] " + msg)
     }
 
     function warn(tag, msg) {
         if (root.debug)
-            console.warn("[" + tag + "] WARNING: " + msg);
+            console.warn("[" + tag + "] WARNING: " + msg)
     }
 
     function error(tag, msg) {
-        console.error("[" + tag + "] ERROR: " + msg);
+        console.error("[" + tag + "] ERROR: " + msg)
     }
 }

@@ -12,10 +12,10 @@ AudioDeviceList {
     defaultNode: Pipewire.defaultAudioSink
     filterNodes: function (nodes) {
         return nodes.filter(n => {
-            return n.audio !== null && n.isSink === true && !n.isStream;
-        });
+            return n.audio !== null && n.isSink === true && !n.isStream
+        })
     }
     setDefault: function (node) {
-        MatusAudioService.setDefaultSink(node);
+        MatusAudioService.setDefaultSink(node)
     }
 }

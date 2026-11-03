@@ -37,69 +37,69 @@ Item {
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
     readonly property real canvasX: {
-        const p1 = root.parent;
-        const p2 = p1 ? p1.parent : null;
-        const p3 = p2 ? p2.parent : null;
-        const p4 = p3 ? p3.parent : null;
-        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x;
+        const p1 = root.parent
+        const p2 = p1 ? p1.parent : null
+        const p3 = p2 ? p2.parent : null
+        const p4 = p3 ? p3.parent : null
+        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x
     }
     readonly property real canvasY: {
-        const p1 = root.parent;
-        const p2 = p1 ? p1.parent : null;
-        const p3 = p2 ? p2.parent : null;
-        const p4 = p3 ? p3.parent : null;
-        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y;
+        const p1 = root.parent
+        const p2 = p1 ? p1.parent : null
+        const p3 = p2 ? p2.parent : null
+        const p4 = p3 ? p3.parent : null
+        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
     }
 
     // --- Time of Day & Weather State ---
     readonly property string greetingIcon: {
-        const h = clock.date.getHours();
+        const h = clock.date.getHours()
         if (h >= 5 && h < 12)
-            return "wb_sunny";
+            return "wb_sunny"
         if (h >= 12 && h < 18)
-            return "wb_twilight";
-        return "nights_stay";
+            return "wb_twilight"
+        return "nights_stay"
     }
     readonly property string greetingText: {
-        const h = clock.date.getHours();
+        const h = clock.date.getHours()
         if (h >= 5 && h < 12)
-            return "Good Morning";
+            return "Good Morning"
         if (h >= 12 && h < 18)
-            return "Good Afternoon";
-        return "Good Evening";
+            return "Good Afternoon"
+        return "Good Evening"
     }
     readonly property string todayString: "Today • " + clock.date.toLocaleDateString(Qt.locale(), "dddd, d MMM")
     readonly property var quip: {
-        const desc = (MatusWeatherService.description || "").toLowerCase();
+        const desc = (MatusWeatherService.description || "").toLowerCase()
         if (desc.includes("rain") || desc.includes("drizzle") || desc.includes("shower"))
             return {
                 "text": "Raining, grab a warm drink",
                 "icon": "coffee"
-            };
+            }
         if (desc.includes("clear") || desc.includes("sun"))
             return {
                 "text": "Clear skies, good day to touch grass",
                 "icon": "eco"
-            };
+            }
         if (desc.includes("cloud") || desc.includes("overcast") || desc.includes("fog") || desc.includes("mist"))
             return {
                 "text": "A bit cloudy outside today",
                 "icon": "cloud"
-            };
+            }
         if (desc.includes("snow") || desc.includes("sleet") || desc.includes("flurr") || desc.includes("ice"))
             return {
                 "text": "Snowing outside, stay cozy",
                 "icon": "ac_unit"
-            };
+            }
         if (desc.includes("thunder") || desc.includes("storm") || desc.includes("lightning"))
             return {
                 "text": "Thunderstorm outside",
                 "icon": "thunderstorm"
-            };
+            }
         return {
             "text": MatusWeatherService.description ? MatusWeatherService.description : "Have a productive day",
             "icon": MatusWeatherService.iconName ? MatusWeatherService.iconName : "auto_awesome"
-        };
+        }
     }
 
     // --- Uptime Split Tokens ---
@@ -109,10 +109,10 @@ Item {
     readonly property int uptimeMinutes: root.uptimeMinutesTotal % 60
     readonly property string compactUptime: {
         if (root.uptimeDays > 0)
-            return root.uptimeDays + "d " + root.uptimeHours + "h";
+            return root.uptimeDays + "d " + root.uptimeHours + "h"
         if (root.uptimeHours > 0)
-            return root.uptimeHours + "h " + root.uptimeMinutes + "m";
-        return root.uptimeMinutes + "m";
+            return root.uptimeHours + "h " + root.uptimeMinutes + "m"
+        return root.uptimeMinutes + "m"
     }
 
     // --- Layout & Dimension Tokens ---
@@ -150,24 +150,24 @@ Item {
     readonly property real targetWidth: {
         switch (root.sizeMode) {
         case "1x1":
-            return root.snapWidth1;
+            return root.snapWidth1
         case "1x2":
         case "2x2":
-            return root.snapWidth2;
+            return root.snapWidth2
         case "2x3":
         default:
-            return root.snapWidth3;
+            return root.snapWidth3
         }
     }
     readonly property real targetHeight: {
         switch (root.sizeMode) {
         case "1x1":
         case "1x2":
-            return root.cardHeight;
+            return root.cardHeight
         case "2x2":
         case "2x3":
         default:
-            return root.doubleCardHeight;
+            return root.doubleCardHeight
         }
     }
 
@@ -176,7 +176,7 @@ Item {
 
     // --- Functions ---
     function lockNow() {
-        Hyprland.dispatch("hl.dsp.global('matushell:lock')");
+        Hyprland.dispatch("hl.dsp.global('matushell:lock')")
     }
 
     // --- Layout & Dimensions ---

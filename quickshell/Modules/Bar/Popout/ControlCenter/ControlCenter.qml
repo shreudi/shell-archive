@@ -46,42 +46,42 @@ Item {
     function getDetailHeightForSection(section) {
         // Reserve panelPadding*2 so a capped (short-screen) detail can't push
         // contentHeight past maxHeight and clip the floating surface bottom.
-        const available = Math.max(100, maxHeight - collapsedContentHeight - Theming.panelPadding * 2);
+        const available = Math.max(100, maxHeight - collapsedContentHeight - Theming.panelPadding * 2)
 
         switch (section) {
         case "audioOutput":
         case "audioInput":
             // ~2 rows + header + list margins
-            return Math.min(174 * Theming.paddingMultiplier, available);
+            return Math.min(174 * Theming.paddingMultiplier, available)
         default:
             // network, bluetooth, and anything else: ~3 rows + header
-            return Math.min(228 * Theming.paddingMultiplier, available);
+            return Math.min(228 * Theming.paddingMultiplier, available)
         }
     }
 
     function toggleExpand(section) {
         if (expandedSection === section) {
-            expandedSection = "";
-            MatusLogger.log("CC", section + " detail collapsed");
+            expandedSection = ""
+            MatusLogger.log("CC", section + " detail collapsed")
         } else {
-            expandedSection = section;
-            MatusLogger.log("CC", section + " detail expanded");
+            expandedSection = section
+            MatusLogger.log("CC", section + " detail expanded")
         }
     }
 
     function open() {
-        MatusLogger.log("CC", "Opening control center");
-        overlay.open();
+        MatusLogger.log("CC", "Opening control center")
+        overlay.open()
     }
 
     function close() {
-        MatusLogger.log("CC", "Closing control center");
-        overlay.close();
-        expandedSection = "";
+        MatusLogger.log("CC", "Closing control center")
+        overlay.close()
+        expandedSection = ""
     }
 
     function toggle() {
-        overlay.toggle();
+        overlay.toggle()
     }
 
     anchors.fill: parent
@@ -100,22 +100,22 @@ Item {
         // and snapshots the screen, and looks weird if cc is mid close
         onCloseFinished: {
             if (root.pendingAction === "lock") {
-                root.pendingAction = "";
+                root.pendingAction = ""
                 Qt.callLater(function () {
-                    Hyprland.dispatch("hl.dsp.global('matushell:lock')");
-                });
+                    Hyprland.dispatch("hl.dsp.global('matushell:lock')")
+                })
             } else if (root.pendingAction === "snip") {
-                root.pendingAction = "";
+                root.pendingAction = ""
                 Qt.callLater(function () {
-                    MatusOverlays.snipRequested(ScreenSnip.Mode.Region);
-                });
+                    MatusOverlays.snipRequested(ScreenSnip.Mode.Region)
+                })
             } else if (root.pendingAction === "record") {
-                root.pendingAction = "";
+                root.pendingAction = ""
                 Qt.callLater(function () {
-                    MatusOverlays.recordRequested(ScreenRecorder.Mode.Fullscreen);
-                });
+                    MatusOverlays.recordRequested(ScreenRecorder.Mode.Fullscreen)
+                })
             }
-            root.closeFinished();
+            root.closeFinished()
         }
 
         // Main content column
@@ -132,16 +132,16 @@ Item {
             // Track collapsed height for panel sizing (debounced below)
             onImplicitHeightChanged: {
                 if (root.expandedSection === "")
-                    heightUpdateTimer.restart();
+                    heightUpdateTimer.restart()
             }
 
             Keys.onPressed: function (event) {
                 if (event.key === Qt.Key_Escape) {
                     if (root.expandedSection !== "")
-                        root.expandedSection = "";
+                        root.expandedSection = ""
                     else
-                        root.close();
-                    event.accepted = true;
+                        root.close()
+                    event.accepted = true
                 }
             }
 
@@ -151,12 +151,12 @@ Item {
                 isOpen: root.isOpen
                 onCloseRequested: root.close()
                 onLockRequested: {
-                    root.pendingAction = "lock";
-                    root.close();
+                    root.pendingAction = "lock"
+                    root.close()
                 }
                 onPowerRequested: {
-                    root.close();
-                    powerOpenTimer.restart();
+                    root.close()
+                    powerOpenTimer.restart()
                 }
             }
 
@@ -168,7 +168,7 @@ Item {
                 holderOpen: root.isOpen
                 bar: root.bar
                 onExpandRequested: function (section) {
-                    root.toggleExpand(section);
+                    root.toggleExpand(section)
                 }
             }
 
@@ -180,7 +180,7 @@ Item {
                 expandedSection: root.expandedSection
                 holderOpen: root.isOpen
                 onExpandRequested: function (section) {
-                    root.toggleExpand(section);
+                    root.toggleExpand(section)
                 }
             }
 
@@ -191,16 +191,16 @@ Item {
                 // Settings defers the real hubToggleFn to hubOpenTimer so Hub
                 // opens near the tail of CC's close animation rather than overlapping it.
                 onSettingsRequested: {
-                    root.close();
-                    hubOpenTimer.restart();
+                    root.close()
+                    hubOpenTimer.restart()
                 }
                 onSnipRequested: {
-                    root.pendingAction = "snip";
-                    root.close();
+                    root.pendingAction = "snip"
+                    root.close()
                 }
                 onRecordRequested: {
-                    root.pendingAction = "record";
-                    root.close();
+                    root.pendingAction = "record"
+                    root.close()
                 }
             }
 
@@ -238,7 +238,7 @@ Item {
         repeat: false
         onTriggered: {
             if (root.expandedSection === "" && contentInner)
-                root.collapsedContentHeight = contentInner.implicitHeight - root.recordingTrailingSlack;
+                root.collapsedContentHeight = contentInner.implicitHeight - root.recordingTrailingSlack
         }
     }
 
@@ -250,7 +250,7 @@ Item {
         repeat: false
         onTriggered: {
             if (root.hubToggleFn)
-                root.hubToggleFn();
+                root.hubToggleFn()
         }
     }
 

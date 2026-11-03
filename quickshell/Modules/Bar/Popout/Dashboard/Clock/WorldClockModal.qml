@@ -24,8 +24,8 @@ Item {
     // --- Functions ---
     function open() {
         if (!overlay.active)
-            overlay.active = true;
-        overlay.item.open();
+            overlay.active = true
+        overlay.item.open()
     }
 
     LazyLoader {
@@ -46,8 +46,8 @@ Item {
             // Mirror open state for entrance anims
             Connections {
                 function onIsOpenChanged() {
-                    root.isOpen = modal.isOpen;
-                    countStepper.value = MatusWorldClockService.cities.length;
+                    root.isOpen = modal.isOpen
+                    countStepper.value = MatusWorldClockService.cities.length
                 }
 
                 target: modal
@@ -87,9 +87,9 @@ Item {
                         promptText: "Choose city"
 
                         onEntrySelected: entry => {
-                            const source = MatusWorldClockService.catalog.find(c => c.timeZone === entry.value);
+                            const source = MatusWorldClockService.catalog.find(c => c.timeZone === entry.value)
                             if (source)
-                                MatusWorldClockService.assignCity(citySlot.index, source);
+                                MatusWorldClockService.assignCity(citySlot.index, source)
                         }
 
                         transform: Translate {

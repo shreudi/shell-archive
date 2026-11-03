@@ -33,8 +33,8 @@ Item {
     readonly property string activeWsName: Hyprland.focusedWorkspace?.name ?? ""
     // 0 when the focused workspace is named
     readonly property int activeWsNumber: {
-        const n = parseInt(root.activeWsName, 10);
-        return isNaN(n) ? 0 : n;
+        const n = parseInt(root.activeWsName, 10)
+        return isNaN(n) ? 0 : n
     }
     readonly property int activeWsIndex: root.activeWsNumber - root.groupOffset - 1
 
@@ -43,10 +43,10 @@ Item {
 
     // Displayed names the pager window groupOffset+1 .. groupOffset+shownCount.
     readonly property var wsNames: {
-        const names = [];
+        const names = []
         for (let i = 0; i < root.shownCount; i++)
-            names.push(String(root.groupOffset + i + 1));
-        return names;
+            names.push(String(root.groupOffset + i + 1))
+        return names
     }
 
     // --- Hover & Trailing State ---
@@ -63,31 +63,31 @@ Item {
     property real hoverFollow: root.hoverTargetIndex
 
     function pillX(lead, follow) {
-        return row.x + Math.min(lead, follow) * (root.cellSize + root.cellSpacing);
+        return row.x + Math.min(lead, follow) * (root.cellSize + root.cellSpacing)
     }
 
     function pillWidth(lead, follow) {
-        return Math.abs(lead - follow) * (root.cellSize + root.cellSpacing) + root.cellSize;
+        return Math.abs(lead - follow) * (root.cellSize + root.cellSpacing) + root.cellSize
     }
 
     // Nearest-cell mapping for the root hover area
     function cellIndexAt(mx) {
-        const pitch = root.cellSize + root.cellSpacing;
-        const idx = Math.round((mx - row.x - root.cellSize / 2) / pitch);
-        return Math.max(0, Math.min(root.shownCount - 1, idx));
+        const pitch = root.cellSize + root.cellSpacing
+        const idx = Math.round((mx - row.x - root.cellSize / 2) / pitch)
+        return Math.max(0, Math.min(root.shownCount - 1, idx))
     }
 
     // Focus a workspace by name, the name is Lua-quoted inside the dispatch expression.
     function focusWorkspace(wsName) {
-        const quoted = wsName.replace(/\\/g, "\\\\").replace(/"/g, "\\\"");
-        MatusLogger.log("Ws", "Clicked: " + wsName);
-        Hyprland.dispatch("hl.dsp.focus({ workspace = \"" + quoted + "\" })");
+        const quoted = wsName.replace(/\\/g, "\\\\").replace(/"/g, "\\\"")
+        MatusLogger.log("Ws", "Clicked: " + wsName)
+        Hyprland.dispatch("hl.dsp.focus({ workspace = \"" + quoted + "\" })")
     }
 
     function updateGroupOffset() {
         if (root.activeWsNumber < 1)
-            return;
-        root.groupOffset = Math.floor((root.activeWsNumber - 1) / root.shownCount) * root.shownCount;
+            return
+        root.groupOffset = Math.floor((root.activeWsNumber - 1) / root.shownCount) * root.shownCount
     }
 
     implicitWidth: row.contentWidth + root.pad * 2
@@ -226,9 +226,9 @@ Item {
 
         function applyShape() {
             if (isActive)
-                currentShape = root.funShapes[Math.floor(Math.random() * root.funShapes.length)];
+                currentShape = root.funShapes[Math.floor(Math.random() * root.funShapes.length)]
             else
-                currentShape = isOccupied ? MaterialShape.Shape.Square : MaterialShape.Shape.Circle;
+                currentShape = isOccupied ? MaterialShape.Shape.Square : MaterialShape.Shape.Circle
         }
 
         width: root.cellSize

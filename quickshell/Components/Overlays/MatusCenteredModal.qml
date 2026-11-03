@@ -39,34 +39,34 @@ Item {
     // --- Functions ---
     function open() {
         if (!bar || isOpen)
-            return;
+            return
 
-        isOpen = true;
+        isOpen = true
         Qt.callLater(function () {
-            const screen = bar.screen;
+            const screen = bar.screen
             if (!screen)
-                return;
+                return
 
-            panelWindow.screen = screen;
-            panelWindow.visible = true;
+            panelWindow.screen = screen
+            panelWindow.visible = true
             if (contentSlot.children.length > 0)
-                contentSlot.children[0].forceActiveFocus();
+                contentSlot.children[0].forceActiveFocus()
             else
-                animatedWrapper.forceActiveFocus();
-        });
+                animatedWrapper.forceActiveFocus()
+        })
     }
 
     function close() {
-        isOpen = false;
+        isOpen = false
     }
 
     function toggle() {
-        isOpen ? close() : open();
+        isOpen ? close() : open()
     }
 
     onIsOpenChanged: {
-        animating = true;
-        openProgress = isOpen ? 1 : 0;
+        animating = true
+        openProgress = isOpen ? 1 : 0
     }
 
     // --- Child Objects ---
@@ -77,10 +77,10 @@ Item {
             easing.bezierCurve: root.isOpen ? root.animationEnterCurve : root.animationExitCurve
             onRunningChanged: {
                 if (!running && root.animating) {
-                    root.animating = false;
+                    root.animating = false
                     if (!root.isOpen) {
-                        panelWindow.visible = false;
-                        root.closeFinished();
+                        panelWindow.visible = false
+                        root.closeFinished()
                     }
                 }
             }
@@ -136,8 +136,8 @@ Item {
 
                 Keys.onPressed: function (event) {
                     if (event.key === Qt.Key_Escape) {
-                        root.closeRequested();
-                        event.accepted = true;
+                        root.closeRequested()
+                        event.accepted = true
                     }
                 }
 
@@ -149,8 +149,8 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     onClicked: function (event) {
-                        animatedWrapper.forceActiveFocus();
-                        event.accepted = true;
+                        animatedWrapper.forceActiveFocus()
+                        event.accepted = true
                     }
                 }
 

@@ -31,9 +31,9 @@ ClippingRectangle {
 
     onActiveTabChanged: {
         if (activeTab === 1)
-            lyricsVisited = true;
+            lyricsVisited = true
         else if (activeTab === 2)
-            settingsVisited = true;
+            settingsVisited = true
     }
 
     // Viewport containing the active tab

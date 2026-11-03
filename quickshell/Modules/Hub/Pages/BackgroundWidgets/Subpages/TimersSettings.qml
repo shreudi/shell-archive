@@ -31,12 +31,12 @@ HubPageBase {
     // --- Index helpers ---
 
     function presetIndex() {
-        var s = MatusConfig.backgroundWidgets.timers.style || "material";
+        var s = MatusConfig.backgroundWidgets.timers.style || "material"
         for (let i = 0; i < presetModel.length; i++) {
             if (presetModel[i].value === s)
-                return i;
+                return i
         }
-        return 1;
+        return 1
     }
 
     // --- Bindings ---
@@ -59,8 +59,8 @@ HubPageBase {
         active: MatusConfig.backgroundWidgets.timers.enabled
         checked: MatusConfig.backgroundWidgets.timers.enabled
         onToggled: {
-            MatusConfig.backgroundWidgets.timers.enabled = !MatusConfig.backgroundWidgets.timers.enabled;
-            MatusLogger.log("Set", "Timers enabled: " + MatusConfig.backgroundWidgets.timers.enabled);
+            MatusConfig.backgroundWidgets.timers.enabled = !MatusConfig.backgroundWidgets.timers.enabled
+            MatusLogger.log("Set", "Timers enabled: " + MatusConfig.backgroundWidgets.timers.enabled)
         }
     }
 
@@ -79,8 +79,8 @@ HubPageBase {
                 model: root.presetModel
                 currentIndex: root.presetIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.timers.style = root.presetModel[index].value;
-                    MatusLogger.log("Set", "Timers preset: " + root.presetModel[index].value);
+                    MatusConfig.backgroundWidgets.timers.style = root.presetModel[index].value
+                    MatusLogger.log("Set", "Timers preset: " + root.presetModel[index].value)
                 }
             }
         ]
@@ -96,8 +96,8 @@ HubPageBase {
         active: MatusConfig.backgroundWidgets.timers.vertical
         checked: MatusConfig.backgroundWidgets.timers.vertical
         onToggled: {
-            MatusConfig.backgroundWidgets.timers.vertical = !MatusConfig.backgroundWidgets.timers.vertical;
-            MatusLogger.log("Set", "Timers vertical: " + MatusConfig.backgroundWidgets.timers.vertical);
+            MatusConfig.backgroundWidgets.timers.vertical = !MatusConfig.backgroundWidgets.timers.vertical
+            MatusLogger.log("Set", "Timers vertical: " + MatusConfig.backgroundWidgets.timers.vertical)
         }
     }
 }

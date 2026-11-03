@@ -24,61 +24,61 @@ Item {
 
     // --- Functions ---
     function retain() {
-        root.retainedCount++;
-        root.updateElapsed();
+        root.retainedCount++
+        root.updateElapsed()
     }
 
     function release() {
         if (root.retainedCount > 0)
-            root.retainedCount--;
+            root.retainedCount--
     }
 
     function updateElapsed() {
         if (root.active) {
-            const now = Date.now();
-            root.elapsedMs = root.accumulatedMs + (now - root.startTimestamp);
+            const now = Date.now()
+            root.elapsedMs = root.accumulatedMs + (now - root.startTimestamp)
         }
     }
 
     function formatTime(ms) {
         if (ms < 0)
-            ms = 0;
-        const totalCs = Math.floor(ms / 10);
-        const cs = String(totalCs % 100).padStart(2, "0");
-        const s = Math.floor(ms / 1000);
-        const secs = String(s % 60).padStart(2, "0");
-        const mins = Math.floor(s / 60);
+            ms = 0
+        const totalCs = Math.floor(ms / 10)
+        const cs = String(totalCs % 100).padStart(2, "0")
+        const s = Math.floor(ms / 1000)
+        const secs = String(s % 60).padStart(2, "0")
+        const mins = Math.floor(s / 60)
 
         if (mins >= 60) {
-            const h = Math.floor(mins / 60);
-            const m = String(mins % 60).padStart(2, "0");
-            return h + ":" + m + ":" + secs + "." + cs;
+            const h = Math.floor(mins / 60)
+            const m = String(mins % 60).padStart(2, "0")
+            return h + ":" + m + ":" + secs + "." + cs
         }
-        return String(mins).padStart(2, "0") + ":" + secs + "." + cs;
+        return String(mins).padStart(2, "0") + ":" + secs + "." + cs
     }
 
     function start() {
-        startTimestamp = Date.now();
-        active = true;
-        updateElapsed();
-        MatusLogger.log("Stopw", "Stopwatch started");
+        startTimestamp = Date.now()
+        active = true
+        updateElapsed()
+        MatusLogger.log("Stopw", "Stopwatch started")
     }
 
     function pause() {
         if (!active)
-            return;
-        updateElapsed();
-        active = false;
-        accumulatedMs = elapsedMs;
-        MatusLogger.log("Stopw", "Stopwatch paused at " + timeString);
+            return
+        updateElapsed()
+        active = false
+        accumulatedMs = elapsedMs
+        MatusLogger.log("Stopw", "Stopwatch paused at " + timeString)
     }
 
     function reset() {
-        active = false;
-        accumulatedMs = 0;
-        elapsedMs = 0;
-        startTimestamp = 0;
-        MatusLogger.log("Stopw", "Stopwatch reset");
+        active = false
+        accumulatedMs = 0
+        elapsedMs = 0
+        startTimestamp = 0
+        MatusLogger.log("Stopw", "Stopwatch reset")
     }
 
     Timer {

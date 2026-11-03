@@ -79,6 +79,6 @@ Item {
     // --- Public API: Scaling Functions ---
 
     function scaledMs(base: int): int {
-        return Math.max(1, Math.round(base * (MatusConfig.animation.speedScale / 100.0)));
+        return Math.max(1, Math.round(base * (MatusConfig.animation.speedScale / 100.0)))
     }
 }

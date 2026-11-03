@@ -38,16 +38,16 @@ Item {
     // Active mode priority: Workspace → Progress OSD → Text OSD → Media → Idle
     readonly property int activeMode: {
         if (root.suppressed)
-            return IslandRestState.Mode.Idle;
+            return IslandRestState.Mode.Idle
         if (wsItem.active)
-            return IslandRestState.Mode.Workspace;
+            return IslandRestState.Mode.Workspace
         if (MatusConfig.bar.island.osd && MatusOsdModel.progressActive)
-            return IslandRestState.Mode.OsdProgress;
+            return IslandRestState.Mode.OsdProgress
         if (MatusConfig.bar.island.osd && MatusOsdModel.textActive)
-            return IslandRestState.Mode.OsdText;
+            return IslandRestState.Mode.OsdText
         if (MatusConfig.bar.island.media && hasMedia)
-            return IslandRestState.Mode.Media;
-        return IslandRestState.Mode.Idle;
+            return IslandRestState.Mode.Media
+        return IslandRestState.Mode.Idle
     }
 
     // --- Local State ---
@@ -63,14 +63,14 @@ Item {
     // --- Layout & Geometry ---
     implicitWidth: {
         if (activeMode === IslandRestState.Mode.Workspace)
-            return Math.max(Math.round(180 * Theming.paddingMultiplier), wsItem.implicitWidth);
+            return Math.max(Math.round(180 * Theming.paddingMultiplier), wsItem.implicitWidth)
         if (activeMode === IslandRestState.Mode.OsdProgress)
-            return Math.max(Math.round(180 * Theming.paddingMultiplier), progressOsd.implicitWidth);
+            return Math.max(Math.round(180 * Theming.paddingMultiplier), progressOsd.implicitWidth)
         if (activeMode === IslandRestState.Mode.OsdText)
-            return Math.max(Math.round(180 * Theming.paddingMultiplier), textOsd.implicitWidth);
+            return Math.max(Math.round(180 * Theming.paddingMultiplier), textOsd.implicitWidth)
         if (activeMode === IslandRestState.Mode.Media)
-            return Math.max(Math.round(180 * Theming.paddingMultiplier), mediaItem.implicitWidth + Math.round(32 * Theming.paddingMultiplier));
-        return Math.max(Math.round(180 * Theming.paddingMultiplier), idleItem.implicitWidth + Math.round(32 * Theming.paddingMultiplier));
+            return Math.max(Math.round(180 * Theming.paddingMultiplier), mediaItem.implicitWidth + Math.round(32 * Theming.paddingMultiplier))
+        return Math.max(Math.round(180 * Theming.paddingMultiplier), idleItem.implicitWidth + Math.round(32 * Theming.paddingMultiplier))
     }
     implicitHeight: Theming.barHeight
 

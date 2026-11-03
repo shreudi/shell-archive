@@ -87,11 +87,11 @@ Item {
 
     function startExit() {
         if (root.removing)
-            return;
-        root.removing = true;
+            return
+        root.removing = true
         if (root.notifData)
-            root.notifData.pauseTimer();
-        exitAnim.start();
+            root.notifData.pauseTimer()
+        exitAnim.start()
     }
 
     z: 100 - root.depth
@@ -101,26 +101,26 @@ Item {
 
     onDepthChanged: {
         if (!root.removing)
-            root.lastDepth = root.depth;
+            root.lastDepth = root.depth
     }
 
     onExitingChanged: {
         if (root.exiting)
-            root.startExit();
+            root.startExit()
     }
 
     onExpandedChanged: {
-        root.expanding = root.expanded;
+        root.expanding = root.expanded
         if (root.expanded && root.notifData) {
-            root.notifData.pauseTimer();
+            root.notifData.pauseTimer()
         } else if (!root.expanded && !root.dragActive && (!ListView.view || !ListView.view.interacted) && root.notifData) {
-            root.notifData.resumeTimer();
+            root.notifData.resumeTimer()
         }
     }
 
     Component.onCompleted: {
-        root.lastDepth = root.depth;
-        entryAnim.start();
+        root.lastDepth = root.depth
+        entryAnim.start()
     }
 
     TextMetrics {
@@ -156,8 +156,8 @@ Item {
         id: snapBackAnim
 
         onStopped: {
-            root.dragX = 0;
-            root.snapping = false;
+            root.dragX = 0
+            root.snapping = false
         }
 
         MatusAnim {
@@ -209,17 +209,17 @@ Item {
         onActiveChanged: {
             if (!active && !root.removing) {
                 if (Math.abs(root.dragX) > root.swipeThreshold) {
-                    root.dismissRequested();
+                    root.dismissRequested()
                 } else {
-                    root.snapping = true;
-                    snapBackAnim.start();
+                    root.snapping = true
+                    snapBackAnim.start()
                 }
             }
         }
         onTranslationChanged: {
             if (!root.removing && !root.snapping) {
-                root.dragX = translation.x;
-                contentItem.x = translation.x;
+                root.dragX = translation.x
+                contentItem.x = translation.x
             }
         }
     }
@@ -266,9 +266,9 @@ Item {
                 onClicked: function (mouse) {
                     if (mouse.button === Qt.RightButton) {
                         if (root.hasExpandableContent)
-                            root.expanded = !root.expanded;
+                            root.expanded = !root.expanded
                     } else if (mouse.button === Qt.MiddleButton) {
-                        root.dismissRequested();
+                        root.dismissRequested()
                     }
                 }
             }
@@ -398,7 +398,7 @@ Item {
                             textFormat: (root.notifData && MarkdownDetect.isMarkdown(root.notifData.body)) ? Text.MarkdownText : Text.RichText
                             onLinkActivated: function (link) {
                                 if (link.startsWith("http://") || link.startsWith("https://"))
-                                    Qt.openUrlExternally(link);
+                                    Qt.openUrlExternally(link)
                             }
                         }
 

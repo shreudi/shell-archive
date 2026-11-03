@@ -50,21 +50,21 @@ HubPageBase {
     // --- Index helpers ---
 
     function sizeIndex() {
-        var s = MatusConfig.backgroundWidgets.calendar.sizeMode;
+        var s = MatusConfig.backgroundWidgets.calendar.sizeMode
         for (let i = 0; i < sizeModel.length; i++) {
             if (sizeModel[i].value === s)
-                return i;
+                return i
         }
-        return 2;
+        return 2
     }
 
     function styleIndex() {
-        var s = MatusConfig.backgroundWidgets.calendar.style || "material";
+        var s = MatusConfig.backgroundWidgets.calendar.style || "material"
         for (let i = 0; i < styleModel.length; i++) {
             if (styleModel[i].value === s)
-                return i;
+                return i
         }
-        return 1;
+        return 1
     }
 
     // --- Bindings ---
@@ -87,8 +87,8 @@ HubPageBase {
         active: MatusConfig.backgroundWidgets.calendar.enabled
         checked: MatusConfig.backgroundWidgets.calendar.enabled
         onToggled: {
-            MatusConfig.backgroundWidgets.calendar.enabled = !MatusConfig.backgroundWidgets.calendar.enabled;
-            MatusLogger.log("Set", "Calendar enabled: " + MatusConfig.backgroundWidgets.calendar.enabled);
+            MatusConfig.backgroundWidgets.calendar.enabled = !MatusConfig.backgroundWidgets.calendar.enabled
+            MatusLogger.log("Set", "Calendar enabled: " + MatusConfig.backgroundWidgets.calendar.enabled)
         }
     }
 
@@ -107,8 +107,8 @@ HubPageBase {
                 model: root.styleModel
                 currentIndex: root.styleIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.calendar.style = root.styleModel[index].value;
-                    MatusLogger.log("Set", "Calendar preset: " + root.styleModel[index].value);
+                    MatusConfig.backgroundWidgets.calendar.style = root.styleModel[index].value
+                    MatusLogger.log("Set", "Calendar preset: " + root.styleModel[index].value)
                 }
             }
         ]
@@ -129,8 +129,8 @@ HubPageBase {
                 model: root.sizeModel
                 currentIndex: root.sizeIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.calendar.sizeMode = root.sizeModel[index].value;
-                    MatusLogger.log("Set", "Calendar size: " + root.sizeModel[index].value);
+                    MatusConfig.backgroundWidgets.calendar.sizeMode = root.sizeModel[index].value
+                    MatusLogger.log("Set", "Calendar size: " + root.sizeModel[index].value)
                 }
             }
         ]

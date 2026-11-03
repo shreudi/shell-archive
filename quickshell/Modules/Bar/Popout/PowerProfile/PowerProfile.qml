@@ -32,31 +32,31 @@ Item {
     signal closeFinished
 
     function open() {
-        MatusLogger.log("Pow", "Opening power profile panel");
-        overlay.open();
+        MatusLogger.log("Pow", "Opening power profile panel")
+        overlay.open()
     }
 
     function close() {
-        MatusLogger.log("Pow", "Closing power profile panel");
-        overlay.close();
+        MatusLogger.log("Pow", "Closing power profile panel")
+        overlay.close()
     }
 
     function toggle() {
-        toggleWithAnchor(null);
+        toggleWithAnchor(null)
     }
 
     function toggleWithAnchor(widget) {
-        overlay.anchorWidget = widget || null;
-        overlay.toggle();
+        overlay.anchorWidget = widget || null
+        overlay.toggle()
     }
 
     function estimateContentHeight() {
-        var h = Theming.panelPadding * 2;
-        h += root.cardHeight + Theming.spacingMd;
-        h += root.healthCardHeight + Theming.spacingMd;
+        var h = Theming.panelPadding * 2
+        h += root.cardHeight + Theming.spacingMd
+        h += root.healthCardHeight + Theming.spacingMd
         if (MatusPowerProfileService.available)
-            h += Theming.rowHeightSlim;
-        return h;
+            h += Theming.rowHeightSlim
+        return h
     }
 
     anchors.fill: parent
@@ -72,8 +72,8 @@ Item {
         fastOpen: true
         onCloseRequested: root.close()
         onCloseFinished: {
-            overlay.anchorWidget = null;
-            root.closeFinished();
+            overlay.anchorWidget = null
+            root.closeFinished()
         }
 
         ColumnLayout {

@@ -49,21 +49,21 @@ HubPageBase {
 
     // --- Index helpers ---
     function cardSizeIndex() {
-        var s = MatusConfig.backgroundWidgets.weather.card.sizeMode;
+        var s = MatusConfig.backgroundWidgets.weather.card.sizeMode
         for (let i = 0; i < root.sizeModel.length; i++) {
             if (root.sizeModel[i].value === s)
-                return i;
+                return i
         }
-        return 2;
+        return 2
     }
 
     function cardBackdropIndex() {
-        var s = MatusConfig.backgroundWidgets.weather.card.style || "material";
+        var s = MatusConfig.backgroundWidgets.weather.card.style || "material"
         for (let i = 0; i < root.backdropModel.length; i++) {
             if (root.backdropModel[i].value === s)
-                return i;
+                return i
         }
-        return 1;
+        return 1
     }
 
     // --- Bindings ---
@@ -85,8 +85,8 @@ HubPageBase {
         active: MatusConfig.backgroundWidgets.weather.card.enabled
         checked: MatusConfig.backgroundWidgets.weather.card.enabled
         onToggled: {
-            MatusConfig.backgroundWidgets.weather.card.enabled = !MatusConfig.backgroundWidgets.weather.card.enabled;
-            MatusLogger.log("Set", "Weather card enabled: " + MatusConfig.backgroundWidgets.weather.card.enabled);
+            MatusConfig.backgroundWidgets.weather.card.enabled = !MatusConfig.backgroundWidgets.weather.card.enabled
+            MatusLogger.log("Set", "Weather card enabled: " + MatusConfig.backgroundWidgets.weather.card.enabled)
         }
     }
 
@@ -105,8 +105,8 @@ HubPageBase {
                 model: root.sizeModel
                 currentIndex: root.cardSizeIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.weather.card.sizeMode = root.sizeModel[index].value;
-                    MatusLogger.log("Set", "Weather card size: " + root.sizeModel[index].value);
+                    MatusConfig.backgroundWidgets.weather.card.sizeMode = root.sizeModel[index].value
+                    MatusLogger.log("Set", "Weather card size: " + root.sizeModel[index].value)
                 }
             }
         ]
@@ -127,8 +127,8 @@ HubPageBase {
                 model: root.backdropModel
                 currentIndex: root.cardBackdropIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.weather.card.style = root.backdropModel[index].value;
-                    MatusLogger.log("Set", "Weather card backdrop: " + root.backdropModel[index].value);
+                    MatusConfig.backgroundWidgets.weather.card.style = root.backdropModel[index].value
+                    MatusLogger.log("Set", "Weather card backdrop: " + root.backdropModel[index].value)
                 }
             }
         ]
@@ -142,8 +142,8 @@ HubPageBase {
         model: Theming.singleRoles
         currentKey: MatusConfig.backgroundWidgets.weather.card.backgroundColor
         onPicked: function (value) {
-            MatusConfig.backgroundWidgets.weather.card.backgroundColor = value;
-            MatusLogger.log("Set", "Weather card background: " + value);
+            MatusConfig.backgroundWidgets.weather.card.backgroundColor = value
+            MatusLogger.log("Set", "Weather card background: " + value)
         }
     }
 
@@ -156,8 +156,8 @@ HubPageBase {
         model: Theming.singleRoles
         currentKey: MatusConfig.backgroundWidgets.weather.card.accentColor
         onPicked: function (value) {
-            MatusConfig.backgroundWidgets.weather.card.accentColor = value;
-            MatusLogger.log("Set", "Weather card accent: " + value);
+            MatusConfig.backgroundWidgets.weather.card.accentColor = value
+            MatusLogger.log("Set", "Weather card accent: " + value)
         }
     }
 }

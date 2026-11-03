@@ -29,16 +29,16 @@ Item {
     signal sleepRequested
 
     function toggle() {
-        MatusState.idleInhibited = !MatusState.idleInhibited;
-        MatusLogger.log("Idle", root.idleInhibited ? "Idle inhibitor enabled" : "Idle inhibitor disabled");
+        MatusState.idleInhibited = !MatusState.idleInhibited
+        MatusLogger.log("Idle", root.idleInhibited ? "Idle inhibitor enabled" : "Idle inhibitor disabled")
     }
 
     function restartMonitors() {
         if (monitorLoader.active) {
-            monitorLoader.active = false;
-            reloadMonitorsTimer.start();
+            monitorLoader.active = false
+            reloadMonitorsTimer.start()
         } else if (MatusConfig.configLoaded) {
-            reloadMonitorsTimer.start();
+            reloadMonitorsTimer.start()
         }
     }
 
@@ -50,19 +50,19 @@ Item {
     on_SuspendTimeoutChanged: restartMonitors()
 
     onIdleInhibitedChanged: {
-        MatusLogger.log("Idle", "Inhibitor changed, monitors will " + (root.idleInhibited ? "pause" : "resume"));
+        MatusLogger.log("Idle", "Inhibitor changed, monitors will " + (root.idleInhibited ? "pause" : "resume"))
     }
 
     Component.onCompleted: {
         if (MatusConfig.configLoaded) {
-            MatusLogger.log("Idle", "Service initialized (inhibited: " + root.idleInhibited + ", lock: " + (_lockEnabled ? _lockTimeout + "s" : "disabled") + ", screenOff: " + (_screenOffEnabled ? _screenOffTimeout + "s" : "disabled") + ", suspend: " + (_suspendEnabled ? _suspendTimeout + "s" : "disabled") + ")");
+            MatusLogger.log("Idle", "Service initialized (inhibited: " + root.idleInhibited + ", lock: " + (_lockEnabled ? _lockTimeout + "s" : "disabled") + ", screenOff: " + (_screenOffEnabled ? _screenOffTimeout + "s" : "disabled") + ", suspend: " + (_suspendEnabled ? _suspendTimeout + "s" : "disabled") + ")")
         }
     }
 
     Connections {
         function onConfigLoadedChanged() {
             if (MatusConfig.configLoaded) {
-                MatusLogger.log("Idle", "Service initialized (inhibited: " + root.idleInhibited + ", lock: " + (_lockEnabled ? _lockTimeout + "s" : "disabled") + ", screenOff: " + (_screenOffEnabled ? _screenOffTimeout + "s" : "disabled") + ", suspend: " + (_suspendEnabled ? _suspendTimeout + "s" : "disabled") + ")");
+                MatusLogger.log("Idle", "Service initialized (inhibited: " + root.idleInhibited + ", lock: " + (_lockEnabled ? _lockTimeout + "s" : "disabled") + ", screenOff: " + (_screenOffEnabled ? _screenOffTimeout + "s" : "disabled") + ", suspend: " + (_suspendEnabled ? _suspendTimeout + "s" : "disabled") + ")")
             }
         }
 
@@ -75,9 +75,9 @@ Item {
         interval: 350
         repeat: false
         onTriggered: {
-            MatusLogger.log("Idle", "dpms off");
-            Hyprland.dispatch("hl.dsp.dpms({ action = 'off' })");
-            root.screenIsOff = true;
+            MatusLogger.log("Idle", "dpms off")
+            Hyprland.dispatch("hl.dsp.dpms({ action = 'off' })")
+            root.screenIsOff = true
         }
     }
 
@@ -92,12 +92,12 @@ Item {
         repeat: false
         onTriggered: {
             if (!MatusLockService.locked && lockWaits < 3) {
-                lockWaits++;
-                suspendDelayTimer.start();
-                return;
+                lockWaits++
+                suspendDelayTimer.start()
+                return
             }
-            lockWaits = 0;
-            Quickshell.execDetached(["systemctl", "suspend"]);
+            lockWaits = 0
+            Quickshell.execDetached(["systemctl", "suspend"])
         }
     }
 
@@ -122,8 +122,8 @@ Item {
                 enabled: root._lockEnabled && root._lockTimeout > 0 && !root.idleInhibited
                 onIsIdleChanged: {
                     if (isIdle) {
-                        MatusLogger.log("Idle", "Lock timeout reached, locking");
-                        root.lockRequested();
+                        MatusLogger.log("Idle", "Lock timeout reached, locking")
+                        root.lockRequested()
                     }
                 }
             }
@@ -137,13 +137,13 @@ Item {
                 onIsIdleChanged: {
                     if (isIdle) {
                         if (MatusConfig.services.idle.lockBeforeSleep) {
-                            MatusLogger.log("Idle", "Screen off timeout reached, locking before dpms off");
-                            root.lockRequested();
-                            dpmsOffTimer.start();
+                            MatusLogger.log("Idle", "Screen off timeout reached, locking before dpms off")
+                            root.lockRequested()
+                            dpmsOffTimer.start()
                         } else {
-                            MatusLogger.log("Idle", "Screen off timeout reached, dpms off");
-                            Hyprland.dispatch("hl.dsp.dpms({ action = 'off' })");
-                            root.screenIsOff = true;
+                            MatusLogger.log("Idle", "Screen off timeout reached, dpms off")
+                            Hyprland.dispatch("hl.dsp.dpms({ action = 'off' })")
+                            root.screenIsOff = true
                         }
                     }
                 }
@@ -161,9 +161,9 @@ Item {
                 enabled: root.screenIsOff
                 onIsIdleChanged: {
                     if (!isIdle) {
-                        MatusLogger.log("Idle", "User activity detected, dpms on");
-                        Hyprland.dispatch("hl.dsp.dpms({ action = 'on' })");
-                        root.screenIsOff = false;
+                        MatusLogger.log("Idle", "User activity detected, dpms on")
+                        Hyprland.dispatch("hl.dsp.dpms({ action = 'on' })")
+                        root.screenIsOff = false
                     }
                 }
             }
@@ -176,13 +176,13 @@ Item {
                 enabled: root._suspendEnabled && root._suspendTimeout > 0 && !root.idleInhibited
                 onIsIdleChanged: {
                     if (isIdle) {
-                        MatusLogger.log("Idle", "Suspend timeout reached, suspending");
-                        root.sleepRequested();
+                        MatusLogger.log("Idle", "Suspend timeout reached, suspending")
+                        root.sleepRequested()
                         if (MatusConfig.services.idle.lockBeforeSleep) {
-                            root.lockRequested();
-                            suspendDelayTimer.start();
+                            root.lockRequested()
+                            suspendDelayTimer.start()
                         } else {
-                            Quickshell.execDetached(["systemctl", "suspend"]);
+                            Quickshell.execDetached(["systemctl", "suspend"])
                         }
                     }
                 }

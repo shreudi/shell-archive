@@ -25,12 +25,12 @@ ScrollBar {
     property bool scrollActive: false
     readonly property real visualOpacity: {
         if (root.flickable.contentHeight <= root.flickable.height && root.flickable.contentWidth <= root.flickable.width)
-            return 0;
+            return 0
         if (root.pressed || root.hovered)
-            return 1.0;
+            return 1.0
         if (root.scrollActive)
-            return Theming.opacitySecondary;
-        return 0;
+            return Theming.opacitySecondary
+        return 0
     }
 
     policy: ScrollBar.AsNeeded
@@ -42,9 +42,9 @@ ScrollBar {
     opacity: root.visualOpacity
     onHoveredChanged: {
         if (hovered)
-            scrollActive = true;
+            scrollActive = true
         else
-            scrollActive = flickable.moving;
+            scrollActive = flickable.moving
     }
 
     // Disconnected inactive track capsules
@@ -104,10 +104,10 @@ ScrollBar {
     Connections {
         function onMovingChanged() {
             if (root.flickable.moving) {
-                hideTimer.stop();
-                root.scrollActive = true;
+                hideTimer.stop()
+                root.scrollActive = true
             } else {
-                hideTimer.restart();
+                hideTimer.restart()
             }
         }
 

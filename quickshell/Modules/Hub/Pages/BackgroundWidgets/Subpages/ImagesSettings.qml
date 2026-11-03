@@ -22,22 +22,22 @@ HubPageBase {
 
     // --- Functions ---
     function entryFileName(entry) {
-        var p = entry.path || "";
-        return p !== "" ? p.split("/").pop() : "No image selected (showing placeholder)";
+        var p = entry.path || ""
+        return p !== "" ? p.split("/").pop() : "No image selected (showing placeholder)"
     }
 
     function commitEntry(id, patch) {
-        var arr = (MatusConfig.backgroundWidgets.customImage.images || []).slice();
+        var arr = (MatusConfig.backgroundWidgets.customImage.images || []).slice()
         for (let i = 0; i < arr.length; i++) {
             if (arr[i].id === id)
-                arr[i] = Object.assign({}, arr[i], patch);
+                arr[i] = Object.assign({}, arr[i], patch)
         }
-        MatusConfig.backgroundWidgets.customImage.images = arr;
+        MatusConfig.backgroundWidgets.customImage.images = arr
     }
 
     function addEntry(path) {
-        var arr = (MatusConfig.backgroundWidgets.customImage.images || []).slice();
-        root.idCounter++;
+        var arr = (MatusConfig.backgroundWidgets.customImage.images || []).slice()
+        root.idCounter++
         arr.push({
             id: Date.now().toString(36) + "_" + root.idCounter.toString(36),
             path: path || "",
@@ -46,18 +46,18 @@ HubPageBase {
             cornerRadius: 24,
             x: -1,
             y: -1
-        });
-        MatusConfig.backgroundWidgets.customImage.images = arr;
-        MatusConfig.backgroundWidgets.customImage.enabled = true;
-        MatusLogger.log("Set", "Custom image added");
+        })
+        MatusConfig.backgroundWidgets.customImage.images = arr
+        MatusConfig.backgroundWidgets.customImage.enabled = true
+        MatusLogger.log("Set", "Custom image added")
     }
 
     function removeEntry(id) {
-        var remaining = (MatusConfig.backgroundWidgets.customImage.images || []).filter(e => e.id !== id);
-        MatusConfig.backgroundWidgets.customImage.images = remaining;
+        var remaining = (MatusConfig.backgroundWidgets.customImage.images || []).filter(e => e.id !== id)
+        MatusConfig.backgroundWidgets.customImage.images = remaining
         if (remaining.length === 0)
-            MatusConfig.backgroundWidgets.customImage.enabled = false;
-        MatusLogger.log("Set", "Custom image removed");
+            MatusConfig.backgroundWidgets.customImage.enabled = false
+        MatusLogger.log("Set", "Custom image removed")
     }
 
     function browseFor(entry) {
@@ -70,12 +70,12 @@ HubPageBase {
                 if (entry)
                     root.commitEntry(entry.id, {
                         path: path
-                    });
+                    })
                 else
-                    root.addEntry(path);
-                MatusLogger.log("Set", "Custom image path: " + path);
+                    root.addEntry(path)
+                MatusLogger.log("Set", "Custom image path: " + path)
             }
-        });
+        })
     }
 
     // --- Bindings ---
@@ -97,8 +97,8 @@ HubPageBase {
         active: MatusConfig.backgroundWidgets.customImage.enabled
         checked: MatusConfig.backgroundWidgets.customImage.enabled
         onToggled: {
-            MatusConfig.backgroundWidgets.customImage.enabled = !MatusConfig.backgroundWidgets.customImage.enabled;
-            MatusLogger.log("Set", "Custom image enabled: " + MatusConfig.backgroundWidgets.customImage.enabled);
+            MatusConfig.backgroundWidgets.customImage.enabled = !MatusConfig.backgroundWidgets.customImage.enabled
+            MatusLogger.log("Set", "Custom image enabled: " + MatusConfig.backgroundWidgets.customImage.enabled)
         }
     }
 
@@ -256,7 +256,7 @@ HubPageBase {
                         onSelected: function (idx) {
                             root.commitEntry(entryCard.modelData.id, {
                                 shape: root.shapeCycle[idx]
-                            });
+                            })
                         }
                     }
 
@@ -301,16 +301,16 @@ HubPageBase {
                     onSliderValueChanged: function (newVal) {
                         root.commitEntry(entryCard.modelData.id, {
                             size: newVal
-                        });
+                        })
                     }
                     onResetClicked: {
                         root.commitEntry(entryCard.modelData.id, {
                             size: 200
-                        });
+                        })
                         sizeSlider.value = Qt.binding(function () {
-                            return entryCard.modelData.size !== undefined ? entryCard.modelData.size : 200;
-                        });
-                        MatusLogger.log("Set", "Custom image size reset to 200px");
+                            return entryCard.modelData.size !== undefined ? entryCard.modelData.size : 200
+                        })
+                        MatusLogger.log("Set", "Custom image size reset to 200px")
                     }
                 }
 
@@ -336,16 +336,16 @@ HubPageBase {
                     onSliderValueChanged: function (newVal) {
                         root.commitEntry(entryCard.modelData.id, {
                             cornerRadius: newVal
-                        });
+                        })
                     }
                     onResetClicked: {
                         root.commitEntry(entryCard.modelData.id, {
                             cornerRadius: 24
-                        });
+                        })
                         radiusSlider.value = Qt.binding(function () {
-                            return entryCard.modelData.cornerRadius !== undefined ? entryCard.modelData.cornerRadius : 24;
-                        });
-                        MatusLogger.log("Set", "Custom image corner radius reset to 24px");
+                            return entryCard.modelData.cornerRadius !== undefined ? entryCard.modelData.cornerRadius : 24
+                        })
+                        MatusLogger.log("Set", "Custom image corner radius reset to 24px")
                     }
                 }
             }

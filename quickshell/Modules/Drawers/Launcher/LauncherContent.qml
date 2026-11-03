@@ -36,14 +36,14 @@ Item {
     property string commandFilterText: ""
     readonly property Loader activeLoader: {
         if (root.mode === "clipboard")
-            return clipboardLoader;
+            return clipboardLoader
         if (root.mode === "emoji")
-            return emojiLoader;
+            return emojiLoader
         if (root.mode === "calculator")
-            return calculatorLoader;
+            return calculatorLoader
         if (root.mode === "wallpaper")
-            return wallpaperLoader;
-        return appLoader;
+            return wallpaperLoader
+        return appLoader
     }
     readonly property Item activeItem: activeLoader.item
     readonly property bool dockAtTop: MatusConfig.bar.position === "bottom"
@@ -52,63 +52,63 @@ Item {
 
     // --- Mode Switching ---
     function playViewAnims() {
-        fieldAnim.reset();
-        fieldAnim.start();
-        listAnim.reset();
-        listAnim.start();
+        fieldAnim.reset()
+        fieldAnim.start()
+        listAnim.reset()
+        listAnim.start()
     }
 
     function switchToAppsMode() {
         // Dismiss the outgoing view (e.g. stop a live wallpaper preview) —
         // resident loaders no longer destroy views on mode switch.
-        const outgoing = root.activeItem;
-        playViewAnims();
-        modeSwitching = true;
-        mode = "apps";
+        const outgoing = root.activeItem
+        playViewAnims()
+        modeSwitching = true
+        mode = "apps"
         if (outgoing && outgoing.dismiss && outgoing !== appLoader.item)
-            outgoing.dismiss();
-        searchField.text = "";
-        activeCommand = null;
-        commandFilterText = "";
-        appLoader.active = true;
-        modeSwitching = false;
+            outgoing.dismiss()
+        searchField.text = ""
+        activeCommand = null
+        commandFilterText = ""
+        appLoader.active = true
+        modeSwitching = false
         if (appLoader.item && appLoader.item.refresh) {
             // Force an instant refresh so a reused AppView doesn't height-jump on open.
-            appLoader.item.refresh();
+            appLoader.item.refresh()
         }
     }
 
     function switchToCommandMode(cmd, initialText, isOpening) {
         // Dismiss the outgoing view (e.g. stop a live wallpaper preview) —
         // resident loaders no longer destroy views on mode switch.
-        const outgoing = root.activeItem;
-        playViewAnims();
-        modeSwitching = true;
-        mode = cmd.name;
+        const outgoing = root.activeItem
+        playViewAnims()
+        modeSwitching = true
+        mode = cmd.name
         if (outgoing && outgoing.dismiss)
-            outgoing.dismiss();
-        searchField.text = initialText || "";
-        activeCommand = cmd;
-        commandFilterText = initialText || "";
-        const targetLoader = root.activeLoader;
-        targetLoader.active = true;
-        modeSwitching = false;
+            outgoing.dismiss()
+        searchField.text = initialText || ""
+        activeCommand = cmd
+        commandFilterText = initialText || ""
+        const targetLoader = root.activeLoader
+        targetLoader.active = true
+        modeSwitching = false
         if (targetLoader.item && targetLoader.item.refresh) {
             // Force an instant refresh so a reused view doesn't height-jump on open.
-            targetLoader.item.refresh();
+            targetLoader.item.refresh()
         }
-        MatusLogger.log("Launcher", "Activated command: " + cmd.name);
+        MatusLogger.log("Launcher", "Activated command: " + cmd.name)
     }
 
     // Command chosen from the ">suggestion" list, "action" commands run and
     // close the launcher, "view" commands switch into their view.
     function handleCommandActivated(cmd) {
         if (cmd.action) {
-            cmd.action();
-            closeRequested();
-            return;
+            cmd.action()
+            closeRequested()
+            return
         }
-        switchToCommandMode(cmd, "");
+        switchToCommandMode(cmd, "")
     }
 
     // Called by Launcher.close() — lets the active view pause live effects
@@ -116,70 +116,70 @@ Item {
     // search so warm views never resurrect a stale filter. Mode/loader swap
     // waits for present() to avoid flashing AppView over the fading view.
     function notifyClosed() {
-        const loaders = [appLoader, clipboardLoader, emojiLoader, calculatorLoader, wallpaperLoader];
+        const loaders = [appLoader, clipboardLoader, emojiLoader, calculatorLoader, wallpaperLoader]
         for (let i = 0; i < loaders.length; i++) {
             if (loaders[i].item && loaders[i].item.dismiss)
-                loaders[i].item.dismiss();
+                loaders[i].item.dismiss()
         }
-        modeSwitching = true;
-        searchField.text = "";
-        commandFilterText = "";
-        activeCommand = null;
-        modeSwitching = false;
+        modeSwitching = true
+        searchField.text = ""
+        commandFilterText = ""
+        activeCommand = null
+        modeSwitching = false
     }
 
     // --- Public Entry Points ---
     function openCommand(commandName, initialText, isOpening) {
-        const cmd = LauncherCommands.byName(commandName);
+        const cmd = LauncherCommands.byName(commandName)
         if (cmd && cmd.view)
-            switchToCommandMode(cmd, initialText || "", isOpening);
+            switchToCommandMode(cmd, initialText || "", isOpening)
     }
 
     function reset() {
-        switchToAppsMode();
+        switchToAppsMode()
     }
 
     function forceSearchFocus() {
-        searchField.forceActiveFocus();
+        searchField.forceActiveFocus()
     }
 
     function cycleMode(forward) {
-        const modes = ["apps"].concat(LauncherCommands.commands.filter(c => c.view).map(c => c.name));
-        let currentIdx = modes.indexOf(activeCommand ? activeCommand.name : (mode === "commands" ? "apps" : mode));
+        const modes = ["apps"].concat(LauncherCommands.commands.filter(c => c.view).map(c => c.name))
+        let currentIdx = modes.indexOf(activeCommand ? activeCommand.name : (mode === "commands" ? "apps" : mode))
         if (currentIdx === -1)
-            currentIdx = 0;
-        const nextIdx = (currentIdx + (forward ? 1 : -1) + modes.length) % modes.length;
-        const nextMode = modes[nextIdx];
+            currentIdx = 0
+        const nextIdx = (currentIdx + (forward ? 1 : -1) + modes.length) % modes.length
+        const nextMode = modes[nextIdx]
 
         if (nextMode === "apps")
-            switchToAppsMode();
+            switchToAppsMode()
         else
-            openCommand(nextMode, "");
+            openCommand(nextMode, "")
     }
 
     function deleteCurrentEntry() {
         if (activeCommand && root.activeItem && root.activeItem.deleteCurrent) {
-            root.activeItem.deleteCurrent();
-            return true;
+            root.activeItem.deleteCurrent()
+            return true
         }
-        return false;
+        return false
     }
 
     // Wide views (e.g. the wallpaper carousel) widen the drawer past the
     // dock-panel default, views without implicitWidth keep the current width.
     implicitWidth: {
-        let w = Theming.dockPanelWidth - 2 * Theming.panelPaddingLg;
+        let w = Theming.dockPanelWidth - 2 * Theming.panelPaddingLg
         if (root.activeItem && root.activeItem.implicitWidth > w)
-            w = root.activeItem.implicitWidth;
-        return w;
+            w = root.activeItem.implicitWidth
+        return w
     }
 
     implicitHeight: {
-        let contentH = 0;
+        let contentH = 0
         if (root.activeItem)
-            contentH = root.activeItem.implicitHeight + Theming.spacingMd;
+            contentH = root.activeItem.implicitHeight + Theming.spacingMd
 
-        return contentH + searchField.height + controlHints.height + Theming.spacing;
+        return contentH + searchField.height + controlHints.height + Theming.spacing
     }
 
     // Row of navigation/action hints.
@@ -223,12 +223,12 @@ Item {
         height: Theming.rowHeight // search sits slightly shorter than entries for visual hierarchy
         placeholderText: {
             if (root.mode === "commands")
-                return "Type a command...";
+                return "Type a command..."
 
             if (root.activeCommand && root.activeCommand.placeholder)
-                return root.activeCommand.placeholder;
+                return root.activeCommand.placeholder
 
-            return "Search Applications | Type > for commands";
+            return "Search Applications | Type > for commands"
         }
         placeholderTextColor: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         color: Theming.surfaceOn
@@ -252,30 +252,30 @@ Item {
         }
         onTextChanged: {
             if (root.modeSwitching)
-                return;
-            const text = searchField.text;
+                return
+            const text = searchField.text
             if (root.activeCommand) {
-                root.commandFilterText = text;
-                return;
+                root.commandFilterText = text
+                return
             }
-            const matched = LauncherCommands.matchShorthand(text);
+            const matched = LauncherCommands.matchShorthand(text)
             if (matched) {
-                root.switchToCommandMode(matched.command, matched.arg);
-                return;
+                root.switchToCommandMode(matched.command, matched.arg)
+                return
             }
 
-            root.commandFilterText = text;
+            root.commandFilterText = text
             if (text.length > 0 && text.charAt(0) === '>') {
                 if (root.mode !== "commands")
-                    root.mode = "commands";
+                    root.mode = "commands"
             } else {
                 if (root.mode !== "apps")
-                    root.mode = "apps";
+                    root.mode = "apps"
             }
         }
         onAccepted: {
             if (root.activeItem && root.activeItem.activateCurrent) {
-                root.activeItem.activateCurrent();
+                root.activeItem.activateCurrent()
             }
         }
 
@@ -284,50 +284,50 @@ Item {
         // For wallpaper carousel cycle
         Keys.onUpPressed: function (event) {
             if (root.activeItem && root.activeItem.selectUp)
-                root.activeItem.selectUp();
-            event.accepted = true;
+                root.activeItem.selectUp()
+            event.accepted = true
         }
 
         Keys.onDownPressed: function (event) {
             if (root.activeItem && root.activeItem.selectDown)
-                root.activeItem.selectDown();
-            event.accepted = true;
+                root.activeItem.selectDown()
+            event.accepted = true
         }
 
         // For wallpaper carousel source cycling (←/→) — only when search is empty, otherwise let the cursor move.
         Keys.onLeftPressed: function (event) {
             if (event.modifiers === Qt.NoModifier && searchField.text.length === 0 && root.activeItem && root.activeItem.cycleSourceIndex)
-                event.accepted = root.activeItem.cycleSourceIndex(-1);
+                event.accepted = root.activeItem.cycleSourceIndex(-1)
         }
 
         Keys.onRightPressed: function (event) {
             if (event.modifiers === Qt.NoModifier && searchField.text.length === 0 && root.activeItem && root.activeItem.cycleSourceIndex)
-                event.accepted = root.activeItem.cycleSourceIndex(1);
+                event.accepted = root.activeItem.cycleSourceIndex(1)
         }
 
         // Cycle through mode (views app, clipboard, wallpaper)
         Keys.onTabPressed: function (event) {
-            root.cycleMode(true);
-            event.accepted = true;
+            root.cycleMode(true)
+            event.accepted = true
         }
 
         Keys.onBacktabPressed: function (event) {
-            root.cycleMode(false);
-            event.accepted = true;
+            root.cycleMode(false)
+            event.accepted = true
         }
 
         Keys.onEscapePressed: function (event) {
             if (root.mode === "apps") {
-                root.closeRequested();
+                root.closeRequested()
             } else {
-                root.switchToAppsMode();
+                root.switchToAppsMode()
             }
-            event.accepted = true;
+            event.accepted = true
         }
 
         // Delete the currently selected entry (for clipboard).
         Keys.onDeletePressed: function (event) {
-            event.accepted = root.deleteCurrentEntry();
+            event.accepted = root.deleteCurrentEntry()
         }
 
         // Contextual search/mode icon — shape morphs per active mode
@@ -342,12 +342,12 @@ Item {
             morphShape: root.activeCommand ? root.activeCommand.shape : LauncherCommands.defaultShape
             iconName: {
                 if (root.activeCommand)
-                    return root.activeCommand.icon;
+                    return root.activeCommand.icon
 
                 if (root.mode === "commands")
-                    return "terminal";
+                    return "terminal"
 
-                return "search";
+                return "search"
             }
         }
 
@@ -424,18 +424,18 @@ Item {
 
         onLoaded: {
             item.filterText = Qt.binding(function () {
-                return root.commandFilterText;
-            });
+                return root.commandFilterText
+            })
             if (item.commandActivated) {
                 item.commandActivated.connect(function (cmd) {
-                    root.handleCommandActivated(cmd);
-                });
+                    root.handleCommandActivated(cmd)
+                })
             }
             if (typeof item.launcherContent !== "undefined")
-                item.launcherContent = root;
-            item.closeRequested.connect(root.closeRequested);
+                item.launcherContent = root
+            item.closeRequested.connect(root.closeRequested)
             if (item.refresh)
-                item.refresh();
+                item.refresh()
         }
     }
 

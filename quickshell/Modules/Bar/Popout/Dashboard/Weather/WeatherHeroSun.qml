@@ -17,23 +17,23 @@ ColumnLayout {
 
     // --- Functions ---
     function resetEntrance() {
-        sunAnim.reset();
+        sunAnim.reset()
     }
 
     function startEntrance() {
-        sunAnim.start();
+        sunAnim.start()
     }
 
     onIsOpenChanged: {
         if (!isOpen)
-            return;
-        resetEntrance();
-        Qt.callLater(startEntrance);
+            return
+        resetEntrance()
+        Qt.callLater(startEntrance)
     }
 
     Component.onCompleted: {
         if (isOpen)
-            Qt.callLater(startEntrance);
+            Qt.callLater(startEntrance)
     }
 
     spacing: 0

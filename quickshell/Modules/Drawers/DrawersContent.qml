@@ -71,10 +71,10 @@ Item {
     // the screen so wide views can't overflow the monitor.
     readonly property int targetWidth: {
         if (!launcherActive)
-            return dockInstance.desiredWidth;
-        const desired = launcherLoader.item ? launcherLoader.item.implicitWidth : Theming.dockPanelWidth;
-        const maxW = screen ? screen.width - 2 * (frameInset + Theming.spacingXl) : 0;
-        return maxW > 0 ? Math.min(desired, maxW) : desired;
+            return dockInstance.desiredWidth
+        const desired = launcherLoader.item ? launcherLoader.item.implicitWidth : Theming.dockPanelWidth
+        const maxW = screen ? screen.width - 2 * (frameInset + Theming.spacingXl) : 0
+        return maxW > 0 ? Math.min(desired, maxW) : desired
     }
     readonly property int targetHeight: launcherActive ? (launcherLoader.item ? launcherLoader.item.implicitHeight : 400) : Theming.dockHeight
 
@@ -86,38 +86,38 @@ Item {
         // Never toggle over an active Polkit prompt: the launcher focus grab
         // would steal keystrokes from the auth input.
         if (MatusPolkitService.isActive)
-            return;
-        MatusOverlays.requestOverlay("launcher");
+            return
+        MatusOverlays.requestOverlay("launcher")
     }
 
     function closeLauncher() {
         if (launcherLoader.item)
-            launcherLoader.item.close();
+            launcherLoader.item.close()
     }
 
     // To toggle a launcher command view
     function toggleCommand(name) {
         if (MatusPolkitService.isActive)
-            return;
-        MatusOverlays.requestOverlay("launcher", "toggleCommand", [name]);
+            return
+        MatusOverlays.requestOverlay("launcher", "toggleCommand", [name])
     }
 
     // --- Event Handlers & Connections ---
     onRevealChanged: {
-        revealProgress = reveal ? 1 : 0;
+        revealProgress = reveal ? 1 : 0
     }
 
     onIsBottomChanged: {
         if (MatusOverlays.shellReady) {
-            orientationAnim.stop();
-            root.orientationOffsetX = -Math.round(root.width > 0 ? root.width : 1920);
-            orientationTimer.restart();
+            orientationAnim.stop()
+            root.orientationOffsetX = -Math.round(root.width > 0 ? root.width : 1920)
+            orientationTimer.restart()
         }
     }
 
     Component.onCompleted: {
-        MatusOverlays.drawersContent = root;
-        MatusOverlays.registerOverlay("launcher", launcherLoader, true);
+        MatusOverlays.drawersContent = root
+        MatusOverlays.registerOverlay("launcher", launcherLoader, true)
     }
 
     anchors.fill: parent
@@ -131,7 +131,7 @@ Item {
         visible: root.launcherActive
         onClicked: {
             if (launcherLoader.item)
-                launcherLoader.item.close();
+                launcherLoader.item.close()
         }
     }
 
@@ -160,7 +160,7 @@ Item {
         windows: root.shellPanel ? [root.shellPanel] : []
         onCleared: {
             if (root.launcherActive && launcherLoader.item)
-                launcherLoader.item.close();
+                launcherLoader.item.close()
         }
     }
 
@@ -296,44 +296,44 @@ Item {
         z: 10001
         // Float preview mode lifts the card off the dock edge by one spacing
         y: {
-            const gap = MatusConfig.dock.previewMode === "float" ? Theming.spacing : 0;
+            const gap = MatusConfig.dock.previewMode === "float" ? Theming.spacing : 0
             if (root.dockAtTop) {
-                return drawerViewport.y + drawerContent.y + (root.isFloat ? root.floatTranslateY : 0) + drawerContent.height + gap;
+                return drawerViewport.y + drawerContent.y + (root.isFloat ? root.floatTranslateY : 0) + drawerContent.height + gap
             }
-            return drawerViewport.y + drawerContent.y + (root.isFloat ? root.floatTranslateY : 0) - height - gap;
+            return drawerViewport.y + drawerContent.y + (root.isFloat ? root.floatTranslateY : 0) - height - gap
         }
         x: {
-            const isFloatPreview = MatusConfig.dock.previewMode === "float";
-            const desired = drawerViewport.x + dockInstance.previewAnchorX - width / 2;
+            const isFloatPreview = MatusConfig.dock.previewMode === "float"
+            const desired = drawerViewport.x + dockInstance.previewAnchorX - width / 2
             if (isFloatPreview) {
-                const margin = Theming.spacing;
-                const minX = screen ? screen.x + margin : margin;
-                const maxX = screen ? screen.x + screen.width - width - margin : drawerViewport.width - width - margin;
-                return Math.max(minX, Math.min(desired, Math.max(minX, maxX)));
+                const margin = Theming.spacing
+                const minX = screen ? screen.x + margin : margin
+                const maxX = screen ? screen.x + screen.width - width - margin : drawerViewport.width - width - margin
+                return Math.max(minX, Math.min(desired, Math.max(minX, maxX)))
             }
-            const margin = Math.max(Theming.radiusLg, MatusConfig.dock.floatRadius) + root.roundedCornerRadius + Theming.spacingSm;
-            const minX = drawerViewport.x + margin;
-            const maxX = drawerViewport.x + drawerViewport.width - width - margin;
-            return Math.max(minX, Math.min(desired, Math.max(minX, maxX)));
+            const margin = Math.max(Theming.radiusLg, MatusConfig.dock.floatRadius) + root.roundedCornerRadius + Theming.spacingSm
+            const minX = drawerViewport.x + margin
+            const maxX = drawerViewport.x + drawerViewport.width - width - margin
+            return Math.max(minX, Math.min(desired, Math.max(minX, maxX)))
         }
         app: root.reveal ? dockInstance.previewApp : null
         // Width cap: largest whole-card count (capped at 3) that fits the dock width (or screen width in float preview) so
         // the card is never wider than the bounds, and a fitting row centers exactly.
         maxWidth: {
-            const isFloatPreview = MatusConfig.dock.previewMode === "float";
-            const m = isFloatPreview ? (Theming.spacingXl * 2) : (Math.max(Theming.radiusLg, MatusConfig.dock.floatRadius) + root.roundedCornerRadius + Theming.spacingSm);
-            const availableWidth = isFloatPreview ? (screen ? screen.width : drawerViewport.width) : drawerViewport.width;
-            const room = availableWidth - 2 * m;
-            const p = dockPreview.cardPadding;
-            const t = dockPreview.thumbWidth;
-            const n = Math.max(1, Math.min(3, Math.floor((room - p) / (t + p))));
-            return n * t + (n + 1) * p;
+            const isFloatPreview = MatusConfig.dock.previewMode === "float"
+            const m = isFloatPreview ? (Theming.spacingXl * 2) : (Math.max(Theming.radiusLg, MatusConfig.dock.floatRadius) + root.roundedCornerRadius + Theming.spacingSm)
+            const availableWidth = isFloatPreview ? (screen ? screen.width : drawerViewport.width) : drawerViewport.width
+            const room = availableWidth - 2 * m
+            const p = dockPreview.cardPadding
+            const t = dockPreview.thumbWidth
+            const n = Math.max(1, Math.min(3, Math.floor((room - p) / (t + p))))
+            return n * t + (n + 1) * p
         }
     }
 
     Connections {
         function onToggleLauncher() {
-            root.toggleLauncher();
+            root.toggleLauncher()
         }
 
         target: MatusOverlays
@@ -341,16 +341,16 @@ Item {
 
     Connections {
         function onSleepRequested() {
-            root.closeLauncher();
+            root.closeLauncher()
         }
 
         function onLockRequested() {
-            root.closeLauncher();
+            root.closeLauncher()
         }
 
         function onScreenIsOffChanged() {
             if (MatusIdleService.screenIsOff)
-                root.closeLauncher();
+                root.closeLauncher()
         }
 
         target: MatusIdleService

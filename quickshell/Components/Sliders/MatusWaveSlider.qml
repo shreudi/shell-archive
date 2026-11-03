@@ -93,12 +93,12 @@ Item {
     function startReveal() {
         if (root.isPlaying) {
             // Already waving — skip the reveal, jump straight to current.
-            root._revealFactor = 1;
-            root._revealComplete = true;
+            root._revealFactor = 1
+            root._revealComplete = true
         } else {
             // Paused — play the bouncy reveal.
-            root._revealFactor = 0;
-            _revealAnimation.start();
+            root._revealFactor = 0
+            _revealAnimation.start()
         }
     }
 
@@ -106,17 +106,17 @@ Item {
         if (!root.revealActive) {
             // Hidden — reset state so the next open re-reveals.
             if (_revealAnimation.running)
-                _revealAnimation.stop();
-            root._revealComplete = false;
-            root._revealFactor = 0;
-            return;
+                _revealAnimation.stop()
+            root._revealComplete = false
+            root._revealFactor = 0
+            return
         }
-        startReveal();
+        startReveal()
     }
 
     Component.onCompleted: {
         if (revealActive)
-            startReveal();
+            startReveal()
     }
 
     implicitHeight: Math.max(amplitude * 2 + lineWidth, _handleBaseHeight)
@@ -236,10 +236,10 @@ Item {
         width: root._handleWidth
         height: {
             if (mouseArea.pressed)
-                return root._handlePressHeight;
+                return root._handlePressHeight
             if (mouseArea.containsMouse)
-                return root._handleHoverHeight;
-            return root._handleBaseHeight;
+                return root._handleHoverHeight
+            return root._handleBaseHeight
         }
         radius: 2 * Theming.paddingMultiplier // Base 2px rx
         color: root.playheadColor
@@ -284,20 +284,20 @@ Item {
         cursorShape: root.seekEnabled ? (pressed ? Qt.ClosedHandCursor : Qt.PointingHandCursor) : Qt.ArrowCursor
 
         onPressed: function (mouse) {
-            root._dragging = true;
-            root._dragPos = Math.max(0, Math.min(1, mouse.x / root.width));
+            root._dragging = true
+            root._dragPos = Math.max(0, Math.min(1, mouse.x / root.width))
         }
 
         onPositionChanged: function (mouse) {
             if (root._dragging)
-                root._dragPos = Math.max(0, Math.min(1, mouse.x / root.width));
+                root._dragPos = Math.max(0, Math.min(1, mouse.x / root.width))
         }
 
         onReleased: function (mouse) {
             if (root._dragging) {
-                root._dragPos = Math.max(0, Math.min(1, mouse.x / root.width));
-                root.seekRequested(root.from + root._dragPos * root._range);
-                root._dragging = false;
+                root._dragPos = Math.max(0, Math.min(1, mouse.x / root.width))
+                root.seekRequested(root.from + root._dragPos * root._range)
+                root._dragging = false
             }
         }
 

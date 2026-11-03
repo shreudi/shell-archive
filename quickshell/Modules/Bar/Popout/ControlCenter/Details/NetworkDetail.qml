@@ -39,7 +39,7 @@ Rectangle {
 
     // Warm-detail expansion hook (called by MatusDetailHost on every expand).
     function detailExpanded() {
-        root.openLifecycle();
+        root.openLifecycle()
     }
 
     // Open-time lifecycle — run on cold load (Component.onCompleted) AND on
@@ -49,30 +49,30 @@ Rectangle {
     // stale scan results and terminal status feedback ("Connected", errors).
     function openLifecycle() {
         if (MatusNetworkService.hasTerminalStatus)
-            MatusNetworkService.connectionStatus = "";
+            MatusNetworkService.connectionStatus = ""
         if (root.showEthernet)
-            return;
+            return
         if (!MatusNetworkService.wifiEnabled) {
-            offCookie.triggerLeap();
-            return;
+            offCookie.triggerLeap()
+            return
         }
-        root.scanStarted = true;
+        root.scanStarted = true
         if (MatusNetworkService.isScanning)
             // scan kept running while warm — revive visuals only
-            progressShowDelay.restart();
+            progressShowDelay.restart()
         else
-            MatusNetworkService.scanWifi();
+            MatusNetworkService.scanWifi()
     }
 
     function showPasswordPopup(targetSsid, targetBssid) {
-        pendingPasswordSsid = targetSsid;
-        pendingPasswordBssid = targetBssid;
-        wifiPasswordPopup.show();
+        pendingPasswordSsid = targetSsid
+        pendingPasswordBssid = targetBssid
+        wifiPasswordPopup.show()
     }
 
     function showEnterprisePopup(targetSsid) {
-        pendingEnterpriseSsid = targetSsid;
-        wifiEnterprisePopup.show();
+        pendingEnterpriseSsid = targetSsid
+        wifiEnterprisePopup.show()
     }
 
     anchors.fill: parent
@@ -81,13 +81,13 @@ Rectangle {
     // Scan lifecycle: start scan on first open; it keeps running while the
     // detail stays warm and is stopped when the holder flushes the content.
     Component.onCompleted: {
-        MatusLogger.log("NetDetail", "Network detail opened, triggering scan");
-        root.openLifecycle();
+        MatusLogger.log("NetDetail", "Network detail opened, triggering scan")
+        root.openLifecycle()
     }
 
     Component.onDestruction: {
         if (MatusNetworkService.isScanning)
-            MatusNetworkService.stopScan();
+            MatusNetworkService.stopScan()
     }
 
     // Progress bar delayed reveal on scan
@@ -98,8 +98,8 @@ Rectangle {
         repeat: false
         onTriggered: {
             if (MatusNetworkService.isScanning) {
-                root.progressVisible = true;
-                progressHideTimer.restart();
+                root.progressVisible = true
+                progressHideTimer.restart()
             }
         }
     }
@@ -129,9 +129,9 @@ Rectangle {
             interactive: !MatusNetworkService.isScanning
             showProgress: root.progressVisible
             onClicked: {
-                MatusLogger.log("NetDetail", "Rescan via header tap");
-                root.manualScan = true;
-                MatusNetworkService.scanWifi();
+                MatusLogger.log("NetDetail", "Rescan via header tap")
+                root.manualScan = true
+                MatusNetworkService.scanWifi()
             }
         }
 
@@ -169,20 +169,20 @@ Rectangle {
                 canConnect: !isConnected && !MatusNetworkService.isConnecting
 
                 onConnectRequested: {
-                    MatusLogger.log("NetDetail", "Connect: " + ssid);
+                    MatusLogger.log("NetDetail", "Connect: " + ssid)
                     if (enterprise && !saved)
-                        root.showEnterprisePopup(ssid);
+                        root.showEnterprisePopup(ssid)
                     else if (secured && !saved)
-                        root.showPasswordPopup(ssid, "");
+                        root.showPasswordPopup(ssid, "")
                     else
-                        MatusNetworkService.connectToWifi(ssid);
+                        MatusNetworkService.connectToWifi(ssid)
                 }
                 onDisconnectRequested: {
-                    MatusLogger.log("NetDetail", "Disconnect: " + ssid);
-                    MatusNetworkService.disconnectWifi();
+                    MatusLogger.log("NetDetail", "Disconnect: " + ssid)
+                    MatusNetworkService.disconnectWifi()
                 }
                 onForgetRequested: {
-                    confirmPopup.show("Forget Network?", ssid, "This device will not connect to this network automatically.", "Forget");
+                    confirmPopup.show("Forget Network?", ssid, "This device will not connect to this network automatically.", "Forget")
                 }
             }
 
@@ -296,10 +296,10 @@ Rectangle {
         confirmLabel: "Connect"
         confirmEnabled: inputText.length > 0
         onConfirmed: {
-            MatusNetworkService.connectToWifi(root.pendingPasswordSsid, inputText, root.pendingPasswordBssid);
+            MatusNetworkService.connectToWifi(root.pendingPasswordSsid, inputText, root.pendingPasswordBssid)
         }
         onCancelled: {
-            MatusNetworkService.connectionStatus = "";
+            MatusNetworkService.connectionStatus = ""
         }
     }
 
@@ -318,10 +318,10 @@ Rectangle {
         confirmLabel: "Connect"
         confirmEnabled: identityText.length > 0 && inputText.length > 0
         onConfirmed: {
-            MatusNetworkService.connectToEnterpriseWifi(root.pendingEnterpriseSsid, identityText, inputText);
+            MatusNetworkService.connectToEnterpriseWifi(root.pendingEnterpriseSsid, identityText, inputText)
         }
         onCancelled: {
-            MatusNetworkService.cancelPendingConnect();
+            MatusNetworkService.cancelPendingConnect()
         }
     }
 
@@ -333,55 +333,55 @@ Rectangle {
         confirmColor: Theming.error
         confirmTextColor: Theming.errorOn
         onConfirmed: {
-            MatusLogger.log("NetDetail", "Confirmed forget network");
-            MatusNetworkService.forgetWifiNetwork(subtitle);
+            MatusLogger.log("NetDetail", "Confirmed forget network")
+            MatusNetworkService.forgetWifiNetwork(subtitle)
         }
     }
 
     // React to network state and connection signals
     Connections {
         function onNetworksUpdated() {
-            MatusLogger.log("NetDetail", "Networks updated, count: " + MatusNetworkService.wifiNetworks.count);
+            MatusLogger.log("NetDetail", "Networks updated, count: " + MatusNetworkService.wifiNetworks.count)
         }
 
         function onConnectionChanged() {
-            MatusLogger.log("NetDetail", "Connection changed");
+            MatusLogger.log("NetDetail", "Connection changed")
         }
 
         function onPasswordRequired(ssid) {
-            MatusLogger.log("NetDetail", "Password required for: " + ssid);
-            root.showPasswordPopup(ssid, "");
+            MatusLogger.log("NetDetail", "Password required for: " + ssid)
+            root.showPasswordPopup(ssid, "")
         }
 
         function onEnterpriseCredentialsRequired(ssid) {
-            MatusLogger.log("NetDetail", "Enterprise credentials required for: " + ssid);
-            root.showEnterprisePopup(ssid);
+            MatusLogger.log("NetDetail", "Enterprise credentials required for: " + ssid)
+            root.showEnterprisePopup(ssid)
         }
 
         function onWifiEnabledChanged() {
             if (!MatusNetworkService.wifiEnabled) {
                 if (MatusNetworkService.isScanning)
-                    MatusNetworkService.stopScan();
-                offCookie.triggerLeap();
+                    MatusNetworkService.stopScan()
+                offCookie.triggerLeap()
             } else if (!root.showEthernet) {
-                MatusNetworkService.scanWifi();
+                MatusNetworkService.scanWifi()
             }
         }
 
         function onIsScanningChanged() {
             if (MatusNetworkService.isScanning) {
                 if (root.manualScan) {
-                    root.manualScan = false;
-                    root.progressVisible = true;
-                    progressHideTimer.restart();
+                    root.manualScan = false
+                    root.progressVisible = true
+                    progressHideTimer.restart()
                 } else {
-                    progressShowDelay.restart();
+                    progressShowDelay.restart()
                 }
             } else {
-                root.progressVisible = false;
-                root.manualScan = false;
-                progressShowDelay.stop();
-                progressHideTimer.stop();
+                root.progressVisible = false
+                root.manualScan = false
+                progressShowDelay.stop()
+                progressHideTimer.stop()
             }
         }
 

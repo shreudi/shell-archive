@@ -22,17 +22,17 @@ HubPageBase {
                 text: "Auto (default)",
                 value: "auto"
             }
-        ];
+        ]
         var nodes = Pipewire.nodes.values.filter(function (n) {
-            return n.audio !== null && n.isSink === true && !n.isStream;
-        });
+            return n.audio !== null && n.isSink === true && !n.isStream
+        })
         for (let i = 0; i < nodes.length; i++) {
             auto.push({
                 text: nodes[i].description || nodes[i].name,
                 value: nodes[i].name
-            });
+            })
         }
-        return auto;
+        return auto
     }
 
     readonly property var styleModel: [
@@ -76,28 +76,28 @@ HubPageBase {
     // --- Index helpers ---
 
     function sourceIndex() {
-        var src = MatusConfig.visualiser.source;
+        var src = MatusConfig.visualiser.source
         for (let i = 0; i < deviceModel.length; i++) {
             if (deviceModel[i].value === src)
-                return i;
+                return i
         }
-        return 0;
+        return 0
     }
 
     function styleIndex() {
         for (let i = 0; i < styleModel.length; i++) {
             if (styleModel[i].value === MatusConfig.visualiser.style)
-                return i;
+                return i
         }
-        return 0;
+        return 0
     }
 
     function fpsIndex() {
         for (let i = 0; i < fpsModel.length; i++) {
             if (fpsModel[i].value === MatusConfig.visualiser.fps)
-                return i;
+                return i
         }
-        return 2;
+        return 2
     }
 
     // --- Bindings ---
@@ -121,8 +121,8 @@ HubPageBase {
         active: MatusConfig.visualiser.enabled
         checked: MatusConfig.visualiser.enabled
         onToggled: {
-            MatusConfig.visualiser.enabled = !MatusConfig.visualiser.enabled;
-            MatusLogger.log("Set", "Visualiser enabled: " + MatusConfig.visualiser.enabled);
+            MatusConfig.visualiser.enabled = !MatusConfig.visualiser.enabled
+            MatusLogger.log("Set", "Visualiser enabled: " + MatusConfig.visualiser.enabled)
         }
     }
 
@@ -136,8 +136,8 @@ HubPageBase {
         active: MatusConfig.visualiser.autoHideDock
         checked: MatusConfig.visualiser.autoHideDock
         onToggled: {
-            MatusConfig.visualiser.autoHideDock = !MatusConfig.visualiser.autoHideDock;
-            MatusLogger.log("Set", "Visualiser auto-hide dock: " + MatusConfig.visualiser.autoHideDock);
+            MatusConfig.visualiser.autoHideDock = !MatusConfig.visualiser.autoHideDock
+            MatusLogger.log("Set", "Visualiser auto-hide dock: " + MatusConfig.visualiser.autoHideDock)
         }
     }
 
@@ -156,8 +156,8 @@ HubPageBase {
                 model: root.styleModel
                 currentIndex: root.styleIndex()
                 onSelected: function (index) {
-                    MatusConfig.visualiser.style = root.styleModel[index].value;
-                    MatusLogger.log("Set", "Visualiser style: " + root.styleModel[index].value);
+                    MatusConfig.visualiser.style = root.styleModel[index].value
+                    MatusLogger.log("Set", "Visualiser style: " + root.styleModel[index].value)
                 }
             }
         ]
@@ -176,9 +176,9 @@ HubPageBase {
         to: 24
         stepSize: 1
         onValueModified: function (newValue) {
-            var val = Math.max(0, Math.min(24, Math.round(newValue)));
-            MatusConfig.visualiser.rounding = val;
-            MatusLogger.log("Set", "Visualiser rounding: " + val + "px");
+            var val = Math.max(0, Math.min(24, Math.round(newValue)))
+            MatusConfig.visualiser.rounding = val
+            MatusLogger.log("Set", "Visualiser rounding: " + val + "px")
         }
     }
 
@@ -195,9 +195,9 @@ HubPageBase {
         to: 20
         stepSize: 1
         onValueModified: function (newValue) {
-            var val = Math.max(0, Math.min(20, Math.round(newValue)));
-            MatusConfig.visualiser.spacing = val;
-            MatusLogger.log("Set", "Visualiser spacing: " + val + "px");
+            var val = Math.max(0, Math.min(20, Math.round(newValue)))
+            MatusConfig.visualiser.spacing = val
+            MatusLogger.log("Set", "Visualiser spacing: " + val + "px")
         }
     }
 
@@ -209,8 +209,8 @@ HubPageBase {
         model: Theming.pairRoles
         currentKey: MatusConfig.visualiser.color
         onPicked: function (value) {
-            MatusConfig.visualiser.color = value;
-            MatusLogger.log("Set", "Visualiser color: " + value);
+            MatusConfig.visualiser.color = value
+            MatusLogger.log("Set", "Visualiser color: " + value)
         }
     }
 
@@ -230,8 +230,8 @@ HubPageBase {
                 model: root.fpsModel
                 currentIndex: root.fpsIndex()
                 onSelected: function (index) {
-                    MatusConfig.visualiser.fps = root.fpsModel[index].value;
-                    MatusLogger.log("Set", "Visualiser fps: " + root.fpsModel[index].value);
+                    MatusConfig.visualiser.fps = root.fpsModel[index].value
+                    MatusLogger.log("Set", "Visualiser fps: " + root.fpsModel[index].value)
                 }
             }
         ]
@@ -249,9 +249,9 @@ HubPageBase {
         to: 120
         stepSize: 10
         onValueModified: function (newValue) {
-            var val = Math.max(20, Math.min(120, Math.round(newValue / 10) * 10));
-            MatusConfig.visualiser.bars = val;
-            MatusLogger.log("Set", "Visualiser bars: " + val);
+            var val = Math.max(20, Math.min(120, Math.round(newValue / 10) * 10))
+            MatusConfig.visualiser.bars = val
+            MatusLogger.log("Set", "Visualiser bars: " + val)
         }
     }
 
@@ -267,8 +267,8 @@ HubPageBase {
         to: 2.0
         stepSize: 0.10
         onValueModified: function (newValue) {
-            MatusConfig.visualiser.gain = Math.max(0.0, Math.min(2.0, newValue));
-            MatusLogger.log("Set", "Visualiser gain: " + newValue);
+            MatusConfig.visualiser.gain = Math.max(0.0, Math.min(2.0, newValue))
+            MatusLogger.log("Set", "Visualiser gain: " + newValue)
         }
     }
 
@@ -288,8 +288,8 @@ HubPageBase {
                 model: root.deviceModel
                 currentIndex: root.sourceIndex()
                 onSelected: function (index) {
-                    MatusConfig.visualiser.source = root.deviceModel[index].value;
-                    MatusLogger.log("Set", "Visualiser source: " + root.deviceModel[index].value);
+                    MatusConfig.visualiser.source = root.deviceModel[index].value
+                    MatusLogger.log("Set", "Visualiser source: " + root.deviceModel[index].value)
                 }
             }
         ]

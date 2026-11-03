@@ -29,8 +29,8 @@ Item {
     // Active workspace tracking
     readonly property string activeWsName: Hyprland.focusedWorkspace?.name ?? ""
     readonly property int activeWsNumber: {
-        const n = parseInt(root.activeWsName, 10);
-        return isNaN(n) ? 0 : n;
+        const n = parseInt(root.activeWsName, 10)
+        return isNaN(n) ? 0 : n
     }
     readonly property int activeWsIndex: root.activeWsNumber > 0 ? root.activeWsNumber - 1 : -1
 
@@ -38,60 +38,60 @@ Item {
     readonly property Item activeView: {
         switch (MatusConfig.bar.widgets.workspaces.style) {
         case "material":
-            return materialView;
+            return materialView
         case "index":
-            return indexView;
+            return indexView
         case "ticks":
         case "gnome":
         default:
-            return altView;
+            return altView
         }
     }
 
     // --- Functions ---
     function updateWorkspaceData() {
-        const all = Hyprland.workspaces.values;
-        const map = {};
-        let maxNumber = 0;
-        const tempValues = MatusLockService.temporaryWorkspaces ? Object.values(MatusLockService.temporaryWorkspaces) : [];
+        const all = Hyprland.workspaces.values
+        const map = {}
+        let maxNumber = 0
+        const tempValues = MatusLockService.temporaryWorkspaces ? Object.values(MatusLockService.temporaryWorkspaces) : []
         for (let i = 0; i < all.length; i++) {
-            const ws = all[i];
-            const n = parseInt(ws.name, 10);
+            const ws = all[i]
+            const n = parseInt(ws.name, 10)
             if (!isNaN(n) && tempValues.indexOf(n) !== -1)
-                continue;
+                continue
             if (ws.id > MatusLockService.workspaceIdSentinel)
-                continue;
-            map[ws.name] = ws;
+                continue
+            map[ws.name] = ws
             if (!isNaN(n) && n > maxNumber)
-                maxNumber = n;
+                maxNumber = n
         }
-        root.wsMap = map;
-        root.maxWorkspaceNumber = maxNumber;
+        root.wsMap = map
+        root.maxWorkspaceNumber = maxNumber
     }
 
     function focusWorkspace(wsName) {
-        const quoted = wsName.replace(/\\/g, "\\\\").replace(/"/g, "\\\"");
-        MatusLogger.log("Ws", "Focus: " + wsName);
-        Hyprland.dispatch("hl.dsp.focus({ workspace = \"" + quoted + "\" })");
+        const quoted = wsName.replace(/\\/g, "\\\\").replace(/"/g, "\\\"")
+        MatusLogger.log("Ws", "Focus: " + wsName)
+        Hyprland.dispatch("hl.dsp.focus({ workspace = \"" + quoted + "\" })")
     }
 
     function handleWheel(wheel) {
         if (MatusConfig.bar.widgets.workspaces.style === "gnome") {
-            let targetWs = WheelHelper.nextVisibleWorkspace(Hyprland.workspaces.values, wheel.angleDelta.y);
+            let targetWs = WheelHelper.nextVisibleWorkspace(Hyprland.workspaces.values, wheel.angleDelta.y)
             if (!targetWs)
-                return;
+                return
 
-            MatusLogger.log("Ws", "Scroll: " + targetWs.name);
-            targetWs.activate();
-            return;
+            MatusLogger.log("Ws", "Scroll: " + targetWs.name)
+            targetWs.activate()
+            return
         }
 
         // Material, index, and ticks styles cycle sequentially
-        const targetName = WheelHelper.nextSequentialWorkspaceName(Hyprland.workspaces.values, wheel.angleDelta.y);
+        const targetName = WheelHelper.nextSequentialWorkspaceName(Hyprland.workspaces.values, wheel.angleDelta.y)
         if (!targetName)
-            return;
+            return
 
-        root.focusWorkspace(targetName);
+        root.focusWorkspace(targetName)
     }
 
     implicitWidth: activeView.implicitWidth
@@ -103,7 +103,7 @@ Item {
 
     Connections {
         function onValuesChanged() {
-            root.updateWorkspaceData();
+            root.updateWorkspaceData()
         }
 
         target: Hyprland.workspaces
@@ -111,7 +111,7 @@ Item {
 
     Connections {
         function onFocusedWorkspaceChanged() {
-            root.updateWorkspaceData();
+            root.updateWorkspaceData()
         }
 
         target: Hyprland
@@ -120,7 +120,7 @@ Item {
     // Re-lock may reuse a workspace number without a list change — refresh the exclusion on lock.
     Connections {
         function onLockInitiated() {
-            root.updateWorkspaceData();
+            root.updateWorkspaceData()
         }
 
         target: MatusLockService
@@ -139,11 +139,11 @@ Item {
         animationsEnabled: (MatusOverlays.barContent?.revealProgress ?? 1) > 0.99
 
         onFocusRequested: function (wsName) {
-            root.focusWorkspace(wsName);
+            root.focusWorkspace(wsName)
         }
 
         onWheelScrolled: function (wheel) {
-            root.handleWheel(wheel);
+            root.handleWheel(wheel)
         }
     }
 

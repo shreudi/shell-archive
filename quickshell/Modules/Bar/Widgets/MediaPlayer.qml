@@ -24,11 +24,11 @@ MatusBarPillWidget {
     // --- Local State ---
     readonly property real progress: {
         if (!root.hasPlayer || !root.isPlaying && !root.hasTrack)
-            return 0;
-        const len = (root.player.lengthSupported && root.player.length > 0) ? root.player.length : MatusMprisService.activePlayerStableLength;
+            return 0
+        const len = (root.player.lengthSupported && root.player.length > 0) ? root.player.length : MatusMprisService.activePlayerStableLength
         if (len > 0 && root.player.positionSupported)
-            return Math.max(0, Math.min(1, root.player.position / len));
-        return root.isPlaying ? 1.0 : 0;
+            return Math.max(0, Math.min(1, root.player.position / len))
+        return root.isPlaying ? 1.0 : 0
     }
     readonly property real degree: Math.max(0, Math.min(360, root.progress * 360))
     property real sweep: 0
@@ -49,10 +49,10 @@ MatusBarPillWidget {
     // --- Functions ---
     // Reset to zero with Behavior disabled, then animate to target degree.
     function replayReveal() {
-        sweepBehavior.enabled = false;
-        sweep = 0;
-        sweepBehavior.enabled = true;
-        sweep = degree;
+        sweepBehavior.enabled = false
+        sweep = 0
+        sweepBehavior.enabled = true
+        sweep = degree
     }
 
     // Breathing room & interaction
@@ -67,10 +67,10 @@ MatusBarPillWidget {
     Connections {
         function onHoveredChanged() {
             if (root.hovered) {
-                replayTimer.restart();
+                replayTimer.restart()
             } else {
-                replayTimer.stop();
-                root.hoverActive = false;
+                replayTimer.stop()
+                root.hoverActive = false
             }
         }
 
@@ -82,8 +82,8 @@ MatusBarPillWidget {
 
         interval: 0
         onTriggered: {
-            root.hoverActive = true;
-            root.replayReveal();
+            root.hoverActive = true
+            root.replayReveal()
         }
     }
 

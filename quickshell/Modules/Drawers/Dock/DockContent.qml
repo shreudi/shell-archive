@@ -27,10 +27,10 @@ Button {
     readonly property bool isSeparator: appToplevel?.appId === "SEPARATOR"
     readonly property var desktopEntry: {
         // Read entriesRevision so binding re-evaluates when DesktopEntries finishes scanning or rescans
-        const rev = MatusTaskbarService.entriesRevision;
+        const rev = MatusTaskbarService.entriesRevision
         if (isSeparator || !appToplevel || !appToplevel.appId)
-            return null;
-        return DesktopEntries.heuristicLookup(appToplevel.appId);
+            return null
+        return DesktopEntries.heuristicLookup(appToplevel.appId)
     }
     readonly property bool appIsActive: !isSeparator && (appToplevel?.toplevels?.some(t => t.activated === true) || false)
     readonly property bool appIsRunning: !isSeparator && (appToplevel?.toplevelCount ?? 0) > 0
@@ -53,40 +53,40 @@ Button {
 
     readonly property string iconSource: {
         if (root.isSeparator)
-            return "";
+            return ""
 
-        const entryIcon = root.desktopEntry?.icon || "";
-        const rawAppId = root.appToplevel?.appId || "";
+        const entryIcon = root.desktopEntry?.icon || ""
+        const rawAppId = root.appToplevel?.appId || ""
 
         // Material mode prefers uses the monochrome theme
         if (root.materialStyle) {
-            let themed = MatusIconThemeService.resolve(entryIcon);
+            let themed = MatusIconThemeService.resolve(entryIcon)
             if (themed === "" && rawAppId !== "")
-                themed = MatusIconThemeService.resolve(rawAppId);
+                themed = MatusIconThemeService.resolve(rawAppId)
             if (themed !== "")
-                return themed;
+                return themed
         }
 
         // 1. Try desktop entry icon
         if (entryIcon !== "") {
-            const resolved = root.resolveThemedIcon(entryIcon);
+            const resolved = root.resolveThemedIcon(entryIcon)
             if (resolved !== "")
-                return resolved;
+                return resolved
         }
 
         // 2. Try appId directly or reverse-DNS segment
         if (rawAppId !== "") {
-            const resolved = root.resolveThemedIcon(rawAppId);
+            const resolved = root.resolveThemedIcon(rawAppId)
             if (resolved !== "")
-                return resolved;
+                return resolved
         }
 
         // 3. Fallback: ask IconImageProvider with executable fallback so it never renders blank
-        const fallbackTarget = entryIcon || rawAppId;
+        const fallbackTarget = entryIcon || rawAppId
         if (fallbackTarget !== "")
-            return Quickshell.iconPath(fallbackTarget, "application-x-executable");
+            return Quickshell.iconPath(fallbackTarget, "application-x-executable")
 
-        return "";
+        return ""
     }
 
     signal unpinRequested(string appId)
@@ -95,51 +95,51 @@ Button {
     // --- Functions ---
     function resolveThemedIcon(name) {
         if (!name)
-            return "";
+            return ""
 
         // File URL or absolute path
         if (name.startsWith("file://"))
-            return name;
+            return name
         if (name.startsWith("/"))
-            return "file://" + name;
+            return "file://" + name
 
         // Strip file extensions commonly found in .desktop files (e.g. app.png, icon.svg)
-        const clean = name.replace(/\.(png|svg|xpm)$/i, "");
+        const clean = name.replace(/\.(png|svg|xpm)$/i, "")
 
         // Try exact theme match
-        let path = Quickshell.iconPath(clean, true);
+        let path = Quickshell.iconPath(clean, true)
         if (path !== "")
-            return path;
+            return path
 
         // Try lowercased theme match
-        const lower = clean.toLowerCase();
+        const lower = clean.toLowerCase()
         if (lower !== clean) {
-            path = Quickshell.iconPath(lower, true);
+            path = Quickshell.iconPath(lower, true)
             if (path !== "")
-                return path;
+                return path
         }
 
         // Try last segment of reverse-DNS IDs (e.g. "dev.zed.Zed" -> "zed")
         if (clean.includes(".")) {
-            const lastPart = clean.slice(clean.lastIndexOf(".") + 1).toLowerCase();
+            const lastPart = clean.slice(clean.lastIndexOf(".") + 1).toLowerCase()
             if (lastPart !== "" && lastPart !== lower) {
-                path = Quickshell.iconPath(lastPart, true);
+                path = Quickshell.iconPath(lastPart, true)
                 if (path !== "")
-                    return path;
+                    return path
             }
         }
 
-        return "";
+        return ""
     }
 
     function rollActiveShape() {
-        rolledActiveShape = activeShapePool[Math.floor(Math.random() * activeShapePool.length)];
+        rolledActiveShape = activeShapePool[Math.floor(Math.random() * activeShapePool.length)]
     }
 
     // Re-roll the active burst shape on every activation
     onAppIsActiveChanged: {
         if (appIsActive)
-            rollActiveShape();
+            rollActiveShape()
     }
 
     implicitWidth: isSeparator ? Theming.spacing : (root.materialStyle ? root.containerSize : root.iconSize + Theming.spacingMd)
@@ -155,10 +155,10 @@ Button {
         radius: Theming.radiusSm
         color: {
             if (root.pressed)
-                return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress);
+                return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress)
             if (btnHover.hovered && !root.isSeparator)
-                return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover);
-            return "transparent";
+                return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)
+            return "transparent"
         }
 
         Behavior on color {
@@ -263,18 +263,18 @@ Button {
 
     onClicked: {
         if (isSeparator || !appToplevel)
-            return;
+            return
 
         if (appToplevel.toplevelCount === 0) {
-            MatusTaskbarService.launchApp(appToplevel.appId);
-            return;
+            MatusTaskbarService.launchApp(appToplevel.appId)
+            return
         }
 
         // Cycle through the app's windows, round-robin.
-        lastFocused = (lastFocused + 1) % appToplevel.toplevelCount;
-        const toplevel = appToplevel.toplevels[lastFocused];
+        lastFocused = (lastFocused + 1) % appToplevel.toplevelCount
+        const toplevel = appToplevel.toplevels[lastFocused]
         if (toplevel)
-            toplevel.activate();
+            toplevel.activate()
     }
 
     // Hover to handle hover scale and preview card hover
@@ -291,16 +291,16 @@ Button {
 
         onClicked: function (mouse) {
             if (root.isSeparator || !root.appToplevel)
-                return;
+                return
 
             if (mouse.button === Qt.MiddleButton) {
-                MatusTaskbarService.launchApp(root.appToplevel.appId);
+                MatusTaskbarService.launchApp(root.appToplevel.appId)
             } else if (mouse.button === Qt.RightButton) {
                 // confirm to unpin if pinned, otherwise just pin
                 if (root.appToplevel.pinned) {
-                    root.unpinRequested(root.appToplevel.appId);
+                    root.unpinRequested(root.appToplevel.appId)
                 } else {
-                    MatusTaskbarService.togglePin(root.appToplevel.appId);
+                    MatusTaskbarService.togglePin(root.appToplevel.appId)
                 }
             }
         }

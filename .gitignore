@@ -25,6 +25,10 @@ tmp/
 temp/
 *.tmp
 
+# Python
+__pycache__/
+*.py[cod]
+
 # Node.js (if using npm for tooling)
 node_modules/
 package-lock.json

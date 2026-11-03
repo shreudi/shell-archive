@@ -20,15 +20,15 @@ Item {
 
     readonly property string networkIcon: {
         if (!root.isConnected)
-            return root.maxBars === 4 ? "android_cell_4_bar_off" : "android_cell_5_bar_off";
+            return root.maxBars === 4 ? "android_cell_4_bar_off" : "android_cell_5_bar_off"
 
         if (root.isEthernet)
-            return "lan";
+            return "lan"
 
         if (root.isWifi && root.wifiSignalStrength < 50 && root.maxBars === 5)
-            return "android_cell_4_bar";
+            return "android_cell_4_bar"
 
-        return root.maxBars === 4 ? "android_cell_4_bar" : "android_cell_5_bar";
+        return root.maxBars === 4 ? "android_cell_4_bar" : "android_cell_5_bar"
     }
 
     readonly property color networkColor: root.isConnected ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)

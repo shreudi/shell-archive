@@ -221,7 +221,7 @@ Item {
 
                     ScriptAction {
                         script: {
-                            rainDrop.fracX = Math.random();
+                            rainDrop.fracX = Math.random()
                         }
                     }
                 }

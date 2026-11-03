@@ -25,11 +25,11 @@ MatusBarPillWidget {
     Component.onDestruction: MatusCavaService.release()
 
     onClicked: {
-        const action = MatusConfig.visualiser.clickAction;
+        const action = MatusConfig.visualiser.clickAction
         if (action === "mediaPlayer")
-            MatusOverlays.toggleMediaPlayer(root);
+            MatusOverlays.toggleMediaPlayer(root)
         else if (action === "dashboard")
-            MatusOverlays.toggleDashboard("music", root);
+            MatusOverlays.toggleDashboard("music", root)
     }
 
     // Bars spread across the pill's inner width as the pill widens.

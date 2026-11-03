@@ -74,7 +74,7 @@ Rectangle {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onPressed: function (mouse) {
-            ripple.triggerRipple(mouse.x, mouse.y);
+            ripple.triggerRipple(mouse.x, mouse.y)
         }
         onClicked: root.clicked()
     }

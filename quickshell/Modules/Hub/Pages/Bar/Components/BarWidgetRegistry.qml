@@ -335,7 +335,7 @@ Singleton {
     function getWidget(id) {
         for (let i = 0; i < root.allWidgets.length; i++) {
             if (root.allWidgets[i].id === id)
-                return root.allWidgets[i];
+                return root.allWidgets[i]
         }
         return {
             id: id,
@@ -343,57 +343,57 @@ Singleton {
             icon: "widgets",
             subPageIdx: -1,
             styleOptions: []
-        };
+        }
     }
 
     function getWidgetName(id) {
-        return root.getWidget(id).name;
+        return root.getWidget(id).name
     }
 
     function getWidgetIcon(id) {
-        return root.getWidget(id).icon;
+        return root.getWidget(id).icon
     }
 
     function getSubPageIdx(id) {
-        const w = root.getWidget(id);
-        return w.subPageIdx !== undefined ? w.subPageIdx : -1;
+        const w = root.getWidget(id)
+        return w.subPageIdx !== undefined ? w.subPageIdx : -1
     }
 
     function getStyleOptions(id) {
-        const w = root.getWidget(id);
+        const w = root.getWidget(id)
         // Canonical order: "simple" always first so style pickers list consistently;
-        return (w.styleOptions || []).slice().sort((a, b) => (b.value === "simple") - (a.value === "simple"));
+        return (w.styleOptions || []).slice().sort((a, b) => (b.value === "simple") - (a.value === "simple"))
     }
 
     function getAvailableWidgets(usedIds) {
-        const used = usedIds || [];
-        return root.allWidgets.filter(w => w.repeatable || !used.includes(w.id));
+        const used = usedIds || []
+        return root.allWidgets.filter(w => w.repeatable || !used.includes(w.id))
     }
 
     function getStyleValue(id) {
-        const w = MatusConfig.bar.widgets;
+        const w = MatusConfig.bar.widgets
         if (!w)
-            return "";
+            return ""
 
         switch (id) {
         case "clock":
-            return w.clock?.style ?? "simple";
+            return w.clock?.style ?? "simple"
         case "weather":
-            return w.weather?.style ?? "material";
+            return w.weather?.style ?? "material"
         case "workspaces":
-            return w.workspaces?.style ?? "material";
+            return w.workspaces?.style ?? "material"
         case "mediaPlayer":
-            return w.mediaPlayer?.style ?? "outline";
+            return w.mediaPlayer?.style ?? "outline"
         case "systemMonitor":
-            return w.monitors?.style ?? "outline";
+            return w.monitors?.style ?? "outline"
         case "powerProfileToggle":
-            return w.powerProfile?.style ?? "material";
+            return w.powerProfile?.style ?? "material"
         case "powerMenuToggle":
-            return w.powerMenu?.style ?? "material";
+            return w.powerMenu?.style ?? "material"
         case "controlCenterToggle":
-            return w.controlCenter?.style ?? "material";
+            return w.controlCenter?.style ?? "material"
         case "osIcon":
-            return w.osIcon?.style ?? "material";
+            return w.osIcon?.style ?? "material"
         case "settingsToggle":
         case "notificationToggle":
         case "themeToggle":
@@ -401,54 +401,54 @@ Singleton {
         case "wallpaperToggle":
         case "colorPicker":
         case "notes":
-            return MatusConfig.iconWidgetStyle(id);
+            return MatusConfig.iconWidgetStyle(id)
         default:
-            return "";
+            return ""
         }
     }
 
     function setStyleValue(id, value) {
-        const w = MatusConfig.bar.widgets;
+        const w = MatusConfig.bar.widgets
         if (!w)
-            return;
+            return
 
         switch (id) {
         case "clock":
-            w.clock.style = value;
-            MatusLogger.log("Set", "Clock style: " + value);
-            break;
+            w.clock.style = value
+            MatusLogger.log("Set", "Clock style: " + value)
+            break
         case "weather":
-            w.weather.style = value;
-            MatusLogger.log("Set", "Weather style: " + value);
-            break;
+            w.weather.style = value
+            MatusLogger.log("Set", "Weather style: " + value)
+            break
         case "workspaces":
-            w.workspaces.style = value;
-            MatusLogger.log("Set", "Workspace style: " + value);
-            break;
+            w.workspaces.style = value
+            MatusLogger.log("Set", "Workspace style: " + value)
+            break
         case "mediaPlayer":
-            w.mediaPlayer.style = value;
-            MatusLogger.log("Set", "Media player style: " + value);
-            break;
+            w.mediaPlayer.style = value
+            MatusLogger.log("Set", "Media player style: " + value)
+            break
         case "systemMonitor":
-            w.monitors.style = value;
-            MatusLogger.log("Set", "System monitor style: " + value);
-            break;
+            w.monitors.style = value
+            MatusLogger.log("Set", "System monitor style: " + value)
+            break
         case "powerProfileToggle":
-            w.powerProfile.style = value;
-            MatusLogger.log("Set", "Power profile style: " + value);
-            break;
+            w.powerProfile.style = value
+            MatusLogger.log("Set", "Power profile style: " + value)
+            break
         case "powerMenuToggle":
-            w.powerMenu.style = value;
-            MatusLogger.log("Set", "Power menu style: " + value);
-            break;
+            w.powerMenu.style = value
+            MatusLogger.log("Set", "Power menu style: " + value)
+            break
         case "controlCenterToggle":
-            w.controlCenter.style = value;
-            MatusLogger.log("Set", "Control Center style: " + value);
-            break;
+            w.controlCenter.style = value
+            MatusLogger.log("Set", "Control Center style: " + value)
+            break
         case "osIcon":
-            w.osIcon.style = value;
-            MatusLogger.log("Set", "OS icon style: " + value);
-            break;
+            w.osIcon.style = value
+            MatusLogger.log("Set", "OS icon style: " + value)
+            break
         case "settingsToggle":
         case "notificationToggle":
         case "themeToggle":
@@ -456,27 +456,27 @@ Singleton {
         case "wallpaperToggle":
         case "colorPicker":
         case "notes":
-            MatusConfig.setIconWidgetStyle(id, value);
-            MatusLogger.log("Set", "Icon widget style (" + id + "): " + value);
-            break;
+            MatusConfig.setIconWidgetStyle(id, value)
+            MatusLogger.log("Set", "Icon widget style (" + id + "): " + value)
+            break
         }
     }
 
     function getStyleIndex(id) {
-        const options = root.getStyleOptions(id);
+        const options = root.getStyleOptions(id)
         if (options.length === 0)
-            return 0;
+            return 0
 
-        const current = root.getStyleValue(id);
-        const idx = options.findIndex(opt => opt.value === current);
-        return idx >= 0 ? idx : 0;
+        const current = root.getStyleValue(id)
+        const idx = options.findIndex(opt => opt.value === current)
+        return idx >= 0 ? idx : 0
     }
 
     function setStyleByIndex(id, index) {
-        const options = root.getStyleOptions(id);
+        const options = root.getStyleOptions(id)
         if (index < 0 || index >= options.length)
-            return;
+            return
 
-        root.setStyleValue(id, options[index].value);
+        root.setStyleValue(id, options[index].value)
     }
 }

@@ -45,28 +45,28 @@ Rectangle {
     // Plays the leap animation if in Leap mode
     function triggerLeap() {
         if (root.engage === MatusIconButton.Engage.Morph)
-            return;
+            return
 
         if (!materialBg.springSettled)
-            return;
+            return
 
-        materialBg.leapRotation = materialBg.leapStartAngle;
-        materialBg.springSettled = false;
-        materialSpringClock.restart();
+        materialBg.leapRotation = materialBg.leapStartAngle
+        materialBg.springSettled = false
+        materialSpringClock.restart()
     }
 
     // Morph + leap on every showCookie engage (hover/active) — steady-shape
     // buttons included, so inactive ones still spin on hover.
     onShowCookieChanged: {
         if (root.showCookie)
-            root.triggerLeap();
+            root.triggerLeap()
     }
 
     // Active buttons never see a showCookie edge on hover — replay the leap
     // only if the consumer opted in.
     onHoveredChanged: {
         if (root.hovered && root.active && root.leapOnActiveHover)
-            root.triggerLeap();
+            root.triggerLeap()
     }
 
     width: buttonSize
@@ -99,10 +99,10 @@ Rectangle {
         shape: root.showCookie ? root.morphShape : root.restShape
         color: {
             if (root.active)
-                return root.bgColor !== null ? root.bgColor : Theming.primary;
+                return root.bgColor !== null ? root.bgColor : Theming.primary
             if (root.showCookie)
-                return root.hoverColor !== null ? root.hoverColor : (root.bgColor !== null ? root.bgColor : Theming.primaryContainer);
-            return root.bgColor !== null ? root.bgColor : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency);
+                return root.hoverColor !== null ? root.hoverColor : (root.bgColor !== null ? root.bgColor : Theming.primaryContainer)
+            return root.bgColor !== null ? root.bgColor : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
         }
         transformOrigin: Item.Center
         rotation: leapRotation
@@ -120,15 +120,15 @@ Rectangle {
         FrameAnimation {
             running: !materialBg.springSettled && materialBg.visible
             onTriggered: {
-                const t = materialSpringClock.elapsed();
+                const t = materialSpringClock.elapsed()
                 if (t >= materialBg.springDuration) {
-                    materialBg.leapRotation = 0;
-                    materialBg.springSettled = true;
-                    return;
+                    materialBg.leapRotation = 0
+                    materialBg.springSettled = true
+                    return
                 }
-                const decay = Math.exp(-materialBg.springZa * t);
-                const pos = 1 - decay * (Math.cos(materialBg.springWd * t) + materialBg.springR * Math.sin(materialBg.springWd * t));
-                materialBg.leapRotation = materialBg.leapStartAngle * (1 - pos);
+                const decay = Math.exp(-materialBg.springZa * t)
+                const pos = 1 - decay * (Math.cos(materialBg.springWd * t) + materialBg.springR * Math.sin(materialBg.springWd * t))
+                materialBg.leapRotation = materialBg.leapStartAngle * (1 - pos)
             }
         }
     }
@@ -157,17 +157,17 @@ Rectangle {
         fill: root.iconFill
         color: {
             if (root.flat)
-                return root.active ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary);
+                return root.active ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
             if (root.active)
-                return root.bgColor !== null ? root.iconColor : Theming.primaryOn;
+                return root.bgColor !== null ? root.iconColor : Theming.primaryOn
             if (root.showCookie) {
                 if (root.hoverIconColor !== null)
-                    return root.hoverIconColor;
+                    return root.hoverIconColor
                 if (root.bgColor === null && root.hoverColor === null)
-                    return Theming.primaryContainerOn;
-                return root.iconColor;
+                    return Theming.primaryContainerOn
+                return root.iconColor
             }
-            return root.iconColor;
+            return root.iconColor
         }
         font.pixelSize: root.iconSize
         horizontalAlignment: Text.AlignHCenter
@@ -189,7 +189,7 @@ Rectangle {
             duration: MatusMotion.durationExtraLong4
             onRunningChanged: {
                 if (!running)
-                    iconText.rotation = 0;
+                    iconText.rotation = 0
             }
         }
     }
@@ -202,13 +202,13 @@ Rectangle {
         cursorShape: root.clickable ? Qt.PointingHandCursor : Qt.ArrowCursor
         onPressed: function (mouse) {
             if (root.clickable)
-                ripple.triggerRipple(mouse.x, mouse.y);
+                ripple.triggerRipple(mouse.x, mouse.y)
             else
-                mouse.accepted = false;
+                mouse.accepted = false
         }
         onClicked: {
             if (root.clickable)
-                root.clicked();
+                root.clicked()
         }
     }
 }

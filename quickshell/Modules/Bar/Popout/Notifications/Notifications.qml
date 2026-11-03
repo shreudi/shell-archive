@@ -71,21 +71,21 @@ PanelWindow {
 
     // Combined list of live and smoothly exiting popups, sorted newest-first
     readonly property var visiblePopups: {
-        const out = [];
+        const out = []
         for (let i = 0; i < root.allPopups.length && out.length < root.maxVisible; i++)
-            out.push(root.allPopups[i]);
+            out.push(root.allPopups[i])
         for (let i = 0; i < root.exitQueue.length; i++) {
-            const it = root.exitQueue[i].item;
+            const it = root.exitQueue[i].item
             if (out.indexOf(it) < 0)
-                out.push(it);
+                out.push(it)
         }
         out.sort(function (a, b) {
-            const diff = (b.createdAt || 0) - (a.createdAt || 0);
+            const diff = (b.createdAt || 0) - (a.createdAt || 0)
             if (diff !== 0)
-                return diff;
-            return (b.notifId || 0) - (a.notifId || 0);
-        });
-        return out;
+                return diff
+            return (b.notifId || 0) - (a.notifId || 0)
+        })
+        return out
     }
 
     readonly property bool hasPopups: root.visiblePopups.length > 0 || root.allPopups.length > 0
@@ -111,10 +111,10 @@ PanelWindow {
 
     function isExiting(item) {
         if (!item)
-            return false;
+            return false
         return root.exitQueue.some(function (e) {
-            return e.item === item;
-        });
+            return e.item === item
+        })
     }
 
     WlrLayershell.namespace: "matushell:notifpopup"
@@ -129,55 +129,55 @@ PanelWindow {
 
     onHasPopupsChanged: {
         if (!root.hasPopups)
-            root.closeFinished();
+            root.closeFinished()
     }
 
     onAllPopupsChanged: {
-        const all = root.allPopups;
-        const now = Date.now();
-        const add = [];
+        const all = root.allPopups
+        const now = Date.now()
+        const add = []
         for (let i = 0; i < root.prevAll.length; i++) {
-            const it = root.prevAll[i];
+            const it = root.prevAll[i]
             if (all.indexOf(it) < 0 && !root.exitQueue.some(function (e) {
-                return e.item === it;
+                return e.item === it
             }))
                 add.push({
                     "item": it,
                     "t": now
-                });
+                })
         }
         if (add.length > 0)
-            root.exitQueue = root.exitQueue.concat(add);
-        root.prevAll = all.slice();
+            root.exitQueue = root.exitQueue.concat(add)
+        root.prevAll = all.slice()
     }
 
     onInteractedChanged: {
         if (root.interacted) {
-            root.lastInteractionWasDrag = false;
-            MatusNotificationService.setPopupsPaused(true);
+            root.lastInteractionWasDrag = false
+            MatusNotificationService.setPopupsPaused(true)
         } else if (!root.lastInteractionWasDrag) {
             // Hover-only leave: no hold wait, countdown resumes right away
-            MatusNotificationService.setPopupsPaused(false);
+            MatusNotificationService.setPopupsPaused(false)
         }
-        fanHoldTimer.restart();
+        fanHoldTimer.restart()
     }
 
     // When dragged or swiped set the pause timer
     onExpandedChanged: {
         if (root.expanded)
-            MatusNotificationService.setPopupsPaused(true);
+            MatusNotificationService.setPopupsPaused(true)
     }
 
     onFanProgressChanged: {
         if (!root.expanded && root.fanProgress <= 0)
-            MatusNotificationService.setPopupsPaused(false);
+            MatusNotificationService.setPopupsPaused(false)
     }
 
     onStackTopYChanged: {
         if (root.expanded || root.fanProgress > 0)
-            root.settledStackTopY = root.stackTopY;
+            root.settledStackTopY = root.stackTopY
         else
-            maskSettleTimer.restart();
+            maskSettleTimer.restart()
     }
 
     mask: Region {
@@ -206,12 +206,12 @@ PanelWindow {
         repeat: true
         running: root.exitQueue.length > 0
         onTriggered: {
-            var now = Date.now();
+            var now = Date.now()
             var keep = root.exitQueue.filter(function (e) {
-                return now - e.t < root.exitDuration;
-            });
+                return now - e.t < root.exitDuration
+            })
             if (keep.length !== root.exitQueue.length)
-                root.exitQueue = keep;
+                root.exitQueue = keep
         }
     }
 
@@ -241,7 +241,7 @@ PanelWindow {
         function onPopupAdded(notifData) {
             // Pause during fan AND during collapse; the collapse landing frame resumes
             if ((root.expanded || root.fanProgress > 0) && notifData)
-                notifData.pauseTimer();
+                notifData.pauseTimer()
         }
 
         target: MatusNotificationService
@@ -282,12 +282,12 @@ PanelWindow {
             readonly property bool interacted: root.interacted
 
             function isExiting(item) {
-                return root.isExiting(item);
+                return root.isExiting(item)
             }
 
             onDragActiveChanged: {
                 if (dragActive)
-                    root.lastInteractionWasDrag = true;
+                    root.lastInteractionWasDrag = true
             }
 
             anchors.fill: parent
@@ -322,29 +322,29 @@ PanelWindow {
 
                 onDismissRequested: {
                     if (notifData)
-                        MatusNotificationService.dismissPopup(notifData);
+                        MatusNotificationService.dismissPopup(notifData)
                 }
 
                 onDragActiveChanged: {
                     if (dragActive !== wasDragging) {
-                        wasDragging = dragActive;
-                        popupListView.activeDrags = Math.max(0, popupListView.activeDrags + (dragActive ? 1 : -1));
-                        fanHoldTimer.restart();
+                        wasDragging = dragActive
+                        popupListView.activeDrags = Math.max(0, popupListView.activeDrags + (dragActive ? 1 : -1))
+                        fanHoldTimer.restart()
                     }
                 }
 
                 onHoveredChanged: {
                     if (card.hovered !== wasHovered) {
-                        wasHovered = card.hovered;
-                        popupListView.hoveredCards = Math.max(0, popupListView.hoveredCards + (card.hovered ? 1 : -1));
+                        wasHovered = card.hovered
+                        popupListView.hoveredCards = Math.max(0, popupListView.hoveredCards + (card.hovered ? 1 : -1))
                     }
                 }
 
                 Component.onDestruction: {
                     if (wasDragging)
-                        popupListView.activeDrags = Math.max(0, popupListView.activeDrags - 1);
+                        popupListView.activeDrags = Math.max(0, popupListView.activeDrags - 1)
                     if (wasHovered)
-                        popupListView.hoveredCards = Math.max(0, popupListView.hoveredCards - 1);
+                        popupListView.hoveredCards = Math.max(0, popupListView.hoveredCards - 1)
                 }
             }
         }

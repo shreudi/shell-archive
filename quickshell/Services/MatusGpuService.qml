@@ -37,9 +37,9 @@ Item {
     // Commit one sample
     function commitSample(usage, temp) {
         if (!isNaN(usage))
-            root.gpuUsage = Math.max(0, Math.min(100, usage));
+            root.gpuUsage = Math.max(0, Math.min(100, usage))
         if (!isNaN(temp))
-            root.gpuTemp = temp;
+            root.gpuTemp = temp
     }
 
     // --- Bindings & Listeners ---
@@ -48,13 +48,13 @@ Item {
     Connections {
         function onGpuSelectionChanged() {
             if (root.gpuCount < 2)
-                return;
-            root.gpuUsage = 0;
-            root.gpuTemp = 0;
+                return
+            root.gpuUsage = 0
+            root.gpuTemp = 0
             MatusDaemonService.send("set_gpu_selection", {
                 "index": root.selectedIndex
-            });
-            MatusLogger.log("Gpu", "Monitored GPU switched to index " + root.selectedIndex + ": " + root.gpuName);
+            })
+            MatusLogger.log("Gpu", "Monitored GPU switched to index " + root.selectedIndex + ": " + root.gpuName)
         }
 
         target: MatusConfig.bar.widgets.monitors
@@ -63,25 +63,25 @@ Item {
     Connections {
         function onMetricsReceived(data) {
             if (!data || !data.gpu)
-                return;
+                return
 
-            var gpu = data.gpu;
-            root.gpuType = gpu.type || "none";
+            var gpu = data.gpu
+            root.gpuType = gpu.type || "none"
             if (gpu.state && gpu.state !== root.gpuState)
-                MatusLogger.log("Gpu", "Sampling state: " + root.gpuState + " -> " + gpu.state);
-            root.gpuState = gpu.state || "active";
+                MatusLogger.log("Gpu", "Sampling state: " + root.gpuState + " -> " + gpu.state)
+            root.gpuState = gpu.state || "active"
             if (Array.isArray(gpu.list))
-                root.gpuList = gpu.list;
+                root.gpuList = gpu.list
 
             if (gpu.available)
-                root.commitSample(gpu.usage, gpu.temp);
+                root.commitSample(gpu.usage, gpu.temp)
             else
-                root.commitSample(0, 0);
+                root.commitSample(0, 0)
 
             if (gpu.selectedIndex !== undefined && root.gpuCount >= 2 && gpu.selectedIndex !== root.selectedIndex) {
                 MatusDaemonService.send("set_gpu_selection", {
                     "index": root.selectedIndex
-                });
+                })
             }
         }
 

@@ -23,28 +23,28 @@ MouseArea {
     width: implicitWidth
     height: implicitHeight
     onClicked: function (mouse) {
-        ripple.triggerRipple(mouse.x, mouse.y);
+        ripple.triggerRipple(mouse.x, mouse.y)
         if (!trayItemData)
-            return;
+            return
 
         if (mouse.button === Qt.LeftButton) {
             if (trayItemData.onlyMenu && trayItemData.hasMenu)
-                MatusOverlays.toggleSystemTray(root, trayItemData);
+                MatusOverlays.toggleSystemTray(root, trayItemData)
             else
-                trayItemData.activate();
+                trayItemData.activate()
         } else if (mouse.button === Qt.RightButton) {
             if (trayItemData.hasMenu)
-                MatusOverlays.toggleSystemTray(root, trayItemData);
+                MatusOverlays.toggleSystemTray(root, trayItemData)
         } else if (mouse.button === Qt.MiddleButton) {
-            trayItemData.secondaryActivate();
+            trayItemData.secondaryActivate()
         }
     }
     onWheel: function (wheel) {
         if (!trayItemData)
-            return;
+            return
 
-        var horizontal = Math.abs(wheel.angleDelta.x) > Math.abs(wheel.angleDelta.y);
-        trayItemData.scroll(horizontal ? wheel.angleDelta.x : wheel.angleDelta.y, horizontal);
+        var horizontal = Math.abs(wheel.angleDelta.x) > Math.abs(wheel.angleDelta.y)
+        trayItemData.scroll(horizontal ? wheel.angleDelta.x : wheel.angleDelta.y, horizontal)
     }
 
     Rectangle {

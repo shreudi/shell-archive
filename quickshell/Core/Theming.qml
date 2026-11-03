@@ -482,24 +482,24 @@ Item {
     // mode differs, sync currentTheme. colorScheme is also synced — except when set
     // to "smart", which is a user preference that must survive auto-detection.
     function updateAutoTheme() {
-        var detected = Qt.colorEqual(currentColor, lightColors.background) ? "light" : "dark";
+        var detected = Qt.colorEqual(currentColor, lightColors.background) ? "light" : "dark"
         if (currentTheme !== detected) {
-            currentTheme = detected;
-            MatusLogger.log("Theme", "Synced to " + detected + " (from palette output)");
+            currentTheme = detected
+            MatusLogger.log("Theme", "Synced to " + detected + " (from palette output)")
         }
         // A preview palette describes the previewed wallpaper, not the applied
         // one — never rewrite the persisted preference from it. The sync
         // happens naturally when the preview ends and the applied palette
         // (whose current always matches its generation mode) re-binds.
         if (previewPalette === null && MatusConfig.wallpaper.colorScheme !== "smart" && MatusConfig.wallpaper.colorScheme !== detected)
-            MatusConfig.wallpaper.colorScheme = detected;
+            MatusConfig.wallpaper.colorScheme = detected
     }
 
     // Swaps the live preview palette (null clears). Input is a fully
     // validated palette from MatusMatugenService — same shape as the
     // persisted palette file.
     function setPreviewPalette(palette) {
-        root.previewPalette = palette;
+        root.previewPalette = palette
     }
 
     // User-requested mode change: persist + flip currentTheme immediately + trigger a
@@ -507,71 +507,71 @@ Item {
     // updateAutoTheme when matugen completes) and the OSD signal (which says Dark/Light).
     function setThemeMode(mode) {
         if (MatusConfig.wallpaper.colorScheme === mode && overrideMode.length === 0)
-            return;
-        overrideMode = "";
-        MatusConfig.wallpaper.colorScheme = mode;
+            return
+        overrideMode = ""
+        MatusConfig.wallpaper.colorScheme = mode
         if (mode !== "smart")
-            currentTheme = mode;
-        MatusLogger.log("Theme", "Recoloring to " + mode);
+            currentTheme = mode
+        MatusLogger.log("Theme", "Recoloring to " + mode)
         if (MatusConfig.wallpaper.enabled)
-            recolorRequested();
+            recolorRequested()
         if (mode !== "smart")
-            themeModeChanged();
+            themeModeChanged()
     }
 
     // ThemeToggle (bar): session-only override — does NOT persist to colorScheme.
     // If the user set "smart" in Settings, that preference survives; the override
     // is cleared on the next applyWallpaper() call.
     function toggleTheme() {
-        var mode = currentTheme === "dark" ? "light" : "dark";
-        overrideMode = mode;
-        currentTheme = mode;
-        MatusLogger.log("Theme", "Session override: " + mode);
+        var mode = currentTheme === "dark" ? "light" : "dark"
+        overrideMode = mode
+        currentTheme = mode
+        MatusLogger.log("Theme", "Session override: " + mode)
         if (MatusConfig.wallpaper.enabled)
-            recolorRequested();
-        themeModeChanged();
+            recolorRequested()
+        themeModeChanged()
     }
 
     // Drops any session override so the persisted colorScheme applies again.
     function clearModeOverride() {
-        overrideMode = "";
+        overrideMode = ""
     }
 
     // --- Color Helper Functions ---
 
     function resolveBarGroupColor(role) {
         if (role === "surfaceContainerLow")
-            return withAlpha(surfaceContainerLow, MatusConfig.appearance.layerTransparency);
+            return withAlpha(surfaceContainerLow, MatusConfig.appearance.layerTransparency)
 
         if (role === "surfaceContainerHigh")
-            return withAlpha(surfaceContainerHigh, MatusConfig.appearance.layerTransparency);
+            return withAlpha(surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
 
         if (role === "surfaceContainerHighest")
-            return withAlpha(surfaceContainerHighest, MatusConfig.appearance.layerTransparency);
+            return withAlpha(surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
 
         if (role === "surfaceVariant")
-            return withAlpha(surfaceVariant, MatusConfig.appearance.layerTransparency);
+            return withAlpha(surfaceVariant, MatusConfig.appearance.layerTransparency)
 
         if (role === "primaryContainer")
-            return withAlpha(primaryContainer, MatusConfig.appearance.layerTransparency);
+            return withAlpha(primaryContainer, MatusConfig.appearance.layerTransparency)
 
         if (role === "secondaryContainer")
-            return withAlpha(secondaryContainer, MatusConfig.appearance.layerTransparency);
+            return withAlpha(secondaryContainer, MatusConfig.appearance.layerTransparency)
 
         if (role === "tertiaryContainer")
-            return withAlpha(tertiaryContainer, MatusConfig.appearance.layerTransparency);
+            return withAlpha(tertiaryContainer, MatusConfig.appearance.layerTransparency)
 
-        return withAlpha(surfaceContainer, MatusConfig.appearance.layerTransparency);
+        return withAlpha(surfaceContainer, MatusConfig.appearance.layerTransparency)
     }
 
     function withAlpha(baseColor, alpha) {
-        return Qt.rgba(baseColor.r, baseColor.g, baseColor.b, alpha);
+        return Qt.rgba(baseColor.r, baseColor.g, baseColor.b, alpha)
     }
 
     function mix(c1, c2, ratio) {
-        var a = Qt.color(c1);
-        var b = Qt.color(c2);
-        return Qt.rgba(ratio * a.r + (1 - ratio) * b.r, ratio * a.g + (1 - ratio) * b.g, ratio * a.b + (1 - ratio) * b.b, ratio * a.a + (1 - ratio) * b.a);
+        var a = Qt.color(c1)
+        var b = Qt.color(c2)
+        return Qt.rgba(ratio * a.r + (1 - ratio) * b.r, ratio * a.g + (1 - ratio) * b.g, ratio * a.b + (1 - ratio) * b.b, ratio * a.a + (1 - ratio) * b.a)
     }
 
     // Registry entry for a MatusConfig.visualiser.color key — pair-role
@@ -579,48 +579,48 @@ Item {
     function visualiserPalette(key) {
         for (let i = 0; i < pairRoles.length; i++) {
             if (pairRoles[i].value === key)
-                return pairRoles[i];
+                return pairRoles[i]
         }
 
-        return pairRoles[0];
+        return pairRoles[0]
     }
 
     // Matugen color role by config key
     function roleColor(key) {
         if (key === "primary")
-            return primary;
+            return primary
         if (key === "primaryContainer")
-            return primaryContainer;
+            return primaryContainer
         if (key === "secondary")
-            return secondary;
+            return secondary
         if (key === "tertiary")
-            return tertiary;
+            return tertiary
         if (key === "error")
-            return error;
+            return error
         if (key === "surface")
-            return surface;
+            return surface
         if (key === "inverseSurface")
-            return inverseSurface;
-        MatusLogger.warn("Theme", "Unknown role color key: " + key + ", falling back to primary");
-        return primary;
+            return inverseSurface
+        MatusLogger.warn("Theme", "Unknown role color key: " + key + ", falling back to primary")
+        return primary
     }
 
     // Readable on-color counterpart for a pickable background role (M3 pairing)
     function roleOnColor(key) {
         if (key === "primary")
-            return primaryOn;
+            return primaryOn
         if (key === "primaryContainer")
-            return primaryContainerOn;
+            return primaryContainerOn
         if (key === "secondary")
-            return secondaryOn;
+            return secondaryOn
         if (key === "tertiary")
-            return tertiaryOn;
+            return tertiaryOn
         if (key === "surface")
-            return surfaceOn;
+            return surfaceOn
         if (key === "inverseSurface")
-            return inverseOnSurface;
-        MatusLogger.warn("Theme", "Unknown role on-color key: " + key + ", falling back to surfaceOn");
-        return surfaceOn;
+            return inverseOnSurface
+        MatusLogger.warn("Theme", "Unknown role on-color key: " + key + ", falling back to surfaceOn")
+        return surfaceOn
     }
 
     // --- Internal Functions ---
@@ -629,37 +629,37 @@ Item {
     // preventing them from washing out on transparent/blurred panels.
     function adaptContainer(c) {
         if (currentTheme === "dark")
-            return c;
+            return c
 
-        let colorObj = Qt.color(c);
+        let colorObj = Qt.color(c)
 
         // Extract HSL coordinates
-        let h = colorObj.hslHue;
-        let s = colorObj.hslSaturation;
-        let l = colorObj.hslLightness;
+        let h = colorObj.hslHue
+        let s = colorObj.hslSaturation
+        let l = colorObj.hslLightness
 
         // Boost saturation (e.g., increase by 25%)
-        let newSaturation = Math.min(1.0, s * 1.25);
+        let newSaturation = Math.min(1.0, s * 1.25)
 
         // Slightly lower the lightness to give the saturation room to breathe
-        let newLightness = l * 0.95;
+        let newLightness = l * 0.95
 
-        return Qt.hsla(h, newSaturation, newLightness, colorObj.a);
+        return Qt.hsla(h, newSaturation, newLightness, colorObj.a)
     }
 
     function parseColors() {
         try {
-            var text = colorFile.text();
+            var text = colorFile.text()
             if (text)
-                root.appliedPalette = JSON.parse(text);
+                root.appliedPalette = JSON.parse(text)
         } catch (e) {
-            MatusLogger.error("Theme", "Failed to parse color file: " + e);
+            MatusLogger.error("Theme", "Failed to parse color file: " + e)
         }
     }
 
     Component.onCompleted: {
-        parseColors();
-        updateAutoTheme();
+        parseColors()
+        updateAutoTheme()
     }
     onCurrentColorChanged: updateAutoTheme()
 
@@ -686,10 +686,10 @@ Item {
         // ponytail: debounce to avoid reading half-written palette JSON
         onFileChanged: colorReloadTimer.restart()
         onLoaded: {
-            parseColors();
-            updateAutoTheme();
+            parseColors()
+            updateAutoTheme()
             // ponytail: re-apply dynamic alpha/blur rules wiped by Hyprland's matugen-triggered config reload
-            MatusConfig.updateHyprlandLayerRules();
+            MatusConfig.updateHyprlandLayerRules()
         }
     }
 

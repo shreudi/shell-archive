@@ -76,12 +76,12 @@ Rectangle {
                     iconMode: MatusSlider.IconMode.Inset
                     iconClickable: true
                     onMoved: {
-                        MatusLogger.log("CC", "slider value " + Math.round(slider.value));
-                        root.sliderValueChanged(Math.round(slider.value));
+                        MatusLogger.log("CC", "slider value " + Math.round(slider.value))
+                        root.sliderValueChanged(Math.round(slider.value))
                     }
                     onIconClicked: {
-                        MatusLogger.log("CC", "slider icon clicked");
-                        root.iconClicked();
+                        MatusLogger.log("CC", "slider icon clicked")
+                        root.iconClicked()
                     }
 
                     Binding {
@@ -133,8 +133,8 @@ Rectangle {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {
-                    MatusLogger.log("CC", "slider expand clicked");
-                    root.expandClicked();
+                    MatusLogger.log("CC", "slider expand clicked")
+                    root.expandClicked()
                 }
             }
         }

@@ -30,43 +30,43 @@ Text {
     // --- Helper Functions ---
     function resolvedAxes() {
         if (axes !== null)
-            return axes;
+            return axes
 
         // Non-variable families (mono/nerd/icon): empty map clears Flex axes
         // without tripping a binding error from an undefined QVariantMap.
         if (family !== Theming.fontFamily)
-            return ({});
+            return ({})
 
         switch (weight) {
         case MatusText.Weight.Light:
-            return Theming.fontAxesLight;
+            return Theming.fontAxesLight
         case MatusText.Weight.Regular:
-            return Theming.fontAxesRegular;
+            return Theming.fontAxesRegular
         case MatusText.Weight.Medium:
-            return Theming.fontAxesMedium;
+            return Theming.fontAxesMedium
         case MatusText.Weight.DemiBold:
-            return Theming.fontAxesDemiBold;
+            return Theming.fontAxesDemiBold
         case MatusText.Weight.Bold:
-            return Theming.fontAxesBold;
+            return Theming.fontAxesBold
         default:
-            return Theming.fontAxesRegular;
+            return Theming.fontAxesRegular
         }
     }
 
     function resolvedWeight() {
         switch (weight) {
         case MatusText.Weight.Light:
-            return Theming.fontWeightLight;
+            return Theming.fontWeightLight
         case MatusText.Weight.Regular:
-            return Theming.fontWeightNormal;
+            return Theming.fontWeightNormal
         case MatusText.Weight.Medium:
-            return Theming.fontWeightMedium;
+            return Theming.fontWeightMedium
         case MatusText.Weight.DemiBold:
-            return Theming.fontWeightDemiBold;
+            return Theming.fontWeightDemiBold
         case MatusText.Weight.Bold:
-            return Theming.fontWeightBold;
+            return Theming.fontWeightBold
         default:
-            return Theming.fontWeightNormal;
+            return Theming.fontWeightNormal
         }
     }
 

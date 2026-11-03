@@ -39,16 +39,16 @@ Item {
     // Live color-preview contract for the launcher carousel.
     readonly property string previewKey: {
         if (!MatusConfig.wallpaper.enabled || MatusConfig.wallpaper.useCustomGenerator)
-            return "";
-        var resolved = MatusWallpaperService.resolvedPath();
-        var wp = MatusWallpaperService.previewPath;
-        var clean = wp.length > 0 ? MatusWallpaperService.cleanPath(wp) : "";
+            return ""
+        var resolved = MatusWallpaperService.resolvedPath()
+        var wp = MatusWallpaperService.previewPath
+        var clean = wp.length > 0 ? MatusWallpaperService.cleanPath(wp) : ""
         if (clean.length === 0 || clean === resolved) {
             if (root.previewSourceIndex < 0 || root.previewSourceIndex === root.sourceIndex)
-                return "";
-            return resolved + "|" + Theming.effectiveMode + "|" + MatusConfig.wallpaper.matugenType + "|" + root.previewSourceIndex;
+                return ""
+            return resolved + "|" + Theming.effectiveMode + "|" + MatusConfig.wallpaper.matugenType + "|" + root.previewSourceIndex
         }
-        return clean + "|" + Theming.effectiveMode + "|" + MatusConfig.wallpaper.matugenType + "|" + root.indexFor(MatusWallpaperService.hashPath(clean));
+        return clean + "|" + Theming.effectiveMode + "|" + MatusConfig.wallpaper.matugenType + "|" + root.indexFor(MatusWallpaperService.hashPath(clean))
     }
 
     // Live source-colour dry-run override for the APPLIED wallpaper.
@@ -73,74 +73,74 @@ Item {
 
     // Chosen source index for a wallpaper cache key; 0 = matugen default.
     function indexFor(key) {
-        var idx = root.indexes[key];
-        return typeof idx === "number" ? Math.max(0, Math.min(idx, 4)) : 0;
+        var idx = root.indexes[key]
+        return typeof idx === "number" ? Math.max(0, Math.min(idx, 4)) : 0
     }
 
     // Requests daemon to ensure scheme previews for the current wallpaper and source index.
     function ensureSchemePreviews() {
         if (!MatusConfig.wallpaper.enabled || MatusConfig.wallpaper.useCustomGenerator)
-            return;
+            return
         MatusDaemonService.send("ensure_scheme_previews", {
             "path": MatusWallpaperService.resolvedPath(),
             "sourceIndex": root.sourceIndex
-        });
+        })
     }
 
     // Requests daemon to ensure source colors and trios for the current wallpaper.
     function ensureSourceColors() {
         if (!MatusConfig.wallpaper.enabled || MatusConfig.wallpaper.useCustomGenerator)
-            return;
+            return
         MatusDaemonService.send("ensure_source_colors", {
             "path": MatusWallpaperService.resolvedPath(),
             "type": MatusConfig.wallpaper.matugenType
-        });
+        })
     }
 
     function schemeSwatchFor(schemeType) {
-        var entry = root.schemePreviews[schemeType];
+        var entry = root.schemePreviews[schemeType]
         if (!entry || !entry.p || !entry.c || !entry.s)
-            return [];
-        var m = Theming.currentTheme;
-        var swatch = [entry.p[m], entry.c[m], entry.s[m]];
-        return swatch[0] && swatch[1] && swatch[2] ? swatch : [];
+            return []
+        var m = Theming.currentTheme
+        var swatch = [entry.p[m], entry.c[m], entry.s[m]]
+        return swatch[0] && swatch[1] && swatch[2] ? swatch : []
     }
 
     function sourceSwatchFor(index) {
-        var src = root.sourceColors[index];
+        var src = root.sourceColors[index]
         if (!src)
-            return [];
-        var trio = root.sourceTrios[String(index)];
+            return []
+        var trio = root.sourceTrios[String(index)]
         if (!trio || !trio.c || !trio.s)
-            return [src];
-        var m = Theming.currentTheme;
-        return trio.c[m] && trio.s[m] ? [src, trio.c[m], trio.s[m]] : [src];
+            return [src]
+        var m = Theming.currentTheme
+        return trio.c[m] && trio.s[m] ? [src, trio.c[m], trio.s[m]] : [src]
     }
 
     // Persists the override and recolors through the daemon.
     function setSourceIndex(index) {
         if (index === root.sourceIndex)
-            return;
-        var next = Object.assign({}, root.indexes);
+            return
+        var next = Object.assign({}, root.indexes)
         if (index <= 0)
-            delete next[root.wallpaperKey];
+            delete next[root.wallpaperKey]
         else
-            next[root.wallpaperKey] = index;
-        root.indexes = next;
+            next[root.wallpaperKey] = index
+        root.indexes = next
         MatusDaemonService.send("set_source_index", {
             "wallpaperKey": root.wallpaperKey,
             "index": index
-        });
-        MatusLogger.log("Src", "Source color index " + index + " (key " + root.wallpaperKey + ")");
-        Theming.recolorRequested();
+        })
+        MatusLogger.log("Src", "Source color index " + index + " (key " + root.wallpaperKey + ")")
+        Theming.recolorRequested()
     }
 
     // Triggers full recolor via Go daemon; returns false when the send was dropped.
     function recolor() {
         if (!MatusConfig.wallpaper.enabled)
-            return false;
-        var p = MatusWallpaperService.resolvedPath();
-        MatusLogger.log("Mat", "Recoloring mode " + Theming.effectiveMode + ": " + p);
+            return false
+        var p = MatusWallpaperService.resolvedPath()
+        MatusLogger.log("Mat", "Recoloring mode " + Theming.effectiveMode + ": " + p)
         return MatusDaemonService.send("recolor", {
             "path": p,
             "mode": Theming.effectiveMode,
@@ -148,7 +148,7 @@ Item {
             "sourceIndex": root.sourceIndex,
             "useCustom": MatusConfig.wallpaper.useCustomGenerator,
             "customCommand": MatusConfig.wallpaper.generator
-        });
+        })
     }
 
     // Boot recolor waits for config, the daemon, and the persisted source
@@ -157,86 +157,86 @@ Item {
     // settled precondition re-kicks this so whichever arrives last triggers it.
     function maybeStartupRecolor() {
         if (root.startupRecolorDone || !MatusConfig.configLoaded || !MatusDaemonService.isConnected || !root.indexesSettled)
-            return;
+            return
         if (root.recolor())
-            root.startupRecolorDone = true;
+            root.startupRecolorDone = true
     }
 
     // Keeps Theming's preview palette in sync with previewKey.
     function updatePreviewRun() {
         if (root.previewKey === "") {
             if (root.previewHold)
-                return;
-            root.previewDoneKey = "";
-            Theming.setPreviewPalette(null);
-            MatusDaemonService.send("clear_preview_recolor");
-            return;
+                return
+            root.previewDoneKey = ""
+            Theming.setPreviewPalette(null)
+            MatusDaemonService.send("clear_preview_recolor")
+            return
         }
         if (root.previewKey === root.previewDoneKey)
-            return;
+            return
 
-        var resolved = MatusWallpaperService.resolvedPath();
-        var wp = MatusWallpaperService.cleanPath(MatusWallpaperService.previewPath);
-        var onApplied = wp.length === 0 || wp === resolved;
-        var path = onApplied ? resolved : wp;
-        var idx = onApplied ? root.previewSourceIndex : root.indexFor(MatusWallpaperService.hashPath(wp));
+        var resolved = MatusWallpaperService.resolvedPath()
+        var wp = MatusWallpaperService.cleanPath(MatusWallpaperService.previewPath)
+        var onApplied = wp.length === 0 || wp === resolved
+        var path = onApplied ? resolved : wp
+        var idx = onApplied ? root.previewSourceIndex : root.indexFor(MatusWallpaperService.hashPath(wp))
 
         MatusDaemonService.send("preview_recolor", {
             "path": path,
             "mode": Theming.effectiveMode,
             "type": MatusConfig.wallpaper.matugenType,
             "sourceIndex": idx
-        });
+        })
     }
 
     // Apply-time palette continuity.
     function holdPreview() {
         if (Theming.previewPalette === null)
-            return;
-        root.previewHold = true;
-        previewHoldTimer.restart();
+            return
+        root.previewHold = true
+        previewHoldTimer.restart()
     }
 
     function releasePreviewHold() {
         if (!root.previewHold)
-            return;
-        root.previewHold = false;
-        previewHoldTimer.stop();
-        root.updatePreviewRun();
+            return
+        root.previewHold = false
+        previewHoldTimer.stop()
+        root.updatePreviewRun()
     }
 
     onPreviewKeyChanged: root.updatePreviewRun()
 
     onWallpaperKeyChanged: {
-        root.previewSourceIndex = -1;
-        root.sourceColors = [];
-        root.sourceTrios = ({});
-        root.sourceTriosType = "";
-        root.sourceColorsSettled = false;
-        root.schemePreviews = ({});
-        root.schemeCacheSettled = false;
-        root.ensureSourceColors();
-        root.ensureSchemePreviews();
+        root.previewSourceIndex = -1
+        root.sourceColors = []
+        root.sourceTrios = ({})
+        root.sourceTriosType = ""
+        root.sourceColorsSettled = false
+        root.schemePreviews = ({})
+        root.schemeCacheSettled = false
+        root.ensureSourceColors()
+        root.ensureSchemePreviews()
     }
 
     onSchemeCacheKeyChanged: {
-        root.schemePreviews = ({});
-        root.schemeCacheSettled = false;
-        root.ensureSchemePreviews();
+        root.schemePreviews = ({})
+        root.schemeCacheSettled = false
+        root.ensureSchemePreviews()
     }
 
     onTrioKeyChanged: {
-        root.sourceTrios = ({});
-        root.sourceTriosType = "";
-        root.ensureSourceColors();
+        root.sourceTrios = ({})
+        root.sourceTriosType = ""
+        root.ensureSourceColors()
     }
 
     Component.onCompleted: {
-        root.maybeStartupRecolor();
+        root.maybeStartupRecolor()
         if (MatusDaemonService.isConnected) {
-            MatusDaemonService.send("get_source_indexes");
-            root.ensureSchemePreviews();
-            root.ensureSourceColors();
+            MatusDaemonService.send("get_source_indexes")
+            root.ensureSchemePreviews()
+            root.ensureSourceColors()
         }
     }
 
@@ -245,43 +245,43 @@ Item {
     Connections {
         function onMessageReceived(type, data) {
             if (!data)
-                return;
+                return
 
             if (type === "preview_palette") {
-                Theming.setPreviewPalette(data);
-                root.previewDoneKey = root.previewKey;
-                return;
+                Theming.setPreviewPalette(data)
+                root.previewDoneKey = root.previewKey
+                return
             }
 
             if (type === "scheme_previews") {
                 if (data.wallpaper === MatusWallpaperService.resolvedPath()) {
-                    root.schemePreviews = data.schemes || ({});
-                    root.schemeCacheSettled = true;
+                    root.schemePreviews = data.schemes || ({})
+                    root.schemeCacheSettled = true
                 }
-                return;
+                return
             }
 
             if (type === "source_colors") {
                 if (data.wallpaper === MatusWallpaperService.resolvedPath()) {
-                    root.sourceColors = data.colors || [];
-                    root.sourceTrios = data.trios || ({});
-                    root.sourceTriosType = data.type || "";
-                    root.sourceColorsSettled = true;
+                    root.sourceColors = data.colors || []
+                    root.sourceTrios = data.trios || ({})
+                    root.sourceTriosType = data.type || ""
+                    root.sourceColorsSettled = true
                 }
-                return;
+                return
             }
 
             if (type === "source_indexes") {
-                root.indexes = data.indexes || ({});
-                root.indexesSettled = true;
-                root.maybeStartupRecolor();
-                return;
+                root.indexes = data.indexes || ({})
+                root.indexesSettled = true
+                root.maybeStartupRecolor()
+                return
             }
 
             if (type === "recolor_done") {
-                root.ensureSchemePreviews();
-                root.ensureSourceColors();
-                return;
+                root.ensureSchemePreviews()
+                root.ensureSourceColors()
+                return
             }
         }
 
@@ -291,10 +291,10 @@ Item {
     Connections {
         function onIsConnectedChanged() {
             if (MatusDaemonService.isConnected) {
-                MatusDaemonService.send("get_source_indexes");
-                root.maybeStartupRecolor();
-                root.ensureSchemePreviews();
-                root.ensureSourceColors();
+                MatusDaemonService.send("get_source_indexes")
+                root.maybeStartupRecolor()
+                root.ensureSchemePreviews()
+                root.ensureSourceColors()
             }
         }
 
@@ -303,7 +303,7 @@ Item {
 
     Connections {
         function onPreviewPathChanged() {
-            root.previewSourceIndex = -1;
+            root.previewSourceIndex = -1
         }
 
         target: MatusWallpaperService
@@ -311,7 +311,7 @@ Item {
 
     Connections {
         function onConfigLoadedChanged() {
-            root.maybeStartupRecolor();
+            root.maybeStartupRecolor()
         }
 
         target: MatusConfig
@@ -319,11 +319,11 @@ Item {
 
     Connections {
         function onRecolorRequested() {
-            root.recolor();
+            root.recolor()
         }
 
         function onAppliedPaletteChanged() {
-            root.releasePreviewHold();
+            root.releasePreviewHold()
         }
 
         target: Theming

@@ -30,8 +30,8 @@ Item {
     onDrawersChanged: {
         if (drawers !== null)
             Qt.callLater(function () {
-                mirrorAnimated = true;
-            });
+                mirrorAnimated = true
+            })
     }
 
     anchors.fill: parent

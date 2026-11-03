@@ -34,12 +34,12 @@ Rectangle {
         readonly property real currentSize: uncheckedSize + (checkedSize - uncheckedSize) * Math.min(1, Math.max(0, root._progress))
         readonly property string _icon: {
             if (root.checked && root._progress >= 0.85)
-                return "check";
+                return "check"
 
             if (root._progress > 0.1 && root._progress < 0.85)
-                return "check_indeterminate_small";
+                return "check_indeterminate_small"
 
-            return "";
+            return ""
         }
         readonly property real _iconOpacity: Math.min(1, Math.max(0, (root._progress - 0.3) / 0.7))
 

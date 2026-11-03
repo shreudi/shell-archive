@@ -17,13 +17,13 @@ Rectangle {
     property string valueText: ""
 
     function resetEntrance() {
-        textAnim.reset();
-        labelAnim.reset();
+        textAnim.reset()
+        labelAnim.reset()
     }
 
     function startEntrance() {
-        textAnim.start();
-        labelAnim.start();
+        textAnim.start()
+        labelAnim.start()
     }
 
     color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)

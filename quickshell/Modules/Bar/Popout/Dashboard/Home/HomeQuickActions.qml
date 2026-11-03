@@ -27,29 +27,29 @@ ColumnLayout {
 
     // --- Functions ---
     function resetEntrance() {
-        batAnim.reset();
-        notifAnim.reset();
-        notesAnim.reset();
+        batAnim.reset()
+        notifAnim.reset()
+        notesAnim.reset()
     }
 
     function startEntrance() {
-        batAnim.start();
-        notifAnim.start();
-        notesAnim.start();
+        batAnim.start()
+        notifAnim.start()
+        notesAnim.start()
     }
 
     spacing: Theming.spacingSm
 
     onIsOpenChanged: {
         if (!isOpen)
-            return;
-        resetEntrance();
-        Qt.callLater(startEntrance);
+            return
+        resetEntrance()
+        Qt.callLater(startEntrance)
     }
 
     Component.onCompleted: {
         if (isOpen)
-            Qt.callLater(startEntrance);
+            Qt.callLater(startEntrance)
     }
 
     // ── Battery MaterialShape Container (icon only) ──

@@ -22,49 +22,49 @@ Item {
     readonly property bool isRunningOrPaused: MatusTimerService.active || (MatusTimerService.remainingMs !== MatusTimerService.setSeconds * 1000 && MatusTimerService.setSeconds > 0) || MatusTimerService.overflowing
 
     readonly property string inputDisplay: {
-        let padded = inputDigits.padStart(6, "0");
-        let h = padded.substring(0, 2);
-        let m = padded.substring(2, 4);
-        let s = padded.substring(4, 6);
-        return h + "h " + m + "m " + s + "s";
+        let padded = inputDigits.padStart(6, "0")
+        let h = padded.substring(0, 2)
+        let m = padded.substring(2, 4)
+        let s = padded.substring(4, 6)
+        return h + "h " + m + "m " + s + "s"
     }
 
     function parseInputToSeconds() {
-        let padded = inputDigits.padStart(6, "0");
-        let h = parseInt(padded.substring(0, 2), 10) || 0;
-        let m = parseInt(padded.substring(2, 4), 10) || 0;
-        let s = parseInt(padded.substring(4, 6), 10) || 0;
-        return (h * 3600) + (m * 60) + s;
+        let padded = inputDigits.padStart(6, "0")
+        let h = parseInt(padded.substring(0, 2), 10) || 0
+        let m = parseInt(padded.substring(2, 4), 10) || 0
+        let s = parseInt(padded.substring(4, 6), 10) || 0
+        return (h * 3600) + (m * 60) + s
     }
 
     function appendDigit(d) {
         if (inputDigits.length >= 6)
-            return;
+            return
         if (inputDigits === "" && (d === "0" || d === "00"))
-            return;
-        inputDigits += d;
+            return
+        inputDigits += d
         if (inputDigits.length > 6)
-            inputDigits = inputDigits.substring(0, 6);
+            inputDigits = inputDigits.substring(0, 6)
     }
 
     function backspace() {
         if (inputDigits.length > 0)
-            inputDigits = inputDigits.substring(0, inputDigits.length - 1);
+            inputDigits = inputDigits.substring(0, inputDigits.length - 1)
     }
 
     function setPreset(seconds) {
-        inputDigits = "";
-        MatusTimerService.setDuration(seconds);
-        MatusTimerService.start();
+        inputDigits = ""
+        MatusTimerService.setDuration(seconds)
+        MatusTimerService.start()
     }
 
     function syncRetain() {
         if (isOpen && !retained) {
-            retained = true;
-            MatusTimerService.retain();
+            retained = true
+            MatusTimerService.retain()
         } else if (!isOpen && retained) {
-            retained = false;
-            MatusTimerService.release();
+            retained = false
+            MatusTimerService.release()
         }
     }
 
@@ -74,8 +74,8 @@ Item {
 
     Component.onDestruction: {
         if (retained) {
-            retained = false;
-            MatusTimerService.release();
+            retained = false
+            MatusTimerService.release()
         }
     }
 
@@ -195,9 +195,9 @@ Item {
                     Layout.preferredHeight: Math.round(38 * Theming.paddingMultiplier)
                     onClicked: {
                         if (modelData === "DEL")
-                            root.backspace();
+                            root.backspace()
                         else
-                            root.appendDigit(modelData);
+                            root.appendDigit(modelData)
                     }
                 }
             }
@@ -222,10 +222,10 @@ Item {
             customTextColor: canStart ? Theming.primaryOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacityDisabled)
             enabled: canStart
             onClicked: {
-                const secs = root.parseInputToSeconds();
+                const secs = root.parseInputToSeconds()
                 if (secs > 0) {
-                    MatusTimerService.setDuration(secs);
-                    MatusTimerService.start();
+                    MatusTimerService.setDuration(secs)
+                    MatusTimerService.start()
                 }
             }
         }
@@ -327,8 +327,8 @@ Item {
                 customColor: Theming.surfaceContainerHigh
                 customTextColor: Theming.surfaceOn
                 onClicked: {
-                    root.inputDigits = "";
-                    MatusTimerService.stop();
+                    root.inputDigits = ""
+                    MatusTimerService.stop()
                 }
             }
 
@@ -342,9 +342,9 @@ Item {
                 customTextColor: MatusTimerService.active ? Theming.surfaceOn : Theming.primaryOn
                 onClicked: {
                     if (MatusTimerService.active)
-                        MatusTimerService.pause();
+                        MatusTimerService.pause()
                     else
-                        MatusTimerService.start();
+                        MatusTimerService.start()
                 }
             }
         }

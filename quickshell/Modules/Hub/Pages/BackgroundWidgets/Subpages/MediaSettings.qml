@@ -69,30 +69,30 @@ HubPageBase {
     // --- Index helpers ---
 
     function sizeIndex() {
-        var s = MatusConfig.backgroundWidgets.media.sizeMode;
+        var s = MatusConfig.backgroundWidgets.media.sizeMode
         for (let i = 0; i < sizeModel.length; i++) {
             if (sizeModel[i].value === s)
-                return i;
+                return i
         }
-        return 3;
+        return 3
     }
 
     function styleIndex() {
-        var s = MatusConfig.backgroundWidgets.media.style || "material";
+        var s = MatusConfig.backgroundWidgets.media.style || "material"
         for (let i = 0; i < styleModel.length; i++) {
             if (styleModel[i].value === s)
-                return i;
+                return i
         }
-        return 1;
+        return 1
     }
 
     function backgroundIndex() {
-        var mode = MatusConfig.backgroundWidgets.media.backgroundMode || "art";
+        var mode = MatusConfig.backgroundWidgets.media.backgroundMode || "art"
         for (let i = 0; i < backgroundModel.length; i++) {
             if (backgroundModel[i].value === mode)
-                return i;
+                return i
         }
-        return 0;
+        return 0
     }
 
     // --- Bindings ---
@@ -115,8 +115,8 @@ HubPageBase {
         active: MatusConfig.backgroundWidgets.media.enabled
         checked: MatusConfig.backgroundWidgets.media.enabled
         onToggled: {
-            MatusConfig.backgroundWidgets.media.enabled = !MatusConfig.backgroundWidgets.media.enabled;
-            MatusLogger.log("Set", "Media widget enabled: " + MatusConfig.backgroundWidgets.media.enabled);
+            MatusConfig.backgroundWidgets.media.enabled = !MatusConfig.backgroundWidgets.media.enabled
+            MatusLogger.log("Set", "Media widget enabled: " + MatusConfig.backgroundWidgets.media.enabled)
         }
     }
 
@@ -135,8 +135,8 @@ HubPageBase {
                 model: root.sizeModel
                 currentIndex: root.sizeIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.media.sizeMode = root.sizeModel[index].value;
-                    MatusLogger.log("Set", "Media size: " + root.sizeModel[index].value);
+                    MatusConfig.backgroundWidgets.media.sizeMode = root.sizeModel[index].value
+                    MatusLogger.log("Set", "Media size: " + root.sizeModel[index].value)
                 }
             }
         ]
@@ -157,8 +157,8 @@ HubPageBase {
                 model: root.styleModel
                 currentIndex: root.styleIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.media.style = root.styleModel[index].value;
-                    MatusLogger.log("Set", "Media preset: " + root.styleModel[index].value);
+                    MatusConfig.backgroundWidgets.media.style = root.styleModel[index].value
+                    MatusLogger.log("Set", "Media preset: " + root.styleModel[index].value)
                 }
             }
         ]
@@ -179,8 +179,8 @@ HubPageBase {
                 model: root.backgroundModel
                 currentIndex: root.backgroundIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.media.backgroundMode = root.backgroundModel[index].value;
-                    MatusLogger.log("Set", "Media background: " + root.backgroundModel[index].value);
+                    MatusConfig.backgroundWidgets.media.backgroundMode = root.backgroundModel[index].value
+                    MatusLogger.log("Set", "Media background: " + root.backgroundModel[index].value)
                 }
             }
         ]

@@ -35,8 +35,8 @@ Rectangle {
     readonly property real springR: springZa / springWd
     readonly property real springDuration: Math.log(visibilityThreshold * Math.sqrt(1 - dampingRatio * dampingRatio)) / (-springZa)
     readonly property real springMaxVel: {
-        const z = dampingRatio;
-        return springWn * Math.exp(-z * Math.acos(z) / Math.sqrt(1 - z * z));
+        const z = dampingRatio
+        return springWn * Math.exp(-z * Math.acos(z) / Math.sqrt(1 - z * z))
     }
 
     property int shapeIndex: 0
@@ -72,30 +72,30 @@ Rectangle {
         repeat: true
         triggeredOnStart: true
         onTriggered: {
-            root.bankedRotation = (root.bankedRotation + root.thisLeapRotation) % 360;
-            root.thisLeapRotation = 0;
-            root.shapeIndex = (root.shapeIndex + 1) % root.shapes.length;
-            root.leapScale = 1;
-            root.springSettled = false;
-            springClock.restart();
+            root.bankedRotation = (root.bankedRotation + root.thisLeapRotation) % 360
+            root.thisLeapRotation = 0
+            root.shapeIndex = (root.shapeIndex + 1) % root.shapes.length
+            root.leapScale = 1
+            root.springSettled = false
+            springClock.restart()
         }
     }
 
     FrameAnimation {
         running: root.loading && root.effectiveVisible && !root.springSettled
         onTriggered: {
-            const t = springClock.elapsed();
+            const t = springClock.elapsed()
             if (t >= root.springDuration) {
-                root.thisLeapRotation = root.leapRotationAmount;
-                root.leapScale = 1;
-                root.springSettled = true;
-                return;
+                root.thisLeapRotation = root.leapRotationAmount
+                root.leapScale = 1
+                root.springSettled = true
+                return
             }
-            const decay = Math.exp(-root.springZa * t);
-            const pos = 1 - decay * (Math.cos(root.springWd * t) + root.springR * Math.sin(root.springWd * t));
-            const vel = decay * (root.springWn * root.springWn / root.springWd) * Math.sin(root.springWd * t);
-            root.thisLeapRotation = pos * root.leapRotationAmount;
-            root.leapScale = 1 + (vel / root.springMaxVel) * root.leapScaleAmount;
+            const decay = Math.exp(-root.springZa * t)
+            const pos = 1 - decay * (Math.cos(root.springWd * t) + root.springR * Math.sin(root.springWd * t))
+            const vel = decay * (root.springWn * root.springWn / root.springWd) * Math.sin(root.springWd * t)
+            root.thisLeapRotation = pos * root.leapRotationAmount
+            root.leapScale = 1 + (vel / root.springMaxVel) * root.leapScaleAmount
         }
     }
 

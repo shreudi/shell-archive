@@ -30,20 +30,20 @@ Item {
     readonly property real maxCardHeight: Math.round(200 * Theming.paddingMultiplier)
     property int timeTick: 0
     readonly property string relativeTime: {
-        const _tick = root.timeTick;
-        return MatusNotificationService.relativeTime(root.notifData ? root.notifData.createdAt : 0);
+        const _tick = root.timeTick
+        return MatusNotificationService.relativeTime(root.notifData ? root.notifData.createdAt : 0)
     }
 
     // --- Functions ---
     function dismiss() {
         if (!root.notifData)
-            return;
-        MatusNotificationService.dismissPopup(root.notifData);
+            return
+        MatusNotificationService.dismissPopup(root.notifData)
     }
 
     onNotifDataChanged: {
         if (hoverTracker.hovered && root.notifData)
-            root.notifData.pauseTimer();
+            root.notifData.pauseTimer()
     }
 
     // --- Layout & Geometry ---
@@ -66,9 +66,9 @@ Item {
         onHoveredChanged: {
             if (root.notifData) {
                 if (hoverTracker.hovered)
-                    root.notifData.pauseTimer();
+                    root.notifData.pauseTimer()
                 else
-                    root.notifData.resumeTimer();
+                    root.notifData.resumeTimer()
             }
         }
     }
@@ -87,14 +87,14 @@ Item {
 
             onClicked: function (mouse) {
                 if (mouse.button === Qt.MiddleButton) {
-                    root.dismiss();
+                    root.dismiss()
                 } else if (mouse.button === Qt.LeftButton) {
                     if (root.notifData) {
-                        const actions = root.notifData.actions ?? [];
-                        const def = actions.find(a => a.identifier === "default");
+                        const actions = root.notifData.actions ?? []
+                        const def = actions.find(a => a.identifier === "default")
                         if (def)
-                            def.invoke();
-                        root.dismiss();
+                            def.invoke()
+                        root.dismiss()
                     }
                 }
             }
@@ -253,7 +253,7 @@ Item {
                             textFormat: (root.hasBody && MarkdownDetect.isMarkdown(root.notifData.body)) ? Text.MarkdownText : Text.RichText
                             onLinkActivated: function (link) {
                                 if (link.startsWith("http://") || link.startsWith("https://"))
-                                    Qt.openUrlExternally(link);
+                                    Qt.openUrlExternally(link)
                             }
                         }
                     }

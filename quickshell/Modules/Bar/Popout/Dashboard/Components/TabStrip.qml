@@ -41,23 +41,23 @@ Item {
 
     // --- Functions ---
     function pillX(lead, follow) {
-        return root.pillPadding + Math.min(lead, follow) * (root.tabWidth + root.tabSpacing);
+        return root.pillPadding + Math.min(lead, follow) * (root.tabWidth + root.tabSpacing)
     }
 
     function pillWidth(lead, follow) {
-        return Math.abs(lead - follow) * (root.tabWidth + root.tabSpacing) + root.tabWidth;
+        return Math.abs(lead - follow) * (root.tabWidth + root.tabSpacing) + root.tabWidth
     }
 
     implicitHeight: root.tabHeight + root.pillPadding * 2
 
     onActiveTabChanged: {
-        activeLead = root.activeTab;
-        activeFollow = root.activeTab;
+        activeLead = root.activeTab
+        activeFollow = root.activeTab
     }
 
     onHoverTargetIndexChanged: {
-        hoverLead = root.hoverTargetIndex;
-        hoverFollow = root.hoverTargetIndex;
+        hoverLead = root.hoverTargetIndex
+        hoverFollow = root.hoverTargetIndex
     }
 
     // Slide-in from the bottom on open
@@ -232,7 +232,7 @@ Item {
                     onEntered: root.hoveredIndex = tabItem.index
                     onExited: {
                         if (root.hoveredIndex === tabItem.index)
-                            root.hoveredIndex = -1;
+                            root.hoveredIndex = -1
                     }
                     onClicked: root.tabSelected(tabItem.index)
                 }

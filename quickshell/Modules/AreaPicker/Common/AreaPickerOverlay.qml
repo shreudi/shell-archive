@@ -69,48 +69,48 @@ PanelWindow {
 
     // --- Functions ---
     function pillX(lead, follow) {
-        return root.pillPadding + Math.min(lead, follow) * (root.tabWidth + root.tabSpacing);
+        return root.pillPadding + Math.min(lead, follow) * (root.tabWidth + root.tabSpacing)
     }
 
     function pillWidth(lead, follow) {
-        return Math.abs(lead - follow) * (root.tabWidth + root.tabSpacing) + root.tabWidth;
+        return Math.abs(lead - follow) * (root.tabWidth + root.tabSpacing) + root.tabWidth
     }
 
     function refreshClients() {
         if (!root.monitor) {
-            root.clients = [];
-            return;
+            root.clients = []
+            return
         }
 
-        const mon = root.monitor;
-        const spWs = (mon.lastIpcObject && mon.lastIpcObject.specialWorkspace) ? mon.lastIpcObject.specialWorkspace : null;
-        const activeWsId = (spWs && spWs.name && spWs.name.length > 0) ? spWs.id : ((mon.activeWorkspace && mon.activeWorkspace.id !== undefined) ? mon.activeWorkspace.id : (mon.lastIpcObject && mon.lastIpcObject.activeWorkspace ? mon.lastIpcObject.activeWorkspace.id : -1));
+        const mon = root.monitor
+        const spWs = (mon.lastIpcObject && mon.lastIpcObject.specialWorkspace) ? mon.lastIpcObject.specialWorkspace : null
+        const activeWsId = (spWs && spWs.name && spWs.name.length > 0) ? spWs.id : ((mon.activeWorkspace && mon.activeWorkspace.id !== undefined) ? mon.activeWorkspace.id : (mon.lastIpcObject && mon.lastIpcObject.activeWorkspace ? mon.lastIpcObject.activeWorkspace.id : -1))
 
-        const mx0 = (mon.lastIpcObject && mon.lastIpcObject.x !== undefined) ? mon.lastIpcObject.x : root.screen.x;
-        const my0 = (mon.lastIpcObject && mon.lastIpcObject.y !== undefined) ? mon.lastIpcObject.y : root.screen.y;
+        const mx0 = (mon.lastIpcObject && mon.lastIpcObject.x !== undefined) ? mon.lastIpcObject.x : root.screen.x
+        const my0 = (mon.lastIpcObject && mon.lastIpcObject.y !== undefined) ? mon.lastIpcObject.y : root.screen.y
 
-        const toplevels = Hyprland.toplevels;
+        const toplevels = Hyprland.toplevels
         if (!toplevels) {
-            root.clients = [];
-            return;
+            root.clients = []
+            return
         }
 
-        const all = (typeof toplevels.values === "function") ? Array.from(toplevels.values()) : (toplevels.values ? Array.from(toplevels.values) : []);
-        const list = [];
+        const all = (typeof toplevels.values === "function") ? Array.from(toplevels.values()) : (toplevels.values ? Array.from(toplevels.values) : [])
+        const list = []
         for (let i = 0; i < all.length; i++) {
-            const w = all[i];
+            const w = all[i]
             if (!w || !w.lastIpcObject)
-                continue;
-            const ipc = w.lastIpcObject;
+                continue
+            const ipc = w.lastIpcObject
             if (ipc.mapped === false || ipc.hidden === true)
-                continue;
+                continue
             if (!ipc.at || !ipc.size)
-                continue;
+                continue
             if (w.monitor && w.monitor.name && mon.name && w.monitor.name !== mon.name)
-                continue;
-            const winWsId = w.workspace ? w.workspace.id : (ipc.workspace ? ipc.workspace.id : -1);
+                continue
+            const winWsId = w.workspace ? w.workspace.id : (ipc.workspace ? ipc.workspace.id : -1)
             if (activeWsId !== -1 && winWsId !== activeWsId && !ipc.pinned)
-                continue;
+                continue
 
             list.push({
                 x: ipc.at[0] - mx0,
@@ -125,68 +125,68 @@ PanelWindow {
                 title: ipc.title || w.title || "",
                 at: ipc.at,
                 size: ipc.size
-            });
+            })
         }
 
         list.sort(function (a, b) {
             if (b.pinned !== a.pinned)
-                return b.pinned - a.pinned;
+                return b.pinned - a.pinned
             if (b.fullscreen !== a.fullscreen)
-                return b.fullscreen - a.fullscreen;
+                return b.fullscreen - a.fullscreen
             if (b.floating !== a.floating)
-                return b.floating - a.floating;
-            return a.focusId - b.focusId;
-        });
-        root.clients = list;
+                return b.floating - a.floating
+            return a.focusId - b.focusId
+        })
+        root.clients = list
     }
 
     function setMode(mode) {
-        root.pickerMode = mode;
+        root.pickerMode = mode
         if (root.host) {
             if (mode === 1) {
-                root.host.currentMode = 2;
+                root.host.currentMode = 2
             } else if (root.host.currentMode === 2) {
-                root.host.currentMode = 0;
+                root.host.currentMode = 0
             }
         }
         if (mode === 1) {
-            root.onClient = false;
-            root.activeClient = null;
-            root.targetX = 0;
-            root.targetY = 0;
-            root.targetW = root.width;
-            root.targetH = root.height;
+            root.onClient = false
+            root.activeClient = null
+            root.targetX = 0
+            root.targetY = 0
+            root.targetW = root.width
+            root.targetH = root.height
         } else {
-            root.refreshClients();
-            root.checkClientRects(inputArea.mouseX, inputArea.mouseY);
+            root.refreshClients()
+            root.checkClientRects(inputArea.mouseX, inputArea.mouseY)
         }
     }
 
     function checkClientRects(x, y) {
         if (root.pickerMode === 1)
-            return;
+            return
 
         for (let i = 0; i < root.clients.length; i++) {
-            const c = root.clients[i];
+            const c = root.clients[i]
             if (x >= c.x && y >= c.y && x < c.x + c.w && y < c.y + c.h) {
-                root.onClient = true;
-                root.activeClient = c;
-                root.targetX = c.x;
-                root.targetY = c.y;
-                root.targetW = c.w;
-                root.targetH = c.h;
-                return;
+                root.onClient = true
+                root.activeClient = c
+                root.targetX = c.x
+                root.targetY = c.y
+                root.targetW = c.w
+                root.targetH = c.h
+                return
             }
         }
 
         // Empty desktop: no window hovered
-        root.onClient = false;
-        root.activeClient = null;
+        root.onClient = false
+        root.activeClient = null
         if (!inputArea.pressed) {
-            root.targetX = x;
-            root.targetY = y;
-            root.targetW = 0;
-            root.targetH = 0;
+            root.targetX = x
+            root.targetY = y
+            root.targetW = 0
+            root.targetH = 0
         }
     }
 
@@ -207,31 +207,31 @@ PanelWindow {
     }
 
     onPickerModeChanged: {
-        activeLead = root.pickerMode;
-        activeFollow = root.pickerMode;
+        activeLead = root.pickerMode
+        activeFollow = root.pickerMode
     }
 
     onHoverTargetIndexChanged: {
-        hoverLead = root.hoverTargetIndex;
-        hoverFollow = root.hoverTargetIndex;
+        hoverLead = root.hoverTargetIndex
+        hoverFollow = root.hoverTargetIndex
     }
 
     onVisibleChanged: {
         if (root.visible) {
-            fadeRoot.forceActiveFocus();
-            Hyprland.refreshToplevels();
-            const initMode = (root.host && (root.host.currentMode === 2 || root.host.currentMode === 3)) ? 1 : 0;
-            root.setMode(initMode);
+            fadeRoot.forceActiveFocus()
+            Hyprland.refreshToplevels()
+            const initMode = (root.host && (root.host.currentMode === 2 || root.host.currentMode === 3)) ? 1 : 0
+            root.setMode(initMode)
         }
     }
 
     Connections {
         function onRawEvent(event) {
             if (!root.visible || root.pickerMode !== 0)
-                return;
+                return
             if (event.name === "openwindow" || event.name === "closewindow" || event.name === "movewindowv2" || event.name === "fullscreen" || event.name === "activewindowv2") {
-                Hyprland.refreshToplevels();
-                root.refreshClients();
+                Hyprland.refreshToplevels()
+                root.refreshClients()
             }
         }
 
@@ -318,19 +318,19 @@ PanelWindow {
 
         Keys.onPressed: function (event) {
             if (event.key === Qt.Key_Escape) {
-                root.cancelled();
-                event.accepted = true;
-                return;
+                root.cancelled()
+                event.accepted = true
+                return
             }
             if (event.key === Qt.Key_R || event.key === Qt.Key_A) {
-                root.setMode(0);
-                event.accepted = true;
-                return;
+                root.setMode(0)
+                event.accepted = true
+                return
             }
             if (event.key === Qt.Key_F) {
-                root.setMode(1);
-                event.accepted = true;
-                return;
+                root.setMode(1)
+                event.accepted = true
+                return
             }
         }
 
@@ -485,74 +485,74 @@ PanelWindow {
 
             onPressed: function (mouse) {
                 if (mouse.button === Qt.RightButton) {
-                    root.cancelled();
-                    return;
+                    root.cancelled()
+                    return
                 }
                 if (root.pickerMode === 0) {
-                    root.startX = mouse.x;
-                    root.startY = mouse.y;
+                    root.startX = mouse.x
+                    root.startY = mouse.y
                     if (!root.onClient) {
-                        root.targetX = mouse.x;
-                        root.targetY = mouse.y;
-                        root.targetW = 0;
-                        root.targetH = 0;
+                        root.targetX = mouse.x
+                        root.targetY = mouse.y
+                        root.targetW = 0
+                        root.targetH = 0
                     }
                 }
             }
 
             onPositionChanged: function (mouse) {
                 if (root.pickerMode === 1)
-                    return;
+                    return
 
                 if (pressed) {
-                    const dx = Math.abs(mouse.x - root.startX);
-                    const dy = Math.abs(mouse.y - root.startY);
+                    const dx = Math.abs(mouse.x - root.startX)
+                    const dy = Math.abs(mouse.y - root.startY)
                     if (dx > 4 || dy > 4 || !root.onClient) {
-                        root.onClient = false;
-                        root.activeClient = null;
-                        root.targetX = Math.min(root.startX, mouse.x);
-                        root.targetY = Math.min(root.startY, mouse.y);
-                        root.targetW = Math.abs(mouse.x - root.startX);
-                        root.targetH = Math.abs(mouse.y - root.startY);
+                        root.onClient = false
+                        root.activeClient = null
+                        root.targetX = Math.min(root.startX, mouse.x)
+                        root.targetY = Math.min(root.startY, mouse.y)
+                        root.targetW = Math.abs(mouse.x - root.startX)
+                        root.targetH = Math.abs(mouse.y - root.startY)
                     }
                 } else {
-                    root.checkClientRects(mouse.x, mouse.y);
+                    root.checkClientRects(mouse.x, mouse.y)
                 }
             }
 
             onReleased: function (mouse) {
                 if (mouse.button === Qt.RightButton)
-                    return;
+                    return
 
                 if (root.pickerMode === 1) {
-                    const fullW = Math.round(root.width * root.monitorScale);
-                    const fullH = Math.round(root.height * root.monitorScale);
-                    const mx0 = (root.monitor && root.monitor.lastIpcObject) ? root.monitor.lastIpcObject.x : 0;
-                    const my0 = (root.monitor && root.monitor.lastIpcObject) ? root.monitor.lastIpcObject.y : 0;
-                    root.confirmed(root.screen, root.monitorName, 0, 0, fullW, fullH, mx0, my0, null);
-                    return;
+                    const fullW = Math.round(root.width * root.monitorScale)
+                    const fullH = Math.round(root.height * root.monitorScale)
+                    const mx0 = (root.monitor && root.monitor.lastIpcObject) ? root.monitor.lastIpcObject.x : 0
+                    const my0 = (root.monitor && root.monitor.lastIpcObject) ? root.monitor.lastIpcObject.y : 0
+                    root.confirmed(root.screen, root.monitorName, 0, 0, fullW, fullH, mx0, my0, null)
+                    return
                 }
 
-                const scale = root.monitorScale;
-                let cropX = Math.max(0, Math.round(root.targetX * scale));
-                let cropY = Math.max(0, Math.round(root.targetY * scale));
-                let cropWidth = Math.round(root.targetW * scale);
-                let cropHeight = Math.round(root.targetH * scale);
+                const scale = root.monitorScale
+                let cropX = Math.max(0, Math.round(root.targetX * scale))
+                let cropY = Math.max(0, Math.round(root.targetY * scale))
+                let cropWidth = Math.round(root.targetW * scale)
+                let cropHeight = Math.round(root.targetH * scale)
 
-                const maxW = Math.round(root.width * scale);
-                const maxH = Math.round(root.height * scale);
-                cropWidth = Math.min(cropWidth, maxW - cropX);
-                cropHeight = Math.min(cropHeight, maxH - cropY);
+                const maxW = Math.round(root.width * scale)
+                const maxH = Math.round(root.height * scale)
+                cropWidth = Math.min(cropWidth, maxW - cropX)
+                cropHeight = Math.min(cropHeight, maxH - cropY)
 
                 if (cropWidth < 8 || cropHeight < 8)
-                    return;
+                    return
 
-                const mx0 = (root.monitor && root.monitor.lastIpcObject) ? root.monitor.lastIpcObject.x : 0;
-                const my0 = (root.monitor && root.monitor.lastIpcObject) ? root.monitor.lastIpcObject.y : 0;
-                const globalX = Math.round(mx0 + root.targetX);
-                const globalY = Math.round(my0 + root.targetY);
+                const mx0 = (root.monitor && root.monitor.lastIpcObject) ? root.monitor.lastIpcObject.x : 0
+                const my0 = (root.monitor && root.monitor.lastIpcObject) ? root.monitor.lastIpcObject.y : 0
+                const globalX = Math.round(mx0 + root.targetX)
+                const globalY = Math.round(my0 + root.targetY)
 
-                root.confirmed(root.screen, root.monitorName, cropX, cropY, cropWidth, cropHeight, globalX, globalY, root.activeClient);
+                root.confirmed(root.screen, root.monitorName, cropX, cropY, cropWidth, cropHeight, globalX, globalY, root.activeClient)
             }
         }
 
@@ -627,7 +627,7 @@ PanelWindow {
                         activeTab: root.pickerMode === 0
                         onActivated: root.setMode(0)
                         onHoverChanged: function (isHov) {
-                            root.hoveredIndex = isHov ? 0 : (root.hoveredIndex === 0 ? -1 : root.hoveredIndex);
+                            root.hoveredIndex = isHov ? 0 : (root.hoveredIndex === 0 ? -1 : root.hoveredIndex)
                         }
                     }
 
@@ -640,7 +640,7 @@ PanelWindow {
                         activeTab: root.pickerMode === 1
                         onActivated: root.setMode(1)
                         onHoverChanged: function (isHov) {
-                            root.hoveredIndex = isHov ? 1 : (root.hoveredIndex === 1 ? -1 : root.hoveredIndex);
+                            root.hoveredIndex = isHov ? 1 : (root.hoveredIndex === 1 ? -1 : root.hoveredIndex)
                         }
                     }
                 }
@@ -677,8 +677,8 @@ PanelWindow {
 
                 onSelected: function (index) {
                     if (index !== root.activeTool) {
-                        root.host.closeInstant();
-                        MatusOverlays.requestToolSwitch(index);
+                        root.host.closeInstant()
+                        MatusOverlays.requestToolSwitch(index)
                     }
                 }
             }

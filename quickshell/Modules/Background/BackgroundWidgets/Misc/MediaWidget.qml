@@ -35,8 +35,8 @@ Item {
     readonly property string artUrl: root.player && root.player.trackArtUrl ? root.player.trackArtUrl.toString() : ""
     readonly property string effectiveBgSource: {
         if (root.backgroundMode === "wallpaper")
-            return MatusWallpaperService.stillImageUrl;
-        return root.artUrl;
+            return MatusWallpaperService.stillImageUrl
+        return root.artUrl
     }
     readonly property bool hasPlayer: !!root.player
     readonly property bool isPlaying: root.player ? root.player.isPlaying : false
@@ -49,18 +49,18 @@ Item {
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
     readonly property real canvasX: {
-        const p1 = root.parent;
-        const p2 = p1 ? p1.parent : null;
-        const p3 = p2 ? p2.parent : null;
-        const p4 = p3 ? p3.parent : null;
-        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x;
+        const p1 = root.parent
+        const p2 = p1 ? p1.parent : null
+        const p3 = p2 ? p2.parent : null
+        const p4 = p3 ? p3.parent : null
+        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x
     }
     readonly property real canvasY: {
-        const p1 = root.parent;
-        const p2 = p1 ? p1.parent : null;
-        const p3 = p2 ? p2.parent : null;
-        const p4 = p3 ? p3.parent : null;
-        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y;
+        const p1 = root.parent
+        const p2 = p1 ? p1.parent : null
+        const p3 = p2 ? p2.parent : null
+        const p4 = p3 ? p3.parent : null
+        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
     }
 
     // --- Layout & Dimension Tokens ---
@@ -96,28 +96,28 @@ Item {
     readonly property real targetWidth: {
         switch (root.sizeMode) {
         case "1x1":
-            return root.snapWidth1;
+            return root.snapWidth1
         case "1x2":
         case "2x2":
-            return root.snapWidth2;
+            return root.snapWidth2
         case "1x3":
         case "2x3":
         default:
-            return root.snapWidth3;
+            return root.snapWidth3
         }
     }
     readonly property real targetHeight: {
         switch (root.sizeMode) {
         case "1x1":
         case "1x2":
-            return root.cardHeight;
+            return root.cardHeight
         case "2x2":
         case "2x3":
-            return root.doubleCardHeight;
+            return root.doubleCardHeight
         case "1x3":
-            return root.cardHeight + (root.showLyrics ? Math.round(140 * Theming.paddingMultiplier) : 0);
+            return root.cardHeight + (root.showLyrics ? Math.round(140 * Theming.paddingMultiplier) : 0)
         default:
-            return root.cardHeight;
+            return root.cardHeight
         }
     }
 
@@ -130,26 +130,26 @@ Item {
     // --- Helper Functions ---
     function formatTime(seconds) {
         if (!seconds || isNaN(seconds) || seconds <= 0)
-            return "0:00";
-        var mins = Math.floor(seconds / 60);
-        var secs = Math.floor(seconds % 60);
-        return mins + ":" + (secs < 10 ? "0" : "") + secs;
+            return "0:00"
+        var mins = Math.floor(seconds / 60)
+        var secs = Math.floor(seconds % 60)
+        return mins + ":" + (secs < 10 ? "0" : "") + secs
     }
 
     function modeForWidth(value) {
-        var mid1 = (root.snapWidth1 + root.snapWidth2) / 2;
-        var mid2 = (root.snapWidth2 + root.snapWidth3) / 2;
-        var midMid = (mid1 + mid2) / 2;
-        var midHigh = (mid2 + root.snapWidth3) / 2;
+        var mid1 = (root.snapWidth1 + root.snapWidth2) / 2
+        var mid2 = (root.snapWidth2 + root.snapWidth3) / 2
+        var midMid = (mid1 + mid2) / 2
+        var midHigh = (mid2 + root.snapWidth3) / 2
         if (value < mid1)
-            return "1x1";
+            return "1x1"
         if (value < midMid)
-            return "1x2";
+            return "1x2"
         if (value < mid2)
-            return "2x2";
+            return "2x2"
         if (value < midHigh)
-            return "1x3";
-        return "2x3";
+            return "1x3"
+        return "2x3"
     }
 
     // --- Layout & Dimensions ---
@@ -417,7 +417,7 @@ Item {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {
                     if (root.player)
-                        root.player.togglePlaying();
+                        root.player.togglePlaying()
                 }
             }
 
@@ -435,7 +435,7 @@ Item {
                     buttonSize: Math.round(26 * Theming.paddingMultiplier)
                     onClicked: {
                         if (root.player)
-                            root.player.previous();
+                            root.player.previous()
                     }
                 }
 
@@ -445,7 +445,7 @@ Item {
                     iconSize: Math.round(16 * Theming.paddingMultiplier)
                     onClicked: {
                         if (root.player)
-                            root.player.togglePlaying();
+                            root.player.togglePlaying()
                     }
                 }
 
@@ -455,7 +455,7 @@ Item {
                     buttonSize: Math.round(26 * Theming.paddingMultiplier)
                     onClicked: {
                         if (root.player)
-                            root.player.next();
+                            root.player.next()
                     }
                 }
             }
@@ -565,7 +565,7 @@ Item {
                             iconSize: Math.round(15 * Theming.paddingMultiplier)
                             onClicked: {
                                 if (root.player)
-                                    root.player.previous();
+                                    root.player.previous()
                             }
                         }
 
@@ -575,7 +575,7 @@ Item {
                             iconSize: Math.round(16 * Theming.paddingMultiplier)
                             onClicked: {
                                 if (root.player)
-                                    root.player.togglePlaying();
+                                    root.player.togglePlaying()
                             }
                         }
 
@@ -585,7 +585,7 @@ Item {
                             iconSize: Math.round(15 * Theming.paddingMultiplier)
                             onClicked: {
                                 if (root.player)
-                                    root.player.next();
+                                    root.player.next()
                             }
                         }
                     }
@@ -696,7 +696,7 @@ Item {
                         iconSize: Math.round(15 * Theming.paddingMultiplier)
                         onClicked: {
                             if (root.player)
-                                root.player.previous();
+                                root.player.previous()
                         }
                     }
 
@@ -706,7 +706,7 @@ Item {
                         iconSize: Math.round(16 * Theming.paddingMultiplier)
                         onClicked: {
                             if (root.player)
-                                root.player.togglePlaying();
+                                root.player.togglePlaying()
                         }
                     }
 
@@ -716,7 +716,7 @@ Item {
                         iconSize: Math.round(15 * Theming.paddingMultiplier)
                         onClicked: {
                             if (root.player)
-                                root.player.next();
+                                root.player.next()
                         }
                     }
                 }
@@ -824,7 +824,7 @@ Item {
                                         iconSize: Math.round(15 * Theming.paddingMultiplier)
                                         onClicked: {
                                             if (root.player)
-                                                root.player.previous();
+                                                root.player.previous()
                                         }
                                     }
 
@@ -834,7 +834,7 @@ Item {
                                         iconSize: Math.round(16 * Theming.paddingMultiplier)
                                         onClicked: {
                                             if (root.player)
-                                                root.player.togglePlaying();
+                                                root.player.togglePlaying()
                                         }
                                     }
 
@@ -844,7 +844,7 @@ Item {
                                         iconSize: Math.round(15 * Theming.paddingMultiplier)
                                         onClicked: {
                                             if (root.player)
-                                                root.player.next();
+                                                root.player.next()
                                         }
                                     }
                                 }
@@ -993,7 +993,7 @@ Item {
                             iconSize: Math.round(16 * Theming.paddingMultiplier)
                             onClicked: {
                                 if (root.player)
-                                    root.player.previous();
+                                    root.player.previous()
                             }
                         }
 
@@ -1003,7 +1003,7 @@ Item {
                             iconSize: Math.round(15 * Theming.paddingMultiplier)
                             onClicked: {
                                 if (root.player)
-                                    root.player.togglePlaying();
+                                    root.player.togglePlaying()
                             }
                         }
 
@@ -1013,7 +1013,7 @@ Item {
                             iconSize: Math.round(16 * Theming.paddingMultiplier)
                             onClicked: {
                                 if (root.player)
-                                    root.player.next();
+                                    root.player.next()
                             }
                         }
                     }
@@ -1143,10 +1143,10 @@ Item {
 
         readonly property real currentRatio: {
             if (seekTrack.isDragging)
-                return seekTrack.dragNormalized;
+                return seekTrack.dragNormalized
             if (!seekTrack.duration || seekTrack.duration <= 0)
-                return 0;
-            return Math.max(0, Math.min(1.0, seekTrack.position / seekTrack.duration));
+                return 0
+            return Math.max(0, Math.min(1.0, seekTrack.position / seekTrack.duration))
         }
 
         implicitWidth: 100
@@ -1200,9 +1200,9 @@ Item {
             id: seekMouseArea
 
             function updateSeek(mouseX) {
-                const ratio = Math.max(0, Math.min(1.0, mouseX / width));
-                seekTrack.dragNormalized = ratio;
-                return ratio * seekTrack.duration;
+                const ratio = Math.max(0, Math.min(1.0, mouseX / width))
+                seekTrack.dragNormalized = ratio
+                return ratio * seekTrack.duration
             }
 
             anchors.fill: parent
@@ -1212,26 +1212,26 @@ Item {
             cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
 
             onPressed: mouse => {
-                seekTrack.isDragging = true;
-                updateSeek(mouse.x);
+                seekTrack.isDragging = true
+                updateSeek(mouse.x)
             }
 
             onPositionChanged: mouse => {
                 if (seekTrack.isDragging)
-                    updateSeek(mouse.x);
+                    updateSeek(mouse.x)
             }
 
             onReleased: mouse => {
                 if (seekTrack.isDragging) {
-                    const targetSec = updateSeek(mouse.x);
+                    const targetSec = updateSeek(mouse.x)
                     if (root.player && root.player.canSeek && root.player.positionSupported && isFinite(targetSec) && targetSec >= 0)
-                        root.player.position = targetSec;
-                    seekTrack.isDragging = false;
+                        root.player.position = targetSec
+                    seekTrack.isDragging = false
                 }
             }
 
             onCanceled: {
-                seekTrack.isDragging = false;
+                seekTrack.isDragging = false
             }
         }
     }

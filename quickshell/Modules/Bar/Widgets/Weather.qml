@@ -31,11 +31,11 @@ MouseArea {
 
     onPressed: function (mouse) {
         if (root.interactive)
-            ripple.triggerRipple(mouse.x, mouse.y);
+            ripple.triggerRipple(mouse.x, mouse.y)
     }
     onClicked: {
         if (root.interactive)
-            MatusOverlays.toggleDashboard("weather", root);
+            MatusOverlays.toggleDashboard("weather", root)
     }
 
     MatusSlotRipple {
@@ -63,12 +63,12 @@ MouseArea {
 
             readonly property bool iconRight: root.iconSide === "right"
             readonly property int hoverShape: {
-                const icon = MatusWeatherService.iconName;
+                const icon = MatusWeatherService.iconName
                 if (icon === "clear_day")
-                    return MaterialShape.Shape.Sunny;
+                    return MaterialShape.Shape.Sunny
                 if (icon === "partly_cloudy_day" || icon === "cloud" || icon === "foggy")
-                    return MaterialShape.Shape.Cookie6Sided;
-                return MaterialShape.Shape.Circle;
+                    return MaterialShape.Shape.Cookie6Sided
+                return MaterialShape.Shape.Circle
             }
             readonly property int padLeft: Math.round((iconRight ? 8 : 4) * Theming.paddingMultiplier)
             readonly property int padRight: Math.round((iconRight ? 4 : 8) * Theming.paddingMultiplier)
@@ -204,8 +204,8 @@ MouseArea {
 
             Connections {
                 function onIconNameChanged() {
-                    refreshPop.reset();
-                    refreshPop.start();
+                    refreshPop.reset()
+                    refreshPop.start()
                 }
 
                 target: MatusWeatherService
@@ -219,11 +219,11 @@ MouseArea {
 
         function onContainsMouseChanged() {
             if (!root.containsMouse)
-                return;
+                return
 
             for (let i = 0; i < pops.length; i++) {
-                pops[i].reset();
-                pops[i].start();
+                pops[i].reset()
+                pops[i].start()
             }
         }
 

@@ -38,28 +38,28 @@ Rectangle {
 
     // --- Functions ---
     function resetEntrance() {
-        titleAnim.reset();
-        artistAnim.reset();
-        albumAnim.reset();
+        titleAnim.reset()
+        artistAnim.reset()
+        albumAnim.reset()
     }
 
     function startEntrance() {
-        titleAnim.start();
-        artistAnim.start();
-        albumAnim.start();
+        titleAnim.start()
+        artistAnim.start()
+        albumAnim.start()
     }
 
     onIsOpenChanged: {
         if (!isOpen)
-            return;
-        resetEntrance();
-        Qt.callLater(startEntrance);
+            return
+        resetEntrance()
+        Qt.callLater(startEntrance)
     }
 
     onTitleChanged: {
         if (isOpen) {
-            resetEntrance();
-            Qt.callLater(startEntrance);
+            resetEntrance()
+            Qt.callLater(startEntrance)
         }
     }
 
@@ -192,7 +192,7 @@ Rectangle {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
                             if (root.player)
-                                root.player.togglePlaying();
+                                root.player.togglePlaying()
                         }
                     }
                 }
@@ -328,8 +328,8 @@ Rectangle {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
                             if (root.player) {
-                                root.player.raise();
-                                root.focusRequested();
+                                root.player.raise()
+                                root.focusRequested()
                             }
                         }
                     }

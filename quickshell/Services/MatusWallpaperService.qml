@@ -21,39 +21,39 @@ Item {
     property int selectedDirectoryIndex: 0
     // Normalized user-added directories (file:// stripped for internal use).
     readonly property var directories: {
-        var dirs = MatusConfig.wallpaper.directories;
+        var dirs = MatusConfig.wallpaper.directories
         if (!dirs || dirs.length === 0)
-            return [];
+            return []
         return dirs.map(function (d) {
-            return d.indexOf("file://") === 0 ? d.substring(7) : d;
-        });
+            return d.indexOf("file://") === 0 ? d.substring(7) : d
+        })
     }
 
     // [{text, value}] for MatusSplitButton
     readonly property var directoryModel: {
-        var dirs = root.directories;
+        var dirs = root.directories
         if (dirs.length === 0)
-            return [];
+            return []
         return dirs.map(function (d) {
-            var parts = d.replace(/\/+$/, "").split("/");
-            var label = parts.length >= 2 ? parts[parts.length - 2] + "/" + parts[parts.length - 1] : parts[parts.length - 1];
+            var parts = d.replace(/\/+$/, "").split("/")
+            var label = parts.length >= 2 ? parts[parts.length - 2] + "/" + parts[parts.length - 1] : parts[parts.length - 1]
             return {
                 "text": label,
                 "value": d
-            };
-        });
+            }
+        })
     }
 
     // Selected user entry, else ~/Pictures/Wallpapers.
     readonly property string effectiveDirectory: {
-        var dirs = root.directories;
+        var dirs = root.directories
         if (dirs.length > 0) {
-            var idx = Math.max(0, Math.min(root.selectedDirectoryIndex, dirs.length - 1));
-            var d = dirs[idx];
-            return d.indexOf("file://") === 0 ? d : "file://" + d;
+            var idx = Math.max(0, Math.min(root.selectedDirectoryIndex, dirs.length - 1))
+            var d = dirs[idx]
+            return d.indexOf("file://") === 0 ? d : "file://" + d
         }
-        var pics = StandardPaths.standardLocations(StandardPaths.PicturesLocation);
-        return (pics && pics.length > 0 ? pics[0] : "") + "/Wallpapers";
+        var pics = StandardPaths.standardLocations(StandardPaths.PicturesLocation)
+        return (pics && pics.length > 0 ? pics[0] : "") + "/Wallpapers"
     }
 
     readonly property string cacheDir: cacheBase + "/matushell"
@@ -67,10 +67,10 @@ Item {
     // a discharging laptop battery (when pauseOnBattery is enabled)
     readonly property bool ecoPauseActive: {
         if (MatusPowerProfileService.available && MatusPowerProfileService.activeProfile === "power-saver")
-            return true;
+            return true
         if (MatusConfig.wallpaper.pauseOnBattery)
-            return MatusBatteryService.isPresent && MatusBatteryService.status === "Discharging";
-        return false;
+            return MatusBatteryService.isPresent && MatusBatteryService.status === "Discharging"
+        return false
     }
 
     // Manual pause state (internal / CLI driven, not persisted to config)
@@ -125,21 +125,21 @@ Item {
 
     // Aggregate strip counters (whole-percent throttled by the download handler)
     readonly property int weDownloadActiveCount: {
-        var n = 0;
+        var n = 0
         for (var k in weDownloads) {
-            var s = weDownloads[k] && weDownloads[k].status;
+            var s = weDownloads[k] && weDownloads[k].status
             if (s === "downloading" || s === "unsubscribing")
-                n++;
+                n++
         }
-        return n;
+        return n
     }
     readonly property int weDownloadErrorCount: {
-        var n = 0;
+        var n = 0
         for (var k in weDownloads) {
             if (weDownloads[k] && weDownloads[k].status === "error")
-                n++;
+                n++
         }
-        return n;
+        return n
     }
 
     // Walld owns the desktop while this hold, WallpaperContent unmaps its
@@ -170,178 +170,180 @@ Item {
 
     // Dedupes by normalised path.
     function addDirectory(path) {
-        var clean = cleanPath(path);
+        var clean = cleanPath(path)
         if (!clean)
-            return;
-        var dirs = MatusConfig.wallpaper.directories.slice();
+            return
+        var dirs = MatusConfig.wallpaper.directories.slice()
         for (var i = 0; i < dirs.length; i++) {
             if (cleanPath(dirs[i]) === clean)
-                return;
+                return
         }
-        dirs.push(clean);
-        MatusConfig.wallpaper.directories = dirs;
-        root.selectedDirectoryIndex = dirs.length - 1;
-        MatusLogger.log("Wp", "Added wallpaper dir: " + clean);
+        dirs.push(clean)
+        MatusConfig.wallpaper.directories = dirs
+        root.selectedDirectoryIndex = dirs.length - 1
+        MatusLogger.log("Wp", "Added wallpaper dir: " + clean)
     }
 
     // Clamps selectedDirectoryIndex.
     function removeDirectory(index) {
-        var dirs = MatusConfig.wallpaper.directories.slice();
+        var dirs = MatusConfig.wallpaper.directories.slice()
         if (index < 0 || index >= dirs.length)
-            return;
-        dirs.splice(index, 1);
-        MatusConfig.wallpaper.directories = dirs;
-        root.selectedDirectoryIndex = Math.max(0, Math.min(root.selectedDirectoryIndex, dirs.length - 1));
-        MatusLogger.log("Wp", "Removed wallpaper dir at index " + index);
+            return
+        dirs.splice(index, 1)
+        MatusConfig.wallpaper.directories = dirs
+        root.selectedDirectoryIndex = Math.max(0, Math.min(root.selectedDirectoryIndex, dirs.length - 1))
+        MatusLogger.log("Wp", "Removed wallpaper dir at index " + index)
     }
 
     function selectDirectory(index) {
-        var dirs = root.directories;
-        root.selectedDirectoryIndex = Math.max(0, Math.min(index, dirs.length - 1));
+        var dirs = root.directories
+        root.selectedDirectoryIndex = Math.max(0, Math.min(index, dirs.length - 1))
     }
 
     // Persists path, refreshes the current-wallpaper symlink, and regenerates
     // the color scheme
     function applyWallpaper(path, useTransition) {
-        var clean = cleanPath(path);
+        var clean = cleanPath(path)
         if (!clean || clean.length === 0) {
-            MatusLogger.warn("Wp", "applyWallpaper called with empty path");
-            return;
+            MatusLogger.warn("Wp", "applyWallpaper called with empty path")
+            return
         }
-        applyUsesTransition = useTransition === true;
+        applyUsesTransition = useTransition === true
         // Hold the live preview palette first the hold releases when the new
         // palette lands, without it the shell would flash back to the old
         // applied colors for the whole recolor
-        MatusMatugenService.holdPreview();
-        MatusConfig.wallpaper.path = "file://" + clean;
-        MatusMatugenService.startupRecolorDone = true; // an apply counts as the startup recolor
-        Theming.clearModeOverride(); // clear session override so persisted preference applies
-        MatusLogger.log("Wp", "Running color generator on \"" + clean + "\"");
-        MatusMatugenService.recolor();
+        MatusMatugenService.holdPreview()
+        MatusConfig.wallpaper.path = "file://" + clean
+        MatusMatugenService.startupRecolorDone = true
+        // an apply counts as the startup recolor
+        Theming.clearModeOverride()
+        // clear session override so persisted preference applies
+        MatusLogger.log("Wp", "Running color generator on \"" + clean + "\"")
+        MatusMatugenService.recolor()
 
         // Delegated, hold the preview until walld confirms the apply
-        previewDirection = 0;
+        previewDirection = 0
         if (delegated(clean)) {
-            applyToWalld(clean, useTransition === true);
+            applyToWalld(clean, useTransition === true)
         } else {
-            previewPath = "";
+            previewPath = ""
         }
     }
 
     // Shows a wallpaper on the background for preview
     function startPreview(path, direction) {
-        var clean = cleanPath(path);
+        var clean = cleanPath(path)
         if (!clean || clean.length === 0)
-            return;
-        previewDirection = direction !== undefined ? direction : 0;
+            return
+        previewDirection = direction !== undefined ? direction : 0
         if (clean === cleanPath(previewPath))
-            return;
-        previewPath = clean;
-        MatusLogger.log("Wp", "Previewing wallpaper: " + clean);
+            return
+        previewPath = clean
+        MatusLogger.log("Wp", "Previewing wallpaper: " + clean)
     }
 
     // Reverts the background to the applied wallpaper (Escape / launcher close).
     function stopPreview() {
         if (previewPath.length === 0)
-            return;
-        previewPath = "";
-        previewDirection = 0;
-        MatusLogger.log("Wp", "Stopped wallpaper preview");
+            return
+        previewPath = ""
+        previewDirection = 0
+        MatusLogger.log("Wp", "Stopped wallpaper preview")
         if (delegated(currentPath))
-            applyToWalld(currentPath, false);
+            applyToWalld(currentPath, false)
     }
 
     // Case-insensitive, protocol-agnostic.
     function isCurrentWallpaper(path) {
-        var a = cleanPath(root.currentPath);
-        var b = cleanPath(path);
+        var a = cleanPath(root.currentPath)
+        var b = cleanPath(path)
         if (!a || !b)
-            return false;
+            return false
         if (a.toLowerCase() === b.toLowerCase())
-            return true;
+            return true
         if (isWallpaperEngine(a) && isWallpaperEngine(b)) {
-            var idA = extractWeId(a);
-            var idB = extractWeId(b);
-            return idA.length > 0 && idA === idB;
+            var idA = extractWeId(a)
+            var idB = extractWeId(b)
+            return idA.length > 0 && idA === idB
         }
-        return false;
+        return false
     }
 
     function isWallpaperEngine(path) {
-        var s = cleanPath(path);
+        var s = cleanPath(path)
         if (!s || s.length === 0)
-            return false;
-        var id = extractWeId(s);
+            return false
+        var id = extractWeId(s)
         if (id.length > 0)
-            return true;
+            return true
         if (s.indexOf("/431960/") !== -1)
-            return true;
+            return true
         if (s.endsWith("project.json"))
-            return true;
-        return Boolean(root.weItemMap[s]);
+            return true
+        return Boolean(root.weItemMap[s])
     }
 
     function extractWeId(path) {
-        var s = cleanPath(path);
+        var s = cleanPath(path)
         if (!s || s.length === 0)
-            return "";
+            return ""
         if (s.indexOf("we:") === 0) {
-            var candId = s.substring(3);
-            return /^\d+$/.test(candId) ? candId : "";
+            var candId = s.substring(3)
+            return /^\d+$/.test(candId) ? candId : ""
         }
-        var m = s.match(/\/431960\/(\d+)/);
+        var m = s.match(/\/431960\/(\d+)/)
         if (m)
-            return m[1];
+            return m[1]
         if (s.endsWith("/project.json"))
-            s = s.substring(0, s.length - 13);
-        var lastSlash = s.lastIndexOf("/");
-        var cand = lastSlash >= 0 ? s.substring(lastSlash + 1) : s;
-        return /^\d+$/.test(cand) ? cand : "";
+            s = s.substring(0, s.length - 13)
+        var lastSlash = s.lastIndexOf("/")
+        var cand = lastSlash >= 0 ? s.substring(lastSlash + 1) : s
+        return /^\d+$/.test(cand) ? cand : ""
     }
 
     function weItemFor(path) {
-        var s = cleanPath(path);
+        var s = cleanPath(path)
         if (!s)
-            return null;
+            return null
         if (root.weItemMap[s])
-            return root.weItemMap[s];
-        var id = extractWeId(s);
+            return root.weItemMap[s]
+        var id = extractWeId(s)
         if (id && root.weItemMap[id])
-            return root.weItemMap[id];
-        return null;
+            return root.weItemMap[id]
+        return null
     }
 
     function wePreviewPathFor(path) {
-        var clean = cleanPath(path);
-        var item = weItemFor(clean);
+        var clean = cleanPath(path)
+        var item = weItemFor(clean)
         if (item) {
             if (item.thumb && item.thumb.length > 0)
-                return item.thumb;
+                return item.thumb
             if (item.preview && item.preview.length > 0)
-                return item.preview;
+                return item.preview
         }
-        var id = extractWeId(clean);
+        var id = extractWeId(clean)
         if (id && id.length > 0) {
-            var cachedThumb = cacheBase + "/skwd-wall-v2/we-thumbs/" + id + ".webp";
-            return cachedThumb;
+            var cachedThumb = cacheBase + "/skwd-wall-v2/we-thumbs/" + id + ".webp"
+            return cachedThumb
         }
-        return clean;
+        return clean
     }
 
     function refreshStatus() {
         if (!MatusDaemonService.isConnected)
-            return;
-        MatusDaemonService.send("skwd_status", {});
+            return
+        MatusDaemonService.send("skwd_status", {})
     }
 
     function refreshWallpaperEngine(customDir) {
         if (!MatusDaemonService.isConnected)
-            return;
-        refreshStatus();
-        var dir = customDir !== undefined ? customDir : (MatusConfig.wallpaper.weWorkshopDir || "");
+            return
+        refreshStatus()
+        var dir = customDir !== undefined ? customDir : (MatusConfig.wallpaper.weWorkshopDir || "")
         MatusDaemonService.send("skwd_we_list", dir.length > 0 ? {
             "dir": dir
-        } : {});
+        } : {})
     }
 
     // --- Wallpaper Engine Workshop (Steam) ---
@@ -349,143 +351,143 @@ Item {
     // Queries the skwd-steam helper for the account's subscribed ids.
     function refreshWorkshopInventory() {
         if (!MatusDaemonService.isConnected)
-            return;
-        refreshStatus();
-        MatusDaemonService.send("skwd_we_inventory", {});
+            return
+        refreshStatus()
+        MatusDaemonService.send("skwd_we_inventory", {})
     }
 
     // Searches the Steam Workshop. queryType follows the helper contract:
     // 3 trending (default), 0 top rated, 1 newest, 9 most subscribed, 21 updated.
     function searchWorkshop(query, queryType, page) {
         if (!MatusDaemonService.isConnected)
-            return;
-        refreshStatus();
-        root.weSearching = true;
-        root.weSearchPage = page > 0 ? page : 1;
+            return
+        refreshStatus()
+        root.weSearching = true
+        root.weSearchPage = page > 0 ? page : 1
         MatusDaemonService.send("skwd_we_search", {
             "query": query || "",
             "query_type": queryType !== undefined ? queryType : 3,
             "page": root.weSearchPage
-        });
+        })
     }
 
     // Subscribes to and downloads one workshop item (async; progress lands
     // in weDownloads via skwd_we_download broadcasts).
     function subscribeWorkshop(id) {
         if (!id)
-            return;
+            return
         if (weDownloads[id] && (weDownloads[id].status === "downloading" || weDownloads[id].status === "unsubscribing")) {
-            MatusLogger.warn("Wp", "Workshop item " + id + " is already busy (" + weDownloads[id].status + ")");
-            return;
+            MatusLogger.warn("Wp", "Workshop item " + id + " is already busy (" + weDownloads[id].status + ")")
+            return
         }
-        MatusLogger.log("Wp", "Subscribing to workshop item: " + id);
-        var downloads = Object.assign({}, weDownloads);
+        MatusLogger.log("Wp", "Subscribing to workshop item: " + id)
+        var downloads = Object.assign({}, weDownloads)
         downloads[id] = {
             "status": "downloading",
             "progress": 0,
             "message": "Queued..."
-        };
-        weDownloads = downloads;
+        }
+        weDownloads = downloads
         MatusDaemonService.send("skwd_we_subscribe", {
             "id": String(id)
-        });
+        })
     }
 
     // Unsubscribes one workshop item.
     function unsubscribeWorkshop(id) {
         if (!id)
-            return;
-        MatusLogger.log("Wp", "Unsubscribing from workshop item: " + id);
-        var downloads = Object.assign({}, weDownloads);
+            return
+        MatusLogger.log("Wp", "Unsubscribing from workshop item: " + id)
+        var downloads = Object.assign({}, weDownloads)
         downloads[id] = {
             "status": "unsubscribing",
             "progress": 1,
             "message": "Unsubscribing..."
-        };
-        weDownloads = downloads;
+        }
+        weDownloads = downloads
         MatusDaemonService.send("skwd_we_unsubscribe", {
             "id": String(id)
-        });
+        })
     }
 
     // Human-readable byte size for workshop cards.
     function formatFileSize(bytes) {
-        var n = Number(bytes);
+        var n = Number(bytes)
         if (!isFinite(n) || n <= 0)
-            return "";
+            return ""
         if (n < 1024)
-            return n + " B";
-        var kb = n / 1024;
+            return n + " B"
+        var kb = n / 1024
         if (kb < 1024)
-            return Math.round(kb) + " KB";
-        var mb = kb / 1024;
+            return Math.round(kb) + " KB"
+        var mb = kb / 1024
         if (mb < 1024)
-            return mb.toFixed(1) + " MB";
-        return (mb / 1024).toFixed(1) + " GB";
+            return mb.toFixed(1) + " MB"
+        return (mb / 1024).toFixed(1) + " GB"
     }
 
     // Compact subscription counts: 812345 -> "812.3k".
     function formatSubCount(count) {
-        var n = Number(count);
+        var n = Number(count)
         if (!isFinite(n) || n <= 0)
-            return "";
+            return ""
         if (n < 1000)
-            return String(n);
+            return String(n)
         if (n < 1000000)
-            return (n / 1000).toFixed(1) + "k";
-        return (n / 1000000).toFixed(1) + "M";
+            return (n / 1000).toFixed(1) + "k"
+        return (n / 1000000).toFixed(1) + "M"
     }
 
     // Strips redundant parenthetical error details from skwd-steam helper errors
     function cleanSteamError(err) {
         if (!err)
-            return "";
+            return ""
         if (typeof err === "string" && err.indexOf(steamOfflineMessage) === 0)
-            return steamOfflineMessage;
-        return err;
+            return steamOfflineMessage
+        return err
     }
 
     function isAnimated(path) {
-        var s = asString(path);
+        var s = asString(path)
         if (isWallpaperEngine(s))
-            return true;
-        var dot = s.lastIndexOf(".");
+            return true
+        var dot = s.lastIndexOf(".")
         if (dot < 0)
-            return false;
-        return animatedExtensions.indexOf(s.substring(dot + 1).toLowerCase()) !== -1;
+            return false
+        return animatedExtensions.indexOf(s.substring(dot + 1).toLowerCase()) !== -1
     }
 
     // Delegated wallpaper: skwd renders EVERYTHING (stills, GIFs, videos)
     function delegated(path) {
-        return enabled && MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.parallaxEnabled;
+        return enabled && MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.parallaxEnabled
     }
 
     // Pauses/resumes walld playback via the shell's gating (lock, screen-off,
     // eco, window appearance, manual pause, previewing)
     function syncWalldPause() {
         if (!walldConnected)
-            return;
+            return
         MatusDaemonService.send("skwd_set_paused", {
             "paused": walldPlaybackPaused,
             "output": "*"
-        });
+        })
     }
 
     function togglePause() {
-        root.paused = !root.paused;
+        root.paused = !root.paused
     }
 
     function setPaused(pausedState) {
-        root.paused = Boolean(pausedState);
+        root.paused = Boolean(pausedState)
     }
 
     function applyToWalld(path, useTransition) {
-        var clean = cleanPath(path);
+        var clean = cleanPath(path)
         if (!clean || clean !== cleanPath(currentPath) || !delegated(clean))
-            return;
-        walldUnloaded = false;
-        walldApplyPending = true;
-        walldRenderReady = false;
+            return
+        walldUnloaded = false
+        walldApplyPending = true
+        walldRenderReady = false
         var params = {
             "path": clean,
             "output": "*",
@@ -493,166 +495,166 @@ Item {
             // only hub wallpaper picker use transitions
             "no_transition": useTransition !== true,
             "notify": false
-        };
+        }
         if (isWallpaperEngine(clean)) {
-            var weId = extractWeId(clean);
+            var weId = extractWeId(clean)
             if (weId.length > 0)
-                params.we_id = weId;
+                params.we_id = weId
         }
         // transition:true FORCES the transition regardless of walld's own config
         if (useTransition === true) {
-            params.transition = true;
-            params.transition_shader = MatusConfig.wallpaper.skwdTransition;
+            params.transition = true
+            params.transition_shader = MatusConfig.wallpaper.skwdTransition
         }
-        MatusDaemonService.send("skwd_apply", params);
+        MatusDaemonService.send("skwd_apply", params)
     }
 
     // Fully unloads walld
     function shutdownWalld() {
-        walldUnloaded = true;
-        walldApplyPending = false;
-        walldRenderReady = false;
+        walldUnloaded = true
+        walldApplyPending = false
+        walldRenderReady = false
         if (!walldConnected && !walldAvailable)
-            return;
-        MatusLogger.log("Wp", "Unloading walld (VRAM reclaim)");
-        MatusDaemonService.send("skwd_shutdown", {});
+            return
+        MatusLogger.log("Wp", "Unloading walld (VRAM reclaim)")
+        MatusDaemonService.send("skwd_shutdown", {})
     }
 
     // Undoes shutdownWalld, the daemon respawns walld
     function resumeWalld() {
         if (!walldUnloaded)
-            return;
-        walldUnloaded = false;
-        MatusLogger.log("Wp", "Resuming walld");
-        MatusDaemonService.send("skwd_resume", {});
+            return
+        walldUnloaded = false
+        MatusLogger.log("Wp", "Resuming walld")
+        MatusDaemonService.send("skwd_resume", {})
     }
 
     // Walld is wanted whenever delegation holds
     function syncWalldUnload() {
         if (delegated(currentPath)) {
-            resumeWalld();
+            resumeWalld()
             if (!walldRenderReady && !walldApplyPending)
-                applyToWalld(currentPath, false);
+                applyToWalld(currentPath, false)
         } else if (walldConnected || !walldUnloaded) {
-            shutdownWalld();
+            shutdownWalld()
         }
     }
 
     // Path of the still image representing a wallpaper
     function previewPathFor(path) {
-        var clean = cleanPath(path);
+        var clean = cleanPath(path)
         if (isWallpaperEngine(clean))
-            return wePreviewPathFor(clean);
+            return wePreviewPathFor(clean)
         if (!isAnimated(clean))
-            return clean;
-        return thumbDir + "/" + thumbKey(clean) + "_preview.jpg";
+            return clean
+        return thumbDir + "/" + thumbKey(clean) + "_preview.jpg"
     }
 
     function previewUrlFor(path) {
-        return "file://" + previewPathFor(path);
+        return "file://" + previewPathFor(path)
     }
 
     // Recomputes stillImageUrl
     function refreshStillImageUrl(force) {
-        var p = resolvedPath();
-        var url = enabled && MatusConfig.wallpaper.enabled && p.length > 0 ? previewUrlFor(p) : "";
+        var p = resolvedPath()
+        var url = enabled && MatusConfig.wallpaper.enabled && p.length > 0 ? previewUrlFor(p) : ""
         if (!force && url === stillImageUrl)
-            return;
-        stillImageUrl = "";
-        stillImageUrl = url;
+            return
+        stillImageUrl = ""
+        stillImageUrl = url
     }
 
     function thumbKey(path) {
-        return hashPath(cleanPath(path));
+        return hashPath(cleanPath(path))
     }
 
     function thumbPath(path) {
-        return thumbDir + "/" + thumbKey(path) + ".jpg";
+        return thumbDir + "/" + thumbKey(path) + ".jpg"
     }
 
     function thumbUrl(path) {
-        var clean = cleanPath(path);
+        var clean = cleanPath(path)
         if (isWallpaperEngine(clean))
-            return previewUrlFor(clean);
-        return "file://" + thumbPath(path);
+            return previewUrlFor(clean)
+        return "file://" + thumbPath(path)
     }
 
     // Fire-and-forget thumbnail generation via daemon
     function ensureThumb(sourcePath) {
-        var clean = cleanPath(sourcePath);
+        var clean = cleanPath(sourcePath)
         if (!clean || isWallpaperEngine(clean))
-            return;
+            return
         if (MatusDaemonService.isConnected)
             MatusDaemonService.send("ensure_thumb", {
                 "path": clean
-            });
+            })
     }
 
     // --- Internal Functions ---
 
     // djb2 hash → unsigned base36. Pure JS, zero process spawns.
     function hashPath(s) {
-        var h = 5381;
+        var h = 5381
         for (var i = 0; i < s.length; i++)
-            h = ((h << 5) + h + s.charCodeAt(i)) | 0;
-        return (h >>> 0).toString(36);
+            h = ((h << 5) + h + s.charCodeAt(i)) | 0
+        return (h >>> 0).toString(36)
     }
 
     function defaultPath() {
-        return Qt.resolvedUrl("../assets/wallpaper/matushell.png").toString().replace(/^file:\/\//, "");
+        return Qt.resolvedUrl("../assets/wallpaper/matushell.png").toString().replace(/^file:\/\//, "")
     }
 
     function resolvedPath() {
-        var p = cleanPath(currentPath);
+        var p = cleanPath(currentPath)
         if (p)
-            return p;
-        return defaultPath();
+            return p
+        return defaultPath()
     }
 
     // Strip file://, URL-decode, and strip trailing slashes — must mirror backend CleanPath
     // (matugen/hash.go) or thumb cache keys diverge between the sides.
     function cleanPath(p) {
-        var s = asString(p);
+        var s = asString(p)
         if (s.indexOf("file://") === 0)
-            s = s.substring(7);
+            s = s.substring(7)
         try {
-            s = decodeURIComponent(s);
+            s = decodeURIComponent(s)
         } catch (e) {}
         while (s.endsWith("/"))
-            s = s.slice(0, -1);
-        return s;
+            s = s.slice(0, -1)
+        return s
     }
 
     function key(p) {
-        return cleanPath(p).toLowerCase();
+        return cleanPath(p).toLowerCase()
     }
 
     function asString(p) {
         if (typeof p === "string")
-            return p;
-        return p && p.toString ? p.toString() : "";
+            return p
+        return p && p.toString ? p.toString() : ""
     }
 
     // --- Listeners & Timers ---
 
     Component.onCompleted: {
-        refreshStillImageUrl(false);
+        refreshStillImageUrl(false)
         if (MatusDaemonService.isConnected) {
-            MatusDaemonService.send("skwd_status", {});
-            refreshWallpaperEngine();
-            refreshWorkshopInventory();
+            MatusDaemonService.send("skwd_status", {})
+            refreshWallpaperEngine()
+            refreshWorkshopInventory()
         }
-        syncWalldUnload();
+        syncWalldUnload()
     }
 
     onCurrentPathChanged: {
-        refreshStillImageUrl(false);
-        syncWalldUnload();
+        refreshStillImageUrl(false)
+        syncWalldUnload()
     }
 
     onEnabledChanged: {
-        refreshStillImageUrl(false);
-        syncWalldUnload();
+        refreshStillImageUrl(false)
+        syncWalldUnload()
     }
 
     onWalldPlaybackPausedChanged: syncWalldPause()
@@ -660,17 +662,17 @@ Item {
     // When wallpaper is disabled unload walld
     Connections {
         function onEnabledChanged() {
-            refreshStillImageUrl(false);
-            syncWalldUnload();
+            refreshStillImageUrl(false)
+            syncWalldUnload()
         }
 
         // When parallax is enabled unload walld
         function onParallaxEnabledChanged() {
-            syncWalldUnload();
+            syncWalldUnload()
         }
 
         function onWeWorkshopDirChanged() {
-            root.refreshWallpaperEngine();
+            root.refreshWallpaperEngine()
         }
 
         target: MatusConfig.wallpaper
@@ -679,233 +681,233 @@ Item {
     Connections {
         function onIsConnectedChanged() {
             if (MatusDaemonService.isConnected) {
-                MatusDaemonService.send("skwd_status", {});
-                root.refreshWallpaperEngine();
-                root.refreshWorkshopInventory();
-                return;
+                MatusDaemonService.send("skwd_status", {})
+                root.refreshWallpaperEngine()
+                root.refreshWorkshopInventory()
+                return
             }
-            root.walldConnected = false;
-            root.walldAvailable = false;
-            root.walldAppliedPath = "";
-            root.walldRenderReady = false;
-            root.walldApplyPending = false;
-            root.weAvailable = false;
-            root.weLoaded = false;
-            root.weError = "";
-            root.weItems = [];
-            root.weItemMap = ({});
-            root.steamAvailable = false;
-            root.steamConnected = false;
-            root.weSearchResults = [];
-            root.weSearching = false;
-            root.weSearchError = "";
-            root.weDownloads = ({});
+            root.walldConnected = false
+            root.walldAvailable = false
+            root.walldAppliedPath = ""
+            root.walldRenderReady = false
+            root.walldApplyPending = false
+            root.weAvailable = false
+            root.weLoaded = false
+            root.weError = ""
+            root.weItems = []
+            root.weItemMap = ({})
+            root.steamAvailable = false
+            root.steamConnected = false
+            root.weSearchResults = []
+            root.weSearching = false
+            root.weSearchError = ""
+            root.weDownloads = ({})
         }
 
         function onMessageReceived(type, data) {
             if (type === "thumb_ready" && data && data.path) {
-                root.thumbReady(data.path);
+                root.thumbReady(data.path)
                 if (cleanPath(data.path) === cleanPath(resolvedPath()))
-                    root.refreshStillImageUrl(true);
+                    root.refreshStillImageUrl(true)
             } else if (type === "skwd_we_list_reply" && data) {
                 if (!data.ok) {
-                    root.weError = data.error || "Invalid workshop directory: must contain steamapps/workshop/content/431960";
-                    root.weItems = [];
-                    root.weItemMap = ({});
-                    root.weAvailable = false;
-                    root.weLoaded = true;
-                    MatusLogger.warn("Wp", "Failed to load Wallpaper Engine items: " + root.weError);
-                    return;
+                    root.weError = data.error || "Invalid workshop directory: must contain steamapps/workshop/content/431960"
+                    root.weItems = []
+                    root.weItemMap = ({})
+                    root.weAvailable = false
+                    root.weLoaded = true
+                    MatusLogger.warn("Wp", "Failed to load Wallpaper Engine items: " + root.weError)
+                    return
                 }
-                root.weError = "";
-                root.weItems = data.items || [];
-                root.weWorkshopDir = data.dir || "";
-                var map = {};
+                root.weError = ""
+                root.weItems = data.items || []
+                root.weWorkshopDir = data.dir || ""
+                var map = {}
                 for (var i = 0; i < root.weItems.length; i++) {
-                    var itm = root.weItems[i];
+                    var itm = root.weItems[i]
                     if (!itm)
-                        continue;
+                        continue
                     if (itm.id) {
-                        map[itm.id] = itm;
-                        map["we:" + itm.id] = itm;
+                        map[itm.id] = itm
+                        map["we:" + itm.id] = itm
                     }
                     if (itm.path)
-                        map[itm.path] = itm;
+                        map[itm.path] = itm
                 }
-                root.weItemMap = map;
-                root.weAvailable = Boolean(data.ok && root.weItems && root.weItems.length > 0);
-                root.weLoaded = true;
-                MatusLogger.log("Wp", "Loaded " + root.weItems.length + " Wallpaper Engine items from " + root.weWorkshopDir);
+                root.weItemMap = map
+                root.weAvailable = Boolean(data.ok && root.weItems && root.weItems.length > 0)
+                root.weLoaded = true
+                MatusLogger.log("Wp", "Loaded " + root.weItems.length + " Wallpaper Engine items from " + root.weWorkshopDir)
                 if (root.isWallpaperEngine(root.currentPath)) {
-                    root.refreshStillImageUrl(true);
-                    root.thumbReady(root.currentPath);
+                    root.refreshStillImageUrl(true)
+                    root.thumbReady(root.currentPath)
                 }
             } else if (type === "skwd_we_search_reply" && data) {
-                root.weSearching = false;
+                root.weSearching = false
                 if (!data.ok) {
-                    var searchError = root.cleanSteamError(data.error || "Workshop search failed");
+                    var searchError = root.cleanSteamError(data.error || "Workshop search failed")
                     // Only a Steam-connection failure flips the connectivity state —
                     // transient helper errors leave the last known state untouched
                     if (searchError === root.steamOfflineMessage)
-                        root.steamConnected = false;
-                    root.weSearchError = searchError;
-                    root.weSearchResults = [];
-                    MatusLogger.warn("Wp", "Workshop search failed: " + searchError);
-                    return;
+                        root.steamConnected = false
+                    root.weSearchError = searchError
+                    root.weSearchResults = []
+                    MatusLogger.warn("Wp", "Workshop search failed: " + searchError)
+                    return
                 }
-                root.steamConnected = true;
-                root.weSearchError = "";
-                root.weSearchResults = data.items || [];
-                root.weSearchPage = data.page > 0 ? data.page : root.weSearchPage;
-                var flags = {};
+                root.steamConnected = true
+                root.weSearchError = ""
+                root.weSearchResults = data.items || []
+                root.weSearchPage = data.page > 0 ? data.page : root.weSearchPage
+                var flags = {}
                 for (var s = 0; s < root.weSearchResults.length; s++) {
-                    var res = root.weSearchResults[s];
+                    var res = root.weSearchResults[s]
                     if (!res || !res.id)
-                        continue;
+                        continue
                     if (res.subscribed)
-                        flags[res.id] = true;
+                        flags[res.id] = true
                 }
                 if (Object.keys(flags).length > 0)
-                    root.weSubscribed = Object.assign({}, root.weSubscribed, flags);
+                    root.weSubscribed = Object.assign({}, root.weSubscribed, flags)
             } else if (type === "skwd_we_inventory_reply" && data) {
                 if (!data.ok) {
-                    root.steamConnected = false;
-                    MatusLogger.warn("Wp", "Workshop inventory failed: " + (data.error || "unknown error"));
-                    return;
+                    root.steamConnected = false
+                    MatusLogger.warn("Wp", "Workshop inventory failed: " + (data.error || "unknown error"))
+                    return
                 }
-                root.steamConnected = true;
-                var subMap = {};
-                var subs = data.subscribed || [];
+                root.steamConnected = true
+                var subMap = {}
+                var subs = data.subscribed || []
                 for (var w = 0; w < subs.length; w++) {
                     if (subs[w])
-                        subMap[String(subs[w])] = true;
+                        subMap[String(subs[w])] = true
                 }
-                root.weSubscribed = subMap;
+                root.weSubscribed = subMap
             } else if (type === "skwd_we_subscribe_reply" && data) {
                 if (!data.ok && data.status !== "in_flight") {
-                    var failMap = Object.assign({}, root.weDownloads);
+                    var failMap = Object.assign({}, root.weDownloads)
                     failMap[data.id] = {
                         "status": "error",
                         "progress": 0,
                         "message": root.cleanSteamError(data.error || "Subscribe failed")
-                    };
-                    root.weDownloads = failMap;
+                    }
+                    root.weDownloads = failMap
                 }
             } else if (type === "skwd_we_unsubscribe_reply" && data) {
-                var doneMap = Object.assign({}, root.weDownloads);
+                var doneMap = Object.assign({}, root.weDownloads)
                 if (data.ok) {
-                    delete doneMap[data.id];
-                    var subCopy = Object.assign({}, root.weSubscribed);
-                    delete subCopy[String(data.id)];
-                    root.weSubscribed = subCopy;
-                    root.refreshWallpaperEngine();
+                    delete doneMap[data.id]
+                    var subCopy = Object.assign({}, root.weSubscribed)
+                    delete subCopy[String(data.id)]
+                    root.weSubscribed = subCopy
+                    root.refreshWallpaperEngine()
                 } else {
                     doneMap[data.id] = {
                         "status": "error",
                         "progress": 0,
                         "message": data.error || "Unsubscribe failed"
-                    };
+                    }
                 }
-                root.weDownloads = doneMap;
+                root.weDownloads = doneMap
             } else if (type === "skwd_we_download" && data && data.id) {
                 // Progress events arrive every ~200ms per item; only reassign
                 // the map on meaningful changes (status/message/whole percent).
-                var prev = root.weDownloads[data.id];
-                var pct = Math.round((data.progress || 0) * 100);
-                var prevPct = prev ? Math.round((prev.progress || 0) * 100) : -1;
+                var prev = root.weDownloads[data.id]
+                var pct = Math.round((data.progress || 0) * 100)
+                var prevPct = prev ? Math.round((prev.progress || 0) * 100) : -1
                 if (prev && prev.status === data.status && prev.message === (data.message || "") && prevPct === pct)
-                    return;
-                var dlMap = Object.assign({}, root.weDownloads);
+                    return
+                var dlMap = Object.assign({}, root.weDownloads)
                 if (data.status === "done" || data.status === "unsubscribed" || data.status === "error") {
                     dlMap[data.id] = {
                         "status": data.status,
                         "progress": data.progress || 0,
                         "message": root.cleanSteamError(data.message || "")
-                    };
-                    root.weDownloads = dlMap;
-                    if (data.status === "done") {
-                        var subAdd = Object.assign({}, root.weSubscribed);
-                        subAdd[String(data.id)] = true;
-                        root.weSubscribed = subAdd;
-                        root.refreshWallpaperEngine();
-                        MatusLogger.log("Wp", "Workshop item " + data.id + " installed");
-                    } else if (data.status === "unsubscribed") {
-                        delete dlMap[data.id];
-                        var subDel = Object.assign({}, root.weSubscribed);
-                        delete subDel[String(data.id)];
-                        root.weSubscribed = subDel;
-                        root.refreshWallpaperEngine();
-                    } else if (data.status === "error") {
-                        MatusLogger.warn("Wp", "Workshop download " + data.id + " failed: " + (data.message || "unknown error"));
                     }
-                    return;
+                    root.weDownloads = dlMap
+                    if (data.status === "done") {
+                        var subAdd = Object.assign({}, root.weSubscribed)
+                        subAdd[String(data.id)] = true
+                        root.weSubscribed = subAdd
+                        root.refreshWallpaperEngine()
+                        MatusLogger.log("Wp", "Workshop item " + data.id + " installed")
+                    } else if (data.status === "unsubscribed") {
+                        delete dlMap[data.id]
+                        var subDel = Object.assign({}, root.weSubscribed)
+                        delete subDel[String(data.id)]
+                        root.weSubscribed = subDel
+                        root.refreshWallpaperEngine()
+                    } else if (data.status === "error") {
+                        MatusLogger.warn("Wp", "Workshop download " + data.id + " failed: " + (data.message || "unknown error"))
+                    }
+                    return
                 }
                 dlMap[data.id] = {
                     "status": data.status,
                     "progress": data.progress || 0,
                     "message": data.message || ""
-                };
-                root.weDownloads = dlMap;
-            } else if (type === "skwd_status" && data) {
-                root.walldAvailable = Boolean(data.available);
-                root.walldConnected = Boolean(data.connected);
-                if (data.steam_helper !== undefined)
-                    root.steamAvailable = Boolean(data.steam_helper);
-                if (!root.walldConnected) {
-                    root.walldRenderReady = false;
-                    root.walldApplyPending = false;
                 }
-                var outList = Array.isArray(data.outputs) ? data.outputs : (data.outputs && Array.isArray(data.outputs.outputs) ? data.outputs.outputs : null);
+                root.weDownloads = dlMap
+            } else if (type === "skwd_status" && data) {
+                root.walldAvailable = Boolean(data.available)
+                root.walldConnected = Boolean(data.connected)
+                if (data.steam_helper !== undefined)
+                    root.steamAvailable = Boolean(data.steam_helper)
+                if (!root.walldConnected) {
+                    root.walldRenderReady = false
+                    root.walldApplyPending = false
+                }
+                var outList = Array.isArray(data.outputs) ? data.outputs : (data.outputs && Array.isArray(data.outputs.outputs) ? data.outputs.outputs : null)
                 if (outList && outList.length > 0) {
-                    var outPath = outList[0].current || outList[0].path || "";
+                    var outPath = outList[0].current || outList[0].path || ""
                     if (outPath.length > 0) {
-                        root.walldAppliedPath = cleanPath(outPath);
+                        root.walldAppliedPath = cleanPath(outPath)
                         // Outputs report walld's active render assignment.
-                        root.walldRenderReady = true;
-                        root.walldDegraded = false;
-                        root.walldApplied(cleanPath(outPath), outList[0].name || "*");
+                        root.walldRenderReady = true
+                        root.walldDegraded = false
+                        root.walldApplied(cleanPath(outPath), outList[0].name || "*")
                     }
                 }
                 if (root.walldConnected && root.delegated(root.currentPath))
-                    root.syncWalldPause();
-                root.syncWalldUnload();
+                    root.syncWalldPause()
+                root.syncWalldUnload()
             } else if (type === "skwd_apply_reply" && data) {
-                root.walldApplyPending = false;
+                root.walldApplyPending = false
                 if (data.ok) {
-                    root.walldAppliedPath = cleanPath(root.currentPath);
+                    root.walldAppliedPath = cleanPath(root.currentPath)
                     // Preview handoff: walld now presents the new wall beneath
                     // the held preview
                     if (root.previewPath.length > 0)
-                        root.previewPath = "";
-                    root.walldApplied(cleanPath(root.currentPath), "*");
+                        root.previewPath = ""
+                    root.walldApplied(cleanPath(root.currentPath), "*")
                     // Walld may auto-play a freshly applied wall
                     if (root.walldPlaybackPaused)
-                        root.syncWalldPause();
+                        root.syncWalldPause()
                 } else {
-                    MatusLogger.warn("Wp", "Walld apply failed: " + (data.error || "unknown error"));
+                    MatusLogger.warn("Wp", "Walld apply failed: " + (data.error || "unknown error"))
                     if (root.previewPath.length > 0)
-                        root.previewPath = "";
-                    root.walldApplyFailed(cleanPath(root.currentPath), data.error || "unknown error");
+                        root.previewPath = ""
+                    root.walldApplyFailed(cleanPath(root.currentPath), data.error || "unknown error")
                 }
             } else if (type === "skwd_wall_applied" && data) {
-                var appliedP = data.path || root.currentPath;
+                var appliedP = data.path || root.currentPath
                 if (appliedP) {
-                    root.walldAppliedPath = cleanPath(appliedP);
-                    root.walldRenderReady = true;
-                    root.walldDegraded = false;
-                    root.walldApplied(cleanPath(appliedP), data.output || "*");
+                    root.walldAppliedPath = cleanPath(appliedP)
+                    root.walldRenderReady = true
+                    root.walldDegraded = false
+                    root.walldApplied(cleanPath(appliedP), data.output || "*")
                     if (root.walldPlaybackPaused)
-                        root.syncWalldPause();
+                        root.syncWalldPause()
                 }
             } else if (type === "skwd_wall_apply_result" && data) {
                 if (data.ok) {
-                    root.walldAppliedPath = cleanPath(root.currentPath);
-                    root.walldApplied(cleanPath(root.currentPath), data.output || "*");
+                    root.walldAppliedPath = cleanPath(root.currentPath)
+                    root.walldApplied(cleanPath(root.currentPath), data.output || "*")
                 } else {
                     // Async renderer failure AFTER walld accepted the apply
-                    root.walldDegraded = true;
-                    root.walldRenderReady = false;
-                    root.walldApplyFailed(cleanPath(root.currentPath), data.error || data.detail || "apply failed");
+                    root.walldDegraded = true
+                    root.walldRenderReady = false
+                    root.walldApplyFailed(cleanPath(root.currentPath), data.error || data.detail || "apply failed")
                 }
             }
         }

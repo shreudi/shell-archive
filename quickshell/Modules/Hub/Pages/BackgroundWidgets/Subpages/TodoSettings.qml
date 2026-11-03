@@ -50,21 +50,21 @@ HubPageBase {
     // --- Index helpers ---
 
     function sizeIndex() {
-        var s = MatusConfig.backgroundWidgets.todo.sizeMode || "2x2";
+        var s = MatusConfig.backgroundWidgets.todo.sizeMode || "2x2"
         for (let i = 0; i < sizeModel.length; i++) {
             if (sizeModel[i].value === s)
-                return i;
+                return i
         }
-        return 2;
+        return 2
     }
 
     function styleIndex() {
-        var s = MatusConfig.backgroundWidgets.todo.style || "material";
+        var s = MatusConfig.backgroundWidgets.todo.style || "material"
         for (let i = 0; i < styleModel.length; i++) {
             if (styleModel[i].value === s)
-                return i;
+                return i
         }
-        return 1;
+        return 1
     }
 
     // --- Bindings ---
@@ -87,8 +87,8 @@ HubPageBase {
         active: MatusConfig.backgroundWidgets.todo.enabled
         checked: MatusConfig.backgroundWidgets.todo.enabled
         onToggled: {
-            MatusConfig.backgroundWidgets.todo.enabled = !MatusConfig.backgroundWidgets.todo.enabled;
-            MatusLogger.log("Set", "Todo enabled: " + MatusConfig.backgroundWidgets.todo.enabled);
+            MatusConfig.backgroundWidgets.todo.enabled = !MatusConfig.backgroundWidgets.todo.enabled
+            MatusLogger.log("Set", "Todo enabled: " + MatusConfig.backgroundWidgets.todo.enabled)
         }
     }
 
@@ -107,8 +107,8 @@ HubPageBase {
                 model: root.styleModel
                 currentIndex: root.styleIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.todo.style = root.styleModel[index].value;
-                    MatusLogger.log("Set", "Todo preset: " + root.styleModel[index].value);
+                    MatusConfig.backgroundWidgets.todo.style = root.styleModel[index].value
+                    MatusLogger.log("Set", "Todo preset: " + root.styleModel[index].value)
                 }
             }
         ]
@@ -129,8 +129,8 @@ HubPageBase {
                 model: root.sizeModel
                 currentIndex: root.sizeIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.todo.sizeMode = root.sizeModel[index].value;
-                    MatusLogger.log("Set", "Todo size: " + root.sizeModel[index].value);
+                    MatusConfig.backgroundWidgets.todo.sizeMode = root.sizeModel[index].value
+                    MatusLogger.log("Set", "Todo size: " + root.sizeModel[index].value)
                 }
             }
         ]

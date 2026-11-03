@@ -47,21 +47,21 @@ HubPageBase {
 
     // --- Helper Functions ---
     function fillModeIndex() {
-        var mode = MatusConfig.backgroundWidgets.resources.fillMode || "wave";
+        var mode = MatusConfig.backgroundWidgets.resources.fillMode || "wave"
         for (let i = 0; i < fillModeModel.length; i++) {
             if (fillModeModel[i].value === mode)
-                return i;
+                return i
         }
-        return 0;
+        return 0
     }
 
     function styleIndex() {
-        var s = MatusConfig.backgroundWidgets.resources.style || "material";
+        var s = MatusConfig.backgroundWidgets.resources.style || "material"
         for (let i = 0; i < styleModel.length; i++) {
             if (styleModel[i].value === s)
-                return i;
+                return i
         }
-        return 1;
+        return 1
     }
 
     // --- Bindings ---
@@ -84,8 +84,8 @@ HubPageBase {
         active: MatusConfig.backgroundWidgets.resources.enabled
         checked: MatusConfig.backgroundWidgets.resources.enabled
         onToggled: {
-            MatusConfig.backgroundWidgets.resources.enabled = !MatusConfig.backgroundWidgets.resources.enabled;
-            MatusLogger.log("Set", "Resources enabled: " + MatusConfig.backgroundWidgets.resources.enabled);
+            MatusConfig.backgroundWidgets.resources.enabled = !MatusConfig.backgroundWidgets.resources.enabled
+            MatusLogger.log("Set", "Resources enabled: " + MatusConfig.backgroundWidgets.resources.enabled)
         }
     }
 
@@ -99,8 +99,8 @@ HubPageBase {
         active: MatusConfig.backgroundWidgets.resources.freePositioning
         checked: MatusConfig.backgroundWidgets.resources.freePositioning
         onToggled: {
-            MatusConfig.backgroundWidgets.resources.freePositioning = !MatusConfig.backgroundWidgets.resources.freePositioning;
-            MatusLogger.log("Set", "Resources free positioning: " + MatusConfig.backgroundWidgets.resources.freePositioning);
+            MatusConfig.backgroundWidgets.resources.freePositioning = !MatusConfig.backgroundWidgets.resources.freePositioning
+            MatusLogger.log("Set", "Resources free positioning: " + MatusConfig.backgroundWidgets.resources.freePositioning)
         }
     }
 
@@ -114,8 +114,8 @@ HubPageBase {
         active: MatusConfig.backgroundWidgets.resources.vertical
         checked: MatusConfig.backgroundWidgets.resources.vertical
         onToggled: {
-            MatusConfig.backgroundWidgets.resources.vertical = !MatusConfig.backgroundWidgets.resources.vertical;
-            MatusLogger.log("Set", "Resources vertical: " + MatusConfig.backgroundWidgets.resources.vertical);
+            MatusConfig.backgroundWidgets.resources.vertical = !MatusConfig.backgroundWidgets.resources.vertical
+            MatusLogger.log("Set", "Resources vertical: " + MatusConfig.backgroundWidgets.resources.vertical)
         }
     }
 
@@ -134,8 +134,8 @@ HubPageBase {
                 model: root.fillModeModel
                 currentIndex: root.fillModeIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.resources.fillMode = root.fillModeModel[index].value;
-                    MatusLogger.log("Set", "Resources fill mode: " + root.fillModeModel[index].value);
+                    MatusConfig.backgroundWidgets.resources.fillMode = root.fillModeModel[index].value
+                    MatusLogger.log("Set", "Resources fill mode: " + root.fillModeModel[index].value)
                 }
             }
         ]
@@ -156,8 +156,8 @@ HubPageBase {
                 model: root.styleModel
                 currentIndex: root.styleIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.resources.style = root.styleModel[index].value;
-                    MatusLogger.log("Set", "Resources preset: " + root.styleModel[index].value);
+                    MatusConfig.backgroundWidgets.resources.style = root.styleModel[index].value
+                    MatusLogger.log("Set", "Resources preset: " + root.styleModel[index].value)
                 }
             }
         ]
@@ -173,8 +173,8 @@ HubPageBase {
         active: MatusConfig.backgroundWidgets.resources.showCpu
         checked: MatusConfig.backgroundWidgets.resources.showCpu
         onToggled: {
-            MatusConfig.backgroundWidgets.resources.showCpu = !MatusConfig.backgroundWidgets.resources.showCpu;
-            MatusLogger.log("Set", "Resources show CPU: " + MatusConfig.backgroundWidgets.resources.showCpu);
+            MatusConfig.backgroundWidgets.resources.showCpu = !MatusConfig.backgroundWidgets.resources.showCpu
+            MatusLogger.log("Set", "Resources show CPU: " + MatusConfig.backgroundWidgets.resources.showCpu)
         }
     }
 
@@ -188,8 +188,8 @@ HubPageBase {
         active: MatusConfig.backgroundWidgets.resources.showRam
         checked: MatusConfig.backgroundWidgets.resources.showRam
         onToggled: {
-            MatusConfig.backgroundWidgets.resources.showRam = !MatusConfig.backgroundWidgets.resources.showRam;
-            MatusLogger.log("Set", "Resources show RAM: " + MatusConfig.backgroundWidgets.resources.showRam);
+            MatusConfig.backgroundWidgets.resources.showRam = !MatusConfig.backgroundWidgets.resources.showRam
+            MatusLogger.log("Set", "Resources show RAM: " + MatusConfig.backgroundWidgets.resources.showRam)
         }
     }
 
@@ -203,8 +203,8 @@ HubPageBase {
         active: MatusConfig.backgroundWidgets.resources.showGpu
         checked: MatusConfig.backgroundWidgets.resources.showGpu
         onToggled: {
-            MatusConfig.backgroundWidgets.resources.showGpu = !MatusConfig.backgroundWidgets.resources.showGpu;
-            MatusLogger.log("Set", "Resources show GPU: " + MatusConfig.backgroundWidgets.resources.showGpu);
+            MatusConfig.backgroundWidgets.resources.showGpu = !MatusConfig.backgroundWidgets.resources.showGpu
+            MatusLogger.log("Set", "Resources show GPU: " + MatusConfig.backgroundWidgets.resources.showGpu)
         }
     }
 
@@ -218,8 +218,8 @@ HubPageBase {
         active: MatusConfig.backgroundWidgets.resources.showDisk
         checked: MatusConfig.backgroundWidgets.resources.showDisk
         onToggled: {
-            MatusConfig.backgroundWidgets.resources.showDisk = !MatusConfig.backgroundWidgets.resources.showDisk;
-            MatusLogger.log("Set", "Resources show Disk: " + MatusConfig.backgroundWidgets.resources.showDisk);
+            MatusConfig.backgroundWidgets.resources.showDisk = !MatusConfig.backgroundWidgets.resources.showDisk
+            MatusLogger.log("Set", "Resources show Disk: " + MatusConfig.backgroundWidgets.resources.showDisk)
         }
     }
 
@@ -233,8 +233,8 @@ HubPageBase {
         active: MatusConfig.backgroundWidgets.resources.showBattery
         checked: MatusConfig.backgroundWidgets.resources.showBattery
         onToggled: {
-            MatusConfig.backgroundWidgets.resources.showBattery = !MatusConfig.backgroundWidgets.resources.showBattery;
-            MatusLogger.log("Set", "Resources show Battery: " + MatusConfig.backgroundWidgets.resources.showBattery);
+            MatusConfig.backgroundWidgets.resources.showBattery = !MatusConfig.backgroundWidgets.resources.showBattery
+            MatusLogger.log("Set", "Resources show Battery: " + MatusConfig.backgroundWidgets.resources.showBattery)
         }
     }
 }

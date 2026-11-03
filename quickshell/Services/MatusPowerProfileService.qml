@@ -18,38 +18,38 @@ Item {
     // --- Public Functions ---
     function setProfile(profile) {
         if (!root.available || root.backend === "none")
-            return;
+            return
         if (root.availableProfiles.indexOf(profile) < 0)
-            return;
+            return
 
-        MatusLogger.log("Pow", "Setting profile to " + profile + " (" + root.backend + ")");
-        root.activeProfile = profile;
+        MatusLogger.log("Pow", "Setting profile to " + profile + " (" + root.backend + ")")
+        root.activeProfile = profile
         MatusDaemonService.send("set_power_profile", {
             "profile": profile
-        });
+        })
     }
 
     Component.onCompleted: {
         if (MatusDaemonService.isConnected)
-            MatusDaemonService.send("get_power_profile");
+            MatusDaemonService.send("get_power_profile")
     }
 
     // --- Listeners ---
     Connections {
         function onPowerReceived(data) {
             if (!data)
-                return;
+                return
 
-            root.available = data.available ?? false;
-            root.backend = data.backend || "none";
-            root.activeProfile = data.activeProfile || "balanced";
-            root.availableProfiles = data.availableProfiles || [root.activeProfile];
-            MatusLogger.log("Pow", "Power state: " + root.activeProfile + " (" + root.backend + ")");
+            root.available = data.available ?? false
+            root.backend = data.backend || "none"
+            root.activeProfile = data.activeProfile || "balanced"
+            root.availableProfiles = data.availableProfiles || [root.activeProfile]
+            MatusLogger.log("Pow", "Power state: " + root.activeProfile + " (" + root.backend + ")")
         }
 
         function onIsConnectedChanged() {
             if (MatusDaemonService.isConnected)
-                MatusDaemonService.send("get_power_profile");
+                MatusDaemonService.send("get_power_profile")
         }
 
         target: MatusDaemonService

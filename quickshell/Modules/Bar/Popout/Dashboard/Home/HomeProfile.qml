@@ -30,27 +30,27 @@ Item {
     // Reset to the pre-entrance blob state — the warm loader keeps this
     // content alive between opens, so each open must restart cleanly
     function resetEntrance() {
-        shapeMorph.stop();
-        faceShape.fromShape = MaterialShape.Shape.Circle;
-        faceShape.toShape = MaterialShape.Shape.Clover4Leaf;
-        faceShape.morphProgress = 0;
+        shapeMorph.stop()
+        faceShape.fromShape = MaterialShape.Shape.Circle
+        faceShape.toShape = MaterialShape.Shape.Clover4Leaf
+        faceShape.morphProgress = 0
     }
 
     function startEntrance() {
-        shapeMorph.start();
+        shapeMorph.start()
     }
 
     onIsOpenChanged: {
         if (!isOpen)
-            return;
-        resetEntrance();
-        Qt.callLater(startEntrance);
+            return
+        resetEntrance()
+        Qt.callLater(startEntrance)
     }
 
     // Safety net in case construction happens while already open
     Component.onCompleted: {
         if (isOpen)
-            Qt.callLater(startEntrance);
+            Qt.callLater(startEntrance)
     }
 
     // Shape backdrop — fallback surface when no image, doubles as the mask.

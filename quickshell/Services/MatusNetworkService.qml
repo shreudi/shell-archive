@@ -15,18 +15,18 @@ Item {
 
     readonly property string networkStatus: {
         if (ethernetConnected)
-            return "ethernet";
+            return "ethernet"
         if (wifiConnected)
-            return "wifi";
-        return "disconnected";
+            return "wifi"
+        return "disconnected"
     }
 
     readonly property string primaryConnection: {
         if (ethernetConnected)
-            return ethernetName;
+            return ethernetName
         if (wifiConnected)
-            return currentWifiSSID;
-        return "";
+            return currentWifiSSID
+        return ""
     }
 
     // ── Internal device handles ───────────────────────────────────────────────
@@ -40,15 +40,15 @@ Item {
 
     // Connected wifi network (the one network object with connected === true).
     readonly property var connectedNet: {
-        const dev = wifiDev;
+        const dev = wifiDev
         if (!dev)
-            return null;
-        const nets = dev.networks?.values ?? [];
+            return null
+        const nets = dev.networks?.values ?? []
         for (const n of nets) {
             if (n.connected)
-                return n;
+                return n
         }
-        return null;
+        return null
     }
 
     // ── Ethernet properties ───────────────────────────────────────────────────
@@ -72,16 +72,16 @@ Item {
     readonly property string signalIcon: {
         if (wifiConnected) {
             if (wifiSignalStrength > 75)
-                return "network_wifi";
+                return "network_wifi"
             if (wifiSignalStrength > 50)
-                return "network_wifi_3_bar";
+                return "network_wifi_3_bar"
             if (wifiSignalStrength > 25)
-                return "network_wifi_2_bar";
-            return "network_wifi_1_bar";
+                return "network_wifi_2_bar"
+            return "network_wifi_1_bar"
         }
         if (ethernetConnected)
-            return "lan";
-        return "signal_wifi_off";
+            return "lan"
+        return "signal_wifi_off"
     }
 
     // ── WiFi networks list ────────────────────────────────────────────────────
@@ -90,30 +90,30 @@ Item {
 
     // Debounced trigger to sync target networks model
     readonly property int networksTrigger: {
-        const dev = root.wifiDev;
+        const dev = root.wifiDev
         if (!dev)
-            return 0;
-        const list = dev.networks?.values ?? [];
-        let sum = 0;
+            return 0
+        const list = dev.networks?.values ?? []
+        let sum = 0
         for (const n of list) {
-            sum += Math.round(n.signalStrength * 100) + (n.connected ? 1 : 0) + (n.known ? 1 : 0);
+            sum += Math.round(n.signalStrength * 100) + (n.connected ? 1 : 0) + (n.known ? 1 : 0)
         }
-        return sum;
+        return sum
     }
 
     // ssidToConnectionName: derived from known networks for consumer compat.
     // With the native API "known" is the saved state, so name maps to itself.
     readonly property var ssidToConnectionName: {
-        const map = {};
-        const dev = wifiDev;
+        const map = {}
+        const dev = wifiDev
         if (!dev)
-            return map;
-        const list = dev.networks?.values ?? [];
+            return map
+        const list = dev.networks?.values ?? []
         for (const n of list) {
             if (n.known && n.name)
-                map[n.name] = n.name;
+                map[n.name] = n.name
         }
-        return map;
+        return map
     }
 
     // Scanning state — reactive; set scannerEnabled on the device to control.
@@ -128,8 +128,8 @@ Item {
     property string connectionError: ""
     property string connectionStatus: ""
     readonly property bool hasTerminalStatus: {
-        const s = connectionStatus;
-        return s === "connected" || s === "failed" || s === "timeout" || s === "invalid_password" || s === "invalid_credentials";
+        const s = connectionStatus
+        return s === "connected" || s === "failed" || s === "timeout" || s === "invalid_password" || s === "invalid_credentials"
     }
 
     // Internal connect-flow state.
@@ -139,8 +139,8 @@ Item {
     property string pendingSSID: ""
     readonly property var pendingNetwork: {
         if (!pendingSSID || !wifiDev)
-            return null;
-        return wifiDev.networks?.values?.find(n => n.name === pendingSSID) ?? null;
+            return null
+        return wifiDev.networks?.values?.find(n => n.name === pendingSSID) ?? null
     }
 
     // ── Signals ───────────────────────────────────────────────────────────────
@@ -157,33 +157,33 @@ Item {
     // connectToEnterpriseWifi — the native WifiNetwork API only handles PSK/SAE.
     // One helper drives model tagging, proactive prompting, and failure classification.
     function isEnterpriseSecurity(security) {
-        return security === WifiSecurityType.Wpa2Eap || security === WifiSecurityType.WpaEap || security === WifiSecurityType.Leap || security === WifiSecurityType.DynamicWep;
+        return security === WifiSecurityType.Wpa2Eap || security === WifiSecurityType.WpaEap || security === WifiSecurityType.Leap || security === WifiSecurityType.DynamicWep
     }
 
     // Clears all in-flight connect-flow state. Called by the enterprise
     // credentials popup's cancel path so a stale timeout can never overwrite a
     // user-initiated cancel.
     function cancelPendingConnect() {
-        connectingSSID = "";
-        pendingSSID = "";
-        connectionTimeoutTimer.stop();
-        connectionStatus = "";
+        connectingSSID = ""
+        pendingSSID = ""
+        connectionTimeoutTimer.stop()
+        connectionStatus = ""
     }
 
     function syncWifiModel() {
-        const dev = root.wifiDev;
+        const dev = root.wifiDev
         if (!dev) {
-            wifiListModel.clear();
-            root.networksUpdated();
-            return;
+            wifiListModel.clear()
+            root.networksUpdated()
+            return
         }
-        const list = dev.networks?.values ?? [];
-        const target = [];
-        const seen = new Set();
+        const list = dev.networks?.values ?? []
+        const target = []
+        const seen = new Set()
         for (const net of list) {
             if (!net?.name || seen.has(net.name))
-                continue;
-            seen.add(net.name);
+                continue
+            seen.add(net.name)
             target.push({
                 "ssid": net.name,
                 "signal": Math.round(net.signalStrength * 100),
@@ -194,122 +194,122 @@ Item {
                 "enterprise": isEnterpriseSecurity(net.security),
                 "connected": net.connected,
                 "saved": net.known
-            });
+            })
         }
         target.sort((a, b) => {
             if (a.connected !== b.connected)
-                return a.connected ? -1 : 1;
-            return b.signal - a.signal;
-        });
+                return a.connected ? -1 : 1
+            return b.signal - a.signal
+        })
 
         const updateProperties = (index, targetItem, currentItem) => {
             if (currentItem.signal !== targetItem.signal)
-                wifiListModel.setProperty(index, "signal", targetItem.signal);
+                wifiListModel.setProperty(index, "signal", targetItem.signal)
             if (currentItem.secured !== targetItem.secured)
-                wifiListModel.setProperty(index, "secured", targetItem.secured);
+                wifiListModel.setProperty(index, "secured", targetItem.secured)
             if (currentItem.enterprise !== targetItem.enterprise)
-                wifiListModel.setProperty(index, "enterprise", targetItem.enterprise);
+                wifiListModel.setProperty(index, "enterprise", targetItem.enterprise)
             if (currentItem.connected !== targetItem.connected)
-                wifiListModel.setProperty(index, "connected", targetItem.connected);
+                wifiListModel.setProperty(index, "connected", targetItem.connected)
             if (currentItem.saved !== targetItem.saved)
-                wifiListModel.setProperty(index, "saved", targetItem.saved);
-        };
+                wifiListModel.setProperty(index, "saved", targetItem.saved)
+        }
 
         // Sync target array to wifiListModel incrementally
         for (let i = 0; i < target.length; i++) {
-            const item = target[i];
+            const item = target[i]
             if (i < wifiListModel.count) {
-                const current = wifiListModel.get(i);
+                const current = wifiListModel.get(i)
                 if (current.ssid === item.ssid) {
-                    updateProperties(i, item, current);
+                    updateProperties(i, item, current)
                 } else {
-                    let foundIdx = -1;
+                    let foundIdx = -1
                     for (let j = i + 1; j < wifiListModel.count; j++) {
                         if (wifiListModel.get(j).ssid === item.ssid) {
-                            foundIdx = j;
-                            break;
+                            foundIdx = j
+                            break
                         }
                     }
                     if (foundIdx !== -1) {
-                        wifiListModel.move(foundIdx, i, 1);
-                        updateProperties(i, item, wifiListModel.get(i));
+                        wifiListModel.move(foundIdx, i, 1)
+                        updateProperties(i, item, wifiListModel.get(i))
                     } else {
-                        wifiListModel.insert(i, item);
+                        wifiListModel.insert(i, item)
                     }
                 }
             } else {
-                wifiListModel.append(item);
+                wifiListModel.append(item)
             }
         }
         while (wifiListModel.count > target.length) {
-            wifiListModel.remove(wifiListModel.count - 1);
+            wifiListModel.remove(wifiListModel.count - 1)
         }
-        root.networksUpdated();
+        root.networksUpdated()
     }
 
     function scanWifi() {
         if (!wifiDev || !wifiEnabled)
-            return;
-        MatusLogger.log("Net", "Starting WiFi scan");
-        wifiDev.scannerEnabled = true;
+            return
+        MatusLogger.log("Net", "Starting WiFi scan")
+        wifiDev.scannerEnabled = true
     }
 
     function stopScan() {
         if (!wifiDev)
-            return;
-        wifiDev.scannerEnabled = false;
+            return
+        wifiDev.scannerEnabled = false
     }
 
     function toggleWifi() {
-        MatusLogger.log("Net", "Toggling WiFi " + (wifiEnabled ? "off" : "on"));
-        Networking.wifiEnabled = !Networking.wifiEnabled;
+        MatusLogger.log("Net", "Toggling WiFi " + (wifiEnabled ? "off" : "on"))
+        Networking.wifiEnabled = !Networking.wifiEnabled
     }
 
     function connectToWifi(ssid, password, bssid) {
         if (isConnecting) {
-            MatusLogger.warn("Net", "Already connecting, ignoring request");
-            return;
+            MatusLogger.warn("Net", "Already connecting, ignoring request")
+            return
         }
 
         // Find the native WifiNetwork object by SSID.
-        const network = wifiDev?.networks?.values?.find(n => n.name === ssid) ?? null;
+        const network = wifiDev?.networks?.values?.find(n => n.name === ssid) ?? null
         if (!network) {
-            MatusLogger.warn("Net", "SSID not found in scan results: " + ssid);
-            return;
+            MatusLogger.warn("Net", "SSID not found in scan results: " + ssid)
+            return
         }
 
-        const secured = network.security !== WifiSecurityType.Open;
-        const known = network.known;
-        const isEnterprise = isEnterpriseSecurity(network.security);
+        const secured = network.security !== WifiSecurityType.Open
+        const known = network.known
+        const isEnterprise = isEnterpriseSecurity(network.security)
 
         // Proactive enterprise prompt: EAP networks need identity + password,
         // not just a PSK. Hand off to the dedicated enterprise connect flow.
         if (isEnterprise && !known) {
-            MatusLogger.log("Net", "Enterprise credentials required for " + ssid);
-            connectionStatus = "enterprise_required";
-            enterpriseCredentialsRequired(ssid);
-            return;
+            MatusLogger.log("Net", "Enterprise credentials required for " + ssid)
+            connectionStatus = "enterprise_required"
+            enterpriseCredentialsRequired(ssid)
+            return
         }
 
         // Proactive password prompt: if secured + not saved + no password supplied → ask first.
         if (secured && !known && !password) {
-            MatusLogger.log("Net", "Password required for " + ssid);
-            connectionStatus = "password_required";
-            passwordRequired(ssid);
-            return;
+            MatusLogger.log("Net", "Password required for " + ssid)
+            connectionStatus = "password_required"
+            passwordRequired(ssid)
+            return
         }
 
-        MatusLogger.log("Net", "Connecting to " + ssid + (password ? " (with password)" : ""));
-        connectingSSID = ssid;
-        connectionError = "";
-        connectionStatus = "connecting";
-        pendingSSID = ssid;
-        connectionTimeoutTimer.restart();
+        MatusLogger.log("Net", "Connecting to " + ssid + (password ? " (with password)" : ""))
+        connectingSSID = ssid
+        connectionError = ""
+        connectionStatus = "connecting"
+        pendingSSID = ssid
+        connectionTimeoutTimer.restart()
 
         if (password) {
-            network.connectWithPsk(password);
+            network.connectWithPsk(password)
         } else {
-            network.connect();
+            network.connect()
         }
     }
 
@@ -324,67 +324,67 @@ Item {
     // not supported.
     function connectToEnterpriseWifi(ssid, identity, password) {
         if (isConnecting) {
-            MatusLogger.warn("Net", "Already connecting, ignoring enterprise request");
-            return;
+            MatusLogger.warn("Net", "Already connecting, ignoring enterprise request")
+            return
         }
         if (!identity || !password) {
-            MatusLogger.warn("Net", "Enterprise connect needs identity + password");
-            connectionStatus = "invalid_credentials";
-            return;
+            MatusLogger.warn("Net", "Enterprise connect needs identity + password")
+            connectionStatus = "invalid_credentials"
+            return
         }
         if (!wifiInterface) {
-            MatusLogger.warn("Net", "Cannot connect to enterprise WiFi - no interface");
-            connectionStatus = "failed";
-            connectionError = "No Wi-Fi interface";
-            return;
+            MatusLogger.warn("Net", "Cannot connect to enterprise WiFi - no interface")
+            connectionStatus = "failed"
+            connectionError = "No Wi-Fi interface"
+            return
         }
 
-        MatusLogger.log("Net", "Connecting to enterprise WiFi (PEAP/MSCHAPv2): " + ssid);
-        connectingSSID = ssid;
-        connectionError = "";
-        connectionStatus = "connecting";
-        pendingSSID = ssid;
-        connectionTimeoutTimer.restart();
+        MatusLogger.log("Net", "Connecting to enterprise WiFi (PEAP/MSCHAPv2): " + ssid)
+        connectingSSID = ssid
+        connectionError = ""
+        connectionStatus = "connecting"
+        pendingSSID = ssid
+        connectionTimeoutTimer.restart()
 
         // Stash args for the Process; set running=true to launch. bash receives
         // positional args so identity/password need no shell escaping.
-        eapConnectProcess.ssidArg = ssid;
-        eapConnectProcess.ifaceArg = wifiInterface;
-        eapConnectProcess.identityArg = identity;
-        eapConnectProcess.passwordArg = password;
-        eapConnectProcess.running = true;
+        eapConnectProcess.ssidArg = ssid
+        eapConnectProcess.ifaceArg = wifiInterface
+        eapConnectProcess.identityArg = identity
+        eapConnectProcess.passwordArg = password
+        eapConnectProcess.running = true
     }
 
     function disconnectWifi() {
         if (!wifiDev) {
-            MatusLogger.warn("Net", "No WiFi device to disconnect");
-            return;
+            MatusLogger.warn("Net", "No WiFi device to disconnect")
+            return
         }
-        MatusLogger.log("Net", "Disconnecting WiFi");
+        MatusLogger.log("Net", "Disconnecting WiFi")
         if (isConnecting) {
-            connectingSSID = "";
-            pendingSSID = "";
-            connectionTimeoutTimer.stop();
+            connectingSSID = ""
+            pendingSSID = ""
+            connectionTimeoutTimer.stop()
         }
-        wifiDev.disconnect();
-        connectionStatus = "";
-        connectionChanged();
+        wifiDev.disconnect()
+        connectionStatus = ""
+        connectionChanged()
     }
 
     function forgetWifiNetwork(ssid) {
-        const network = wifiDev?.networks?.values?.find(n => n.name === ssid) ?? null;
+        const network = wifiDev?.networks?.values?.find(n => n.name === ssid) ?? null
         if (!network) {
-            MatusLogger.warn("Net", "Cannot forget — SSID not found: " + ssid);
-            return;
+            MatusLogger.warn("Net", "Cannot forget — SSID not found: " + ssid)
+            return
         }
-        MatusLogger.log("Net", "Forgetting network: " + ssid);
+        MatusLogger.log("Net", "Forgetting network: " + ssid)
         if (isConnecting && connectingSSID === ssid) {
-            connectingSSID = "";
-            pendingSSID = "";
-            connectionStatus = "";
-            connectionTimeoutTimer.stop();
+            connectingSSID = ""
+            pendingSSID = ""
+            connectionStatus = ""
+            connectionTimeoutTimer.stop()
         }
-        network.forget();
+        network.forget()
     }
 
     // ── Reactive side-effects ─────────────────────────────────────────────────
@@ -397,25 +397,25 @@ Item {
 
     onEthernetConnectedChanged: {
         if (ethernetConnected) {
-            MatusLogger.log("Net", "Ethernet connected on " + ethernetInterface);
-            getEthernetIP.running = true;
+            MatusLogger.log("Net", "Ethernet connected on " + ethernetInterface)
+            getEthernetIP.running = true
         } else {
-            ethernetIP = "";
-            MatusLogger.log("Net", "Ethernet disconnected");
+            ethernetIP = ""
+            MatusLogger.log("Net", "Ethernet disconnected")
         }
-        connectionChanged();
+        connectionChanged()
     }
 
     onWifiConnectedChanged: {
-        MatusLogger.log("Net", "WiFi connected: " + wifiConnected + " (" + currentWifiSSID + ")");
-        connectionChanged();
+        MatusLogger.log("Net", "WiFi connected: " + wifiConnected + " (" + currentWifiSSID + ")")
+        connectionChanged()
     }
 
     onCurrentWifiSSIDChanged: connectionChanged()
 
     onConnectionStatusChanged: {
         if (root.hasTerminalStatus)
-            statusClearTimer.restart();
+            statusClearTimer.restart()
     }
 
     // ── Connections: pending network result tracking ──────────────────────────
@@ -424,47 +424,47 @@ Item {
     Connections {
         // Functions must appear before bindings per Qt convention.
         function onConnectionFailed(reason) {
-            MatusLogger.warn("Net", "Connection failed: " + ConnectionFailReason.toString(reason) + " for " + root.pendingSSID);
+            MatusLogger.warn("Net", "Connection failed: " + ConnectionFailReason.toString(reason) + " for " + root.pendingSSID)
             // Capture target SSID + security before clearing pendingSSID below.
             // Enterprise networks need identity + password (Credentials popup),
             // PSK networks need just a password (Password popup).
-            const pendingSsid = root.pendingSSID;
-            const pendingSec = root.pendingNetwork?.security;
-            const isEnterprise = isEnterpriseSecurity(pendingSec);
+            const pendingSsid = root.pendingSSID
+            const pendingSec = root.pendingNetwork?.security
+            const isEnterprise = isEnterpriseSecurity(pendingSec)
             switch (reason) {
             case ConnectionFailReason.NoSecrets:
                 // Secrets still missing after our proactive check — prompt again.
                 if (isEnterprise) {
-                    root.connectionStatus = "invalid_credentials";
-                    root.enterpriseCredentialsRequired(pendingSsid);
+                    root.connectionStatus = "invalid_credentials"
+                    root.enterpriseCredentialsRequired(pendingSsid)
                 } else {
-                    root.connectionStatus = "password_required";
-                    root.passwordRequired(pendingSsid);
+                    root.connectionStatus = "password_required"
+                    root.passwordRequired(pendingSsid)
                 }
-                break;
+                break
             case ConnectionFailReason.WifiAuthTimeout:
                 // Enterprise auth timeouts are treated as credential failures
                 // ("Wrong credentials"); PSK timeouts map to "Wrong password".
-                root.connectionStatus = isEnterprise ? "invalid_credentials" : "invalid_password";
-                break;
+                root.connectionStatus = isEnterprise ? "invalid_credentials" : "invalid_password"
+                break
             default:
-                root.connectionStatus = "failed";
+                root.connectionStatus = "failed"
             }
-            root.connectionError = ConnectionFailReason.toString(reason);
-            root.connectingSSID = "";
-            root.pendingSSID = "";
+            root.connectionError = ConnectionFailReason.toString(reason)
+            root.connectingSSID = ""
+            root.pendingSSID = ""
         }
 
         function onConnectedChanged() {
             if (!root.pendingNetwork?.connected)
-                return;
-            MatusLogger.log("Net", "Connected to " + root.pendingSSID);
-            root.connectionStatus = "connected";
-            root.connectionError = "";
-            root.connectingSSID = "";
-            root.connectionResult("connected");
-            root.connectionChanged();
-            root.pendingSSID = "";
+                return
+            MatusLogger.log("Net", "Connected to " + root.pendingSSID)
+            root.connectionStatus = "connected"
+            root.connectionError = ""
+            root.connectingSSID = ""
+            root.connectionResult("connected")
+            root.connectionChanged()
+            root.pendingSSID = ""
         }
 
         enabled: root.pendingNetwork !== null
@@ -492,7 +492,7 @@ Item {
         repeat: false
         onTriggered: {
             if (root.hasTerminalStatus)
-                root.connectionStatus = "";
+                root.connectionStatus = ""
         }
     }
 
@@ -504,12 +504,12 @@ Item {
         repeat: false
         onTriggered: {
             if (!root.isConnecting)
-                return;
-            MatusLogger.warn("Net", "Connection timeout for " + root.connectingSSID);
-            root.connectionStatus = "timeout";
-            root.connectingSSID = "";
-            root.connectionResult("timeout");
-            root.pendingSSID = "";
+                return
+            MatusLogger.warn("Net", "Connection timeout for " + root.connectingSSID)
+            root.connectionStatus = "timeout"
+            root.connectingSSID = ""
+            root.connectionResult("timeout")
+            root.pendingSSID = ""
         }
     }
 
@@ -523,9 +523,9 @@ Item {
 
         stdout: StdioCollector {
             onStreamFinished: {
-                const match = text.match(/inet (\d+\.\d+\.\d+\.\d+)/);
-                root.ethernetIP = match ? match[1] : "";
-                MatusLogger.log("Net", "Ethernet IP: " + root.ethernetIP);
+                const match = text.match(/inet (\d+\.\d+\.\d+\.\d+)/)
+                root.ethernetIP = match ? match[1] : ""
+                MatusLogger.log("Net", "Ethernet IP: " + root.ethernetIP)
             }
         }
     }
@@ -568,13 +568,13 @@ Item {
                 // and "Connection successfully activated") to stdout. We rely on
                 // the reactive onConnectedChanged handler to flip connectionStatus
                 // to "connected" once NetworkManager completes activation.
-                MatusLogger.log("Net", "EAP connect stdout: " + (text || "").trim());
+                MatusLogger.log("Net", "EAP connect stdout: " + (text || "").trim())
             }
         }
 
         stderr: StdioCollector {
             onStreamFinished: {
-                eapConnectProcess.stderrText = text || "";
+                eapConnectProcess.stderrText = text || ""
             }
         }
 
@@ -583,28 +583,28 @@ Item {
         // the profile was already cleaned up by the shell `|| { ... }` branch).
         onExited: function (exitCode) {
             if (exitCode === 0)
-                return;
+                return
 
             // Race guard: the reactive onConnectionFailed handler may have
             // already resolved this attempt (e.g. NM fired WifiAuthTimeout
             // before the process exited). Both paths clean up the profile.
             if (root.pendingSSID === "")
-                return;
+                return
 
-            const err = (eapConnectProcess.stderrText || "").trim();
-            MatusLogger.warn("Net", "EAP connection failed (exit " + exitCode + "): " + err);
+            const err = (eapConnectProcess.stderrText || "").trim()
+            MatusLogger.warn("Net", "EAP connection failed (exit " + exitCode + "): " + err)
 
             // Classify failure. Secrets/auth/eap keywords → credentials;
             // everything else → generic failure.
-            const lower = err.toLowerCase();
+            const lower = err.toLowerCase()
             if (lower.includes("secret") || lower.includes("auth") || lower.includes("password") || lower.includes("credential") || lower.includes("eap"))
-                root.connectionStatus = "invalid_credentials";
+                root.connectionStatus = "invalid_credentials"
             else
-                root.connectionStatus = "failed";
-            root.connectionError = err;
-            root.connectingSSID = "";
-            root.pendingSSID = "";
-            root.connectionTimeoutTimer.stop();
+                root.connectionStatus = "failed"
+            root.connectionError = err
+            root.connectingSSID = ""
+            root.pendingSSID = ""
+            root.connectionTimeoutTimer.stop()
         }
     }
 }

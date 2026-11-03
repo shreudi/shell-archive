@@ -30,8 +30,8 @@ Item {
     readonly property real effectiveDetailHeight: detailHeight >= 0 ? detailHeight : (detailLoader.item ? detailLoader.item.implicitHeight : 0)
 
     function flush() {
-        flushTimer.stop();
-        warm = false;
+        flushTimer.stop()
+        warm = false
     }
 
     width: parent ? parent.width : 0
@@ -40,26 +40,26 @@ Item {
     visible: expanded || height > 0.5
 
     onExpandedChanged: {
-        expanding = expanded;
+        expanding = expanded
         if (expanded) {
-            warm = true;
+            warm = true
             // Optional hook on the loaded content: re-run open-time visuals
             // (e.g. scan progress) on every expand — Component.onCompleted
             // only covers the cold first load while content stays warm.
             if (detailLoader.item && typeof detailLoader.item.detailExpanded === "function")
-                detailLoader.item.detailExpanded();
+                detailLoader.item.detailExpanded()
         }
     }
 
     onHolderOpenChanged: {
         if (holderOpen) {
             // Reopened before the flush timer fired — keep content warm.
-            flushTimer.stop();
+            flushTimer.stop()
             // Re-warm details still expanded across the close (e.g. persisted lyrics).
             if (expanded)
-                warm = true;
+                warm = true
         } else if (warm) {
-            flushTimer.start();
+            flushTimer.start()
         }
     }
 
@@ -90,7 +90,7 @@ Item {
         interval: 300000
         onTriggered: {
             if (!root.holderOpen && !root.expanded)
-                root.warm = false;
+                root.warm = false
         }
     }
 }

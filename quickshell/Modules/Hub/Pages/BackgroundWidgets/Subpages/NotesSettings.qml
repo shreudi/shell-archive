@@ -46,21 +46,21 @@ HubPageBase {
     // --- Index helpers ---
 
     function sizeIndex() {
-        var s = MatusConfig.backgroundWidgets.notes.sizeMode || "2x2";
+        var s = MatusConfig.backgroundWidgets.notes.sizeMode || "2x2"
         for (let i = 0; i < sizeModel.length; i++) {
             if (sizeModel[i].value === s)
-                return i;
+                return i
         }
-        return 2;
+        return 2
     }
 
     function styleIndex() {
-        var s = MatusConfig.backgroundWidgets.notes.style || "material";
+        var s = MatusConfig.backgroundWidgets.notes.style || "material"
         for (let i = 0; i < styleModel.length; i++) {
             if (styleModel[i].value === s)
-                return i;
+                return i
         }
-        return 1;
+        return 1
     }
 
     // --- Bindings ---
@@ -83,8 +83,8 @@ HubPageBase {
         active: MatusConfig.backgroundWidgets.notes.enabled
         checked: MatusConfig.backgroundWidgets.notes.enabled
         onToggled: {
-            MatusConfig.backgroundWidgets.notes.enabled = !MatusConfig.backgroundWidgets.notes.enabled;
-            MatusLogger.log("Set", "Notes enabled: " + MatusConfig.backgroundWidgets.notes.enabled);
+            MatusConfig.backgroundWidgets.notes.enabled = !MatusConfig.backgroundWidgets.notes.enabled
+            MatusLogger.log("Set", "Notes enabled: " + MatusConfig.backgroundWidgets.notes.enabled)
         }
     }
 
@@ -103,8 +103,8 @@ HubPageBase {
                 model: root.styleModel
                 currentIndex: root.styleIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.notes.style = root.styleModel[index].value;
-                    MatusLogger.log("Set", "Notes preset: " + root.styleModel[index].value);
+                    MatusConfig.backgroundWidgets.notes.style = root.styleModel[index].value
+                    MatusLogger.log("Set", "Notes preset: " + root.styleModel[index].value)
                 }
             }
         ]
@@ -125,8 +125,8 @@ HubPageBase {
                 model: root.sizeModel
                 currentIndex: root.sizeIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.notes.sizeMode = root.sizeModel[index].value;
-                    MatusLogger.log("Set", "Notes size: " + root.sizeModel[index].value);
+                    MatusConfig.backgroundWidgets.notes.sizeMode = root.sizeModel[index].value
+                    MatusLogger.log("Set", "Notes size: " + root.sizeModel[index].value)
                 }
             }
         ]

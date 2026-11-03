@@ -32,23 +32,23 @@ Item {
     // success (non-empty stdout).
     // options: { title, directory?, preview?, startDir?, width?, height? }
     function pick(options, callbackFn) {
-        root.callback = callbackFn || null;
+        root.callback = callbackFn || null
 
-        var args = ["yad", "--file", "--center", "--on-top"];
-        args.push("--title=" + (options.title || "Select"));
-        args.push("--filename=" + (options.startDir || root.home) + "/");
-        args.push("--width=" + (options.width !== undefined ? options.width : root.defaultWidth));
-        args.push("--height=" + (options.height !== undefined ? options.height : root.defaultHeight));
-        args.push("--button=Select:0", "--button=Cancel:1");
+        var args = ["yad", "--file", "--center", "--on-top"]
+        args.push("--title=" + (options.title || "Select"))
+        args.push("--filename=" + (options.startDir || root.home) + "/")
+        args.push("--width=" + (options.width !== undefined ? options.width : root.defaultWidth))
+        args.push("--height=" + (options.height !== undefined ? options.height : root.defaultHeight))
+        args.push("--button=Select:0", "--button=Cancel:1")
         if (options.fileFilter !== undefined)
-            args.push("--file-filter=" + options.fileFilter);
+            args.push("--file-filter=" + options.fileFilter)
         if (options.directory === true)
-            args.push("--directory");
+            args.push("--directory")
         if (options.preview === true)
-            args.push("--add-preview", "--large-preview");
+            args.push("--add-preview", "--large-preview")
 
-        MatusLogger.log("Yad", "Opening picker: " + options.title);
-        proc.exec(args);
+        MatusLogger.log("Yad", "Opening picker: " + options.title)
+        proc.exec(args)
     }
 
     // --- Child objects ---
@@ -59,15 +59,15 @@ Item {
         workingDirectory: root.home
         stdout: StdioCollector {
             onStreamFinished: {
-                var path = text.trim();
+                var path = text.trim()
                 if (path.length > 0 && root.callback)
-                    root.callback(path);
+                    root.callback(path)
             }
         }
         onExited: function (exitCode) {
             if (exitCode !== 0)
-                MatusLogger.log("Yad", "Picker cancelled (exit " + exitCode + ")");
-            root.callback = null;
+                MatusLogger.log("Yad", "Picker cancelled (exit " + exitCode + ")")
+            root.callback = null
         }
     }
 }

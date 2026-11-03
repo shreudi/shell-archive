@@ -41,17 +41,17 @@ Item {
             "title": "Pick profile picture",
             "preview": true
         }, function (path) {
-            root.applyPick(path);
-        });
+            root.applyPick(path)
+        })
     }
 
     // --- Internal methods ---
 
     function applyPick(pickedPath) {
         if (pickedPath.length === 0)
-            return;
-        MatusLogger.log("Pro", "Applying pick: " + pickedPath);
-        cpProc.exec(["cp", pickedPath, home + "/.face"]);
+            return
+        MatusLogger.log("Pro", "Applying pick: " + pickedPath)
+        cpProc.exec(["cp", pickedPath, home + "/.face"])
     }
 
     // --- Child objects ---
@@ -63,13 +63,13 @@ Item {
 
         onExited: function (exitCode) {
             if (exitCode === 0) {
-                faceFile = "";
+                faceFile = ""
                 Qt.callLater(() => {
-                    faceFile = ".face";
-                });
-                MatusLogger.log("Pro", "Profile picture updated");
+                    faceFile = ".face"
+                })
+                MatusLogger.log("Pro", "Profile picture updated")
             } else {
-                MatusLogger.error("Pro", "cp failed (exit " + exitCode + ")");
+                MatusLogger.error("Pro", "cp failed (exit " + exitCode + ")")
             }
         }
     }
@@ -84,8 +84,8 @@ Item {
         path: root.home + "/.face"
         printErrors: false
         onLoadFailed: {
-            root.faceFile = ".face.icon";
-            MatusLogger.log("Pro", "No ~/.face, falling back to ~/.face.icon");
+            root.faceFile = ".face.icon"
+            MatusLogger.log("Pro", "No ~/.face, falling back to ~/.face.icon")
         }
         onLoaded: MatusLogger.log("Pro", "Using ~/.face")
     }

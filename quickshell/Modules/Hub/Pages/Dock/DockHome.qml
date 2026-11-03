@@ -26,8 +26,8 @@ HubPageBase {
         active: MatusConfig.dock.enabled
         checked: MatusConfig.dock.enabled
         onToggled: {
-            MatusConfig.dock.enabled = !MatusConfig.dock.enabled;
-            MatusLogger.log("Set", "Dock enabled: " + MatusConfig.dock.enabled);
+            MatusConfig.dock.enabled = !MatusConfig.dock.enabled
+            MatusLogger.log("Set", "Dock enabled: " + MatusConfig.dock.enabled)
         }
     }
 
@@ -41,8 +41,8 @@ HubPageBase {
         active: MatusConfig.dock.pinned
         checked: MatusConfig.dock.pinned
         onToggled: {
-            MatusConfig.dock.pinned = !MatusConfig.dock.pinned;
-            MatusLogger.log("Set", "Dock pinned: " + MatusConfig.dock.pinned);
+            MatusConfig.dock.pinned = !MatusConfig.dock.pinned
+            MatusLogger.log("Set", "Dock pinned: " + MatusConfig.dock.pinned)
         }
     }
 
@@ -68,8 +68,8 @@ HubPageBase {
                 model: ["Simple", "Material"]
                 currentIndex: MatusConfig.dock.style === "material" ? 1 : 0
                 onSelected: function (index) {
-                    MatusConfig.dock.style = index === 1 ? "material" : "simple";
-                    MatusLogger.log("Set", "Dock style: " + MatusConfig.dock.style);
+                    MatusConfig.dock.style = index === 1 ? "material" : "simple"
+                    MatusLogger.log("Set", "Dock style: " + MatusConfig.dock.style)
                 }
             }
         ]
@@ -91,8 +91,8 @@ HubPageBase {
                 model: ["Connected", "Float"]
                 currentIndex: MatusConfig.dock.mode === "float" ? 1 : 0
                 onSelected: function (index) {
-                    MatusConfig.dock.mode = index === 1 ? "float" : "connected";
-                    MatusLogger.log("Set", "Dock mode: " + MatusConfig.dock.mode);
+                    MatusConfig.dock.mode = index === 1 ? "float" : "connected"
+                    MatusLogger.log("Set", "Dock mode: " + MatusConfig.dock.mode)
                 }
             }
         ]
@@ -111,8 +111,8 @@ HubPageBase {
         stepSize: 2
         suffix: " px"
         onValueModified: function (newValue) {
-            MatusConfig.dock.floatEdgeMargin = newValue;
-            MatusLogger.log("Set", "Dock edge margin: " + newValue + "px");
+            MatusConfig.dock.floatEdgeMargin = newValue
+            MatusLogger.log("Set", "Dock edge margin: " + newValue + "px")
         }
     }
 
@@ -129,8 +129,8 @@ HubPageBase {
         stepSize: 2
         suffix: " px"
         onValueModified: function (newValue) {
-            MatusConfig.dock.floatRadius = newValue;
-            MatusLogger.log("Set", "Dock float corner radius: " + newValue + "px");
+            MatusConfig.dock.floatRadius = newValue
+            MatusLogger.log("Set", "Dock float corner radius: " + newValue + "px")
         }
     }
 
@@ -147,8 +147,8 @@ HubPageBase {
         stepSize: 2
         suffix: " px"
         onValueModified: function (newValue) {
-            MatusConfig.dock.roundCornerRadius = newValue;
-            MatusLogger.log("Set", "Dock connected round corner size: " + newValue + "px");
+            MatusConfig.dock.roundCornerRadius = newValue
+            MatusLogger.log("Set", "Dock connected round corner size: " + newValue + "px")
         }
     }
 
@@ -168,8 +168,8 @@ HubPageBase {
                 model: ["Normal", "Tint"]
                 currentIndex: MatusConfig.dock.iconStyle
                 onSelected: function (index) {
-                    MatusConfig.dock.iconStyle = index;
-                    MatusLogger.log("Set", "Dock icon style: " + index);
+                    MatusConfig.dock.iconStyle = index
+                    MatusLogger.log("Set", "Dock icon style: " + index)
                 }
             }
         ]
@@ -188,12 +188,12 @@ HubPageBase {
         unit: "%"
         defaultValue: 90
         onSliderValueChanged: function (newValue) {
-            MatusConfig.dock.iconTint = newValue;
-            MatusLogger.log("Set", "Dock icon tint: " + newValue + "%");
+            MatusConfig.dock.iconTint = newValue
+            MatusLogger.log("Set", "Dock icon tint: " + newValue + "%")
         }
         onResetClicked: {
-            MatusConfig.dock.iconTint = 90;
-            MatusLogger.log("Set", "Dock icon tint reset");
+            MatusConfig.dock.iconTint = 90
+            MatusLogger.log("Set", "Dock icon tint reset")
         }
     }
 
@@ -210,12 +210,12 @@ HubPageBase {
         unit: "%"
         defaultValue: 0
         onSliderValueChanged: function (newValue) {
-            MatusConfig.dock.iconSaturation = newValue;
-            MatusLogger.log("Set", "Dock icon saturation: " + newValue + "%");
+            MatusConfig.dock.iconSaturation = newValue
+            MatusLogger.log("Set", "Dock icon saturation: " + newValue + "%")
         }
         onResetClicked: {
-            MatusConfig.dock.iconSaturation = 0;
-            MatusLogger.log("Set", "Dock icon saturation reset");
+            MatusConfig.dock.iconSaturation = 0
+            MatusLogger.log("Set", "Dock icon saturation reset")
         }
     }
 
@@ -232,12 +232,12 @@ HubPageBase {
         unit: "%"
         defaultValue: 0
         onSliderValueChanged: function (newValue) {
-            MatusConfig.dock.iconContrast = newValue;
-            MatusLogger.log("Set", "Dock icon contrast: " + newValue + "%");
+            MatusConfig.dock.iconContrast = newValue
+            MatusLogger.log("Set", "Dock icon contrast: " + newValue + "%")
         }
         onResetClicked: {
-            MatusConfig.dock.iconContrast = 0;
-            MatusLogger.log("Set", "Dock icon contrast reset");
+            MatusConfig.dock.iconContrast = 0
+            MatusLogger.log("Set", "Dock icon contrast reset")
         }
     }
 
@@ -254,12 +254,12 @@ HubPageBase {
         unit: "%"
         defaultValue: 25
         onSliderValueChanged: function (newValue) {
-            MatusConfig.dock.iconBrightness = newValue;
-            MatusLogger.log("Set", "Dock icon brightness: " + newValue + "%");
+            MatusConfig.dock.iconBrightness = newValue
+            MatusLogger.log("Set", "Dock icon brightness: " + newValue + "%")
         }
         onResetClicked: {
-            MatusConfig.dock.iconBrightness = 25;
-            MatusLogger.log("Set", "Dock icon brightness reset");
+            MatusConfig.dock.iconBrightness = 25
+            MatusLogger.log("Set", "Dock icon brightness reset")
         }
     }
 
@@ -276,8 +276,8 @@ HubPageBase {
         stepSize: 1
         suffix: " px"
         onValueModified: function (newValue) {
-            MatusConfig.dock.iconSize = newValue;
-            MatusLogger.log("Set", "Dock icon size: " + newValue + "px");
+            MatusConfig.dock.iconSize = newValue
+            MatusLogger.log("Set", "Dock icon size: " + newValue + "px")
         }
     }
 
@@ -294,8 +294,8 @@ HubPageBase {
         stepSize: 2
         suffix: " px"
         onValueModified: function (newValue) {
-            MatusConfig.dock.iconSpacing = newValue;
-            MatusLogger.log("Set", "Dock icon spacing: " + newValue + "px");
+            MatusConfig.dock.iconSpacing = newValue
+            MatusLogger.log("Set", "Dock icon spacing: " + newValue + "px")
         }
     }
 
@@ -315,8 +315,8 @@ HubPageBase {
         active: MatusConfig.dock.previewEnabled
         checked: MatusConfig.dock.previewEnabled
         onToggled: {
-            MatusConfig.dock.previewEnabled = !MatusConfig.dock.previewEnabled;
-            MatusLogger.log("Set", "Dock previews: " + MatusConfig.dock.previewEnabled);
+            MatusConfig.dock.previewEnabled = !MatusConfig.dock.previewEnabled
+            MatusLogger.log("Set", "Dock previews: " + MatusConfig.dock.previewEnabled)
         }
     }
 
@@ -336,8 +336,8 @@ HubPageBase {
                 model: ["Connected", "Float"]
                 currentIndex: MatusConfig.dock.previewMode === "float" ? 1 : 0
                 onSelected: function (index) {
-                    MatusConfig.dock.previewMode = index === 1 ? "float" : "connected";
-                    MatusLogger.log("Set", "Dock preview mode: " + MatusConfig.dock.previewMode);
+                    MatusConfig.dock.previewMode = index === 1 ? "float" : "connected"
+                    MatusLogger.log("Set", "Dock preview mode: " + MatusConfig.dock.previewMode)
                 }
             }
         ]
@@ -353,8 +353,8 @@ HubPageBase {
         active: MatusConfig.dock.showPinButton
         checked: MatusConfig.dock.showPinButton
         onToggled: {
-            MatusConfig.dock.showPinButton = !MatusConfig.dock.showPinButton;
-            MatusLogger.log("Set", "Dock pin button: " + MatusConfig.dock.showPinButton);
+            MatusConfig.dock.showPinButton = !MatusConfig.dock.showPinButton
+            MatusLogger.log("Set", "Dock pin button: " + MatusConfig.dock.showPinButton)
         }
     }
 
@@ -368,8 +368,8 @@ HubPageBase {
         active: MatusConfig.dock.showLauncherButton
         checked: MatusConfig.dock.showLauncherButton
         onToggled: {
-            MatusConfig.dock.showLauncherButton = !MatusConfig.dock.showLauncherButton;
-            MatusLogger.log("Set", "Dock launcher button: " + MatusConfig.dock.showLauncherButton);
+            MatusConfig.dock.showLauncherButton = !MatusConfig.dock.showLauncherButton
+            MatusLogger.log("Set", "Dock launcher button: " + MatusConfig.dock.showLauncherButton)
         }
     }
 
@@ -390,16 +390,16 @@ HubPageBase {
         isModified: JSON.stringify(MatusConfig.dock.pinnedApps) !== JSON.stringify(["firefox", "kitty", "thunar"])
         onTextSubmitted: function (text) {
             let list = text.split(",").map(item => {
-                return item.trim();
+                return item.trim()
             }).filter(item => {
-                return item.length > 0;
-            });
-            MatusConfig.dock.pinnedApps = list;
-            MatusLogger.log("Set", "Dock pinned apps: " + JSON.stringify(list));
+                return item.length > 0
+            })
+            MatusConfig.dock.pinnedApps = list
+            MatusLogger.log("Set", "Dock pinned apps: " + JSON.stringify(list))
         }
         onResetClicked: {
-            MatusConfig.dock.pinnedApps = ["firefox", "kitty", "thunar"];
-            MatusLogger.log("Set", "Dock pinned apps reset to defaults");
+            MatusConfig.dock.pinnedApps = ["firefox", "kitty", "thunar"]
+            MatusLogger.log("Set", "Dock pinned apps reset to defaults")
         }
     }
 }

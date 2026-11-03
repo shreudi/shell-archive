@@ -83,17 +83,17 @@ PanelWindow {
 
     onPreviewOpenChanged: {
         if (root.previewOpen) {
-            hideTimer.stop();
-            root.isHiding = false;
+            hideTimer.stop()
+            root.isHiding = false
         } else {
-            root.isHiding = true;
-            hideTimer.restart();
+            root.isHiding = true
+            hideTimer.restart()
         }
     }
 
     Component.onCompleted: Qt.callLater(function () {
         if (root.previewOpen)
-            root.entered = true;
+            root.entered = true
     })
 
     // Graceful Teardown Timer
@@ -102,8 +102,8 @@ PanelWindow {
 
         interval: MatusMotion.durationDefaultSpatial + 50
         onTriggered: {
-            root.isHiding = false;
-            root.closeFinished();
+            root.isHiding = false
+            root.closeFinished()
         }
     }
 
@@ -191,7 +191,7 @@ PanelWindow {
                         visible: status === Image.Ready
                         onStatusChanged: {
                             if (status === Image.Error)
-                                MatusLogger.error("Snip", "Preview image failed to load: " + source);
+                                MatusLogger.error("Snip", "Preview image failed to load: " + source)
                         }
                     }
                 }

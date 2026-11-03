@@ -28,32 +28,32 @@ Item {
         if (MatusDaemonService.isConnected) {
             MatusDaemonService.send("set_metrics_interval", {
                 "intervalMs": isPopoutOpen ? 1000 : 2000
-            });
+            })
             if (isPopoutOpen)
-                MatusDaemonService.send("get_metrics");
+                MatusDaemonService.send("get_metrics")
         }
     }
 
     Connections {
         function onMetricsReceived(data) {
             if (!data)
-                return;
+                return
 
             if (data.cpu) {
-                root.cpuUsage = data.cpu.usage ?? 0;
-                root.cpuTemp = data.cpu.temp ?? 0;
+                root.cpuUsage = data.cpu.usage ?? 0
+                root.cpuTemp = data.cpu.temp ?? 0
             }
 
             if (data.memory) {
-                root.memUsage = data.memory.usage ?? 0;
-                root.memUsedMb = data.memory.usedMb ?? 0;
-                root.memTotalMb = data.memory.totalMb ?? 0;
+                root.memUsage = data.memory.usage ?? 0
+                root.memUsedMb = data.memory.usedMb ?? 0
+                root.memTotalMb = data.memory.totalMb ?? 0
             }
 
             if (data.disk) {
-                root.diskUsage = data.disk.usage ?? 0;
-                root.diskUsedGb = data.disk.usedGb ?? 0;
-                root.diskTotalGb = data.disk.totalGb ?? 0;
+                root.diskUsage = data.disk.usage ?? 0
+                root.diskUsedGb = data.disk.usedGb ?? 0
+                root.diskTotalGb = data.disk.totalGb ?? 0
             }
         }
 

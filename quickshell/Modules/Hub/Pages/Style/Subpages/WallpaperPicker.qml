@@ -39,46 +39,46 @@ HubPageBase {
     // Currently selected or active installed Wallpaper Engine item
     readonly property var currentSelectedWeItem: {
         if (root.selectedWeId.length > 0)
-            return MatusWallpaperService.weItemFor(root.selectedWeId);
+            return MatusWallpaperService.weItemFor(root.selectedWeId)
         if (MatusWallpaperService.isWallpaperEngine(MatusWallpaperService.currentPath))
-            return MatusWallpaperService.weItemFor(MatusWallpaperService.currentPath);
-        return root.filteredWeItems.length > 0 ? root.filteredWeItems[0] : null;
+            return MatusWallpaperService.weItemFor(MatusWallpaperService.currentPath)
+        return root.filteredWeItems.length > 0 ? root.filteredWeItems[0] : null
     }
 
     // Ranking indices match the skwd-steam helper's query_type values
     readonly property var wsSortTypes: [3, 0, 1, 9, 21]
 
     readonly property var filteredWeItems: {
-        var list = MatusWallpaperService.weItems;
+        var list = MatusWallpaperService.weItems
         if (!list || list.length === 0)
-            return [];
-        var q = root.weSearchQuery.toLowerCase().trim();
-        var cat = root.weActiveCategory;
-        var filtered = [];
+            return []
+        var q = root.weSearchQuery.toLowerCase().trim()
+        var cat = root.weActiveCategory
+        var filtered = []
         for (var i = 0; i < list.length; i++) {
-            var item = list[i];
+            var item = list[i]
             if (!item)
-                continue;
+                continue
             if (cat === 1 && item.type !== "scene")
-                continue;
+                continue
             if (cat === 2 && item.type !== "video")
-                continue;
+                continue
             if (q !== "") {
-                var titleMatch = item.title && item.title.toLowerCase().indexOf(q) !== -1;
-                var idMatch = item.id && item.id.indexOf(q) !== -1;
+                var titleMatch = item.title && item.title.toLowerCase().indexOf(q) !== -1
+                var idMatch = item.id && item.id.indexOf(q) !== -1
                 if (!titleMatch && !idMatch)
-                    continue;
+                    continue
             }
-            filtered.push(item);
+            filtered.push(item)
         }
         if (root.weActiveSort === 1) {
             filtered.sort(function (a, b) {
-                var ta = (a.title || "").toLowerCase();
-                var tb = (b.title || "").toLowerCase();
-                return tb < ta ? -1 : (tb > ta ? 1 : 0);
-            });
+                var ta = (a.title || "").toLowerCase()
+                var tb = (b.title || "").toLowerCase()
+                return tb < ta ? -1 : (tb > ta ? 1 : 0)
+            })
         }
-        return filtered;
+        return filtered
     }
 
     // Extension sets per category filter — indices match the category split button model.
@@ -128,11 +128,11 @@ HubPageBase {
 
     // Runs a workshop query with the current typed text, ranking, and page.
     function searchWorkshop(page) {
-        var targetPage = page !== undefined ? page : MatusWallpaperService.weSearchPage;
+        var targetPage = page !== undefined ? page : MatusWallpaperService.weSearchPage
         if (targetPage < 1)
-            targetPage = 1;
-        root.wsQuery = root.wsTypedQuery.trim();
-        MatusWallpaperService.searchWorkshop(root.wsQuery, root.wsSortTypes[root.wsSortIndex], targetPage);
+            targetPage = 1
+        root.wsQuery = root.wsTypedQuery.trim()
+        MatusWallpaperService.searchWorkshop(root.wsQuery, root.wsSortTypes[root.wsSortIndex], targetPage)
     }
 
     title: "Select wallpaper"
@@ -173,12 +173,12 @@ HubPageBase {
                 ]
                 currentIndex: root.activeProvider
                 onSelected: function (index) {
-                    root.activeProvider = index;
+                    root.activeProvider = index
                     if (index === 2) {
-                        MatusWallpaperService.refreshStatus();
-                        MatusWallpaperService.refreshWorkshopInventory();
+                        MatusWallpaperService.refreshStatus()
+                        MatusWallpaperService.refreshWorkshopInventory()
                         if (MatusWallpaperService.weItems.length === 0)
-                            MatusWallpaperService.refreshWallpaperEngine();
+                            MatusWallpaperService.refreshWallpaperEngine()
                     }
                 }
             }
@@ -211,17 +211,17 @@ HubPageBase {
                             text: root.typedQuery
                             rightPadding: root.typedQuery !== "" ? Math.round(36 * Theming.paddingMultiplier) : searchInput.horizontalPadding
                             onTextEdited: function (newText) {
-                                root.typedQuery = newText;
-                                searchDebounce.schedule();
+                                root.typedQuery = newText
+                                searchDebounce.schedule()
                             }
 
                             Keys.onEscapePressed: function (event) {
-                                searchDebounce.stop();
-                                root.typedQuery = "";
-                                root.searchQuery = "";
-                                searchInput.text = "";
-                                root.forceActiveFocus();
-                                event.accepted = true;
+                                searchDebounce.stop()
+                                root.typedQuery = ""
+                                root.searchQuery = ""
+                                searchInput.text = ""
+                                root.forceActiveFocus()
+                                event.accepted = true
                             }
 
                             MatusIconButton {
@@ -233,10 +233,10 @@ HubPageBase {
                                 buttonSize: Theming.iconSizeXXl
                                 iconSize: Theming.iconSize
                                 onClicked: {
-                                    searchDebounce.stop();
-                                    root.typedQuery = "";
-                                    root.searchQuery = "";
-                                    searchInput.text = "";
+                                    searchDebounce.stop()
+                                    root.typedQuery = ""
+                                    root.searchQuery = ""
+                                    searchInput.text = ""
                                 }
                             }
                         }
@@ -278,7 +278,7 @@ HubPageBase {
                             ]
                             currentIndex: Math.min(root.activeCategory, model.length - 1)
                             onSelected: function (index) {
-                                root.activeCategory = index;
+                                root.activeCategory = index
                             }
                         }
 
@@ -293,7 +293,7 @@ HubPageBase {
                             model: root.sortModes
                             currentIndex: root.activeSort
                             onSelected: function (index) {
-                                root.activeSort = index;
+                                root.activeSort = index
                             }
                         }
 
@@ -314,7 +314,7 @@ HubPageBase {
                             currentIndex: MatusWallpaperService.selectedDirectoryIndex
                             enabled: MatusWallpaperService.directoryModel.length > 0
                             onSelected: function (index) {
-                                MatusWallpaperService.selectDirectory(index);
+                                MatusWallpaperService.selectDirectory(index)
                             }
                         }
 
@@ -325,13 +325,13 @@ HubPageBase {
                             customColor: Theming.secondaryContainer
                             customTextColor: Theming.secondaryContainerOn
                             onClicked: {
-                                MatusLogger.log("Wp", "Opening folder picker");
+                                MatusLogger.log("Wp", "Opening folder picker")
                                 MatusYadService.pick({
                                     "title": "Pick wallpaper folder",
                                     "directory": true
                                 }, function (path) {
-                                    MatusWallpaperService.addDirectory(path);
-                                });
+                                    MatusWallpaperService.addDirectory(path)
+                                })
                             }
                         }
 
@@ -398,11 +398,11 @@ HubPageBase {
                             model: FolderListModel {
                                 folder: MatusWallpaperService.effectiveDirectory
                                 nameFilters: {
-                                    const exts = root.categoryExtensions[root.activeCategory] || root.categoryExtensions[0];
-                                    var q = root.searchQuery.trim();
+                                    const exts = root.categoryExtensions[root.activeCategory] || root.categoryExtensions[0]
+                                    var q = root.searchQuery.trim()
                                     if (q === "")
-                                        return exts.map(e => "*." + e);
-                                    return exts.map(e => "*" + q + "*." + e);
+                                        return exts.map(e => "*." + e)
+                                    return exts.map(e => "*" + q + "*." + e)
                                 }
                                 sortField: root.sortModes[root.activeSort].field
                                 sortReversed: root.sortModes[root.activeSort].reversed
@@ -426,10 +426,10 @@ HubPageBase {
                                 readonly property bool isBlockedByParallax: isAnimated && MatusConfig.wallpaper.parallaxEnabled
 
                                 onFileUrlChanged: {
-                                    thumbFailed = false;
-                                    thumbRequested = false;
-                                    thumbTimedOut = false;
-                                    thumbImage.applySource();
+                                    thumbFailed = false
+                                    thumbRequested = false
+                                    thumbTimedOut = false
+                                    thumbImage.applySource()
                                 }
 
                                 width: GridView.view.cellWidth - Theming.spacingMd
@@ -488,9 +488,9 @@ HubPageBase {
                                             // the raw video is not decodable by Image.
                                             function applySource() {
                                                 if (wpDelegate.thumbFailed)
-                                                    source = wpDelegate.isAnimated ? MatusWallpaperService.previewUrlFor(wpDelegate.fileUrl) : wpDelegate.fileUrl;
+                                                    source = wpDelegate.isAnimated ? MatusWallpaperService.previewUrlFor(wpDelegate.fileUrl) : wpDelegate.fileUrl
                                                 else
-                                                    source = MatusWallpaperService.thumbUrl(wpDelegate.fileUrl);
+                                                    source = MatusWallpaperService.thumbUrl(wpDelegate.fileUrl)
                                             }
 
                                             anchors.fill: parent
@@ -503,11 +503,11 @@ HubPageBase {
                                             sourceSize.height: MatusWallpaperService.thumbDecodeSize
                                             Component.onCompleted: applySource()
                                             onStatusChanged: if (status === Image.Error && !wpDelegate.thumbFailed) {
-                                                wpDelegate.thumbFailed = true;
-                                                applySource();
+                                                wpDelegate.thumbFailed = true
+                                                applySource()
                                                 if (!wpDelegate.thumbRequested) {
-                                                    wpDelegate.thumbRequested = true;
-                                                    MatusWallpaperService.ensureThumb(wpDelegate.fileUrl);
+                                                    wpDelegate.thumbRequested = true
+                                                    MatusWallpaperService.ensureThumb(wpDelegate.fileUrl)
                                                 }
                                             }
                                         }
@@ -517,9 +517,9 @@ HubPageBase {
                                         Connections {
                                             function onThumbReady(path) {
                                                 if (wpDelegate.thumbFailed && MatusWallpaperService.cleanPath(path) === MatusWallpaperService.cleanPath(wpDelegate.fileUrl)) {
-                                                    wpDelegate.thumbFailed = false;
-                                                    wpDelegate.thumbTimedOut = false;
-                                                    thumbImage.applySource();
+                                                    wpDelegate.thumbFailed = false
+                                                    wpDelegate.thumbTimedOut = false
+                                                    thumbImage.applySource()
                                                 }
                                             }
 
@@ -584,9 +584,9 @@ HubPageBase {
                                         anchors.fill: parent
                                         onClicked: {
                                             if (wpDelegate.isBlockedByParallax)
-                                                return;
+                                                return
                                             // Hub picker is the only apply that earns a transition.
-                                            MatusWallpaperService.applyWallpaper(wpDelegate.fileUrl, true);
+                                            MatusWallpaperService.applyWallpaper(wpDelegate.fileUrl, true)
                                         }
                                     }
 
@@ -598,12 +598,12 @@ HubPageBase {
                                         cursorShape: wpDelegate.isBlockedByParallax ? Qt.ForbiddenCursor : Qt.PointingHandCursor
                                         onHoveredChanged: {
                                             if (thumbHover.hovered) {
-                                                nameAnim.reset();
-                                                nameAnim.start();
+                                                nameAnim.reset()
+                                                nameAnim.start()
                                                 if (wpDelegate.isCurrent)
-                                                    MatusMatugenService.ensureSourceColors();
+                                                    MatusMatugenService.ensureSourceColors()
                                             } else {
-                                                nameAnim.reset();
+                                                nameAnim.reset()
                                             }
                                         }
                                     }
@@ -663,10 +663,10 @@ HubPageBase {
 
                                         onShowChanged: {
                                             if (swatchDock.show) {
-                                                swatchAnim.reset();
-                                                swatchAnim.start();
+                                                swatchAnim.reset()
+                                                swatchAnim.start()
                                             } else {
-                                                swatchAnim.reset();
+                                                swatchAnim.reset()
                                             }
                                         }
 
@@ -737,8 +737,8 @@ HubPageBase {
                             visible: grid.count === 0 && MatusConfig.wallpaper.enabled
                             text: {
                                 if (root.searchQuery.trim() !== "")
-                                    return "No wallpapers match \"" + root.searchQuery + "\"";
-                                return (root.activeCategory === 0 ? "No images found in\n" : "No wallpapers in this category in\n") + MatusWallpaperService.cleanPath(MatusWallpaperService.effectiveDirectory);
+                                    return "No wallpapers match \"" + root.searchQuery + "\""
+                                return (root.activeCategory === 0 ? "No images found in\n" : "No wallpapers in this category in\n") + MatusWallpaperService.cleanPath(MatusWallpaperService.effectiveDirectory)
                             }
                             color: Theming.surfaceVariantOn
                             horizontalAlignment: Text.AlignHCenter
@@ -809,8 +809,8 @@ HubPageBase {
                                 customColor: Theming.primary
                                 customTextColor: Theming.primaryOn
                                 onClicked: {
-                                    MatusConfig.wallpaper.parallaxEnabled = false;
-                                    MatusLogger.log("Wp", "Disabled parallax to enable Wallpaper Engine");
+                                    MatusConfig.wallpaper.parallaxEnabled = false
+                                    MatusLogger.log("Wp", "Disabled parallax to enable Wallpaper Engine")
                                 }
                             }
                         }
@@ -838,12 +838,12 @@ HubPageBase {
                             ]
                             currentIndex: root.weMode
                             onSelected: function (index) {
-                                root.weMode = index;
+                                root.weMode = index
                                 if (index === 1) {
-                                    MatusWallpaperService.refreshStatus();
-                                    MatusWallpaperService.refreshWorkshopInventory();
+                                    MatusWallpaperService.refreshStatus()
+                                    MatusWallpaperService.refreshWorkshopInventory()
                                     if (MatusWallpaperService.weSearchResults.length === 0 && !MatusWallpaperService.weSearching)
-                                        root.searchWorkshop();
+                                        root.searchWorkshop()
                                 }
                             }
                         }
@@ -864,17 +864,17 @@ HubPageBase {
                                 text: root.weTypedQuery
                                 rightPadding: root.weTypedQuery !== "" ? Math.round(36 * Theming.paddingMultiplier) : weSearchInput.horizontalPadding
                                 onTextEdited: function (newText) {
-                                    root.weTypedQuery = newText;
-                                    weSearchDebounce.schedule();
+                                    root.weTypedQuery = newText
+                                    weSearchDebounce.schedule()
                                 }
 
                                 Keys.onEscapePressed: function (event) {
-                                    weSearchDebounce.stop();
-                                    root.weTypedQuery = "";
-                                    root.weSearchQuery = "";
-                                    weSearchInput.text = "";
-                                    root.forceActiveFocus();
-                                    event.accepted = true;
+                                    weSearchDebounce.stop()
+                                    root.weTypedQuery = ""
+                                    root.weSearchQuery = ""
+                                    weSearchInput.text = ""
+                                    root.forceActiveFocus()
+                                    event.accepted = true
                                 }
 
                                 MatusIconButton {
@@ -886,10 +886,10 @@ HubPageBase {
                                     buttonSize: Theming.iconSizeXXl
                                     iconSize: Theming.iconSize
                                     onClicked: {
-                                        weSearchDebounce.stop();
-                                        root.weTypedQuery = "";
-                                        root.weSearchQuery = "";
-                                        weSearchInput.text = "";
+                                        weSearchDebounce.stop()
+                                        root.weTypedQuery = ""
+                                        root.weSearchQuery = ""
+                                        weSearchInput.text = ""
                                     }
                                 }
                             }
@@ -917,7 +917,7 @@ HubPageBase {
                                 ]
                                 currentIndex: root.weActiveCategory
                                 onSelected: function (index) {
-                                    root.weActiveCategory = index;
+                                    root.weActiveCategory = index
                                 }
                             }
 
@@ -940,7 +940,7 @@ HubPageBase {
                                 ]
                                 currentIndex: root.weActiveSort
                                 onSelected: function (index) {
-                                    root.weActiveSort = index;
+                                    root.weActiveSort = index
                                 }
                             }
 
@@ -950,9 +950,9 @@ HubPageBase {
                                 customColor: Theming.secondaryContainer
                                 customTextColor: Theming.secondaryContainerOn
                                 onClicked: {
-                                    MatusLogger.log("Wp", "Refreshing Wallpaper Engine items");
-                                    MatusWallpaperService.refreshWallpaperEngine();
-                                    MatusWallpaperService.refreshWorkshopInventory();
+                                    MatusLogger.log("Wp", "Refreshing Wallpaper Engine items")
+                                    MatusWallpaperService.refreshWallpaperEngine()
+                                    MatusWallpaperService.refreshWorkshopInventory()
                                 }
                             }
 
@@ -965,10 +965,10 @@ HubPageBase {
                                 enabled: root.currentSelectedWeItem !== null
                                 onClicked: {
                                     if (!root.currentSelectedWeItem)
-                                        return;
-                                    var item = root.currentSelectedWeItem;
-                                    var title = item.title || item.id;
-                                    unsubConfirmPopup.show("Unsubscribe Wallpaper", title, "Are you sure you want to unsubscribe from \"" + title + "\"? This will remove it from your Steam Workshop subscriptions and delete it from your local library.", "Unsubscribe");
+                                        return
+                                    var item = root.currentSelectedWeItem
+                                    var title = item.title || item.id
+                                    unsubConfirmPopup.show("Unsubscribe Wallpaper", title, "Are you sure you want to unsubscribe from \"" + title + "\"? This will remove it from your Steam Workshop subscriptions and delete it from your local library.", "Unsubscribe")
                                 }
                             }
                         }
@@ -1126,8 +1126,8 @@ HubPageBase {
                                             anchors.fill: parent
                                             hoverEnabled: true
                                             onClicked: {
-                                                root.selectedWeId = weDelegate.itemId;
-                                                MatusWallpaperService.applyWallpaper(weDelegate.itemPath, true);
+                                                root.selectedWeId = weDelegate.itemId
+                                                MatusWallpaperService.applyWallpaper(weDelegate.itemPath, true)
                                             }
                                         }
 
@@ -1138,12 +1138,12 @@ HubPageBase {
                                             cursorShape: Qt.PointingHandCursor
                                             onHoveredChanged: {
                                                 if (weThumbHover.hovered) {
-                                                    weNameAnim.reset();
-                                                    weNameAnim.start();
+                                                    weNameAnim.reset()
+                                                    weNameAnim.start()
                                                     if (weDelegate.isCurrent)
-                                                        MatusMatugenService.ensureSourceColors();
+                                                        MatusMatugenService.ensureSourceColors()
                                                 } else {
-                                                    weNameAnim.reset();
+                                                    weNameAnim.reset()
                                                 }
                                             }
                                         }
@@ -1202,10 +1202,10 @@ HubPageBase {
 
                                             onShowChanged: {
                                                 if (weSwatchDock.show) {
-                                                    weSwatchAnim.reset();
-                                                    weSwatchAnim.start();
+                                                    weSwatchAnim.reset()
+                                                    weSwatchAnim.start()
                                                 } else {
-                                                    weSwatchAnim.reset();
+                                                    weSwatchAnim.reset()
                                                 }
                                             }
 
@@ -1275,12 +1275,12 @@ HubPageBase {
                                 visible: weGrid.count === 0 && !MatusConfig.wallpaper.parallaxEnabled
                                 text: {
                                     if (MatusWallpaperService.weError && MatusWallpaperService.weError.length > 0)
-                                        return MatusWallpaperService.weError;
+                                        return MatusWallpaperService.weError
                                     if (root.weSearchQuery.trim() !== "")
-                                        return "No Wallpaper Engine items match \"" + root.weSearchQuery + "\"";
+                                        return "No Wallpaper Engine items match \"" + root.weSearchQuery + "\""
                                     if (MatusWallpaperService.weItems.length === 0)
-                                        return "No Wallpaper Engine items found in\n" + (MatusWallpaperService.weWorkshopDir || MatusConfig.wallpaper.weWorkshopDir || "~/.steam/steam/steamapps/workshop/content/431960");
-                                    return "No Wallpaper Engine items in this category";
+                                        return "No Wallpaper Engine items found in\n" + (MatusWallpaperService.weWorkshopDir || MatusConfig.wallpaper.weWorkshopDir || "~/.steam/steam/steamapps/workshop/content/431960")
+                                    return "No Wallpaper Engine items in this category"
                                 }
                                 color: Theming.surfaceVariantOn
                                 horizontalAlignment: Text.AlignHCenter
@@ -1311,23 +1311,23 @@ HubPageBase {
                                     text: root.wsTypedQuery
                                     rightPadding: root.wsTypedQuery !== "" ? Math.round(36 * Theming.paddingMultiplier) : wsSearchInput.horizontalPadding
                                     onTextEdited: function (newText) {
-                                        root.wsTypedQuery = newText;
-                                        wsSearchDebounce.schedule();
+                                        root.wsTypedQuery = newText
+                                        wsSearchDebounce.schedule()
                                     }
 
                                     Keys.onEscapePressed: function (event) {
-                                        wsSearchDebounce.stop();
-                                        root.wsTypedQuery = "";
-                                        root.wsQuery = "";
-                                        wsSearchInput.text = "";
-                                        root.forceActiveFocus();
-                                        event.accepted = true;
+                                        wsSearchDebounce.stop()
+                                        root.wsTypedQuery = ""
+                                        root.wsQuery = ""
+                                        wsSearchInput.text = ""
+                                        root.forceActiveFocus()
+                                        event.accepted = true
                                     }
 
                                     Keys.onReturnPressed: function (event) {
-                                        wsSearchDebounce.stop();
-                                        root.searchWorkshop();
-                                        event.accepted = true;
+                                        wsSearchDebounce.stop()
+                                        root.searchWorkshop()
+                                        event.accepted = true
                                     }
 
                                     MatusIconButton {
@@ -1339,11 +1339,11 @@ HubPageBase {
                                         buttonSize: Theming.iconSizeXXl
                                         iconSize: Theming.iconSize
                                         onClicked: {
-                                            wsSearchDebounce.stop();
-                                            root.wsTypedQuery = "";
-                                            root.wsQuery = "";
-                                            wsSearchInput.text = "";
-                                            root.searchWorkshop();
+                                            wsSearchDebounce.stop()
+                                            root.wsTypedQuery = ""
+                                            root.wsQuery = ""
+                                            wsSearchInput.text = ""
+                                            root.searchWorkshop()
                                         }
                                     }
                                 }
@@ -1381,8 +1381,8 @@ HubPageBase {
                                     ]
                                     currentIndex: root.wsSortIndex
                                     onSelected: function (index) {
-                                        root.wsSortIndex = index;
-                                        root.searchWorkshop();
+                                        root.wsSortIndex = index
+                                        root.searchWorkshop()
                                     }
                                 }
 
@@ -1390,7 +1390,7 @@ HubPageBase {
                                     iconName: "navigate_before"
                                     enabled: MatusWallpaperService.steamAvailable && MatusWallpaperService.weSearchPage > 1
                                     onClicked: {
-                                        root.searchWorkshop(MatusWallpaperService.weSearchPage - 1);
+                                        root.searchWorkshop(MatusWallpaperService.weSearchPage - 1)
                                     }
                                 }
 
@@ -1405,7 +1405,7 @@ HubPageBase {
                                     iconName: "navigate_next"
                                     enabled: MatusWallpaperService.steamAvailable && MatusWallpaperService.weSearchResults.length > 0 && !MatusWallpaperService.weSearching
                                     onClicked: {
-                                        root.searchWorkshop(MatusWallpaperService.weSearchPage + 1);
+                                        root.searchWorkshop(MatusWallpaperService.weSearchPage + 1)
                                     }
                                 }
 
@@ -1415,9 +1415,9 @@ HubPageBase {
                                     customColor: Theming.secondaryContainer
                                     customTextColor: Theming.secondaryContainerOn
                                     onClicked: {
-                                        MatusWallpaperService.refreshStatus();
-                                        MatusWallpaperService.refreshWorkshopInventory();
-                                        root.searchWorkshop();
+                                        MatusWallpaperService.refreshStatus()
+                                        MatusWallpaperService.refreshWorkshopInventory()
+                                        root.searchWorkshop()
                                     }
                                 }
                             }
@@ -1445,14 +1445,14 @@ HubPageBase {
 
                                     MatusText {
                                         text: {
-                                            var errs = MatusWallpaperService.weDownloadErrorCount;
-                                            var act = MatusWallpaperService.weDownloadActiveCount;
-                                            var parts = [];
+                                            var errs = MatusWallpaperService.weDownloadErrorCount
+                                            var act = MatusWallpaperService.weDownloadActiveCount
+                                            var parts = []
                                             if (act > 0)
-                                                parts.push(act === 1 ? "Downloading 1 wallpaper..." : "Downloading " + act + " wallpapers...");
+                                                parts.push(act === 1 ? "Downloading 1 wallpaper..." : "Downloading " + act + " wallpapers...")
                                             if (errs > 0)
-                                                parts.push(errs === 1 ? "1 failed" : errs + " failed");
-                                            return parts.join(" \u00b7 ");
+                                                parts.push(errs === 1 ? "1 failed" : errs + " failed")
+                                            return parts.join(" \u00b7 ")
                                         }
                                         color: MatusWallpaperService.weDownloadErrorCount > 0 ? Theming.errorContainerOn : Theming.secondaryContainerOn
                                         size: Theming.fontSizeSmall
@@ -1517,14 +1517,14 @@ HubPageBase {
                                     visible: !MatusWallpaperService.weSearching && wsGrid.count === 0
                                     text: {
                                         if (!MatusWallpaperService.steamAvailable)
-                                            return "Steam client unavailable";
+                                            return "Steam client unavailable"
                                         if (!MatusWallpaperService.steamConnected)
-                                            return MatusWallpaperService.steamOfflineMessage;
+                                            return MatusWallpaperService.steamOfflineMessage
                                         if (MatusWallpaperService.weSearchError.length > 0)
-                                            return MatusWallpaperService.weSearchError;
+                                            return MatusWallpaperService.weSearchError
                                         if (root.wsQuery.trim() !== "")
-                                            return "No wallpapers match \"" + root.wsQuery + "\"";
-                                        return "No wallpapers found";
+                                            return "No wallpapers match \"" + root.wsQuery + "\""
+                                        return "No wallpapers found"
                                     }
                                     color: Theming.surfaceVariantOn
                                     horizontalAlignment: Text.AlignHCenter
@@ -1543,7 +1543,7 @@ HubPageBase {
 
         interval: 150
         onTriggered: {
-            root.searchQuery = root.typedQuery;
+            root.searchQuery = root.typedQuery
         }
     }
 
@@ -1552,7 +1552,7 @@ HubPageBase {
 
         interval: 150
         onTriggered: {
-            root.weSearchQuery = root.weTypedQuery;
+            root.weSearchQuery = root.weTypedQuery
         }
     }
 
@@ -1561,7 +1561,7 @@ HubPageBase {
 
         interval: 400
         onTriggered: {
-            root.searchWorkshop(1);
+            root.searchWorkshop(1)
         }
     }
 
@@ -1569,7 +1569,7 @@ HubPageBase {
         function onParallaxEnabledChanged() {
             // GIF and video categories vanish under parallax — clamp off them.
             if (MatusConfig.wallpaper.parallaxEnabled && root.activeCategory >= 2)
-                root.activeCategory = 0;
+                root.activeCategory = 0
         }
 
         target: MatusConfig.wallpaper
@@ -1586,9 +1586,9 @@ HubPageBase {
         confirmTextColor: Theming.errorOn
         onConfirmed: {
             if (root.currentSelectedWeItem) {
-                MatusLogger.log("Wp", "Confirmed unsubscribe for workshop item " + root.currentSelectedWeItem.id);
-                MatusWallpaperService.unsubscribeWorkshop(root.currentSelectedWeItem.id);
-                root.selectedWeId = "";
+                MatusLogger.log("Wp", "Confirmed unsubscribe for workshop item " + root.currentSelectedWeItem.id)
+                MatusWallpaperService.unsubscribeWorkshop(root.currentSelectedWeItem.id)
+                root.selectedWeId = ""
             }
         }
     }
@@ -1642,15 +1642,15 @@ HubPageBase {
         readonly property string itemPreview: modelData && modelData.preview_url ? modelData.preview_url : ""
         readonly property string metaLine: {
             if (!modelData)
-                return "";
-            var parts = [];
-            var size = MatusWallpaperService.formatFileSize(modelData.file_size);
+                return ""
+            var parts = []
+            var size = MatusWallpaperService.formatFileSize(modelData.file_size)
             if (size.length > 0)
-                parts.push(size);
-            var subs = MatusWallpaperService.formatSubCount(modelData.subscriptions);
+                parts.push(size)
+            var subs = MatusWallpaperService.formatSubCount(modelData.subscriptions)
             if (subs.length > 0)
-                parts.push(subs + " subscribed");
-            return parts.join(" \u00b7 ");
+                parts.push(subs + " subscribed")
+            return parts.join(" \u00b7 ")
         }
         readonly property bool isSubscribed: Boolean(MatusWallpaperService.weSubscribed[itemId])
         readonly property bool isInstalled: Boolean(MatusWallpaperService.weItemMap[itemId])
@@ -1778,10 +1778,10 @@ HubPageBase {
                 enabled: wsCard.isInstalled && !wsCard.isBusy
                 cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                 onClicked: {
-                    var installed = MatusWallpaperService.weItemMap[wsCard.itemId];
+                    var installed = MatusWallpaperService.weItemMap[wsCard.itemId]
                     if (installed && installed.path) {
-                        MatusLogger.log("Wp", "Applying installed workshop wallpaper: " + installed.path);
-                        MatusWallpaperService.applyWallpaper(installed.path, true);
+                        MatusLogger.log("Wp", "Applying installed workshop wallpaper: " + installed.path)
+                        MatusWallpaperService.applyWallpaper(installed.path, true)
                     }
                 }
             }
@@ -1855,10 +1855,10 @@ HubPageBase {
                             MatusText {
                                 text: {
                                     if (!wsCard.download)
-                                        return "";
+                                        return ""
                                     if (wsCard.download.status === "unsubscribing")
-                                        return "...";
-                                    return Math.round((wsCard.download.progress || 0) * 100);
+                                        return "..."
+                                    return Math.round((wsCard.download.progress || 0) * 100)
                                 }
                                 color: Theming.surfaceOn
                                 size: Theming.fontSizeSmall
@@ -1873,10 +1873,10 @@ HubPageBase {
                         Layout.alignment: Qt.AlignHCenter
                         text: {
                             if (!wsCard.download)
-                                return "";
+                                return ""
                             if (wsCard.download.status === "unsubscribing")
-                                return "Unsubscribing...";
-                            return wsCard.download.message || "Downloading...";
+                                return "Unsubscribing..."
+                            return wsCard.download.message || "Downloading..."
                         }
                         color: Theming.surfaceOn
                         size: Theming.fontSizeSmaller
@@ -1907,18 +1907,18 @@ HubPageBase {
                     iconName: wsCard.isSubscribed ? "cloud_off" : "cloud_download"
                     text: {
                         if (wsCard.isSubscribed)
-                            return "Unsubscribe";
-                        return "Subscribe";
+                            return "Unsubscribe"
+                        return "Subscribe"
                     }
                     customColor: wsCard.isSubscribed ? Theming.surfaceContainerHighest : Theming.primary
                     customTextColor: wsCard.isSubscribed ? Theming.surfaceOn : Theming.primaryOn
                     onClicked: {
                         if (wsCard.isSubscribed) {
-                            MatusLogger.log("Wp", "Unsubscribe clicked for workshop item " + wsCard.itemId);
-                            MatusWallpaperService.unsubscribeWorkshop(wsCard.itemId);
+                            MatusLogger.log("Wp", "Unsubscribe clicked for workshop item " + wsCard.itemId)
+                            MatusWallpaperService.unsubscribeWorkshop(wsCard.itemId)
                         } else {
-                            MatusLogger.log("Wp", "Subscribe clicked for workshop item " + wsCard.itemId);
-                            MatusWallpaperService.subscribeWorkshop(wsCard.itemId);
+                            MatusLogger.log("Wp", "Subscribe clicked for workshop item " + wsCard.itemId)
+                            MatusWallpaperService.subscribeWorkshop(wsCard.itemId)
                         }
                     }
                 }
@@ -1930,10 +1930,10 @@ HubPageBase {
                     customColor: Theming.primary
                     customTextColor: Theming.primaryOn
                     onClicked: {
-                        var installed = MatusWallpaperService.weItemMap[wsCard.itemId];
+                        var installed = MatusWallpaperService.weItemMap[wsCard.itemId]
                         if (installed && installed.path) {
-                            MatusLogger.log("Wp", "Apply clicked for workshop item " + wsCard.itemId + " (" + installed.path + ")");
-                            MatusWallpaperService.applyWallpaper(installed.path, true);
+                            MatusLogger.log("Wp", "Apply clicked for workshop item " + wsCard.itemId + " (" + installed.path + ")")
+                            MatusWallpaperService.applyWallpaper(installed.path, true)
                         }
                     }
                 }
@@ -1946,8 +1946,8 @@ HubPageBase {
                     customColor: Theming.errorContainer
                     customTextColor: Theming.errorContainerOn
                     onClicked: {
-                        MatusLogger.log("Wp", "Retry download clicked: " + wsCard.itemId);
-                        MatusWallpaperService.subscribeWorkshop(wsCard.itemId);
+                        MatusLogger.log("Wp", "Retry download clicked: " + wsCard.itemId)
+                        MatusWallpaperService.subscribeWorkshop(wsCard.itemId)
                     }
                 }
             }

@@ -20,7 +20,7 @@ Rectangle {
 
     onIsOpenChanged: {
         if (!isOpen)
-            notifView.resetTab();
+            notifView.resetTab()
     }
 
     implicitWidth: Math.round(500 * Theming.paddingMultiplier)

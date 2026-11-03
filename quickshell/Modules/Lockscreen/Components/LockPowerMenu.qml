@@ -27,8 +27,8 @@ Item {
 
     // --- Functions ---
     function toggle() {
-        root.expanded = !root.expanded;
-        root.focusRequested();
+        root.expanded = !root.expanded
+        root.focusRequested()
     }
 
     // --- Layout & Geometry ---
@@ -123,8 +123,8 @@ Item {
                     hoverColor: Theming.error
                     requireHold: true
                     onTriggered: {
-                        MatusLogger.log("Lock", "Executing poweroff");
-                        Quickshell.execDetached(["systemctl", "poweroff"]);
+                        MatusLogger.log("Lock", "Executing poweroff")
+                        Quickshell.execDetached(["systemctl", "poweroff"])
                     }
                     onFocusRequested: root.focusRequested()
                     onHoldStarted: root.anyHolding = true
@@ -139,8 +139,8 @@ Item {
                     hoverColor: Theming.error
                     requireHold: true
                     onTriggered: {
-                        MatusLogger.log("Lock", "Executing reboot");
-                        Quickshell.execDetached(["systemctl", "reboot"]);
+                        MatusLogger.log("Lock", "Executing reboot")
+                        Quickshell.execDetached(["systemctl", "reboot"])
                     }
                     onFocusRequested: root.focusRequested()
                     onHoldStarted: root.anyHolding = true
@@ -155,9 +155,9 @@ Item {
                     hoverColor: Theming.primary
                     requireHold: false
                     onTriggered: {
-                        MatusLogger.log("Lock", "Executing suspend");
-                        MatusIdleService.sleepRequested();
-                        Quickshell.execDetached(["systemctl", "suspend"]);
+                        MatusLogger.log("Lock", "Executing suspend")
+                        MatusIdleService.sleepRequested()
+                        Quickshell.execDetached(["systemctl", "suspend"])
                     }
                     onFocusRequested: root.focusRequested()
                 }

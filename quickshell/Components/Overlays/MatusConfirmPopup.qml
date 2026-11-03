@@ -51,39 +51,39 @@ Item {
 
     function show(t, sub, desc, btnLabel) {
         if (!bar)
-            return;
+            return
 
         if (t !== undefined)
-            title = t || "";
+            title = t || ""
 
         if (sub !== undefined)
-            subtitle = sub || "";
+            subtitle = sub || ""
 
         if (desc !== undefined)
-            description = desc || "";
+            description = desc || ""
 
         if (btnLabel !== undefined && btnLabel !== null && btnLabel !== "")
-            confirmLabel = btnLabel;
+            confirmLabel = btnLabel
 
         if (showInput) {
-            inputText = "";
-            inputPasswordVisible = false;
+            inputText = ""
+            inputPasswordVisible = false
         }
         if (showIdentityInput)
-            identityText = "";
+            identityText = ""
 
         // LazyLoader creates synchronously on activation, so the item exists
         // right after `active = true`.
         if (!popupLoader.active)
-            popupLoader.active = true;
+            popupLoader.active = true
 
         if (popupLoader.item)
-            popupLoader.item.openPopup();
+            popupLoader.item.openPopup()
     }
 
     function close() {
         if (popupLoader.item)
-            popupLoader.item.closePopup();
+            popupLoader.item.closePopup()
     }
 
     // Destroy the modal after its close animation — these are rare-action
@@ -91,7 +91,7 @@ Item {
     // body picks it up on the next show().
     Connections {
         function onCloseFinished() {
-            popupLoader.active = false;
+            popupLoader.active = false
         }
 
         target: popupLoader.item
@@ -110,21 +110,21 @@ Item {
             signal closeFinished
 
             function openPopup() {
-                overlay.open();
+                overlay.open()
                 if (root.showInput || root.showIdentityInput)
-                    Qt.callLater(body.focusInput);
+                    Qt.callLater(body.focusInput)
             }
 
             function closePopup() {
-                overlay.close();
+                overlay.close()
             }
 
             function focusInput() {
                 // Focus identity first when present; password otherwise.
                 if (root.showIdentityInput)
-                    identityField.forceActiveFocus();
+                    identityField.forceActiveFocus()
                 else if (root.showInput)
-                    inputField.forceActiveFocus();
+                    inputField.forceActiveFocus()
             }
 
             MatusCenteredModal {
@@ -135,8 +135,8 @@ Item {
                 modalWidth: Math.min((root.bar && root.bar.screen) ? root.bar.screen.width - 80 : root.modalWidth, root.modalWidth)
                 modalHeight: modalContent.implicitHeight + Theming.spacingXl * 2
                 onCloseRequested: {
-                    root.cancelled();
-                    overlay.close();
+                    root.cancelled()
+                    overlay.close()
                 }
                 onCloseFinished: body.closeFinished()
 
@@ -191,18 +191,18 @@ Item {
                         onTextEdited: text => root.identityText = text
                         onAccepted: {
                             if (root.showInput)
-                                inputField.forceActiveFocus();
+                                inputField.forceActiveFocus()
                         }
                         onTabPressed: event => {
                             if (root.showInput) {
-                                event.accepted = true;
-                                inputField.forceActiveFocus();
+                                event.accepted = true
+                                inputField.forceActiveFocus()
                             }
                         }
                         onBacktabPressed: event => {
                             if (root.showInput) {
-                                event.accepted = true;
-                                inputField.forceActiveFocus();
+                                event.accepted = true
+                                inputField.forceActiveFocus()
                             }
                         }
                     }
@@ -219,21 +219,21 @@ Item {
                         onPasswordVisibleChanged: root.inputPasswordVisible = passwordVisible
                         onAccepted: {
                             if (root.confirmEnabled) {
-                                root.confirmed();
+                                root.confirmed()
                                 if (root.closeOnConfirm)
-                                    root.close();
+                                    root.close()
                             }
                         }
                         onTabPressed: event => {
                             if (root.showIdentityInput) {
-                                event.accepted = true;
-                                identityField.forceActiveFocus();
+                                event.accepted = true
+                                identityField.forceActiveFocus()
                             }
                         }
                         onBacktabPressed: event => {
                             if (root.showIdentityInput) {
-                                event.accepted = true;
-                                identityField.forceActiveFocus();
+                                event.accepted = true
+                                identityField.forceActiveFocus()
                             }
                         }
                     }
@@ -259,8 +259,8 @@ Item {
                             size: MatusButton.Size.S
                             textAlignment: Text.AlignHCenter
                             onClicked: {
-                                root.cancelled();
-                                root.close();
+                                root.cancelled()
+                                root.close()
                             }
                         }
 
@@ -275,9 +275,9 @@ Item {
                             size: MatusButton.Size.S
                             textAlignment: Text.AlignHCenter
                             onClicked: {
-                                root.confirmed();
+                                root.confirmed()
                                 if (root.closeOnConfirm)
-                                    root.close();
+                                    root.close()
                             }
                         }
                     }
@@ -288,17 +288,17 @@ Item {
             Connections {
                 function onInputTextChanged() {
                     if (inputField.text !== root.inputText)
-                        inputField.text = root.inputText;
+                        inputField.text = root.inputText
                 }
 
                 function onIdentityTextChanged() {
                     if (identityField.text !== root.identityText)
-                        identityField.text = root.identityText;
+                        identityField.text = root.identityText
                 }
 
                 function onInputPasswordVisibleChanged() {
                     if (inputField.passwordVisible !== root.inputPasswordVisible)
-                        inputField.passwordVisible = root.inputPasswordVisible;
+                        inputField.passwordVisible = root.inputPasswordVisible
                 }
 
                 target: root

@@ -103,8 +103,8 @@ Item {
                         preview: true
                     }, function (path) {
                         if (path && path !== "")
-                            root.pathDropped(path);
-                    });
+                            root.pathDropped(path)
+                    })
                 }
             }
         }
@@ -113,21 +113,21 @@ Item {
             anchors.fill: parent
             keys: ["text/uri-list"]
             onEntered: drag => {
-                drag.accept(Qt.CopyAction);
-                root.dropHover = true;
+                drag.accept(Qt.CopyAction)
+                root.dropHover = true
             }
             onExited: {
-                root.dropHover = false;
+                root.dropHover = false
             }
             onDropped: drop => {
                 if (drop.hasUrls && drop.urls.length > 0) {
-                    var cleanPath = decodeURIComponent(drop.urls[0].toString().replace(/^file:\/\//, ""));
-                    var ext = cleanPath.split(".").pop().toLowerCase();
-                    var accepted = ["png", "svg", "webp", "gif"];
+                    var cleanPath = decodeURIComponent(drop.urls[0].toString().replace(/^file:\/\//, ""))
+                    var ext = cleanPath.split(".").pop().toLowerCase()
+                    var accepted = ["png", "svg", "webp", "gif"]
                     if (accepted.indexOf(ext) !== -1)
-                        root.pathDropped(cleanPath);
+                        root.pathDropped(cleanPath)
                 }
-                root.dropHover = false;
+                root.dropHover = false
             }
         }
     }

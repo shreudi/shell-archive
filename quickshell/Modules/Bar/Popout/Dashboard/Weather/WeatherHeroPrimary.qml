@@ -21,16 +21,16 @@ RowLayout {
     // --- Local State ---
     // Time-of-day greeting (mirrors AtAGlance timePeriod)
     readonly property string greeting: {
-        const h = clock.hours;
+        const h = clock.hours
         if (h >= 5 && h < 12)
-            return "Good morning";
+            return "Good morning"
         if (h >= 12 && h < 17)
-            return "Good afternoon";
+            return "Good afternoon"
         if (h >= 17 && h < 21)
-            return "Good evening";
+            return "Good evening"
         if (h >= 21)
-            return "Good night";
-        return "Late night";
+            return "Good night"
+        return "Late night"
     }
 
     // --- Layout & Geometry ---
@@ -40,33 +40,33 @@ RowLayout {
     // Reset every element to its pre-entrance state — the warm loader keeps
     // this content alive between opens, so each open must restart cleanly
     function resetEntrance() {
-        greetAnim.reset();
-        tempAnim.reset();
-        locAnim.reset();
-        shapeAnim.reset();
-        heroIconAnim.reset();
+        greetAnim.reset()
+        tempAnim.reset()
+        locAnim.reset()
+        shapeAnim.reset()
+        heroIconAnim.reset()
     }
 
     function startEntrance() {
-        greetAnim.start();
-        tempAnim.start();
-        locAnim.start();
-        shapeAnim.start();
-        heroIconAnim.start();
+        greetAnim.start()
+        tempAnim.start()
+        locAnim.start()
+        shapeAnim.start()
+        heroIconAnim.start()
     }
 
     onIsOpenChanged: {
         if (!isOpen)
-            return;
-        resetEntrance();
-        Qt.callLater(startEntrance);
+            return
+        resetEntrance()
+        Qt.callLater(startEntrance)
     }
 
     // Safety net in case construction happens while already open (initial
     // binding evaluation may not deliver the isOpen edge to the handler above)
     Component.onCompleted: {
         if (isOpen)
-            Qt.callLater(startEntrance);
+            Qt.callLater(startEntrance)
     }
 
     spacing: Math.round(16 * Theming.spacingMultiplier)

@@ -72,7 +72,7 @@ MatusConnectedRect {
         cursorShape: (root.interactive && root.enabled) ? Qt.PointingHandCursor : Qt.ArrowCursor
         enabled: root.interactive && root.enabled
         onPressed: function (mouse) {
-            ripple.triggerRipple(mouse.x, mouse.y);
+            ripple.triggerRipple(mouse.x, mouse.y)
         }
         onClicked: root.clicked()
     }

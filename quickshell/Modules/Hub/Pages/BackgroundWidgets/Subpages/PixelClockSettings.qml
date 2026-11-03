@@ -63,36 +63,36 @@ HubPageBase {
     function keyIndex(model, key) {
         for (let i = 0; i < model.length; i++) {
             if (model[i].value === key)
-                return i;
+                return i
         }
-        return 0;
+        return 0
     }
 
     function pixelPresetIndex() {
-        var s = MatusConfig.backgroundWidgets.clock.pixel.style || "material";
+        var s = MatusConfig.backgroundWidgets.clock.pixel.style || "material"
         for (let i = 0; i < presetModel.length; i++) {
             if (presetModel[i].value === s)
-                return i;
+                return i
         }
-        return 1;
+        return 1
     }
 
     function orientationIndex() {
-        var s = MatusConfig.backgroundWidgets.clock.pixel.orientation;
+        var s = MatusConfig.backgroundWidgets.clock.pixel.orientation
         for (let i = 0; i < orientationModel.length; i++) {
             if (orientationModel[i].value === s)
-                return i;
+                return i
         }
-        return 0;
+        return 0
     }
 
     function pixelFontIndex() {
-        var s = MatusConfig.backgroundWidgets.clock.pixel.font;
+        var s = MatusConfig.backgroundWidgets.clock.pixel.font
         for (let i = 0; i < pixelFontModel.length; i++) {
             if (pixelFontModel[i].value === s)
-                return i;
+                return i
         }
-        return 0;
+        return 0
     }
 
     // --- Bindings ---
@@ -114,8 +114,8 @@ HubPageBase {
         active: MatusConfig.backgroundWidgets.clock.pixel.enabled
         checked: MatusConfig.backgroundWidgets.clock.pixel.enabled
         onToggled: {
-            MatusConfig.backgroundWidgets.clock.pixel.enabled = !MatusConfig.backgroundWidgets.clock.pixel.enabled;
-            MatusLogger.log("Set", "Pixel clock enabled: " + MatusConfig.backgroundWidgets.clock.pixel.enabled);
+            MatusConfig.backgroundWidgets.clock.pixel.enabled = !MatusConfig.backgroundWidgets.clock.pixel.enabled
+            MatusLogger.log("Set", "Pixel clock enabled: " + MatusConfig.backgroundWidgets.clock.pixel.enabled)
         }
     }
 
@@ -134,8 +134,8 @@ HubPageBase {
                 model: root.presetModel
                 currentIndex: root.pixelPresetIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.pixel.style = root.presetModel[index].value;
-                    MatusLogger.log("Set", "Pixel clock preset: " + root.presetModel[index].value);
+                    MatusConfig.backgroundWidgets.clock.pixel.style = root.presetModel[index].value
+                    MatusLogger.log("Set", "Pixel clock preset: " + root.presetModel[index].value)
                 }
             }
         ]
@@ -156,8 +156,8 @@ HubPageBase {
                 model: root.orientationModel
                 currentIndex: root.orientationIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.pixel.orientation = root.orientationModel[index].value;
-                    MatusLogger.log("Set", "Pixel clock orientation: " + root.orientationModel[index].value);
+                    MatusConfig.backgroundWidgets.clock.pixel.orientation = root.orientationModel[index].value
+                    MatusLogger.log("Set", "Pixel clock orientation: " + root.orientationModel[index].value)
                 }
             }
         ]
@@ -178,8 +178,8 @@ HubPageBase {
                 model: root.hourFormatModel
                 currentIndex: root.keyIndex(root.hourFormatModel, MatusConfig.backgroundWidgets.clock.pixel.hour12)
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.pixel.hour12 = root.hourFormatModel[index].value;
-                    MatusLogger.log("Set", "Pixel clock hour format: " + (root.hourFormatModel[index].value ? "12-hour" : "24-hour"));
+                    MatusConfig.backgroundWidgets.clock.pixel.hour12 = root.hourFormatModel[index].value
+                    MatusLogger.log("Set", "Pixel clock hour format: " + (root.hourFormatModel[index].value ? "12-hour" : "24-hour"))
                 }
             }
         ]
@@ -193,8 +193,8 @@ HubPageBase {
         model: Theming.singleRoles
         currentKey: MatusConfig.backgroundWidgets.clock.pixel.softColor
         onPicked: function (value) {
-            MatusConfig.backgroundWidgets.clock.pixel.softColor = value;
-            MatusLogger.log("Set", "Pixel clock soft color: " + value);
+            MatusConfig.backgroundWidgets.clock.pixel.softColor = value
+            MatusLogger.log("Set", "Pixel clock soft color: " + value)
         }
     }
 
@@ -206,8 +206,8 @@ HubPageBase {
         model: Theming.singleRoles
         currentKey: MatusConfig.backgroundWidgets.clock.pixel.boldColor
         onPicked: function (value) {
-            MatusConfig.backgroundWidgets.clock.pixel.boldColor = value;
-            MatusLogger.log("Set", "Pixel clock bold color: " + value);
+            MatusConfig.backgroundWidgets.clock.pixel.boldColor = value
+            MatusLogger.log("Set", "Pixel clock bold color: " + value)
         }
     }
 
@@ -226,8 +226,8 @@ HubPageBase {
                 model: root.pixelFontModel
                 currentIndex: root.pixelFontIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.pixel.font = root.pixelFontModel[index].value;
-                    MatusLogger.log("Set", "Pixel clock font: " + root.pixelFontModel[index].value);
+                    MatusConfig.backgroundWidgets.clock.pixel.font = root.pixelFontModel[index].value
+                    MatusLogger.log("Set", "Pixel clock font: " + root.pixelFontModel[index].value)
                 }
             }
         ]

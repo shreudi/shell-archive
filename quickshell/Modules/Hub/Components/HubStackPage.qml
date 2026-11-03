@@ -31,28 +31,28 @@ StackView {
     // --- Functions ---
     function openSubPage(idx: int, immediate: bool): void {
         if (root.pageIdx >= 0 && root.hubState && root.hubState.currentPageIdx !== root.pageIdx)
-            return;
+            return
 
-        const page = root.pages[idx];
+        const page = root.pages[idx]
         if (!page) {
-            MatusLogger.warn("Hub", "HubStackPage: invalid sub-page index " + idx);
-            root.hubState?.closeSubPage();
-            return;
+            MatusLogger.warn("Hub", "HubStackPage: invalid sub-page index " + idx)
+            root.hubState?.closeSubPage()
+            return
         }
-        push(page, immediate ? StackView.Immediate : StackView.PushTransition);
+        push(page, immediate ? StackView.Immediate : StackView.PushTransition)
     }
 
     function replayFromState(): void {
         if (root.depth > 1 || !root.hubState)
-            return;
+            return
         if (root.pageIdx >= 0 && root.hubState.currentPageIdx !== root.pageIdx)
-            return;
+            return
 
         // Push index 0 (the home view) immediately, then replay any sub-pages
         // from the state stack — restoring depth after a tab switch recreation.
-        root.openSubPage(0, true);
+        root.openSubPage(0, true)
         for (const idx of root.hubState.subPageIdxStack) {
-            root.openSubPage(idx, true);
+            root.openSubPage(idx, true)
         }
     }
 
@@ -123,17 +123,17 @@ StackView {
 
     Connections {
         function onSubPageOpened(idx: int) {
-            root.openSubPage(idx, false);
+            root.openSubPage(idx, false)
         }
 
         function onSubPageClosed() {
             if (root.depth > 1)
-                root.pop();
+                root.pop()
         }
 
         function onSubPagesReset() {
             if (root.depth > 1)
-                root.pop(null, StackView.Immediate);
+                root.pop(null, StackView.Immediate)
         }
 
         // Ignore navigation while a top-level page swap is in flight — the

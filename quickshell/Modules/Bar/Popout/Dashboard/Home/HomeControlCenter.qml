@@ -26,11 +26,11 @@ Rectangle {
 
     // --- Functions ---
     function resetEntrance() {
-        popAnim.reset();
+        popAnim.reset()
     }
 
     function startEntrance() {
-        popAnim.start();
+        popAnim.start()
     }
 
     implicitWidth: Math.round(58 * Theming.paddingMultiplier)
@@ -40,14 +40,14 @@ Rectangle {
 
     onIsOpenChanged: {
         if (!isOpen)
-            return;
-        resetEntrance();
-        Qt.callLater(startEntrance);
+            return
+        resetEntrance()
+        Qt.callLater(startEntrance)
     }
 
     Component.onCompleted: {
         if (isOpen)
-            Qt.callLater(startEntrance);
+            Qt.callLater(startEntrance)
     }
 
     Behavior on color {
@@ -76,27 +76,27 @@ Rectangle {
         onDashOffsetChanged: requestPaint()
         onLineColorChanged: requestPaint()
         onPaint: {
-            const ctx = getContext("2d");
-            ctx.clearRect(0, 0, width, height);
-            const bw = dashBorder.borderWidth;
-            const r = Math.min(width - bw * 2, height - bw * 2) / 2;
+            const ctx = getContext("2d")
+            ctx.clearRect(0, 0, width, height)
+            const bw = dashBorder.borderWidth
+            const r = Math.min(width - bw * 2, height - bw * 2) / 2
 
-            ctx.beginPath();
-            ctx.moveTo(bw + r, bw);
-            ctx.lineTo(width - bw - r, bw);
-            ctx.arcTo(width - bw, bw, width - bw, bw + r, r);
-            ctx.lineTo(width - bw, height - bw - r);
-            ctx.arcTo(width - bw, height - bw, width - bw - r, height - bw, r);
-            ctx.lineTo(bw + r, height - bw);
-            ctx.arcTo(bw, height - bw, bw, height - bw - r, r);
-            ctx.lineTo(bw, bw + r);
-            ctx.arcTo(bw, bw, bw + r, bw, r);
-            ctx.closePath();
-            ctx.strokeStyle = dashBorder.lineColor;
-            ctx.lineWidth = bw;
-            ctx.setLineDash([dashBorder.dashLength, dashBorder.gapLength]);
-            ctx.lineDashOffset = dashBorder.dashOffset;
-            ctx.stroke();
+            ctx.beginPath()
+            ctx.moveTo(bw + r, bw)
+            ctx.lineTo(width - bw - r, bw)
+            ctx.arcTo(width - bw, bw, width - bw, bw + r, r)
+            ctx.lineTo(width - bw, height - bw - r)
+            ctx.arcTo(width - bw, height - bw, width - bw - r, height - bw, r)
+            ctx.lineTo(bw + r, height - bw)
+            ctx.arcTo(bw, height - bw, bw, height - bw - r, r)
+            ctx.lineTo(bw, bw + r)
+            ctx.arcTo(bw, bw, bw + r, bw, r)
+            ctx.closePath()
+            ctx.strokeStyle = dashBorder.lineColor
+            ctx.lineWidth = bw
+            ctx.setLineDash([dashBorder.dashLength, dashBorder.gapLength])
+            ctx.lineDashOffset = dashBorder.dashOffset
+            ctx.stroke()
         }
 
         Behavior on opacity {
@@ -198,9 +198,9 @@ Rectangle {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onEntered: {
-            dashSlide.from = dashBorder.dashOffset;
-            dashSlide.to = dashBorder.dashOffset + dashBorder.dashPeriod * 2;
-            dashSlide.restart();
+            dashSlide.from = dashBorder.dashOffset
+            dashSlide.to = dashBorder.dashOffset + dashBorder.dashPeriod * 2
+            dashSlide.restart()
         }
         onPressed: mouse => ripple.triggerRipple(mouse.x, mouse.y)
         onClicked: root.clicked()

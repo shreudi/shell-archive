@@ -23,38 +23,38 @@ Item {
     // Cubic-bezier eval (WebKit UnitBezier form): map input x→y for control
     // points (x1,y1),(x2,y2) with endpoints pinned to (0,0)/(1,1).
     function _bezier(x1, y1, x2, y2, t) {
-        const cx = 3 * x1;
-        const bx = 3 * (x2 - x1) - cx;
-        const ax = 1 - cx - bx;
-        const cy = 3 * y1;
-        const by = 3 * (y2 - y1) - cy;
-        const ay = 1 - cy - by;
-        let s = t;
+        const cx = 3 * x1
+        const bx = 3 * (x2 - x1) - cx
+        const ax = 1 - cx - bx
+        const cy = 3 * y1
+        const by = 3 * (y2 - y1) - cy
+        const ay = 1 - cy - by
+        let s = t
         for (let i = 0; i < 8; ++i) {
-            const cur = ((ax * s + bx) * s + cx) * s - t;
+            const cur = ((ax * s + bx) * s + cx) * s - t
             if (Math.abs(cur) < 1e-6)
-                break;
+                break
 
-            const der = (3 * ax * s + 2 * bx) * s + cx;
+            const der = (3 * ax * s + 2 * bx) * s + cx
             if (Math.abs(der) < 1e-6)
-                break;
+                break
 
-            s -= cur / der;
+            s -= cur / der
         }
-        return ((ay * s + by) * s + cy) * s;
+        return ((ay * s + by) * s + cy) * s
     }
 
     // Per-edge fraction within one 1800ms cycle (Material MDC constants).
     function _edge(delay, duration, x1, y1, x2, y2) {
-        const elapsed = root._progress * 1800;
-        const local = (elapsed - delay) / duration;
+        const elapsed = root._progress * 1800
+        const local = (elapsed - delay) / duration
         if (local <= 0)
-            return 0;
+            return 0
 
         if (local >= 1)
-            return 1;
+            return 1
 
-        return root._bezier(x1, y1, x2, y2, local);
+        return root._bezier(x1, y1, x2, y2, local)
     }
 
     implicitHeight: barHeight

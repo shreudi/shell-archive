@@ -28,9 +28,9 @@ Item {
     onAppChanged: {
         // Swapped to another app mid-hover: restart the scroll at its first
         // window instead of inheriting the previous app's offset.
-        cardsFlickable.contentX = 0;
+        cardsFlickable.contentX = 0
         if (app !== null)
-            displayApp = app;
+            displayApp = app
     }
 
     implicitWidth: Math.min(cardsRow.implicitWidth + 2 * cardPadding, maxWidth)
@@ -92,9 +92,9 @@ Item {
             // Maps vertical wheel/trackpad scrolling to the horizontal axis
             WheelHandler {
                 onWheel: event => {
-                    const max = cardsFlickable.contentWidth - cardsFlickable.width;
-                    cardsFlickable.contentX = Math.max(0, Math.min(cardsFlickable.contentX - (event.angleDelta.y + event.angleDelta.x), max));
-                    event.accepted = true;
+                    const max = cardsFlickable.contentWidth - cardsFlickable.width
+                    cardsFlickable.contentX = Math.max(0, Math.min(cardsFlickable.contentX - (event.angleDelta.y + event.angleDelta.x), max))
+                    event.accepted = true
                 }
             }
 
@@ -148,7 +148,7 @@ Item {
 
                             onClicked: {
                                 if (card.toplevel)
-                                    card.toplevel.activate();
+                                    card.toplevel.activate()
                             }
                         }
 
@@ -189,7 +189,7 @@ Item {
 
                                     onClicked: {
                                         if (card.toplevel)
-                                            card.toplevel.close();
+                                            card.toplevel.close()
                                     }
 
                                     MatusIcon {

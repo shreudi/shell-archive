@@ -54,9 +54,9 @@ PanelWindow {
 
     onVisibleChanged: {
         if (root.visible) {
-            fadeRoot.forceActiveFocus();
+            fadeRoot.forceActiveFocus()
             if (freezeFrameItem.hasContent)
-                screenTexSource.scheduleUpdate();
+                screenTexSource.scheduleUpdate()
         }
     }
 
@@ -74,8 +74,8 @@ PanelWindow {
 
         Keys.onPressed: function (event) {
             if (event.key === Qt.Key_Escape) {
-                root.cancelled();
-                event.accepted = true;
+                root.cancelled()
+                event.accepted = true
             }
         }
 
@@ -95,7 +95,7 @@ PanelWindow {
 
             onHasContentChanged: {
                 if (hasContent)
-                    screenTexSource.scheduleUpdate();
+                    screenTexSource.scheduleUpdate()
             }
         }
 
@@ -177,7 +177,7 @@ PanelWindow {
 
                     onStatusChanged: {
                         if (status === ShaderEffect.Error)
-                            MatusLogger.error("Pick", "Loupe shader error: " + log);
+                            MatusLogger.error("Pick", "Loupe shader error: " + log)
                     }
                 }
             }
@@ -256,15 +256,15 @@ PanelWindow {
 
             onPressed: function (mouse) {
                 if (mouse.button === Qt.RightButton) {
-                    root.cancelled();
-                    return;
+                    root.cancelled()
+                    return
                 }
 
                 if (mouse.button === Qt.LeftButton) {
-                    const scale = root.monitorScale;
-                    const pixelX = Math.max(0, Math.round(mouse.x * scale));
-                    const pixelY = Math.max(0, Math.round(mouse.y * scale));
-                    root.confirmed(root.screen, root.monitorName, pixelX, pixelY);
+                    const scale = root.monitorScale
+                    const pixelX = Math.max(0, Math.round(mouse.x * scale))
+                    const pixelY = Math.max(0, Math.round(mouse.y * scale))
+                    root.confirmed(root.screen, root.monitorName, pixelX, pixelY)
                 }
             }
         }

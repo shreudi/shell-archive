@@ -24,48 +24,48 @@ Item {
     // --- Functions ---
     function syncRetain() {
         if (isOpen && !retained) {
-            retained = true;
-            MatusStopwatchService.retain();
+            retained = true
+            MatusStopwatchService.retain()
         } else if (!isOpen && retained) {
-            retained = false;
-            MatusStopwatchService.release();
+            retained = false
+            MatusStopwatchService.release()
         }
     }
 
     // Warm-loader restart pattern (see HomeClock): reset to pre-entrance
     // state, then start on every open
     function resetEntrance() {
-        circleAnim.reset();
-        handAnim.reset();
-        timeAnim.reset();
+        circleAnim.reset()
+        handAnim.reset()
+        timeAnim.reset()
     }
 
     function startEntrance() {
-        circleAnim.start();
-        handAnim.start();
-        timeAnim.start();
+        circleAnim.start()
+        handAnim.start()
+        timeAnim.start()
     }
 
     onIsOpenChanged: {
-        syncRetain();
+        syncRetain()
         if (isOpen) {
-            resetEntrance();
-            Qt.callLater(startEntrance);
+            resetEntrance()
+            Qt.callLater(startEntrance)
         }
     }
 
     // Safety net in case construction happens while already open (initial
     // binding evaluation may not deliver the isOpen edge to the handler above)
     Component.onCompleted: {
-        syncRetain();
+        syncRetain()
         if (isOpen)
-            Qt.callLater(startEntrance);
+            Qt.callLater(startEntrance)
     }
 
     Component.onDestruction: {
         if (retained) {
-            retained = false;
-            MatusStopwatchService.release();
+            retained = false
+            MatusStopwatchService.release()
         }
     }
 
@@ -268,9 +268,9 @@ Item {
                 customTextColor: MatusStopwatchService.active ? Theming.errorContainerOn : Theming.primaryOn
                 onClicked: {
                     if (MatusStopwatchService.active)
-                        MatusStopwatchService.pause();
+                        MatusStopwatchService.pause()
                     else
-                        MatusStopwatchService.start();
+                        MatusStopwatchService.start()
                 }
             }
 

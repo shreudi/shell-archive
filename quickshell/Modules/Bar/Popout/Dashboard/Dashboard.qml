@@ -20,31 +20,31 @@ Item {
 
     // --- Functions ---
     function open() {
-        MatusLogger.log("Dash", "Opening dashboard");
-        overlay.open();
+        MatusLogger.log("Dash", "Opening dashboard")
+        overlay.open()
     }
 
     function close() {
-        MatusLogger.log("Dash", "Closing dashboard");
-        overlay.close();
+        MatusLogger.log("Dash", "Closing dashboard")
+        overlay.close()
     }
 
     function toggle() {
-        toggleWithView("home", null);
+        toggleWithView("home", null)
     }
 
     function toggleWithView(viewIndexOrName, anchorWidget) {
-        const idx = content.viewIndex(viewIndexOrName || "home");
+        const idx = content.viewIndex(viewIndexOrName || "home")
 
         if (overlay.isOpen) {
             if (content.activeIndex === idx) {
-                overlay.close();
+                overlay.close()
             } else {
-                content.selectView(idx);
+                content.selectView(idx)
             }
         } else {
-            content.selectView(idx);
-            overlay.open();
+            content.selectView(idx)
+            overlay.open()
         }
     }
 
@@ -62,8 +62,8 @@ Item {
         contentHeight: popupHeight
         onCloseRequested: root.close()
         onCloseFinished: {
-            content.closeSession();
-            root.closeFinished();
+            content.closeSession()
+            root.closeFinished()
         }
 
         // Nav rail + active view
@@ -75,7 +75,7 @@ Item {
             anchors.fill: parent
             onFocusRequested: {
                 if (overlay.isOpen)
-                    root.close();
+                    root.close()
             }
             anchors.margins: Theming.panelPadding
         }

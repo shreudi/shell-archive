@@ -44,8 +44,8 @@ Rectangle {
             innerContentHeight: root.detailHeightForSection ? root.detailHeightForSection("audioOutput") : 250
             holderOpen: root.holderOpen
             onSliderValueChanged: function (v) {
-                MatusAudioService.suppressOsd();
-                MatusAudioService.setOutputVolume(v);
+                MatusAudioService.suppressOsd()
+                MatusAudioService.setOutputVolume(v)
             }
             onIconClicked: MatusAudioService.toggleOutputMute()
             onExpandClicked: root.expandRequested("audioOutput")
@@ -72,8 +72,8 @@ Rectangle {
             innerContentHeight: root.detailHeightForSection ? root.detailHeightForSection("audioInput") : 250
             holderOpen: root.holderOpen
             onSliderValueChanged: function (v) {
-                MatusAudioService.suppressOsd();
-                MatusAudioService.setInputVolume(v);
+                MatusAudioService.suppressOsd()
+                MatusAudioService.setInputVolume(v)
             }
             onIconClicked: MatusAudioService.toggleInputMute()
             onExpandClicked: root.expandRequested("audioInput")
@@ -96,8 +96,8 @@ Rectangle {
             sliderEnabled: MatusDisplayService.available === true
             active: MatusDisplayService.available === true && MatusDisplayService.brightness > 0
             onSliderValueChanged: function (v) {
-                MatusDisplayService.suppressOsd();
-                MatusDisplayService.setBrightness(v);
+                MatusDisplayService.suppressOsd()
+                MatusDisplayService.setBrightness(v)
             }
         }
     }

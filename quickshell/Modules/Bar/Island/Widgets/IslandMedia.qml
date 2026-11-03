@@ -60,16 +60,16 @@ RowLayout {
 
         function syncRetain() {
             if (soundActive) {
-                silenceTimer.stop();
+                silenceTimer.stop()
                 if (!retained) {
-                    retained = true;
-                    MatusCavaService.retain();
+                    retained = true
+                    MatusCavaService.retain()
                 }
-                return;
+                return
             }
 
             if (retained && !silenceTimer.running)
-                silenceTimer.restart();
+                silenceTimer.restart()
         }
 
         visible: root.active
@@ -88,8 +88,8 @@ RowLayout {
             interval: 5000
             onTriggered: {
                 if (cavaBars.retained && !cavaBars.soundActive) {
-                    cavaBars.retained = false;
-                    MatusCavaService.release();
+                    cavaBars.retained = false
+                    MatusCavaService.release()
                 }
             }
         }

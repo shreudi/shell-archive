@@ -32,22 +32,22 @@ Item {
     signal closeFinished
 
     function open() {
-        MatusLogger.log("MP", "Opening media player");
-        overlay.open();
+        MatusLogger.log("MP", "Opening media player")
+        overlay.open()
     }
 
     function close() {
-        MatusLogger.log("MP", "Closing media player");
-        overlay.close();
+        MatusLogger.log("MP", "Closing media player")
+        overlay.close()
     }
 
     function toggle() {
-        toggleWithAnchor(null);
+        toggleWithAnchor(null)
     }
 
     function toggleWithAnchor(widget) {
-        overlay.anchorWidget = widget || null;
-        overlay.toggle();
+        overlay.anchorWidget = widget || null
+        overlay.toggle()
     }
 
     anchors.fill: parent
@@ -62,8 +62,8 @@ Item {
         contentHeight: contentInner.implicitHeight + root.contentPadding * 2
         onCloseRequested: root.close()
         onCloseFinished: {
-            overlay.anchorWidget = null;
-            root.closeFinished();
+            overlay.anchorWidget = null
+            root.closeFinished()
         }
 
         Item {
@@ -135,8 +135,8 @@ Item {
                 focus: true
                 Keys.onPressed: function (event) {
                     if (event.key === Qt.Key_Escape) {
-                        root.close();
-                        event.accepted = true;
+                        root.close()
+                        event.accepted = true
                     }
                 }
 
@@ -146,7 +146,7 @@ Item {
                     isOpen: root.isOpen
                     onFocusRequested: {
                         if (root.isOpen)
-                            root.close();
+                            root.close()
                     }
                 }
             }

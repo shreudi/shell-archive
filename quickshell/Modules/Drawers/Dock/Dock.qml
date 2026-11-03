@@ -47,27 +47,27 @@ Item {
     readonly property var currentMonitor: Hyprland.monitorFor(root.panelScreen)
     readonly property string visibleSpecialWorkspaceName: {
         if (!currentMonitor || !currentMonitor.lastIpcObject)
-            return "";
-        const sp = currentMonitor.lastIpcObject.specialWorkspace;
-        return (sp && sp.name) ? sp.name : "";
+            return ""
+        const sp = currentMonitor.lastIpcObject.specialWorkspace
+        return (sp && sp.name) ? sp.name : ""
     }
 
     // Special workspace handling
     // Make sure to hide dock when a special workspace is active, even if it has no windows
     readonly property var specialWorkspace: {
         if (visibleSpecialWorkspaceName === "")
-            return null;
-        const wsValues = Hyprland.workspaces.values;
+            return null
+        const wsValues = Hyprland.workspaces.values
         for (let i = 0; i < wsValues.length; i++) {
             if (wsValues[i].name === visibleSpecialWorkspaceName)
-                return wsValues[i];
+                return wsValues[i]
         }
-        return null;
+        return null
     }
     readonly property bool hasWindows: {
         if (specialWorkspace)
-            return specialWorkspace.toplevels.values.length > 0;
-        return (currentMonitor && currentMonitor.activeWorkspace) ? (currentMonitor.activeWorkspace.toplevels.values.length > 0) : false;
+            return specialWorkspace.toplevels.values.length > 0
+        return (currentMonitor && currentMonitor.activeWorkspace) ? (currentMonitor.activeWorkspace.toplevels.values.length > 0) : false
     }
     readonly property bool fullscreenActive: MatusHyprlandState.isMonitorFullscreen(currentMonitor)
 
@@ -76,35 +76,35 @@ Item {
     // --- Functions ---
     function reportPreviewHover(entry, hovered) {
         if (!MatusConfig.dock.previewEnabled)
-            return;
+            return
 
         if (!hovered) {
             if (previewCandidate === entry)
-                previewCandidate = null;
-            return;
+                previewCandidate = null
+            return
         }
 
-        previewCandidate = entry;
-        previewAnchorX = entry.mapToItem(root, entry.width / 2, 0).x;
+        previewCandidate = entry
+        previewAnchorX = entry.mapToItem(root, entry.width / 2, 0).x
 
         // Card already open: follow the cursor with no re-delay; pinned
         // (window-less) icons close the card instead of swapping.
         if (previewApp !== null) {
-            previewApp = entry.appIsRunning ? entry.appToplevel : null;
+            previewApp = entry.appIsRunning ? entry.appToplevel : null
         } else {
             // No card yet: (re)arm the dwell deadline for THIS candidate so
             // sweeping A→B mid-delay doesn't inherit A's original timer.
             // Window-less (pinned, not running) candidates have nothing to
             // preview — never arm the timer for them.
             if (entry.appIsRunning)
-                previewDelayTimer.restart();
+                previewDelayTimer.restart()
         }
     }
 
     // When no candidate is hovered anymore, drop all preview state
     onHoveredChanged: {
         if (!hovered)
-            previewCandidate = null;
+            previewCandidate = null
     }
 
     // Dock content
@@ -123,10 +123,10 @@ Item {
             // while pinned; icon follows the bg on-color.
             iconColor: {
                 if (!Theming.dockMaterial)
-                    return Theming.surfaceOn;
+                    return Theming.surfaceOn
                 if (MatusConfig.dock.pinned)
-                    return Theming.primaryOn;
-                return pinButton.hovered ? Theming.primaryOn : Theming.primaryContainerOn;
+                    return Theming.primaryOn
+                return pinButton.hovered ? Theming.primaryOn : Theming.primaryContainerOn
             }
             bgColor: Theming.dockMaterial ? (MatusConfig.dock.pinned ? Theming.primary : Theming.primaryContainer) : null
             hoverColor: Theming.dockMaterial ? Theming.primary : null
@@ -140,8 +140,8 @@ Item {
             Layout.topMargin: (root.dockAtTop ? -1 : 1) * Theming.dockConnectedYOffset // in connected mode shift towards frame
 
             onClicked: {
-                MatusConfig.dock.pinned = !MatusConfig.dock.pinned;
-                MatusLogger.log("Dock", (MatusConfig.dock.pinned ? "Pinned" : "Unpinned") + " dock");
+                MatusConfig.dock.pinned = !MatusConfig.dock.pinned
+                MatusLogger.log("Dock", (MatusConfig.dock.pinned ? "Pinned" : "Unpinned") + " dock")
             }
         }
 
@@ -171,18 +171,18 @@ Item {
                 // a destroyed delegate/toplevel.
                 Component.onDestruction: {
                     if (root.previewCandidate === appEntry)
-                        root.previewCandidate = null;
+                        root.previewCandidate = null
                     if (root.previewApp === appEntry.appToplevel)
-                        root.previewApp = null;
+                        root.previewApp = null
                 }
 
                 onUnpinRequested: function (appId) {
-                    root.pendingUnpinAppId = appId;
-                    unpinPopup.show("Unpin App", "", "Are you sure you want to remove this app from the dock?", "Unpin");
+                    root.pendingUnpinAppId = appId
+                    unpinPopup.show("Unpin App", "", "Are you sure you want to remove this app from the dock?", "Unpin")
                 }
 
                 onPreviewHoverChanged: function (hovered) {
-                    root.reportPreviewHover(appEntry, hovered);
+                    root.reportPreviewHover(appEntry, hovered)
                 }
             }
         }
@@ -223,8 +223,8 @@ Item {
     Connections {
         function onPreviewEnabledChanged() {
             if (!MatusConfig.dock.previewEnabled) {
-                root.previewCandidate = null;
-                root.previewApp = null;
+                root.previewCandidate = null
+                root.previewApp = null
             }
         }
 
@@ -259,7 +259,7 @@ Item {
         confirmTextColor: Theming.errorOn
         onConfirmed: {
             if (root.pendingUnpinAppId !== "")
-                MatusTaskbarService.togglePin(root.pendingUnpinAppId);
+                MatusTaskbarService.togglePin(root.pendingUnpinAppId)
         }
     }
 }

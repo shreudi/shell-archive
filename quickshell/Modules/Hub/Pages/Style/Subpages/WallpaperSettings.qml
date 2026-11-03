@@ -76,57 +76,57 @@ HubPageBase {
     // --- Helpers ---
     function validateAndResolveWorkshopPath(rawPath) {
         if (!rawPath || rawPath.trim().length === 0)
-            return "";
-        var p = rawPath.trim();
+            return ""
+        var p = rawPath.trim()
         if (p.indexOf("file://") === 0)
-            p = p.substring(7);
-        p = p.replace(/\/+$/, "");
+            p = p.substring(7)
+        p = p.replace(/\/+$/, "")
 
-        var subpath = "steamapps/workshop/content/431960";
-        var idx = p.indexOf(subpath);
+        var subpath = "steamapps/workshop/content/431960"
+        var idx = p.indexOf(subpath)
         if (idx !== -1)
-            return p.substring(0, idx + subpath.length);
+            return p.substring(0, idx + subpath.length)
 
         if (p.endsWith("steamapps/workshop/content"))
-            return p + "/431960";
+            return p + "/431960"
         if (p.endsWith("steamapps/workshop"))
-            return p + "/content/431960";
+            return p + "/content/431960"
         if (p.endsWith("steamapps"))
-            return p + "/workshop/content/431960";
+            return p + "/workshop/content/431960"
 
-        return "";
+        return ""
     }
 
     function pickWorkshopDir() {
-        MatusLogger.log("Set", "Opening Wallpaper Engine workshop directory picker");
+        MatusLogger.log("Set", "Opening Wallpaper Engine workshop directory picker")
         MatusYadService.pick({
             "title": "Select Wallpaper Engine Workshop Directory",
             "directory": true,
             "startDir": MatusConfig.wallpaper.weWorkshopDir || MatusWallpaperService.weWorkshopDir || ""
         }, function (path) {
             if (!path || path.length === 0)
-                return;
+                return
 
-            var resolved = validateAndResolveWorkshopPath(path);
+            var resolved = validateAndResolveWorkshopPath(path)
             if (!resolved) {
-                root.validationError = "Invalid path: must contain steamapps/workshop/content/431960";
-                MatusLogger.warn("Set", "Rejected invalid Wallpaper Engine path: " + path);
-                MatusNotificationService.sendNotification("warning", "Invalid Workshop Directory", "Directory must contain steamapps/workshop/content/431960", false, "Wallpaper Engine", 4000);
-                return;
+                root.validationError = "Invalid path: must contain steamapps/workshop/content/431960"
+                MatusLogger.warn("Set", "Rejected invalid Wallpaper Engine path: " + path)
+                MatusNotificationService.sendNotification("warning", "Invalid Workshop Directory", "Directory must contain steamapps/workshop/content/431960", false, "Wallpaper Engine", 4000)
+                return
             }
 
-            root.validationError = "";
-            MatusConfig.wallpaper.weWorkshopDir = resolved;
-            MatusLogger.log("Set", "Wallpaper Engine workshop path set: " + resolved);
-            MatusWallpaperService.refreshWallpaperEngine(resolved);
-        });
+            root.validationError = ""
+            MatusConfig.wallpaper.weWorkshopDir = resolved
+            MatusLogger.log("Set", "Wallpaper Engine workshop path set: " + resolved)
+            MatusWallpaperService.refreshWallpaperEngine(resolved)
+        })
     }
 
     function resetWorkshopDir() {
-        root.validationError = "";
-        MatusConfig.wallpaper.weWorkshopDir = "";
-        MatusLogger.log("Set", "Wallpaper Engine workshop path reset to default");
-        MatusWallpaperService.refreshWallpaperEngine("");
+        root.validationError = ""
+        MatusConfig.wallpaper.weWorkshopDir = ""
+        MatusLogger.log("Set", "Wallpaper Engine workshop path reset to default")
+        MatusWallpaperService.refreshWallpaperEngine("")
     }
 
     title: "Wallpaper Settings"
@@ -148,8 +148,8 @@ HubPageBase {
         active: MatusConfig.wallpaper.enabled
         checked: MatusConfig.wallpaper.enabled
         onToggled: {
-            MatusConfig.wallpaper.enabled = !MatusConfig.wallpaper.enabled;
-            MatusLogger.log("Set", "Wallpaper manager: " + MatusConfig.wallpaper.enabled);
+            MatusConfig.wallpaper.enabled = !MatusConfig.wallpaper.enabled
+            MatusLogger.log("Set", "Wallpaper manager: " + MatusConfig.wallpaper.enabled)
         }
     }
 
@@ -224,9 +224,9 @@ HubPageBase {
         readonly property bool skwdActive: MatusWallpaperService.delegated(MatusConfig.wallpaper.path)
         readonly property var activeModes: skwdActive ? skwdModes : qmlModes
         readonly property int activeIndex: {
-            const value = skwdActive ? MatusConfig.wallpaper.skwdTransition : MatusConfig.wallpaper.transition;
-            const idx = activeModes.findIndex(mode => mode.value === value);
-            return idx >= 0 ? idx : 0;
+            const value = skwdActive ? MatusConfig.wallpaper.skwdTransition : MatusConfig.wallpaper.transition
+            const idx = activeModes.findIndex(mode => mode.value === value)
+            return idx >= 0 ? idx : 0
         }
 
         enabled: MatusConfig.wallpaper.enabled
@@ -245,11 +245,11 @@ HubPageBase {
                 currentIndex: transitionRow.activeIndex
                 onSelected: function (index) {
                     if (transitionRow.skwdActive) {
-                        MatusConfig.wallpaper.skwdTransition = model[index].value;
-                        MatusLogger.log("Set", "skwd wallpaper transition: " + model[index].value);
+                        MatusConfig.wallpaper.skwdTransition = model[index].value
+                        MatusLogger.log("Set", "skwd wallpaper transition: " + model[index].value)
                     } else {
-                        MatusConfig.wallpaper.transition = model[index].value;
-                        MatusLogger.log("Set", "Wallpaper transition: " + model[index].value);
+                        MatusConfig.wallpaper.transition = model[index].value
+                        MatusLogger.log("Set", "Wallpaper transition: " + model[index].value)
                     }
                 }
             }
@@ -261,9 +261,9 @@ HubPageBase {
 
         readonly property var modes: root.qmlPreviewTransitionModes
         readonly property int activeIndex: {
-            const value = MatusConfig.wallpaper.previewTransition;
-            const idx = modes.findIndex(mode => mode.value === value);
-            return idx >= 0 ? idx : 1;
+            const value = MatusConfig.wallpaper.previewTransition
+            const idx = modes.findIndex(mode => mode.value === value)
+            return idx >= 0 ? idx : 1
         }
 
         enabled: MatusConfig.wallpaper.enabled
@@ -281,8 +281,8 @@ HubPageBase {
                 model: previewTransitionRow.modes
                 currentIndex: previewTransitionRow.activeIndex
                 onSelected: function (index) {
-                    MatusConfig.wallpaper.previewTransition = model[index].value;
-                    MatusLogger.log("Set", "Wallpaper preview transition: " + model[index].value);
+                    MatusConfig.wallpaper.previewTransition = model[index].value
+                    MatusLogger.log("Set", "Wallpaper preview transition: " + model[index].value)
                 }
             }
         ]
@@ -298,8 +298,8 @@ HubPageBase {
         title: "Wallpaper parallax (Static images only)"
         subtitle: "Shift on workspace and panel changes (video wallpapers disabled while active)"
         onToggled: {
-            MatusConfig.wallpaper.parallaxEnabled = !MatusConfig.wallpaper.parallaxEnabled;
-            MatusLogger.log("Set", "Wallpaper parallax: " + MatusConfig.wallpaper.parallaxEnabled);
+            MatusConfig.wallpaper.parallaxEnabled = !MatusConfig.wallpaper.parallaxEnabled
+            MatusLogger.log("Set", "Wallpaper parallax: " + MatusConfig.wallpaper.parallaxEnabled)
         }
     }
 
@@ -314,8 +314,8 @@ HubPageBase {
         title: "Panel parallax"
         subtitle: "Shift the wallpaper toward open panels and the expanded island"
         onToggled: {
-            MatusConfig.wallpaper.parallaxPanel = !MatusConfig.wallpaper.parallaxPanel;
-            MatusLogger.log("Set", "Wallpaper panel parallax: " + MatusConfig.wallpaper.parallaxPanel);
+            MatusConfig.wallpaper.parallaxPanel = !MatusConfig.wallpaper.parallaxPanel
+            MatusLogger.log("Set", "Wallpaper panel parallax: " + MatusConfig.wallpaper.parallaxPanel)
         }
     }
 
@@ -330,8 +330,8 @@ HubPageBase {
         title: "Launcher zoom"
         subtitle: "Zoom the wallpaper further in when the launcher opens"
         onToggled: {
-            MatusConfig.wallpaper.launcherZoom = !MatusConfig.wallpaper.launcherZoom;
-            MatusLogger.log("Set", "Wallpaper launcher zoom: " + MatusConfig.wallpaper.launcherZoom);
+            MatusConfig.wallpaper.launcherZoom = !MatusConfig.wallpaper.launcherZoom
+            MatusLogger.log("Set", "Wallpaper launcher zoom: " + MatusConfig.wallpaper.launcherZoom)
         }
     }
 
@@ -353,16 +353,16 @@ HubPageBase {
         defaultValue: 5
 
         onSliderValueChanged: newValue => {
-            let calculatedZoom = 1.0 + (newValue / 100.0);
+            let calculatedZoom = 1.0 + (newValue / 100.0)
             if (Math.abs(MatusConfig.wallpaper.launcherZoomAmount - calculatedZoom) > 0.001) {
-                MatusConfig.wallpaper.launcherZoomAmount = calculatedZoom;
-                MatusLogger.log("Set", "Wallpaper launcher zoom amount: " + newValue + "%");
+                MatusConfig.wallpaper.launcherZoomAmount = calculatedZoom
+                MatusLogger.log("Set", "Wallpaper launcher zoom amount: " + newValue + "%")
             }
         }
 
         onResetClicked: () => {
-            MatusConfig.wallpaper.launcherZoomAmount = 1.05;
-            MatusLogger.log("Set", "Wallpaper launcher zoom amount reset to 5%");
+            MatusConfig.wallpaper.launcherZoomAmount = 1.05
+            MatusLogger.log("Set", "Wallpaper launcher zoom amount reset to 5%")
         }
     }
 
@@ -384,16 +384,16 @@ HubPageBase {
         defaultValue: 7
 
         onSliderValueChanged: newValue => {
-            let calculatedZoom = 1.0 + (newValue / 100.0);
+            let calculatedZoom = 1.0 + (newValue / 100.0)
             if (Math.abs(MatusConfig.wallpaper.parallaxZoom - calculatedZoom) > 0.001) {
-                MatusConfig.wallpaper.parallaxZoom = calculatedZoom;
-                MatusLogger.log("Set", "Wallpaper parallax zoom: " + newValue + "%");
+                MatusConfig.wallpaper.parallaxZoom = calculatedZoom
+                MatusLogger.log("Set", "Wallpaper parallax zoom: " + newValue + "%")
             }
         }
 
         onResetClicked: () => {
-            MatusConfig.wallpaper.parallaxZoom = 1.07;
-            MatusLogger.log("Set", "Wallpaper parallax zoom reset to 7%");
+            MatusConfig.wallpaper.parallaxZoom = 1.07
+            MatusLogger.log("Set", "Wallpaper parallax zoom reset to 7%")
         }
     }
 
@@ -412,8 +412,8 @@ HubPageBase {
         active: MatusConfig.wallpaper.pauseOnWindow
         checked: MatusConfig.wallpaper.pauseOnWindow
         onToggled: {
-            MatusConfig.wallpaper.pauseOnWindow = !MatusConfig.wallpaper.pauseOnWindow;
-            MatusLogger.log("Set", "Live wallpaper pause on window: " + MatusConfig.wallpaper.pauseOnWindow);
+            MatusConfig.wallpaper.pauseOnWindow = !MatusConfig.wallpaper.pauseOnWindow
+            MatusLogger.log("Set", "Live wallpaper pause on window: " + MatusConfig.wallpaper.pauseOnWindow)
         }
     }
 
@@ -427,8 +427,8 @@ HubPageBase {
         active: MatusConfig.wallpaper.pauseOnBattery
         checked: MatusConfig.wallpaper.pauseOnBattery
         onToggled: {
-            MatusConfig.wallpaper.pauseOnBattery = !MatusConfig.wallpaper.pauseOnBattery;
-            MatusLogger.log("Set", "Live wallpaper pause on battery: " + MatusConfig.wallpaper.pauseOnBattery);
+            MatusConfig.wallpaper.pauseOnBattery = !MatusConfig.wallpaper.pauseOnBattery
+            MatusLogger.log("Set", "Live wallpaper pause on battery: " + MatusConfig.wallpaper.pauseOnBattery)
         }
     }
 
@@ -445,14 +445,14 @@ HubPageBase {
         title: "Workshop path"
         subtitle: {
             if (root.validationError.length > 0)
-                return root.validationError;
+                return root.validationError
             if (MatusWallpaperService.weError && MatusWallpaperService.weError.length > 0)
-                return MatusWallpaperService.weError;
+                return MatusWallpaperService.weError
             if (MatusConfig.wallpaper.weWorkshopDir && MatusConfig.wallpaper.weWorkshopDir.length > 0)
-                return MatusConfig.wallpaper.weWorkshopDir;
+                return MatusConfig.wallpaper.weWorkshopDir
             if (MatusWallpaperService.weWorkshopDir && MatusWallpaperService.weWorkshopDir.length > 0)
-                return MatusWallpaperService.weWorkshopDir + " (Auto-detected)";
-            return "No workshop directory detected (requires steamapps/workshop/content/431960)";
+                return MatusWallpaperService.weWorkshopDir + " (Auto-detected)"
+            return "No workshop directory detected (requires steamapps/workshop/content/431960)"
         }
 
         rightChildren: [

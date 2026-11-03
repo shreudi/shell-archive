@@ -76,36 +76,36 @@ Rectangle {
         cursorShape: Qt.PointingHandCursor
         onPressed: {
             if (!root.requireHold)
-                return;
+                return
 
-            holding = true;
-            holdAnim.start();
-            root.holdStarted();
+            holding = true
+            holdAnim.start()
+            root.holdStarted()
         }
         onReleased: {
             if (!root.requireHold)
-                return;
+                return
 
-            holding = false;
-            holdAnim.stop();
-            root.holdProgress = 0;
-            root.holdCancelled();
+            holding = false
+            holdAnim.stop()
+            root.holdProgress = 0
+            root.holdCancelled()
         }
         onClicked: {
             if (root.requireHold)
-                return;
+                return
 
-            root.triggered();
-            root.focusRequested();
+            root.triggered()
+            root.focusRequested()
         }
         onExited: {
             if (!root.requireHold)
-                return;
+                return
 
-            holding = false;
-            holdAnim.stop();
-            root.holdProgress = 0;
-            root.holdCancelled();
+            holding = false
+            holdAnim.stop()
+            root.holdProgress = 0
+            root.holdCancelled()
         }
     }
 
@@ -118,10 +118,10 @@ Rectangle {
         running: false
         onFinished: {
             if (hoverMA.holding) {
-                hoverMA.holding = false;
-                root.holdProgress = 0;
-                root.triggered();
-                root.focusRequested();
+                hoverMA.holding = false
+                root.holdProgress = 0
+                root.triggered()
+                root.focusRequested()
             }
         }
     }

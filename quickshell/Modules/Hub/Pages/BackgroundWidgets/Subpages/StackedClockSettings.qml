@@ -76,18 +76,18 @@ HubPageBase {
     function keyIndex(model, key) {
         for (let i = 0; i < model.length; i++) {
             if (model[i].value === key)
-                return i;
+                return i
         }
-        return 0;
+        return 0
     }
 
     function stackedPresetIndex() {
-        var s = MatusConfig.backgroundWidgets.clock.stacked.style || "material";
+        var s = MatusConfig.backgroundWidgets.clock.stacked.style || "material"
         for (let i = 0; i < presetModel.length; i++) {
             if (presetModel[i].value === s)
-                return i;
+                return i
         }
-        return 1;
+        return 1
     }
 
     // --- Bindings ---
@@ -109,8 +109,8 @@ HubPageBase {
         active: MatusConfig.backgroundWidgets.clock.stacked.enabled
         checked: MatusConfig.backgroundWidgets.clock.stacked.enabled
         onToggled: {
-            MatusConfig.backgroundWidgets.clock.stacked.enabled = !MatusConfig.backgroundWidgets.clock.stacked.enabled;
-            MatusLogger.log("Set", "Stacked clock enabled: " + MatusConfig.backgroundWidgets.clock.stacked.enabled);
+            MatusConfig.backgroundWidgets.clock.stacked.enabled = !MatusConfig.backgroundWidgets.clock.stacked.enabled
+            MatusLogger.log("Set", "Stacked clock enabled: " + MatusConfig.backgroundWidgets.clock.stacked.enabled)
         }
     }
 
@@ -129,8 +129,8 @@ HubPageBase {
                 model: root.presetModel
                 currentIndex: root.stackedPresetIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.stacked.style = root.presetModel[index].value;
-                    MatusLogger.log("Set", "Stacked clock preset: " + root.presetModel[index].value);
+                    MatusConfig.backgroundWidgets.clock.stacked.style = root.presetModel[index].value
+                    MatusLogger.log("Set", "Stacked clock preset: " + root.presetModel[index].value)
                 }
             }
         ]
@@ -151,8 +151,8 @@ HubPageBase {
                 model: root.hourFormatModel
                 currentIndex: root.keyIndex(root.hourFormatModel, MatusConfig.backgroundWidgets.clock.stacked.hour12)
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.stacked.hour12 = root.hourFormatModel[index].value;
-                    MatusLogger.log("Set", "Stacked clock hour format: " + (root.hourFormatModel[index].value ? "12-hour" : "24-hour"));
+                    MatusConfig.backgroundWidgets.clock.stacked.hour12 = root.hourFormatModel[index].value
+                    MatusLogger.log("Set", "Stacked clock hour format: " + (root.hourFormatModel[index].value ? "12-hour" : "24-hour"))
                 }
             }
         ]
@@ -168,8 +168,8 @@ HubPageBase {
         active: MatusConfig.backgroundWidgets.clock.stacked.showDate
         checked: MatusConfig.backgroundWidgets.clock.stacked.showDate
         onToggled: {
-            MatusConfig.backgroundWidgets.clock.stacked.showDate = !MatusConfig.backgroundWidgets.clock.stacked.showDate;
-            MatusLogger.log("Set", "Stacked clock show date: " + MatusConfig.backgroundWidgets.clock.stacked.showDate);
+            MatusConfig.backgroundWidgets.clock.stacked.showDate = !MatusConfig.backgroundWidgets.clock.stacked.showDate
+            MatusLogger.log("Set", "Stacked clock show date: " + MatusConfig.backgroundWidgets.clock.stacked.showDate)
         }
     }
 
@@ -181,8 +181,8 @@ HubPageBase {
         model: Theming.singleRoles
         currentKey: MatusConfig.backgroundWidgets.clock.stacked.timeColor
         onPicked: function (value) {
-            MatusConfig.backgroundWidgets.clock.stacked.timeColor = value;
-            MatusLogger.log("Set", "Stacked clock time color: " + value);
+            MatusConfig.backgroundWidgets.clock.stacked.timeColor = value
+            MatusLogger.log("Set", "Stacked clock time color: " + value)
         }
     }
 
@@ -194,8 +194,8 @@ HubPageBase {
         model: Theming.singleRoles
         currentKey: MatusConfig.backgroundWidgets.clock.stacked.labelColor
         onPicked: function (value) {
-            MatusConfig.backgroundWidgets.clock.stacked.labelColor = value;
-            MatusLogger.log("Set", "Stacked clock label color: " + value);
+            MatusConfig.backgroundWidgets.clock.stacked.labelColor = value
+            MatusLogger.log("Set", "Stacked clock label color: " + value)
         }
     }
 
@@ -214,8 +214,8 @@ HubPageBase {
                 model: root.alignModel
                 currentIndex: root.keyIndex(root.alignModel, MatusConfig.backgroundWidgets.clock.stacked.alignment)
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.stacked.alignment = root.alignModel[index].value;
-                    MatusLogger.log("Set", "Stacked clock align: " + root.alignModel[index].value);
+                    MatusConfig.backgroundWidgets.clock.stacked.alignment = root.alignModel[index].value
+                    MatusLogger.log("Set", "Stacked clock align: " + root.alignModel[index].value)
                 }
             }
         ]
@@ -236,8 +236,8 @@ HubPageBase {
                 model: root.stackedWeightModel
                 currentIndex: root.keyIndex(root.stackedWeightModel, MatusConfig.backgroundWidgets.clock.stacked.fontWeight)
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.stacked.fontWeight = root.stackedWeightModel[index].value;
-                    MatusLogger.log("Set", "Stacked clock font weight: " + root.stackedWeightModel[index].value);
+                    MatusConfig.backgroundWidgets.clock.stacked.fontWeight = root.stackedWeightModel[index].value
+                    MatusLogger.log("Set", "Stacked clock font weight: " + root.stackedWeightModel[index].value)
                 }
             }
         ]
@@ -258,8 +258,8 @@ HubPageBase {
                 model: root.stackedWeightModel
                 currentIndex: root.keyIndex(root.stackedWeightModel, MatusConfig.backgroundWidgets.clock.stacked.labelFontWeight)
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.stacked.labelFontWeight = root.stackedWeightModel[index].value;
-                    MatusLogger.log("Set", "Stacked clock label weight: " + root.stackedWeightModel[index].value);
+                    MatusConfig.backgroundWidgets.clock.stacked.labelFontWeight = root.stackedWeightModel[index].value
+                    MatusLogger.log("Set", "Stacked clock label weight: " + root.stackedWeightModel[index].value)
                 }
             }
         ]
@@ -282,15 +282,15 @@ HubPageBase {
         unit: " px"
         defaultValue: 84
         onSliderValueChanged: function (newValue) {
-            MatusConfig.backgroundWidgets.clock.stacked.fontSize = newValue;
-            MatusLogger.log("Set", "Stacked clock time size: " + newValue + "px");
+            MatusConfig.backgroundWidgets.clock.stacked.fontSize = newValue
+            MatusLogger.log("Set", "Stacked clock time size: " + newValue + "px")
         }
         onResetClicked: {
-            MatusConfig.backgroundWidgets.clock.stacked.fontSize = 84;
+            MatusConfig.backgroundWidgets.clock.stacked.fontSize = 84
             timeSizeSlider.value = Qt.binding(function () {
-                return MatusConfig.backgroundWidgets.clock.stacked.fontSize;
-            });
-            MatusLogger.log("Set", "Stacked clock time size reset to 84px");
+                return MatusConfig.backgroundWidgets.clock.stacked.fontSize
+            })
+            MatusLogger.log("Set", "Stacked clock time size reset to 84px")
         }
     }
 
@@ -311,15 +311,15 @@ HubPageBase {
         unit: " px"
         defaultValue: 42
         onSliderValueChanged: function (newValue) {
-            MatusConfig.backgroundWidgets.clock.stacked.labelFontSize = newValue;
-            MatusLogger.log("Set", "Stacked clock label size: " + newValue + "px");
+            MatusConfig.backgroundWidgets.clock.stacked.labelFontSize = newValue
+            MatusLogger.log("Set", "Stacked clock label size: " + newValue + "px")
         }
         onResetClicked: {
-            MatusConfig.backgroundWidgets.clock.stacked.labelFontSize = 42;
+            MatusConfig.backgroundWidgets.clock.stacked.labelFontSize = 42
             labelSizeSlider.value = Qt.binding(function () {
-                return MatusConfig.backgroundWidgets.clock.stacked.labelFontSize;
-            });
-            MatusLogger.log("Set", "Stacked clock label size reset to 42px");
+                return MatusConfig.backgroundWidgets.clock.stacked.labelFontSize
+            })
+            MatusLogger.log("Set", "Stacked clock label size reset to 42px")
         }
     }
 }

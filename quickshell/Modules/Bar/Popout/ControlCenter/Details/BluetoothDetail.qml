@@ -31,7 +31,7 @@ Rectangle {
 
     // Warm-detail expansion hook (called by MatusDetailHost on every expand).
     function detailExpanded() {
-        root.openLifecycle();
+        root.openLifecycle()
     }
 
     // Open-time lifecycle — run on cold load (Component.onCompleted) AND on
@@ -42,16 +42,16 @@ Rectangle {
     // dead after BlueZ stops it, silently emptying the available-devices list.
     function openLifecycle() {
         if (MatusBluetoothService.hasTerminalStatus)
-            MatusBluetoothService.connectionStatus = "";
+            MatusBluetoothService.connectionStatus = ""
         if (!MatusBluetoothService.btEnabled) {
-            offCookie.triggerLeap();
-            return;
+            offCookie.triggerLeap()
+            return
         }
         // Discovery kept running while warm — revive visuals only
         if (MatusBluetoothService.discovering)
-            progressShowDelay.restart();
+            progressShowDelay.restart()
         else
-            MatusBluetoothService.startDiscovery();
+            MatusBluetoothService.startDiscovery()
     }
 
     anchors.fill: parent
@@ -61,13 +61,13 @@ Rectangle {
     // Discovery lifecycle: start on first open; it keeps running while the
     // detail stays warm and is stopped when the holder flushes the content.
     Component.onCompleted: {
-        MatusLogger.log("BtDetail", "Bluetooth detail opened, starting discovery");
-        root.openLifecycle();
+        MatusLogger.log("BtDetail", "Bluetooth detail opened, starting discovery")
+        root.openLifecycle()
     }
 
     Component.onDestruction: {
         if (MatusBluetoothService.discovering)
-            MatusBluetoothService.stopDiscovery();
+            MatusBluetoothService.stopDiscovery()
     }
 
     // Delayed discovery start after adapter power-on (prevents Resource Not Ready error)
@@ -78,7 +78,7 @@ Rectangle {
         repeat: false
         onTriggered: {
             if (MatusBluetoothService.btEnabled)
-                MatusBluetoothService.startDiscovery();
+                MatusBluetoothService.startDiscovery()
         }
     }
 
@@ -90,8 +90,8 @@ Rectangle {
         repeat: false
         onTriggered: {
             if (MatusBluetoothService.discovering) {
-                root.progressVisible = true;
-                progressHideTimer.restart();
+                root.progressVisible = true
+                progressHideTimer.restart()
             }
         }
     }
@@ -109,27 +109,27 @@ Rectangle {
     Connections {
         function onBtEnabledChanged() {
             if (!MatusBluetoothService.btEnabled) {
-                MatusBluetoothService.stopDiscovery();
-                offCookie.triggerLeap();
+                MatusBluetoothService.stopDiscovery()
+                offCookie.triggerLeap()
             } else {
-                discoveryDelay.restart();
+                discoveryDelay.restart()
             }
         }
 
         function onDiscoveringChanged() {
             if (MatusBluetoothService.discovering) {
                 if (root.manualScan) {
-                    root.manualScan = false;
-                    root.progressVisible = true;
-                    progressHideTimer.restart();
+                    root.manualScan = false
+                    root.progressVisible = true
+                    progressHideTimer.restart()
                 } else {
-                    progressShowDelay.restart();
+                    progressShowDelay.restart()
                 }
             } else {
-                root.progressVisible = false;
-                root.manualScan = false;
-                progressShowDelay.stop();
-                progressHideTimer.stop();
+                root.progressVisible = false
+                root.manualScan = false
+                progressShowDelay.stop()
+                progressHideTimer.stop()
             }
         }
 
@@ -152,8 +152,8 @@ Rectangle {
             interactive: true
             showProgress: root.progressVisible
             onClicked: {
-                root.manualScan = true;
-                MatusBluetoothService.toggleDiscovery();
+                root.manualScan = true
+                MatusBluetoothService.toggleDiscovery()
             }
         }
 
@@ -201,16 +201,16 @@ Rectangle {
                             canInteract: !isConnected && !isBusy
 
                             onConnectRequested: {
-                                MatusLogger.log("BtDetail", "Connect: " + modelData.address);
-                                MatusBluetoothService.connectDevice(modelData);
+                                MatusLogger.log("BtDetail", "Connect: " + modelData.address)
+                                MatusBluetoothService.connectDevice(modelData)
                             }
                             onDisconnectRequested: {
-                                MatusLogger.log("BtDetail", "Disconnect: " + modelData.address);
-                                MatusBluetoothService.disconnectDevice(modelData);
+                                MatusLogger.log("BtDetail", "Disconnect: " + modelData.address)
+                                MatusBluetoothService.disconnectDevice(modelData)
                             }
                             onForgetRequested: {
-                                confirmPopup.show("Forget Device?", pairedDelegate.deviceName, "You will need to pair again to use this device.", "Forget");
-                                root.pendingForgetAddress = modelData.address;
+                                confirmPopup.show("Forget Device?", pairedDelegate.deviceName, "You will need to pair again to use this device.", "Forget")
+                                root.pendingForgetAddress = modelData.address
                             }
                         }
                     }
@@ -295,9 +295,9 @@ Rectangle {
         confirmTextColor: Theming.errorOn
         onConfirmed: {
             if (root.pendingForgetAddress !== "") {
-                MatusLogger.log("BtDetail", "Forget: " + root.pendingForgetAddress);
-                MatusBluetoothService.unpairDevice(root.pendingForgetAddress);
-                root.pendingForgetAddress = "";
+                MatusLogger.log("BtDetail", "Forget: " + root.pendingForgetAddress)
+                MatusBluetoothService.unpairDevice(root.pendingForgetAddress)
+                root.pendingForgetAddress = ""
             }
         }
     }

@@ -51,60 +51,60 @@ Item {
     // MPRIS position pushes via anchor + rate extrapolation.
     function currentTime() {
         if (!anchorPlaying)
-            return anchorPosition;
-        return anchorPosition + (Date.now() - anchorWall) * anchorRate / 1000;
+            return anchorPosition
+        return anchorPosition + (Date.now() - anchorWall) * anchorRate / 1000
     }
 
     function wordTiming(part, at) {
-        const cues = part?.cues ?? [];
-        const index = indexFor(at, cues);
-        const word = cues[index];
+        const cues = part?.cues ?? []
+        const index = indexFor(at, cues)
+        const word = cues[index]
         if (!word)
             return {
                 "t": -1,
                 "e": -1
-            };
+            }
         return {
             "t": word.t,
             "e": Math.min(part.e, cues[index + 1]?.t ?? Infinity, word.e)
-        };
+        }
     }
 
     function loadLyrics() {
-        requestDelay.restart();
+        requestDelay.restart()
     }
 
     function jumpTo(index, time) {
-        following = true;
+        following = true
         // Optimistic highlight so StrictlyEnforceRange targets the clicked line
         // immediately instead of scrolling to the stale activeIndex; resync()
         // corrects it from the real position right after the seek.
-        activeIndex = index;
-        sampleTime = time;
+        activeIndex = index
+        sampleTime = time
         if (player)
-            player.position = time + 0.01;
+            player.position = time + 0.01
     }
 
     function resumeFollow() {
-        following = true;
-        repositionRequested();
+        following = true
+        repositionRequested()
     }
 
     function getMetadata() {
         if (!player || !player.metadata)
-            return null;
+            return null
 
-        const rawArtist = player.metadata["xesam:artist"];
-        let artist = "";
+        const rawArtist = player.metadata["xesam:artist"]
+        let artist = ""
         if (Array.isArray(rawArtist))
-            artist = rawArtist.join(", ");
+            artist = rawArtist.join(", ")
         else if (rawArtist)
-            artist = String(rawArtist);
+            artist = String(rawArtist)
 
-        const rawTitle = player.metadata["xesam:title"];
-        const rawAlbum = player.metadata["xesam:album"];
-        const rawUrl = player.metadata["xesam:url"];
-        const length = player.metadata["mpris:length"];
+        const rawTitle = player.metadata["xesam:title"]
+        const rawAlbum = player.metadata["xesam:album"]
+        const rawUrl = player.metadata["xesam:url"]
+        const length = player.metadata["mpris:length"]
 
         return {
             "artist": artist || "Unknown",
@@ -113,35 +113,35 @@ Item {
             "duration": length ? Math.round(parseFloat(length) / 1000000.0) : 0,
             // file:// URL enables dux-go sidecar lookup (.lrc/.ttml next to the track)
             "fileUrl": rawUrl && String(rawUrl).startsWith("file://") ? String(rawUrl) : ""
-        };
+        }
     }
 
     function trackKey(meta) {
-        return JSON.stringify([meta.artist, meta.title, meta.album, meta.duration, meta.fileUrl]);
+        return JSON.stringify([meta.artist, meta.title, meta.album, meta.duration, meta.fileUrl])
     }
 
     function executeLoadLyrics() {
-        const meta = getMetadata();
+        const meta = getMetadata()
         if (!meta) {
-            clearContent();
-            return;
+            clearContent()
+            return
         }
 
-        const key = trackKey(meta);
+        const key = trackKey(meta)
         if (key === requestedKey && (state === "ready" || state === "instrumental"))
-            return;
-        requestedKey = key;
-        requestSerial++;
+            return
+        requestedKey = key
+        requestSerial++
 
-        state = "loading";
-        synced = false;
-        lines = [];
-        activeIndex = -1;
-        attributionName = "";
-        attributionUrl = "";
-        attributionText = "";
+        state = "loading"
+        synced = false
+        lines = []
+        activeIndex = -1
+        attributionName = ""
+        attributionUrl = ""
+        attributionText = ""
 
-        MatusLogger.log("Lrc", "Requesting lyrics for: " + meta.artist + " - " + meta.title);
+        MatusLogger.log("Lrc", "Requesting lyrics for: " + meta.artist + " - " + meta.title)
         MatusDaemonService.send("fetch_lyrics", {
             "artist": meta.artist,
             "title": meta.title,
@@ -149,39 +149,39 @@ Item {
             "duration": meta.duration,
             "fileUrl": meta.fileUrl,
             "serial": root.requestSerial
-        });
+        })
     }
 
     function receiveLyrics(data) {
-        const meta = getMetadata();
+        const meta = getMetadata()
         if (!meta || !data)
-            return;
+            return
         // Discard replies from superseded requests: the daemon echoes our serial,
         // so late replies from a previous track can never win
         if (data.serial !== root.requestSerial)
-            return;
+            return
         // Discard responses while the track changed but no new request shipped yet
         if (trackKey(meta) !== requestedKey)
-            return;
+            return
 
         if (!data.found) {
-            state = "none";
-            lines = [];
-            return;
+            state = "none"
+            lines = []
+            return
         }
 
         if (data.instrumental) {
-            state = "instrumental";
-            lines = [];
-            return;
+            state = "instrumental"
+            lines = []
+            return
         }
 
-        const result = prepareLines(data.synced || [], data.voices || {});
+        const result = prepareLines(data.synced || [], data.voices || {})
         if (result.length > 0) {
-            synced = true;
-            lines = result;
+            synced = true
+            lines = result
         } else if (data.plain && data.plain.trim()) {
-            synced = false;
+            synced = false
             // One plain-text line per group; no timing, so the view renders
             // them without highlight or karaoke
             lines = data.plain.trim().split("\n").filter(line => line.trim()).map(line => ({
@@ -189,19 +189,19 @@ Item {
                         "e": 0,
                         "x": line,
                         "parts": []
-                    }));
+                    }))
         } else {
-            state = "none";
-            lines = [];
-            return;
+            state = "none"
+            lines = []
+            return
         }
 
-        attributionName = data.attribution?.name ?? "";
-        attributionUrl = data.attribution?.url ?? "";
-        attributionText = data.attribution?.text ?? "";
-        state = "ready";
-        repositionRequested();
-        reanchor();
+        attributionName = data.attribution?.name ?? ""
+        attributionUrl = data.attribution?.url ?? ""
+        attributionText = data.attribution?.text ?? ""
+        state = "ready"
+        repositionRequested()
+        reanchor()
     }
 
     function prepareLines(source, voices) {
@@ -213,71 +213,71 @@ Item {
                     voice: typeof line.voice === "string" ? line.voice : "",
                     background: line.background === true,
                     group: Number.isInteger(line.group) && line.group > 0 ? line.group : 0
-                })).sort((a, b) => a.t - b.t);
-        const singers = [...new Set(parts.filter(part => part.voice && !part.background && voices[part.voice]?.type !== "group").map(part => part.voice))];
-        const nextStarts = new Map();
-        const events = new Set();
-        const trackLength = player?.length ?? 0;
+                })).sort((a, b) => a.t - b.t)
+        const singers = [...new Set(parts.filter(part => part.voice && !part.background && voices[part.voice]?.type !== "group").map(part => part.voice))]
+        const nextStarts = new Map()
+        const events = new Set()
+        const trackLength = player?.length ?? 0
         for (let i = parts.length - 1; i >= 0; i--) {
-            const part = parts[i];
-            const lane = part.voice + "\u0000" + part.background;
-            const followingLane = nextStarts.get(lane);
-            const next = followingLane?.t === part.t ? followingLane.next : followingLane?.t ?? Infinity;
-            const cues = part.w.slice().sort((a, b) => a.t - b.t);
-            const last = cues[cues.length - 1];
+            const part = parts[i]
+            const lane = part.voice + "\u0000" + part.background
+            const followingLane = nextStarts.get(lane)
+            const next = followingLane?.t === part.t ? followingLane.next : followingLane?.t ?? Infinity
+            const cues = part.w.slice().sort((a, b) => a.t - b.t)
+            const last = cues[cues.length - 1]
             // Infer missing line ends: last word end, else next line start in
             // the same voice lane, else track length
             if (part.e <= part.t) {
-                const trackEnd = trackLength > part.t ? trackLength : Infinity;
-                part.e = last?.e > last?.t ? Math.max(...cues.map(word => word.e)) : next > part.t ? Math.min(next, trackEnd) : trackEnd;
+                const trackEnd = trackLength > part.t ? trackLength : Infinity
+                part.e = last?.e > last?.t ? Math.max(...cues.map(word => word.e)) : next > part.t ? Math.min(next, trackEnd) : trackEnd
             }
             if (last && part.e <= last.t)
-                part.e = next > last.t ? next : Infinity;
+                part.e = next > last.t ? next : Infinity
             if (next > part.t)
-                part.e = Math.min(part.e, next);
+                part.e = Math.min(part.e, next)
             nextStarts.set(lane, {
                 t: part.t,
                 next
-            });
-            part.cues = cues;
-            const voice = voices[part.voice];
-            const singerIndex = singers.indexOf(part.voice);
-            part.voiceIndex = Math.max(0, singerIndex);
-            part.chorus = singers.length > 1 && singerIndex < 0 && voice?.type === "group";
-            part.side = singers.length > 1 && singerIndex >= 0 ? (singerIndex % 2 === 0 ? -1 : 1) : 0;
-            part.voiceName = typeof voice?.name === "string" ? voice.name : "";
-            events.add(part.t);
+            })
+            part.cues = cues
+            const voice = voices[part.voice]
+            const singerIndex = singers.indexOf(part.voice)
+            part.voiceIndex = Math.max(0, singerIndex)
+            part.chorus = singers.length > 1 && singerIndex < 0 && voice?.type === "group"
+            part.side = singers.length > 1 && singerIndex >= 0 ? (singerIndex % 2 === 0 ? -1 : 1) : 0
+            part.voiceName = typeof voice?.name === "string" ? voice.name : ""
+            events.add(part.t)
             if (Number.isFinite(part.e))
-                events.add(part.e);
+                events.add(part.e)
             for (const word of cues)
-                events.add(word.t);
+                events.add(word.t)
         }
-        const groups = new Map();
+        const groups = new Map()
         for (const part of parts) {
-            const key = part.group ? "group:" + part.group : "time:" + part.t;
-            let group = groups.get(key);
+            const key = part.group ? "group:" + part.group : "time:" + part.t
+            let group = groups.get(key)
             if (!group) {
                 group = {
                     t: part.t,
                     e: part.e,
                     parts: [],
                     x: ""
-                };
-                groups.set(key, group);
+                }
+                groups.set(key, group)
             }
-            group.t = Math.min(group.t, part.t);
-            group.e = Math.max(group.e, part.e);
-            group.parts.push(part);
+            group.t = Math.min(group.t, part.t)
+            group.e = Math.max(group.e, part.e)
+            group.parts.push(part)
         }
-        const prepared = [...groups.values()].sort((a, b) => a.t - b.t);
+        const prepared = [...groups.values()].sort((a, b) => a.t - b.t)
         for (const group of prepared) {
-            group.parts.sort((a, b) => Number(a.background) - Number(b.background) || a.t - b.t);
-            group.x = group.parts.map(part => part.x).join("\n");
+            group.parts.sort((a, b) => Number(a.background) - Number(b.background) || a.t - b.t)
+            group.x = group.parts.map(part => part.x).join("\n")
         }
         cueTimes = [...events].sort((a, b) => a - b).map(t => ({
                     t
-                }));
-        return prepared;
+                }))
+        return prepared
     }
 
     // Words are only trusted when every stamp is sane and the word texts
@@ -285,96 +285,96 @@ Item {
     // this guards against sidecar junk).
     function wordsFor(line) {
         if (!Array.isArray(line.w) || !line.w.every(word => Number.isFinite(word.t) && word.t >= line.t && typeof word.x === "string"))
-            return [];
+            return []
         if (line.w.map(word => word.x).join("") !== line.x)
-            return [];
+            return []
         return line.w.map(word => ({
                     t: word.t,
                     e: Number.isFinite(word.e) && word.e > word.t ? word.e : word.t,
                     x: word.x
-                }));
+                }))
     }
 
     function clearContent() {
-        state = "idle";
-        synced = false;
-        lines = [];
-        activeIndex = -1;
-        cueTimes = [];
-        attributionName = "";
-        attributionUrl = "";
-        attributionText = "";
+        state = "idle"
+        synced = false
+        lines = []
+        activeIndex = -1
+        cueTimes = []
+        attributionName = ""
+        attributionUrl = ""
+        attributionText = ""
     }
 
     // --- Playback Clock (anchor + rate extrapolation) ---
     function updatePlaybackClock() {
-        const predicted = currentTime();
-        const elapsed = (anchorPlaying && positionWall > 0) ? Math.max(0, (Date.now() - positionWall) * anchorRate / 1000) : 0;
-        const sampled = (player?.position ?? 0) + elapsed;
-        const pendingSeek = !stopped && anchorUpdate.running && Math.abs(sampled - predicted) >= 0.05;
-        anchorUpdate.stop();
-        anchorPosition = pendingSeek ? sampled : predicted;
-        anchorWall = Date.now();
-        anchorPlaying = playing;
-        anchorRate = rate;
-        resync();
+        const predicted = currentTime()
+        const elapsed = (anchorPlaying && positionWall > 0) ? Math.max(0, (Date.now() - positionWall) * anchorRate / 1000) : 0
+        const sampled = (player?.position ?? 0) + elapsed
+        const pendingSeek = !stopped && anchorUpdate.running && Math.abs(sampled - predicted) >= 0.05
+        anchorUpdate.stop()
+        anchorPosition = pendingSeek ? sampled : predicted
+        anchorWall = Date.now()
+        anchorPlaying = playing
+        anchorRate = rate
+        resync()
     }
 
     function scheduleAnchor() {
-        positionWall = Date.now();
+        positionWall = Date.now()
         if (synced && !stopped && !anchorUpdate.running)
-            anchorUpdate.start();
+            anchorUpdate.start()
     }
 
     function reanchor(force = true) {
-        anchorUpdate.stop();
-        const observed = player?.position ?? 0;
+        anchorUpdate.stop()
+        const observed = player?.position ?? 0
         if (!force && anchorPlaying && Math.abs(observed - currentTime()) < 0.05)
-            return false;
-        anchorPosition = observed;
-        anchorWall = Date.now();
-        anchorPlaying = playing;
-        anchorRate = rate;
-        resync();
-        return true;
+            return false
+        anchorPosition = observed
+        anchorWall = Date.now()
+        anchorPlaying = playing
+        anchorRate = rate
+        resync()
+        return true
     }
 
     function resync() {
-        tick.stop();
+        tick.stop()
         if (!synced || lines.length === 0)
-            return;
-        const at = currentTime();
-        sampleTime = at;
-        const nextIndex = indexFor(at, lines);
-        activeIndex = nextIndex;
-        wordRevision++;
-        const next = cueTimes[indexFor(at, cueTimes) + 1]?.t ?? Infinity;
+            return
+        const at = currentTime()
+        sampleTime = at
+        const nextIndex = indexFor(at, lines)
+        activeIndex = nextIndex
+        wordRevision++
+        const next = cueTimes[indexFor(at, cueTimes) + 1]?.t ?? Infinity
         if (!playing || rate <= 0 || !Number.isFinite(next))
-            return;
+            return
         // Arm ONE timer at the next lyric cue instead of polling
-        tick.interval = Math.max(1, Math.min(2147483647, (next - at) * 1000 / rate));
-        tick.start();
+        tick.interval = Math.max(1, Math.min(2147483647, (next - at) * 1000 / rate))
+        tick.start()
     }
 
     function indexFor(at, timeline) {
-        let low = 0;
-        let high = timeline.length - 1;
-        let found = -1;
+        let low = 0
+        let high = timeline.length - 1
+        let found = -1
         while (low <= high) {
-            const mid = (low + high) >> 1;
+            const mid = (low + high) >> 1
             if (timeline[mid].t <= at) {
-                found = mid;
-                low = mid + 1;
-                continue;
+                found = mid
+                low = mid + 1
+                continue
             }
-            high = mid - 1;
+            high = mid - 1
         }
-        return found;
+        return found
     }
 
     Component.onCompleted: {
         if (player)
-            loadLyrics();
+            loadLyrics()
     }
 
     // --- Listeners & Timers ---
@@ -383,8 +383,8 @@ Item {
 
         onTriggered: {
             if (anchorUpdate.running && root.reanchor(false))
-                return;
-            root.resync();
+                return
+            root.resync()
         }
     }
 
@@ -404,7 +404,7 @@ Item {
 
     Connections {
         function onLyricsReceived(data) {
-            root.receiveLyrics(data);
+            root.receiveLyrics(data)
         }
 
         target: MatusDaemonService
@@ -412,12 +412,12 @@ Item {
 
     Connections {
         function onActivePlayerChanged() {
-            root.player = MatusMprisService.activePlayer;
-            root.requestedKey = "";
+            root.player = MatusMprisService.activePlayer
+            root.requestedKey = ""
             if (!root.player)
-                root.clearContent();
+                root.clearContent()
             else
-                root.loadLyrics();
+                root.loadLyrics()
         }
 
         target: MatusMprisService
@@ -425,23 +425,23 @@ Item {
 
     Connections {
         function onIsPlayingChanged() {
-            root.updatePlaybackClock();
+            root.updatePlaybackClock()
         }
 
         function onPlaybackStateChanged() {
-            root.updatePlaybackClock();
+            root.updatePlaybackClock()
         }
 
         function onRateChanged() {
-            root.updatePlaybackClock();
+            root.updatePlaybackClock()
         }
 
         function onPositionChanged() {
-            root.scheduleAnchor();
+            root.scheduleAnchor()
         }
 
         function onMetadataChanged() {
-            root.loadLyrics();
+            root.loadLyrics()
         }
 
         target: root.player

@@ -24,12 +24,12 @@ Rectangle {
     readonly property bool showTime: MatusBatteryService.timeRemaining === "Charged" || (MatusBatteryService.timeRemaining !== "--" && MatusBatteryService.timeRemaining !== "")
     readonly property string caption: {
         if (!MatusBatteryService.isPresent)
-            return "Running on AC Power";
+            return "Running on AC Power"
         if (MatusBatteryService.isFull)
-            return "Fully charged";
+            return "Fully charged"
         if (!root.showTime)
-            return MatusBatteryService.status;
-        return MatusBatteryService.status + " · " + MatusBatteryService.timeRemaining + (MatusBatteryService.isCharging ? " to full" : " left");
+            return MatusBatteryService.status
+        return MatusBatteryService.status + " · " + MatusBatteryService.timeRemaining + (MatusBatteryService.isCharging ? " to full" : " left")
     }
 
     // --- Local State ---
@@ -38,7 +38,7 @@ Rectangle {
 
     onActiveChanged: {
         if (!root.active)
-            root.morphed = false;
+            root.morphed = false
     }
 
     radius: Theming.radiusLg

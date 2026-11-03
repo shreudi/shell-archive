@@ -26,8 +26,8 @@ Column {
         checked: MatusConfig.appearance.osdFullscreenPopups
         enabled: !MatusGamemodeService.isLocked("fullscreen")
         onToggled: {
-            MatusConfig.appearance.osdFullscreenPopups = !MatusConfig.appearance.osdFullscreenPopups;
-            MatusLogger.log("Set", "Fullscreen OSD " + (MatusConfig.appearance.osdFullscreenPopups ? "enabled" : "disabled"));
+            MatusConfig.appearance.osdFullscreenPopups = !MatusConfig.appearance.osdFullscreenPopups
+            MatusLogger.log("Set", "Fullscreen OSD " + (MatusConfig.appearance.osdFullscreenPopups ? "enabled" : "disabled"))
         }
     }
 }

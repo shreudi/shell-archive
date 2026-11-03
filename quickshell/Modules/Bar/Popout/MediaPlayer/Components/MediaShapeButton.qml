@@ -78,16 +78,16 @@ Item {
         color: {
             if (root.visualActive) {
                 if (root.clickable && ma.containsPress)
-                    return Theming.mix(Theming.primary, Theming.primaryOn, 0.7);
+                    return Theming.mix(Theming.primary, Theming.primaryOn, 0.7)
                 if (root.clickable && ma.containsMouse)
-                    return Theming.mix(Theming.primary, Theming.primaryOn, 0.87);
-                return Theming.primary;
+                    return Theming.mix(Theming.primary, Theming.primaryOn, 0.87)
+                return Theming.primary
             } else {
                 if (root.clickable && ma.containsPress)
-                    return Theming.mix(Theming.secondaryContainer, Theming.secondaryContainerOn, 0.54);
+                    return Theming.mix(Theming.secondaryContainer, Theming.secondaryContainerOn, 0.54)
                 if (root.clickable && ma.containsMouse)
-                    return Theming.mix(Theming.secondaryContainer, Theming.secondaryContainerOn, 0.9);
-                return Theming.secondaryContainer;
+                    return Theming.mix(Theming.secondaryContainer, Theming.secondaryContainerOn, 0.9)
+                return Theming.secondaryContainer
             }
         }
         // Morph timing — plugin-native override of the 350ms default
@@ -144,27 +144,27 @@ Item {
         cursorShape: root.clickable ? Qt.PointingHandCursor : Qt.ArrowCursor
         onPressed: function (mouse) {
             if (root.clickable) {
-                var mapped = ma.mapToItem(ripple, mouse.x, mouse.y);
-                ripple.triggerRipple(mapped.x, mapped.y);
+                var mapped = ma.mapToItem(ripple, mouse.x, mouse.y)
+                ripple.triggerRipple(mapped.x, mapped.y)
                 if (root.pressedShape !== null) {
-                    root.showPressed = true;
-                    pressedRevertTimer.stop();
+                    root.showPressed = true
+                    pressedRevertTimer.stop()
                 }
             } else {
-                mouse.accepted = false;
+                mouse.accepted = false
             }
         }
         onReleased: {
             if (root.pressedShape !== null)
-                pressedRevertTimer.restart();
+                pressedRevertTimer.restart()
         }
         onCanceled: {
             if (root.pressedShape !== null)
-                pressedRevertTimer.restart();
+                pressedRevertTimer.restart()
         }
         onClicked: {
             if (root.clickable)
-                root.clicked();
+                root.clicked()
         }
     }
 }

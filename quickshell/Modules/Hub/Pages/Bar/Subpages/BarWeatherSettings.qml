@@ -21,14 +21,14 @@ HubPageBase {
         commitOnFocusLoss: true
         isModified: MatusConfig.bar.widgets.weather.location !== ""
         onTextSubmitted: function (text) {
-            MatusConfig.bar.widgets.weather.location = text;
-            MatusWeatherService.fetchWeather();
-            MatusLogger.log("Set", "Weather location: " + MatusConfig.bar.widgets.weather.location);
+            MatusConfig.bar.widgets.weather.location = text
+            MatusWeatherService.fetchWeather()
+            MatusLogger.log("Set", "Weather location: " + MatusConfig.bar.widgets.weather.location)
         }
         onResetClicked: {
-            MatusConfig.bar.widgets.weather.location = "";
-            MatusWeatherService.fetchWeather();
-            MatusLogger.log("Set", "Reset weather location");
+            MatusConfig.bar.widgets.weather.location = ""
+            MatusWeatherService.fetchWeather()
+            MatusLogger.log("Set", "Reset weather location")
         }
     }
 
@@ -47,9 +47,9 @@ HubPageBase {
                 model: ["Material", "Simple"]
                 currentIndex: MatusConfig.bar.widgets.weather.style === "simple" ? 1 : 0
                 onSelected: function (index) {
-                    const style = index === 1 ? "simple" : "material";
-                    MatusConfig.bar.widgets.weather.style = style;
-                    MatusLogger.log("Set", "Weather style: " + style);
+                    const style = index === 1 ? "simple" : "material"
+                    MatusConfig.bar.widgets.weather.style = style
+                    MatusLogger.log("Set", "Weather style: " + style)
                 }
             }
         ]
@@ -70,9 +70,9 @@ HubPageBase {
                 model: ["Left", "Right"]
                 currentIndex: MatusConfig.bar.widgets.weather.iconSide === "right" ? 1 : 0
                 onSelected: function (index) {
-                    const side = index === 1 ? "right" : "left";
-                    MatusConfig.bar.widgets.weather.iconSide = side;
-                    MatusLogger.log("Set", "Weather icon side: " + side);
+                    const side = index === 1 ? "right" : "left"
+                    MatusConfig.bar.widgets.weather.iconSide = side
+                    MatusLogger.log("Set", "Weather icon side: " + side)
                 }
             }
         ]

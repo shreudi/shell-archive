@@ -66,7 +66,7 @@ Rectangle {
         cursorShape: Qt.PointingHandCursor
         enabled: tile.clickEnabled
         onPressed: function (mouse) {
-            ripple.triggerRipple(mouse.x, mouse.y);
+            ripple.triggerRipple(mouse.x, mouse.y)
         }
         onClicked: tile.clicked()
     }

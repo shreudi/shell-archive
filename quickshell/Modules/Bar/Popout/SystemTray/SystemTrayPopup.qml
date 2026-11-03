@@ -12,20 +12,21 @@ BarPopout {
 
     property var trayItemData: null
     readonly property real maxHeight: {
-        const available = !bar || !bar.screen ? 360 : Math.max(160, bar.isBottom ? (bar.barTopY - 80) : (bar.screen.height - (bar.barBottomY + 80)));
-        return Math.min(380 * Theming.paddingMultiplier, available); // capped to 380
+        const available = !bar || !bar.screen ? 360 : Math.max(160, bar.isBottom ? (bar.barTopY - 80) : (bar.screen.height - (bar.barBottomY + 80)))
+        return Math.min(380 * Theming.paddingMultiplier, available)
+        // capped to 380
     }
 
     function toggle(widget, data) {
         if (isOpen && anchorWidget === widget) {
-            close();
-            return;
+            close()
+            return
         }
         if (isOpen)
-            close();
-        anchorWidget = widget;
-        trayItemData = data;
-        open();
+            close()
+        anchorWidget = widget
+        trayItemData = data
+        open()
     }
 
     // Constant width and rounded height prevent NaN calculations and Wayland window resize lag
@@ -37,17 +38,17 @@ BarPopout {
     onCloseRequested: close()
 
     onCloseFinished: {
-        anchorWidget = null;
-        trayItemData = null;
+        anchorWidget = null
+        trayItemData = null
     }
 
     Component.onCompleted: {
-        MatusOverlays.systemTrayPopup = root;
+        MatusOverlays.systemTrayPopup = root
     }
 
     Component.onDestruction: {
         if (MatusOverlays.systemTrayPopup === root)
-            MatusOverlays.systemTrayPopup = null;
+            MatusOverlays.systemTrayPopup = null
     }
 
     SystemTrayItemMenu {

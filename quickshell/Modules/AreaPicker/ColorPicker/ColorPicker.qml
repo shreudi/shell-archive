@@ -19,36 +19,36 @@ Item {
 
     // --- Public Functions ---
     function open() {
-        closeFadeTimer.stop();
-        root.closing = false;
-        root.initialized = true;
+        closeFadeTimer.stop()
+        root.closing = false
+        root.initialized = true
         if (root.pickerOpen)
-            root.pickerOpen = false;
+            root.pickerOpen = false
 
-        root.pickerOpen = true;
+        root.pickerOpen = true
         // Hold the frames pick_color samples from during this session.
-        MatusDaemonService.send("snip_arm", {});
-        MatusLogger.log("Pick", "Opening color picker");
+        MatusDaemonService.send("snip_arm", {})
+        MatusLogger.log("Pick", "Opening color picker")
     }
 
     function close() {
         if (root.closing)
-            return;
+            return
 
-        root.closing = true;
-        closeFadeTimer.restart();
+        root.closing = true
+        closeFadeTimer.restart()
     }
 
     function closeInstant() {
-        closeFadeTimer.stop();
-        root.closing = false;
-        root.pickerOpen = false;
-        root.initialized = false;
+        closeFadeTimer.stop()
+        root.closing = false
+        root.pickerOpen = false
+        root.initialized = false
     }
 
     function confirmPick(screenItem, monitorName, pixelX, pixelY) {
-        MatusLogger.log("Pick", "Sampling color on " + monitorName + " at (" + pixelX + ", " + pixelY + ")");
-        MatusSoundService.play("color-picker");
+        MatusLogger.log("Pick", "Sampling color on " + monitorName + " at (" + pixelX + ", " + pixelY + ")")
+        MatusSoundService.play("color-picker")
         // Sent before closeInstant: a frozen sample reads the held frame and
         // matches the loupe pixel exactly.
         MatusDaemonService.send("pick_color", {
@@ -57,8 +57,8 @@ Item {
             "y": pixelY,
             "copy": true,
             "frozen": true
-        });
-        root.closeInstant();
+        })
+        root.closeInstant()
     }
 
     // --- Listeners & Timers ---
@@ -67,28 +67,28 @@ Item {
 
         interval: MatusMotion.durationFastEffects + 50
         onTriggered: {
-            root.closing = false;
-            root.pickerOpen = false;
-            root.initialized = false;
-            MatusDaemonService.send("snip_disarm", {});
+            root.closing = false
+            root.pickerOpen = false
+            root.initialized = false
+            MatusDaemonService.send("snip_disarm", {})
         }
     }
 
     Connections {
         function onPickColor() {
-            root.open();
+            root.open()
         }
 
         // Tool switch / other overlay triggers: close instantly.
         function onSnipRequested() {
             if (root.pickerOpen)
-                root.closeInstant();
+                root.closeInstant()
         }
 
         function onRecordRequested() {
             if (root.pickerOpen)
-                root.closeInstant();
-            MatusDaemonService.send("snip_disarm", {});
+                root.closeInstant()
+            MatusDaemonService.send("snip_disarm", {})
         }
 
         target: MatusOverlays
@@ -97,15 +97,15 @@ Item {
     Connections {
         function onMessageReceived(type, data) {
             if (type !== "color_picked" || !data)
-                return;
+                return
 
-            const hex = data.hex || "";
-            MatusLogger.log("Pick", "Color picked: " + hex);
-            MatusOverlays.showTextOsd("palette", "Copied " + hex);
+            const hex = data.hex || ""
+            MatusLogger.log("Pick", "Color picked: " + hex)
+            MatusOverlays.showTextOsd("palette", "Copied " + hex)
             // Sample consumed its hold; release the other monitors' frames —
             // unless a fast re-pick already re-armed a newer session.
             if (!root.pickerOpen)
-                MatusDaemonService.send("snip_disarm", {});
+                MatusDaemonService.send("snip_disarm", {})
         }
 
         target: MatusDaemonService
@@ -113,22 +113,22 @@ Item {
 
     Connections {
         function onSleepRequested() {
-            root.closeInstant();
-            root.initialized = false;
-            MatusDaemonService.send("snip_disarm", {});
+            root.closeInstant()
+            root.initialized = false
+            MatusDaemonService.send("snip_disarm", {})
         }
 
         function onLockRequested() {
-            root.closeInstant();
-            root.initialized = false;
-            MatusDaemonService.send("snip_disarm", {});
+            root.closeInstant()
+            root.initialized = false
+            MatusDaemonService.send("snip_disarm", {})
         }
 
         function onScreenIsOffChanged() {
             if (MatusIdleService.screenIsOff) {
-                root.closeInstant();
-                root.initialized = false;
-                MatusDaemonService.send("snip_disarm", {});
+                root.closeInstant()
+                root.initialized = false
+                MatusDaemonService.send("snip_disarm", {})
             }
         }
 
@@ -146,7 +146,7 @@ Item {
             host: root
             onCancelled: root.close()
             onConfirmed: function (screenItem, monitorName, pixelX, pixelY) {
-                root.confirmPick(screenItem, monitorName, pixelX, pixelY);
+                root.confirmPick(screenItem, monitorName, pixelX, pixelY)
             }
         }
     }

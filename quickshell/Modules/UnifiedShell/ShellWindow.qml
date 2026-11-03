@@ -44,17 +44,17 @@ PanelWindow {
     // Driven by DrawersContent.needsKeyboardFocus.
     WlrLayershell.keyboardFocus: {
         if (drawersContentLoader.item && drawersContentLoader.item.needsKeyboardFocus)
-            return WlrKeyboardFocus.OnDemand;
+            return WlrKeyboardFocus.OnDemand
 
         if (barContentLoader.item && barContentLoader.item.needsKeyboardFocus)
-            return WlrKeyboardFocus.OnDemand;
+            return WlrKeyboardFocus.OnDemand
 
         // Popouts need OnDemand even on an empty
         // workspace, otherwise Esc-to-close doesnt work when on empty workspace
         if (MatusOverlays.activePopups > 0)
-            return WlrKeyboardFocus.OnDemand;
+            return WlrKeyboardFocus.OnDemand
 
-        return WlrKeyboardFocus.None;
+        return WlrKeyboardFocus.None
     }
 
     anchors {

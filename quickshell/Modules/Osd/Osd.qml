@@ -24,12 +24,12 @@ Item {
 
     onShowProgressOsdChanged: {
         if (showProgressOsd && !osdProgressLoader.active)
-            osdProgressLoader.active = true;
+            osdProgressLoader.active = true
     }
 
     onShowTextOsdChanged: {
         if (showTextOsd && !osdTextLoader.active)
-            osdTextLoader.active = true;
+            osdTextLoader.active = true
     }
 
     // Volume/brightness GlobalShortcuts — volume binds are the PC fallback
@@ -41,9 +41,9 @@ Item {
         name: "volumeUp"
         description: "Volume up"
         onPressed: {
-            const newVol = Math.max(0, Math.min(100, MatusAudioService.outputVolume + 5));
-            MatusAudioService.setOutputVolume(newVol);
-            MatusLogger.log("OSD", "Volume up: " + newVol);
+            const newVol = Math.max(0, Math.min(100, MatusAudioService.outputVolume + 5))
+            MatusAudioService.setOutputVolume(newVol)
+            MatusLogger.log("OSD", "Volume up: " + newVol)
         }
     }
 
@@ -52,9 +52,9 @@ Item {
         name: "volumeDown"
         description: "Volume down"
         onPressed: {
-            const newVol = Math.max(0, Math.min(100, MatusAudioService.outputVolume - 5));
-            MatusAudioService.setOutputVolume(newVol);
-            MatusLogger.log("OSD", "Volume down: " + newVol);
+            const newVol = Math.max(0, Math.min(100, MatusAudioService.outputVolume - 5))
+            MatusAudioService.setOutputVolume(newVol)
+            MatusLogger.log("OSD", "Volume down: " + newVol)
         }
     }
 
@@ -63,8 +63,8 @@ Item {
         name: "volumeMute"
         description: "Toggle mute"
         onPressed: {
-            MatusAudioService.toggleOutputMute();
-            MatusLogger.log("OSD", "Mute toggled: " + MatusAudioService.outputMuted);
+            MatusAudioService.toggleOutputMute()
+            MatusLogger.log("OSD", "Mute toggled: " + MatusAudioService.outputMuted)
         }
     }
 
@@ -73,9 +73,9 @@ Item {
         name: "brightnessUp"
         description: "Brightness up"
         onPressed: {
-            const newBri = Math.max(1, Math.min(100, MatusDisplayService.brightness + 5));
-            MatusDisplayService.setBrightness(newBri);
-            MatusLogger.log("OSD", "Brightness up: " + newBri);
+            const newBri = Math.max(1, Math.min(100, MatusDisplayService.brightness + 5))
+            MatusDisplayService.setBrightness(newBri)
+            MatusLogger.log("OSD", "Brightness up: " + newBri)
         }
     }
 
@@ -84,9 +84,9 @@ Item {
         name: "brightnessDown"
         description: "Brightness down"
         onPressed: {
-            const newBri = Math.max(1, Math.min(100, MatusDisplayService.brightness - 5));
-            MatusDisplayService.setBrightness(newBri);
-            MatusLogger.log("OSD", "Brightness down: " + newBri);
+            const newBri = Math.max(1, Math.min(100, MatusDisplayService.brightness - 5))
+            MatusDisplayService.setBrightness(newBri)
+            MatusLogger.log("OSD", "Brightness down: " + newBri)
         }
     }
 

@@ -16,23 +16,23 @@ ColumnLayout {
 
     // --- Functions ---
     function resetEntrance() {
-        dailyAnim.reset();
+        dailyAnim.reset()
     }
 
     function startEntrance() {
-        dailyAnim.start();
+        dailyAnim.start()
     }
 
     onIsOpenChanged: {
         if (!isOpen)
-            return;
-        resetEntrance();
-        Qt.callLater(startEntrance);
+            return
+        resetEntrance()
+        Qt.callLater(startEntrance)
     }
 
     Component.onCompleted: {
         if (isOpen)
-            Qt.callLater(startEntrance);
+            Qt.callLater(startEntrance)
     }
 
     // Width hugs rows — consumers stretch via Layout if they want it wide
@@ -84,8 +84,8 @@ ColumnLayout {
             Connections {
                 function onIsOpenChanged() {
                     if (root.isOpen) {
-                        textAnim.reset();
-                        Qt.callLater(textAnim.start);
+                        textAnim.reset()
+                        Qt.callLater(textAnim.start)
                     }
                 }
 

@@ -38,7 +38,7 @@ HubPageBase {
 
     // --- Functions ---
     function resetDropdowns() {
-        root.expandedSection = "";
+        root.expandedSection = ""
     }
 
     title: "Dynamic Island"
@@ -65,9 +65,9 @@ HubPageBase {
                 model: ["Pill", "Notch"]
                 currentIndex: MatusConfig.bar.islandStyle === "notch" ? 1 : 0
                 onSelected: function (index) {
-                    const style = index === 1 ? "notch" : "pill";
-                    MatusConfig.bar.islandStyle = style;
-                    MatusLogger.log("Set", "Bar island style: " + style);
+                    const style = index === 1 ? "notch" : "pill"
+                    MatusConfig.bar.islandStyle = style
+                    MatusLogger.log("Set", "Bar island style: " + style)
                 }
             }
         ]
@@ -86,8 +86,8 @@ HubPageBase {
         stepSize: 2
         suffix: " px"
         onValueModified: function (newValue) {
-            MatusConfig.bar.island.roundCornerRadius = newValue;
-            MatusLogger.log("Set", "Island notch round corner size: " + newValue + "px");
+            MatusConfig.bar.island.roundCornerRadius = newValue
+            MatusLogger.log("Set", "Island notch round corner size: " + newValue + "px")
         }
     }
 
@@ -106,8 +106,8 @@ HubPageBase {
         active: MatusConfig.bar.island.transparent
         subtitle: MatusConfig.bar.island.transparent ? "Island will be transparent and blurred when blur is enabled" : "Island will be opaque"
         onToggled: {
-            MatusConfig.bar.island.transparent = !MatusConfig.bar.island.transparent;
-            MatusLogger.log("Set", "Island transparency: " + MatusConfig.bar.island.transparent);
+            MatusConfig.bar.island.transparent = !MatusConfig.bar.island.transparent
+            MatusLogger.log("Set", "Island transparency: " + MatusConfig.bar.island.transparent)
         }
     }
 
@@ -126,9 +126,9 @@ HubPageBase {
                 model: ["Pills", "Segmented", "None"]
                 currentIndex: MatusConfig.bar.island.groupStyle === "segmented" ? 1 : MatusConfig.bar.island.groupStyle === "none" ? 2 : 0
                 onSelected: function (index) {
-                    const style = index === 1 ? "segmented" : index === 2 ? "none" : "pills";
-                    MatusConfig.bar.island.groupStyle = style;
-                    MatusLogger.log("Set", "Island group style: " + style);
+                    const style = index === 1 ? "segmented" : index === 2 ? "none" : "pills"
+                    MatusConfig.bar.island.groupStyle = style
+                    MatusLogger.log("Set", "Island group style: " + style)
                 }
             }
         ]
@@ -152,8 +152,8 @@ HubPageBase {
         hubState: root.hubState
         onToggleRequest: root.expandedSection = root.expandedSection === "Idle Row" ? "" : "Idle Row"
         onUpdate: function (list) {
-            MatusConfig.bar.island.layout = list;
-            MatusLogger.log("Set", "Island idle layout: " + list.join(", "));
+            MatusConfig.bar.island.layout = list
+            MatusLogger.log("Set", "Island idle layout: " + list.join(", "))
         }
     }
 
@@ -181,9 +181,9 @@ HubPageBase {
                 model: ["24h", "am/pm", "AM/PM"]
                 currentIndex: MatusConfig.bar.island.clock.format === "hh:mm" ? 0 : MatusConfig.bar.island.clock.format === "h:mm ap" ? 1 : 2
                 onSelected: function (index) {
-                    const format = index === 0 ? "hh:mm" : index === 1 ? "h:mm ap" : "h:mm AP";
-                    MatusConfig.bar.island.clock.format = format;
-                    MatusLogger.log("Set", "Island clock format: " + format);
+                    const format = index === 0 ? "hh:mm" : index === 1 ? "h:mm ap" : "h:mm AP"
+                    MatusConfig.bar.island.clock.format = format
+                    MatusLogger.log("Set", "Island clock format: " + format)
                 }
             }
         ]
@@ -199,8 +199,8 @@ HubPageBase {
         subtitle: MatusConfig.bar.island.clock.showDate ? "Date shown before the time" : "Time only"
         checked: MatusConfig.bar.island.clock.showDate
         onToggled: {
-            MatusConfig.bar.island.clock.showDate = !MatusConfig.bar.island.clock.showDate;
-            MatusLogger.log("Set", "Island clock show date: " + MatusConfig.bar.island.clock.showDate);
+            MatusConfig.bar.island.clock.showDate = !MatusConfig.bar.island.clock.showDate
+            MatusLogger.log("Set", "Island clock show date: " + MatusConfig.bar.island.clock.showDate)
         }
     }
 
@@ -220,9 +220,9 @@ HubPageBase {
                 model: ["Left", "Right"]
                 currentIndex: MatusConfig.bar.island.clock.pillSide === "left" ? 0 : 1
                 onSelected: function (index) {
-                    const side = index === 0 ? "left" : "right";
-                    MatusConfig.bar.island.clock.pillSide = side;
-                    MatusLogger.log("Set", "Island clock pill side: " + side);
+                    const side = index === 0 ? "left" : "right"
+                    MatusConfig.bar.island.clock.pillSide = side
+                    MatusLogger.log("Set", "Island clock pill side: " + side)
                 }
             }
         ]
@@ -245,9 +245,9 @@ HubPageBase {
                 model: ["Left", "Right"]
                 currentIndex: MatusConfig.bar.island.weather.iconSide === "right" ? 1 : 0
                 onSelected: function (index) {
-                    const side = index === 1 ? "right" : "left";
-                    MatusConfig.bar.island.weather.iconSide = side;
-                    MatusLogger.log("Set", "Island weather icon side: " + side);
+                    const side = index === 1 ? "right" : "left"
+                    MatusConfig.bar.island.weather.iconSide = side
+                    MatusLogger.log("Set", "Island weather icon side: " + side)
                 }
             }
         ]
@@ -270,9 +270,9 @@ HubPageBase {
                 model: ["5 Bars", "4 Bars"]
                 currentIndex: MatusConfig.bar.island.network.bars === 4 ? 1 : 0
                 onSelected: function (index) {
-                    const bars = index === 1 ? 4 : 5;
-                    MatusConfig.bar.island.network.bars = bars;
-                    MatusLogger.log("Set", "Island network bars: " + bars);
+                    const bars = index === 1 ? 4 : 5
+                    MatusConfig.bar.island.network.bars = bars
+                    MatusLogger.log("Set", "Island network bars: " + bars)
                 }
             }
         ]
@@ -289,8 +289,8 @@ HubPageBase {
         subtitle: MatusConfig.bar.island.battery.showPercentage ? "Display battery charge level text" : "Battery gauge only"
         checked: MatusConfig.bar.island.battery.showPercentage
         onToggled: {
-            MatusConfig.bar.island.battery.showPercentage = !MatusConfig.bar.island.battery.showPercentage;
-            MatusLogger.log("Set", "Island battery show percentage: " + MatusConfig.bar.island.battery.showPercentage);
+            MatusConfig.bar.island.battery.showPercentage = !MatusConfig.bar.island.battery.showPercentage
+            MatusLogger.log("Set", "Island battery show percentage: " + MatusConfig.bar.island.battery.showPercentage)
         }
     }
 
@@ -308,8 +308,8 @@ HubPageBase {
         subtitle: MatusConfig.bar.island.media ? "Show album art and mini visualiser while audio plays" : "Stay in idle state during playback"
         checked: MatusConfig.bar.island.media
         onToggled: {
-            MatusConfig.bar.island.media = !MatusConfig.bar.island.media;
-            MatusLogger.log("Set", "Island media glance: " + MatusConfig.bar.island.media);
+            MatusConfig.bar.island.media = !MatusConfig.bar.island.media
+            MatusLogger.log("Set", "Island media glance: " + MatusConfig.bar.island.media)
         }
     }
 
@@ -322,8 +322,8 @@ HubPageBase {
         subtitle: MatusConfig.bar.island.osd ? "Show volume, brightness, and status glances in the island" : "Standalone OSD windows above the bar"
         checked: MatusConfig.bar.island.osd
         onToggled: {
-            MatusConfig.bar.island.osd = !MatusConfig.bar.island.osd;
-            MatusLogger.log("Set", "Island OSD glances: " + MatusConfig.bar.island.osd);
+            MatusConfig.bar.island.osd = !MatusConfig.bar.island.osd
+            MatusLogger.log("Set", "Island OSD glances: " + MatusConfig.bar.island.osd)
         }
     }
 
@@ -336,8 +336,8 @@ HubPageBase {
         subtitle: MatusConfig.bar.island.workspaces ? "Show workspace on every switch" : "Workspace switches are silent"
         checked: MatusConfig.bar.island.workspaces
         onToggled: {
-            MatusConfig.bar.island.workspaces = !MatusConfig.bar.island.workspaces;
-            MatusLogger.log("Set", "Island workspace flash: " + MatusConfig.bar.island.workspaces);
+            MatusConfig.bar.island.workspaces = !MatusConfig.bar.island.workspaces
+            MatusLogger.log("Set", "Island workspace flash: " + MatusConfig.bar.island.workspaces)
         }
     }
 
@@ -355,8 +355,8 @@ HubPageBase {
         subtitle: MatusConfig.bar.island.power ? "Session actions expand inside the island" : "Centered power menu modal"
         checked: MatusConfig.bar.island.power
         onToggled: {
-            MatusConfig.bar.island.power = !MatusConfig.bar.island.power;
-            MatusLogger.log("Set", "Island power menu face: " + MatusConfig.bar.island.power);
+            MatusConfig.bar.island.power = !MatusConfig.bar.island.power
+            MatusLogger.log("Set", "Island power menu face: " + MatusConfig.bar.island.power)
         }
     }
 
@@ -369,8 +369,8 @@ HubPageBase {
         subtitle: MatusConfig.bar.island.polkit ? "Authentication prompts expand inside the island" : "Floating authentication window"
         checked: MatusConfig.bar.island.polkit
         onToggled: {
-            MatusConfig.bar.island.polkit = !MatusConfig.bar.island.polkit;
-            MatusLogger.log("Set", "Island polkit face: " + MatusConfig.bar.island.polkit);
+            MatusConfig.bar.island.polkit = !MatusConfig.bar.island.polkit
+            MatusLogger.log("Set", "Island polkit face: " + MatusConfig.bar.island.polkit)
         }
     }
 
@@ -383,8 +383,8 @@ HubPageBase {
         subtitle: MatusConfig.bar.island.notificationsPopup ? "Notification toasts expand inside the island" : "Floating notification toasts window"
         checked: MatusConfig.bar.island.notificationsPopup
         onToggled: {
-            MatusConfig.bar.island.notificationsPopup = !MatusConfig.bar.island.notificationsPopup;
-            MatusLogger.log("Set", "Island notification popups face: " + MatusConfig.bar.island.notificationsPopup);
+            MatusConfig.bar.island.notificationsPopup = !MatusConfig.bar.island.notificationsPopup
+            MatusLogger.log("Set", "Island notification popups face: " + MatusConfig.bar.island.notificationsPopup)
         }
     }
 }

@@ -15,11 +15,11 @@ HubPageBase {
 
     // --- Functions ---
     function availableFor() {
-        return BarWidgetRegistry.getAvailableWidgets(root.allUsedIds);
+        return BarWidgetRegistry.getAvailableWidgets(root.allUsedIds)
     }
 
     function resetDropdowns() {
-        root.expandedSection = "";
+        root.expandedSection = ""
     }
 
     // --- Bindings ---
@@ -63,7 +63,7 @@ HubPageBase {
         hubState: root.hubState
         onToggleRequest: root.expandedSection = root.expandedSection === "Left Section" ? "" : "Left Section"
         onUpdate: function (list) {
-            MatusConfig.bar.leftLayout = list;
+            MatusConfig.bar.leftLayout = list
         }
     }
 
@@ -77,7 +77,7 @@ HubPageBase {
         hubState: root.hubState
         onToggleRequest: root.expandedSection = root.expandedSection === "Middle Section" ? "" : "Middle Section"
         onUpdate: function (list) {
-            MatusConfig.bar.middleLayout = list;
+            MatusConfig.bar.middleLayout = list
         }
     }
 
@@ -91,7 +91,7 @@ HubPageBase {
         hubState: root.hubState
         onToggleRequest: root.expandedSection = root.expandedSection === "Right Section" ? "" : "Right Section"
         onUpdate: function (list) {
-            MatusConfig.bar.rightLayout = list;
+            MatusConfig.bar.rightLayout = list
         }
     }
 }

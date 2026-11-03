@@ -39,36 +39,36 @@ MatusConnectedRect {
 
     // --- Functions ---
     function toggleDropdown() {
-        root.toggleRequest();
+        root.toggleRequest()
     }
 
     function moveUp(idx) {
         if (idx <= 0)
-            return;
-        let list = root.layout ? root.layout.slice() : [];
-        const item = list.splice(idx, 1)[0];
-        list.splice(idx - 1, 0, item);
-        root.onUpdate(list);
+            return
+        let list = root.layout ? root.layout.slice() : []
+        const item = list.splice(idx, 1)[0]
+        list.splice(idx - 1, 0, item)
+        root.onUpdate(list)
     }
 
     function moveDown(idx) {
         if (idx >= root.widgetCount - 1)
-            return;
-        let list = root.layout ? root.layout.slice() : [];
-        const item = list.splice(idx, 1)[0];
-        list.splice(idx + 1, 0, item);
-        root.onUpdate(list);
+            return
+        let list = root.layout ? root.layout.slice() : []
+        const item = list.splice(idx, 1)[0]
+        list.splice(idx + 1, 0, item)
+        root.onUpdate(list)
     }
 
     function removeWidget(idx) {
         if (idx < 0 || idx >= root.widgetCount) {
-            root.isRemoving = false;
-            return;
+            root.isRemoving = false
+            return
         }
-        let list = root.layout.slice();
-        list.splice(idx, 1);
-        root.onUpdate(list);
-        root.isRemoving = false;
+        let list = root.layout.slice()
+        list.splice(idx, 1)
+        root.onUpdate(list)
+        root.isRemoving = false
     }
 
     // --- Geometry & Sizing ---
@@ -193,15 +193,15 @@ MatusConnectedRect {
 
                     function remove() {
                         if (root.isRemoving || exitAnim.running)
-                            return;
-                        root.isRemoving = true;
-                        exitingIndex = rowCard.index;
-                        exitAnim.start();
+                            return
+                        root.isRemoving = true
+                        exitingIndex = rowCard.index
+                        exitAnim.start()
                     }
 
                     onModelDataChanged: {
-                        rowCard.x = 0;
-                        rowCard.opacity = 1;
+                        rowCard.x = 0
+                        rowCard.opacity = 1
                     }
 
                     width: parent ? parent.width : 0
@@ -295,7 +295,7 @@ MatusConnectedRect {
                                 buttonHeight: Math.round(28 * Theming.paddingMultiplier)
                                 fontSize: Theming.fontSizeSmall
                                 onSelected: function (idx) {
-                                    root.registry.setStyleByIndex(rowCard.glanceId, idx);
+                                    root.registry.setStyleByIndex(rowCard.glanceId, idx)
                                 }
                             }
                         }
@@ -309,7 +309,7 @@ MatusConnectedRect {
                             Layout.alignment: Qt.AlignVCenter
                             onClicked: {
                                 if (root.hubState && rowCard.widgetInfo.subPageIdx >= 0)
-                                    root.hubState.openSubPage(rowCard.widgetInfo.subPageIdx);
+                                    root.hubState.openSubPage(rowCard.widgetInfo.subPageIdx)
                             }
                         }
 
@@ -332,10 +332,10 @@ MatusConnectedRect {
                         id: exitAnim
 
                         onStopped: {
-                            const idx = rowCard.exitingIndex;
-                            rowCard.x = 0;
-                            rowCard.opacity = 1;
-                            root.removeWidget(idx);
+                            const idx = rowCard.exitingIndex
+                            rowCard.x = 0
+                            rowCard.opacity = 1
+                            root.removeWidget(idx)
                         }
 
                         NumberAnimation {
@@ -391,9 +391,9 @@ MatusConnectedRect {
 
         Connections {
             function onWidgetPicked(id) {
-                let list = root.layout ? root.layout.slice() : [];
-                list.push(id);
-                root.onUpdate(list);
+                let list = root.layout ? root.layout.slice() : []
+                list.push(id)
+                root.onUpdate(list)
             }
 
             ignoreUnknownSignals: true

@@ -34,18 +34,18 @@ Item {
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
     readonly property real canvasX: {
-        const p1 = root.parent;
-        const p2 = p1 ? p1.parent : null;
-        const p3 = p2 ? p2.parent : null;
-        const p4 = p3 ? p3.parent : null;
-        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x;
+        const p1 = root.parent
+        const p2 = p1 ? p1.parent : null
+        const p3 = p2 ? p2.parent : null
+        const p4 = p3 ? p3.parent : null
+        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x
     }
     readonly property real canvasY: {
-        const p1 = root.parent;
-        const p2 = p1 ? p1.parent : null;
-        const p3 = p2 ? p2.parent : null;
-        const p4 = p3 ? p3.parent : null;
-        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y;
+        const p1 = root.parent
+        const p2 = p1 ? p1.parent : null
+        const p3 = p2 ? p2.parent : null
+        const p4 = p3 ? p3.parent : null
+        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
     }
 
     // --- Date & Calendar State ---
@@ -63,11 +63,11 @@ Item {
     property var weeks: root.getMonthMatrix(root.viewingDate, root.todayDay, root.todayMonth, root.todayYear)
 
     readonly property int currentWeekNumber: {
-        var d = new Date(Date.UTC(root.todayYear, root.todayMonth, root.todayDay));
-        var dayNum = d.getUTCDay() || 7;
-        d.setUTCDate(d.getUTCDate() + 4 - dayNum);
-        var yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-        return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+        var d = new Date(Date.UTC(root.todayYear, root.todayMonth, root.todayDay))
+        var dayNum = d.getUTCDay() || 7
+        d.setUTCDate(d.getUTCDate() + 4 - dayNum)
+        var yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1))
+        return Math.ceil((((d - yearStart) / 86400000) + 1) / 7)
     }
 
     // --- Layout & Dimension Tokens ---
@@ -110,24 +110,24 @@ Item {
     readonly property real targetWidth: {
         switch (root.sizeMode) {
         case "1x1":
-            return root.snapWidth1;
+            return root.snapWidth1
         case "1x2":
         case "2x2":
-            return root.snapWidth2;
+            return root.snapWidth2
         case "2x3":
         default:
-            return root.snapWidth3;
+            return root.snapWidth3
         }
     }
     readonly property real targetHeight: {
         switch (root.sizeMode) {
         case "1x1":
         case "1x2":
-            return root.cardHeight;
+            return root.cardHeight
         case "2x2":
         case "2x3":
         default:
-            return root.doubleCardHeight;
+            return root.doubleCardHeight
         }
     }
 
@@ -140,74 +140,74 @@ Item {
     // --- Functions ---
     function shiftMonth(delta) {
         if (delta === 0)
-            return;
-        root.monthShift += delta;
-        const offset = delta > 0 ? root.switchSlideDistance : -root.switchSlideDistance;
-        root.monthChanged(offset);
+            return
+        root.monthShift += delta
+        const offset = delta > 0 ? root.switchSlideDistance : -root.switchSlideDistance
+        root.monthChanged(offset)
     }
 
     function modeForWidth(value) {
-        var mid1 = (root.snapWidth1 + root.snapWidth2) / 2;
-        var mid2 = (root.snapWidth2 + root.snapWidth3) / 2;
+        var mid1 = (root.snapWidth1 + root.snapWidth2) / 2
+        var mid2 = (root.snapWidth2 + root.snapWidth3) / 2
         if (value < mid1)
-            return "1x1";
+            return "1x1"
         if (value >= mid2)
-            return "2x3";
-        return "1x2";
+            return "2x3"
+        return "1x2"
     }
 
     function getMonthMatrix(date, targetDay, targetMonth, targetYear) {
-        const tDay = targetDay !== undefined ? targetDay : root.todayDay;
-        const tMonth = targetMonth !== undefined ? targetMonth : root.todayMonth;
-        const tYear = targetYear !== undefined ? targetYear : root.todayYear;
-        const year = date.getFullYear();
-        const month = date.getMonth();
-        const firstOfMonth = new Date(year, month, 1);
-        const startOffset = (firstOfMonth.getDay() + 6) % 7;
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
-        const daysInPrevMonth = new Date(year, month, 0).getDate();
+        const tDay = targetDay !== undefined ? targetDay : root.todayDay
+        const tMonth = targetMonth !== undefined ? targetMonth : root.todayMonth
+        const tYear = targetYear !== undefined ? targetYear : root.todayYear
+        const year = date.getFullYear()
+        const month = date.getMonth()
+        const firstOfMonth = new Date(year, month, 1)
+        const startOffset = (firstOfMonth.getDay() + 6) % 7
+        const daysInMonth = new Date(year, month + 1, 0).getDate()
+        const daysInPrevMonth = new Date(year, month, 0).getDate()
 
-        let cells = [];
+        let cells = []
         for (let i = 0; i < startOffset; i++) {
             cells.push({
                 day: daysInPrevMonth - startOffset + i + 1,
                 currentMonth: false,
                 isToday: false
-            });
+            })
         }
 
         for (let d = 1; d <= daysInMonth; d++) {
-            const isToday = d === tDay && month === tMonth && year === tYear;
+            const isToday = d === tDay && month === tMonth && year === tYear
             cells.push({
                 day: d,
                 currentMonth: true,
                 isToday: isToday
-            });
+            })
         }
 
-        let nextDay = 1;
+        let nextDay = 1
         while (cells.length < 42) {
             cells.push({
                 day: nextDay++,
                 currentMonth: false,
                 isToday: false
-            });
+            })
         }
 
-        let weeks = [];
+        let weeks = []
         for (let i = 0; i < cells.length; i += 7) {
-            weeks.push(cells.slice(i, i + 7));
+            weeks.push(cells.slice(i, i + 7))
         }
-        return weeks;
+        return weeks
     }
 
     function getCurrentWeek() {
-        const matrix = root.getMonthMatrix(root.today);
+        const matrix = root.getMonthMatrix(root.today)
         for (let w = 0; w < matrix.length; w++) {
             if (matrix[w].some(c => c.isToday))
-                return matrix[w];
+                return matrix[w]
         }
-        return matrix[0] || [];
+        return matrix[0] || []
     }
 
     // --- Layout & Dimensions ---
@@ -645,12 +645,12 @@ Item {
 
             Connections {
                 function onMonthChanged(offset) {
-                    titleSwitchAnim.offset = offset;
-                    matrixSwitchAnim.offset = offset;
-                    titleSwitchAnim.reset();
-                    titleSwitchAnim.start();
-                    matrixSwitchAnim.reset();
-                    matrixSwitchAnim.start();
+                    titleSwitchAnim.offset = offset
+                    matrixSwitchAnim.offset = offset
+                    titleSwitchAnim.reset()
+                    titleSwitchAnim.start()
+                    matrixSwitchAnim.reset()
+                    matrixSwitchAnim.start()
                 }
 
                 target: root
@@ -851,12 +851,12 @@ Item {
 
             Connections {
                 function onMonthChanged(offset) {
-                    titleSwitchAnim3.offset = offset;
-                    matrixSwitchAnim3.offset = offset;
-                    titleSwitchAnim3.reset();
-                    titleSwitchAnim3.start();
-                    matrixSwitchAnim3.reset();
-                    matrixSwitchAnim3.start();
+                    titleSwitchAnim3.offset = offset
+                    matrixSwitchAnim3.offset = offset
+                    titleSwitchAnim3.reset()
+                    titleSwitchAnim3.start()
+                    matrixSwitchAnim3.reset()
+                    matrixSwitchAnim3.start()
                 }
 
                 target: root
@@ -1224,14 +1224,14 @@ Item {
 
         onIsTodayChanged: {
             if (isToday) {
-                todayPop.reset();
-                Qt.callLater(todayPop.start);
+                todayPop.reset()
+                Qt.callLater(todayPop.start)
             }
         }
 
         Component.onCompleted: {
             if (isToday)
-                Qt.callLater(todayPop.start);
+                Qt.callLater(todayPop.start)
         }
 
         Behavior on color {

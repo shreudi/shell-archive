@@ -27,14 +27,14 @@ DeviceListRow {
     readonly property string subtitleText: {
         if (root.isBusy) {
             if (root.busyStatus === "pairing")
-                return "Pairing...";
+                return "Pairing..."
 
-            return "Connecting...";
+            return "Connecting..."
         }
         if (root.isConnected)
-            return "Connected";
+            return "Connected"
 
-        return root.isPaired ? "Saved" : "Available";
+        return root.isPaired ? "Saved" : "Available"
     }
 
     // --- Signals ---
@@ -53,9 +53,9 @@ DeviceListRow {
     subtitle: root.subtitleText
     onClicked: {
         if (root.isPaired)
-            root.connectRequested();
+            root.connectRequested()
         else
-            root.pairRequested();
+            root.pairRequested()
     }
 
     trailingChildren: [

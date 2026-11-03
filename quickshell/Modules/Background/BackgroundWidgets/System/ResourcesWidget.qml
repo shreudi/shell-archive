@@ -28,18 +28,18 @@ Item {
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
     readonly property real canvasX: {
-        const p1 = root.parent;
-        const p2 = p1 ? p1.parent : null;
-        const p3 = p2 ? p2.parent : null;
-        const p4 = p3 ? p3.parent : null;
-        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x;
+        const p1 = root.parent
+        const p2 = p1 ? p1.parent : null
+        const p3 = p2 ? p2.parent : null
+        const p4 = p3 ? p3.parent : null
+        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x
     }
     readonly property real canvasY: {
-        const p1 = root.parent;
-        const p2 = p1 ? p1.parent : null;
-        const p3 = p2 ? p2.parent : null;
-        const p4 = p3 ? p3.parent : null;
-        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y;
+        const p1 = root.parent
+        const p2 = p1 ? p1.parent : null
+        const p3 = p2 ? p2.parent : null
+        const p4 = p3 ? p3.parent : null
+        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
     }
 
     // --- Layout & Dimensions ---
@@ -66,63 +66,63 @@ Item {
 
     // --- Helper Functions ---
     function getDiskSubtitle() {
-        var total = MatusResourceService.diskTotalGb;
+        var total = MatusResourceService.diskTotalGb
         if (total <= 0)
-            return "Storage";
-        var totalStr = total >= 900 ? (total / 1024).toFixed(1) + " TB" : Math.round(total) + " GB";
-        return MatusResourceService.diskUsedGb.toFixed(1) + " / " + totalStr;
+            return "Storage"
+        var totalStr = total >= 900 ? (total / 1024).toFixed(1) + " TB" : Math.round(total) + " GB"
+        return MatusResourceService.diskUsedGb.toFixed(1) + " / " + totalStr
     }
 
     function getMemorySubtitle() {
         if (MatusResourceService.memTotalMb <= 0)
-            return "Memory";
-        return (MatusResourceService.memUsedMb / 1024).toFixed(1) + " / " + Math.round(MatusResourceService.memTotalMb / 1024) + " GB";
+            return "Memory"
+        return (MatusResourceService.memUsedMb / 1024).toFixed(1) + " / " + Math.round(MatusResourceService.memTotalMb / 1024) + " GB"
     }
 
     function getBatterySubtitle() {
         if (!MatusBatteryService.isPresent)
-            return "AC Power (Desktop)";
+            return "AC Power (Desktop)"
         if (MatusBatteryService.isCharging)
-            return "Charging";
+            return "Charging"
         if (MatusBatteryService.status !== "" && MatusBatteryService.status !== "Unknown")
-            return MatusBatteryService.status;
-        return "Battery Level";
+            return MatusBatteryService.status
+        return "Battery Level"
     }
 
     function cleanGpuName(rawName) {
         if (!rawName || rawName.trim() === "")
-            return "Graphics";
-        var name = rawName.trim();
-        name = name.replace(/^NVIDIA\s+GeForce\s+/i, "");
-        name = name.replace(/^NVIDIA\s+/i, "");
-        name = name.replace(/^AMD\s+Radeon\s+/i, "");
-        name = name.replace(/^AMD\s+/i, "");
-        name = name.replace(/^Intel(?:\(R\))?\s+(?:Arc(?:\(TM\))?\s+)?/i, "");
-        name = name.replace(/\s+Graphics$/i, "");
-        name = name.replace(/\s+Corporation$/i, "");
-        return name.trim() !== "" ? name.trim() : rawName.trim();
+            return "Graphics"
+        var name = rawName.trim()
+        name = name.replace(/^NVIDIA\s+GeForce\s+/i, "")
+        name = name.replace(/^NVIDIA\s+/i, "")
+        name = name.replace(/^AMD\s+Radeon\s+/i, "")
+        name = name.replace(/^AMD\s+/i, "")
+        name = name.replace(/^Intel(?:\(R\))?\s+(?:Arc(?:\(TM\))?\s+)?/i, "")
+        name = name.replace(/\s+Graphics$/i, "")
+        name = name.replace(/\s+Corporation$/i, "")
+        return name.trim() !== "" ? name.trim() : rawName.trim()
     }
 
     function getGpuSubtitle() {
         if (!MatusGpuService.gpuAvailable)
-            return "Not Available";
-        return cleanGpuName(MatusGpuService.gpuName);
+            return "Not Available"
+        return cleanGpuName(MatusGpuService.gpuName)
     }
 
     function cardBgFor(containerColor) {
-        return root.isMaterial ? containerColor : (root.isBlur ? Theming.withAlpha("#ffffff", 0.12) : Theming.withAlpha(Theming.surfaceContainer, 0.85));
+        return root.isMaterial ? containerColor : (root.isBlur ? Theming.withAlpha("#ffffff", 0.12) : Theming.withAlpha(Theming.surfaceContainer, 0.85))
     }
 
     function dryInkFor(containerOn) {
-        return root.isMaterial ? containerOn : Theming.surfaceOn;
+        return root.isMaterial ? containerOn : Theming.surfaceOn
     }
 
     function dryBadgeFillFor(waveColor) {
-        return root.isMaterial ? waveColor : Theming.withAlpha(waveColor, 0.20);
+        return root.isMaterial ? waveColor : Theming.withAlpha(waveColor, 0.20)
     }
 
     function dryBadgeIconFor(onColor, waveColor) {
-        return root.isMaterial ? onColor : waveColor;
+        return root.isMaterial ? onColor : waveColor
     }
 
     // --- Geometry & Bindings ---
@@ -133,18 +133,18 @@ Item {
 
     Component.onCompleted: {
         Qt.callLater(() => {
-            root.animationsReady = true;
-        });
+            root.animationsReady = true
+        })
     }
 
     onVerticalChanged: {
         if (root.isShapeMode && root.animationsReady) {
-            var activeGrid = contentLoader.item;
+            var activeGrid = contentLoader.item
             if (activeGrid && activeGrid.children) {
                 for (let i = 0; i < activeGrid.children.length; i++) {
-                    let child = activeGrid.children[i];
+                    let child = activeGrid.children[i]
                     if (child && child.shapeRotationAngle !== undefined) {
-                        child.shapeRotationAngle = (child.shapeRotationAngle === 0) ? 16 : ((child.shapeRotationAngle > 0) ? -16 : 16);
+                        child.shapeRotationAngle = (child.shapeRotationAngle === 0) ? 16 : ((child.shapeRotationAngle > 0) ? -16 : 16)
                     }
                 }
             }
@@ -381,12 +381,12 @@ Item {
 
         readonly property color containerOnColor: {
             if (card.isWarning)
-                return Theming.errorContainerOn;
+                return Theming.errorContainerOn
             if (card.containerColor === Theming.secondaryContainer)
-                return Theming.secondaryContainerOn;
+                return Theming.secondaryContainerOn
             if (card.containerColor === Theming.tertiaryContainer)
-                return Theming.tertiaryContainerOn;
-            return Theming.primaryContainerOn;
+                return Theming.tertiaryContainerOn
+            return Theming.primaryContainerOn
         }
 
         // Material-aligned typography ink & badge tokens
@@ -397,10 +397,10 @@ Item {
         // Shape morphing pool index & rotation
         readonly property int targetPoolIndex: {
             if (!card.shapePool || card.shapePool.length === 0)
-                return 0;
-            var binSize = 100 / card.shapePool.length;
-            var rawIdx = Math.floor(Math.abs(card.valuePercent) / Math.max(1, binSize));
-            return Math.max(0, Math.min(card.shapePool.length - 1, rawIdx));
+                return 0
+            var binSize = 100 / card.shapePool.length
+            var rawIdx = Math.floor(Math.abs(card.valuePercent) / Math.max(1, binSize))
+            return Math.max(0, Math.min(card.shapePool.length - 1, rawIdx))
         }
         property int currentPoolIndex: targetPoolIndex
         property real shapeRotationAngle: 0
@@ -409,17 +409,17 @@ Item {
         // --- Helper Functions ---
         function getShapeFromPool(idx) {
             if (card.shapePool && card.shapePool.length > 0) {
-                var safeIdx = Math.max(0, Math.min(card.shapePool.length - 1, idx));
-                return card.shapePool[safeIdx];
+                var safeIdx = Math.max(0, Math.min(card.shapePool.length - 1, idx))
+                return card.shapePool[safeIdx]
             }
-            return MaterialShape.Shape.Circle;
+            return MaterialShape.Shape.Circle
         }
 
         onTargetPoolIndexChanged: {
             if (card.currentPoolIndex !== card.targetPoolIndex) {
-                card.currentPoolIndex = card.targetPoolIndex;
+                card.currentPoolIndex = card.targetPoolIndex
                 if (root.isShapeMode) {
-                    card.shapeRotationAngle = (card.shapeRotationAngle === 0) ? 16 : ((card.shapeRotationAngle > 0) ? -16 : 0);
+                    card.shapeRotationAngle = (card.shapeRotationAngle === 0) ? 16 : ((card.shapeRotationAngle > 0) ? -16 : 0)
                 }
             }
         }
@@ -616,7 +616,7 @@ Item {
 
             onStatusChanged: {
                 if (status === ShaderEffect.Error)
-                    MatusLogger.error("ResCard", "ResourceCard shader error: " + log);
+                    MatusLogger.error("ResCard", "ResourceCard shader error: " + log)
             }
         }
 

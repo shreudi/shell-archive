@@ -71,15 +71,15 @@ Item {
         cursorShape: root.clickable ? Qt.PointingHandCursor : Qt.ArrowCursor
         onPressed: function (mouse) {
             if (root.clickable) {
-                ripple.triggerRipple(mouse.x, mouse.y);
-                root.pressed(mouse.x, mouse.y);
+                ripple.triggerRipple(mouse.x, mouse.y)
+                root.pressed(mouse.x, mouse.y)
             } else {
-                mouse.accepted = false;
+                mouse.accepted = false
             }
         }
         onClicked: {
             if (root.clickable)
-                root.clicked();
+                root.clicked()
         }
     }
 }

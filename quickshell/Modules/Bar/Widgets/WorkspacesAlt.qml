@@ -46,25 +46,25 @@ Item {
     // --- Functions ---
     // Physical coordinate hit-testing mapping mouse position to workspace index
     function indexAt(position) {
-        const local = position - root.padH;
+        const local = position - root.padH
         if (local < 0 || local >= root.contentWidth || root.count <= 0)
-            return -1;
+            return -1
 
         if (root.gnomeExtra === 0)
-            return Math.min(root.count - 1, Math.max(0, Math.floor(local / root.slot)));
+            return Math.min(root.count - 1, Math.max(0, Math.floor(local / root.slot)))
 
-        const active = root.activeWsIndex;
+        const active = root.activeWsIndex
         if (active < 0)
-            return Math.min(root.count - 1, Math.max(0, Math.floor(local / root.slot)));
+            return Math.min(root.count - 1, Math.max(0, Math.floor(local / root.slot)))
 
-        const activeEnd = (active + 1) * root.slot + root.gnomeExtra;
+        const activeEnd = (active + 1) * root.slot + root.gnomeExtra
         if (local < active * root.slot)
-            return Math.min(root.count - 1, Math.max(0, Math.floor(local / root.slot)));
+            return Math.min(root.count - 1, Math.max(0, Math.floor(local / root.slot)))
         if (local < activeEnd)
-            return active;
+            return active
 
-        const remaining = local - activeEnd;
-        return Math.min(root.count - 1, Math.max(0, active + 1 + Math.floor(remaining / root.slot)));
+        const remaining = local - activeEnd
+        return Math.min(root.count - 1, Math.max(0, active + 1 + Math.floor(remaining / root.slot)))
     }
 
     implicitWidth: root.vertical ? Theming.barPillHeight : (root.contentWidth + root.padH * 2)
@@ -82,9 +82,9 @@ Item {
         acceptedButtons: Qt.LeftButton
 
         onPressed: {
-            const idx = hoverIndex;
+            const idx = hoverIndex
             if (idx >= 0 && idx < root.count)
-                root.focusRequested(String(root.groupOffset + idx + 1));
+                root.focusRequested(String(root.groupOffset + idx + 1))
         }
 
         onWheel: wheel => root.wheelScrolled(wheel)

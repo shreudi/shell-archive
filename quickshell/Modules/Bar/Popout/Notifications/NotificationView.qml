@@ -30,62 +30,62 @@ FocusScope {
 
     // --- Functions ---
     function syncModel() {
-        var active = [];
-        var src = MatusNotificationService.notifications;
+        var active = []
+        var src = MatusNotificationService.notifications
         for (let i = 0; i < src.length; i++) {
             if (!src[i].closed)
-                active.push(src[i]);
+                active.push(src[i])
         }
-        root.notifModel = active;
+        root.notifModel = active
     }
 
     function setTab(idx) {
         if (idx === root.activeTab)
-            return;
+            return
 
-        root.activeTab = idx;
+        root.activeTab = idx
         if (idx === 1)
-            tabStack.push(historyTab);
+            tabStack.push(historyTab)
         else
-            tabStack.pop();
+            tabStack.pop()
     }
 
     function resetTab() {
-        setTab(0);
+        setTab(0)
     }
 
     function resetEntrance() {
-        headerTextAnim.reset();
+        headerTextAnim.reset()
     }
 
     function startEntrance() {
-        headerTextAnim.start();
+        headerTextAnim.start()
     }
 
     function refresh() {
-        syncModel();
-        timeTick++;
+        syncModel()
+        timeTick++
     }
 
     onIsOpenChanged: {
         if (!isOpen)
-            return;
-        refresh();
-        resetEntrance();
-        Qt.callLater(startEntrance);
+            return
+        refresh()
+        resetEntrance()
+        Qt.callLater(startEntrance)
     }
 
     Component.onCompleted: {
         if (isOpen) {
-            refresh();
-            Qt.callLater(startEntrance);
+            refresh()
+            Qt.callLater(startEntrance)
         }
     }
 
     Keys.onPressed: function (event) {
         if (event.key === Qt.Key_Escape) {
-            root.closeRequested();
-            event.accepted = true;
+            root.closeRequested()
+            event.accepted = true
         }
     }
 
@@ -101,26 +101,26 @@ FocusScope {
 
     Connections {
         function onCloseListRequested() {
-            root.closeRequested();
+            root.closeRequested()
         }
 
         function onNotificationAdded(notifData) {
             if (!notifData.closed)
-                root.notifModel = [notifData].concat(root.notifModel);
+                root.notifModel = [notifData].concat(root.notifModel)
         }
 
         function onNotificationRemoved(notifData) {
-            var idx = root.notifModel.indexOf(notifData);
+            var idx = root.notifModel.indexOf(notifData)
             if (idx >= 0) {
-                const newList = root.notifModel.slice();
-                newList.splice(idx, 1);
-                root.notifModel = newList;
+                const newList = root.notifModel.slice()
+                newList.splice(idx, 1)
+                root.notifModel = newList
             }
         }
 
         function onNotificationsChanged() {
             if (MatusNotificationService.notifications.length === 0)
-                root.notifModel = [];
+                root.notifModel = []
         }
 
         target: MatusNotificationService
@@ -255,10 +255,10 @@ FocusScope {
                 customTextColor: Theming.primaryContainerOn
                 onClicked: {
                     if (root.activeTab === 1) {
-                        MatusNotificationService.clearHistory();
+                        MatusNotificationService.clearHistory()
                     } else {
-                        root.notifModel = [];
-                        MatusNotificationService.clearAll();
+                        root.notifModel = []
+                        MatusNotificationService.clearAll()
                     }
                 }
             }
@@ -281,7 +281,7 @@ FocusScope {
                     weight: MatusText.Weight.DemiBold
                     onTextChanged: {
                         if (root.isOpen && !headerTextAnim.running)
-                            headerChangeAnim.restart();
+                            headerChangeAnim.restart()
                     }
 
                     PopAnim {
@@ -347,21 +347,21 @@ FocusScope {
         // --- Functions ---
         function groupList(items) {
             if (!items || items.length === 0)
-                return [];
+                return []
 
-            var map = new Map();
-            var order = [];
+            var map = new Map()
+            var order = []
 
             for (var i = 0; i < items.length; i++) {
-                var n = items[i];
+                var n = items[i]
                 if (!n || n.closed)
-                    continue;
+                    continue
 
-                var key = (n.appName || n.desktopEntry || n.displayAppName || "System").trim();
+                var key = (n.appName || n.desktopEntry || n.displayAppName || "System").trim()
                 if (!key)
-                    key = "System";
+                    key = "System"
 
-                var grp = map.get(key);
+                var grp = map.get(key)
                 if (!grp) {
                     grp = {
                         "groupKey": key,
@@ -370,31 +370,31 @@ FocusScope {
                         "latestTime": n.timestamp ?? n.createdAt ?? 0,
                         "isCritical": n.urgency === 2 || n.isCritical,
                         "notifications": []
-                    };
-                    map.set(key, grp);
-                    order.push(grp);
+                    }
+                    map.set(key, grp)
+                    order.push(grp)
                 }
 
-                grp.notifications.push(n);
+                grp.notifications.push(n)
                 if (n.urgency === 2 || n.isCritical)
-                    grp.isCritical = true;
+                    grp.isCritical = true
 
-                var t = n.timestamp ?? n.createdAt ?? 0;
+                var t = n.timestamp ?? n.createdAt ?? 0
                 if (t > grp.latestTime)
-                    grp.latestTime = t;
+                    grp.latestTime = t
             }
 
-            return order;
+            return order
         }
 
         function resetEntrance() {
-            emptyTitleAnim.reset();
-            emptyCaptionAnim.reset();
+            emptyTitleAnim.reset()
+            emptyCaptionAnim.reset()
         }
 
         function startEntrance() {
-            emptyTitleAnim.start();
-            emptyCaptionAnim.start();
+            emptyTitleAnim.start()
+            emptyCaptionAnim.start()
         }
 
         width: tabStack.width
@@ -404,22 +404,22 @@ FocusScope {
 
         onVisibleChanged: {
             if (visible && panelOpen && empty) {
-                emptyCookie.triggerLeap();
-                resetEntrance();
-                Qt.callLater(startEntrance);
+                emptyCookie.triggerLeap()
+                resetEntrance()
+                Qt.callLater(startEntrance)
             }
         }
 
         onPanelOpenChanged: {
             if (panelOpen && visible && empty)
-                emptyLeapTimer.start();
+                emptyLeapTimer.start()
         }
 
         onEmptyChanged: {
             if (empty && visible && panelOpen) {
-                emptyCookie.triggerLeap();
-                resetEntrance();
-                Qt.callLater(startEntrance);
+                emptyCookie.triggerLeap()
+                resetEntrance()
+                Qt.callLater(startEntrance)
             }
         }
 
@@ -473,29 +473,29 @@ FocusScope {
 
                             onDismissGroupClicked: function (notifs) {
                                 if (tab.isHistory) {
-                                    var ids = [];
+                                    var ids = []
                                     for (var i = 0; i < notifs.length; i++)
-                                        ids.push(notifs[i].notifId);
-                                    MatusNotificationService.removeFromHistoryBatch(ids);
+                                        ids.push(notifs[i].notifId)
+                                    MatusNotificationService.removeFromHistoryBatch(ids)
                                 } else {
                                     for (var j = 0; j < notifs.length; j++)
-                                        MatusNotificationService.dismissNotification(notifs[j]);
+                                        MatusNotificationService.dismissNotification(notifs[j])
                                 }
                             }
 
                             onDismissNotificationClicked: function (notif) {
                                 if (tab.isHistory)
-                                    MatusNotificationService.removeFromHistory(notif.notifId);
+                                    MatusNotificationService.removeFromHistory(notif.notifId)
                                 else
-                                    MatusNotificationService.dismissNotification(notif);
+                                    MatusNotificationService.dismissNotification(notif)
                             }
 
                             onActionInvoked: {
-                                MatusNotificationService.closeListRequested();
+                                MatusNotificationService.closeListRequested()
                             }
 
                             onLinkClicked: {
-                                MatusNotificationService.closeListRequested();
+                                MatusNotificationService.closeListRequested()
                             }
                         }
                     }
@@ -584,9 +584,9 @@ FocusScope {
             interval: 100
             onTriggered: {
                 if (tab.visible && tab.panelOpen && tab.empty) {
-                    emptyCookie.triggerLeap();
-                    tab.resetEntrance();
-                    Qt.callLater(tab.startEntrance);
+                    emptyCookie.triggerLeap()
+                    tab.resetEntrance()
+                    Qt.callLater(tab.startEntrance)
                 }
             }
         }

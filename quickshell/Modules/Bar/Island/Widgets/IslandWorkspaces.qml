@@ -25,10 +25,10 @@ Item {
     function announce() {
         // Add-on opt-out: the flash is pure feedback, disabled means silent switches
         if (!MatusConfig.bar.island.workspaces)
-            return;
-        root.announcing = true;
-        hideTimer.restart();
-        MatusLogger.log("Island", "Workspace switch → " + root.currentWsName);
+            return
+        root.announcing = true
+        hideTimer.restart()
+        MatusLogger.log("Island", "Workspace switch → " + root.currentWsName)
     }
 
     // --- Layout & Geometry ---
@@ -40,15 +40,15 @@ Item {
     visible: opacity > 0.01
 
     onCurrentWsIdChanged: {
-        const from = root.previousWsId;
-        root.previousWsId = root.currentWsId;
+        const from = root.previousWsId
+        root.previousWsId = root.currentWsId
         // Ignore startup seeding (either id -1) and same-id noise
         if (from === -1 || root.currentWsId === -1 || from === root.currentWsId)
-            return;
+            return
         // Scratchpad / special workspace focus is noise, never a "switch"
         if (root.currentWsName.startsWith("special"))
-            return;
-        root.announce();
+            return
+        root.announce()
     }
 
     Component.onCompleted: root.previousWsId = root.currentWsId

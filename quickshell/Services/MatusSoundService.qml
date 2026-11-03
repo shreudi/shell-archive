@@ -14,10 +14,10 @@ Item {
     // --- Functions ---
     function resolveSoundPath(nameOrPath) {
         if (!nameOrPath)
-            return "";
+            return ""
 
         if (nameOrPath.startsWith("/") || nameOrPath.startsWith("file://"))
-            return nameOrPath.replace(/^file:\/\//, "");
+            return nameOrPath.replace(/^file:\/\//, "")
 
         const soundMap = {
             "complete": "/usr/share/sounds/freedesktop/stereo/complete.oga",
@@ -47,21 +47,21 @@ Item {
             "device-removed": "/usr/share/sounds/freedesktop/stereo/device-removed.oga",
             "power-plug": "/usr/share/sounds/freedesktop/stereo/power-plug.oga",
             "power-unplug": "/usr/share/sounds/freedesktop/stereo/power-unplug.oga"
-        };
+        }
 
-        return soundMap[nameOrPath] || ("/usr/share/sounds/freedesktop/stereo/" + nameOrPath + ".oga");
+        return soundMap[nameOrPath] || ("/usr/share/sounds/freedesktop/stereo/" + nameOrPath + ".oga")
     }
 
     function play(nameOrPath) {
         if (!MatusConfig.services.sound.enabled || MatusConfig.services.sound.volume <= 0)
-            return;
+            return
 
-        const path = resolveSoundPath(nameOrPath);
+        const path = resolveSoundPath(nameOrPath)
         if (!path)
-            return;
+            return
 
-        const vol = Math.max(0.01, Math.min(1.0, MatusConfig.services.sound.volume / 100.0)).toFixed(2);
-        Quickshell.execDetached(["pw-play", "--volume", vol, "--media-role=event", path]);
+        const vol = Math.max(0.01, Math.min(1.0, MatusConfig.services.sound.volume / 100.0)).toFixed(2)
+        Quickshell.execDetached(["pw-play", "--volume", vol, "--media-role=event", path])
     }
 
     // One-time pw-play presence probe at service instantiation: old MatusAlerts
@@ -70,7 +70,7 @@ Item {
         command: ["sh", "-c", "command -v pw-play"]
         onExited: function (exitCode, exitStatus) {
             if (exitCode !== 0)
-                MatusLogger.warn("Snd", "pw-play not found — sound effects will not play");
+                MatusLogger.warn("Snd", "pw-play not found — sound effects will not play")
         }
         Component.onCompleted: running = true
     }

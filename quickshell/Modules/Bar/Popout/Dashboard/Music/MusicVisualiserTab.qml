@@ -24,36 +24,36 @@ Item {
 
     // Downsampled Cava spectrum heights
     readonly property var spectrumHeights: {
-        const count = root.spectrumBarCount;
-        const minH = root.minBarHeight;
-        const maxH = root.maxBarHeight;
+        const count = root.spectrumBarCount
+        const minH = root.minBarHeight
+        const maxH = root.maxBarHeight
 
         // Guard before reading cavaData: an early read registers the binding
         // dependency, re-evaluating (and allocating) at every cava tick while
         // the tab is hidden on the warm loader
         if (!root.isOpen)
-            return new Array(count).fill(minH);
+            return new Array(count).fill(minH)
 
-        const data = MatusCavaService.cavaData;
-        const dataLen = data.length;
+        const data = MatusCavaService.cavaData
+        const dataLen = data.length
 
         if (dataLen === 0)
-            return new Array(count).fill(minH);
+            return new Array(count).fill(minH)
 
-        const heights = new Array(count);
-        const binSize = dataLen / count;
+        const heights = new Array(count)
+        const binSize = dataLen / count
 
         for (let i = 0; i < count; i++) {
-            const start = Math.floor(i * binSize);
-            const end = Math.min(dataLen, Math.max(start + 1, Math.floor((i + 1) * binSize)));
-            let sum = 0;
+            const start = Math.floor(i * binSize)
+            const end = Math.min(dataLen, Math.max(start + 1, Math.floor((i + 1) * binSize)))
+            let sum = 0
             for (let j = start; j < end; j++)
-                sum += data[j];
-            const avg = sum / Math.max(1, end - start);
-            const val = Math.min(1.0, Math.max(0, avg * 1.35));
-            heights[i] = Math.max(minH, Math.round(val * maxH));
+                sum += data[j]
+            const avg = sum / Math.max(1, end - start)
+            const val = Math.min(1.0, Math.max(0, avg * 1.35))
+            heights[i] = Math.max(minH, Math.round(val * maxH))
         }
-        return heights;
+        return heights
     }
 
     ColumnLayout {
@@ -133,10 +133,10 @@ Item {
                             height: root.spectrumHeights[barSlot.index] ?? root.minBarHeight
                             radius: width / 2
                             color: {
-                                const frac = barSlot.index / Math.max(1, root.spectrumBarCount - 1);
+                                const frac = barSlot.index / Math.max(1, root.spectrumBarCount - 1)
                                 if (frac < 0.5)
-                                    return Theming.mix(Theming.primary, Theming.secondary, frac * 2);
-                                return Theming.mix(Theming.primary, Theming.primaryContainer, (frac - 0.5) * 2);
+                                    return Theming.mix(Theming.primary, Theming.secondary, frac * 2)
+                                return Theming.mix(Theming.primary, Theming.primaryContainer, (frac - 0.5) * 2)
                             }
                             opacity: MatusCavaService.isSilent ? 0.35 : 0.95
                         }

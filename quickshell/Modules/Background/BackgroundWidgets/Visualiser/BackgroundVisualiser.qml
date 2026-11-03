@@ -24,27 +24,27 @@ Item {
 
     function syncRetain() {
         if (soundActive) {
-            silenceTimer.stop();
+            silenceTimer.stop()
             if (!cavaRetained) {
-                cavaRetained = true;
-                MatusCavaService.retain();
+                cavaRetained = true
+                MatusCavaService.retain()
             }
-            return;
+            return
         }
 
         if (cavaRetained && !silenceTimer.running)
-            silenceTimer.restart();
+            silenceTimer.restart()
     }
 
     function sleep() {
-        fadeAnim.to = 0;
-        fadeAnim.restart();
+        fadeAnim.to = 0
+        fadeAnim.restart()
     }
 
     function wake() {
-        root.sleeping = false;
-        fadeAnim.to = 1;
-        fadeAnim.restart();
+        root.sleeping = false
+        fadeAnim.to = 1
+        fadeAnim.restart()
     }
 
     implicitHeight: root.sleeping ? 0 : root.fullscreenHeight
@@ -52,14 +52,14 @@ Item {
     onSoundActiveChanged: root.syncRetain()
 
     Component.onCompleted: {
-        root.syncRetain();
+        root.syncRetain()
         if (!MatusCavaService.active)
-            contentRoot.opacity = 0;
+            contentRoot.opacity = 0
     }
 
     Component.onDestruction: {
         if (root.cavaRetained)
-            MatusCavaService.release();
+            MatusCavaService.release()
     }
 
     Timer {
@@ -68,8 +68,8 @@ Item {
         interval: 7000
         onTriggered: {
             if (root.cavaRetained && !root.soundActive) {
-                root.cavaRetained = false;
-                MatusCavaService.release();
+                root.cavaRetained = false
+                MatusCavaService.release()
             }
         }
     }
@@ -77,9 +77,9 @@ Item {
     Connections {
         function onActiveChanged() {
             if (MatusCavaService.active)
-                root.wake();
+                root.wake()
             else
-                root.sleep();
+                root.sleep()
         }
 
         target: MatusCavaService
@@ -100,7 +100,7 @@ Item {
 
             onStopped: {
                 if (contentRoot.opacity === 0)
-                    root.sleeping = true;
+                    root.sleeping = true
             }
         }
 
@@ -125,12 +125,12 @@ Item {
                 id: dataCanvas
 
                 readonly property var greys: {
-                    const g = new Array(256);
+                    const g = new Array(256)
                     for (let i = 0; i < 256; i++) {
-                        const f = i / 255;
-                        g[i] = Qt.rgba(f, f, f, 1);
+                        const f = i / 255
+                        g[i] = Qt.rgba(f, f, f, 1)
                     }
-                    return g;
+                    return g
                 }
                 property bool paintedZero: false
 
@@ -142,25 +142,25 @@ Item {
                 renderStrategy: Canvas.Cooperative
 
                 onPaint: {
-                    const ctx = getContext("2d");
-                    const bars = MatusCavaService.cavaData;
-                    const n = bars.length;
-                    const g = dataCanvas.greys;
-                    const gain = MatusConfig.visualiser.gain;
+                    const ctx = getContext("2d")
+                    const bars = MatusCavaService.cavaData
+                    const n = bars.length
+                    const g = dataCanvas.greys
+                    const gain = MatusConfig.visualiser.gain
                     if (n === 0 || MatusCavaService.isSilent) {
-                        ctx.fillStyle = g[0];
-                        ctx.fillRect(0, 0, width, 1);
-                        dataCanvas.paintedZero = true;
+                        ctx.fillStyle = g[0]
+                        ctx.fillRect(0, 0, width, 1)
+                        dataCanvas.paintedZero = true
                     } else {
-                        dataCanvas.paintedZero = false;
+                        dataCanvas.paintedZero = false
                         for (let i = 0; i < n; i++) {
-                            const b = bars[i] * gain;
-                            const v = b <= 0 ? 0 : b >= 1 ? 255 : (b * 255) | 0;
-                            ctx.fillStyle = g[v];
-                            ctx.fillRect(i, 0, 1, 1);
+                            const b = bars[i] * gain
+                            const v = b <= 0 ? 0 : b >= 1 ? 255 : (b * 255) | 0
+                            ctx.fillStyle = g[v]
+                            ctx.fillRect(i, 0, 1, 1)
                         }
                     }
-                    dataTexSource.scheduleUpdate();
+                    dataTexSource.scheduleUpdate()
                 }
 
                 Component.onCompleted: requestPaint()
@@ -168,8 +168,8 @@ Item {
                 Connections {
                     function onCavaDataChanged() {
                         if (MatusCavaService.isSilent && dataCanvas.paintedZero)
-                            return;
-                        dataCanvas.requestPaint();
+                            return
+                        dataCanvas.requestPaint()
                     }
 
                     target: MatusCavaService
@@ -206,7 +206,7 @@ Item {
 
                 onStatusChanged: {
                     if (status === ShaderEffect.Error)
-                        MatusLogger.error("Cav", "Shader error: " + log);
+                        MatusLogger.error("Cav", "Shader error: " + log)
                 }
             }
         }

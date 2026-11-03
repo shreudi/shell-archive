@@ -65,7 +65,7 @@ Rectangle {
                 seekEnabled: root.player ? root.player.canSeek && root.player.positionSupported : false
                 onSeekRequested: pos => {
                     if (root.player && root.player.canSeek && root.player.positionSupported)
-                        root.player.position = pos;
+                        root.player.position = pos
                 }
             }
 

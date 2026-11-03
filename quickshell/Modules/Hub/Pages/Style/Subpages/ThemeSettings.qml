@@ -72,20 +72,20 @@ HubPageBase {
 
     // ColorPaletteGrid model, live dry-run trio once the matugen shcme batch
     readonly property var schemeModel: schemeTypes.map(function (t) {
-        var s = MatusMatugenService.schemeSwatchFor(t.value);
+        var s = MatusMatugenService.schemeSwatchFor(t.value)
         return {
             "text": t.text,
             "value": t.value,
             "colors": s.length === 3 ? s : t.colors
-        };
+        }
     })
 
     function typeLabel(value) {
         for (var i = 0; i < schemeTypes.length; i++) {
             if (schemeTypes[i].value === value)
-                return schemeTypes[i].text;
+                return schemeTypes[i].text
         }
-        return value;
+        return value
     }
 
     title: "Theming Settings"
@@ -261,9 +261,9 @@ HubPageBase {
         model: root.schemeModel
         currentKey: MatusConfig.wallpaper.matugenType
         onPicked: function (value) {
-            MatusConfig.wallpaper.matugenType = value;
-            MatusLogger.log("Set", "Scheme type: " + value);
-            Theming.recolorRequested();
+            MatusConfig.wallpaper.matugenType = value
+            MatusLogger.log("Set", "Scheme type: " + value)
+            Theming.recolorRequested()
         }
 
         Component.onCompleted: MatusMatugenService.ensureSchemePreviews()
@@ -279,9 +279,9 @@ HubPageBase {
         active: MatusConfig.wallpaper.useCustomGenerator
         checked: MatusConfig.wallpaper.useCustomGenerator
         onToggled: {
-            MatusConfig.wallpaper.useCustomGenerator = !MatusConfig.wallpaper.useCustomGenerator;
-            MatusLogger.log("Set", "Use custom generator: " + MatusConfig.wallpaper.useCustomGenerator);
-            Theming.recolorRequested();
+            MatusConfig.wallpaper.useCustomGenerator = !MatusConfig.wallpaper.useCustomGenerator
+            MatusLogger.log("Set", "Use custom generator: " + MatusConfig.wallpaper.useCustomGenerator)
+            Theming.recolorRequested()
         }
     }
 
@@ -297,13 +297,13 @@ HubPageBase {
         inputWidth: 240
         isModified: MatusConfig.wallpaper.generator.length > 0
         onTextSubmitted: function (text) {
-            MatusConfig.wallpaper.generator = text;
-            MatusLogger.log("Set", "Custom color generator: " + text);
-            Theming.recolorRequested();
+            MatusConfig.wallpaper.generator = text
+            MatusLogger.log("Set", "Custom color generator: " + text)
+            Theming.recolorRequested()
         }
         onResetClicked: {
-            MatusConfig.wallpaper.generator = "";
-            MatusLogger.log("Set", "Color generator reverted to default (matugen)");
+            MatusConfig.wallpaper.generator = ""
+            MatusLogger.log("Set", "Color generator reverted to default (matugen)")
         }
     }
 }

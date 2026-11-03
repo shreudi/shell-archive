@@ -27,28 +27,28 @@ Item {
     // Reset the metadata texts to their pre-entrance state — the warm loader
     // keeps this content alive between opens, so each open must restart cleanly
     function resetEntrance() {
-        titleAnim.reset();
-        artistAnim.reset();
-        albumAnim.reset();
+        titleAnim.reset()
+        artistAnim.reset()
+        albumAnim.reset()
     }
 
     function startEntrance() {
-        titleAnim.start();
-        artistAnim.start();
-        albumAnim.start();
+        titleAnim.start()
+        artistAnim.start()
+        albumAnim.start()
     }
 
     onIsOpenChanged: {
         if (!isOpen)
-            return;
-        resetEntrance();
-        Qt.callLater(startEntrance);
+            return
+        resetEntrance()
+        Qt.callLater(startEntrance)
     }
 
     // Safety net in case construction happens while already open
     Component.onCompleted: {
         if (isOpen)
-            Qt.callLater(startEntrance);
+            Qt.callLater(startEntrance)
     }
 
     implicitHeight: contentColumn.implicitHeight
@@ -203,7 +203,7 @@ Item {
                 seekEnabled: root.player ? root.player.canSeek && root.player.positionSupported : false
                 onSeekRequested: function (pos) {
                     if (root.player && root.player.canSeek && root.player.positionSupported)
-                        root.player.position = pos;
+                        root.player.position = pos
                 }
             }
 
@@ -233,33 +233,33 @@ Item {
 
                 model: {
                     if (MatusMprisService.availablePlayers.length === 0)
-                        return ["No Player"];
+                        return ["No Player"]
 
-                    var players = [];
+                    var players = []
                     for (var i = 0; i < MatusMprisService.availablePlayers.length; i++)
-                        players.push(MatusMprisService.availablePlayers[i].identity || "Player " + i);
+                        players.push(MatusMprisService.availablePlayers[i].identity || "Player " + i)
 
-                    return players;
+                    return players
                 }
                 currentIndex: {
                     if (!root.player)
-                        return 0;
+                        return 0
 
-                    var idx = MatusMprisService.availablePlayers.indexOf(root.player);
-                    return idx >= 0 ? idx : 0;
+                    var idx = MatusMprisService.availablePlayers.indexOf(root.player)
+                    return idx >= 0 ? idx : 0
                 }
                 onSelected: function (index) {
                     if (index >= 0 && index < MatusMprisService.availablePlayers.length) {
-                        var clickedPlayer = MatusMprisService.availablePlayers[index];
+                        var clickedPlayer = MatusMprisService.availablePlayers[index]
                         if (clickedPlayer !== root.player) {
-                            MatusMprisService.setActivePlayer(clickedPlayer);
+                            MatusMprisService.setActivePlayer(clickedPlayer)
                         }
                     }
                 }
                 onActionClicked: {
                     if (root.player) {
-                        root.player.raise();
-                        root.focusRequested();
+                        root.player.raise()
+                        root.focusRequested()
                     }
                 }
             }

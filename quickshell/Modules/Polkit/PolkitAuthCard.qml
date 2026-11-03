@@ -29,29 +29,29 @@ Item {
     // --- JavaScript Functions ---
     function forceFocusInput() {
         Qt.callLater(function () {
-            inputField.forceActiveFocus();
-        });
+            inputField.forceActiveFocus()
+        })
     }
 
     function resetFields() {
-        inputField.text = "";
-        root.errorText = "";
-        root.failurePending = false;
-        failureTimer.stop();
-        errorClearTimer.stop();
+        inputField.text = ""
+        root.errorText = ""
+        root.failurePending = false
+        failureTimer.stop()
+        errorClearTimer.stop()
     }
 
     function cancel() {
-        const f = MatusPolkitService.activeFlow;
+        const f = MatusPolkitService.activeFlow
         if (f)
-            f.cancelAuthenticationRequest();
-        root.cancelled();
+            f.cancelAuthenticationRequest()
+        root.cancelled()
     }
 
     function submit() {
-        const f = MatusPolkitService.activeFlow;
+        const f = MatusPolkitService.activeFlow
         if (inputField.text.length > 0 && f && f.isResponseRequired)
-            f.submit(inputField.text);
+            f.submit(inputField.text)
     }
 
     // --- Layout & Geometry ---
@@ -60,14 +60,14 @@ Item {
 
     onIsOpenChanged: {
         if (isOpen) {
-            resetFields();
-            root.forceFocusInput();
+            resetFields()
+            root.forceFocusInput()
         }
     }
 
     Keys.onEscapePressed: event => {
-        root.cancel();
-        event.accepted = true;
+        root.cancel()
+        event.accepted = true
     }
 
     ColumnLayout {
@@ -155,36 +155,36 @@ Item {
 
     Connections {
         function onAuthenticationFailed() {
-            root.errorText = "Authentication failed, please try again.";
-            inputField.text = "";
-            root.forceFocusInput();
-            root.failurePending = true;
-            failureTimer.restart();
+            root.errorText = "Authentication failed, please try again."
+            inputField.text = ""
+            root.forceFocusInput()
+            root.failurePending = true
+            failureTimer.restart()
         }
 
         function onSupplementaryMessageChanged() {
             if (root.failurePending)
-                return;
+                return
 
-            const f = MatusPolkitService.activeFlow;
+            const f = MatusPolkitService.activeFlow
             if (f && f.supplementaryMessage) {
-                errorClearTimer.stop();
-                root.errorText = f.supplementaryMessage;
+                errorClearTimer.stop()
+                root.errorText = f.supplementaryMessage
             } else {
-                errorClearTimer.restart();
+                errorClearTimer.restart()
             }
         }
 
         function onInputPromptChanged() {
-            const f = MatusPolkitService.activeFlow;
+            const f = MatusPolkitService.activeFlow
             if (f && f.inputPrompt)
-                inputField.text = "";
+                inputField.text = ""
         }
 
         function onIsResponseRequiredChanged() {
-            const f = MatusPolkitService.activeFlow;
+            const f = MatusPolkitService.activeFlow
             if (f && f.isResponseRequired)
-                root.forceFocusInput();
+                root.forceFocusInput()
         }
 
         target: MatusPolkitService.activeFlow
@@ -202,9 +202,9 @@ Item {
 
         interval: 3000
         onTriggered: {
-            root.failurePending = false;
-            const f = MatusPolkitService.activeFlow;
-            root.errorText = (f && f.supplementaryMessage) ? f.supplementaryMessage : "";
+            root.failurePending = false
+            const f = MatusPolkitService.activeFlow
+            root.errorText = (f && f.supplementaryMessage) ? f.supplementaryMessage : ""
         }
     }
 }

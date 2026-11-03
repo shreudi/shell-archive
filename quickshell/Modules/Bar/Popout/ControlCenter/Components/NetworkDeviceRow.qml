@@ -34,27 +34,27 @@ DeviceListRow {
     busy: root.isConnectingNetwork
     interactable: root.canConnect
     iconText: {
-        const sig = root.signal;
+        const sig = root.signal
         if (sig >= 66)
-            return "network_wifi";
+            return "network_wifi"
 
         if (sig >= 33)
-            return "network_wifi_2_bar";
+            return "network_wifi_2_bar"
 
-        return "network_wifi_1_bar";
+        return "network_wifi_1_bar"
     }
     title: root.ssid || "Hidden Network"
     subtitle: {
         if (root.isConnectingNetwork)
-            return "Connecting...";
+            return "Connecting..."
 
         if (root.isConnected)
-            return "Connected";
+            return "Connected"
 
         if (root.enterprise)
-            return "Enterprise";
+            return "Enterprise"
 
-        return root.secured ? "Secured" : "Open";
+        return root.secured ? "Secured" : "Open"
     }
     onClicked: root.connectRequested()
 

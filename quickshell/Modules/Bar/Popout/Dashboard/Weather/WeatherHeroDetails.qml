@@ -20,37 +20,37 @@ ColumnLayout {
     // Reset every element to its pre-entrance state — the warm loader keeps
     // this content alive between opens, so each open must restart cleanly
     function resetEntrance() {
-        condText.resetSlide();
-        feelsText.resetSlide();
-        highLowText.resetSlide();
-        precipText.resetSlide();
-        humidityText.resetSlide();
-        cloudsText.resetSlide();
-        windText.resetSlide();
+        condText.resetSlide()
+        feelsText.resetSlide()
+        highLowText.resetSlide()
+        precipText.resetSlide()
+        humidityText.resetSlide()
+        cloudsText.resetSlide()
+        windText.resetSlide()
     }
 
     function startEntrance() {
-        condText.startSlide();
-        feelsText.startSlide();
-        highLowText.startSlide();
-        precipText.startSlide();
-        humidityText.startSlide();
-        cloudsText.startSlide();
-        windText.startSlide();
+        condText.startSlide()
+        feelsText.startSlide()
+        highLowText.startSlide()
+        precipText.startSlide()
+        humidityText.startSlide()
+        cloudsText.startSlide()
+        windText.startSlide()
     }
 
     onIsOpenChanged: {
         if (!isOpen)
-            return;
-        resetEntrance();
-        Qt.callLater(startEntrance);
+            return
+        resetEntrance()
+        Qt.callLater(startEntrance)
     }
 
     // Safety net in case construction happens while already open (initial
     // binding evaluation may not deliver the isOpen edge to the handler above)
     Component.onCompleted: {
         if (isOpen)
-            Qt.callLater(startEntrance);
+            Qt.callLater(startEntrance)
     }
 
     spacing: Theming.spacing
@@ -79,10 +79,10 @@ ColumnLayout {
         id: highLowText
 
         text: {
-            const forecast = MatusWeatherService.dailyForecast;
+            const forecast = MatusWeatherService.dailyForecast
             if (!forecast || forecast.length === 0)
-                return "Low: -- | High: --";
-            return "Low: " + forecast[0].low + " | High: " + forecast[0].high;
+                return "Low: -- | High: --"
+            return "Low: " + forecast[0].low + " | High: " + forecast[0].high
         }
         color: Theming.withAlpha(Theming.surfaceOn, 0.85)
         slideDelay: 200
@@ -129,11 +129,11 @@ ColumnLayout {
         property int slideDelay: 0
 
         function resetSlide() {
-            detailAnim.reset();
+            detailAnim.reset()
         }
 
         function startSlide() {
-            detailAnim.start();
+            detailAnim.start()
         }
 
         Layout.preferredHeight: Theming.iconSizeMd

@@ -50,15 +50,15 @@ Item {
             pathHints: ShapePath.PathSolid | ShapePath.PathNonIntersecting
             startX: {
                 if (root._isTopLeft || root._isBottomLeft)
-                    return 0;
+                    return 0
 
-                return root.implicitSize;
+                return root.implicitSize
             }
             startY: {
                 if (root._isTopLeft || root._isTopRight)
-                    return 0;
+                    return 0
 
-                return root.implicitSize;
+                return root.implicitSize
             }
 
             PathAngleArc {
@@ -70,15 +70,15 @@ Item {
                 startAngle: {
                     switch (root.corner) {
                     case RoundCorner.CornerEnum.TopLeft:
-                        return 180;
+                        return 180
                     case RoundCorner.CornerEnum.TopRight:
-                        return -90;
+                        return -90
                     case RoundCorner.CornerEnum.BottomLeft:
-                        return 90;
+                        return 90
                     case RoundCorner.CornerEnum.BottomRight:
-                        return 0;
+                        return 0
                     }
-                    return 0;
+                    return 0
                 }
                 sweepAngle: 90
             }

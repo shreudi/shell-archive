@@ -13,14 +13,14 @@ HubPageBase {
     readonly property bool osIconIsPreset: MatusConfig.bar.widgets.osIcon.mode === "gemini" || MatusConfig.bar.widgets.osIcon.mode === "antigravity"
 
     function osIconSubtitle() {
-        const mode = MatusConfig.bar.widgets.osIcon.mode;
+        const mode = MatusConfig.bar.widgets.osIcon.mode
         if (mode === "custom")
-            return "Custom icon path";
+            return "Custom icon path"
         if (mode === "gemini")
-            return "Bundled Gemini logo";
+            return "Bundled Gemini logo"
         if (mode === "antigravity")
-            return "Bundled Antigravity logo";
-        return "Auto-detect from distro";
+            return "Bundled Antigravity logo"
+        return "Auto-detect from distro"
     }
 
     function pickOsIcon() {
@@ -29,9 +29,9 @@ HubPageBase {
             "preview": true,
             "fileFilter": "Images | *.png *.svg *.svgz *.jpg *.jpeg *.webp"
         }, function (path) {
-            MatusConfig.bar.widgets.osIcon.path = path;
-            MatusLogger.log("Set", "OS icon path: " + path);
-        });
+            MatusConfig.bar.widgets.osIcon.path = path
+            MatusLogger.log("Set", "OS icon path: " + path)
+        })
     }
 
     title: "OS Icon Settings"
@@ -52,8 +52,8 @@ HubPageBase {
                 model: ["Simple", "Material"]
                 currentIndex: MatusConfig.bar.widgets.osIcon.style === "material" ? 1 : 0
                 onSelected: function (index) {
-                    MatusConfig.bar.widgets.osIcon.style = index === 1 ? "material" : "simple";
-                    MatusLogger.log("Set", "OS icon style: " + MatusConfig.bar.widgets.osIcon.style);
+                    MatusConfig.bar.widgets.osIcon.style = index === 1 ? "material" : "simple"
+                    MatusLogger.log("Set", "OS icon style: " + MatusConfig.bar.widgets.osIcon.style)
                 }
             }
         ]
@@ -74,8 +74,8 @@ HubPageBase {
                 model: root.osIconModes
                 currentIndex: root.osIconModes.indexOf(MatusConfig.bar.widgets.osIcon.mode)
                 onSelected: function (index) {
-                    MatusConfig.bar.widgets.osIcon.mode = root.osIconModes[index];
-                    MatusLogger.log("Set", "OS icon mode: " + MatusConfig.bar.widgets.osIcon.mode);
+                    MatusConfig.bar.widgets.osIcon.mode = root.osIconModes[index]
+                    MatusLogger.log("Set", "OS icon mode: " + MatusConfig.bar.widgets.osIcon.mode)
                 }
             }
         ]
@@ -113,8 +113,8 @@ HubPageBase {
         subtitle: MatusConfig.bar.widgets.osIcon.tint ? "Colorized with theme primary color" : "Shown in original colors"
         checked: MatusConfig.bar.widgets.osIcon.tint
         onToggled: {
-            MatusConfig.bar.widgets.osIcon.tint = !MatusConfig.bar.widgets.osIcon.tint;
-            MatusLogger.log("Set", "OS icon tint: " + MatusConfig.bar.widgets.osIcon.tint);
+            MatusConfig.bar.widgets.osIcon.tint = !MatusConfig.bar.widgets.osIcon.tint
+            MatusLogger.log("Set", "OS icon tint: " + MatusConfig.bar.widgets.osIcon.tint)
         }
     }
 }

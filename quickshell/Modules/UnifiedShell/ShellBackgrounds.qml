@@ -30,40 +30,40 @@ Item {
     // In fullscreen: fade in only when bar or drawer is hovered; otherwise full opacity.
     readonly property real hoverProgress: {
         if (!frameRingVisible)
-            return 0;
+            return 0
 
         if (fullscreen) {
             if (barHovered || drawerHovered)
-                return Math.max(barRevealProgress, drawerRevealProgress);
+                return Math.max(barRevealProgress, drawerRevealProgress)
 
-            return 0;
+            return 0
         }
-        return 1;
+        return 1
     }
 
     // Top / Bottom: in hugging mode the bar IS the frame strip so blend from bar height to base frame.
     readonly property real topThickness: {
         if (!root.isBottom && root.isHugging && root.frameRingVisible)
-            return root.barContentHeight * root.barRevealProgress + root.baseThickness * root.hoverProgress * (1 - root.barRevealProgress);
+            return root.barContentHeight * root.barRevealProgress + root.baseThickness * root.hoverProgress * (1 - root.barRevealProgress)
 
-        return root.baseThickness * root.hoverProgress;
+        return root.baseThickness * root.hoverProgress
     }
     readonly property real leftThickness: root.baseThickness * root.hoverProgress
     readonly property real rightThickness: root.baseThickness * root.hoverProgress
     readonly property real bottomThickness: {
         if (root.isBottom && root.isHugging && root.frameRingVisible)
-            return root.barContentHeight * root.barRevealProgress + root.baseThickness * root.hoverProgress * (1 - root.barRevealProgress);
+            return root.barContentHeight * root.barRevealProgress + root.baseThickness * root.hoverProgress * (1 - root.barRevealProgress)
 
-        return root.baseThickness * root.hoverProgress;
+        return root.baseThickness * root.hoverProgress
     }
     readonly property real innerRadius: {
         if (fullscreen) {
             if (!barHovered && !drawerHovered)
-                return 0;
+                return 0
 
-            return MatusConfig.appearance.screenCornerRadius * Math.max(barRevealProgress, drawerRevealProgress);
+            return MatusConfig.appearance.screenCornerRadius * Math.max(barRevealProgress, drawerRevealProgress)
         }
-        return MatusConfig.appearance.screenCornerRadius;
+        return MatusConfig.appearance.screenCornerRadius
     }
 
     // --- Bar Geometry Mappings ---
@@ -72,12 +72,12 @@ Item {
     readonly property real barRevealProgress: bar ? bar.revealProgress : 1
     readonly property bool hasBar: {
         if (!bar)
-            return false;
+            return false
 
         if (!bar.screen)
-            return true;
+            return true
 
-        return bar.screen === targetScreen;
+        return bar.screen === targetScreen
     }
     readonly property int barInset: MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0
     readonly property real barContentHeight: bar ? bar.contentHeight : 0

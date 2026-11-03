@@ -71,40 +71,40 @@ QtObject {
     readonly property int defaultShape: MaterialShape.Shape.Cookie6Sided
 
     function byName(name) {
-        return commands.find(cmd => cmd.name === name) || null;
+        return commands.find(cmd => cmd.name === name) || null
     }
 
     // Detects ">shorthand [arg]" input and maps it to a matching view command.
     // Action commands are skipped — they run from the suggestion list on Enter.
     function matchShorthand(text) {
         if (!text || text.charAt(0) !== '>')
-            return null;
+            return null
 
         for (let i = 0; i < commands.length; i++) {
-            const cmd = commands[i];
+            const cmd = commands[i]
             if (cmd.action)
-                continue;
-            const shorthands = cmd.shorthands || [cmd.name];
+                continue
+            const shorthands = cmd.shorthands || [cmd.name]
             for (let j = 0; j < shorthands.length; j++) {
-                const prefix = ">" + shorthands[j];
+                const prefix = ">" + shorthands[j]
                 if (text.indexOf(prefix) !== 0)
-                    continue;
-                const nextChar = text.length > prefix.length ? text.charAt(prefix.length) : "";
+                    continue
+                const nextChar = text.length > prefix.length ? text.charAt(prefix.length) : ""
                 // Only switch when the prefix ends the text, hits a space, or
                 // starts a math char (so ">calc" doesn't hijack ">calculator").
-                const shouldSwitch = nextChar === "" || nextChar === " " || /[0-9().,+\-*/%^]/.test(nextChar);
+                const shouldSwitch = nextChar === "" || nextChar === " " || /[0-9().,+\-*/%^]/.test(nextChar)
                 if (!shouldSwitch)
-                    continue;
-                let expr = text.substring(prefix.length);
+                    continue
+                let expr = text.substring(prefix.length)
                 if (expr.indexOf(" ") === 0)
-                    expr = expr.substring(1);
+                    expr = expr.substring(1)
                 return {
                     "command": cmd,
                     "arg": expr
-                };
+                }
             }
         }
 
-        return null;
+        return null
     }
 }

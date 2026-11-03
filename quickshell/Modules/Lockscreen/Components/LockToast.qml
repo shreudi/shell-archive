@@ -23,31 +23,31 @@ Item {
     // --- Functions ---
     function show(msg) {
         if (msg)
-            root.errorMessage = msg;
-        shakeAnim.restart();
+            root.errorMessage = msg
+        shakeAnim.restart()
     }
 
     function dismiss() {
-        MatusLockService.isError = false;
+        MatusLockService.isError = false
     }
 
     onIsErrorChanged: {
         if (root.isError)
-            root.show();
+            root.show()
     }
 
     // --- Layout & Geometry ---
     implicitHeight: Math.round(40 * Theming.paddingMultiplier)
     implicitWidth: {
         if (root.isError)
-            return errorRow.implicitWidth + Math.round(28 * Theming.paddingMultiplier);
+            return errorRow.implicitWidth + Math.round(28 * Theming.paddingMultiplier)
         if (root.isAuthenticating)
-            return authRow.implicitWidth + Math.round(28 * Theming.paddingMultiplier);
+            return authRow.implicitWidth + Math.round(28 * Theming.paddingMultiplier)
         if (root.isUnlocking)
-            return unlockRow.implicitWidth + Math.round(28 * Theming.paddingMultiplier);
+            return unlockRow.implicitWidth + Math.round(28 * Theming.paddingMultiplier)
         if (root.isCapsLock)
-            return capsRow.implicitWidth + Math.round(28 * Theming.paddingMultiplier);
-        return normalRow.implicitWidth + Math.round(24 * Theming.paddingMultiplier);
+            return capsRow.implicitWidth + Math.round(28 * Theming.paddingMultiplier)
+        return normalRow.implicitWidth + Math.round(24 * Theming.paddingMultiplier)
     }
     width: implicitWidth
     height: implicitHeight
@@ -72,10 +72,10 @@ Item {
         radius: height / 2
         color: {
             if (root.isError)
-                return Theming.withAlpha(Theming.errorContainer, 0.92);
+                return Theming.withAlpha(Theming.errorContainer, 0.92)
             if (root.isUnlocking)
-                return Theming.withAlpha(Theming.primaryContainer, 0.92);
-            return Theming.withAlpha(Theming.surfaceContainerHigh, bgRect.baseAlpha);
+                return Theming.withAlpha(Theming.primaryContainer, 0.92)
+            return Theming.withAlpha(Theming.surfaceContainerHigh, bgRect.baseAlpha)
         }
 
         layer.enabled: MatusConfig.appearance.shadowsEnabled

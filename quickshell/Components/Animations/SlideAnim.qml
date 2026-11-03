@@ -15,10 +15,10 @@ SequentialAnimation {
     property int delayBase: 0
 
     function reset() {
-        stop();
-        target.opacity = 0.0;
+        stop()
+        target.opacity = 0.0
         if (slide)
-            slide.x = offset;
+            slide.x = offset
     }
 
     PauseAnimation {

@@ -31,8 +31,8 @@ MatusIcon {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: function (mouse) {
-            mouse.accepted = true;
-            root.clicked();
+            mouse.accepted = true
+            root.clicked()
         }
     }
 }

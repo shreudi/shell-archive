@@ -18,25 +18,25 @@ Item {
 
     // --- Public Functions ---
     function suppressOsd() {
-        root.osdSuppressed = true;
-        osdSuppressTimer.restart();
+        root.osdSuppressed = true
+        osdSuppressTimer.restart()
     }
 
     function setBrightness(percent) {
-        const clamped = Math.max(1, Math.min(100, percent));
+        const clamped = Math.max(1, Math.min(100, percent))
         if (Math.round(root.brightness) === clamped)
-            return;
+            return
 
-        root.brightness = clamped;
-        MatusLogger.log("Bri", "Setting brightness to " + clamped + "% (" + root.backend + ")");
+        root.brightness = clamped
+        MatusLogger.log("Bri", "Setting brightness to " + clamped + "% (" + root.backend + ")")
         MatusDaemonService.send("set_brightness", {
             "percent": clamped
-        });
+        })
     }
 
     Component.onCompleted: {
         if (MatusDaemonService.isConnected)
-            MatusDaemonService.send("get_display");
+            MatusDaemonService.send("get_display")
     }
 
     // --- Listeners & Timers ---
@@ -50,17 +50,17 @@ Item {
     Connections {
         function onDisplayReceived(data) {
             if (!data)
-                return;
+                return
 
-            root.available = data.available ?? false;
-            root.backend = data.backend || "none";
-            root.brightness = data.brightness ?? 0;
-            MatusLogger.log("Bri", "Display state: " + root.brightness + "% (" + root.backend + ")");
+            root.available = data.available ?? false
+            root.backend = data.backend || "none"
+            root.brightness = data.brightness ?? 0
+            MatusLogger.log("Bri", "Display state: " + root.brightness + "% (" + root.backend + ")")
         }
 
         function onIsConnectedChanged() {
             if (MatusDaemonService.isConnected)
-                MatusDaemonService.send("get_display");
+                MatusDaemonService.send("get_display")
         }
 
         target: MatusDaemonService

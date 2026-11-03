@@ -14,8 +14,8 @@ Item {
     readonly property alias authWindowVisible: authWindow.visible
 
     Component.onCompleted: {
-        authWindow.visible = true;
-        authCard.forceFocusInput();
+        authWindow.visible = true
+        authCard.forceFocusInput()
     }
 
     MatusFloatingWindow {
@@ -40,7 +40,7 @@ Item {
     Connections {
         function onIsActiveChanged() {
             if (!MatusPolkitService.isActive)
-                authWindow.close();
+                authWindow.close()
         }
 
         target: MatusPolkitService

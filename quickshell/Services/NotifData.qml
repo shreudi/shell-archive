@@ -41,41 +41,41 @@ Item {
     readonly property string cacheDir: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "") + "/matushell/notif-images"
     readonly property string cleanAppIcon: {
         if (!appIcon)
-            return "";
-        var s = appIcon.toString();
+            return ""
+        var s = appIcon.toString()
         if (s.startsWith("image://icon/"))
-            return s.substring(13);
-        return s;
+            return s.substring(13)
+        return s
     }
     readonly property bool appIconIsPath: (cleanAppIcon.startsWith("/") || cleanAppIcon.startsWith("file://") || cleanAppIcon.includes("/"))
     readonly property string rawImage: {
-        var candidate = image || (appIconIsPath ? cleanAppIcon : "");
-        return normalizeImageSource(candidate);
+        var candidate = image || (appIconIsPath ? cleanAppIcon : "")
+        return normalizeImageSource(candidate)
     }
     readonly property string resolvedAppIconName: appIconIsPath ? "" : cleanAppIcon
     readonly property bool hasImage: {
-        const raw = cachedImagePath || rawImage || "";
+        const raw = cachedImagePath || rawImage || ""
         if (!raw)
-            return false;
-        return raw.startsWith("/") || raw.startsWith("file://") || raw.startsWith("image://") || raw.startsWith("qsimage://") || raw.startsWith("http://") || raw.startsWith("https://");
+            return false
+        return raw.startsWith("/") || raw.startsWith("file://") || raw.startsWith("image://") || raw.startsWith("qsimage://") || raw.startsWith("http://") || raw.startsWith("https://")
     }
     readonly property string resolvedImage: {
-        const raw = cachedImagePath || rawImage || "";
+        const raw = cachedImagePath || rawImage || ""
         if (!raw)
-            return "";
+            return ""
         if (raw.startsWith("/") && !raw.startsWith("file://"))
-            return "file://" + raw;
-        return raw;
+            return "file://" + raw
+        return raw
     }
 
     // Raw fdo-spec milliseconds passed through by Quickshell  -1 = default
     // hint → ours is 5s, 0 = never expire
     readonly property int effectiveTimeout: {
         if (expireTimeout === 0)
-            return 0;
+            return 0
         if (expireTimeout > 0)
-            return expireTimeout;
-        return 5000;
+            return expireTimeout
+        return 5000
     }
 
     signal popupExpired
@@ -83,135 +83,135 @@ Item {
 
     function normalizeImageSource(src) {
         if (!src)
-            return "";
-        var s = src.toString();
+            return ""
+        var s = src.toString()
         if (s.startsWith("image://icon/")) {
-            var sub = s.substring(13);
+            var sub = s.substring(13)
             if (sub.startsWith("/") || sub.includes("/"))
-                return sub.startsWith("/") ? sub : "/" + sub;
+                return sub.startsWith("/") ? sub : "/" + sub
         }
-        return s;
+        return s
     }
 
     function generateHash(str) {
         if (!str)
-            return "";
-        var hash = 5381;
+            return ""
+        var hash = 5381
         for (var i = 0; i < str.length; i++) {
-            hash = ((hash << 5) + hash) + str.charCodeAt(i);
-            hash = hash & 0x7FFFFFFF;
+            hash = ((hash << 5) + hash) + str.charCodeAt(i)
+            hash = hash & 0x7FFFFFFF
         }
-        return hash.toString(16).padStart(8, "0");
+        return hash.toString(16).padStart(8, "0")
     }
 
     function cacheNotificationImage() {
         if (!rawImage || !hasImage || cachedImagePath !== "" || imageCaching || closed || (notification && notification.closed))
-            return;
+            return
         if (rawImage.includes("/matushell/notif-images/")) {
-            cachedImagePath = rawImage;
-            return;
+            cachedImagePath = rawImage
+            return
         }
 
-        var hash = generateHash(appName + "_" + summary + "_" + notifId + "_" + rawImage);
-        var targetFile = cacheDir + "/" + hash + ".png";
+        var hash = generateHash(appName + "_" + summary + "_" + notifId + "_" + rawImage)
+        var targetFile = cacheDir + "/" + hash + ".png"
 
         // Provider-backed pixels (image-data hint, e.g. Discord avatars) live only on the
         // Notification object — cp can't fetch them, so render+save via the service grabber
         if (rawImage.startsWith("image://qsimage/")) {
-            imageCaching = true;
+            imageCaching = true
             MatusNotificationService.cacheProviderImage(rawImage, targetFile, function (savedPath) {
-                imageCaching = false;
+                imageCaching = false
                 if (!savedPath)
-                    return;
-                cachedImagePath = savedPath;
-                MatusNotificationService.noteImageCached(rawImage, "file://" + savedPath);
-            });
-            return;
+                    return
+                cachedImagePath = savedPath
+                MatusNotificationService.noteImageCached(rawImage, "file://" + savedPath)
+            })
+            return
         }
 
         if (rawImage.startsWith("/") || rawImage.startsWith("file://")) {
-            cachedImagePath = targetFile;
-            var src = rawImage.startsWith("file://") ? rawImage.substring(7) : rawImage;
-            Quickshell.execDetached(["cp", "-f", src, targetFile]);
+            cachedImagePath = targetFile
+            var src = rawImage.startsWith("file://") ? rawImage.substring(7) : rawImage
+            Quickshell.execDetached(["cp", "-f", src, targetFile])
         }
     }
 
     function dismiss() {
         if (!closed) {
             if (notification)
-                notification.dismiss();
-            closed = true;
-            closeRequested();
+                notification.dismiss()
+            closed = true
+            closeRequested()
         }
     }
 
     function expire() {
         if (!closed) {
             if (notification)
-                notification.expire();
-            closed = true;
-            closeRequested();
+                notification.expire()
+            closed = true
+            closeRequested()
         }
     }
 
     // Delayed self-reclaim (service calls this on removal): a fuse instead of
     // a synchronous destroy so exit animations finish reading bindings
     function scheduleDestroy() {
-        reclaimTimer.restart();
+        reclaimTimer.restart()
     }
 
     function invokeAction(index) {
         if (index >= 0 && index < actions.length)
-            actions[index].invoke();
+            actions[index].invoke()
     }
 
     function pauseTimer() {
-        root.timerPaused = true;
+        root.timerPaused = true
     }
 
     function resumeTimer() {
-        root.timerPaused = false;
+        root.timerPaused = false
     }
 
     // Full reset unlike resumeTimer — restarts the countdown from the full timeout.
     // Deliberately does NOT clear timerPaused: a hover pause survives duplicate
     // arrivals while the popup is already open (onPopupChanged un-pauses fresh popups).
     function restartTimer() {
-        root.popup = true;
-        root.remainingTime = root.effectiveTimeout;
+        root.popup = true
+        root.remainingTime = root.effectiveTimeout
     }
 
     onPopupChanged: {
         if (popup) {
-            remainingTime = effectiveTimeout;
-            timerPaused = false;
+            remainingTime = effectiveTimeout
+            timerPaused = false
         }
     }
 
     onEffectiveTimeoutChanged: {
-        remainingTime = effectiveTimeout;
+        remainingTime = effectiveTimeout
     }
 
     onImageChanged: {
-        cacheNotificationImage();
+        cacheNotificationImage()
     }
 
     Component.onCompleted: {
-        cacheNotificationImage();
-        MatusLogger.log("Notif", "New notification: " + root.summary + " from " + root.displayAppName);
+        cacheNotificationImage()
+        MatusLogger.log("Notif", "New notification: " + root.summary + " from " + root.displayAppName)
     }
 
     // Property mirroring is handled by the bindings above; only handlers with
     // side effects live here
     Connections {
         function onAppIconChanged() {
-            root.cacheNotificationImage();
+            root.cacheNotificationImage()
         }
 
         function onClosed() {
-            root.closed = true;
-            root.popup = false;
-            root.closeRequested();
+            root.closed = true
+            root.popup = false
+            root.closeRequested()
         }
 
         target: root.notification

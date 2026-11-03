@@ -21,102 +21,102 @@ Item {
     // --- Internal Functions ---
     function syncAndApply() {
         if (!MatusConfig.configLoaded || !MatusDaemonService.isConnected)
-            return;
+            return
 
-        root.nightLightEnabled = MatusConfig.services.nightLight.enabled;
-        MatusDaemonService.send("get_nightlight");
-        root.applySettings();
+        root.nightLightEnabled = MatusConfig.services.nightLight.enabled
+        MatusDaemonService.send("get_nightlight")
+        root.applySettings()
     }
 
     // --- Public Functions ---
     function retain() {
-        root.retainedCount++;
+        root.retainedCount++
         // Catch up on schedule transitions missed while zero consumers held the timer.
         if (root.retainedCount === 1 && root.nightLightEnabled)
-            root.applySettings();
+            root.applySettings()
     }
 
     function release() {
         if (root.retainedCount > 0)
-            root.retainedCount--;
+            root.retainedCount--
     }
 
     function toggle() {
         if (!root.available)
-            return;
+            return
 
-        MatusLogger.log("NL", "Toggling night light");
-        MatusConfig.services.nightLight.enabled = !MatusConfig.services.nightLight.enabled;
-        root.nightLightEnabled = MatusConfig.services.nightLight.enabled;
-        root.scheduleOverride = false;
-        root.applySettings();
+        MatusLogger.log("NL", "Toggling night light")
+        MatusConfig.services.nightLight.enabled = !MatusConfig.services.nightLight.enabled
+        root.nightLightEnabled = MatusConfig.services.nightLight.enabled
+        root.scheduleOverride = false
+        root.applySettings()
     }
 
     function enableNow() {
         if (!root.available || !root.nightLightEnabled)
-            return;
+            return
 
-        MatusLogger.log("NL", "Enable now: on forcing night temperature");
-        root.scheduleOverride = true;
-        root.currentMode = "night";
-        root.currentTemp = MatusConfig.services.nightLight.nightTemp;
+        MatusLogger.log("NL", "Enable now: on forcing night temperature")
+        root.scheduleOverride = true
+        root.currentMode = "night"
+        root.currentTemp = MatusConfig.services.nightLight.nightTemp
         MatusDaemonService.send("set_nightlight", {
             "enabled": true,
             "currentTemp": root.currentTemp,
             "currentMode": "night"
-        });
+        })
     }
 
     function clearOverride() {
         if (!root.scheduleOverride)
-            return;
+            return
 
-        MatusLogger.log("NL", "Enable now: off clearing override");
-        root.scheduleOverride = false;
-        root.applySettings();
+        MatusLogger.log("NL", "Enable now: off clearing override")
+        root.scheduleOverride = false
+        root.applySettings()
     }
 
     function applySettings() {
         if (!root.nightLightEnabled) {
             MatusDaemonService.send("set_nightlight", {
                 "enabled": false
-            });
-            return;
+            })
+            return
         }
 
         if (!root.scheduleOverride)
-            root.currentMode = root.determineMode();
+            root.currentMode = root.determineMode()
 
-        root.currentTemp = root.getTargetTemp();
+        root.currentTemp = root.getTargetTemp()
         MatusDaemonService.send("set_nightlight", {
             "enabled": true,
             "currentTemp": root.currentTemp,
             "currentMode": root.currentMode
-        });
+        })
     }
 
     // --- Internal Functions ---
     function parseTime(str, fallback) {
-        var parts = (str || "").split(":");
-        return parts.length === 2 ? parseInt(parts[0]) * 60 + parseInt(parts[1]) : fallback;
+        var parts = (str || "").split(":")
+        return parts.length === 2 ? parseInt(parts[0]) * 60 + parseInt(parts[1]) : fallback
     }
 
     function determineMode() {
-        var now = new Date();
-        var nowMins = now.getHours() * 60 + now.getMinutes();
-        var auto = MatusConfig.services.nightLight.autoSchedule;
-        var nightMins = root.parseTime(auto ? MatusWeatherService.sunset : MatusConfig.services.nightLight.nightTime, 1080);
-        var dayMins = root.parseTime(auto ? MatusWeatherService.sunrise : MatusConfig.services.nightLight.dayTime, 360);
+        var now = new Date()
+        var nowMins = now.getHours() * 60 + now.getMinutes()
+        var auto = MatusConfig.services.nightLight.autoSchedule
+        var nightMins = root.parseTime(auto ? MatusWeatherService.sunset : MatusConfig.services.nightLight.nightTime, 1080)
+        var dayMins = root.parseTime(auto ? MatusWeatherService.sunrise : MatusConfig.services.nightLight.dayTime, 360)
 
-        return (nightMins >= dayMins) ? (nowMins >= nightMins || nowMins < dayMins ? "night" : "day") : (nowMins >= nightMins && nowMins < dayMins ? "night" : "day");
+        return (nightMins >= dayMins) ? (nowMins >= nightMins || nowMins < dayMins ? "night" : "day") : (nowMins >= nightMins && nowMins < dayMins ? "night" : "day")
     }
 
     function getTargetTemp() {
-        return root.currentMode === "night" ? MatusConfig.services.nightLight.nightTemp : MatusConfig.services.nightLight.dayTemp;
+        return root.currentMode === "night" ? MatusConfig.services.nightLight.nightTemp : MatusConfig.services.nightLight.dayTemp
     }
 
     Component.onCompleted: {
-        root.syncAndApply();
+        root.syncAndApply()
     }
 
     // --- Listeners & Timers ---
@@ -127,14 +127,14 @@ Item {
         repeat: true
         running: root.nightLightEnabled && root.available
         onTriggered: {
-            var newMode = root.determineMode();
+            var newMode = root.determineMode()
             if (root.scheduleOverride && newMode === "night") {
-                MatusLogger.log("NL", "Scheduled night started, clearing override");
-                root.scheduleOverride = false;
+                MatusLogger.log("NL", "Scheduled night started, clearing override")
+                root.scheduleOverride = false
             }
             if (newMode !== root.currentMode) {
-                MatusLogger.log("NL", "Mode transition: " + root.currentMode + " -> " + newMode);
-                root.applySettings();
+                MatusLogger.log("NL", "Mode transition: " + root.currentMode + " -> " + newMode)
+                root.applySettings()
             }
         }
     }
@@ -142,16 +142,16 @@ Item {
     Connections {
         function onNightlightReceived(data) {
             if (!data)
-                return;
+                return
 
-            root.available = data.available ?? false;
-            root.nightLightEnabled = data.enabled ?? false;
-            root.currentTemp = data.currentTemp || 4500;
-            root.currentMode = data.currentMode || "night";
+            root.available = data.available ?? false
+            root.nightLightEnabled = data.enabled ?? false
+            root.currentTemp = data.currentTemp || 4500
+            root.currentMode = data.currentMode || "night"
         }
 
         function onIsConnectedChanged() {
-            root.syncAndApply();
+            root.syncAndApply()
         }
 
         target: MatusDaemonService
@@ -159,7 +159,7 @@ Item {
 
     Connections {
         function onConfigLoadedChanged() {
-            root.syncAndApply();
+            root.syncAndApply()
         }
 
         target: MatusConfig
@@ -168,8 +168,8 @@ Item {
     Connections {
         function onEnabledChanged() {
             if (MatusConfig.configLoaded && root.nightLightEnabled !== MatusConfig.services.nightLight.enabled) {
-                root.nightLightEnabled = MatusConfig.services.nightLight.enabled;
-                root.applySettings();
+                root.nightLightEnabled = MatusConfig.services.nightLight.enabled
+                root.applySettings()
             }
         }
 

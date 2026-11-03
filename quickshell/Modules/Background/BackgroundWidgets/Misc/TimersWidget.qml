@@ -34,18 +34,18 @@ Item {
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
     readonly property real canvasX: {
-        const p1 = root.parent;
-        const p2 = p1 ? p1.parent : null;
-        const p3 = p2 ? p2.parent : null;
-        const p4 = p3 ? p3.parent : null;
-        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x;
+        const p1 = root.parent
+        const p2 = p1 ? p1.parent : null
+        const p3 = p2 ? p2.parent : null
+        const p4 = p3 ? p3.parent : null
+        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x
     }
     readonly property real canvasY: {
-        const p1 = root.parent;
-        const p2 = p1 ? p1.parent : null;
-        const p3 = p2 ? p2.parent : null;
-        const p4 = p3 ? p3.parent : null;
-        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y;
+        const p1 = root.parent
+        const p2 = p1 ? p1.parent : null
+        const p3 = p2 ? p2.parent : null
+        const p4 = p3 ? p3.parent : null
+        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
     }
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
@@ -410,11 +410,11 @@ Item {
             rippleColor: pomoCard.accentColor
             onClicked: {
                 if (MatusPomodoroService.finished)
-                    MatusPomodoroService.advanceAndStart();
+                    MatusPomodoroService.advanceAndStart()
                 else if (MatusPomodoroService.active)
-                    MatusPomodoroService.pause();
+                    MatusPomodoroService.pause()
                 else
-                    MatusPomodoroService.start();
+                    MatusPomodoroService.start()
             }
         }
 
@@ -463,9 +463,9 @@ Item {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
                         if (MatusPomodoroService.finished)
-                            MatusPomodoroService.advanceAndStart();
+                            MatusPomodoroService.advanceAndStart()
                         else
-                            MatusPomodoroService.skip();
+                            MatusPomodoroService.skip()
                     }
                 }
             }
@@ -520,18 +520,18 @@ Item {
 
         readonly property string elapsedFull: MatusStopwatchService.timeString
         readonly property var timeParts: {
-            const str = stopwCard.elapsedFull;
-            const dotIdx = str.lastIndexOf(".");
+            const str = stopwCard.elapsedFull
+            const dotIdx = str.lastIndexOf(".")
             if (dotIdx !== -1) {
                 return {
                     "main": str.substring(0, dotIdx),
                     "cs": str.substring(dotIdx)
-                };
+                }
             }
             return {
                 "main": str,
                 "cs": ""
-            };
+            }
         }
         readonly property color contentOnColor: root.stopwContentOn
         readonly property color accentColor: Theming.secondary
@@ -591,9 +591,9 @@ Item {
             rippleColor: stopwCard.accentColor
             onClicked: {
                 if (MatusStopwatchService.active)
-                    MatusStopwatchService.pause();
+                    MatusStopwatchService.pause()
                 else
-                    MatusStopwatchService.start();
+                    MatusStopwatchService.start()
             }
         }
 
@@ -742,11 +742,11 @@ Item {
             rippleColor: timerCard.isOverflow ? Theming.errorOn : timerCard.accentColor
             onClicked: {
                 if (timerCard.isOverflow) {
-                    MatusTimerService.reset();
+                    MatusTimerService.reset()
                 } else if (MatusTimerService.active) {
-                    MatusTimerService.pause();
+                    MatusTimerService.pause()
                 } else {
-                    MatusTimerService.start();
+                    MatusTimerService.start()
                 }
             }
         }
@@ -889,7 +889,7 @@ Item {
             cursorShape: Qt.PointingHandCursor
             onClicked: {
                 for (let i = 0; i < chip.minutes; i++)
-                    MatusTimerService.addMinute();
+                    MatusTimerService.addMinute()
             }
         }
     }

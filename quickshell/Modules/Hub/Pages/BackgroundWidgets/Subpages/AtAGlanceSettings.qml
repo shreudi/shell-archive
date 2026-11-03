@@ -32,9 +32,9 @@ HubPageBase {
     function keyIndex(model, key) {
         for (let i = 0; i < model.length; i++) {
             if (model[i].value === key)
-                return i;
+                return i
         }
-        return 0;
+        return 0
     }
 
     // --- Bindings ---
@@ -57,8 +57,8 @@ HubPageBase {
         active: MatusConfig.backgroundWidgets.atAGlance.enabled
         checked: MatusConfig.backgroundWidgets.atAGlance.enabled
         onToggled: {
-            MatusConfig.backgroundWidgets.atAGlance.enabled = !MatusConfig.backgroundWidgets.atAGlance.enabled;
-            MatusLogger.log("Set", "At a glance enabled: " + MatusConfig.backgroundWidgets.atAGlance.enabled);
+            MatusConfig.backgroundWidgets.atAGlance.enabled = !MatusConfig.backgroundWidgets.atAGlance.enabled
+            MatusLogger.log("Set", "At a glance enabled: " + MatusConfig.backgroundWidgets.atAGlance.enabled)
         }
     }
 
@@ -72,8 +72,8 @@ HubPageBase {
         active: MatusConfig.backgroundWidgets.atAGlance.showGreeting
         checked: MatusConfig.backgroundWidgets.atAGlance.showGreeting
         onToggled: {
-            MatusConfig.backgroundWidgets.atAGlance.showGreeting = !MatusConfig.backgroundWidgets.atAGlance.showGreeting;
-            MatusLogger.log("Set", "At a glance greeting: " + MatusConfig.backgroundWidgets.atAGlance.showGreeting);
+            MatusConfig.backgroundWidgets.atAGlance.showGreeting = !MatusConfig.backgroundWidgets.atAGlance.showGreeting
+            MatusLogger.log("Set", "At a glance greeting: " + MatusConfig.backgroundWidgets.atAGlance.showGreeting)
         }
     }
 
@@ -87,8 +87,8 @@ HubPageBase {
         active: MatusConfig.backgroundWidgets.atAGlance.showDate
         checked: MatusConfig.backgroundWidgets.atAGlance.showDate
         onToggled: {
-            MatusConfig.backgroundWidgets.atAGlance.showDate = !MatusConfig.backgroundWidgets.atAGlance.showDate;
-            MatusLogger.log("Set", "At a glance date: " + MatusConfig.backgroundWidgets.atAGlance.showDate);
+            MatusConfig.backgroundWidgets.atAGlance.showDate = !MatusConfig.backgroundWidgets.atAGlance.showDate
+            MatusLogger.log("Set", "At a glance date: " + MatusConfig.backgroundWidgets.atAGlance.showDate)
         }
     }
 
@@ -102,8 +102,8 @@ HubPageBase {
         active: MatusConfig.backgroundWidgets.atAGlance.showQuote
         checked: MatusConfig.backgroundWidgets.atAGlance.showQuote
         onToggled: {
-            MatusConfig.backgroundWidgets.atAGlance.showQuote = !MatusConfig.backgroundWidgets.atAGlance.showQuote;
-            MatusLogger.log("Set", "At a glance quote: " + MatusConfig.backgroundWidgets.atAGlance.showQuote);
+            MatusConfig.backgroundWidgets.atAGlance.showQuote = !MatusConfig.backgroundWidgets.atAGlance.showQuote
+            MatusLogger.log("Set", "At a glance quote: " + MatusConfig.backgroundWidgets.atAGlance.showQuote)
         }
     }
 
@@ -117,8 +117,8 @@ HubPageBase {
         active: MatusConfig.backgroundWidgets.atAGlance.showWeather
         checked: MatusConfig.backgroundWidgets.atAGlance.showWeather
         onToggled: {
-            MatusConfig.backgroundWidgets.atAGlance.showWeather = !MatusConfig.backgroundWidgets.atAGlance.showWeather;
-            MatusLogger.log("Set", "At a glance weather: " + MatusConfig.backgroundWidgets.atAGlance.showWeather);
+            MatusConfig.backgroundWidgets.atAGlance.showWeather = !MatusConfig.backgroundWidgets.atAGlance.showWeather
+            MatusLogger.log("Set", "At a glance weather: " + MatusConfig.backgroundWidgets.atAGlance.showWeather)
         }
     }
 
@@ -132,8 +132,8 @@ HubPageBase {
         active: MatusConfig.backgroundWidgets.atAGlance.showMedia
         checked: MatusConfig.backgroundWidgets.atAGlance.showMedia
         onToggled: {
-            MatusConfig.backgroundWidgets.atAGlance.showMedia = !MatusConfig.backgroundWidgets.atAGlance.showMedia;
-            MatusLogger.log("Set", "At a glance now playing: " + MatusConfig.backgroundWidgets.atAGlance.showMedia);
+            MatusConfig.backgroundWidgets.atAGlance.showMedia = !MatusConfig.backgroundWidgets.atAGlance.showMedia
+            MatusLogger.log("Set", "At a glance now playing: " + MatusConfig.backgroundWidgets.atAGlance.showMedia)
         }
     }
 
@@ -152,8 +152,8 @@ HubPageBase {
                 model: root.alignModel
                 currentIndex: root.keyIndex(root.alignModel, MatusConfig.backgroundWidgets.atAGlance.alignment)
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.atAGlance.alignment = root.alignModel[index].value;
-                    MatusLogger.log("Set", "At a glance alignment: " + root.alignModel[index].value);
+                    MatusConfig.backgroundWidgets.atAGlance.alignment = root.alignModel[index].value
+                    MatusLogger.log("Set", "At a glance alignment: " + root.alignModel[index].value)
                 }
             }
         ]
@@ -176,15 +176,15 @@ HubPageBase {
         unit: " px"
         defaultValue: 24
         onSliderValueChanged: function (newValue) {
-            MatusConfig.backgroundWidgets.atAGlance.fontSize = newValue;
-            MatusLogger.log("Set", "At a glance font size: " + newValue + "px");
+            MatusConfig.backgroundWidgets.atAGlance.fontSize = newValue
+            MatusLogger.log("Set", "At a glance font size: " + newValue + "px")
         }
         onResetClicked: {
-            MatusConfig.backgroundWidgets.atAGlance.fontSize = 24;
+            MatusConfig.backgroundWidgets.atAGlance.fontSize = 24
             atAGlanceSizeSlider.value = Qt.binding(function () {
-                return MatusConfig.backgroundWidgets.atAGlance.fontSize;
-            });
-            MatusLogger.log("Set", "At a glance font size reset to 24px");
+                return MatusConfig.backgroundWidgets.atAGlance.fontSize
+            })
+            MatusLogger.log("Set", "At a glance font size reset to 24px")
         }
     }
 
@@ -196,8 +196,8 @@ HubPageBase {
         model: Theming.singleRoles
         currentKey: MatusConfig.backgroundWidgets.atAGlance.greetingColor
         onPicked: function (value) {
-            MatusConfig.backgroundWidgets.atAGlance.greetingColor = value;
-            MatusLogger.log("Set", "At a glance greeting color: " + value);
+            MatusConfig.backgroundWidgets.atAGlance.greetingColor = value
+            MatusLogger.log("Set", "At a glance greeting color: " + value)
         }
     }
 
@@ -209,8 +209,8 @@ HubPageBase {
         model: Theming.singleRoles
         currentKey: MatusConfig.backgroundWidgets.atAGlance.dateColor
         onPicked: function (value) {
-            MatusConfig.backgroundWidgets.atAGlance.dateColor = value;
-            MatusLogger.log("Set", "At a glance date color: " + value);
+            MatusConfig.backgroundWidgets.atAGlance.dateColor = value
+            MatusLogger.log("Set", "At a glance date color: " + value)
         }
     }
 
@@ -222,8 +222,8 @@ HubPageBase {
         model: Theming.singleRoles
         currentKey: MatusConfig.backgroundWidgets.atAGlance.contentColor
         onPicked: function (value) {
-            MatusConfig.backgroundWidgets.atAGlance.contentColor = value;
-            MatusLogger.log("Set", "At a glance content color: " + value);
+            MatusConfig.backgroundWidgets.atAGlance.contentColor = value
+            MatusLogger.log("Set", "At a glance content color: " + value)
         }
     }
 
@@ -237,8 +237,8 @@ HubPageBase {
         active: MatusConfig.backgroundWidgets.atAGlance.customWidth > 0
         checked: false
         onToggled: {
-            MatusConfig.backgroundWidgets.atAGlance.customWidth = 0;
-            MatusLogger.log("Set", "At a glance width reset to content");
+            MatusConfig.backgroundWidgets.atAGlance.customWidth = 0
+            MatusLogger.log("Set", "At a glance width reset to content")
         }
     }
 }

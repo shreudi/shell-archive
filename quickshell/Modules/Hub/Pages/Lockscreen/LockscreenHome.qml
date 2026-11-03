@@ -37,15 +37,15 @@ HubPageBase {
         unit: "%"
         defaultValue: 100
         onSliderValueChanged: function (newValue) {
-            MatusConfig.lockscreen.blurStrength = Math.round(newValue);
-            MatusLogger.log("Set", "Lockscreen blur strength: " + MatusConfig.lockscreen.blurStrength + "%");
+            MatusConfig.lockscreen.blurStrength = Math.round(newValue)
+            MatusLogger.log("Set", "Lockscreen blur strength: " + MatusConfig.lockscreen.blurStrength + "%")
         }
         onResetClicked: {
-            MatusConfig.lockscreen.blurStrength = 100;
+            MatusConfig.lockscreen.blurStrength = 100
             blurSlider.value = Qt.binding(function () {
-                return MatusConfig.lockscreen.blurStrength;
-            });
-            MatusLogger.log("Set", "Lockscreen blur strength reset to 100%");
+                return MatusConfig.lockscreen.blurStrength
+            })
+            MatusLogger.log("Set", "Lockscreen blur strength reset to 100%")
         }
     }
 
@@ -68,15 +68,15 @@ HubPageBase {
         unit: "%"
         defaultValue: 0
         onSliderValueChanged: function (newValue) {
-            MatusConfig.lockscreen.tintStrength = Math.round(newValue);
-            MatusLogger.log("Set", "Lockscreen tint strength: " + MatusConfig.lockscreen.tintStrength + "%");
+            MatusConfig.lockscreen.tintStrength = Math.round(newValue)
+            MatusLogger.log("Set", "Lockscreen tint strength: " + MatusConfig.lockscreen.tintStrength + "%")
         }
         onResetClicked: {
-            MatusConfig.lockscreen.tintStrength = 0;
+            MatusConfig.lockscreen.tintStrength = 0
             tintSlider.value = Qt.binding(function () {
-                return MatusConfig.lockscreen.tintStrength;
-            });
-            MatusLogger.log("Set", "Lockscreen tint strength reset to 0%");
+                return MatusConfig.lockscreen.tintStrength
+            })
+            MatusLogger.log("Set", "Lockscreen tint strength reset to 0%")
         }
     }
 
@@ -95,9 +95,9 @@ HubPageBase {
                 model: ["Shadow", "Surface"]
                 currentIndex: MatusConfig.lockscreen.blurColor === "surface" ? 1 : 0
                 onSelected: function (index) {
-                    const col = index === 1 ? "surface" : "shadow";
-                    MatusConfig.lockscreen.blurColor = col;
-                    MatusLogger.log("Set", "Lockscreen blur color: " + col);
+                    const col = index === 1 ? "surface" : "shadow"
+                    MatusConfig.lockscreen.blurColor = col
+                    MatusLogger.log("Set", "Lockscreen blur color: " + col)
                 }
             }
         ]
@@ -122,15 +122,15 @@ HubPageBase {
         unit: "%"
         defaultValue: 65
         onSliderValueChanged: function (newValue) {
-            MatusConfig.lockscreen.vignetteStrength = Math.round(newValue);
-            MatusLogger.log("Set", "Lockscreen vignette strength: " + MatusConfig.lockscreen.vignetteStrength + "%");
+            MatusConfig.lockscreen.vignetteStrength = Math.round(newValue)
+            MatusLogger.log("Set", "Lockscreen vignette strength: " + MatusConfig.lockscreen.vignetteStrength + "%")
         }
         onResetClicked: {
-            MatusConfig.lockscreen.vignetteStrength = 65;
+            MatusConfig.lockscreen.vignetteStrength = 65
             vignetteSlider.value = Qt.binding(function () {
-                return MatusConfig.lockscreen.vignetteStrength;
-            });
-            MatusLogger.log("Set", "Lockscreen vignette strength reset to 65%");
+                return MatusConfig.lockscreen.vignetteStrength
+            })
+            MatusLogger.log("Set", "Lockscreen vignette strength reset to 65%")
         }
     }
 
@@ -149,9 +149,9 @@ HubPageBase {
                 model: ["Shadow", "Surface"]
                 currentIndex: MatusConfig.lockscreen.vignetteColor === "surface" ? 1 : 0
                 onSelected: function (index) {
-                    const col = index === 1 ? "surface" : "shadow";
-                    MatusConfig.lockscreen.vignetteColor = col;
-                    MatusLogger.log("Set", "Lockscreen vignette color: " + col);
+                    const col = index === 1 ? "surface" : "shadow"
+                    MatusConfig.lockscreen.vignetteColor = col
+                    MatusLogger.log("Set", "Lockscreen vignette color: " + col)
                 }
             }
         ]
@@ -166,8 +166,8 @@ HubPageBase {
         subtitle: MatusConfig.lockscreen.parallaxEnabled ? "Lockscreen background matches active workspace wallpaper position" : "Static centered wallpaper"
         checked: MatusConfig.lockscreen.parallaxEnabled
         onToggled: {
-            MatusConfig.lockscreen.parallaxEnabled = !MatusConfig.lockscreen.parallaxEnabled;
-            MatusLogger.log("Set", "Lockscreen parallax enabled: " + MatusConfig.lockscreen.parallaxEnabled);
+            MatusConfig.lockscreen.parallaxEnabled = !MatusConfig.lockscreen.parallaxEnabled
+            MatusLogger.log("Set", "Lockscreen parallax enabled: " + MatusConfig.lockscreen.parallaxEnabled)
         }
     }
 
@@ -196,15 +196,15 @@ HubPageBase {
         unit: "%"
         defaultValue: 88
         onSliderValueChanged: function (newValue) {
-            MatusConfig.lockscreen.elementTransparency = Math.round(newValue);
-            MatusLogger.log("Set", "Lockscreen element transparency: " + MatusConfig.lockscreen.elementTransparency + "%");
+            MatusConfig.lockscreen.elementTransparency = Math.round(newValue)
+            MatusLogger.log("Set", "Lockscreen element transparency: " + MatusConfig.lockscreen.elementTransparency + "%")
         }
         onResetClicked: {
-            MatusConfig.lockscreen.elementTransparency = 88;
+            MatusConfig.lockscreen.elementTransparency = 88
             elementTransparencySlider.value = Qt.binding(function () {
-                return MatusConfig.lockscreen.elementTransparency;
-            });
-            MatusLogger.log("Set", "Lockscreen element transparency reset to 88%");
+                return MatusConfig.lockscreen.elementTransparency
+            })
+            MatusLogger.log("Set", "Lockscreen element transparency reset to 88%")
         }
     }
 
@@ -217,8 +217,8 @@ HubPageBase {
         subtitle: MatusConfig.lockscreen.showClock ? "Digital clock, date, and weather shown" : "Hidden"
         checked: MatusConfig.lockscreen.showClock
         onToggled: {
-            MatusConfig.lockscreen.showClock = !MatusConfig.lockscreen.showClock;
-            MatusLogger.log("Set", "Lockscreen show clock: " + MatusConfig.lockscreen.showClock);
+            MatusConfig.lockscreen.showClock = !MatusConfig.lockscreen.showClock
+            MatusLogger.log("Set", "Lockscreen show clock: " + MatusConfig.lockscreen.showClock)
         }
     }
 
@@ -231,8 +231,8 @@ HubPageBase {
         subtitle: MatusConfig.lockscreen.showAtAGlance ? "Media playback status and quotes shown" : "Hidden"
         checked: MatusConfig.lockscreen.showAtAGlance
         onToggled: {
-            MatusConfig.lockscreen.showAtAGlance = !MatusConfig.lockscreen.showAtAGlance;
-            MatusLogger.log("Set", "Lockscreen show at a glance: " + MatusConfig.lockscreen.showAtAGlance);
+            MatusConfig.lockscreen.showAtAGlance = !MatusConfig.lockscreen.showAtAGlance
+            MatusLogger.log("Set", "Lockscreen show at a glance: " + MatusConfig.lockscreen.showAtAGlance)
         }
     }
 
@@ -245,8 +245,8 @@ HubPageBase {
         subtitle: MatusConfig.lockscreen.showNotifications ? "Notification deck shown on lockscreen" : "Hidden"
         checked: MatusConfig.lockscreen.showNotifications
         onToggled: {
-            MatusConfig.lockscreen.showNotifications = !MatusConfig.lockscreen.showNotifications;
-            MatusLogger.log("Set", "Lockscreen show notifications: " + MatusConfig.lockscreen.showNotifications);
+            MatusConfig.lockscreen.showNotifications = !MatusConfig.lockscreen.showNotifications
+            MatusLogger.log("Set", "Lockscreen show notifications: " + MatusConfig.lockscreen.showNotifications)
         }
     }
 
@@ -259,8 +259,8 @@ HubPageBase {
         subtitle: MatusConfig.lockscreen.showAvatar ? "Profile picture shown above username" : "Hidden"
         checked: MatusConfig.lockscreen.showAvatar
         onToggled: {
-            MatusConfig.lockscreen.showAvatar = !MatusConfig.lockscreen.showAvatar;
-            MatusLogger.log("Set", "Lockscreen show avatar: " + MatusConfig.lockscreen.showAvatar);
+            MatusConfig.lockscreen.showAvatar = !MatusConfig.lockscreen.showAvatar
+            MatusLogger.log("Set", "Lockscreen show avatar: " + MatusConfig.lockscreen.showAvatar)
         }
     }
 
@@ -273,8 +273,8 @@ HubPageBase {
         subtitle: MatusConfig.lockscreen.showQuickTools ? "Bottom-left quick toggles (DND, Night Light, etc.) shown" : "Hidden"
         checked: MatusConfig.lockscreen.showQuickTools
         onToggled: {
-            MatusConfig.lockscreen.showQuickTools = !MatusConfig.lockscreen.showQuickTools;
-            MatusLogger.log("Set", "Lockscreen show quick tools: " + MatusConfig.lockscreen.showQuickTools);
+            MatusConfig.lockscreen.showQuickTools = !MatusConfig.lockscreen.showQuickTools
+            MatusLogger.log("Set", "Lockscreen show quick tools: " + MatusConfig.lockscreen.showQuickTools)
         }
     }
 
@@ -287,8 +287,8 @@ HubPageBase {
         subtitle: MatusConfig.lockscreen.showPowerMenu ? "Bottom-right power actions (Poweroff, Reboot, Suspend) shown" : "Hidden"
         checked: MatusConfig.lockscreen.showPowerMenu
         onToggled: {
-            MatusConfig.lockscreen.showPowerMenu = !MatusConfig.lockscreen.showPowerMenu;
-            MatusLogger.log("Set", "Lockscreen show power menu: " + MatusConfig.lockscreen.showPowerMenu);
+            MatusConfig.lockscreen.showPowerMenu = !MatusConfig.lockscreen.showPowerMenu
+            MatusLogger.log("Set", "Lockscreen show power menu: " + MatusConfig.lockscreen.showPowerMenu)
         }
     }
 }

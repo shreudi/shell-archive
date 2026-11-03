@@ -4,7 +4,7 @@ Timer {
     id: root
 
     function schedule() {
-        restart();
+        restart()
     }
 
     interval: 300

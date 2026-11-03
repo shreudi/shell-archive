@@ -34,52 +34,52 @@ Item {
     readonly property var dayNames: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
     function openAddSheet() {
-        editingAlarmId = "";
-        const now = new Date();
-        const totalMinutes = Math.floor(now.getMinutes() / 5) * 5 + 5;
-        newHour = (now.getHours() + Math.floor(totalMinutes / 60)) % 24;
-        newMinute = totalMinutes % 60;
-        newLabel = "";
-        labelInput.text = "";
-        newDays = [];
-        isAddingAlarm = true;
+        editingAlarmId = ""
+        const now = new Date()
+        const totalMinutes = Math.floor(now.getMinutes() / 5) * 5 + 5
+        newHour = (now.getHours() + Math.floor(totalMinutes / 60)) % 24
+        newMinute = totalMinutes % 60
+        newLabel = ""
+        labelInput.text = ""
+        newDays = []
+        isAddingAlarm = true
     }
 
     function openEditSheet(alarm) {
         if (!alarm)
-            return;
-        editingAlarmId = alarm.id;
-        const parts = String(alarm.time || "07:00").split(":").map(Number);
-        newHour = parts[0] || 0;
-        newMinute = parts[1] || 0;
-        newLabel = alarm.label || "";
-        labelInput.text = newLabel;
-        newDays = alarm.days ? [...alarm.days] : [];
-        isAddingAlarm = true;
+            return
+        editingAlarmId = alarm.id
+        const parts = String(alarm.time || "07:00").split(":").map(Number)
+        newHour = parts[0] || 0
+        newMinute = parts[1] || 0
+        newLabel = alarm.label || ""
+        labelInput.text = newLabel
+        newDays = alarm.days ? [...alarm.days] : []
+        isAddingAlarm = true
     }
 
     function requestDeleteAlarm(alarm) {
-        pendingDeleteId = alarm.id;
-        const label = alarm.label ? " • " + alarm.label : "";
-        deletePopup.show("Delete alarm?", (alarm.time || "07:00") + label, "This cannot be undone.", "Delete");
+        pendingDeleteId = alarm.id
+        const label = alarm.label ? " • " + alarm.label : ""
+        deletePopup.show("Delete alarm?", (alarm.time || "07:00") + label, "This cannot be undone.", "Delete")
     }
 
     function toggleNewDay(d) {
         if (newDays.includes(d)) {
-            newDays = newDays.filter(x => x !== d);
+            newDays = newDays.filter(x => x !== d)
         } else {
-            newDays = [...newDays, d].sort((a, b) => a - b);
+            newDays = [...newDays, d].sort((a, b) => a - b)
         }
     }
 
     function saveAlarm() {
-        const timeStr = String(newHour).padStart(2, "0") + ":" + String(newMinute).padStart(2, "0");
+        const timeStr = String(newHour).padStart(2, "0") + ":" + String(newMinute).padStart(2, "0")
         if (editingAlarmId !== "") {
             MatusAlarmService.updateAlarm(editingAlarmId, {
                 "label": newLabel.trim(),
                 "time": timeStr,
                 "days": newDays
-            });
+            })
         } else {
             MatusAlarmService.addAlarm({
                 "id": Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
@@ -88,16 +88,16 @@ Item {
                 "enabled": true,
                 "days": newDays,
                 "lastFiredKey": ""
-            });
+            })
         }
-        isAddingAlarm = false;
-        editingAlarmId = "";
+        isAddingAlarm = false
+        editingAlarmId = ""
     }
 
     onIsOpenChanged: {
         if (!isOpen) {
-            isAddingAlarm = false;
-            editingAlarmId = "";
+            isAddingAlarm = false
+            editingAlarmId = ""
         }
     }
 
@@ -349,8 +349,8 @@ Item {
                 showText: false
                 iconName: "arrow_back"
                 onClicked: {
-                    root.isAddingAlarm = false;
-                    root.editingAlarmId = "";
+                    root.isAddingAlarm = false
+                    root.editingAlarmId = ""
                 }
             }
 
@@ -402,9 +402,9 @@ Item {
                         cursorShape: Qt.PointingHandCursor
                         onWheel: wheel => {
                             if (wheel.angleDelta.y > 0)
-                                root.newHour = (root.newHour + 1) % 24;
+                                root.newHour = (root.newHour + 1) % 24
                             else
-                                root.newHour = (root.newHour - 1 + 24) % 24;
+                                root.newHour = (root.newHour - 1 + 24) % 24
                         }
                         onClicked: root.newHour = (root.newHour + 1) % 24
                     }
@@ -442,9 +442,9 @@ Item {
                         cursorShape: Qt.PointingHandCursor
                         onWheel: wheel => {
                             if (wheel.angleDelta.y > 0)
-                                root.newMinute = (root.newMinute + 5) % 60;
+                                root.newMinute = (root.newMinute + 5) % 60
                             else
-                                root.newMinute = (root.newMinute - 5 + 60) % 60;
+                                root.newMinute = (root.newMinute - 5 + 60) % 60
                         }
                         onClicked: root.newMinute = (root.newMinute + 5) % 60
                     }

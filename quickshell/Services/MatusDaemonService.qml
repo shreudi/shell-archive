@@ -35,17 +35,17 @@ Item {
 
     // Serializes and sends an action command to the Go daemon over the Unix socket.
     function send(action, params) {
-        var sock = socketLoader.item;
+        var sock = socketLoader.item
         if (!sock || !sock.connected) {
-            MatusLogger.warn("Daemon", "Cannot send action '" + action + "': socket disconnected");
-            return false;
+            MatusLogger.warn("Daemon", "Cannot send action '" + action + "': socket disconnected")
+            return false
         }
         var payload = Object.assign({
             "action": action
-        }, params || ({}));
-        sock.write(JSON.stringify(payload) + "\n");
-        sock.flush();
-        return true;
+        }, params || ({}))
+        sock.write(JSON.stringify(payload) + "\n")
+        sock.flush()
+        return true
     }
 
     // A failed or closed Quickshell Socket keeps its dead internal handle, so
@@ -70,76 +70,76 @@ Item {
 
             onConnectedChanged: {
                 if (connected) {
-                    MatusLogger.log("Daemon", "Connected to Go daemon socket at " + root.socketPath);
+                    MatusLogger.log("Daemon", "Connected to Go daemon socket at " + root.socketPath)
                 } else {
-                    MatusLogger.warn("Daemon", "Disconnected from Go daemon socket; retrying...");
-                    socketLoader.active = false;
-                    reconnectTimer.restart();
+                    MatusLogger.warn("Daemon", "Disconnected from Go daemon socket; retrying...")
+                    socketLoader.active = false
+                    reconnectTimer.restart()
                 }
             }
 
             onError: function (err) {
-                MatusLogger.warn("Daemon", "Socket error encountered: " + err);
-                socketLoader.active = false;
-                reconnectTimer.restart();
+                MatusLogger.warn("Daemon", "Socket error encountered: " + err)
+                socketLoader.active = false
+                reconnectTimer.restart()
             }
 
             parser: SplitParser {
                 splitMarker: "\n"
 
                 onRead: function (line) {
-                    var trimmed = line.trim();
+                    var trimmed = line.trim()
                     if (trimmed.length === 0)
-                        return;
+                        return
 
                     try {
-                        var msg = JSON.parse(trimmed);
+                        var msg = JSON.parse(trimmed)
                         if (!msg || !msg.type)
-                            return;
+                            return
 
                         switch (msg.type) {
                         case "cava":
-                            root.cavaReceived(msg.data);
-                            break;
+                            root.cavaReceived(msg.data)
+                            break
                         case "cava_state":
-                            root.cavaStateReceived(msg.data);
-                            break;
+                            root.cavaStateReceived(msg.data)
+                            break
                         case "metrics":
-                            root.metricsReceived(msg.data);
-                            break;
+                            root.metricsReceived(msg.data)
+                            break
                         case "display":
-                            root.displayReceived(msg.data);
-                            break;
+                            root.displayReceived(msg.data)
+                            break
                         case "weather":
-                            root.weatherReceived(msg.data);
-                            break;
+                            root.weatherReceived(msg.data)
+                            break
                         case "power":
-                            root.powerReceived(msg.data);
-                            break;
+                            root.powerReceived(msg.data)
+                            break
                         case "nightlight":
-                            root.nightlightReceived(msg.data);
-                            break;
+                            root.nightlightReceived(msg.data)
+                            break
                         case "recorder":
-                            root.recorderReceived(msg.data);
-                            break;
+                            root.recorderReceived(msg.data)
+                            break
                         case "keyboard_locks":
-                            root.keyboardLocksReceived(msg.data);
-                            break;
+                            root.keyboardLocksReceived(msg.data)
+                            break
                         case "lyrics":
-                            root.lyricsReceived(msg.data);
-                            break;
+                            root.lyricsReceived(msg.data)
+                            break
                         case "clipboard_history":
-                            root.clipboardReceived(msg.data);
-                            break;
+                            root.clipboardReceived(msg.data)
+                            break
                         case "clipboard_image_decoded":
-                            root.clipboardImageDecoded(msg.data);
-                            break;
+                            root.clipboardImageDecoded(msg.data)
+                            break
                         default:
-                            root.messageReceived(msg.type, msg.data);
-                            break;
+                            root.messageReceived(msg.type, msg.data)
+                            break
                         }
                     } catch (e) {
-                        MatusLogger.error("Daemon", "Failed to parse message: " + e + " (raw: " + trimmed + ")");
+                        MatusLogger.error("Daemon", "Failed to parse message: " + e + " (raw: " + trimmed + ")")
                     }
                 }
             }

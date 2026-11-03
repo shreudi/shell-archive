@@ -22,25 +22,26 @@ Item {
 
     // Returns a file:// URL for the icon within the theme, or "" if unknown.
     function resolve(name) {
-        const rev = root.revision; // binding dependency: map arrives async
+        const rev = root.revision
+        // binding dependency: map arrives async
         if (!name || !root.scanDone)
-            return "";
+            return ""
 
         // Extract clean basename without path or extension
-        const base = name.slice(name.lastIndexOf("/") + 1).replace(/\.(png|svg|xpm)$/i, "").toLowerCase();
-        let path = root.paths[base];
+        const base = name.slice(name.lastIndexOf("/") + 1).replace(/\.(png|svg|xpm)$/i, "").toLowerCase()
+        let path = root.paths[base]
         if (path !== undefined)
-            return "file://" + path;
+            return "file://" + path
 
         // Try last segment of reverse-DNS IDs (e.g. "dev.zed.zed" -> "zed")
         if (base.includes(".")) {
-            const lastPart = base.slice(base.lastIndexOf(".") + 1);
-            path = root.paths[lastPart];
+            const lastPart = base.slice(base.lastIndexOf(".") + 1)
+            path = root.paths[lastPart]
             if (path !== undefined)
-                return "file://" + path;
+                return "file://" + path
         }
 
-        return "";
+        return ""
     }
 
     // One-shot boot scan. The index overwrites per line, so ordering matters:
@@ -55,17 +56,17 @@ Item {
         command: ["sh", "-c", "find /usr/share/icons/" + root.themeName + " -type f -name '*.svg' 2>/dev/null | sort; find \"$HOME/.local/share/icons/" + root.themeName + "\" -type f -name '*.svg' 2>/dev/null | sort"]
         stdout: SplitParser {
             onRead: data => {
-                const path = data.trim();
+                const path = data.trim()
                 if (path === "")
-                    return;
-                const file = path.slice(path.lastIndexOf("/") + 1);
-                root.paths[file.slice(0, file.lastIndexOf(".")).toLowerCase()] = path;
+                    return
+                const file = path.slice(path.lastIndexOf("/") + 1)
+                root.paths[file.slice(0, file.lastIndexOf(".")).toLowerCase()] = path
             }
         }
         onExited: {
-            root.scanDone = true;
-            root.revision++;
-            MatusLogger.log("Icons", root.themeName + ": " + Object.keys(root.paths).length + " icons indexed");
+            root.scanDone = true
+            root.revision++
+            MatusLogger.log("Icons", root.themeName + ": " + Object.keys(root.paths).length + " icons indexed")
         }
     }
 }

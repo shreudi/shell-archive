@@ -40,75 +40,75 @@ Item {
     // "zzZ" while the device is runtime-suspended, "--" when the driver can't report.
     readonly property string gpuUsageText: {
         if (MatusGpuService.gpuState === "sleeping")
-            return "zzZ";
+            return "zzZ"
         if (MatusGpuService.gpuState === "unsupported")
-            return "--";
-        return Math.round(MatusGpuService.gpuUsage) + "%";
+            return "--"
+        return Math.round(MatusGpuService.gpuUsage) + "%"
     }
 
     signal closeFinished
 
     function open() {
-        MatusLogger.log("Mon", "Opening system monitor panel");
-        overlay.open();
+        MatusLogger.log("Mon", "Opening system monitor panel")
+        overlay.open()
     }
 
     function close() {
-        MatusLogger.log("Mon", "Closing system monitor panel");
-        overlay.close();
+        MatusLogger.log("Mon", "Closing system monitor panel")
+        overlay.close()
     }
 
     function toggle() {
-        overlay.toggle();
+        overlay.toggle()
     }
 
     function estimateContentHeight() {
-        return Theming.panelPadding * 2 + 2 * root.cardHeight + Theming.spacingMd;
+        return Theming.panelPadding * 2 + 2 * root.cardHeight + Theming.spacingMd
     }
 
     function isWarning(key) {
         if (key === "cpu")
-            return root.cpuWarning;
+            return root.cpuWarning
         if (key === "memory")
-            return root.memoryWarning;
+            return root.memoryWarning
         if (key === "temp")
-            return root.tempWarning;
+            return root.tempWarning
         if (key === "gpuTemp")
-            return root.gpuTempWarning;
-        return root.gpuWarning;
+            return root.gpuTempWarning
+        return root.gpuWarning
     }
 
     onIsOpenChanged: {
         if (!isOpen)
-            return;
-        cpuCard.resetEntrance();
-        cpuTempCard.resetEntrance();
-        gpuCard.resetEntrance();
-        gpuTempCard.resetEntrance();
-        ramDiskCard.resetEntrance();
+            return
+        cpuCard.resetEntrance()
+        cpuTempCard.resetEntrance()
+        gpuCard.resetEntrance()
+        gpuTempCard.resetEntrance()
+        ramDiskCard.resetEntrance()
         Qt.callLater(() => {
-            cpuCard.startEntrance();
-            cpuTempCard.startEntrance();
-            gpuCard.startEntrance();
-            gpuTempCard.startEntrance();
-            ramDiskCard.startEntrance();
-        });
+            cpuCard.startEntrance()
+            cpuTempCard.startEntrance()
+            gpuCard.startEntrance()
+            gpuTempCard.startEntrance()
+            ramDiskCard.startEntrance()
+        })
     }
 
     Component.onCompleted: {
         if (isOpen) {
-            cpuCard.resetEntrance();
-            cpuTempCard.resetEntrance();
-            gpuCard.resetEntrance();
-            gpuTempCard.resetEntrance();
-            ramDiskCard.resetEntrance();
+            cpuCard.resetEntrance()
+            cpuTempCard.resetEntrance()
+            gpuCard.resetEntrance()
+            gpuTempCard.resetEntrance()
+            ramDiskCard.resetEntrance()
             Qt.callLater(() => {
-                cpuCard.startEntrance();
-                cpuTempCard.startEntrance();
-                gpuCard.startEntrance();
-                gpuTempCard.startEntrance();
-                ramDiskCard.startEntrance();
-            });
+                cpuCard.startEntrance()
+                cpuTempCard.startEntrance()
+                gpuCard.startEntrance()
+                gpuTempCard.startEntrance()
+                ramDiskCard.startEntrance()
+            })
         }
     }
 

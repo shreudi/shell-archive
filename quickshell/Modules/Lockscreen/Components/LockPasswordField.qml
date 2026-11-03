@@ -24,22 +24,22 @@ Item {
 
     // --- Local State ---
     readonly property var shapeQueue: {
-        const shapes = [MaterialShape.Shape.Slanted, MaterialShape.Shape.Arch, MaterialShape.Shape.Fan, MaterialShape.Shape.Arrow, MaterialShape.Shape.SemiCircle, MaterialShape.Shape.Triangle, MaterialShape.Shape.Diamond, MaterialShape.Shape.ClamShell, MaterialShape.Shape.Pentagon, MaterialShape.Shape.Gem, MaterialShape.Shape.Sunny, MaterialShape.Shape.VerySunny, MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Ghostish, MaterialShape.Shape.SoftBurst];
+        const shapes = [MaterialShape.Shape.Slanted, MaterialShape.Shape.Arch, MaterialShape.Shape.Fan, MaterialShape.Shape.Arrow, MaterialShape.Shape.SemiCircle, MaterialShape.Shape.Triangle, MaterialShape.Shape.Diamond, MaterialShape.Shape.ClamShell, MaterialShape.Shape.Pentagon, MaterialShape.Shape.Gem, MaterialShape.Shape.Sunny, MaterialShape.Shape.VerySunny, MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Ghostish, MaterialShape.Shape.SoftBurst]
         for (let i = shapes.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            const temp = shapes[i];
-            shapes[i] = shapes[j];
-            shapes[j] = temp;
+            const j = Math.floor(Math.random() * (i + 1))
+            const temp = shapes[i]
+            shapes[i] = shapes[j]
+            shapes[j] = temp
         }
-        return shapes;
+        return shapes
     }
 
     readonly property color dotColor: {
         if (root.isError)
-            return Theming.error;
+            return Theming.error
         if (root.isAuthenticating)
-            return Theming.primary;
-        return Theming.surfaceOn;
+            return Theming.primary
+        return Theming.surfaceOn
     }
 
     signal submitted
@@ -49,9 +49,9 @@ Item {
     implicitHeight: Math.round(Theming.rowHeight * 1.15)
     implicitWidth: {
         if (root.buffer !== "" || root.isAuthenticating)
-            return root.maxWidth;
-        const compact = placeholderText.implicitWidth + iconWrapper.implicitWidth + submitButton.implicitWidth + inputRow.spacing * 2 + Math.round(36 * Theming.paddingMultiplier);
-        return Math.min(root.maxWidth, Math.max(compact, Math.round(240 * Theming.paddingMultiplier)));
+            return root.maxWidth
+        const compact = placeholderText.implicitWidth + iconWrapper.implicitWidth + submitButton.implicitWidth + inputRow.spacing * 2 + Math.round(36 * Theming.paddingMultiplier)
+        return Math.min(root.maxWidth, Math.max(compact, Math.round(240 * Theming.paddingMultiplier)))
     }
     width: implicitWidth
 
@@ -204,17 +204,17 @@ Item {
                 anchors.centerIn: parent
                 text: {
                     if (root.isAuthenticating)
-                        return "Authenticating...";
+                        return "Authenticating..."
                     if (root.isError)
-                        return "Incorrect password";
-                    return "Enter your password";
+                        return "Incorrect password"
+                    return "Enter your password"
                 }
                 color: {
                     if (root.isError)
-                        return Theming.error;
+                        return Theming.error
                     if (root.isAuthenticating)
-                        return Theming.secondary;
-                    return Theming.surfaceVariantOn;
+                        return Theming.secondary
+                    return Theming.surfaceVariantOn
                 }
                 size: Theming.fontSizeNormal
                 weight: MatusText.Weight.Medium
@@ -304,8 +304,8 @@ Item {
                     cursorShape: root.buffer !== "" ? Qt.PointingHandCursor : Qt.ArrowCursor
                     onClicked: {
                         if (root.buffer !== "") {
-                            root.submitted();
-                            root.focusRequested();
+                            root.submitted()
+                            root.focusRequested()
                         }
                     }
                 }
@@ -391,8 +391,8 @@ Item {
         height: charList.dotSize
 
         ListView.onRemove: {
-            initAnim.stop();
-            removeAnim.start();
+            initAnim.stop()
+            removeAnim.start()
         }
 
         SequentialAnimation {

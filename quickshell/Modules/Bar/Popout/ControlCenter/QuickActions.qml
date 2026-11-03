@@ -54,8 +54,8 @@ ColumnLayout {
             opacity: MatusGamemodeService.isLocked("keepawake") ? Theming.opacityDisabled : 1.0
             onClicked: {
                 if (MatusGamemodeService.checkOsdLock("keepawake"))
-                    return;
-                MatusIdleService.toggle();
+                    return
+                MatusIdleService.toggle()
             }
         }
 
@@ -67,8 +67,8 @@ ColumnLayout {
             opacity: MatusGamemodeService.isLocked("dnd") ? Theming.opacityDisabled : 1.0
             onClicked: {
                 if (MatusGamemodeService.checkOsdLock("dnd"))
-                    return;
-                MatusNotificationService.toggleDnd();
+                    return
+                MatusNotificationService.toggleDnd()
             }
         }
     }
@@ -92,9 +92,9 @@ ColumnLayout {
             active: MatusRecorderService.isRecording
             onClicked: {
                 if (MatusRecorderService.isRecording) {
-                    MatusRecorderService.stopRecording();
+                    MatusRecorderService.stopRecording()
                 } else {
-                    root.recordRequested();
+                    root.recordRequested()
                 }
             }
         }

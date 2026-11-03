@@ -29,18 +29,18 @@ Item {
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
     readonly property real canvasX: {
-        const p1 = root.parent;
-        const p2 = p1 ? p1.parent : null;
-        const p3 = p2 ? p2.parent : null;
-        const p4 = p3 ? p3.parent : null;
-        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x;
+        const p1 = root.parent
+        const p2 = p1 ? p1.parent : null
+        const p3 = p2 ? p2.parent : null
+        const p4 = p3 ? p3.parent : null
+        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x
     }
     readonly property real canvasY: {
-        const p1 = root.parent;
-        const p2 = p1 ? p1.parent : null;
-        const p3 = p2 ? p2.parent : null;
-        const p4 = p3 ? p3.parent : null;
-        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y;
+        const p1 = root.parent
+        const p2 = p1 ? p1.parent : null
+        const p3 = p2 ? p2.parent : null
+        const p4 = p3 ? p3.parent : null
+        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
     }
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
@@ -92,21 +92,21 @@ Item {
         // while continuous rotation is on, animated unwind otherwise. Called on
         // the config toggle and on surface hide/reveal (spin pauses while covered).
         function settleRotation() {
-            ambientSpin.stop();
+            ambientSpin.stop()
             if (root.surfaceHidden)
-                return;
+                return
             if (MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate) {
-                ambientReset.stop();
-                ambientSpin.start();
+                ambientReset.stop()
+                ambientSpin.start()
             } else if (ambientRotation > 0.5) {
-                ambientReset.to = ambientRotation > 180 ? 360 : 0;
-                ambientReset.restart();
+                ambientReset.to = ambientRotation > 180 ? 360 : 0
+                ambientReset.restart()
             }
         }
 
         Component.onCompleted: {
             if (MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate && !root.surfaceHidden)
-                ambientSpin.start();
+                ambientSpin.start()
         }
 
         anchors.fill: parent
@@ -137,7 +137,7 @@ Item {
 
         Connections {
             function onConstantlyRotateChanged() {
-                cookieContainer.settleRotation();
+                cookieContainer.settleRotation()
             }
 
             target: MatusConfig.backgroundWidgets.clock.cookie
@@ -146,7 +146,7 @@ Item {
         // Resume the spin (or finish the unwind) once the surface is visible again
         Connections {
             function onSurfaceHiddenChanged() {
-                cookieContainer.settleRotation();
+                cookieContainer.settleRotation()
             }
 
             target: root
@@ -157,10 +157,10 @@ Item {
             anchors.fill: parent
             sourceComponent: {
                 if (root.isMaterial)
-                    return materialContainer;
+                    return materialContainer
                 if (root.isBlur)
-                    return blurContainer;
-                return glassContainer;
+                    return blurContainer
+                return glassContainer
             }
         }
     }

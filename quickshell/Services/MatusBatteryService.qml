@@ -39,17 +39,17 @@ Item {
     // Multiply the float by 100 before rounding to get a 0-100 integer
     property int percentage: {
         if (testActive)
-            return testPercentage;
+            return testPercentage
 
-        return _device && _device.ready ? Math.round(_device.percentage * 100) : 0;
+        return _device && _device.ready ? Math.round(_device.percentage * 100) : 0
     }
 
     // Reported model string of the laptop battery, with a generic fallback
     property string modelName: {
         if (testActive)
-            return "Matushell Test Cell";
-        var model = _device ? _device.model : "";
-        return model !== "" ? model : "System Battery";
+            return "Matushell Test Cell"
+        var model = _device ? _device.model : ""
+        return model !== "" ? model : "System Battery"
     }
 
     property bool isCharging: testActive ? testCharging : (_device ? _device.state === UPowerDeviceState.Charging : false)
@@ -58,86 +58,86 @@ Item {
 
     property string status: {
         if (testActive)
-            return testStatus;
+            return testStatus
 
         if (!_device || !_device.ready)
-            return "Unknown";
+            return "Unknown"
 
         switch (_device.state) {
         case UPowerDeviceState.Charging:
-            return "Charging";
+            return "Charging"
         case UPowerDeviceState.Discharging:
-            return "Discharging";
+            return "Discharging"
         case UPowerDeviceState.FullyCharged:
-            return "Full";
+            return "Full"
         case UPowerDeviceState.PendingCharge:
-            return "Pending Charge";
+            return "Pending Charge"
         case UPowerDeviceState.PendingDischarge:
-            return "Pending Discharge";
+            return "Pending Discharge"
         default:
-            return "Unknown";
+            return "Unknown"
         }
     }
 
     readonly property var _batteryDevice: {
-        var devList = UPower.devices.values;
+        var devList = UPower.devices.values
         for (var i = 0; i < devList.length; ++i) {
-            var dev = devList[i];
+            var dev = devList[i]
             if (dev.isLaptopBattery)
-                return dev;
+                return dev
         }
-        return null;
+        return null
     }
 
     property bool healthSupported: testActive || (_batteryDevice != null && _batteryDevice.healthSupported)
 
     property int healthPercentage: {
         if (testActive)
-            return testHealth;
+            return testHealth
 
         if (!_batteryDevice || !_batteryDevice.healthSupported)
-            return 0;
+            return 0
 
-        var h = _batteryDevice.healthPercentage;
+        var h = _batteryDevice.healthPercentage
         if (h === 0)
-            return 0;
+            return 0
 
-        return Math.round(h);
+        return Math.round(h)
     }
 
     property string timeRemaining: {
         if (testActive)
-            return testTime;
+            return testTime
 
         if (!_device || !_device.ready)
-            return "--";
+            return "--"
 
         if (isFull)
-            return "Charged";
+            return "Charged"
 
-        var seconds = isCharging ? _device.timeToFull : _device.timeToEmpty;
+        var seconds = isCharging ? _device.timeToFull : _device.timeToEmpty
         if (!seconds || isNaN(seconds) || seconds <= 0)
-            return "--";
+            return "--"
 
-        var totalMinutes = Math.round(seconds / 60);
-        var h = Math.floor(totalMinutes / 60);
-        var m = totalMinutes % 60;
+        var totalMinutes = Math.round(seconds / 60)
+        var h = Math.floor(totalMinutes / 60)
+        var m = totalMinutes % 60
 
         if (h <= 0)
-            return m + "m";
+            return m + "m"
 
         if (m <= 0)
-            return h + "h";
+            return h + "h"
 
-        return h + "h " + m + "m";
+        return h + "h " + m + "m"
     }
 
     readonly property string sysfsPath: {
         if (!_batteryDevice || !_batteryDevice.nativePath)
-            return "";
+            return ""
         if (_batteryDevice.nativePath.startsWith("/"))
-            return _batteryDevice.nativePath;
-        return "/sys/class/power_supply/" + _batteryDevice.nativePath;
+            return _batteryDevice.nativePath
+        return "/sys/class/power_supply/" + _batteryDevice.nativePath
     }
 
     property string rawVoltageText: ""
@@ -145,38 +145,38 @@ Item {
 
     property string capacity: {
         if (testActive)
-            return testCapacity;
+            return testCapacity
         if (rawCapacityText !== "") {
-            var val = parseInt(rawCapacityText, 10);
+            var val = parseInt(rawCapacityText, 10)
             if (!isNaN(val) && val > 0)
-                return Math.round(val / 1000) + " mAh";
+                return Math.round(val / 1000) + " mAh"
         }
         if (_batteryDevice && _batteryDevice.energyCapacity > 0)
-            return (Math.round(_batteryDevice.energyCapacity * 10) / 10) + " Wh";
-        return "--";
+            return (Math.round(_batteryDevice.energyCapacity * 10) / 10) + " Wh"
+        return "--"
     }
 
     property string voltage: {
         if (testActive)
-            return testVoltage;
+            return testVoltage
         if (rawVoltageText !== "") {
-            var uv = parseInt(rawVoltageText, 10);
+            var uv = parseInt(rawVoltageText, 10)
             if (!isNaN(uv) && uv > 0)
-                return (uv / 1000000).toFixed(3) + " V";
+                return (uv / 1000000).toFixed(3) + " V"
         }
-        return "--";
+        return "--"
     }
 
     readonly property string healthCondition: {
         if (testActive)
-            return "Good";
+            return "Good"
         if (!healthSupported)
-            return "Good";
+            return "Good"
         if (healthPercentage >= 80)
-            return "Good";
+            return "Good"
         if (healthPercentage >= 60)
-            return "Fair";
-        return "Poor";
+            return "Fair"
+        return "Poor"
     }
 
     // Android battery-family glyph for the current charge, shared by the island,
@@ -184,18 +184,18 @@ Item {
     // charging, full at 98%+, 7-step level ladder below that.
     readonly property string levelGlyph: {
         if (!isPresent)
-            return "cable";
+            return "cable"
         if (isCharging)
-            return "bolt";
+            return "bolt"
         if (isFull || percentage >= 98)
-            return "battery_android_full";
-        return "battery_android_" + Math.max(0, Math.min(6, Math.floor(percentage * 7 / 100)));
+            return "battery_android_full"
+        return "battery_android_" + Math.max(0, Math.min(6, Math.floor(percentage * 7 / 100)))
     }
 
     // Startup warning so a test mode left on is obvious
     Component.onCompleted: {
         if (testActive)
-            MatusLogger.warn("Bat", "Test mode active — battery data is fake");
+            MatusLogger.warn("Bat", "Test mode active — battery data is fake")
     }
 
     FileView {

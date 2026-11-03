@@ -25,20 +25,20 @@ Item {
     // --- Functions ---
     function open() {
         if (!bar || isOpen)
-            return;
+            return
 
-        MatusLogger.log("Notif", "Opening notification panel");
-        sessionMaxHeight = Math.min(maxHeight, 600 + overlay.overshootBuffer);
-        overlay.open();
+        MatusLogger.log("Notif", "Opening notification panel")
+        sessionMaxHeight = Math.min(maxHeight, 600 + overlay.overshootBuffer)
+        overlay.open()
     }
 
     function close() {
-        MatusLogger.log("Notif", "Closing notification panel");
-        overlay.close();
+        MatusLogger.log("Notif", "Closing notification panel")
+        overlay.close()
     }
 
     function toggle() {
-        isOpen ? close() : open();
+        isOpen ? close() : open()
     }
 
     anchors.fill: parent
@@ -53,8 +53,8 @@ Item {
         contentHeight: root.contentHeight
         onCloseRequested: root.close()
         onCloseFinished: {
-            notifView.resetTab();
-            root.closeFinished();
+            notifView.resetTab()
+            root.closeFinished()
         }
 
         NotificationView {

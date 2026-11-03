@@ -26,7 +26,7 @@ Item {
     readonly property color stateColor: Theming.withAlpha(Theming.surfaceOn, root.pressed ? Theming.opacityPress : root.hovered ? Theming.opacityHover : 0)
 
     function triggerRipple(x, y) {
-        ripple.triggerRipple(x, y);
+        ripple.triggerRipple(x, y)
     }
 
     Rectangle {

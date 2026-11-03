@@ -128,7 +128,7 @@ ColumnLayout {
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onPressed: function (mouse) {
-                tileRipple.triggerRipple(mouse.x, mouse.y);
+                tileRipple.triggerRipple(mouse.x, mouse.y)
             }
             onClicked: root.toggleAdded()
         }
@@ -203,7 +203,7 @@ ColumnLayout {
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onPressed: function (mouse) {
-                settingsRipple.triggerRipple(mouse.x, mouse.y);
+                settingsRipple.triggerRipple(mouse.x, mouse.y)
             }
             onClicked: root.openSettings()
         }

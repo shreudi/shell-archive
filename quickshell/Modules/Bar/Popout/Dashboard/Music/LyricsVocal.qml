@@ -39,12 +39,12 @@ Item {
     // distance (0.90/0.85/0.82) — same rule for passed and upcoming lines
     readonly property real textScale: {
         if (!emphasize || reach === 0)
-            return 1.0;
+            return 1.0
         if (reach === 1)
-            return 0.90;
+            return 0.90
         if (reach === 2)
-            return 0.85;
-        return 0.82;
+            return 0.85
+        return 0.82
     }
     readonly property int wordRevision: highlighted ? service.wordRevision : -1
     readonly property bool sweep: smoothHighlight
@@ -54,61 +54,61 @@ Item {
     readonly property color unsungColor: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
     readonly property real blurAmount: {
         if (!synced || !following || !inViewport || distance === 0)
-            return 0.0;
+            return 0.0
         if (distance === 2)
-            return 0.2;
+            return 0.2
         if (distance >= 3)
-            return 0.45;
-        return 0.0;
+            return 0.45
+        return 0.0
     }
     readonly property real targetOpacity: {
         if (!emphasize || reach === 0)
-            return 1.0;
+            return 1.0
         if (reach === 1)
-            return 0.45;
+            return 0.45
         if (reach === 2)
-            return 0.35;
+            return 0.35
         if (reach === 3)
-            return 0.15;
-        return 0;
+            return 0.15
+        return 0
     }
     property real wordStart: -1
     property real wordProgress: 1
 
     function escapeHtml(text) {
-        return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     }
 
     // Per-word colored HTML; activeOnly renders everything transparent except
     // the active word (for the overlay sweep layer)
     function highlightedText(activeOnly) {
         return part.w.map(word => {
-            const active = highlighted && word.t === wordStart;
-            const text = escapeHtml(word.x).replace(/\n/g, "<br>");
+            const active = highlighted && word.t === wordStart
+            const text = escapeHtml(word.x).replace(/\n/g, "<br>")
             if (activeOnly)
-                return active ? text : '<font color="transparent">' + text + '</font>';
-            const sung = highlighted && word.t < wordStart;
-            const color = sung || (active && !sweep) ? accent : active ? "transparent" : unsungColor;
-            return '<font color="' + color + '">' + text + '</font>';
-        }).join("");
+                return active ? text : '<font color="transparent">' + text + '</font>'
+            const sung = highlighted && word.t < wordStart
+            const color = sung || (active && !sweep) ? accent : active ? "transparent" : unsungColor
+            return '<font color="' + color + '">' + text + '</font>'
+        }).join("")
     }
 
     function updateWordProgress() {
-        wordMotion.stop();
+        wordMotion.stop()
         if (!highlighted || !timedWords) {
-            wordStart = -1;
-            wordProgress = 1;
-            return;
+            wordStart = -1
+            wordProgress = 1
+            return
         }
-        const at = service.currentTime();
-        const timing = service.wordTiming(part, at);
-        wordStart = timing.t;
-        wordProgress = sweep && timing.e > timing.t ? Math.max(0, Math.min(1, (at - timing.t) / (timing.e - timing.t))) : 1;
+        const at = service.currentTime()
+        const timing = service.wordTiming(part, at)
+        wordStart = timing.t
+        wordProgress = sweep && timing.e > timing.t ? Math.max(0, Math.min(1, (at - timing.t) / (timing.e - timing.t))) : 1
         if (!animateWords || service.rate <= 0 || timing.e <= at || wordProgress >= 1)
-            return;
-        wordMotion.from = wordProgress;
-        wordMotion.duration = Math.ceil(Math.min(2147483647, (timing.e - at) * 1000 / service.rate));
-        wordMotion.start();
+            return
+        wordMotion.from = wordProgress
+        wordMotion.duration = Math.ceil(Math.min(2147483647, (timing.e - at) * 1000 / service.rate))
+        wordMotion.start()
     }
 
     implicitHeight: Math.ceil(line.implicitHeight * textScale) + Theming.spacingSm

@@ -30,8 +30,8 @@ Item {
     readonly property var viewingDate: CalendarLayout.getDateInXMonthsTime(monthShift, systemClock.date)
     readonly property var calendarLayout: CalendarLayout.getCalendarLayout(viewingDate, monthShift === 0, systemClock.date)
     readonly property string monthYearLabel: {
-        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-        return monthNames[viewingDate.getMonth()] + " " + viewingDate.getFullYear();
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+        return monthNames[viewingDate.getMonth()] + " " + viewingDate.getFullYear()
     }
 
     signal dayClicked(int day)
@@ -39,39 +39,39 @@ Item {
     // --- Functions ---
     function shiftMonth(delta) {
         if (delta === 0)
-            return;
-        monthShift += delta;
+            return
+        monthShift += delta
         // Directional shared-axis: swapped content settles in from the travel direction
-        const offset = delta > 0 ? switchSlideDistance : -switchSlideDistance;
-        titleSwitchAnim.offset = offset;
-        gridSwitchAnim.offset = offset;
-        titleSwitchAnim.reset();
-        titleSwitchAnim.start();
-        gridSwitchAnim.reset();
-        gridSwitchAnim.start();
+        const offset = delta > 0 ? switchSlideDistance : -switchSlideDistance
+        titleSwitchAnim.offset = offset
+        gridSwitchAnim.offset = offset
+        titleSwitchAnim.reset()
+        titleSwitchAnim.start()
+        gridSwitchAnim.reset()
+        gridSwitchAnim.start()
     }
 
     // Reset the title to its pre-entrance state — the warm loader keeps this
     // content alive between opens, so each open must restart cleanly
     function resetEntrance() {
-        titleAnim.reset();
+        titleAnim.reset()
     }
 
     function startEntrance() {
-        titleAnim.start();
+        titleAnim.start()
     }
 
     onIsOpenChanged: {
         if (!isOpen)
-            return;
-        resetEntrance();
-        Qt.callLater(startEntrance);
+            return
+        resetEntrance()
+        Qt.callLater(startEntrance)
     }
 
     // Safety net in case construction happens while already open
     Component.onCompleted: {
         if (isOpen)
-            Qt.callLater(startEntrance);
+            Qt.callLater(startEntrance)
     }
 
     implicitWidth: gridWidth
@@ -233,7 +233,7 @@ Item {
                             todayState: cell.today
                             onClicked: {
                                 if (todayState !== -1)
-                                    root.dayClicked(cell.day);
+                                    root.dayClicked(cell.day)
                             }
                         }
                     }

@@ -30,12 +30,12 @@ HubPageBase {
 
     // --- Index helpers ---
     function pillBackdropIndex() {
-        var s = MatusConfig.backgroundWidgets.weather.pill.style || "material";
+        var s = MatusConfig.backgroundWidgets.weather.pill.style || "material"
         for (let i = 0; i < root.backdropModel.length; i++) {
             if (root.backdropModel[i].value === s)
-                return i;
+                return i
         }
-        return 1;
+        return 1
     }
 
     // --- Bindings ---
@@ -57,8 +57,8 @@ HubPageBase {
         active: MatusConfig.backgroundWidgets.weather.pill.enabled
         checked: MatusConfig.backgroundWidgets.weather.pill.enabled
         onToggled: {
-            MatusConfig.backgroundWidgets.weather.pill.enabled = !MatusConfig.backgroundWidgets.weather.pill.enabled;
-            MatusLogger.log("Set", "Weather pill enabled: " + MatusConfig.backgroundWidgets.weather.pill.enabled);
+            MatusConfig.backgroundWidgets.weather.pill.enabled = !MatusConfig.backgroundWidgets.weather.pill.enabled
+            MatusLogger.log("Set", "Weather pill enabled: " + MatusConfig.backgroundWidgets.weather.pill.enabled)
         }
     }
 
@@ -77,8 +77,8 @@ HubPageBase {
                 model: root.backdropModel
                 currentIndex: root.pillBackdropIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.weather.pill.style = root.backdropModel[index].value;
-                    MatusLogger.log("Set", "Weather pill backdrop: " + root.backdropModel[index].value);
+                    MatusConfig.backgroundWidgets.weather.pill.style = root.backdropModel[index].value
+                    MatusLogger.log("Set", "Weather pill backdrop: " + root.backdropModel[index].value)
                 }
             }
         ]
@@ -92,8 +92,8 @@ HubPageBase {
         model: Theming.singleRoles
         currentKey: MatusConfig.backgroundWidgets.weather.pill.backgroundColor
         onPicked: function (value) {
-            MatusConfig.backgroundWidgets.weather.pill.backgroundColor = value;
-            MatusLogger.log("Set", "Weather pill background: " + value);
+            MatusConfig.backgroundWidgets.weather.pill.backgroundColor = value
+            MatusLogger.log("Set", "Weather pill background: " + value)
         }
     }
 
@@ -106,8 +106,8 @@ HubPageBase {
         model: Theming.singleRoles
         currentKey: MatusConfig.backgroundWidgets.weather.pill.accentColor
         onPicked: function (value) {
-            MatusConfig.backgroundWidgets.weather.pill.accentColor = value;
-            MatusLogger.log("Set", "Weather pill accent: " + value);
+            MatusConfig.backgroundWidgets.weather.pill.accentColor = value
+            MatusLogger.log("Set", "Weather pill accent: " + value)
         }
     }
 }

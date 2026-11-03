@@ -44,7 +44,7 @@ Item {
         height: implicitHeight
 
         onPressed: function (mouse) {
-            ripple.triggerRipple(mouse.x, mouse.y);
+            ripple.triggerRipple(mouse.x, mouse.y)
         }
         onClicked: MatusOverlays.togglePowerMenu()
 

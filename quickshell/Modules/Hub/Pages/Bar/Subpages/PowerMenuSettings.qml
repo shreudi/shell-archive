@@ -23,8 +23,8 @@ HubPageBase {
                 model: ["Simple", "Material"]
                 currentIndex: MatusConfig.bar.widgets.powerMenu.style === "material" ? 1 : 0
                 onSelected: function (index) {
-                    MatusConfig.bar.widgets.powerMenu.style = index === 1 ? "material" : "simple";
-                    MatusLogger.log("Set", "Power menu style: " + MatusConfig.bar.widgets.powerMenu.style);
+                    MatusConfig.bar.widgets.powerMenu.style = index === 1 ? "material" : "simple"
+                    MatusLogger.log("Set", "Power menu style: " + MatusConfig.bar.widgets.powerMenu.style)
                 }
             }
         ]

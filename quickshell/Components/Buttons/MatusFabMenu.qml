@@ -75,8 +75,8 @@ Item {
                 Layout.alignment: Qt.AlignRight
 
                 onClicked: {
-                    root.expanded = false;
-                    root.selected(index);
+                    root.expanded = false
+                    root.selected(index)
                 }
             }
         }

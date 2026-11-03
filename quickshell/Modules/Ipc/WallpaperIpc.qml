@@ -11,104 +11,104 @@ IpcHandler {
     id: root
 
     function disable(): string {
-        var err = MatusGamemodeService.checkIpcLock("wallpaper", "Wallpaper");
+        var err = MatusGamemodeService.checkIpcLock("wallpaper", "Wallpaper")
         if (err !== "")
-            return err;
-        MatusWallpaperService.enabled = false;
-        MatusLogger.log("Ipc", "Wallpaper disabled via IPC");
-        return "disabled";
+            return err
+        MatusWallpaperService.enabled = false
+        MatusLogger.log("Ipc", "Wallpaper disabled via IPC")
+        return "disabled"
     }
 
     function enable(): string {
-        var err = MatusGamemodeService.checkIpcLock("wallpaper", "Wallpaper");
+        var err = MatusGamemodeService.checkIpcLock("wallpaper", "Wallpaper")
         if (err !== "")
-            return err;
-        MatusWallpaperService.enabled = true;
-        MatusLogger.log("Ipc", "Wallpaper enabled via IPC");
-        return "enabled";
+            return err
+        MatusWallpaperService.enabled = true
+        MatusLogger.log("Ipc", "Wallpaper enabled via IPC")
+        return "enabled"
     }
 
     function toggle(): string {
-        var err = MatusGamemodeService.checkIpcLock("wallpaper", "Wallpaper");
+        var err = MatusGamemodeService.checkIpcLock("wallpaper", "Wallpaper")
         if (err !== "")
-            return err;
-        MatusWallpaperService.enabled = !MatusWallpaperService.enabled;
-        MatusLogger.log("Ipc", "Wallpaper toggled to " + MatusWallpaperService.enabled + " via IPC");
-        return status();
+            return err
+        MatusWallpaperService.enabled = !MatusWallpaperService.enabled
+        MatusLogger.log("Ipc", "Wallpaper toggled to " + MatusWallpaperService.enabled + " via IPC")
+        return status()
     }
 
     function setEnabled(enabled: bool): string {
-        var err = MatusGamemodeService.checkIpcLock("wallpaper", "Wallpaper");
+        var err = MatusGamemodeService.checkIpcLock("wallpaper", "Wallpaper")
         if (err !== "")
-            return err;
-        MatusWallpaperService.enabled = enabled;
-        MatusLogger.log("Ipc", "Wallpaper set to " + enabled + " via IPC");
-        return status();
+            return err
+        MatusWallpaperService.enabled = enabled
+        MatusLogger.log("Ipc", "Wallpaper set to " + enabled + " via IPC")
+        return status()
     }
 
     function current(): string {
-        return MatusWallpaperService.resolvedPath();
+        return MatusWallpaperService.resolvedPath()
     }
 
     function apply(path: string): string {
-        var err = MatusGamemodeService.checkIpcLock("wallpaper", "Wallpaper");
+        var err = MatusGamemodeService.checkIpcLock("wallpaper", "Wallpaper")
         if (err !== "")
-            return err;
-        MatusWallpaperService.applyWallpaper(path);
-        MatusLogger.log("Ipc", "Applied wallpaper via IPC: " + path);
-        return MatusWallpaperService.resolvedPath();
+            return err
+        MatusWallpaperService.applyWallpaper(path)
+        MatusLogger.log("Ipc", "Applied wallpaper via IPC: " + path)
+        return MatusWallpaperService.resolvedPath()
     }
 
     function set(path: string): string {
-        return apply(path);
+        return apply(path)
     }
 
     function preview(path: string): string {
-        var err = MatusGamemodeService.checkIpcLock("wallpaper", "Wallpaper");
+        var err = MatusGamemodeService.checkIpcLock("wallpaper", "Wallpaper")
         if (err !== "")
-            return err;
-        MatusWallpaperService.startPreview(path);
-        MatusLogger.log("Ipc", "Started wallpaper preview via IPC: " + path);
-        return "previewing";
+            return err
+        MatusWallpaperService.startPreview(path)
+        MatusLogger.log("Ipc", "Started wallpaper preview via IPC: " + path)
+        return "previewing"
     }
 
     function stopPreview(): string {
-        MatusWallpaperService.stopPreview();
-        MatusLogger.log("Ipc", "Stopped wallpaper preview via IPC");
-        return "preview_stopped";
+        MatusWallpaperService.stopPreview()
+        MatusLogger.log("Ipc", "Stopped wallpaper preview via IPC")
+        return "preview_stopped"
     }
 
     function pause(): string {
-        var err = MatusGamemodeService.checkIpcLock("wallpaper", "Wallpaper");
+        var err = MatusGamemodeService.checkIpcLock("wallpaper", "Wallpaper")
         if (err !== "")
-            return err;
-        MatusWallpaperService.setPaused(true);
-        MatusLogger.log("Ipc", "Wallpaper playback paused via IPC");
-        return "paused";
+            return err
+        MatusWallpaperService.setPaused(true)
+        MatusLogger.log("Ipc", "Wallpaper playback paused via IPC")
+        return "paused"
     }
 
     function resume(): string {
-        var err = MatusGamemodeService.checkIpcLock("wallpaper", "Wallpaper");
+        var err = MatusGamemodeService.checkIpcLock("wallpaper", "Wallpaper")
         if (err !== "")
-            return err;
-        MatusWallpaperService.setPaused(false);
-        var state = MatusWallpaperService.walldPlaybackPaused ? "paused" : "playing";
-        MatusLogger.log("Ipc", "Wallpaper playback resumed via IPC (effective state: " + state + ")");
-        return state;
+            return err
+        MatusWallpaperService.setPaused(false)
+        var state = MatusWallpaperService.walldPlaybackPaused ? "paused" : "playing"
+        MatusLogger.log("Ipc", "Wallpaper playback resumed via IPC (effective state: " + state + ")")
+        return state
     }
 
     function togglePause(): string {
-        var err = MatusGamemodeService.checkIpcLock("wallpaper", "Wallpaper");
+        var err = MatusGamemodeService.checkIpcLock("wallpaper", "Wallpaper")
         if (err !== "")
-            return err;
-        MatusWallpaperService.togglePause();
-        var state = MatusWallpaperService.walldPlaybackPaused ? "paused" : "playing";
-        MatusLogger.log("Ipc", "Wallpaper playback pause toggled to " + state + " via IPC");
-        return state;
+            return err
+        MatusWallpaperService.togglePause()
+        var state = MatusWallpaperService.walldPlaybackPaused ? "paused" : "playing"
+        MatusLogger.log("Ipc", "Wallpaper playback pause toggled to " + state + " via IPC")
+        return state
     }
 
     function status(): string {
-        return MatusWallpaperService.enabled ? "enabled" : "disabled";
+        return MatusWallpaperService.enabled ? "enabled" : "disabled"
     }
 
     target: "wallpaper"

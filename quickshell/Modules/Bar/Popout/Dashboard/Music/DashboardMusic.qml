@@ -38,16 +38,16 @@ Item {
 
     function syncCavaRetain() {
         if (isOpen) {
-            cavaReleaseTimer.stop();
+            cavaReleaseTimer.stop()
             if (!root.cavaRetained) {
-                root.cavaRetained = true;
-                MatusCavaService.retain();
+                root.cavaRetained = true
+                MatusCavaService.retain()
             }
-            return;
+            return
         }
 
         if (root.cavaRetained && !cavaReleaseTimer.running)
-            cavaReleaseTimer.restart();
+            cavaReleaseTimer.restart()
     }
 
     implicitWidth: leftColWidth + Theming.spacingMd + rightColWidth
@@ -58,9 +58,9 @@ Item {
     Component.onCompleted: root.syncCavaRetain()
 
     Component.onDestruction: {
-        cavaReleaseTimer.stop();
+        cavaReleaseTimer.stop()
         if (root.cavaRetained)
-            MatusCavaService.release();
+            MatusCavaService.release()
     }
 
     Timer {
@@ -69,8 +69,8 @@ Item {
         interval: 7000
         onTriggered: {
             if (root.cavaRetained && !root.isOpen) {
-                root.cavaRetained = false;
-                MatusCavaService.release();
+                root.cavaRetained = false
+                MatusCavaService.release()
             }
         }
     }

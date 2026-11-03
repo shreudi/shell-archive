@@ -48,103 +48,103 @@ Item {
     // --- Functions ---
     function markDirty() {
         if (!seeding) {
-            root.dirty = true;
-            syncTimer.restart();
+            root.dirty = true
+            syncTimer.restart()
         }
     }
 
     function seed() {
         if (note === null)
-            return;
-        seeding = true;
-        currentNoteId = note.id || "";
-        localTitle = note.title || "";
-        localBody = note.body || "";
-        selectedColor = note.color || "";
-        localPinned = note.pinned === true;
-        titleInput.text = localTitle;
-        bodyArea.text = localBody;
-        confirmDelete = false;
-        confirmDeleteTimer.stop();
-        seeding = false;
-        root.dirty = false;
-        isEditing = (localTitle === "" && localBody === "");
+            return
+        seeding = true
+        currentNoteId = note.id || ""
+        localTitle = note.title || ""
+        localBody = note.body || ""
+        selectedColor = note.color || ""
+        localPinned = note.pinned === true
+        titleInput.text = localTitle
+        bodyArea.text = localBody
+        confirmDelete = false
+        confirmDeleteTimer.stop()
+        seeding = false
+        root.dirty = false
+        isEditing = (localTitle === "" && localBody === "")
         if (isEditing)
-            Qt.callLater(() => bodyArea.forceActiveFocus());
+            Qt.callLater(() => bodyArea.forceActiveFocus())
         else
-            Qt.callLater(() => bodyContainer.forceActiveFocus());
+            Qt.callLater(() => bodyContainer.forceActiveFocus())
     }
 
     function syncNow() {
-        syncTimer.stop();
+        syncTimer.stop()
         if (root.note) {
-            root.localTitle = titleInput.text;
-            root.localBody = bodyArea.text;
-            MatusNotesService.updateNote(root.note.id, root.localTitle, root.localBody, root.selectedColor);
-            root.dirty = false;
+            root.localTitle = titleInput.text
+            root.localBody = bodyArea.text
+            MatusNotesService.updateNote(root.note.id, root.localTitle, root.localBody, root.selectedColor)
+            root.dirty = false
         }
     }
 
     function handleBack() {
-        syncNow();
-        root.closeRequested(false);
+        syncNow()
+        root.closeRequested(false)
     }
 
     function copyNoteContent() {
-        syncNow();
-        const title = (root.localTitle && root.localTitle.trim() !== "Untitled") ? root.localTitle.trim() : "";
-        const body = (root.localBody || "").trim();
-        const full = title.length > 0 ? (body.length > 0 ? title + "\n\n" + body : title) : body;
+        syncNow()
+        const title = (root.localTitle && root.localTitle.trim() !== "Untitled") ? root.localTitle.trim() : ""
+        const body = (root.localBody || "").trim()
+        const full = title.length > 0 ? (body.length > 0 ? title + "\n\n" + body : title) : body
         if (full.length > 0) {
-            Quickshell.clipboardText = full;
-            Quickshell.execDetached(["wl-copy", full]);
-            root.copied = true;
-            copyFeedbackTimer.restart();
+            Quickshell.clipboardText = full
+            Quickshell.execDetached(["wl-copy", full])
+            root.copied = true
+            copyFeedbackTimer.restart()
         }
     }
 
     function toggleEdit() {
         if (root.isEditing) {
-            syncNow();
-            root.isEditing = false;
-            Qt.callLater(() => bodyContainer.forceActiveFocus());
+            syncNow()
+            root.isEditing = false
+            Qt.callLater(() => bodyContainer.forceActiveFocus())
         } else {
-            root.isEditing = true;
-            Qt.callLater(() => bodyArea.forceActiveFocus());
+            root.isEditing = true
+            Qt.callLater(() => bodyArea.forceActiveFocus())
         }
     }
 
     function handleDelete() {
         if (!root.confirmDelete) {
-            root.confirmDelete = true;
-            confirmDeleteTimer.restart();
+            root.confirmDelete = true
+            confirmDeleteTimer.restart()
         } else {
-            confirmDeleteTimer.stop();
-            root.confirmDelete = false;
-            root.removeRequested();
+            confirmDeleteTimer.stop()
+            root.confirmDelete = false
+            root.removeRequested()
         }
     }
 
     onNoteChanged: {
         if (note === null) {
-            root.currentNoteId = "";
-            root.dirty = false;
+            root.currentNoteId = ""
+            root.dirty = false
         } else if (note.id !== root.currentNoteId) {
-            root.seed();
+            root.seed()
         }
     }
     onVisibleChanged: {
         if (visible)
-            root.seed();
+            root.seed()
         else
-            root.syncNow();
+            root.syncNow()
     }
 
     // Ctrl+I shortcut to toggle modes
     Keys.onPressed: event => {
         if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_I) {
-            event.accepted = true;
-            root.toggleEdit();
+            event.accepted = true
+            root.toggleEdit()
         }
     }
 
@@ -190,20 +190,20 @@ Item {
                 placeholderText: "Note title…"
                 fontAxes: Theming.fontAxesMedium
                 onTextEdited: {
-                    root.localTitle = text;
-                    root.markDirty();
+                    root.localTitle = text
+                    root.markDirty()
                 }
                 onAccepted: {
-                    root.isEditing = true;
-                    bodyArea.forceActiveFocus();
+                    root.isEditing = true
+                    bodyArea.forceActiveFocus()
                 }
                 Keys.onPressed: event => {
                     if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_I) {
-                        event.accepted = true;
-                        root.toggleEdit();
+                        event.accepted = true
+                        root.toggleEdit()
                     } else if (event.key === Qt.Key_Escape) {
-                        event.accepted = true;
-                        root.handleBack();
+                        event.accepted = true
+                        root.handleBack()
                     }
                 }
             }
@@ -228,9 +228,9 @@ Item {
                 active: root.localPinned
                 iconFill: root.localPinned ? 1 : 0
                 onClicked: {
-                    root.localPinned = !root.localPinned;
+                    root.localPinned = !root.localPinned
                     if (root.note)
-                        root.pinRequested(root.note.id);
+                        root.pinRequested(root.note.id)
                 }
             }
 
@@ -260,9 +260,9 @@ Item {
                         swatchColor: modelData
                         selected: root.selectedColor === modelData
                         onPicked: {
-                            root.selectedColor = modelData;
-                            root.markDirty();
-                            root.syncNow();
+                            root.selectedColor = modelData
+                            root.markDirty()
+                            root.syncNow()
                         }
                     }
                 }
@@ -284,11 +284,11 @@ Item {
 
             Keys.onPressed: event => {
                 if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_I) {
-                    event.accepted = true;
-                    root.toggleEdit();
+                    event.accepted = true
+                    root.toggleEdit()
                 } else if (event.key === Qt.Key_Escape) {
-                    event.accepted = true;
-                    root.handleBack();
+                    event.accepted = true
+                    root.handleBack()
                 }
             }
 
@@ -311,11 +311,11 @@ Item {
                     accentColor: root.accentColor
                     hasCustomColor: root.tinted
                     onEditRequested: charIndex => {
-                        root.isEditing = true;
+                        root.isEditing = true
                         Qt.callLater(() => {
-                            bodyArea.forceActiveFocus();
-                            bodyArea.cursorPosition = Math.min(charIndex, bodyArea.length);
-                        });
+                            bodyArea.forceActiveFocus()
+                            bodyArea.cursorPosition = Math.min(charIndex, bodyArea.length)
+                        })
                     }
                 }
 
@@ -331,11 +331,11 @@ Item {
                 id: bodyScroll
 
                 function ensureCursorVisible() {
-                    const cursor = bodyArea.cursorRectangle;
+                    const cursor = bodyArea.cursorRectangle
                     if (contentY >= cursor.y)
-                        contentY = cursor.y;
+                        contentY = cursor.y
                     else if (contentY + height <= cursor.y + cursor.height)
-                        contentY = cursor.y + cursor.height - height;
+                        contentY = cursor.y + cursor.height - height
                 }
 
                 anchors.fill: parent
@@ -379,23 +379,23 @@ Item {
                     }
                     Keys.onPressed: event => {
                         if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_I) {
-                            event.accepted = true;
-                            root.toggleEdit();
+                            event.accepted = true
+                            root.toggleEdit()
                         } else if ((event.modifiers & Qt.ControlModifier) && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
-                            event.accepted = true;
-                            root.syncNow();
-                            root.isEditing = false;
-                            Qt.callLater(() => bodyContainer.forceActiveFocus());
+                            event.accepted = true
+                            root.syncNow()
+                            root.isEditing = false
+                            Qt.callLater(() => bodyContainer.forceActiveFocus())
                         } else if (event.key === Qt.Key_Escape) {
-                            event.accepted = true;
-                            root.syncNow();
-                            root.isEditing = false;
-                            Qt.callLater(() => bodyContainer.forceActiveFocus());
+                            event.accepted = true
+                            root.syncNow()
+                            root.isEditing = false
+                            Qt.callLater(() => bodyContainer.forceActiveFocus())
                         }
                     }
                     onTextChanged: {
-                        root.localBody = text;
-                        root.markDirty();
+                        root.localBody = text
+                        root.markDirty()
                     }
 
                     MatusText {

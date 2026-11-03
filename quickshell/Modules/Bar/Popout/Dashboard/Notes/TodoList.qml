@@ -48,32 +48,32 @@ Rectangle {
 
     function getTaskShape(task) {
         if (!task)
-            return morphShapeList[0];
-        const idx = task.shapeIndex !== undefined ? Math.abs(task.shapeIndex) : 0;
-        return morphShapeList[idx % morphShapeList.length];
+            return morphShapeList[0]
+        const idx = task.shapeIndex !== undefined ? Math.abs(task.shapeIndex) : 0
+        return morphShapeList[idx % morphShapeList.length]
     }
 
     function moveTaskInView(taskId, offset) {
-        const view = root.filteredTasks;
-        const viewIdx = view.findIndex(t => t.id === taskId);
+        const view = root.filteredTasks
+        const viewIdx = view.findIndex(t => t.id === taskId)
         if (viewIdx === -1)
-            return false;
-        const targetViewIdx = viewIdx + offset;
+            return false
+        const targetViewIdx = viewIdx + offset
         if (targetViewIdx < 0 || targetViewIdx >= view.length)
-            return false;
-        const targetTaskId = view[targetViewIdx].id;
-        const all = MatusTodoService.tasks.slice();
-        const fromIdx = all.findIndex(t => t.id === taskId);
+            return false
+        const targetTaskId = view[targetViewIdx].id
+        const all = MatusTodoService.tasks.slice()
+        const fromIdx = all.findIndex(t => t.id === taskId)
         if (fromIdx === -1)
-            return false;
-        const [removed] = all.splice(fromIdx, 1);
-        const newTargetIdx = all.findIndex(t => t.id === targetTaskId);
+            return false
+        const [removed] = all.splice(fromIdx, 1)
+        const newTargetIdx = all.findIndex(t => t.id === targetTaskId)
         if (newTargetIdx === -1)
-            return false;
-        all.splice(offset > 0 ? newTargetIdx + 1 : newTargetIdx, 0, removed);
-        MatusTodoService.tasks = all;
-        MatusTodoService.save();
-        return true;
+            return false
+        all.splice(offset > 0 ? newTargetIdx + 1 : newTargetIdx, 0, removed)
+        MatusTodoService.tasks = all
+        MatusTodoService.save()
+        return true
     }
 
     radius: Theming.radiusLg
@@ -163,12 +163,12 @@ Rectangle {
                 hoverIconColor: Theming.errorOn
                 onClicked: {
                     if (!root.confirmEmptyTrash) {
-                        root.confirmEmptyTrash = true;
-                        confirmEmptyTrashTimer.restart();
+                        root.confirmEmptyTrash = true
+                        confirmEmptyTrashTimer.restart()
                     } else {
-                        confirmEmptyTrashTimer.stop();
-                        root.confirmEmptyTrash = false;
-                        MatusTodoService.emptyAllTrash();
+                        confirmEmptyTrashTimer.stop()
+                        root.confirmEmptyTrash = false
+                        MatusTodoService.emptyAllTrash()
                     }
                 }
             }
@@ -197,11 +197,11 @@ Rectangle {
                 iconName: root.showTrash ? "checklist" : "delete_outline"
                 active: root.showTrash
                 onClicked: {
-                    root.confirmEmptyTrash = false;
-                    confirmEmptyTrashTimer.stop();
-                    root.showTrash = !root.showTrash;
+                    root.confirmEmptyTrash = false
+                    confirmEmptyTrashTimer.stop()
+                    root.showTrash = !root.showTrash
                     if (root.showTrash)
-                        root.isAdding = false;
+                        root.isAdding = false
                 }
             }
         }
@@ -383,9 +383,9 @@ Rectangle {
                 spacing: Theming.spacing
 
                 Component.onCompleted: {
-                    addRowFade.reset();
-                    addRowFade.start();
-                    taskInput.forceActiveFocus();
+                    addRowFade.reset()
+                    addRowFade.start()
+                    taskInput.forceActiveFocus()
                 }
 
                 StyledTextInput {
@@ -394,11 +394,11 @@ Rectangle {
                     Layout.fillWidth: true
                     placeholderText: "Add a task…"
                     onAccepted: {
-                        const trimmed = text.trim();
+                        const trimmed = text.trim()
                         if (trimmed === "")
-                            return;
-                        MatusTodoService.addTask(trimmed);
-                        taskInput.text = "";
+                            return
+                        MatusTodoService.addTask(trimmed)
+                        taskInput.text = ""
                     }
                     Keys.onEscapePressed: root.isAdding = false
                 }
@@ -432,20 +432,20 @@ Rectangle {
         readonly property bool isDragging: root.draggingTaskId === (task ? task.id : "")
         property real visualOffset: {
             if (root.draggingTaskId === "" || rowRoot.isDragging)
-                return 0;
-            const from = root.draggingFromIndex;
-            const target = root.draggingTargetIndex;
+                return 0
+            const from = root.draggingFromIndex
+            const target = root.draggingTargetIndex
             if (from === -1 || target === -1 || from === target)
-                return 0;
-            const step = rowRoot.height + Theming.spacingSm;
+                return 0
+            const step = rowRoot.height + Theming.spacingSm
             if (from < target) {
                 if (rowRoot.index > from && rowRoot.index <= target)
-                    return -step;
+                    return -step
             } else if (from > target) {
                 if (rowRoot.index >= target && rowRoot.index < from)
-                    return step;
+                    return step
             }
-            return 0;
+            return 0
         }
 
         property real dragY: 0
@@ -464,31 +464,31 @@ Rectangle {
 
         function commitDeletion() {
             if (!actionCommitted && task && task.id) {
-                actionCommitted = true;
-                scratchDeleteAnimation.stop();
-                rowRoot.removeRequested(task.id);
+                actionCommitted = true
+                scratchDeleteAnimation.stop()
+                rowRoot.removeRequested(task.id)
             }
         }
 
         function updateDragFromSceneY(sceneY) {
-            rowRoot.lastCursorSceneY = sceneY;
-            const list = rowRoot.ListView.view;
+            rowRoot.lastCursorSceneY = sceneY
+            const list = rowRoot.ListView.view
             if (!list || !list.contentItem)
-                return;
-            const cursorYInContent = list.contentItem.mapFromItem(null, 0, sceneY).y;
-            const desiredTop = cursorYInContent - rowRoot.grabOffsetY;
-            rowRoot.dragY = desiredTop - rowRoot.y;
+                return
+            const cursorYInContent = list.contentItem.mapFromItem(null, 0, sceneY).y
+            const desiredTop = cursorYInContent - rowRoot.grabOffsetY
+            rowRoot.dragY = desiredTop - rowRoot.y
 
-            const step = rowRoot.height + Theming.spacingSm;
-            const totalItems = root.filteredTasks.length;
-            const rawTarget = Math.floor((desiredTop + step * 0.5) / step);
-            root.draggingTargetIndex = Math.max(0, Math.min(totalItems - 1, rawTarget));
+            const step = rowRoot.height + Theming.spacingSm
+            const totalItems = root.filteredTasks.length
+            const rawTarget = Math.floor((desiredTop + step * 0.5) / step)
+            root.draggingTargetIndex = Math.max(0, Math.min(totalItems - 1, rawTarget))
         }
 
         Component.onDestruction: {
             if (isDeleting && !actionCommitted && task && task.id) {
-                actionCommitted = true;
-                rowRoot.removeRequested(task.id);
+                actionCommitted = true
+                rowRoot.removeRequested(task.id)
             }
         }
 
@@ -519,7 +519,7 @@ Rectangle {
         Connections {
             function onContentYChanged() {
                 if (rowRoot.isDragging)
-                    rowRoot.updateDragFromSceneY(rowRoot.lastCursorSceneY);
+                    rowRoot.updateDragFromSceneY(rowRoot.lastCursorSceneY)
             }
 
             target: rowRoot.isDragging ? rowRoot.ListView.view : null
@@ -535,7 +535,7 @@ Rectangle {
             cursorShape: Qt.PointingHandCursor
             onClicked: {
                 if (!rowRoot.isDeleting && !rowRoot.actionCommitted)
-                    rowRoot.toggled(rowRoot.task ? rowRoot.task.id : "");
+                    rowRoot.toggled(rowRoot.task ? rowRoot.task.id : "")
             }
         }
 
@@ -611,7 +611,7 @@ Rectangle {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {
                     if (!rowRoot.isDeleting && !rowRoot.actionCommitted)
-                        rowRoot.toggled(rowRoot.task ? rowRoot.task.id : "");
+                        rowRoot.toggled(rowRoot.task ? rowRoot.task.id : "")
                 }
 
                 MaterialShape {
@@ -703,9 +703,9 @@ Rectangle {
                         maximumLineCount: 1
 
                         onTextChanged: {
-                            marqueeAnim.stop();
-                            textContainer.textFade = 1.0;
-                            x = 0;
+                            marqueeAnim.stop()
+                            textContainer.textFade = 1.0
+                            x = 0
                         }
 
                         Behavior on color {
@@ -788,9 +788,9 @@ Rectangle {
                 Connections {
                     function onHoveredChanged() {
                         if (!rowHover.hovered) {
-                            marqueeAnim.stop();
-                            textContainer.textFade = 1.0;
-                            taskLabel.x = 0;
+                            marqueeAnim.stop()
+                            textContainer.textFade = 1.0
+                            taskLabel.x = 0
                         }
                     }
 
@@ -837,46 +837,46 @@ Rectangle {
                         z: 2
 
                         onPressed: mouse => {
-                            mouse.accepted = true;
-                            root.isReorderingByDrag = true;
-                            root.draggingTaskId = rowRoot.task ? rowRoot.task.id : "";
-                            root.draggingFromIndex = rowRoot.index;
-                            root.draggingTargetIndex = rowRoot.index;
-                            rowRoot.grabOffsetY = gripMouse.mapToItem(rowRoot, 0, mouse.y).y;
-                            rowRoot.dragY = 0;
-                            const sceneY = gripMouse.mapToItem(null, 0, mouse.y).y;
-                            rowRoot.updateDragFromSceneY(sceneY);
+                            mouse.accepted = true
+                            root.isReorderingByDrag = true
+                            root.draggingTaskId = rowRoot.task ? rowRoot.task.id : ""
+                            root.draggingFromIndex = rowRoot.index
+                            root.draggingTargetIndex = rowRoot.index
+                            rowRoot.grabOffsetY = gripMouse.mapToItem(rowRoot, 0, mouse.y).y
+                            rowRoot.dragY = 0
+                            const sceneY = gripMouse.mapToItem(null, 0, mouse.y).y
+                            rowRoot.updateDragFromSceneY(sceneY)
                         }
 
                         onPositionChanged: mouse => {
                             if (!rowRoot.isDragging)
-                                return;
-                            const sceneY = gripMouse.mapToItem(null, 0, mouse.y).y;
-                            rowRoot.updateDragFromSceneY(sceneY);
+                                return
+                            const sceneY = gripMouse.mapToItem(null, 0, mouse.y).y
+                            rowRoot.updateDragFromSceneY(sceneY)
                         }
 
                         onReleased: {
                             if (rowRoot.isDragging) {
-                                const offset = root.draggingTargetIndex - root.draggingFromIndex;
-                                const id = root.draggingTaskId;
-                                root.draggingTaskId = "";
-                                root.draggingFromIndex = -1;
-                                root.draggingTargetIndex = -1;
-                                rowRoot.dragY = 0;
+                                const offset = root.draggingTargetIndex - root.draggingFromIndex
+                                const id = root.draggingTaskId
+                                root.draggingTaskId = ""
+                                root.draggingFromIndex = -1
+                                root.draggingTargetIndex = -1
+                                rowRoot.dragY = 0
                                 if (offset !== 0)
-                                    rowRoot.moveRequested(id, offset);
+                                    rowRoot.moveRequested(id, offset)
                                 Qt.callLater(() => {
-                                    root.isReorderingByDrag = false;
-                                });
+                                    root.isReorderingByDrag = false
+                                })
                             }
                         }
 
                         onCanceled: {
-                            root.draggingTaskId = "";
-                            root.draggingFromIndex = -1;
-                            root.draggingTargetIndex = -1;
-                            root.isReorderingByDrag = false;
-                            rowRoot.dragY = 0;
+                            root.draggingTaskId = ""
+                            root.draggingFromIndex = -1
+                            root.draggingTargetIndex = -1
+                            root.isReorderingByDrag = false
+                            rowRoot.dragY = 0
                         }
                     }
                 }
@@ -891,7 +891,7 @@ Rectangle {
                     hoverIconColor: Theming.tertiaryContainerOn
                     onClicked: {
                         if (!rowRoot.isDeleting && !rowRoot.actionCommitted)
-                            scratchDeleteAnimation.start();
+                            scratchDeleteAnimation.start()
                     }
                 }
             }
@@ -960,9 +960,9 @@ Rectangle {
                     maximumLineCount: 1
 
                     onTextChanged: {
-                        trashMarqueeAnim.stop();
-                        trashTextContainer.textFade = 1.0;
-                        x = 0;
+                        trashMarqueeAnim.stop()
+                        trashTextContainer.textFade = 1.0
+                        x = 0
                     }
                 }
 
@@ -1017,9 +1017,9 @@ Rectangle {
                 Connections {
                     function onHoveredChanged() {
                         if (!trashHover.hovered) {
-                            trashMarqueeAnim.stop();
-                            trashTextContainer.textFade = 1.0;
-                            trashTaskLabel.x = 0;
+                            trashMarqueeAnim.stop()
+                            trashTextContainer.textFade = 1.0
+                            trashTaskLabel.x = 0
                         }
                     }
 

@@ -27,30 +27,30 @@ Rectangle {
     // pre-entrance state — the warm loader keeps this popout alive between
     // opens, so each open must restart cleanly
     function resetEntrance() {
-        usernameAnim.reset();
-        uptimeAnim.reset();
-        lockIconRevealTimer.stop();
-        powerIconRevealTimer.stop();
+        usernameAnim.reset()
+        uptimeAnim.reset()
+        lockIconRevealTimer.stop()
+        powerIconRevealTimer.stop()
     }
 
     function startEntrance() {
-        usernameAnim.start();
-        uptimeAnim.start();
-        lockIconRevealTimer.restart();
-        powerIconRevealTimer.restart();
+        usernameAnim.start()
+        uptimeAnim.start()
+        lockIconRevealTimer.restart()
+        powerIconRevealTimer.restart()
     }
 
     onIsOpenChanged: {
         if (!isOpen)
-            return;
-        resetEntrance();
-        Qt.callLater(startEntrance);
+            return
+        resetEntrance()
+        Qt.callLater(startEntrance)
     }
 
     // Safety net in case construction happens while already open
     Component.onCompleted: {
         if (isOpen)
-            Qt.callLater(startEntrance);
+            Qt.callLater(startEntrance)
     }
 
     width: parent.width

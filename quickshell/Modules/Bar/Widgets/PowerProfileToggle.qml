@@ -30,27 +30,27 @@ MatusBarPillWidget {
 
     readonly property string profileIcon: {
         if (!MatusPowerProfileService.available)
-            return "";
+            return ""
 
-        const p = MatusPowerProfileService.activeProfile;
+        const p = MatusPowerProfileService.activeProfile
         if (p === "power-saver")
-            return "energy_savings_leaf";
+            return "energy_savings_leaf"
 
         if (p === "performance")
-            return "rocket_launch";
+            return "rocket_launch"
 
-        return "airwave";
+        return "airwave"
     }
     readonly property color profileIconColor: MatusPowerProfileService.available ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
     readonly property color profileChipBg: MatusPowerProfileService.available ? Theming.withAlpha(Theming.primary, 0.14) : "transparent"
     readonly property color batteryIconColor: {
         if (!MatusBatteryService.isPresent)
-            return Theming.primary;
+            return Theming.primary
 
         if (MatusBatteryService.percentage < 20 && !MatusBatteryService.isCharging)
-            return Theming.error;
+            return Theming.error
 
-        return Theming.primary;
+        return Theming.primary
     }
 
     // Simple-style battery glyph — Android battery family, bolt while charging
@@ -327,16 +327,16 @@ MatusBarPillWidget {
             implicitHeight: chipSize
             shape: {
                 if (chip.solo)
-                    return MaterialShape.Shape.Circle;
+                    return MaterialShape.Shape.Circle
 
-                const p = MatusPowerProfileService.activeProfile;
+                const p = MatusPowerProfileService.activeProfile
                 if (p === "power-saver")
-                    return MaterialShape.Shape.Cookie6Sided;
+                    return MaterialShape.Shape.Cookie6Sided
 
                 if (p === "performance")
-                    return MaterialShape.Shape.Cookie12Sided;
+                    return MaterialShape.Shape.Cookie12Sided
 
-                return MaterialShape.Shape.Circle;
+                return MaterialShape.Shape.Circle
             }
             color: chip.solo ? "transparent" : root.profileChipBg
             animationDuration: MatusMotion.durationSlowEffects

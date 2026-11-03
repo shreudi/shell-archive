@@ -22,16 +22,16 @@ Item {
     readonly property date now: clock.date
     readonly property int tenMinuteBlock: Math.floor(root.now.getMinutes() / 10)
     readonly property string timePeriod: {
-        const h = root.now.getHours();
+        const h = root.now.getHours()
         if (h >= 5 && h < 12)
-            return "morning";
+            return "morning"
         if (h >= 12 && h < 17)
-            return "afternoon";
+            return "afternoon"
         if (h >= 17 && h < 21)
-            return "evening";
+            return "evening"
         if (h >= 21)
-            return "night";
-        return "midnight";
+            return "night"
+        return "midnight"
     }
     readonly property string dateString: root.now.toLocaleDateString(Qt.locale(), "dddd, MMMM d")
 
@@ -58,9 +58,9 @@ Item {
     readonly property bool weatherReady: !MatusWeatherService.loading && MatusWeatherService.temperature !== "--" && MatusWeatherService.condition !== ""
     readonly property string weatherText: MatusWeatherService.temperature + " " + MatusWeatherService.condition
     readonly property var batteryDevices: {
-        const devices = MatusBluetoothService.devices;
-        const values = devices ? devices.values : [];
-        return values.filter(d => d && d.connected && d.batteryAvailable);
+        const devices = MatusBluetoothService.devices
+        const values = devices ? devices.values : []
+        return values.filter(d => d && d.connected && d.batteryAvailable)
     }
     property string displayedBluetooth: ""
     property string pendingBluetooth: ""
@@ -74,10 +74,10 @@ Item {
     // --- Functions ---
 
     function pickGreeting() {
-        const greetings = root.quotesData && root.quotesData.greetings ? root.quotesData.greetings[root.timePeriod] : null;
+        const greetings = root.quotesData && root.quotesData.greetings ? root.quotesData.greetings[root.timePeriod] : null
         if (greetings && greetings.length > 0) {
-            root.greeting = greetings[Math.floor(Math.random() * greetings.length)];
-            return;
+            root.greeting = greetings[Math.floor(Math.random() * greetings.length)]
+            return
         }
         // Fallbacks while quotes.json is loading or the key is missing
         const defaults = {
@@ -86,69 +86,69 @@ Item {
             "evening": "Good evening",
             "night": "Good night",
             "midnight": "Solemn midnight"
-        };
-        root.greeting = defaults[root.timePeriod];
+        }
+        root.greeting = defaults[root.timePeriod]
     }
 
     function pickQuote() {
         if (!root.quotesData)
-            return;
-        let list = root.quotesData[root.timePeriod] || root.quotesData.general || [];
+            return
+        let list = root.quotesData[root.timePeriod] || root.quotesData.general || []
         if (list.length === 0)
-            return;
-        const quote = list[Math.floor(Math.random() * list.length)];
+            return
+        const quote = list[Math.floor(Math.random() * list.length)]
         // Fade the swap only when the quote line is currently showing
         if (root.displayedQuote !== "" && quote !== root.displayedQuote) {
-            root.pendingQuote = quote;
-            root.quoteTextOpacity = 0.0;
-            quoteFadeTimer.restart();
+            root.pendingQuote = quote
+            root.quoteTextOpacity = 0.0
+            quoteFadeTimer.restart()
         } else {
-            root.displayedQuote = quote;
-            root.quoteTextOpacity = 1.0;
+            root.displayedQuote = quote
+            root.quoteTextOpacity = 1.0
         }
     }
 
     function updateBluetoothText() {
-        let text = "";
+        let text = ""
         if (root.batteryDevices.length === 1) {
-            text = root.batteryDevices[0].name + " · " + Math.round(root.batteryDevices[0].battery * 100) + "%";
+            text = root.batteryDevices[0].name + " · " + Math.round(root.batteryDevices[0].battery * 100) + "%"
         } else if (root.batteryDevices.length > 1) {
-            const parts = [];
+            const parts = []
             for (let i = 0; i < root.batteryDevices.length; i++)
-                parts.push(Math.round(root.batteryDevices[i].battery * 100) + "%");
-            text = root.batteryDevices.length + " devices · " + parts.join(", ");
+                parts.push(Math.round(root.batteryDevices[i].battery * 100) + "%")
+            text = root.batteryDevices.length + " devices · " + parts.join(", ")
         }
 
         if (root.displayedBluetooth !== "" && text !== "" && text !== root.displayedBluetooth) {
-            root.pendingBluetooth = text;
-            root.bluetoothTextOpacity = 0.0;
-            bluetoothFadeTimer.restart();
+            root.pendingBluetooth = text
+            root.bluetoothTextOpacity = 0.0
+            bluetoothFadeTimer.restart()
         } else {
             // Disarm an in-flight fade on disconnect — an armed timer would
             // replay stale battery text for a device that just went away
             if (text === "") {
-                root.pendingBluetooth = "";
-                bluetoothFadeTimer.stop();
+                root.pendingBluetooth = ""
+                bluetoothFadeTimer.stop()
             }
-            root.displayedBluetooth = text;
-            root.bluetoothTextOpacity = text !== "" ? 1.0 : 0.0;
+            root.displayedBluetooth = text
+            root.bluetoothTextOpacity = text !== "" ? 1.0 : 0.0
         }
     }
 
     function layoutAlignment() {
         if (root.cfg.alignment === "center")
-            return Qt.AlignHCenter;
+            return Qt.AlignHCenter
         if (root.cfg.alignment === "right")
-            return Qt.AlignRight;
-        return Qt.AlignLeft;
+            return Qt.AlignRight
+        return Qt.AlignLeft
     }
 
     function textAlignment() {
         if (root.cfg.alignment === "center")
-            return Text.AlignHCenter;
+            return Text.AlignHCenter
         if (root.cfg.alignment === "right")
-            return Text.AlignRight;
-        return Text.AlignLeft;
+            return Text.AlignRight
+        return Text.AlignLeft
     }
 
     // Fixed-width mode: customWidth > 0 pins the width, else the layout hugs content
@@ -165,24 +165,24 @@ Item {
     scale: 0.9
 
     Component.onCompleted: {
-        root.pickGreeting();
-        root.pickQuote();
-        root.updateBluetoothText();
-        Qt.callLater(popAnim.start);
+        root.pickGreeting()
+        root.pickQuote()
+        root.updateBluetoothText()
+        Qt.callLater(popAnim.start)
     }
 
     onTenMinuteBlockChanged: {
-        root.pickGreeting();
-        root.pickQuote();
-        root.updateBluetoothText();
+        root.pickGreeting()
+        root.pickQuote()
+        root.updateBluetoothText()
     }
     onTimePeriodChanged: {
-        root.pickGreeting();
-        root.pickQuote();
+        root.pickGreeting()
+        root.pickQuote()
     }
     onQuotesDataChanged: {
-        root.pickGreeting();
-        root.pickQuote();
+        root.pickGreeting()
+        root.pickQuote()
     }
     onBatteryDevicesChanged: root.updateBluetoothText()
 
@@ -200,9 +200,9 @@ Item {
         printErrors: false
         onLoaded: {
             try {
-                root.quotesData = JSON.parse(text());
+                root.quotesData = JSON.parse(text())
             } catch (e) {
-                MatusLogger.error("AAG", "Failed to parse quotes.json: " + e);
+                MatusLogger.error("AAG", "Failed to parse quotes.json: " + e)
             }
         }
     }
@@ -219,8 +219,8 @@ Item {
 
         interval: MatusMotion.durationShort4
         onTriggered: {
-            root.displayedQuote = root.pendingQuote;
-            root.quoteTextOpacity = 1.0;
+            root.displayedQuote = root.pendingQuote
+            root.quoteTextOpacity = 1.0
         }
     }
 
@@ -229,8 +229,8 @@ Item {
 
         interval: MatusMotion.durationShort4
         onTriggered: {
-            root.displayedBluetooth = root.pendingBluetooth;
-            root.bluetoothTextOpacity = 1.0;
+            root.displayedBluetooth = root.pendingBluetooth
+            root.bluetoothTextOpacity = 1.0
         }
     }
 
@@ -279,22 +279,22 @@ Item {
 
             // Exactly one line shows at a time; measure whichever it is
             implicitWidth: {
-                let extent = 0;
+                let extent = 0
                 for (let i = 0; i < children.length; i++) {
-                    const line = children[i];
+                    const line = children[i]
                     if (line.visible)
-                        extent = Math.max(extent, line.implicitWidth);
+                        extent = Math.max(extent, line.implicitWidth)
                 }
-                return Math.min(extent, 400);
+                return Math.min(extent, 400)
             }
             implicitHeight: {
-                let extent = 0;
+                let extent = 0
                 for (let i = 0; i < children.length; i++) {
-                    const line = children[i];
+                    const line = children[i]
                     if (line.visible)
-                        extent = Math.max(extent, line.height);
+                        extent = Math.max(extent, line.height)
                 }
-                return extent;
+                return extent
             }
             Layout.fillWidth: root.cfg.customWidth > 0
             Layout.alignment: root.layoutAlignment()

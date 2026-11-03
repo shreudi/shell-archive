@@ -20,56 +20,56 @@ Canvas {
     onColorsChanged: root.requestPaint()
 
     onPaint: {
-        var ctx = getContext("2d");
-        var cx = width / 2, cy = height / 2, r = width / 2;
-        ctx.clearRect(0, 0, width, height);
+        var ctx = getContext("2d")
+        var cx = width / 2, cy = height / 2, r = width / 2
+        ctx.clearRect(0, 0, width, height)
         if (root.colors.length === 0)
-            return;
+            return
         if (root.colors.length === 2) {
             // Two-tone palette — top half first color, bottom half second.
-            ctx.beginPath();
-            ctx.moveTo(cx, cy);
-            ctx.arc(cx, cy, r, Math.PI, 2 * Math.PI);
-            ctx.closePath();
-            ctx.fillStyle = root.colors[0];
-            ctx.fill();
-            ctx.beginPath();
-            ctx.moveTo(cx, cy);
-            ctx.arc(cx, cy, r, 0, Math.PI);
-            ctx.closePath();
-            ctx.fillStyle = root.colors[1];
-            ctx.fill();
-            return;
+            ctx.beginPath()
+            ctx.moveTo(cx, cy)
+            ctx.arc(cx, cy, r, Math.PI, 2 * Math.PI)
+            ctx.closePath()
+            ctx.fillStyle = root.colors[0]
+            ctx.fill()
+            ctx.beginPath()
+            ctx.moveTo(cx, cy)
+            ctx.arc(cx, cy, r, 0, Math.PI)
+            ctx.closePath()
+            ctx.fillStyle = root.colors[1]
+            ctx.fill()
+            return
         }
         if (root.colors.length < 3) {
             // Trio still generating — full circle of the first color.
-            ctx.beginPath();
-            ctx.arc(cx, cy, r, 0, 2 * Math.PI);
-            ctx.closePath();
-            ctx.fillStyle = root.colors[0];
-            ctx.fill();
-            return;
+            ctx.beginPath()
+            ctx.arc(cx, cy, r, 0, 2 * Math.PI)
+            ctx.closePath()
+            ctx.fillStyle = root.colors[0]
+            ctx.fill()
+            return
         }
         // Top half: first color
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.arc(cx, cy, r, Math.PI, 2 * Math.PI);
-        ctx.closePath();
-        ctx.fillStyle = root.colors[0];
-        ctx.fill();
+        ctx.beginPath()
+        ctx.moveTo(cx, cy)
+        ctx.arc(cx, cy, r, Math.PI, 2 * Math.PI)
+        ctx.closePath()
+        ctx.fillStyle = root.colors[0]
+        ctx.fill()
         // Bottom-left: second color
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.arc(cx, cy, r, Math.PI, Math.PI * 0.5, true);
-        ctx.closePath();
-        ctx.fillStyle = root.colors[1];
-        ctx.fill();
+        ctx.beginPath()
+        ctx.moveTo(cx, cy)
+        ctx.arc(cx, cy, r, Math.PI, Math.PI * 0.5, true)
+        ctx.closePath()
+        ctx.fillStyle = root.colors[1]
+        ctx.fill()
         // Bottom-right: third color
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.arc(cx, cy, r, Math.PI * 0.5, 2 * Math.PI, true);
-        ctx.closePath();
-        ctx.fillStyle = root.colors[2];
-        ctx.fill();
+        ctx.beginPath()
+        ctx.moveTo(cx, cy)
+        ctx.arc(cx, cy, r, Math.PI * 0.5, 2 * Math.PI, true)
+        ctx.closePath()
+        ctx.fillStyle = root.colors[2]
+        ctx.fill()
     }
 }

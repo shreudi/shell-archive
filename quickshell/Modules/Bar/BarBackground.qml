@@ -20,12 +20,12 @@ Item {
     // --- Bar Geometry Mappings ---
     readonly property bool hasBar: {
         if (!bar)
-            return false;
+            return false
 
         if (!bar.screen)
-            return true;
+            return true
 
-        return bar.screen === targetScreen;
+        return bar.screen === targetScreen
     }
     readonly property bool isBottom: bar ? bar.isBottom : (MatusConfig.bar.position === "bottom")
     readonly property int barInset: MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0

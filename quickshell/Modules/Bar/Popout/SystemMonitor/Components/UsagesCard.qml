@@ -18,15 +18,15 @@ Rectangle {
     property bool isWarning: false
 
     function resetEntrance() {
-        shapeAnim.reset();
-        textAnim.reset();
-        labelAnim.reset();
+        shapeAnim.reset()
+        textAnim.reset()
+        labelAnim.reset()
     }
 
     function startEntrance() {
-        shapeAnim.start();
-        textAnim.start();
-        labelAnim.start();
+        shapeAnim.start()
+        textAnim.start()
+        labelAnim.start()
     }
 
     color: card.isWarning ? Theming.errorContainer : Theming.primaryContainer

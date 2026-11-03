@@ -52,11 +52,11 @@ HubPageBase {
 
     // --- Functions ---
     function groupStyleSubtitle(style) {
-        return style === "segmented" ? "Neighbouring widgets fuse, ChromeOS style" : style === "none" ? "No widget backgrounds at all" : "Each widget is its own floating pill";
+        return style === "segmented" ? "Neighbouring widgets fuse, ChromeOS style" : style === "none" ? "No widget backgrounds at all" : "Each widget is its own floating pill"
     }
 
     function groupStyleIndex(style) {
-        return style === "segmented" ? 1 : style === "none" ? 2 : 0;
+        return style === "segmented" ? 1 : style === "none" ? 2 : 0
     }
 
     // --- Bindings ---
@@ -85,8 +85,8 @@ HubPageBase {
                 model: ((MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") || (MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "isolated") || MatusConfig.bar.mode === "island") ? ["Float"] : ["Float", "Connected"]
                 currentIndex: ((MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") || (MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "isolated") || MatusConfig.bar.mode === "island") ? 0 : (MatusConfig.appearance.popoutMode === "connected" ? 1 : 0)
                 onSelected: function (index) {
-                    MatusConfig.appearance.popoutMode = index === 1 ? "connected" : "float";
-                    MatusLogger.log("Set", "Popout mode: " + MatusConfig.appearance.popoutMode);
+                    MatusConfig.appearance.popoutMode = index === 1 ? "connected" : "float"
+                    MatusLogger.log("Set", "Popout mode: " + MatusConfig.appearance.popoutMode)
                 }
             }
         ]
@@ -102,12 +102,12 @@ HubPageBase {
         checked: MatusConfig.bar.unifyGroupStyle
         onToggled: {
             if (MatusConfig.bar.unifyGroupStyle) {
-                MatusConfig.bar.leftGroupStyle = MatusConfig.bar.groupStyle;
-                MatusConfig.bar.middleGroupStyle = MatusConfig.bar.groupStyle;
-                MatusConfig.bar.rightGroupStyle = MatusConfig.bar.groupStyle;
+                MatusConfig.bar.leftGroupStyle = MatusConfig.bar.groupStyle
+                MatusConfig.bar.middleGroupStyle = MatusConfig.bar.groupStyle
+                MatusConfig.bar.rightGroupStyle = MatusConfig.bar.groupStyle
             }
-            MatusConfig.bar.unifyGroupStyle = !MatusConfig.bar.unifyGroupStyle;
-            MatusLogger.log("Set", "Unify bar group style: " + MatusConfig.bar.unifyGroupStyle);
+            MatusConfig.bar.unifyGroupStyle = !MatusConfig.bar.unifyGroupStyle
+            MatusLogger.log("Set", "Unify bar group style: " + MatusConfig.bar.unifyGroupStyle)
         }
     }
 
@@ -127,8 +127,8 @@ HubPageBase {
                 model: ["Pills", "Segmented", "None"]
                 currentIndex: root.groupStyleIndex(MatusConfig.bar.groupStyle)
                 onSelected: function (index) {
-                    MatusConfig.bar.groupStyle = index === 1 ? "segmented" : index === 2 ? "none" : "pills";
-                    MatusLogger.log("Set", "Bar group style: " + MatusConfig.bar.groupStyle);
+                    MatusConfig.bar.groupStyle = index === 1 ? "segmented" : index === 2 ? "none" : "pills"
+                    MatusLogger.log("Set", "Bar group style: " + MatusConfig.bar.groupStyle)
                 }
             }
         ]
@@ -150,8 +150,8 @@ HubPageBase {
                 model: ["Pills", "Segmented", "None"]
                 currentIndex: root.groupStyleIndex(MatusConfig.bar.leftGroupStyle)
                 onSelected: function (index) {
-                    MatusConfig.bar.leftGroupStyle = index === 1 ? "segmented" : index === 2 ? "none" : "pills";
-                    MatusLogger.log("Set", "Left bar group style: " + MatusConfig.bar.leftGroupStyle);
+                    MatusConfig.bar.leftGroupStyle = index === 1 ? "segmented" : index === 2 ? "none" : "pills"
+                    MatusLogger.log("Set", "Left bar group style: " + MatusConfig.bar.leftGroupStyle)
                 }
             }
         ]
@@ -173,8 +173,8 @@ HubPageBase {
                 model: ["Pills", "Segmented", "None"]
                 currentIndex: root.groupStyleIndex(MatusConfig.bar.middleGroupStyle)
                 onSelected: function (index) {
-                    MatusConfig.bar.middleGroupStyle = index === 1 ? "segmented" : index === 2 ? "none" : "pills";
-                    MatusLogger.log("Set", "Middle bar group style: " + MatusConfig.bar.middleGroupStyle);
+                    MatusConfig.bar.middleGroupStyle = index === 1 ? "segmented" : index === 2 ? "none" : "pills"
+                    MatusLogger.log("Set", "Middle bar group style: " + MatusConfig.bar.middleGroupStyle)
                 }
             }
         ]
@@ -196,8 +196,8 @@ HubPageBase {
                 model: ["Pills", "Segmented", "None"]
                 currentIndex: root.groupStyleIndex(MatusConfig.bar.rightGroupStyle)
                 onSelected: function (index) {
-                    MatusConfig.bar.rightGroupStyle = index === 1 ? "segmented" : index === 2 ? "none" : "pills";
-                    MatusLogger.log("Set", "Right bar group style: " + MatusConfig.bar.rightGroupStyle);
+                    MatusConfig.bar.rightGroupStyle = index === 1 ? "segmented" : index === 2 ? "none" : "pills"
+                    MatusLogger.log("Set", "Right bar group style: " + MatusConfig.bar.rightGroupStyle)
                 }
             }
         ]
@@ -212,8 +212,8 @@ HubPageBase {
         subtitle: MatusConfig.bar.unifyGroupColors ? "All sections share one group color" : "Each bar section has its own group color"
         checked: MatusConfig.bar.unifyGroupColors
         onToggled: {
-            MatusConfig.bar.unifyGroupColors = !MatusConfig.bar.unifyGroupColors;
-            MatusLogger.log("Set", "Unify bar group colors: " + MatusConfig.bar.unifyGroupColors);
+            MatusConfig.bar.unifyGroupColors = !MatusConfig.bar.unifyGroupColors
+            MatusLogger.log("Set", "Unify bar group colors: " + MatusConfig.bar.unifyGroupColors)
         }
     }
 
@@ -232,12 +232,12 @@ HubPageBase {
                 mode: MatusSplitButton.Mode.TextOnly
                 model: root.groupColorRoles
                 currentIndex: {
-                    const idx = root.groupColorRoles.findIndex(role => role.value === MatusConfig.bar.groupColor);
-                    return idx >= 0 ? idx : 0;
+                    const idx = root.groupColorRoles.findIndex(role => role.value === MatusConfig.bar.groupColor)
+                    return idx >= 0 ? idx : 0
                 }
                 onSelected: function (index) {
-                    MatusConfig.bar.groupColor = root.groupColorRoles[index].value;
-                    MatusLogger.log("Set", "Bar group color: " + MatusConfig.bar.groupColor);
+                    MatusConfig.bar.groupColor = root.groupColorRoles[index].value
+                    MatusLogger.log("Set", "Bar group color: " + MatusConfig.bar.groupColor)
                 }
             }
         ]
@@ -258,12 +258,12 @@ HubPageBase {
                 mode: MatusSplitButton.Mode.TextOnly
                 model: root.groupColorRoles
                 currentIndex: {
-                    const idx = root.groupColorRoles.findIndex(role => role.value === MatusConfig.bar.leftGroupColor);
-                    return idx >= 0 ? idx : 0;
+                    const idx = root.groupColorRoles.findIndex(role => role.value === MatusConfig.bar.leftGroupColor)
+                    return idx >= 0 ? idx : 0
                 }
                 onSelected: function (index) {
-                    MatusConfig.bar.leftGroupColor = root.groupColorRoles[index].value;
-                    MatusLogger.log("Set", "Left bar group color: " + MatusConfig.bar.leftGroupColor);
+                    MatusConfig.bar.leftGroupColor = root.groupColorRoles[index].value
+                    MatusLogger.log("Set", "Left bar group color: " + MatusConfig.bar.leftGroupColor)
                 }
             }
         ]
@@ -284,12 +284,12 @@ HubPageBase {
                 mode: MatusSplitButton.Mode.TextOnly
                 model: root.groupColorRoles
                 currentIndex: {
-                    const idx = root.groupColorRoles.findIndex(role => role.value === MatusConfig.bar.middleGroupColor);
-                    return idx >= 0 ? idx : 0;
+                    const idx = root.groupColorRoles.findIndex(role => role.value === MatusConfig.bar.middleGroupColor)
+                    return idx >= 0 ? idx : 0
                 }
                 onSelected: function (index) {
-                    MatusConfig.bar.middleGroupColor = root.groupColorRoles[index].value;
-                    MatusLogger.log("Set", "Middle bar group color: " + MatusConfig.bar.middleGroupColor);
+                    MatusConfig.bar.middleGroupColor = root.groupColorRoles[index].value
+                    MatusLogger.log("Set", "Middle bar group color: " + MatusConfig.bar.middleGroupColor)
                 }
             }
         ]
@@ -310,12 +310,12 @@ HubPageBase {
                 mode: MatusSplitButton.Mode.TextOnly
                 model: root.groupColorRoles
                 currentIndex: {
-                    const idx = root.groupColorRoles.findIndex(role => role.value === MatusConfig.bar.rightGroupColor);
-                    return idx >= 0 ? idx : 0;
+                    const idx = root.groupColorRoles.findIndex(role => role.value === MatusConfig.bar.rightGroupColor)
+                    return idx >= 0 ? idx : 0
                 }
                 onSelected: function (index) {
-                    MatusConfig.bar.rightGroupColor = root.groupColorRoles[index].value;
-                    MatusLogger.log("Set", "Right bar group color: " + MatusConfig.bar.rightGroupColor);
+                    MatusConfig.bar.rightGroupColor = root.groupColorRoles[index].value
+                    MatusLogger.log("Set", "Right bar group color: " + MatusConfig.bar.rightGroupColor)
                 }
             }
         ]
@@ -341,8 +341,8 @@ HubPageBase {
         stepSize: 1
         suffix: " px"
         onValueModified: function (newValue) {
-            MatusConfig.bar.pillHeight = newValue;
-            MatusLogger.log("Set", "Bar pill height: " + newValue + "px");
+            MatusConfig.bar.pillHeight = newValue
+            MatusLogger.log("Set", "Bar pill height: " + newValue + "px")
         }
     }
 
@@ -360,8 +360,8 @@ HubPageBase {
         stepSize: 1
         suffix: " px"
         onValueModified: function (newValue) {
-            MatusConfig.bar.iconButtonSize = newValue;
-            MatusLogger.log("Set", "Bar icon button size: " + newValue + "px");
+            MatusConfig.bar.iconButtonSize = newValue
+            MatusLogger.log("Set", "Bar icon button size: " + newValue + "px")
         }
     }
 
@@ -380,8 +380,8 @@ HubPageBase {
         stepSize: 1
         suffix: " px"
         onValueModified: function (newValue) {
-            MatusConfig.bar.groupPillSpacing = newValue;
-            MatusLogger.log("Set", "Bar pill spacing: " + newValue + "px");
+            MatusConfig.bar.groupPillSpacing = newValue
+            MatusLogger.log("Set", "Bar pill spacing: " + newValue + "px")
         }
     }
 
@@ -400,8 +400,8 @@ HubPageBase {
         stepSize: 1
         suffix: " px"
         onValueModified: function (newValue) {
-            MatusConfig.bar.groupNoneSpacing = newValue;
-            MatusLogger.log("Set", "Bar none spacing: " + newValue + "px");
+            MatusConfig.bar.groupNoneSpacing = newValue
+            MatusLogger.log("Set", "Bar none spacing: " + newValue + "px")
         }
     }
 }

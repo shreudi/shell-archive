@@ -30,96 +30,96 @@ Item {
     // --- Selection ---
     function selectUp() {
         if (commandMode)
-            commandList.decrementCurrentIndex();
+            commandList.decrementCurrentIndex()
         else
-            entriesList.decrementCurrentIndex();
+            entriesList.decrementCurrentIndex()
     }
 
     function selectDown() {
         if (commandMode)
-            commandList.incrementCurrentIndex();
+            commandList.incrementCurrentIndex()
         else
-            entriesList.incrementCurrentIndex();
+            entriesList.incrementCurrentIndex()
     }
 
     function activateCurrent() {
         if (commandMode) {
             if (commandList.currentIndex >= 0 && commandList.currentIndex < filteredCommands.length)
-                commandActivated(filteredCommands[commandList.currentIndex]);
+                commandActivated(filteredCommands[commandList.currentIndex])
         } else if (entriesList.currentIndex >= 0 && entriesList.currentIndex < foundEntries.length) {
-            const entry = foundEntries[entriesList.currentIndex];
+            const entry = foundEntries[entriesList.currentIndex]
             if (entry) {
                 // Explicit cwd — same fix as MatusTaskbarService.launchApp
                 Quickshell.execDetached({
                     command: entry.command,
                     workingDirectory: entry.workingDirectory || Quickshell.env("HOME")
-                });
-                MatusLogger.log("Launcher", "Launched: " + entry.name);
-                closeRequested();
+                })
+                MatusLogger.log("Launcher", "Launched: " + entry.name)
+                closeRequested()
             }
         }
     }
 
     // --- Search ---
     function updateFoundEntries() {
-        const query = filterText.toLowerCase().trim();
+        const query = filterText.toLowerCase().trim()
         if (query.length === 0) {
-            foundEntries = DesktopEntries.applications.values;
+            foundEntries = DesktopEntries.applications.values
         } else {
             // Early-bailout loop — cap results to keep filtering off the QML thread.
-            const results = [];
-            const source = DesktopEntries.applications.values;
+            const results = []
+            const source = DesktopEntries.applications.values
             for (let i = 0; i < source.length; i++) {
-                const e = source[i];
-                const name = e.name.toLowerCase();
-                const genericName = (e.genericName || "").toLowerCase();
-                const keywords = (e.keywords || []).join(" ").toLowerCase();
+                const e = source[i]
+                const name = e.name.toLowerCase()
+                const genericName = (e.genericName || "").toLowerCase()
+                const keywords = (e.keywords || []).join(" ").toLowerCase()
                 if (name.indexOf(query) !== -1 || genericName.indexOf(query) !== -1 || keywords.indexOf(query) !== -1) {
-                    results.push(e);
+                    results.push(e)
                     if (results.length >= 50)
-                        break;
+                        break
                 }
             }
-            foundEntries = results;
+            foundEntries = results
         }
-        entriesList.currentIndex = foundEntries.length > 0 ? 0 : -1;
-        entriesList.positionViewAtIndex(0, ListView.Beginning);
+        entriesList.currentIndex = foundEntries.length > 0 ? 0 : -1
+        entriesList.positionViewAtIndex(0, ListView.Beginning)
     }
 
     function updateCommandSuggestions() {
-        const query = commandMode ? filterText.substring(1).toLowerCase().trim() : "";
+        const query = commandMode ? filterText.substring(1).toLowerCase().trim() : ""
         filteredCommands = LauncherCommands.commands.filter(function (c) {
-            const nameMatch = c.name.toLowerCase().indexOf(query) !== -1;
+            const nameMatch = c.name.toLowerCase().indexOf(query) !== -1
             const shorthandMatch = (c.shorthands || []).some(function (s) {
-                return s.toLowerCase().indexOf(query) !== -1;
-            });
-            return nameMatch || shorthandMatch;
-        });
-        commandList.currentIndex = filteredCommands.length > 0 ? 0 : -1;
-        commandList.positionViewAtIndex(0, ListView.Beginning);
+                return s.toLowerCase().indexOf(query) !== -1
+            })
+            return nameMatch || shorthandMatch
+        })
+        commandList.currentIndex = filteredCommands.length > 0 ? 0 : -1
+        commandList.positionViewAtIndex(0, ListView.Beginning)
     }
 
     // View contract entry point — re-filter from the current filterText.
     function refresh() {
         if (commandMode)
-            updateCommandSuggestions();
+            updateCommandSuggestions()
         else
-            updateFoundEntries();
+            updateFoundEntries()
     }
 
     onFilterTextChanged: searchDebounceTimer.restart()
     implicitHeight: {
-        let h = 0;
+        let h = 0
         if (commandMode) {
             if (filteredCommands.length > 0)
-                h = commandList.height;
+                h = commandList.height
         } else {
             if (foundEntries.length > 0)
-                h = entriesList.height;
+                h = entriesList.height
             else if (filterText.length > 0)
-                h = noResultsText.height;
+                h = noResultsText.height
         }
-        return h;
+        return h
     }
 
     // Debounces keystrokes before re-filtering.
@@ -200,12 +200,12 @@ Item {
             radius: Theming.radiusSm
             color: {
                 if (rowMouse.pressed)
-                    return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress);
+                    return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress)
                 if (row.list && row.index === row.list.currentIndex)
-                    return Theming.withAlpha(Theming.primary, Theming.opacityHover);
+                    return Theming.withAlpha(Theming.primary, Theming.opacityHover)
                 if (rowMouse.containsMouse)
-                    return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover);
-                return "transparent";
+                    return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)
+                return "transparent"
             }
 
             Behavior on color {
@@ -272,16 +272,16 @@ Item {
             hoverEnabled: true
             onClicked: {
                 if (row.list)
-                    row.list.currentIndex = row.index;
-                root.activateCurrent();
+                    row.list.currentIndex = row.index
+                root.activateCurrent()
             }
             onPositionChanged: function (mouse) {
-                var globalPos = mapToGlobal(mouse.x, mouse.y);
+                var globalPos = mapToGlobal(mouse.x, mouse.y)
                 if (globalPos.x === root.lastCursorPos.x && globalPos.y === root.lastCursorPos.y)
-                    return;
-                root.lastCursorPos = globalPos;
+                    return
+                root.lastCursorPos = globalPos
                 if (row.list && row.list.currentIndex !== row.index)
-                    row.list.currentIndex = row.index;
+                    row.list.currentIndex = row.index
             }
         }
     }

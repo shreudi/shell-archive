@@ -12,32 +12,32 @@ Rectangle {
     property bool isOpen: false
 
     function resetEntrance() {
-        ramTextAnim.reset();
-        diskTextAnim.reset();
-        ramLabelAnim.reset();
-        diskLabelAnim.reset();
+        ramTextAnim.reset()
+        diskTextAnim.reset()
+        ramLabelAnim.reset()
+        diskLabelAnim.reset()
     }
 
     function startEntrance() {
-        ramTextAnim.start();
-        diskTextAnim.start();
-        ramLabelAnim.start();
-        diskLabelAnim.start();
+        ramTextAnim.start()
+        diskTextAnim.start()
+        ramLabelAnim.start()
+        diskLabelAnim.start()
     }
 
     function getDiskText() {
-        var used = MatusResourceService.diskUsedGb;
-        var total = MatusResourceService.diskTotalGb;
+        var used = MatusResourceService.diskUsedGb
+        var total = MatusResourceService.diskTotalGb
         if (total <= 0)
-            return "";
-        var totalStr = total >= 900 ? (total / 1024).toFixed(1) + " TB" : Math.round(total) + " GB";
-        return used.toFixed(1) + " / " + totalStr;
+            return ""
+        var totalStr = total >= 900 ? (total / 1024).toFixed(1) + " TB" : Math.round(total) + " GB"
+        return used.toFixed(1) + " / " + totalStr
     }
 
     function getMemoryText() {
         if (MatusResourceService.memTotalMb <= 0)
-            return "";
-        return (MatusResourceService.memUsedMb / 1024).toFixed(1) + " / " + Math.round(MatusResourceService.memTotalMb / 1024) + " GB";
+            return ""
+        return (MatusResourceService.memUsedMb / 1024).toFixed(1) + " / " + Math.round(MatusResourceService.memTotalMb / 1024) + " GB"
     }
 
     color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)

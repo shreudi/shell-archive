@@ -21,22 +21,22 @@ HubPageBase {
 
     // --- Functions ---
     function entryFileName(entry) {
-        var p = entry.path || "";
-        return p !== "" ? p.split("/").pop() : "No image selected (showing placeholder)";
+        var p = entry.path || ""
+        return p !== "" ? p.split("/").pop() : "No image selected (showing placeholder)"
     }
 
     function commitEntry(id, patch) {
-        var arr = (MatusConfig.backgroundWidgets.sticker.stickers || []).slice();
+        var arr = (MatusConfig.backgroundWidgets.sticker.stickers || []).slice()
         for (let i = 0; i < arr.length; i++) {
             if (arr[i].id === id)
-                arr[i] = Object.assign({}, arr[i], patch);
+                arr[i] = Object.assign({}, arr[i], patch)
         }
-        MatusConfig.backgroundWidgets.sticker.stickers = arr;
+        MatusConfig.backgroundWidgets.sticker.stickers = arr
     }
 
     function addEntry(path) {
-        var arr = (MatusConfig.backgroundWidgets.sticker.stickers || []).slice();
-        root.idCounter++;
+        var arr = (MatusConfig.backgroundWidgets.sticker.stickers || []).slice()
+        root.idCounter++
         arr.push({
             id: Date.now().toString(36) + "_" + root.idCounter.toString(36),
             path: path || "",
@@ -45,18 +45,18 @@ HubPageBase {
             glowColor: "white",
             x: -1,
             y: -1
-        });
-        MatusConfig.backgroundWidgets.sticker.stickers = arr;
-        MatusConfig.backgroundWidgets.sticker.enabled = true;
-        MatusLogger.log("Set", "Sticker added");
+        })
+        MatusConfig.backgroundWidgets.sticker.stickers = arr
+        MatusConfig.backgroundWidgets.sticker.enabled = true
+        MatusLogger.log("Set", "Sticker added")
     }
 
     function removeEntry(id) {
-        var remaining = (MatusConfig.backgroundWidgets.sticker.stickers || []).filter(e => e.id !== id);
-        MatusConfig.backgroundWidgets.sticker.stickers = remaining;
+        var remaining = (MatusConfig.backgroundWidgets.sticker.stickers || []).filter(e => e.id !== id)
+        MatusConfig.backgroundWidgets.sticker.stickers = remaining
         if (remaining.length === 0)
-            MatusConfig.backgroundWidgets.sticker.enabled = false;
-        MatusLogger.log("Set", "Sticker removed");
+            MatusConfig.backgroundWidgets.sticker.enabled = false
+        MatusLogger.log("Set", "Sticker removed")
     }
 
     function browseFor(entry) {
@@ -69,12 +69,12 @@ HubPageBase {
                 if (entry)
                     root.commitEntry(entry.id, {
                         path: path
-                    });
+                    })
                 else
-                    root.addEntry(path);
-                MatusLogger.log("Set", "Sticker path: " + path);
+                    root.addEntry(path)
+                MatusLogger.log("Set", "Sticker path: " + path)
             }
-        });
+        })
     }
 
     // --- Bindings ---
@@ -96,8 +96,8 @@ HubPageBase {
         active: MatusConfig.backgroundWidgets.sticker.enabled
         checked: MatusConfig.backgroundWidgets.sticker.enabled
         onToggled: {
-            MatusConfig.backgroundWidgets.sticker.enabled = !MatusConfig.backgroundWidgets.sticker.enabled;
-            MatusLogger.log("Set", "Stickers enabled: " + MatusConfig.backgroundWidgets.sticker.enabled);
+            MatusConfig.backgroundWidgets.sticker.enabled = !MatusConfig.backgroundWidgets.sticker.enabled
+            MatusLogger.log("Set", "Stickers enabled: " + MatusConfig.backgroundWidgets.sticker.enabled)
         }
     }
 
@@ -295,16 +295,16 @@ HubPageBase {
                         onSliderValueChanged: function (newVal) {
                             root.commitEntry(entryCard.modelData.id, {
                                 size: newVal
-                            });
+                            })
                         }
                         onResetClicked: {
                             root.commitEntry(entryCard.modelData.id, {
                                 size: 200
-                            });
+                            })
                             sizeSlider.value = Qt.binding(function () {
-                                return entryCard.modelData.size !== undefined ? entryCard.modelData.size : 200;
-                            });
-                            MatusLogger.log("Set", "Sticker size reset to 200px");
+                                return entryCard.modelData.size !== undefined ? entryCard.modelData.size : 200
+                            })
+                            MatusLogger.log("Set", "Sticker size reset to 200px")
                         }
                     }
 
@@ -329,16 +329,16 @@ HubPageBase {
                         onSliderValueChanged: function (newVal) {
                             root.commitEntry(entryCard.modelData.id, {
                                 outlineWidth: newVal
-                            });
+                            })
                         }
                         onResetClicked: {
                             root.commitEntry(entryCard.modelData.id, {
                                 outlineWidth: 8
-                            });
+                            })
                             glowWidthSlider.value = Qt.binding(function () {
-                                return entryCard.modelData.outlineWidth !== undefined ? entryCard.modelData.outlineWidth : 8;
-                            });
-                            MatusLogger.log("Set", "Sticker outline glow width reset to 8px");
+                                return entryCard.modelData.outlineWidth !== undefined ? entryCard.modelData.outlineWidth : 8
+                            })
+                            MatusLogger.log("Set", "Sticker outline glow width reset to 8px")
                         }
                     }
 
@@ -359,11 +359,11 @@ HubPageBase {
                                 model: ["Black", "White", "Primary"]
                                 currentIndex: entryCard.modelData.glowColor === "black" ? 0 : entryCard.modelData.glowColor === "primary" ? 2 : 1
                                 onSelected: function (index) {
-                                    const colour = index === 0 ? "black" : index === 2 ? "primary" : "white";
+                                    const colour = index === 0 ? "black" : index === 2 ? "primary" : "white"
                                     root.commitEntry(entryCard.modelData.id, {
                                         glowColor: colour
-                                    });
-                                    MatusLogger.log("Set", "Sticker glow colour: " + colour);
+                                    })
+                                    MatusLogger.log("Set", "Sticker glow colour: " + colour)
                                 }
                             }
                         ]

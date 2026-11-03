@@ -97,8 +97,8 @@ Item {
     // Day/night: the clear-sky fixtures force it, the rest fall through live
     property bool isDay: {
         if (testFixture && testFixture.night !== null)
-            return !testFixture.night;
-        return liveIsDay;
+            return !testFixture.night
+        return liveIsDay
     }
     property string description: testFixture ? testFixture.desc : liveDescription
     property string lastFetchedLocation: ""
@@ -126,46 +126,46 @@ Item {
 
     // Coarse condition class driving themed artwork
     readonly property string weatherEffect: {
-        const icon = (iconName || "").toLowerCase();
-        const desc = (description || "").toLowerCase();
+        const icon = (iconName || "").toLowerCase()
+        const desc = (description || "").toLowerCase()
         if (icon.includes("thunder") || desc.includes("thunder"))
-            return "thunderstorm";
+            return "thunderstorm"
         if (icon.includes("snow") || desc.includes("snow"))
-            return "snow";
+            return "snow"
         if (icon.includes("rain") || desc.includes("rain") || desc.includes("drizzle"))
-            return "rain";
+            return "rain"
         if (icon.includes("fog") || desc.includes("fog"))
-            return "fog";
+            return "fog"
         if (icon.includes("cloud") || desc.includes("overcast"))
-            return "clouds";
-        return "clear";
+            return "clouds"
+        return "clear"
     }
 
     // --- Public Functions ---
     function fetchWeather() {
-        root.loading = true;
-        var loc = MatusConfig.bar.widgets.weather.location.trim();
-        root.lastFetchedLocation = loc;
+        root.loading = true
+        var loc = MatusConfig.bar.widgets.weather.location.trim()
+        root.lastFetchedLocation = loc
         MatusDaemonService.send("fetch_weather", {
             "location": loc,
             "force": true
-        });
+        })
     }
 
     function syncWeather() {
-        var loc = MatusConfig.bar.widgets.weather.location.trim();
-        root.lastFetchedLocation = loc;
+        var loc = MatusConfig.bar.widgets.weather.location.trim()
+        root.lastFetchedLocation = loc
         if (MatusDaemonService.isConnected) {
             MatusDaemonService.send("get_weather", {
                 "location": loc
-            });
+            })
         }
     }
 
     Component.onCompleted: {
         if (testActive)
-            MatusLogger.warn("Wx", "Test mode active — weather data is fake");
-        root.syncWeather();
+            MatusLogger.warn("Wx", "Test mode active — weather data is fake")
+        root.syncWeather()
     }
 
     // --- Listeners & Timers ---
@@ -177,10 +177,10 @@ Item {
         running: MatusDaemonService.isConnected
         onTriggered: {
             if (root.lastFetchedAt > 0) {
-                var ageSec = Math.floor(Date.now() / 1000) - root.lastFetchedAt;
+                var ageSec = Math.floor(Date.now() / 1000) - root.lastFetchedAt
                 if (ageSec >= 1800) {
-                    MatusLogger.log("Wx", "Cached data is " + Math.round(ageSec / 60) + "m old, refreshing");
-                    root.fetchWeather();
+                    MatusLogger.log("Wx", "Cached data is " + Math.round(ageSec / 60) + "m old, refreshing")
+                    root.fetchWeather()
                 }
             }
         }
@@ -189,48 +189,48 @@ Item {
     Connections {
         function onWeatherReceived(data) {
             if (!data)
-                return;
+                return
 
             // Fetch failed or no data yet: daemon will retry on poller
             if (!data.temperature || data.temperature === "" || data.temperature === "--") {
-                root.loading = false;
-                return;
+                root.loading = false
+                return
             }
 
-            root.liveTemperature = data.temperature || "--";
-            root.liveLocation = data.location || "";
-            root.liveCondition = data.condition || "";
-            root.liveDescription = data.description || "";
-            root.liveIconName = data.iconName || "cloud";
-            root.liveHumidity = data.humidity || "";
-            root.liveWindSpeed = data.windSpeed || "";
-            root.liveFeelsLike = data.feelsLike || "";
-            root.livePrecipitation = data.precipitation || "";
-            root.liveCloudCover = data.cloudCover || "";
-            root.livePressure = data.pressure || "";
-            root.sunrise = data.sunrise || "";
-            root.sunset = data.sunset || "";
-            root.liveIsDay = data.isDay ?? true;
-            root.hourlyForecast = data.hourlyForecast || [];
-            root.dailyForecast = data.dailyForecast || [];
-            root.lastFetchedAt = data.fetchedAt || 0;
-            root.loading = false;
-            MatusLogger.log("Wx", "Updated: " + root.liveTemperature + " " + root.liveDescription + " @ " + root.liveLocation);
+            root.liveTemperature = data.temperature || "--"
+            root.liveLocation = data.location || ""
+            root.liveCondition = data.condition || ""
+            root.liveDescription = data.description || ""
+            root.liveIconName = data.iconName || "cloud"
+            root.liveHumidity = data.humidity || ""
+            root.liveWindSpeed = data.windSpeed || ""
+            root.liveFeelsLike = data.feelsLike || ""
+            root.livePrecipitation = data.precipitation || ""
+            root.liveCloudCover = data.cloudCover || ""
+            root.livePressure = data.pressure || ""
+            root.sunrise = data.sunrise || ""
+            root.sunset = data.sunset || ""
+            root.liveIsDay = data.isDay ?? true
+            root.hourlyForecast = data.hourlyForecast || []
+            root.dailyForecast = data.dailyForecast || []
+            root.lastFetchedAt = data.fetchedAt || 0
+            root.loading = false
+            MatusLogger.log("Wx", "Updated: " + root.liveTemperature + " " + root.liveDescription + " @ " + root.liveLocation)
 
             // If initial data is stale (> 30m), ensure a fresh update is requested
-            var ageSec = data.fetchedAt ? Math.floor(Date.now() / 1000) - data.fetchedAt : 0;
+            var ageSec = data.fetchedAt ? Math.floor(Date.now() / 1000) - data.fetchedAt : 0
             if (ageSec >= 1800 && !root.initialStaleRefreshSent) {
-                root.initialStaleRefreshSent = true;
-                MatusLogger.log("Wx", "Cached data is " + Math.round(ageSec / 60) + "m old, requesting refresh");
-                root.fetchWeather();
+                root.initialStaleRefreshSent = true
+                MatusLogger.log("Wx", "Cached data is " + Math.round(ageSec / 60) + "m old, requesting refresh")
+                root.fetchWeather()
             } else if (ageSec < 1800) {
-                root.initialStaleRefreshSent = false;
+                root.initialStaleRefreshSent = false
             }
         }
 
         function onIsConnectedChanged() {
             if (MatusDaemonService.isConnected)
-                root.syncWeather();
+                root.syncWeather()
         }
 
         target: MatusDaemonService
@@ -238,10 +238,10 @@ Item {
 
     Connections {
         function onLocationChanged() {
-            var loc = MatusConfig.bar.widgets.weather.location.trim();
+            var loc = MatusConfig.bar.widgets.weather.location.trim()
             if (loc !== root.lastFetchedLocation) {
-                MatusLogger.log("Wx", "Location config changed to: " + (loc || "(auto)"));
-                root.fetchWeather();
+                MatusLogger.log("Wx", "Location config changed to: " + (loc || "(auto)"))
+                root.fetchWeather()
             }
         }
 
@@ -251,10 +251,10 @@ Item {
     Connections {
         function onConfigLoadedChanged() {
             if (MatusConfig.configLoaded) {
-                var loc = MatusConfig.bar.widgets.weather.location.trim();
+                var loc = MatusConfig.bar.widgets.weather.location.trim()
                 if (loc !== root.lastFetchedLocation) {
-                    MatusLogger.log("Wx", "Config loaded with location: " + (loc || "(auto)"));
-                    root.fetchWeather();
+                    MatusLogger.log("Wx", "Config loaded with location: " + (loc || "(auto)"))
+                    root.fetchWeather()
                 }
             }
         }

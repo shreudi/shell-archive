@@ -25,62 +25,62 @@ Item {
     // --- Functions ---
     function onFocusClicked() {
         if (MatusPomodoroService.finished || MatusPomodoroService.mode !== 0) {
-            MatusPomodoroService.setMode(0);
-            return;
+            MatusPomodoroService.setMode(0)
+            return
         }
         if (!MatusPomodoroService.active)
-            cycleFocusDuration();
+            cycleFocusDuration()
     }
 
     function onBreakClicked() {
         if (MatusPomodoroService.finished || MatusPomodoroService.mode !== 1) {
-            MatusPomodoroService.setMode(1);
-            return;
+            MatusPomodoroService.setMode(1)
+            return
         }
         if (!MatusPomodoroService.active)
-            cycleBreakDuration();
+            cycleBreakDuration()
     }
 
     function cycleFocusDuration() {
-        const cur = MatusPomodoroService.focusTime;
-        let nextIdx = (focusPresets.indexOf(cur) + 1) % focusPresets.length;
+        const cur = MatusPomodoroService.focusTime
+        let nextIdx = (focusPresets.indexOf(cur) + 1) % focusPresets.length
         if (nextIdx < 0)
-            nextIdx = 0;
-        MatusPomodoroService.setFocusDuration(focusPresets[nextIdx]);
+            nextIdx = 0
+        MatusPomodoroService.setFocusDuration(focusPresets[nextIdx])
     }
 
     function cycleBreakDuration() {
-        const cur = MatusPomodoroService.breakTime;
-        let nextIdx = (breakPresets.indexOf(cur) + 1) % breakPresets.length;
+        const cur = MatusPomodoroService.breakTime
+        let nextIdx = (breakPresets.indexOf(cur) + 1) % breakPresets.length
         if (nextIdx < 0)
-            nextIdx = 0;
-        MatusPomodoroService.setBreakDuration(breakPresets[nextIdx]);
+            nextIdx = 0
+        MatusPomodoroService.setBreakDuration(breakPresets[nextIdx])
     }
 
     function resetEntrance() {
-        heroAnim.reset();
-        topBtnAnim.reset();
-        bottomBtnAnim.reset();
-        chipsAnim.reset();
+        heroAnim.reset()
+        topBtnAnim.reset()
+        bottomBtnAnim.reset()
+        chipsAnim.reset()
     }
 
     function startEntrance() {
-        heroAnim.start();
-        topBtnAnim.start();
-        bottomBtnAnim.start();
-        chipsAnim.start();
+        heroAnim.start()
+        topBtnAnim.start()
+        bottomBtnAnim.start()
+        chipsAnim.start()
     }
 
     onIsOpenChanged: {
         if (!isOpen)
-            return;
-        resetEntrance();
-        Qt.callLater(startEntrance);
+            return
+        resetEntrance()
+        Qt.callLater(startEntrance)
     }
 
     Component.onCompleted: {
         if (isOpen)
-            Qt.callLater(startEntrance);
+            Qt.callLater(startEntrance)
     }
 
     ColumnLayout {
@@ -150,8 +150,8 @@ Item {
                         horizontalAlignment: Text.AlignLeft
                         text: {
                             if (MatusPomodoroService.finished)
-                                return MatusPomodoroService.mode === 0 ? "FOCUS DONE!" : "BREAK OVER!";
-                            return MatusPomodoroService.mode === 0 ? "POMODORO" : "SHORT BREAK";
+                                return MatusPomodoroService.mode === 0 ? "FOCUS DONE!" : "BREAK OVER!"
+                            return MatusPomodoroService.mode === 0 ? "POMODORO" : "SHORT BREAK"
                         }
                         size: Theming.fontSizeSmall
                         weight: MatusText.Weight.Medium
@@ -190,8 +190,8 @@ Item {
                             anchors.right: parent.right
                             text: {
                                 if (MatusPomodoroService.finished)
-                                    return MatusPomodoroService.mode === 0 ? "TAKE A BREAK" : "READY TO FOCUS";
-                                return "SESSION : " + (MatusPomodoroService.rotations + 1);
+                                    return MatusPomodoroService.mode === 0 ? "TAKE A BREAK" : "READY TO FOCUS"
+                                return "SESSION : " + (MatusPomodoroService.rotations + 1)
                             }
                             size: Theming.fontSizeSmallie
                             weight: MatusText.Weight.Medium
@@ -231,8 +231,8 @@ Item {
                 engage: MatusIconButton.Engage.Morph
                 iconName: {
                     if (MatusPomodoroService.finished)
-                        return "close";
-                    return MatusPomodoroService.active ? "stop" : "restart_alt";
+                        return "close"
+                    return MatusPomodoroService.active ? "stop" : "restart_alt"
                 }
                 bgColor: MatusPomodoroService.finished ? Theming.surfaceContainerHigh : (MatusPomodoroService.mode === 0 ? Theming.tertiaryContainer : Theming.primaryContainer)
                 hoverColor: MatusPomodoroService.finished ? Theming.surfaceContainerHighest : (MatusPomodoroService.mode === 0 ? Theming.tertiary : Theming.primary)
@@ -241,11 +241,11 @@ Item {
                 z: 2
                 onClicked: {
                     if (MatusPomodoroService.finished)
-                        MatusPomodoroService.dismissFinished();
+                        MatusPomodoroService.dismissFinished()
                     else if (MatusPomodoroService.active)
-                        MatusPomodoroService.stop();
+                        MatusPomodoroService.stop()
                     else
-                        MatusPomodoroService.reset();
+                        MatusPomodoroService.reset()
                 }
 
                 PopAnim {
@@ -271,34 +271,34 @@ Item {
                 engage: MatusIconButton.Engage.Morph
                 iconName: {
                     if (MatusPomodoroService.finished)
-                        return "arrow_forward";
-                    return MatusPomodoroService.active ? "pause" : "play_arrow";
+                        return "arrow_forward"
+                    return MatusPomodoroService.active ? "pause" : "play_arrow"
                 }
                 active: MatusPomodoroService.active || MatusPomodoroService.finished
                 bgColor: {
                     if (MatusPomodoroService.finished)
-                        return Theming.primary;
+                        return Theming.primary
                     if (MatusPomodoroService.active)
-                        return MatusPomodoroService.mode === 0 ? Theming.primary : Theming.tertiary;
-                    return Theming.secondaryContainer;
+                        return MatusPomodoroService.mode === 0 ? Theming.primary : Theming.tertiary
+                    return Theming.secondaryContainer
                 }
                 hoverColor: MatusPomodoroService.finished ? Theming.primary : (MatusPomodoroService.mode === 0 ? Theming.primary : Theming.tertiary)
                 hoverIconColor: MatusPomodoroService.finished ? Theming.primaryOn : (MatusPomodoroService.mode === 0 ? Theming.primaryOn : Theming.tertiaryOn)
                 iconColor: {
                     if (MatusPomodoroService.finished)
-                        return Theming.primaryOn;
+                        return Theming.primaryOn
                     if (MatusPomodoroService.active)
-                        return MatusPomodoroService.mode === 0 ? Theming.primaryOn : Theming.tertiaryOn;
-                    return Theming.secondaryContainerOn;
+                        return MatusPomodoroService.mode === 0 ? Theming.primaryOn : Theming.tertiaryOn
+                    return Theming.secondaryContainerOn
                 }
                 z: 2
                 onClicked: {
                     if (MatusPomodoroService.finished)
-                        MatusPomodoroService.advanceAndStart();
+                        MatusPomodoroService.advanceAndStart()
                     else if (MatusPomodoroService.active)
-                        MatusPomodoroService.pause();
+                        MatusPomodoroService.pause()
                     else
-                        MatusPomodoroService.start();
+                        MatusPomodoroService.start()
                 }
 
                 PopAnim {

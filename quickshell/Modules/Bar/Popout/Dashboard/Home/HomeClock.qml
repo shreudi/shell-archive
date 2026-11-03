@@ -42,8 +42,8 @@ Item {
     readonly property string meridian: {
         for (const part of timeString.split(/[: ]/))
             if (/^(am|pm)$/i.test(part))
-                return part;
-        return "";
+                return part
+        return ""
     }
     // Strip only the meridian token — formats without ":" separators must
     // reach the label verbatim
@@ -53,35 +53,35 @@ Item {
     // Reset every element to its pre-entrance state — the warm loader keeps
     // this content alive between opens, so each open must restart cleanly
     function resetEntrance() {
-        clockAnim.reset();
-        handsAnim.reset();
-        dayAnim.reset();
-        timeAnim.reset();
-        ampmAnim.reset();
-        dateAnim.reset();
+        clockAnim.reset()
+        handsAnim.reset()
+        dayAnim.reset()
+        timeAnim.reset()
+        ampmAnim.reset()
+        dateAnim.reset()
     }
 
     function startEntrance() {
-        clockAnim.start();
-        handsAnim.start();
-        dayAnim.start();
-        timeAnim.start();
-        ampmAnim.start();
-        dateAnim.start();
+        clockAnim.start()
+        handsAnim.start()
+        dayAnim.start()
+        timeAnim.start()
+        ampmAnim.start()
+        dateAnim.start()
     }
 
     onIsOpenChanged: {
         if (!isOpen)
-            return;
-        resetEntrance();
-        Qt.callLater(startEntrance);
+            return
+        resetEntrance()
+        Qt.callLater(startEntrance)
     }
 
     // Safety net in case construction happens while already open (initial
     // binding evaluation may not deliver the isOpen edge to the handler above)
     Component.onCompleted: {
         if (isOpen)
-            Qt.callLater(startEntrance);
+            Qt.callLater(startEntrance)
     }
 
     SystemClock {

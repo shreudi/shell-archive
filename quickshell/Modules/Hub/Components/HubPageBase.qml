@@ -47,8 +47,8 @@ ColumnLayout {
 
     Component.onCompleted: {
         Qt.callLater(() => {
-            completed = true;
-        });
+            completed = true
+        })
     }
 
     // Header card
@@ -68,7 +68,7 @@ ColumnLayout {
             grabPermissions: PointerHandler.CanTakeOverFromItems | PointerHandler.CanTakeOverFromHandlersOfDifferentType
             onActiveChanged: {
                 if (active && root.hubWindow)
-                    root.hubWindow.startSystemMove();
+                    root.hubWindow.startSystemMove()
             }
         }
 
@@ -88,8 +88,8 @@ ColumnLayout {
                     iconName: "arrow_back"
                     Layout.alignment: Qt.AlignVCenter
                     onClicked: {
-                        root.backClicked();
-                        root.hubState.closeSubPage();
+                        root.backClicked()
+                        root.hubState.closeSubPage()
                     }
                 }
 
@@ -119,7 +119,7 @@ ColumnLayout {
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: {
                     if (root.hubWindow)
-                        Hyprland.dispatch("hl.dsp.window.float({ action = 'toggle' })");
+                        Hyprland.dispatch("hl.dsp.window.float({ action = 'toggle' })")
                 }
             }
 
@@ -129,7 +129,7 @@ ColumnLayout {
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: {
                     if (root.hubWindow)
-                        root.hubWindow.closeRequested();
+                        root.hubWindow.closeRequested()
                 }
             }
         }

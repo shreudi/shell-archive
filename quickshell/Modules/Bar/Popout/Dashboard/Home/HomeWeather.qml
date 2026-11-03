@@ -28,35 +28,35 @@ Item {
     // Reset every element to its pre-entrance state — the warm loader keeps
     // this content alive between opens, so each open must restart cleanly
     function resetEntrance() {
-        shapeAnim.reset();
-        locTextAnim.reset();
-        statusPillAnim.reset();
-        tempAnim.reset();
-        descAnim.reset();
-        metricsAnim.reset();
+        shapeAnim.reset()
+        locTextAnim.reset()
+        statusPillAnim.reset()
+        tempAnim.reset()
+        descAnim.reset()
+        metricsAnim.reset()
     }
 
     function startEntrance() {
-        shapeAnim.start();
-        locTextAnim.start();
-        statusPillAnim.start();
-        tempAnim.start();
-        descAnim.start();
-        metricsAnim.start();
+        shapeAnim.start()
+        locTextAnim.start()
+        statusPillAnim.start()
+        tempAnim.start()
+        descAnim.start()
+        metricsAnim.start()
     }
 
     onIsOpenChanged: {
         if (!isOpen)
-            return;
-        resetEntrance();
-        Qt.callLater(startEntrance);
+            return
+        resetEntrance()
+        Qt.callLater(startEntrance)
     }
 
     // Safety net in case construction happens while already open (initial
     // binding evaluation may not deliver the isOpen edge to the handler above)
     Component.onCompleted: {
         if (isOpen)
-            Qt.callLater(startEntrance);
+            Qt.callLater(startEntrance)
     }
 
     // Content: top header row + hero body row

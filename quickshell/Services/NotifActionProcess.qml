@@ -36,8 +36,8 @@ Item {
         interval: 3600000 // 1h — far beyond any realistic action window
         running: true
         onTriggered: {
-            process.running = false;
-            root.destroy();
+            process.running = false
+            root.destroy()
         }
     }
 }

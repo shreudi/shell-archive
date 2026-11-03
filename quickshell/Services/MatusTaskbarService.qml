@@ -18,32 +18,32 @@ Item {
     property var _previousKeys: []
 
     function isPinned(appId) {
-        const pinnedList = root.pinnedApps || [];
-        return pinnedList.some(id => id.toLowerCase() === appId.toLowerCase());
+        const pinnedList = root.pinnedApps || []
+        return pinnedList.some(id => id.toLowerCase() === appId.toLowerCase())
     }
 
     function togglePin(appId) {
-        let pinnedList = root.pinnedApps || [];
-        const normalizedAppId = appId.toLowerCase();
+        let pinnedList = root.pinnedApps || []
+        const normalizedAppId = appId.toLowerCase()
 
-        let newPinnedList;
+        let newPinnedList
         if (isPinned(appId)) {
-            newPinnedList = pinnedList.filter(id => id.toLowerCase() !== normalizedAppId);
+            newPinnedList = pinnedList.filter(id => id.toLowerCase() !== normalizedAppId)
         } else {
-            newPinnedList = pinnedList.concat([appId]);
+            newPinnedList = pinnedList.concat([appId])
         }
 
-        MatusConfig.dock.pinnedApps = newPinnedList;
+        MatusConfig.dock.pinnedApps = newPinnedList
     }
 
     function getDesktopEntry(appId) {
         if (!appId)
-            return null;
-        return DesktopEntries.heuristicLookup(appId) || null;
+            return null
+        return DesktopEntries.heuristicLookup(appId) || null
     }
 
     function launchApp(appId) {
-        const entry = getDesktopEntry(appId);
+        const entry = getDesktopEntry(appId)
         if (entry) {
             // DesktopEntry.execute() inherits quickshell's CWD when the entry
             // has no Path= key — pass $HOME explicitly so apps (thunar, terminals)
@@ -51,53 +51,53 @@ Item {
             Quickshell.execDetached({
                 command: entry.command,
                 workingDirectory: entry.workingDirectory || Quickshell.env("HOME")
-            });
-            MatusLogger.log("Taskbar", "Launched app: " + appId);
+            })
+            MatusLogger.log("Taskbar", "Launched app: " + appId)
         } else {
             Quickshell.execDetached({
                 command: [appId],
                 workingDirectory: Quickshell.env("HOME")
-            });
-            MatusLogger.log("Taskbar", "Executed detached fallback: " + appId);
+            })
+            MatusLogger.log("Taskbar", "Executed detached fallback: " + appId)
         }
     }
 
     function _updateApps() {
-        var map = new Map();
-        const pinnedList = root.pinnedApps ?? [];
+        var map = new Map()
+        const pinnedList = root.pinnedApps ?? []
 
         for (const appId of pinnedList) {
-            const key = appId.toLowerCase();
+            const key = appId.toLowerCase()
             if (!map.has(key)) {
                 map.set(key, {
                     appId: appId,
                     pinned: true,
                     toplevels: []
-                });
+                })
             }
         }
 
-        var unpinnedRunningApps = [];
-        const toplevels = ToplevelManager.toplevels.values;
+        var unpinnedRunningApps = []
+        const toplevels = ToplevelManager.toplevels.values
         for (let i = 0; i < toplevels.length; i++) {
-            const toplevel = toplevels[i];
+            const toplevel = toplevels[i]
             if (!toplevel || !toplevel.appId)
-                continue;
+                continue
 
-            const key = toplevel.appId.toLowerCase();
+            const key = toplevel.appId.toLowerCase()
 
             if (map.has(key)) {
-                map.get(key).toplevels.push(toplevel);
+                map.get(key).toplevels.push(toplevel)
             } else {
-                const existing = unpinnedRunningApps.find(app => app.key === key);
+                const existing = unpinnedRunningApps.find(app => app.key === key)
                 if (!existing) {
                     unpinnedRunningApps.push({
                         key: key,
                         appId: toplevel.appId,
                         toplevels: [toplevel]
-                    });
+                    })
                 } else {
-                    existing.toplevels.push(toplevel);
+                    existing.toplevels.push(toplevel)
                 }
             }
         }
@@ -107,7 +107,7 @@ Item {
                 appId: "SEPARATOR",
                 pinned: false,
                 toplevels: []
-            });
+            })
         }
 
         for (const app of unpinnedRunningApps) {
@@ -115,16 +115,16 @@ Item {
                 appId: app.appId,
                 pinned: false,
                 toplevels: app.toplevels
-            });
+            })
         }
 
-        var newKeys = Array.from(map.keys());
-        var keysChanged = newKeys.length !== _previousKeys.length || newKeys.some((k, i) => k !== _previousKeys[i]);
+        var newKeys = Array.from(map.keys())
+        var keysChanged = newKeys.length !== _previousKeys.length || newKeys.some((k, i) => k !== _previousKeys[i])
 
         for (const oldKey of _previousKeys) {
             if (!map.has(oldKey) && _appCache[oldKey]) {
-                _appCache[oldKey].destroy();
-                delete _appCache[oldKey];
+                _appCache[oldKey].destroy()
+                delete _appCache[oldKey]
             }
         }
 
@@ -132,15 +132,15 @@ Item {
             if (_appCache[key]) {
                 // In-place property update — reactive delegate bindings pick this
                 // up without needing a model reassignment.
-                _appCache[key].toplevels = value.toplevels;
-                _appCache[key].pinned = value.pinned;
+                _appCache[key].toplevels = value.toplevels
+                _appCache[key].pinned = value.pinned
             } else {
                 const entry = appEntryComp.createObject(root, {
                     appId: value.appId,
                     toplevels: value.toplevels,
                     pinned: value.pinned
-                });
-                _appCache[key] = entry;
+                })
+                _appCache[key] = entry
             }
         }
 
@@ -148,18 +148,18 @@ Item {
         // and toplevel churn update cached entries in-place, avoiding delegate
         // destruction/recreation (see .agents/docs/constraints/performance.md section 7).
         if (keysChanged) {
-            var values = [];
+            var values = []
             for (const key of newKeys) {
-                values.push(_appCache[key]);
+                values.push(_appCache[key])
             }
-            apps = values;
+            apps = values
         }
 
-        _previousKeys = newKeys;
+        _previousKeys = newKeys
     }
 
     Component.onCompleted: {
-        _updateApps();
+        _updateApps()
     }
 
     Timer {
@@ -172,10 +172,10 @@ Item {
 
     Connections {
         function onObjectInsertedPost(obj) {
-            updateTimer.restart();
+            updateTimer.restart()
         }
         function onObjectRemovedPost(obj) {
-            updateTimer.restart();
+            updateTimer.restart()
         }
 
         target: ToplevelManager.toplevels
@@ -185,7 +185,7 @@ Item {
     // active indicator stays stale when alt-tabbing between already-open windows.
     Connections {
         function onActiveToplevelChanged() {
-            updateTimer.restart();
+            updateTimer.restart()
         }
 
         target: ToplevelManager
@@ -193,7 +193,7 @@ Item {
 
     Connections {
         function onPinnedAppsChanged() {
-            updateTimer.restart();
+            updateTimer.restart()
         }
 
         target: MatusConfig.dock
@@ -203,8 +203,8 @@ Item {
     // or rescanning desktop entries in the background.
     Connections {
         function onApplicationsChanged() {
-            root.entriesRevision++;
-            updateTimer.restart();
+            root.entriesRevision++
+            updateTimer.restart()
         }
 
         target: DesktopEntries

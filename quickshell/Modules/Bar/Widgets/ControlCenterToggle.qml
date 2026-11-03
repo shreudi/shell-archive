@@ -23,8 +23,8 @@ Item {
     // The CC popout publishes itself as activeOverlay while open (BarPopout.open);
     // toggleWidgetId identifies it among all popouts.
     readonly property bool ccOpen: {
-        const overlay = MatusOverlays.activeOverlay;
-        return overlay !== null && overlay.isPopout === true && overlay.toggleWidgetId === "controlCenterToggle";
+        const overlay = MatusOverlays.activeOverlay
+        return overlay !== null && overlay.isPopout === true && overlay.toggleWidgetId === "controlCenterToggle"
     }
     readonly property bool hasQuickActions: MatusNightLightService.nightLightEnabled || MatusIdleService.idleInhibited || MatusNotificationService.dndEnabled
     readonly property bool isRecording: MatusRecorderService.isRecording
@@ -34,11 +34,11 @@ Item {
     // the current offset so a mid-flight interrupt stays continuous.
     onCcOpenChanged: {
         if (!root.materialLook)
-            return;
+            return
 
-        dashSlide.from = dashBorder.dashOffset;
-        dashSlide.to = dashBorder.dashOffset + (ccOpen ? 1 : -1) * dashBorder.dashPeriod * 2;
-        dashSlide.restart();
+        dashSlide.from = dashBorder.dashOffset
+        dashSlide.to = dashBorder.dashOffset + (ccOpen ? 1 : -1) * dashBorder.dashPeriod * 2
+        dashSlide.restart()
     }
 
     implicitWidth: materialView.visible ? materialView.width : simplePill.implicitWidth
@@ -217,28 +217,28 @@ Item {
             onDashOffsetChanged: requestPaint()
             onLineColorChanged: requestPaint()
             onPaint: {
-                const ctx = getContext("2d");
-                ctx.clearRect(0, 0, width, height);
-                const bw = dashBorder.borderWidth;
-                const rStart = Math.min(root.slotStartRadius, (height - bw * 2) / 2);
-                const rEnd = Math.min(root.slotEndRadius, (height - bw * 2) / 2);
+                const ctx = getContext("2d")
+                ctx.clearRect(0, 0, width, height)
+                const bw = dashBorder.borderWidth
+                const rStart = Math.min(root.slotStartRadius, (height - bw * 2) / 2)
+                const rEnd = Math.min(root.slotEndRadius, (height - bw * 2) / 2)
 
-                ctx.beginPath();
-                ctx.moveTo(bw + rStart, bw);
-                ctx.lineTo(width - bw - rEnd, bw);
-                ctx.arcTo(width - bw, bw, width - bw, bw + rEnd, rEnd);
-                ctx.lineTo(width - bw, height - bw - rEnd);
-                ctx.arcTo(width - bw, height - bw, width - bw - rEnd, height - bw, rEnd);
-                ctx.lineTo(bw + rStart, height - bw);
-                ctx.arcTo(bw, height - bw, bw, height - bw - rStart, rStart);
-                ctx.lineTo(bw, bw + rStart);
-                ctx.arcTo(bw, bw, bw + rStart, bw, rStart);
-                ctx.closePath();
-                ctx.strokeStyle = dashBorder.lineColor;
-                ctx.lineWidth = bw;
-                ctx.setLineDash([dashBorder.dashLength, dashBorder.gapLength]);
-                ctx.lineDashOffset = dashBorder.dashOffset;
-                ctx.stroke();
+                ctx.beginPath()
+                ctx.moveTo(bw + rStart, bw)
+                ctx.lineTo(width - bw - rEnd, bw)
+                ctx.arcTo(width - bw, bw, width - bw, bw + rEnd, rEnd)
+                ctx.lineTo(width - bw, height - bw - rEnd)
+                ctx.arcTo(width - bw, height - bw, width - bw - rEnd, height - bw, rEnd)
+                ctx.lineTo(bw + rStart, height - bw)
+                ctx.arcTo(bw, height - bw, bw, height - bw - rStart, rStart)
+                ctx.lineTo(bw, bw + rStart)
+                ctx.arcTo(bw, bw, bw + rStart, bw, rStart)
+                ctx.closePath()
+                ctx.strokeStyle = dashBorder.lineColor
+                ctx.lineWidth = bw
+                ctx.setLineDash([dashBorder.dashLength, dashBorder.gapLength])
+                ctx.lineDashOffset = dashBorder.dashOffset
+                ctx.stroke()
             }
 
             // Fade dash on close
@@ -267,7 +267,7 @@ Item {
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onPressed: function (mouse) {
-                chrome.triggerRipple(mouse.x, mouse.y);
+                chrome.triggerRipple(mouse.x, mouse.y)
             }
             onClicked: MatusOverlays.toggleControlCenter()
         }

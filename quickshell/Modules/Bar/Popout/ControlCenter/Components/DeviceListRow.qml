@@ -128,8 +128,8 @@ Rectangle {
         cursorShape: root.interactable ? Qt.PointingHandCursor : Qt.ArrowCursor
         enabled: root.interactable
         onClicked: function (mouse) {
-            mouse.accepted = true;
-            root.clicked();
+            mouse.accepted = true
+            root.clicked()
         }
     }
 }

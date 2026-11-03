@@ -53,46 +53,46 @@ Singleton {
 
     // --- Helpers ---
     function registerOverlay(key, loader, warm, interval) {
-        const entries = registry;
-        const wasWarm = entries[key] && entries[key].warm;
+        const entries = registry
+        const wasWarm = entries[key] && entries[key].warm
         if (warm && !wasWarm)
-            warmCount++;
+            warmCount++
         else if (!warm && wasWarm)
-            warmCount--;
+            warmCount--
         entries[key] = {
             "loader": loader,
             "warm": warm,
             "interval": interval > 0 ? interval : evictionInterval,
             "pendingMethod": "",
             "pendingArgs": null
-        };
-        registry = entries;
-        touchOverlay(key);
+        }
+        registry = entries
+        touchOverlay(key)
     }
 
     function unregisterOverlay(key) {
-        const entries = registry;
+        const entries = registry
         if (entries[key] && entries[key].warm)
-            warmCount--;
-        delete entries[key];
-        registry = entries;
+            warmCount--
+        delete entries[key]
+        registry = entries
     }
 
     function touchOverlay(key) {
-        const stamps = lastUsed;
-        stamps[key] = Date.now();
-        lastUsed = stamps;
+        const stamps = lastUsed
+        stamps[key] = Date.now()
+        lastUsed = stamps
     }
 
     function flushOverlay(key) {
-        const entry = registry[key];
+        const entry = registry[key]
         if (entry && entry.loader) {
             if (entry.loader.active && (!entry.loader.item || !entry.loader.item.isOpen)) {
-                entry.loader.active = false;
+                entry.loader.active = false
                 // A mid-load flush must drop the queued toggle, or the stale
                 // method/args replay on the next activation
-                entry.pendingMethod = "";
-                entry.pendingArgs = null;
+                entry.pendingMethod = ""
+                entry.pendingArgs = null
             }
         }
     }
@@ -100,83 +100,83 @@ Singleton {
     function flushWarmOverlays() {
         for (const key in registry)
             if (registry[key].warm)
-                flushOverlay(key);
+                flushOverlay(key)
     }
 
     function requestOverlay(key, methodName, args) {
-        const entry = registry[key];
+        const entry = registry[key]
         if (!entry || !entry.loader)
-            return;
-        touchOverlay(key);
+            return
+        touchOverlay(key)
         if (entry.loader.item) {
-            const method = methodName || "toggle";
+            const method = methodName || "toggle"
             if (typeof entry.loader.item[method] === "function")
-                entry.loader.item[method].apply(entry.loader.item, args || []);
+                entry.loader.item[method].apply(entry.loader.item, args || [])
         } else {
-            entry.pendingMethod = methodName || "toggle";
-            entry.pendingArgs = args || null;
-            entry.loader.active = true;
-            notifyLoaded(key);
+            entry.pendingMethod = methodName || "toggle"
+            entry.pendingArgs = args || null
+            entry.loader.active = true
+            notifyLoaded(key)
         }
     }
 
     function notifyLoaded(key) {
-        const entry = registry[key];
+        const entry = registry[key]
         if (!entry || !entry.loader || !entry.loader.item)
-            return;
+            return
         if (entry.pendingMethod !== "") {
-            const method = entry.pendingMethod;
-            const args = entry.pendingArgs;
-            entry.pendingMethod = "";
-            entry.pendingArgs = null;
+            const method = entry.pendingMethod
+            const args = entry.pendingArgs
+            entry.pendingMethod = ""
+            entry.pendingArgs = null
             if (typeof entry.loader.item[method] === "function")
-                entry.loader.item[method].apply(entry.loader.item, args || []);
+                entry.loader.item[method].apply(entry.loader.item, args || [])
         }
     }
 
     function requestToolSwitch(tool) {
-        toolSwitchTimer.targetTool = tool;
-        toolSwitchTimer.restart();
+        toolSwitchTimer.targetTool = tool
+        toolSwitchTimer.restart()
     }
 
     function evictStaleOverlays() {
-        const now = Date.now();
+        const now = Date.now()
         for (const key in registry) {
-            const entry = registry[key];
+            const entry = registry[key]
             if (!entry.warm || !entry.loader || !entry.loader.active)
-                continue;
-            const item = entry.loader.item;
+                continue
+            const item = entry.loader.item
             if (item && item.isOpen) {
-                touchOverlay(key);
-                continue;
+                touchOverlay(key)
+                continue
             }
             if (now - (lastUsed[key] || 0) >= entry.interval) {
-                MatusLogger.log("Ovl", "Evicting idle warm overlay: " + key);
-                flushOverlay(key);
+                MatusLogger.log("Ovl", "Evicting idle warm overlay: " + key)
+                flushOverlay(key)
             }
         }
     }
 
     onFlushOverlays: {
-        flushWarmOverlays();
-        gc();
+        flushWarmOverlays()
+        gc()
     }
 
     Connections {
         function onSleepRequested() {
-            root.flushWarmOverlays();
-            gc();
+            root.flushWarmOverlays()
+            gc()
         }
 
         function onLockRequested() {
-            root.flushWarmOverlays();
-            gc();
+            root.flushWarmOverlays()
+            gc()
         }
 
         function onScreenIsOffChanged() {
             if (MatusIdleService.screenIsOff) {
-                root.flushWarmOverlays();
-                gc();
+                root.flushWarmOverlays()
+                gc()
             }
         }
 
@@ -186,8 +186,8 @@ Singleton {
     Connections {
         function onPositionChanged() {
             if (root.activeOverlay)
-                root.activeOverlay.close();
-            root.flushWarmOverlays();
+                root.activeOverlay.close()
+            root.flushWarmOverlays()
         }
 
         target: MatusConfig.bar
@@ -210,11 +210,11 @@ Singleton {
         interval: 50
         onTriggered: {
             if (targetTool === 1)
-                root.recordRequested(0);
+                root.recordRequested(0)
             else if (targetTool === 2)
-                root.pickColor();
+                root.pickColor()
             else
-                root.snipRequested(0);
+                root.snipRequested(0)
         }
     }
 }

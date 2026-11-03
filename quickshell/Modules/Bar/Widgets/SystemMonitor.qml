@@ -94,10 +94,10 @@ MatusBarPillWidget {
 
         // Reset to zero with the Behavior off, then spring to the live value.
         function replayReveal() {
-            sweepBehavior.enabled = false;
-            sweep = 0;
-            sweepBehavior.enabled = true;
-            sweep = degree;
+            sweepBehavior.enabled = false
+            sweep = 0
+            sweepBehavior.enabled = true
+            sweep = degree
         }
 
         visible: shown
@@ -118,10 +118,10 @@ MatusBarPillWidget {
         Connections {
             function onHoveredChanged() {
                 if (root.hovered) {
-                    replayTimer.restart();
+                    replayTimer.restart()
                 } else {
-                    replayTimer.stop();
-                    slot.hoverActive = false;
+                    replayTimer.stop()
+                    slot.hoverActive = false
                 }
             }
 
@@ -150,8 +150,8 @@ MatusBarPillWidget {
 
             interval: slot.slotIndex * 45
             onTriggered: {
-                slot.hoverActive = true;
-                slot.replayReveal();
+                slot.hoverActive = true
+                slot.replayReveal()
             }
         }
 

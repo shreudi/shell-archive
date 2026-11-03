@@ -23,24 +23,24 @@ FloatingWindow {
 
     // --- Functions ---
     function open() {
-        closeTimer.stop();
-        visible = true;
+        closeTimer.stop()
+        visible = true
     }
 
     function close() {
         if (!visible || closeTimer.running)
-            return;
+            return
 
         // Anchor active regular workspace before unmap to prevent Hyprland from falling back to MRU (gotcha #12).
-        const ws = Hyprland.focusedWorkspace;
+        const ws = Hyprland.focusedWorkspace
         if (ws && ws.id > 0 && !ws.name.startsWith("special:"))
-            ws.activate();
+            ws.activate()
 
-        closeTimer.restart();
+        closeTimer.restart()
     }
 
     function toggle() {
-        isOpen ? close() : open();
+        isOpen ? close() : open()
     }
 
     // --- Bindings ---
@@ -49,9 +49,9 @@ FloatingWindow {
 
     onCloseRequested: close()
     onClosed: {
-        closeTimer.stop();
-        visible = false;
-        closeFinished();
+        closeTimer.stop()
+        visible = false
+        closeFinished()
     }
 
     // --- Child Objects ---
@@ -61,8 +61,8 @@ FloatingWindow {
 
         interval: 50
         onTriggered: {
-            root.visible = false;
-            root.closeFinished();
+            root.visible = false
+            root.closeFinished()
         }
     }
 

@@ -22,40 +22,40 @@ Item {
     // --- Layout State ---
     readonly property color sectionGroupColor: {
         if (MatusConfig.bar.unifyGroupColors)
-            return Theming.resolveBarGroupColor(MatusConfig.bar.groupColor);
+            return Theming.resolveBarGroupColor(MatusConfig.bar.groupColor)
 
-        let role = MatusConfig.bar.groupColor;
+        let role = MatusConfig.bar.groupColor
         if (section.sectionName === "left")
-            role = MatusConfig.bar.leftGroupColor;
+            role = MatusConfig.bar.leftGroupColor
         else if (section.sectionName === "middle")
-            role = MatusConfig.bar.middleGroupColor;
+            role = MatusConfig.bar.middleGroupColor
         else if (section.sectionName === "right")
-            role = MatusConfig.bar.rightGroupColor;
+            role = MatusConfig.bar.rightGroupColor
 
-        return Theming.resolveBarGroupColor(role);
+        return Theming.resolveBarGroupColor(role)
     }
     readonly property string groupStyle: {
         if (MatusConfig.bar.unifyGroupStyle)
-            return MatusConfig.bar.groupStyle;
+            return MatusConfig.bar.groupStyle
         if (section.sectionName === "left")
-            return MatusConfig.bar.leftGroupStyle;
+            return MatusConfig.bar.leftGroupStyle
         if (section.sectionName === "middle")
-            return MatusConfig.bar.middleGroupStyle;
-        return MatusConfig.bar.rightGroupStyle;
+            return MatusConfig.bar.middleGroupStyle
+        return MatusConfig.bar.rightGroupStyle
     }
     // Inter-group spacing: configured pill gap, none spacing, or near-touching for segmented.
     readonly property real groupSpacing: {
         if (groupStyle === "pills")
-            return Math.round(MatusConfig.bar.groupPillSpacing * Theming.spacingMultiplier);
+            return Math.round(MatusConfig.bar.groupPillSpacing * Theming.spacingMultiplier)
         if (groupStyle === "none")
-            return Math.round(MatusConfig.bar.groupNoneSpacing * Theming.spacingMultiplier);
-        return Math.round(2 * Theming.spacingMultiplier);
+            return Math.round(MatusConfig.bar.groupNoneSpacing * Theming.spacingMultiplier)
+        return Math.round(2 * Theming.spacingMultiplier)
     }
     readonly property var visibleLayout: {
-        const list = layout || [];
+        const list = layout || []
         if (!section.bar)
-            return list;
-        return list.filter(id => section.bar.isWidgetVisible(id));
+            return list
+        return list.filter(id => section.bar.isWidgetVisible(id))
     }
     readonly property int midIndex: Math.floor(visibleLayout.length / 2)
     readonly property bool centerPinned: pinCenterWidget && visibleLayout.length % 2 === 1 && visibleLayout.length > 0
@@ -65,39 +65,39 @@ Item {
     // Span width of visible content (used by isolated island background sizing)
     readonly property real contentWidth: {
         if (visibleLayout.length === 0)
-            return 0;
+            return 0
         if (!centerPinned)
-            return normalRow.implicitWidth;
-        const leftW = leftHalf.length > 0 ? (leftRow.implicitWidth + groupSpacing) : 0;
-        const rightW = rightHalf.length > 0 ? (rightRow.implicitWidth + groupSpacing) : 0;
-        return 2 * Math.max(leftW, rightW) + middleGroup.implicitWidth;
+            return normalRow.implicitWidth
+        const leftW = leftHalf.length > 0 ? (leftRow.implicitWidth + groupSpacing) : 0
+        const rightW = rightHalf.length > 0 ? (rightRow.implicitWidth + groupSpacing) : 0
+        return 2 * Math.max(leftW, rightW) + middleGroup.implicitWidth
     }
 
     // --- Functions ---
     function getWidgetItem(widgetId) {
         if (!section.centerPinned) {
             for (let i = 0; i < normalRepeater.count; i++) {
-                const slot = normalRepeater.itemAt(i);
+                const slot = normalRepeater.itemAt(i)
                 if (slot && slot.modelData === widgetId && slot.widgetItem)
-                    return slot.widgetItem;
+                    return slot.widgetItem
             }
         } else {
             if (section.visibleLayout.length > section.midIndex && section.visibleLayout[section.midIndex] === widgetId) {
                 if (middleLoader && middleLoader.item)
-                    return middleLoader.item;
+                    return middleLoader.item
             }
             for (let i = 0; i < leftRepeater.count; i++) {
-                const slot = leftRepeater.itemAt(i);
+                const slot = leftRepeater.itemAt(i)
                 if (slot && slot.modelData === widgetId && slot.widgetItem)
-                    return slot.widgetItem;
+                    return slot.widgetItem
             }
             for (let i = 0; i < rightRepeater.count; i++) {
-                const slot = rightRepeater.itemAt(i);
+                const slot = rightRepeater.itemAt(i)
                 if (slot && slot.modelData === widgetId && slot.widgetItem)
-                    return slot.widgetItem;
+                    return slot.widgetItem
             }
         }
-        return null;
+        return null
     }
 
     // --- Geometry ---
@@ -163,23 +163,23 @@ Item {
             source: section.centerPinned && section.bar && section.visibleLayout.length > section.midIndex ? section.bar.getWidgetUrl(section.visibleLayout[section.midIndex]) : ""
             onLoaded: {
                 if (item && ("selfChrome" in item))
-                    middleGroup.selfChrome = Qt.binding(() => item.selfChrome);
+                    middleGroup.selfChrome = Qt.binding(() => item.selfChrome)
                 else
-                    middleGroup.selfChrome = false;
+                    middleGroup.selfChrome = false
                 if (item && ("noChrome" in item))
-                    middleGroup.noChrome = Qt.binding(() => item.noChrome);
+                    middleGroup.noChrome = Qt.binding(() => item.noChrome)
                 else
-                    middleGroup.noChrome = false;
+                    middleGroup.noChrome = false
                 if (item && ("groupColor" in item))
-                    item.groupColor = Qt.binding(() => section.sectionGroupColor);
+                    item.groupColor = Qt.binding(() => section.sectionGroupColor)
                 if (item && ("groupStyle" in item))
-                    item.groupStyle = Qt.binding(() => section.groupStyle);
+                    item.groupStyle = Qt.binding(() => section.groupStyle)
                 if (item && ("slotStartRadius" in item)) {
-                    item.slotStartRadius = Qt.binding(() => middleGroup.startRadius);
-                    item.slotEndRadius = Qt.binding(() => middleGroup.endRadius);
+                    item.slotStartRadius = Qt.binding(() => middleGroup.startRadius)
+                    item.slotEndRadius = Qt.binding(() => middleGroup.endRadius)
                 } else if (item && ("slotStartRadius" in item) !== ("slotEndRadius" in item)) {
                     // Half-declared seam contract would silently clip one side wrong
-                    MatusLogger.warn("Bar", "Center widget declares only one of slotStartRadius/slotEndRadius");
+                    MatusLogger.warn("Bar", "Center widget declares only one of slotStartRadius/slotEndRadius")
                 }
             }
         }
@@ -230,25 +230,25 @@ Item {
             source: section.bar ? section.bar.getWidgetUrl(slot.modelData) : ""
             onLoaded: {
                 if (item && ("selfChrome" in item))
-                    slot.selfChrome = Qt.binding(() => item.selfChrome);
+                    slot.selfChrome = Qt.binding(() => item.selfChrome)
                 else
-                    slot.selfChrome = false;
+                    slot.selfChrome = false
                 if (item && ("noChrome" in item))
-                    slot.noChrome = Qt.binding(() => item.noChrome);
+                    slot.noChrome = Qt.binding(() => item.noChrome)
                 else
-                    slot.noChrome = false;
+                    slot.noChrome = false
                 if (item && ("groupColor" in item))
-                    item.groupColor = Qt.binding(() => section.sectionGroupColor);
+                    item.groupColor = Qt.binding(() => section.sectionGroupColor)
                 if (item && ("groupStyle" in item))
-                    item.groupStyle = Qt.binding(() => section.groupStyle);
+                    item.groupStyle = Qt.binding(() => section.groupStyle)
                 // Seam-aware slot corners so the widget's press ripple clips to
                 // the chrome shape instead of a full pill (segmented seams).
                 if (item && ("slotStartRadius" in item)) {
-                    item.slotStartRadius = Qt.binding(() => slot.startRadius);
-                    item.slotEndRadius = Qt.binding(() => slot.endRadius);
+                    item.slotStartRadius = Qt.binding(() => slot.startRadius)
+                    item.slotEndRadius = Qt.binding(() => slot.endRadius)
                 } else if (item && ("slotStartRadius" in item) !== ("slotEndRadius" in item)) {
                     // Half-declared seam contract would silently clip one side wrong
-                    MatusLogger.warn("Bar", slot.modelData + " declares only one of slotStartRadius/slotEndRadius");
+                    MatusLogger.warn("Bar", slot.modelData + " declares only one of slotStartRadius/slotEndRadius")
                 }
             }
         }

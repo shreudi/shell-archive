@@ -98,7 +98,7 @@ Item {
 
         onStatusChanged: {
             if (status === ShaderEffect.Error)
-                MatusLogger.error("Liq", "LiquidShape shader error: " + log);
+                MatusLogger.error("Liq", "LiquidShape shader error: " + log)
         }
     }
 
