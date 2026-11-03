@@ -20,8 +20,8 @@ Item {
     readonly property bool active: bar && bar.isConnectedIsolated && bar.isIslandActive && dynamicIsland
     readonly property bool isBottom: bar ? bar.isBottom : (MatusConfig.bar.position === "bottom")
     readonly property real hugRadius: MatusConfig.appearance.screenCornerRadius
-    readonly property real currentWidth: dynamicIsland ? dynamicIsland.currentWidth : 0
-    readonly property real currentHeight: dynamicIsland ? dynamicIsland.currentHeight : 0
+    readonly property real islandWidth: dynamicIsland ? dynamicIsland.width : 0
+    readonly property real islandHeight: dynamicIsland ? dynamicIsland.height : 0
     readonly property real effectiveRadius: dynamicIsland ? dynamicIsland.effectiveRadius : hugRadius
     readonly property real revealProgress: bar ? bar.revealProgress : 1
 
@@ -39,21 +39,21 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         y: !root.isBottom ? 0 : (parent.height - height)
-        height: (root.currentHeight + root.hugRadius + 2) * root.revealProgress
+        height: (root.islandHeight + root.hugRadius + 2) * root.revealProgress
         clip: true
 
         MatusConcavedRect {
             anchors.horizontalCenter: parent.horizontalCenter
             y: !root.isBottom ? 0 : (parent.height - height)
-            width: root.currentWidth + 2 * root.hugRadius
-            height: root.currentHeight
+            width: root.islandWidth + 2 * root.hugRadius
+            height: root.islandHeight
             color: Theming.connectedSurface
             connectTop: !root.isBottom
             connectBottom: root.isBottom
             connectLeft: true
             connectRight: true
             bodyX: root.hugRadius
-            bodyWidth: root.currentWidth
+            bodyWidth: root.islandWidth
             topLeftRadius: root.isBottom ? root.effectiveRadius : 0
             topRightRadius: root.isBottom ? root.effectiveRadius : 0
             bottomLeftRadius: !root.isBottom ? root.effectiveRadius : 0
