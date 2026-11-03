@@ -18,6 +18,7 @@ import qs.Components.Visual
 // - Pomodoro Focus/Break tracker with mode transitions
 // - High-precision Stopwatch with clean prominent centisecond readout
 // - Countdown Timer with quick +1m / +5m chips and active progress indicator
+// One shared content tree driven by a style state machine.
 Item {
     id: root
 
@@ -27,7 +28,7 @@ Item {
 
     readonly property bool isMaterial: root.style === "material"
     readonly property bool isBlur: root.style === "blur"
-    readonly property bool isGlass: !root.isMaterial && !root.isBlur
+    readonly property bool isGlass: root.style === "glass"
 
     // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
@@ -54,6 +55,27 @@ Item {
     readonly property real cardHeight: Math.round(132 * Theming.paddingMultiplier)
     readonly property real cornerRadius: Math.round(26 * Theming.radiusMultiplier)
 
+    // --- Style State Machine ---
+    // Content ink & secondary strength
+    readonly property color onSurface: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
+    readonly property real dimOpacity: 0.65
+    readonly property real subtitleDimOpacity: root.isMaterial ? 0.6 : 1.0
+    readonly property bool tintSubtitlesWithAccent: !root.isMaterial
+
+    // Per-card ink
+    readonly property color pomoContentOn: root.isMaterial ? Theming.tertiaryContainerOn : Theming.surfaceOn
+    readonly property color stopwContentOn: root.isMaterial ? Theming.secondaryContainerOn : Theming.surfaceOn
+    readonly property color timerContentOn: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
+    readonly property color timerSubtitleColor: root.isMaterial ? root.timerContentOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+
+    // Hairline card chrome — glass only (material and blur have zero borders)
+    readonly property real cardBorderWidth: root.isGlass ? 1 : 0
+    readonly property color cardBorderColor: Theming.withAlpha(Theming.primary, 0.18)
+
+    // Shared chip tokens
+    readonly property color chipFill: root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.15) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.16) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.60))
+    readonly property color chipOn: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
+
     readonly property real targetWidth: root.vertical ? root.cardWidth : (root.cardWidth * 3 + root.cardSpacing * 2)
     readonly property real targetHeight: root.vertical ? (root.cardHeight * 3 + root.cardSpacing * 2) : root.cardHeight
 
@@ -61,11 +83,32 @@ Item {
     property real widgetHeight: targetHeight
 
     // --- Layout & Dimensions ---
-
     implicitWidth: widgetWidth
     implicitHeight: widgetHeight
     width: implicitWidth
     height: implicitHeight
+    state: root.vertical ? "vertical" : "horizontal"
+
+    states: [
+        State {
+            name: "horizontal"
+
+            PropertyChanges {
+                target: root
+                widgetWidth: root.cardWidth * 3 + root.cardSpacing * 2
+                widgetHeight: root.cardHeight
+            }
+        },
+        State {
+            name: "vertical"
+
+            PropertyChanges {
+                target: root
+                widgetWidth: root.cardWidth
+                widgetHeight: root.cardHeight * 3 + root.cardSpacing * 2
+            }
+        }
+    ]
 
     // Retain high-precision rendering in stopwatch and countdown services while widget is alive
     MatusServiceRef {
@@ -92,75 +135,70 @@ Item {
         }
     }
 
-    // Top-Level Preset Dynamic Loader (Glass vs Material vs Blur)
+    // Shared content loader
     Loader {
+        id: contentLoader
+
         anchors.fill: parent
-        sourceComponent: {
-            if (root.isMaterial)
-                return materialContainer;
-            if (root.isBlur)
-                return blurContainer;
-            return glassContainer;
-        }
+        sourceComponent: gridContent
     }
 
     // =========================================================================
-    // Preset 1: Ambient Glass Backdrop Container
+    // CONTENT CONTAINER
     // =========================================================================
+
     Component {
-        id: glassContainer
+        id: gridContent
 
         Grid {
+            id: cardGrid
+
             anchors.fill: parent
             columns: root.vertical ? 1 : 3
             rows: root.vertical ? 3 : 1
             spacing: root.cardSpacing
+            state: root.vertical ? "vertical" : "horizontal"
 
-            // Pomodoro Glass Card
-            GlassCardFrame {
-                PomodoroCardContent {}
-            }
+            states: [
+                State {
+                    name: "horizontal"
 
-            // Stopwatch Glass Card
-            GlassCardFrame {
-                StopwatchCardContent {}
-            }
+                    PropertyChanges {
+                        target: cardGrid
+                        columns: 3
+                        rows: 1
+                    }
+                },
+                State {
+                    name: "vertical"
 
-            // Countdown Glass Card
-            GlassCardFrame {
-                CountdownCardContent {}
-            }
-        }
-    }
+                    PropertyChanges {
+                        target: cardGrid
+                        columns: 1
+                        rows: 3
+                    }
+                }
+            ]
 
-    // =========================================================================
-    // Preset 2: Material 3 Solid Container (Pure flat M3 surface, zero borders/glare)
-    // =========================================================================
-    Component {
-        id: materialContainer
-
-        Grid {
-            anchors.fill: parent
-            columns: root.vertical ? 1 : 3
-            rows: root.vertical ? 3 : 1
-            spacing: root.cardSpacing
-
-            // Pomodoro Material Card
-            MaterialCardFrame {
+            // Pomodoro Card
+            TimerCardFrame {
+                cardIndex: 0
                 cardColor: Theming.tertiaryContainer
 
                 PomodoroCardContent {}
             }
 
-            // Stopwatch Material Card
-            MaterialCardFrame {
+            // Stopwatch Card
+            TimerCardFrame {
+                cardIndex: 1
                 cardColor: Theming.secondaryContainer
 
                 StopwatchCardContent {}
             }
 
-            // Countdown Material Card
-            MaterialCardFrame {
+            // Countdown Timer Card
+            TimerCardFrame {
+                cardIndex: 2
                 cardColor: Theming.primaryContainer
 
                 CountdownCardContent {}
@@ -169,192 +207,188 @@ Item {
     }
 
     // =========================================================================
-    // Preset 3: Liquid Frosted Blur Backdrop Container
-    // =========================================================================
-    Component {
-        id: blurContainer
-
-        Grid {
-            anchors.fill: parent
-            columns: root.vertical ? 1 : 3
-            rows: root.vertical ? 3 : 1
-            spacing: root.cardSpacing
-
-            // Pomodoro Blur Card
-            BlurCardFrame {
-                cardIndex: 0
-
-                PomodoroCardContent {}
-            }
-
-            // Stopwatch Blur Card
-            BlurCardFrame {
-                cardIndex: 1
-
-                StopwatchCardContent {}
-            }
-
-            // Countdown Blur Card
-            BlurCardFrame {
-                cardIndex: 2
-
-                CountdownCardContent {}
-            }
-        }
-    }
-
-    // =========================================================================
-    // Card Frames
+    // INLINE REUSABLE COMPONENTS
     // =========================================================================
 
-    // Glass Card Frame
-    component GlassCardFrame: ClippingRectangle {
-        id: glassFrame
+    // Multi-style Timer Card Frame: handles Glass, Material, and Blur backgrounds
+    component TimerCardFrame: Item {
+        id: frame
 
-        default property alias content: frameContent.data
-
-        implicitWidth: root.cardWidth
-        implicitHeight: root.cardHeight
-        width: implicitWidth
-        height: implicitHeight
-        radius: root.cornerRadius
-        color: Theming.surfaceContainer
-
-        // Ambient blurred wallpaper image source (sampled by MultiEffect)
-        Image {
-            id: bgSource
-
-            anchors.fill: parent
-            source: root.wallpaperSource
-            sourceSize: Qt.size(480, 240)
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-            cache: true
-            visible: false
-        }
-
-        // MultiEffect GPU ambient blur layer
-        MultiEffect {
-            anchors.fill: parent
-            source: bgSource
-            blurEnabled: true
-            blur: 1.0
-            saturation: 0.25
-            brightness: -0.20
-            visible: root.wallpaperSource !== ""
-            opacity: 0.65
-        }
-
-        // Dark ambient surface tint
-        Rectangle {
-            anchors.fill: parent
-            color: Theming.withAlpha(Theming.surfaceContainer, root.wallpaperSource !== "" ? 0.70 : 0.95)
-            radius: root.cornerRadius
-        }
-
-        // Glass glare specular gradient overlay
-        Rectangle {
-            anchors.fill: parent
-            radius: root.cornerRadius
-            border.width: 1
-            border.color: Theming.withAlpha(Theming.primary, 0.18)
-            gradient: Gradient {
-                orientation: Gradient.Vertical
-
-                GradientStop {
-                    position: 0.0
-                    color: Theming.withAlpha("#ffffff", 0.14)
-                }
-
-                GradientStop {
-                    position: 0.4
-                    color: Theming.withAlpha("#ffffff", 0.02)
-                }
-
-                GradientStop {
-                    position: 1.0
-                    color: Theming.withAlpha("#000000", 0.35)
-                }
-            }
-        }
-
-        Item {
-            id: frameContent
-
-            anchors.fill: parent
-        }
-    }
-
-    // Material 3 Card Frame
-    component MaterialCardFrame: ClippingRectangle {
-        id: matFrame
-
+        // --- Public API ---
         default property alias content: frameContent.data
         property color cardColor: Theming.surfaceContainer
+        property int cardIndex: 0
+
+        readonly property real cardX: root.vertical ? 0 : (frame.cardIndex * (root.cardWidth + root.cardSpacing))
+        readonly property real cardY: root.vertical ? (frame.cardIndex * (root.cardHeight + root.cardSpacing)) : 0
 
         implicitWidth: root.cardWidth
         implicitHeight: root.cardHeight
         width: implicitWidth
         height: implicitHeight
-        radius: root.cornerRadius
-        color: matFrame.cardColor
 
+        Component {
+            id: materialBackdrop
+
+            Rectangle {
+                anchors.fill: parent
+                radius: root.cornerRadius
+                color: frame.cardColor
+            }
+        }
+
+        Component {
+            id: blurBackdrop
+
+            Item {
+                anchors.fill: parent
+
+                MatusDitherBlur {
+                    anchors.fill: parent
+                    cornerRadius: root.cornerRadius
+                    canvasX: root.canvasX + frame.cardX
+                    canvasY: root.canvasY + frame.cardY
+                    screenWidth: root.screenWidth
+                    screenHeight: root.screenHeight
+                }
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: root.cornerRadius
+                    color: Theming.withAlpha("#ffffff", 0.12)
+                }
+            }
+        }
+
+        Component {
+            id: glassBackdrop
+
+            ClippingRectangle {
+                anchors.fill: parent
+                radius: root.cornerRadius
+                color: Theming.surfaceContainer
+
+                Image {
+                    id: bgSource
+
+                    anchors.fill: parent
+                    source: root.wallpaperSource
+                    sourceSize: Qt.size(480, 240)
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    cache: true
+                    visible: false
+                }
+
+                MultiEffect {
+                    anchors.fill: parent
+                    source: bgSource
+                    blurEnabled: true
+                    blur: 1.0
+                    saturation: 0.25
+                    brightness: -0.20
+                    visible: root.wallpaperSource !== ""
+                    opacity: 0.65
+                }
+
+                Rectangle {
+                    anchors.fill: parent
+                    color: Theming.withAlpha(Theming.surfaceContainer, root.wallpaperSource !== "" ? 0.70 : 0.95)
+                    radius: root.cornerRadius
+                }
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: root.cornerRadius
+                    border.width: root.cardBorderWidth
+                    border.color: Theming.withAlpha(Theming.primary, 0.18)
+                    gradient: Gradient {
+                        orientation: Gradient.Vertical
+
+                        GradientStop {
+                            position: 0.0
+                            color: Theming.withAlpha("#ffffff", 0.14)
+                        }
+
+                        GradientStop {
+                            position: 0.4
+                            color: Theming.withAlpha("#ffffff", 0.02)
+                        }
+
+                        GradientStop {
+                            position: 1.0
+                            color: Theming.withAlpha("#000000", 0.35)
+                        }
+                    }
+                }
+            }
+        }
+
+        Loader {
+            anchors.fill: parent
+            sourceComponent: root.isMaterial ? materialBackdrop : (root.isBlur ? blurBackdrop : glassBackdrop)
+        }
+
+        // Frame content host
         Item {
             id: frameContent
 
             anchors.fill: parent
         }
     }
-
-    // Liquid Frosted Blur Card Frame
-    component BlurCardFrame: Item {
-        id: blurFrame
-
-        default property alias content: frameContent.data
-        property int cardIndex: 0
-
-        readonly property real cardX: root.vertical ? 0 : (cardIndex * (root.cardWidth + root.cardSpacing))
-        readonly property real cardY: root.vertical ? (cardIndex * (root.cardHeight + root.cardSpacing)) : 0
-
-        implicitWidth: root.cardWidth
-        implicitHeight: root.cardHeight
-        width: implicitWidth
-        height: implicitHeight
-
-        MatusDitherBlur {
-            anchors.fill: parent
-            cornerRadius: root.cornerRadius
-            canvasX: root.canvasX + blurFrame.cardX
-            canvasY: root.canvasY + blurFrame.cardY
-            screenWidth: root.screenWidth
-            screenHeight: root.screenHeight
-        }
-
-        ClippingRectangle {
-            id: frameContent
-
-            anchors.fill: parent
-            radius: root.cornerRadius
-            color: "transparent"
-        }
-    }
-
-    // =========================================================================
-    // Card Contents (Pomodoro, Stopwatch, Countdown)
-    // =========================================================================
 
     // --- 1. Pomodoro Card Content ---
     component PomodoroCardContent: Item {
         id: pomoCard
 
         readonly property bool isBreak: MatusPomodoroService.mode === 1
-        readonly property color accentColor: MatusPomodoroService.finished ? Theming.primary : (pomoCard.isBreak ? Theming.secondary : Theming.tertiary)
-        readonly property color accentOnColor: MatusPomodoroService.finished ? Theming.primaryOn : (pomoCard.isBreak ? Theming.secondaryOn : Theming.tertiaryOn)
-        readonly property color accentBgColor: (MatusPomodoroService.active || MatusPomodoroService.finished) ? pomoCard.accentColor : Theming.withAlpha(pomoCard.accentColor, 0.22)
+        readonly property color contentOnColor: root.pomoContentOn
+
+        property color accentColor: MatusPomodoroService.finished ? Theming.primary : (pomoCard.isBreak ? Theming.secondary : Theming.tertiary)
+        property color accentOnColor: MatusPomodoroService.finished ? Theming.primaryOn : (pomoCard.isBreak ? Theming.secondaryOn : Theming.tertiaryOn)
+        property color accentBgColor: (MatusPomodoroService.active || MatusPomodoroService.finished) ? pomoCard.accentColor : Theming.withAlpha(pomoCard.accentColor, 0.22)
+        property string actionIcon: MatusPomodoroService.finished ? "arrow_forward" : (pomoCard.isBreak ? "coffee" : "visibility")
 
         implicitWidth: root.cardWidth
         implicitHeight: root.cardHeight
         anchors.fill: parent
+        state: MatusPomodoroService.finished ? "finished" : (MatusPomodoroService.active ? "active" : "idle")
+
+        states: [
+            State {
+                name: "idle"
+
+                PropertyChanges {
+                    target: pomoCard
+                    accentColor: pomoCard.isBreak ? Theming.secondary : Theming.tertiary
+                    accentOnColor: pomoCard.isBreak ? Theming.secondaryOn : Theming.tertiaryOn
+                    accentBgColor: Theming.withAlpha(pomoCard.accentColor, 0.22)
+                    actionIcon: pomoCard.isBreak ? "coffee" : "visibility"
+                }
+            },
+            State {
+                name: "active"
+
+                PropertyChanges {
+                    target: pomoCard
+                    accentColor: pomoCard.isBreak ? Theming.secondary : Theming.tertiary
+                    accentOnColor: pomoCard.isBreak ? Theming.secondaryOn : Theming.tertiaryOn
+                    accentBgColor: pomoCard.accentColor
+                    actionIcon: pomoCard.isBreak ? "coffee" : "visibility"
+                }
+            },
+            State {
+                name: "finished"
+
+                PropertyChanges {
+                    target: pomoCard
+                    accentColor: Theming.primary
+                    accentOnColor: Theming.primaryOn
+                    accentBgColor: Theming.primary
+                    actionIcon: "arrow_forward"
+                }
+            }
+        ]
 
         // Top-Right Expressive Shape Action Button
         MatusIconButton {
@@ -364,7 +398,7 @@ Item {
             anchors.rightMargin: Math.round(12 * Theming.paddingMultiplier)
             buttonSize: Math.round(44 * Theming.paddingMultiplier)
             iconSize: Math.round(22 * Theming.fontMultiplier)
-            iconName: MatusPomodoroService.finished ? "arrow_forward" : (pomoCard.isBreak ? "coffee" : "visibility")
+            iconName: pomoCard.actionIcon
             restShape: MaterialShape.Shape.Flower
             morphShape: MaterialShape.Shape.Cookie9Sided
             active: MatusPomodoroService.active || MatusPomodoroService.finished
@@ -398,7 +432,7 @@ Item {
                 text: MatusPomodoroService.finished ? "00:00" : MatusPomodoroService.timeString
                 size: Math.round(22 * Theming.fontMultiplier)
                 weight: MatusText.Weight.DemiBold
-                color: MatusPomodoroService.finished ? Theming.primary : (root.isMaterial ? Theming.tertiaryContainerOn : Theming.surfaceOn)
+                color: MatusPomodoroService.finished ? Theming.primary : pomoCard.contentOnColor
                 features: ({
                         "tnum": 1
                     })
@@ -419,8 +453,8 @@ Item {
                         text: MatusPomodoroService.finished ? (MatusPomodoroService.mode === 0 ? "Focus done!" : "Break done!") : MatusPomodoroService.modeName
                         size: Theming.fontSizeSmall
                         weight: MatusText.Weight.Medium
-                        color: MatusPomodoroService.finished ? Theming.primary : (root.isMaterial ? Theming.tertiaryContainerOn : pomoCard.accentColor)
-                        opacity: root.isMaterial ? 0.6 : 1.0
+                        color: MatusPomodoroService.finished ? Theming.primary : (root.tintSubtitlesWithAccent ? pomoCard.accentColor : root.pomoContentOn)
+                        opacity: root.subtitleDimOpacity
                     }
                 }
 
@@ -438,27 +472,20 @@ Item {
         }
 
         // Integrated Card Progress Fill (Liquid rounded dome drains vertically from top to bottom)
-        Item {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            height: MatusPomodoroService.finished ? parent.height : Math.max(0, Math.min(parent.height, Math.round(parent.height * (1.0 - MatusPomodoroService.progress))))
+        ClippingRectangle {
+            anchors.fill: parent
+            radius: root.cornerRadius
+            color: "transparent"
             visible: MatusPomodoroService.active || MatusPomodoroService.finished
             z: 0
 
-            Behavior on height {
-                MatusAnim {
-                    type: MatusAnim.FastSpatial
-                }
-            }
-
-            // Rounded liquid body with continuous curved highlight border & gradient
+            // Rounded liquid body with continuous curved highlight gradient
             Rectangle {
-                anchors.fill: parent
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: MatusPomodoroService.finished ? parent.height : Math.max(0, Math.min(parent.height, Math.round(parent.height * (1.0 - MatusPomodoroService.progress))))
                 radius: root.cornerRadius
-                border.width: 1.5
-                border.color: Theming.withAlpha(pomoCard.accentColor, 0.60)
-
                 gradient: Gradient {
                     orientation: Gradient.Vertical
 
@@ -475,6 +502,12 @@ Item {
                     GradientStop {
                         position: 1.0
                         color: Theming.withAlpha(pomoCard.accentColor, 0.08)
+                    }
+                }
+
+                Behavior on height {
+                    MatusAnim {
+                        type: MatusAnim.FastSpatial
                     }
                 }
             }
@@ -500,13 +533,43 @@ Item {
                 "cs": ""
             };
         }
+        readonly property color contentOnColor: root.stopwContentOn
         readonly property color accentColor: Theming.secondary
         readonly property color accentOnColor: Theming.secondaryOn
-        readonly property color accentBgColor: MatusStopwatchService.active ? stopwCard.accentColor : Theming.withAlpha(stopwCard.accentColor, 0.22)
+
+        property color accentBgColor: MatusStopwatchService.active ? stopwCard.accentColor : Theming.withAlpha(stopwCard.accentColor, 0.22)
 
         implicitWidth: root.cardWidth
         implicitHeight: root.cardHeight
         anchors.fill: parent
+        state: MatusStopwatchService.active ? "running" : (MatusStopwatchService.elapsedMs > 0 ? "paused" : "idle")
+
+        states: [
+            State {
+                name: "idle"
+
+                PropertyChanges {
+                    target: stopwCard
+                    accentBgColor: Theming.withAlpha(stopwCard.accentColor, 0.22)
+                }
+            },
+            State {
+                name: "running"
+
+                PropertyChanges {
+                    target: stopwCard
+                    accentBgColor: stopwCard.accentColor
+                }
+            },
+            State {
+                name: "paused"
+
+                PropertyChanges {
+                    target: stopwCard
+                    accentBgColor: Theming.withAlpha(stopwCard.accentColor, 0.22)
+                }
+            }
+        ]
 
         // Top-Right Expressive Shape Action Button
         MatusIconButton {
@@ -551,7 +614,7 @@ Item {
                     text: stopwCard.timeParts.main
                     size: Math.round(20 * Theming.fontMultiplier)
                     weight: MatusText.Weight.DemiBold
-                    color: root.isMaterial ? Theming.secondaryContainerOn : Theming.surfaceOn
+                    color: stopwCard.contentOnColor
                     features: ({
                             "tnum": 1
                         })
@@ -561,7 +624,7 @@ Item {
                     text: stopwCard.timeParts.cs
                     size: Math.round(14 * Theming.fontMultiplier)
                     weight: MatusText.Weight.Medium
-                    color: root.isMaterial ? Theming.withAlpha(Theming.secondaryContainerOn, 0.70) : Theming.withAlpha(Theming.surfaceOn, 0.70)
+                    color: Theming.withAlpha(stopwCard.contentOnColor, 0.70)
                     features: ({
                             "tnum": 1
                         })
@@ -575,8 +638,8 @@ Item {
                     text: "Stopwatch"
                     size: Theming.fontSizeSmall
                     weight: MatusText.Weight.Medium
-                    color: root.isMaterial ? Theming.secondaryContainerOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                    opacity: root.isMaterial ? 0.6 : 1.0
+                    color: root.stopwContentOn
+                    opacity: root.subtitleDimOpacity
                 }
 
                 // Reset Chip (visible when paused with elapsed time)
@@ -585,15 +648,15 @@ Item {
                     implicitHeight: Math.round(18 * Theming.paddingMultiplier)
                     implicitWidth: Math.round(18 * Theming.paddingMultiplier)
                     radius: height / 2
-                    color: Theming.withAlpha(Theming.secondary, 0.20)
-                    border.width: 1
-                    border.color: Theming.withAlpha(Theming.secondary, 0.35)
+                    color: root.chipFill
+                    border.width: root.cardBorderWidth
+                    border.color: root.cardBorderColor
 
                     MatusIcon {
                         anchors.centerIn: parent
                         text: "replay"
                         font.pixelSize: Math.round(11 * Theming.fontMultiplier)
-                        color: Theming.secondary
+                        color: root.chipOn
                     }
 
                     MouseArea {
@@ -610,14 +673,54 @@ Item {
     component CountdownCardContent: Item {
         id: timerCard
 
-        readonly property color accentColor: timerCard.isOverflow ? Theming.error : Theming.primary
-        readonly property color accentOnColor: timerCard.isOverflow ? Theming.errorOn : Theming.primaryOn
-        readonly property color accentBgColor: MatusTimerService.active ? timerCard.accentColor : Theming.withAlpha(timerCard.accentColor, 0.22)
         readonly property bool isOverflow: MatusTimerService.overflowing
+        readonly property color contentOnColor: root.timerContentOn
+
+        property color accentColor: timerCard.isOverflow ? Theming.error : Theming.primary
+        property color accentOnColor: timerCard.isOverflow ? Theming.errorOn : Theming.primaryOn
+        property color accentBgColor: MatusTimerService.active ? timerCard.accentColor : Theming.withAlpha(timerCard.accentColor, 0.22)
+        property string actionIcon: timerCard.isOverflow ? "replay" : "hourglass_top"
 
         implicitWidth: root.cardWidth
         implicitHeight: root.cardHeight
         anchors.fill: parent
+        state: timerCard.isOverflow ? "overflow" : (MatusTimerService.active ? "active" : "idle")
+
+        states: [
+            State {
+                name: "idle"
+
+                PropertyChanges {
+                    target: timerCard
+                    accentColor: Theming.primary
+                    accentOnColor: Theming.primaryOn
+                    accentBgColor: Theming.withAlpha(Theming.primary, 0.22)
+                    actionIcon: "hourglass_top"
+                }
+            },
+            State {
+                name: "active"
+
+                PropertyChanges {
+                    target: timerCard
+                    accentColor: Theming.primary
+                    accentOnColor: Theming.primaryOn
+                    accentBgColor: Theming.primary
+                    actionIcon: "hourglass_top"
+                }
+            },
+            State {
+                name: "overflow"
+
+                PropertyChanges {
+                    target: timerCard
+                    accentColor: Theming.error
+                    accentOnColor: Theming.errorOn
+                    accentBgColor: Theming.error
+                    actionIcon: "replay"
+                }
+            }
+        ]
 
         // Top-Right Expressive Shape Action Button
         MatusIconButton {
@@ -627,7 +730,7 @@ Item {
             anchors.rightMargin: Math.round(12 * Theming.paddingMultiplier)
             buttonSize: Math.round(44 * Theming.paddingMultiplier)
             iconSize: Math.round(22 * Theming.fontMultiplier)
-            iconName: timerCard.isOverflow ? "replay" : "hourglass_top"
+            iconName: timerCard.actionIcon
             restShape: MaterialShape.Shape.Bun
             morphShape: MaterialShape.Shape.Cookie9Sided
             active: MatusTimerService.active || timerCard.isOverflow
@@ -662,7 +765,7 @@ Item {
                 text: MatusTimerService.timeString
                 size: Math.round(22 * Theming.fontMultiplier)
                 weight: MatusText.Weight.DemiBold
-                color: timerCard.isOverflow ? Theming.error : (root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn)
+                color: timerCard.isOverflow ? Theming.error : timerCard.contentOnColor
                 features: ({
                         "tnum": 1
                     })
@@ -672,8 +775,8 @@ Item {
                 text: timerCard.isOverflow ? "Expired!" : "Countdown"
                 size: Theming.fontSizeSmall
                 weight: MatusText.Weight.Medium
-                color: timerCard.isOverflow ? Theming.error : (root.isMaterial ? Theming.primaryContainerOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary))
-                opacity: root.isMaterial && !timerCard.isOverflow ? 0.6 : 1.0
+                color: timerCard.isOverflow ? Theming.error : root.timerSubtitleColor
+                opacity: timerCard.isOverflow ? 1.0 : root.subtitleDimOpacity
             }
 
             // Quick Add Chips (+1m, +5m, Reset)
@@ -696,15 +799,15 @@ Item {
                     implicitHeight: Math.round(18 * Theming.paddingMultiplier)
                     implicitWidth: Math.round(18 * Theming.paddingMultiplier)
                     radius: height / 2
-                    color: root.isBlur ? Theming.withAlpha("#ffffff", 0.16) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.60)
-                    border.width: 1
-                    border.color: root.isBlur ? "transparent" : Theming.withAlpha(Theming.surfaceOn, 0.08)
+                    color: root.chipFill
+                    border.width: root.cardBorderWidth
+                    border.color: root.cardBorderColor
 
                     MatusIcon {
                         anchors.centerIn: parent
                         text: "replay"
                         font.pixelSize: Math.round(10 * Theming.fontMultiplier)
-                        color: Theming.surfaceOn
+                        color: root.chipOn
                     }
 
                     MouseArea {
@@ -717,27 +820,20 @@ Item {
         }
 
         // Integrated Card Progress Fill (Liquid rounded dome drains vertically from top to bottom)
-        Item {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            height: timerCard.isOverflow ? parent.height : Math.max(0, Math.min(parent.height, Math.round(parent.height * (1.0 - MatusTimerService.progress))))
+        ClippingRectangle {
+            anchors.fill: parent
+            radius: root.cornerRadius
+            color: "transparent"
             visible: MatusTimerService.active || timerCard.isOverflow
             z: 0
 
-            Behavior on height {
-                MatusAnim {
-                    type: MatusAnim.FastSpatial
-                }
-            }
-
-            // Rounded liquid body with continuous curved highlight border & gradient
+            // Rounded liquid body with continuous curved highlight gradient
             Rectangle {
-                anchors.fill: parent
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: timerCard.isOverflow ? parent.height : Math.max(0, Math.min(parent.height, Math.round(parent.height * (1.0 - MatusTimerService.progress))))
                 radius: root.cornerRadius
-                border.width: 1.5
-                border.color: timerCard.isOverflow ? Theming.withAlpha(Theming.error, 0.60) : Theming.withAlpha(timerCard.accentColor, 0.60)
-
                 gradient: Gradient {
                     orientation: Gradient.Vertical
 
@@ -756,6 +852,12 @@ Item {
                         color: timerCard.isOverflow ? Theming.withAlpha(Theming.error, 0.08) : Theming.withAlpha(timerCard.accentColor, 0.08)
                     }
                 }
+
+                Behavior on height {
+                    MatusAnim {
+                        type: MatusAnim.FastSpatial
+                    }
+                }
             }
         }
     }
@@ -764,20 +866,20 @@ Item {
     component QuickAddChip: Rectangle {
         id: chip
 
+        // --- Public API ---
         property int minutes: 1
 
         implicitHeight: Math.round(18 * Theming.paddingMultiplier)
         implicitWidth: Math.round(32 * Theming.paddingMultiplier)
         radius: height / 2
-        // Blur mode: translucent white frost instead of solid surface pill (matches other bgwidgets)
-        color: root.isBlur ? Theming.withAlpha("#ffffff", 0.16) : (root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.15) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.60))
-        border.width: 1
-        border.color: (root.isBlur || root.isMaterial) ? "transparent" : Theming.withAlpha(Theming.surfaceOn, 0.08)
+        color: root.chipFill
+        border.width: root.cardBorderWidth
+        border.color: root.cardBorderColor
 
         MatusText {
             anchors.centerIn: parent
             text: "+" + chip.minutes + "m"
-            color: root.isBlur ? Theming.withAlpha(Theming.surfaceOn, 0.90) : (root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn)
+            color: root.chipOn
             size: Theming.fontSizeSmallest
             weight: MatusText.Weight.DemiBold
         }

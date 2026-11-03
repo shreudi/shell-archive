@@ -11,6 +11,7 @@ import qs.Components.Visual
 // Material 3 Expressive System Resources widget: CPU, RAM, GPU, Disk, and Battery
 // stat cards with full-card fluid wave fills, smooth linear levels, and integrated
 // bottom-left morphing M3 shape fills with adaptive contrast and per-card Hub visibility toggles.
+// One shared content tree driven by a style state machine (Material / Glass / Blur).
 Item {
     id: root
 
@@ -18,9 +19,10 @@ Item {
     property bool vertical: false
     property string cardType: ""
     property string style: MatusConfig.backgroundWidgets.resources.style || "material"
+
     readonly property bool isMaterial: root.style === "material"
     readonly property bool isBlur: root.style === "blur"
-    readonly property bool isGlass: !root.isMaterial && !root.isBlur
+    readonly property bool isGlass: root.style === "glass"
 
     // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
@@ -44,6 +46,12 @@ Item {
     readonly property real cardSpacing: Math.round(12 * Theming.spacingMultiplier)
     readonly property real cardHeight: Math.round(136 * Theming.paddingMultiplier)
     readonly property real cardWidth: (root.vertical && root.cardType === "") ? Math.round(140 * Theming.paddingMultiplier) : Math.round(132 * Theming.paddingMultiplier)
+    readonly property real cornerRadius: Math.round(26 * Theming.radiusMultiplier)
+
+    // --- Style State Machine ---
+    // Hairline card chrome — glass only (material and blur have zero borders)
+    readonly property real cardBorderWidth: root.isGlass ? 1 : 0
+    readonly property color warningCardBg: root.isMaterial ? Theming.errorContainer : (root.isBlur ? Theming.withAlpha(Theming.errorContainer, 0.35) : Theming.withAlpha(Theming.errorContainer, 0.45))
 
     // --- Warning Thresholds ---
     readonly property bool cpuWarning: MatusResourceService.cpuUsage >= MatusConfig.bar.widgets.monitors.cpuWarningThreshold || (MatusResourceService.cpuTemp >= MatusConfig.bar.widgets.monitors.tempWarningThreshold && MatusResourceService.cpuTemp > 0)
@@ -101,6 +109,28 @@ Item {
         return cleanGpuName(MatusGpuService.gpuName);
     }
 
+    function cardBgFor(containerColor) {
+        return root.isMaterial ? containerColor : (root.isBlur ? Theming.withAlpha("#ffffff", 0.12) : Theming.withAlpha(Theming.surfaceContainer, 0.85));
+    }
+
+    function dryInkFor(containerOn) {
+        return root.isMaterial ? containerOn : Theming.surfaceOn;
+    }
+
+    function dryBadgeFillFor(waveColor) {
+        return root.isMaterial ? waveColor : Theming.withAlpha(waveColor, 0.20);
+    }
+
+    function dryBadgeIconFor(onColor, waveColor) {
+        return root.isMaterial ? onColor : waveColor;
+    }
+
+    // --- Geometry & Bindings ---
+    implicitWidth: root.cardType !== "" ? root.cardWidth : (contentLoader.item ? contentLoader.item.implicitWidth : root.cardWidth)
+    implicitHeight: root.cardType !== "" ? root.cardHeight : (contentLoader.item ? contentLoader.item.implicitHeight : root.cardHeight)
+    width: implicitWidth
+    height: implicitHeight
+
     Component.onCompleted: {
         Qt.callLater(() => {
             root.animationsReady = true;
@@ -109,7 +139,7 @@ Item {
 
     onVerticalChanged: {
         if (root.isShapeMode && root.animationsReady) {
-            var activeGrid = presetLoader.item;
+            var activeGrid = contentLoader.item;
             if (activeGrid && activeGrid.children) {
                 for (let i = 0; i < activeGrid.children.length; i++) {
                     let child = activeGrid.children[i];
@@ -121,48 +151,73 @@ Item {
         }
     }
 
-    // --- Geometry Bindings ---
-    implicitWidth: root.cardType !== "" ? root.cardWidth : (presetLoader.item ? presetLoader.item.implicitWidth : root.cardWidth)
-    implicitHeight: root.cardType !== "" ? root.cardHeight : (presetLoader.item ? presetLoader.item.implicitHeight : root.cardHeight)
-    width: implicitWidth
-    height: implicitHeight
-
     // Shared single phase ticker across all cards (only runs when wave animations are active)
     FrameAnimation {
         running: root.visible && root.isWaveMode
         onTriggered: root.phase += 0.04 * frameTime * 60
     }
 
-    // Dynamic preset loader: Glass vs Solid Material vs Frosted Bokeh Blur
+    // Shared content loader
     Loader {
-        id: presetLoader
+        id: contentLoader
 
         anchors.fill: parent
-        sourceComponent: {
-            if (root.isMaterial)
-                return materialContainer;
-            if (root.isBlur)
-                return blurContainer;
-            return glassContainer;
-        }
+        sourceComponent: gridContent
     }
 
     // =========================================================================
-    // Ambient Glass Backdrop Container (100% frozen and untouched)
+    // CONTENT CONTAINER
     // =========================================================================
+
     Component {
-        id: glassContainer
+        id: gridContent
 
-        // Card grid: dynamic row or column adapting to enabled card count
+        // Card grid: dynamic row or column adapting to enabled card count and orientation
         Grid {
-            id: grid
+            id: cardGrid
 
+            anchors.left: parent.left
+            anchors.top: parent.top
             columns: root.cardType !== "" ? 1 : (root.vertical ? 1 : 10)
             rows: root.cardType !== "" ? 1 : (root.vertical ? 10 : 1)
             spacing: root.cardType !== "" ? 0 : root.cardSpacing
+            state: root.cardType !== "" ? "single" : (root.vertical ? "vertical" : "horizontal")
+
+            states: [
+                State {
+                    name: "horizontal"
+
+                    PropertyChanges {
+                        target: cardGrid
+                        columns: 10
+                        rows: 1
+                        spacing: root.cardSpacing
+                    }
+                },
+                State {
+                    name: "vertical"
+
+                    PropertyChanges {
+                        target: cardGrid
+                        columns: 1
+                        rows: 10
+                        spacing: root.cardSpacing
+                    }
+                },
+                State {
+                    name: "single"
+
+                    PropertyChanges {
+                        target: cardGrid
+                        columns: 1
+                        rows: 1
+                        spacing: 0
+                    }
+                }
+            ]
 
             // CPU Metric Card
-            LiquidResourceCard {
+            ResourceCard {
                 visible: root.cardType !== "" ? (root.cardType === "cpu") : MatusConfig.backgroundWidgets.resources.showCpu
                 title: "CPU"
                 headerMetric: MatusResourceService.cpuTemp > 0 ? MatusResourceService.cpuTemp + "°C" : "CPU"
@@ -178,7 +233,7 @@ Item {
             }
 
             // RAM Metric Card
-            LiquidResourceCard {
+            ResourceCard {
                 visible: root.cardType !== "" ? (root.cardType === "ram") : MatusConfig.backgroundWidgets.resources.showRam
                 title: "RAM"
                 headerMetric: (MatusResourceService.memUsedMb / 1024).toFixed(1) + " GB"
@@ -194,7 +249,7 @@ Item {
             }
 
             // GPU Metric Card
-            LiquidResourceCard {
+            ResourceCard {
                 visible: root.cardType !== "" ? (root.cardType === "gpu") : MatusConfig.backgroundWidgets.resources.showGpu
                 title: "GPU"
                 headerMetric: MatusGpuService.gpuTemp > 0 ? MatusGpuService.gpuTemp + "°C" : (MatusGpuService.gpuAvailable ? "GPU" : "N/A")
@@ -210,7 +265,7 @@ Item {
             }
 
             // Storage / Disk Metric Card
-            LiquidResourceCard {
+            ResourceCard {
                 visible: root.cardType !== "" ? (root.cardType === "disk") : MatusConfig.backgroundWidgets.resources.showDisk
                 title: "Disk"
                 headerMetric: MatusResourceService.diskTotalGb >= 900 ? (MatusResourceService.diskTotalGb / 1024).toFixed(1) + " TB" : Math.round(MatusResourceService.diskTotalGb) + " GB"
@@ -225,260 +280,75 @@ Item {
                 containerColor: Theming.tertiaryContainer
             }
 
-            // Battery Metric Card
-            LiquidResourceCard {
+            // Battery / Power Metric Card
+            ResourceCard {
+                id: batteryCard
+
                 visible: root.cardType !== "" ? (root.cardType === "battery") : MatusConfig.backgroundWidgets.resources.showBattery
                 title: "Battery"
-                headerMetric: {
-                    if (!MatusBatteryService.isPresent)
-                        return "AC";
-                    return MatusBatteryService.isCharging ? "CHG" : MatusBatteryService.percentage + "%";
-                }
-                subtitle: root.getBatterySubtitle()
-                iconName: {
-                    if (!MatusBatteryService.isPresent)
-                        return "power";
-                    if (MatusBatteryService.isCharging)
-                        return "battery_charging_full";
-                    if (MatusBatteryService.percentage <= 20)
-                        return "battery_alert";
-                    if (MatusBatteryService.percentage <= 50)
-                        return "battery_4_bar";
-                    return "battery_full";
-                }
-                shapePreset: "Heart"
-                shapePool: [MaterialShape.Shape.Heart, MaterialShape.Shape.Sunny, MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.Gem]
-                valuePercent: MatusBatteryService.isPresent ? MatusBatteryService.percentage : 100
-                isWarning: MatusBatteryService.isPresent && !MatusBatteryService.isCharging && MatusBatteryService.percentage <= 15
+                headerMetric: "100%"
+                subtitle: "Battery"
+                iconName: "battery_full"
+                shapePreset: "Pill"
+                shapePool: [MaterialShape.Shape.Pill, MaterialShape.Shape.Sunny, MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.Gem]
+                valuePercent: 100
+                isWarning: false
                 accentColor: Theming.primary
                 accentOn: Theming.primaryOn
                 containerColor: Theming.primaryContainer
+                state: !MatusBatteryService.isPresent ? "ac" : (MatusBatteryService.isCharging ? "charging" : "battery")
+
+                states: [
+                    State {
+                        name: "ac"
+
+                        PropertyChanges {
+                            target: batteryCard
+                            title: "Power"
+                            headerMetric: "AC"
+                            subtitle: "AC Power (Desktop)"
+                            iconName: "power"
+                            valuePercent: 100
+                            isWarning: false
+                        }
+                    },
+                    State {
+                        name: "charging"
+
+                        PropertyChanges {
+                            target: batteryCard
+                            title: "Battery"
+                            headerMetric: "CHG"
+                            subtitle: "Charging"
+                            iconName: "battery_charging_full"
+                            valuePercent: MatusBatteryService.percentage
+                            isWarning: false
+                        }
+                    },
+                    State {
+                        name: "battery"
+
+                        PropertyChanges {
+                            target: batteryCard
+                            title: "Battery"
+                            headerMetric: MatusBatteryService.percentage + "%"
+                            subtitle: root.getBatterySubtitle()
+                            iconName: MatusBatteryService.percentage <= 20 ? "battery_alert" : (MatusBatteryService.percentage <= 50 ? "battery_4_bar" : "battery_full")
+                            valuePercent: MatusBatteryService.percentage
+                            isWarning: MatusBatteryService.percentage <= 15
+                        }
+                    }
+                ]
             }
         }
     }
 
     // =========================================================================
-    // Solid Material 3 Backdrop Container (Pure flat surface, zero borders)
+    // INLINE REUSABLE COMPONENTS
     // =========================================================================
-    Component {
-        id: materialContainer
 
-        // Card grid: dynamic row or column adapting to enabled card count
-        Grid {
-            id: matGrid
-
-            columns: root.cardType !== "" ? 1 : (root.vertical ? 1 : 10)
-            rows: root.cardType !== "" ? 1 : (root.vertical ? 10 : 1)
-            spacing: root.cardType !== "" ? 0 : root.cardSpacing
-
-            // CPU Metric Card
-            MaterialResourceCard {
-                visible: root.cardType !== "" ? (root.cardType === "cpu") : MatusConfig.backgroundWidgets.resources.showCpu
-                title: "CPU"
-                headerMetric: MatusResourceService.cpuTemp > 0 ? MatusResourceService.cpuTemp + "°C" : "CPU"
-                subtitle: MatusResourceService.cpuTemp > 0 ? "CPU • " + MatusResourceService.cpuTemp + "°C" : "Processor Load"
-                iconName: "memory"
-                shapePreset: "Gem"
-                shapePool: [MaterialShape.Shape.Gem, MaterialShape.Shape.Sunny, MaterialShape.Shape.PuffyDiamond, MaterialShape.Shape.Diamond, MaterialShape.Shape.Cookie6Sided]
-                valuePercent: MatusResourceService.cpuUsage
-                isWarning: root.cpuWarning
-                accentColor: Theming.primary
-                accentOn: Theming.primaryOn
-                containerColor: Theming.primaryContainer
-            }
-
-            // RAM Metric Card
-            MaterialResourceCard {
-                visible: root.cardType !== "" ? (root.cardType === "ram") : MatusConfig.backgroundWidgets.resources.showRam
-                title: "RAM"
-                headerMetric: (MatusResourceService.memUsedMb / 1024).toFixed(1) + " GB"
-                subtitle: root.getMemorySubtitle()
-                iconName: "memory_alt"
-                shapePreset: "Cookie4Sided"
-                shapePool: [MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Clover4Leaf, MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.PuffyDiamond, MaterialShape.Shape.Gem]
-                valuePercent: MatusResourceService.memUsage
-                isWarning: root.memWarning
-                accentColor: Theming.secondary
-                accentOn: Theming.secondaryOn
-                containerColor: Theming.secondaryContainer
-            }
-
-            // GPU Metric Card
-            MaterialResourceCard {
-                visible: root.cardType !== "" ? (root.cardType === "gpu") : MatusConfig.backgroundWidgets.resources.showGpu
-                title: "GPU"
-                headerMetric: MatusGpuService.gpuTemp > 0 ? MatusGpuService.gpuTemp + "°C" : (MatusGpuService.gpuAvailable ? "GPU" : "N/A")
-                subtitle: root.getGpuSubtitle()
-                iconName: "developer_board"
-                shapePreset: "Slanted"
-                shapePool: [MaterialShape.Shape.Slanted, MaterialShape.Shape.Diamond, MaterialShape.Shape.Gem, MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Cookie6Sided]
-                valuePercent: MatusGpuService.gpuUsage
-                isWarning: root.gpuWarning
-                accentColor: Theming.tertiary
-                accentOn: Theming.tertiaryOn
-                containerColor: Theming.tertiaryContainer
-            }
-
-            // Storage / Disk Metric Card
-            MaterialResourceCard {
-                visible: root.cardType !== "" ? (root.cardType === "disk") : MatusConfig.backgroundWidgets.resources.showDisk
-                title: "Disk"
-                headerMetric: MatusResourceService.diskTotalGb >= 900 ? (MatusResourceService.diskTotalGb / 1024).toFixed(1) + " TB" : Math.round(MatusResourceService.diskTotalGb) + " GB"
-                subtitle: root.getDiskSubtitle()
-                iconName: "storage"
-                shapePreset: "Cookie6Sided"
-                shapePool: [MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Clover4Leaf, MaterialShape.Shape.Diamond, MaterialShape.Shape.Gem]
-                valuePercent: MatusResourceService.diskUsage
-                isWarning: MatusResourceService.diskUsage >= 90
-                accentColor: Theming.tertiary
-                accentOn: Theming.tertiaryOn
-                containerColor: Theming.tertiaryContainer
-            }
-
-            // Battery Metric Card
-            MaterialResourceCard {
-                visible: root.cardType !== "" ? (root.cardType === "battery") : MatusConfig.backgroundWidgets.resources.showBattery
-                title: "Battery"
-                headerMetric: {
-                    if (!MatusBatteryService.isPresent)
-                        return "AC";
-                    return MatusBatteryService.isCharging ? "CHG" : MatusBatteryService.percentage + "%";
-                }
-                subtitle: root.getBatterySubtitle()
-                iconName: {
-                    if (!MatusBatteryService.isPresent)
-                        return "power";
-                    if (MatusBatteryService.isCharging)
-                        return "battery_charging_full";
-                    if (MatusBatteryService.percentage <= 20)
-                        return "battery_alert";
-                    if (MatusBatteryService.percentage <= 50)
-                        return "battery_4_bar";
-                    return "battery_full";
-                }
-                shapePreset: "Heart"
-                shapePool: [MaterialShape.Shape.Heart, MaterialShape.Shape.Sunny, MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.Gem]
-                valuePercent: MatusBatteryService.isPresent ? MatusBatteryService.percentage : 100
-                isWarning: MatusBatteryService.isPresent && !MatusBatteryService.isCharging && MatusBatteryService.percentage <= 15
-                accentColor: Theming.primary
-                accentOn: Theming.primaryOn
-                containerColor: Theming.primaryContainer
-            }
-        }
-    }
-
-    // =========================================================================
-    // Liquid Frosted Blur Backdrop Container
-    // =========================================================================
-    Component {
-        id: blurContainer
-
-        // Card grid: dynamic row or column adapting to enabled card count
-        Grid {
-            id: blurGrid
-
-            columns: root.cardType !== "" ? 1 : (root.vertical ? 1 : 10)
-            rows: root.cardType !== "" ? 1 : (root.vertical ? 10 : 1)
-            spacing: root.cardType !== "" ? 0 : root.cardSpacing
-
-            // CPU Metric Card
-            BlurResourceCard {
-                visible: root.cardType !== "" ? (root.cardType === "cpu") : MatusConfig.backgroundWidgets.resources.showCpu
-                title: "CPU"
-                headerMetric: MatusResourceService.cpuTemp > 0 ? MatusResourceService.cpuTemp + "°C" : "CPU"
-                subtitle: MatusResourceService.cpuTemp > 0 ? "CPU • " + MatusResourceService.cpuTemp + "°C" : "Processor Load"
-                iconName: "memory"
-                shapePreset: "Gem"
-                shapePool: [MaterialShape.Shape.Gem, MaterialShape.Shape.Sunny, MaterialShape.Shape.PuffyDiamond, MaterialShape.Shape.Diamond, MaterialShape.Shape.Cookie6Sided]
-                valuePercent: MatusResourceService.cpuUsage
-                isWarning: root.cpuWarning
-                accentColor: Theming.primary
-                accentOn: Theming.primaryOn
-                containerColor: Theming.primaryContainer
-            }
-
-            // RAM Metric Card
-            BlurResourceCard {
-                visible: root.cardType !== "" ? (root.cardType === "ram") : MatusConfig.backgroundWidgets.resources.showRam
-                title: "RAM"
-                headerMetric: (MatusResourceService.memUsedMb / 1024).toFixed(1) + " GB"
-                subtitle: root.getMemorySubtitle()
-                iconName: "memory_alt"
-                shapePreset: "Cookie4Sided"
-                shapePool: [MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Clover4Leaf, MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.PuffyDiamond, MaterialShape.Shape.Gem]
-                valuePercent: MatusResourceService.memUsage
-                isWarning: root.memWarning
-                accentColor: Theming.secondary
-                accentOn: Theming.secondaryOn
-                containerColor: Theming.secondaryContainer
-            }
-
-            // GPU Metric Card
-            BlurResourceCard {
-                visible: root.cardType !== "" ? (root.cardType === "gpu") : MatusConfig.backgroundWidgets.resources.showGpu
-                title: "GPU"
-                headerMetric: MatusGpuService.gpuTemp > 0 ? MatusGpuService.gpuTemp + "°C" : (MatusGpuService.gpuAvailable ? "GPU" : "N/A")
-                subtitle: root.getGpuSubtitle()
-                iconName: "developer_board"
-                shapePreset: "Slanted"
-                shapePool: [MaterialShape.Shape.Slanted, MaterialShape.Shape.Diamond, MaterialShape.Shape.Gem, MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Cookie6Sided]
-                valuePercent: MatusGpuService.gpuUsage
-                isWarning: root.gpuWarning
-                accentColor: Theming.tertiary
-                accentOn: Theming.tertiaryOn
-                containerColor: Theming.tertiaryContainer
-            }
-
-            // Storage / Disk Metric Card
-            BlurResourceCard {
-                visible: root.cardType !== "" ? (root.cardType === "disk") : MatusConfig.backgroundWidgets.resources.showDisk
-                title: "Disk"
-                headerMetric: MatusResourceService.diskTotalGb >= 900 ? (MatusResourceService.diskTotalGb / 1024).toFixed(1) + " TB" : Math.round(MatusResourceService.diskTotalGb) + " GB"
-                subtitle: root.getDiskSubtitle()
-                iconName: "storage"
-                shapePreset: "Cookie6Sided"
-                shapePool: [MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Clover4Leaf, MaterialShape.Shape.Diamond, MaterialShape.Shape.Gem]
-                valuePercent: MatusResourceService.diskUsage
-                isWarning: MatusResourceService.diskUsage >= 90
-                accentColor: Theming.tertiary
-                accentOn: Theming.tertiaryOn
-                containerColor: Theming.tertiaryContainer
-            }
-
-            // Battery Metric Card
-            BlurResourceCard {
-                visible: root.cardType !== "" ? (root.cardType === "battery") : MatusConfig.backgroundWidgets.resources.showBattery
-                title: "Battery"
-                headerMetric: {
-                    if (!MatusBatteryService.isPresent)
-                        return "AC";
-                    return MatusBatteryService.isCharging ? "CHG" : MatusBatteryService.percentage + "%";
-                }
-                subtitle: root.getBatterySubtitle()
-                iconName: {
-                    if (!MatusBatteryService.isPresent)
-                        return "power";
-                    if (MatusBatteryService.isCharging)
-                        return "battery_charging_full";
-                    if (MatusBatteryService.percentage <= 20)
-                        return "battery_alert";
-                    if (MatusBatteryService.percentage <= 50)
-                        return "battery_4_bar";
-                    return "battery_full";
-                }
-                shapePreset: "Heart"
-                shapePool: [MaterialShape.Shape.Heart, MaterialShape.Shape.Sunny, MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.Gem]
-                valuePercent: MatusBatteryService.isPresent ? MatusBatteryService.percentage : 100
-                isWarning: MatusBatteryService.isPresent && !MatusBatteryService.isCharging && MatusBatteryService.percentage <= 15
-                accentColor: Theming.primary
-                accentOn: Theming.primaryOn
-                containerColor: Theming.primaryContainer
-            }
-        }
-    }
-
-    // Material 3 Expressive Liquid Resource Card with dual-tone contrast and wave/linear/shape modes
-    component LiquidResourceCard: Item {
+    // Material 3 Expressive Resource Card with dual-tone contrast and wave/linear/shape modes
+    component ResourceCard: Item {
         id: card
 
         // --- Public API ---
@@ -497,14 +367,32 @@ Item {
         // --- Local State ---
         readonly property real targetFill: Math.max(0.04, Math.min(0.98, card.valuePercent / 100))
         property real fillLevel: targetFill
-        readonly property real cornerRadius: Math.round(26 * Theming.radiusMultiplier)
+        readonly property real cornerRadius: root.cornerRadius
         readonly property real badgeSize: Math.round(28 * Theming.paddingMultiplier)
         readonly property real iconSize: Math.round(15 * Theming.paddingMultiplier)
         readonly property real targetAmplitude: root.isWaveMode ? Math.round(4 * Theming.paddingMultiplier) : 0
         property real currentAmplitude: targetAmplitude
-        readonly property color activeWaveColor: card.isWarning ? Theming.error : card.accentColor
-        readonly property color activeOnColor: card.isWarning ? Theming.errorOn : card.accentOn
-        readonly property color activeCardBg: card.isWarning ? Theming.withAlpha(Theming.errorContainer, 0.45) : Theming.withAlpha(Theming.surfaceContainer, 0.85)
+
+        // Style state properties (driven by State machine)
+        property color activeWaveColor: card.accentColor
+        property color activeOnColor: card.accentOn
+        property color activeCardBg: root.cardBgFor(card.containerColor)
+        property color cardBorderColor: Theming.withAlpha(card.accentColor, 0.18)
+
+        readonly property color containerOnColor: {
+            if (card.isWarning)
+                return Theming.errorContainerOn;
+            if (card.containerColor === Theming.secondaryContainer)
+                return Theming.secondaryContainerOn;
+            if (card.containerColor === Theming.tertiaryContainer)
+                return Theming.tertiaryContainerOn;
+            return Theming.primaryContainerOn;
+        }
+
+        // Material-aligned typography ink & badge tokens
+        readonly property color dryOnColor: root.dryInkFor(card.containerOnColor)
+        readonly property color dryBadgeFill: root.dryBadgeFillFor(card.activeWaveColor)
+        readonly property color dryBadgeIcon: root.dryBadgeIconFor(card.activeOnColor, card.activeWaveColor)
 
         // Shape morphing pool index & rotation
         readonly property int targetPoolIndex: {
@@ -540,6 +428,32 @@ Item {
         implicitHeight: root.cardHeight
         width: implicitWidth
         height: implicitHeight
+        state: card.isWarning ? "warning" : "normal"
+
+        states: [
+            State {
+                name: "normal"
+
+                PropertyChanges {
+                    target: card
+                    activeWaveColor: card.accentColor
+                    activeOnColor: card.accentOn
+                    activeCardBg: root.cardBgFor(card.containerColor)
+                    cardBorderColor: Theming.withAlpha(card.accentColor, 0.18)
+                }
+            },
+            State {
+                name: "warning"
+
+                PropertyChanges {
+                    target: card
+                    activeWaveColor: Theming.error
+                    activeOnColor: Theming.errorOn
+                    activeCardBg: root.warningCardBg
+                    cardBorderColor: Theming.withAlpha(Theming.error, 0.18)
+                }
+            }
+        ]
 
         // Smooth spatial gliding and morphing when orientation changes (vertical <-> horizontal)
         Behavior on x {
@@ -600,19 +514,37 @@ Item {
             }
         }
 
-        // Base container surface
+        // Blur mode: real-time bokeh dither blur
+        Loader {
+            active: root.isBlur
+            anchors.fill: parent
+
+            sourceComponent: Component {
+                MatusDitherBlur {
+                    anchors.fill: parent
+                    cornerRadius: card.cornerRadius
+                    canvasX: root.canvasX + card.x
+                    canvasY: root.canvasY + card.y
+                    screenWidth: root.screenWidth
+                    screenHeight: root.screenHeight
+                }
+            }
+        }
+
+        // Base container surface (hairline border for glass only; zero borders for material and blur)
         Rectangle {
             anchors.fill: parent
             radius: card.cornerRadius
             color: card.activeCardBg
-            border.width: 1
-            border.color: Theming.withAlpha(card.isWarning ? Theming.error : card.accentColor, 0.18)
+            border.width: root.cardBorderWidth
+            border.color: card.cardBorderColor
 
             Behavior on color {
                 MatusColorAnim {
                     type: MatusAnim.FastEffects
                 }
             }
+
             Behavior on border.color {
                 MatusColorAnim {
                     type: MatusAnim.FastEffects
@@ -684,11 +616,11 @@ Item {
 
             onStatusChanged: {
                 if (status === ShaderEffect.Error)
-                    MatusLogger.error("LiqCard", "LiquidResourceCard shader error: " + log);
+                    MatusLogger.error("ResCard", "ResourceCard shader error: " + log);
             }
         }
 
-        // Dry / unsubmerged content layer (always active, positioned consistently across all modes)
+        // Dry / unsubmerged content layer (standardized from Material style)
         Item {
             id: dryContent
 
@@ -707,7 +639,7 @@ Item {
                 MaterialShape {
                     anchors.fill: parent
                     shapeString: card.shapePreset
-                    color: Theming.withAlpha(card.activeWaveColor, 0.18)
+                    color: card.dryBadgeFill
 
                     Behavior on color {
                         MatusColorAnim {
@@ -721,7 +653,7 @@ Item {
                     text: card.iconName
                     font.pixelSize: card.iconSize
                     fill: 1
-                    color: card.activeWaveColor
+                    color: card.dryBadgeIcon
 
                     Behavior on color {
                         MatusColorAnim {
@@ -739,7 +671,7 @@ Item {
                 text: card.title
                 size: Theming.fontSizeSmall
                 weight: MatusText.Weight.DemiBold
-                color: Theming.surfaceOn
+                color: card.dryOnColor
             }
 
             // Top Header: Secondary Metric
@@ -749,10 +681,10 @@ Item {
                 text: card.headerMetric
                 size: Theming.fontSizeSmallest
                 weight: MatusText.Weight.Medium
-                color: Theming.withAlpha(Theming.surfaceOn, 0.7)
+                color: Theming.withAlpha(card.dryOnColor, 0.70)
             }
 
-            // Big Percentage Value
+            // Big Percentage Value (Material-standardized DemiBold)
             MatusText {
                 anchors.left: parent.left
                 anchors.right: parent.right
@@ -760,11 +692,8 @@ Item {
                 anchors.bottomMargin: Math.round(2 * Theming.spacingMultiplier)
                 text: Math.round(card.valuePercent) + "%"
                 size: Theming.fontSizeDisplay
-                axes: ({
-                        "wght": 900,
-                        "wdth": 105
-                    })
-                color: Theming.surfaceOn
+                weight: MatusText.Weight.DemiBold
+                color: card.dryOnColor
             }
 
             // Subtitle
@@ -777,7 +706,7 @@ Item {
                 text: card.subtitle
                 size: Theming.fontSizeSmaller
                 weight: MatusText.Weight.Medium
-                color: Theming.withAlpha(Theming.surfaceOn, 0.65)
+                color: Theming.withAlpha(card.dryOnColor, 0.65)
                 elide: Text.ElideRight
             }
         }
@@ -855,10 +784,7 @@ Item {
                         anchors.bottomMargin: Math.round(2 * Theming.spacingMultiplier)
                         text: Math.round(card.valuePercent) + "%"
                         size: Theming.fontSizeDisplay
-                        axes: ({
-                                "wght": 900,
-                                "wdth": 105
-                            })
+                        weight: MatusText.Weight.DemiBold
                         color: card.activeOnColor
                     }
 
@@ -872,811 +798,7 @@ Item {
                         text: card.subtitle
                         size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.Medium
-                        color: Theming.withAlpha(card.activeOnColor, 0.8)
-                        elide: Text.ElideRight
-                    }
-                }
-            }
-        }
-    }
-
-    // Material 3 Expressive Solid Resource Card with flat surface and zero borders
-    component MaterialResourceCard: Item {
-        id: matCard
-
-        // --- Public API ---
-        property string title: ""
-        property string headerMetric: ""
-        property string subtitle: ""
-        property string iconName: ""
-        property string shapePreset: "Circle"
-        property var shapePool: []
-        property real valuePercent: 0
-        property bool isWarning: false
-        property color accentColor: Theming.primary
-        property color accentOn: Theming.primaryOn
-        property color containerColor: Theming.primaryContainer
-
-        // --- Local State ---
-        readonly property real targetFill: Math.max(0.04, Math.min(0.98, matCard.valuePercent / 100))
-        property real fillLevel: targetFill
-        readonly property real cornerRadius: Math.round(26 * Theming.radiusMultiplier)
-        readonly property real badgeSize: Math.round(28 * Theming.paddingMultiplier)
-        readonly property real iconSize: Math.round(15 * Theming.paddingMultiplier)
-        readonly property real targetAmplitude: root.isWaveMode ? Math.round(4 * Theming.paddingMultiplier) : 0
-        property real currentAmplitude: targetAmplitude
-        readonly property color activeWaveColor: matCard.isWarning ? Theming.error : matCard.accentColor
-        readonly property color activeOnColor: matCard.isWarning ? Theming.errorOn : matCard.accentOn
-        readonly property color activeCardBg: matCard.isWarning ? Theming.errorContainer : matCard.containerColor
-        readonly property color containerOnColor: {
-            if (matCard.isWarning)
-                return Theming.errorContainerOn;
-            if (matCard.containerColor === Theming.secondaryContainer)
-                return Theming.secondaryContainerOn;
-            if (matCard.containerColor === Theming.tertiaryContainer)
-                return Theming.tertiaryContainerOn;
-            return Theming.primaryContainerOn;
-        }
-
-        // Shape morphing pool index & rotation
-        readonly property int targetPoolIndex: {
-            if (!matCard.shapePool || matCard.shapePool.length === 0)
-                return 0;
-            var binSize = 100 / matCard.shapePool.length;
-            var rawIdx = Math.floor(Math.abs(matCard.valuePercent) / Math.max(1, binSize));
-            return Math.max(0, Math.min(matCard.shapePool.length - 1, rawIdx));
-        }
-        property int currentPoolIndex: targetPoolIndex
-        property real shapeRotationAngle: 0
-        readonly property int currentShapePresetInt: getShapeFromPool(matCard.currentPoolIndex)
-
-        // --- Helper Functions ---
-        function getShapeFromPool(idx) {
-            if (matCard.shapePool && matCard.shapePool.length > 0) {
-                var safeIdx = Math.max(0, Math.min(matCard.shapePool.length - 1, idx));
-                return matCard.shapePool[safeIdx];
-            }
-            return MaterialShape.Shape.Circle;
-        }
-
-        onTargetPoolIndexChanged: {
-            if (matCard.currentPoolIndex !== matCard.targetPoolIndex) {
-                matCard.currentPoolIndex = matCard.targetPoolIndex;
-                if (root.isShapeMode) {
-                    matCard.shapeRotationAngle = (matCard.shapeRotationAngle === 0) ? 16 : ((matCard.shapeRotationAngle > 0) ? -16 : 0);
-                }
-            }
-        }
-
-        implicitWidth: root.cardWidth
-        implicitHeight: root.cardHeight
-        width: implicitWidth
-        height: implicitHeight
-
-        // Smooth spatial gliding and morphing when orientation changes (vertical <-> horizontal)
-        Behavior on x {
-            enabled: root.animationsReady && root.cardType === ""
-
-            NumberAnimation {
-                duration: MatusMotion.durationDefaultSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveDefaultSpatial
-            }
-        }
-
-        Behavior on y {
-            enabled: root.animationsReady && root.cardType === ""
-
-            NumberAnimation {
-                duration: MatusMotion.durationDefaultSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveDefaultSpatial
-            }
-        }
-
-        Behavior on width {
-            enabled: root.animationsReady && root.cardType === ""
-
-            NumberAnimation {
-                duration: MatusMotion.durationNormal
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveDefaultSpatial
-            }
-        }
-
-        Behavior on height {
-            enabled: root.animationsReady && root.cardType === ""
-
-            NumberAnimation {
-                duration: MatusMotion.durationNormal
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveDefaultSpatial
-            }
-        }
-
-        // Smooth wave height transition on resource value updates
-        Behavior on fillLevel {
-            NumberAnimation {
-                duration: MatusMotion.scaledMs(450)
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveStandardDecel
-            }
-        }
-
-        // Smooth wave amplitude transition when toggling between Wave and Linear modes
-        Behavior on currentAmplitude {
-            NumberAnimation {
-                duration: MatusMotion.scaledMs(350)
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveStandardDecel
-            }
-        }
-
-        // Base container surface (Solid surface, zero border)
-        Rectangle {
-            anchors.fill: parent
-            radius: matCard.cornerRadius
-            color: matCard.activeCardBg
-
-            Behavior on color {
-                MatusColorAnim {
-                    type: MatusAnim.FastEffects
-                }
-            }
-        }
-
-        // Integrated bottom-left M3 shape blob (active in Shape mode, clipped to card corners)
-        ClippingRectangle {
-            visible: root.isShapeMode
-            anchors.fill: parent
-            radius: matCard.cornerRadius
-            color: "transparent"
-
-            MaterialShape {
-                id: matBgShape
-
-                anchors.left: parent.left
-                anchors.bottom: parent.bottom
-                anchors.leftMargin: -Math.round(20 * Theming.paddingMultiplier)
-                anchors.bottomMargin: -Math.round(20 * Theming.paddingMultiplier)
-                implicitSize: Math.round((70 + 96 * matCard.fillLevel) * Theming.paddingMultiplier)
-                shape: matCard.currentShapePresetInt
-                color: matCard.isWarning ? Theming.withAlpha(Theming.error, 0.35 + 0.35 * matCard.fillLevel) : Theming.withAlpha(matCard.accentColor, 0.22 + 0.45 * matCard.fillLevel)
-                transform: Rotation {
-                    origin.x: matBgShape.width / 2
-                    origin.y: matBgShape.height / 2
-                    angle: matCard.shapeRotationAngle
-
-                    Behavior on angle {
-                        NumberAnimation {
-                            duration: MatusMotion.scaledMs(600)
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: MatusMotion.curveEmphasizedDecel
-                        }
-                    }
-                }
-
-                Behavior on implicitSize {
-                    NumberAnimation {
-                        duration: MatusMotion.scaledMs(500)
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveStandardDecel
-                    }
-                }
-
-                Behavior on color {
-                    MatusColorAnim {
-                        type: MatusAnim.FastEffects
-                    }
-                }
-            }
-        }
-
-        // Live GPU-accelerated liquid wave fill (single shader pass, rounded-rect SDF masked, active in Wave & Linear modes)
-        ShaderEffect {
-            property real itemWidth: width
-            property real itemHeight: height
-            property real fill: matCard.fillLevel
-            property real phase: root.phase
-            property real amplitude: matCard.currentAmplitude
-            property real cornerRadius: matCard.cornerRadius
-            property color colorWave: matCard.activeWaveColor
-
-            visible: !root.isShapeMode
-            anchors.fill: parent
-            blending: true
-            fragmentShader: Qt.resolvedUrl("../../../../Shaders/qsb/liquidband.frag.qsb")
-
-            onStatusChanged: {
-                if (status === ShaderEffect.Error)
-                    MatusLogger.error("MatLiqCard", "MaterialResourceCard shader error: " + log);
-            }
-        }
-
-        // Dry / unsubmerged content layer (always active, positioned consistently across all modes)
-        Item {
-            id: matDryContent
-
-            anchors.fill: parent
-            anchors.margins: Math.round(14 * Theming.paddingMultiplier)
-
-            // Top Header: Shape Badge
-            Item {
-                id: matDryBadge
-
-                anchors.left: parent.left
-                anchors.top: parent.top
-                width: matCard.badgeSize
-                height: matCard.badgeSize
-
-                MaterialShape {
-                    anchors.fill: parent
-                    shapeString: matCard.shapePreset
-                    color: matCard.activeWaveColor
-
-                    Behavior on color {
-                        MatusColorAnim {
-                            type: MatusAnim.FastEffects
-                        }
-                    }
-                }
-
-                MatusIcon {
-                    anchors.centerIn: parent
-                    text: matCard.iconName
-                    font.pixelSize: matCard.iconSize
-                    fill: 1
-                    color: matCard.activeOnColor
-
-                    Behavior on color {
-                        MatusColorAnim {
-                            type: MatusAnim.FastEffects
-                        }
-                    }
-                }
-            }
-
-            // Top Header: Title
-            MatusText {
-                anchors.left: matDryBadge.right
-                anchors.leftMargin: Theming.spacingSm
-                anchors.verticalCenter: matDryBadge.verticalCenter
-                text: matCard.title
-                size: Theming.fontSizeSmall
-                weight: MatusText.Weight.DemiBold
-                color: matCard.containerOnColor
-            }
-
-            // Top Header: Secondary Metric
-            MatusText {
-                anchors.right: parent.right
-                anchors.verticalCenter: matDryBadge.verticalCenter
-                text: matCard.headerMetric
-                size: Theming.fontSizeSmallest
-                weight: MatusText.Weight.Medium
-                color: Theming.withAlpha(matCard.containerOnColor, 0.7)
-            }
-
-            // Big Percentage Value
-            MatusText {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.bottom: matDrySubtitle.top
-                anchors.bottomMargin: Math.round(2 * Theming.spacingMultiplier)
-                text: Math.round(matCard.valuePercent) + "%"
-                size: Theming.fontSizeDisplay
-                weight: MatusText.Weight.DemiBold
-                color: matCard.containerOnColor
-            }
-
-            // Subtitle
-            MatusText {
-                id: matDrySubtitle
-
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                text: matCard.subtitle
-                size: Theming.fontSizeSmaller
-                weight: MatusText.Weight.Medium
-                color: Theming.withAlpha(matCard.containerOnColor, 0.65)
-                elide: Text.ElideRight
-            }
-        }
-
-        // Submerged content layer (clipped to liquid level, active in Wave & Linear modes for AAA contrast)
-        Item {
-            id: matLiquidClip
-
-            visible: !root.isShapeMode
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            clip: true
-            height: Math.round(matCard.height * matCard.fillLevel)
-
-            Item {
-                y: matLiquidClip.height - matCard.height
-                width: matCard.width
-                height: matCard.height
-
-                Item {
-                    anchors.fill: parent
-                    anchors.margins: Math.round(14 * Theming.paddingMultiplier)
-
-                    // Top Header (Submerged): Shape Badge
-                    Item {
-                        id: matSubmergedBadge
-
-                        anchors.left: parent.left
-                        anchors.top: parent.top
-                        width: matCard.badgeSize
-                        height: matCard.badgeSize
-
-                        MaterialShape {
-                            anchors.fill: parent
-                            shapeString: matCard.shapePreset
-                            color: Theming.withAlpha(matCard.activeOnColor, 0.25)
-                        }
-
-                        MatusIcon {
-                            anchors.centerIn: parent
-                            text: matCard.iconName
-                            font.pixelSize: matCard.iconSize
-                            fill: 1
-                            color: matCard.activeOnColor
-                        }
-                    }
-
-                    // Top Header (Submerged): Title
-                    MatusText {
-                        anchors.left: matSubmergedBadge.right
-                        anchors.leftMargin: Theming.spacingSm
-                        anchors.verticalCenter: matSubmergedBadge.verticalCenter
-                        text: matCard.title
-                        size: Theming.fontSizeSmall
-                        weight: MatusText.Weight.DemiBold
-                        color: matCard.activeOnColor
-                    }
-
-                    // Top Header (Submerged): Secondary Metric
-                    MatusText {
-                        anchors.right: parent.right
-                        anchors.verticalCenter: matSubmergedBadge.verticalCenter
-                        text: matCard.headerMetric
-                        size: Theming.fontSizeSmallest
-                        weight: MatusText.Weight.Medium
-                        color: Theming.withAlpha(matCard.activeOnColor, 0.85)
-                    }
-
-                    // Big Percentage Value (Submerged)
-                    MatusText {
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.bottom: matSubmergedSubtitle.top
-                        anchors.bottomMargin: Math.round(2 * Theming.spacingMultiplier)
-                        text: Math.round(matCard.valuePercent) + "%"
-                        size: Theming.fontSizeDisplay
-                        weight: MatusText.Weight.DemiBold
-                        color: matCard.activeOnColor
-                    }
-
-                    // Subtitle (Submerged)
-                    MatusText {
-                        id: matSubmergedSubtitle
-
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.bottom: parent.bottom
-                        text: matCard.subtitle
-                        size: Theming.fontSizeSmaller
-                        weight: MatusText.Weight.Medium
-                        color: Theming.withAlpha(matCard.activeOnColor, 0.8)
-                        elide: Text.ElideRight
-                    }
-                }
-            }
-        }
-    }
-
-    // Material 3 Expressive Frosted Blur Resource Card
-    component BlurResourceCard: Item {
-        id: blurCard
-
-        // --- Public API ---
-        property string title: ""
-        property string headerMetric: ""
-        property string subtitle: ""
-        property string iconName: ""
-        property string shapePreset: "Circle"
-        property var shapePool: []
-        property real valuePercent: 0
-        property bool isWarning: false
-        property color accentColor: Theming.primary
-        property color accentOn: Theming.primaryOn
-        property color containerColor: Theming.primaryContainer
-
-        // --- Local State ---
-        readonly property real targetFill: Math.max(0.04, Math.min(0.98, blurCard.valuePercent / 100))
-        property real fillLevel: targetFill
-        readonly property real cornerRadius: Math.round(26 * Theming.radiusMultiplier)
-        readonly property real badgeSize: Math.round(28 * Theming.paddingMultiplier)
-        readonly property real iconSize: Math.round(15 * Theming.paddingMultiplier)
-        readonly property real targetAmplitude: root.isWaveMode ? Math.round(4 * Theming.paddingMultiplier) : 0
-        property real currentAmplitude: targetAmplitude
-        readonly property color activeWaveColor: blurCard.isWarning ? Theming.error : blurCard.accentColor
-        readonly property color activeOnColor: blurCard.isWarning ? Theming.errorOn : blurCard.accentOn
-
-        // Shape morphing pool index & rotation
-        readonly property int targetPoolIndex: {
-            if (!blurCard.shapePool || blurCard.shapePool.length === 0)
-                return 0;
-            var binSize = 100 / blurCard.shapePool.length;
-            var rawIdx = Math.floor(Math.abs(blurCard.valuePercent) / Math.max(1, binSize));
-            return Math.max(0, Math.min(blurCard.shapePool.length - 1, rawIdx));
-        }
-        property int currentPoolIndex: targetPoolIndex
-        property real shapeRotationAngle: 0
-        readonly property int currentShapePresetInt: getShapeFromPool(blurCard.currentPoolIndex)
-
-        // --- Helper Functions ---
-        function getShapeFromPool(idx) {
-            if (blurCard.shapePool && blurCard.shapePool.length > 0) {
-                var safeIdx = Math.max(0, Math.min(blurCard.shapePool.length - 1, idx));
-                return blurCard.shapePool[safeIdx];
-            }
-            return MaterialShape.Shape.Circle;
-        }
-
-        onTargetPoolIndexChanged: {
-            if (blurCard.currentPoolIndex !== blurCard.targetPoolIndex) {
-                blurCard.currentPoolIndex = blurCard.targetPoolIndex;
-                if (root.isShapeMode) {
-                    blurCard.shapeRotationAngle = (blurCard.shapeRotationAngle === 0) ? 16 : ((blurCard.shapeRotationAngle > 0) ? -16 : 0);
-                }
-            }
-        }
-
-        implicitWidth: root.cardWidth
-        implicitHeight: root.cardHeight
-        width: implicitWidth
-        height: implicitHeight
-
-        // Smooth spatial gliding and morphing when orientation changes (vertical <-> horizontal)
-        Behavior on x {
-            enabled: root.animationsReady && root.cardType === ""
-
-            NumberAnimation {
-                duration: MatusMotion.durationDefaultSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveDefaultSpatial
-            }
-        }
-
-        Behavior on y {
-            enabled: root.animationsReady && root.cardType === ""
-
-            NumberAnimation {
-                duration: MatusMotion.durationDefaultSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveDefaultSpatial
-            }
-        }
-
-        Behavior on width {
-            enabled: root.animationsReady && root.cardType === ""
-
-            NumberAnimation {
-                duration: MatusMotion.durationNormal
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveDefaultSpatial
-            }
-        }
-
-        Behavior on height {
-            enabled: root.animationsReady && root.cardType === ""
-
-            NumberAnimation {
-                duration: MatusMotion.durationNormal
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveDefaultSpatial
-            }
-        }
-
-        // Smooth wave height transition on resource value updates
-        Behavior on fillLevel {
-            NumberAnimation {
-                duration: MatusMotion.scaledMs(450)
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveStandardDecel
-            }
-        }
-
-        // Smooth wave amplitude transition when toggling between Wave and Linear modes
-        Behavior on currentAmplitude {
-            NumberAnimation {
-                duration: MatusMotion.scaledMs(350)
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveStandardDecel
-            }
-        }
-
-        // Reusable GPU Liquid Frosted Bokeh Blur Backdrop
-        MatusDitherBlur {
-            anchors.fill: parent
-            cornerRadius: blurCard.cornerRadius
-            canvasX: root.canvasX + blurCard.x
-            canvasY: root.canvasY + blurCard.y
-            screenWidth: root.screenWidth
-            screenHeight: root.screenHeight
-        }
-
-        // Frosted ambient container tint overlay (zero border in blur mode)
-        Rectangle {
-            anchors.fill: parent
-            radius: blurCard.cornerRadius
-            color: blurCard.isWarning ? Theming.withAlpha(Theming.errorContainer, 0.35) : Theming.withAlpha("#ffffff", 0.12)
-
-            Behavior on color {
-                MatusColorAnim {
-                    type: MatusAnim.FastEffects
-                }
-            }
-        }
-
-        // Integrated bottom-left M3 shape blob (active in Shape mode, clipped to card corners)
-        ClippingRectangle {
-            visible: root.isShapeMode
-            anchors.fill: parent
-            radius: blurCard.cornerRadius
-            color: "transparent"
-
-            MaterialShape {
-                id: blurBgShape
-
-                anchors.left: parent.left
-                anchors.bottom: parent.bottom
-                anchors.leftMargin: -Math.round(20 * Theming.paddingMultiplier)
-                anchors.bottomMargin: -Math.round(20 * Theming.paddingMultiplier)
-                implicitSize: Math.round((70 + 96 * blurCard.fillLevel) * Theming.paddingMultiplier)
-                shape: blurCard.currentShapePresetInt
-                color: blurCard.isWarning ? Theming.withAlpha(Theming.error, 0.40 + 0.35 * blurCard.fillLevel) : Theming.withAlpha(blurCard.accentColor, 0.25 + 0.45 * blurCard.fillLevel)
-                transform: Rotation {
-                    origin.x: blurBgShape.width / 2
-                    origin.y: blurBgShape.height / 2
-                    angle: blurCard.shapeRotationAngle
-
-                    Behavior on angle {
-                        NumberAnimation {
-                            duration: MatusMotion.scaledMs(600)
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: MatusMotion.curveEmphasizedDecel
-                        }
-                    }
-                }
-
-                Behavior on implicitSize {
-                    NumberAnimation {
-                        duration: MatusMotion.scaledMs(500)
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveStandardDecel
-                    }
-                }
-
-                Behavior on color {
-                    MatusColorAnim {
-                        type: MatusAnim.FastEffects
-                    }
-                }
-            }
-        }
-
-        // Live GPU-accelerated liquid wave fill (single shader pass, rounded-rect SDF masked, active in Wave & Linear modes)
-        ShaderEffect {
-            property real itemWidth: width
-            property real itemHeight: height
-            property real fill: blurCard.fillLevel
-            property real phase: root.phase
-            property real amplitude: blurCard.currentAmplitude
-            property real cornerRadius: blurCard.cornerRadius
-            property color colorWave: blurCard.activeWaveColor
-
-            visible: !root.isShapeMode
-            anchors.fill: parent
-            blending: true
-            fragmentShader: Qt.resolvedUrl("../../../../Shaders/qsb/liquidband.frag.qsb")
-
-            onStatusChanged: {
-                if (status === ShaderEffect.Error)
-                    MatusLogger.error("BlurCard", "BlurResourceCard shader error: " + log);
-            }
-        }
-
-        // Dry / unsubmerged content layer (always active, positioned consistently across all modes)
-        Item {
-            id: blurDryContent
-
-            anchors.fill: parent
-            anchors.margins: Math.round(14 * Theming.paddingMultiplier)
-
-            // Top Header: Shape Badge
-            Item {
-                id: blurDryBadge
-
-                anchors.left: parent.left
-                anchors.top: parent.top
-                width: blurCard.badgeSize
-                height: blurCard.badgeSize
-
-                MaterialShape {
-                    anchors.fill: parent
-                    shapeString: blurCard.shapePreset
-                    color: Theming.withAlpha(blurCard.activeWaveColor, 0.22)
-
-                    Behavior on color {
-                        MatusColorAnim {
-                            type: MatusAnim.FastEffects
-                        }
-                    }
-                }
-
-                MatusIcon {
-                    anchors.centerIn: parent
-                    text: blurCard.iconName
-                    font.pixelSize: blurCard.iconSize
-                    fill: 1
-                    color: blurCard.activeWaveColor
-
-                    Behavior on color {
-                        MatusColorAnim {
-                            type: MatusAnim.FastEffects
-                        }
-                    }
-                }
-            }
-
-            // Top Header: Title
-            MatusText {
-                anchors.left: blurDryBadge.right
-                anchors.leftMargin: Theming.spacingSm
-                anchors.verticalCenter: blurDryBadge.verticalCenter
-                text: blurCard.title
-                size: Theming.fontSizeSmall
-                weight: MatusText.Weight.DemiBold
-                color: Theming.surfaceOn
-            }
-
-            // Top Header: Secondary Metric
-            MatusText {
-                anchors.right: parent.right
-                anchors.verticalCenter: blurDryBadge.verticalCenter
-                text: blurCard.headerMetric
-                size: Theming.fontSizeSmallest
-                weight: MatusText.Weight.Medium
-                color: Theming.withAlpha(Theming.surfaceOn, 0.75)
-            }
-
-            // Big Percentage Value
-            MatusText {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.bottom: blurDrySubtitle.top
-                anchors.bottomMargin: Math.round(2 * Theming.spacingMultiplier)
-                text: Math.round(blurCard.valuePercent) + "%"
-                size: Theming.fontSizeDisplay
-                axes: ({
-                        "wght": 900,
-                        "wdth": 105
-                    })
-                color: Theming.surfaceOn
-            }
-
-            // Subtitle
-            MatusText {
-                id: blurDrySubtitle
-
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                text: blurCard.subtitle
-                size: Theming.fontSizeSmaller
-                weight: MatusText.Weight.Medium
-                color: Theming.withAlpha(Theming.surfaceOn, 0.70)
-                elide: Text.ElideRight
-            }
-        }
-
-        // Submerged content layer (clipped to liquid level, active in Wave & Linear modes for AAA contrast)
-        Item {
-            id: blurLiquidClip
-
-            visible: !root.isShapeMode
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            clip: true
-            height: Math.round(blurCard.height * blurCard.fillLevel)
-
-            Item {
-                y: blurLiquidClip.height - blurCard.height
-                width: blurCard.width
-                height: blurCard.height
-
-                Item {
-                    anchors.fill: parent
-                    anchors.margins: Math.round(14 * Theming.paddingMultiplier)
-
-                    // Top Header (Submerged): Shape Badge
-                    Item {
-                        id: blurSubmergedBadge
-
-                        anchors.left: parent.left
-                        anchors.top: parent.top
-                        width: blurCard.badgeSize
-                        height: blurCard.badgeSize
-
-                        MaterialShape {
-                            anchors.fill: parent
-                            shapeString: blurCard.shapePreset
-                            color: Theming.withAlpha(blurCard.activeOnColor, 0.25)
-                        }
-
-                        MatusIcon {
-                            anchors.centerIn: parent
-                            text: blurCard.iconName
-                            font.pixelSize: blurCard.iconSize
-                            fill: 1
-                            color: blurCard.activeOnColor
-                        }
-                    }
-
-                    // Top Header (Submerged): Title
-                    MatusText {
-                        anchors.left: blurSubmergedBadge.right
-                        anchors.leftMargin: Theming.spacingSm
-                        anchors.verticalCenter: blurSubmergedBadge.verticalCenter
-                        text: blurCard.title
-                        size: Theming.fontSizeSmall
-                        weight: MatusText.Weight.DemiBold
-                        color: blurCard.activeOnColor
-                    }
-
-                    // Top Header (Submerged): Secondary Metric
-                    MatusText {
-                        anchors.right: parent.right
-                        anchors.verticalCenter: blurSubmergedBadge.verticalCenter
-                        text: blurCard.headerMetric
-                        size: Theming.fontSizeSmallest
-                        weight: MatusText.Weight.Medium
-                        color: Theming.withAlpha(blurCard.activeOnColor, 0.85)
-                    }
-
-                    // Big Percentage Value (Submerged)
-                    MatusText {
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.bottom: blurSubmergedSubtitle.top
-                        anchors.bottomMargin: Math.round(2 * Theming.spacingMultiplier)
-                        text: Math.round(blurCard.valuePercent) + "%"
-                        size: Theming.fontSizeDisplay
-                        axes: ({
-                                "wght": 900,
-                                "wdth": 105
-                            })
-                        color: blurCard.activeOnColor
-                    }
-
-                    // Subtitle (Submerged)
-                    MatusText {
-                        id: blurSubmergedSubtitle
-
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.bottom: parent.bottom
-                        text: blurCard.subtitle
-                        size: Theming.fontSizeSmaller
-                        weight: MatusText.Weight.Medium
-                        color: Theming.withAlpha(blurCard.activeOnColor, 0.80)
+                        color: Theming.withAlpha(card.activeOnColor, 0.80)
                         elide: Text.ElideRight
                     }
                 }
