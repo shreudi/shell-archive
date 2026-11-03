@@ -196,7 +196,7 @@ Item {
 
     // Bottom-right handle cluster: width resize (when the host enables it) at
     // the corner, settings gear beside it. Opacity-only reveal, `visible`
-    // never flips (gotchas §14); hidden while locked, and cursors stay
+    // never flips (gotchas §14); hidden while locked or dragging, and cursors stay
     // conditional since Qt keeps advertising a disabled area's hover cursor.
     Rectangle {
         id: resizeHandle
@@ -204,7 +204,7 @@ Item {
         readonly property bool revealed: wrapperHover.hovered || resizeArea.containsMouse
 
         visible: root.resizable
-        opacity: root.locked || !resizeHandle.revealed ? 0.0 : 1.0
+        opacity: root.locked || root.dragging || !resizeHandle.revealed ? 0.0 : 1.0
         width: Math.round(24 * Theming.paddingMultiplier)
         height: Math.round(24 * Theming.paddingMultiplier)
         anchors.right: parent.right
@@ -230,7 +230,7 @@ Item {
 
             anchors.fill: parent
             hoverEnabled: true
-            enabled: !root.locked
+            enabled: !root.locked && !root.dragging
             preventStealing: true
             cursorShape: root.locked ? Qt.ArrowCursor : (root.resizeMode === "diagonal" ? Qt.SizeFDiagCursor : Qt.SizeHorCursor)
             onPressed: mouse => {
@@ -271,7 +271,7 @@ Item {
         readonly property bool revealed: wrapperHover.hovered || settingsArea.containsMouse
 
         visible: true
-        opacity: root.locked || !settingsHandle.revealed ? 0.0 : 1.0
+        opacity: root.locked || root.dragging || !settingsHandle.revealed ? 0.0 : 1.0
         width: Math.round(24 * Theming.paddingMultiplier)
         height: Math.round(24 * Theming.paddingMultiplier)
         anchors.bottom: parent.bottom
@@ -293,7 +293,7 @@ Item {
 
             anchors.fill: parent
             hoverEnabled: true
-            enabled: !root.locked
+            enabled: !root.locked && !root.dragging
             cursorShape: root.locked ? Qt.ArrowCursor : Qt.PointingHandCursor
             onClicked: {
                 MatusOverlays.toggleWidgetSettings(root.settingsSubPage)
