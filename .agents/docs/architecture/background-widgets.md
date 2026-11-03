@@ -44,9 +44,9 @@ Widgets use `BackgroundWidgetWrapper.qml` to handle positioning, drag handles, a
 - The child `MouseArea` directly drives `drag.target: holder`, clamped within the screen bounds.
 - **Why no declarative x/y binding?** Declarative bindings fight dragging operations and collapse to (0,0) when canvas dimensions resize. Imperative updates persist cleanly into `MatusConfig.backgroundWidgets.*`.
 
-### 2.2 Grid Snapping & Lock State
-- Snaps to a single-sourced `gridCanvas.gridSize` (default: 24px).
-- While dragging, `WidgetGridLines.qml` displays GPU-rendered alignment guides (`quickshell/Shaders/qsb/grid.frag.qsb`).
+### 2.2 Free-Form Placement & Manual Alignment Tile Grid
+- Widgets move freely with 1px precision (no grid snapping) clamped within screen bounds.
+- While dragging, `WidgetGridLines.qml` displays GPU-rendered alignment tile cells (`quickshell/Shaders/qsb/grid.frag.qsb`) with 24px minor cell borders, 144px (6-cell) major division lines, intersection dots, and center crosshairs to assist manual alignment.
 - **Runtime Lock:** Right-clicking any widget toggles the canvas lock state (`gridCanvas.locked`) to prevent accidental movement.
 
 ---
