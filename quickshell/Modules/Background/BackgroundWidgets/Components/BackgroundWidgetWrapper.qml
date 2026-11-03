@@ -5,10 +5,7 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
 
-// End4 AbstractWidget-style draggable wrapper. The MouseArea drags its parent holder and
-// position is imperative (applied from config once, snapped and committed on release) —
-// no declarative x/y for the loader stretch or drag writes to clobber. Clamping and the
-// grid/center-snap guides go through the host canvas (isWidgetCanvas), found by walking up.
+// Background AbstractWidget-style draggable wrapper
 Item {
     id: root
 
@@ -18,23 +15,15 @@ Item {
     property bool locked: root.canvas ? root.canvas.locked : true
     property real initialX: 100
     property real initialY: 100
-    // Width resize handle enabled; the host wires widthResized to config
     property bool resizable: false
     property string resizeMode: "horizontal"
-    // Hub sub-page index (Background Widgets tab) the settings gear deep-links
-    // to; -1 opens the tab home
     property int settingsSubPage: -1
     readonly property bool dragging: dragArea.drag.active
-    // Resolved once at completion by walking up to the host canvas
     property var canvas: null
 
     // --- Local State ---
     property bool pulsing: false
     property bool lockPulseArmed: false
-
-    // Grid size lives on the host canvas so wrapper snapping and the grid
-    // overlay can never disagree
-    readonly property int gridSize: root.canvas ? root.canvas.gridSize : 24
 
     signal positionCommitted(real newX, real newY)
     // Live width updates while the resize handle is dragged
@@ -44,40 +33,41 @@ Item {
     // --- Canvas & Coordinate Math ---
 
     function findCanvas(item) {
-        var p = item;
+        var p = item
         while (p) {
             if (p.isWidgetCanvas === true)
-                return p;
-            p = p.parent;
+                return p
+            p = p.parent
         }
-        return null;
-    }
-
-    function snap(value) {
-        return Math.round(value / root.gridSize) * root.gridSize;
+        return null
     }
 
     function clampX(value) {
-        var maxX = root.canvas ? Math.max(0, root.canvas.width - root.width) : 0;
-        return Math.max(0, Math.min(maxX, snap(value)));
+        var maxX = root.canvas ? Math.max(0, root.canvas.width - root.width) : 0
+        return Math.max(0, Math.min(maxX, Math.round(value)))
     }
 
     function clampY(value) {
-        var maxY = root.canvas ? Math.max(0, root.canvas.height - root.height) : 0;
-        return Math.max(0, Math.min(maxY, snap(value)));
+        var maxY = root.canvas ? Math.max(0, root.canvas.height - root.height) : 0
+        return Math.max(0, Math.min(maxY, Math.round(value)))
     }
 
     function applyConfigPosition() {
-        root.x = root.clampX(root.initialX);
-        root.y = root.clampY(root.initialY);
+        root.x = root.clampX(root.initialX)
+        root.y = root.clampY(root.initialY)
     }
 
     function updateCenterHighlight() {
         if (!root.canvas)
-            return;
-        var nearX = Math.abs(root.x + root.width / 2 - root.canvas.width / 2) < root.gridSize;
-        var nearY = Math.abs(root.y + root.height / 2 - root.canvas.height / 2) < root.gridSize;
-        root.canvas.setCenterActive(nearX, nearY);
+            return
+        var centerX = root.x + root.width / 2
+        var centerY = root.y + root.height / 2
+        var canvasCenterX = root.canvas.width / 2
+        var canvasCenterY = root.canvas.height / 2
+
+        var nearX = Math.abs(centerX - canvasCenterX) <= 12 || Math.abs(root.x - canvasCenterX) <= 8 || Math.abs(root.x + root.width - canvasCenterX) <= 8
+        var nearY = Math.abs(centerY - canvasCenterY) <= 12 || Math.abs(root.y - canvasCenterY) <= 8 || Math.abs(root.y + root.height - canvasCenterY) <= 8
+        root.canvas.setCenterActive(nearX, nearY)
     }
 
     implicitWidth: contentSlot.children.length > 0 ? contentSlot.children[0].implicitWidth : 0
@@ -85,15 +75,13 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    // No lift scale while dragging (nebula WidgetHost): a scaled widget's
-    // footprint disagrees with where it will land, which fights grid
-    // alignment — the footprint outline below marks the drag instead
+    // No lift scale while dragging
     scale: root.pulsing ? 1.04 : 1.0
 
     Component.onCompleted: {
-        root.canvas = root.findCanvas(root);
-        root.applyConfigPosition();
-        root.lockPulseArmed = true;
+        root.canvas = root.findCanvas(root)
+        root.applyConfigPosition()
+        root.lockPulseArmed = true
     }
 
     onXChanged: if (root.dragging)
@@ -112,23 +100,24 @@ Item {
 
     onLockedChanged: {
         if (!root.lockPulseArmed)
-            return;
-        root.pulsing = true;
-        pulseTimer.restart();
+            return
+        root.pulsing = true
+        pulseTimer.restart()
     }
 
     onDraggingChanged: {
         if (root.canvas)
-            root.canvas.setDragging(root.dragging);
+            root.canvas.setDragging(root.dragging)
         if (root.dragging) {
-            return;
+            root.updateCenterHighlight()
+            return
         }
-        // Snap to grid on release, clear guides, then persist.
-        root.x = root.clampX(root.x);
-        root.y = root.clampY(root.y);
+        // Commit free-form position on release: clamp to bounds without grid snap, clear guides, then persist.
+        root.x = root.clampX(root.x)
+        root.y = root.clampY(root.y)
         if (root.canvas)
-            root.canvas.setCenterActive(false, false);
-        root.positionCommitted(root.x, root.y);
+            root.canvas.setCenterActive(false, false)
+        root.positionCommitted(root.x, root.y)
     }
 
     // Re-apply the config position when the canvas resizes (resolution or scaling
@@ -138,12 +127,12 @@ Item {
     Connections {
         function onWidthChanged() {
             if (!root.dragging)
-                root.applyConfigPosition();
+                root.applyConfigPosition()
         }
 
         function onHeightChanged() {
             if (!root.dragging)
-                root.applyConfigPosition();
+                root.applyConfigPosition()
         }
 
         target: root.canvas
@@ -164,8 +153,8 @@ Item {
 
         onClicked: mouse => {
             if (mouse.button === Qt.RightButton && root.canvas) {
-                root.canvas.locked = !root.canvas.locked;
-                MatusLogger.log("BgW", "Widgets locked: " + root.canvas.locked);
+                root.canvas.locked = !root.canvas.locked
+                MatusLogger.log("BgW", "Widgets locked: " + root.canvas.locked)
             }
         }
 
@@ -183,9 +172,19 @@ Item {
     Rectangle {
         anchors.fill: parent
         visible: root.dragging
-        color: Theming.withAlpha(Theming.primary, 0.10)
+        radius: Theming.radiusLg
+        color: Theming.withAlpha(Theming.primary, 0.08)
         border.width: 2
         border.color: Theming.primary
+
+        // Center crosshair pip to assist manual alignment
+        Rectangle {
+            anchors.centerIn: parent
+            width: 8
+            height: width
+            radius: width / 2
+            color: Theming.primary
+        }
     }
 
     HoverHandler {
@@ -194,7 +193,7 @@ Item {
 
     // Bottom-right handle cluster: width resize (when the host enables it) at
     // the corner, settings gear beside it. Opacity-only reveal, `visible`
-    // never flips (gotchas §14); hidden while locked, and cursors stay
+    // never flips (gotchas §14); hidden while locked or dragging, and cursors stay
     // conditional since Qt keeps advertising a disabled area's hover cursor.
     Rectangle {
         id: resizeHandle
@@ -202,7 +201,7 @@ Item {
         readonly property bool revealed: wrapperHover.hovered || resizeArea.containsMouse
 
         visible: root.resizable
-        opacity: root.locked || !resizeHandle.revealed ? 0.0 : 1.0
+        opacity: root.locked || root.dragging || !resizeHandle.revealed ? 0.0 : 1.0
         width: Math.round(24 * Theming.paddingMultiplier)
         height: Math.round(24 * Theming.paddingMultiplier)
         anchors.right: parent.right
@@ -228,27 +227,27 @@ Item {
 
             anchors.fill: parent
             hoverEnabled: true
-            enabled: !root.locked
+            enabled: !root.locked && !root.dragging
             preventStealing: true
             cursorShape: root.locked ? Qt.ArrowCursor : (root.resizeMode === "diagonal" ? Qt.SizeFDiagCursor : Qt.SizeHorCursor)
             onPressed: mouse => {
-                const global = mapToItem(null, mouse.x, mouse.y);
-                startGlobalX = global.x;
-                startGlobalY = global.y;
-                startWidth = root.width;
+                const global = mapToItem(null, mouse.x, mouse.y)
+                startGlobalX = global.x
+                startGlobalY = global.y
+                startWidth = root.width
             }
             onPositionChanged: mouse => {
                 if (!pressed)
-                    return;
-                const global = mapToItem(null, mouse.x, mouse.y);
-                const dx = global.x - startGlobalX;
-                const dy = global.y - startGlobalY;
-                const delta = root.resizeMode === "diagonal" ? (Math.abs(dx) > Math.abs(dy) ? dx : dy) : dx;
-                const maxW = root.canvas ? (root.canvas.width - root.x) : 9999;
-                root.widthResized(Math.min(maxW, Math.max(60, startWidth + delta)));
+                    return
+                const global = mapToItem(null, mouse.x, mouse.y)
+                const dx = global.x - startGlobalX
+                const dy = global.y - startGlobalY
+                const delta = root.resizeMode === "diagonal" ? (Math.abs(dx) > Math.abs(dy) ? dx : dy) : dx
+                const maxW = root.canvas ? (root.canvas.width - root.x) : 9999
+                root.widthResized(Math.min(maxW, Math.max(60, startWidth + delta)))
             }
             onReleased: {
-                root.resizeFinished(root.width);
+                root.resizeFinished(root.width)
             }
 
             MatusIcon {
@@ -269,7 +268,7 @@ Item {
         readonly property bool revealed: wrapperHover.hovered || settingsArea.containsMouse
 
         visible: true
-        opacity: root.locked || !settingsHandle.revealed ? 0.0 : 1.0
+        opacity: root.locked || root.dragging || !settingsHandle.revealed ? 0.0 : 1.0
         width: Math.round(24 * Theming.paddingMultiplier)
         height: Math.round(24 * Theming.paddingMultiplier)
         anchors.bottom: parent.bottom
@@ -291,11 +290,11 @@ Item {
 
             anchors.fill: parent
             hoverEnabled: true
-            enabled: !root.locked
+            enabled: !root.locked && !root.dragging
             cursorShape: root.locked ? Qt.ArrowCursor : Qt.PointingHandCursor
             onClicked: {
-                MatusOverlays.toggleWidgetSettings(root.settingsSubPage);
-                MatusLogger.log("BgW", "Widget settings requested: sub-page " + root.settingsSubPage);
+                MatusOverlays.toggleWidgetSettings(root.settingsSubPage)
+                MatusLogger.log("BgW", "Widget settings requested: sub-page " + root.settingsSubPage)
             }
 
             MatusIcon {

@@ -58,7 +58,7 @@ Variants {
             hoverEnabled: true
         }
 
-        // Snapping grid lines, created only while a widget is being dragged
+        // Alignment tile grid lines, created only while a widget is being dragged
         Loader {
             anchors.fill: parent
             active: canvasWindow.isPrimary && gridCanvas.dragging
@@ -83,7 +83,7 @@ Variants {
             sourceComponent: BackgroundVisualiser {}
         }
 
-        // Movable desktop widgets canvas (anchored not dragable)
+        // Movable desktop widgets canvas (free-form manual positioning)
         Item {
             id: gridCanvas
 
@@ -95,34 +95,34 @@ Variants {
             property bool centerYActive: false
 
             function setDragging(active) {
-                gridCanvas.dragging = active;
+                gridCanvas.dragging = active
             }
 
             function setCenterActive(xActive, yActive) {
-                gridCanvas.centerXActive = xActive;
-                gridCanvas.centerYActive = yActive;
+                gridCanvas.centerXActive = xActive
+                gridCanvas.centerYActive = yActive
             }
 
             // Custom image entries live in a plain array — rewrite it whole so
             // the config watcher persists every move, resize and drop
             function commitImageEntry(id, patch) {
-                var arr = (MatusConfig.backgroundWidgets.customImage.images || []).slice();
+                var arr = (MatusConfig.backgroundWidgets.customImage.images || []).slice()
                 for (let i = 0; i < arr.length; i++) {
                     if (arr[i].id === id)
-                        arr[i] = Object.assign({}, arr[i], patch);
+                        arr[i] = Object.assign({}, arr[i], patch)
                 }
-                MatusConfig.backgroundWidgets.customImage.images = arr;
+                MatusConfig.backgroundWidgets.customImage.images = arr
             }
 
             // Sticker entries live in a plain array — rewrite it whole so
             // the config watcher persists every move, resize and drop
             function commitStickerEntry(id, patch) {
-                var arr = (MatusConfig.backgroundWidgets.sticker.stickers || []).slice();
+                var arr = (MatusConfig.backgroundWidgets.sticker.stickers || []).slice()
                 for (let i = 0; i < arr.length; i++) {
                     if (arr[i].id === id)
-                        arr[i] = Object.assign({}, arr[i], patch);
+                        arr[i] = Object.assign({}, arr[i], patch)
                 }
-                MatusConfig.backgroundWidgets.sticker.stickers = arr;
+                MatusConfig.backgroundWidgets.sticker.stickers = arr
             }
 
             anchors.fill: parent
@@ -140,9 +140,9 @@ Variants {
                     initialY: MatusConfig.backgroundWidgets.clock.cookie.y >= 0 ? MatusConfig.backgroundWidgets.clock.cookie.y : Math.round((canvasWindow.height - 230) / 2)
 
                     onPositionCommitted: (newX, newY) => {
-                        MatusConfig.backgroundWidgets.clock.cookie.x = newX;
-                        MatusConfig.backgroundWidgets.clock.cookie.y = newY;
-                        MatusLogger.log("BgW", "Cookie clock position committed: " + newX + ", " + newY);
+                        MatusConfig.backgroundWidgets.clock.cookie.x = newX
+                        MatusConfig.backgroundWidgets.clock.cookie.y = newY
+                        MatusLogger.log("BgW", "Cookie clock position committed: " + newX + ", " + newY)
                     }
 
                     ClockWidgets.CookieClock {}
@@ -161,9 +161,9 @@ Variants {
                     initialY: MatusConfig.backgroundWidgets.clock.pixel.y >= 0 ? MatusConfig.backgroundWidgets.clock.pixel.y : Math.round((canvasWindow.height - 252) / 2)
 
                     onPositionCommitted: (newX, newY) => {
-                        MatusConfig.backgroundWidgets.clock.pixel.x = newX;
-                        MatusConfig.backgroundWidgets.clock.pixel.y = newY;
-                        MatusLogger.log("BgW", "Pixel clock position committed: " + newX + ", " + newY);
+                        MatusConfig.backgroundWidgets.clock.pixel.x = newX
+                        MatusConfig.backgroundWidgets.clock.pixel.y = newY
+                        MatusLogger.log("BgW", "Pixel clock position committed: " + newX + ", " + newY)
                     }
 
                     ClockWidgets.PixelClock {}
@@ -182,9 +182,9 @@ Variants {
                     initialY: MatusConfig.backgroundWidgets.clock.stacked.y >= 0 ? MatusConfig.backgroundWidgets.clock.stacked.y : Math.round((canvasWindow.height - 230) / 2)
 
                     onPositionCommitted: (newX, newY) => {
-                        MatusConfig.backgroundWidgets.clock.stacked.x = newX;
-                        MatusConfig.backgroundWidgets.clock.stacked.y = newY;
-                        MatusLogger.log("BgW", "Stacked clock position committed: " + newX + ", " + newY);
+                        MatusConfig.backgroundWidgets.clock.stacked.x = newX
+                        MatusConfig.backgroundWidgets.clock.stacked.y = newY
+                        MatusLogger.log("BgW", "Stacked clock position committed: " + newX + ", " + newY)
                     }
 
                     ClockWidgets.StackedClock {}
@@ -204,13 +204,13 @@ Variants {
                     resizable: true
 
                     onPositionCommitted: (newX, newY) => {
-                        MatusConfig.backgroundWidgets.atAGlance.x = newX;
-                        MatusConfig.backgroundWidgets.atAGlance.y = newY;
-                        MatusLogger.log("BgW", "At a Glance position committed: " + newX + ", " + newY);
+                        MatusConfig.backgroundWidgets.atAGlance.x = newX
+                        MatusConfig.backgroundWidgets.atAGlance.y = newY
+                        MatusLogger.log("BgW", "At a Glance position committed: " + newX + ", " + newY)
                     }
 
                     onWidthResized: newWidth => {
-                        MatusConfig.backgroundWidgets.atAGlance.customWidth = newWidth;
+                        MatusConfig.backgroundWidgets.atAGlance.customWidth = newWidth
                     }
 
                     AtAGlanceWidgets.AtAGlance {}
@@ -230,17 +230,17 @@ Variants {
                     resizable: true
 
                     onPositionCommitted: (newX, newY) => {
-                        MatusConfig.backgroundWidgets.weather.card.x = newX;
-                        MatusConfig.backgroundWidgets.weather.card.y = newY;
-                        MatusLogger.log("BgW", "Weather position committed: " + newX + ", " + newY);
+                        MatusConfig.backgroundWidgets.weather.card.x = newX
+                        MatusConfig.backgroundWidgets.weather.card.y = newY
+                        MatusLogger.log("BgW", "Weather position committed: " + newX + ", " + newY)
                     }
 
                     onWidthResized: newWidth => {
-                        var mid1 = (132 + 276) * Theming.paddingMultiplier / 2;
-                        var mid2 = (276 + 420) * Theming.paddingMultiplier / 2;
-                        var mid3 = 492 * Theming.paddingMultiplier;
-                        var mode = newWidth < mid1 ? "1x1" : (newWidth < mid2 ? "1x2" : (newWidth < mid3 ? "1x3" : "2x3"));
-                        MatusConfig.backgroundWidgets.weather.card.sizeMode = mode;
+                        var mid1 = (132 + 276) * Theming.paddingMultiplier / 2
+                        var mid2 = (276 + 420) * Theming.paddingMultiplier / 2
+                        var mid3 = 492 * Theming.paddingMultiplier
+                        var mode = newWidth < mid1 ? "1x1" : (newWidth < mid2 ? "1x2" : (newWidth < mid3 ? "1x3" : "2x3"))
+                        MatusConfig.backgroundWidgets.weather.card.sizeMode = mode
                     }
 
                     WeatherWidgets.WeatherCard {}
@@ -259,9 +259,9 @@ Variants {
                     initialY: MatusConfig.backgroundWidgets.weather.pill.y >= 0 ? MatusConfig.backgroundWidgets.weather.pill.y : 144
 
                     onPositionCommitted: (newX, newY) => {
-                        MatusConfig.backgroundWidgets.weather.pill.x = newX;
-                        MatusConfig.backgroundWidgets.weather.pill.y = newY;
-                        MatusLogger.log("BgW", "Weather pill position committed: " + newX + ", " + newY);
+                        MatusConfig.backgroundWidgets.weather.pill.x = newX
+                        MatusConfig.backgroundWidgets.weather.pill.y = newY
+                        MatusLogger.log("BgW", "Weather pill position committed: " + newX + ", " + newY)
                     }
 
                     WeatherWidgets.WeatherPill {}
@@ -280,9 +280,9 @@ Variants {
                     initialY: MatusConfig.backgroundWidgets.customText.y >= 0 ? MatusConfig.backgroundWidgets.customText.y : 200
 
                     onPositionCommitted: (newX, newY) => {
-                        MatusConfig.backgroundWidgets.customText.x = newX;
-                        MatusConfig.backgroundWidgets.customText.y = newY;
-                        MatusLogger.log("BgW", "Custom text position committed: " + newX + ", " + newY);
+                        MatusConfig.backgroundWidgets.customText.x = newX
+                        MatusConfig.backgroundWidgets.customText.y = newY
+                        MatusLogger.log("BgW", "Custom text position committed: " + newX + ", " + newY)
                     }
 
                     MiscWidgets.CustomTextWidget {}
@@ -302,19 +302,19 @@ Variants {
                     resizable: true
 
                     onPositionCommitted: (newX, newY) => {
-                        MatusConfig.backgroundWidgets.calendar.x = newX;
-                        MatusConfig.backgroundWidgets.calendar.y = newY;
-                        MatusLogger.log("BgW", "Calendar position committed: " + newX + ", " + newY);
+                        MatusConfig.backgroundWidgets.calendar.x = newX
+                        MatusConfig.backgroundWidgets.calendar.y = newY
+                        MatusLogger.log("BgW", "Calendar position committed: " + newX + ", " + newY)
                     }
 
                     onWidthResized: newWidth => {
                         // Stepped stops so one widening drag walks 1x1 → 1x2
                         // → 2x2 → 2x3 (1x2 and 2x2 share a width)
-                        var mid1 = (132 + 276) * Theming.paddingMultiplier / 2;
-                        var mid2 = (276 + 420) * Theming.paddingMultiplier / 2;
-                        var midMid = (mid1 + mid2) / 2;
-                        var mode = newWidth < mid1 ? "1x1" : (newWidth < midMid ? "1x2" : (newWidth < mid2 ? "2x2" : "2x3"));
-                        MatusConfig.backgroundWidgets.calendar.sizeMode = mode;
+                        var mid1 = (132 + 276) * Theming.paddingMultiplier / 2
+                        var mid2 = (276 + 420) * Theming.paddingMultiplier / 2
+                        var midMid = (mid1 + mid2) / 2
+                        var mode = newWidth < mid1 ? "1x1" : (newWidth < midMid ? "1x2" : (newWidth < mid2 ? "2x2" : "2x3"))
+                        MatusConfig.backgroundWidgets.calendar.sizeMode = mode
                     }
 
                     MiscWidgets.CalendarWidget {
@@ -336,17 +336,17 @@ Variants {
                     resizable: true
 
                     onPositionCommitted: (newX, newY) => {
-                        MatusConfig.backgroundWidgets.todo.x = newX;
-                        MatusConfig.backgroundWidgets.todo.y = newY;
-                        MatusLogger.log("BgW", "Todo position committed: " + newX + ", " + newY);
+                        MatusConfig.backgroundWidgets.todo.x = newX
+                        MatusConfig.backgroundWidgets.todo.y = newY
+                        MatusLogger.log("BgW", "Todo position committed: " + newX + ", " + newY)
                     }
 
                     onWidthResized: newWidth => {
-                        var mid1 = (132 + 276) * Theming.paddingMultiplier / 2;
-                        var mid2 = (276 + 420) * Theming.paddingMultiplier / 2;
-                        var midMid = (mid1 + mid2) / 2;
-                        var mode = newWidth < mid1 ? "1x1" : (newWidth < midMid ? "1x2" : (newWidth < mid2 ? "2x2" : "2x3"));
-                        MatusConfig.backgroundWidgets.todo.sizeMode = mode;
+                        var mid1 = (132 + 276) * Theming.paddingMultiplier / 2
+                        var mid2 = (276 + 420) * Theming.paddingMultiplier / 2
+                        var midMid = (mid1 + mid2) / 2
+                        var mode = newWidth < mid1 ? "1x1" : (newWidth < midMid ? "1x2" : (newWidth < mid2 ? "2x2" : "2x3"))
+                        MatusConfig.backgroundWidgets.todo.sizeMode = mode
                     }
 
                     MiscWidgets.TodoWidget {
@@ -369,16 +369,16 @@ Variants {
                     resizable: true
 
                     onPositionCommitted: (newX, newY) => {
-                        MatusConfig.backgroundWidgets.notes.x = newX;
-                        MatusConfig.backgroundWidgets.notes.y = newY;
-                        MatusLogger.log("BgW", "Notes position committed: " + newX + ", " + newY);
+                        MatusConfig.backgroundWidgets.notes.x = newX
+                        MatusConfig.backgroundWidgets.notes.y = newY
+                        MatusLogger.log("BgW", "Notes position committed: " + newX + ", " + newY)
                     }
 
                     onWidthResized: newWidth => {
-                        var mid1 = (132 + 276) * Theming.paddingMultiplier / 2;
-                        var mid2 = (276 + 420) * Theming.paddingMultiplier / 2;
-                        var mode = newWidth < mid1 ? "1x1" : (newWidth < mid2 ? "1x2" : "2x2");
-                        MatusConfig.backgroundWidgets.notes.sizeMode = mode;
+                        var mid1 = (132 + 276) * Theming.paddingMultiplier / 2
+                        var mid2 = (276 + 420) * Theming.paddingMultiplier / 2
+                        var mode = newWidth < mid1 ? "1x1" : (newWidth < mid2 ? "1x2" : "2x2")
+                        MatusConfig.backgroundWidgets.notes.sizeMode = mode
                     }
 
                     MiscWidgets.NotesWidget {
@@ -399,9 +399,9 @@ Variants {
                     initialY: MatusConfig.backgroundWidgets.timers.y >= 0 ? MatusConfig.backgroundWidgets.timers.y : 560
 
                     onPositionCommitted: (newX, newY) => {
-                        MatusConfig.backgroundWidgets.timers.x = newX;
-                        MatusConfig.backgroundWidgets.timers.y = newY;
-                        MatusLogger.log("BgW", "Timers position committed: " + newX + ", " + newY);
+                        MatusConfig.backgroundWidgets.timers.x = newX
+                        MatusConfig.backgroundWidgets.timers.y = newY
+                        MatusLogger.log("BgW", "Timers position committed: " + newX + ", " + newY)
                     }
 
                     MiscWidgets.TimersWidget {
@@ -422,9 +422,9 @@ Variants {
                     initialY: MatusConfig.backgroundWidgets.resources.y >= 0 ? MatusConfig.backgroundWidgets.resources.y : 700
 
                     onPositionCommitted: (newX, newY) => {
-                        MatusConfig.backgroundWidgets.resources.x = newX;
-                        MatusConfig.backgroundWidgets.resources.y = newY;
-                        MatusLogger.log("BgW", "Resources position committed: " + newX + ", " + newY);
+                        MatusConfig.backgroundWidgets.resources.x = newX
+                        MatusConfig.backgroundWidgets.resources.y = newY
+                        MatusLogger.log("BgW", "Resources position committed: " + newX + ", " + newY)
                     }
 
                     SystemWidgets.ResourcesWidget {
@@ -445,9 +445,9 @@ Variants {
                     initialY: MatusConfig.backgroundWidgets.resources.cpuY >= 0 ? MatusConfig.backgroundWidgets.resources.cpuY : (MatusConfig.backgroundWidgets.resources.y >= 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
 
                     onPositionCommitted: (newX, newY) => {
-                        MatusConfig.backgroundWidgets.resources.cpuX = newX;
-                        MatusConfig.backgroundWidgets.resources.cpuY = newY;
-                        MatusLogger.log("BgW", "CPU card position committed: " + newX + ", " + newY);
+                        MatusConfig.backgroundWidgets.resources.cpuX = newX
+                        MatusConfig.backgroundWidgets.resources.cpuY = newY
+                        MatusLogger.log("BgW", "CPU card position committed: " + newX + ", " + newY)
                     }
 
                     SystemWidgets.ResourcesWidget {
@@ -468,9 +468,9 @@ Variants {
                     initialY: MatusConfig.backgroundWidgets.resources.ramY >= 0 ? MatusConfig.backgroundWidgets.resources.ramY : (MatusConfig.backgroundWidgets.resources.y >= 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
 
                     onPositionCommitted: (newX, newY) => {
-                        MatusConfig.backgroundWidgets.resources.ramX = newX;
-                        MatusConfig.backgroundWidgets.resources.ramY = newY;
-                        MatusLogger.log("BgW", "RAM card position committed: " + newX + ", " + newY);
+                        MatusConfig.backgroundWidgets.resources.ramX = newX
+                        MatusConfig.backgroundWidgets.resources.ramY = newY
+                        MatusLogger.log("BgW", "RAM card position committed: " + newX + ", " + newY)
                     }
 
                     SystemWidgets.ResourcesWidget {
@@ -491,9 +491,9 @@ Variants {
                     initialY: MatusConfig.backgroundWidgets.resources.gpuY >= 0 ? MatusConfig.backgroundWidgets.resources.gpuY : (MatusConfig.backgroundWidgets.resources.y >= 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
 
                     onPositionCommitted: (newX, newY) => {
-                        MatusConfig.backgroundWidgets.resources.gpuX = newX;
-                        MatusConfig.backgroundWidgets.resources.gpuY = newY;
-                        MatusLogger.log("BgW", "GPU card position committed: " + newX + ", " + newY);
+                        MatusConfig.backgroundWidgets.resources.gpuX = newX
+                        MatusConfig.backgroundWidgets.resources.gpuY = newY
+                        MatusLogger.log("BgW", "GPU card position committed: " + newX + ", " + newY)
                     }
 
                     SystemWidgets.ResourcesWidget {
@@ -514,9 +514,9 @@ Variants {
                     initialY: MatusConfig.backgroundWidgets.resources.diskY >= 0 ? MatusConfig.backgroundWidgets.resources.diskY : (MatusConfig.backgroundWidgets.resources.y >= 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
 
                     onPositionCommitted: (newX, newY) => {
-                        MatusConfig.backgroundWidgets.resources.diskX = newX;
-                        MatusConfig.backgroundWidgets.resources.diskY = newY;
-                        MatusLogger.log("BgW", "Disk card position committed: " + newX + ", " + newY);
+                        MatusConfig.backgroundWidgets.resources.diskX = newX
+                        MatusConfig.backgroundWidgets.resources.diskY = newY
+                        MatusLogger.log("BgW", "Disk card position committed: " + newX + ", " + newY)
                     }
 
                     SystemWidgets.ResourcesWidget {
@@ -537,9 +537,9 @@ Variants {
                     initialY: MatusConfig.backgroundWidgets.resources.batteryY >= 0 ? MatusConfig.backgroundWidgets.resources.batteryY : (MatusConfig.backgroundWidgets.resources.y >= 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
 
                     onPositionCommitted: (newX, newY) => {
-                        MatusConfig.backgroundWidgets.resources.batteryX = newX;
-                        MatusConfig.backgroundWidgets.resources.batteryY = newY;
-                        MatusLogger.log("BgW", "Battery card position committed: " + newX + ", " + newY);
+                        MatusConfig.backgroundWidgets.resources.batteryX = newX
+                        MatusConfig.backgroundWidgets.resources.batteryY = newY
+                        MatusLogger.log("BgW", "Battery card position committed: " + newX + ", " + newY)
                     }
 
                     SystemWidgets.ResourcesWidget {
@@ -561,17 +561,17 @@ Variants {
                     resizable: true
 
                     onPositionCommitted: (newX, newY) => {
-                        MatusConfig.backgroundWidgets.usercard.x = newX;
-                        MatusConfig.backgroundWidgets.usercard.y = newY;
-                        MatusLogger.log("BgW", "Usercard position committed: " + newX + ", " + newY);
+                        MatusConfig.backgroundWidgets.usercard.x = newX
+                        MatusConfig.backgroundWidgets.usercard.y = newY
+                        MatusLogger.log("BgW", "Usercard position committed: " + newX + ", " + newY)
                     }
 
                     onWidthResized: newWidth => {
-                        var mid1 = (132 + 276) * Theming.paddingMultiplier / 2;
-                        var mid2 = (276 + 420) * Theming.paddingMultiplier / 2;
-                        var midMid = (mid1 + mid2) / 2;
-                        var mode = newWidth < mid1 ? "1x1" : (newWidth < midMid ? "1x2" : (newWidth < mid2 ? "2x2" : "2x3"));
-                        MatusConfig.backgroundWidgets.usercard.sizeMode = mode;
+                        var mid1 = (132 + 276) * Theming.paddingMultiplier / 2
+                        var mid2 = (276 + 420) * Theming.paddingMultiplier / 2
+                        var midMid = (mid1 + mid2) / 2
+                        var mode = newWidth < mid1 ? "1x1" : (newWidth < midMid ? "1x2" : (newWidth < mid2 ? "2x2" : "2x3"))
+                        MatusConfig.backgroundWidgets.usercard.sizeMode = mode
                     }
 
                     MiscWidgets.UserCardWidget {
@@ -593,18 +593,18 @@ Variants {
                     resizable: true
 
                     onPositionCommitted: (newX, newY) => {
-                        MatusConfig.backgroundWidgets.media.x = newX;
-                        MatusConfig.backgroundWidgets.media.y = newY;
-                        MatusLogger.log("BgW", "Media position committed: " + newX + ", " + newY);
+                        MatusConfig.backgroundWidgets.media.x = newX
+                        MatusConfig.backgroundWidgets.media.y = newY
+                        MatusLogger.log("BgW", "Media position committed: " + newX + ", " + newY)
                     }
 
                     onWidthResized: newWidth => {
-                        var mid1 = (132 + 276) * Theming.paddingMultiplier / 2;
-                        var mid2 = (276 + 420) * Theming.paddingMultiplier / 2;
-                        var midMid = (mid1 + mid2) / 2;
-                        var midHigh = (mid2 + 420 * Theming.paddingMultiplier) / 2;
-                        var mode = newWidth < mid1 ? "1x1" : (newWidth < midMid ? "1x2" : (newWidth < mid2 ? "2x2" : (newWidth < midHigh ? "1x3" : "2x3")));
-                        MatusConfig.backgroundWidgets.media.sizeMode = mode;
+                        var mid1 = (132 + 276) * Theming.paddingMultiplier / 2
+                        var mid2 = (276 + 420) * Theming.paddingMultiplier / 2
+                        var midMid = (mid1 + mid2) / 2
+                        var midHigh = (mid2 + 420 * Theming.paddingMultiplier) / 2
+                        var mode = newWidth < mid1 ? "1x1" : (newWidth < midMid ? "1x2" : (newWidth < mid2 ? "2x2" : (newWidth < midHigh ? "1x3" : "2x3")))
+                        MatusConfig.backgroundWidgets.media.sizeMode = mode
                     }
 
                     MiscWidgets.MediaWidget {
@@ -634,17 +634,17 @@ Variants {
                         gridCanvas.commitImageEntry(modelData.id, {
                             x: newX,
                             y: newY
-                        });
+                        })
                     }
 
                     onWidthResized: newWidth => {
-                        imageComp.widgetSize = Math.max(80, Math.round(newWidth));
+                        imageComp.widgetSize = Math.max(80, Math.round(newWidth))
                     }
 
                     onResizeFinished: finalWidth => {
                         gridCanvas.commitImageEntry(modelData.id, {
                             size: Math.max(80, Math.round(imageComp.widgetSize))
-                        });
+                        })
                     }
 
                     MiscWidgets.CustomImageWidget {
@@ -657,7 +657,7 @@ Variants {
                         onPathDropped: cleanPath => {
                             gridCanvas.commitImageEntry(modelData.id, {
                                 path: cleanPath
-                            });
+                            })
                         }
                     }
                 }
@@ -683,17 +683,17 @@ Variants {
                         gridCanvas.commitStickerEntry(modelData.id, {
                             x: newX,
                             y: newY
-                        });
+                        })
                     }
 
                     onWidthResized: newWidth => {
-                        stickerComp.widgetSize = Math.max(60, Math.round(newWidth));
+                        stickerComp.widgetSize = Math.max(60, Math.round(newWidth))
                     }
 
                     onResizeFinished: finalWidth => {
                         gridCanvas.commitStickerEntry(modelData.id, {
                             size: Math.max(60, Math.round(stickerComp.widgetSize))
-                        });
+                        })
                     }
 
                     MiscWidgets.StickerWidget {
@@ -706,7 +706,7 @@ Variants {
                         onPathDropped: cleanPath => {
                             gridCanvas.commitStickerEntry(modelData.id, {
                                 path: cleanPath
-                            });
+                            })
                         }
                     }
                 }
@@ -724,9 +724,9 @@ Variants {
                     initialY: MatusConfig.backgroundWidgets.imageConverter.y >= 0 ? MatusConfig.backgroundWidgets.imageConverter.y : 300
 
                     onPositionCommitted: (newX, newY) => {
-                        MatusConfig.backgroundWidgets.imageConverter.x = newX;
-                        MatusConfig.backgroundWidgets.imageConverter.y = newY;
-                        MatusLogger.log("BgW", "Image converter position committed: " + newX + ", " + newY);
+                        MatusConfig.backgroundWidgets.imageConverter.x = newX
+                        MatusConfig.backgroundWidgets.imageConverter.y = newY
+                        MatusLogger.log("BgW", "Image converter position committed: " + newX + ", " + newY)
                     }
 
                     MiscWidgets.ImageConverterWidget {}

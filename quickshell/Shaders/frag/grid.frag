@@ -1,8 +1,9 @@
 #version 450
 
-// Widget-canvas arrange grid: snap dots every gridSize px over brighter major
-// guide lines every 5 cells (nebula WidgetScreen pattern). One fullscreen GPU
-// pass; cell size and colors arrive as uniforms, so canvas resizes repaint free.
+// Widget-canvas arrange grid: crisp tile cells every gridSize px,
+// accented major guide lines every 6 cells (144px widget base unit),
+// and intersection dots for accurate manual alignment. One fullscreen GPU pass;
+// canvas resizes repaint free.
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -15,25 +16,33 @@ layout(std140, binding = 0) uniform buf {
     float gridSize;
     vec4 lineCol;
     vec4 dotCol;
+    vec4 majorCol;
 } ubuf;
 
 void main() {
     // Pixel-center coords: grid features land mid-pixel, so 1px lines stay crisp
     vec2 px = qt_TexCoord0 * vec2(ubuf.widthPx, ubuf.heightPx) + vec2(0.5);
 
-    // Major guide lines every 5 cells
-    float majorStep = ubuf.gridSize * 5.0;
+    // Minor tile cell lines (every gridSize px)
+    vec2 gf = fract(px / ubuf.gridSize);
+    vec2 cellDist = min(gf, 1.0 - gf) * ubuf.gridSize;
+    float minorDist = min(cellDist.x, cellDist.y);
+    float minorMask = 1.0 - smoothstep(0.0, 1.0, minorDist);
+
+    // Major guide lines every 6 cells (144px = 6 * 24px widget base unit)
+    float majorStep = ubuf.gridSize * 6.0;
     vec2 mf = fract(px / majorStep);
     vec2 majorDist = min(mf, 1.0 - mf) * majorStep;
-    float lineMask = 1.0 - smoothstep(0.0, 1.0, min(majorDist.x, majorDist.y));
+    float majorMask = 1.0 - smoothstep(0.0, 1.2, min(majorDist.x, majorDist.y));
 
-    // Snap dots on every cell corner
-    vec2 gf = fract(px / ubuf.gridSize);
-    vec2 gridDist = min(gf, 1.0 - gf) * ubuf.gridSize;
-    float dotMask = 1.0 - smoothstep(0.6, 1.5, length(gridDist));
+    // Intersection dots on every cell corner
+    float dotMask = 1.0 - smoothstep(0.5, 1.6, length(cellDist));
 
-    // Premultiplied over: dots composite on top of the major lines
-    vec4 linePx = ubuf.lineCol * lineMask * ubuf.qt_Opacity;
+    // Premultiplied over: minor lines, major lines, then intersection dots
+    vec4 linePx = ubuf.lineCol * minorMask * ubuf.qt_Opacity;
+    vec4 majorPx = ubuf.majorCol * majorMask * ubuf.qt_Opacity;
+    vec4 combinedLine = majorPx + linePx * (1.0 - majorPx.a);
+
     vec4 dotPx = ubuf.dotCol * dotMask * ubuf.qt_Opacity;
-    fragColor = dotPx + linePx * (1.0 - dotPx.a);
+    fragColor = dotPx + combinedLine * (1.0 - dotPx.a);
 }

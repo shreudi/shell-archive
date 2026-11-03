@@ -2,7 +2,7 @@
 
 <!--
 Agent Navigation Card:
-- Domain: Desktop Background Widgets, Canvas Drag Protocol, and Grid Snapping
+- Domain: Desktop Background Widgets, Canvas Drag Protocol, and Free-Form Placement & Alignment Grid
 - Primary Surface: `matushell:bgwidgets` (WlrLayer.Background, Fullscreen, No Input Mask)
 - Primary Code Locations: `quickshell/Modules/Background/BackgroundWidgets/`, `quickshell/Modules/Background/BackgroundWidgets/Clock/`, `quickshell/Modules/Background/BackgroundWidgets/Visualiser/`, `quickshell/Modules/Background/BackgroundWidgets/AtAGlance/`
 - Key Symbols: `BackgroundWidgets`, `BackgroundWidgetWrapper`, `WidgetGridLines`, `CookieClock`, `PixelClock`, `StackedClock`, `Weather`, `WeatherPill`, `AtAGlance`
@@ -28,7 +28,7 @@ The Desktop Widgets system renders interactive, draggable desktop elements direc
 │ └────────────────────────────────────────────────────────────────────────┘ │
 │                                                                             │
 │ ┌────────────────────────────────────────────────────────────────────────┐ │
-│ │ WidgetGridLines (GPU Fragment Shader Snapping Guide: quickshell/Shaders/grid.frag)│ │
+│ │ WidgetGridLines (GPU Guide: quickshell/Shaders/frag/grid.frag)         │ │
 │ └────────────────────────────────────────────────────────────────────────┘ │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -44,9 +44,9 @@ Widgets use `BackgroundWidgetWrapper.qml` to handle positioning, drag handles, a
 - The child `MouseArea` directly drives `drag.target: holder`, clamped within the screen bounds.
 - **Why no declarative x/y binding?** Declarative bindings fight dragging operations and collapse to (0,0) when canvas dimensions resize. Imperative updates persist cleanly into `MatusConfig.backgroundWidgets.*`.
 
-### 2.2 Grid Snapping & Lock State
-- Snaps to a single-sourced `gridCanvas.gridSize` (default: 24px).
-- While dragging, `WidgetGridLines.qml` displays GPU-rendered alignment guides (`quickshell/Shaders/qsb/grid.frag.qsb`).
+### 2.2 Free-Form Placement & Manual Alignment Tile Grid
+- Widgets move freely with 1px precision (no grid snapping) clamped within screen bounds.
+- While dragging, `WidgetGridLines.qml` displays GPU-rendered alignment tile cells (`quickshell/Shaders/qsb/grid.frag.qsb`) with 24px minor cell borders, 144px (6-cell) major division lines, intersection dots, and center crosshairs to assist manual alignment.
 - **Runtime Lock:** Right-clicking any widget toggles the canvas lock state (`gridCanvas.locked`) to prevent accidental movement.
 
 ---
