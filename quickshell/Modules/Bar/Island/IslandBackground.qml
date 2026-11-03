@@ -19,7 +19,7 @@ Item {
     property var morphCurve: MatusMotion.curveStandard
 
     // --- Island Geometry Mappings ---
-    readonly property bool isIsland: bar && bar.isIsland
+    readonly property bool isIsland: bar && bar.isIslandActive
     readonly property bool isBottom: bar ? bar.isBottom : (MatusConfig.bar.position === "bottom")
     readonly property bool isPill: isIsland && bar.isIslandPill
     readonly property bool isNotch: isIsland && bar.isIslandNotch

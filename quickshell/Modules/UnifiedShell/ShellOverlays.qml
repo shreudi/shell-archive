@@ -24,7 +24,7 @@ Item {
     required property var bar
 
     // --- Local State ---
-    readonly property bool isIslandNotifs: root.bar && root.bar.isIsland && MatusConfig.bar.island.notificationsPopup
+    readonly property bool isIslandNotifs: root.bar && root.bar.isIslandActive && MatusConfig.bar.island.notificationsPopup
 
     // Lifecycle registry
     Component.onCompleted: {
@@ -49,7 +49,7 @@ Item {
     LazyLoader {
         id: adaptiveShadowLoader
 
-        active: root.bar && root.bar.isIsland && MatusConfig.bar.adaptiveShadow
+        active: root.bar && root.bar.isTransparent && MatusConfig.bar.adaptiveShadow
 
         AdaptiveShadow {
             bar: root.bar
@@ -206,7 +206,7 @@ Item {
 
         function onTogglePowerMenu() {
             // island renders a different one not this modal
-            if (root.bar && root.bar.isIsland && MatusConfig.bar.island.power)
+            if (root.bar && root.bar.isIslandActive && MatusConfig.bar.island.power)
                 return
             MatusOverlays.requestOverlay("powerMenu")
         }
@@ -223,9 +223,8 @@ Item {
         }
 
         function onToggleDashboard(view, anchorWidget) {
-            if (root.bar && root.bar.isIsland)
+            if (root.bar && root.bar.isIslandActive)
                 return
-
             MatusOverlays.requestOverlay("dashboard", "toggleWithView", [view || "home", anchorWidget || null])
         }
 

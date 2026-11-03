@@ -174,7 +174,6 @@ Item {
     onIsHoveredChanged: {
         if (authActive || powerActive || notifPopupActive)
             return
-
         if (isHovered) {
             closeTimer.stop()
             if (!expanded)
@@ -280,12 +279,12 @@ Item {
     // External Dashboard / PowerMenu trigger listener
     Connections {
         function onToggleDashboard(view, anchorWidget) {
-            if (root.bar && root.bar.isIsland)
+            if (root.bar && root.bar.isIslandActive)
                 root.toggleWithView(view || "home")
         }
 
         function onTogglePowerMenu() {
-            if (root.bar && root.bar.isIsland && MatusConfig.bar.island.power) {
+            if (root.bar && root.bar.isIslandActive && MatusConfig.bar.island.power) {
                 if (root.powerActive)
                     root.closePower()
                 else

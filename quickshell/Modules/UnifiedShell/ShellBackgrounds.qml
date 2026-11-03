@@ -177,7 +177,7 @@ Item {
             }
 
             Rectangle {
-                readonly property bool active: root.hasBar && root.isConnectedIsolated && root.frameRingVisible
+                readonly property bool active: root.hasBar && root.isConnectedIsolated && !root.bar.isIslandActive && root.frameRingVisible
 
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: root.isBottom ? parent.height - height : 0

@@ -17,7 +17,7 @@ PanelWindow {
     // --- Local State ---
     readonly property bool isBottom: bar ? bar.isBottom : (MatusConfig.bar.position === "bottom")
     readonly property real shadowFactor: Math.max(0, Math.min(100, MatusConfig.bar.shadowStrength ?? 85)) / 100.0
-    readonly property int pad: bar && bar.isIslandPill ? (isBottom ? bar.bottomPad : bar.topPad) : 0
+    readonly property int pad: bar ? (isBottom ? bar.bottomPad : bar.topPad) : 0
     readonly property bool fullscreenDisabled: MatusState.disableShellOnFullscreen && (bar ? bar.fullscreen : false)
 
     visible: true
