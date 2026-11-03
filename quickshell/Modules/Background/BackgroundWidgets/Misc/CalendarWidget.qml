@@ -482,16 +482,6 @@ Item {
                     }
                 }
             }
-
-            MouseArea {
-                id: tileMouseArea
-
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: MatusOverlays.toggleHub()
-                onDoubleClicked: root.shiftMonth(-root.monthShift)
-            }
         }
     }
 
@@ -645,10 +635,8 @@ Item {
             anchors.fill: parent
 
             // Wheel scroll moves by month
-            MouseArea {
-                anchors.fill: parent
-                acceptedButtons: Qt.NoButton
-                onWheel: wheel => root.shiftMonth(wheel.angleDelta.y > 0 ? -1 : 1)
+            WheelHandler {
+                onWheel: event => root.shiftMonth(event.angleDelta.y > 0 ? -1 : 1)
             }
 
             Connections {
@@ -853,10 +841,8 @@ Item {
             anchors.fill: parent
 
             // Wheel scroll moves by month
-            MouseArea {
-                anchors.fill: parent
-                acceptedButtons: Qt.NoButton
-                onWheel: wheel => root.shiftMonth(wheel.angleDelta.y > 0 ? -1 : 1)
+            WheelHandler {
+                onWheel: event => root.shiftMonth(event.angleDelta.y > 0 ? -1 : 1)
             }
 
             Connections {
