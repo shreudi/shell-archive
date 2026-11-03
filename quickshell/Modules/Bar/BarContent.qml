@@ -30,28 +30,32 @@ Item {
 
     // --- Layout & Geometry ---
     readonly property bool isBottom: MatusConfig.bar.position === "bottom"
-    readonly property bool isIsland: MatusConfig.bar.mode === "island"
-    readonly property bool isIslandPill: isIsland && MatusConfig.bar.islandStyle !== "notch"
-    readonly property bool isIslandNotch: isIsland && MatusConfig.bar.islandStyle === "notch"
-    readonly property real topPad: !isBottom ? ((MatusConfig.bar.mode === "float" || isIslandPill) ? MatusConfig.bar.floatEdgeMargin : 0) : 0
-    readonly property real bottomPad: isBottom ? ((MatusConfig.bar.mode === "float" || isIslandPill) ? MatusConfig.bar.floatEdgeMargin : 0) : 0
-    readonly property int frameInset: (MatusConfig.bar.mode === "connected" || isIslandNotch) ? MatusConfig.bar.connectedFrameThickness : 0
-    readonly property real contentHeight: Theming.barHeight + Theming.barPadding
-    readonly property real insetWidth: root.width - 2 * frameInset
-    // Effective bar width: full inset when hugging (edge-to-edge), centered percentage otherwise
-    readonly property real barWidth: isHugging ? insetWidth : insetWidth * MatusConfig.bar.width / 100
+    readonly property bool isTransparent: MatusConfig.bar.mode === "transparent"
     readonly property bool isFloat: MatusConfig.bar.mode === "float"
     readonly property bool isFloatFree: isFloat && MatusConfig.bar.floatStyle !== "isolated"
     readonly property bool isFloatIsolated: isFloat && MatusConfig.bar.floatStyle === "isolated"
     readonly property bool isWaterdrop: MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "waterdrop"
     readonly property bool isHugging: MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "hugging"
     readonly property bool isConnectedIsolated: MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "isolated"
+    readonly property bool isIsolated: isFloatIsolated || isConnectedIsolated || isTransparent
+    readonly property bool isIslandSupported: isIsolated
+    readonly property bool isIslandActive: isIslandSupported && MatusConfig.bar.island.enabled
+    readonly property bool isIsland: isIslandActive
+    readonly property bool isIslandPill: isIslandActive && MatusConfig.bar.islandStyle !== "notch"
+    readonly property bool isIslandNotch: isIslandActive && MatusConfig.bar.islandStyle === "notch"
+    readonly property real topPad: !isBottom ? ((isFloat || isTransparent || isIslandPill) ? MatusConfig.bar.floatEdgeMargin : 0) : 0
+    readonly property real bottomPad: isBottom ? ((isFloat || isTransparent || isIslandPill) ? MatusConfig.bar.floatEdgeMargin : 0) : 0
+    readonly property int frameInset: (MatusConfig.bar.mode === "connected" || isIslandNotch) ? MatusConfig.bar.connectedFrameThickness : 0
+    readonly property real contentHeight: Theming.barHeight + Theming.barPadding
+    readonly property real insetWidth: root.width - 2 * frameInset
+    // Effective bar width: full inset when hugging (edge-to-edge), centered percentage otherwise
+    readonly property real barWidth: isHugging ? insetWidth : insetWidth * MatusConfig.bar.width / 100
     readonly property bool mergedWithFrame: (isHugging || isWaterdrop || isConnectedIsolated || isIslandNotch) && frameInset > 0
     readonly property color barColor: Theming.surface
 
     // Island Mode Geometry
     readonly property bool islandExpanded: dynamicIsland ? (dynamicIsland.isExpanded && !dynamicIsland.notifPopupActive) : false
-    readonly property bool needsKeyboardFocus: isIsland && dynamicIsland && dynamicIsland.isExpanded && dynamicIsland.keyboardEngaged
+    readonly property bool needsKeyboardFocus: isIslandActive && dynamicIsland && dynamicIsland.isExpanded && dynamicIsland.keyboardEngaged
 
     // Isolated Layout Geometry
     readonly property real islandSideMargin: isConnectedIsolated ? 0 : MatusConfig.bar.floatSideMargin
@@ -60,7 +64,7 @@ Item {
     readonly property real middleSectionWidth: middleSection ? middleSection.contentWidth : 0
     readonly property real rightSectionWidth: rightSection ? rightSection.contentWidth : 0
     readonly property bool hasLeftSection: leftSectionWidth > 0
-    readonly property bool hasMiddleSection: middleSectionWidth > 0
+    readonly property bool hasMiddleSection: !isIslandActive && middleSectionWidth > 0
     readonly property bool hasRightSection: rightSectionWidth > 0
     readonly property real leftIslandWidth: hasLeftSection ? (leftSectionWidth + 2 * islandPadding) : 0
     readonly property real middleIslandWidth: hasMiddleSection ? (middleSectionWidth + 2 * islandPadding) : 0
@@ -99,13 +103,13 @@ Item {
     // --- Reveal & Motion State ---
     readonly property bool hoverZoneActive: effectiveAutoHide && !fullscreen
     property real revealProgress: 0
-    readonly property bool reveal: !MatusLockService.locked && !MatusLockService.lockPending && (!effectiveAutoHide || (hoverZoneActive && (topHoverZone.hovered || contentHoverZone.hovered || bottomHoverZone.hovered)) || MatusOverlays.activePopups > 0 || (isIsland && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (isIsland && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0))
+    readonly property bool reveal: !MatusLockService.locked && !MatusLockService.lockPending && (!effectiveAutoHide || (hoverZoneActive && (topHoverZone.hovered || contentHoverZone.hovered || bottomHoverZone.hovered)) || MatusOverlays.activePopups > 0 || (isIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (isIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0))
     readonly property real revealTranslateY: (1 - Math.min(1, revealProgress)) * (isBottom ? 1 : -1) * (root.contentHeight + (isBottom ? root.bottomPad : root.topPad) + Math.round(10 * Theming.paddingMultiplier))
     property real orientationOffsetX: 0
 
     // --- Functions ---
     function getSectionAnchorX(section, panelWidth, overshootBuffer) {
-        if (isFloatIsolated || isConnectedIsolated || isIsland) {
+        if (isIsolated) {
             const sideMargin = frameInset + islandSideMargin
             if (section === "right") {
                 const rightIslandRight = root.width - sideMargin
@@ -271,7 +275,7 @@ Item {
         id: islandOutsideClickCatcher
 
         anchors.fill: parent
-        visible: root.isIsland && root.islandExpanded
+        visible: root.isIslandActive && root.islandExpanded
         z: 1
         onClicked: {
             if (dynamicIsland)
@@ -287,14 +291,14 @@ Item {
         visible: !root.effectiveAutoHide || root.reveal || root.revealProgress > 0
         y: !root.isBottom ? ((root.mergedWithFrame ? 0 : root.frameInset) + root.topPad + Math.floor(Theming.barPadding / 2)) : (parent.height - height - ((root.mergedWithFrame ? 0 : root.frameInset) + root.bottomPad + Math.floor(Theming.barPadding / 2)))
         anchors.horizontalCenter: parent.horizontalCenter
-        width: (root.isFloatIsolated || root.isConnectedIsolated || root.isIsland) ? (root.width - 2 * (root.frameInset + root.islandSideMargin)) : (root.barWidth - 2 * Theming.barPadding)
+        width: root.isIsolated ? (root.width - 2 * (root.frameInset + root.islandSideMargin)) : (root.barWidth - 2 * Theming.barPadding)
         height: Theming.barHeight
 
         // Hitboxes for isolated / island mode (consumed by ShellMask)
         Item {
             id: leftIslandHitbox
 
-            visible: (root.isFloatIsolated || root.isConnectedIsolated || root.isIsland) && root.hasLeftSection
+            visible: root.isIsolated && root.hasLeftSection
             x: 0
             y: -Math.floor(Theming.barPadding / 2)
             width: root.leftIslandWidth
@@ -304,7 +308,7 @@ Item {
         Item {
             id: middleIslandHitbox
 
-            visible: (root.isFloatIsolated || root.isConnectedIsolated) && root.hasMiddleSection
+            visible: root.isIsolated && root.hasMiddleSection
             anchors.horizontalCenter: parent.horizontalCenter
             y: -Math.floor(Theming.barPadding / 2)
             width: root.middleIslandWidth
@@ -314,7 +318,7 @@ Item {
         Item {
             id: dynamicIslandHitbox
 
-            visible: root.isIsland
+            visible: root.isIslandActive
             anchors.horizontalCenter: parent.horizontalCenter
             y: !root.isBottom ? (root.isIslandNotch ? -Math.floor(Theming.barPadding / 2) : 2) : (parent.height - height - (root.isIslandNotch ? -Math.floor(Theming.barPadding / 2) : 2))
             width: dynamicIsland ? dynamicIsland.width : 0
@@ -328,7 +332,7 @@ Item {
         Item {
             id: rightIslandHitbox
 
-            visible: (root.isFloatIsolated || root.isConnectedIsolated || root.isIsland) && root.hasRightSection
+            visible: root.isIsolated && root.hasRightSection
             anchors.right: parent.right
             y: -Math.floor(Theming.barPadding / 2)
             width: root.rightIslandWidth
@@ -356,7 +360,7 @@ Item {
                 sectionName: "left"
                 layout: MatusConfig.bar.leftLayout
                 anchors.left: parent.left
-                anchors.leftMargin: root.isIsland ? 0 : ((root.isFloatIsolated || root.isConnectedIsolated) ? root.islandPadding : Theming.spacingMd)
+                anchors.leftMargin: (root.isFloatIsolated || root.isConnectedIsolated) ? root.islandPadding : (root.isTransparent ? 0 : Theming.spacingMd)
                 anchors.verticalCenter: parent.verticalCenter
             }
 
@@ -364,7 +368,7 @@ Item {
                 id: middleSection
 
                 bar: root
-                visible: !root.isIsland
+                visible: !root.isIslandActive
                 sectionName: "middle"
                 layout: MatusConfig.bar.middleLayout
                 pinCenterWidget: true
@@ -379,7 +383,7 @@ Item {
                 sectionName: "right"
                 layout: MatusConfig.bar.rightLayout
                 anchors.right: parent.right
-                anchors.rightMargin: root.isIsland ? 0 : ((root.isFloatIsolated || root.isConnectedIsolated) ? root.islandPadding : Theming.spacingMd)
+                anchors.rightMargin: (root.isFloatIsolated || root.isConnectedIsolated) ? root.islandPadding : (root.isTransparent ? 0 : Theming.spacingMd)
                 anchors.verticalCenter: parent.verticalCenter
             }
         }
@@ -391,7 +395,7 @@ Item {
     Loader {
         id: dynamicIslandLoader
 
-        active: root.isIsland
+        active: root.isIslandActive
         anchors.horizontalCenter: parent.horizontalCenter
         y: !root.isBottom ? (root.isIslandNotch ? 0 : (root.topPad + Math.floor(Theming.barPadding / 2) + 2)) : (parent.height - height - (root.isIslandNotch ? 0 : (root.bottomPad + Math.floor(Theming.barPadding / 2) + 2)))
         z: 10

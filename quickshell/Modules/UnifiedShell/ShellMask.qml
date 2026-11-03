@@ -23,25 +23,25 @@ Region {
     // Active when bar is NOT auto-hidden, or when the bar is currently revealed.
     // Kept active even during popups so bar buttons remain clickable (e.g., to close
     // the open panel or select another widget).
-    // Continuous for non-isolated modes; split into per-island hitboxes for isolated / dynamic island modes.
+    // Continuous for non-isolated modes; split into per-island hitboxes for isolated / transparent modes.
     Region {
-        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && !root.barContent.isFloatIsolated && !root.barContent.isConnectedIsolated && !root.barContent.isIsland) ? root.barContent.contentHitbox : null
+        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && !root.barContent.isIsolated) ? root.barContent.contentHitbox : null
     }
 
     Region {
-        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && (root.barContent.isFloatIsolated || root.barContent.isConnectedIsolated || root.barContent.isIsland) && root.barContent.hasLeftSection) ? root.barContent.leftHitbox : null
+        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && root.barContent.isIsolated && root.barContent.hasLeftSection) ? root.barContent.leftHitbox : null
     }
 
     Region {
-        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && (root.barContent.isFloatIsolated || root.barContent.isConnectedIsolated) && root.barContent.hasMiddleSection) ? root.barContent.middleHitbox : null
+        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && root.barContent.isIsolated && root.barContent.hasMiddleSection) ? root.barContent.middleHitbox : null
     }
 
     Region {
-        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && root.barContent.isIsland) ? root.barContent.islandHitbox : null
+        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && root.barContent.isIslandActive) ? root.barContent.islandHitbox : null
     }
 
     Region {
-        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && (root.barContent.isFloatIsolated || root.barContent.isConnectedIsolated || root.barContent.isIsland) && root.barContent.hasRightSection) ? root.barContent.rightHitbox : null
+        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && root.barContent.isIsolated && root.barContent.hasRightSection) ? root.barContent.rightHitbox : null
     }
 
     // 3. Bar Bottom Hover Zone (anti-close buffer below the bar)
@@ -61,7 +61,7 @@ Region {
 
     // Dynamic Island Expanded Click Catcher (full-screen click catcher)
     Region {
-        item: (root.barContent && root.barContent.isIsland && root.barContent.islandExpanded) ? root.barContent.islandOutsideHitbox : null
+        item: (root.barContent && root.barContent.isIslandActive && root.barContent.islandExpanded) ? root.barContent.islandOutsideHitbox : null
     }
 
     // 5. Dock Edge Hitbox (bottom edge trigger strip)
