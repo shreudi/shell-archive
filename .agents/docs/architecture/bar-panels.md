@@ -79,7 +79,7 @@ The Status Bar renders its interactive widgets, hover hitboxes, and layout secti
 - **Transparent Mode:** The bar renders without a container capsule or connected background in `BarBackground.qml`. Widget groups (`MatusBarGroup`) float directly over the wallpaper. It supports an optional top gradient scrim (`bar.adaptiveShadow` and `bar.shadowStrength`).
 - **Modular Dynamic Island:** Rather than being an isolated bar mode, Dynamic Island is an enable-able component (`bar.island.enabled`) supported on all isolated styles:
   - **Float Isolated:** Replaces the middle floating island with the Dynamic Island capsule.
-  - **Connected Isolated (M3-Hug):** Replaces the middle connected island with the Dynamic Island (supporting either notch or pill style).
+  - **Connected Isolated (M3-Hug):** Replaces the middle connected island with the Dynamic Island (automatically locked to notch style to match the flush-to-bezel connected silhouette).
   - **Transparent Mode:** Replaces the middle widget group with the Dynamic Island. Enabling both Island and Adaptive Shadow on a Transparent bar reproduces the legacy dynamic island look.
 
 When active (`isIslandActive`):

@@ -41,8 +41,8 @@ Item {
     readonly property bool isIslandSupported: isIsolated
     readonly property bool isIslandActive: isIslandSupported && MatusConfig.bar.island.enabled
     readonly property bool isIsland: isIslandActive
-    readonly property bool isIslandPill: isIslandActive && MatusConfig.bar.islandStyle !== "notch"
-    readonly property bool isIslandNotch: isIslandActive && MatusConfig.bar.islandStyle === "notch"
+    readonly property bool isIslandNotch: isIslandActive && (isConnectedIsolated || MatusConfig.bar.islandStyle === "notch")
+    readonly property bool isIslandPill: isIslandActive && !isIslandNotch
     readonly property real topPad: !isBottom ? ((isFloat || isTransparent || isIslandPill) ? MatusConfig.bar.floatEdgeMargin : 0) : 0
     readonly property real bottomPad: isBottom ? ((isFloat || isTransparent || isIslandPill) ? MatusConfig.bar.floatEdgeMargin : 0) : 0
     readonly property int frameInset: (MatusConfig.bar.mode === "connected" || isIslandNotch) ? MatusConfig.bar.connectedFrameThickness : 0

@@ -15,6 +15,7 @@ HubPageBase {
 
     // --- Local State ---
     readonly property bool islandSupported: MatusConfig.bar.mode === "transparent" || (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") || (MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "isolated")
+    readonly property bool isBarConnected: MatusConfig.bar.mode === "connected"
     // Glance options only make sense while the glance sits in the idle layout
     readonly property bool hasClock: MatusConfig.bar.island.layout.indexOf("clock") >= 0
     readonly property bool hasWeather: MatusConfig.bar.island.layout.indexOf("weather") >= 0
@@ -81,24 +82,27 @@ HubPageBase {
         iconName: "dock_to_bottom"
         title: "Island style"
         active: true
-        subtitle: MatusConfig.bar.islandStyle === "notch" ? "Flush with top screen bezel notch" : "Floating dynamic island pill"
+        subtitle: root.isBarConnected ? "Locked to Notch in connected bar mode" : (MatusConfig.bar.islandStyle === "notch" ? "Flush with top screen bezel notch" : "Floating dynamic island pill")
 
         rightChildren: [
             MatusConnectedButton {
+                enabled: !root.isBarConnected
                 mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Pill", "Notch"]
-                currentIndex: MatusConfig.bar.islandStyle === "notch" ? 1 : 0
+                model: root.isBarConnected ? ["Notch"] : ["Pill", "Notch"]
+                currentIndex: root.isBarConnected ? 0 : (MatusConfig.bar.islandStyle === "notch" ? 1 : 0)
                 onSelected: function (index) {
-                    const style = index === 1 ? "notch" : "pill"
-                    MatusConfig.bar.islandStyle = style
-                    MatusLogger.log("Set", "Bar island style: " + style)
+                    if (!root.isBarConnected) {
+                        const style = index === 1 ? "notch" : "pill"
+                        MatusConfig.bar.islandStyle = style
+                        MatusLogger.log("Set", "Bar island style: " + style)
+                    }
                 }
             }
         ]
     }
 
     MatusStepperRow {
-        visible: MatusConfig.bar.islandStyle === "notch"
+        visible: root.isBarConnected || MatusConfig.bar.islandStyle === "notch"
         first: false
         last: false
         title: "Round corner size"
