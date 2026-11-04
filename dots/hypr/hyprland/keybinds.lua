@@ -97,20 +97,12 @@ for i = 1, 9 do
 end
 
 --- Workspace navigation ---
---- Need to manually interrupt the launcher on release open, since mouse events dont count it (Thanks Vaxry!!...)
-local function with_launcher_interrupt(action)
-    return function()
-        hl.dispatch(hl.dsp.global("matushell:launcherInterrupt"))
-        hl.dispatch(action)
-    end
-end
-
-fn.create_bind(vars.kbNextWs, with_launcher_interrupt(hl.dsp.focus({ workspace = "+1" })))
-fn.create_bind(vars.kbPrevWs, with_launcher_interrupt(hl.dsp.focus({ workspace = "-1" })))
-fn.create_bind(vars.kbMoveWinToWsNext, with_launcher_interrupt(hl.dsp.window.move({ workspace = "+1" })))
-fn.create_bind(vars.kbMoveWinToWsPrev, with_launcher_interrupt(hl.dsp.window.move({ workspace = "-1" })))
-fn.create_bind(vars.kbCycleNextWs, with_launcher_interrupt(hl.dsp.focus({ workspace = "e+1" })))
-fn.create_bind(vars.kbCyclePrevWs, with_launcher_interrupt(hl.dsp.focus({ workspace = "e-1" })))
+fn.create_bind(vars.kbNextWs, hl.dsp.focus({ workspace = "+1" }))
+fn.create_bind(vars.kbPrevWs, hl.dsp.focus({ workspace = "-1" }))
+fn.create_bind(vars.kbMoveWinToWsNext, hl.dsp.window.move({ workspace = "+1" }))
+fn.create_bind(vars.kbMoveWinToWsPrev, hl.dsp.window.move({ workspace = "-1" }))
+fn.create_bind(vars.kbCycleNextWs, hl.dsp.focus({ workspace = "e+1" }))
+fn.create_bind(vars.kbCyclePrevWs, hl.dsp.focus({ workspace = "e-1" }))
 fn.create_bind(vars.kbToggleLastWorkspace, hl.dsp.focus({ workspace = "previous" }))
 
 --- Monitor focus/move ---
