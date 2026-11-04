@@ -69,11 +69,12 @@ func (s *Service) registerHandlers() {
 			// No caller deadline needed: dux-go bounds every provider fetch
 			// internally (12s lookup, 3s dial), so this goroutine always ends.
 			result, err := s.client.Lookup(context.Background(), lyrics.Request{
-				Title:    string(req.Title),
-				Artist:   string(req.Artist),
-				Album:    string(req.Album),
-				Duration: time.Duration(req.Duration) * time.Second,
-				FileURL:  req.FileURL,
+				Title:     string(req.Title),
+				Artist:    string(req.Artist),
+				Album:     string(req.Album),
+				Duration:  time.Duration(req.Duration) * time.Second,
+				FileURL:   req.FileURL,
+				CacheOnly: req.CacheOnly,
 			})
 			if err != nil {
 				logger.Warnf("Lyrics", "Lookup failed for %s - %s: %v", req.Artist, req.Title, err)

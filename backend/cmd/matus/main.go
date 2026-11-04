@@ -23,6 +23,7 @@ import (
 	"matus/internal/lyrics"
 	"matus/internal/matugen"
 	"matus/internal/metrics"
+	"matus/internal/mpris"
 	"matus/internal/nightlight"
 	"matus/internal/power"
 	"matus/internal/recorder"
@@ -519,6 +520,9 @@ func handleRun(args []string) {
 
 	lyricsService := lyrics.New(srv)
 	defer lyricsService.Close()
+
+	mprisService := mpris.New(srv)
+	defer mprisService.Close()
 
 	displayService := display.New(srv)
 	defer displayService.Close()
