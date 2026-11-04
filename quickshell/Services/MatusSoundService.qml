@@ -55,11 +55,9 @@ Item {
     function play(nameOrPath) {
         if (!MatusConfig.services.sound.enabled || MatusConfig.services.sound.volume <= 0)
             return
-
         const path = resolveSoundPath(nameOrPath)
         if (!path)
             return
-
         const vol = Math.max(0.01, Math.min(1.0, MatusConfig.services.sound.volume / 100.0)).toFixed(2)
         Quickshell.execDetached(["pw-play", "--volume", vol, "--media-role=event", path])
     }

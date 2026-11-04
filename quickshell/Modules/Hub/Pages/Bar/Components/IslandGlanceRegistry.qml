@@ -152,7 +152,6 @@ Singleton {
         const options = root.getStyleOptions(id)
         if (index < 0 || index >= options.length)
             return
-
         root.setStyleValue(id, options[index].value)
     }
 }

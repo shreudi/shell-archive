@@ -21,7 +21,6 @@ Item {
             return
         if (root.availableProfiles.indexOf(profile) < 0)
             return
-
         MatusLogger.log("Pow", "Setting profile to " + profile + " (" + root.backend + ")")
         root.activeProfile = profile
         MatusDaemonService.send("set_power_profile", {
@@ -39,7 +38,6 @@ Item {
         function onPowerReceived(data) {
             if (!data)
                 return
-
             root.available = data.available ?? false
             root.backend = data.backend || "none"
             root.activeProfile = data.activeProfile || "balanced"

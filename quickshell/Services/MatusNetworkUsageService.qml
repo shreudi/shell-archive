@@ -35,7 +35,6 @@ Item {
         function onMetricsReceived(data) {
             if (!data || !data.network)
                 return
-
             var net = data.network
             root.downloadSpeed = net.downSpeed ?? 0
             root.uploadSpeed = net.upSpeed ?? 0

@@ -34,11 +34,9 @@ Item {
             const cur = ((ax * s + bx) * s + cx) * s - t
             if (Math.abs(cur) < 1e-6)
                 break
-
             const der = (3 * ax * s + 2 * bx) * s + cx
             if (Math.abs(der) < 1e-6)
                 break
-
             s -= cur / der
         }
         return ((ay * s + by) * s + cy) * s

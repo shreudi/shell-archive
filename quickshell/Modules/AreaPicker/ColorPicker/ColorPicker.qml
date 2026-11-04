@@ -34,7 +34,6 @@ Item {
     function close() {
         if (root.closing)
             return
-
         root.closing = true
         closeFadeTimer.restart()
     }
@@ -98,7 +97,6 @@ Item {
         function onMessageReceived(type, data) {
             if (type !== "color_picked" || !data)
                 return
-
             const hex = data.hex || ""
             MatusLogger.log("Pick", "Color picked: " + hex)
             MatusOverlays.showTextOsd("palette", "Copied " + hex)

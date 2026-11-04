@@ -77,7 +77,6 @@ Item {
     function reportPreviewHover(entry, hovered) {
         if (!MatusConfig.dock.previewEnabled)
             return
-
         if (!hovered) {
             if (previewCandidate === entry)
                 previewCandidate = null

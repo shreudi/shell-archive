@@ -112,7 +112,6 @@ Item {
     function enqueueFiles(urls) {
         if (root.dropStatus === "converting")
             return
-
         var valid = []
         for (var i = 0; i < urls.length; i++) {
             var cleanPath = decodeURIComponent(urls[i].toString().replace(/^file:\/\//, ""))

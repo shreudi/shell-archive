@@ -452,7 +452,6 @@ MouseArea {
         function onContainsMouseChanged() {
             if (!root.containsMouse)
                 return
-
             for (let i = 0; i < pops.length; i++) {
                 pops[i].reset()
                 pops[i].start()

@@ -63,7 +63,6 @@ Item {
     function start() {
         if (setSeconds <= 0)
             return
-
         if (remainingMs <= 0 && !overflowing)
             remainingMs = setSeconds * 1000
 

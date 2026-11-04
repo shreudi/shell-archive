@@ -70,7 +70,6 @@ Item {
             const monName = typeof mon === "string" ? mon : (mon.name || "")
             if (!monName)
                 continue
-
             let curWs = 1
             if (typeof mon === "object" && mon.activeWorkspaceId !== undefined && mon.activeWorkspaceId > 0) {
                 curWs = mon.activeWorkspaceId
@@ -120,7 +119,6 @@ Item {
     function lock() {
         if (root.locked || root.unlocking || root.lockPending)
             return
-
         restoreTimer.stop()
         root.buffer = ""
         root.isError = false
@@ -137,13 +135,11 @@ Item {
             const monName = screen ? screen.name : null
             if (!monName)
                 continue
-
             const mData = Hyprland.monitors.values.find(function (m) {
                 return m.name === monName
             })
             if (!mData || !mData.activeWorkspace)
                 continue
-
             if (mData.specialWorkspace && mData.specialWorkspace.name !== "" && mData.specialWorkspace.id !== 0) {
                 let specName = mData.specialWorkspace.name || ""
                 let cleanSpecName = specName.startsWith("special:") ? specName.substring(8) : specName
@@ -219,7 +215,6 @@ Item {
     function unlock() {
         if (!root.locked || root.unlocking)
             return
-
         root.isAuthenticating = false
         root.unlocking = true
         root.unlockFocusedMonitor = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : ""
@@ -230,7 +225,6 @@ Item {
     function submitPassword() {
         if (root.isAuthenticating || root.buffer === "")
             return
-
         root.isAuthenticating = true
         root.isError = false
         pamTimeoutTimer.restart()
@@ -298,7 +292,6 @@ Item {
         onResponseRequiredChanged: {
             if (!responseRequired)
                 return
-
             respond(root.buffer)
             root.buffer = ""
         }
@@ -386,13 +379,11 @@ Item {
             const tempValues = Object.values(root.temporaryWorkspaces)
             if (tempValues.length === 0)
                 return
-
             const toplevels = Hyprland.toplevels.values
             for (let i = 0; i < toplevels.length; ++i) {
                 const win = toplevels[i]
                 if (!win || !win.workspace || !win.address)
                     continue
-
                 const isLockWs = tempValues.indexOf(win.workspace.id) !== -1 || win.workspace.id > root.workspaceIdSentinel
                 if (isLockWs) {
                     let targetWs = 1

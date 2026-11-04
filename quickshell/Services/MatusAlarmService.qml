@@ -172,7 +172,6 @@ Item {
                         continue
                     if (a.lastFiredKey === key)
                         continue
-
                     const isOneShot = !a.days || a.days.length === 0
                     updateAlarm(a.id, {
                         "lastFiredKey": key,

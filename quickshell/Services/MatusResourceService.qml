@@ -38,7 +38,6 @@ Item {
         function onMetricsReceived(data) {
             if (!data)
                 return
-
             if (data.cpu) {
                 root.cpuUsage = data.cpu.usage ?? 0
                 root.cpuTemp = data.cpu.temp ?? 0

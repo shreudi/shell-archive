@@ -169,7 +169,6 @@ Variants {
 
                 if (currentLayer && MatusWallpaperService.cleanPath(currentLayer.source) === MatusWallpaperService.cleanPath(targetSource))
                     return
-
                 createStillLayer(true)
                 return
             }

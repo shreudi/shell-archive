@@ -80,7 +80,6 @@ Item {
             let targetWs = WheelHelper.nextVisibleWorkspace(Hyprland.workspaces.values, wheel.angleDelta.y)
             if (!targetWs)
                 return
-
             MatusLogger.log("Ws", "Scroll: " + targetWs.name)
             targetWs.activate()
             return
@@ -90,7 +89,6 @@ Item {
         const targetName = WheelHelper.nextSequentialWorkspaceName(Hyprland.workspaces.values, wheel.angleDelta.y)
         if (!targetName)
             return
-
         root.focusWorkspace(targetName)
     }
 

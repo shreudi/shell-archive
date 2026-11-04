@@ -35,7 +35,6 @@ Item {
     onCcOpenChanged: {
         if (!root.materialLook)
             return
-
         dashSlide.from = dashBorder.dashOffset
         dashSlide.to = dashBorder.dashOffset + (ccOpen ? 1 : -1) * dashBorder.dashPeriod * 2
         dashSlide.restart()

@@ -26,7 +26,6 @@ Item {
         const clamped = Math.max(1, Math.min(100, percent))
         if (Math.round(root.brightness) === clamped)
             return
-
         root.brightness = clamped
         MatusLogger.log("Bri", "Setting brightness to " + clamped + "% (" + root.backend + ")")
         MatusDaemonService.send("set_brightness", {
@@ -51,7 +50,6 @@ Item {
         function onDisplayReceived(data) {
             if (!data)
                 return
-
             root.available = data.available ?? false
             root.backend = data.backend || "none"
             root.brightness = data.brightness ?? 0

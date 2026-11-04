@@ -62,7 +62,6 @@ M3.MaterialShape {
     onShapeStringChanged: {
         if (!shapeString)
             return
-
         shape = getShape(shapeString)
     }
 }

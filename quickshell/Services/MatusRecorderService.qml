@@ -47,7 +47,6 @@ Item {
     function startRegion(monitorName, x, y, width, height) {
         if (root.isRecording)
             return
-
         const evenW = Math.max(2, Math.floor(width / 2) * 2)
         const evenH = Math.max(2, Math.floor(height / 2) * 2)
         const geom = evenW + "x" + evenH + "+" + Math.round(x) + "+" + Math.round(y)
@@ -69,7 +68,6 @@ Item {
     function startFullscreen(monitorName) {
         if (root.isRecording)
             return
-
         MatusLogger.log("Rec", "Starting fullscreen recording on " + (monitorName || "screen"))
         MatusSoundService.play("recording-start")
         var params = Object.assign({
@@ -101,7 +99,6 @@ Item {
     function stopRecording() {
         if (!root.isRecording)
             return
-
         MatusLogger.log("Rec", "Stopping recording")
         MatusSoundService.play("recording-stop")
         MatusDaemonService.send("record_stop")
@@ -110,7 +107,6 @@ Item {
     function togglePause() {
         if (!root.isRecording)
             return
-
         MatusLogger.log("Rec", "Toggling recording pause")
         MatusDaemonService.send("record_pause")
     }
@@ -125,7 +121,6 @@ Item {
         function onRecorderReceived(data) {
             if (!data)
                 return
-
             root.isRecording = data.recording ?? false
             root.isPaused = data.paused ?? false
             root.elapsedSeconds = data.elapsedSeconds ?? 0

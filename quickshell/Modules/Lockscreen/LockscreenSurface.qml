@@ -316,7 +316,6 @@ WlSessionLockSurface {
 
             if (MatusLockService.isAuthenticating)
                 return
-
             if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)
                 return
             if (event.key === Qt.Key_Backspace) {

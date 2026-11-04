@@ -83,7 +83,6 @@ Item {
             const toplevel = toplevels[i]
             if (!toplevel || !toplevel.appId)
                 continue
-
             const key = toplevel.appId.toLowerCase()
 
             if (map.has(key)) {

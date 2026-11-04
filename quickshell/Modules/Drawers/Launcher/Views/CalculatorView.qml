@@ -35,7 +35,6 @@ Item {
     function activateCurrent() {
         if (busy || hasError || rawResult.length === 0)
             return
-
         copyProc.command = ["wl-copy", rawResult]
         copyProc.running = true
         MatusLogger.log("Calc", "Copied result: " + rawResult)
@@ -59,7 +58,6 @@ Item {
     function queueEvaluation(expr) {
         if (expr.length === 0)
             return
-
         if (evalProc.running) {
             queued = true
             return

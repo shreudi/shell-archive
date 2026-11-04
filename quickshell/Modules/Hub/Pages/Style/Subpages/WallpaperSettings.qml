@@ -106,7 +106,6 @@ HubPageBase {
         }, function (path) {
             if (!path || path.length === 0)
                 return
-
             var resolved = validateAndResolveWorkshopPath(path)
             if (!resolved) {
                 root.validationError = "Invalid path: must contain steamapps/workshop/content/431960"

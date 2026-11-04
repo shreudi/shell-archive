@@ -264,7 +264,6 @@ Button {
     onClicked: {
         if (isSeparator || !appToplevel)
             return
-
         if (appToplevel.toplevelCount === 0) {
             MatusTaskbarService.launchApp(appToplevel.appId)
             return
@@ -292,7 +291,6 @@ Button {
         onClicked: function (mouse) {
             if (root.isSeparator || !root.appToplevel)
                 return
-
             if (mouse.button === Qt.MiddleButton) {
                 MatusTaskbarService.launchApp(root.appToplevel.appId)
             } else if (mouse.button === Qt.RightButton) {

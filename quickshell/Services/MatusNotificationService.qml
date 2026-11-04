@@ -201,7 +201,6 @@ Item {
     function dismissPopup(notifData) {
         if (!notifData)
             return
-
         notifData.popup = false
         _removeFromPopups(notifData)
         popupRemoved(notifData)
@@ -448,7 +447,6 @@ Item {
         }
         if (imageCacheBusy && (grabTargetPath === targetPath || (grabImage.source && grabImage.source.toString() === sourceUrl)))
             return
-
         imageCacheQueue.push({
             "source": sourceUrl,
             "target": targetPath,
@@ -546,7 +544,6 @@ Item {
         var key = _notifDedupKey(notifData)
         if (!key)
             return
-
         for (var i = 0; i < notifications.length; i++) {
             if (notifications[i] && notifications[i] !== notifData && !notifications[i].closed && _notifDedupKey(notifications[i]) === key) {
                 _removeFromList(notifications[i])
@@ -599,7 +596,6 @@ Item {
                 var p = root.popups[i]
                 if (!p || p.closed || p.timerPaused || p.effectiveTimeout <= 0)
                     continue
-
                 p.remainingTime -= delta
                 if (p.remainingTime <= 0) {
                     p.remainingTime = 0

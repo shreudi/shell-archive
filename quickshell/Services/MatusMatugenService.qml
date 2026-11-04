@@ -174,7 +174,6 @@ Item {
         }
         if (root.previewKey === root.previewDoneKey)
             return
-
         var resolved = MatusWallpaperService.resolvedPath()
         var wp = MatusWallpaperService.cleanPath(MatusWallpaperService.previewPath)
         var onApplied = wp.length === 0 || wp === resolved
@@ -246,7 +245,6 @@ Item {
         function onMessageReceived(type, data) {
             if (!data)
                 return
-
             if (type === "preview_palette") {
                 Theming.setPreviewPalette(data)
                 root.previewDoneKey = root.previewKey

@@ -26,7 +26,6 @@ MouseArea {
         ripple.triggerRipple(mouse.x, mouse.y)
         if (!trayItemData)
             return
-
         if (mouse.button === Qt.LeftButton) {
             if (trayItemData.onlyMenu && trayItemData.hasMenu)
                 MatusOverlays.toggleSystemTray(root, trayItemData)
@@ -42,7 +41,6 @@ MouseArea {
     onWheel: function (wheel) {
         if (!trayItemData)
             return
-
         var horizontal = Math.abs(wheel.angleDelta.x) > Math.abs(wheel.angleDelta.y)
         trayItemData.scroll(horizontal ? wheel.angleDelta.x : wheel.angleDelta.y, horizontal)
     }

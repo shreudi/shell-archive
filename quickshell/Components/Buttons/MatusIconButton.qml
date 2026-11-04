@@ -46,10 +46,8 @@ Rectangle {
     function triggerLeap() {
         if (root.engage === MatusIconButton.Engage.Morph)
             return
-
         if (!materialBg.springSettled)
             return
-
         materialBg.leapRotation = materialBg.leapStartAngle
         materialBg.springSettled = false
         materialSpringClock.restart()

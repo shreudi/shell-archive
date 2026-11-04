@@ -28,7 +28,6 @@ Item {
         var now = Date.now()
         if (now - root._lastTriggerTime < 150)
             return
-
         root._lastTriggerTime = now
 
         const d = (ox, oy) => {

@@ -111,7 +111,6 @@ PanelWindow {
             const winWsId = w.workspace ? w.workspace.id : (ipc.workspace ? ipc.workspace.id : -1)
             if (activeWsId !== -1 && winWsId !== activeWsId && !ipc.pinned)
                 continue
-
             list.push({
                 x: ipc.at[0] - mx0,
                 y: ipc.at[1] - my0,
@@ -165,7 +164,6 @@ PanelWindow {
     function checkClientRects(x, y) {
         if (root.pickerMode === 1)
             return
-
         for (let i = 0; i < root.clients.length; i++) {
             const c = root.clients[i]
             if (x >= c.x && y >= c.y && x < c.x + c.w && y < c.y + c.h) {
@@ -503,7 +501,6 @@ PanelWindow {
             onPositionChanged: function (mouse) {
                 if (root.pickerMode === 1)
                     return
-
                 if (pressed) {
                     const dx = Math.abs(mouse.x - root.startX)
                     const dy = Math.abs(mouse.y - root.startY)
@@ -523,7 +520,6 @@ PanelWindow {
             onReleased: function (mouse) {
                 if (mouse.button === Qt.RightButton)
                     return
-
                 if (root.pickerMode === 1) {
                     const fullW = Math.round(root.width * root.monitorScale)
                     const fullH = Math.round(root.height * root.monitorScale)
@@ -546,7 +542,6 @@ PanelWindow {
 
                 if (cropWidth < 8 || cropHeight < 8)
                     return
-
                 const mx0 = (root.monitor && root.monitor.lastIpcObject) ? root.monitor.lastIpcObject.x : 0
                 const my0 = (root.monitor && root.monitor.lastIpcObject) ? root.monitor.lastIpcObject.y : 0
                 const globalX = Math.round(mx0 + root.targetX)

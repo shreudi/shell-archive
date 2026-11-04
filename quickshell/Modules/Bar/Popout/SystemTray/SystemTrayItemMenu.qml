@@ -286,7 +286,6 @@ StackView {
                                 onClicked: {
                                     if (itemBg.modelData.isSeparator || !itemBg.modelData.enabled)
                                         return
-
                                     if (itemBg.modelData.hasChildren) {
                                         root.push(subMenuComponentNested, {
                                             "handle": itemBg.modelData

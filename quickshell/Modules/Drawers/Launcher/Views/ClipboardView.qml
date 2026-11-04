@@ -45,7 +45,6 @@ Item {
             const entry = filteredEntries[clipList.currentIndex]
             if (!entry)
                 return
-
             MatusDaemonService.send("copy_clipboard_entry", {
                 "id": entry.id,
                 "isImage": entry.isImage,
@@ -145,7 +144,6 @@ Item {
     function queueVisibleImageDecodes() {
         if (filteredEntries.length === 0)
             return
-
         const firstIdx = Math.max(0, Math.floor(clipList.contentY / Theming.rowHeightTall) - 1)
         const lastIdx = Math.min(filteredEntries.length - 1, Math.ceil((clipList.contentY + clipList.height) / Theming.rowHeightTall) + 2)
 
@@ -153,11 +151,9 @@ Item {
             const item = filteredEntries[i]
             if (!item || !item.isImage)
                 continue
-
             const id = item.id
             if (root.decodedImages[id] !== undefined || root.queuedImages[id])
                 continue
-
             root.markQueued(id)
             MatusDaemonService.send("decode_clipboard_image", {
                 "id": id,
@@ -193,7 +189,6 @@ Item {
         function onClipboardReceived(data) {
             if (!data)
                 return
-
             root.entries = data.entries || []
             if (data.decodedImages) {
                 for (const idStr in data.decodedImages) {

@@ -163,7 +163,6 @@ Item {
         // Discard responses while the track changed but no new request shipped yet
         if (trackKey(meta) !== requestedKey)
             return
-
         if (!data.found) {
             state = "none"
             lines = []

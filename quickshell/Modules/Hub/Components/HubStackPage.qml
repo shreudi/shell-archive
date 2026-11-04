@@ -32,7 +32,6 @@ StackView {
     function openSubPage(idx: int, immediate: bool): void {
         if (root.pageIdx >= 0 && root.hubState && root.hubState.currentPageIdx !== root.pageIdx)
             return
-
         const page = root.pages[idx]
         if (!page) {
             MatusLogger.warn("Hub", "HubStackPage: invalid sub-page index " + idx)

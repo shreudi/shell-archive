@@ -165,7 +165,6 @@ Item {
         function onSupplementaryMessageChanged() {
             if (root.failurePending)
                 return
-
             const f = MatusPolkitService.activeFlow
             if (f && f.supplementaryMessage) {
                 errorClearTimer.stop()

@@ -77,7 +77,6 @@ Rectangle {
         onPressed: {
             if (!root.requireHold)
                 return
-
             holding = true
             holdAnim.start()
             root.holdStarted()
@@ -85,7 +84,6 @@ Rectangle {
         onReleased: {
             if (!root.requireHold)
                 return
-
             holding = false
             holdAnim.stop()
             root.holdProgress = 0
@@ -94,14 +92,12 @@ Rectangle {
         onClicked: {
             if (root.requireHold)
                 return
-
             root.triggered()
             root.focusRequested()
         }
         onExited: {
             if (!root.requireHold)
                 return
-
             holding = false
             holdAnim.stop()
             root.holdProgress = 0

@@ -64,7 +64,6 @@ Item {
         function onMetricsReceived(data) {
             if (!data || !data.gpu)
                 return
-
             var gpu = data.gpu
             root.gpuType = gpu.type || "none"
             if (gpu.state && gpu.state !== root.gpuState)

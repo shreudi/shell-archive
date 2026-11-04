@@ -118,7 +118,6 @@ Item {
         function onOutputVolumeChanged() {
             if (MatusAudioService.osdSuppressed)
                 return
-
             root.showProgressOsd(root.volumeIcon(), MatusAudioService.outputMuted ? 0 : MatusAudioService.outputVolume, MatusAudioService.outputMuted)
             MatusLogger.log("OSD", "Volume changed: " + MatusAudioService.outputVolume)
         }
@@ -126,7 +125,6 @@ Item {
         function onOutputMutedChanged() {
             if (MatusAudioService.osdSuppressed)
                 return
-
             root.showProgressOsd(root.volumeIcon(), MatusAudioService.outputMuted ? 0 : MatusAudioService.outputVolume, MatusAudioService.outputMuted)
             MatusLogger.log("OSD", "Mute changed: " + MatusAudioService.outputMuted)
         }
@@ -142,7 +140,6 @@ Item {
         function onBrightnessChanged() {
             if (MatusDisplayService.osdSuppressed || !MatusDisplayService.available)
                 return
-
             const bri = MatusDisplayService.brightness
             root.showProgressOsd(bri > 60 ? "brightness_high" : bri > 25 ? "brightness_medium" : "brightness_low", bri, false)
             MatusLogger.log("OSD", "Brightness changed: " + bri)
@@ -163,7 +160,6 @@ Item {
         function onIsChargingChanged() {
             if (root.suppressOsd || MatusBatteryService.testActive || !MatusBatteryService.isPresent)
                 return
-
             const charging = MatusBatteryService.isCharging
             if (charging) {
                 root.showProgressOsd("battery_charging_full", MatusBatteryService.percentage, false)
@@ -179,7 +175,6 @@ Item {
         function onPercentageChanged() {
             if (root.suppressOsd || MatusBatteryService.testActive || !MatusBatteryService.isPresent || MatusBatteryService.isCharging)
                 return
-
             const pct = MatusBatteryService.percentage
             // ponytail: thresholds hardcoded; add MatusConfig.lowBatteryThreshold if users ask.
             const thresholds = [20, 15, 10]
@@ -251,7 +246,6 @@ Item {
         function onConnectionResult(status) {
             if (root.suppressOsd)
                 return
-
             if (status === "failed" || status === "timeout" || status === "invalid_password") {
                 const ssid = MatusNetworkService.connectingSSID
                 const msg = status === "invalid_password" ? "Wrong password" : "Failed to connect"
@@ -276,7 +270,6 @@ Item {
 
             if (root.suppressOsd)
                 return
-
             if (status === "connected")
                 root.showTextOsd("bluetooth", "Connected: " + (device || bluetoothConn.prevDevice))
             else if (status === "disconnected")
@@ -312,7 +305,6 @@ Item {
         function onKeyboardLocksReceived(data) {
             if (!data)
                 return
-
             const newCaps = data.capsLock ?? false
             const newNum = data.numLock ?? false
 
@@ -346,7 +338,6 @@ Item {
         function onThemeModeChanged() {
             if (root.suppressOsd)
                 return
-
             const icon = Theming.currentTheme === "dark" ? "dark_mode" : "light_mode"
             const label = Theming.currentTheme === "dark" ? "Dark Theme" : "Light Theme"
             root.showTextOsd(icon, label)

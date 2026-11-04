@@ -217,7 +217,6 @@ Item {
         function onMessageReceived(type, data) {
             if (type !== "snip_done" || !data)
                 return
-
             root.snipEpoch++
             root.snipWidth = data.width || 0
             root.snipHeight = data.height || 0

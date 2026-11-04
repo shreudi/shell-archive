@@ -246,7 +246,6 @@ Item {
         const addr = device.address || ""
         if (!addr)
             return
-
         if (device.connected) {
             MatusLogger.warn("BT", "Device already connected: " + getDisplayName(device))
             return
@@ -281,7 +280,6 @@ Item {
         const addr = device.address || ""
         if (!addr)
             return
-
         if (!device.connected) {
             MatusLogger.warn("BT", "Device not connected: " + getDisplayName(device))
             return
@@ -310,7 +308,6 @@ Item {
         const addr = device.address || ""
         if (!addr)
             return
-
         if (device.paired) {
             MatusLogger.log("BT", "Device already paired: " + getDisplayName(device))
             connectDevice(device)

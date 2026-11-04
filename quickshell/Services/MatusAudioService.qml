@@ -68,7 +68,6 @@ Item {
     function setDefaultSink(node) {
         if (!node)
             return
-
         MatusLogger.log("Aud", "Setting default sink to: " + (node.description || node.name))
         Pipewire.preferredDefaultAudioSink = node
     }
@@ -76,7 +75,6 @@ Item {
     function setDefaultSource(node) {
         if (!node)
             return
-
         MatusLogger.log("Aud", "Setting default source to: " + (node.description || node.name))
         Pipewire.preferredDefaultAudioSource = node
     }

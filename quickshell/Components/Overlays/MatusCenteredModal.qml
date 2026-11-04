@@ -40,13 +40,11 @@ Item {
     function open() {
         if (!bar || isOpen)
             return
-
         isOpen = true
         Qt.callLater(function () {
             const screen = bar.screen
             if (!screen)
                 return
-
             panelWindow.screen = screen
             panelWindow.visible = true
             if (contentSlot.children.length > 0)

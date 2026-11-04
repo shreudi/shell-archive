@@ -52,7 +52,6 @@ Item {
     function show(t, sub, desc, btnLabel) {
         if (!bar)
             return
-
         if (t !== undefined)
             title = t || ""
 

@@ -590,7 +590,6 @@ Item {
             // before the process exited). Both paths clean up the profile.
             if (root.pendingSSID === "")
                 return
-
             const err = (eapConnectProcess.stderrText || "").trim()
             MatusLogger.warn("Net", "EAP connection failed (exit " + exitCode + "): " + err)
 

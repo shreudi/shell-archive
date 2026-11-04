@@ -42,7 +42,6 @@ FocusScope {
     function setTab(idx) {
         if (idx === root.activeTab)
             return
-
         root.activeTab = idx
         if (idx === 1)
             tabStack.push(historyTab)
@@ -356,7 +355,6 @@ FocusScope {
                 var n = items[i]
                 if (!n || n.closed)
                     continue
-
                 var key = (n.appName || n.desktopEntry || n.displayAppName || "System").trim()
                 if (!key)
                     key = "System"

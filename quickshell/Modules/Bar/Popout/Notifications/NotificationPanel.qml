@@ -26,7 +26,6 @@ Item {
     function open() {
         if (!bar || isOpen)
             return
-
         MatusLogger.log("Notif", "Opening notification panel")
         sessionMaxHeight = Math.min(maxHeight, 600 + overlay.overshootBuffer)
         overlay.open()

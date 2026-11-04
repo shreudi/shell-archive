@@ -67,7 +67,6 @@ Item {
                 var it = list[j]
                 if (!it)
                     continue
-
                 if (rawQ !== "") {
                     if (isWeQuery) {
                         if (weSubQuery !== "") {

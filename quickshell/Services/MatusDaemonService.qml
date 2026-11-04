@@ -91,12 +91,10 @@ Item {
                     var trimmed = line.trim()
                     if (trimmed.length === 0)
                         return
-
                     try {
                         var msg = JSON.parse(trimmed)
                         if (!msg || !msg.type)
                             return
-
                         switch (msg.type) {
                         case "cava":
                             root.cavaReceived(msg.data)
