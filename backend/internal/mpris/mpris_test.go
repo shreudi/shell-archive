@@ -3,6 +3,7 @@ package mpris
 import (
 	"context"
 	"encoding/json"
+	"strings"
 	"testing"
 	"time"
 
@@ -101,5 +102,24 @@ func TestReadPositionHonorsContextDeadline(t *testing.T) {
 	})
 	if err != context.DeadlineExceeded {
 		t.Fatalf("error = %v, want %v", err, context.DeadlineExceeded)
+	}
+}
+
+func TestReadPositionRejectsNonInt64Variant(t *testing.T) {
+	variants := []any{"87.5", uint32(87)}
+	for _, variant := range variants {
+		_, err := readPosition(context.Background(), func(context.Context) (dbus.Variant, error) {
+			return dbus.MakeVariant(variant), nil
+		})
+		if err == nil || !strings.Contains(err.Error(), "unexpected Position type") {
+			t.Fatalf("variant %v: error = %v, want unexpected Position type", variant, err)
+		}
+	}
+}
+
+func TestPositionRequestRejectsMalformedJSON(t *testing.T) {
+	var req positionRequest
+	if err := json.Unmarshal([]byte(`{`), &req); err == nil {
+		t.Fatalf("unmarshal malformed JSON = nil error, want error")
 	}
 }

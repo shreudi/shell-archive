@@ -361,6 +361,7 @@ Item {
                     property real rtl: lyricsPart.rtl ? 1 : 0
 
                     anchors.fill: parent
+                    blending: true
                     fragmentShader: Qt.resolvedUrl("../../../../../Shaders/qsb/lyrics_fill.frag.qsb")
 
                     Behavior on restColor {

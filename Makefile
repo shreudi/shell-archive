@@ -37,6 +37,7 @@ lint: fmt vet
 
 test:
 	$(GO) test -v ./...
+	@node scripts/dev/test-lyrics-layout.mjs
 
 clean:
 	rm -rf $(BIN_DIR)

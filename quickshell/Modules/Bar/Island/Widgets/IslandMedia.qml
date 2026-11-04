@@ -164,7 +164,7 @@ RowLayout {
         const page = pages.find(candidate => index <= candidate.last) ?? pages[pages.length - 1]
         const first = page.first
         const sung = index < first ? 0 : widthOf(line.x.slice(spans[first].start, spans[index].end))
-        const before = index === first ? 0 : widthOf(line.x.slice(spans[first].start, spans[index].start))
+        const before = index <= first ? 0 : widthOf(line.x.slice(spans[first].start, spans[index].start))
         // The current cue span: the fill glides across it over its own time.
         const span = index >= 0 ? spans[index] : null
         const duration = span ? span.e - span.t : 0
@@ -488,7 +488,7 @@ RowLayout {
                 elide: Text.ElideNone
                 Accessible.ignored: true
 
-                layer.enabled: true
+                layer.enabled: root.lyricActive && face.fill > 0
                 layer.smooth: true
                 layer.effect: MultiEffect {
                     blurEnabled: true
