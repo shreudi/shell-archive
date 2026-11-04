@@ -366,6 +366,21 @@ HubPageBase {
     MatusToggleRow {
         first: false
         last: false
+        iconName: "lyrics"
+        title: "Show lyrics"
+        active: MatusConfig.bar.island.media && MatusConfig.bar.island.mediaLyrics
+        subtitle: !MatusConfig.bar.island.media ? "Requires media playback to be enabled" : (MatusConfig.bar.island.mediaLyrics ? "Display active lyric line instead of media title" : "Display media title only")
+        checked: MatusConfig.bar.island.mediaLyrics
+        interactive: MatusConfig.bar.island.media
+        onToggled: {
+            MatusConfig.bar.island.mediaLyrics = !MatusConfig.bar.island.mediaLyrics
+            MatusLogger.log("Set", "Island media lyrics: " + MatusConfig.bar.island.mediaLyrics)
+        }
+    }
+
+    MatusToggleRow {
+        first: false
+        last: false
         iconName: "volume_up"
         title: "OSD glances"
         active: MatusConfig.bar.island.osd
