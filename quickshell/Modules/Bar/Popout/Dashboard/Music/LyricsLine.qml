@@ -160,6 +160,7 @@ Item {
             }
         }
 
+        // break indicator
         Loader {
             id: breakLoader
 
@@ -168,43 +169,47 @@ Item {
             height: root.breakSize
             active: root.isBreak
             scale: root.shrunk ? LyricsModel.metrics.lineInactiveScale : 1
-            sourceComponent: Row {
-                anchors.centerIn: parent
-                spacing: Math.round(10 * Theming.spacingMultiplier)
+            sourceComponent: Item {
+                anchors.fill: parent
 
-                Repeater {
-                    model: 3
+                Row {
+                    anchors.centerIn: parent
+                    spacing: Math.round(10 * Theming.spacingMultiplier)
 
-                    Rectangle {
-                        required property int index
+                    Repeater {
+                        model: 3
 
-                        readonly property real step: 1.0 / 3.0
-                        readonly property real stepStart: index * step
-                        readonly property real dotProgress: root.lit ? Math.max(0, Math.min(1, (root.breakProgress - stepStart) / step)) : 0
-                        readonly property bool dotDone: dotProgress >= 1.0
-                        readonly property bool dotActive: dotProgress > 0 && !dotDone
+                        Rectangle {
+                            required property int index
 
-                        width: Math.round(7 * Theming.paddingMultiplier)
-                        height: width
-                        radius: width / 2
-                        color: dotDone ? Theming.primary : (dotActive ? Theming.withAlpha(Theming.primary, 0.35 + 0.65 * dotProgress) : root.restingColor)
-                        scale: dotActive ? 1.25 : 1.0
+                            readonly property real step: 1.0 / 3.0
+                            readonly property real stepStart: index * step
+                            readonly property real dotProgress: root.lit ? Math.max(0, Math.min(1, (root.breakProgress - stepStart) / step)) : 0
+                            readonly property bool dotDone: dotProgress >= 1.0
+                            readonly property bool dotActive: dotProgress > 0 && !dotDone
 
-                        Behavior on color {
-                            enabled: root.animationsEnabled
+                            width: Math.round(7 * Theming.paddingMultiplier)
+                            height: width
+                            radius: width / 2
+                            color: dotDone ? Theming.primary : (dotActive ? Theming.withAlpha(Theming.primary, 0.35 + 0.65 * dotProgress) : root.restingColor)
+                            scale: dotActive ? 1.25 : 1.0
 
-                            ColorAnimation {
-                                duration: root.moveDuration
+                            Behavior on color {
+                                enabled: root.animationsEnabled
+
+                                ColorAnimation {
+                                    duration: root.moveDuration
+                                }
                             }
-                        }
 
-                        Behavior on scale {
-                            enabled: root.animationsEnabled
+                            Behavior on scale {
+                                enabled: root.animationsEnabled
 
-                            NumberAnimation {
-                                duration: 200
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: MatusMotion.curveStandardDecel
+                                NumberAnimation {
+                                    duration: 200
+                                    easing.type: Easing.BezierSpline
+                                    easing.bezierCurve: MatusMotion.curveStandardDecel
+                                }
                             }
                         }
                     }
