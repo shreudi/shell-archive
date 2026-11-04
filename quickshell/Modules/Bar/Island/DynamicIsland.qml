@@ -52,7 +52,7 @@ Item {
     readonly property real expandedHeight: Math.min(expandedState.implicitHeight + Theming.panelPadding * 2, root.bar && root.bar.screen ? Math.max(300, root.bar.screen.height - 80) : 480)
     readonly property real currentWidth: root.isExpanded ? root.expandedWidth : root.compactWidth
     readonly property real currentHeight: root.isExpanded ? root.expandedHeight : root.compactHeight
-    property real effectiveRadius: root.isExpanded ? (root.bar && root.bar.isConnectedIsolated ? MatusConfig.bar.roundCornerRadius : MatusConfig.bar.island.roundCornerRadius) : (currentHeight / 2)
+    property real effectiveRadius: root.isExpanded ? (root.bar && root.bar.isConnectedIsolated ? MatusConfig.bar.roundCornerSize : MatusConfig.bar.island.roundCornerSize) : (currentHeight / 2)
 
     // --- Animation State ---
     property int morphDuration: MatusMotion.durationFastSpatial

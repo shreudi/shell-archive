@@ -23,7 +23,7 @@ Item {
     readonly property bool isBottom: bar ? bar.isBottom : (MatusConfig.bar.position === "bottom")
     readonly property bool isPill: isIsland && bar.isIslandPill
     readonly property bool isNotch: isIsland && bar.isIslandNotch
-    readonly property real roundedCornerRadius: MatusConfig.bar.island.roundCornerRadius
+    readonly property real roundedCornerRadius: MatusConfig.bar.island.roundCornerSize
     readonly property real islandRadius: roundedCornerRadius
     readonly property real compactRadius: root.height / 2
     readonly property real effectiveRadius: root.expanded ? islandRadius : compactRadius

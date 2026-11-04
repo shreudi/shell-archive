@@ -57,7 +57,7 @@ The Status Bar renders its interactive widgets, hover hitboxes, and layout secti
 #### Connected Isolated (M3-Hug) Architecture Details
 
 1. **Geometry & Curvature Language:**
-   - **Curvature synchronization:** The concave flare fillets (`RoundCorner.qml`) joining the screen bezel, outer drip fillets, and connected island corners are user-configurable via `MatusConfig.bar.roundCornerRadius` (default 22px), matching the `roundCornerRadius` setting in the Dock and Dynamic Island.
+   - **Curvature synchronization:** The concave flare fillets (`RoundCorner.qml`) joining the screen bezel, outer drip fillets, and connected island corners are user-configurable via `MatusConfig.bar.roundCornerSize` (default 22px), matching the `roundCornerSize` setting in the Dynamic Island.
    - **Corner Islands:** Outer edges hug the frame ring flush (`islandSideMargin = 0`, square outer bottom with `0` radius). Outer bottom corners drip below the bar via concave corner fillets (`CornerEnum.TopLeft` on the left island at `x: 0, y: height`; `CornerEnum.TopRight` on the right island at `x: width - cornerSize, y: height`), extending the frame ring contour downward. Inner top edges flare to the top bezel (`TopLeft` for left, `TopRight` for right) at `y: root.topThickness - 1`, and inner bottom corners round with `cornerSize`.
    - **Middle Island:** Centered capsule with dual top flare fillets (`TopRight` at `x: 0`, `TopLeft` at `x: width - cornerSize`) and dual bottom rounded corners (`cornerSize`).
 2. **Frame Mask Cutouts (`ShellBackgrounds.qml`):**

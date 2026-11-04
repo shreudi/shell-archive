@@ -11,8 +11,8 @@ HubPageBase {
 
     // --- Local State ---
     readonly property bool islandSupported: MatusConfig.bar.mode === "transparent" || (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") || (MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "isolated")
-    readonly property bool barHeightStepperLast: !barWidthStepper.visible && !barEdgeMarginStepper.visible && !barSideMarginStepper.visible && !barFloatRadiusStepper.visible && !barRoundCornerRadiusStepper.visible && !barAdaptiveShadowToggle.visible && !barShadowStrengthStepper.visible
-    readonly property bool barWidthStepperLast: !barEdgeMarginStepper.visible && !barSideMarginStepper.visible && !barFloatRadiusStepper.visible && !barRoundCornerRadiusStepper.visible && !barAdaptiveShadowToggle.visible && !barShadowStrengthStepper.visible
+    readonly property bool barHeightStepperLast: !barWidthStepper.visible && !barEdgeMarginStepper.visible && !barSideMarginStepper.visible && !barFloatRadiusStepper.visible && !barRoundCornerSizeStepper.visible && !barAdaptiveShadowToggle.visible && !barShadowStrengthStepper.visible
+    readonly property bool barWidthStepperLast: !barEdgeMarginStepper.visible && !barSideMarginStepper.visible && !barFloatRadiusStepper.visible && !barRoundCornerSizeStepper.visible && !barAdaptiveShadowToggle.visible && !barShadowStrengthStepper.visible
 
     // --- Bindings ---
     title: "Bar Look"
@@ -267,7 +267,7 @@ HubPageBase {
     }
 
     MatusStepperRow {
-        id: barRoundCornerRadiusStepper
+        id: barRoundCornerSizeStepper
 
         visible: MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape !== "hugging"
         first: false
@@ -275,13 +275,13 @@ HubPageBase {
         title: "Round corner size"
         subtitle: "Rounding size of the concaved fillets joining the screen bezel"
         iconName: "rounded_corner"
-        value: MatusConfig.bar.roundCornerRadius
+        value: MatusConfig.bar.roundCornerSize
         from: 0
         to: 40
         stepSize: 2
         suffix: " px"
         onValueModified: function (newValue) {
-            MatusConfig.bar.roundCornerRadius = newValue
+            MatusConfig.bar.roundCornerSize = newValue
             MatusLogger.log("Set", "Bar connected round corner size: " + newValue + "px")
         }
     }

@@ -138,7 +138,7 @@ Item {
         Item {
             id: waterdropBarClip
 
-            readonly property real cornerSize: MatusConfig.bar.roundCornerRadius
+            readonly property real cornerSize: MatusConfig.bar.roundCornerSize
             readonly property real pillWidth: root.barWidth + 2
 
             width: pillWidth + 2 * cornerSize
@@ -201,7 +201,7 @@ Item {
     Item {
         id: connectedIsolatedBarBg
 
-        readonly property real cornerSize: MatusConfig.bar.roundCornerRadius
+        readonly property real cornerSize: MatusConfig.bar.roundCornerSize
 
         visible: root.hasBar && root.isConnectedIsolated
         anchors.fill: parent

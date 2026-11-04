@@ -186,7 +186,7 @@ Item {
                 property int floatEdgeMargin: 12
                 property int floatSideMargin: 12
                 property int floatRadius: 30
-                property int roundCornerRadius: 22
+                property int roundCornerSize: 22
                 property var leftLayout: ["osIcon", "activeWindow", "mediaPlayer", "wallpaperToggle", "colorPicker", "notes"]
                 property var middleLayout: ["powerMenuToggle", "clock", "weather", "workspaces"]
                 property var rightLayout: ["systemTray", "settingsToggle", "systemMonitor", "controlCenterToggle", "powerProfileToggle", "notificationToggle"]
@@ -283,7 +283,7 @@ Item {
                     property bool polkit: true
                     property bool notificationsPopup: true
                     property bool workspaces: true
-                    property int roundCornerRadius: 22
+                    property int roundCornerSize: 22
 
                     property JsonObject clock: JsonObject {
                         property string format: "hh:mm"
@@ -306,11 +306,11 @@ Item {
                         property bool showPercentage: false
                     }
 
-                    onRoundCornerRadiusChanged: {
-                        const clamped = Math.max(0, Math.min(40, roundCornerRadius))
-                        if (clamped !== roundCornerRadius) {
-                            MatusLogger.error("Cfg", "bar.island.roundCornerRadius " + roundCornerRadius + " out of range (0-40), clamped to " + clamped)
-                            roundCornerRadius = clamped
+                    onRoundCornerSizeChanged: {
+                        const clamped = Math.max(0, Math.min(40, roundCornerSize))
+                        if (clamped !== roundCornerSize) {
+                            MatusLogger.error("Cfg", "bar.island.roundCornerSize " + roundCornerSize + " out of range (0-40), clamped to " + clamped)
+                            roundCornerSize = clamped
                         }
                     }
 
@@ -332,11 +332,11 @@ Item {
                     }
                 }
 
-                onRoundCornerRadiusChanged: {
-                    const clamped = Math.max(0, Math.min(40, roundCornerRadius))
-                    if (clamped !== roundCornerRadius) {
-                        MatusLogger.error("Cfg", "bar.roundCornerRadius " + roundCornerRadius + " out of range (0-40), clamped to " + clamped)
-                        roundCornerRadius = clamped
+                onRoundCornerSizeChanged: {
+                    const clamped = Math.max(0, Math.min(40, roundCornerSize))
+                    if (clamped !== roundCornerSize) {
+                        MatusLogger.error("Cfg", "bar.roundCornerSize " + roundCornerSize + " out of range (0-40), clamped to " + clamped)
+                        roundCornerSize = clamped
                     }
                 }
 
