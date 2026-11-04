@@ -19,10 +19,10 @@ Item {
     readonly property var dynamicIsland: bar ? bar.dynamicIsland : null
     readonly property bool active: bar && bar.isConnectedIsolated && bar.isIslandActive && dynamicIsland
     readonly property bool isBottom: bar ? bar.isBottom : (MatusConfig.bar.position === "bottom")
-    readonly property real hugRadius: MatusConfig.appearance.screenCornerRadius
+    readonly property real cornerSize: MatusConfig.bar.roundCornerRadius
     readonly property real islandWidth: dynamicIsland ? dynamicIsland.width : 0
     readonly property real islandHeight: dynamicIsland ? dynamicIsland.height : 0
-    readonly property real effectiveRadius: dynamicIsland ? dynamicIsland.effectiveRadius : hugRadius
+    readonly property real effectiveRadius: dynamicIsland ? dynamicIsland.effectiveRadius : cornerSize
     readonly property real revealProgress: bar ? bar.revealProgress : 1
 
     anchors.fill: parent
@@ -39,52 +39,52 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         y: !root.isBottom ? 0 : (parent.height - height)
-        height: (root.islandHeight + root.hugRadius + 2) * root.revealProgress
+        height: (root.islandHeight + root.cornerSize + 2) * root.revealProgress
         clip: true
 
         MatusConcavedRect {
             anchors.horizontalCenter: parent.horizontalCenter
             y: !root.isBottom ? 0 : (parent.height - height)
-            width: root.islandWidth + 2 * root.hugRadius
+            width: root.islandWidth + 2 * root.cornerSize
             height: root.islandHeight
             color: Theming.connectedSurface
             connectTop: !root.isBottom
             connectBottom: root.isBottom
             connectLeft: true
             connectRight: true
-            bodyX: root.hugRadius
+            bodyX: root.cornerSize
             bodyWidth: root.islandWidth
             topLeftRadius: root.isBottom ? root.effectiveRadius : 0
             topRightRadius: root.isBottom ? root.effectiveRadius : 0
             bottomLeftRadius: !root.isBottom ? root.effectiveRadius : 0
             bottomRightRadius: !root.isBottom ? root.effectiveRadius : 0
-            fillets: !root.isBottom ? [
-                {
-                    "x": 0,
-                    "y": root.frameThickness - 1,
-                    "size": root.hugRadius,
-                    "corner": MatusConcavedRect.CornerEnum.TopRight
-                },
-                {
-                    "x": width - root.hugRadius,
-                    "y": root.frameThickness - 1,
-                    "size": root.hugRadius,
-                    "corner": MatusConcavedRect.CornerEnum.TopLeft
-                }
-            ] : [
-                {
-                    "x": 0,
-                    "y": height - root.frameThickness - root.hugRadius + 1,
-                    "size": root.hugRadius,
-                    "corner": MatusConcavedRect.CornerEnum.BottomRight
-                },
-                {
-                    "x": width - root.hugRadius,
-                    "y": height - root.frameThickness - root.hugRadius + 1,
-                    "size": root.hugRadius,
-                    "corner": MatusConcavedRect.CornerEnum.BottomLeft
-                }
-            ]
+            fillets: root.cornerSize <= 0 ? [] : (!root.isBottom ? [
+                    {
+                        "x": 0,
+                        "y": root.frameThickness - 1,
+                        "size": root.cornerSize,
+                        "corner": MatusConcavedRect.CornerEnum.TopRight
+                    },
+                    {
+                        "x": width - root.cornerSize,
+                        "y": root.frameThickness - 1,
+                        "size": root.cornerSize,
+                        "corner": MatusConcavedRect.CornerEnum.TopLeft
+                    }
+                ] : [
+                    {
+                        "x": 0,
+                        "y": height - root.frameThickness - root.cornerSize + 1,
+                        "size": root.cornerSize,
+                        "corner": MatusConcavedRect.CornerEnum.BottomRight
+                    },
+                    {
+                        "x": width - root.cornerSize,
+                        "y": height - root.frameThickness - root.cornerSize + 1,
+                        "size": root.cornerSize,
+                        "corner": MatusConcavedRect.CornerEnum.BottomLeft
+                    }
+                ])
         }
     }
 }

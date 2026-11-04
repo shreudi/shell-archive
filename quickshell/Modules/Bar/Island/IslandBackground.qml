@@ -24,7 +24,7 @@ Item {
     readonly property bool isPill: isIsland && bar.isIslandPill
     readonly property bool isNotch: isIsland && bar.isIslandNotch
     readonly property real roundedCornerRadius: MatusConfig.bar.island.roundCornerRadius
-    readonly property real islandRadius: Theming.radiusLg
+    readonly property real islandRadius: roundedCornerRadius
     readonly property real compactRadius: root.height / 2
     readonly property real effectiveRadius: root.expanded ? islandRadius : compactRadius
     readonly property int shadowMargin: Theming.shellShadowBlurMax

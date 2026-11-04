@@ -186,6 +186,7 @@ Item {
                 property int floatEdgeMargin: 12
                 property int floatSideMargin: 12
                 property int floatRadius: 30
+                property int roundCornerRadius: 22
                 property var leftLayout: ["osIcon", "activeWindow", "mediaPlayer", "wallpaperToggle", "colorPicker", "notes"]
                 property var middleLayout: ["powerMenuToggle", "clock", "weather", "workspaces"]
                 property var rightLayout: ["systemTray", "settingsToggle", "systemMonitor", "controlCenterToggle", "powerProfileToggle", "notificationToggle"]
@@ -328,6 +329,14 @@ Item {
                     if (clamped !== connectedFrameThickness) {
                         MatusLogger.error("Cfg", "bar.connectedFrameThickness " + connectedFrameThickness + " out of range (2-10), clamped to " + clamped)
                         connectedFrameThickness = clamped
+                    }
+                }
+
+                onRoundCornerRadiusChanged: {
+                    const clamped = Math.max(0, Math.min(40, roundCornerRadius))
+                    if (clamped !== roundCornerRadius) {
+                        MatusLogger.error("Cfg", "bar.roundCornerRadius " + roundCornerRadius + " out of range (0-40), clamped to " + clamped)
+                        roundCornerRadius = clamped
                     }
                 }
 

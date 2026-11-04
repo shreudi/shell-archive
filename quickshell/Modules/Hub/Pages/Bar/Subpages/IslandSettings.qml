@@ -108,14 +108,19 @@ HubPageBase {
         title: "Round corner size"
         subtitle: "Rounding size of the concaved fillets joining the screen bezel"
         iconName: "rounded_corner"
-        value: MatusConfig.bar.island.roundCornerRadius
+        value: root.isBarConnected ? MatusConfig.bar.roundCornerRadius : MatusConfig.bar.island.roundCornerRadius
         from: 0
         to: 40
         stepSize: 2
         suffix: " px"
         onValueModified: function (newValue) {
-            MatusConfig.bar.island.roundCornerRadius = newValue
-            MatusLogger.log("Set", "Island notch round corner size: " + newValue + "px")
+            if (root.isBarConnected) {
+                MatusConfig.bar.roundCornerRadius = newValue
+                MatusLogger.log("Set", "Bar connected round corner size: " + newValue + "px")
+            } else {
+                MatusConfig.bar.island.roundCornerRadius = newValue
+                MatusLogger.log("Set", "Island notch round corner size: " + newValue + "px")
+            }
         }
     }
 
