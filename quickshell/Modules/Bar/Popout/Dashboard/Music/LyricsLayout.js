@@ -85,9 +85,46 @@ function centreItem(items, at, followIndex) {
     return centre
 }
 
+function synthesizeCues(text, startT, endT) {
+    if (typeof text !== "string" || !text.trim() || !Number.isFinite(startT) || !Number.isFinite(endT) || endT <= startT)
+        return []
+    const pattern = /\S+\s*/g
+    const chunks = []
+    let match = null
+    let lastIdx = 0
+    while ((match = pattern.exec(text)) !== null) {
+        if (chunks.length === 0 && match.index > 0)
+            chunks.push(text.slice(0, match.index) + match[0])
+        else
+            chunks.push(match[0])
+        lastIdx = match.index + match[0].length
+    }
+    if (lastIdx < text.length && chunks.length > 0)
+        chunks[chunks.length - 1] += text.slice(lastIdx)
+    if (chunks.length === 0)
+        return []
+    const duration = endT - startT
+    const totalLen = Math.max(1, text.length)
+    let curT = startT
+    return chunks.map((chunk, idx) => {
+        const isLast = idx === chunks.length - 1
+        const span = isLast ? (endT - curT) : (duration * chunk.length / totalLen)
+        const t = curT
+        const e = isLast ? endT : (curT + span)
+        curT = e
+        return {
+            t,
+            e,
+            x: chunk
+        }
+    })
+}
+
 // Cues in text order, each with its character range and an end that never runs past the next cue.
 function cueSpans(part) {
-    const cues = part.w ?? []
+    let cues = part.w ?? []
+    if (cues.length === 0 && typeof part.x === "string" && part.x.trim() && Number.isFinite(part.t) && Number.isFinite(part.e) && part.e > part.t)
+        cues = synthesizeCues(part.x, part.t, part.e)
     const byTime = cues.map(cue => cue.t).sort((a, b) => a - b)
     const spans = []
     let offset = 0

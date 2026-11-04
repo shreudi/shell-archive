@@ -257,7 +257,7 @@ Item {
         required property var layout
 
         readonly property var part: layout.part
-        readonly property bool timed: part.w.length > 0
+        readonly property bool timed: (part.w && part.w.length > 0) || layout.rows.some(r => r.segments && r.segments.length > 0)
         readonly property bool rtl: LyricsModel.isRtl(part.x)
         readonly property int alignment: part.side === 0 ? Text.AlignHCenter : (part.side < 0) !== rtl ? Text.AlignLeft : Text.AlignRight
         readonly property bool sung: root.shownClock >= part.t

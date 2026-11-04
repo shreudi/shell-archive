@@ -38,7 +38,7 @@ Item {
             return false
         if (item.kind === "break")
             return true
-        return item.group.parts.some(part => part.w.length > 0)
+        return root.synced
     }
 
     function browse() {
