@@ -1,8 +1,12 @@
 package mpris
 
 import (
+	"context"
 	"encoding/json"
 	"testing"
+	"time"
+
+	"github.com/godbus/dbus/v5"
 )
 
 func TestPositionReplyShape(t *testing.T) {
@@ -56,5 +60,46 @@ func TestPositionRequestUnmarshal(t *testing.T) {
 	}
 	if req.BusName != ":1.42" || req.Serial != 5 {
 		t.Fatalf("request fields mismatch: %+v", req)
+	}
+}
+
+func TestReadPositionConvertsMicroseconds(t *testing.T) {
+	position, err := readPosition(context.Background(), func(context.Context) (dbus.Variant, error) {
+		return dbus.MakeVariant(int64(12_345_678)), nil
+	})
+	if err != nil {
+		t.Fatalf("read position: %v", err)
+	}
+	if position != 12.345678 {
+		t.Fatalf("position = %v, want 12.345678", position)
+	}
+}
+
+func TestReadPositionPropagatesFetchError(t *testing.T) {
+	want := context.DeadlineExceeded
+	_, err := readPosition(context.Background(), func(context.Context) (dbus.Variant, error) {
+		return dbus.Variant{}, want
+	})
+	if err != want {
+		t.Fatalf("error = %v, want %v", err, want)
+	}
+}
+
+func TestProbePositionRejectsEmptyBusName(t *testing.T) {
+	if _, err := probePosition(""); err == nil {
+		t.Fatalf("probePosition(\"\") = nil error, want empty busName error")
+	}
+}
+
+func TestReadPositionHonorsContextDeadline(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Millisecond)
+	defer cancel()
+
+	_, err := readPosition(ctx, func(ctx context.Context) (dbus.Variant, error) {
+		<-ctx.Done()
+		return dbus.Variant{}, ctx.Err()
+	})
+	if err != context.DeadlineExceeded {
+		t.Fatalf("error = %v, want %v", err, context.DeadlineExceeded)
 	}
 }

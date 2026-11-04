@@ -7,6 +7,7 @@
 package mpris
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net"
@@ -85,6 +86,9 @@ func (s *Service) registerHandlers() {
 // probePosition reads org.mpris.MediaPlayer2.Player.Position (microseconds)
 // over a short-lived session bus connection and converts it to seconds.
 func probePosition(busName string) (float64, error) {
+	if busName == "" {
+		return 0, fmt.Errorf("empty busName")
+	}
 	conn, err := dbus.ConnectSessionBus()
 	if err != nil {
 		return 0, fmt.Errorf("session bus: %w", err)
@@ -92,10 +96,24 @@ func probePosition(busName string) (float64, error) {
 	defer conn.Close()
 
 	obj := conn.Object(busName, playerPath)
-	var value dbus.Variant
-	err = obj.Call(propertyCall, 0, playerIface, "Position").Store(&value)
+	ctx, cancel := context.WithTimeout(context.Background(), probeTimeout)
+	defer cancel()
+
+	position, err := readPosition(ctx, func(ctx context.Context) (dbus.Variant, error) {
+		var value dbus.Variant
+		err := obj.CallWithContext(ctx, propertyCall, 0, playerIface, "Position").Store(&value)
+		return value, err
+	})
 	if err != nil {
 		return 0, fmt.Errorf("get Position: %w", err)
+	}
+	return position, nil
+}
+
+func readPosition(ctx context.Context, fetch func(context.Context) (dbus.Variant, error)) (float64, error) {
+	value, err := fetch(ctx)
+	if err != nil {
+		return 0, err
 	}
 	micros, ok := value.Value().(int64)
 	if !ok {

@@ -19,17 +19,12 @@ var metrics = {
     lineInactiveAlpha: 0.4,
     lineInactiveScale: 0.8,
     breakGap: 5,
-    breakIndicatorScale: 1.2,
-    moveShare: 0.3,
     moveMin: 0.4,
-    lineLeadIn: 0.4,
     followBackstepSlack: 1.5,
     trackMaxPush: 5,
     trackPushShare: 0.06,
     trackCurve: [0.25, 0.3, 0.13, 1, 1, 1],
     edgeFadeRatio: 0.2,
-    leadHeightDivisor: 12,
-    leadWidthDivisor: 11,
     scrollStiffness: Math.pow(10000 / 650, 2),
     scrollDamping: 2 * Math.sqrt(Math.pow(10000 / 650, 2)),
     scrollSettleDistance: 0.5,
@@ -125,11 +120,11 @@ function cueSpans(part) {
     let cues = part.w ?? []
     if (cues.length === 0 && typeof part.x === "string" && part.x.trim() && Number.isFinite(part.t) && Number.isFinite(part.e) && part.e > part.t)
         cues = synthesizeCues(part.x, part.t, part.e)
-    const byTime = cues.map(cue => cue.t).sort((a, b) => a - b)
     const spans = []
     let offset = 0
-    for (const cue of cues) {
-        const next = byTime.find(t => t > cue.t) ?? Infinity
+    for (let i = 0; i < cues.length; i++) {
+        const cue = cues[i]
+        const next = cues[i + 1]?.t ?? Infinity
         spans.push({
             start: offset,
             end: offset + cue.x.length,

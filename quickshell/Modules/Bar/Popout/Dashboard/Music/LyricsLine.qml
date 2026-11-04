@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import "LyricsLayout.js" as LyricsModel
 import QtQuick
 import qs.Core
-import qs.Components.Animations
 import qs.Components.Visual
 
 // One transcript item (a lyric group, an instrumental break, or a plain
@@ -206,7 +205,7 @@ Item {
                                 enabled: root.animationsEnabled
 
                                 NumberAnimation {
-                                    duration: 200
+                                    duration: MatusMotion.durationShort4
                                     easing.type: Easing.BezierSpline
                                     easing.bezierCurve: MatusMotion.curveStandardDecel
                                 }
@@ -232,10 +231,11 @@ Item {
 
             y: Theming.spacingSm
             width: parent.width
-            height: item?.implicitHeight ?? 0
+            height: plainLoader.item?.implicitHeight ?? 0
             active: root.isPlain
 
             sourceComponent: MatusText {
+                width: parent.width
                 text: root.item.text || " "
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                 size: Theming.fontSizeLarge

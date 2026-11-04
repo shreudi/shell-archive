@@ -424,15 +424,20 @@ Item {
         // Two consecutive probes must agree with the extrapolation between
         // them before the clock trusts the player again
         if (!positionTrusted) {
-            if (probeSample) {
-                const predicted = probeSample.position + (wall - probeSample.wall) * rate / 1000
-                if (Math.abs(observed - predicted) > 1.5) {
-                    probeSample = {
-                        "position": observed,
-                        "wall": wall
-                    }
-                    return
+            if (!probeSample) {
+                probeSample = {
+                    "position": observed,
+                    "wall": wall
                 }
+                return
+            }
+            const predicted = probeSample.position + (wall - probeSample.wall) * rate / 1000
+            if (Math.abs(observed - predicted) > 1.5) {
+                probeSample = {
+                    "position": observed,
+                    "wall": wall
+                }
+                return
             }
             positionTrusted = true
         }
@@ -564,6 +569,7 @@ Item {
         function onActivePlayerChanged() {
             root.player = MatusMprisService.activePlayer
             root.requestedKey = ""
+            root.probeSerial++
             root.positionTrusted = false
             root.probeSample = null
             if (!root.player)
@@ -600,6 +606,7 @@ Item {
         }
 
         function onMetadataChanged() {
+            root.probeSerial++
             root.positionTrusted = false
             root.probeSample = null
             root.loadLyrics()
