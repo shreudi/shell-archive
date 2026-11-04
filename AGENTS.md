@@ -314,7 +314,7 @@ Services are `pragma Singleton` and only instantiated when first referenced. Ser
 - **Daemon**: `MatusDaemonService` connects to the Go daemon Unix socket and dispatches broadcast metrics/events.
 - **Audio**: referenced by `Osd.qml` (always loaded — a `Connections { target: ... }` binding; JS-only references do NOT instantiate singletons).
 - **Weather, Resources**: referenced by bar widgets (always loaded).
-- **Network, Bluetooth, Mpris, Battery, PowerProfile, Idle, Display, Face, System, Gpu, Wallpaper, Notification**: anchored by `MatusStartService.qml` (Display's ddcutil detection chain and Face/System reads eagerly hide first-open stalls; Gpu and Network/Bluetooth maintain device state; Notification runs the DBus server).
+- **Network, Bluetooth, Mpris, Battery, PowerProfile, Idle, Display, Face, System, Gpu, Wallpaper, Lyrics, Notification**: anchored by `MatusStartService.qml` (Display's ddcutil detection chain and Face/System reads eagerly hide first-open stalls; Gpu and Network/Bluetooth maintain device state; Notification runs the DBus server).
 - **Refcount-gated Services**: Non-anchored services (such as `MatusNightLightService`) implement `retain()`/`release()` and track `retainedCount`. Consumers declare a `MatusServiceRef { service: ... }` (qs.Core) to hold the service active only while visible or needed.
 - **Alarm, Timer, Stopwatch, Pomodoro**: anchored by `MatusStartService.qml` — they must run with their Dashboard popout closed: alarms fire at boot without the clock view ever being opened, and running timers/stopwatch/pomodoro keep counting while closed (tabs rehydrate from service bindings on reopen). `MatusNetworkUsageService` is dormant and NOT anchored.
 

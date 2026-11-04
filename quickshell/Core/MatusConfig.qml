@@ -278,6 +278,7 @@ Item {
                     property bool transparent: false
                     property string groupStyle: "none"
                     property bool media: true
+                    property bool mediaLyrics: true
                     property bool osd: true
                     property bool power: true
                     property bool polkit: true
