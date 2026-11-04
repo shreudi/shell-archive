@@ -303,6 +303,11 @@ Item {
             y: -Math.floor(Theming.barPadding / 2)
             width: root.leftIslandWidth
             height: root.contentHeight
+
+            transform: Translate {
+                x: root.orientationOffsetX
+                y: root.revealTranslateY
+            }
         }
 
         Item {
@@ -313,6 +318,11 @@ Item {
             y: -Math.floor(Theming.barPadding / 2)
             width: root.middleIslandWidth
             height: root.contentHeight
+
+            transform: Translate {
+                x: root.orientationOffsetX
+                y: root.revealTranslateY
+            }
         }
 
         Item {
@@ -320,9 +330,9 @@ Item {
 
             visible: root.isIslandActive
             anchors.horizontalCenter: parent.horizontalCenter
-            y: !root.isBottom ? (root.isIslandNotch ? -Math.floor(Theming.barPadding / 2) : Math.round((parent.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2)) : (parent.height - height - (root.isIslandNotch ? -Math.floor(Theming.barPadding / 2) : Math.round((parent.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2)))
-            width: dynamicIsland ? dynamicIsland.width : 0
-            height: dynamicIsland ? dynamicIsland.height : 0
+            y: !root.isBottom ? (root.isIslandNotch ? (-Math.floor(Theming.barPadding / 2) - root.topPad) : Math.round((parent.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2)) : (parent.height - height - (root.isIslandNotch ? (-Math.floor(Theming.barPadding / 2) - root.bottomPad) : Math.round((parent.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2)))
+            width: dynamicIsland ? (dynamicIsland.width > 0 ? dynamicIsland.width : dynamicIsland.currentWidth) : 0
+            height: dynamicIsland ? (dynamicIsland.height > 0 ? dynamicIsland.height : dynamicIsland.currentHeight) : 0
             transform: Translate {
                 x: root.orientationOffsetX
                 y: root.revealTranslateY
@@ -337,6 +347,11 @@ Item {
             y: -Math.floor(Theming.barPadding / 2)
             width: root.rightIslandWidth
             height: root.contentHeight
+
+            transform: Translate {
+                x: root.orientationOffsetX
+                y: root.revealTranslateY
+            }
         }
 
         // Slide layer — y tracks reveal; the HoverHandler lives here so hover
@@ -397,12 +412,11 @@ Item {
 
         active: root.isIslandActive
         anchors.horizontalCenter: parent.horizontalCenter
-        y: !root.isBottom ? (root.isIslandNotch ? 0 : (root.topPad + Math.floor(Theming.barPadding / 2) + Math.round((contentArea.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2))) : (parent.height - height - (root.isIslandNotch ? 0 : (root.bottomPad + Math.floor(Theming.barPadding / 2) + Math.round((contentArea.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2))))
+        y: !root.isBottom ? (root.isIslandNotch ? 0 : (root.topPad + Math.floor(Theming.barPadding / 2) + Math.round((contentArea.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2))) : (parent.height - (dynamicIsland ? dynamicIsland.height : Theming.islandHeight) - (root.isIslandNotch ? 0 : (root.bottomPad + Math.floor(Theming.barPadding / 2) + Math.round((contentArea.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2))))
         z: 10
 
         sourceComponent: DynamicIsland {
             bar: root
-            anchors.horizontalCenter: parent.horizontalCenter
 
             transform: Translate {
                 x: root.orientationOffsetX

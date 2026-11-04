@@ -20,8 +20,8 @@ Item {
     readonly property bool active: bar && bar.isConnectedIsolated && bar.isIslandActive && dynamicIsland
     readonly property bool isBottom: bar ? bar.isBottom : (MatusConfig.bar.position === "bottom")
     readonly property real cornerSize: MatusConfig.bar.roundCornerSize
-    readonly property real islandWidth: dynamicIsland ? dynamicIsland.width : 0
-    readonly property real islandHeight: dynamicIsland ? dynamicIsland.height : 0
+    readonly property real islandWidth: dynamicIsland ? (dynamicIsland.width > 0 ? dynamicIsland.width : dynamicIsland.currentWidth) : 0
+    readonly property real islandHeight: dynamicIsland ? (dynamicIsland.height > 0 ? dynamicIsland.height : dynamicIsland.currentHeight) : 0
     readonly property real effectiveRadius: dynamicIsland ? dynamicIsland.effectiveRadius : cornerSize
     readonly property real revealProgress: bar ? bar.revealProgress : 1
 

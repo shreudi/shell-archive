@@ -339,14 +339,6 @@ Item {
                         roundCornerSize = clamped
                     }
                 }
-
-                onModeChanged: {
-                    if (mode === "island") {
-                        MatusLogger.log("Cfg", "Migrating legacy bar mode 'island' to 'transparent' with island enabled")
-                        mode = "transparent"
-                        island.enabled = true
-                    }
-                }
             }
 
             property JsonObject dock: JsonObject {

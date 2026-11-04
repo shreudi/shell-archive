@@ -47,12 +47,12 @@ Item {
 
     // --- Layout & Geometry ---
     readonly property real compactHeight: root.bar && root.bar.isIslandNotch ? (Theming.islandHeight + Math.round(4 * Theming.paddingMultiplier)) : Theming.islandHeight
-    readonly property real compactWidth: restState.implicitWidth
-    readonly property real expandedWidth: expandedState.implicitWidth + Theming.panelPadding * 2
-    readonly property real expandedHeight: Math.min(expandedState.implicitHeight + Theming.panelPadding * 2, root.bar && root.bar.screen ? Math.max(300, root.bar.screen.height - 80) : 480)
+    readonly property real compactWidth: restState ? Math.max(Math.round(180 * Theming.paddingMultiplier), restState.implicitWidth) : Math.round(180 * Theming.paddingMultiplier)
+    readonly property real expandedWidth: (expandedState ? expandedState.implicitWidth : 0) + Theming.panelPadding * 2
+    readonly property real expandedHeight: Math.min((expandedState ? expandedState.implicitHeight : 0) + Theming.panelPadding * 2, root.bar && root.bar.screen ? Math.max(300, root.bar.screen.height - 80) : 480)
     readonly property real currentWidth: root.isExpanded ? root.expandedWidth : root.compactWidth
     readonly property real currentHeight: root.isExpanded ? root.expandedHeight : root.compactHeight
-    property real effectiveRadius: root.isExpanded ? (root.bar && root.bar.isConnectedIsolated ? MatusConfig.bar.roundCornerSize : MatusConfig.bar.island.roundCornerSize) : (currentHeight / 2)
+    property real effectiveRadius: (root.isExpanded || (root.bar && root.bar.isIslandNotch)) ? (root.bar && root.bar.isConnectedIsolated ? MatusConfig.bar.roundCornerSize : MatusConfig.bar.island.roundCornerSize) : (currentHeight / 2)
 
     // --- Animation State ---
     property int morphDuration: MatusMotion.durationFastSpatial
@@ -159,6 +159,8 @@ Item {
         }
     }
 
+    implicitWidth: currentWidth
+    implicitHeight: currentHeight
     width: currentWidth
     height: currentHeight
 
@@ -244,6 +246,8 @@ Item {
     }
 
     Behavior on width {
+        enabled: MatusOverlays.shellReady
+
         NumberAnimation {
             duration: root.morphDuration
             easing.type: Easing.BezierSpline
@@ -252,6 +256,8 @@ Item {
     }
 
     Behavior on height {
+        enabled: MatusOverlays.shellReady
+
         NumberAnimation {
             duration: root.morphDuration
             easing.type: Easing.BezierSpline
@@ -370,6 +376,7 @@ Item {
             bar: root.bar
             y: (root.bar && root.bar.isBottom) ? (parent.height - height) : 0
             anchors.horizontalCenter: parent.horizontalCenter
+            width: root.compactWidth
             height: root.compactHeight
             isHovered: root.isHovered
             expanded: root.isExpanded
