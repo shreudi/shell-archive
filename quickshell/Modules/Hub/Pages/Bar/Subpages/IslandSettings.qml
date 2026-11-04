@@ -14,6 +14,8 @@ HubPageBase {
     property string expandedSection: ""
 
     // --- Local State ---
+    readonly property bool islandSupported: MatusConfig.bar.mode === "transparent" || (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") || (MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "isolated")
+    readonly property bool isBarConnected: MatusConfig.bar.mode === "connected"
     // Glance options only make sense while the glance sits in the idle layout
     readonly property bool hasClock: MatusConfig.bar.island.layout.indexOf("clock") >= 0
     readonly property bool hasWeather: MatusConfig.bar.island.layout.indexOf("weather") >= 0
@@ -44,50 +46,98 @@ HubPageBase {
     title: "Dynamic Island"
     isSubPage: true
 
-    // Shape
+    // General
     HubSectionHeader {
         first: true
+        text: "General"
+    }
+
+    MatusToggleRow {
+        first: true
+        last: true
+        iconName: "pill"
+        title: "Enable Dynamic Island"
+        subtitle: !root.islandSupported ? "Only supported on Isolated and Transparent bar styles" : MatusConfig.bar.island.enabled ? "Replaces the bar middle section with Dynamic Island" : "Disabled (middle section is shown)"
+        active: root.islandSupported && MatusConfig.bar.island.enabled
+        checked: MatusConfig.bar.island.enabled
+        interactive: root.islandSupported
+        onToggled: {
+            if (root.islandSupported) {
+                MatusConfig.bar.island.enabled = !MatusConfig.bar.island.enabled
+                MatusLogger.log("Set", "Bar island enabled: " + MatusConfig.bar.island.enabled)
+            }
+        }
+    }
+
+    // Shape
+    HubSectionHeader {
+        first: false
         text: "Shape"
     }
 
     MatusConnectedRow {
         first: true
-        last: MatusConfig.bar.islandStyle !== "notch"
+        last: false
         interactive: false
         iconName: "dock_to_bottom"
         title: "Island style"
         active: true
-        subtitle: MatusConfig.bar.islandStyle === "notch" ? "Flush with top screen bezel notch" : "Floating dynamic island pill"
+        subtitle: root.isBarConnected ? "Locked to Notch in connected bar mode" : (MatusConfig.bar.islandStyle === "notch" ? "Flush with top screen bezel notch" : "Floating dynamic island pill")
 
         rightChildren: [
             MatusConnectedButton {
+                enabled: !root.isBarConnected
                 mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Pill", "Notch"]
-                currentIndex: MatusConfig.bar.islandStyle === "notch" ? 1 : 0
+                model: root.isBarConnected ? ["Notch"] : ["Pill", "Notch"]
+                currentIndex: root.isBarConnected ? 0 : (MatusConfig.bar.islandStyle === "notch" ? 1 : 0)
                 onSelected: function (index) {
-                    const style = index === 1 ? "notch" : "pill"
-                    MatusConfig.bar.islandStyle = style
-                    MatusLogger.log("Set", "Bar island style: " + style)
+                    if (!root.isBarConnected) {
+                        const style = index === 1 ? "notch" : "pill"
+                        MatusConfig.bar.islandStyle = style
+                        MatusLogger.log("Set", "Bar island style: " + style)
+                    }
                 }
             }
         ]
     }
 
     MatusStepperRow {
-        visible: MatusConfig.bar.islandStyle === "notch"
+        visible: root.isBarConnected || MatusConfig.bar.islandStyle === "notch"
         first: false
-        last: true
+        last: false
         title: "Round corner size"
         subtitle: "Rounding size of the concaved fillets joining the screen bezel"
         iconName: "rounded_corner"
-        value: MatusConfig.bar.island.roundCornerRadius
+        value: root.isBarConnected ? MatusConfig.bar.roundCornerSize : MatusConfig.bar.island.roundCornerSize
         from: 0
         to: 40
         stepSize: 2
         suffix: " px"
         onValueModified: function (newValue) {
-            MatusConfig.bar.island.roundCornerRadius = newValue
-            MatusLogger.log("Set", "Island notch round corner size: " + newValue + "px")
+            if (root.isBarConnected) {
+                MatusConfig.bar.roundCornerSize = newValue
+                MatusLogger.log("Set", "Bar connected round corner size: " + newValue + "px")
+            } else {
+                MatusConfig.bar.island.roundCornerSize = newValue
+                MatusLogger.log("Set", "Island notch round corner size: " + newValue + "px")
+            }
+        }
+    }
+
+    MatusStepperRow {
+        first: false
+        last: true
+        title: "Island height"
+        subtitle: "Height of the compact dynamic island capsule"
+        iconName: "height"
+        value: MatusConfig.bar.island.height
+        from: 20
+        to: 60
+        stepSize: 2
+        suffix: " px"
+        onValueModified: function (newValue) {
+            MatusConfig.bar.island.height = newValue
+            MatusLogger.log("Set", "Island height: " + newValue + "px")
         }
     }
 

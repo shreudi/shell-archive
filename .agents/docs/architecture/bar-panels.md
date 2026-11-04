@@ -30,7 +30,14 @@ The Status Bar renders its interactive widgets, hover hitboxes, and layout secti
 │    • Isolated (M3-hug): 3 section islands flush with the top bezel, hanging │
 │      off the frame ring with concave flare fillets (end4 material-hug look) │
 │                                                                             │
-│ 3. Island Mode (bar.mode = "island"):                                       │
+│ 3. Transparent Mode (bar.mode = "transparent"):                             │
+│    • Backgroundless bar: widget groups float directly over the wallpaper.   │
+│    • Adaptive shadow: optional soft gradient shadow scrim behind the bar.   │
+│                                                                             │
+│ 4. Modular Dynamic Island Component (bar.island.enabled):                   │
+│    • Supported on Isolated styles (Float Isolated, Connected Isolated,      │
+│      and Transparent bar mode).                                             │
+│    • Replaces the bar middle section with the Dynamic Island capsule.       │
 │    • Pill: morphing capsule — OSD/media/clock face ↔ full Dashboard panel   │
 │    • Notch (islandStyle = "notch"): fused flush to the top screen bezel     │
 └─────────────────────────────────────────────────────────────────────────────┘
@@ -50,15 +57,15 @@ The Status Bar renders its interactive widgets, hover hitboxes, and layout secti
 #### Connected Isolated (M3-Hug) Architecture Details
 
 1. **Geometry & Curvature Language:**
-   - **Curvature synchronization:** Flare size and bottom corner rounding strictly track `MatusConfig.appearance.screenCornerRadius` (`hugRadius`), ensuring island curves match the physical or simulated screen bezel rounding (the end4-pC M3-hug aesthetic).
-   - **Corner Islands:** Outer edges hug the frame ring flush (`islandSideMargin = 0`, square outer bottom with `0` radius). Outer bottom corners drip below the bar via concave corner fillets (`CornerEnum.TopLeft` on the left island at `x: 0, y: height`; `CornerEnum.TopRight` on the right island at `x: width - hugRadius, y: height`), extending the frame ring contour downward. Inner top edges flare to the top bezel (`TopLeft` for left, `TopRight` for right) at `y: root.topThickness - 1`, and inner bottom corners round with `hugRadius`.
-   - **Middle Island:** Centered capsule with dual top flare fillets (`TopRight` at `x: 0`, `TopLeft` at `x: width - hugRadius`) and dual bottom rounded corners (`hugRadius`).
+   - **Curvature synchronization:** The concave flare fillets (`RoundCorner.qml`) joining the screen bezel, outer drip fillets, and connected island corners are user-configurable via `MatusConfig.bar.roundCornerSize` (default 22px), matching the `roundCornerSize` setting in the Dynamic Island.
+   - **Corner Islands:** Outer edges hug the frame ring flush (`islandSideMargin = 0`, square outer bottom with `0` radius). Outer bottom corners drip below the bar via concave corner fillets (`CornerEnum.TopLeft` on the left island at `x: 0, y: height`; `CornerEnum.TopRight` on the right island at `x: width - cornerSize, y: height`), extending the frame ring contour downward. Inner top edges flare to the top bezel (`TopLeft` for left, `TopRight` for right) at `y: root.topThickness - 1`, and inner bottom corners round with `cornerSize`.
+   - **Middle Island:** Centered capsule with dual top flare fillets (`TopRight` at `x: 0`, `TopLeft` at `x: width - cornerSize`) and dual bottom rounded corners (`cornerSize`).
 2. **Frame Mask Cutouts (`ShellBackgrounds.qml`):**
    - The top frame strip is replaced by individual island cutouts in the `frameMask` rectangle tree (`x: barInset`, `width: leftIslandWidth`, etc.), seamlessly merging the islands into the frame ring without double-blending seams.
    - Side frame ring borders remain untouched. Bottom drip fillets hang below the bar into the inner transparent viewport area, where no frame fill exists.
 3. **Melt-Hide Clipping Container (Anti-Detachment):**
    - In connected mode, applying a Y-translation on auto-hide would visibly tear the island and its drip fillets away from the frame ring edge.
-   - Instead, the geometry stays fixed at `y = 0`, and an animated-height clip container (`leftIslandClip`, `middleIslandClip`, `rightIslandClip`) melts each island into the top bezel: `height: (root.barContentHeight + hugRadius + 2) * root.barRevealProgress`. The `+hugRadius` preserves the bottom drip fillets at full reveal, while `+2` provides antialiasing bleed headroom.
+   - Instead, the geometry stays fixed at `y = 0`, and an animated-height clip container (`leftIslandClip`, `middleIslandClip`, `rightIslandClip`) melts each island into the top bezel: `height: (root.barContentHeight + cornerSize + 2) * root.barRevealProgress`. The `+cornerSize` preserves the bottom drip fillets at full reveal, while `+2` provides antialiasing bleed headroom.
 4. **Hitbox & Input Region Masking (`ShellMask.qml`):**
    - The continuous `contentHitbox` is disabled.
    - `ShellMask` exposes disjoint per-island regions (`leftHitbox`, `middleHitbox`, `rightHitbox`), allowing mouse clicks in the empty desktop space between islands to pass cleanly through to client windows underneath.
@@ -67,12 +74,20 @@ The Status Bar renders its interactive widgets, hover hitboxes, and layout secti
    - `sideMargin` adds `Theming.barPadding` clearance so floating cards and their drop shadows never sit flush on or clip into the frame ring edges.
    - Hub settings (`BarLookSettings.qml`) lock the popout mode selector to `Float` and display an explanatory subtitle.
 
-### 1.3 Island Mode (`bar.mode = "island"`)
+### 1.3 Transparent Mode (`bar.mode = "transparent"`) & Modular Dynamic Island
 
-- **Pill (`bar.islandStyle = "pill"`):** Morphing capsule (rest width `max(180 × paddingMultiplier, rest-state content)`, `Theming.barHeight` tall) floating centered with the float margins.
-- **Notch (`bar.islandStyle = "notch"`):** The same capsule fused flush to the top screen bezel — `frameInset` and `mergedWithFrame` engage so it hugs the frame edge like connected chrome.
+- **Transparent Mode:** The bar renders without a container capsule or connected background in `BarBackground.qml`. Widget groups (`MatusBarGroup`) float directly over the wallpaper. It supports an optional top gradient scrim (`bar.adaptiveShadow` and `bar.shadowStrength`).
+- **Modular Dynamic Island:** Rather than being an isolated bar mode, Dynamic Island is an enable-able component (`bar.island.enabled`) supported on all isolated styles:
+  - **Float Isolated:** Replaces the middle floating island with the Dynamic Island capsule.
+  - **Connected Isolated (M3-Hug):** Replaces the middle connected island with the Dynamic Island (automatically locked to notch style to match the flush-to-bezel connected silhouette).
+  - **Transparent Mode:** Replaces the middle widget group with the Dynamic Island. Enabling both Island and Adaptive Shadow on a Transparent bar reproduces the legacy dynamic island look.
 
-The island face is `quickshell/Modules/Bar/Island/DynamicIsland.qml` (+ `IslandBackground`, `IslandRestState`, `IslandExpandedState`, `IslandWorkspaces`, `IslandPowerMenu`), hosted by `BarContent` behind `Loader { active: isIsland }` — the dashboard grid, service Connections, and shadow layer must not construct in float/connected modes. It renders on the primary screen only (`ShellWindow` gates non-primary bar loaders).
+When active (`isIslandActive`):
+- `BarContent` hides the middle section (`visible: !root.isIslandActive`), and `hasMiddleSection` evaluates to `false`.
+- In connected mode (M3-Hug), the island background is rendered inside `ShellBackgrounds.qml` via `IslandConnectedBackground` at z: 1, cleanly fusing into the frame ring with zero double-blend seams and shared shell blur, while `IslandBackground` inside `DynamicIsland` is hidden. In float/transparent modes, `IslandBackground` renders at z: 2 as a detached floating card with its own drop shadow.
+- In float isolated mode, `middleIslandBg` is suppressed, and `Loader { active: isIslandActive }` mounts `DynamicIsland.qml`.
+
+The island face is `quickshell/Modules/Bar/Island/DynamicIsland.qml` (+ `IslandBackground`, `IslandRestState`, `IslandExpandedState`, `IslandWorkspaces`, `IslandPowerMenu`), hosted by `BarContent` behind `Loader { active: isIslandActive }` — the dashboard grid, service Connections, and shadow layer must not construct when the island is disabled. It renders on the primary screen only (`ShellWindow` gates non-primary bar loaders).
 
 **Island widgets & add-ons (`bar.island.*`).** Media, weather+clock, and the dashboard are internal faces — always on, no config. Four add-on widgets are opt-out via `bar.island` (Hub → Panels → Dynamic Island Settings): `osd` (off → standalone OSD windows stop being suppressed), `power` (off → `MatusOverlays.togglePowerMenu` falls through to the centered modal), `polkit` (off → `PolkitDialog` floating window stops being loader-gated; the `MatusPolkitService.isActive` guards in BarPopout/DrawersContent stay active regardless — the auth keyboard grab owns input either way), and `workspaces` (off → silent switches, `announce()` early-returns). The bar-reveal-on-OSD rule in `BarContent` respects `osd` too.
 
@@ -80,13 +95,19 @@ The island face is `quickshell/Modules/Bar/Island/DynamicIsland.qml` (+ `IslandB
 
 **Workspace flash.** `IslandWorkspaces` edge-detects `Hyprland.focusedWorkspace` switches (previous vs current `id`, seeded on completion; `-1`/same-id and `special:*` names ignored) and flashes the user's configured `Widgets/Workspaces.qml` pager (material/gnome style, reused as-is) for a 2s TTL — ii-p3drovfx's transient-announcement pattern. It is declared **above** the rest pill inside the FrostMorph viewport so pager cells stay clickable (the rest pill's own click-to-open MouseArea would otherwise swallow them), hides the rest state while active, and owns `compactWidth` while up so the island morphs exactly to the pager's width and back (fast spatial morph on flash, default settle on expiry). It self-frosts via its own subtle `FrostMorph` (`blurMax: 8`, clock = its opacity) instead of the island-wide viewport frost — rest-mode swaps never frost the whole island. Suppressed while the dashboard or polkit auth owns the face. Additive by design — a bar-section Workspaces widget can coexist; the flash is only switch feedback.
 
-**Polkit auth state.** When `MatusPolkitService.isActive` turns true, the island auto-morphs into the shared `PolkitAuthCard` password prompt (fixed width `400 × paddingMultiplier`, height content-driven) — taking priority over rest and dashboard states (an open dashboard is closed first). It registers as a popup (drops the shell input mask, engages `keyboardFocus: OnDemand`) and grabs keyboard immediately — unlike dashboard expansion, a password prompt must be typeable without a click. Outside clicks deliberately do NOT cancel auth (the `HyprlandFocusGrab.onCleared` close is suppressed); only Cancel/Esc (which calls `cancelAuthenticationRequest`) ends it. In non-island bar modes the floating `PolkitDialog` window remains the fallback (`PolkitDialog` gates its loader on `!MatusConfig.bar.isIsland`).
+**Polkit auth state.** When `MatusPolkitService.isActive` turns true, the island auto-morphs into the shared `PolkitAuthCard` password prompt (fixed width `400 × paddingMultiplier`, height content-driven) — taking priority over rest and dashboard states (an open dashboard is closed first). It registers as a popup (drops the shell input mask, engages `keyboardFocus: OnDemand`) and grabs keyboard immediately — unlike dashboard expansion, a password prompt must be typeable without a click. Outside clicks deliberately do NOT cancel auth (the `HyprlandFocusGrab.onCleared` close is suppressed); only Cancel/Esc (which calls `cancelAuthenticationRequest`) ends it. When the island is disabled or unsupported, the floating `PolkitDialog` window remains the fallback (`PolkitDialog` gates its loader on `!isIslandActive`).
 
-**Input contract.** `ShellMask` routes a centered `islandHitbox` sized to the _target_ (pre-animation) footprint, so the Wayland input region commits once per morph rather than per frame; while expanded, a fullscreen outside-click catcher (`islandOutsideHitbox`) closes on empty-space clicks and sits below the island/dock/launcher regions in z-order.
+**Input contract.** `ShellMask` routes a centered `islandHitbox` sized to the _target_ (pre-animation) footprint, so the Wayland input region commits once per morph rather than per frame; while expanded, a fullscreen outside-click catcher (`islandOutsideHitbox`) closes on empty-space clicks and sits below the island/dock/launcher regions in z-order. In notch style on float or transparent bars, `dynamicIslandHitbox.y` subtracts `topPad` (or `bottomPad` when bottom-docked) because `contentArea` applies `topPad` while the visual notch renders flush against the screen bezel at `y = 0` / screen bottom. Disjoint isolated section hitboxes (`leftHitbox`, `middleHitbox`, `rightHitbox`) mirror `contentLayout` with `transform: Translate { x: root.orientationOffsetX; y: root.revealTranslateY }` so input areas remain in lockstep during auto-hide reveal animations and orientation shifts.
+
+**Lifecycle, Sizing & Background Synchronization.** Sibling background renderers (`IslandConnectedBackground.qml` and `ShellBackgrounds.qml`'s frame cutout) bind their width via a fallback contract:
+```qml
+readonly property real islandWidth: dynamicIsland ? (dynamicIsland.width > 0 ? dynamicIsland.width : dynamicIsland.currentWidth) : 0
+```
+During initial `dynamicIslandLoader` incubation, mode switching, or unmount, `dynamicIsland.width` is momentarily 0 before the item view hierarchy finishes its first layout cycle. The fallback to `currentWidth` guarantees that the background and frame mask never collapse to a 0-width body (which would cause the two concave `RoundCorner` fillets to touch in the center, `><`). Sizing is content-driven: `dynamicIslandLoader` avoids explicit `width`/`height` overrides and child-to-parent horizontal anchors to prevent circular layout deadlocks. Behaviors on `DynamicIsland.width` and `height` are gated with `enabled: MatusOverlays.shellReady` so the capsule initializes immediately at its resting footprint on boot rather than animating up from zero.
 
 **Keyboard focus.** The `HyprlandFocusGrab` engages only after a click (island pill or widget toggle). Hover-open deliberately does not grab — a pointer crossing the top-center must not silently steal keyboard focus from the focused app.
 
-**Chrome coupling.** Popouts always float (`BarPopout.isConnected` excludes island; connected popout mode is disabled in the Hub). In notch style, `Theming.bezelActive` engages (opaque bezel chrome) — but `ShellBackgrounds.frameRingVisible` stays connected-only, so the notch renders bezel-black chrome _without_ a frame ring (accepted standalone-notch look; extend `frameRingVisible` if a fused ring is ever wanted). `Theming.dockConnected` is also connected-only: island modes never draw a bottom frame ring, so a connected dock follows float sizing there (full height, centered icons, no dot-strip overhang).
+**Chrome coupling.** Popouts always float (`BarPopout.isConnected` excludes isolated and transparent bars; connected popout mode is disabled in the Hub). In notch style, `Theming.bezelActive` engages (opaque bezel chrome) — but `ShellBackgrounds.frameRingVisible` stays connected-only, so the notch renders bezel-black chrome _without_ a frame ring (accepted standalone-notch look; extend `frameRingVisible` if a fused ring is ever wanted). `Theming.dockConnected` is also connected-only: transparent/isolated modes never draw a bottom frame ring, so a connected dock follows float sizing there (full height, centered icons, no dot-strip overhang).
 
 ### 1.4 Chrome Fade & Bezel Model (`BarBackground` + `Theming`)
 
@@ -102,7 +123,7 @@ The connected bar, drawer, popouts, dock previews, and frame ring form **one vis
 >
 > A translucent shape drawn over another translucent shape always double-blends (alpha `1-(1-α)²`), so per-container fades produce a darker 1–2px band at every junction (the PR #201 regression: the fade moved from the `shellBackground` layer onto each background container and every connection point grew a 1px dark line). Masks are unaffected by the layer-level fade: `ShaderEffectSource` captures local opacity, so children stay at local `1` and `MultiEffect` still cuts clean silhouettes. Full pattern: [advanced-masking.md](../ui/advanced-masking.md) Pattern 1, [gotchas.md](../constraints/gotchas.md) §7.
 
-**Bezel gating (`Theming.bezelActive`):** bezel styling requires the parent chain to actually be connected — `appearance.bezelMode && (bar.mode === "connected" || (bar.isIsland && bar.islandStyle === "notch") || dock.mode === "connected")`. Without this gate, mixed setups (bezel on, float bar, connected-styled popout) rendered the popout as a surprise opaque black card instead of following its float parent. When `bezelActive` is false every token resolves to plain-mode values (`connectedSurface = surface`, `connectedSurfaceOpacity = baseTransparency`, `floatSurfaceOpacity = 1`), so the whole shell renders as one layer-faded silhouette regardless of the bezel preference.
+**Bezel gating (`Theming.bezelActive`):** bezel styling requires the parent chain to actually be connected — `appearance.bezelMode && (bar.mode === "connected" || (bar.island.enabled && bar.islandStyle === "notch") || dock.mode === "connected")`. Without this gate, mixed setups (bezel on, float bar, connected-styled popout) rendered the popout as a surprise opaque black card instead of following its float parent. When `bezelActive` is false every token resolves to plain-mode values (`connectedSurface = surface`, `connectedSurfaceOpacity = baseTransparency`, `floatSurfaceOpacity = 1`), so the whole shell renders as one layer-faded silhouette regardless of the bezel preference.
 
 - `connectedSurface` (`#000000` when bezel is active, else `surface`): silhouette color of connected chrome.
 - `connectedSurfaceOpacity` (`1` when bezel is active, else `baseTransparency`): the single layer fade. Kept as Item opacity, not color alpha, so Hyprland `blur`/`ignore_alpha` rules keep working.

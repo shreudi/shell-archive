@@ -57,7 +57,7 @@ Item {
     readonly property bool isRight: isHugging && !isDockedLeft && (isDockedRight || (!isAnchored && effectiveAnchorSection === "right"))
     readonly property bool isLeft: isHugging && (isDockedLeft || (!isAnchored && effectiveAnchorSection === "left"))
     readonly property bool isMiddle: !isLeft && !isRight
-    readonly property bool isConnected: connectedMode && !(bar && (bar.isFloatIsolated || bar.isConnectedIsolated || bar.isIsland))
+    readonly property bool isConnected: connectedMode && !(bar && bar.isIsolated)
     readonly property int roundedCornerRadius: Theming.bulgeSize
     readonly property bool doubleRoundedCorners: root.isConnected && (!root.isHugging || (!root.isLeft && !root.isRight))
     readonly property int connectionPadding: isConnected ? (doubleRoundedCorners ? root.roundedCornerRadius * 2 : root.roundedCornerRadius) : 0
@@ -118,7 +118,6 @@ Item {
         // keyboard grab; a popout appearing mid-auth would steal keystrokes.
         if (MatusPolkitService.isActive || !bar || isOpen || isPendingBarReveal)
             return
-
         if (bar.effectiveAutoHide && bar.revealProgress < 1) {
             isPendingBarReveal = true
             registerPopup()
@@ -143,7 +142,7 @@ Item {
         // - Isolated float: panels align with the section islands
         // - Float free and waterdrop: the bar is centered, and the popout is centered abit to the left/right
         // to give more space as they now have two rounded corners next to the ClippingRectangle
-        const isIsolated = bar.isFloatIsolated || bar.isConnectedIsolated || bar.isIsland
+        const isIsolated = bar.isIsolated
         const barLeft = !bar.isHugging ? ((bar.width - bar.barWidth) / 2) : bar.frameInset
         const sideMargin = isIsolated ? (bar.frameInset + bar.islandSideMargin + (bar.isConnectedIsolated ? Theming.barPadding : 0)) : (barLeft + Theming.barPadding)
         const safeFloatMargin = isIsolated ? (bar.frameInset + bar.islandSideMargin + MatusConfig.bar.floatRadius) : (barLeft + (bar.isWaterdrop ? bar.contentHeight / 2 : MatusConfig.bar.floatRadius))
@@ -202,7 +201,6 @@ Item {
         const screen = bar.screen
         if (!screen)
             return
-
         if (root.positionMode === BarPopout.PositionMode.Centered) {
             anchorSection = "middle"
         } else if (!root.isAnchored && toggleWidgetId !== "") {
@@ -248,7 +246,6 @@ Item {
     function finishSlide() {
         if (isOpen)
             return
-
         if (popoutHost.visible) {
             popoutHost.visible = false
             clickScrim.visible = false

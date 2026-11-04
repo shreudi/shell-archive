@@ -19,12 +19,12 @@ Item {
     property var morphCurve: MatusMotion.curveStandard
 
     // --- Island Geometry Mappings ---
-    readonly property bool isIsland: bar && bar.isIsland
+    readonly property bool isIsland: bar && bar.isIslandActive
     readonly property bool isBottom: bar ? bar.isBottom : (MatusConfig.bar.position === "bottom")
     readonly property bool isPill: isIsland && bar.isIslandPill
     readonly property bool isNotch: isIsland && bar.isIslandNotch
-    readonly property real roundedCornerRadius: MatusConfig.bar.island.roundCornerRadius
-    readonly property real islandRadius: Theming.radiusLg
+    readonly property real roundedCornerRadius: MatusConfig.bar.island.roundCornerSize
+    readonly property real islandRadius: roundedCornerRadius
     readonly property real compactRadius: root.height / 2
     readonly property real effectiveRadius: root.expanded ? islandRadius : compactRadius
     readonly property int shadowMargin: Theming.shellShadowBlurMax
@@ -55,8 +55,8 @@ Item {
 
             visible: root.isPill
             anchors.centerIn: parent
-            width: root.width
-            height: root.height
+            width: root.width > 0 ? root.width : (root.bar && root.bar.dynamicIsland ? root.bar.dynamicIsland.currentWidth : 0)
+            height: root.height > 0 ? root.height : (root.bar && root.bar.dynamicIsland ? root.bar.dynamicIsland.currentHeight : 0)
             radius: root.effectiveRadius
             color: Theming.surface
             opacity: MatusConfig.bar.island.transparent ? MatusConfig.appearance.baseTransparency : 1.0
@@ -77,8 +77,8 @@ Item {
             visible: root.isNotch
             x: (parent.width - width) / 2
             y: (parent.height - root.height) / 2
-            width: root.width + 2 * root.roundedCornerRadius
-            height: root.height
+            width: (root.width > 0 ? root.width : (root.bar && root.bar.dynamicIsland ? root.bar.dynamicIsland.currentWidth : 0)) + 2 * root.roundedCornerRadius
+            height: root.height > 0 ? root.height : (root.bar && root.bar.dynamicIsland ? root.bar.dynamicIsland.currentHeight : 0)
             color: Theming.connectedSurface
             opacity: MatusConfig.bar.island.transparent ? Theming.connectedSurfaceOpacity : 1.0
             // needs own layer to avoid shadow bleed overlap
@@ -89,7 +89,7 @@ Item {
             connectLeft: true
             connectRight: true
             bodyX: root.roundedCornerRadius
-            bodyWidth: root.width
+            bodyWidth: root.width > 0 ? root.width : (root.bar && root.bar.dynamicIsland ? root.bar.dynamicIsland.currentWidth : 0)
             topLeftRadius: root.isBottom ? root.effectiveRadius : 0
             topRightRadius: root.isBottom ? root.effectiveRadius : 0
             bottomLeftRadius: !root.isBottom ? root.effectiveRadius : 0

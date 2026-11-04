@@ -11,6 +11,7 @@ HubPageBase {
     // --- Public API ---
     property string expandedSection: ""
 
+    readonly property bool isIslandActive: MatusOverlays.barContent ? MatusOverlays.barContent.isIslandActive : false
     readonly property var allUsedIds: [].concat(MatusConfig.bar.leftLayout, MatusConfig.bar.middleLayout, MatusConfig.bar.rightLayout)
 
     // --- Functions ---
@@ -70,7 +71,7 @@ HubPageBase {
     BarSectionLayout {
         first: false
         last: false
-        sectionTitle: "Middle Section"
+        sectionTitle: root.isIslandActive ? "Middle Section (Replaced by Island)" : "Middle Section"
         layout: MatusConfig.bar.middleLayout
         availableWidgets: root.availableFor()
         expandedSection: root.expandedSection

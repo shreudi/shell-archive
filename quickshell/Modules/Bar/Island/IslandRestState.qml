@@ -33,13 +33,13 @@ Item {
     property bool isHovered: false
     property bool expanded: false
     property bool suppressed: false
-    readonly property bool isWorkspaceActive: wsItem.active
+    readonly property bool isWorkspaceActive: wsItem ? wsItem.active : false
 
     // Active mode priority: Workspace → Progress OSD → Text OSD → Media → Idle
     readonly property int activeMode: {
         if (root.suppressed)
             return IslandRestState.Mode.Idle
-        if (wsItem.active)
+        if (wsItem && wsItem.active)
             return IslandRestState.Mode.Workspace
         if (MatusConfig.bar.island.osd && MatusOsdModel.progressActive)
             return IslandRestState.Mode.OsdProgress
@@ -62,17 +62,20 @@ Item {
 
     // --- Layout & Geometry ---
     implicitWidth: {
+        const baseWidth = Math.round(180 * Theming.paddingMultiplier)
         if (activeMode === IslandRestState.Mode.Workspace)
-            return Math.max(Math.round(180 * Theming.paddingMultiplier), wsItem.implicitWidth)
+            return Math.max(baseWidth, wsItem ? wsItem.implicitWidth : 0)
         if (activeMode === IslandRestState.Mode.OsdProgress)
-            return Math.max(Math.round(180 * Theming.paddingMultiplier), progressOsd.implicitWidth)
+            return Math.max(baseWidth, progressOsd ? progressOsd.implicitWidth : 0)
         if (activeMode === IslandRestState.Mode.OsdText)
-            return Math.max(Math.round(180 * Theming.paddingMultiplier), textOsd.implicitWidth)
+            return Math.max(baseWidth, textOsd ? textOsd.implicitWidth : 0)
         if (activeMode === IslandRestState.Mode.Media)
-            return Math.max(Math.round(180 * Theming.paddingMultiplier), mediaItem.implicitWidth + Math.round(32 * Theming.paddingMultiplier))
-        return Math.max(Math.round(180 * Theming.paddingMultiplier), idleItem.implicitWidth + Math.round(32 * Theming.paddingMultiplier))
+            return Math.max(baseWidth, (mediaItem ? mediaItem.implicitWidth : 0) + Math.round(32 * Theming.paddingMultiplier))
+        return Math.max(baseWidth, (idleItem ? idleItem.implicitWidth : 0) + Math.round(32 * Theming.paddingMultiplier))
     }
-    implicitHeight: Theming.barHeight
+    implicitHeight: Theming.islandHeight
+    width: implicitWidth
+    height: implicitHeight
 
     // Interaction mouse area: delegates clicks to expand when not in workspace mode
     MouseArea {
