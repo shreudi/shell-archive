@@ -35,7 +35,6 @@ RowLayout {
     property string pagedKey: ""
     property string pageKey: ""
     property var pages: []
-    property bool snapping: false
     property real shift: 0
 
     // --- Functions ---
@@ -220,14 +219,12 @@ RowLayout {
     }
 
     function snap(text, words, timed, accent, isBg, active) {
-        snapping = true
         currentFace.text = text
         currentFace.words = words
         currentFace.timedWords = timed
         currentFace.accentColor = accent
         currentFace.isBackgroundVocal = isBg
         currentFace.lineActive = active
-        snapping = false
     }
 
     function clearLine() {
