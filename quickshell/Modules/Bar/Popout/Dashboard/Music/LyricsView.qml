@@ -274,6 +274,8 @@ Item {
         model: root.items
         boundsBehavior: Flickable.StopAtBounds
         onCountChanged: root.requestFollow(false)
+        onDragStarted: root.browse()
+        onFlickStarted: root.browse()
         header: Item {
             width: transcript.width
             height: root.endPadding
