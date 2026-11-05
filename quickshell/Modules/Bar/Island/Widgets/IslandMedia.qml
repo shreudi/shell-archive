@@ -368,7 +368,7 @@ RowLayout {
         weight: MatusText.Weight.Medium
         elide: Text.ElideRight
         Layout.alignment: Qt.AlignVCenter
-        Layout.maximumWidth: root.maxLyricWidth
+        Layout.maximumWidth: Math.round(160 * Theming.paddingMultiplier)
     }
 
     // Animated lyric presentation container
