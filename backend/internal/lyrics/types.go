@@ -44,6 +44,11 @@ type FetchRequest struct {
 	// FileURL is the track's file:// URL; a .lrc/.ttml/.lyricsfile.yaml sidecar
 	// next to it beats every online provider.
 	FileURL string `json:"fileUrl"`
+	// CacheOnly restricts the lookup to sidecars and the disk cache (dux-go
+	// never touches the network). The QML service uses it for the first
+	// phase of its cache-only -> network lookup so cached tracks resolve
+	// instantly without racing providers.
+	CacheOnly bool `json:"cacheOnly"`
 	// Serial is the caller's correlation id, echoed verbatim in the reply so
 	// QML can discard replies from superseded requests (dux-go's Result carries
 	// no track identity).

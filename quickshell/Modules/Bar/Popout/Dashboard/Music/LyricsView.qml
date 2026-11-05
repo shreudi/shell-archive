@@ -1,164 +1,431 @@
 pragma ComponentBehavior: Bound
 
+import "LyricsLayout.js" as LyricsModel
 import QtQuick
 import qs.Core
 import qs.Services
-import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Lyrics transcript, ported from Dux Shell's LyricsOverlay: header/footer third-height
-// spacers so any group can center, distance-based emphasis falloff, per-word
-// karaoke via LyricsVocal, follow-pause on user scroll, and provider attribution.
-ListView {
-    id: view
+// Lyrics transcript: uses dux-go song-paced follow engine, spring
+// motion, and GLSL karaoke sweep
+Item {
+    id: root
 
     // --- Local State ---
     readonly property bool synced: MatusLyricsService.synced
     readonly property bool following: MatusLyricsService.following
     readonly property bool hasContent: MatusLyricsService.lines.length > 0
-    // Representative single-line group height — drives the centering band without
-    // binding to currentItem (which loops through the view's own layout)
+    readonly property real leadFontSize: Math.max(Theming.fontSizeLarger, Math.min(Theming.fontSizeHuge, Math.round(20 * Theming.fontMultiplier)))
     readonly property real lineHeight: Math.ceil(leadFontSize * 1.25) + Theming.spacingSm
-    readonly property real leadFontSize: Math.max(Theming.fontSizeLarger, Math.min(Theming.fontSizeHuge, Math.round(18 * Theming.fontMultiplier)))
+    readonly property real endPadding: synced ? Math.max(0, transcript.height / 2 - lineHeight / 2) : Theming.spacingSm
+    readonly property real edgeFade: Math.min(transcript.height * LyricsModel.metrics.edgeFadeRatio, Theming.spacingXl * 2)
 
-    function repositionCurrent() {
-        // Let the model settle before positioning
-        Qt.callLater(function () {
-            if (synced && count > 0)
-                positionViewAtIndex(Math.max(0, MatusLyricsService.activeIndex), ListView.Center)
-        })
+    property bool animationsEnabled: true
+    property real now: 0
+    property int pushedItem: -1
+    property bool animateFollow: false
+    property int springCentre: -1
+    property var heightCache: ({})
+    readonly property var items: synced ? LyricsModel.buildItems(MatusLyricsService.lines, LyricsModel.metrics.breakGap) : LyricsModel.plainItems(MatusLyricsService.plainLines)
+    readonly property int trackedCentre: synced ? LyricsModel.centreItem(items, MatusLyricsService.sampleTime, MatusLyricsService.followIndex) : -1
+    property int centreItem: -1
+    property real centreTime: -Infinity
+
+    readonly property bool needsClock: {
+        const item = items[centreItem]
+        if (!item)
+            return false
+        if (item.kind === "break")
+            return true
+        return root.synced
     }
 
-    // Per-voice accent: distinct singers cycle matugen accents, choruses tertiary
-    function accentFor(part) {
-        if (part.chorus)
-            return Theming.tertiary
-        const accents = [Theming.primary, Theming.secondary, Theming.tertiary]
-        return accents[part.voiceIndex % accents.length]
+    function browse() {
+        MatusLyricsService.following = false
+        scrollSpring.snapTo(transcript.contentY)
+        settleRows()
     }
 
-    model: MatusLyricsService.lines
-    spacing: Theming.spacingSm
-    clip: true
-    reuseItems: true
-    highlightMoveDuration: MatusMotion.durationMedium2
-    // Strict centering only while following — browsing must scroll freely
-    highlightRangeMode: synced && following ? ListView.StrictlyEnforceRange : ListView.NoHighlightRange
-    preferredHighlightBegin: height / 2 - lineHeight / 2
-    preferredHighlightEnd: height / 2 + lineHeight / 2
-    highlightFollowsCurrentItem: following
-
-    // Half-height spacers let the first/last groups reach the vertical center
-    header: Item {
-        width: view.width
-        height: view.height / 2 - view.lineHeight / 2
+    function resume() {
+        MatusLyricsService.following = true
+        requestFollow(true)
     }
 
-    footer: Item {
-        width: view.width
-        height: view.height / 2 - view.lineHeight / 2
+    function requestFollow(animate) {
+        animateFollow = animate && (followTimer.running ? animateFollow : true)
+        followTimer.restart()
     }
 
-    delegate: Item {
-        id: delegateRoot
-
-        required property var modelData
-        required property int index
-        readonly property bool isPlain: modelData.parts.length === 0
-        readonly property int distance: Math.abs(index - MatusLyricsService.activeIndex)
-        readonly property bool inViewport: y + height >= view.contentY && y <= view.contentY + view.height
-
-        width: view.width
-        height: isPlain ? (plainText.implicitHeight + Theming.spacing) : groupColumn.implicitHeight
-
-        // One lyric group: lead vocal + optional backing vocals stacked
-        Column {
-            id: groupColumn
-
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: parent.width * 0.9
-            spacing: Theming.spacingSm
-
-            Repeater {
-                model: delegateRoot.modelData.parts
-
-                LyricsVocal {
-                    required property var modelData
-
-                    // parent is briefly null while the view recycles delegates
-                    width: parent ? parent.width : 0
-                    service: MatusLyricsService
-                    part: modelData
-                    accent: view.accentFor(modelData)
-                    synced: view.synced
-                    following: view.following
-                    distance: delegateRoot.distance
-                    isPassed: view.synced && MatusLyricsService.activeIndex >= 0 && delegateRoot.index < MatusLyricsService.activeIndex
-                    inViewport: delegateRoot.inViewport
-                    leadFontSize: view.leadFontSize
-                }
-            }
-        }
-
-        // Plain (unsynced) lyrics render as static centered text
-        MatusText {
-            id: plainText
-
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: parent.width * 0.85
-            visible: delegateRoot.isPlain
-            text: delegateRoot.modelData.x
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.WordWrap
-            size: Theming.fontSizeLarge
-            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityScrim)
-        }
-
-        MouseArea {
-            anchors.fill: parent
-            enabled: view.synced
-            cursorShape: Qt.PointingHandCursor
-            onClicked: MatusLyricsService.jumpTo(delegateRoot.index, delegateRoot.modelData.t)
+    function settleRows() {
+        for (const row of transcript.contentItem.children) {
+            if (row.settle)
+                row.settle()
         }
     }
 
-    // User scroll pauses follow mode; the button below resumes it
-    onDragStarted: MatusLyricsService.following = false
-    onFlickStarted: MatusLyricsService.following = false
+    // The view snaps to the new centre and every row is pushed back by the same distance, so the
+    // rows can catch up one after another: the new line leads and the others follow outwards.
+    function followCurrent() {
+        const animate = animateFollow && animationsEnabled && pushedItem >= 0
+        animateFollow = false
+        if (!hasContent || !synced || !following || transcript.count === 0)
+            return
+        const centre = Math.max(0, centreItem)
+        const jump = Math.abs(centre - pushedItem) > 1
+        pushedItem = centre
+        if (scrollSpring.running)
+            return
+        transcript.cancelFlick()
+        transcript.forceLayout()
+        // Decide far-vs-near by index distance before measuring: centreOffset loops
+        // anchor->centre through cachedHeight, which re-probes every uncached row.
+        // A far seek must take positionViewAtIndex without that O(distance) pass.
+        // The cache stays warm across follows (invalidated only on width/items/
+        // line-height change below), so near offsets only measure the few rows
+        // between the anchor and the centre.
+        const anchor = findAnchor()
+        const anchorIndex = anchor ? anchor.index : pushedItem
+        const visibleRows = Math.max(1, Math.ceil(transcript.height / Math.max(1, lineHeight)))
+        // An animated far seek keeps its spring when every row in between is
+        // already cached (measuring them costs no probes); otherwise it snaps.
+        const far = Math.abs(centre - anchorIndex) > visibleRows && !(animate && cacheCovers(anchorIndex, centre))
+        if (far) {
+            settleRows()
+            transcript.positionViewAtIndex(centre, ListView.Center)
+            scrollSpring.snapTo(transcript.contentY)
+            springCentre = centre
+            return
+        }
+        const target = Math.round(centreOffset(centre, anchor))
+        const delta = target - transcript.contentY
+        if (delta === 0)
+            return
+        if (!animate && Math.abs(delta) > transcript.height) {
+            settleRows()
+            transcript.positionViewAtIndex(centre, ListView.Center)
+            return
+        }
+        if (animate && Math.abs(delta) > transcript.height) {
+            // Reached only when measuring was cheap (near, or every row cached),
+            // so the spring keeps its long-scroll motion to the known target.
+            settleRows()
+            scrollSpring.snapTo(transcript.contentY)
+            springCentre = centre
+            scrollSpring.retarget(target)
+            return
+        }
+        transcript.contentY = target
+        if (!animate) {
+            settleRows()
+            return
+        }
+        transcript.forceLayout()
+        for (const row of transcript.contentItem.children) {
+            if (!row.push || row.index < 0)
+                continue
+            const lag = Math.abs(centre - row.index)
+            row.push(delta, jump ? 0 : Math.min(lag, LyricsModel.metrics.trackMaxPush) * row.moveDuration * LyricsModel.metrics.trackPushShare)
+        }
+    }
 
-    Component.onCompleted: repositionCurrent()
+    // The same sum a row makes of its height, so a line without a row is placed exactly.
+    function itemHeight(index) {
+        const item = items[index]
+        if (!item)
+            return 0
+        const layouts = item.kind === "line" ? LyricsModel.partLayouts(item.group.parts, transcript.width, boldMetrics, backgroundMetrics, Theming.spacingXs) : []
+        return LyricsModel.rowHeight(item, layouts, Theming.iconSize, Theming.spacingSm, Theming.spacingXs)
+    }
 
-    Binding {
-        target: view
-        property: "currentIndex"
-        value: MatusLyricsService.activeIndex
+    // The row in the middle of the view, which is always laid out for real.
+    function findAnchor() {
+        let anchor = transcript.itemAtIndex(transcript.indexAt(transcript.width / 2, transcript.contentY + transcript.height / 2))
+        if (!anchor)
+            anchor = transcript.itemAtIndex(Math.max(0, centreItem))
+        return anchor
+    }
+
+    // Counted from the anchor row: cached heights between anchor and centre.
+    function centreOffset(centre, anchor) {
+        if (!anchor)
+            anchor = findAnchor()
+        if (!anchor)
+            return transcript.contentY
+        let y = anchor.y
+        if (centre > anchor.index) {
+            for (let i = anchor.index; i < centre; i++)
+                y += cachedHeight(i) + transcript.spacing
+        } else {
+            for (let i = centre; i < anchor.index; i++)
+                y -= cachedHeight(i) + transcript.spacing
+        }
+        return y + cachedHeight(centre) / 2 - transcript.height / 2
+    }
+
+    function cacheCovers(from, to) {
+        for (let i = Math.min(from, to); i <= Math.max(from, to); i++) {
+            if (!(i in heightCache))
+                return false
+        }
+        return true
+    }
+
+    function cachedHeight(index) {
+        if (!(index in heightCache))
+            heightCache[index] = itemHeight(index)
+        return heightCache[index]
+    }
+
+    function scrollBy(amount) {
+        browse()
+        transcript.cancelFlick()
+        transcript.contentY = Math.max(transcript.originY, Math.min(transcript.maximumContentY, transcript.contentY + amount))
+    }
+
+    Accessible.role: Accessible.Pane
+    Accessible.name: "Media player lyrics"
+
+    // A position correction or a floored resume can set the clock back a second just after the view
+    // moved on, which would scroll back to the previous row and forward again a moment later.
+    onTrackedCentreChanged: {
+        const backstep = synced && trackedCentre >= 0 && trackedCentre === centreItem - 1
+        if (backstep && MatusLyricsService.sampleTime < centreTime && centreTime - MatusLyricsService.sampleTime < LyricsModel.metrics.followBackstepSlack)
+            return
+        centreTime = MatusLyricsService.sampleTime
+        centreItem = trackedCentre
+    }
+    onCentreItemChanged: requestFollow(true)
+    Component.onCompleted: centreItem = trackedCentre
+    onItemsChanged: {
+        heightCache = {}
+        springCentre = -1
+        pushedItem = -1
+        centreTime = -Infinity
+        centreItem = trackedCentre
+        requestFollow(false)
+    }
+    onWidthChanged: {
+        heightCache = {}
+        springCentre = -1
+        requestFollow(false)
+    }
+    onLineHeightChanged: {
+        heightCache = {}
+        springCentre = -1
+        requestFollow(false)
+    }
+    onHeightChanged: {
+        springCentre = -1
+        requestFollow(false)
+    }
+
+    Keys.onPressed: event => {
+        switch (event.key) {
+        case Qt.Key_Up:
+            scrollBy(-Theming.fontSizeHuge * 2)
+            break
+        case Qt.Key_Down:
+            scrollBy(Theming.fontSizeHuge * 2)
+            break
+        case Qt.Key_PageUp:
+            scrollBy(-transcript.height)
+            break
+        case Qt.Key_PageDown:
+            scrollBy(transcript.height)
+            break
+        case Qt.Key_Home:
+            browse()
+            transcript.cancelFlick()
+            transcript.positionViewAtBeginning()
+            break
+        case Qt.Key_End:
+            browse()
+            transcript.cancelFlick()
+            transcript.positionViewAtEnd()
+            break
+        default:
+            return
+        }
+        event.accepted = true
     }
 
     Connections {
-        function onRepositionRequested() {
-            view.repositionCurrent()
+        function onSampleTimeChanged() {
+            if (!clock.running)
+                root.now = MatusLyricsService.sampleTime
+        }
+
+        function onTrackKeyChanged() {
+            MatusLyricsService.following = true
+            transcript.cancelFlick()
+            transcript.positionViewAtBeginning()
+            root.requestFollow(false)
         }
 
         target: MatusLyricsService
     }
 
-    WheelHandler {
-        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-        // blocking would eat the wheel event and kill native scrolling; let it
-        // reach the ListView, we only want to pause follow mode
-        blocking: false
-        onWheel: event => MatusLyricsService.following = false
+    // A spring keeps its speed when the active line changes on the way, so the scroll bends towards
+    // the new line instead of starting over.
+    SpringMotion {
+        id: scrollSpring
+
+        stiffness: LyricsModel.metrics.scrollStiffness
+        damping: LyricsModel.metrics.scrollDamping
+        positionEpsilon: LyricsModel.metrics.scrollSettleDistance
+        velocityEpsilon: LyricsModel.metrics.scrollSettleSpeed
+        onValueChanged: {
+            if (!running)
+                return
+            transcript.contentY = Math.round(value)
+            // The target only depends on the centre (plus width/items/height, which
+            // reset springCentre), so re-measuring per frame just re-probes rows.
+            const centre = Math.max(0, root.centreItem)
+            if (centre === root.springCentre)
+                return
+            root.springCentre = centre
+            retarget(root.centreOffset(centre))
+        }
     }
 
-    // Loading indicator while the daemon races providers
+    Timer {
+        id: followTimer
+
+        interval: 0
+        onTriggered: root.followCurrent()
+    }
+
+    FrameAnimation {
+        id: clock
+
+        running: root.visible && root.synced && MatusLyricsService.playing && root.needsClock
+        onTriggered: root.now = MatusLyricsService.shownTime()
+        onRunningChanged: root.now = MatusLyricsService.shownTime()
+    }
+
+    // Probes for measuring rows with the EXACT font and variable axes that draw them.
+    LineMeasure {
+        id: boldMetrics
+
+        size: root.leadFontSize
+        weight: MatusText.Weight.Bold
+    }
+
+    LineMeasure {
+        id: backgroundMetrics
+
+        size: Math.round(root.leadFontSize * Theming.fontSizeLarge / Theming.fontSizeHuge)
+        weight: MatusText.Weight.Medium
+    }
+
+    ListView {
+        id: transcript
+
+        anchors.fill: parent
+        clip: true
+        reuseItems: true
+        cacheBuffer: Math.max(0, Math.round(height / 2))
+        spacing: Theming.spacingSm
+        model: root.items
+        boundsBehavior: Flickable.StopAtBounds
+        onCountChanged: root.requestFollow(false)
+        onDragStarted: root.browse()
+        onFlickStarted: root.browse()
+        header: Item {
+            width: transcript.width
+            height: root.endPadding
+        }
+        footer: Item {
+            width: transcript.width
+            height: Math.max(root.endPadding, credit.implicitHeight + Theming.spacingMd * 2)
+
+            MatusText {
+                id: credit
+
+                anchors.top: parent.top
+                anchors.topMargin: Theming.spacingMd
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: Math.min(implicitWidth, parent.width)
+                text: MatusLyricsService.attributionName
+                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                size: Theming.fontSizeSmall
+                elide: Text.ElideRight
+            }
+
+            MouseArea {
+                anchors.fill: credit
+                anchors.margins: -Theming.spacingXs
+                cursorShape: Qt.PointingHandCursor
+                visible: MatusLyricsService.attributionUrl !== ""
+                onClicked: Qt.openUrlExternally(MatusLyricsService.attributionUrl)
+            }
+        }
+
+        delegate: LyricsLine {
+            id: line
+
+            required property var modelData
+
+            readonly property bool live: Math.abs(index - root.centreItem) <= 1
+            // Faded per row rather than through a layer over the view, so a sung word only repaints its own row.
+            readonly property real edgeDistance: Math.min(y + height / 2 - transcript.contentY, transcript.contentY + transcript.height - y - height / 2)
+
+            width: transcript.width
+            opacity: root.synced && root.edgeFade > 0 ? Math.max(0, Math.min(1, edgeDistance / root.edgeFade)) : 1
+            item: modelData
+            controller: MatusLyricsService
+            clock: {
+                if (!root.synced)
+                    return -1
+                if (line.live)
+                    return root.now
+                return line.index < root.centreItem ? Infinity : -1
+            }
+            promoted: root.synced && index === root.centreItem
+            synced: root.synced
+            following: root.following
+            playing: MatusLyricsService.playing
+            sweep: true
+            animationsEnabled: root.animationsEnabled
+            leadFontSize: root.leadFontSize
+            leadMetrics: boldMetrics
+            backgroundMetrics: backgroundMetrics
+            breakSize: Theming.iconSize
+            onActivated: {
+                root.resume()
+                if (line.item.kind === "break")
+                    MatusLyricsService.seekToTime(line.item.t)
+                else
+                    MatusLyricsService.seekToLine(line.item.line)
+            }
+        }
+
+        WheelHandler {
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+            blocking: false
+            onWheel: root.browse()
+        }
+    }
+
+    // Unsynced lyrics header hint
+    MatusText {
+        anchors.top: parent.top
+        anchors.topMargin: Theming.spacingMd
+        anchors.horizontalCenter: parent.horizontalCenter
+        text: "Lyrics have no timestamps"
+        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+        size: Theming.fontSizeSmall
+        visible: root.hasContent && !root.synced
+    }
+
+    // Loading indicator while the daemon races providers — restored exactly as before
     Column {
-        parent: view
         anchors.centerIn: parent
         spacing: Theming.spacingMd
-        visible: MatusLyricsService.loading && !view.hasContent
-        bottomPadding: Theming.spacingLg // some padding so the loading indicator looks centered
+        visible: MatusLyricsService.loading && !root.hasContent
+        bottomPadding: Theming.spacingLg
 
         MaterialLoadingIndicator {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -175,7 +442,6 @@ ListView {
     }
 
     MatusText {
-        parent: view
         anchors.centerIn: parent
         text: "Nothing playing"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
@@ -185,7 +451,6 @@ ListView {
     }
 
     MatusText {
-        parent: view
         anchors.centerIn: parent
         text: "No lyrics found :("
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
@@ -195,7 +460,6 @@ ListView {
     }
 
     MatusText {
-        parent: view
         anchors.centerIn: parent
         text: "Instrumental track"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
@@ -204,16 +468,120 @@ ListView {
         visible: MatusLyricsService.state === "instrumental"
     }
 
-    // Shown after the user scrolls away from the playing line
+    // Shown after the user scrolls away from the playing line — restored exactly as before
     MatusButton {
-        parent: view
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Theming.spacingMd
-        visible: view.synced && view.hasContent && !view.following
+        visible: root.synced && root.hasContent && !root.following
         iconName: "keyboard_arrow_right"
         text: "Follow playback"
         textAlignment: Qt.AlignHCenter
-        onClicked: MatusLyricsService.resumeFollow()
+        onClicked: root.resume()
+    }
+
+    // LineMeasure probe using MatusText with the exact Google Sans Flex variable axes
+    component LineMeasure: Item {
+        id: measure
+
+        property alias size: probe.size
+        property alias weight: probe.weight
+        readonly property real lineHeight: probe.implicitHeight
+
+        function advanceWidth(text) {
+            probe.text = text
+            return probe.implicitWidth
+        }
+
+        visible: false
+
+        MatusText {
+            id: probe
+
+            visible: false
+            text: "Ag"
+            renderType: Text.QtRendering
+            lineHeight: 1.25
+            wrapMode: Text.NoWrap
+        }
+    }
+
+    // Critically damped spring driving long scroll jumps, ported verbatim
+    // from dux's dank-qml-common SpringMotion (semi-implicit Euler with
+    // adaptive substeps). The underscore-free internal flag replaces dux's.
+    component SpringMotion: QtObject {
+        id: spring
+
+        property bool enabled: true
+        property real stiffness: 100
+        property real damping: 16
+        property real mass: 1
+        property real positionEpsilon: 0.01
+        property real velocityEpsilon: 0.01
+        property real maximumFrameTime: 1 / 30
+        property real integrationStep: 1 / 240
+
+        property real value: 0
+        property real target: 0
+        property real velocity: 0
+        property bool engaged: false
+
+        readonly property bool running: engaged
+        property FrameAnimation driver: FrameAnimation {
+            running: spring.enabled && spring.engaged
+            onTriggered: spring.advance(frameTime)
+        }
+
+        function isSettled() {
+            return Math.abs(target - value) <= positionEpsilon && Math.abs(velocity) <= velocityEpsilon
+        }
+
+        function snapTo(v) {
+            target = v
+            value = v
+            velocity = 0
+            engaged = false
+        }
+
+        function retarget(v) {
+            if (!enabled) {
+                snapTo(v)
+                return
+            }
+            if (target === v && !engaged)
+                return
+            target = v
+            if (!isSettled())
+                engaged = true
+        }
+
+        function advance(rawFrameTime) {
+            if (!enabled || !engaged)
+                return
+            const frameTime = Math.min(Math.max(rawFrameTime, 0), maximumFrameTime)
+            if (frameTime <= 0)
+                return
+            const inverseMass = 1 / Math.max(0.001, mass)
+            const stableStep = 1 / Math.max(1, damping * inverseMass, Math.sqrt(stiffness * inverseMass))
+            const steps = Math.max(1, Math.ceil(frameTime / Math.min(integrationStep, stableStep)))
+            const step = frameTime / steps
+            let nextValue = value
+            let nextVelocity = velocity
+
+            for (let i = 0; i < steps; i++) {
+                nextVelocity += (stiffness * (target - nextValue) - damping * nextVelocity) * inverseMass * step
+                nextValue += nextVelocity * step
+            }
+
+            if (Math.abs(target - nextValue) <= positionEpsilon && Math.abs(nextVelocity) <= velocityEpsilon) {
+                velocity = 0
+                value = target
+                engaged = false
+                return
+            }
+
+            velocity = nextVelocity
+            value = nextValue
+        }
     }
 }

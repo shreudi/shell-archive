@@ -1,16 +1,18 @@
 pragma ComponentBehavior: Bound
 
+import "../../Popout/Dashboard/Music/LyricsLayout.js" as LyricsModel
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
-import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Bar.Components
 
 // Media playback widget for the Dynamic Island rest state:
-// Shows album art, animated synchronized lyrics (with word-by-word karaoke highlight and multi-voice support)
-// or track title, and mini cava visualiser while audio plays.
+// Shows album art, animated synchronized lyrics with a dux-style pixel
+// fill sweep (dim base text + shader-swept accent text that fills word by
+// word on the playback clock) or the track title, and a mini cava
+// visualiser while audio plays.
 RowLayout {
     id: root
 
@@ -35,6 +37,7 @@ RowLayout {
     property string pagedKey: ""
     property string pageKey: ""
     property var pages: []
+    property bool snapping: false
     property real shift: 0
 
     // --- Functions ---
@@ -46,24 +49,6 @@ RowLayout {
 
     function flat(value) {
         return (value || "").replace(/\s*\n\s*/g, " ")
-    }
-
-    function escapeHtml(text) {
-        return (text || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-    }
-
-    function highlightedHtml(words, activeOnly, wordStart, accent, unsung) {
-        if (!words || words.length === 0)
-            return ""
-        return words.map(w => {
-            const active = w.t === wordStart
-            const text = escapeHtml(w.x).replace(/\s*\n\s*/g, " ")
-            if (activeOnly)
-                return active ? text : '<font color="transparent">' + text + '</font>'
-            const sung = w.t < wordStart
-            const c = sung ? accent : (active ? "transparent" : unsung)
-            return '<font color="' + c + '">' + text + '</font>'
-        }).join("")
     }
 
     function widthOf(value) {
@@ -82,15 +67,7 @@ RowLayout {
         return accents[(part.voiceIndex || 0) % accents.length]
     }
 
-    function lastStarted(words, at) {
-        let index = -1
-        for (let i = 0; i < words.length; i++) {
-            if (words[i].t <= at)
-                index = i
-        }
-        return index
-    }
-
+    // Time-sorted cues reorder kugou's space cues, which share the next word's start; w keeps text order.
     function paginate(chunks) {
         const words = []
         for (let i = 0; i < chunks.length; i++) {
@@ -152,11 +129,14 @@ RowLayout {
             return
         }
 
+        // Word cue spans in text order; synthesized word pacing when the
+        // provider only gave line timestamps, so every synced track sweeps.
+        const spans = LyricsModel.cueSpans(next)
         const key = idx + "/" + next.t + "/" + (next.voice || "") + "/" + (next.background ? "bg" : "lead")
         const paged = key + "/" + Math.round(root.maxLyricWidth) + "/" + root.fontKey
         if (paged !== pagedKey) {
             pagedKey = paged
-            const chunks = (next.w && next.w.length > 0) ? next.w.map(w => w.x) : (flat(next.x).match(/\S+\s*/g) ?? [flat(next.x)])
+            const chunks = spans.length > 0 ? spans.map(span => next.x.slice(span.start, span.end)) : (flat(next.x).match(/\S+\s*/g) ?? [flat(next.x)])
             pages = paginate(chunks)
         }
 
@@ -165,20 +145,35 @@ RowLayout {
             return
         }
 
-        if (next.w && next.w.length > 0) {
-            placeWords(key, next, at)
+        if (spans.length > 0) {
+            placeSpans(key, next, spans, at)
             return
         }
         placeLine(key, next, at)
     }
 
-    function placeWords(key, line, at) {
+    function placeSpans(key, line, spans, at) {
         nextPage.stop()
-        const index = lastStarted(line.w, at)
+        let index = -1
+        for (let i = 0; i < spans.length; i++) {
+            if (spans[i].t <= at)
+                index = i
+        }
         const page = pages.find(candidate => index <= candidate.last) ?? pages[pages.length - 1]
-        const pageWords = line.w.slice(page.first, page.last + 1)
-        turnTo(key + "/" + page.first, page.text, pageWords, true, accentFor(line), line.background === true, true)
-        currentFace.updateWordProgress(line, at)
+        const first = page.first
+        const sung = index < first ? 0 : widthOf(line.x.slice(spans[first].start, spans[index].end))
+        const before = index <= first ? 0 : widthOf(line.x.slice(spans[first].start, spans[index].start))
+        // The current cue span: the fill glides across it over its own time.
+        const span = index >= 0 ? spans[index] : null
+        const duration = span ? span.e - span.t : 0
+        const progress = span && Number.isFinite(duration) && duration > 0 ? Math.max(0, Math.min(1, (at - span.t) / duration)) : 1
+        turnTo(key + "/" + first, page.text, before + (sung - before) * progress, accentFor(line), line.background === true)
+        if (!span || progress >= 1 || !root.active || !MatusLyricsService.playing || MatusLyricsService.rate <= 0)
+            return
+        // One linear run per cue: the controller wakes this at each cue, nothing ticks per frame in between.
+        sweepMotion.to = sung
+        sweepMotion.duration = Math.max(1, Math.min(2147483647, (span.e - at) * 1000 / MatusLyricsService.rate))
+        sweepMotion.start()
     }
 
     function placeLine(key, line, at) {
@@ -187,7 +182,7 @@ RowLayout {
         const timed = pages.length > 1 && Number.isFinite(span) && span > 0
         const pageIndex = timed ? Math.max(0, Math.min(pages.length - 1, Math.floor((at - line.t) / span * pages.length))) : 0
         const page = pages[pageIndex]
-        turnTo(key + "/" + page.first, page.text, [], false, accentFor(line), line.background === true, true)
+        turnTo(key + "/" + page.first, page.text, widthOf(page.text), accentFor(line), line.background === true)
         if (!timed || !root.active || !MatusLyricsService.playing || MatusLyricsService.rate <= 0 || pageIndex >= pages.length - 1)
             return
         const boundary = line.t + span * (pageIndex + 1) / pages.length
@@ -195,48 +190,46 @@ RowLayout {
         nextPage.start()
     }
 
-    function turnTo(key, text, words, timed, accent, isBg, active) {
+    function turnTo(key, text, sung, accent, isBg) {
         root.currentLineWidth = Math.min(root.maxLyricWidth, Math.max(Math.round(48 * Theming.paddingMultiplier), widthOf(text)))
         if (key === pageKey) {
+            currentFace.fill = sung
             currentFace.accentColor = accent
-            currentFace.lineActive = active
             return
         }
         pageKey = key
         slide.stop()
+        sweepMotion.stop()
         const animate = root.active && currentFace.text !== ""
         outgoingFace.text = animate ? currentFace.text : ""
-        outgoingFace.words = animate ? currentFace.words : []
-        outgoingFace.timedWords = animate ? currentFace.timedWords : false
+        outgoingFace.fill = currentFace.fill
         outgoingFace.accentColor = currentFace.accentColor
         outgoingFace.isBackgroundVocal = currentFace.isBackgroundVocal
-        outgoingFace.lineActive = currentFace.lineActive
 
-        snap(text, words, timed, accent, isBg, active)
+        snap(text, sung, accent, isBg)
         shift = animate ? 1 : 0
         if (animate)
             slide.start()
     }
 
-    function snap(text, words, timed, accent, isBg, active) {
+    function snap(text, sung, accent, isBg) {
+        snapping = true
         currentFace.text = text
-        currentFace.words = words
-        currentFace.timedWords = timed
+        currentFace.fill = sung
         currentFace.accentColor = accent
         currentFace.isBackgroundVocal = isBg
-        currentFace.lineActive = active
+        snapping = false
     }
 
     function clearLine() {
         nextPage.stop()
         slide.stop()
+        sweepMotion.stop()
         pagedKey = ""
         pageKey = ""
         pages = []
         outgoingFace.text = ""
-        outgoingFace.words = []
-        outgoingFace.timedWords = false
-        snap("", [], false, Theming.primary, false, false)
+        snap("", 0, Theming.primary, false)
         shift = 0
     }
 
@@ -293,8 +286,20 @@ RowLayout {
         easing.bezierCurve: MatusMotion.curveEmphasizedDecel
         onFinished: {
             outgoingFace.text = ""
-            outgoingFace.words = []
         }
+    }
+
+    // Per-span fill run: place() arms this at each lyric cue with the span's
+    // remaining time; it sweeps the fill to the span's end pixel in one linear
+    // pass. onFinished chains into the next span so synthesized word pacing
+    // keeps sweeping without needing any external signal between words.
+    NumberAnimation {
+        id: sweepMotion
+
+        target: currentFace
+        property: "fill"
+        to: 0
+        onFinished: root.place()
     }
 
     // Off-screen non-visual text metrics for pagination and fill width measurement
@@ -363,7 +368,7 @@ RowLayout {
         weight: MatusText.Weight.Medium
         elide: Text.ElideRight
         Layout.alignment: Qt.AlignVCenter
-        Layout.maximumWidth: root.maxLyricWidth
+        Layout.maximumWidth: Math.round(160 * Theming.paddingMultiplier)
     }
 
     // Animated lyric presentation container
@@ -437,85 +442,73 @@ RowLayout {
         }
     }
 
-    // Reusable face component representing one line / page of lyrics
+    // Reusable face component representing one line / page of lyrics:
+    // a dim base layer plus a shader accent layer swept by the fill edge,
+    // so the sweep moves across the actual glyphs like dux's MediaLyricLine.
     component Face: Item {
         id: face
 
         property string text: ""
-        property var words: []
-        property bool timedWords: false
-        property real wordStart: -1
-        property real wordProgress: 1
+        property real fill: 0
         property color accentColor: Theming.primary
         property bool isBackgroundVocal: false
-        property bool lineActive: false
-        readonly property color unsungColor: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-
-        function updateWordProgress(part, at) {
-            wordMotion.stop()
-            if (!timedWords || !part) {
-                wordStart = -1
-                wordProgress = 1
-                return
-            }
-            const timing = MatusLyricsService.wordTiming(part, at)
-            wordStart = timing.t
-            wordProgress = timing.e > timing.t ? Math.max(0, Math.min(1, (at - timing.t) / (timing.e - timing.t))) : 1
-            if (!root.active || !MatusLyricsService.playing || MatusLyricsService.rate <= 0 || timing.e <= at || wordProgress >= 1)
-                return
-            wordMotion.from = wordProgress
-            wordMotion.duration = Math.ceil(Math.min(2147483647, (timing.e - at) * 1000 / MatusLyricsService.rate))
-            wordMotion.start()
-        }
+        readonly property color unsungColor: Theming.withAlpha(face.accentColor, LyricsModel.metrics.sweepRestAlpha)
 
         width: parent ? parent.width : 0
         height: parent ? parent.height : 0
 
-        NumberAnimation {
-            id: wordMotion
-
-            target: face
-            property: "wordProgress"
-            to: 1
+        MatusText {
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            text: face.text
+            size: Theming.fontSizeSmall
+            weight: face.isBackgroundVocal ? MatusText.Weight.Regular : MatusText.Weight.Medium
+            color: face.unsungColor
+            font.italic: face.isBackgroundVocal
+            elide: Text.ElideNone
+            Accessible.name: face.text
         }
 
-        // Base text layer: rendered with per-word colors (sung = accent, unsung = dim, active = transparent)
+        // Lit glyphs on a single GPU quad: the template text is hidden from
+        // the scene and ShaderEffect sweeps the fill edge across it, so
+        // singing no longer re-renders an offscreen layer every frame.
         MatusText {
-            id: baseText
+            id: litText
 
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
-            text: face.timedWords ? root.highlightedHtml(face.words, false, face.wordStart, face.accentColor, face.unsungColor) : face.text
-            textFormat: face.timedWords ? Text.StyledText : Text.PlainText
+            text: face.text
             size: Theming.fontSizeSmall
             weight: face.isBackgroundVocal ? MatusText.Weight.Regular : MatusText.Weight.Medium
-            color: face.timedWords ? face.accentColor : (face.lineActive ? face.accentColor : face.unsungColor)
+            color: face.accentColor
             font.italic: face.isBackgroundVocal
             elide: Text.ElideNone
-
-            Behavior on color {
-                enabled: !face.timedWords
-
-                MatusColorAnim {
-                    type: MatusAnim.FastEffects
-                }
-            }
+            Accessible.ignored: true
         }
 
-        // Active word fade sweep layer: only the active word, tinted smoothly from unsung to accent
-        MatusText {
-            id: sweepText
+        ShaderEffectSource {
+            id: litSource
+
+            sourceItem: litText
+            hideSource: true
+            smooth: true
+        }
+
+        ShaderEffect {
+            property var source: litSource
+            property color restColor: "transparent"
+            property color fillColor: face.accentColor
+            property real textWidth: litText.implicitWidth
+            property real edge: textWidth > 0 ? Math.min(1, Math.max(0, face.fill / textWidth)) : 0
+            property real feather: 0.02
+            property real rtl: LyricsModel.isRtl(face.text) ? 1 : 0
 
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
-            visible: face.timedWords && face.wordStart >= 0
-            text: face.timedWords ? root.highlightedHtml(face.words, true, face.wordStart, face.accentColor, face.unsungColor) : ""
-            textFormat: Text.StyledText
-            size: Theming.fontSizeSmall
-            weight: face.isBackgroundVocal ? MatusText.Weight.Regular : MatusText.Weight.Medium
-            color: Qt.tint(face.unsungColor, Theming.withAlpha(face.accentColor, face.wordProgress))
-            font.italic: face.isBackgroundVocal
-            elide: Text.ElideNone
+            width: textWidth
+            height: litText.implicitHeight
+            blending: true
+            fragmentShader: Qt.resolvedUrl("../../../../Shaders/qsb/lyrics_fill.frag.qsb")
         }
     }
 }

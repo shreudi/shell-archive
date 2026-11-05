@@ -43,7 +43,7 @@ When adding or modifying animations, choose from the motion ladder in order:
 
 > **CRITICAL RULE:** Never use raw millisecond literals (e.g. `duration: 300`) or raw `Easing.*` types (e.g. `Easing.InOutQuad`). Always resolve to `MatusMotion` tokens or `MatusAnim`.
 >
-> **Known exception:** `WallpaperLayerLifecycle.qml` (shared wallpaper entrance/exit lifecycle) keeps hand-tuned raw durations (350/500/700ms + `OutCubic`/`OutExpo`) that moved verbatim from the pre-skwd wallpaper stack — unique to the wallpaper crossfade, intentionally not tokenized per its in-file rationale comment. Do not "fix" these to tokens without re-validating the crossfade feel.
+> **Known exception:** `WallpaperLayerLifecycle.qml` (shared wallpaper entrance/exit lifecycle) keeps hand-tuned raw durations (350/500/700ms + `OutCubic`/`OutExpo`) that moved verbatim from the pre-skwd wallpaper stack — unique to the wallpaper crossfade, intentionally not tokenized per its in-file rationale comment. Do not "fix" these to tokens without re-validating the crossfade feel. A second exception lives in the lyrics transcript (`Music/LyricsLine.qml` + `LyricsView.qml`, ported verbatim from dux-shell): all row transitions are paced by the song itself (`move = clamp(gap × 0.3, 0.4–1s)` + dux's `lyricsTrackCurve`), which cannot resolve to fixed tokens by design.
 
 ---
 

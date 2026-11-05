@@ -480,7 +480,7 @@ Looks up lyrics for the specified track metadata via `github.com/duxlabs-dev/dux
     "fileUrl": "file:///music/starboy.flac"
   }
   ```
-  `artist`/`title`/`album` accept a string or an array of strings. `duration` is seconds (0 = unknown). `fileUrl` enables sidecar lookup; omit for streams. `serial` is a caller-chosen correlation id echoed verbatim in the reply so stale in-flight replies can be discarded.
+  `artist`/`title`/`album` accept a string or an array of strings. `duration` is seconds (0 = unknown). `fileUrl` enables sidecar lookup; omit for streams. `cacheOnly` restricts the lookup to sidecars + disk cache (dux-go never touches the network — the QML service runs a cache-only pass first and retries with `"cacheOnly": false` on miss so cached tracks answer instantly). `serial` is a caller-chosen correlation id echoed verbatim in the reply so stale in-flight replies can be discarded.
 - **Response Reply (`"lyrics"`):** dux-go `Result` — word-synced lines carry per-word timings:
   ```json
   {
@@ -507,7 +507,7 @@ Looks up lyrics for the specified track metadata via `github.com/duxlabs-dev/dux
     }
   }
   ```
-  Not-found replies have `"found": false`. Line/word times (`t`) and ends (`e`) are float seconds; `voices` maps `voice` ids to singer metadata for duet/group rendering. `w`, `voice`, `voices` and zero `e`/`background: false`/`group: 0` values are omitted from the wire (dux-go `omitempty`/`omitzero`), so clients must default them. Per-track user offset preferences (`save_lyrics_pref`) are no longer supported; LRC `[offset:]` tags are honored by the parser itself.
+  Not-found replies have `"found": false`. Line/word times (`t`) and ends (`e`) are float seconds; `voices` maps `voice` ids to singer metadata for duet/group rendering. `w`, `voice`, `voices` and zero `e`/`background: false`/`group: 0` values are omitted from the wire (dux-go `omitempty`/`omitzero`), so clients must default them. Per-track user offset preferences (`save_lyrics_pref`) are no longer supported; LRC `[offset:]` tags are honored by the parser itself. The lyrics clock's accuracy anchor is the MPRIS position probe (§3.14).
 
 ---
 
@@ -870,6 +870,23 @@ Events pushed by `skwd-walld` are broadcast to Quickshell clients as `skwd_event
 - `"skwd_wall_apply_result"`: `{ "request_id": number, "ok": boolean, "output": string }` — failures carry `error_kind` + `detail` (not `error`)
 - `"skwd_outputs_changed"`: `{ "outputs": [ ... ] }`
 - `"skwd_playback_changed"`: `{ ... }`
+
+---
+
+### 3.14 MPRIS Position Probe (`mpris`)
+
+#### `mpris_position`
+Reads `org.mpris.MediaPlayer2.Player.Position` straight from the player over a short-lived session bus connection. Quickshell's Mpris service only fetches Position on track, state and seek events and extrapolates from the last fetch, so a player that reported a lagged Position stays off until the next seek; `MatusLyricsService` polls this action (5s when stable, 1s while settling) as its accuracy anchor with two-sample validation and re-anchors when the player's truth disagrees with the clock by ≥1s.
+- **Request:**
+  ```json
+  { "action": "mpris_position", "busName": ":1.42", "serial": 3 }
+  ```
+  `busName` is the player's unique bus name (Quickshell `MprisPlayer.dbusName`). `serial` is a caller-chosen correlation id echoed verbatim.
+- **Response Reply (`"mpris_position"`):**
+  ```json
+  { "type": "mpris_position", "data": { "position": 87.5, "found": true, "serial": 3 } }
+  ```
+  `position` is seconds (float). Probe failures (player gone, no Position property) reply `"found": false`.
 
 ---
 
