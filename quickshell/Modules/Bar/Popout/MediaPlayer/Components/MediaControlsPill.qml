@@ -37,6 +37,11 @@ Rectangle {
     implicitWidth: controlsRow.implicitWidth
     implicitHeight: root.buttonSize
     color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+    onPlayerChanged: {
+        optimisticTimer.stop()
+        optimisticActive = false
+        optimisticIsPlaying = null
+    }
 
     RowLayout {
         id: controlsRow
@@ -89,7 +94,7 @@ Rectangle {
             Layout.alignment: Qt.AlignVCenter
             onClicked: {
                 if (root.player) {
-                    const next = !root.player.isPlaying
+                    const next = !(root.optimisticActive ? root.optimisticIsPlaying : root.player.isPlaying)
                     root.player.togglePlaying()
                     root.optimisticIsPlaying = next
                     root.optimisticActive = true
