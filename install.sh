@@ -193,7 +193,7 @@ ask_dot_choices() {
 
   if [ "$install_type" = "3" ]; then
     TAPES_MODE=true
-    info "Tapes mode selected — full dotfiles will be installed via tapes-v2."
+    info "Tapes mode selected — full dotfiles will be installed via tapes."
     echo ""
     DOT_WANT[HYPR]=true
     DOT_WANT[MATUGEN]=true
@@ -487,15 +487,15 @@ deploy_dot_group() {
 }
 
 deploy_tapes_dotfiles() {
-  info "Installing tapes-v2..."
-  curl -fsSL https://raw.githubusercontent.com/futurekismo-oss/tapes-v2/main/install.sh | bash || {
-    err "Failed to install tapes-v2"
+  info "Installing tapes..."
+  curl -fsSL https://raw.githubusercontent.com/futurekismo-oss/tapes/main/install.sh | bash || {
+    err "Failed to install tapes"
     exit 1
   }
 
   export PATH="$HOME/.local/bin:$PATH"
-  if ! command -v tapes-v2 &>/dev/null; then
-    err "tapes-v2 binary not found in PATH"
+  if ! command -v tapes &>/dev/null; then
+    err "tapes binary not found in PATH"
     exit 1
   fi
 
@@ -507,9 +507,9 @@ deploy_tapes_dotfiles() {
     rm -rf "$tapes_dest"
   fi
 
-  info "Installing dotfiles via tapes-v2..."
-  tapes-v2 install "$PROJECT_ROOT/dots" -n matushell || {
-    err "Failed to install dots with tapes-v2"
+  info "Installing dotfiles via tapes..."
+  tapes install "$PROJECT_ROOT/dots" -n matushell || {
+    err "Failed to install dots with tapes"
     exit 1
   }
   ok "Tapes package 'matushell' installed successfully"
@@ -969,7 +969,7 @@ fi
 echo ""
 
 if [ "$TAPES_MODE" = true ]; then
-  tapes_cmd="tapes-v2"
+  tapes_cmd="tapes"
   command -v tapes &>/dev/null && tapes_cmd="tapes"
   echo -e "${CYAN}${BOLD}To activate your dotfiles with tapes, run:${NC}"
   echo -e "  ${BOLD}$tapes_cmd insert matushell${NC}"
