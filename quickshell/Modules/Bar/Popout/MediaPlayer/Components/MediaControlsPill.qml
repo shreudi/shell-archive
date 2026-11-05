@@ -29,6 +29,10 @@ Rectangle {
     property real playingBaseSize: 100
     property real playPauseIconSize: Theming.iconSizeLg
 
+    // --- Local State ---
+    property var optimisticIsPlaying: null
+    property bool optimisticActive: false
+
     radius: height / 2
     implicitWidth: controlsRow.implicitWidth
     implicitHeight: root.buttonSize
@@ -77,15 +81,20 @@ Rectangle {
         PlayPauseButton {
             id: playPauseBtn
 
-            isPlaying: root.player ? root.player.isPlaying : false
+            isPlaying: root.player ? (root.optimisticActive ? root.optimisticIsPlaying : root.player.isPlaying) : false
             revealActive: root.revealActive
             pausedBaseSize: root.pausedBaseSize
             playingBaseSize: root.playingBaseSize
             iconSize: root.playPauseIconSize
             Layout.alignment: Qt.AlignVCenter
             onClicked: {
-                if (root.player)
+                if (root.player) {
+                    const next = !root.player.isPlaying
                     root.player.togglePlaying()
+                    root.optimisticIsPlaying = next
+                    root.optimisticActive = true
+                    optimisticTimer.restart()
+                }
             }
         }
 
@@ -126,6 +135,20 @@ Rectangle {
                         root.player.loopState = MprisLoopState.None
                 }
             }
+        }
+    }
+
+    // One-shot expiry for the optimistic play state: if the DBus
+    // PlaybackStatus truth has not landed in 1000ms, drop the override
+    // and fall back to the service binding. Event timeout, not animation.
+    Timer {
+        id: optimisticTimer
+
+        interval: 1000
+        repeat: false
+        onTriggered: {
+            root.optimisticActive = false
+            root.optimisticIsPlaying = null
         }
     }
 }
