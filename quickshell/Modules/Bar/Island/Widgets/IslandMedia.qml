@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import "../../Popout/Dashboard/Music/LyricsLayout.js" as LyricsModel
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
@@ -12,7 +11,7 @@ import qs.Modules.Bar.Components
 
 // Media playback widget for the Dynamic Island rest state:
 // Shows album art, animated synchronized lyrics with a dux-style pixel
-// fill sweep (dim base text + clipped accent text that sweeps word by
+// fill sweep (dim base text + shader-swept accent text that fills word by
 // word on the playback clock) or the track title, and a mini cava
 // visualiser while audio plays.
 RowLayout {
@@ -445,7 +444,7 @@ RowLayout {
     }
 
     // Reusable face component representing one line / page of lyrics:
-    // a dim base layer plus a clipped accent layer whose width is the fill,
+    // a dim base layer plus a shader accent layer swept by the fill edge,
     // so the sweep moves across the actual glyphs like dux's MediaLyricLine.
     component Face: Item {
         id: face
@@ -471,45 +470,42 @@ RowLayout {
             Accessible.name: face.text
         }
 
-        Item {
-            width: face.fill
-            height: parent.height
-            clip: true
+        // Lit glyphs on a single GPU quad: the template text is hidden from
+        // the scene and ShaderEffect sweeps the fill edge across it, so
+        // singing no longer re-renders an offscreen layer every frame.
+        MatusText {
+            id: litText
 
-            // Soft glow bloom behind the lit glyphs
-            MatusText {
-                anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
-                text: face.text
-                size: Theming.fontSizeSmall
-                weight: face.isBackgroundVocal ? MatusText.Weight.Regular : MatusText.Weight.Medium
-                color: face.accentColor
-                font.italic: face.isBackgroundVocal
-                elide: Text.ElideNone
-                Accessible.ignored: true
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            text: face.text
+            size: Theming.fontSizeSmall
+            weight: face.isBackgroundVocal ? MatusText.Weight.Regular : MatusText.Weight.Medium
+            color: face.accentColor
+            font.italic: face.isBackgroundVocal
+            elide: Text.ElideNone
+            Accessible.ignored: true
+        }
 
-                layer.enabled: root.lyricActive && face.fill > 0
-                layer.smooth: true
-                layer.effect: MultiEffect {
-                    blurEnabled: true
-                    blur: 0.2
-                    blurMax: 8
-                    brightness: 0.1
-                }
-            }
+        ShaderEffectSource {
+            id: litSource
 
-            // Sharp lit glyphs on top
-            MatusText {
-                anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
-                text: face.text
-                size: Theming.fontSizeSmall
-                weight: face.isBackgroundVocal ? MatusText.Weight.Regular : MatusText.Weight.Medium
-                color: face.accentColor
-                font.italic: face.isBackgroundVocal
-                elide: Text.ElideNone
-                Accessible.ignored: true
-            }
+            sourceItem: litText
+            hideSource: true
+            smooth: true
+        }
+
+        ShaderEffect {
+            property var source: litSource
+            property color restColor: face.unsungColor
+            property color fillColor: face.accentColor
+            property real edge: face.width > 0 ? Math.min(1, Math.max(0, face.fill / face.width)) : 0
+            property real feather: 0.04
+            property real rtl: LyricsModel.isRtl(face.text) ? 1 : 0
+
+            anchors.fill: parent
+            blending: true
+            fragmentShader: Qt.resolvedUrl("../../../../Shaders/qsb/lyrics_fill.frag.qsb")
         }
     }
 }
