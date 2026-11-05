@@ -496,13 +496,17 @@ RowLayout {
 
         ShaderEffect {
             property var source: litSource
-            property color restColor: face.unsungColor
+            property color restColor: "transparent"
             property color fillColor: face.accentColor
-            property real edge: face.width > 0 ? Math.min(1, Math.max(0, face.fill / face.width)) : 0
-            property real feather: 0.04
+            property real textWidth: litText.implicitWidth
+            property real edge: textWidth > 0 ? Math.min(1, Math.max(0, face.fill / textWidth)) : 0
+            property real feather: 0.02
             property real rtl: LyricsModel.isRtl(face.text) ? 1 : 0
 
-            anchors.fill: parent
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            width: textWidth
+            height: litText.implicitHeight
             blending: true
             fragmentShader: Qt.resolvedUrl("../../../../Shaders/qsb/lyrics_fill.frag.qsb")
         }
