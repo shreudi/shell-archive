@@ -26,6 +26,7 @@ Item {
     property real now: 0
     property int pushedItem: -1
     property bool animateFollow: false
+    property int springCentre: -1
     property var heightCache: ({})
     readonly property var items: synced ? LyricsModel.buildItems(MatusLyricsService.lines, LyricsModel.metrics.breakGap) : LyricsModel.plainItems(MatusLyricsService.plainLines)
     readonly property int trackedCentre: synced ? LyricsModel.centreItem(items, MatusLyricsService.sampleTime, MatusLyricsService.followIndex) : -1
@@ -78,8 +79,26 @@ Item {
             return
         transcript.cancelFlick()
         transcript.forceLayout()
-        heightCache = {}
-        const target = Math.round(centreOffset(centre))
+        // Decide far-vs-near by index distance before measuring: centreOffset loops
+        // anchor->centre through cachedHeight, which re-probes every uncached row.
+        // A far seek must take positionViewAtIndex without that O(distance) pass.
+        // The cache stays warm across follows (invalidated only on width/items/
+        // line-height change below), so near offsets only measure the few rows
+        // between the anchor and the centre.
+        const anchor = findAnchor()
+        const anchorIndex = anchor ? anchor.index : pushedItem
+        const visibleRows = Math.max(1, Math.ceil(transcript.height / Math.max(1, lineHeight)))
+        // An animated far seek keeps its spring when every row in between is
+        // already cached (measuring them costs no probes); otherwise it snaps.
+        const far = Math.abs(centre - anchorIndex) > visibleRows && !(animate && cacheCovers(anchorIndex, centre))
+        if (far) {
+            settleRows()
+            transcript.positionViewAtIndex(centre, ListView.Center)
+            scrollSpring.snapTo(transcript.contentY)
+            springCentre = centre
+            return
+        }
+        const target = Math.round(centreOffset(centre, anchor))
         const delta = target - transcript.contentY
         if (delta === 0)
             return
@@ -89,8 +108,11 @@ Item {
             return
         }
         if (animate && Math.abs(delta) > transcript.height) {
+            // Reached only when measuring was cheap (near, or every row cached),
+            // so the spring keeps its long-scroll motion to the known target.
             settleRows()
             scrollSpring.snapTo(transcript.contentY)
+            springCentre = centre
             scrollSpring.retarget(target)
             return
         }
@@ -117,11 +139,18 @@ Item {
         return LyricsModel.rowHeight(item, layouts, Theming.iconSize, Theming.spacingSm, Theming.spacingXs)
     }
 
-    // Counted from the row in the middle of the view, which is always laid out for real.
-    function centreOffset(centre) {
+    // The row in the middle of the view, which is always laid out for real.
+    function findAnchor() {
         let anchor = transcript.itemAtIndex(transcript.indexAt(transcript.width / 2, transcript.contentY + transcript.height / 2))
         if (!anchor)
             anchor = transcript.itemAtIndex(Math.max(0, centreItem))
+        return anchor
+    }
+
+    // Counted from the anchor row: cached heights between anchor and centre.
+    function centreOffset(centre, anchor) {
+        if (!anchor)
+            anchor = findAnchor()
         if (!anchor)
             return transcript.contentY
         let y = anchor.y
@@ -133,6 +162,14 @@ Item {
                 y -= cachedHeight(i) + transcript.spacing
         }
         return y + cachedHeight(centre) / 2 - transcript.height / 2
+    }
+
+    function cacheCovers(from, to) {
+        for (let i = Math.min(from, to); i <= Math.max(from, to); i++) {
+            if (!(i in heightCache))
+                return false
+        }
+        return true
     }
 
     function cachedHeight(index) {
@@ -162,13 +199,27 @@ Item {
     onCentreItemChanged: requestFollow(true)
     Component.onCompleted: centreItem = trackedCentre
     onItemsChanged: {
+        heightCache = {}
+        springCentre = -1
         pushedItem = -1
         centreTime = -Infinity
         centreItem = trackedCentre
         requestFollow(false)
     }
-    onWidthChanged: requestFollow(false)
-    onHeightChanged: requestFollow(false)
+    onWidthChanged: {
+        heightCache = {}
+        springCentre = -1
+        requestFollow(false)
+    }
+    onLineHeightChanged: {
+        heightCache = {}
+        springCentre = -1
+        requestFollow(false)
+    }
+    onHeightChanged: {
+        springCentre = -1
+        requestFollow(false)
+    }
 
     Keys.onPressed: event => {
         switch (event.key) {
@@ -229,7 +280,13 @@ Item {
             if (!running)
                 return
             transcript.contentY = Math.round(value)
-            retarget(root.centreOffset(Math.max(0, root.centreItem)))
+            // The target only depends on the centre (plus width/items/height, which
+            // reset springCentre), so re-measuring per frame just re-probes rows.
+            const centre = Math.max(0, root.centreItem)
+            if (centre === root.springCentre)
+                return
+            root.springCentre = centre
+            retarget(root.centreOffset(centre))
         }
     }
 

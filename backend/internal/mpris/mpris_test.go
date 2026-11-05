@@ -1,13 +1,18 @@
 package mpris
 
 import (
+	"bufio"
 	"context"
 	"encoding/json"
+	"net"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/godbus/dbus/v5"
+
+	"matus/internal/server"
 )
 
 func TestPositionReplyShape(t *testing.T) {
@@ -114,6 +119,96 @@ func TestReadPositionRejectsNonInt64Variant(t *testing.T) {
 		if err == nil || !strings.Contains(err.Error(), "unexpected Position type") {
 			t.Fatalf("variant %v: error = %v, want unexpected Position type", variant, err)
 		}
+	}
+}
+
+type ctxKey string
+
+// readPosition must hand the caller's exact context (value and deadline) to
+// its fetch, not a fresh background context: probePosition relies on this
+// to bound the D-Bus call. The fake only records; it implements nothing.
+func TestReadPositionPassesCallerContextToFetch(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.WithValue(context.Background(), ctxKey("k"), "v"), time.Minute)
+	defer cancel()
+	var got context.Context
+	_, err := readPosition(ctx, func(c context.Context) (dbus.Variant, error) {
+		got = c
+		return dbus.MakeVariant(int64(microsPerSec)), nil
+	})
+	if err != nil {
+		t.Fatalf("read position: %v", err)
+	}
+	if got == nil || got.Value(ctxKey("k")) != "v" {
+		t.Fatalf("fetch did not receive caller context value: %v", got)
+	}
+	deadline, ok := got.Deadline()
+	if !ok || time.Until(deadline) <= 0 || time.Until(deadline) > time.Minute {
+		t.Fatalf("fetch context deadline = %v, %v; want caller's ~1m deadline", deadline, ok)
+	}
+}
+
+func TestReadPositionNegativeAndZero(t *testing.T) {
+	tests := []struct {
+		name   string
+		micros int64
+		want   float64
+	}{
+		{"negative microseconds pass through as negative seconds", -5_000_000, -5},
+		{"zero microseconds is zero seconds", 0, 0},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			position, err := readPosition(context.Background(), func(context.Context) (dbus.Variant, error) {
+				return dbus.MakeVariant(tc.micros), nil
+			})
+			if err != nil {
+				t.Fatalf("read position: %v", err)
+			}
+			if position != tc.want {
+				t.Fatalf("position = %v, want %v", position, tc.want)
+			}
+		})
+	}
+}
+
+// The handler must echo the request serial in its reply. An empty busName
+// fails the probe before any session-bus dial, so no D-Bus is needed.
+func TestPositionHandlerEchoesSerial(t *testing.T) {
+	socketPath := filepath.Join(t.TempDir(), "matus.sock")
+	srv := server.New(socketPath)
+	service := &Service{srv: srv}
+	service.registerHandlers()
+	if err := srv.Start(); err != nil {
+		t.Fatalf("start server: %v", err)
+	}
+	defer srv.Close()
+
+	conn, err := net.Dial("unix", socketPath)
+	if err != nil {
+		t.Fatalf("dial: %v", err)
+	}
+	defer conn.Close()
+	if _, err := conn.Write([]byte("{\"action\":\"mpris_position\",\"busName\":\"\",\"serial\":42}\n")); err != nil {
+		t.Fatalf("write request: %v", err)
+	}
+	_ = conn.SetReadDeadline(time.Now().Add(2 * time.Second))
+	line, err := bufio.NewReader(conn).ReadString('\n')
+	if err != nil {
+		t.Fatalf("read reply: %v", err)
+	}
+	var msg struct {
+		Type string `json:"type"`
+		Data struct {
+			Position float64 `json:"position"`
+			Found    bool    `json:"found"`
+			Serial   uint64  `json:"serial"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal([]byte(line), &msg); err != nil {
+		t.Fatalf("unmarshal reply: %v", err)
+	}
+	if msg.Type != "mpris_position" || msg.Data.Serial != 42 || msg.Data.Found {
+		t.Fatalf("reply = %+v, want type mpris_position, serial 42, found false", msg)
 	}
 }
 
