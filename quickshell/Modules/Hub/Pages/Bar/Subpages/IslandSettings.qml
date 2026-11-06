@@ -125,6 +125,24 @@ HubPageBase {
     }
 
     MatusStepperRow {
+        visible: root.islandSupported && !root.isBarConnected && MatusConfig.bar.islandStyle !== "notch"
+        first: false
+        last: false
+        title: "Edge margin"
+        subtitle: "Gap between the floating island and its screen edge"
+        iconName: "swap_vert"
+        value: MatusConfig.bar.island.edgeMargin
+        from: 0
+        to: 100
+        stepSize: 2
+        suffix: " px"
+        onValueModified: function (newValue) {
+            MatusConfig.bar.island.edgeMargin = newValue
+            MatusLogger.log("Set", "Island edge margin: " + newValue + "px")
+        }
+    }
+
+    MatusStepperRow {
         first: false
         last: true
         title: "Island height"

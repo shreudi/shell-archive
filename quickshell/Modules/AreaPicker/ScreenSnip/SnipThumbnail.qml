@@ -33,7 +33,9 @@ PanelWindow {
     // --- Layout & Geometry ---
     readonly property bool flipRight: MatusConfig.appearance.notifPosition === "bottom-left"
     readonly property bool isBarBottom: MatusConfig.bar.position === "bottom"
-    readonly property int barClearance: isBarBottom ? Math.round(Theming.barHeight + Theming.barPadding + ((MatusConfig.bar.mode === "float" || MatusConfig.bar.mode === "transparent" || (MatusConfig.bar.island.enabled && MatusConfig.bar.islandStyle !== "notch" && MatusConfig.bar.mode !== "connected")) ? MatusConfig.bar.floatEdgeMargin : 0)) : 0
+    readonly property bool islandPillActive: MatusConfig.bar.island.enabled && MatusConfig.bar.islandStyle !== "notch" && (MatusConfig.bar.mode === "transparent" || (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated"))
+    // Exact far edge (bar row vs lowered island), mirroring BarContent.islandFarEdge.
+    readonly property int barClearance: isBarBottom ? Math.round(Math.max(Theming.barHeight + Theming.barPadding + ((MatusConfig.bar.mode === "float" || MatusConfig.bar.mode === "transparent") ? MatusConfig.bar.floatEdgeMargin : 0), root.islandPillActive ? (MatusConfig.bar.island.edgeMargin + Math.floor(Theming.barPadding / 2) + (Theming.barHeight + Theming.islandHeight) / 2) : 0)) : 0
     readonly property int edgeMargin: Theming.spacingLg + (MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0)
     readonly property int bottomMargin: root.edgeMargin + root.barClearance
     readonly property int overshootBuffer: 40 * Theming.paddingMultiplier

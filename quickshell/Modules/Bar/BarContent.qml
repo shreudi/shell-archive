@@ -20,6 +20,7 @@ Item {
 
     readonly property alias hoverHitbox: topHoverArea
     readonly property alias bottomHoverHitbox: bottomHoverArea
+    readonly property alias islandHoverHitbox: islandHoverBridge
     readonly property alias contentHitbox: contentArea
     readonly property alias leftHitbox: leftIslandHitbox
     readonly property alias middleHitbox: middleIslandHitbox
@@ -45,6 +46,7 @@ Item {
     readonly property bool isIslandPill: isIslandActive && !isIslandNotch
     readonly property real topPad: !isBottom ? ((isFloat || isTransparent || isIslandPill) ? MatusConfig.bar.floatEdgeMargin : 0) : 0
     readonly property real bottomPad: isBottom ? ((isFloat || isTransparent || isIslandPill) ? MatusConfig.bar.floatEdgeMargin : 0) : 0
+    readonly property real islandPad: isIslandPill ? MatusConfig.bar.island.edgeMargin : 0
     readonly property int frameInset: MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0
     readonly property real contentHeight: Theming.barHeight + Theming.barPadding
     readonly property real insetWidth: root.width - 2 * frameInset
@@ -73,7 +75,19 @@ Item {
     // barTopY / barBottomY: Y coordinates of the bar's top and bottom edges; used by overlays to anchor.
     readonly property real barTopY: isBottom ? (root.height - ((mergedWithFrame ? 0 : frameInset) + contentHeight + bottomPad)) : ((mergedWithFrame ? 0 : frameInset) + topPad)
     readonly property real barBottomY: isBottom ? (root.height - ((mergedWithFrame ? 0 : frameInset) + bottomPad)) : ((mergedWithFrame ? 0 : frameInset) + contentHeight + topPad)
-    readonly property int barReservationZone: MatusConfig.bar.autoHide !== "off" ? -1 : ((mergedWithFrame ? 0 : frameInset) + contentHeight + (isBottom ? bottomPad : topPad))
+    // Island far edge: distance from the active screen edge to the island's
+    // far edge. Single source for clearance, reservation, and hide distance —
+    // bottom/top Ys derive from it so the two orientations can't drift.
+    readonly property real islandFarEdge: (mergedWithFrame ? 0 : frameInset) + islandPad + Math.floor(Theming.barPadding / 2) + (Theming.barHeight + Theming.islandHeight) / 2
+    readonly property real islandBottomY: islandFarEdge
+    readonly property real islandTopY: root.height - islandFarEdge
+    // Clearance edges for overlays (OSD/popouts): whichever of bar and island
+    // reaches furthest from the screen edge, so a lowered island is never overlapped.
+    readonly property real clearanceBottomY: isIslandPill ? Math.max(barBottomY, islandBottomY) : barBottomY
+    readonly property real clearanceTopY: isIslandPill ? Math.min(barTopY, islandTopY) : barTopY
+    // Clearance as a distance from the active edge (bottom-anchored overlays need the distance, not the Y).
+    readonly property real clearanceDistance: isBottom ? (root.height - clearanceTopY) : clearanceBottomY
+    readonly property int barReservationZone: MatusConfig.bar.autoHide !== "off" ? -1 : Math.max(((mergedWithFrame ? 0 : frameInset) + contentHeight + (isBottom ? bottomPad : topPad)), isIslandPill ? Math.round(islandFarEdge) : 0)
 
     // --- Screen & Monitor State ---
     readonly property HyprlandMonitor monitor: screen ? Hyprland.monitorFor(screen) : null
@@ -103,8 +117,12 @@ Item {
     // --- Reveal & Motion State ---
     readonly property bool hoverZoneActive: effectiveAutoHide && !fullscreen
     property real revealProgress: 0
-    readonly property bool reveal: !MatusLockService.locked && !MatusLockService.lockPending && (!effectiveAutoHide || (hoverZoneActive && (topHoverZone.hovered || contentHoverZone.hovered || bottomHoverZone.hovered)) || MatusOverlays.activePopups > 0 || (isIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (isIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0))
+    readonly property bool reveal: !MatusLockService.locked && !MatusLockService.lockPending && (!effectiveAutoHide || (hoverZoneActive && (topHoverZone.hovered || contentHoverZone.hovered || bottomHoverZone.hovered || islandHoverZone.hovered)) || MatusOverlays.activePopups > 0 || (isIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (isIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0))
     readonly property real revealTranslateY: (1 - Math.min(1, revealProgress)) * (isBottom ? 1 : -1) * (root.contentHeight + (isBottom ? root.bottomPad : root.topPad) + Math.round(10 * Theming.paddingMultiplier))
+    // Island hide distance is its far edge plus overshoot: a lowered island
+    // must travel far enough to fully leave the screen even when shorter
+    // than the bar row.
+    readonly property real islandRevealTranslateY: isIslandPill ? ((1 - Math.min(1, revealProgress)) * (isBottom ? 1 : -1) * (islandFarEdge + Math.round(10 * Theming.paddingMultiplier))) : revealTranslateY
     property real orientationOffsetX: 0
 
     // --- Functions ---
@@ -270,6 +288,28 @@ Item {
         }
     }
 
+    // Hover bridge between the bar row and a floating island pushed away by
+    // its edge margin: starts where bottomHoverArea ends (barHeight past the
+    // bar row) and ends flush at the island edge — adjacent, zero overlap —
+    // so auto-hide reveal survives the cursor travelling the gap.
+    Item {
+        id: islandHoverBridge
+
+        readonly property real islandTopAbs: !root.isBottom ? (root.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((Theming.barHeight - Theming.islandHeight) / 2)) : (parent.height - (root.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((Theming.barHeight - Theming.islandHeight) / 2) + Theming.islandHeight))
+        readonly property real islandBottomAbs: !root.isBottom ? (islandTopAbs + Theming.islandHeight) : (parent.height - (root.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((Theming.barHeight - Theming.islandHeight) / 2)))
+
+        visible: root.hoverZoneActive && root.reveal && root.isIslandPill
+        z: 9999
+        y: !root.isBottom ? (contentArea.y + contentArea.height + Theming.barHeight) : islandBottomAbs
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: !root.isBottom ? Math.max(0, islandTopAbs - (contentArea.y + contentArea.height + Theming.barHeight)) : Math.max(0, (contentArea.y - Theming.barHeight) - islandBottomAbs)
+
+        HoverHandler {
+            id: islandHoverZone
+        }
+    }
+
     // Fullscreen click-outside catcher for Dynamic Island
     MouseArea {
         id: islandOutsideClickCatcher
@@ -330,12 +370,12 @@ Item {
 
             visible: root.isIslandActive
             anchors.horizontalCenter: parent.horizontalCenter
-            y: !root.isBottom ? (root.isIslandNotch ? (-Math.floor(Theming.barPadding / 2) - root.topPad) : Math.round((parent.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2)) : (parent.height - height - (root.isIslandNotch ? (-Math.floor(Theming.barPadding / 2) - root.bottomPad) : Math.round((parent.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2)))
+            y: !root.isBottom ? (root.isIslandNotch ? (-Math.floor(Theming.barPadding / 2) - root.topPad) : Math.round((parent.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2 + (root.islandPad - root.topPad))) : (root.isIslandNotch ? (parent.height - height - (-Math.floor(Theming.barPadding / 2) - root.bottomPad)) : Math.round((parent.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2 + (root.bottomPad - root.islandPad)))
             width: dynamicIsland ? (dynamicIsland.width > 0 ? dynamicIsland.width : dynamicIsland.currentWidth) : 0
             height: dynamicIsland ? (dynamicIsland.height > 0 ? dynamicIsland.height : dynamicIsland.currentHeight) : 0
             transform: Translate {
                 x: root.orientationOffsetX
-                y: root.revealTranslateY
+                y: root.islandRevealTranslateY
             }
         }
 
@@ -412,7 +452,7 @@ Item {
 
         active: root.isIslandActive
         anchors.horizontalCenter: parent.horizontalCenter
-        y: !root.isBottom ? (root.isIslandNotch ? 0 : (root.topPad + Math.floor(Theming.barPadding / 2) + Math.round((contentArea.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2))) : (parent.height - (dynamicIsland ? dynamicIsland.height : Theming.islandHeight) - (root.isIslandNotch ? 0 : (root.bottomPad + Math.floor(Theming.barPadding / 2) + Math.round((contentArea.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2))))
+        y: !root.isBottom ? (root.isIslandNotch ? 0 : (root.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((contentArea.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2))) : (parent.height - (dynamicIsland ? dynamicIsland.height : Theming.islandHeight) - (root.isIslandNotch ? 0 : (root.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((contentArea.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2))))
         z: 10
 
         sourceComponent: DynamicIsland {
@@ -420,7 +460,7 @@ Item {
 
             transform: Translate {
                 x: root.orientationOffsetX
-                y: root.revealTranslateY
+                y: root.islandRevealTranslateY
             }
         }
     }

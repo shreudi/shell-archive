@@ -46,8 +46,9 @@ PanelWindow {
     // (bar clearance is applied dynamically via barClearance so popups move with bar auto-hide)
     readonly property real baseVerticalMargin: Theming.barPadding + ((bar && bar.frameInset > 0 && !bar.fullscreen) ? bar.frameInset : 0) + (MatusConfig.appearance.screenCornerRadius > 0 ? Math.round(MatusConfig.appearance.screenCornerRadius / 2) : 0)
 
-    // Dynamic bar clearance when the bar shares the same vertical edge, smoothly tracking bar revealProgress
-    readonly property real barClearance: (bar && !bar.fullscreen && root.barOnSameSide) ? ((bar.contentHeight + (root.atTop ? bar.topPad : bar.bottomPad) + (bar.mergedWithFrame ? 0 : bar.frameInset)) * (bar.revealProgress !== undefined ? bar.revealProgress : 1)) : 0
+    // Dynamic bar clearance when the bar shares the same vertical edge, smoothly tracking bar revealProgress.
+    // Reuses BarContent's exact clearance distance so island and bar share one far-edge formula.
+    readonly property real barClearance: (bar && !bar.fullscreen && root.barOnSameSide) ? (bar.clearanceDistance * (bar.revealProgress !== undefined ? bar.revealProgress : 1)) : 0
 
     // Clearance from the anchored horizontal edge (the bar is centered, so both sides use the same formula)
     readonly property real sideMargin: Theming.barPadding + ((bar && bar.frameInset > 0 && !bar.fullscreen) ? bar.frameInset : 0) + (MatusConfig.appearance.screenCornerRadius > 0 ? Math.round(MatusConfig.appearance.screenCornerRadius / 2) : 0)

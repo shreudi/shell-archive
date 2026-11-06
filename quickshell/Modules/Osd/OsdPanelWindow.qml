@@ -22,8 +22,8 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     anchors.top: !root.isBottom
     anchors.bottom: root.isBottom
-    margins.top: !root.isBottom ? ((root.barRef ? root.barRef.barBottomY : (Theming.barHeight + Theming.barPadding)) + Theming.spacingMd) : 0
-    margins.bottom: root.isBottom ? ((root.barRef && root.barRef.screen ? (root.barRef.screen.height - root.barRef.barTopY) : (Theming.barHeight + Theming.barPadding)) + Theming.spacingMd) : 0
+    margins.top: !root.isBottom ? ((root.barRef ? (root.barRef.clearanceBottomY !== undefined ? root.barRef.clearanceBottomY : root.barRef.barBottomY) : (Theming.barHeight + Theming.barPadding)) + Theming.spacingMd) : 0
+    margins.bottom: root.isBottom ? ((root.barRef && root.barRef.screen ? (root.barRef.screen.height - (root.barRef.clearanceTopY !== undefined ? root.barRef.clearanceTopY : root.barRef.barTopY)) : (Theming.barHeight + Theming.barPadding)) + Theming.spacingMd) : 0
 
     onVisibleChanged: if (!visible)
         closeFinished()

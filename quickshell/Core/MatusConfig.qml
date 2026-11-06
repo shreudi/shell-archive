@@ -280,6 +280,7 @@ Item {
                 property JsonObject island: JsonObject {
                     property bool enabled: false
                     property int height: 40
+                    property int edgeMargin: 12
                     property var layout: ["weather", "clock", "network", "battery", "notifications"]
                     property bool transparent: false
                     property string groupStyle: "none"
@@ -326,6 +327,15 @@ Item {
                         if (clamped !== height) {
                             MatusLogger.error("Cfg", "bar.island.height " + height + " out of range (20-60), clamped to " + clamped)
                             height = clamped
+                        }
+                    }
+
+                    // Gate island edge margin to (0-100) range with logging if out of range
+                    onEdgeMarginChanged: {
+                        const clamped = Math.max(0, Math.min(100, edgeMargin))
+                        if (clamped !== edgeMargin) {
+                            MatusLogger.error("Cfg", "bar.island.edgeMargin " + edgeMargin + " out of range (0-100), clamped to " + clamped)
+                            edgeMargin = clamped
                         }
                     }
                 }

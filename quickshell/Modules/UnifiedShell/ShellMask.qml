@@ -52,6 +52,14 @@ Region {
         item: (root.barContent && root.barContent.hoverZoneActive && root.barContent.reveal && MatusOverlays.activePopups === 0) ? root.barContent.bottomHoverHitbox : null
     }
 
+    // Island hover bridge (gap between bar row and a lowered floating island,
+    // beyond the bottom buffer). Same gating as the bottom buffer so reveal
+    // survives travelling the gap; without a Region here the bridge never
+    // receives hover and the bar collapses mid-travel.
+    Region {
+        item: (root.barContent && root.barContent.hoverZoneActive && root.barContent.reveal && MatusOverlays.activePopups === 0) ? root.barContent.islandHoverHitbox : null
+    }
+
     // 4. Launcher Hitbox (full-screen click catcher)
     // Active only when the launcher drawer is open.
     // Covers empty screen space so clicking outside the launcher closes it.
