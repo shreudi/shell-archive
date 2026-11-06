@@ -230,7 +230,7 @@ Item {
                 fillMode: Image.PreserveAspectFit
                 mipmap: true
                 asynchronous: true
-                visible: source !== ""
+                visible: source.toString() !== ""
                 Layout.alignment: Qt.AlignVCenter
             }
 
