@@ -57,6 +57,8 @@ Item {
     // once revealProgress settles to 0, after which the size snaps back to
     // dock size while off-screen.
     property bool launcherSlide: false
+    property int frozenWidth: 0
+    property int frozenHeight: 0
     // A slide latch only counts while the launcher is open, or while the
     // drawer is hidden and sliding out. A dock hover-reveal that interrupts
     // a slide-close takes the dock size/motion back immediately.
@@ -80,24 +82,31 @@ Item {
     readonly property bool dockHoverZoneActive: MatusConfig.dock.enabled && (!MatusConfig.dock.pinned || dockInstance.visHideDock)
     readonly property real roundedCornerRadius: MatusConfig.dock.roundCornerRadius
 
-    // Instant reveal target — DrawerBackground binds an animated mirror to this
-    // (see its drawerRevealProgress Behavior for the cross-FBO rationale).
+    // Instant reveal target — DrawerBackground binds to the animated
+    // revealProgress below, so content and background share one clock.
     readonly property bool reveal: !MatusLockService.locked && !MatusLockService.lockPending && (launcherActive || showDock)
     property real revealProgress: 0
-    readonly property real targetRevealProgress: reveal ? 1 : 0
     property real orientationOffsetX: 0
     // Launcher views may declare implicitWidth (wallpaper carousel); clamp to
     // the screen so wide views can't overflow the monitor.
     readonly property int targetWidth: {
-        // Slide sessions hold the launcher size until fully hidden (frozen
-        // implicitHeight on close), never retargeting to dock size mid-exit.
+        // never retargeting to dock size (or the debounced filter height)
+        // mid-exit.
         if (!launcherActive && !slideSession)
             return dockInstance.desiredWidth
+        if (!launcherActive && slideSession && frozenWidth > 0)
+            return frozenWidth
         const desired = launcherLoader.item ? launcherLoader.item.implicitWidth : Theming.dockPanelWidth
         const maxW = screen ? screen.width - 2 * (frameInset + Theming.spacingXl) : 0
         return maxW > 0 ? Math.min(desired, maxW) : desired
     }
-    readonly property int targetHeight: (launcherActive || slideSession) ? (launcherLoader.item ? launcherLoader.item.implicitHeight : 400) : Theming.dockHeight
+    readonly property int targetHeight: {
+        if (launcherActive)
+            return launcherLoader.item ? launcherLoader.item.implicitHeight : 400
+        if (slideSession)
+            return frozenHeight > 0 ? frozenHeight : (launcherLoader.item ? launcherLoader.item.implicitHeight : 400)
+        return Theming.dockHeight
+    }
 
     // --- Local State ---
     readonly property bool dockHovered: bottomEdgeZone.hovered || contentHoverZone.hovered || topBufferZone.hovered || dockPreview.hovered
@@ -143,8 +152,16 @@ Item {
     // Latch the launcher motion mode at open time, release once the close
     // animation settles so later dock reveals follow the configured mode.
     onLauncherActiveChanged: {
-        if (launcherActive)
+        if (launcherActive) {
             launcherSlide = !MatusConfig.dock.enabled
+            frozenWidth = 0
+            frozenHeight = 0
+        } else if (slideSession && launcherLoader.item) {
+            const maxW = screen ? screen.width - 2 * (frameInset + Theming.spacingXl) : 0
+            const desired = launcherLoader.item.implicitWidth
+            frozenWidth = maxW > 0 ? Math.min(desired, maxW) : desired
+            frozenHeight = launcherLoader.item.implicitHeight
+        }
     }
 
     onRevealProgressChanged: {
