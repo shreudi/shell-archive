@@ -118,8 +118,11 @@ Item {
     // Motion follows config dock presence (enabled), never transient hover.
     // The onLauncherActiveChanged handler below remains as a fallback.
     function latchSlide() {
-        if (!launcherActive)
+        if (!launcherActive) {
             launcherSlide = !MatusConfig.dock.enabled
+            frozenWidth = 0
+            frozenHeight = 0
+        }
     }
 
     function toggleLauncher() {

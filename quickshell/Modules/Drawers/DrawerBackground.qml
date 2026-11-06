@@ -30,6 +30,12 @@ Item {
     readonly property real drawerShapeHeight: Math.max(drawerRadius + roundedCornerRadius, drawerHeight)
     property real drawerWidth: drawers ? drawers.targetWidth : 0
     property real drawerHeight: drawers ? drawers.targetHeight : 0
+    // Instant twins for slide sessions, Morph sessions keep the
+    // animated drawerWidth / drawerHeight below.
+    property real slideWidth: drawers ? drawers.targetWidth : 0
+    property real slideHeight: drawers ? drawers.targetHeight : 0
+    readonly property real visualWidth: launcherSlide ? slideWidth : drawerWidth
+    readonly property real visualHeight: launcherSlide ? slideHeight : drawerHeight
     property real drawerRevealProgress: drawers ? drawers.revealProgress : 0
 
     anchors.fill: parent
@@ -58,7 +64,7 @@ Item {
     Item {
         id: drawerVisuals
 
-        readonly property real pillWidth: root.drawerWidth + 2
+        readonly property real pillWidth: root.visualWidth + 2
 
         width: pillWidth + 2 * root.roundedCornerRadius
         // Curtain keeps the shape static and clips it by reveal progress;
@@ -76,7 +82,7 @@ Item {
 
         transform: Translate {
             x: root.drawers ? root.drawers.orientationOffsetX : 0
-            y: root.useRigidSlide ? ((root.dockAtTop ? -1 : 1) * (1 - root.drawerRevealProgress) * (root.drawerHeight + root.frameInset + Math.round(10 * Theming.paddingMultiplier))) : 0
+            y: root.useRigidSlide ? ((root.dockAtTop ? -1 : 1) * (1 - root.drawerRevealProgress) * (root.visualHeight + root.frameInset + Math.round(10 * Theming.paddingMultiplier))) : 0
         }
 
         Item {
@@ -91,8 +97,8 @@ Item {
                 visible: root.isFloat
                 y: !root.dockAtTop ? (parent.height - height) : 0
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: root.drawerWidth
-                height: root.drawerHeight
+                width: root.visualWidth
+                height: root.visualHeight
                 radius: root.floatRadius
                 color: Theming.surface
             }
