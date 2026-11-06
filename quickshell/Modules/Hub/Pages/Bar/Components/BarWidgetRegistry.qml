@@ -143,7 +143,7 @@ Singleton {
             id: "clockTools",
             name: "Clock Tools",
             icon: "timer",
-            subPageIdx: -1,
+            subPageIdx: 16,
             styleOptions: []
         },
         {

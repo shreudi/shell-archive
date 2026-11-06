@@ -268,6 +268,12 @@ Item {
                     property JsonObject powerMenu: JsonObject {
                         property string style: "material"
                     }
+
+                    property JsonObject clockTools: JsonObject {
+                        property bool showIcon: true
+                        property bool useGreeting: true
+                        property string idleText: ""
+                    }
                 }
 
                 property JsonObject island: JsonObject {

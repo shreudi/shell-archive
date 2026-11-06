@@ -236,6 +236,11 @@ Singleton {
                 Component {
                     WidgetStylingSettings {}
                 }
+
+                // id: 16
+                Component {
+                    ClockToolsSettings {}
+                }
             }
         },
         // 3 — Dock & Launcher

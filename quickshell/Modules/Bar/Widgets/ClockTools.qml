@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.Core
 import qs.Services
 import qs.Components.Animations
@@ -22,6 +23,27 @@ MatusBarPillWidget {
 
     readonly property bool isRunning: isAlarmRinging || isTimerOverrun || isPomodoroFinished || isTimerActive || isPomodoroActive || isStopwatchActive
     property bool ready: false
+
+    // Idle label: scheduled alarm wins, then greeting, then custom text, then Clock tools
+    readonly property string greeting: {
+        const h = clock.date.getHours()
+        if (h >= 5 && h < 12)
+            return "Good morning"
+        if (h >= 12 && h < 17)
+            return "Good afternoon"
+        if (h >= 17 && h < 21)
+            return "Good evening"
+        return "Good night"
+    }
+
+    readonly property string idleDisplay: {
+        if (root.hasScheduledAlarm)
+            return "Alarm " + (root.nextAlarm?.time ?? "")
+        if (MatusConfig.bar.widgets.clockTools.useGreeting)
+            return root.greeting
+        const custom = MatusConfig.bar.widgets.clockTools.idleText
+        return custom && custom.trim() !== "" ? custom : "Clock tools"
+    }
 
     // Priority: Ringing Alarm (0) > Overrun Timer (1) > Finished Pomodoro (2) > Active Timer (3) > Active Pomodoro (4) > Active Stopwatch (5) > Idle (6)
     readonly property int activeTool: {
@@ -125,7 +147,14 @@ MatusBarPillWidget {
         }
     }
 
+    SystemClock {
+        id: clock
+
+        precision: SystemClock.Minutes
+    }
+
     MatusIcon {
+        visible: MatusConfig.bar.widgets.clockTools.showIcon
         Layout.alignment: Qt.AlignVCenter
         verticalAlignment: Text.AlignVCenter
         horizontalAlignment: Text.AlignHCenter
@@ -171,7 +200,7 @@ MatusBarPillWidget {
         visible: !root.isRunning
         size: Theming.fontSizeSmall
         color: Theming.surfaceOn
-        text: root.hasScheduledAlarm ? ("Alarm " + (root.nextAlarm?.time ?? "")) : "Clock tools"
+        text: root.idleDisplay
         renderType: Text.QtRendering
     }
 }
