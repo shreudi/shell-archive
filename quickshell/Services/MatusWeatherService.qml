@@ -144,7 +144,7 @@ Item {
     // --- Public Functions ---
     function fetchWeather() {
         root.loading = true
-        var loc = MatusConfig.bar.widgets.weather.location.trim()
+        var loc = MatusConfig.services.weather.location.trim()
         root.lastFetchedLocation = loc
         MatusDaemonService.send("fetch_weather", {
             "location": loc,
@@ -153,7 +153,7 @@ Item {
     }
 
     function syncWeather() {
-        var loc = MatusConfig.bar.widgets.weather.location.trim()
+        var loc = MatusConfig.services.weather.location.trim()
         root.lastFetchedLocation = loc
         if (MatusDaemonService.isConnected) {
             MatusDaemonService.send("get_weather", {
@@ -238,20 +238,20 @@ Item {
 
     Connections {
         function onLocationChanged() {
-            var loc = MatusConfig.bar.widgets.weather.location.trim()
+            var loc = MatusConfig.services.weather.location.trim()
             if (loc !== root.lastFetchedLocation) {
                 MatusLogger.log("Wx", "Location config changed to: " + (loc || "(auto)"))
                 root.fetchWeather()
             }
         }
 
-        target: MatusConfig.bar.widgets.weather
+        target: MatusConfig.services.weather
     }
 
     Connections {
         function onConfigLoadedChanged() {
             if (MatusConfig.configLoaded) {
-                var loc = MatusConfig.bar.widgets.weather.location.trim()
+                var loc = MatusConfig.services.weather.location.trim()
                 if (loc !== root.lastFetchedLocation) {
                     MatusLogger.log("Wx", "Config loaded with location: " + (loc || "(auto)"))
                     root.fetchWeather()

@@ -200,7 +200,6 @@ Item {
                     }
 
                     property JsonObject weather: JsonObject {
-                        property string location: ""
                         property string iconSide: "right"
                         property string style: "material"
                     }
@@ -740,6 +739,10 @@ Item {
                     property int dayTemp: 6500
                     property string nightTime: "18:00"
                     property string dayTime: "06:00"
+                }
+
+                property JsonObject weather: JsonObject {
+                    property string location: ""
                 }
 
                 property JsonObject recording: JsonObject {

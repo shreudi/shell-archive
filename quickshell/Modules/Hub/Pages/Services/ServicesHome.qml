@@ -61,4 +61,6 @@ HubPageBase {
     NotificationSettings {}
 
     OsdSettings {}
+
+    WeatherSettings {}
 }
