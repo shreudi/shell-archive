@@ -20,6 +20,13 @@ Item {
     // Float capsule corner radius — raw px like bar.floatRadius; connected mode always uses drawerRadius
     readonly property real floatRadius: MatusConfig.dock.floatRadius
     readonly property bool isFloat: MatusConfig.dock.mode === "float"
+    // Motion mirrors DrawersContent: float capsule always slides rigidly,
+    // connected fused chrome always uses the clipping curtain. Shape and
+    // opacity stay config-driven (isFloat); no radii are animated.
+    readonly property bool launcherSlide: drawers ? drawers.launcherSlide : false
+    readonly property bool slideSession: drawers ? drawers.slideSession : false
+    readonly property bool useRigidSlide: isFloat
+    readonly property bool useCurtain: !useRigidSlide
     readonly property real drawerShapeHeight: Math.max(drawerRadius + roundedCornerRadius, drawerHeight)
     property real drawerWidth: drawers ? drawers.targetWidth : 0
     property real drawerHeight: drawers ? drawers.targetHeight : 0
@@ -37,13 +44,20 @@ Item {
     anchors.fill: parent
 
     // --- Animations ---
+    // Slide sessions skip size animations (off-screen snaps + frozen exit);
+    // mirrors the DrawersContent height/width Behaviors so content and
+    // background stay glued.
     Behavior on drawerWidth {
+        enabled: !root.launcherSlide || root.drawerRevealProgress >= 1
+
         MatusAnim {
             type: MatusAnim.SlowEffects
         }
     }
 
     Behavior on drawerHeight {
+        enabled: !root.launcherSlide || root.drawerRevealProgress >= 1
+
         MatusAnim {
             type: MatusAnim.DefaultSpatial
         }
@@ -64,20 +78,22 @@ Item {
         readonly property real pillWidth: root.drawerWidth + 2
 
         width: pillWidth + 2 * root.roundedCornerRadius
-        // Float mode keeps full height and slides rigidly; connected mode grows a clip curtain.
-        height: root.isFloat ? root.drawerShapeHeight : (root.drawerShapeHeight + root.roundedCornerRadius) * root.drawerRevealProgress
+        // Curtain keeps the shape static and clips it by reveal progress;
+        // float keeps full height and translates rigidly.
+        height: root.useCurtain ? (root.drawerShapeHeight + root.roundedCornerRadius) * root.drawerRevealProgress : root.drawerShapeHeight
         // Float self-fades (keeps the user fade in bezel mode); connected is faded
         // once by the shellBackground layer so its 1px edge bleed doesn't double-blend
         opacity: root.isFloat ? Theming.floatSurfaceOpacity : 1
         y: !root.dockAtTop ? (parent.height - height - (root.isFloat ? root.frameInset : root.frameInset - 1)) : (root.isFloat ? root.frameInset : root.frameInset - 1)
         anchors.horizontalCenter: parent.horizontalCenter
 
-        // use clipping to hide (connected curtain only — float hides by translating off-screen)
-        clip: !root.isFloat
+        // use clipping to hide on the curtain (connected fused chrome only —
+        // float capsule hides by translating off-screen)
+        clip: root.useCurtain
 
         transform: Translate {
             x: root.drawers ? root.drawers.orientationOffsetX : 0
-            y: root.isFloat ? ((root.dockAtTop ? -1 : 1) * (1 - root.drawerRevealProgress) * (root.drawerHeight + root.frameInset + Math.round(10 * Theming.paddingMultiplier))) : 0
+            y: root.useRigidSlide ? ((root.dockAtTop ? -1 : 1) * (1 - root.drawerRevealProgress) * (root.drawerHeight + root.frameInset + Math.round(10 * Theming.paddingMultiplier))) : 0
         }
 
         Item {
