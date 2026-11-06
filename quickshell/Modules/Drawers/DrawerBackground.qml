@@ -28,12 +28,14 @@ Item {
     readonly property real panelShapeHeight: Math.max(drawerRadius + roundedCornerRadius, panelHeight)
     property real panelWidth: drawers ? drawers.panelWidth : 0
     property real panelHeight: drawers ? drawers.panelHeight : 0
-    // Instant twins for slide motions
+    // Instant twins for slide transitions (open/exit), Morph sessions keep
+    // the animated panelWidth / panelHeight below. Once a slide has fully
+    // revealed, in-launcher view changes use the animated sizes.
     property real slidePanelWidth: drawers ? drawers.panelWidth : 0
     property real slidePanelHeight: drawers ? drawers.panelHeight : 0
-    // Morph sessions keep the animated panelWidth / panelHeight below.
-    readonly property real visualPanelWidth: isSlide ? slidePanelWidth : panelWidth
-    readonly property real visualPanelHeight: isSlide ? slidePanelHeight : panelHeight
+    readonly property bool inRevealTransition: isSlide && panelRevealProgress < 1
+    readonly property real visualPanelWidth: inRevealTransition ? slidePanelWidth : panelWidth
+    readonly property real visualPanelHeight: inRevealTransition ? slidePanelHeight : panelHeight
     property real panelRevealProgress: drawers ? drawers.revealProgress : 0
 
     anchors.fill: parent
