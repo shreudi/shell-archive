@@ -23,6 +23,7 @@ Item {
     readonly property alias dockBufferHitbox: topBufferArea
     readonly property alias dockPreviewHitbox: dockPreview
     readonly property alias dockWidget: dockInstance
+    readonly property alias motionState: drawerMotion
 
     // --- Preview Contract (consumed by DockPreviewBackground + ShellMask) ---
     // DrawersContent fills the window, so these coordinates are window
@@ -48,30 +49,14 @@ Item {
     // Hidden travel below the visible drawer so overshoot animations never clip.
     readonly property int overshootBuffer: MatusConfig.animation.overshootEnabled ? MatusMotion.panelOvershootBuffer : 0
     readonly property bool isFloat: MatusConfig.dock.mode === "float"
-    // Launcher-only motion (Caelestia Wrapper pattern): when the dock is absent
-    // or hidden at open time the launcher keeps its frozen size instead of
-    // morphing into a dock strip — connected reveals with the clipping
-    // curtain the dock background uses (height*progress + clip, content
-    // sliding inside), float slides rigidly like the dock capsule. Latched
-    // at open so hover changes can't flip the motion mid-session; cleared
-    // once revealProgress settles to 0, after which the size snaps back to
-    // dock size while off-screen.
-    property bool launcherSlide: false
-    property int frozenWidth: 0
-    property int frozenHeight: 0
-    // A slide latch only counts while the launcher is open, or while the
-    // drawer is hidden and sliding out. A dock hover-reveal that interrupts
-    // a slide-close takes the dock size/motion back immediately.
-    readonly property bool slideSession: launcherSlide && (launcherActive || !reveal)
-    // Float capsule has detached round corners, so it always slides as a
-    // rigid piece; connected fused chrome always uses the clipping curtain.
-    readonly property bool useRigidSlide: isFloat
-    readonly property bool useCurtain: !useRigidSlide
+    // Motion comes from DrawerMotion (latched at open): Morph for dock
+    // presents, SlideRigid / SlideCurtain for dock-less slides.
     // Rigid slide reveal: whole clipped viewport translates off/on the edge.
     // Float capsule always uses this; connected chrome uses the curtain
     // below (mirrors bar float revealTranslateY).
-    // Consumes the animated drawerContent.height (not instant targetHeight) so content and the
-    // background capsule — which translates by the identically-animated drawerHeight — stay glued
+    // Consumes the animated drawerContent.height (not instant panelHeight)
+    // so content and the background capsule — which translates by the
+    // identically-animated panelHeight — stay glued
     // during launcher open/close height transitions.
     readonly property real floatTranslateY: (dockAtTop ? -1 : 1) * (1 - Math.min(1, revealProgress)) * (drawerContent.height + frameInset + Math.round(10 * Theming.paddingMultiplier))
     // Bottom paint headroom so connected-mode running dots can overhang the
@@ -87,24 +72,22 @@ Item {
     readonly property bool reveal: !MatusLockService.locked && !MatusLockService.lockPending && (launcherActive || showDock)
     property real revealProgress: 0
     property real orientationOffsetX: 0
-    // Launcher views may declare implicitWidth (wallpaper carousel); clamp to
-    // the screen so wide views can't overflow the monitor.
-    readonly property int targetWidth: {
-        // never retargeting to dock size (or the debounced filter height)
-        // mid-exit.
-        if (!launcherActive && !slideSession)
+    // Panel size: dock width/height at rest, launcher view size while open
+    // or sliding out (clamped to the screen for wide views).
+    readonly property int panelWidth: {
+        if (!launcherActive && !drawerMotion.isSlide)
             return dockInstance.desiredWidth
-        if (!launcherActive && slideSession && frozenWidth > 0)
-            return frozenWidth
+        if (!launcherActive && drawerMotion.slideWidth > 0)
+            return drawerMotion.slideWidth
         const desired = launcherLoader.item ? launcherLoader.item.implicitWidth : Theming.dockPanelWidth
         const maxW = screen ? screen.width - 2 * (frameInset + Theming.spacingXl) : 0
         return maxW > 0 ? Math.min(desired, maxW) : desired
     }
-    readonly property int targetHeight: {
+    readonly property int panelHeight: {
         if (launcherActive)
             return launcherLoader.item ? launcherLoader.item.implicitHeight : 400
-        if (slideSession)
-            return frozenHeight > 0 ? frozenHeight : (launcherLoader.item ? launcherLoader.item.implicitHeight : 400)
+        if (drawerMotion.isSlide)
+            return drawerMotion.slideHeight > 0 ? drawerMotion.slideHeight : (launcherLoader.item ? launcherLoader.item.implicitHeight : 400)
         return Theming.dockHeight
     }
 
@@ -112,25 +95,12 @@ Item {
     readonly property bool dockHovered: bottomEdgeZone.hovered || contentHoverZone.hovered || topBufferZone.hovered || dockPreview.hovered
 
     // --- Functions ---
-    // Latch the launcher motion mode before the open is requested, so size
-    // Behaviors are already disabled when targetWidth flips from dock
-    // desiredWidth to the launcher view width (no wide-dock shrink-in).
-    // Motion follows config dock presence (enabled), never transient hover.
-    // The onLauncherActiveChanged handler below remains as a fallback.
-    function latchSlide() {
-        if (!launcherActive) {
-            launcherSlide = !MatusConfig.dock.enabled
-            frozenWidth = 0
-            frozenHeight = 0
-        }
-    }
-
     function toggleLauncher() {
         // Never toggle over an active Polkit prompt: the launcher focus grab
         // would steal keystrokes from the auth input.
         if (MatusPolkitService.isActive)
             return
-        latchSlide()
+        drawerMotion.latchMotion()
         MatusOverlays.requestOverlay("launcher")
     }
 
@@ -143,33 +113,13 @@ Item {
     function toggleCommand(name) {
         if (MatusPolkitService.isActive)
             return
-        latchSlide()
+        drawerMotion.latchMotion()
         MatusOverlays.requestOverlay("launcher", "toggleCommand", [name])
     }
 
     // --- Event Handlers & Connections ---
     onRevealChanged: {
         revealProgress = reveal ? 1 : 0
-    }
-
-    // Latch the launcher motion mode at open time, release once the close
-    // animation settles so later dock reveals follow the configured mode.
-    onLauncherActiveChanged: {
-        if (launcherActive) {
-            launcherSlide = !MatusConfig.dock.enabled
-            frozenWidth = 0
-            frozenHeight = 0
-        } else if (slideSession && launcherLoader.item) {
-            const maxW = screen ? screen.width - 2 * (frameInset + Theming.spacingXl) : 0
-            const desired = launcherLoader.item.implicitWidth
-            frozenWidth = maxW > 0 ? Math.min(desired, maxW) : desired
-            frozenHeight = launcherLoader.item.implicitHeight
-        }
-    }
-
-    onRevealProgressChanged: {
-        if (revealProgress === 0)
-            launcherSlide = false
     }
 
     onIsBottomChanged: {
@@ -237,7 +187,7 @@ Item {
         z: 9999
         y: !root.dockAtTop ? (parent.height - height) : 0
         anchors.horizontalCenter: parent.horizontalCenter
-        width: root.targetWidth
+        width: root.panelWidth
         height: root.reveal ? root.frameInset : (root.frameInset + 6)
 
         transform: Translate {
@@ -249,6 +199,20 @@ Item {
         }
     }
 
+    // Open-motion state machine (Morph / SlideRigid / SlideCurtain).
+    DrawerMotion {
+        id: drawerMotion
+
+        dockEnabled: MatusConfig.dock.enabled
+        isFloat: root.isFloat
+        launcherActive: root.launcherActive
+        reveal: root.reveal
+        revealProgress: root.revealProgress
+        launcherItem: launcherLoader.item
+        screenWidth: root.screen ? root.screen.width : 0
+        frameInset: root.frameInset
+    }
+
     // Clipped drawer viewport — hosts dock + launcher. The clip rect is the animated
     // background silhouette: content squeezed/overflowing during height morphs (the
     // launcher's bottom-anchored stack) is cut at the card edge in both modes. The
@@ -258,8 +222,8 @@ Item {
     Item {
         id: drawerViewport
 
-        width: root.targetWidth
-        height: drawerContent.height + (root.useCurtain ? root.overshootBuffer + root.dotOverhangBuffer : 0)
+        width: root.panelWidth
+        height: drawerContent.height + (root.isFloat ? 0 : root.overshootBuffer + root.dotOverhangBuffer)
         y: !root.dockAtTop ? (parent.height - height - (root.frameInset - root.dotOverhangBuffer)) : (root.frameInset - root.dotOverhangBuffer)
         anchors.horizontalCenter: parent.horizontalCenter
         clip: true // always clip so content doesnt overflow the bg morph changes
@@ -267,7 +231,7 @@ Item {
 
         transform: Translate {
             x: root.orientationOffsetX
-            y: root.useRigidSlide ? root.floatTranslateY : 0
+            y: root.isFloat ? root.floatTranslateY : 0
         }
 
         HoverHandler {
@@ -283,9 +247,9 @@ Item {
             id: drawerContent
 
             x: 0
-            y: root.useRigidSlide ? 0 : (root.dockAtTop ? (root.dotOverhangBuffer - (drawerContent.height + root.dotOverhangBuffer) * (1 - root.revealProgress)) : (root.overshootBuffer + (drawerContent.height + root.dotOverhangBuffer) * (1 - root.revealProgress)))
+            y: root.isFloat ? 0 : (root.dockAtTop ? (root.dotOverhangBuffer - (drawerContent.height + root.dotOverhangBuffer) * (1 - root.revealProgress)) : (root.overshootBuffer + (drawerContent.height + root.dotOverhangBuffer) * (1 - root.revealProgress)))
             width: parent.width
-            height: root.targetHeight
+            height: root.panelHeight
 
             Dock {
                 id: dockInstance
@@ -325,10 +289,10 @@ Item {
                 }
             }
 
-            // Slide sessions skip size animations (off-screen snaps + frozen
-            // exit); size animates in morph sessions and in-launcher view switches.
+            // Slide motions skip size animations (off-screen snaps + frozen
+            // exit); size animates in Morph sessions and in-launcher switches.
             Behavior on height {
-                enabled: !root.launcherSlide || root.revealProgress >= 1
+                enabled: !drawerMotion.isSlide || root.revealProgress >= 1
 
                 MatusAnim {
                     type: MatusAnim.DefaultSpatial
@@ -338,7 +302,7 @@ Item {
 
         // See Behavior on height above.
         Behavior on width {
-            enabled: !root.launcherSlide || root.revealProgress >= 1
+            enabled: !drawerMotion.isSlide || root.revealProgress >= 1
 
             MatusAnim {
                 type: MatusAnim.SlowEffects
@@ -354,7 +318,7 @@ Item {
         z: 9999
         y: !root.dockAtTop ? (drawerViewport.y - height) : (drawerViewport.y + drawerViewport.height)
         anchors.horizontalCenter: parent.horizontalCenter
-        width: root.targetWidth
+        width: root.panelWidth
         height: Math.round(Theming.dockHeight / 2)
 
         HoverHandler {

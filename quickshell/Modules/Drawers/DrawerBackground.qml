@@ -17,43 +17,39 @@ Item {
     readonly property int frameInset: drawers ? drawers.frameInset : 0
     readonly property real roundedCornerRadius: drawers ? drawers.roundedCornerRadius : MatusConfig.dock.roundCornerRadius
     readonly property real drawerRadius: Theming.radiusLg
-    // Float capsule corner radius — raw px like bar.floatRadius; connected mode always uses drawerRadius
     readonly property real floatRadius: MatusConfig.dock.floatRadius
     readonly property bool isFloat: MatusConfig.dock.mode === "float"
-    // Motion mirrors DrawersContent: float capsule always slides rigidly,
-    // connected fused chrome always uses the clipping curtain. Shape and
-    // opacity stay config-driven (isFloat); no radii are animated.
-    readonly property bool launcherSlide: drawers ? drawers.launcherSlide : false
-    readonly property bool slideSession: drawers ? drawers.slideSession : false
+    // Motion comes from DrawerMotion (latched at open); shape stays
+    // config-driven (isFloat), no radii are animated. Curtain/rigid
+    // rendering follows the bar shape config, not the latched motion.
+    readonly property bool isSlide: drawers ? drawers.motionState.isSlide : false
+    readonly property bool useCurtain: !isFloat
     readonly property bool useRigidSlide: isFloat
-    readonly property bool useCurtain: !useRigidSlide
-    readonly property real drawerShapeHeight: Math.max(drawerRadius + roundedCornerRadius, drawerHeight)
-    property real drawerWidth: drawers ? drawers.targetWidth : 0
-    property real drawerHeight: drawers ? drawers.targetHeight : 0
-    // Instant twins for slide sessions, Morph sessions keep the
-    // animated drawerWidth / drawerHeight below.
-    property real slideWidth: drawers ? drawers.targetWidth : 0
-    property real slideHeight: drawers ? drawers.targetHeight : 0
-    readonly property real visualWidth: launcherSlide ? slideWidth : drawerWidth
-    readonly property real visualHeight: launcherSlide ? slideHeight : drawerHeight
-    property real drawerRevealProgress: drawers ? drawers.revealProgress : 0
+    readonly property real panelShapeHeight: Math.max(drawerRadius + roundedCornerRadius, panelHeight)
+    property real panelWidth: drawers ? drawers.panelWidth : 0
+    property real panelHeight: drawers ? drawers.panelHeight : 0
+    // Instant twins for slide motions
+    property real slidePanelWidth: drawers ? drawers.panelWidth : 0
+    property real slidePanelHeight: drawers ? drawers.panelHeight : 0
+    // Morph sessions keep the animated panelWidth / panelHeight below.
+    readonly property real visualPanelWidth: isSlide ? slidePanelWidth : panelWidth
+    readonly property real visualPanelHeight: isSlide ? slidePanelHeight : panelHeight
+    property real panelRevealProgress: drawers ? drawers.revealProgress : 0
 
     anchors.fill: parent
 
     // --- Animations ---
-    // Slide sessions skip size animations (off-screen snaps + frozen exit);
-    // mirrors the DrawersContent height/width Behaviors so content and
-    // background stay glued.
-    Behavior on drawerWidth {
-        enabled: !root.launcherSlide || root.drawerRevealProgress >= 1
+    // Slide motions skip size width animations
+    Behavior on panelWidth {
+        enabled: !root.isSlide || root.panelRevealProgress >= 1
 
         MatusAnim {
             type: MatusAnim.SlowEffects
         }
     }
 
-    Behavior on drawerHeight {
-        enabled: !root.launcherSlide || root.drawerRevealProgress >= 1
+    Behavior on panelHeight {
+        enabled: !root.isSlide || root.panelRevealProgress >= 1
 
         MatusAnim {
             type: MatusAnim.DefaultSpatial
@@ -64,12 +60,12 @@ Item {
     Item {
         id: drawerVisuals
 
-        readonly property real pillWidth: root.visualWidth + 2
+        readonly property real pillWidth: root.visualPanelWidth + 2
 
         width: pillWidth + 2 * root.roundedCornerRadius
         // Curtain keeps the shape static and clips it by reveal progress;
         // float keeps full height and translates rigidly.
-        height: root.useCurtain ? (root.drawerShapeHeight + root.roundedCornerRadius) * root.drawerRevealProgress : root.drawerShapeHeight
+        height: root.useCurtain ? (root.panelShapeHeight + root.roundedCornerRadius) * root.panelRevealProgress : root.panelShapeHeight
         // Float self-fades (keeps the user fade in bezel mode); connected is faded
         // once by the shellBackground layer so its 1px edge bleed doesn't double-blend
         opacity: root.isFloat ? Theming.floatSurfaceOpacity : 1
@@ -82,14 +78,14 @@ Item {
 
         transform: Translate {
             x: root.drawers ? root.drawers.orientationOffsetX : 0
-            y: root.useRigidSlide ? ((root.dockAtTop ? -1 : 1) * (1 - root.drawerRevealProgress) * (root.visualHeight + root.frameInset + Math.round(10 * Theming.paddingMultiplier))) : 0
+            y: root.useRigidSlide ? ((root.dockAtTop ? -1 : 1) * (1 - root.panelRevealProgress) * (root.visualPanelHeight + root.frameInset + Math.round(10 * Theming.paddingMultiplier))) : 0
         }
 
         Item {
             id: drawerShapes
 
             width: parent.width
-            height: root.drawerShapeHeight
+            height: root.panelShapeHeight
             y: !root.dockAtTop ? (parent.height - height) : 0
 
             // Float mode: plain rounded capsule, detached from the screen edge
@@ -97,8 +93,8 @@ Item {
                 visible: root.isFloat
                 y: !root.dockAtTop ? (parent.height - height) : 0
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: root.visualWidth
-                height: root.visualHeight
+                width: root.visualPanelWidth
+                height: root.visualPanelHeight
                 radius: root.floatRadius
                 color: Theming.surface
             }
