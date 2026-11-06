@@ -19,8 +19,11 @@ MatusBarPillWidget {
     readonly property bool gpuWarning: MatusGpuService.gpuUsage >= MatusConfig.bar.widgets.monitors.gpuWarningThreshold
     readonly property bool gpuTempWarning: MatusGpuService.gpuTemp >= MatusConfig.bar.widgets.monitors.gpuTempWarningThreshold
 
-    // Content breathing room — the slot pill is painted by the group chrome
-    padLeft: Math.round(4 * Theming.paddingMultiplier)
+    // Content breathing room — the slot pill is painted by the group chrome.
+    // Left pad is small on purpose: the ring is round and reads fine tight
+    // against the pill edge. Percentage-only has flat text on both edges,
+    // so restore the full pad on the left too.
+    padLeft: Math.round(((MatusConfig.bar.widgets.monitors.showValue && MatusConfig.bar.widgets.monitors.percentageOnly) ? 10 : 4) * Theming.paddingMultiplier)
     padRight: Math.round((MatusConfig.bar.widgets.monitors.showValue ? 10 : 4) * Theming.paddingMultiplier)
     spacing: Theming.spacingSm
     onClicked: MatusOverlays.toggleSystemMonitor()
@@ -86,6 +89,7 @@ MatusBarPillWidget {
         property string valueText: ""
 
         readonly property color accent: warning ? Theming.error : Theming.primary
+        readonly property bool percentOnly: MatusConfig.bar.widgets.monitors.showValue && MatusConfig.bar.widgets.monitors.percentageOnly
 
         // --- Local State ---
         property real sweep: 0
@@ -129,8 +133,10 @@ MatusBarPillWidget {
         }
 
         Loader {
-            active: slot.shown
-            sourceComponent: MatusConfig.bar.widgets.monitors.style === "outline" ? outlineComp : filledComp
+            Layout.alignment: Qt.AlignVCenter
+            active: slot.shown && !slot.percentOnly
+            visible: !slot.percentOnly
+            sourceComponent: MatusConfig.bar.widgets.monitors.style === "outline" ? outlineComp : MatusConfig.bar.widgets.monitors.style === "simple" ? simpleComp : filledComp
         }
 
         MatusSwapText {
@@ -141,6 +147,8 @@ MatusBarPillWidget {
             size: Theming.fontSizeSmall
             verticalAlignment: Text.AlignVCenter
             Layout.alignment: Qt.AlignVCenter
+            // Optical centering: bare text reads a touch high without a ring/icon to anchor it.
+            Layout.topMargin: slot.percentOnly ? Math.round(1 * Theming.paddingMultiplier) : 0
         }
 
         // Hover replay delay, first ring trigger
@@ -179,6 +187,16 @@ MatusBarPillWidget {
 
             OutlineRing {
                 sweep: slot.sweep
+                hovered: slot.hoverActive
+                iconName: slot.iconName
+                accent: slot.accent
+            }
+        }
+
+        Component {
+            id: simpleComp
+
+            SimpleIcon {
                 hovered: slot.hoverActive
                 iconName: slot.iconName
                 accent: slot.accent
@@ -328,6 +346,37 @@ MatusBarPillWidget {
             fill: outline.hovered ? 1 : 0
             color: Theming.surfaceOn
             font.pixelSize: Theming.fontSizeLarge
+            anchors.centerIn: parent
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+
+            Behavior on fill {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
+            }
+        }
+    }
+
+    // "Simple" style: bare MatusIcon + percentage text, no frame or pie ring.
+    component SimpleIcon: Item {
+        id: simple
+
+        // --- Public API ---
+        property bool hovered: false
+        property string iconName: ""
+        property color accent: Theming.primary
+
+        implicitWidth: simpleIcon.implicitWidth
+        implicitHeight: simpleIcon.implicitHeight
+
+        MatusIcon {
+            id: simpleIcon
+
+            text: simple.iconName
+            fill: simple.hovered ? 1 : 0
+            color: simple.accent
+            font.pixelSize: Theming.iconSize
             anchors.centerIn: parent
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter

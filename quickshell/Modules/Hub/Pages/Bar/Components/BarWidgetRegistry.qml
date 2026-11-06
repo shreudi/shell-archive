@@ -222,6 +222,10 @@ Singleton {
                 {
                     text: "Outline",
                     value: "outline"
+                },
+                {
+                    text: "Simple",
+                    value: "simple"
                 }
             ]
         },

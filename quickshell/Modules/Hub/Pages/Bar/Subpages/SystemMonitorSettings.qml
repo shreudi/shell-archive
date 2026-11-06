@@ -21,15 +21,15 @@ HubPageBase {
         iconName: "palette"
         title: "Style"
         active: true
-        subtitle: MatusConfig.bar.widgets.monitors.style === "filled" ? "Solid disc with a pie-slice fill" : "Gapped progress arcs with round caps"
+        subtitle: MatusConfig.bar.widgets.monitors.style === "filled" ? "Solid disc with a pie-slice fill" : MatusConfig.bar.widgets.monitors.style === "simple" ? "Just icon and percentage" : "Gapped progress arcs with round caps"
 
         rightChildren: [
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Filled", "Outline"]
-                currentIndex: MatusConfig.bar.widgets.monitors.style === "outline" ? 1 : 0
+                model: ["Filled", "Outline", "Simple"]
+                currentIndex: MatusConfig.bar.widgets.monitors.style === "outline" ? 1 : MatusConfig.bar.widgets.monitors.style === "simple" ? 2 : 0
                 onSelected: function (index) {
-                    const style = index === 0 ? "filled" : "outline"
+                    const style = ["filled", "outline", "simple"][index]
                     MatusConfig.bar.widgets.monitors.style = style
                     MatusLogger.log("Set", "Monitor style: " + style)
                 }
@@ -53,7 +53,7 @@ HubPageBase {
 
     MatusToggleRow {
         first: false
-        last: true
+        last: false
         iconName: "animation"
         title: "Animate percentage"
         active: MatusConfig.bar.widgets.monitors.showValue
@@ -62,6 +62,20 @@ HubPageBase {
         onToggled: {
             MatusConfig.bar.widgets.monitors.animateValue = !MatusConfig.bar.widgets.monitors.animateValue
             MatusLogger.log("Set", "Monitor animate percentage: " + MatusConfig.bar.widgets.monitors.animateValue)
+        }
+    }
+
+    MatusToggleRow {
+        first: false
+        last: true
+        iconName: "text_fields"
+        title: "Percentage only"
+        active: MatusConfig.bar.widgets.monitors.showValue
+        subtitle: MatusConfig.bar.widgets.monitors.percentageOnly ? "Only percentage, no icon or ring" : "Keep icon or ring with percentage"
+        checked: MatusConfig.bar.widgets.monitors.percentageOnly
+        onToggled: {
+            MatusConfig.bar.widgets.monitors.percentageOnly = !MatusConfig.bar.widgets.monitors.percentageOnly
+            MatusLogger.log("Set", "Monitor percentage only: " + MatusConfig.bar.widgets.monitors.percentageOnly)
         }
     }
 

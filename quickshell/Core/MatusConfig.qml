@@ -213,6 +213,7 @@ Item {
                         property int gpuSelection: 0
                         property bool showValue: false
                         property bool animateValue: true
+                        property bool percentageOnly: false
                         property string style: "outline"
                         property int cpuWarningThreshold: 90
                         property int memoryWarningThreshold: 95
