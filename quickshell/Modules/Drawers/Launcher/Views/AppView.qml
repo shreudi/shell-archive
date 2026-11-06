@@ -224,8 +224,11 @@ Item {
             // App icon or command symbol
             Image {
                 source: row.iconSource
-                sourceSize.width: Theming.iconSizeXl
-                sourceSize.height: Theming.iconSizeXl
+                Layout.preferredWidth: Theming.iconSizeXl
+                Layout.preferredHeight: Theming.iconSizeXl
+                sourceSize: Qt.size(Math.round(Theming.iconSizeXl * Screen.devicePixelRatio), Math.round(Theming.iconSizeXl * Screen.devicePixelRatio))
+                fillMode: Image.PreserveAspectFit
+                mipmap: true
                 asynchronous: true
                 visible: source !== ""
                 Layout.alignment: Qt.AlignVCenter
