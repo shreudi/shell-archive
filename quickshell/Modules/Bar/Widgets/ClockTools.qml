@@ -170,6 +170,7 @@ MatusBarPillWidget {
     // Time readout with tabular numbers (digit widths 0-9 stay constant)
     MatusText {
         Layout.alignment: Qt.AlignVCenter
+        Layout.topMargin: MatusConfig.bar.widgets.clockTools.showIcon ? -Math.round(1 * Theming.fontMultiplier) : 0 // optical centering
         verticalAlignment: Text.AlignVCenter
         visible: root.isRunning
         size: Theming.fontSizeSmall
@@ -185,6 +186,7 @@ MatusBarPillWidget {
     // Mode name (Focus / Break / Timer / Stopwatch)
     MatusText {
         Layout.alignment: Qt.AlignVCenter
+        Layout.topMargin: MatusConfig.bar.widgets.clockTools.showIcon ? -Math.round(1 * Theming.fontMultiplier) : 0 // optical centering
         verticalAlignment: Text.AlignVCenter
         visible: root.isRunning && root.modeLabel !== ""
         size: Theming.fontSizeSmall
@@ -196,6 +198,7 @@ MatusBarPillWidget {
     // Idle label when no tool is active
     MatusText {
         Layout.alignment: Qt.AlignVCenter
+        Layout.topMargin: MatusConfig.bar.widgets.clockTools.showIcon ? -Math.round(1 * Theming.fontMultiplier) : 0 // optical centering
         verticalAlignment: Text.AlignVCenter
         visible: !root.isRunning
         size: Theming.fontSizeSmall
