@@ -25,9 +25,12 @@ Item {
     readonly property bool isHovered: hoverTracker.hovered
     readonly property bool hasBody: !!(root.notifData && root.notifData.body && root.notifData.body !== "")
     readonly property bool hasActions: !!(root.notifData && root.notifData.actions && root.notifData.actions.length > 0)
+    readonly property real collapsedBodyHeight: Math.min(Math.ceil(singleLineMetrics.height), bodyText.implicitHeight)
+    readonly property bool hasExpandableContent: (root.hasBody && bodyText.implicitHeight > (root.collapsedBodyHeight + 2)) || root.hasActions
+    property bool expanding: false
 
     readonly property real cardWidth: Math.round(380 * Theming.paddingMultiplier)
-    readonly property real maxCardHeight: Math.round(200 * Theming.paddingMultiplier)
+    readonly property real maxCardHeight: Math.round(340 * Theming.paddingMultiplier)
     property int timeTick: 0
     readonly property string relativeTime: {
         const _tick = root.timeTick
@@ -46,6 +49,10 @@ Item {
             root.notifData.pauseTimer()
     }
 
+    onIsHoveredChanged: {
+        root.expanding = root.isHovered
+    }
+
     // --- Layout & Geometry ---
     implicitWidth: cardWidth
     implicitHeight: Math.min(maxCardHeight, layout.implicitHeight)
@@ -57,6 +64,14 @@ Item {
         repeat: true
         running: root.active && root.notifData !== null
         onTriggered: root.timeTick++
+    }
+
+    TextMetrics {
+        id: singleLineMetrics
+
+        font.family: Theming.fontFamily
+        font.pixelSize: Theming.fontSizeSmall
+        text: "Ag"
     }
 
     // Hover handler: pauses auto-dismiss countdown while cursor is over the card
@@ -228,62 +243,56 @@ Item {
                         maximumLineCount: 1
                     }
 
-                    // Message Body (capped to 2 lines, elided if long)
+                    // Detail host: peek header when idle, unrolls body + actions on hover
                     Item {
-                        id: bodyContainer
+                        id: detailContainer
 
                         Layout.fillWidth: true
-                        Layout.preferredHeight: Math.min(bodyText.implicitHeight, Math.round(38 * Theming.fontMultiplier))
-                        implicitHeight: Layout.preferredHeight
-                        visible: root.hasBody
+                        Layout.preferredHeight: detailContainer.implicitHeight
+                        implicitHeight: (root.hasBody || root.hasActions) ? ((root.isHovered && root.hasExpandableContent) ? detailContent.implicitHeight : (root.hasBody ? root.collapsedBodyHeight : 0)) : 0
+                        visible: root.hasBody || root.hasActions
                         clip: true
 
-                        MatusText {
-                            id: bodyText
-
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            anchors.top: parent.top
-                            text: root.notifData ? root.notifData.body : ""
-                            color: Theming.withAlpha(root.contentColor, Theming.opacitySecondary)
-                            size: Theming.fontSizeSmall
-                            wrapMode: Text.WordWrap
-                            maximumLineCount: 2
-                            elide: Text.ElideRight
-                            textFormat: (root.hasBody && MarkdownDetect.isMarkdown(root.notifData.body)) ? Text.MarkdownText : Text.RichText
-                            onLinkActivated: function (link) {
-                                if (link.startsWith("http://") || link.startsWith("https://"))
-                                    Qt.openUrlExternally(link)
-                            }
-                        }
-                    }
-
-                    // Action buttons (smoothly fades in on hover in sync with background)
-                    Item {
-                        id: actionsWrapper
-
-                        Layout.fillWidth: true
-                        Layout.topMargin: (root.hasActions && root.isHovered) ? Math.round(6 * Theming.paddingMultiplier) : 0
-                        implicitHeight: (root.hasActions && root.isHovered) ? notifActions.implicitHeight : 0
-                        visible: root.hasActions
-                        opacity: (root.hasActions && root.isHovered) ? 1.0 : 0.0
-
-                        Behavior on opacity {
+                        Behavior on implicitHeight {
                             MatusAnim {
-                                type: MatusAnim.FastEffects
+                                type: MatusAnim.StandardSmall
                             }
                         }
 
-                        NotifComponents.NotificationActions {
-                            id: notifActions
+                        Column {
+                            id: detailContent
 
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            anchors.top: parent.top
-                            notifData: root.notifData
-                            enabled: root.isHovered
-                            z: 2
-                            onInvoked: root.dismiss()
+                            width: parent.width
+                            spacing: Theming.spacingSm
+
+                            MatusText {
+                                id: bodyText
+
+                                width: parent.width
+                                visible: root.hasBody
+                                text: root.notifData ? root.notifData.body : ""
+                                color: Theming.withAlpha(root.contentColor, Theming.opacitySecondary)
+                                size: Theming.fontSizeSmall
+                                wrapMode: Text.WordWrap
+                                maximumLineCount: 10
+                                elide: Text.ElideRight
+                                textFormat: (root.hasBody && MarkdownDetect.isMarkdown(root.notifData.body)) ? Text.MarkdownText : Text.RichText
+                                onLinkActivated: function (link) {
+                                    if (link.startsWith("http://") || link.startsWith("https://"))
+                                        Qt.openUrlExternally(link)
+                                }
+                            }
+
+                            NotifComponents.NotificationActions {
+                                id: notifActions
+
+                                width: parent.width
+                                visible: root.hasActions && root.isHovered
+                                notifData: root.notifData
+                                enabled: root.isHovered
+                                z: 2
+                                onInvoked: root.dismiss()
+                            }
                         }
                     }
                 }
