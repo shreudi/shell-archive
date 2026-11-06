@@ -289,17 +289,19 @@ Item {
                 }
             }
 
-            // MatusProgressIndicator tracking auto-timeout countdown
+            // Timeout countdown full-width, padded so its ends clear the island's curved corner
             MatusProgressIndicator {
                 id: progressBar
 
                 Layout.fillWidth: true
+                Layout.leftMargin: Math.round(10 * Theming.paddingMultiplier)
+                Layout.rightMargin: Math.round(10 * Theming.paddingMultiplier)
                 Layout.topMargin: Math.round(8 * Theming.paddingMultiplier)
-                Layout.bottomMargin: Math.round(2 * Theming.paddingMultiplier)
+                Layout.bottomMargin: Math.round(6 * Theming.paddingMultiplier)
                 visible: root.notifData && root.notifData.effectiveTimeout > 0
                 progress: root.notifData ? root.notifData.timeoutProgress : 1.0
                 progressColor: root.isCritical ? Theming.error : Theming.primary
-                trackColor: Theming.withAlpha(root.isCritical ? Theming.error : Theming.primary, 0.2)
+                trackColor: root.isCritical ? Theming.errorContainer : Theming.secondaryContainer
                 thickness: Math.round(3 * Theming.paddingMultiplier)
                 showStopIndicator: false
             }
