@@ -103,11 +103,22 @@ Item {
     readonly property bool dockHovered: bottomEdgeZone.hovered || contentHoverZone.hovered || topBufferZone.hovered || dockPreview.hovered
 
     // --- Functions ---
+    // Latch the launcher motion mode before the open is requested, so size
+    // Behaviors are already disabled when targetWidth flips from dock
+    // desiredWidth to the launcher view width (no wide-dock shrink-in).
+    // Motion follows config dock presence (enabled), never transient hover.
+    // The onLauncherActiveChanged handler below remains as a fallback.
+    function latchSlide() {
+        if (!launcherActive)
+            launcherSlide = !MatusConfig.dock.enabled
+    }
+
     function toggleLauncher() {
         // Never toggle over an active Polkit prompt: the launcher focus grab
         // would steal keystrokes from the auth input.
         if (MatusPolkitService.isActive)
             return
+        latchSlide()
         MatusOverlays.requestOverlay("launcher")
     }
 
@@ -120,6 +131,7 @@ Item {
     function toggleCommand(name) {
         if (MatusPolkitService.isActive)
             return
+        latchSlide()
         MatusOverlays.requestOverlay("launcher", "toggleCommand", [name])
     }
 
@@ -132,7 +144,7 @@ Item {
     // animation settles so later dock reveals follow the configured mode.
     onLauncherActiveChanged: {
         if (launcherActive)
-            launcherSlide = !dockInstance.isActive
+            launcherSlide = !MatusConfig.dock.enabled
     }
 
     onRevealProgressChanged: {
