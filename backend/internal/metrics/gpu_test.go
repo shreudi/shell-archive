@@ -154,6 +154,24 @@ func TestFallbackClientID(t *testing.T) {
 	}
 }
 
+func TestClientKey(t *testing.T) {
+	// A reported drm-client-id wins: every fd of one client maps to the same
+	// key, so the sampler counts the client once no matter how many fds it holds.
+	if key, ok := clientKey(20, "1122", "5"); !ok || key != 20 {
+		t.Errorf("clientKey(20, ...) = %d, %v; want 20, true", key, ok)
+	}
+	if key, ok := clientKey(20, "1122", "6"); !ok || key != 20 {
+		t.Errorf("second fd of same client = %d, %v; want same key 20, true", key, ok)
+	}
+	// Drivers without a client id fall back to the pid/fd composite.
+	if key, ok := clientKey(0, "1234", "57"); !ok || key != (1234<<32)|57 {
+		t.Errorf("clientKey(0, ...) = %d, %v; want pid/fd composite, true", key, ok)
+	}
+	if _, ok := clientKey(0, "self", "57"); ok {
+		t.Errorf("clientKey(0, non-numeric pid) should not be ok")
+	}
+}
+
 func TestCleanGpuName(t *testing.T) {
 	cases := map[string]string{
 		"NVIDIA Corporation GA104 [GeForce RTX 3070] (rev a1)":                         "GeForce RTX 3070",

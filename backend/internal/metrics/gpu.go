@@ -22,7 +22,11 @@ import (
 //   - everything else (i915, xe, nouveau, ...): DRM fdinfo deltas from /proc,
 //     the portable source used by intel_gpu_top and nvtop: every open DRM fd
 //     reports cumulative engine counters (drm-engine-*/drm-cycles-*) and
-//     utilization is the busy delta over the sample interval.
+//     utilization is the busy delta over the sample interval. Fds sharing one
+//     file description (dup'd or fork-inherited copies) report identical
+//     counters under one drm-client-id and would multiply busy time if counted
+//     per fd, so samples are deduplicated by drm-client-id. Separate open()s
+//     (card + renderD) are separate clients that count independently.
 
 // GPUInfo describes a detected GPU device.
 type GPUInfo struct {
@@ -64,7 +68,8 @@ type fdEngine struct {
 	busyNs      uint64 // drm-engine-<name>
 }
 
-// fdClient tracks one DRM client (open card/renderD fd) across samples.
+// fdClient tracks one DRM client (one drm-client-id, however many fds it holds)
+// across samples.
 type fdClient struct {
 	slot     string
 	engines  map[string]fdEngine
@@ -80,8 +85,9 @@ type GPUCollector struct {
 
 	// fdinfo sampler state for non-amdgpu generic drivers.
 	nodeToSlot map[string]string    // /dev/dri node name -> PCI slot
-	fdClients  map[uint64]*fdClient // drm-client-id -> last cumulative counters
+	fdClients  map[uint64]*fdClient // drm-client-id (or pid/fd fallback) -> last cumulative counters
 	fdWall     time.Time            // wall clock of the previous fdinfo tick (ns deltas)
+	fdSlot     string               // PCI slot the fdinfo state belongs to; reset on switch
 	fdTicks    int                  // total fdinfo samples taken
 	fdMisses   map[string]int       // PCI slot -> consecutive samples without engine data
 	fdDisabled map[string]bool      // PCI slot -> sticky "cannot report" downgrade
@@ -262,9 +268,26 @@ func (g *GPUCollector) sampleSysfsBusy(info GPUInfo) (int, int, string) {
 
 // sampleFdinfo computes utilization from DRM fdinfo deltas under /proc for
 // drivers without a busy-percent sysfs file (i915, xe, nouveau, ...).
+//
+// Fds sharing one file description (dup'd or fork-inherited copies) report
+// identical counters under one drm-client-id and would multiply busy time if
+// counted per fd, so each client is counted once per tick: duplicate fds of
+// the same client are skipped, and clients are keyed by drm-client-id.
+// Separate open()s (cardN, renderDN) are separate clients that count
+// independently.
 func (g *GPUCollector) sampleFdinfo(info GPUInfo) (int, int, string) {
 	if g.fdDisabled[info.Slot] {
 		return 0, g.genericTemp(info), GPUStateUnsupported
+	}
+
+	// Client ids are per-device and fdWall only measures the interval since
+	// the last sample of THIS device: switching GPUs must not diff against
+	// the other device's clients or dilute the first delta over the time
+	// spent sampling the previous one.
+	if g.fdSlot != info.Slot {
+		g.fdSlot = info.Slot
+		g.fdClients = map[uint64]*fdClient{}
+		g.fdWall = time.Time{}
 	}
 
 	now := time.Now()
@@ -278,6 +301,7 @@ func (g *GPUCollector) sampleFdinfo(info GPUInfo) (int, int, string) {
 	g.fdTicks++
 
 	busyPerEngine := map[string]float64{}
+	seenClients := map[uint64]bool{} // drm-client-ids already counted this tick
 	sawClientsForSlot := false
 	sawEngines := false
 
@@ -305,15 +329,21 @@ func (g *GPUCollector) sampleFdinfo(info GPUInfo) (int, int, string) {
 			}
 
 			sawClientsForSlot = true
-			_, engines := parseFdinfo(filepath.Join("/proc", pid.Name(), "fdinfo", fd.Name()))
+			clientID, engines := parseFdinfo(filepath.Join("/proc", pid.Name(), "fdinfo", fd.Name()))
 			if len(engines) == 0 {
 				continue
 			}
 			sawEngines = true
 
-			fdKey := fallbackClientID(pid.Name(), fd.Name())
-			if fdKey == 0 {
+			fdKey, ok := clientKey(clientID, pid.Name(), fd.Name())
+			if !ok {
 				continue
+			}
+			if clientID != 0 {
+				if seenClients[clientID] {
+					continue // same client via another fd; counters already counted
+				}
+				seenClients[clientID] = true
 			}
 
 			if prev := g.fdClients[fdKey]; prev != nil && prev.slot == info.Slot {
@@ -443,6 +473,17 @@ func parseU64(s string) uint64 {
 	pos := 0
 	v, _ := scanNextUint([]byte(s), &pos)
 	return v
+}
+
+// clientKey picks the stable per-tick identity of one fdinfo file: the
+// drm-client-id when the driver reports one (all fds of a client share it),
+// else a pid/fd composite. ok is false when neither is available.
+func clientKey(clientID uint64, pidName, fdName string) (uint64, bool) {
+	if clientID != 0 {
+		return clientID, true
+	}
+	key := fallbackClientID(pidName, fdName)
+	return key, key != 0
 }
 
 func fallbackClientID(pidName, fdName string) uint64 {
