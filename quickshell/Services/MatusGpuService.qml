@@ -69,7 +69,10 @@ Item {
             if (gpu.state && gpu.state !== root.gpuState)
                 MatusLogger.log("Gpu", "Sampling state: " + root.gpuState + " -> " + gpu.state)
             root.gpuState = gpu.state || "active"
-            if (Array.isArray(gpu.list))
+            // Arrays crossing the metricsReceived signal arrive as
+            // V4Sequence, for which Array.isArray() is false — a truthiness
+            // check is the only guard that lets the list through.
+            if (gpu.list)
                 root.gpuList = gpu.list
 
             if (gpu.available)

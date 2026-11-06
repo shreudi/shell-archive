@@ -135,25 +135,28 @@ HubPageBase {
         iconName: "developer_board"
         title: "Monitored GPU"
         active: true
-        subtitle: MatusGpuService.selectedGpu ? MatusGpuService.selectedGpu.name : ""
+        subtitle: MatusGpuService.gpuName
 
         rightChildren: [
             MatusSplitButton {
                 mode: MatusSplitButton.Mode.TextOnly
                 customWidth: Math.round(200 * Theming.paddingMultiplier)
+                // The binding re-evaluates when the probe result lands because
+                // it reads both gpuCount and gpuList[i].name (a var reassignment
+                // notifies dependents); plain strings match every other
+                // SplitButton model.
                 model: {
                     var items = []
-                    var list = MatusGpuService.gpuList
-                    for (var i = 0; i < list.length; i++)
-                        items.push({
-                            text: list[i].name
-                        })
+                    var count = MatusGpuService.gpuCount
+                    for (var i = 0; i < count; i++)
+                        items.push(MatusGpuService.gpuList[i].name)
                     return items
                 }
                 currentIndex: MatusGpuService.selectedIndex
                 onSelected: function (index) {
                     MatusConfig.bar.widgets.monitors.gpuSelection = index
-                    MatusLogger.log("Set", "Monitored GPU: " + MatusGpuService.gpuList[index].name)
+                    var gpu = MatusGpuService.gpuList[index]
+                    MatusLogger.log("Set", "Monitored GPU: " + (gpu ? gpu.name : ""))
                 }
             }
         ]
