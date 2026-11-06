@@ -16,6 +16,8 @@ Item {
     // --- Public API ---
     property var alarms: []
     property string alarmState: "" // "" | "ringing"
+    property string ringingAlarmId: ""
+    property double ringingSince: 0 // wall-clock ms; survives suspend (gotchas §22)
 
     readonly property bool ringing: alarmState === "ringing"
     readonly property string storagePath: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "") + "/matushell/alarms.json"
@@ -105,15 +107,18 @@ Item {
 
     function ring(alarm) {
         root.alarmState = "ringing"
+        root.ringingAlarmId = alarm ? alarm.id : ""
+        root.ringingSince = Date.now()
 
         const label = alarm && alarm.label ? alarm.label : "Alarm"
         const timeStr = alarm && alarm.time ? alarm.time : ""
 
         MatusSoundService.play("alarm")
-        MatusNotificationService.sendNotificationActions("", label, timeStr, true, "Alarm", [["view", "View"], ["dismiss", "Dismiss"]], key => {
-            if (key === "view")
+        // Advisory-only: the toast never touches alarm state (banner in AlarmTab is the stop path).
+        // "default" id (not "view") so IslandNotificationPopup's card click finds it via a.identifier === "default".
+        MatusNotificationService.sendNotificationActions("", label, timeStr, true, "Alarm", [["default", "View"]], key => {
+            if (key === "default")
                 MatusOverlays.toggleDashboard("clock", null)
-            root.stop()
         })
         autoStopTimer.restart()
         MatusLogger.log("Alarm", "Ringing alarm: " + label + " (" + timeStr + ")")
@@ -122,6 +127,8 @@ Item {
     function stop() {
         autoStopTimer.stop()
         root.alarmState = ""
+        root.ringingAlarmId = ""
+        root.ringingSince = 0
         MatusLogger.log("Alarm", "Stopped alarm")
     }
 
@@ -185,12 +192,20 @@ Item {
         }
     }
 
+    // Wall-clock deadline
     Timer {
         id: autoStopTimer
 
-        interval: 300000 // 5 minutes max ring
-        repeat: false
-        onTriggered: root.stop()
+        interval: 30000
+        repeat: true
+        running: false
+        onTriggered: {
+            if (!root.ringing)
+                root.stop()
+            else if (Date.now() - root.ringingSince >= 300000)
+                root.stop()
+            // 5 minutes max ring
+        }
     }
 
     FileView {

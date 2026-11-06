@@ -16,6 +16,12 @@ Item {
     property alias command: process.command
 
     signal actionTriggered(string key)
+    signal finished // emits exactly once, always before destroy() — do not use .destroyed.connect (undefined on some created objects)
+
+    function finish() {
+        root.finished()
+        root.destroy()
+    }
 
     Component.onCompleted: process.running = true
 
@@ -26,7 +32,7 @@ Item {
             onRead: data => root.actionTriggered(data.trim())
         }
 
-        onExited: root.destroy()
+        onExited: root.finish()
     }
 
     // Watchdog: popup expiry never closes the notification server-side, so
@@ -37,7 +43,7 @@ Item {
         running: true
         onTriggered: {
             process.running = false
-            root.destroy()
+            root.finish()
         }
     }
 }

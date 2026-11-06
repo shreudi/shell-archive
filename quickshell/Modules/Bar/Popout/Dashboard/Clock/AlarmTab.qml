@@ -32,6 +32,7 @@ Item {
 
     readonly property var dayLetters: ["M", "T", "W", "T", "F", "S", "S"]
     readonly property var dayNames: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    readonly property var ringingAlarm: MatusAlarmService.alarms.find(a => a.id === MatusAlarmService.ringingAlarmId) ?? null
 
     function openAddSheet() {
         editingAlarmId = ""
@@ -147,6 +148,52 @@ Item {
                 customColor: Theming.primary
                 customTextColor: Theming.primaryOn
                 onClicked: root.openAddSheet()
+            }
+        }
+
+        // Ringing banner: first-class stop affordance (the bar widget only mirrors state)
+        Rectangle {
+            Layout.fillWidth: true
+            visible: MatusAlarmService.ringing
+            radius: Theming.radiusMd
+            color: Theming.errorContainer
+            height: bannerCol.implicitHeight + Theming.panelPadding * 2
+
+            ColumnLayout {
+                id: bannerCol
+
+                anchors.fill: parent
+                anchors.margins: Theming.panelPadding
+                spacing: Theming.spacing
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Theming.spacing
+
+                    MatusIcon {
+                        text: "notifications_active"
+                        font.pixelSize: Theming.iconSize
+                        color: Theming.errorContainerOn
+                    }
+
+                    MatusText {
+                        Layout.fillWidth: true
+                        text: root.ringingAlarm && root.ringingAlarm.label ? "Alarm ringing — " + root.ringingAlarm.label + " • " + (root.ringingAlarm.time || "") : "Alarm ringing"
+                        size: Theming.fontSizeSmall
+                        weight: MatusText.Weight.Medium
+                        color: Theming.errorContainerOn
+                    }
+                }
+
+                MatusButton {
+                    Layout.fillWidth: true
+                    size: MatusButton.Size.S
+                    text: "Stop"
+                    textAlignment: Text.AlignHCenter
+                    customColor: Theming.error
+                    customTextColor: Theming.errorOn
+                    onClicked: MatusAlarmService.stop()
+                }
             }
         }
 

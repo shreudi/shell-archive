@@ -95,8 +95,13 @@ Item {
         const proc = actionProcessComp.createObject(root, {
             "command": args
         })
+        if (!proc) {
+            MatusLogger.warn("Notif", "Failed to create action process, sending without actions")
+            sendNotification(icon, title, body, critical, appName, 10000)
+            return
+        }
         actionProcessCount++
-        proc.destroyed.connect(function () {
+        proc.finished.connect(function () {
             root.actionProcessCount--
         })
         proc.actionTriggered.connect(onAction)
