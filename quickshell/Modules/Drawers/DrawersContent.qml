@@ -397,7 +397,7 @@ Item {
         enabled: MatusOverlays.shellReady
 
         MatusAnim {
-            type: MatusAnim.SlowEffects
+            type: drawerMotion.isSlide ? MatusAnim.DefaultSpatial : MatusAnim.SlowEffects
         }
     }
 }
