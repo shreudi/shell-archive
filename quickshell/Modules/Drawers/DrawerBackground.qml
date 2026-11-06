@@ -22,20 +22,12 @@ Item {
     // Motion comes from DrawerMotion (latched at open); shape stays
     // config-driven (isFloat), no radii are animated. Curtain/rigid
     // rendering follows the bar shape config, not the latched motion.
-    readonly property bool isSlide: drawers ? drawers.motionState.isSlide : false
+    readonly property bool isSlide: drawers ? drawers.isSlide : false
     readonly property bool useCurtain: !isFloat
     readonly property bool useRigidSlide: isFloat
     readonly property real panelShapeHeight: Math.max(drawerRadius + roundedCornerRadius, panelHeight)
     property real panelWidth: drawers ? drawers.panelWidth : 0
     property real panelHeight: drawers ? drawers.panelHeight : 0
-    // Instant twins for slide transitions (open/exit), Morph sessions keep
-    // the animated panelWidth / panelHeight below. Once a slide has fully
-    // revealed, in-launcher view changes use the animated sizes.
-    property real slidePanelWidth: drawers ? drawers.panelWidth : 0
-    property real slidePanelHeight: drawers ? drawers.panelHeight : 0
-    readonly property bool inRevealTransition: isSlide && panelRevealProgress < 1
-    readonly property real visualPanelWidth: inRevealTransition ? slidePanelWidth : panelWidth
-    readonly property real visualPanelHeight: inRevealTransition ? slidePanelHeight : panelHeight
     property real panelRevealProgress: drawers ? drawers.revealProgress : 0
 
     anchors.fill: parent
@@ -62,7 +54,7 @@ Item {
     Item {
         id: drawerVisuals
 
-        readonly property real pillWidth: root.visualPanelWidth + 2
+        readonly property real pillWidth: root.panelWidth + 2
 
         width: pillWidth + 2 * root.roundedCornerRadius
         // Curtain keeps the shape static and clips it by reveal progress;
@@ -80,7 +72,7 @@ Item {
 
         transform: Translate {
             x: root.drawers ? root.drawers.orientationOffsetX : 0
-            y: root.useRigidSlide ? ((root.dockAtTop ? -1 : 1) * (1 - root.panelRevealProgress) * (root.visualPanelHeight + root.frameInset + Math.round(10 * Theming.paddingMultiplier))) : 0
+            y: root.useRigidSlide ? ((root.dockAtTop ? -1 : 1) * (1 - root.panelRevealProgress) * (root.panelHeight + root.frameInset + Math.round(10 * Theming.paddingMultiplier))) : 0
         }
 
         Item {
@@ -95,8 +87,8 @@ Item {
                 visible: root.isFloat
                 y: !root.dockAtTop ? (parent.height - height) : 0
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: root.visualPanelWidth
-                height: root.visualPanelHeight
+                width: root.panelWidth
+                height: root.panelHeight
                 radius: root.floatRadius
                 color: Theming.surface
             }

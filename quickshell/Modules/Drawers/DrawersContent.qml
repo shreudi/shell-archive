@@ -23,7 +23,7 @@ Item {
     readonly property alias dockBufferHitbox: topBufferArea
     readonly property alias dockPreviewHitbox: dockPreview
     readonly property alias dockWidget: dockInstance
-    readonly property alias motionState: drawerMotion
+    readonly property alias isSlide: drawerMotion.isSlide
 
     // --- Preview Contract (consumed by DockPreviewBackground + ShellMask) ---
     // DrawersContent fills the window, so these coordinates are window
@@ -50,10 +50,11 @@ Item {
     readonly property int overshootBuffer: MatusConfig.animation.overshootEnabled ? MatusMotion.panelOvershootBuffer : 0
     readonly property bool isFloat: MatusConfig.dock.mode === "float"
     // Motion comes from DrawerMotion (latched at open): Morph for dock
-    // presents, SlideRigid / SlideCurtain for dock-less slides.
-    // Rigid slide reveal: whole clipped viewport translates off/on the edge.
-    // Float capsule always uses this; connected chrome uses the curtain
-    // below (mirrors bar float revealTranslateY).
+    // presents, Slide for dock-less slide-outs. Slide rendering follows
+    // the live isFloat config, not the latched motion.
+    // Float slide reveal: whole clipped viewport translates off/on the edge.
+    // The float capsule always uses this; connected chrome uses the
+    // curtain below (mirrors bar float revealTranslateY).
     // Consumes the animated drawerContent.height (not instant panelHeight)
     // so content and the background capsule — which translates by the
     // identically-animated panelHeight — stay glued
@@ -77,8 +78,10 @@ Item {
     readonly property int panelWidth: {
         if (!launcherActive && !drawerMotion.isSlide)
             return dockInstance.desiredWidth
-        if (!launcherActive && drawerMotion.slideWidth > 0)
-            return drawerMotion.slideWidth
+        if (!launcherActive && drawerMotion.slideWidth > 0) {
+            const maxSlideW = screen ? screen.width - 2 * (frameInset + Theming.spacingXl) : 0
+            return maxSlideW > 0 ? Math.min(drawerMotion.slideWidth, maxSlideW) : drawerMotion.slideWidth
+        }
         const desired = launcherLoader.item ? launcherLoader.item.implicitWidth : Theming.dockPanelWidth
         const maxW = screen ? screen.width - 2 * (frameInset + Theming.spacingXl) : 0
         return maxW > 0 ? Math.min(desired, maxW) : desired
@@ -199,18 +202,14 @@ Item {
         }
     }
 
-    // Open-motion state machine (Morph / SlideRigid / SlideCurtain).
+    // Open-motion state (Morph or Slide, latched at open).
     DrawerMotion {
         id: drawerMotion
 
         dockEnabled: MatusConfig.dock.enabled
-        isFloat: root.isFloat
         launcherActive: root.launcherActive
-        reveal: root.reveal
         revealProgress: root.revealProgress
         launcherItem: launcherLoader.item
-        screenWidth: root.screen ? root.screen.width : 0
-        frameInset: root.frameInset
     }
 
     // Clipped drawer viewport — hosts dock + launcher. The clip rect is the animated
