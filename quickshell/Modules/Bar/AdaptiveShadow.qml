@@ -16,8 +16,10 @@ PanelWindow {
 
     // --- Local State ---
     readonly property bool isBottom: bar ? bar.isBottom : (MatusConfig.bar.position === "bottom")
+    readonly property bool isVertical: bar ? bar.isVertical : (MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right")
+    readonly property bool isLeftBar: bar ? bar.isLeftBar : (MatusConfig.bar.position === "left")
     readonly property real shadowFactor: Math.max(0, Math.min(100, MatusConfig.bar.shadowStrength ?? 85)) / 100.0
-    readonly property int pad: bar ? (isBottom ? bar.bottomPad : bar.topPad) : 0
+    readonly property int pad: bar ? (isVertical ? (isLeftBar ? bar.leftPad : bar.rightPad) : (isBottom ? bar.bottomPad : bar.topPad)) : 0
     readonly property bool fullscreenDisabled: MatusState.disableShellOnFullscreen && (bar ? bar.fullscreen : false)
 
     visible: true
@@ -27,11 +29,12 @@ PanelWindow {
     // Top layer: above the wallpaper (Background), below the Overlay-layer shell.
     WlrLayershell.namespace: "matushell:adaptiveshadow"
     WlrLayershell.layer: WlrLayer.Top
-    anchors.top: !root.isBottom
+    anchors.top: !root.isBottom && !root.isVertical
     anchors.bottom: root.isBottom
-    anchors.left: true
-    anchors.right: true
-    implicitHeight: Math.round(Math.max(Theming.barHeight, Theming.islandHeight) + root.pad + 48 * Theming.paddingMultiplier)
+    anchors.left: !root.isVertical ? true : root.isLeftBar
+    anchors.right: !root.isVertical ? true : !root.isLeftBar
+    implicitWidth: root.isVertical ? Math.round(Math.max(Theming.barHeight, Theming.islandHeight) + root.pad + 48 * Theming.paddingMultiplier) : 0
+    implicitHeight: root.isVertical ? 0 : Math.round(Math.max(Theming.barHeight, Theming.islandHeight) + root.pad + 48 * Theming.paddingMultiplier)
 
     // Purely visual: empty input region, everything passes through.
     mask: Region {
@@ -41,12 +44,14 @@ PanelWindow {
     Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
-        height: parent.height
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
         opacity: (root.bar && MatusOverlays.shellReady && !root.fullscreenDisabled) ? root.bar.revealProgress : 0
         visible: opacity > 0.001
 
         transform: Translate {
-            y: root.bar ? root.bar.revealTranslateY : 0
+            x: root.isVertical ? (root.bar ? root.bar.revealTranslateX : 0) : 0
+            y: root.isVertical ? 0 : (root.bar ? root.bar.revealTranslateY : 0)
         }
 
         gradient: Gradient {
