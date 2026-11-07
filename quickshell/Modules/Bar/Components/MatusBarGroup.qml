@@ -28,6 +28,7 @@ Item {
     // Slot position within its row — drives the seam radius algorithm.
     property int positionIndex: 0
     property int positionCount: 1
+    property bool vertical: false
     // The widget lands here via the content alias.
     default property alias content: contentHost.data
 

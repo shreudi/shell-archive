@@ -25,23 +25,23 @@ Region {
     // the open panel or select another widget).
     // Continuous for non-isolated modes; split into per-island hitboxes for isolated / transparent modes.
     Region {
-        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && !root.barContent.isIsolated) ? root.barContent.contentHitbox : null
+        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && (!root.barContent.isIsolated || root.barContent.isVertical)) ? root.barContent.contentHitbox : null
     }
 
     Region {
-        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && root.barContent.isIsolated && root.barContent.hasLeftSection) ? root.barContent.leftHitbox : null
+        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && root.barContent.isIsolated && !root.barContent.isVertical && root.barContent.hasLeftSection) ? root.barContent.leftHitbox : null
     }
 
     Region {
-        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && root.barContent.isIsolated && root.barContent.hasMiddleSection) ? root.barContent.middleHitbox : null
+        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && root.barContent.isIsolated && !root.barContent.isVertical && root.barContent.hasMiddleSection) ? root.barContent.middleHitbox : null
     }
 
     Region {
-        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && root.barContent.isIslandActive) ? root.barContent.islandHitbox : null
+        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && root.barContent.isIslandActive && !root.barContent.isVertical) ? root.barContent.islandHitbox : null
     }
 
     Region {
-        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && root.barContent.isIsolated && root.barContent.hasRightSection) ? root.barContent.rightHitbox : null
+        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && root.barContent.isIsolated && !root.barContent.isVertical && root.barContent.hasRightSection) ? root.barContent.rightHitbox : null
     }
 
     // 3. Bar Bottom Hover Zone (anti-close buffer below the bar)
@@ -57,7 +57,7 @@ Region {
     // survives travelling the gap; without a Region here the bridge never
     // receives hover and the bar collapses mid-travel.
     Region {
-        item: (root.barContent && root.barContent.hoverZoneActive && root.barContent.reveal && MatusOverlays.activePopups === 0) ? root.barContent.islandHoverHitbox : null
+        item: (root.barContent && root.barContent.hoverZoneActive && root.barContent.reveal && MatusOverlays.activePopups === 0 && !root.barContent.isVertical) ? root.barContent.islandHoverHitbox : null
     }
 
     // 4. Launcher Hitbox (full-screen click catcher)

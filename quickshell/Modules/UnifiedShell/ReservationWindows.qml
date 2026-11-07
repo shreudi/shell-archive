@@ -46,7 +46,7 @@ Item {
                 anchors.left: true
                 anchors.right: true
                 exclusiveZone: {
-                    var isBarTop = !MatusOverlays.barContent || !MatusOverlays.barContent.isBottom
+                    var isBarTop = !MatusOverlays.barContent || (!MatusOverlays.barContent.isBottom && !MatusOverlays.barContent.isVertical)
                     var bz = (screenScope.isPrimary && isBarTop && MatusOverlays.barContent) ? MatusOverlays.barContent.barReservationZone : -1
                     var dz = (screenScope.isPrimary && !isBarTop && MatusOverlays.drawersContent) ? MatusOverlays.drawersContent.dockReservationZone : -1
                     return Math.max(screenScope.frameZone, Math.max(bz, dz))
@@ -69,7 +69,7 @@ Item {
                 anchors.left: true
                 anchors.right: true
                 exclusiveZone: {
-                    var isBarBottom = MatusOverlays.barContent && MatusOverlays.barContent.isBottom
+                    var isBarBottom = MatusOverlays.barContent && MatusOverlays.barContent.isBottom && !MatusOverlays.barContent.isVertical
                     var bz = (screenScope.isPrimary && isBarBottom && MatusOverlays.barContent) ? MatusOverlays.barContent.barReservationZone : -1
                     var dz = (screenScope.isPrimary && !isBarBottom && MatusOverlays.drawersContent) ? MatusOverlays.drawersContent.dockReservationZone : -1
                     return Math.max(screenScope.frameZone, Math.max(bz, dz))
@@ -80,7 +80,7 @@ Item {
                 }
             }
 
-            // Left reservation — frame ring only.
+            // Left reservation — frame ring + vertical bar (primary only).
             PanelWindow {
                 screen: screenScope.screen
                 visible: MatusOverlays.shellReady && !screenScope.fullscreenDisabled && exclusiveZone > 0
@@ -91,14 +91,17 @@ Item {
                 anchors.left: true
                 anchors.top: true
                 anchors.bottom: true
-                exclusiveZone: screenScope.frameZone
+                exclusiveZone: {
+                    var bz = (screenScope.isPrimary && MatusOverlays.barContent && MatusOverlays.barContent.isVertical && MatusOverlays.barContent.isLeftBar) ? MatusOverlays.barContent.barReservationZone : -1
+                    return Math.max(screenScope.frameZone, bz)
+                }
 
                 mask: Region {
                     item: null
                 }
             }
 
-            // Right reservation — frame ring only.
+            // Right reservation — frame ring + vertical bar (primary only).
             PanelWindow {
                 screen: screenScope.screen
                 visible: MatusOverlays.shellReady && !screenScope.fullscreenDisabled && exclusiveZone > 0
@@ -109,7 +112,10 @@ Item {
                 anchors.right: true
                 anchors.top: true
                 anchors.bottom: true
-                exclusiveZone: screenScope.frameZone
+                exclusiveZone: {
+                    var bz = (screenScope.isPrimary && MatusOverlays.barContent && MatusOverlays.barContent.isVertical && MatusOverlays.barContent.isRightBar) ? MatusOverlays.barContent.barReservationZone : -1
+                    return Math.max(screenScope.frameZone, bz)
+                }
 
                 mask: Region {
                     item: null

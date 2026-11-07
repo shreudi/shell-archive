@@ -16,6 +16,7 @@ Item {
     property alias spacing: rowLayout.spacing
     property alias hovered: ma.containsMouse
     property bool clickable: true
+    property bool vertical: false
 
     // --- Layout ---
     // Horizontal breathing room; customizable per widget, defaults to 12 * paddingMultiplier.

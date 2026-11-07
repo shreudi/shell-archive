@@ -104,7 +104,7 @@ Item {
     readonly property real clearanceLeftX: isVertical ? barLeftX : 0
     readonly property real clearanceRightX: isVertical ? barRightX : 0
     readonly property real clearanceDistanceX: isVertical ? (isLeftBar ? clearanceRightX : (root.width - clearanceLeftX)) : 0
-    readonly property int barReservationZone: MatusConfig.bar.autoHide !== "off" ? -1 : Math.max(((mergedWithFrame ? 0 : frameInset) + contentHeight + (isBottom ? bottomPad : topPad)), isIslandPill ? Math.round(islandFarEdge) : 0)
+    readonly property int barReservationZone: MatusConfig.bar.autoHide !== "off" ? -1 : (isVertical ? ((mergedWithFrame ? 0 : frameInset) + contentWidth + (isRightBar ? rightPad : leftPad)) : Math.max(((mergedWithFrame ? 0 : frameInset) + contentHeight + (isBottom ? bottomPad : topPad)), isIslandPill ? Math.round(islandFarEdge) : 0))
 
     // --- Screen & Monitor State ---
     readonly property HyprlandMonitor monitor: screen ? Hyprland.monitorFor(screen) : null
@@ -293,38 +293,38 @@ Item {
         easing.bezierCurve: MatusMotion.curveDefaultSpatial
     }
 
-    // Top edge hover zone — triggers bar reveal when auto-hide is active.
+    // Edge hover zone — triggers bar reveal when auto-hide is active.
     // Sized to stop exactly where contentArea starts (no overlap with widgets below).
     Item {
         id: topHoverArea
 
         visible: root.hoverZoneActive
         z: 9999
-        y: !root.isBottom ? 0 : (parent.height - height)
-        anchors.left: parent.left
-        anchors.right: parent.right
+        x: root.isVertical ? (root.isRightBar ? (parent.width - width) : 0) : 0
+        y: root.isVertical ? 0 : (!root.isBottom ? 0 : (parent.height - height))
         // Decoupled from pad while hidden: a thin strip at the very screen edge
         // so the whole region isn't an accidental reveal trigger when float
         // margin is large. Once revealed, pad is added back so the zone bridges
         // the gap to the bar — the cursor can travel into the bar without the
         // gap collapsing reveal mid-travel.
-        height: (root.mergedWithFrame ? 0 : root.frameInset) + (root.reveal ? (root.isBottom ? root.bottomPad : root.topPad) : 0) + Math.floor(Theming.barPadding / 2)
+        width: root.isVertical ? ((root.mergedWithFrame ? 0 : root.frameInset) + (root.reveal ? (root.isRightBar ? root.rightPad : root.leftPad) : 0) + Math.floor(Theming.barPadding / 2)) : parent.width
+        height: root.isVertical ? parent.height : ((root.mergedWithFrame ? 0 : root.frameInset) + (root.reveal ? (root.isBottom ? root.bottomPad : root.topPad) : 0) + Math.floor(Theming.barPadding / 2))
 
         HoverHandler {
             id: topHoverZone
         }
     }
 
-    // Bottom buffer zone — prevents bar from collapsing if cursor drifts below bar buttons.
+    // Buffer zone — prevents bar from collapsing if cursor drifts off bar buttons.
     Item {
         id: bottomHoverArea
 
         visible: root.hoverZoneActive && root.reveal
         z: 9999
-        y: !root.isBottom ? (contentArea.y + contentArea.height) : (contentArea.y - height)
-        anchors.left: parent.left
-        anchors.right: parent.right
-        height: Theming.barHeight // extra zone same size as bar
+        x: root.isVertical ? (root.isRightBar ? (contentArea.x - width) : (contentArea.x + contentArea.width)) : 0
+        y: root.isVertical ? 0 : (!root.isBottom ? (contentArea.y + contentArea.height) : (contentArea.y - height))
+        width: root.isVertical ? Theming.barHeight : parent.width // extra zone same size as bar
+        height: root.isVertical ? parent.height : Theming.barHeight
 
         HoverHandler {
             id: bottomHoverZone
@@ -341,7 +341,7 @@ Item {
         readonly property real islandTopAbs: !root.isBottom ? (root.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((Theming.barHeight - Theming.islandHeight) / 2)) : (parent.height - (root.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((Theming.barHeight - Theming.islandHeight) / 2) + Theming.islandHeight))
         readonly property real islandBottomAbs: !root.isBottom ? (islandTopAbs + Theming.islandHeight) : (parent.height - (root.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((Theming.barHeight - Theming.islandHeight) / 2)))
 
-        visible: root.hoverZoneActive && root.reveal && root.isIslandPill
+        visible: root.hoverZoneActive && root.reveal && root.isIslandPill && !root.isVertical
         z: 9999
         y: !root.isBottom ? (contentArea.y + contentArea.height + Theming.barHeight) : islandBottomAbs
         anchors.left: parent.left
@@ -372,10 +372,10 @@ Item {
 
         z: 2
         visible: !root.effectiveAutoHide || root.reveal || root.revealProgress > 0
-        y: !root.isBottom ? ((root.mergedWithFrame ? 0 : root.frameInset) + root.topPad + Math.floor(Theming.barPadding / 2)) : (parent.height - height - ((root.mergedWithFrame ? 0 : root.frameInset) + root.bottomPad + Math.floor(Theming.barPadding / 2)))
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: root.isIsolated ? (root.width - 2 * (root.frameInset + root.islandSideMargin)) : (root.barWidth - 2 * Theming.barPadding)
-        height: Theming.barHeight
+        x: root.isVertical ? (root.isRightBar ? (parent.width - width - ((root.mergedWithFrame ? 0 : root.frameInset) + root.rightPad + Math.floor(Theming.barPadding / 2))) : ((root.mergedWithFrame ? 0 : root.frameInset) + root.leftPad + Math.floor(Theming.barPadding / 2))) : ((parent.width - width) / 2)
+        y: root.isVertical ? ((parent.height - height) / 2) : (!root.isBottom ? ((root.mergedWithFrame ? 0 : root.frameInset) + root.topPad + Math.floor(Theming.barPadding / 2)) : (parent.height - height - ((root.mergedWithFrame ? 0 : root.frameInset) + root.bottomPad + Math.floor(Theming.barPadding / 2))))
+        width: root.isVertical ? root.contentWidth : (root.isIsolated ? (root.width - 2 * (root.frameInset + root.islandSideMargin)) : (root.barWidth - 2 * Theming.barPadding))
+        height: root.isVertical ? (root.isIsolated ? (root.height - 2 * (root.frameInset + root.islandSideMargin)) : (root.barLength - 2 * Theming.barPadding)) : Theming.barHeight
 
         // Hitboxes for isolated / island mode (consumed by ShellMask)
         Item {
@@ -388,8 +388,8 @@ Item {
             height: root.contentHeight
 
             transform: Translate {
-                x: root.orientationOffsetX
-                y: root.revealTranslateY
+                x: root.isVertical ? root.revealTranslateX : root.orientationOffsetX
+                y: root.isVertical ? root.orientationOffsetY : root.revealTranslateY
             }
         }
 
@@ -403,8 +403,8 @@ Item {
             height: root.contentHeight
 
             transform: Translate {
-                x: root.orientationOffsetX
-                y: root.revealTranslateY
+                x: root.isVertical ? root.revealTranslateX : root.orientationOffsetX
+                y: root.isVertical ? root.orientationOffsetY : root.revealTranslateY
             }
         }
 
@@ -432,20 +432,20 @@ Item {
             height: root.contentHeight
 
             transform: Translate {
-                x: root.orientationOffsetX
-                y: root.revealTranslateY
+                x: root.isVertical ? root.revealTranslateX : root.orientationOffsetX
+                y: root.isVertical ? root.orientationOffsetY : root.revealTranslateY
             }
         }
 
-        // Slide layer — y tracks reveal; the HoverHandler lives here so hover
+        // Slide layer — reveal axis tracks hide direction; the HoverHandler lives here so hover
         // follows the content mid-slide (bar-panels.md §7.3)
         Item {
             id: contentLayout
 
-            x: root.orientationOffsetX
+            x: root.isVertical ? (root.revealTranslateX + root.orientationOffsetX) : root.orientationOffsetX
             width: parent.width
             height: parent.height
-            y: root.revealTranslateY
+            y: root.isVertical ? root.orientationOffsetY : root.revealTranslateY
 
             HoverHandler {
                 id: contentHoverZone
@@ -457,9 +457,9 @@ Item {
                 bar: root
                 sectionName: "left"
                 layout: MatusConfig.bar.leftLayout
-                anchors.left: parent.left
-                anchors.leftMargin: (root.isFloatIsolated || root.isConnectedIsolated) ? root.islandPadding : (root.isTransparent ? 0 : Theming.spacingMd)
-                anchors.verticalCenter: parent.verticalCenter
+                vertical: root.isVertical
+                x: root.isVertical ? ((parent.width - width) / 2) : ((root.isFloatIsolated || root.isConnectedIsolated) ? root.islandPadding : (root.isTransparent ? 0 : Theming.spacingMd))
+                y: root.isVertical ? ((root.isFloatIsolated || root.isConnectedIsolated) ? root.islandPadding : (root.isTransparent ? 0 : Theming.spacingMd)) : ((parent.height - height) / 2)
             }
 
             MatusBarSection {
@@ -470,6 +470,7 @@ Item {
                 sectionName: "middle"
                 layout: MatusConfig.bar.middleLayout
                 pinCenterWidget: true
+                vertical: root.isVertical
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.verticalCenter: parent.verticalCenter
             }
@@ -480,9 +481,9 @@ Item {
                 bar: root
                 sectionName: "right"
                 layout: MatusConfig.bar.rightLayout
-                anchors.right: parent.right
-                anchors.rightMargin: (root.isFloatIsolated || root.isConnectedIsolated) ? root.islandPadding : (root.isTransparent ? 0 : Theming.spacingMd)
-                anchors.verticalCenter: parent.verticalCenter
+                vertical: root.isVertical
+                x: root.isVertical ? ((parent.width - width) / 2) : (parent.width - width - ((root.isFloatIsolated || root.isConnectedIsolated) ? root.islandPadding : (root.isTransparent ? 0 : Theming.spacingMd)))
+                y: root.isVertical ? (parent.height - height - ((root.isFloatIsolated || root.isConnectedIsolated) ? root.islandPadding : (root.isTransparent ? 0 : Theming.spacingMd))) : ((parent.height - height) / 2)
             }
         }
     }

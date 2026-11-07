@@ -18,6 +18,7 @@ Item {
     // has an odd count; the remaining widgets flank it as symmetric halves.
     // Only meaningful for a section anchored by horizontalCenter (the bar middle).
     property bool pinCenterWidget: false
+    property bool vertical: false
 
     // --- Layout State ---
     readonly property color sectionGroupColor: {
