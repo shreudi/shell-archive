@@ -69,23 +69,23 @@ MatusBarPillWidget {
     visible: root.showBattery || root.showProfile
     onClicked: MatusOverlays.togglePowerProfile(root)
 
-    // Battery indicator — style-switchable capsule gauge or bare glyph
-    // (visible: active so the layout drops the slot AND spacing when unloaded)
+    // Battery indicator — style-switchable capsule gauge or bare glyph.
+    // Vertical stacks the bare glyphs (Resources idiom).
     Loader {
         active: root.showBattery
         visible: active
-        Layout.alignment: Qt.AlignVCenter
+        Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
 
-        sourceComponent: (root.isMaterial && MatusBatteryService.isPresent) ? materialBattery : simpleBattery
+        sourceComponent: root.vertical ? simpleBattery : ((root.isMaterial && MatusBatteryService.isPresent) ? materialBattery : simpleBattery)
     }
 
     // Profile indicator — style-switchable morphing chip or bare glyph
     Loader {
         active: root.showProfile
         visible: active
-        Layout.alignment: Qt.AlignVCenter
+        Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
 
-        sourceComponent: root.isMaterial ? materialProfile : simpleProfile
+        sourceComponent: root.vertical ? simpleProfile : (root.isMaterial ? materialProfile : simpleProfile)
     }
 
     // Simple battery
@@ -112,7 +112,7 @@ MatusBarPillWidget {
             }
 
             MatusText {
-                visible: MatusConfig.bar.widgets.powerProfile.showPercentage && MatusBatteryService.isPresent
+                visible: !root.vertical && MatusConfig.bar.widgets.powerProfile.showPercentage && MatusBatteryService.isPresent
                 Layout.alignment: Qt.AlignVCenter
                 verticalAlignment: Text.AlignVCenter
 

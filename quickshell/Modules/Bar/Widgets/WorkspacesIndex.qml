@@ -15,6 +15,7 @@ Item {
     // --- Public API ---
     required property var wsMap
     required property int shownCount
+    property bool vertical: false
 
     // --- Layout Scale State ---
     // Numerals scale off the pill height: active dominates, the rest whisper
@@ -74,8 +75,8 @@ Item {
         root.groupOffset = Math.floor((root.activeWsNumber - 1) / root.shownCount) * root.shownCount
     }
 
-    implicitWidth: row.implicitWidth + root.pad * 2
-    implicitHeight: Theming.barPillHeight
+    implicitWidth: root.vertical ? Theming.barPillHeight : (row.implicitWidth + root.pad * 2)
+    implicitHeight: root.vertical ? (col.implicitHeight + root.pad * 2) : Theming.barPillHeight
     width: implicitWidth
     height: implicitHeight
 
@@ -100,11 +101,26 @@ Item {
     Row {
         id: row
 
+        visible: !root.vertical
         x: root.pad
         anchors.verticalCenter: parent.verticalCenter
 
         Repeater {
-            model: root.visible ? root.shownCount : 0
+            model: root.visible && !root.vertical ? root.shownCount : 0
+
+            delegate: IndexSlot {}
+        }
+    }
+
+    Column {
+        id: col
+
+        visible: root.vertical
+        y: root.pad
+        anchors.horizontalCenter: parent.horizontalCenter
+
+        Repeater {
+            model: root.visible && root.vertical ? root.shownCount : 0
 
             delegate: IndexSlot {}
         }
@@ -121,8 +137,8 @@ Item {
         readonly property bool isOccupied: slot.ws ? (!slot.ws.active && slot.ws.toplevels?.values?.length > 0) : false
         readonly property bool hovered: slotMouse.containsMouse
 
-        width: root.slotWidth
-        height: root.activeSize + root.hoverLift
+        width: root.vertical ? (root.activeSize + root.hoverLift) : root.slotWidth
+        height: root.vertical ? root.slotWidth : (root.activeSize + root.hoverLift)
 
         // State typography: big bold accent when active, demi when occupied,
         // faint when empty — opacity carries the occupied/empty crossfade.

@@ -11,8 +11,11 @@ import qs.Modules.Bar.Components
 Item {
     id: root
 
+    property bool vertical: false
+
     // --- Look  ---
-    readonly property bool materialLook: MatusConfig.bar.widgets.controlCenter.style === "material"
+    // Vertical forces the simple icon stack (material glyphs stay horizontal).
+    readonly property bool materialLook: MatusConfig.bar.widgets.controlCenter.style === "material" && !root.vertical
     readonly property bool selfChrome: root.materialLook
     property string groupStyle: MatusConfig.bar.groupStyle
     property color groupColor: Theming.barGroupColor
@@ -61,15 +64,18 @@ Item {
 
         visible: !root.materialLook
         enabled: visible
+        vertical: root.vertical
         slotStartRadius: root.slotStartRadius
         slotEndRadius: root.slotEndRadius
         spacing: root.hasActiveActions ? actionGap : 0
         onClicked: MatusOverlays.toggleControlCenter()
 
-        RowLayout {
+        GridLayout {
             id: statusRow
 
-            Layout.alignment: Qt.AlignVCenter
+            columns: root.vertical ? 1 : -1
+            rows: root.vertical ? -1 : 1
+            Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
             spacing: Math.round(8 * Theming.spacingMultiplier)
 
             // Network status
@@ -116,11 +122,13 @@ Item {
         RecordingChip {}
 
         // Active quick-action icons (primary)
-        RowLayout {
+        GridLayout {
             id: quickActionsRow
 
             visible: !root.isRecording && root.hasQuickActions
-            Layout.alignment: Qt.AlignVCenter
+            columns: root.vertical ? 1 : -1
+            rows: root.vertical ? -1 : 1
+            Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
             spacing: Math.round(6 * Theming.spacingMultiplier)
 
             // Night Light indicator

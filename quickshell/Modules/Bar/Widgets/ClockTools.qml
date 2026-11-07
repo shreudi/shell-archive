@@ -167,12 +167,13 @@ MatusBarPillWidget {
         }
     }
 
-    // Time readout with tabular numbers (digit widths 0-9 stay constant)
+    // Time readout with tabular numbers (digit widths 0-9 stay constant).
+    // Vertical is icon-only (UtilButtons idiom).
     MatusText {
         Layout.alignment: Qt.AlignVCenter
         Layout.topMargin: MatusConfig.bar.widgets.clockTools.showIcon ? -Math.round(1 * Theming.fontMultiplier) : 0 // optical centering
         verticalAlignment: Text.AlignVCenter
-        visible: root.isRunning
+        visible: !root.vertical && root.isRunning
         size: Theming.fontSizeSmall
         weight: MatusText.Weight.Medium
         font.features: ({
@@ -188,7 +189,7 @@ MatusBarPillWidget {
         Layout.alignment: Qt.AlignVCenter
         Layout.topMargin: MatusConfig.bar.widgets.clockTools.showIcon ? -Math.round(1 * Theming.fontMultiplier) : 0 // optical centering
         verticalAlignment: Text.AlignVCenter
-        visible: root.isRunning && root.modeLabel !== ""
+        visible: !root.vertical && root.isRunning && root.modeLabel !== ""
         size: Theming.fontSizeSmall
         color: Theming.surfaceOn
         text: "• " + root.modeLabel
@@ -200,7 +201,7 @@ MatusBarPillWidget {
         Layout.alignment: Qt.AlignVCenter
         Layout.topMargin: MatusConfig.bar.widgets.clockTools.showIcon ? -Math.round(1 * Theming.fontMultiplier) : 0 // optical centering
         verticalAlignment: Text.AlignVCenter
-        visible: !root.isRunning
+        visible: !root.vertical && !root.isRunning
         size: Theming.fontSizeSmall
         color: Theming.surfaceOn
         text: root.idleDisplay

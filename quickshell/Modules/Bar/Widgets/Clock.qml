@@ -17,6 +17,7 @@ MouseArea {
     property bool showDate: MatusConfig.bar.widgets.clock.showDate
     property string pillSide: MatusConfig.bar.widgets.clock.pillSide
     property bool interactive: true
+    property bool vertical: false
 
     // Fixed display formats — intentionally not user-configurable; only the
     // clockFormat preset (hh:mm / h:mm ap / h:mm AP) is selectable.
@@ -86,7 +87,78 @@ MouseArea {
     Loader {
         id: loader
 
-        sourceComponent: root.clockStyle === "material" ? materialForm : root.clockStyle === "pixel" ? pixelForm : textForm
+        sourceComponent: root.vertical ? colForm : (root.clockStyle === "material" ? materialForm : root.clockStyle === "pixel" ? pixelForm : textForm)
+    }
+
+    // Vertical form: stacked time over date, centered
+    Component {
+        id: colForm
+
+        Item {
+            readonly property int vPad: Math.round(6 * Theming.paddingMultiplier)
+            readonly property bool isMaterial: root.clockStyle === "material"
+
+            implicitWidth: Theming.barPillHeight
+            implicitHeight: colLayout.implicitHeight + vPad * 2
+            width: implicitWidth
+            height: implicitHeight
+
+            ColumnLayout {
+                id: colLayout
+
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: parent.vPad
+                spacing: Theming.spacingSm
+
+                MatusText {
+                    id: colDateText
+
+                    visible: root.showDate
+                    Layout.alignment: Qt.AlignHCenter
+                    horizontalAlignment: Text.AlignHCenter
+                    text: root.dateString
+                    color: Theming.surfaceOn
+                    size: Theming.fontSizeSmaller
+                    weight: MatusText.Weight.Medium
+                }
+
+                Rectangle {
+                    id: colTimePill
+
+                    visible: root.isMaterial
+                    Layout.alignment: Qt.AlignHCenter
+                    implicitWidth: colTimeText.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
+                    implicitHeight: Math.round(28 * Theming.paddingMultiplier)
+                    radius: Theming.radiusPill
+                    color: Theming.primary
+
+                    MatusText {
+                        id: colTimeText
+
+                        anchors.centerIn: parent
+                        text: root.pillTime
+                        color: Theming.primaryOn
+                        size: Theming.fontSizeSmallie
+                        weight: MatusText.Weight.DemiBold
+                        font.features: {
+                            "tnum": 1
+                        }
+                    }
+                }
+
+                MatusText {
+                    id: colPlainText
+
+                    visible: !root.isMaterial
+                    Layout.alignment: Qt.AlignHCenter
+                    horizontalAlignment: Text.AlignHCenter
+                    text: root.timeString
+                    color: Theming.surfaceOn
+                    size: Theming.fontSizeSmall
+                    weight: MatusText.Weight.Medium
+                }
+            }
+        }
     }
 
     // Plain text form: [date] • [time]

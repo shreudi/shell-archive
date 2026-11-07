@@ -15,6 +15,7 @@ Item {
 
     // --- Public API ---
     property int barCount: 12
+    property bool vertical: false
     property real dotSize: Math.round(3 * Theming.paddingMultiplier)
     property real maxBarHeight: Theming.barPillHeight * 0.7
     property real gain: MatusConfig.bar.widgets.audioVisualiser.pillGain
@@ -26,6 +27,7 @@ Item {
     // (pill AudioVisualiser) — deriving it from `width` here would loop with
     // implicitWidth under layout-driven sizing.
     property real slotWidth: dotSize
+    property real slotHeight: dotSize
     // Silent when no data or service reports silence — bars rest at dotSize floor, opacity dims.
     readonly property bool isSilent: MatusCavaService.isSilent
 
@@ -61,17 +63,18 @@ Item {
         return heights
     }
 
-    implicitWidth: barCount * slotWidth + (barCount - 1) * barSpacing
-    implicitHeight: maxBarHeight
+    implicitWidth: root.vertical ? maxBarHeight : barCount * slotWidth + (barCount - 1) * barSpacing
+    implicitHeight: root.vertical ? (barCount * slotHeight + (barCount - 1) * barSpacing) : maxBarHeight
 
-    // Each slot is a fixed-height cell so the row stays vertically stable; the
-    // inner bar is center-pinned and grows symmetrically (no recentering bounce).
+    // Each slot is a fixed cell so the row stays stable; the inner bar is
+    // center-pinned and grows symmetrically (no recentering bounce).
     Row {
+        visible: !root.vertical
         anchors.centerIn: parent
         spacing: root.barSpacing
 
         Repeater {
-            model: root.barCount
+            model: root.vertical ? 0 : root.barCount
 
             Item {
                 id: slot
@@ -87,6 +90,41 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: Math.round(1.2 * Theming.fontMultiplier)
+                    radius: root.dotSize / 2
+                    color: Theming.primary
+                    opacity: root.isSilent ? 0.3 : 0.85
+
+                    Behavior on opacity {
+                        MatusAnim {
+                            type: MatusAnim.SlowEffects
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Column {
+        visible: root.vertical
+        anchors.centerIn: parent
+        spacing: root.barSpacing
+
+        Repeater {
+            model: root.vertical ? root.barCount : 0
+
+            Item {
+                id: vslot
+
+                required property int index
+
+                width: root.maxBarHeight
+                height: root.slotHeight
+
+                Rectangle {
+                    width: root.barHeights[vslot.index] ?? root.dotSize
+                    height: root.dotSize
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.verticalCenter: parent.verticalCenter
                     radius: root.dotSize / 2
                     color: Theming.primary
                     opacity: root.isSilent ? 0.3 : 0.85

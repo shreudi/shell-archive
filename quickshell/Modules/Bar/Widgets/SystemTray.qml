@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Layouts
 import Quickshell.Services.SystemTray
 import qs.Core
 import qs.Components.Animations
@@ -12,10 +13,27 @@ import qs.Modules.Bar.Popout.SystemTray
 Item {
     id: root
 
+    property bool vertical: false
+
     // --- Section Awareness ---
-    // Determines expand direction from which bar section hosts the tray (left→right,
-    // right→left, middle→split at center). Mirrors MatusBarSection.midIndex math.
+    // Determines expand direction from which bar section hosts the tray.
+    // Horizontal: left→right, right→left, middle→split at center.
+    // Vertical: top→bottom, bottom→top, middle→split at center.
     readonly property string expandSide: {
+        if (root.vertical) {
+            if (MatusConfig.bar.leftLayout.indexOf("systemTray") >= 0)
+                return "bottom"
+            if (MatusConfig.bar.rightLayout.indexOf("systemTray") >= 0)
+                return "top"
+            const m = MatusConfig.bar.middleLayout
+            const i = m.indexOf("systemTray")
+            if (i < 0)
+                return "bottom"
+            const mid = Math.floor(m.length / 2)
+            if (m.length % 2 === 1)
+                return i <= mid ? "top" : "bottom"
+            return i < m.length / 2 ? "top" : "bottom"
+        }
         if (MatusConfig.bar.leftLayout.indexOf("systemTray") >= 0)
             return "right"
         if (MatusConfig.bar.rightLayout.indexOf("systemTray") >= 0)
@@ -39,8 +57,9 @@ Item {
     // Tighter pill padding in compact mode (both arrow and items sides).
     readonly property int compactPad: Math.round(padH * 0.5)
     readonly property int itemSpacing: Math.round(Theming.spacingXs * s)
-    // Width of the tray items row alone (without pill padding or arrow)
+    // Width of the tray items row alone (without pill padding or arrow). Same count defines the column height.
     readonly property real itemsWidth: SystemTray.items.values.length === 0 ? 0 : SystemTray.items.values.length * (Theming.barPillHeight + itemSpacing) - itemSpacing
+    readonly property real itemsHeight: root.itemsWidth
     readonly property real targetWidth: {
         if (SystemTray.items.values.length === 0)
             return 0
@@ -51,20 +70,32 @@ Item {
         const arrowWidth = Theming.barPillHeight
         return expanded ? (arrowWidth + itemSpacing + itemsWidth + compactPad * 2) : Theming.barPillHeight
     }
+    readonly property real targetHeight: {
+        if (SystemTray.items.values.length === 0)
+            return 0
+
+        if (!MatusConfig.bar.widgets.tray.compact)
+            return itemsHeight + padH * 2
+
+        const arrowHeight = Theming.barPillHeight
+        return expanded ? (arrowHeight + itemSpacing + itemsHeight + compactPad * 2) : Theming.barPillHeight
+    }
     property real currentLeftMargin: {
         if (!MatusConfig.bar.widgets.tray.compact)
             return padH
 
         return expanded ? compactPad : 0
     }
+    property real currentTopMargin: root.currentLeftMargin
     property real arrowContainerWidth: {
         if (!MatusConfig.bar.widgets.tray.compact)
             return Theming.iconSizeSm
 
         return Theming.barPillHeight
     }
+    property real arrowContainerHeight: root.arrowContainerWidth
     // Arrow base rotation per expand side; +180° when expanded flips to point back.
-    readonly property real arrowBaseAngle: root.expandSide === "right" ? 90 : 270
+    readonly property real arrowBaseAngle: root.vertical ? (root.expandSide === "bottom" ? 180 : 0) : (root.expandSide === "right" ? 90 : 270)
 
     // --- Public State ---
     property bool expanded: false
@@ -79,11 +110,11 @@ Item {
         return false
     }
 
-    LayoutMirroring.enabled: root.expandSide === "left"
+    LayoutMirroring.enabled: !root.vertical && root.expandSide === "left"
     LayoutMirroring.childrenInherit: true
 
-    implicitWidth: targetWidth
-    implicitHeight: Theming.barPillHeight
+    implicitWidth: root.vertical ? Theming.barPillHeight : targetWidth
+    implicitHeight: root.vertical ? targetHeight : Theming.barPillHeight
     width: implicitWidth
     height: implicitHeight
     visible: SystemTray.items.values.length > 0
@@ -132,14 +163,16 @@ Item {
         id: hoverHandler
     }
 
-    // Content row: expand arrow (compact mode) + tray items
-    Row {
+    // Content column: expand arrow (compact mode) + tray items. Grid transposes Row into Column.
+    GridLayout {
         id: mainRow
 
-        anchors.left: parent.left
-        anchors.leftMargin: root.currentLeftMargin
-        anchors.verticalCenter: parent.verticalCenter
-        height: parent.height
+        columns: root.vertical ? 1 : -1
+        rows: root.vertical ? -1 : 1
+        x: root.vertical ? ((parent.width - width) / 2) : root.currentLeftMargin
+        y: root.vertical ? root.currentTopMargin : ((parent.height - height) / 2)
+        width: root.vertical ? parent.width : implicitWidth
+        height: root.vertical ? implicitHeight : parent.height
         spacing: root.itemSpacing
 
         // Compact-mode expand/collapse arrow toggle
@@ -147,8 +180,8 @@ Item {
             id: expandArrowContainer
 
             visible: MatusConfig.bar.widgets.tray.compact
-            width: root.arrowContainerWidth
-            height: parent.height
+            width: root.vertical ? parent.width : root.arrowContainerWidth
+            height: root.vertical ? root.arrowContainerHeight : parent.height
 
             // Arrow hover/press highlight
             Rectangle {
@@ -206,19 +239,26 @@ Item {
             }
         }
 
-        // Tray items row (collapses to zero width in compact mode)
-        Row {
+        // Tray items column (collapses to zero along the expand axis in compact mode)
+        GridLayout {
             id: itemsRow
 
+            columns: root.vertical ? 1 : -1
+            rows: root.vertical ? -1 : 1
             spacing: root.itemSpacing
-            height: parent.height
             clip: true
-            width: {
+            width: root.vertical ? parent.width : {
                 if (!MatusConfig.bar.widgets.tray.compact)
                     return root.itemsWidth
 
                 return root.expanded ? root.itemsWidth : 0
             }
+            height: root.vertical ? {
+                if (!MatusConfig.bar.widgets.tray.compact)
+                    return root.itemsHeight
+
+                return root.expanded ? root.itemsHeight : 0
+            } : parent.height
             opacity: {
                 if (!MatusConfig.bar.widgets.tray.compact)
                     return 1
@@ -244,7 +284,13 @@ Item {
 
             Behavior on width {
                 // Standard utilitarian family — never overshoots, so the collapse
-                // to zero width can't hit the QML negative-clamp freeze (gotchas §3.2).
+                // to zero can't hit the QML negative-clamp freeze (gotchas §3.2).
+                MatusAnim {
+                    type: MatusAnim.StandardSmall
+                }
+            }
+
+            Behavior on height {
                 MatusAnim {
                     type: MatusAnim.StandardSmall
                 }
@@ -259,6 +305,12 @@ Item {
     }
 
     Behavior on implicitWidth {
+        MatusAnim {
+            type: MatusAnim.StandardSmall
+        }
+    }
+
+    Behavior on implicitHeight {
         MatusAnim {
             type: MatusAnim.StandardSmall
         }

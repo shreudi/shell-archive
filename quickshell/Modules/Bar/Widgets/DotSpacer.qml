@@ -11,9 +11,10 @@ Item {
 
     readonly property real dotSize: Math.round(5 * Theming.paddingMultiplier)
     readonly property real padH: Math.round(4 * Theming.paddingMultiplier)
+    property bool vertical: false
 
-    implicitWidth: dotSize + padH * 2
-    implicitHeight: Theming.barPillHeight
+    implicitWidth: root.vertical ? Theming.barPillHeight : dotSize + padH * 2
+    implicitHeight: root.vertical ? dotSize + padH * 2 : Theming.barPillHeight
     width: implicitWidth
     height: implicitHeight
 

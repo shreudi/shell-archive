@@ -16,6 +16,7 @@ MouseArea {
     property string weatherStyle: MatusConfig.bar.widgets.weather.style
     property string iconSide: MatusConfig.bar.widgets.weather.iconSide
     property bool interactive: true
+    property bool vertical: false
 
     // Segmented seam corners — MatusBarSection injects group radii into these
     property alias slotStartRadius: ripple.slotStartRadius
@@ -48,7 +49,46 @@ MouseArea {
     Loader {
         id: loader
 
-        sourceComponent: root.weatherStyle === "simple" ? textForm : materialForm
+        sourceComponent: root.vertical ? colForm : (root.weatherStyle === "simple" ? textForm : materialForm)
+    }
+
+    // Vertical form: icon above temperature, suffix stripped
+    Component {
+        id: colForm
+
+        Item {
+            readonly property int vPad: Math.round(6 * Theming.paddingMultiplier)
+            readonly property string shortTemp: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature.replace(/[CF]$/, "")
+
+            implicitWidth: Theming.barPillHeight
+            implicitHeight: colLayout.implicitHeight + vPad * 2
+            width: implicitWidth
+            height: implicitHeight
+
+            ColumnLayout {
+                id: colLayout
+
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: parent.vPad
+                spacing: Theming.spacingSm
+
+                MatusIcon {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: MatusWeatherService.iconName
+                    color: Theming.primary
+                    font.pixelSize: Theming.iconSize
+                }
+
+                MatusText {
+                    Layout.alignment: Qt.AlignHCenter
+                    horizontalAlignment: Text.AlignHCenter
+                    text: parent.shortTemp
+                    color: Theming.surfaceOn
+                    size: Theming.fontSizeSmall
+                    weight: MatusText.Weight.Medium
+                }
+            }
+        }
     }
 
     // Material form: primary icon pill + temperature text. Asymmetric padding:

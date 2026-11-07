@@ -19,7 +19,7 @@ MatusBarPillWidget {
     readonly property int minPillWidth: bars.barCount * bars.dotSize + (bars.barCount - 1) * bars.barSpacing + padH * 2
 
     // Configurable width (Hub: Visualiser Settings); clamped so bars never overflow.
-    width: Math.max(minPillWidth, Math.round(MatusConfig.bar.widgets.audioVisualiser.pillWidth * Theming.paddingMultiplier))
+    width: root.vertical ? Theming.barPillHeight : Math.max(minPillWidth, Math.round(MatusConfig.bar.widgets.audioVisualiser.pillWidth * Theming.paddingMultiplier))
 
     Component.onCompleted: MatusCavaService.retain()
     Component.onDestruction: MatusCavaService.release()
@@ -32,11 +32,13 @@ MatusBarPillWidget {
             MatusOverlays.toggleDashboard("music", root)
     }
 
-    // Bars spread across the pill's inner width as the pill widens.
+    // Bars spread across the pill's inner axis as the pill widens.
     MatusCavaBars {
         id: bars
 
+        vertical: root.vertical
         slotWidth: Math.max(bars.dotSize, (root.width - root.padH * 2 - (bars.barCount - 1) * bars.barSpacing) / bars.barCount)
-        Layout.alignment: Qt.AlignVCenter
+        slotHeight: Math.max(bars.dotSize, (root.height - root.padH * 2 - (bars.barCount - 1) * bars.barSpacing) / bars.barCount)
+        Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
     }
 }

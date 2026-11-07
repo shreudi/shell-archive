@@ -10,16 +10,17 @@ Item {
     property string groupStyle: MatusConfig.bar.groupStyle
 
     readonly property int padH: Math.round(4 * Theming.paddingMultiplier)
+    property bool vertical: false
 
-    implicitWidth: 1 + padH * 2
-    implicitHeight: Theming.barPillHeight
+    implicitWidth: root.vertical ? Theming.barPillHeight : 1 + padH * 2
+    implicitHeight: root.vertical ? 1 + padH * 2 : Theming.barPillHeight
     width: implicitWidth
     height: implicitHeight
 
     Rectangle {
         anchors.centerIn: parent
-        width: 1
-        height: Math.round(0.5 * Theming.barPillHeight)
+        width: root.vertical ? Math.round(0.5 * Theming.barPillHeight) : 1
+        height: root.vertical ? 1 : Math.round(0.5 * Theming.barPillHeight)
         color: root.groupStyle === "none" ? Theming.surfaceOn : Theming.outlineVariant
     }
 }

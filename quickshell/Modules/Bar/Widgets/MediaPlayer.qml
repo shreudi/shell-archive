@@ -102,13 +102,14 @@ MatusBarPillWidget {
 
     // Plain Text (not StyledText): rich/styled text captures hover events and breaks the pill hover.
     // Ring modes only — the material mode shows its own empty state instead.
+    // Vertical is icon-only: texts hide, the ring alone carries the state.
     MatusText {
         Layout.alignment: Qt.AlignVCenter
         verticalAlignment: Text.AlignVCenter
         size: Theming.fontSizeSmall
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         text: "No media playing"
-        visible: !root.hasTrack && root.ringStyle !== "material"
+        visible: !root.vertical && !root.hasTrack && root.ringStyle !== "material"
     }
 
     // Single-line title/artist only for the ring modes — the material mode
@@ -121,7 +122,7 @@ MatusBarPillWidget {
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
         text: root.hasTrack ? (root.player.trackTitle || "") : ""
-        visible: root.hasTrack && root.player.trackTitle && root.ringStyle !== "material"
+        visible: !root.vertical && root.hasTrack && root.player.trackTitle && root.ringStyle !== "material"
     }
 
     MatusText {
@@ -130,7 +131,7 @@ MatusBarPillWidget {
         size: Theming.fontSizeSmall
         color: Theming.surfaceOn
         text: "•"
-        visible: root.hasTrack && root.player.trackTitle && root.player.trackArtist && root.ringStyle !== "material"
+        visible: !root.vertical && root.hasTrack && root.player.trackTitle && root.player.trackArtist && root.ringStyle !== "material"
     }
 
     MatusSwapText {
@@ -141,7 +142,7 @@ MatusBarPillWidget {
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
         text: root.hasTrack ? (root.player.trackArtist || "") : ""
-        visible: root.hasTrack && root.player.trackArtist && root.ringStyle !== "material"
+        visible: !root.vertical && root.hasTrack && root.player.trackArtist && root.ringStyle !== "material"
     }
 
     Component {
@@ -202,11 +203,12 @@ MatusBarPillWidget {
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
             text: root.hasTrack ? (root.player.trackTitle || root.player.trackArtist || "") : "No Music Playing"
-            visible: root.hasTrack ? (root.player.trackTitle !== "" || root.player.trackArtist !== "") : true
+            visible: !root.vertical && (root.hasTrack ? (root.player.trackTitle !== "" || root.player.trackArtist !== "") : true)
         }
 
-        // Control cluster
+        // Control cluster (artwork-only in vertical)
         Item {
+            visible: !root.vertical
             implicitWidth: capsule.width
             implicitHeight: root.materialCookieSize
             Layout.alignment: Qt.AlignVCenter

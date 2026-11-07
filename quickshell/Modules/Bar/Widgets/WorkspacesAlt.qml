@@ -25,7 +25,7 @@ Item {
 
     // --- Layout & Scaling ---
     readonly property real s: Theming.paddingMultiplier
-    readonly property bool vertical: false
+    property bool vertical: false
     readonly property real slot: Math.round(16 * root.s)
     // Slot growth when the active pill (38) overflows its 16 slot — keeps clearance to neighbor dots
     readonly property real gnomeExtra: (root.style === "gnome" && root.activeWsIndex >= 0) ? Math.round(24 * root.s) : 0
