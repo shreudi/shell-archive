@@ -8,8 +8,7 @@ Item {
 
     property bool isOpen: false
     readonly property bool dockAtTop: MatusConfig.bar.position === "bottom"
-    // Clipboard and calculator views have their own title rows so tighter margin.
-    readonly property int contentPad: (launcherContent.mode === "clipboard" || launcherContent.mode === "calculator") ? Theming.spacingMd : Theming.panelPaddingLg
+    readonly property int contentPad: Theming.panelPaddingLg
     readonly property int topMargin: root.dockAtTop ? Theming.spacing : root.contentPad
     readonly property int bottomMargin: root.dockAtTop ? root.contentPad : Theming.spacing
 

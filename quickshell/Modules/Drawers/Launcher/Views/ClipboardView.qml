@@ -170,11 +170,7 @@ Item {
     onFilterTextChanged: searchDebounceTimer.restart()
     Component.onCompleted: root.refresh()
 
-    implicitHeight: {
-        if (filteredEntries.length === 0)
-            return headerRow.height + Theming.spacingMd + emptyText.height
-        return headerRow.height + Theming.spacingMd + clipList.height
-    }
+    implicitHeight: filteredEntries.length === 0 ? emptyText.height : clipList.height
 
     // Debounces keystrokes before re-filtering.
     Timer {
@@ -215,54 +211,14 @@ Item {
         target: MatusDaemonService
     }
 
-    // Header row — title and clear-all action.
-    RowLayout {
-        id: headerRow
-
-        anchors.left: parent.left
-        anchors.right: parent.right
-        height: Theming.fontSizeLarger + Theming.spacingMd
-        spacing: Theming.spacingMd
-
-        MatusText {
-            text: "Clipboard"
-            size: Theming.fontSizeLarger
-            weight: MatusText.Weight.Medium
-            Layout.alignment: Qt.AlignVCenter
-        }
-
-        Item {
-            Layout.fillWidth: true
-        }
-
-        // Clear All button — wipes entire clipboard history (destructive).
-        MatusText {
-            id: clearAllBtn
-
-            text: "Clear All"
-            color: Theming.withAlpha(Theming.error, Theming.opacitySecondary)
-            size: Theming.fontSizeSmallie
-            Layout.alignment: Qt.AlignVCenter
-
-            MouseArea {
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.clearAll()
-                onEntered: clearAllBtn.color = Theming.error
-                onExited: clearAllBtn.color = Theming.withAlpha(Theming.error, Theming.opacitySecondary)
-            }
-        }
-    }
-
-    // Clipboard entry list.
+    // Clipboard entry list. No title row — the search field icon and
+    // placeholder already identify the view, matching App/Emoji.
     LauncherList {
         id: clipList
 
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.top: headerRow.bottom
-        anchors.topMargin: Theming.spacingMd
+        anchors.top: parent.top
         maxVisibleItems: root.maxVisibleItems
         model: root.filteredEntries
 
@@ -426,8 +382,7 @@ Item {
 
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.top: headerRow.bottom
-        anchors.topMargin: Theming.spacingMd
+        anchors.top: parent.top
         height: Theming.rowHeightTall
         visible: filteredEntries.length === 0
         text: entries.length === 0 ? "No clipboard history" : "No matches found"

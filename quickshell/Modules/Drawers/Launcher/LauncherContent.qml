@@ -2,10 +2,10 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Controls
-import Quickshell
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Buttons
+import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Drawers.Launcher.Views
 
@@ -237,7 +237,7 @@ Item {
         font.variableAxes: Theming.fontAxesDemiBold
         verticalAlignment: Text.AlignVCenter
         leftPadding: Math.round(52 * Theming.spacingMultiplier)
-        rightPadding: Math.round(12 * Theming.spacingMultiplier)
+        rightPadding: Math.round(12 * Theming.spacingMultiplier) + (root.mode === "clipboard" ? Math.round(48 * Theming.spacingMultiplier) : 0)
         selectedTextColor: Theming.primaryOn
         selectionColor: Theming.primary
         background: Rectangle {
@@ -348,6 +348,24 @@ Item {
                     return "terminal"
 
                 return "search"
+            }
+        }
+
+        // Clipboard Clear All
+        MatusIconButton {
+            id: clearBtn
+
+            anchors.right: parent.right
+            anchors.rightMargin: Theming.spacingSm
+            anchors.verticalCenter: parent.verticalCenter
+            visible: root.mode === "clipboard"
+            restShape: MaterialShape.Shape.Square
+            morphShape: MaterialShape.Shape.SoftBurst
+            iconName: "delete_sweep"
+            onClicked: {
+                if (root.activeItem && root.activeItem.clearAll)
+                    root.activeItem.clearAll()
+                searchField.forceActiveFocus()
             }
         }
 

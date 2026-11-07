@@ -100,7 +100,7 @@ Item {
         debounceTimer.restart()
     }
 
-    implicitHeight: headerRow.height + Theming.spacingMd + resultCard.implicitHeight
+    implicitHeight: resultCard.implicitHeight
 
     // Debounce timer — coalesces rapid keystrokes before evaluating with qalc.
     Timer {
@@ -179,42 +179,15 @@ Item {
         }
     }
 
-    // Header row — calculator icon and title.
-    RowLayout {
-        id: headerRow
-
-        anchors.left: parent.left
-        anchors.right: parent.right
-        height: Theming.fontSizeLarger + Theming.spacingMd
-        spacing: Theming.spacingMd
-
-        MatusIcon {
-            text: "calculate"
-            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-            font.pixelSize: Theming.iconSize
-            Layout.alignment: Qt.AlignVCenter
-        }
-
-        MatusText {
-            text: "Calculator"
-            size: Theming.fontSizeLarger
-            weight: MatusText.Weight.Medium
-            Layout.alignment: Qt.AlignVCenter
-        }
-
-        Item {
-            Layout.fillWidth: true
-        }
-    }
-
     // Result card — displays expression result or error, click to copy.
+    // No title row — the search field icon and placeholder already identify
+    // the view, matching App/Emoji.
     Rectangle {
         id: resultCard
 
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.top: headerRow.bottom
-        anchors.topMargin: Theming.spacingMd
+        anchors.top: parent.top
         color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
         radius: Theming.radius
         implicitHeight: Math.max(Theming.rowHeightTall, resultRow.implicitHeight + Theming.spacingMd * 2)
