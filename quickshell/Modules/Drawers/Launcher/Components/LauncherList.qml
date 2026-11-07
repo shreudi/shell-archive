@@ -58,8 +58,14 @@ Rectangle {
         spacing: 0
         highlightMoveDuration: MatusMotion.durationShort2
         highlightMoveVelocity: -1
+        layer.enabled: true
+        layer.effect: MatusFadeEffect {
+            view: listViewRef
+            fadeLeft: false
+            fadeRight: false
+        }
 
-        // M3 scrollbar, fades out at rest — covers App/Emoji/Clipboard lists.
+        // scrollbar
         ScrollBar.vertical: MatusScrollBar {
             flickable: listViewRef
         }
