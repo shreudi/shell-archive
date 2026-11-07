@@ -366,12 +366,14 @@ Item {
             id: clearBtn
 
             anchors.right: parent.right
-            anchors.rightMargin: Theming.spacingSm
+            anchors.rightMargin: Theming.spacingMd
             anchors.verticalCenter: parent.verticalCenter
             visible: root.mode === "clipboard"
             restShape: MaterialShape.Shape.Square
             morphShape: MaterialShape.Shape.SoftBurst
-            iconName: "delete_sweep"
+            iconColor: Theming.primaryContainerOn
+            bgColor: Theming.primaryContainer
+            iconName: "clear_all"
             onClicked: {
                 if (root.activeItem && root.activeItem.clearAll)
                     root.activeItem.clearAll()
